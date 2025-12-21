@@ -19,7 +19,10 @@ const NotEditableStatuses = [
   TicketPaymentReversedStatus
 ];
 
-const InvoiceRegistryActions = ({ bookingStatuses = {} }) => {
+const InvoiceRegistryActions = ({
+  bookingStatuses = {},
+  refetchTicketReportInfo
+}) => {
   const navigate = useNavigate();
   const [eTicketEditModal, setETicketEditModal] = useState(false);
   const [eTicketLogModal, setETicketLogModal] = useState(false);
@@ -184,6 +187,7 @@ const InvoiceRegistryActions = ({ bookingStatuses = {} }) => {
             open={!!eTicketEditModal}
             handleClose={() => setETicketEditModal(false)}
             bookingId={bookingId}
+            refetchAllPassengers={refetchTicketReportInfo}
           />
         )}
 

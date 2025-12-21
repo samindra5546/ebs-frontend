@@ -19,7 +19,10 @@ import Loader from '../../flight/components/SharedLayouts/Loader';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
-import { validateAmount, validateNumber } from '../../utilities/validationUtils';
+import {
+  validateAmount,
+  validateNumber
+} from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
@@ -42,7 +45,8 @@ const FlightInformationSetup = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 
@@ -141,6 +145,7 @@ const FlightInformationSetup = () => {
     },
     {
       field: 'isActive',
+      headerName: 'Status',
       renderCell: ({ value }) => (
         <ActiveStatusTableCell
           activeText="Yes"
@@ -152,7 +157,8 @@ const FlightInformationSetup = () => {
     },
     {
       field: 'actions',
-      headerClasses: 'w-10 text-center',
+      headerClasses: 'w-10 text-center sticky-col-right',
+      bodyClasses: 'w-10 text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <PermissionWrapper componentCode={AdminComponentCode.Update}>
@@ -192,10 +198,16 @@ const FlightInformationSetup = () => {
       cheapestRoundTripFlightPrice: validateAmount({
         allowDecimal: false
       }).required('Cheapest Round Trip Flight Price is Required'),
-      offSeasonForTravel: yup.string().required('Off Season For Travel is Required'),
-      peakSeasonForTravel: yup.string().required('Peak Season For Travel is Required'),
+      offSeasonForTravel: yup
+        .string()
+        .required('Off Season For Travel is Required'),
+      peakSeasonForTravel: yup
+        .string()
+        .required('Peak Season For Travel is Required'),
       flightDistance: yup.string().required('Flight Distance is Required'),
-      averageFlightTime: yup.string().required('Average Flight Time is Required'),
+      averageFlightTime: yup
+        .string()
+        .required('Average Flight Time is Required'),
       popularAirline: yup.string().required('Popular Airline is Required'),
       isActive: yup.boolean().required('Status is required')
     })
@@ -263,26 +275,26 @@ const FlightInformationSetup = () => {
       controller: ReactSelectInputController,
       inputProps: {
         options: slugDropdownList,
-        showLabelForSlug: true,
+        showLabelForSlug: true
       }
     },
     {
       name: 'flightDistance',
-      required: true,
+      required: true
     },
     {
       name: 'cheapestOneWayFlightPrice',
       required: true,
       inputProps: {
         type: 'number'
-      },
+      }
     },
     {
       name: 'cheapestRoundTripFlightPrice',
       required: true,
       inputProps: {
         type: 'number'
-      },
+      }
     },
     {
       name: 'offSeasonForTravel',
@@ -290,15 +302,15 @@ const FlightInformationSetup = () => {
     },
     {
       name: 'peakSeasonForTravel',
-      required: true,
+      required: true
     },
     {
       name: 'averageFlightTime',
-      required: true,
+      required: true
     },
     {
       name: 'popularAirline',
-      required: true,
+      required: true
     },
     {
       name: 'isActive',
@@ -314,7 +326,7 @@ const FlightInformationSetup = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Flight Information" motherMenu="Configuration" />
+      <PageTitle activeMenu="Flight Information" motherMenu="Route Wise Page" />
 
       <div className="row">
         <div className="col-lg-12">
@@ -386,7 +398,3 @@ const FlightInformationSetup = () => {
 };
 
 export default FlightInformationSetup;
-
-
-
-

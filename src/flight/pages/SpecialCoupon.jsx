@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { AiOutlineCloseCircle } from 'react-icons/ai';
@@ -52,7 +52,8 @@ const SpecialCoupon = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 

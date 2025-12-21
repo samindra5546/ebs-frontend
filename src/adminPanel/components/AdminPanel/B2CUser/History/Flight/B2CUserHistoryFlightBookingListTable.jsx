@@ -6,6 +6,7 @@ import useUrlPagination from '../../../../../../common/hooks/useUrlPagination';
 import CommaSeparateValueRender from '../../../../../../flight/components/Common/TableComponents/CommaSeparateValueRender';
 import CustomTable from '../../../../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../../../../flight/components/Common/TableComponents/TablePagination';
+import { handleOnErrorValidationMessage } from '../../../../../../flight/helpers/validationMessageHandler';
 import {
   dateFormatter,
   timeFormatter
@@ -29,9 +30,14 @@ export default function B2CUserHistoryFlightBookingListTable() {
   };
 
   const { data: { data: allBookings } = {}, isLoading: allBookingsLoading } =
-    useQuery([
-      `/api/CustomerReport/GetTicketBookingList?UserId=${userId}&IsCurrent=${isCurrent}&PageNumber=${page}&PageSize=${size}`
-    ]);
+    useQuery(
+      [
+        `/api/CustomerReport/GetTicketBookingList?UserId=${userId}&IsCurrent=${isCurrent}&PageNumber=${page}&PageSize=${size}`
+      ],
+      {
+        onError: (error) => handleOnErrorValidationMessage(error)
+      }
+    );
 
   const bookingTabs = [
     {

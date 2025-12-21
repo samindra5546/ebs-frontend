@@ -33,4 +33,5 @@ build
 pnpm-lock.yaml
 *.zip
 package-lock.json
-*yarn*
+yarn.lock
+sonar-project.properties

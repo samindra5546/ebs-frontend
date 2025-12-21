@@ -5,10 +5,7 @@ import { Link, useLocation } from 'react-router-dom';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
-import {
-  dateFormatter,
-  timeFormatter
-} from '../../utilities/dateFormatter';
+import { dateFormatter, timeFormatter } from '../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../utilities/helperUtils';
 import AdvanceFilter from '../components/Common/AdvanceFilter/AdvanceFilter';
 import AdvanceFilterIcon from '../components/Common/AdvanceFilter/AdvanceFilterIcon';
@@ -63,7 +60,10 @@ const VoidTickets = () => {
       renderCell: ({ value }) =>
         value ? (
           <div>
-            Yes<span className='' style={{ fontSize: '10px'}}>({value})</span>
+            Yes
+            <span className="" style={{ fontSize: '10px' }}>
+              ({value})
+            </span>
           </div>
         ) : (
           'No'
@@ -178,7 +178,7 @@ const VoidTickets = () => {
       headerName: 'Voided By'
     },
     {
-      field: 'actions',
+      field: 'action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {

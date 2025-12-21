@@ -15,6 +15,7 @@ import {
 } from '../../../../../helpers/utilities';
 import useFlightUpdate from '../../../../../hooks/useFlightUpdate';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
+import { handleOnErrorValidationMessage } from '../../../../../helpers/validationMessageHandler';
 
 const RepriceETicketModal = ({
   open = false,
@@ -46,7 +47,8 @@ const RepriceETicketModal = ({
       );
       const paxTypeWisePricesData = data?.data?.paxTypeWisePrices;
       resetFormValue(paxTypeWisePricesData);
-    }
+    },
+    onError: (error) => handleOnErrorValidationMessage(error)
   });
 
   const {

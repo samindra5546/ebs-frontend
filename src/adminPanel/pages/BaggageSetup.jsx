@@ -248,7 +248,8 @@ const BaggageSetup = () => {
     },
     {
       field: 'actions',
-      headerClasses: 'w-10 text-center',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <PermissionWrapper componentCode={AdminComponentCode.Update}>

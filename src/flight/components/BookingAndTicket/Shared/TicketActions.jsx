@@ -238,6 +238,7 @@ const TicketActions = ({ ticketData = {} }) => {
           actionType={actionType}
           handleClose={() => setActionType('')}
           bookingId={bookingId}
+          isUsdPayment={ticketData?.isUsdPayment}
         />
       )}
     </div>

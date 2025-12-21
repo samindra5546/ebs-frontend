@@ -130,6 +130,7 @@ const WeatherSetup = () => {
     },
     {
       field: 'isActive',
+      headerName: 'Status',
       renderCell: ({ value }) => (
         <ActiveStatusTableCell
           activeText="Yes"
@@ -141,7 +142,8 @@ const WeatherSetup = () => {
     },
     {
       field: 'actions',
-      headerClasses: 'w-10 text-center',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <PermissionWrapper componentCode={AdminComponentCode.Update}>
@@ -179,7 +181,7 @@ const WeatherSetup = () => {
         .string()
         .required('Title is Required')
         .max(150, 'Title should not more than 150 characters'),
-      location: yup.string().nullable(),
+      location: yup.string().required('Location is Required'),
       unit: yup.string().nullable(),
       notes: yup.string().nullable(),
       isActive: yup.boolean().required('Status is required')
@@ -248,7 +250,8 @@ const WeatherSetup = () => {
       required: true
     },
     {
-      name: 'location'
+      name: 'location',
+      required: true
     },
     {
       name: 'unit',
@@ -279,7 +282,7 @@ const WeatherSetup = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Weather Setup" motherMenu="Configuration" />
+      <PageTitle activeMenu="Weather Setup" motherMenu="Route Wise Page" />
 
       <div className="row">
         <div className="col-lg-12">

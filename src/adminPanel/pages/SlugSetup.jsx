@@ -5,10 +5,12 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import ImageInputController from '../../common/components/FormComponents/ImageInputController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
+import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
@@ -42,7 +44,8 @@ const SlugSetup = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 
@@ -81,7 +84,12 @@ const SlugSetup = () => {
       slugName: yup
         .string()
         .required('Slug is required')
-        .min(3, 'Slug must be at least 3 characters'),
+        .min(3, 'Slug must be at least 3 characters')
+        .max(60, 'Slug must be at most 60 characters')
+        .matches(
+          /^[a-zA-Z0-9-]+$/,
+          'Only letters, numbers, and hyphens are allowed'
+        ),
       isActive: yup.boolean().required('Status is required')
     })
     .required();
@@ -126,36 +134,20 @@ const SlugSetup = () => {
     [airports, selectedArrivalAirportId]
   );
 
-  const selectedDepartureCity = departureAirportInfo?.city;
-  const selectedDepartureIATA = departureAirportInfo?.code;
-  const selectedArrivalCity = arrivalAirportInfo?.city;
-  const selectedArrivalIATA = arrivalAirportInfo?.code;
+  const departureCity = departureAirportInfo?.city;
+  const arrivalCity = arrivalAirportInfo?.city;
 
   useEffect(() => {
-    if (
-      selectedDepartureCity &&
-      selectedDepartureIATA &&
-      selectedArrivalCity &&
-      selectedArrivalIATA
-    ) {
-      const slug =
-        `${selectedDepartureCity} ${selectedDepartureIATA} to ${selectedArrivalCity} ${selectedArrivalIATA}`
-          .toLowerCase()
-          .replace(/[^a-z0-9\s]/g, '')
-          .trim()
-          .replace(/\s+/g, '-');
+    if (departureCity && arrivalCity && !slugSetupId) {
+      const slug = `${departureCity} to ${arrivalCity}`
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, '')
+        .trim()
+        .replace(/\s+/g, '-');
 
       setValue('slugName', slug);
-    } else {
-      setValue('slugName', '');
     }
-  }, [
-    selectedDepartureCity,
-    selectedDepartureIATA,
-    selectedArrivalCity,
-    selectedArrivalIATA,
-    setValue
-  ]);
+  }, [departureCity, arrivalCity, setValue]);
 
   //getting single slugs data
   const { refetch: singleRefetch } = useQuery(
@@ -176,6 +168,7 @@ const SlugSetup = () => {
   const { mutate: addSlugsMutation, isLoading: addSlugsLoading } =
     useAdminPanelCreate({
       endpoint: '/api/Slugs/Add',
+      isMultiPart: true,
       onSuccess: () => {
         refetch();
         reset();
@@ -186,6 +179,7 @@ const SlugSetup = () => {
   const { mutate: updateSlugsMutation, isLoading: updateSlugsLoading } =
     useAdminPanelUpdate({
       endpoint: '/api/Slugs/Update',
+      isMultiPart: true,
       onSuccess: () => {
         setSlugSetupId(null);
         refetch();
@@ -221,28 +215,59 @@ const SlugSetup = () => {
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: 'departureAirport'
+      field: 'departureAirport',
+      renderCell: ({ row }) =>
+        '(' + row?.departureAirportCode + ')' + ' ' + row?.departureAirport
     },
     {
-      field: 'arrivalAirport'
+      field: 'arrivalAirport',
+      renderCell: ({ row }) =>
+        '(' + row?.arrivalAirportCode + ')' + ' ' + row?.arrivalAirport
     },
     {
       field: 'slugName'
     },
     {
-      field: 'isActive',
+      field: 'metaTitle',
+      renderCell: ({ value }) => value || 'N/A'
+    },
+    {
+      field: 'metaDescription',
       renderCell: ({ value }) => (
-        <ActiveStatusTableCell
-          activeText="Yes"
-          inactiveText="No"
-          showIcon={false}
-          isActive={value}
-        />
+        <span title={value}>
+          {value?.length > 20
+            ? `${value?.slice(0, 20)}...`
+            : !value
+              ? 'N/A'
+              : value}
+        </span>
       )
     },
     {
+      field: 'metaImageURL',
+      headerName: 'Meta Image',
+      renderCell: ({ value }) =>
+        value ? (
+          <img
+            src={value ?? 'https://via.placeholder.com/150x40'}
+            alt=""
+            className="rounded d-block table-image-view"
+            width={'100px'}
+            height={'100px'}
+          />
+        ) : (
+          'N/A'
+        )
+    },
+    {
+      field: 'isActive',
+      headerName: 'Status',
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
+    },
+    {
       field: 'actions',
-      headerClasses: 'w-10 text-center',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <PermissionWrapper componentCode={AdminComponentCode.Update}>
@@ -272,12 +297,18 @@ const SlugSetup = () => {
   ];
 
   const formSubmitHandler = (data) => {
+    const payload = {
+      ...data,
+      metaImage: typeof data.metaImage === 'object' ? data.metaImage : null,
+      isMetaImageDeleted: !data.metaImage
+    };
+
     if (!slugSetupId) {
-      addSlugsMutation({ ...data });
+      addSlugsMutation({ ...payload });
     } else {
       updateSlugsMutation({
         id: slugSetupId,
-        ...data
+        ...payload
       });
     }
   };
@@ -289,6 +320,9 @@ const SlugSetup = () => {
     setValue('slugName', data?.slugName?.replace(/\s+/g, '')?.toLowerCase());
     setValue('flightTypeId', data?.flightTypeId);
     setValue('isActive', data?.isActive);
+    setValue('metaTitle', data?.metaTitle);
+    setValue('metaDescription', data?.metaDescription);
+    setValue('metaImage', data?.metaImageURL);
 
     setFocus('departureAirportId');
     window.scrollTo({
@@ -303,7 +337,7 @@ const SlugSetup = () => {
       required: true,
       inputProps: {
         placeholder: 'select airports to generate slug name',
-        readOnly: true
+        readOnly: !(departureCity && arrivalCity)
       }
     },
     {
@@ -342,15 +376,29 @@ const SlugSetup = () => {
       switchLabel: 'Is Active',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Yes',
-        inactiveText: 'No'
+        activeText: 'Active',
+        inactiveText: 'Inactive'
+      }
+    },
+    { name: 'metaTitle' },
+    {
+      name: 'metaDescription',
+      controller: TextAreaInputController,
+      inputProps: { rowNumber: 3 }
+    },
+    {
+      name: 'metaImage',
+      controller: ImageInputController,
+      inputProps: {
+        aspectRatio: 1.91 / 1,
+        recommendation: `(Recommended size: Width: 1200px X Height: 630px)`
       }
     }
   ];
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Slugs" motherMenu="Configuration" />
+      <PageTitle activeMenu="Slugs" motherMenu="Route Wise Page" />
 
       <div className="row">
         <div className="col-lg-12">

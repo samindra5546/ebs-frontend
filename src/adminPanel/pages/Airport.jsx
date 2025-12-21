@@ -76,7 +76,8 @@ const Airport = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 
@@ -207,6 +208,15 @@ const Airport = () => {
       inputProps: {
         activeText: 'Yes',
         inactiveText: 'No'
+      }
+    },
+    {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
     }
   ];
