@@ -29,7 +29,7 @@ import { exportToExcel } from '../../utils/exportToExcel';
 const { CONFIG_TITLE_TXT, SUB_GL_TXT, SUB_GL_LIST_TXT, SUB_GL_CREATE_TXT } =
   BREADCRUMB_TEXT.glModule;
 
-function SubsidiaryGL() {
+function SubsidiaryGL({isPrivate=false}) {
   const {
     hasViewPermission,
     hasAddPermission,
@@ -116,7 +116,7 @@ function SubsidiaryGL() {
     },
     {
       header: 'Recon GL For',
-      accessorKey: 'reconGLFor',
+      accessorKey: 'reconGlForName',
       enableColumnFilter: true,
       filterFn: filterByColumn
     },
@@ -295,6 +295,7 @@ function SubsidiaryGL() {
             {/*-------------------- only create --------------------*/}
             {addBtn && hasAddPermission && (
               <CreateOrUpdateSubsidiaryGL
+                isPrivate={isPrivate}
                 closeBtn={handleCloseBtn}
                 refetch={refetch}
               />
@@ -338,6 +339,7 @@ function SubsidiaryGL() {
       {/*-------------------- update --------------------*/}
       <CommonModal show={showModal} onClose={handleCloseModal} size={'xl'}>
         <UpdateByModalSubGl
+          isPrivate={isPrivate}
           refetch={refetch}
           editData={editData}
           onClose={handleCloseModal}

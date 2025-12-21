@@ -13,7 +13,7 @@ import CommonInputFields from '../../common/CommonInputFields';
 import SearchModal from '../../common/SearchModal';
 import { SubParentGlValidationSchemaForUpdate } from '../validation/sub-parent-gl-validation-schema';
 
-function UpdateByModalSubGl({ editData, onClose, refetch }) {
+function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate=false }) {
   const [showModal, setShowModal] = useState(false);
   const [showReconFor, setShowReconFor] = useState(false);
 
@@ -48,7 +48,8 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       openingBalanceDate: editData?.openingBalanceDate ?? '',
       reconGLFor: editData?.reconGLFor || '',
       cfsparentId: editData?.cfsparentId || null,
-      accountCategoryId: editData?.accountCategoryId || null
+      accountCategoryId: editData?.accountCategoryId || null,
+      ...(isPrivate ? { isPrivateGL: true } : {})
     }
   });
 
@@ -231,7 +232,17 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       name: 'description',
       type: 'textarea',
       placeholder: 'Enter Description'
-    }
+    },
+    ...(isPrivate
+      ? [
+          {
+            label: 'Is Private GL',
+            name: 'isPrivateGL',
+            type: 'booleanRadio',
+            disabled: true
+          }
+        ]
+      : [])
   ];
 
   return (
