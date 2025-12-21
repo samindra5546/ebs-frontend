@@ -826,6 +826,7 @@ export default function InvoiceList() {
                   attachmentFiles={attachmentFiles}
                   showPostBtn={key === unPostedTab}
                   closebtn={handleClose}
+                  showActivityLog
                 />
               </Modal.Body>
             </CommonModal>
@@ -851,6 +852,7 @@ export default function InvoiceList() {
                   attachmentFiles={attachmentFiles}
                   disabledNarration={false}
                   setPostedEditModal={setPostedEditModal}
+                  showActivityLog
                 />
               </Modal.Body>
             </CommonModal>

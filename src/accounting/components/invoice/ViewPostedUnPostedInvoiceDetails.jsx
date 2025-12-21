@@ -25,7 +25,8 @@ export default function ViewPostedUnPostedInvoiceDetails({
   attachmentFiles,
   disabledNarration = true,
   showPostBtn = false,
-  setPostedEditModal = () => {}
+  setPostedEditModal = () => {},
+  showActivityLog = false
 }) {
   const {
     totalDrCrAmount,
@@ -175,14 +176,16 @@ export default function ViewPostedUnPostedInvoiceDetails({
           )}
         </div>
 
-        <LogTimeline
-          direction="horizontal"
-          url={
-            transNo
-              ? `${API.GetTransactionLog}?PageNumber=1&PageSize=200&transNo=${transNo}`
-              : null
-          }
-        />
+        {showActivityLog && (
+          <LogTimeline
+            direction="horizontal"
+            url={
+              transNo
+                ? `${API.GetTransactionLog}?PageNumber=1&PageSize=200&transNo=${transNo}`
+                : null
+            }
+          />
+        )}
       </div>
     </Fragment>
   );
