@@ -1,6 +1,11 @@
-import React, { Fragment, useState} from 'react';
+import React, { Fragment, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { MdDelete, MdModeEditOutline, MdArrowForward , MdVisibility} from 'react-icons/md';
+import {
+  MdDelete,
+  MdModeEditOutline,
+  MdArrowForward,
+  MdVisibility
+} from 'react-icons/md';
 
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
@@ -22,15 +27,13 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
 import GLListModal from './GLListModal';
 
-const {
-  BUDGET_HEAD_TXT,
-  BUDGET_HEAD_LIST_TXT,
-  BUDGET_HEAD_CREATE_TXT
-} = BREADCRUMB_TEXT.config;
+const { BUDGET_HEAD_TXT, BUDGET_HEAD_LIST_TXT, BUDGET_HEAD_CREATE_TXT } =
+  BREADCRUMB_TEXT.config;
 
 const BudgetHeadList = () => {
-
-  const {data: { data: categories = [] } = {}} = useGET(API.DROPDOWN_FOR_BUDGET_CATEGORY);
+  const { data: { data: categories = [] } = {} } = useGET(
+    API.DROPDOWN_FOR_BUDGET_CATEGORY
+  );
   const [searchLayout, setSearchLayout] = useState(false);
   const [addBtn, setAddBtn] = useState();
   const [searchValues, setSearchValues] = useState({});
@@ -41,7 +44,7 @@ const BudgetHeadList = () => {
   const [budgetHeadId, setBudgetHeadId] = useState(null);
   const navigate = useNavigate();
   const [showGLModal, setShowGLModal] = React.useState(false);
-  const [highlightedRow , setHighlightedRow] = React.useState(null);
+  const [highlightedRow, setHighlightedRow] = React.useState(null);
 
   const {
     hasViewPermission,
@@ -51,7 +54,7 @@ const BudgetHeadList = () => {
   } = useAccessPermission();
   const location = useLocation();
   const params = new URLSearchParams(location.search);
-  const drillIdFromQuery = params.get("drillId");
+  const drillIdFromQuery = params.get('drillId');
   // ===== Table Headings =====
   const headings = [
     { label: 'Code', key: 'code' },
@@ -71,9 +74,9 @@ const BudgetHeadList = () => {
     }
   ];
 
-  const { data: editData} = useGET(
+  const { data: editData } = useGET(
     `${API.BUDGET_GL_MAPPINGS_BY_BUDGET_HEAD}`,
-    {budgetHeadId},
+    { budgetHeadId },
     !!budgetHeadId
   );
 
@@ -108,7 +111,8 @@ const BudgetHeadList = () => {
   // ===== Fetch Data =====
   const isSearching = useIsSearching(searchValues);
   const { data, isLoading, refetch } = useGET(
-    API.GET_ALL_BUDGET_HEAD + `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    API.GET_ALL_BUDGET_HEAD +
+      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
     hasViewPermission
   );
@@ -127,12 +131,9 @@ const BudgetHeadList = () => {
   };
 
   const handleRedirect = (item) => {
-    navigate(
-      `/budget-head-gl-mappings/create/${item.id}`,
-      {
-        state: { route: '/budget-head-list' , drillId: item.id}
-      }
-    );
+    navigate(`/budget-head-gl-mappings/create/${item.id}`, {
+      state: { route: '/budget-head-list', drillId: item.id }
+    });
   };
 
   React.useEffect(() => {
@@ -144,10 +145,10 @@ const BudgetHeadList = () => {
     }
   }, [drillIdFromQuery]);
 
-  const handleView = (item)=> {
+  const handleView = (item) => {
     setBudgetHeadId(item.id);
     setShowGLModal(true);
-  }
+  };
 
   // ===== Delete =====
   const { mutate } = useDelete(API.DeleteBudgetHead, onSuccess);
@@ -168,14 +169,14 @@ const BudgetHeadList = () => {
       icon: <MdVisibility color="white" size={16} />,
       handler: handleView,
       bgColor: 'btn-primary',
-      tooltip: 'view',
+      tooltip: 'View',
       componentCode: AccountingComponentCode.Delete
     },
     {
       icon: <MdArrowForward color="white" size={16} />,
       handler: handleRedirect,
-      bgColor: 'btn-primary',
-      tooltip: 'Edit Mapping',
+      bgColor: 'btn-secondary',
+      tooltip: 'Mapping',
       componentCode: AccountingComponentCode.Update
     },
     {
@@ -213,7 +214,7 @@ const BudgetHeadList = () => {
       name: 'category',
       type: 'dropdown',
       placeholder: 'Select Category',
-      options: categories,      // populate dynamically
+      options: categories, // populate dynamically
       dataLabel: 'name',
       dataValue: 'id'
     },
@@ -251,7 +252,7 @@ const BudgetHeadList = () => {
       name: 'category',
       type: 'dropdown',
       placeholder: 'Select Category',
-      options: categories,      // populate dynamically
+      options: categories, // populate dynamically
       dataLabel: 'name',
       dataValue: 'id',
       isRequired: true
@@ -347,3 +348,4 @@ const BudgetHeadList = () => {
 };
 
 export default BudgetHeadList;
+

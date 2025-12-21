@@ -13,6 +13,7 @@ import transactionPDFMaker from '../pdf/transactionPDFMaker';
 import InvoiceCommonDetails from './InvoiceCommonDetails';
 import PreviewInvoiceAttachments from './PreviewInvoiceAttachments';
 import { checkForConfirmation } from '../../utils/other-text';
+import LogTimeline from './LogTimeline';
 
 export default function ViewPostedUnPostedInvoiceDetails({
   closebtn = () => {},
@@ -173,6 +174,11 @@ export default function ViewPostedUnPostedInvoiceDetails({
             </form>
           )}
         </div>
+
+        <LogTimeline
+          direction="horizontal"
+          url={`${API.GetTransactionLog}?PageNumber=1&PageSize=200&transNo=${transNo}`}
+        />
       </div>
     </Fragment>
   );
