@@ -61,7 +61,7 @@ function SubsidiaryGL({isPrivate=false}) {
     data,
     isLoading: subLoading,
     refetch
-  } = useGET(API.GetChartOfAccount_subGL, null, hasViewPermission);
+  } = useGET(`${API.GetChartOfAccount_subGL}${isPrivate?'?HasPrivateFilter=true':''}`, null, hasViewPermission);
 
   const filterByColumn = useCallback((row, _columnId, filterValue) => {
     return searchValueInColumn(row?.original, _columnId, filterValue);
