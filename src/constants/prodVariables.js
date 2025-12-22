@@ -10,6 +10,7 @@ If endpoints are changed in development branch, also make a commit into deployme
 Main branch should not contain any endpoints except dev server.
 
 Dev Server: http://192.168.61.26:5xxx
+Dev Server: http://192.168.61.26:5xxx
 Stage Server: http://18.138.20.165:6xxx
 
 --- End of Developer Note ---

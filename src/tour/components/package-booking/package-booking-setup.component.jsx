@@ -6,6 +6,7 @@ import { SupplierSettlement } from '../common/supplier-settlement/supplier-settl
 import { BookingFormBody } from './booking-form-body.component';
 import { BookingFormHead } from './booking-form-head.component';
 import { BookingPayment } from './booking-payment.component';
+import { BOOKED_PACKAGES_LIST } from '../../constants/constants';
 
 export const PackageBookingSetup = () => {
   const { state, key } = useLocation();
@@ -14,10 +15,10 @@ export const PackageBookingSetup = () => {
   const inquiryId = state?.inquiryId;
   const bookingId = state?.bookingId;
   const listPath = state?.path;
-  
+
   useEffect(() => {
     if (!inquiryId && !bookingId) {
-      navigate(-1);
+      navigate(BOOKED_PACKAGES_LIST);
     }
   }, [inquiryId, bookingId, navigate]);
   return (
@@ -36,12 +37,16 @@ const BookingForm = ({ inquiryId, bookingId, listPath }) => {
   const [selectedBooking, setSelectedBooking] = useState();
   const [selectedPackage, setSelectedPackage] = useState(); // value from api response, or from booking form input
 
-  const activeMenu = bookingId ? "Booked Package Update:" : "Package Booking";
-  const relatedParentPath = bookingId ? "/booked-booking-update" : null
+  const activeMenu = bookingId ? 'Booked Package Update:' : 'Package Booking';
+  const relatedParentPath = bookingId ? '/booked-booking-update' : null;
 
   return (
     <div>
-      <PageTitle motherMenu="Holiday Package" activeMenu={activeMenu} path={relatedParentPath} />
+      <PageTitle
+        motherMenu="Holiday Package"
+        activeMenu={activeMenu}
+        path={relatedParentPath}
+      />
 
       <BookingFormHead
         inquiryId={inquiryId}
@@ -77,7 +82,7 @@ const BookingForm = ({ inquiryId, bookingId, listPath }) => {
             <Tab
               title="Supplier Settlement"
               eventKey="settlement"
-              disabled={fetchedFormData?.paymentStatus !== "Full Payment"}
+              disabled={fetchedFormData?.paymentStatus !== 'Full Payment'}
               mountOnEnter>
               <SupplierSettlement
                 bookingId={bookingId}
@@ -93,7 +98,8 @@ const BookingForm = ({ inquiryId, bookingId, listPath }) => {
       ) : (
         <div className="card alert alert-warning" role="alert">
           <p className="m-0">
-            Provide <strong>Inquiry ID or Booking ID</strong> to create new booking or update existing one
+            Provide <strong>Inquiry ID or Booking ID</strong> to create new
+            booking or update existing one
           </p>
         </div>
       )}

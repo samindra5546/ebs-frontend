@@ -666,13 +666,6 @@ const VisaBookingSetupWithoutInquiry = () => {
                     placeholder="__"
                     isRequired
                   />
-                  <CustomAmountInput
-                    control={control}
-                    name="convinienceFeeBooking"
-                    placeholder="__"
-                    label="Convenience Fee  :"
-                    conditions={{ step: 'any' }}
-                  />
                   {isDeliveryModeCourier && (
                     <CustomAmountInput
                       control={control}
@@ -705,6 +698,13 @@ const VisaBookingSetupWithoutInquiry = () => {
                     name="discountInAmount"
                     placeholder="__"
                     label="Discount in Amount  :"
+                    conditions={{ step: 'any' }}
+                  />
+                  <CustomAmountInput
+                    control={control}
+                    name="convinienceFeeBooking"
+                    placeholder="__"
+                    label="Convenience Fee  :"
                     conditions={{ step: 'any' }}
                   />
                   <CustomAmountInput

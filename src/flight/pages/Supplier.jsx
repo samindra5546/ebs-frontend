@@ -236,6 +236,7 @@ const Supplier = () => {
 
     if (supplierId) {
       data.id = supplierId;
+
       supplierUpdateMutate(
         watch('supplierType') === aggreator
           ? {
