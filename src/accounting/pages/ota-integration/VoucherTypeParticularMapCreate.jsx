@@ -311,7 +311,7 @@ const VoucherTypeParticularMapCreate = () => {
     `${API.GET_PROFIT_CENTERS}`
   );
   const { data: { data: sbuOptions } = {} } = useGET(
-    `${API.GET_BUSINESS_CENTERS}`
+    `${API.GetDropdownForBusinessCenters}`
   );
   const { data: { data: departmentOptions } = {} } = useGET(
     `${API.GET_DEPARTMENTS}`
