@@ -62,7 +62,7 @@ export const CreateorUpdateWeekend = ({
   const { mutate } = usePost(apiEndpoint, onSuccess);
 
   //update weekend
-  const weekendapiEndpoint = API.getupdateWeekend;
+  const weekendapiEndpoint = API.UpdateWeekend;
   const { mutate: wekkendUpdate, isLoading: Isloading } = usePut(
     weekendapiEndpoint,
     onSuccess

@@ -191,7 +191,7 @@ const FiscalYearSetup = () => {
       label: 'Fiscal Year Name',
       name: 'Name',
       type: 'dropdown',
-      asyncOptionsUrl: API.fiscaldropdownyear,
+      asyncOptionsUrl: API.FiscalYearDropdown,
       dataLabel: 'name',
       dataValue: 'name',
       placeholder: 'Financial Year Name'

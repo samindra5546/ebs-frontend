@@ -74,7 +74,7 @@ const searchFields = [
     label: 'Branch',
     name: 'branchId',
     type: 'dropdown',
-    asyncOptionsUrl: API.Branchdropdownyear + '?isActive=true ',
+    asyncOptionsUrl: API.BranchByCompany + '?isActive=true ',
     dataLabel: 'name',
     dataValue: 'id',
     placeholder: 'Select Branch'

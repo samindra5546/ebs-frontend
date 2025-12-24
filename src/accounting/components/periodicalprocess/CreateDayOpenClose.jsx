@@ -145,7 +145,7 @@ const CreateDayOpenClose = ({ refetch }) => {
                         fnCustomLabel={fnCustomLabel}
                         control={control}
                         asyncOptionsUrl={
-                          API.Branchdropdownyear + '?isActive=true'
+                          API.BranchByCompany + '?isActive=true'
                         }
                         dataLabel="name"
                         dataValue="id"
