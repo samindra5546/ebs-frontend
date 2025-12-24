@@ -86,7 +86,7 @@ export const CreateHoliday = ({ closeBtn, refetch }) => {
 
   // For Branch DropDown and Multi Select API
   const { data: branchData } = useGET(
-    API.Branchdropdownyear + '?isActive=true&includeHeadOffice=true'
+    API.BranchByCompany + '?isActive=true&includeHeadOffice=true'
   );
 
   let optionBranch = branchData?.data?.map((item) => ({
@@ -96,7 +96,7 @@ export const CreateHoliday = ({ closeBtn, refetch }) => {
 
   // Get fetch dropdown for Financial Year.....
   const { data: fiscalData, isLoading: fiscalLoading } = useGET(
-    API.fiscaldropdownyear + '?isActive=true'
+    API.FiscalYearDropdown + '?isActive=true'
   );
 
   // For handle Add Row...

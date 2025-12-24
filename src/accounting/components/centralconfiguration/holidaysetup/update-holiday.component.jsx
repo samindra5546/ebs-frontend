@@ -28,7 +28,7 @@ export const UpdateHoliday = ({ items, refetch, closebtn }) => {
 
   // Get fetch dropdown for Financial Year.....
   const { data: fiscaldata, isLoading: fiscalLoading } = useGET(
-    API.fiscaldropdownyear
+    API.FiscalYearDropdown
   );
 
   // For Financial Dropdown .....

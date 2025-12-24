@@ -29,7 +29,7 @@ const searchFields = [
     label: 'Fiscal Year Name',
     name: 'FinancialYearId',
     type: 'dropdown',
-    asyncOptionsUrl: API.fiscaldropdownyear,
+    asyncOptionsUrl: API.FiscalYearDropdown,
     dataLabel: 'name',
     dataValue: 'id',
     placeholder: 'Enter Financial Year Name'
@@ -64,7 +64,7 @@ const Weekend = () => {
   };
 
   const { data, isLoading, isError, error, refetch } = useGET(
-    API.fiscaldropdownyear + '?isActive=true',
+    API.FiscalYearDropdown + '?isActive=true',
     null,
     addBtn
   );
