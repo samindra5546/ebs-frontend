@@ -34,7 +34,7 @@ const searchFields = [
     label: 'Branch Name',
     name: 'BranchId',
     type: 'dropdown',
-    asyncOptionsUrl: API.Branchdropdownyear,
+    asyncOptionsUrl: API.BranchByCompany,
     dataLabel: 'name',
     dataValue: 'id',
     placeholder: 'Enter Branch Name'
@@ -83,7 +83,7 @@ const PolicySetup = () => {
   const isSearching = useIsSearching(searchValues);
 
   const { data, isLoading, isError, error, refetch } = useGET(
-    API.getallbarnchwisePolicy +
+    API.GetAllBranchWisePolicy +
       `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
     hasViewPermission
@@ -110,7 +110,7 @@ const PolicySetup = () => {
     refetch();
   };
 
-  const updatePolicy = API.getupdatePolicy;
+  const updatePolicy = API.UpdatePolicy;
   const { mutate: PolicyUpdate } = usePut(updatePolicy, onSuccess);
 
   const handleDelete = (item) => {

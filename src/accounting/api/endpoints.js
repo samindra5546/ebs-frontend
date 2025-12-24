@@ -10,7 +10,7 @@ export const API = {
   AddFiscalYear: `${ApiPrefix}/FinancialYear/Add`, // post
   UpdateFiscalYear: `${ApiPrefix}/FinancialYear/Update`, // update
   GetSingleFiscalYear: `${ApiPrefix}/FinancialYear/Get/`, // get single
-  fiscaldropdownyear: `${ApiPrefix}/FinancialYear/DropdownForFinancialYears`,
+  FiscalYearDropdown: `${ApiPrefix}/FinancialYear/DropdownForFinancialYears`,
   DeleteFiscalYear: `${ApiPrefix}/FinancialYear/Delete`, // delete
   IsActive: `${ApiPrefix}/FinancialYear/CanActiveFinancialYear`,
   GlCode: `${ApiPrefix}/ChartofAccount/GetByGLCode`,
@@ -21,7 +21,7 @@ export const API = {
   //weekend api
   AddWeekend: `${ApiPrefix}/WeekEnd/Add`, //add
   getallWeekend: `${ApiPrefix}/WeekEnd/GetAll?`, //getall
-  getupdateWeekend: `${ApiPrefix}/WeekEnd/Update`, //update
+  UpdateWeekend: `${ApiPrefix}/WeekEnd/Update`, //update
   getupDeleteWeekend: `${ApiPrefix}/WeekEnd/Delete`, //delete
   getByIdeWeekend: `${ApiPrefix}/WeekEnd/Get`, //Get By Id
 
@@ -42,7 +42,6 @@ export const API = {
   GetDropdownForCFSParentDetails: `${ApiPrefix}/CFSParentDetails/GetDropdownForCFSParentDetails`,
   GetActualSubGLCode: `${ApiPrefix}/ChartofAccount/GetActualSubGLCode/`,
   AddChartOfAccount: `${ApiPrefix}/ChartofAccount/Add`,
-  // GetAllChartofAccount: `${ApiPrefix}/ChartofAccount/GetAll`, // get
   DeleteChartOfAccount: `${ApiPrefix}/ChartofAccount/Delete`,
   GetChartOfAccountById: `${ApiPrefix}/ChartofAccount/Get`, // get
   UpdateChartOfAccount: `${ApiPrefix}/ChartofAccount/Update`,
@@ -64,15 +63,13 @@ export const API = {
   //Currency setup Api
   AddCurrency: `${ApiPrefix}/CurrencyInformation/Add`,
   getallCurrency: `${ApiPrefix}/CurrencyInformation/GetAll?`,
-  getupdateCurrency: `${ApiPrefix}/CurrencyInformation/Update`, //update
+  UpdateCurrency: `${ApiPrefix}/CurrencyInformation/Update`, //update
   getDeleteCurrency: `${ApiPrefix}/CurrencyInformation/Delete`, //delete
-  basecurrency: `${ApiPrefix}/CurrencyInformation/CanCovertToBaseCurrency`,
 
   //Currency Rate Api
   AddCurrencyRate: `${ApiPrefix}/CurrencyRateRateInformation/Add`,
   currencydropdownyear: `${ApiPrefix}/CurrencyInformation/GetDropdownForCurrency`, // get  dropdown
   getallCurrencyRate: `${ApiPrefix}/CurrencyRateRateInformation/GetAll?`, //get all
-  // getupdateCurrencyRate: `${ApiPrefix}/CurrencyRateRateInformation/Update`, //update
 
   //GL setup API
   GetBranchesByCompanyId: `${ApiPrefix}/Branch/DropdownForBranchesByCompanyId`,
@@ -84,11 +81,11 @@ export const API = {
 
   //policy add api
   AddPolicy: `${ApiPrefix}/PolicyRule/Add`,
-  getallbarnchwisePolicy: `${ApiPrefix}/PolicyRule/GetAll?`,
+  GetAllBranchWisePolicy: `${ApiPrefix}/PolicyRule/GetAll?`,
   getPolicyId: `${ApiPrefix}/PolicyRule/Get`, //update
   getDeletePolicy: `${ApiPrefix}/PolicyRule/Delete`, //delete
-  Branchdropdownyear: `${ApiPrefix}/Branch/DropdownForBranchesByCompanyId`, // get
-  getupdatePolicy: `${ApiPrefix}/PolicyRule/Update`, //update
+  BranchByCompany: `${ApiPrefix}/Branch/DropdownForBranchesByCompanyId`, // get
+  UpdatePolicy: `${ApiPrefix}/PolicyRule/Update`, //update
   policyDropdown: `${ApiPrefix}/PolicyRule/DropdownForPolicyRule`,
 
   //chart of accounting tree list
@@ -177,8 +174,6 @@ export const API = {
   frc_dropdown_for_captions__api: `${ApiPrefix}/FinancialReportCaption/DropdownForCaptions`,
   GetInitialDataByParentId: `${ApiPrefix}/FinancialReportCaption/GetInitialDataByParentId`,
 
-  //-- end -> report configuration -- //
-
   //-------------------------------- Report --------------------------------
 
   //report builder
@@ -239,7 +234,7 @@ export const API = {
   DELETE_TNX_REV_ENTRY: `${ApiPrefix}/Transaction/DeleteTransactionReverseEntry`,
 
   //-------------------------------- ota integration --------------------------------
-  GET_ALL_MAPPING_API: `${ApiPrefix}/Mapping/GetAll?`, // get api for [common, supplier, chart-of-parent-account]
+  GET_ALL_MAPPING_API: `${ApiPrefix}/Mapping/GetAll?`,
   ADD_VOUCHER_PARTICULAR_GL_MAP_API: `${ApiPrefix}/Mapping/AddMap`,
   ADD_PARTICULAR_GL_CREATE_AND_MAP_API: `${ApiPrefix}/Mapping/Add`,
   DEL_VOUCHER_PARTICULAR_GL_MAP_API: `${ApiPrefix}/Mapping/Delete`,
@@ -345,7 +340,7 @@ export const API = {
   DEL_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Delete`,
 
   GET_PROFIT_CENTERS: `${ApiPrefix}/ProfitCenter/GetDropdownForProfitCenters`,
-  GET_BUSINESS_CENTERS: `${ApiPrefix}/BusinessCenter/GetDropdownForBusinesCenters`,
+  GET_BUSINESS_CENTERS: `${ApiPrefix}/BusinessCenter/GetDropdownForBusinessCenters`,
   GET_DEPARTMENTS: `${ApiPrefix}/DepartmentSetup/GetDropdownForDepartmentSetup`,
   GET_FINANCIAL_CENTERS: `${ApiPrefix}/FinancialCenter/GetDropdownForFinancialSetups`,
 
@@ -407,9 +402,6 @@ export const API = {
   DEL_CONSUMER_USER: `${ApiPrefix}/ApiConsumerWithUserMap/Delete`,
   UPDATE_CONSUMER_USER: `${ApiPrefix}/ApiConsumerWithUserMap/Update`,
 
-  //Get Subsidiary Digit Sum
-  SUBSIDIARY_DIGIT_SUM: `${ApiPrefix}/ChartofAccount/GetSubsidiryDigitSuggation`,
-
   //-------------------------------- Account Receivable --------------------------------
   GET_LIST_CUSTOMER: `${ApiPrefix}/Customer/GetAll`,
   ADD_CUSTOMER: `${ApiPrefix}/Customer/Add`,
@@ -458,7 +450,7 @@ export const API = {
   //-------------------------------- Generic Entry --------------------------------
   TAB_DD: `${ApiPrefix}/GenericEntity/GetDropdownForEntities`,
   GET_TAB: `${ApiPrefix}/GenericEntity/GetAll`,
-  GET_FUNC: `${ApiPrefix}/GenericEntity/GetFunctionDefinations`,
+  GET_FUNC: `${ApiPrefix}/GenericEntity/GetFunctionDefinitions`,
   DELETE_TAB: `${ApiPrefix}/GenericEntity/Delete`,
   INSERT_INTO_TAB: `${ApiPrefix}/GenericEntity/Add`,
   UPDATE_TAB: `${ApiPrefix}/GenericEntity/Update`,
@@ -502,7 +494,6 @@ export const API = {
   OPERATION_WISE_VOUCHER_TYPE: `${ApiPrefix}/OperationVoucherTypeMap/OperationWiseVoucherType`,
   OPERATION_VOUCHER_TYPE_MAP_ADD: `${ApiPrefix}/OperationVoucherTypeMap/Add`,
 
-
   // Budget Management
   GET_ALL_BUDGET_HEAD: `${ApiPrefix}/BudgetHead/GetAll`,
   GET_ALL_BUDGET_GL_MAPPINGS: `${ApiPrefix}/BudgetGLMapping/GetAllBudgetGlMaps`,
@@ -519,17 +510,13 @@ export const API = {
   ADD_BUDGET_WISE_AMOUNT: `${ApiPrefix}/BudgetHeadWiseAmount/Add`,
   FETCH_BUDGET_AMT: `${ApiPrefix}/BudgetHeadWiseAmount/GetTotalBudgetAmount`,
 
-
-
   /// financial year dropdown
   DROPDOWN_FOR_FINANCIAL_YEAR: `${ApiPrefix}/FinancialYear/DropdownForFinancialYears`,
   DROPDOWN_FOR_BUDGET_HEAD: `${ApiPrefix}/BudgetHead/DropdownForBudgetHead`,
 
-
   // budget report
   GET_BUDGET_ALLOCATION_REPORT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetAllocationReport`,
   GET_BUDGET_VARIANCE_REPORT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetVarianceDetailsReport`,
-
   OPERATION_VOUCHER_TYPE_MAP_ADD: `${ApiPrefix}/OperationVoucherTypeMap/Add`
 };
 
