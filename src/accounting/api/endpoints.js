@@ -340,7 +340,6 @@ export const API = {
   DEL_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Delete`,
 
   GET_PROFIT_CENTERS: `${ApiPrefix}/ProfitCenter/GetDropdownForProfitCenters`,
-  GET_BUSINESS_CENTERS: `${ApiPrefix}/BusinessCenter/GetDropdownForBusinessCenters`,
   GET_DEPARTMENTS: `${ApiPrefix}/DepartmentSetup/GetDropdownForDepartmentSetup`,
   GET_FINANCIAL_CENTERS: `${ApiPrefix}/FinancialCenter/GetDropdownForFinancialSetups`,
 
@@ -474,7 +473,7 @@ export const API = {
   AddBusinessCenter: `${ApiPrefix}/BusinessCenter/Add`,
   UpdateBusinessCenter: `${ApiPrefix}/BusinessCenter/Update`,
   DeleteBusinessCenter: `${ApiPrefix}/BusinessCenter/Delete`,
-  GetDropdownForBusinessCenters: `${ApiPrefix}/BusinessCenter/GetDropdownForBusinesCenters`,
+  GetDropdownForBusinessCenters: `${ApiPrefix}/BusinessCenter/GetDropdownForBusinessCenters`,
 
   //-------------------------------- Department --------------------------------
   getallDepartment: `${ApiPrefix}/DepartmentSetup/GetAll`,
