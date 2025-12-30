@@ -31,6 +31,7 @@
     "@tanem/react-nprogress": "^5.0.39",
     "@tanstack/react-query": "^4.29.7",
     "@tanstack/react-table": "^8.10.7",
+    "@tanstack/react-virtual": "^3.13.13",
     "@vitejs/plugin-react": "^4.0.0",
     "apexcharts": "^3.40.0",
     "axios": "^1.4.0",
