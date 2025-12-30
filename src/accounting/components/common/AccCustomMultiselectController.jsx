@@ -11,7 +11,9 @@ export const AccCustomMultiselectController = ({
   name,
   control,
   onChangeCustom,
-  asyncUrl = null
+  asyncUrl = null,
+  preselectedIds = [4601, 3201],
+  isAllPreselected = false
 }) => {
   const { data: { data: options } = {}, isLoading } = useGET(
     asyncUrl,
@@ -87,6 +89,24 @@ export const AccCustomMultiselectController = ({
       debouncedSearch.cancel();
     };
   }, [debouncedSearch]);
+
+  // ------------ pre-selection ------------
+  const didInit = useRef(false);
+
+  useEffect(() => {
+    if (didInit.current) return;
+    if (!options?.length || !preselectedIds?.length) return;
+
+    const preselectedItems = isAllPreselected
+      ? [...options]
+      : options.filter((opt) => preselectedIds.includes(opt.id));
+
+    setSelectedItems(preselectedItems);
+    onChangeCustom?.(preselectedItems);
+
+    didInit.current = true;
+  }, [options]);
+  // ------------ pre-selection ------------
 
   return (
     <Controller
