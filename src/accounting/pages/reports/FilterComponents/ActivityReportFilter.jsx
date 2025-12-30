@@ -315,6 +315,15 @@ const ActivityReportFilter = ({
                         // onChangeCustom: (data) =>
                         //   handleSearchableMultiselectDropdown(data, field)
                       })}
+                      {...(field?.type ===
+                        'accCustomSearchableMultiselectDropdown' && {
+                        options:
+                          field?.options?.length > 0 ? field?.options : [],
+                        onChangeCustom: (data) => {
+                          console.log(data);
+                        },
+                        asyncUrl: `${API.CUSTOMER_DD}` //`${API.SP_CODE_DD}?reconGlFor=2`
+                      })}
                     />
                   </Col>
                 ))}
