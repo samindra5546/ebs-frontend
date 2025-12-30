@@ -109,10 +109,10 @@ export const AccCustomMultiselectController = ({
   // ------------ pre-selection ------------
 
   return (
-    <Controller
-      name={name}
-      control={control}
-      render={({ field }) => (
+    // <Controller
+    //   name={name}
+    //   control={control}
+    //   render={({ field }) => (
         <div style={{ position: 'relative' }} ref={optionsRef}>
           <div
             className="form-control p-0 ps-2 pe-3 d-flex justify-content-between align-items-center"
@@ -303,8 +303,8 @@ export const AccCustomMultiselectController = ({
             </div>
           )}
         </div>
-      )}
-    />
+    //   )}
+    // />
   );
 };
 
