@@ -178,35 +178,35 @@ export const AccCustomMultiselectController = ({
                     position: 'relative'
                   }}>
                   {/* ------------ select all ------------ */}
-                  <div
+                  <label
+                    htmlFor="selectAll"
                     style={{
-                      // border: '1px solid red',
                       background:
                         filteredOptions?.length === selectedItems?.length
                           ? '#e9ecef'
                           : 'transparent',
-                      height: '35px'
+                      height: '35px',
+                      cursor: 'pointer'
                     }}
                     className="d-flex gap-2 align-items-center mb-1">
                     <input
                       type="checkbox"
+                      id="selectAll"
                       checked={
                         filteredOptions?.length === selectedItems?.length
                       }
                       readOnly
-                      style={{
-                        marginLeft: '10px'
-                      }}
                       className="form-check-input"
-                      id="selectAll"
+                      style={{ marginLeft: '10px' }}
                       onChange={handleSelectAll}
                     />
-                    <div htmlFor="selectAll" className="mt-1">
+
+                    <span className="mt-1">
                       {inputValue?.length > 0
-                        ? `Select All (Filtered)`
-                        : `Select All`}
-                    </div>
-                  </div>
+                        ? 'Select All (Filtered)'
+                        : 'Select All'}
+                    </span>
+                  </label>
 
                   {/* ------------ virtualized options ------------ */}
                   <div
