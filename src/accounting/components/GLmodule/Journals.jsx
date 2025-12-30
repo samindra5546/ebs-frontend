@@ -443,9 +443,9 @@ const Journals = ({
         const updatedRow = { ...row, chartofAccountId: null };
 
         const fieldMap = {
-          Vendor: 'supplierId',
-          Customer: 'customerId',
-          Bank: 'bankAccountId'
+          [reconGlTypes.Vendor]: 'supplierId',
+          [reconGlTypes.Customer]: 'customerId',
+          [reconGlTypes.Bank]: 'bankAccountId'
         };
 
         const targetField = fieldMap[row.reconGlFor];
@@ -660,11 +660,15 @@ const Journals = ({
                 ? details.chartofAccountId
                 : null,
               customerId:
-                details.reconGlFor === 'Customer' ? details.scbId : null,
+                details.reconGlFor === reconGlTypes.Customer
+                  ? details.scbId
+                  : null,
               supplierId:
-                details.reconGlFor === 'Vendor' ? details.scbId : null,
+                details.reconGlFor === reconGlTypes.Vendor
+                  ? details.scbId
+                  : null,
               bankAccountId:
-                details.reconGlFor === 'Bank' ? details.scbId : null,
+                details.reconGlFor === reconGlTypes.Bank ? details.scbId : null,
               // reconGlId: null,
               reconGlId:
                 details?.reconGlId &&
@@ -1119,11 +1123,11 @@ const Journals = ({
       setValue(`${index}.isReconGL`, true, { shouldDirty: true });
       setValue(`${index}.reconGlFor`, obj?.reconGLFor, { shouldDirty: true });
       let url = null;
-      if (obj.reconGLType === reconGlTypes.Vendor) {
+      if (obj.reconGLFor === reconGlTypes.Vendor) {
         url = `${API.SUPPLIER_DD}?reconGlId=${obj.id}&hasReconGL=true&active=true`;
-      } else if (obj.reconGLType === reconGlTypes.Customer) {
+      } else if (obj.reconGLFor === reconGlTypes.Customer) {
         url = `${API.CUSTOMER_DD}?reconGlId=${obj.id}&hasReconGL=true&active=true`;
-      } else if (obj.reconGLType === reconGlTypes.Bank) {
+      } else if (obj.reconGLFor === reconGlTypes.Bank) {
         url = `${API.DROPDOWN_ACCOUNT}?reconGlId=${obj.id}`;
       }
       setReqUrl(url);
