@@ -20,6 +20,7 @@ import AccReactSelectInputController, {
 } from './FormController/AccReactSelectInputController';
 import Loading from './Loading';
 import { MultiSelect } from 'react-multi-select-component';
+import { AccCustomMultiselectController } from './AccCustomMultiselectController';
 import './__input_field_adjust.css';
 
 function CommonInputFields({
@@ -174,6 +175,10 @@ function CommonInputFields({
     searchableMultiselectDropdown: (
       <CustomMultiSelect control={control} name={name} {...rest} />
     ),
+     accCustomSearchableMultiselectDropdown: (
+      <AccCustomMultiselectController control={control} name={name} {...rest} />
+    ),
+
 
     radioGroup: <CustomRadioGroup name={name} control={control} {...rest} />,
     checkboxGroup: <CheckBoxGroup name={name} control={control} {...rest} />,

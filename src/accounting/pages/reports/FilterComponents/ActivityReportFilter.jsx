@@ -97,6 +97,7 @@ const ActivityReportFilter = ({
             ]
           : [
               {
+                // type: 'accCustomSearchableMultiselectDropdown',
                 type: 'searchableMultiselectDropdown',
                 name: 'accountIds',
                 label: 'Customers',

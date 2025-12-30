@@ -24,7 +24,10 @@ import CommonInputFields, { Label } from '../common/CommonInputFields';
 import CommonModal from '../common/CommonModal';
 import SearchModal from '../common/SearchModal';
 import PreviewInvoiceAttachments from '../invoice/PreviewInvoiceAttachments';
-import { checkForConfirmation, parseToIntOrNull } from '../../utils/other-text';
+import {
+  checkForConfirmation,
+  toPositiveIntOrNull
+} from '../../utils/other-text';
 import useLoadingSwal from '../../utils/useLoadingSwal';
 import useLoadingToast from '../../utils/useLoadingToast';
 import { singleVoucherValidation } from './Helpers365/SingleVoucherValidation';
@@ -646,9 +649,9 @@ const Journals = ({
         // clearingDate: formatDate(data?.valueDate),
         genParticular: data?.genParticular,
         purchaseOrderNumber: data?.purchaseOrderNumber,
-        voucherCategoryId: parseInt(data?.voucherCategoryId),
+        voucherCategoryId: toPositiveIntOrNull(data?.voucherCategoryId),
         currencyInformationId: 1,
-        periodId: parseInt(data?.periodId) || null,
+        periodId: toPositiveIntOrNull(data?.periodId),
         requisitionNo: data?.requisitionId ? data?.requisitionId : null,
         paymentMode: data?.paymentMode || null,
         referenceCode: data?.referenceCode || null,
@@ -657,25 +660,22 @@ const Journals = ({
             return {
               serialNo: details?.serialNo,
               chartofAccountId: !details.isReconGL
-                ? details.chartofAccountId
+                ? toPositiveIntOrNull(details.chartofAccountId)
                 : null,
               customerId:
                 details.reconGlFor === reconGlTypes.Customer
-                  ? details.scbId
+                  ? toPositiveIntOrNull(details.scbId)
                   : null,
               supplierId:
                 details.reconGlFor === reconGlTypes.Vendor
-                  ? details.scbId
+                  ? toPositiveIntOrNull(details.scbId)
                   : null,
               bankAccountId:
-                details.reconGlFor === reconGlTypes.Bank ? details.scbId : null,
-              // reconGlId: null,
-              reconGlId:
-                details?.reconGlId &&
-                !isNaN(parseInt(details?.reconGlId)) &&
-                parseInt(details?.reconGlId) >= 1
-                  ? parseInt(details?.reconGlId)
+                details.reconGlFor === reconGlTypes.Bank
+                  ? toPositiveIntOrNull(details.scbId)
                   : null,
+              // reconGlId: null,
+              reconGlId: toPositiveIntOrNull(details?.reconGlId),
               // cpc: details?.cpc,
               drCrAmount: checkCrDrAmount({
                 drAmount: details?.drAmount,
@@ -684,12 +684,13 @@ const Journals = ({
               accountParticular: details?.accParticular,
               conversionRate: 0,
               businessCenterId:
-                parseToIntOrNull(details.businessCenterId) || null,
+                toPositiveIntOrNull(details.businessCenterId) || null,
               departmentSetupId:
-                parseToIntOrNull(details?.departmentSetupId) || null,
+                toPositiveIntOrNull(details?.departmentSetupId) || null,
               financialCenterId:
-                parseToIntOrNull(details?.financialCenterId) || null,
-              profitCenterId: parseToIntOrNull(details?.profitCenterId) || null
+                toPositiveIntOrNull(details?.financialCenterId) || null,
+              profitCenterId:
+                toPositiveIntOrNull(details?.profitCenterId) || null
             };
           }
         ),
