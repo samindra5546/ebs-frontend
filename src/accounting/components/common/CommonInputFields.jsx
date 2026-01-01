@@ -1,4 +1,11 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  forwardRef,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import { Controller } from 'react-hook-form';
 import { FixedSizeList as List } from 'react-window';
 import get from 'lodash/get';
@@ -23,183 +30,192 @@ import { MultiSelect } from 'react-multi-select-component';
 import { AccCustomMultiselectController } from './AccCustomMultiselectController';
 import './__input_field_adjust.css';
 
-function CommonInputFields({
-  label,
-  type,
-  name,
-  helpingText,
-  errors,
-  placeholder = '',
-  required,
-  control,
-  noBottomMargin,
-  floatingLabel,
-  nestedData,
-  isWiderLabel = false,
-  ...rest
-}) {
-  const _components = {
-    text: (
-      <CustomInput
-        name={name}
-        control={control}
-        placeholder={placeholder}
-        style={{
-          minHeight: '2.7rem'
-          // fontSize: '0.85rem'
-        }}
-        {...rest}
-      />
-    ),
-    number: (
-      <CustomInput
-        name={name}
-        control={control}
-        type={'number'}
-        placeholder={placeholder}
-        {...rest}
-        style={{
-          textAlign: 'right'
-        }}
-      />
-    ),
-    labelText: (
-      <CustomLabelText
-        name={name}
-        control={control}
-        placeholder={placeholder}
-        {...rest}
-      />
-    ),
-    textarea: (
-      <CustomInput
-        as={'textarea'}
-        name={name}
-        control={control}
-        placeholder={placeholder}
-        {...rest}
-      />
-    ),
-    htmlTextarea: (
-      <CustomTextarea
-        name={name}
-        control={control}
-        placeholder={placeholder}
-        {...rest}
-      />
-    ),
-    status: (
-      <CustomStatusCheckbox
-        type={'checkbox'}
-        name={name}
-        control={control}
-        placeholder={placeholder}
-        {...rest}
-      />
-    ),
-    checkbox: (
-      <CustomCheckbox
-        type={'checkbox'}
-        name={name}
-        control={control}
-        placeholder={placeholder}
-        {...rest}
-      />
-    ),
-    date: (
-      <CustomDate
-        name={name}
-        control={control}
-        placeholder={placeholder}
-        {...rest}
-      />
-    ),
-    datePicker: (
-      <CustomDatePicker
-        showError={false}
-        name={name}
-        control={control}
-        {...rest}
-      />
-    ),
-    dropdown: (
-      <CustomDropdown
-        name={name}
-        control={control}
-        placeholder={placeholder}
-        {...rest}
-      />
-    ),
-    // autocomplete2: (
-    //   <AutoCompleteCustom
-    //     name={name}
-    //     control={control}
-    //     placeholder={placeholder}
-    //     {...rest}
-    //   />
-    // ),
-    autocomplete: (
-      <AutoComplete
-        name={name}
-        control={control}
-        placeholder={placeholder}
-        {...rest}
-      />
-    ),
-    booleanRadio: (
-      <CustomBooleanRadio
-        name={name}
-        control={control}
-        placeholder={placeholder}
-        {...rest}
-      />
-    ),
-    searchableDropdown: (
-      <AccReactSelectInputController
-        control={control}
-        name={name}
-        hideErrorMessage={true}
-        placeholder={placeholder}
-        {...rest}
-      />
-    ),
-    creatableSearchableDropdown: (
-      <AccCreatableSelectInputController
-        control={control}
-        name={name}
-        hideErrorMessage={true}
-        placeholder={placeholder}
-        {...rest}
-      />
-    ),
-    searchableMultiselectDropdown: (
-      <CustomMultiSelect control={control} name={name} {...rest} />
-    ),
-     accCustomSearchableMultiselectDropdown: (
-      <AccCustomMultiselectController control={control} name={name} {...rest} />
-    ),
+const CommonInputFields = forwardRef(
+  (
+    {
+      label,
+      type,
+      name,
+      helpingText,
+      errors,
+      placeholder = '',
+      required,
+      control,
+      noBottomMargin,
+      floatingLabel,
+      nestedData,
+      isWiderLabel = false,
+      ...rest
+    },
+    ref
+  ) => {
+    const _components = {
+      text: (
+        <CustomInput
+          name={name}
+          control={control}
+          placeholder={placeholder}
+          style={{
+            minHeight: '2.7rem'
+            // fontSize: '0.85rem'
+          }}
+          {...rest}
+        />
+      ),
+      number: (
+        <CustomInput
+          name={name}
+          control={control}
+          type={'number'}
+          placeholder={placeholder}
+          {...rest}
+          style={{
+            textAlign: 'right'
+          }}
+        />
+      ),
+      labelText: (
+        <CustomLabelText
+          name={name}
+          control={control}
+          placeholder={placeholder}
+          {...rest}
+        />
+      ),
+      textarea: (
+        <CustomInput
+          as={'textarea'}
+          name={name}
+          control={control}
+          placeholder={placeholder}
+          {...rest}
+        />
+      ),
+      htmlTextarea: (
+        <CustomTextarea
+          name={name}
+          control={control}
+          placeholder={placeholder}
+          {...rest}
+        />
+      ),
+      status: (
+        <CustomStatusCheckbox
+          type={'checkbox'}
+          name={name}
+          control={control}
+          placeholder={placeholder}
+          {...rest}
+        />
+      ),
+      checkbox: (
+        <CustomCheckbox
+          type={'checkbox'}
+          name={name}
+          control={control}
+          placeholder={placeholder}
+          {...rest}
+        />
+      ),
+      date: (
+        <CustomDate
+          name={name}
+          control={control}
+          placeholder={placeholder}
+          {...rest}
+        />
+      ),
+      datePicker: (
+        <CustomDatePicker
+          showError={false}
+          name={name}
+          control={control}
+          {...rest}
+        />
+      ),
+      dropdown: (
+        <CustomDropdown
+          name={name}
+          control={control}
+          placeholder={placeholder}
+          {...rest}
+        />
+      ),
+      // autocomplete2: (
+      //   <AutoCompleteCustom
+      //     name={name}
+      //     control={control}
+      //     placeholder={placeholder}
+      //     {...rest}
+      //   />
+      // ),
+      autocomplete: (
+        <AutoComplete
+          name={name}
+          control={control}
+          placeholder={placeholder}
+          {...rest}
+        />
+      ),
+      booleanRadio: (
+        <CustomBooleanRadio
+          name={name}
+          control={control}
+          placeholder={placeholder}
+          {...rest}
+        />
+      ),
+      searchableDropdown: (
+        <AccReactSelectInputController
+          control={control}
+          name={name}
+          hideErrorMessage={true}
+          placeholder={placeholder}
+          {...rest}
+        />
+      ),
+      creatableSearchableDropdown: (
+        <AccCreatableSelectInputController
+          control={control}
+          name={name}
+          hideErrorMessage={true}
+          placeholder={placeholder}
+          {...rest}
+        />
+      ),
+      searchableMultiselectDropdown: (
+        <CustomMultiSelect control={control} name={name} {...rest} />
+      ),
+      accCustomSearchableMultiselectDropdown: (
+        <AccCustomMultiselectController
+          control={control}
+          name={name}
+          ref={ref}
+          {...rest}
+        />
+      ),
 
-
-    radioGroup: <CustomRadioGroup name={name} control={control} {...rest} />,
-    checkboxGroup: <CheckBoxGroup name={name} control={control} {...rest} />,
-    color: <ColorPickerController name={name} control={control} {...rest} />
-  };
-  // return _components[type] || null
-  return _components[type] ? (
-    <CustomFieldLayout
-      isWiderLabel={isWiderLabel}
-      label={label}
-      required={required}
-      helpingText={helpingText}
-      errors={errors}
-      name={name}
-      nestedData={nestedData}
-      noBottomMargin={noBottomMargin}
-      floatingLabel={floatingLabel}>
-      {_components[type]}
-    </CustomFieldLayout>
-  ) : null;
-}
+      radioGroup: <CustomRadioGroup name={name} control={control} {...rest} />,
+      checkboxGroup: <CheckBoxGroup name={name} control={control} {...rest} />,
+      color: <ColorPickerController name={name} control={control} {...rest} />
+    };
+    // return _components[type] || null
+    return _components[type] ? (
+      <CustomFieldLayout
+        isWiderLabel={isWiderLabel}
+        label={label}
+        required={required}
+        helpingText={helpingText}
+        errors={errors}
+        name={name}
+        nestedData={nestedData}
+        noBottomMargin={noBottomMargin}
+        floatingLabel={floatingLabel}>
+        {_components[type]}
+      </CustomFieldLayout>
+    ) : null;
+  }
+);
 
 export const CustomInput = ({
   name,
@@ -1207,5 +1223,6 @@ export const Label = ({ label, required, className, style }) =>
   ) : (
     <></>
   );
+
 export default CommonInputFields;
 
