@@ -55,5 +55,10 @@ export const parseToIntOrNull = (value) => {
   return value && !isNaN(parseInt(value)) ? parseInt(value, 10) : null;
 };
 
+export const toPositiveIntOrNull = (value) => {
+  const num = Number(value);
+  return Number.isInteger(num) && num > 0 ? num : null;
+};
+
 export default amountFormatter;
 

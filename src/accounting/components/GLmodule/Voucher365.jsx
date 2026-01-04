@@ -265,7 +265,7 @@ function Voucher365({
   };
 
   const handleCOA_detail = async (selectedItem, field) => {
-    const reconGLType = selectedItem?.reconGLType;
+    const reconGLType = selectedItem?.reconGLFor;
     const formIndex = `${field?.name?.split('accNumber')[0]}`;
     const isOffsetAcc = field?.name?.includes('offset_');
     const coaId = Number(selectedItem?.id) || null;
@@ -294,7 +294,7 @@ function Voucher365({
   };
 
   const handleCOAfromSearchModal = async (selectedItem, field) => {
-    const reconGLType = reconGlTypes[selectedItem?.reconGLFor];
+    const reconGLType = selectedItem?.reconGLFor;
     const formIndex = `${field?.name?.split('accNumber')[0]}`;
     const isOffsetAcc = field?.name?.includes('offset_');
     const coaId = Number(selectedItem?.id) || null;

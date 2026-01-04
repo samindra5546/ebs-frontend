@@ -1,0 +1,337 @@
+import React, {
+  useMemo,
+  useState,
+  useRef,
+  useEffect,
+  forwardRef,
+  useImperativeHandle
+} from 'react';
+// import { Controller } from 'react-hook-form';
+import useGET from '../../hooks/use-get.hook';
+import { useVirtualizer } from '@tanstack/react-virtual';
+import { FaChevronDown, FaChevronUp } from 'react-icons/fa';
+import { AiOutlineClose } from 'react-icons/ai';
+import useClickOutside from '../../hooks/useClickOutside';
+import { debounce } from 'lodash';
+
+export const AccCustomMultiselectController = forwardRef(
+  (
+    {
+      // name,
+      // control,
+      onChangeCustom,
+      asyncUrl = null,
+      preselectedIds = [],
+      isAllPreselected = false,
+      propOptions = [],
+      dataLabel = 'name',
+      dataValue = 'id'
+    },
+    ref
+  ) => {
+    const { data: { data: apiOptions } = {}, isLoading } = useGET(
+      asyncUrl,
+      null,
+      propOptions ? false : !!asyncUrl
+    );
+
+    const options = propOptions ? propOptions : apiOptions;
+
+    const optionsRef = useRef(null);
+    const parentRef = useRef(null);
+
+    const [selectedItems, setSelectedItems] = useState([]);
+    const [inputValue, setInputValue] = useState('');
+    const [searchQuery, setSearchQuery] = useState('');
+    const [isOpen, setIsOpen] = useState(false);
+
+    const filteredOptions = useMemo(() => {
+      if (!searchQuery) return options;
+      return options.filter((item) =>
+        item[dataLabel]?.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }, [options, searchQuery]);
+
+    const rowVirtualizer = useVirtualizer({
+      count: filteredOptions?.length ?? 0,
+      getScrollElement: () => parentRef.current,
+      estimateSize: () => 35,
+      overscan: 10
+    });
+
+    const toggleItem = (item) => {
+      let newSelected;
+      if (selectedItems.some((i) => i[dataValue] === item[dataValue])) {
+        newSelected = selectedItems.filter(
+          (i) => i[dataValue] !== item[dataValue]
+        );
+      } else {
+        newSelected = [...selectedItems, item];
+      }
+      setSelectedItems(newSelected);
+      onChangeCustom?.(newSelected);
+    };
+
+    const handleSelectAll = (e) => {
+      const isChecked = e.target.checked;
+
+      if (isChecked) {
+        const newSelectedItems = [...filteredOptions];
+        setSelectedItems(newSelectedItems);
+        onChangeCustom?.(newSelectedItems);
+      } else {
+        setSelectedItems([]);
+        onChangeCustom?.([]);
+      }
+    };
+
+    const displayLabel =
+      selectedItems.length === 0
+        ? ''
+        : selectedItems.length === options.length
+          ? 'All are selected'
+          : `${selectedItems.length} selected out of ${options.length}`;
+
+    useClickOutside(optionsRef, () => setIsOpen(false));
+
+    const debouncedSearch = useMemo(
+      () =>
+        debounce((value) => {
+          setSearchQuery(value);
+        }, 500),
+      []
+    );
+
+    useImperativeHandle(ref, () => ({
+      clearAll
+    }));
+
+    const clearAll = () => {
+      setSelectedItems([]);
+      setInputValue('');
+      setSearchQuery('');
+      setIsOpen(false);
+      onChangeCustom?.([]);
+    };
+
+    useEffect(() => {
+      return () => {
+        debouncedSearch.cancel();
+      };
+    }, [debouncedSearch]);
+
+    // ------------ pre-selection ------------
+    const didInit = useRef(false);
+
+    useEffect(() => {
+      if (didInit.current) return;
+      if (!options?.length) return;
+
+      const preselectedItems = isAllPreselected
+        ? [...options]
+        : options.filter((opt) => preselectedIds.includes(opt[dataValue]));
+
+      setSelectedItems(preselectedItems);
+      onChangeCustom?.(preselectedItems);
+
+      didInit.current = true;
+    }, [options]);
+    // ------------ pre-selection ------------
+
+    return (
+      // <Controller
+      //   name={name}
+      //   control={control}
+      //   render={({ field }) => (
+      <div style={{ position: 'relative' }} ref={optionsRef}>
+        <div
+          className="form-control p-0 ps-2 pe-3 d-flex justify-content-between align-items-center"
+          onClick={() => setIsOpen((prev) => !prev)}>
+          {selectedItems.length === 0 ? (
+            <span style={{ color: '#aaa', fontSize: '0.875rem' }}>
+              Select one or more
+            </span>
+          ) : (
+            displayLabel
+          )}
+
+          {isOpen ? (
+            <FaChevronUp color="#aaa" />
+          ) : (
+            <FaChevronDown color="#aaa" />
+          )}
+        </div>
+
+        {isOpen && (
+          <div
+            style={{
+              position: 'absolute',
+              top: '2.5rem',
+              left: 0,
+              width: '100%',
+              background: '#fff',
+              zIndex: 100
+            }}>
+            {/* ------------ search ------------ */}
+            <div
+              className="d-flex align-items-center justify-content-between ps-2 pe-3"
+              style={{
+                // width: '100%',
+                borderTopRightRadius: '0.6rem',
+                borderTopLeftRadius: '0.6rem',
+                borderTop: '1px solid rgb(213, 212, 212)',
+                borderLeft: '1px solid rgb(213, 212, 212)',
+                borderRight: '1px solid rgb(213, 212, 212)',
+                borderBottom: '1px solid var(--primary)',
+                // lineHeight: 2.4,
+                // paddingLeft: '6px',
+                background: '#f1f3f5',
+                marginTop: '5px'
+              }}>
+              <input
+                type="text"
+                placeholder="Search"
+                value={inputValue}
+                style={{
+                  lineHeight: 2.4,
+                  // paddingLeft: '6px',
+                  background: 'transparent',
+                  borderColor: 'transparent',
+                  width: '90%'
+                }}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setInputValue(value);
+                  debouncedSearch(value);
+                }}
+              />
+              <AiOutlineClose
+                color="#aaa"
+                style={{ cursor: 'pointer' }}
+                onClick={() => {
+                  setInputValue('');
+                  setSearchQuery('');
+                }}
+              />
+            </div>
+
+            {filteredOptions?.length > 0 ? (
+              <div
+                ref={parentRef}
+                style={{
+                  height: 200,
+                  overflow: 'auto',
+                  // border: '1px solid var(--primary)',
+                  border: '1px solid rgb(213, 212, 212)',
+                  borderBottomRightRadius: '0.6rem',
+                  borderBottomLeftRadius: '0.6rem',
+                  position: 'relative'
+                }}>
+                {/* ------------ select all ------------ */}
+                <label
+                  htmlFor="selectAll"
+                  style={{
+                    background:
+                      filteredOptions?.length === selectedItems?.length
+                        ? '#e9ecef'
+                        : 'transparent',
+                    height: '35px',
+                    cursor: 'pointer'
+                  }}
+                  className="d-flex gap-2 align-items-center mb-1">
+                  <input
+                    type="checkbox"
+                    id="selectAll"
+                    checked={filteredOptions?.length === selectedItems?.length}
+                    readOnly
+                    className="form-check-input"
+                    style={{ marginLeft: '10px' }}
+                    onChange={handleSelectAll}
+                  />
+
+                  <span className="mt-1">
+                    {inputValue?.length > 0
+                      ? 'Select All (Filtered)'
+                      : 'Select All'}
+                  </span>
+                </label>
+
+                {/* ------------ virtualized options ------------ */}
+                <div
+                  style={{
+                    height: rowVirtualizer.getTotalSize(),
+                    position: 'relative'
+                  }}>
+                  {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+                    const item = filteredOptions?.[virtualRow.index];
+                    if (!item) return null;
+
+                    const isChecked = selectedItems.some(
+                      (i) => i[dataValue] === item[dataValue]
+                    );
+
+                    return (
+                      <div
+                        key={virtualRow.key}
+                        style={{
+                          position: 'absolute',
+                          top: 0,
+                          left: 0,
+                          width: '100%',
+                          height: virtualRow.size - 5,
+                          transform: `translateY(${virtualRow.start}px)`,
+                          // padding: '10px 10px 6px 10px',
+                          cursor: 'pointer',
+                          background: isChecked ? '#e9ecef' : 'transparent'
+                        }}
+                        onClick={() => {
+                          // console.log(field.value);
+                          toggleItem(item);
+                          // field.onChange(selectedItems.map((i) => i.id));
+                        }}>
+                        <div
+                          // style={{ border: '1px solid red' }}
+                          className="d-flex gap-2 align-items-center mt-1">
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            readOnly
+                            style={{ marginLeft: '10px' }}
+                            className="form-check-input"
+                            id="selectVirtualizedItem"
+                          />
+                          <div htmlFor="selectVirtualizedItem" className="mt-1">
+                            {item[dataLabel] ?? ''}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <div
+                ref={parentRef}
+                className="d-flex align-items-center justify-content-center"
+                style={{
+                  height: 40,
+                  overflow: 'auto',
+                  // border: '1px solid var(--primary)',
+                  border: '1px solid rgb(213, 212, 212)',
+                  borderBottomRightRadius: '0.6rem',
+                  borderBottomLeftRadius: '0.6rem',
+                  position: 'relative',
+                  color: '#aaa'
+                }}>
+                No options
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+      //   )}
+      // />
+    );
+  }
+);
+

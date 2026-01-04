@@ -7,7 +7,6 @@ import CommonInputFields from '../../../components/common/CommonInputFields';
 import { Button, Col, Row } from 'react-bootstrap';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
-import { postingKeyTypes } from '../../../utils/constants';
 import { isEmptyObject } from '../../../utils/commonFunc';
 
 const ActivityReportFilter = ({
@@ -16,6 +15,8 @@ const ActivityReportFilter = ({
   isSupplier = true,
   TransactionTypeDropDown = []
 }) => {
+  const multiSelectClearAllRef = useRef(null);
+
   const [selectedGroup, setSelectedGroup] = useState(null);
 
   //--------------- only for Supplier ---------------
@@ -97,7 +98,8 @@ const ActivityReportFilter = ({
             ]
           : [
               {
-                type: 'searchableMultiselectDropdown',
+                type: 'accCustomSearchableMultiselectDropdown',
+                // type: 'searchableMultiselectDropdown',
                 name: 'accountIds',
                 label: 'Customers',
                 options: CustomersDropDown,
@@ -169,6 +171,14 @@ const ActivityReportFilter = ({
                 .default([]);
               // .required('This field is required');
               break;
+            case 'accCustomSearchableMultiselectDropdown':
+              schemaFields[field.name] = yup
+                .array()
+                .nullable()
+                .min(1, 'Select at least one option')
+                .default([]);
+              // .required('This field is required');
+              break;
             default:
               schemaFields[field.name] = yup.mixed();
           }
@@ -221,11 +231,13 @@ const ActivityReportFilter = ({
         commonAccountIds = SuppliersDropDown?.filter((item) =>
           filteringParams?.accountIds?.includes(item?.value)
         );
-      } else {
-        commonAccountIds = CustomersDropDown?.filter((item) =>
-          filteringParams?.accountIds?.includes(item?.value)
-        );
       }
+
+      // else {
+      //   commonAccountIds = CustomersDropDown?.filter((item) =>
+      //     filteringParams?.accountIds?.includes(item?.value)
+      //   );
+      // }
       setValue('accountIds', commonAccountIds);
       setValue('isIgnoreZero', filteringParams?.isIgnoreZero);
       setValue('fromDate', filteringParams?.fromDate);
@@ -243,6 +255,7 @@ const ActivityReportFilter = ({
 
   const handleFormReset = () => {
     reset({ ...initialValues });
+    multiSelectClearAllRef.current?.clearAll();
   };
 
   const submitForm = (data) => {
@@ -314,6 +327,34 @@ const ActivityReportFilter = ({
                         // : optionsDecider(field?.name),
                         // onChangeCustom: (data) =>
                         //   handleSearchableMultiselectDropdown(data, field)
+                      })}
+                      {...(field?.type ===
+                        'accCustomSearchableMultiselectDropdown' && {
+                        propOptions:
+                          field?.options?.length > 0 ? field?.options : [],
+                        ref: multiSelectClearAllRef,
+                        dataValue: 'value',
+                        dataLabel: 'label',
+                        onChangeCustom: (data) => {
+                          // console.log(data);
+                          setValue('accountIds', data);
+                        },
+                        asyncUrl: `${API.CUSTOMER_DD}`, //`${API.SP_CODE_DD}?reconGlFor=2`,
+
+                        ...(!isEmptyObject(filteringParams)
+                          ? {
+                              preselectedIds:
+                                CustomersDropDown?.filter((item) =>
+                                  filteringParams?.accountIds?.includes(
+                                    item?.value
+                                  )
+                                )?.map((item) => item?.value) || [],
+                              isAllPreselected: false
+                            }
+                          : {
+                              preselectedIds: [],
+                              isAllPreselected: true
+                            })
                       })}
                     />
                   </Col>
