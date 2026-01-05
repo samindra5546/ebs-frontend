@@ -1,0 +1,39 @@
+.ticket-action-container {
+  * {
+    font-size: 15px;
+  }
+
+  table {
+    &.table-fit {
+      thead th,
+      tbody td,
+      tfoot th,
+      tfoot td {
+        white-space: pre-wrap;
+      }
+    }
+  }
+}
+
+.ticket-details-container {
+  transition:
+    opacity 0.2s ease-in-out,
+    visibility 0.2s ease-in-out;
+  opacity: 0;
+  visibility: hidden;
+
+  &.visible {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+.ticket-manual-refund-container {
+  p {
+    margin-bottom: 5px;
+  }
+
+  #custom-loader {
+    height: 50vh !important;
+  }
+}

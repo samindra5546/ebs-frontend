@@ -1,0 +1,56 @@
+.modal-header {
+  padding: 1rem 1.875rem;
+
+  .close {
+    padding: 0.875rem 1.815rem;
+    margin: 0;
+    position: absolute;
+    right: 0;
+    float: none;
+    top: 0;
+    font-size: 1.875rem;
+    font-weight: 100;
+  }
+}
+.modal-body {
+  padding: 1.875rem;
+}
+.modal-footer {
+  padding: 1rem 1.875rem;
+}
+.modal-content {
+  border-radius: $radius;
+}
+.modal-backdrop {
+  z-index: 10 !important;
+}
+
+// Visa Inquiry List (Admin)
+.modal-data-class {
+  white-space: normal;
+  word-wrap: break-word;
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+}
+
+@media (min-width: 1400px) {
+  .modal-width-2xl > .modal-xl {
+    max-width: 1320px !important;
+  }
+  .modal-width-3xl > .modal-xl {
+    max-width: calc(100% - 10%) !important;
+  }
+}
+
+@media (min-width: 1600px) {
+  .modal-width-2xl > .modal-xl {
+    max-width: 1560px !important;
+  }
+  .modal-width-3xl > .modal-xl {
+    max-width: calc(100% - 10%) !important;
+  }
+}
+
+.custom-modal-width {
+  max-width: 1300px !important;
+}

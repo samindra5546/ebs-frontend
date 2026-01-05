@@ -1,0 +1,24 @@
+.customDatePickerWidth,
+.customDatePickerWidth > div.react-datepicker-wrapper,
+.customDatePickerWidth
+  > div
+  > div.react-datepicker__input-container
+  .customDatePickerWidth
+  > div
+  > div.react-datepicker__input-container
+  input {
+  width: 100%;
+}
+
+.date-picker-small-font.rs-custom-date-picker-date .rs-input-group input {
+  font-size: 0.85rem !important;
+  /* color: red !important; */
+}
+
+.react-selector-small-font .select__placeholder,
+.react-selector-small-font .select__single-value,
+.react-selector-small-font .select__input {
+  font-size: 0.85rem !important;
+  /* color: red !important; */
+}
+

@@ -1,0 +1,121 @@
+import React, { Fragment, useState } from 'react';
+import { Table } from 'react-bootstrap';
+
+import Swal from 'sweetalert2';
+import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
+import TableEmptyMessage from '../../../flight/components/SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../../flight/components/SharedLayouts/TableLoaderSkeleton';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import useAdminPanelDelete from '../../hooks/useAdminPanelDelete';
+
+const SMSTemplateTable = ({
+  data,
+  dataLoading,
+  page,
+  size,
+  refetch,
+  setId
+}) => {
+  const [smsTemplateId, setSMSTemplateId] = useState('');
+
+  // Delete mutation
+  const { mutate: deleteMutate, isLoading: deleteLoading } =
+    useAdminPanelDelete({
+      endpoint: '/api/SMSTemplate/Delete',
+      onSuccess: () => {
+        Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
+        refetch();
+      }
+    });
+
+  const deleteHandler = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setSMSTemplateId(id);
+          deleteMutate(id);
+        }
+      });
+    }
+  };
+
+  return (
+    <Fragment>
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: '3%' }}>
+              SL
+            </th>
+            <th scope="col">Notification Area</th>
+            <th scope="col">Receiver</th>
+            <th scope="col">Message</th>
+
+            <th scope="col" className="text-center" style={{ width: '5%' }}>
+              Action
+            </th>
+          </tr>
+        </thead>
+        {dataLoading ? (
+          <TableLoaderSkeleton rowCount={size} />
+        ) : (
+          <tbody>
+            {!data?.data?.length ? (
+              <TableEmptyMessage />
+            ) : (
+              data?.data?.map((item, idx) => {
+                const {
+                  id = '',
+                  notificationAreaName = '',
+                  message = '',
+                  notificationReceiverName = ''
+                } = item;
+                return (
+                  <tr key={idx+1}>
+                    <th className="text-center">
+                      {(page - 1) * size + (idx + 1)}
+                    </th>
+                    <td>{notificationAreaName}</td>
+                    <td>{notificationReceiverName}</td>
+                    <td>{message}</td>
+
+                    <td>
+                      <div className="d-flex gap-1 justify-content-center">
+                        <button
+                          onClick={() => {
+                            setId(id);
+                          }}
+                          className="btn btn-primary shadow btn-xs sharp me-1">
+                          <i className="fas fa-edit"></i>
+                        </button>
+                        {deleteLoading && smsTemplateId === id ? (
+                          <Loader deleteLoading />
+                        ) : (
+                          <button
+                            className="btn btn-danger shadow btn-xs sharp"
+                            onClick={() => {
+                              deleteHandler(id);
+                            }}>
+                            <i className="fa fa-trash"></i>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        )}
+      </Table>
+
+      <TablePagination
+        totalPages={data?.totalPages}
+        totalRecords={data?.totalRecords}
+      />
+    </Fragment>
+  );
+};
+
+export default SMSTemplateTable;

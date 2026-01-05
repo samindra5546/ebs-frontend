@@ -1,0 +1,64 @@
+import Swal from 'sweetalert2';
+
+export const ERROR_RESPONSE_MSG_FALLBACK_TEXT =
+  'Something went wrong, please try after sometimes';
+
+export const INVALID_TRANSACTION_NUMBER_TEXT =
+  'Transaction Number is not valid.';
+
+const amountFormatter = (amt) => {
+  // Check if amt is a valid number
+  const validAmount = typeof amt === 'number' ? amt : parseFloat(amt);
+
+  // If validAmount is NaN, default to 0
+  const formattedAmt = isNaN(validAmount) ? 0 : validAmount.toFixed(2);
+
+  return new Intl.NumberFormat('en-US', {
+    style: 'decimal',
+    maximumFractionDigits: 2,
+    minimumFractionDigits: 2
+  }).format(formattedAmt);
+};
+
+export const parseAmountToNumber = (amt) => {
+  const normalizedAmount =
+    typeof amt === 'string' ? parseFloat(amt.replace(/,/g, '')) : amt;
+
+  return isNaN(normalizedAmount) ? 0 : normalizedAmount;
+};
+
+export const checkForConfirmation = async ({
+  title = 'Are you sure!',
+  msg = 'You want to proceed? This action is irreversible and cannot be undone. Please confirm to continue.',
+  isWarning = false,
+  confirmButtonText = 'Yes, proceed'
+} = {}) => {
+  const result = await Swal.fire({
+    title: title,
+    text: msg,
+    icon: isWarning ? 'warning' : 'question',
+    ...(isWarning && {
+      iconHtml:
+        '<i class="fas fa-exclamation-triangle" style="font-size:48px; color:#d33; position:relative; top:-5px;"></i>'
+    }),
+    iconColor: isWarning ? '#d33' : undefined,
+    showCancelButton: true,
+    confirmButtonColor: '#3085d6',
+    cancelButtonColor: '#d33',
+    confirmButtonText: confirmButtonText,
+    reverseButtons: true
+  });
+  return result.isConfirmed;
+};
+
+export const parseToIntOrNull = (value) => {
+  return value && !isNaN(parseInt(value)) ? parseInt(value, 10) : null;
+};
+
+export const toPositiveIntOrNull = (value) => {
+  const num = Number(value);
+  return Number.isInteger(num) && num > 0 ? num : null;
+};
+
+export default amountFormatter;
+

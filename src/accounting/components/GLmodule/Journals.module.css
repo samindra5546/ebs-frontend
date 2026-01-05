@@ -1,0 +1,13 @@
+.table-container {
+  position: relative;
+}
+
+.table-container.blur {
+  filter: blur(5px);
+  pointer-events: none;
+  opacity: 1;
+  transition:
+    filter 0.3s,
+    opacity 0.3s;
+}
+

@@ -1,0 +1,118 @@
+import React from 'react';
+import { AiFillEye } from 'react-icons/ai';
+import { Link, useLocation } from 'react-router-dom';
+import { prettyDateTime } from '../../../utilities/dateFormatter';
+import CustomTable from '../Common/TableComponents/SimpleTableBuilder';
+import TablePagination from '../Common/TableComponents/TablePagination';
+
+const PendingManualTicketTable = ({
+  allPendingManualTicketData,
+  allPendingManualTicketLoading,
+  page,
+  size
+}) => {
+  const { pathname } = useLocation();
+
+  const columns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'userId',
+      headerName: 'User ID'
+    },
+    {
+      field: 'bookingCode',
+      headerName: 'Booking ID'
+    },
+    {
+      field: 'platformType'
+    },
+    {
+      field: 'supplierName'
+    },
+    {
+      field: 'supplierPNR'
+    },
+    {
+      field: 'airlinePNR'
+    },
+    {
+      field: 'bookingDate',
+      headerName: 'Booking date & time',
+      renderCell: ({ value }) => {
+        return value ? prettyDateTime(value, true) : null;
+      }
+    },
+    {
+      field: 'airline'
+    },
+    {
+      field: 'route'
+    },
+    {
+      field: 'flightDate',
+      renderCell: ({ value }) => {
+        return value ? prettyDateTime(value, true) : null;
+      }
+    },
+    {
+      field: 'tripType'
+    },
+    {
+      field: 'pax',
+      headerName: 'Pax',
+      renderCell: ({ value }) => {
+        return value?.split(',')?.map((p, i) => {
+          return (
+            <p key={i + 1} className="m-0">
+              {p}
+            </p>
+          );
+        });
+      }
+    },
+    {
+      field: 'primaryTravelerName'
+    },
+    {
+      field: 'primaryTravelerPhone'
+    },
+    {
+      field: 'actions',
+      headerName: 'Action',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ row }) => {
+        return (
+          <Link
+            to={`/${pathname?.substring(1)}/invoice-registry/${row?.id}`}
+            title="View Details">
+            <AiFillEye className="text-primary fs-3" />
+          </Link>
+        );
+      }
+    }
+  ];
+
+  return (
+    <div className="table-container">
+      <CustomTable
+        columns={columns}
+        data={allPendingManualTicketData?.data}
+        tableLoading={allPendingManualTicketLoading}
+      />
+
+      <TablePagination
+        totalPages={allPendingManualTicketData?.totalPages}
+        totalRecords={allPendingManualTicketData?.totalRecords}
+      />
+    </div>
+  );
+};
+
+export default PendingManualTicketTable;

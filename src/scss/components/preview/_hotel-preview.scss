@@ -1,0 +1,48 @@
+.hotel-booking-preview-title {
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+}
+
+.preview-table {
+  .number-field {
+    text-align: right;
+  }
+
+  .minus-row {
+    background: var(--rs-red-200);
+  }
+
+  .service-col {
+    @media (min-width: 992px) {
+      width: 400px;
+    }
+    @media (min-width: 1200px) {
+      width: 600px;
+    }
+  }
+}
+
+.booking-info-list {
+  .booking-info-item {
+    &:not(:last-child) {
+      margin-bottom: 1.25rem;
+    }
+  }
+}
+
+.policy-list {
+  margin: 0;
+  padding: 0;
+  padding-left: 20px;
+
+  .policy-item {
+    list-style: disc;
+
+    &:not(:last-child) {
+      margin-bottom: 0.5rem;
+    }
+  }
+}
+

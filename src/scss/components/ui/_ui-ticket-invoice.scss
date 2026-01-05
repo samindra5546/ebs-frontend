@@ -1,0 +1,359 @@
+@use 'sass:color';
+
+.ticket-invoice-empty {
+  min-height: 16rem;
+  margin-top: 2rem;
+  background-image: url('@images/background/empty.svg');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.ticket-invoice-container {
+  min-width: 800px;
+  font-size: 13px;
+
+  p {
+    padding: 0;
+    margin: 0;
+  }
+
+  .break-avoid {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  @media print {
+    width: 100% !important;
+
+    html,
+    body {
+      height: 100vh;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden;
+    }
+  }
+
+  .brand-logo-container {
+    img {
+      width: 140px;
+    }
+  }
+
+  .company-information-container {
+    display: flex;
+    align-items: start;
+    margin-bottom: 4px;
+
+    .information-icon-container {
+      width: 10%;
+      display: flex;
+      align-items: start;
+
+      img {
+        height: 13px;
+        width: 13px;
+      }
+    }
+
+    .information-text-container {
+      width: 90%;
+
+      p {
+        font-size: 11px;
+        line-height: 1.2;
+        margin: 0;
+        padding: 0;
+      }
+    }
+  }
+
+  .ticket-top-header-container {
+    .brand-logo-container {
+
+      .brand-logo,
+      .e-ticket-logo {
+        img {
+          width: 140px;
+        }
+      }
+
+      .e-ticket-logo {
+        margin-top: 20px;
+      }
+    }
+
+    .ticket-id-container {
+      .ticket-barcode {
+        max-width: 150px;
+
+        svg {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+        }
+      }
+
+      table {
+        td {
+          padding: 0 0 5px 0;
+          margin: 0;
+        }
+      }
+    }
+  }
+
+  .custom-horizontal-line {
+    margin: 10px 0px;
+    height: 1.5px;
+    display: flex;
+    justify-content: center;
+    position: relative;
+
+    background-image: linear-gradient(to right,
+        color.adjust($accent, $lightness: 30%) 33%,
+        rgba(255, 255, 255, 0) 0%);
+    background-position: bottom;
+    background-size: 18px 1.5px;
+    background-repeat: repeat-x;
+  }
+
+  .ticket-header-container {
+    margin: 25px 7px 35px;
+    height: 1.5px;
+    display: flex;
+    justify-content: center;
+    position: relative;
+    background-image: linear-gradient(to right,
+        color.adjust($accent, $lightness: 30%) 33%,
+        rgba(255, 255, 255, 0) 0%);
+    background-position: bottom;
+    background-size: 18px 1.5px;
+    background-repeat: repeat-x;
+
+    .ticket-header-text {
+      position: absolute;
+      margin: 0;
+      background-color: $accent;
+      color: $white;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      padding: 0px 20px;
+      height: 30px;
+      bottom: -13px;
+    }
+  }
+
+  .custom-ticket-table {
+    margin: 0;
+    padding: 0;
+
+    .border-right-dashed {
+      background-image: linear-gradient($gray-400 50%,
+          rgba(255, 255, 255, 0) 0%);
+      background-position: right;
+      background-size: 1.5px 10px;
+      background-repeat: repeat-y;
+    }
+
+    .top-semicircle-border {
+      position: relative;
+
+      &::after {
+        content: '';
+        position: absolute;
+        background-color: $white;
+        top: -13px;
+        right: -8px;
+        width: 20px;
+        height: 12px;
+        border-bottom-right-radius: 90px;
+        border-bottom-left-radius: 90px;
+        border-left: 3px solid $gray-400;
+        border-right: 3px solid $gray-400;
+        border-bottom: 3px solid $gray-400;
+      }
+    }
+
+    .bottom-semicircle-border {
+      position: relative;
+
+      &::before {
+        content: '';
+        position: absolute;
+        background-color: $white;
+        bottom: -13px;
+        right: -8px;
+        width: 20px;
+        height: 12px;
+        border-top-right-radius: 90px;
+        border-top-left-radius: 90px;
+        border-left: 3px solid $gray-400;
+        border-right: 3px solid $gray-400;
+        border-top: 3px solid $gray-400;
+      }
+    }
+
+    .airplane-link-logo {
+      position: relative;
+
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0px;
+        right: -100px;
+        height: 30px;
+        width: 148px;
+        background-image: url('@images/report/flight_arrow.png');
+        background-size: 100%;
+        background-repeat: no-repeat;
+      }
+    }
+
+    thead {
+      tr {
+        th {
+          background-color: #efefef;
+          color: $accent;
+          font-size: 14px;
+          padding: 5px 8px;
+
+          &:first-child {
+            border-top-left-radius: 5px;
+          }
+
+          &:last-child {
+            border-top-right-radius: 5px;
+          }
+        }
+      }
+
+      .table-auxilary-header {
+        td {
+          padding: 5px;
+        }
+
+        .airport-name-container {
+          max-width: 200px;
+        }
+
+        .airport-destination-container {
+          margin-left: 120px;
+        }
+
+        .airline-logo-container {
+          background-color: #efefef;
+          padding: 7px 15px;
+          border-radius: 14px;
+        }
+      }
+    }
+
+    tr {
+
+      th,
+      td {
+        padding: 5px 10px 0px !important;
+
+        @media print {
+          padding: 0px;
+        }
+      }
+    }
+
+    .table-cell-header {
+      background-color: #efefef;
+      color: $accent;
+      font-size: 13px;
+      padding: 3px 8px !important;
+      border-top-left-radius: 5px;
+      border-top-right-radius: 5px;
+      margin-bottom: 2px;
+
+      &.left-only {
+        border-top-right-radius: 0;
+      }
+
+      &.right-only {
+        border-top-left-radius: 0;
+      }
+    }
+
+    .table-cell-icon {
+      height: 25px;
+      width: 25px;
+    }
+  }
+
+  .ticket-card-container {
+    border: 3px solid $gray-400;
+    border-radius: 14px;
+    padding: 10px;
+    margin-bottom: 20px;
+  }
+
+  .ticket-dash-line {
+    margin: 20px 10px;
+    height: 1.5px;
+    display: flex;
+    justify-content: center;
+    position: relative;
+
+    background-image: linear-gradient(to right,
+        color.adjust($accent, $lightness: 30%) 33%,
+        rgba(255, 255, 255, 0) 0%);
+    background-position: bottom;
+    background-size: 18px 1.5px;
+    background-repeat: repeat-x;
+  }
+
+  .section-header-text {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 500;
+    background-color: $accent;
+    color: $white;
+    padding: 3px 10px;
+    letter-spacing: 2px;
+    border: 2px solid $accent;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+  }
+
+  .notice-header {
+    background-color: var(--accent);
+    color: #ffffff;
+    border-radius: 8px;
+    font-size: 15px;
+    padding: 0px 10px;
+    margin: 0;
+  }
+
+  .notice {
+    margin-top: 5px;
+
+    &-title {
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+
+    &-text {
+      font-size: 13px;
+      line-height: 1.4;
+      margin-bottom: 3px;
+    }
+  }
+
+  .invoice-footer-note {
+    color: $gray-500;
+
+    a {
+      color: $gray-500 !important;
+    }
+  }
+}

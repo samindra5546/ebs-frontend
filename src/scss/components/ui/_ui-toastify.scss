@@ -1,0 +1,32 @@
+.Toastify {
+  &__toast-container {
+    padding: 0 !important;
+
+    &--top-right {
+      top: 5rem !important;
+      right: 2rem !important;
+    }
+  }
+
+  &__toast {
+    border-radius: 0.75rem !important;
+    box-shadow:
+      0 1px 10px 5px rgba(0, 0, 0, 0.1),
+      0 2px 15px 0 rgba(0, 0, 0, 0.05) !important;
+  }
+
+  &__toast-body {
+    white-space: pre-line;
+  }
+
+  &__close-button {
+    svg {
+      height: 18px !important;
+      width: 18px !important;
+
+      &:hover {
+        color: $red;
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+/* .myFocus:focus-within, .myFocus:active, .myFocus:focus {
+  border: 1px solid red !important;
+  border-radius: 5px;
+  isolation: isolate;
+  z-index: 5555;
+} */
+
+/* .myFocus input:focus-within, .myFocus input:active, .myFocus input:focus {
+  border: 1px solid red !important;
+  border-radius: 5px;
+  isolation: isolate;
+  z-index: 5555;
+} */

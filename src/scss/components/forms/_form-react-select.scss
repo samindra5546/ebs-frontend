@@ -1,0 +1,38 @@
+.select {
+  &__control {
+    min-height: 2.5rem !important;
+
+    &--is-focused {
+      box-shadow: 0 0 0 0.25rem var(--rgba-primary-2) !important;
+    }
+
+    .select__multi {
+      &-value {
+        border-radius: 5px;
+
+        &__label {
+          font-size: 0.8rem;
+        }
+      }
+    }
+
+    .select__placeholder {
+      font-size: 1rem;
+    }
+
+    .select__value-container {
+      max-height: 130px;
+      overflow-y: auto;
+    }
+  }
+
+  &__menu {
+    z-index: 9999;
+
+    li {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+}

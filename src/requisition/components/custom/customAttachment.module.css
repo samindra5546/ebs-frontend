@@ -1,0 +1,101 @@
+.remove-item-btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  height: 26px;
+  background-color: white;
+  border-radius: 100px;
+  transition: all 0.3s ease-in-out;
+}
+
+.remove-item-btn:hover {
+  color: white;
+  background-color: red !important;
+}
+
+.material-icons--ad {
+  border-radius: 100px;
+  border: 1px solid rgba(255, 0, 0, 0.4);
+}
+
+.material-icons__sm {
+  position: absolute;
+  top: 2px;
+  right: 7px;
+  height: 26px;
+  background-color: transparent;
+  border-radius: 100px;
+  transition: all 0.3s ease-in-out;
+}
+
+.item-container {
+  min-width: 200px !important;
+  flex-basis: 200px;
+  flex-grow: 1;
+}
+
+/* common image properties */
+.img-sizing {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+
+@media screen and (max-width: 1799px) {
+  .clear-all-btn {
+    transform: translate(90px, -5px);
+  }
+
+  .add-more-btn {
+    transform: translate(100px, 30px);
+  }
+}
+
+@media screen and (min-width: 1800px) {
+  .clear-all-btn {
+    transform: translate(120px, -5px);
+  }
+
+  .add-more-btn {
+    transform: translate(130px, 45px);
+  }
+}
+
+.pdf-loading {
+  animation: loading 2s linear 1ms;
+}
+
+.word-break {
+  word-break: break-word;
+}
+
+.pdf-bg {
+  border: 1px dashed rgba(255, 0, 0, 0.2) !important;
+  background-color: rgba(255, 0, 0, 0.01) !important;
+}
+
+.xlc-bg {
+  border: 1px dashed rgba(0, 255, 0, 0.2) !important;
+  background-color: rgba(0, 255, 0, 0.07) !important;
+}
+
+@keyframes loading {
+  from {
+    background-color: white;
+    opacity: 0.1;
+  }
+  to {
+    background-color: white;
+    opacity: 1;
+  }
+}
+
+.text-truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-block;
+  max-width: 85%;
+  vertical-align: middle;
+}
+

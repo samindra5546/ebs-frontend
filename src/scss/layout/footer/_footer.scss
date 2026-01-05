@@ -1,0 +1,25 @@
+.footer {
+  padding-left: 0rem;
+  font-size: 0.875rem;
+  background-color: #ffffff;
+  border-top-left-radius: 1.875rem;
+  border-top-right-radius: 1.875rem;
+  margin-top: 1rem;
+  .copyright {
+    padding: 0.9375rem;
+    p {
+      text-align: center;
+      margin: 0;
+      color: #918f8f;
+    }
+    a {
+      color: var(--primary) !important;
+    }
+  }
+}
+.out-footer {
+  width: 100%;
+  margin-right: 7.375rem;
+  margin-left: auto;
+  z-index: 1;
+}

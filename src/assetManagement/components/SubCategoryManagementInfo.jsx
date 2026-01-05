@@ -1,0 +1,226 @@
+import React, { useState } from 'react';
+import { BREADCRUMB_TEXT } from '../Utils/breadcrumbText';
+import CommonTable from '../../accounting/components/common/CommonTable';
+import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
+import { MdModeEditOutline, MdClose, MdDelete } from 'react-icons/md';
+import CommonModal from '../../accounting/components/common/CommonModal';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useForm } from 'react-hook-form';
+import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
+import {
+  notifyError,
+  notifySuccess
+} from '../../flight/components/SharedLayouts/Toaster';
+
+//CRUD HOOKS
+import { API } from '../api/endPoint';
+import { API as AccountingAPI } from '../../accounting/api/endpoints';
+import useExcelDownload from '../hooks/use-download-excel';
+import useIsSearching from '../hooks/useIsSearching';
+import useDelete from '../hooks/use-delete';
+import usePost from '../hooks/use-post.hook';
+import useGET from '../hooks/use-get.hook';
+
+import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { useNavigate } from 'react-router-dom';
+import CommonTooltip from '../../accounting/components/common/CommonTooltip';
+import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
+import accountingAxiosInstance from '../../accounting/utils/accountingAxiosInstance';
+import useAccessPermission from '../../accounting/hooks/useAccessPermission';
+import UnauthorizedError from '../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../constants/PermissionComponentCode';
+
+const SubCategoryManagementInfo = () => {
+  const { hasViewPermission, hasAddPermission } = useAccessPermission();
+
+  const { SUB_CATEGORY_LIST, MOTHER_MENU, SUB_CATEGORY_INFO } =
+    BREADCRUMB_TEXT.subCategoryManagement;
+
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [searchValues, setSearchValues] = useState({});
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
+  const navigate = useNavigate();
+
+  const headings = [
+    { label: 'Category Id', className: '', key: 'categoryId' },
+    { label: 'Name', className: '', key: 'name' },
+    {
+      label: 'Description',
+      className: '',
+      key: 'description'
+    },
+    { label: 'Subsidiary GL Id', className: '', key: 'subsidiaryGLId' },
+    {
+      label: 'Status',
+      className: 'w-20 text-center',
+      key: 'status',
+      render: (value) => {
+        if (value === false) {
+          return (
+            <CommonTooltip text="Inactive" placement="top">
+              ❌
+            </CommonTooltip>
+          );
+        } else {
+          return (
+            <CommonTooltip text="Active" placement="top">
+              ✔️
+            </CommonTooltip>
+          );
+        }
+      }
+    }
+  ];
+
+  const handleEdit = async (data) => {
+    const id = data.subsidiaryGLId;
+    const subsidiaryGlIdEndpoint = `${AccountingAPI.GetChartOfAccountById}/${id}`;
+    let result;
+
+    try {
+      const response = await accountingAxiosInstance.get(
+        subsidiaryGlIdEndpoint
+      );
+      result = response?.data?.data;
+    } catch (error) {
+      notifyError('Something went wrong!');
+      return;
+    }
+    const accountNo = result.accountNo;
+    const accName = result.accName;
+
+    const newData = {
+      ...data,
+      accountNo,
+      accName
+    };
+
+    navigate(`update`, { state: { data: newData, mode: 'update' } });
+  };
+
+  const handleAddBtn = () => {
+    navigate(`create`, {
+      state: { data: {}, mode: 'create' }
+    });
+  };
+
+  const searchFields = [
+    {
+      label: 'Sub Category Name',
+      name: 'name',
+      type: 'text',
+      placeholder: 'Enter Sub Category Name'
+    },
+    {
+      label: 'Status',
+      name: 'isActive',
+      placeholder: 'Check Status',
+      type: 'status'
+    }
+  ];
+
+  const onSuccess = (message) => {
+    refetch();
+  };
+
+  //Delete Sub Category
+  const subCategoryDeleteEndPoint = API.DEL_SUB_CATEGORY;
+  const { mutate: deleteSubCategory, isLoading: Loading } = useDelete(
+    subCategoryDeleteEndPoint,
+    onSuccess
+  );
+
+  const handleDelete = (item) => {
+    let id = item?.id;
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          deleteSubCategory(id);
+        }
+      });
+    }
+  };
+
+  //actions
+  const actionIcons = [
+    {
+      icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
+      handler: handleEdit,
+      bgColor: 'btn-primary',
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
+    },
+    {
+      icon: <MdDelete color="white" size={16} />, // Delete icon
+      handler: handleDelete,
+      bgColor: 'btn-danger',
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
+    }
+  ];
+
+  // check is in searching mode or not
+  const isSearching = useIsSearching(searchValues);
+
+  // Get all Category list
+  const { data, isLoading, isError, error, refetch } = useGET(
+    API.SUB_CATEGORY_LIST +
+      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    searchValues,
+    hasViewPermission
+  );
+
+  return (
+    <>
+      <PageTitle motherMenu={MOTHER_MENU} activeMenu={SUB_CATEGORY_INFO} />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <CommonCardHeader
+              title={SUB_CATEGORY_LIST}
+              handleAdd={handleAddBtn}
+              setSearchLayout={setSearchLayout}
+              searchlayout={searchLayout}
+              refetch={refetch}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
+            />
+
+            {/*...................... Filter Component  ......................*/}
+            {searchLayout && hasViewPermission && (
+              <CommonFilterFields
+                fields={searchFields}
+                getSearchFieldsValue={setSearchValues}
+                searchValues={searchValues}
+                refetch={refetch}
+              />
+            )}
+
+            <div className="card-body">
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default SubCategoryManagementInfo;
+

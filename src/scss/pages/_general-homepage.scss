@@ -1,0 +1,30 @@
+#general-homepage {
+  &__background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    z-index: -100 !important;
+
+    &__content {
+      background-image: url('@images/background/General_Background.png'); /* Fallback */
+      background-image: -webkit-image-set(
+        url('@images/background/General_Background.webp') 1x,
+        url('@images/background/General_Background.png') 1x
+      );
+      background-image: image-set(
+        url('@images/background/General_Background.webp') type('image/webp'),
+        url('@images/background/General_Background.png') type('image/png')
+      );
+
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-position: center center;
+      width: 100%;
+      height: 100%;
+      z-index: -100 !important;
+    }
+  }
+}

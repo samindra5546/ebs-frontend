@@ -1,0 +1,389 @@
+@media print {
+  .ticket-invoice-template-container {
+    width: 100% !important;
+    padding: 1rem !important;
+  }
+
+  @page {
+    size: A4;
+    margin: 0.3in 0.2in;
+  }
+
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden;
+  }
+}
+
+.ticket-invoice-template-container {
+  padding: 1rem 2rem;
+  min-width: 800px;
+  font-size: 12px;
+
+  $border-radius: 0.5rem;
+  $border-color: #d1d1d1;
+  $invoice-common-border: 0.13rem solid;
+  $background-color: #f4f4f4;
+
+  p {
+    padding: 0;
+    margin: 0;
+    color: var(--secondary);
+
+  }
+
+  .text-accent {
+    color: $brand;
+  }
+
+  .break-avoid {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .brand-logo-container {
+    width: 10rem;
+  }
+
+  .table {
+    margin: unset;
+    padding: 0 0.8rem;
+    table-layout: fixed;
+    max-width: 100%;
+
+    * {
+      border: unset;
+      font-size: inherit;
+    }
+
+    th,
+    td {
+      text-wrap: wrap;
+      word-break: break-all;
+
+      &:first-child {
+        border-top-left-radius: $border-radius;
+      }
+
+      &:last-child {
+        border-top-right-radius: $border-radius;
+      }
+    }
+
+    td {
+      &:first-child {
+        border-bottom-left-radius: $border-radius;
+      }
+
+      &:last-child {
+        border-bottom-right-radius: $border-radius;
+      }
+    }
+  }
+
+  .invoice-table-container {
+    border: $invoice-common-border;
+    border-color: $border-color;
+    border-radius: $border-radius;
+
+    .table {
+      thead {
+        th {
+          background-color: $background-color;
+          font-weight: 600;
+          color: var(--secondary);
+        }
+      }
+
+      tbody {
+        tr {
+          td {
+            word-wrap: break-word;
+            word-break: break-word;
+            white-space: normal;
+            color: var(--secondary)
+          }
+        }
+      }
+    }
+  }
+
+  .table-first-cell-dashed-border {
+    .table {
+      tr {
+
+        th:first-child,
+        td:first-child {
+          width: 20%;
+          border-right: 0.13rem dashed;
+          border-color: $border-color !important;
+        }
+
+        th:nth-child(2),
+        td:nth-child(2) {
+          padding-left: 1.5rem;
+        }
+      }
+    }
+  }
+
+  .invoice-secondary-table-container {
+    background-color: $background-color;
+    border-radius: $border-radius;
+
+    .table {
+      border-collapse: separate;
+      border-spacing: 0 0.8em;
+
+      thead {
+        tr>th {
+          border: unset !important;
+          padding-top: 0 !important;
+          padding-bottom: 0 !important;
+        }
+      }
+
+      tbody {
+        tr {
+          td {
+            background-color: white;
+            border-color: $border-color !important;
+            border-bottom: $invoice-common-border;
+            border-top: $invoice-common-border;
+
+            &:first-child {
+              border-left: $invoice-common-border;
+            }
+
+            &:last-child {
+              border-right: $invoice-common-border;
+            }
+
+            img {
+              width: 100%;
+              height: 100%;
+            }
+
+            .airline-logo {
+              height: 2.5rem;
+              width: 2.5rem;
+              margin-bottom: 0.5rem;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            }
+
+            .flight-arrow-icon {
+              width: 6.5rem;
+              margin-bottom: 0.5rem;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .document-details-container {
+    display: flex;
+    border: $invoice-common-border;
+    border-color: $border-color;
+    background-color: $background-color;
+    border-radius: $border-radius;
+
+    .vertical-text {
+      margin: 1rem -2.3rem;
+      -ms-transform: rotate(-90deg);
+      transform: rotate(-90deg);
+      width: 6.5rem;
+      height: 1.2rem;
+      font-weight: 700;
+      padding: 0.3rem;
+    }
+
+    .table {
+      table-layout: auto;
+      height: 100%;
+
+      tbody {
+        background-color: #f5f0fb;
+      }
+    }
+  }
+
+  .order-details-container {
+    .table {
+      tbody {
+        background-image: url('@images/report/order_body_background.png');
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: 100% auto;
+
+        .colored-cell {
+          background-color: $danger-tint;
+        }
+
+        .colored-refund-text {
+          color: $brand;
+        }
+
+        .colored-refund-bg {
+          background-color: $danger-tint;
+        }
+
+        .offer-code {
+          font-size: 0.6rem;
+          margin-left: 0.4rem;
+          color: #777;
+          background-color: #f4f4f4;
+          border-radius: $border-radius;
+        }
+
+        .paid-invoice-icon {
+          position: relative;
+
+          &::before {
+            content: '';
+            position: absolute;
+            bottom: 10px;
+            right: 0px;
+            height: 4.375rem;
+            width: 8rem;
+            background-image: url('@images/report/order_paid_icon.png');
+            background-size: 100%;
+            background-repeat: no-repeat;
+          }
+        }
+      }
+    }
+  }
+
+  .baggage-details-container {
+    background-color: $background-color;
+    border-radius: $border-radius;
+    padding: 0.05rem 0;
+
+    .table {
+      border-collapse: unset;
+      border-spacing: unset;
+      margin-bottom: 0.8rem;
+
+      tbody {
+        tr {
+          td {
+            background-color: white;
+            border-color: $border-color !important;
+            border-radius: unset;
+
+            &:first-child {
+              border-left: $invoice-common-border;
+            }
+
+            &:last-child {
+              border-right: $invoice-common-border;
+            }
+          }
+
+          &:first-child {
+            td {
+              border-top: $invoice-common-border;
+
+              &:first-child {
+                border-top-left-radius: $border-radius;
+              }
+
+              &:last-child {
+                border-top-right-radius: $border-radius;
+              }
+            }
+          }
+
+          &:last-child {
+            td {
+              border-bottom: $invoice-common-border;
+
+              &:first-child {
+                border-bottom-left-radius: $border-radius;
+              }
+
+              &:last-child {
+                border-bottom-right-radius: $border-radius;
+              }
+            }
+          }
+
+          .flight-icon-container {
+            width: 1.5rem;
+            height: 1.5rem;
+
+            img {
+              width: 100%;
+              height: 100%;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .flight-details-container {
+    @extend .baggage-details-container;
+
+    .table {
+      thead {
+        tr>th {
+          border: unset !important;
+
+          p.r {
+            color: grey;
+            font-weight: normal;
+          }
+
+          .arrow-container {
+            transform: translateY(-1px);
+            padding-right: 3px;
+
+            .second-arrow {
+              transform: translate(-10px, 4px) rotate(180deg);
+            }
+          }
+        }
+      }
+
+      tbody {
+        tr {
+
+          .flight-icon-container {
+            width: 1.5rem;
+            height: 1.5rem;
+
+            img {
+              width: 100%;
+              height: 100%;
+            }
+          }
+
+          .return-flight-icon {
+            transform: rotate(180deg);
+          }
+
+          .sit-info {
+            background: $background-color;
+            border-radius: $border-radius;
+            padding: 0.5rem;
+          }
+
+          .addition-flight-info {
+            p {
+              color: grey;
+            }
+
+            p.pre-wrap {
+              white-space: pre-wrap;
+            }
+          }
+        }
+      }
+    }
+  }
+}

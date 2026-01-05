@@ -1,0 +1,47 @@
+@import 'rc-tree/assets/index.css';
+
+.tree-view {
+  &__menu {
+    position: unset;
+
+    .dropdown-menu {
+      position: fixed;
+      box-shadow: 5px 3px 14px -9px $primary;
+      padding: unset;
+      border-radius: 5px;
+
+      li {
+        cursor: pointer;
+      }
+    }
+  }
+}
+
+.rc-tree {
+  &-title {
+    font-size: 16px;
+  }
+
+  &-treenode {
+    margin: 2px 0 !important;
+    display: flex;
+    align-items: center;
+  }
+
+  &-node-content-wrapper {
+    display: inline-flex !important;
+    align-items: center;
+    padding: 15px 10px !important;
+  }
+
+  &-node-selected {
+    background-color: $primary;
+    color: white;
+    box-shadow: 0 0 0 1px $primary;
+    border-radius: 3px;
+  }
+
+  &-switcher {
+    transform: scale(1.35);
+  }
+}

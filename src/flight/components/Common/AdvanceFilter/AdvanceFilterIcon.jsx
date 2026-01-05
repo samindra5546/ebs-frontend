@@ -1,0 +1,24 @@
+import React from 'react';
+
+const AdvanceFilterIcon = ({ show, handleShow, handleClose }) => {
+  return (
+    <div>
+      {!show && (
+        <button
+          className="d-flex justify-content-center align-items-center rounded-1 bg-primary action-btn-rounded"
+          onClick={handleShow}>
+          <i className="fa fa-filter text-white  d-block"></i>
+        </button>
+      )}
+      {show && (
+        <button
+          className="d-flex justify-content-center align-items-center rounded-1 bg-danger action-btn-rounded"
+          onClick={handleClose}>
+          <i className="fa fa-times text-white d-block"></i>
+        </button>
+      )}
+    </div>
+  );
+};
+
+export default AdvanceFilterIcon;

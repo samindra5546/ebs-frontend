@@ -1,0 +1,113 @@
+.rs-custom-date-picker {
+  * {
+    font-size: 0.9rem !important;
+  }
+
+  &-date {
+    display: block;
+    border: 1px solid $primary;
+    border-radius: 0.6rem;
+
+    .rs-input-group {
+      border: unset;
+      height: 2.5rem !important;
+
+      input {
+        border-radius: 0.6rem;
+        z-index: inherit;
+        height: 2.5rem !important;
+        color: black !important;
+        font-size: 1rem !important;
+      }
+
+      &-inside {
+        border-radius: 0.6rem;
+      }
+      &-disabled {
+        background-color: $input-disabled-bg !important;}
+
+      .rs-input-group-addon {
+        z-index: inherit;
+        height: 2.5rem !important;
+      }
+    }
+
+    .rs-picker-toggle {
+      justify-content: start;
+      border-radius: 0.625rem;
+      background-color: $white;
+      padding: 0.52rem 0.75rem;
+      height: 2.5rem !important;
+
+      &-placeholder,
+      &-value {
+        font-weight: 400;
+      }
+
+      &-value {
+        color: $black !important;
+      }
+    }
+
+    .rs-picker-toggle-active {
+      background-color: $input-focus-bg;
+      box-shadow: 0 0 0 0.35rem var(--rgba-primary-2) !important;
+      outline: 0;
+    }
+  }
+
+  &-disabled {
+    background-color: $input-disabled-bg !important;
+
+    .rs-input {
+      background-color: $input-disabled-bg !important;
+    }
+
+    .rs-input-group-addon {
+      cursor: not-allowed;
+    }
+
+    .rs-btn-disabled {
+      background-color: $input-disabled-bg !important;
+    }
+  }
+}
+
+:root {
+  --rs-primary-50: var(--rgba-primary-1) !important;
+  --rs-primary-100: var(--rgba-primary-2) !important;
+  --rs-primary-200: var(--rgba-primary-3) !important;
+  --rs-primary-300: var(--rgba-primary-4) !important;
+  --rs-primary-400: var(--rgba-primary-5) !important;
+  --rs-primary-500: var(--rgba-primary-6) !important;
+  --rs-primary-600: var(--rgba-primary-7) !important;
+  --rs-primary-700: var(--rgba-primary-8) !important;
+  --rs-primary-800: var(--rgba-primary-9) !important;
+  --rs-primary-900: var(--primary) !important;
+}
+
+.rs-calendar-time-view {
+  .rs-calendar-time-dropdown-column {
+    ul {
+      padding-bottom: 25px !important;
+    }
+  }
+}
+
+.rs-picker-toolbar {
+  padding: 8px 15px 3px;
+}
+
+.form-group {
+  .rs-picker-toggle {
+    padding: 0.375rem 0.75rem;
+
+    &-caret.rs-icon,
+    &-clean.rs-btn-close {
+      top: 10px;
+      height: 18px;
+      width: 18px;
+      z-index: inherit;
+    }
+  }
+}

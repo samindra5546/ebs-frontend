@@ -1,0 +1,94 @@
+$colors: (
+  b2c-background: #cbf2cb66,
+  admin-background: #efdec466,
+  supplier-background: #83dcf766,
+  other-background: #b0cfed66,
+  insert-background: #c4f0c466,
+  update-background: #d6e6f566,
+  delete-background: #f6c4c466
+);
+
+.transaction-log-container {
+  .log-accordion-container {
+    .log-accordion-item {
+      margin-bottom: 10px;
+
+      .accordion-button {
+        justify-content: space-between;
+        padding-right: 70px;
+        font-weight: 500;
+      }
+
+      @each $name, $color in $colors {
+        &.#{$name} {
+          .accordion-button {
+            background-color: $color;
+          }
+        }
+      }
+    }
+
+    .log-accordion-body {
+      ._2bkNM,
+      ._1MGIk {
+        margin-bottom: 5px;
+      }
+
+      ._oLqym._f10Tu._1MFti._1LId0 {
+        display: inline-block;
+        margin-bottom: 5px;
+      }
+
+      ._GzYRV,
+      .rxv-container {
+        background-color: $gray-100;
+        border-radius: 0.35rem;
+        padding: 13px;
+
+        * {
+          font-size: 14px !important;
+        }
+        ._1LId0::after,
+        ._1UmXx::after {
+          font-size: 20px;
+          line-height: 0.5;
+        }
+      }
+
+      .rxv-container {
+        padding-left: 30px;
+      }
+
+      .log-copy-container {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 10px;
+
+        .btn {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          padding: 5px 10px;
+          height: unset !important;
+        }
+      }
+    }
+  }
+}
+
+.report-builder-accordion {
+  .accordion-item {
+    margin-bottom: 0 !important;
+
+    .accordion-header {
+      .accordion-button {
+        padding: 5px 16px !important;
+      }
+
+      // .collapsed {
+      //   color: #fff;
+      // }
+    }
+  }
+}
+

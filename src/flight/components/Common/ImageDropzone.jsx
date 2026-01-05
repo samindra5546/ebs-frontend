@@ -1,0 +1,107 @@
+import { Fragment } from 'react';
+import Dropzone from 'react-dropzone';
+import { Controller } from 'react-hook-form';
+import { sizeOfFile } from '../../helpers/utilities';
+
+const ImageDropzone = ({
+  control = {},
+  lengthInfo = '',
+  widthInfo = '',
+  aspectRatioInfo = '',
+  registerName = '',
+  imageWidth = '',
+  imageHeight = ''
+}) => {
+  return (
+    <Controller
+      control={control}
+      name={registerName}
+      render={({ field: { onChange, value }, formState: { errors } }) => (
+        <Fragment>
+          <Dropzone
+            onDrop={(files) => {
+              onChange(files[0]);
+            }}
+            noClick
+            accept={{
+              'image/jpeg': [],
+              'image/png': [],
+              'image/webp': [],
+              'image/svg': ['.svg']
+            }}>
+            {({ getRootProps, getInputProps, open }) => (
+              <div
+                {...getRootProps({
+                  className: 'dropzone',
+                  style: {
+                    aspectRatio: aspectRatioInfo,
+                    width: widthInfo
+                  }
+                })}>
+                <input {...getInputProps()} />
+                <div
+                  className={`dropzone__selector ${
+                    value ? 'dropzone__selector__hidden' : ''
+                  }`}>
+                  <p className="text-primary">Drag and drop image here...</p>
+                  {lengthInfo && (
+                    <p
+                      className="text-primary "
+                      style={{
+                        fontSize: '11px',
+                        fontStyle: 'italic'
+                      }}>
+                      {lengthInfo}
+                    </p>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={open}
+                    className="btn btn-primary my-2 dropzone__selector__btn">
+                    Choose image
+                  </button>
+                </div>
+
+                {!!value && (
+                  <div className="dropzone__preview ">
+                    <img
+                      src={
+                        typeof value === 'string'
+                          ? value
+                          : URL.createObjectURL(value)
+                      }
+                      alt=""
+                      style={{
+                        aspectRatio: aspectRatioInfo,
+                        width: imageWidth,
+                        height: imageHeight,
+                        objectFit: 'contain'
+                      }}
+                    />
+                    <button
+                      className="dropzone__preview__remove"
+                      onClick={() => onChange(null)}>
+                      <i className="material-icons">close</i>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </Dropzone>
+
+          {!!value && typeof value !== 'string' && (
+            <p className="m-0 fs-12">
+              {value?.name} ({sizeOfFile(value?.size)})
+            </p>
+          )}
+          {!!errors && (
+            <p className="text-danger m-0">{errors[registerName]?.message}</p>
+          )}
+        </Fragment>
+      )}
+    />
+  );
+};
+
+export default ImageDropzone;

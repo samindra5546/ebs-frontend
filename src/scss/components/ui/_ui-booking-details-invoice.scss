@@ -1,0 +1,332 @@
+@use 'sass:color';
+
+$invoice-header-background-color: #efefef;
+$invoice-font-size-normal: 0.8rem;
+$invoice-font-size-sm: 0.7rem;
+$invoice-font-weight-medium: 600;
+
+.pageButtonSection {
+  line-height: 0.4;
+  display: flex;
+
+  .buttonStyle {
+    background-color: white;
+    border: none;
+    line-height: 1;
+    margin-right: 1.5rem;
+    margin-bottom: 0rem;
+    color: black;
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 0;
+    position: relative;
+    i {
+      font-size: 1rem;
+      color: var(--primary);
+    }
+    &.active {
+      border: none;
+      padding: 0.5rem 0;
+      color: var(--primary);
+
+      &::before {
+        content: '';
+        display: block;
+        height: 4.5px;
+        background-color: var(--primary);
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+      }
+    }
+  }
+}
+
+.horizonLine {
+  margin: 0;
+  padding: 0;
+  line-height: 0;
+}
+
+.booking-invoice-container {
+  color: '#4c4c4c';
+  box-sizing: border-box;
+
+  .header-tag {
+    font-family: 'poppins', sans-serif;
+    font-weight: 700;
+    margin-top: 1rem;
+  }
+  .customer-details {
+    margin-bottom: 2.5rem;
+
+    .invoice-thank-you-image {
+      inset: 71% auto auto 50%;
+      transform: translateX(-50%);
+
+      img {
+        transform: rotate(-20deg);
+        opacity: 0.4;
+      }
+    }
+
+    @media print {
+      .invoice-thank-you-image {
+        img {
+          opacity: 0.3;
+        }
+      }
+    }
+
+    .invoice-order-details-title {
+      max-width: 200px;
+    }
+
+    .invoice-card-column-wrapper {
+      padding: 1rem 3rem;
+    }
+
+    @media print {
+      .invoice-card-column-wrapper {
+        padding: 1rem 2rem;
+      }
+    }
+  }
+  .dynamic-content-body {
+    & > p {
+      line-height: 1.8 !important;
+      margin-bottom: 0 !important;
+      &::before {
+        content: '>';
+        font-size: medium;
+        margin-right: 10px;
+      }
+    }
+  }
+  .contact-information {
+    display: flex;
+    gap: 0.3rem;
+    padding: 0;
+    margin: 0;
+    height: fit-content;
+    align-items: start;
+    .contact-information-icon {
+      background-color: black;
+      padding: 0.2rem;
+      margin: 1px 0px;
+      line-height: 0;
+      border-radius: 100%;
+    }
+    .contact-information-description {
+      font-weight: bold;
+      height: fit-content;
+      font-size: x-small;
+      margin-top: 0.5px;
+    }
+  }
+
+  .booking-info {
+    margin: 1rem 0rem;
+    .info-container {
+      line-height: 0;
+      padding: 0px;
+      margin: 0px;
+      height: fit-content;
+      box-sizing: border-box;
+      .booking-info-row {
+        line-height: 0;
+        height: fit-content;
+        padding: 0px;
+        width: fit-content;
+        .booking-info-col {
+          height: fit-content;
+          width: fit-content;
+          margin-bottom: 0rem;
+        }
+      }
+    }
+  }
+  .booking-header-container {
+    margin: 25px 5px 35px;
+    height: 10px;
+    display: flex;
+    justify-content: center;
+    position: relative;
+    background-image: linear-gradient(
+      to right,
+      color.adjust($accent, $lightness: 30%) 33%,
+      rgba(255, 255, 255, 0) 0%
+    );
+    background-position: bottom;
+    background-size: 18px 1.5px;
+    background-repeat: repeat-x;
+
+    .booking-header-text {
+      position: absolute;
+      margin: 0;
+      background-color: $accent;
+      color: $white;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      padding: 0px 20px;
+      height: 28px;
+      bottom: -12px;
+    }
+  }
+  .ticket-card-container {
+    border: 2px solid $gray-400;
+    border-radius: 5px;
+
+    .invoice-table-label {
+      padding-top: 4.5rem;
+      .invoice-table-label-text {
+        transform: rotate(-90deg);
+        text-wrap: nowrap;
+      }
+    }
+
+    @media print {
+      .invoice-table-label {
+        padding-top: 5.5rem;
+      }
+    }
+
+    .custom-ticket-table {
+      margin: 0;
+      padding: 0;
+
+      .descriptionData {
+        overflow: hidden;
+        white-space: wrap;
+        text-overflow: ellipsis;
+      }
+
+      .inner-table {
+        width: 40%;
+        margin-left: auto;
+        border-collapse: collapse;
+        text-align: left;
+
+        tbody {
+          tr {
+            line-height: 1.2;
+            &:nth-child(even) {
+              background-color: $invoice-header-background-color;
+            }
+
+            td {
+              &:first-child {
+                border-top-left-radius: 10px;
+              }
+              &.text-end {
+                text-align: right;
+                border-top-right-radius: 10px;
+              }
+            }
+
+            & {
+              margin-bottom: 10px;
+            }
+          }
+        }
+      }
+
+      thead {
+        tr {
+          &:first-child {
+            .airplane-link-logo {
+              position: relative;
+
+              &::before {
+                content: '';
+                position: absolute;
+                top: 0px;
+                right: -100px;
+                height: 30px;
+                width: 148px;
+                background-image: url('@images/report/flight_arrow.png');
+                background-size: 100%;
+                background-repeat: no-repeat;
+              }
+            }
+          }
+
+          th {
+            background-color: #efefef;
+            color: black;
+            font-size: $invoice-font-size-normal;
+          }
+        }
+      }
+
+      .with-background-image {
+        background: url('/src/tour/icons/world.svg');
+        background-position: center center;
+        background-size: auto 85%;
+        background-repeat: no-repeat;
+      }
+
+      .order-details-second-column {
+        width: 220px;
+      }
+
+      // This media query is only for screen resize
+      // It has no effect on the pdf download (using the download button)
+      @media screen and (max-width: 1200px) {
+        .order-details-second-column {
+          width: 100px;
+        }
+      }
+
+      // Only intended for, and works for printing (using the print button)
+      @media print {
+        .order-details-second-column {
+          width: 100px;
+        }
+      }
+    }
+  }
+}
+
+// Utility styles
+
+.border-right-dashed {
+  background-image: linear-gradient($gray-400 50%, rgba(255, 255, 255, 0) 0%);
+  background-position: right;
+  background-size: 1px 10px;
+  background-repeat: repeat-y;
+}
+
+.invoice-header-background-color {
+  background-color: $invoice-header-background-color !important;
+}
+
+.invoice-font-normal {
+  font-size: $invoice-font-size-normal !important;
+}
+
+.invoice-font-sm {
+  font-size: $invoice-font-size-sm !important;
+}
+
+.invoice-fw-medium {
+  font-weight: $invoice-font-weight-medium !important;
+}
+
+.invoice-spacing-between-children > *:not(:first-child) {
+  margin-top: 1rem;
+}
+
+.no-break-in-print-mode {
+  page-break-inside: avoid !important;
+  break-inside: avoid !important;
+}
+
+.invoice-theme-color {
+  color: #db0011;
+}

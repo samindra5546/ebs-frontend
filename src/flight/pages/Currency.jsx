@@ -1,0 +1,371 @@
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useRef, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import Select from 'react-select';
+import * as yup from 'yup';
+import useUrlPagination from '../../common/hooks/useUrlPagination';
+import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
+import CurrencyTable from '../components/Flight/CurrencyTable';
+import PageTitle from '../components/SharedLayouts/PageTitle';
+import useFlightCreate from '../hooks/useFlightCreate';
+import useFlightUpdate from '../hooks/useFlightUpdate';
+
+const Currency = () => {
+  const inputFormRef = useRef(null);
+
+  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+    useUrlPagination();
+  const [currencyUpdate, setCurrencyUpdate] = useState('');
+
+  //getting currency data
+  const {
+    refetch,
+    isLoading: currencyDataLoading,
+    data: { data: currencyData = {} } = {}
+  } = useQuery(
+    [
+      `/api/Currency/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
+    ],
+    {
+      onSuccess: ({ data = {} }) => {
+        rollbackPageByRecords(data?.totalRecords);
+      }
+    }
+  );
+
+  //getting currency data
+  const { data: { data: countryData = [] } = {} } = useQuery(
+    ['/api/CommonDropdown/DropdownForCountries'],
+    {
+      refetchOnMount: false,
+      refetchOnReconnect: false,
+      refetchOnWindowFocus: false
+    }
+  );
+
+  // Add Mutation
+  const { mutate: addCurrencyMutation, isLoading: addCurrencyLoading } =
+    useFlightCreate({
+      endpoint: '/api/Currency/Add',
+      onSuccess: () => {
+        refetch();
+        reset();
+      }
+    });
+
+  // Update Mutation
+  const { mutate: updateCurrencyMutation, isLoading: updateCurrencyLoading } =
+    useFlightUpdate({
+      endpoint: '/api/Currency/Update',
+      onSuccess: () => {
+        setCurrencyUpdate(null);
+        refetch();
+        reset();
+      }
+    });
+
+  // Currency validation schema
+  const currencySchema = yup
+    .object()
+    .shape({
+      name: yup
+        .string()
+        .trim()
+        .required('Name is required')
+        .max(200, 'Name should not be more than 200 characters'),
+      countryId: yup.string().trim().required('Country is required'),
+      code: yup
+        .string()
+        .trim()
+        .required('Code is required')
+        .max(50, 'Code should not be more than 50 characters'),
+      symbol: yup
+        .string()
+        .trim()
+        .required('Symbol is required')
+        .max(20, 'Symbol should not be more than 20 characters'),
+      isActive: yup.boolean().required('Status is required')
+    })
+    .required();
+
+  // Module submit form
+  const {
+    control,
+    register,
+    handleSubmit,
+    setValue,
+    setFocus,
+    reset,
+    formState: { errors }
+  } = useForm({
+    mode: 'onChange',
+    resolver: yupResolver(currencySchema)
+  });
+
+  const formSubmitHandler = (data) => {
+    if (!currencyUpdate?.id) {
+      addCurrencyMutation(data);
+    } else {
+      updateCurrencyMutation(data);
+    }
+  };
+
+  const setFormData = (data) => {
+    reset();
+    Object.entries(data).forEach(([key, value]) => {
+      setValue(key, value);
+    });
+
+    setFocus('name');
+    window.scrollTo({
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop - 100
+    });
+  };
+
+  const selectForUpdateHandler = (data) => {
+    setCurrencyUpdate(data);
+    setFormData(data);
+  };
+
+  return (
+    <Fragment>
+      <PageTitle activeMenu="Currency" motherMenu="Configuration" />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div ref={inputFormRef} />
+          <div className="card">
+            <div className="card-header">
+              <h4 className="card-title">
+                {currencyUpdate?.id ? 'Update' : 'Create'} Currency
+              </h4>
+            </div>
+            <div className="card-body">
+              <div className="form-validation">
+                {/* input form section */}
+                <form
+                  className="form-valide"
+                  onSubmit={handleSubmit(formSubmitHandler)}>
+                  <div className="row">
+                    <div className="col-xl-6">
+                      {/* country input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-countryId">
+                          Country<span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <Controller
+                            control={control}
+                            name="countryId"
+                            defaultValue={null}
+                            render={({ field: { onChange, value, ref } }) => {
+                              const selectedCountry = countryData?.find(
+                                (e) => value === e?.id
+                              );
+
+                              return (
+                                <Select
+                                  inputRef={ref}
+                                  inputId="val-countryId"
+                                  options={countryData}
+                                  getOptionLabel={(option) => option?.name}
+                                  getOptionValue={(option) => option?.id}
+                                  onChange={(e) => onChange(e.id)}
+                                  value={selectedCountry ?? null}
+                                  classNamePrefix="select"
+                                  placeholder="Select a country"
+                                  style={{
+                                    lineHeight: '40px',
+                                    color: '#7e7e7e',
+                                    paddingLeft: ' 15px'
+                                  }}
+                                />
+                              );
+                            }}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors?.countryId?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* name input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-name">
+                          Name<span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-name"
+                            name="val-name"
+                            placeholder="Enter name"
+                            maxLength={200}
+                            {...register('name')}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.name?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* code input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-code">
+                          Code<span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-code"
+                            name="val-code"
+                            maxLength={50}
+                            placeholder="Enter Code"
+                            {...register('code')}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.code?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* symbol input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-symbol">
+                          Symbol<span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-symbol"
+                            maxLength={20}
+                            name="val-symbol"
+                            placeholder="Enter symbol"
+                            {...register('symbol')}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.symbol?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* supplier Status  */}
+                      <div className="form-group mb-3 row align-items-center">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-isActive">
+                          Status
+                        </label>
+                        <div className="col-lg-6">
+                          <div className="form-check form-switch">
+                            <input
+                              id="isActive"
+                              className="form-check-input"
+                              role="switch"
+                              type="checkbox"
+                              defaultChecked={true}
+                              {...register('isActive')}
+                            />
+                            <label
+                              htmlFor="isActive"
+                              className="form-check-label">
+                              Active
+                            </label>
+                          </div>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.isActive?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* action buttons */}
+                      <div className="form-group mb-3 row gap-2">
+                        <div className="col-lg-8 ms-auto d-flex gap-1">
+                          {!currencyUpdate?.id ? (
+                            <button
+                              type="submit"
+                              className="btn btn-primary"
+                              disabled={addCurrencyLoading}>
+                              {addCurrencyLoading ? `Saving...` : 'Save'}
+                            </button>
+                          ) : (
+                            <button
+                              type="submit"
+                              className="btn btn-primary"
+                              disabled={updateCurrencyLoading}>
+                              {updateCurrencyLoading ? 'Updating...' : 'Update'}
+                            </button>
+                          )}
+                          {currencyUpdate?.id && (
+                            <button
+                              type="button"
+                              className="btn btn-info"
+                              onClick={() => {
+                                setFormData(currencyUpdate);
+                              }}>
+                              Reset
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              reset();
+                              setCurrencyUpdate({});
+                            }}
+                            className="btn btn-danger">
+                            {currencyUpdate?.id ? 'Cancel' : 'Reset'}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="col-lg-12">
+          <div className="card">
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title">Currency List</h4>
+              <TableSearchBar />
+            </div>
+            <div className="card-body">
+              <CurrencyTable
+                data={currencyData}
+                dataLoading={currencyDataLoading}
+                page={page}
+                setPage={setPage}
+                size={size}
+                setSize={setSize}
+                updateHandler={selectForUpdateHandler}
+                refetch={refetch}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </Fragment>
+  );
+};
+
+export default Currency;

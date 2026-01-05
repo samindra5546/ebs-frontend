@@ -1,0 +1,73 @@
+variables:
+  CENTRAL_HCR_REGISTRY: "registry.home-k8s.lab"
+  TAG: "$CI_PIPELINE_IID"
+  DEPLOYMENT_FILE: "ft-admin-frontend-deployment.yaml"
+  IMAGE_NAME_STAGE: "ft-k8s-admin-frontend"
+  IMAGE_NAME: "${CENTRAL_HCR_REGISTRY}/ft-k8s-dev/${IMAGE_NAME_STAGE}:${TAG}"
+  MAIN_IMAGE: "image: $IMAGE_NAME"
+  CONFIG_FILES_STAGE: "/opt/k8s-config/ft-admin-frontend/."
+
+stages:
+  - build_stage
+  - update_argocd_repo
+
+# ======== STAGE ENV ========
+build_stage:
+  stage: build_stage
+  script:
+   # - cp -a $CONFIG_FILES_STAGE .
+    - docker build -t $IMAGE_NAME .
+    - docker push $IMAGE_NAME
+    - docker rmi $IMAGE_NAME || true
+  tags:
+    - b2c-k8s-dev-stage
+  only:
+    - "b2c-first-trip/deployment-dev"
+
+update_argocd_repo:
+  stage: update_argocd_repo
+  script:
+    - cd /home/gitlab-runner/firsttrip-k8s-cluster/Manifest-File/FT-Admin-Frontend
+    - git fetch origin
+    - git checkout deployment-dev
+    - git reset --hard origin/deployment-dev
+    - git config user.email "shayok.islam@technonext.com"
+    - git config user.name "shayok.islam"
+    - sed -i "s|image *:.*|${MAIN_IMAGE}|g" ${DEPLOYMENT_FILE}
+    - git add ${DEPLOYMENT_FILE}
+    - git commit -m "Update image tag to ${TAG}"
+    - git push origin deployment-dev
+  tags:
+    - b2c-k8s-dev-stage
+  only:
+    - "b2c-first-trip/deployment-dev"
+#############################################################
+# # ======== DEV ENV ========
+# build_dev:
+#   stage: build_stage
+#   script:
+#     - cp $CONFIG_FILES_STAGE .
+#     - docker build -t $IMAGE_NAME .
+#     - docker push $IMAGE_NAME
+#     - docker rmi $IMAGE_NAME || true
+#   tags:
+#     - b2c-k8s-dev
+#   only:
+#     - "deployment-dev"
+
+# update_argocd_repo_dev:
+#   stage: update_argocd_repo
+#   script:
+#     - cd /home/gitlab-runner/firsttrip-k8s-cluster/Manifest-File/MH-Admin-Backend-Hotel
+#     - git pull
+#     - git checkout deployment-dev
+#     - git config user.email "shayok.islam@technonext.com"
+#     - git config user.name "shayok.islam"
+#     - sed -i "s|image *:.*|${MAIN_IMAGE}|g" ${DEPLOYMENT_FILE}
+#     - git add ${DEPLOYMENT_FILE}
+#     - git commit -m "Update image tag to ${TAG}"
+#     - git push origin deployment-dev
+#   tags:
+#     - b2c-k8s-dev
+#   only:
+#     - "deployment-dev"

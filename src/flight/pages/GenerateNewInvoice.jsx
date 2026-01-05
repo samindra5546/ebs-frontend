@@ -1,0 +1,293 @@
+import { useQuery } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useLocation, useParams } from 'react-router-dom';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
+import { convertHyphenatedToTitleCase } from '../../utilities/helperUtils';
+import PaymentReversalInvoice from '../components/BookingAndTicket/Invoices/PaymentReversalInvoice';
+import ReIssueInvoiceV2 from '../components/BookingAndTicket/Invoices/ReIssueInvoiceV2';
+import RefundInvoiceV2 from '../components/BookingAndTicket/Invoices/RefundInvoiceV2';
+import CustomLoading from '../components/SharedLayouts/CustomLoading';
+import PageTitle from '../components/SharedLayouts/PageTitle';
+import { notifyError } from '../components/SharedLayouts/Toaster';
+
+const GenerateNewInvoice = () => {
+  const { parentMenu = '', invoiceId, bookingId } = useParams();
+  const dynamicActiveMenu = convertHyphenatedToTitleCase(parentMenu);
+  const [reissueInvoiceData, setReissueInvoiceData] = useState({});
+  const [refundInvoiceData, setRefundInvoiceData] = useState({});
+  const [paymentReverseInvoiceData, setPaymentReverseInvoiceData] = useState(
+    {}
+  );
+  const [invoiceType, setInvoiceType] = useState(null);
+  const { register, handleSubmit, setValue } = useForm();
+  const { search } = useLocation();
+  const invoiceTypeFromParent = parseInt(search.slice(6));
+
+  // Reissue Invoice
+  const { isLoading: reissueInvoiceDataLoading } = useQuery(
+    [
+      `/api/AllTicket/GetInvoiceInfoForReissueByPassenger/${parseInt(bookingId)}`
+    ],
+    {
+      enabled:
+        Boolean(bookingId) && Boolean(!invoiceId) && Boolean(invoiceType === 1),
+      onSuccess: ({ data }) => {
+        setReissueInvoiceData(data);
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
+    }
+  );
+
+  const { isLoading: reissueInvoiceDataLoadingForUpdate } = useQuery(
+    [
+      `/api/AllTicket/GetInvoiceInfoForReissueByPassengerForUpdate/${parseInt(invoiceId)}`,
+      invoiceId
+    ],
+    {
+      enabled: Boolean(invoiceId) && Boolean(invoiceTypeFromParent === 2),
+      onSuccess: ({ data }) => {
+        setReissueInvoiceData(data);
+
+        let invoiceType = null;
+
+        if (data.invoiceTypeId === 2) {
+          invoiceType = 1;
+        } else if (data.invoiceTypeId === 3) {
+          invoiceType = 2;
+        } else if (data.invoiceTypeId === 5) {
+          invoiceType = 3;
+        }
+
+        setInvoiceType(invoiceType);
+        setValue('invoiceType', invoiceType);
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
+    }
+  );
+
+  //Refund Invoice
+  const { isLoading: refundInvoiceDataLoading } = useQuery(
+    [
+      `/api/AllTicket/GetInvoiceInfoForRefundByPassenger/${parseInt(bookingId)}`
+    ],
+    {
+      enabled:
+        Boolean(bookingId) && Boolean(!invoiceId) && Boolean(invoiceType === 2),
+      onSuccess: ({ data }) => {
+        setRefundInvoiceData(data);
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
+    }
+  );
+
+  // Refund
+  const { isLoading: refundInvoiceDataLoadingForUpdate } = useQuery(
+    [
+      `/api/AllTicket/GetInvoiceInfoForRefundByPassengerForUpdate/${parseInt(invoiceId)}`,
+      invoiceId
+    ],
+    {
+      enabled: Boolean(invoiceId) && Boolean(invoiceTypeFromParent === 3),
+      onSuccess: ({ data }) => {
+        setRefundInvoiceData(data);
+
+        let invoiceType = null;
+
+        if (data.invoiceTypeId === 2) {
+          invoiceType = 1;
+        } else if (data.invoiceTypeId === 3) {
+          invoiceType = 2;
+        } else if (data.invoiceTypeId === 5) {
+          invoiceType = 3;
+        }
+
+        setInvoiceType(invoiceType);
+        setValue('invoiceType', invoiceType);
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
+    }
+  );
+
+  // Payment Reversal Invoice
+  const { isLoading: paymentReverseInvoiceDataLoading } = useQuery(
+    [
+      `/api/AllTicket/GetInvoiceInfoForPaymentReversalByBookingId/${parseInt(bookingId)}`
+    ],
+    {
+      enabled:
+        Boolean(bookingId) && Boolean(!invoiceId) && Boolean(invoiceType === 3),
+      onSuccess: ({ data }) => {
+        setPaymentReverseInvoiceData(data);
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
+    }
+  );
+
+  // Payment Reversal
+  const { isLoading: paymentReverseInvoiceDataLoadingForUpdate } = useQuery(
+    [
+      `/api/AllTicket/GetInvoiceInfoForPaymentReversalByInvoiceId/${parseInt(invoiceId)}`,
+      invoiceId
+    ],
+    {
+      enabled: Boolean(invoiceId) && Boolean(invoiceTypeFromParent === 5),
+      onSuccess: ({ data }) => {
+        setPaymentReverseInvoiceData(data);
+
+        let invoiceType = null;
+
+        if (data.invoiceTypeId === 2) {
+          invoiceType = 1;
+        } else if (data.invoiceTypeId === 3) {
+          invoiceType = 2;
+        } else if (data.invoiceTypeId === 5) {
+          invoiceType = 3;
+        }
+
+        setInvoiceType(invoiceType);
+        setValue('invoiceType', invoiceType);
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
+    }
+  );
+
+  const onSubmit = (data) => {
+    setInvoiceType(parseInt(data.invoiceType));
+  };
+
+  return (
+    <div>
+      <PageTitle
+        activeMenu={dynamicActiveMenu || 'All Tickets'}
+        motherMenu="Bookings & Tickets"
+        subMenus={['Generate New Invoice']}
+        isBack={true}
+      />
+      <div className="card">
+        <div className="card-header">
+          <h4 className="card-title">Generate New Invoice</h4>
+        </div>
+        <div className="card-body">
+          <div>
+            <form onSubmit={handleSubmit(onSubmit)}>
+              <div className="row">
+                <div className="col-lg-8">
+                  <div className="form-group row">
+                    <label
+                      className="col-lg-3 col-form-label"
+                      htmlFor="val-invoiceType">
+                      Invoice Type:
+                    </label>
+                    <div className="col-lg-4">
+                      <select
+                        disabled={!!invoiceId}
+                        className="form-select"
+                        id="val-invoiceType"
+                        name="val-invoiceType"
+                        defaultValue={''}
+                        {...register('invoiceType')}>
+                        <option value="" hidden>
+                          --- Select One ---
+                        </option>
+
+                        <PermissionWrapper
+                          componentCode={
+                            FlightComponentCode.GenerateReIssueInvoice
+                          }>
+                          <option value={1}>Re-issue Invoice</option>
+                        </PermissionWrapper>
+                        <PermissionWrapper
+                          componentCode={
+                            FlightComponentCode.GenerateRefundInvoice
+                          }>
+                          <option value={2}>Refund Invoice</option>
+                        </PermissionWrapper>
+                        <PermissionWrapper
+                          componentCode={
+                            FlightComponentCode.GeneratePaymentReverseInvoice
+                          }>
+                          <option value={3}>Payment Reversal Invoice</option>
+                        </PermissionWrapper>
+                      </select>
+                    </div>
+                    <div className="col-lg-4">
+                      <button
+                        disabled={!!invoiceId}
+                        type="submit"
+                        className="btn btn-primary me-2">
+                        Apply
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div>
+            {invoiceId &&
+              reissueInvoiceDataLoadingForUpdate &&
+              invoiceTypeFromParent === 2 && <CustomLoading />}
+            {invoiceType === 1 && (
+              <ReIssueInvoiceV2
+                invoiceData={reissueInvoiceData}
+                invoiceId={invoiceId}
+                isLoading={reissueInvoiceDataLoading}
+                isLoadingUpdate={reissueInvoiceDataLoadingForUpdate}
+              />
+            )}
+            {invoiceId &&
+              refundInvoiceDataLoadingForUpdate &&
+              invoiceTypeFromParent === 3 && <CustomLoading />}
+            {invoiceType === 2 && (
+              <RefundInvoiceV2
+                invoiceData={refundInvoiceData}
+                invoiceId={invoiceId}
+                isLoading={refundInvoiceDataLoading}
+                isLoadingUpdate={refundInvoiceDataLoadingForUpdate}
+              />
+            )}
+            {invoiceId &&
+              paymentReverseInvoiceDataLoadingForUpdate &&
+              invoiceTypeFromParent === 5 && <CustomLoading />}
+            {invoiceType === 3 && (
+              <PaymentReversalInvoice
+                invoiceData={paymentReverseInvoiceData}
+                invoiceId={invoiceId}
+                isLoading={paymentReverseInvoiceDataLoading}
+                isLoadingUpdate={paymentReverseInvoiceDataLoadingForUpdate}
+              />
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default GenerateNewInvoice;

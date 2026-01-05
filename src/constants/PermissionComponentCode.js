@@ -1,0 +1,204 @@
+class CommonComponentCode {
+  static View = '0001';
+  static Add = '0002';
+  static Update = '0003';
+  static Delete = '0004';
+}
+
+export class AdminComponentCode extends CommonComponentCode {
+  static HeroBannerStatusUpdate = '0005';
+  static DownloadReport = '0006';
+  static UserResetPassword = '0007';
+  static B2CUserResetPassword = '0008';
+  static B2CUserUpdateStatus = '0009';
+  static B2CUserHistory = '0010';
+  static B2CUserTreeViewHistory = '0011';
+  static B2CUSerTreeHistoryDetail = '0012';
+  static GetApiKey = '0013';
+  static UserResetAuthenticator = '0014';
+  static SendEmail = '0015';
+}
+export class FlightComponentCode extends CommonComponentCode {
+  static SendEmail = '0005';
+  static DownloadFile = '0006';
+  // admin
+  static TopAirlineReorder = '0007';
+  static InsuranceRequestDropdown = '0007';
+  static CodInqueryResponseList = '0007';
+  static CodInqueryDeclined = '0008';
+  static CodInqueryAssign = '0009';
+  static CodInqueryID = '0009';
+
+  static ViewBlackoutDate = '0010';
+  static UpdateBlackoutDate = '0011';
+
+  // operations
+  static ViewInvoiceRegistry = '1001';
+
+  static EditEticket = '1002';
+  static DownloadEticket = '1003';
+  static MailEticket = '1004';
+  static ApproveEticket = '1005';
+  static EscalateEticket = '1006';
+  static SplitEticket = '1007';
+
+  static GenerateReIssueInvoice = '1008';
+  static GenerateRefundInvoice = '1009';
+  static GenerateCustomInvoice = '1010';
+
+  static IssueInvoicePrint = '1011';
+  static IssueInvoiceMail = '1012';
+
+  static ReIssueInvoiceEdit = '1013';
+  static ReIssueInvoicePrint = '1014';
+  static ReIssueInvoiceMail = '1015';
+
+  static RefundInvoiceEdit = '1016';
+  static RefundInvoicePrint = '1017';
+  static RefundInvoiceMail = '1018';
+
+  static CustomInvoiceEdit = '1019';
+  static CustomInvoicePrint = '1020';
+  static CustomInvoiceMail = '1021';
+
+  static MarkAsIssued = '1022';
+  static MarkAsReIssued = '1023';
+  static MarkAsRefunded = '1024';
+  static MarkAsManualRefunded = '1025';
+  static MarkAsCancelled = '1026';
+  static MarkAsRejected = '1027';
+  static MarkAsApproved = '1028';
+
+  static RevalidateInvoicePaymentStatus = '1047';
+
+  static ViewInvoice = '1029';
+  static DeleteInvoice = '1030';
+
+  static CouponDynamicConfiguration = '1031';
+  static CouponDynamicConfigurationView = '1032';
+  static CouponDynamicConfigurationAdd = '1033';
+  static CouponDynamicConfigurationUpdate = '1034';
+  static CouponDynamicConfigurationDelete = '1035';
+
+  static GeneratePaymentReverseInvoice = '1036';
+  static PaymentReverseInvoiceEdit = '1037';
+  static PaymentReverseInvoicePrint = '1038';
+  static PaymentReverseInvoiceMail = '1039';
+  static MarkAsPaymentReversal = '1040';
+
+  static CouponPhoneView = '1041';
+  static CouponPhoneAdd = '1042';
+  static CouponPhoneDelete = '1043';
+  static CouponEmailView = '1044';
+  static CouponEmailAdd = '1045';
+  static CouponEmailDelete = '1046';
+
+  static RepriceETicket = '1048';
+  static SupplierBookingCancel = '1049';
+}
+
+export class GroupFareComponentCode extends CommonComponentCode {
+  static SendInquiryEmail = '0005';
+  static InquiryDeclined = '0006';
+  static SearchInquiryInfo = '0007';
+  static InquiryResponseEmailSend = '0008';
+  static InquiryInfoUpdate = '0009';
+  static BookingCancel = '0010';
+  static SearchBookingInfo = '0011';
+  static UpdateBookingInfo = '0012';
+  static PaymentClaimAdd = '0013';
+  static PaymentClaimAddEmail = '0014';
+}
+
+export class MeetAndGreetComponentCode extends CommonComponentCode {
+  static SendInquiryEmail = '0005';
+  static InquiryDeclined = '0006';
+  static SearchInquiryInfo = '0007';
+  static InquiryResponseEmailSend = '0008';
+  static InquiryInfoUpdate = '0009';
+  static BookingCancel = '0010';
+  static SearchBookingInfo = '0011';
+  static UpdateBookingInfo = '0012';
+  static PaymentClaimAdd = '0013';
+  static PaymentClaimAddEmail = '0014';
+}
+
+export class CrmComponentCode extends CommonComponentCode {
+  static SendEmail = '0005';
+  static DownloadFile = '0006';
+
+  static ArchiveSupport = '0007';
+  static SupportTicketTo = '0008';
+
+  static HoldOn = '0007';
+  static HandOver = '0008';
+  static Resoved = '0009';
+  static Archived = '0010';
+
+  static AllSupportTo = '0011';
+  static ChangeStatus = '0012';
+
+  static UploadLead = '0007';
+
+  static CustomerDetails = '0007';
+  static FlightBookingInfo = '0008';
+  static FlightBookingList = '0009';
+  static GroupFareBookingInfo = '0010';
+  static GroupFareBookingList = '0011';
+  static MeetGreetBookingInfo = '0012';
+  static MeetGreetBookingLilst = '0013';
+
+  static ViewSupportResponse = '0014';
+  static AddSupportResponse = '0015';
+
+  static SupportHistory = '0016';
+}
+
+export class SecurityComponentCode extends CommonComponentCode {
+  static GetApiKey = '0013';
+}
+
+export class TourComponentCode extends CommonComponentCode {}
+
+export class VisaComponentCode extends CommonComponentCode {}
+
+export class HotelComponentCode extends CommonComponentCode {}
+
+export class AccountingComponentCode extends CommonComponentCode {
+  static Add_Update = '0006';
+  static Download = '0005';
+
+  //CC-> fiscal year
+  static RetainedGL = '1000';
+
+  //OTA Integration
+  static CRUD_Operation = '6001';
+  static CRUD_VoucherType = '6002';
+  static CRUD_VoucherType_Particular = '6003';
+  static CRUD_COA_Particular = '6004';
+
+  //PP-> fiscal year closing
+  static GetPrePostingTransaction = '1100';
+  static PrePostingForYearClosing = '2100';
+
+  //Cheque Management-> cheque queue
+  static Action = '3100';
+
+  //GL Module -> journal invoice list
+  static TransactionsBulkDelete = '4100';
+  static TransactionsBulkPost = '2200';
+
+  static ExportAllTransactions = '5100';
+  static ExportPostedTransactions = '5200';
+}
+
+export class RequisitionComponentCode extends CommonComponentCode {
+  // Requisition-> dashboard
+  static Approve = '3200';
+  static ViewRequisition = '1200';
+
+  // approve /send back/ reject
+  static UpdateStatus = '3300';
+  static SendForApproval = '3400';
+}
+
