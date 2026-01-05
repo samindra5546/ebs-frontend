@@ -1,0 +1,92 @@
+import { useQueryClient } from '@tanstack/react-query';
+import React from 'react';
+import { Table } from 'react-bootstrap';
+import TableEmptyMessage from '../../../flight/components/SharedLayouts/TableEmptyMessage';
+import useSecurityUpdate from '../../hooks/useSecurityUpdate';
+
+const RoleWiseMenuTable = ({
+  refetch,
+  menuDispatch,
+  menus,
+  roleId,
+  submoduleId
+}) => {
+  const queryClient = useQueryClient();
+  const remainMenuList = menus?.filter(
+    (menu) => menu.isAdd || menu.isUpdate || menu.isView || menu.isDelete
+  );
+
+  // menu permission create mutation
+  const { mutate: menuAddMutate, isLoading: menuAddLoading } =
+    useSecurityUpdate({
+      endpoint: '/api/RoleWiseMenu/Save',
+      onSuccess: () => {
+        queryClient.refetchQueries([
+          `/api/Menu/GetUserWiseMenu?submoduleId=${submoduleId}`
+        ]);
+        refetch();
+      }
+    });
+
+  return (
+    <>
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary">
+          <tr>
+            <th scope="col" className="text-center" style={{ width: '5%' }}>
+              SL
+            </th>
+            <th scope="col" className="w-50">
+              Menu Name
+            </th>
+            <th scope="col" className="text-center">
+              Has Permission
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {!menus?.length ? (
+            <TableEmptyMessage />
+          ) : (
+            menus?.map(({ menuName, menuId, isView }, idx) => (
+              <tr key={idx + 1}>
+                <th className="text-center">{idx + 1}</th>
+                <td>{menuName}</td>
+                <td className="text-center" style={{ width: '10%' }}>
+                  <input
+                    id="isView"
+                    className="form-check-input"
+                    type="checkbox"
+                    checked={isView}
+                    onChange={(e) =>
+                      menuDispatch({
+                        type: 'VIEW',
+                        payload: { status: e.target.checked, menuId }
+                      })
+                    }
+                  />
+                </td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </Table>
+
+      <button
+        className="btn btn-primary w-100 mt-3"
+        onClick={() =>
+          menuAddMutate({
+            roleId: parseInt(roleId),
+            submoduleId: parseInt(submoduleId),
+            permissionList: remainMenuList ?? []
+          })
+        }
+        disabled={menuAddLoading}>
+        {menuAddLoading ? 'Saving...' : 'Save'}
+      </button>
+    </>
+  );
+};
+
+export default RoleWiseMenuTable;
