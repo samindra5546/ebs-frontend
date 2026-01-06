@@ -27,7 +27,7 @@ const searchFields = [
     label: 'Currency code',
     name: 'CurrencyInformationId',
     type: 'dropdown',
-    asyncOptionsUrl: API.currencydropdownyear,
+    asyncOptionsUrl: API.DropdownForCurrency ,
     dataLabel: 'code',
     dataValue: 'id',
     placeholder: 'Enter Currency code'

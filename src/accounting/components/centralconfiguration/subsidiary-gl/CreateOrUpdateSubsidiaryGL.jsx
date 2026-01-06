@@ -316,7 +316,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) =>
       label: 'Currency',
       name: 'accCurrCode',
       type: 'dropdown',
-      asyncOptionsUrl: API.currencydropdownyear,
+      asyncOptionsUrl: API.DropdownForCurrency ,
       dataLabel: 'code',
       dataValue: 'code',
       placeholder: 'Currency',
