@@ -95,7 +95,7 @@ const BranchSetup = () => {
   const branchExport = API.BranchExport;
 
   const handleExport = () => {
-    const fileName = 'BranchSetup';
+    const fileName = 'Branch List';
     downloadExcel(branchExport, searchValues, fileName);
   };
 
