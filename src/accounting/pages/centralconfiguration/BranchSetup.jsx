@@ -1,5 +1,5 @@
 import React, { Fragment, useState } from 'react';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../components/common/AccPageTitle';
 
 import { API } from '../../api/endpoints';
 import CommonTable from '../../components/common/CommonTable';
@@ -113,7 +113,7 @@ const BranchSetup = () => {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={BRANCH_TXT}
         motherMenu={CONFIG_TITLE_TXT}
         pageContent={BRANCH_TXT}
