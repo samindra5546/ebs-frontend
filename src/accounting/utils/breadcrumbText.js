@@ -10,7 +10,7 @@ export const BREADCRUMB_TEXT = {
     CASHFLOW_LIST_TXT: 'Cash Flow Caption List',
     CASHFLOW_CREATE_TXT: 'Cash Flow Caption / Create',
 
-    CHARTOA_TXT: 'Chart of Accounts',
+    CHART_OF_ACC_TXT: 'Chart of Accounts',
 
     CURRENCY_TXT: 'Currency',
     CURRENCY_LIST_TXT: 'Currency List',
