@@ -7,7 +7,10 @@ export default defineConfig({
   plugins: [react(), svgr()],
   server: {
     port: 3000,
-    open: true
+    open: true,
+    watch: {
+      ignored: ['**/font-awesome/**']
+    }
   },
   build: {
     outDir: 'build',
@@ -25,3 +28,4 @@ export default defineConfig({
     port: 3100
   }
 });
+
