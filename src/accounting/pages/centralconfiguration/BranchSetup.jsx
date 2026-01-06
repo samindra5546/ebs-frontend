@@ -127,7 +127,7 @@ const BranchSetup = () => {
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
               // addbtn={addbtn}
-              handleAdd={() => console.log('handle add')}
+              handleAdd={() => console.log('handle add functionality')}
               disabledAdd={false}
               handleExport={handleExport}
               disableAdd={true}
