@@ -17,7 +17,6 @@ import AccDatePickerController from './AccDatePickerController';
 import CommonInputFields from './CommonInputFields';
 import AccReactSelectInputController from './FormController/AccReactSelectInputController';
 import ReactSelectInputController from './FormController/ReactSelectInputController';
-// import formatDate from '../../utils/formatDate';
 
 const CommonFilterFields = ({
   fields,

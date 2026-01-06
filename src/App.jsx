@@ -90,7 +90,6 @@ const MainApp = () => {
               element: <RequisitionAdminOutlet />,
               children: RequisitionRoutes
             },
-
             // inner 404 page
             {
               path: '*',

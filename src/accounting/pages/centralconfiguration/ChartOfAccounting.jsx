@@ -16,7 +16,7 @@ import { exportToExcel } from '../../utils/exportToExcel';
 
 function ChartOfAccounting() {
   const {
-    config: { CHARTOA_TXT },
+    config: { CHART_OF_ACC_TXT },
     glModule: { CONFIG_TITLE_TXT }
   } = BREADCRUMB_TEXT;
 
@@ -197,13 +197,13 @@ function ChartOfAccounting() {
   return (
     <Fragment>
       <PageTitle
-        activeMenu={CHARTOA_TXT}
+        activeMenu={CHART_OF_ACC_TXT}
         motherMenu={CONFIG_TITLE_TXT}
-        pageContent={CHARTOA_TXT}
+        pageContent={CHART_OF_ACC_TXT}
       />
 
       <CommonCardHeader
-        title={CHARTOA_TXT}
+        title={CHART_OF_ACC_TXT}
         enableExport
         disabledAdd
         handleExport={handleExport}

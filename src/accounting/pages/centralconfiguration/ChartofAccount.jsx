@@ -69,7 +69,7 @@ const renderTreeNodes = (data) => {
   ));
 };
 
-const { CONFIG_TITLE_TXT, CHARTOA_TXT } = BREADCRUMB_TEXT.config;
+const { CONFIG_TITLE_TXT, CHART_OF_ACC_TXT } = BREADCRUMB_TEXT.config;
 
 const ChartofAccount = () => {
   const [selectedRowData, setSelectedRowData] = useState(null);
@@ -80,9 +80,9 @@ const ChartofAccount = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu={CHARTOA_TXT}
+        activeMenu={CHART_OF_ACC_TXT}
         motherMenu={CONFIG_TITLE_TXT}
-        pageContent={CHARTOA_TXT}
+        pageContent={CHART_OF_ACC_TXT}
       />
 
       <div className="row">
@@ -151,3 +151,4 @@ const ChartofAccount = () => {
 };
 
 export default ChartofAccount;
+
