@@ -63,6 +63,10 @@ const BranchSetup = () => {
   const [searchLayout, setSearchLayout] = useState(false);
   const [searchValues, setSearchValues] = useState({});
 
+  //dropdown options
+  const { data: CountryDropdown } = useGET(API.Country_DD);
+  const { data: CurrencyDropdown } = useGET(API.DropdownForCurrency);
+
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
   const {
     hasViewPermission,
@@ -104,39 +108,31 @@ const BranchSetup = () => {
   const searchFields = [
     {
       label: 'Branch code',
-      name: 'BranchCode',
+      name: 'branchCode',
       type: 'text',
       placeholder: 'Enter Branch code'
     },
     {
       label: 'Branch Name',
-      name: 'Name',
+      name: 'name',
       type: 'text',
       placeholder: 'Enter branch name'
     },
     {
+      label: 'Country',
+      name: 'countryId',
+      type: 'searchableDropdown',
+      placeholder: 'Select Country',
+      options: CountryDropdown?.data,
+      isSearchable: true
+    },
+    {
       label: 'Currency',
-      name: 'currency',
-      type: 'text',
-      placeholder: 'Enter currency '
-    },
-    {
-      label: 'Address',
-      name: 'address',
-      type: 'text',
-      placeholder: 'Enter address'
-    },
-    {
-      label: 'Email',
-      name: 'email',
-      type: 'text',
-      placeholder: 'Enter email'
-    },
-    {
-      label: 'Status',
-      name: 'isActive',
-      type: 'status',
-      placeholder: 'Select status'
+      name: 'currencyId',
+      type: 'searchableDropdown',
+      placeholder: 'Select Currency',
+      options: CurrencyDropdown?.data,
+      isSearchable: true
     }
   ];
 
@@ -187,8 +183,8 @@ const BranchSetup = () => {
       label: 'Country',
       name: 'countryId',
       type: 'searchableDropdown',
-      placeholder: 'Select Group',
-      asyncOptionsUrl: API.Country_DD,
+      placeholder: 'Select Country',
+      options: CountryDropdown?.data,
       required: true
     },
     {
@@ -202,7 +198,7 @@ const BranchSetup = () => {
       name: 'currencyId',
       type: 'searchableDropdown',
       placeholder: 'Select Currency',
-      asyncOptionsUrl: API.DropdownForCurrency,
+      options: CurrencyDropdown?.data,
       required: true
     },
     {
@@ -437,7 +433,10 @@ const BranchSetup = () => {
                                 errors={errors}
                                 maxLength={field?.maxLength}
                                 {...(field?.type === 'searchableDropdown' && {
-                                  asyncOptionsUrl: field?.asyncOptionsUrl,
+                                  options:
+                                    field?.options?.length > 0
+                                      ? field?.options
+                                      : [],
                                   isClearable: true
                                 })}
                                 {...(field?.type === 'htmlTextarea' && {
