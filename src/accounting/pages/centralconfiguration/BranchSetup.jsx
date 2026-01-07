@@ -29,12 +29,14 @@ import CommonModal from '../../components/common/CommonModal';
 import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
 import { FORM_TEXTS } from '../../utils/formText';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 
 import styles from '../chequeManagement/common.module.css';
 
 const ValidationSchema = yup
   .object({
     currencyId: yup.string().trim().required('This field is mandatory'),
+    countryId: yup.string().trim().required('This field is mandatory'),
     name: yup
       .string()
       .trim()
@@ -62,7 +64,12 @@ const BranchSetup = () => {
   const [searchValues, setSearchValues] = useState({});
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-  const { hasViewPermission, hasDownloadPermission } = useAccessPermission();
+  const {
+    hasViewPermission,
+    hasDownloadPermission,
+    hasAddPermission,
+    hasUpdatePermission
+  } = useAccessPermission();
 
   const headings = [
     { label: 'Branch Code', key: 'branchCode' },
@@ -181,7 +188,8 @@ const BranchSetup = () => {
       name: 'countryId',
       type: 'searchableDropdown',
       placeholder: 'Select Group',
-      asyncOptionsUrl: API.Country_DD
+      asyncOptionsUrl: API.Country_DD,
+      required: true
     },
     {
       label: 'Mobile',
@@ -236,8 +244,8 @@ const BranchSetup = () => {
           name: editableItem?.name ?? '',
           branchCode: editableItem?.branchCode ?? '',
           address: editableItem?.address ?? '',
-          countryId: editableItem?.countryId?.toString() ?? '',
-          currencyId: editableItem?.currencyId?.toString() ?? '',
+          countryId: editableItem?.countryId ?? '',
+          currencyId: editableItem?.currencyId ?? '',
           location: editableItem?.location ?? '',
           mobileNo: editableItem?.mobileNo ?? '',
           remarks: editableItem?.remarks ?? '',
@@ -250,11 +258,12 @@ const BranchSetup = () => {
   const onSubmit = (data) => {
     const formData = {
       ...data,
-      // countryId: toPositiveIntOrNull(202), // need to change
       countryId: toPositiveIntOrNull(data?.countryId),
       currencyId: toPositiveIntOrNull(data?.currencyId)
     };
-    CreateBranch(formData);
+    isUpdating
+      ? BranchUpdate({ ...formData, id: editableItem?.id })
+      : CreateBranch(formData);
   };
 
   const {
@@ -297,11 +306,17 @@ const BranchSetup = () => {
 
   const { mutate: BranchUpdate, isLoading: updateInProgress } = usePut(
     API.UpdateBranch,
-    onSuccess
+    onSuccess,
+    false,
+    null,
+    true
   );
   const handleUpdate = (item) => {
-    console.log(item);
-    setEditableItem({});
+    const editableObject = Object.keys(initialValues).reduce(
+      (acc, k) => ({ ...acc, [k]: item[k] ?? '' }),
+      { id: item?.id ?? null }
+    );
+    setEditableItem(!isEmptyObject(editableObject) ? editableObject : {});
     setIsUpdating(true);
     setIsAdd(false);
   };
@@ -322,15 +337,15 @@ const BranchSetup = () => {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleUpdate,
       bgColor: 'btn-warning',
-      tooltip: 'Edit'
-      // componentCode: AccountingComponentCode.Update
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
     },
     {
       icon: <MdDelete color="white" size={16} />,
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
-      // componentCode: AccountingComponentCode.Delete
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -393,9 +408,8 @@ const BranchSetup = () => {
               )}
             </div>
 
-            {/* && (hasAddPermission || hasUpdatePermission) */}
-            {isAdd && (
-              <>
+            {(isAdd || isUpdating) &&
+              (hasAddPermission || hasUpdatePermission) && (
                 <CommonModal show={true} size={'xl'}>
                   <div className="form-validation">
                     <form onSubmit={handleSubmit(onSubmit)}>
@@ -423,7 +437,12 @@ const BranchSetup = () => {
                                 errors={errors}
                                 maxLength={field?.maxLength}
                                 {...(field?.type === 'searchableDropdown' && {
-                                  asyncOptionsUrl: field?.asyncOptionsUrl
+                                  asyncOptionsUrl: field?.asyncOptionsUrl,
+                                  isClearable: true
+                                })}
+                                {...(field?.type === 'htmlTextarea' && {
+                                  rows: 2,
+                                  style: { resize: 'vertical' }
                                 })}
                               />
                             </div>
@@ -436,7 +455,7 @@ const BranchSetup = () => {
                           variant="danger"
                           onClick={handleReset}
                           disabled={addInProgress || updateInProgress}>
-                          {FORM_TEXTS.CLEAR}
+                          {isUpdating ? FORM_TEXTS.RESET : FORM_TEXTS.CLEAR}
                         </Button>
 
                         <Button
@@ -449,8 +468,7 @@ const BranchSetup = () => {
                     </form>
                   </div>
                 </CommonModal>
-              </>
-            )}
+              )}
           </div>
         </div>
       </div>
