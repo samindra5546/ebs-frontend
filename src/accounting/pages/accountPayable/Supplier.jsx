@@ -419,7 +419,7 @@ const Supplier = () => {
   );
 
   const { data: CurrencyList } = useGET(
-    `${API.currencydropdownyear}`,
+    `${API.DropdownForCurrency }`,
     null,
     isAdd ? true : false
   );

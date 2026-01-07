@@ -8,19 +8,21 @@ const usePut = (
   apiEndpoint,
   onSuccessCallback,
   isMultipart = false,
-  mutationOptions = {}
+  mutationOptions = {},
+  useIdInUrl = false
 ) => {
   const { mutate, isLoading } = useMutation(
     (payload) => {
+      const url = useIdInUrl ? `${apiEndpoint}/${payload?.id}` : apiEndpoint;
       if (isMultipart) {
-        return accountingAxiosInstance.put(apiEndpoint, payload, {
+        return accountingAxiosInstance.put(url, payload, {
           headers: {
             'Content-Type': 'multipart/form-data'
           }
         });
       }
 
-      return accountingAxiosInstance.put(apiEndpoint, payload);
+      return accountingAxiosInstance.put(url, payload);
     },
     {
       onSuccess: (response) => {
@@ -41,3 +43,4 @@ const usePut = (
 };
 
 export default usePut;
+
