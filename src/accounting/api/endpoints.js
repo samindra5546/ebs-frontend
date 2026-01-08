@@ -65,11 +65,10 @@ export const API = {
 
   //Currency Rate Api
   AddCurrencyRate: `${ApiPrefix}/CurrencyRateRateInformation/Add`,
-  DropdownForCurrency : `${ApiPrefix}/CurrencyInformation/GetDropdownForCurrency`, // get  dropdown
+  DropdownForCurrency: `${ApiPrefix}/CurrencyInformation/GetDropdownForCurrency`, // get  dropdown
   getallCurrencyRate: `${ApiPrefix}/CurrencyRateRateInformation/GetAll?`, //get all
 
   //GL setup API
-  GetBranchesByCompanyId: `${ApiPrefix}/Branch/DropdownForBranchesByCompanyId`,
   GetBranchesByGLId: `${ApiPrefix}/Branch/GetUnmappedBranches`, // get
   GetValidTransactionDate: `${ApiPrefix}/ValidTransactionDate/GetValidTransactionDate`,
   GetByGLCodeForGLMapping: `${ApiPrefix}/ChartofAccount/GetByGLCodeForGLMapping`, // get
@@ -81,7 +80,7 @@ export const API = {
   GetAllBranchWisePolicy: `${ApiPrefix}/PolicyRule/GetAll?`,
   getPolicyId: `${ApiPrefix}/PolicyRule/Get`, //update
   getDeletePolicy: `${ApiPrefix}/PolicyRule/Delete`, //delete
-  BranchByCompany: `${ApiPrefix}/Branch/DropdownForBranchesByCompanyId`, // get
+  BranchByCompany: `${ApiPrefix}/Branch/DropdownForBranch`, // get
   UpdatePolicy: `${ApiPrefix}/PolicyRule/Update`, //update
   policyDropdown: `${ApiPrefix}/PolicyRule/DropdownForPolicyRule`,
 
@@ -518,7 +517,6 @@ export const API = {
 
   // budget report
   GET_BUDGET_ALLOCATION_REPORT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetAllocationReport`,
-  GET_BUDGET_VARIANCE_REPORT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetVarianceDetailsReport`,
-  OPERATION_VOUCHER_TYPE_MAP_ADD: `${ApiPrefix}/OperationVoucherTypeMap/Add`
+  GET_BUDGET_VARIANCE_REPORT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetVarianceDetailsReport`
 };
 
