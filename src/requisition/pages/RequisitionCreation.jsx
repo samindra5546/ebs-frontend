@@ -137,7 +137,7 @@ function RequisitionCreation() {
     },
     // Department
     {
-      name: 'department',
+      name: 'departmentId',
       label: 'Department',
       placeholder: 'Select Department',
       options: requisitionDeptData?.data,
@@ -202,9 +202,9 @@ function RequisitionCreation() {
                   : REQUISITION_CREATION__TXT
               }
               handleAdd={() => navigate(REQUISITION_CREATION__ROUTE_PATH)}
-              disabledAdd={!!requisitionId}
+              disabledAdd={Boolean(!requisitionId)}
               disabledFilter={true}
-              showCardBadge={!!requisitionId}
+              showCardBadge={Boolean(!requisitionId)}
               badgeContent={requisitionData?.data?.statusName ?? 'N/A'}
             />
 

@@ -29,6 +29,7 @@ import useGET from '../../hooks/useGet';
 import useAccessPermission from '../../../accounting/hooks/useAccessPermission';
 import { RequisitionComponentCode } from '../../../constants/PermissionComponentCode';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
+import { toPositiveIntOrNull } from '../../../accounting/utils/other-text';
 
 const headings = [
   {
@@ -185,9 +186,6 @@ export default function RequisitionCreateOrUpdate({
 
   // submit form
   async function onSubmit(data) {
-    console.log(data);
-    return;
-
     const _notifyTo = data?.notifyTo?.map((n) => ({
       notifierId: n.id,
       notifierEmail: n.email
@@ -199,12 +197,10 @@ export default function RequisitionCreateOrUpdate({
       approverStatus: 1
     }));
 
-    const requisitionType = parseInt(data?.requisitionType);
-
-    const priority = parseInt(data?.priority) || 0;
-
+    const requisitionType = toPositiveIntOrNull(data?.requisitionType);
+    const priority = toPositiveIntOrNull(data?.priority) || 0;
+    const departmentId = toPositiveIntOrNull(data?.departmentId);
     const totalAmount = getTotalAmount();
-
     const successful_approval_msg = 'Successfully send for Approval';
 
     const requisitionDetails = data?.requisitionDetails?.filter(
@@ -218,20 +214,19 @@ export default function RequisitionCreateOrUpdate({
       // Updating
       try {
         const requisitionInputDataUpdate = {
-          id: parseInt(requisitionId),
-          // id: parseInt(data?.id),
+          id: toPositiveIntOrNull(requisitionId),
           requisitionCode: data?.requisitionCode,
           requisitionDate: getCurrentDateTime(data?.requisitionDate) || null,
-          requisitionType: requisitionType,
+          requisitionType,
+          priority,
+          totalAmount,
           subject: data?.subject,
-          priority: priority,
           requiredDate: formatDate(data?.requiredDate),
           department: data?.department,
+          departmentId,
           remarks: data?.remarks,
           requisitionNotifiers: _notifyTo,
-          // notifyTo: notifyTo,
           requisitionApproverRemarks: _approvedBy,
-          totalAmount: totalAmount,
           ...(_requisitionDetails
             ? { requisitionDetails: _requisitionDetails }
             : {})
@@ -263,8 +258,7 @@ export default function RequisitionCreateOrUpdate({
           for (let i = 0; i < _deletedIds?.length; i++) {
             formData.append('deletedId', String(_deletedIds[i]));
           }
-
-          formData.append('requisitionId', parseInt(data?.id));
+          formData.append('requisitionId', toPositiveIntOrNull(data?.id));
 
           if (_deletedIds?.length > 0 || data?.files?.length > 0) {
             try {
@@ -304,13 +298,13 @@ export default function RequisitionCreateOrUpdate({
       try {
         const requisitionInputData = {
           requisitionDate: getCurrentDateTime(),
-          requisitionType: requisitionType,
+          requisitionType,
           subject: data?.subject,
-          priority: priority,
+          priority,
           requiredDate: formatDate(data?.requiredDate),
           department: data?.department,
+          departmentId,
           remarks: data?.remarks,
-          // notifyTo: notifyTo,
           requisitionNotifiers: _notifyTo,
           requisitionApproverRemarks: _approvedBy,
           totalAmount: totalAmount,
@@ -572,6 +566,8 @@ export default function RequisitionCreateOrUpdate({
                             isClearable: true,
                             onChangeHandler: (data) => {
                               console.log(data);
+                              if (formField?.name === 'departmentId')
+                                setValue('department', data?.name ?? '');
                             }
                           })}
                         />
