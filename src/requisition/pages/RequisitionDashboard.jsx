@@ -167,6 +167,10 @@ function RequisitionDashboard() {
     isEnable: hasViewPermission
   });
 
+  const { data: requisitionDeptData } = useGET({
+    apiEndpoint: API.DROPDOWN_FOR_DEP
+  });
+
   // -- requisition dropdown
   const { data: requisitionDropdownData } = useGET({
     apiEndpoint: `${API.GET_REQUISITION_DROPDOWN__URL}`,
@@ -234,16 +238,16 @@ function RequisitionDashboard() {
       type: 'dropdown',
       options: requisitionDropdownList,
       isSearchable: true,
-      dataLabel: 'name',
-      dataValue: 'id',
       placeholder: 'Enter Requisition Code'
     },
     // department name
     {
-      type: 'text',
-      name: 'department',
       label: 'Department',
-      placeholder: 'Department'
+      name: 'departmentId',
+      type: 'dropdown',
+      options: requisitionDeptData?.data || [],
+      isSearchable: true,
+      placeholder: 'Select Department'
     },
     // status
     {
