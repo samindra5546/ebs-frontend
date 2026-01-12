@@ -565,7 +565,6 @@ export default function RequisitionCreateOrUpdate({
                             options: formField?.options,
                             isClearable: true,
                             onChangeHandler: (data) => {
-                              console.log(data);
                               if (formField?.name === 'departmentId')
                                 setValue('department', data?.name ?? '');
                             }

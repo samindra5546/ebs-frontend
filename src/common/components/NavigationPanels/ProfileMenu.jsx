@@ -12,12 +12,14 @@ import {
   getAccessToken,
   getRefreshToken
 } from '../../../utilities/localStorage';
+import { useBranchContext } from '../../../accounting/context/BranchProvider';
 
 const ProfileMenu = () => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
   const { userData } = useUserContext();
+  const { isMultiBranchModule } = useBranchContext();
 
   const { mutate: logoutMutation } = useMutation(
     ({ refreshToken, accessToken }) =>
@@ -122,7 +124,14 @@ const ProfileMenu = () => {
           <i className="material-icons">account_box</i>
           <span className="ms-2">User Profile</span>
         </Dropdown.Item>
-
+        {isMultiBranchModule && (
+          <Dropdown.Item
+            className="dropdown-item ai-icon ms-1 d-flex align-items-center"
+            onClick={(e) => e.preventDefault()}>
+            <i className="material-icons">corporate_fare</i>
+            <span className="ms-2 fw-bold">Switch Branch</span>
+          </Dropdown.Item>
+        )}
         <button
           className="dropdown-item ai-icon ms-1 d-flex align-items-center"
           onClick={() => logoutHandler()}>
