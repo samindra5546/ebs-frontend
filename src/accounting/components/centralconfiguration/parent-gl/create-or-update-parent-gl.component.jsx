@@ -350,7 +350,7 @@ const fields = [
     label: 'Currency',
     name: 'currencyCode',
     type: 'dropdown',
-    asyncOptionsUrl: API.currencydropdownyear,
+    asyncOptionsUrl: API.DropdownForCurrency ,
     dataLabel: 'code',
     dataValue: 'code',
     placeholder: 'Currency',

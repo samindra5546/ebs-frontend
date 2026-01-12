@@ -1,5 +1,4 @@
 import React, { Fragment, useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
@@ -52,10 +51,6 @@ const PolicySetup = () => {
     hasUpdatePermission
   } = useAccessPermission();
 
-  const {
-    formState: { errors }
-  } = useForm({});
-
   const [editItem, setEditItem] = useState();
   const [searchLayout, setSearchLayout] = useState(false);
   const [addBtn, setAddBtn] = useState(false);
@@ -70,7 +65,7 @@ const PolicySetup = () => {
       const response = await accountingAxiosInstance.get(PolicyByIdEndpoint);
       setEditItem(response?.data?.data);
     } catch (error) {
-      throw new Error('Error fetching data from API');
+      throw new Error('Error fetching data from API', { cause: error });
     }
   };
 
@@ -79,10 +74,9 @@ const PolicySetup = () => {
     { label: ' Branch', className: 'w-30', key: 'branchName' }
   ];
 
-  // check is searching or not
   const isSearching = useIsSearching(searchValues);
 
-  const { data, isLoading, isError, error, refetch } = useGET(
+  const { data, isLoading, refetch } = useGET(
     API.GetAllBranchWisePolicy +
       `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
@@ -142,14 +136,14 @@ const PolicySetup = () => {
 
   const actionIcons = [
     {
-      icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
+      icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
       bgColor: 'btn-primary',
       tooltip: 'Edit',
       componentCode: AccountingComponentCode.Update
     },
     {
-      icon: <MdDelete color="white" size={16} />, // Delete icon
+      icon: <MdDelete color="white" size={16} />,
       handler: handleDelete,
       bgColor: 'btn-danger',
       tooltip: 'Delete',

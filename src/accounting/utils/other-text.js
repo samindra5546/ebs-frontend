@@ -35,7 +35,7 @@ export const checkForConfirmation = async ({
 } = {}) => {
   const result = await Swal.fire({
     title: title,
-    text: msg,
+    html: msg,
     icon: isWarning ? 'warning' : 'question',
     ...(isWarning && {
       iconHtml:

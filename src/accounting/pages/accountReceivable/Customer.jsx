@@ -369,7 +369,7 @@ const Customer = () => {
       : [];
 
   const { data: CurrencyList } = useGET(
-    `${API.currencydropdownyear}`,
+    `${API.DropdownForCurrency }`,
     null,
     isAdd ? true : false
   );

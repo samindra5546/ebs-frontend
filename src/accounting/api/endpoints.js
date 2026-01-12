@@ -25,9 +25,6 @@ export const API = {
   getupDeleteWeekend: `${ApiPrefix}/WeekEnd/Delete`, //delete
   getByIdeWeekend: `${ApiPrefix}/WeekEnd/Get`, //Get By Id
 
-  //branch api
-  getDeleteBranch: `${ApiPrefix}/Branch/Delete`, //delete
-
   //GL setup API
   GetDropdownForAccTypes: `${ApiPrefix}/ChartOfParentAccount/DropdownForAccTypes`, // get
   GetAllChartOfParentAccount: `${ApiPrefix}/ChartOfParentAccount/GetAll`, // get
@@ -68,11 +65,10 @@ export const API = {
 
   //Currency Rate Api
   AddCurrencyRate: `${ApiPrefix}/CurrencyRateRateInformation/Add`,
-  currencydropdownyear: `${ApiPrefix}/CurrencyInformation/GetDropdownForCurrency`, // get  dropdown
+  DropdownForCurrency: `${ApiPrefix}/CurrencyInformation/GetDropdownForCurrency`, // get  dropdown
   getallCurrencyRate: `${ApiPrefix}/CurrencyRateRateInformation/GetAll?`, //get all
 
   //GL setup API
-  GetBranchesByCompanyId: `${ApiPrefix}/Branch/DropdownForBranchesByCompanyId`,
   GetBranchesByGLId: `${ApiPrefix}/Branch/GetUnmappedBranches`, // get
   GetValidTransactionDate: `${ApiPrefix}/ValidTransactionDate/GetValidTransactionDate`,
   GetByGLCodeForGLMapping: `${ApiPrefix}/ChartofAccount/GetByGLCodeForGLMapping`, // get
@@ -84,7 +80,7 @@ export const API = {
   GetAllBranchWisePolicy: `${ApiPrefix}/PolicyRule/GetAll?`,
   getPolicyId: `${ApiPrefix}/PolicyRule/Get`, //update
   getDeletePolicy: `${ApiPrefix}/PolicyRule/Delete`, //delete
-  BranchByCompany: `${ApiPrefix}/Branch/DropdownForBranchesByCompanyId`, // get
+  BranchByCompany: `${ApiPrefix}/Branch/DropdownForBranch`, // get
   UpdatePolicy: `${ApiPrefix}/PolicyRule/Update`, //update
   policyDropdown: `${ApiPrefix}/PolicyRule/DropdownForPolicyRule`,
 
@@ -351,6 +347,11 @@ export const API = {
   SET_ACC_CODE: `${ApiPrefix}/ChartofAccount/UpdateCOACodes`,
 
   //-------------------------------- Central Configuration --------------------------------
+  // Branch Setup
+  CreateBranch: `${ApiPrefix}/Branch/Add`,
+  UpdateBranch: `${ApiPrefix}/Branch/Update`,
+  DeleteBranch: `${ApiPrefix}/Branch/Delete`,
+  GetAllBranches: `${ApiPrefix}/Branch/GetAll`,
 
   //User Branch
   ADD_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Add`,
@@ -445,6 +446,7 @@ export const API = {
   API_CONSUMER_TYPE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForConsumerTypes`,
   PURPOSE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPurpose`,
   REF_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForVoucherReferenceNumber`,
+  Country_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForCountry`,
 
   //-------------------------------- Generic Entry --------------------------------
   TAB_DD: `${ApiPrefix}/GenericEntity/GetDropdownForEntities`,
@@ -515,7 +517,6 @@ export const API = {
 
   // budget report
   GET_BUDGET_ALLOCATION_REPORT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetAllocationReport`,
-  GET_BUDGET_VARIANCE_REPORT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetVarianceDetailsReport`,
-  OPERATION_VOUCHER_TYPE_MAP_ADD: `${ApiPrefix}/OperationVoucherTypeMap/Add`
+  GET_BUDGET_VARIANCE_REPORT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetVarianceDetailsReport`
 };
 

@@ -2,7 +2,7 @@ import { useFieldArray, useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import RequisitionSchema from '../../validation/requisition-schema';
 import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { API } from '../../api/endpoints';
@@ -25,10 +25,11 @@ import formatDate from '../../../accounting/utils/formatDate';
 import { fnFixTwoDecimal } from '../../../accounting/utils/inputNumberValidator';
 import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
 import useGET from '../../hooks/useGet';
-import AccDatePickerController from '../../../accounting/components/common/AccDatePickerController';
+// import AccDatePickerController from '../../../accounting/components/common/AccDatePickerController';
 import useAccessPermission from '../../../accounting/hooks/useAccessPermission';
 import { RequisitionComponentCode } from '../../../constants/PermissionComponentCode';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
+import { toPositiveIntOrNull } from '../../../accounting/utils/other-text';
 
 const headings = [
   {
@@ -43,14 +44,8 @@ const headings = [
   { label: 'Status', className: '', key: 'approverStatusName' }
 ];
 
-// const approversHeadings = [
-//   { label: 'Approver Name', className: 'w-33', key: 'approverName' },
-//   { label: 'Approver Mail', className: 'w-33', key: 'approverMail' },
-//   { label: 'Approval Status', className: 'w-33', key: 'approverStatusName' }
-// ];
-
 export default function RequisitionCreateOrUpdate({
-  formFields,
+  formFields = [],
   requisitionId,
   requisitionData,
   approversList,
@@ -78,15 +73,12 @@ export default function RequisitionCreateOrUpdate({
 
   const _deletedIds = deletedIds?.filter((id) => id !== '');
 
-  const createUpdateCardHeaderRef = useRef(null);
   const navigate = useNavigate();
 
   const [isCreateLoading, setIsCreateLoading] = useState(false);
   const [isSendForApproval, setIsSendForApproval] = useState(false);
 
   const gotoDashBoard = () => navigate(REQUISITION_DASHBOARD__ROUTE_PATH);
-
-  // const selectedNotifyList = requisitionData?.notifyTo?.split(',');
 
   const _selectedNotifyList = notifyByList?.filter((user) => {
     // if (selectedNotifyList?.includes(user?.email)) {
@@ -190,21 +182,6 @@ export default function RequisitionCreateOrUpdate({
               }
             ]
           }
-
-    // : {
-    //     requisitionDate: getCurrentDateTime(),
-    //     status: 1,
-    //     requisitionDetails: [
-    //       {
-    //         itemDescription: '',
-    //         quantity: '',
-    //         unitPrice: '', unit: '',
-    //         amount: '',
-    //         currencyInformationId: 1
-    //       }
-    //     ],
-    //     totalAmountCurrency: 'BDT'
-    //   }
   });
 
   // submit form
@@ -214,24 +191,16 @@ export default function RequisitionCreateOrUpdate({
       notifierEmail: n.email
     }));
 
-    // const notifyTo = data?.notifyTo
-    //   ?.map((user) => {
-    //     return `${user?.email}`;
-    //   })
-    //   ?.join();
-
     const _approvedBy = data?.approvedBy?.map((a) => ({
       approverId: a.id,
       approverMail: a.email,
       approverStatus: 1
     }));
 
-    const requisitionType = parseInt(data?.requisitionType);
-
-    const priority = parseInt(data?.priority) || 0;
-
+    const requisitionType = toPositiveIntOrNull(data?.requisitionType);
+    const priority = toPositiveIntOrNull(data?.priority) || 0;
+    const departmentId = toPositiveIntOrNull(data?.departmentId);
     const totalAmount = getTotalAmount();
-
     const successful_approval_msg = 'Successfully send for Approval';
 
     const requisitionDetails = data?.requisitionDetails?.filter(
@@ -245,20 +214,19 @@ export default function RequisitionCreateOrUpdate({
       // Updating
       try {
         const requisitionInputDataUpdate = {
-          id: parseInt(requisitionId),
-          // id: parseInt(data?.id),
+          id: toPositiveIntOrNull(requisitionId),
           requisitionCode: data?.requisitionCode,
           requisitionDate: getCurrentDateTime(data?.requisitionDate) || null,
-          requisitionType: requisitionType,
+          requisitionType,
+          priority,
+          totalAmount,
           subject: data?.subject,
-          priority: priority,
           requiredDate: formatDate(data?.requiredDate),
           department: data?.department,
+          departmentId,
           remarks: data?.remarks,
           requisitionNotifiers: _notifyTo,
-          // notifyTo: notifyTo,
           requisitionApproverRemarks: _approvedBy,
-          totalAmount: totalAmount,
           ...(_requisitionDetails
             ? { requisitionDetails: _requisitionDetails }
             : {})
@@ -277,8 +245,6 @@ export default function RequisitionCreateOrUpdate({
             : 'Requisition Updated Successfully: '
         );
 
-        // setIsCreateLoading(false);
-
         if (data?.id) {
           // remove and create new attachment
           const formData = new FormData();
@@ -292,8 +258,7 @@ export default function RequisitionCreateOrUpdate({
           for (let i = 0; i < _deletedIds?.length; i++) {
             formData.append('deletedId', String(_deletedIds[i]));
           }
-
-          formData.append('requisitionId', parseInt(data?.id));
+          formData.append('requisitionId', toPositiveIntOrNull(data?.id));
 
           if (_deletedIds?.length > 0 || data?.files?.length > 0) {
             try {
@@ -333,13 +298,13 @@ export default function RequisitionCreateOrUpdate({
       try {
         const requisitionInputData = {
           requisitionDate: getCurrentDateTime(),
-          requisitionType: requisitionType,
+          requisitionType,
           subject: data?.subject,
-          priority: priority,
+          priority,
           requiredDate: formatDate(data?.requiredDate),
           department: data?.department,
+          departmentId,
           remarks: data?.remarks,
-          // notifyTo: notifyTo,
           requisitionNotifiers: _notifyTo,
           requisitionApproverRemarks: _approvedBy,
           totalAmount: totalAmount,
@@ -468,7 +433,7 @@ export default function RequisitionCreateOrUpdate({
   }
 
   return (
-    <div ref={createUpdateCardHeaderRef} className="card-body">
+    <div className="card-body">
       {isDataLoading ? (
         <Loader />
       ) : (
@@ -487,15 +452,17 @@ export default function RequisitionCreateOrUpdate({
                       ? 'col-xs-12'
                       : 'col-xs-12 col-lg-6'
                   }>
-                  <div className="">
+                  <div>
                     {formField?.name === 'approvedBy' ||
                     formField?.name === 'notifyTo' ? (
-                      <div className="form-group mb-3 row mb-3">
+                      <div
+                        className="form-group mb-3 row"
+                        // style={{ border: '1px solid red' }}
+                      >
                         <label
-                          className="col-lg-4 col-form-label mt-0 fs-5"
+                          className="col-lg-4 col-form-label mt-0 fs-5 text-end pe-0"
                           htmlFor={formField?.name}>
                           {formField?.label}
-
                           <span className="text-danger">&nbsp;*</span>
                         </label>
 
@@ -528,64 +495,6 @@ export default function RequisitionCreateOrUpdate({
                           )}
                         </div>
                       </div>
-                    ) : formField?.name === 'requiredDate' ? (
-                      <div className="form-group mb-3 row mb-3">
-                        <label
-                          className="col-lg-4 col-form-label mt-0 fs-5"
-                          htmlFor={formField?.name}>
-                          {formField?.label}
-
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-
-                        <div className="col-lg-8">
-                          <AccDatePickerController
-                            control={control}
-                            name={formField?.name}
-                            dateOnly
-                            canEdit
-                            min={new Date()}
-                          />
-                          {errors?.[formField?.name] && (
-                            <p className="text-danger m-0">
-                              Please Select Required Date
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    ) : formField?.name === 'subject' ? (
-                      <div
-                        className="form-group mb-3 row mb-3"
-                        style={{
-                          isolation: 'isolate'
-                        }}>
-                        <div className="col-xl-12">
-                          <div className="form-group row">
-                            <label
-                              className="col-lg-2 col-form-label fs-5"
-                              htmlFor={formField?.name}>
-                              Subject{' '}
-                              <span className="text-danger">&nbsp;*</span>
-                            </label>
-                            <div className="col-lg-10">
-                              <input
-                                type="text"
-                                className="form-control"
-                                id="val-subject"
-                                name="val-subject"
-                                placeholder="Specify Subject"
-                                {...register('subject')}
-                                // maxLength={250}
-                              />
-                              {errors && (
-                                <p className="text-danger m-0">
-                                  {errors.subject?.message}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
                     ) : formField?.name === 'remarks' ? (
                       <div
                         className="form-group mb-3 row mb-3"
@@ -596,7 +505,7 @@ export default function RequisitionCreateOrUpdate({
                           {/* contentBody */}
                           <div className="form-group mb-3 row">
                             <label
-                              className="col-lg-2 col-form-label fs-5"
+                              className="col-lg-2 col-form-label fs-5 text-end pe-0"
                               htmlFor={formField?.name}>
                               Details
                             </label>
@@ -616,7 +525,7 @@ export default function RequisitionCreateOrUpdate({
                           isolation: 'isolate'
                         }}>
                         <label
-                          className="col-lg-2 col-form-label mt-0 fs-5"
+                          className="col-lg-2 col-form-label mt-0 fs-5 text-end pe-0"
                           htmlFor={formField?.name}>
                           {formField?.label}
                         </label>
@@ -640,17 +549,29 @@ export default function RequisitionCreateOrUpdate({
                         </div>
                       </div>
                     ) : (
-                      <CommonInputFields
-                        control={control}
-                        type={formField?.type}
-                        name={formField?.name}
-                        label={formField?.label}
-                        placeholder={formField?.placeholder}
-                        options={formField?.options}
-                        disabled={formField?.disabled ?? false}
-                        errors={errors}
-                        {...formField}
-                      />
+                      <div
+                      // style={{ border: '1px solid red' }}
+                      >
+                        <CommonInputFields
+                          control={control}
+                          errors={errors}
+                          {...formField}
+                          {...(formField?.type === 'datePicker' && {
+                            readOnly: formField?.disabled,
+                            canEdit: true,
+                            min: new Date()
+                          })}
+                          {...(formField?.type === 'searchableDropdown' && {
+                            options: formField?.options,
+                            isClearable: true,
+                            onChangeHandler: (data) => {
+                              console.log(data);
+                              if (formField?.name === 'departmentId')
+                                setValue('department', data?.name ?? '');
+                            }
+                          })}
+                        />
+                      </div>
                     )}
                   </div>
                 </div>
@@ -910,25 +831,13 @@ export default function RequisitionCreateOrUpdate({
               ) : null}
               {/* ----- end approver remarks ----- */}
 
-              {/* {requisitionData?.requisitionApproverRemarks?.length > 0 ? (
-              <Fragment>
-                <h5 className="mt-5"># Requisition Approvers Details</h5>
-                <CommonTable
-                  headings={approversHeadings}
-                  data={requisitionData?.requisitionApproverRemarks}
-                  page={0}
-                  size={0}
-                />
-              </Fragment>
-            ) : null} */}
-
               <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
                 <button
                   type="button"
                   className="btn btn-danger mt-2"
                   onClick={handleReset}
                   disabled={isCreateLoading}>
-                  {'Clear'}
+                  {isEditing ? 'Reset' : 'Clear'}
                 </button>
 
                 {(hasAddPermission || hasUpdatePermission) && (

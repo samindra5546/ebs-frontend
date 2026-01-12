@@ -1,5 +1,5 @@
 import React, { Fragment, useState } from 'react';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../components/common/AccPageTitle';
 
 import { API } from '../../api/endpoints';
 import CommonTable from '../../components/common/CommonTable';
@@ -12,6 +12,43 @@ import CommonFilterFields from '../../components/common/CommonFilterFields';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
+import {
+  checkForConfirmation,
+  toPositiveIntOrNull
+} from '../../utils/other-text';
+import useDelete from '../../hooks/use-delete';
+import { notifySuccess } from '../../utils/customToast';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import { yupResolver } from '@hookform/resolvers/yup';
+import CommonInputFields from '../../components/common/CommonInputFields';
+import { Button, Col, Row } from 'react-bootstrap';
+import { isEmptyObject } from '../../utils/commonFunc';
+import CommonModal from '../../components/common/CommonModal';
+import usePost from '../../hooks/use-post.hook';
+import usePut from '../../hooks/use-put.hook';
+import { FORM_TEXTS } from '../../utils/formText';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+
+import styles from '../chequeManagement/common.module.css';
+
+const ValidationSchema = yup
+  .object({
+    currencyId: yup.string().trim().required('This field is mandatory'),
+    countryId: yup.string().trim().required('This field is mandatory'),
+    name: yup
+      .string()
+      .trim()
+      .max(100, 'Maximum 100 characters allowed')
+      .required('Name is mandatory'),
+    branchCode: yup
+      .string()
+      .trim()
+      .max(100, 'Maximum 100 characters allowed')
+      .required('Branch Code is mandatory')
+  })
+  .required();
 
 const { BRANCH_TXT, BRANCH_LIST_TXT, CONFIG_TITLE_TXT } =
   BREADCRUMB_TEXT.config;
@@ -19,18 +56,33 @@ const { BRANCH_TXT, BRANCH_LIST_TXT, CONFIG_TITLE_TXT } =
 const BranchSetup = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
+
+  const [isAdd, setIsAdd] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [editableItem, setEditableItem] = useState({});
   const [searchLayout, setSearchLayout] = useState(false);
   const [searchValues, setSearchValues] = useState({});
 
+  //dropdown options
+  const { data: CountryDropdown } = useGET(API.Country_DD);
+  const { data: CurrencyDropdown } = useGET(API.DropdownForCurrency);
+
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-  const { hasViewPermission, hasDownloadPermission } = useAccessPermission();
+  const {
+    hasViewPermission,
+    hasDownloadPermission,
+    hasAddPermission,
+    hasUpdatePermission
+  } = useAccessPermission();
 
   const headings = [
-    { label: 'Branch Code', className: 'w-25', key: 'branchCode' },
-    { label: ' Branch Name', className: 'w-25', key: 'name' },
-    { label: ' Currency', className: 'w-25', key: 'currency' },
-    { label: ' Address', className: 'w-25', key: 'address' },
-    { label: ' Email', className: 'w-25', key: 'email' },
+    { label: 'Branch Code', key: 'branchCode' },
+    { label: 'Branch Name', key: 'name' },
+    { label: 'Country', key: 'country' },
+    { label: 'Currency', key: 'currency' },
+    { label: 'Address', key: 'address' },
+    { label: 'Mobile', key: 'mobileNo' },
+    { label: 'Remarks', key: 'remarks' },
     {
       label: 'Status',
       className: 'text-center',
@@ -56,47 +108,158 @@ const BranchSetup = () => {
   const searchFields = [
     {
       label: 'Branch code',
-      name: 'BranchCode',
+      name: 'branchCode',
       type: 'text',
       placeholder: 'Enter Branch code'
     },
     {
       label: 'Branch Name',
-      name: 'Name',
+      name: 'name',
       type: 'text',
       placeholder: 'Enter branch name'
     },
     {
+      label: 'Country',
+      name: 'countryId',
+      type: 'searchableDropdown',
+      placeholder: 'Select Country',
+      options: CountryDropdown?.data,
+      isSearchable: true
+    },
+    {
       label: 'Currency',
-      name: 'currency',
+      name: 'currencyId',
+      type: 'searchableDropdown',
+      placeholder: 'Select Currency',
+      options: CurrencyDropdown?.data,
+      isSearchable: true
+    }
+  ];
+
+  const initialValues = {
+    name: '',
+    branchCode: '',
+    address: '',
+    countryId: null,
+    mobileNo: '',
+    vatRegNo: '',
+    tinNo: '',
+    isActive: true,
+    currencyId: null,
+    location: '',
+    remarks: ''
+  };
+
+  const fields = [
+    {
+      label: 'Branch Name',
+      name: 'name',
       type: 'text',
-      placeholder: 'Enter currency '
+      placeholder: 'Enter Name',
+      required: true
+    },
+    {
+      label: 'Branch Code',
+      name: 'branchCode',
+      type: 'text',
+      placeholder: 'Enter Code',
+      required: true
+    },
+    {
+      label: 'VAT Reg. No.',
+      name: 'vatRegNo',
+      type: 'text',
+      placeholder: 'Enter Registration',
+      maxLength: 70
+    },
+    {
+      label: 'TIN No.',
+      name: 'tinNo',
+      type: 'text',
+      placeholder: 'Tax Identification Number',
+      maxLength: 70
+    },
+    {
+      label: 'Country',
+      name: 'countryId',
+      type: 'searchableDropdown',
+      placeholder: 'Select Country',
+      options: CountryDropdown?.data,
+      required: true
+    },
+    {
+      label: 'Mobile',
+      name: 'mobileNo',
+      type: 'text',
+      placeholder: 'Number with Country Code'
+    },
+    {
+      label: 'Currency',
+      name: 'currencyId',
+      type: 'searchableDropdown',
+      placeholder: 'Select Currency',
+      options: CurrencyDropdown?.data,
+      required: true
+    },
+    {
+      label: 'Location',
+      name: 'location',
+      type: 'text',
+      placeholder: 'Enter Location'
     },
     {
       label: 'Address',
       name: 'address',
-      type: 'text',
-      placeholder: 'Enter address'
+      type: 'htmlTextarea',
+      placeholder: 'Enter Address'
     },
     {
-      label: 'Email',
-      name: 'email',
-      type: 'text',
-      placeholder: 'Enter email'
+      label: 'Remarks',
+      name: 'remarks',
+      type: 'htmlTextarea',
+      placeholder: 'Enter Remarks'
     },
     {
       label: 'Status',
       name: 'isActive',
-      type: 'status',
-      placeholder: 'Select status'
+      type: 'status'
     }
   ];
 
-  const branchExport = API.BranchExport;
+  const {
+    handleSubmit,
+    reset,
+    control,
+    formState: { errors }
+  } = useForm({
+    resolver: yupResolver(ValidationSchema),
+    defaultValues: initialValues,
+    values: isEmptyObject(editableItem)
+      ? initialValues
+      : {
+          name: editableItem?.name ?? '',
+          branchCode: editableItem?.branchCode ?? '',
+          address: editableItem?.address ?? '',
+          countryId: editableItem?.countryId ?? '',
+          currencyId: editableItem?.currencyId ?? '',
+          location: editableItem?.location ?? '',
+          mobileNo: editableItem?.mobileNo ?? '',
+          remarks: editableItem?.remarks ?? '',
+          vatRegNo: editableItem?.vatRegNo ?? '',
+          tinNo: editableItem?.tinNo ?? '',
+          isActive: !!editableItem?.isActive
+        }
+  });
 
-  const handleExport = () => {
-    const fileName = 'BranchSetup';
-    downloadExcel(branchExport, searchValues, fileName);
+  const onSubmit = (data) => {
+    const formData = {
+      ...data,
+      countryId: toPositiveIntOrNull(data?.countryId),
+      currencyId: toPositiveIntOrNull(data?.currencyId)
+    };
+    isUpdating
+      ? BranchUpdate({ ...formData, id: editableItem?.id })
+      : CreateBranch(formData);
   };
 
   const {
@@ -104,16 +267,94 @@ const BranchSetup = () => {
     isLoading,
     refetch
   } = useGET(
-    '/api/Branch/GetAll?' + `PageNumber=${page}&PageSize=${size}`,
+    `${API.GetAllBranches}?` + `PageNumber=${page}&PageSize=${size}`,
     {
       ...searchValues
     },
     hasViewPermission
   );
 
+  const onSuccess = (message) => {
+    notifySuccess(message);
+    refetch();
+    modalClose();
+  };
+
+  const modalClose = () => {
+    setIsAdd(false);
+    setIsUpdating(false);
+    setEditableItem({});
+    handleReset();
+  };
+
+  const handleReset = () => {
+    reset();
+  };
+
+  const { mutate: CreateBranch, isLoading: addInProgress } = usePost(
+    API.CreateBranch,
+    onSuccess
+  );
+  const handleAdd = () => {
+    setIsAdd(true);
+    setIsUpdating(false);
+  };
+
+  const { mutate: BranchUpdate, isLoading: updateInProgress } = usePut(
+    API.UpdateBranch,
+    onSuccess,
+    false,
+    null,
+    true
+  );
+  const handleUpdate = (item) => {
+    const editableObject = Object.keys(initialValues).reduce(
+      (acc, k) => ({ ...acc, [k]: item[k] ?? '' }),
+      { id: item?.id ?? null }
+    );
+    setEditableItem(!isEmptyObject(editableObject) ? editableObject : {});
+    setIsUpdating(true);
+    setIsAdd(false);
+  };
+
+  const { mutate: DeleteAccount } = useDelete(API.DeleteBranch, onSuccess);
+  const handleDelete = async (item) => {
+    let id = item?.id;
+    const confirmation = await checkForConfirmation({
+      msg: "You won't be able to revert this!",
+      isWarning: false
+    });
+
+    if (id && confirmation) DeleteAccount(id);
+  };
+
+  const actionIcons = [
+    {
+      icon: <MdModeEditOutline color="white" size={16} />,
+      handler: handleUpdate,
+      bgColor: 'btn-warning',
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
+    },
+    {
+      icon: <MdDelete color="white" size={16} />,
+      handler: handleDelete,
+      bgColor: 'btn-danger',
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
+    }
+  ];
+
+  //export excel
+  const branchExport = API.BranchExport;
+  const handleExport = () => {
+    const fileName = 'Branch List';
+    downloadExcel(branchExport, searchValues, fileName);
+  };
+
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={BRANCH_TXT}
         motherMenu={CONFIG_TITLE_TXT}
         pageContent={BRANCH_TXT}
@@ -126,8 +367,9 @@ const BranchSetup = () => {
               title={BRANCH_LIST_TXT}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
-              // addbtn={addbtn}
-              disabledAdd={true}
+              addbtn={isAdd}
+              handleAdd={handleAdd}
+              disabledAdd={false}
               handleExport={handleExport}
               disableAdd={true}
               excelIsLoading={excelLoading}
@@ -149,7 +391,8 @@ const BranchSetup = () => {
                   headings={headings}
                   data={allBranches?.data}
                   isLoading={isLoading}
-                  // actionIcons={false}
+                  actionIcons={actionIcons}
+                  isActionSticky
                   page={page}
                   setPage={setPage}
                   size={size}
@@ -160,6 +403,71 @@ const BranchSetup = () => {
                 <UnauthorizedError />
               )}
             </div>
+
+            {(isAdd || isUpdating) &&
+              (hasAddPermission || hasUpdatePermission) && (
+                <CommonModal show={true} size={'xl'}>
+                  <div className="form-validation">
+                    <form onSubmit={handleSubmit(onSubmit)}>
+                      <div className="d-flex justify-content-between">
+                        <h3 className="mb-3">{`${isUpdating ? 'Update' : 'Add'} Branch`}</h3>
+                        <div
+                          onClick={modalClose}
+                          className={styles.hoverEffectPointer}>
+                          <MdClose size={20} />
+                        </div>
+                      </div>
+
+                      <Row>
+                        {fields?.map((field) => (
+                          <Col xs={12} sm={12} md={12} lg={6} key={field?.name}>
+                            <div>
+                              <CommonInputFields
+                                type={field?.type}
+                                name={field?.name}
+                                label={field?.label}
+                                placeholder={field?.placeholder}
+                                disabled={field?.disabled}
+                                required={field?.required}
+                                control={control}
+                                errors={errors}
+                                maxLength={field?.maxLength}
+                                {...(field?.type === 'searchableDropdown' && {
+                                  options:
+                                    field?.options?.length > 0
+                                      ? field?.options
+                                      : [],
+                                  isClearable: true
+                                })}
+                                {...(field?.type === 'htmlTextarea' && {
+                                  rows: 2,
+                                  style: { resize: 'vertical' }
+                                })}
+                              />
+                            </div>
+                          </Col>
+                        ))}
+                      </Row>
+
+                      <div className="d-flex align-items-center justify-content-center mt-3 gap-3">
+                        <Button
+                          variant="danger"
+                          onClick={handleReset}
+                          disabled={addInProgress || updateInProgress}>
+                          {isUpdating ? FORM_TEXTS.RESET : FORM_TEXTS.CLEAR}
+                        </Button>
+
+                        <Button
+                          type="submit"
+                          variant="primary"
+                          disabled={addInProgress || updateInProgress}>
+                          {FORM_TEXTS.SUBMIT}
+                        </Button>
+                      </div>
+                    </form>
+                  </div>
+                </CommonModal>
+              )}
           </div>
         </div>
       </div>

@@ -253,7 +253,7 @@ const Journals = ({
   const isBankPath =
     selectedDocumentType === postingKeyTypesMap.get(3) && includeChequeInfo;
 
-  const { data: currencyList } = useGET(`${API.currencydropdownyear}`);
+  const { data: currencyList } = useGET(`${API.DropdownForCurrency }`);
   const { data: profitCenterList } = useGET(
     `${API.GetDropdownForProfitCenters}`
   );
