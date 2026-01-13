@@ -11,6 +11,7 @@ const BranchProvider = ({ children }) => {
   const { userData } = useUserContext();
   const { moduleData, selectedModuleId } = useMenuContext() ?? {};
   const [activeBranch, setActiveBranch] = useState(null);
+  const [showAnimation, setShowAnimation] = useState(false);
 
   const activeModule = moduleData?.filter(
     (mod) => mod?.id === selectedModuleId
@@ -45,9 +46,7 @@ const BranchProvider = ({ children }) => {
   const switchBranch = (branch) => {
     setActiveBranch(branch);
     localStorage.setItem('activeBranch', JSON.stringify(branch));
-
-    // show the animation here for 3 seconds
-    window.location.reload();
+    setShowAnimation(true);
   };
 
   const value = useMemo(
@@ -57,9 +56,17 @@ const BranchProvider = ({ children }) => {
       hasMultipleBranches: availableUserBranches?.length > 1,
       loadingUserBranches,
       isMultiBranchModule, //indicating selected module supports multi-branch
-      switchBranch
+      switchBranch,
+      showAnimation,
+      setShowAnimation
     }),
-    [availableUserBranches, loadingUserBranches, activeModule, activeBranch]
+    [
+      availableUserBranches,
+      loadingUserBranches,
+      activeModule,
+      activeBranch,
+      showAnimation
+    ]
   );
 
   return (

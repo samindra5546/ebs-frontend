@@ -14,13 +14,20 @@ import {
 } from '../../../utilities/localStorage';
 import { useBranchContext } from '../../../accounting/context/BranchProvider';
 import BranchSwitchModal from './BranchSwitchModal';
+import { BranchWelcomeAnimation } from './BranchWelcomeAnimation';
 
 const ProfileMenu = () => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
   const { userData } = useUserContext();
-  const { isMultiBranchModule, switchBranch } = useBranchContext();
+  const {
+    isMultiBranchModule,
+    switchBranch,
+    showAnimation,
+    activeBranch,
+    setShowAnimation
+  } = useBranchContext();
   const [showBranchModal, setShowBranchModal] = useState(false);
 
   const handleBranchSwitching = (branch) => {
@@ -159,6 +166,17 @@ const ProfileMenu = () => {
         onSelect={handleBranchSwitching}
         setShow={setShowBranchModal}
       />
+
+      {showAnimation && activeBranch && (
+        <BranchWelcomeAnimation
+          branchName={activeBranch.branchName}
+          isOpen={showAnimation}
+          onComplete={() => {
+            setShowAnimation(false);
+            window.location.reload();
+          }}
+        />
+      )}
     </>
   );
 };
