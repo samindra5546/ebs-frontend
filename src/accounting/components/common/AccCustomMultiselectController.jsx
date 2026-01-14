@@ -13,6 +13,7 @@ import { FaChevronDown, FaChevronUp } from 'react-icons/fa';
 import { AiOutlineClose } from 'react-icons/ai';
 import useClickOutside from '../../hooks/useClickOutside';
 import { debounce } from 'lodash';
+import { BeatLoader } from 'react-spinners';
 
 export const AccCustomMultiselectController = forwardRef(
   (
@@ -25,15 +26,13 @@ export const AccCustomMultiselectController = forwardRef(
       isAllPreselected = false,
       propOptions = [],
       dataLabel = 'name',
-      dataValue = 'id'
+      dataValue = 'id',
+      isLoading = false
     },
     ref
   ) => {
-    const { data: { data: apiOptions } = {}, isLoading } = useGET(
-      asyncUrl,
-      null,
-      propOptions ? false : !!asyncUrl
-    );
+    const { data: { data: apiOptions = [] } = {}, isLoading: optionsLoading } =
+      useGET(asyncUrl, null, propOptions ? false : !!asyncUrl);
 
     const options = propOptions ? propOptions : apiOptions;
 
@@ -131,6 +130,8 @@ export const AccCustomMultiselectController = forwardRef(
         ? [...options]
         : options.filter((opt) => preselectedIds.includes(opt[dataValue]));
 
+      console.log(preselectedItems);
+
       setSelectedItems(preselectedItems);
       onChangeCustom?.(preselectedItems);
 
@@ -146,13 +147,22 @@ export const AccCustomMultiselectController = forwardRef(
       <div style={{ position: 'relative' }} ref={optionsRef}>
         <div
           className="form-control p-0 ps-2 pe-3 d-flex justify-content-between align-items-center"
-          onClick={() => setIsOpen((prev) => !prev)}>
-          {selectedItems.length === 0 ? (
-            <span style={{ color: '#aaa', fontSize: '0.875rem' }}>
-              Select one or more
-            </span>
+          onClick={() => {
+            if (isLoading) return;
+            setIsOpen((prev) => !prev);
+          }}>
+          {isLoading ? (
+            <BeatLoader color="#aaa" size={8} loading={isLoading} />
           ) : (
-            displayLabel
+            <>
+              {selectedItems.length === 0 ? (
+                <span style={{ color: '#aaa', fontSize: '0.875rem' }}>
+                  Select one or more
+                </span>
+              ) : (
+                displayLabel
+              )}
+            </>
           )}
 
           {isOpen ? (
