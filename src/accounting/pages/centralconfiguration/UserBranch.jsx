@@ -246,7 +246,7 @@ const UserBranch = () => {
       // disableHandler: (item) => !!item?.isDefault,
       handler: handleDefault,
       bgColor: 'btn-primary',
-      tooltip: 'Set as Default',
+      tooltip: 'Default',
       componentCode: AccountingComponentCode.Update
     },
     {
