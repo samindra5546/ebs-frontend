@@ -99,7 +99,7 @@ const HolidaySetup = () => {
         }
       }
     },
-    { label: 'NO. Of Days', className: 'w-20', key: 'noOfDays' },
+    { label: 'No. Of Days', className: 'w-20', key: 'noOfDays' },
     { label: 'Branch', className: 'w-25', key: 'branchName' }
   ];
 
