@@ -21,7 +21,7 @@ function ChartOfAccounting() {
   } = BREADCRUMB_TEXT;
 
   const [isLoading, setIsLoading] = useState(false);
-  const [searchlayout, setSearchLayout] = useState(false);
+  const [searchLayout, setSearchLayout] = useState(false);
   const [filteredData, setFilteredData] = useState([]);
   const [filters, setFilters] = useState(null);
 
@@ -94,8 +94,15 @@ function ChartOfAccounting() {
         filterFn: filterByColumn
       },
       {
+        header: 'Branch',
+        accessorKey: 'branchName',
+        enableColumnFilter: true,
+        filterFn: filterByColumn,
+        cell: (info) => info.getValue() ?? 'N/A'
+      },
+      {
         accessorKey: 'currencyCode',
-        header: 'Currency Code',
+        header: 'Currency',
         cell: (info) => info.getValue() ?? 'N/A',
         enableColumnFilter: true,
         filterFn: filterByColumn
@@ -209,7 +216,7 @@ function ChartOfAccounting() {
         handleExport={handleExport}
         excelIsLoading={isLoading}
         setSearchLayout={setSearchLayout}
-        searchlayout={searchlayout}
+        searchlayout={searchLayout}
       />
 
       <div className="row">
@@ -220,7 +227,7 @@ function ChartOfAccounting() {
                 <CustomTreeTable
                   columns={columns}
                   data={tableData}
-                  showColumnFilters={searchlayout}
+                  showColumnFilters={searchLayout}
                   isLoading={ChartDataLoading}
                   onFilteredDataChange={handleFilteredDataChange}
                 />

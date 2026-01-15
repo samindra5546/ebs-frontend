@@ -90,6 +90,12 @@ function SubsidiaryGL({isPrivate=false}) {
       filterFn: filterByColumn
     },
     {
+      header: 'Branch',
+      accessorKey: 'branchName',
+      enableColumnFilter: true,
+      filterFn: filterByColumn
+    },
+    {
       header: 'Currency',
       accessorKey: 'currencyCode',
       enableColumnFilter: true,

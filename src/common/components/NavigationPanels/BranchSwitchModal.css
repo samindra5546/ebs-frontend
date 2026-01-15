@@ -1,0 +1,26 @@
+.branch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.branch-option {
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: #f8f9fa;
+  cursor: pointer;
+  /* display: flex;
+  justify-content: space-between;
+  align-items: center; */
+  transition: all 0.2s ease;
+}
+
+.branch-option:hover {
+  background: #eef2ff;
+}
+
+.branch-option.selected {
+  background: #e0ecff;
+  border: 1px solid var(--primary);
+  font-weight: 600;
+}
