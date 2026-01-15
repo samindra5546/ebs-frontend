@@ -369,9 +369,8 @@ const BranchSetup = () => {
               searchlayout={searchLayout}
               addbtn={isAdd}
               handleAdd={handleAdd}
-              disabledAdd={false}
+              disabledAdd={!hasAddPermission}
               handleExport={handleExport}
-              disableAdd={true}
               excelIsLoading={excelLoading}
               disabledFilter={!hasViewPermission}
               enableExport={hasDownloadPermission}
