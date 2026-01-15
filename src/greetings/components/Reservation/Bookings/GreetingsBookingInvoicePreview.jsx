@@ -2,7 +2,7 @@ import { forwardRef } from 'react';
 import ContactUser from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/ContactUser';
 import NoticeForGroupFareNGreetTravellers from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/NoticeForGroupFareNGreetTravellers';
 import SectionHeader from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/SectionHeader';
-import FirstTripLogoRed from '../../../../images/logo/logo-new.svg';
+import FirstTripLogoRed from '../../../../images/logo/logo.svg';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import OrderDetailsForMeetNGreet from './../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/OrderDetailsForMeetNGreet';
 
@@ -133,3 +133,4 @@ const GreetingsBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
 };
 
 export default forwardRef(GreetingsBookingInvoicePreview);
+

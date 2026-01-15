@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import logo from '../../../images/logo/logo-new.svg';
+import logo from '../../../images/logo/logo.svg';
 
 import { Navigate } from 'react-router-dom';
 import { useUserContext } from '../../../context/UserProvider';

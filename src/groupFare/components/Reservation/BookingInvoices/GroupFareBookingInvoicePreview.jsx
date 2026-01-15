@@ -4,7 +4,7 @@ import FlightDetailsForGroupFare from '../../../../flight/components/BookingAndT
 import NoticeForGroupFareNGreetTravellers from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/NoticeForGroupFareNGreetTravellers';
 import OrderDetailsForGroupFare from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/OrderDetailsForGroupFare';
 import SectionHeader from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/SectionHeader';
-import FirstTripLogoRed from '../../../../images/logo/logo-new.svg';
+import FirstTripLogoRed from '../../../../images/logo/logo.svg';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
 
 const noticeData = [

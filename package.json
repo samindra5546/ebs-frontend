@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "vite --host",
-    "build": "vite build",
+    "build": "NODE_OPTIONS=--max-old-space-size=4096 vite build",
     "preview": "vite preview --host",
     "lint": "eslint --ext .js .",
     "format": "prettier --ignore-path .eslintignore --write src/**/*.{js,jsx,scss}",
@@ -146,3 +146,4 @@
     ]
   }
 }
+
