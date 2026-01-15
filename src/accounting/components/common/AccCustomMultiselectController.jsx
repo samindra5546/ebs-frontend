@@ -156,7 +156,7 @@ export const AccCustomMultiselectController = forwardRef(
       //   ? [...options]
       //   : options.filter((opt) => preselectedIds.includes(opt[dataValue]));
 
-      console.log(preselectedItems);
+      // console.log(preselectedItems);
 
       setSelectedItems(preselectedItems);
       onChangeCustom?.(preselectedItems);
