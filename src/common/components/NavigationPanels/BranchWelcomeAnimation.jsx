@@ -90,6 +90,7 @@ export function BranchWelcomeAnimation({ branchName, isOpen, onComplete }) {
             src={logo}
             alt="brand-logo"
             className="img-fluid"
+            style={{ height: '20rem' }}
             // style={{ height: '5rem', filter: 'drop-shadow(0 0 1rem #000)' }}
           />
         </div>

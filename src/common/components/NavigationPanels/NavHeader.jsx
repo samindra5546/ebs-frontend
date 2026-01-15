@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 
 //images
 import logo2 from '../../../images/logo/logo-white-small.svg';
-import logo1 from '../../../images/logo/logo-white.svg';
+import logo1 from '../../../images/logo/logo-new-white.svg';
 
 // theme context
 // import { ThemeContext } from "../../../../context/ThemeContext";
