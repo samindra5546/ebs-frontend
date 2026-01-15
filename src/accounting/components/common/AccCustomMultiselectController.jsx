@@ -348,7 +348,7 @@ export const AccCustomMultiselectController = forwardRef(
                           className="d-flex gap-2 align-items-center mt-1">
                           <input
                             type="checkbox"
-                            checked={isChecked}
+                            checked={isChecked || isDisabled}
                             disabled={isDisabled}
                             readOnly
                             style={{ marginLeft: '10px' }}

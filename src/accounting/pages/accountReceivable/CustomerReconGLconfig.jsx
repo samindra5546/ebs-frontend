@@ -143,16 +143,18 @@ const CustomerReconGLconfig = () => {
   };
 
   const onSubmit = (data) => {
-    if (selected?.length === 0) {
-      notifyWarning('Empty Selection!');
-      return;
-    }
+    // if (selected?.length === 0) {
+    //   notifyWarning('Empty Selection!');
+    //   return;
+    // }
 
     const formData = prepareFinalData(
       initialSelectedItems,
       selected,
       toPositiveIntOrNull(data?.reconGlId)
     );
+
+    // console.log(formData)
 
     if (
       formData?.addedItems?.length === 0 &&
