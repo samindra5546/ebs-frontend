@@ -93,13 +93,13 @@ function ChartOfAccounting() {
         enableColumnFilter: true,
         filterFn: filterByColumn
       },
-      {
-        header: 'Branch',
-        accessorKey: 'branchName',
-        enableColumnFilter: true,
-        filterFn: filterByColumn,
-        cell: (info) => info.getValue() ?? 'N/A'
-      },
+      // {
+      //   header: 'Branch',
+      //   accessorKey: 'branchName',
+      //   enableColumnFilter: true,
+      //   filterFn: filterByColumn,
+      //   cell: (info) => info.getValue() ?? 'N/A'
+      // },
       {
         accessorKey: 'currencyCode',
         header: 'Currency',
