@@ -22,6 +22,7 @@ const ProfileMenu = () => {
 
   const { userData } = useUserContext();
   const {
+    branches,
     isMultiBranchModule,
     switchBranch,
     showAnimation,
@@ -141,7 +142,7 @@ const ProfileMenu = () => {
             <i className="material-icons">account_box</i>
             <span className="ms-2">User Profile</span>
           </Dropdown.Item>
-          {isMultiBranchModule && (
+          {isMultiBranchModule && branches?.length > 0 && (
             <Dropdown.Item
               className="dropdown-item ai-icon ms-1 d-flex align-items-center"
               onClick={(e) => {
