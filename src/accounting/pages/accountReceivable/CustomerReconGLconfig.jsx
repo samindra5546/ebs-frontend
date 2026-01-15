@@ -115,8 +115,14 @@ const CustomerReconGLconfig = () => {
   );
 
   const prepareFinalData = (initialArr, finalArr, reconGlId) => {
-    const initialMap = new Map(initialArr.map((item) => [item.value, item]));
-    const finalMap = new Map(finalArr.map((item) => [item.value, item]));
+    const filterSelectable = (arr = []) =>
+      arr.filter((item) => !item?.isDisabled);
+
+    const cleanInitial = filterSelectable(initialArr);
+    const cleanFinal = filterSelectable(finalArr);
+
+    const initialMap = new Map(cleanInitial.map((item) => [item.value, item]));
+    const finalMap = new Map(cleanFinal.map((item) => [item.value, item]));
 
     const addedItems = Array.from(finalMap.values())
       .filter((item) => !initialMap.has(item.value))
@@ -148,14 +154,12 @@ const CustomerReconGLconfig = () => {
       toPositiveIntOrNull(data?.reconGlId)
     );
 
-    console.log(formData);
-
-    // if (
-    //   formData?.addedItems?.length === 0 &&
-    //   formData?.deletedItems?.length === 0
-    // ) {
-    //   notifyWarning('No changes to submit!');
-    // } else mutate(formData);
+    if (
+      formData?.addedItems?.length === 0 &&
+      formData?.deletedItems?.length === 0
+    ) {
+      notifyWarning('No changes to submit!');
+    } else mutate(formData);
   };
 
   const { data, isLoading, refetch } = useGET(
@@ -227,6 +231,7 @@ const CustomerReconGLconfig = () => {
         label: item?.name,
         value: item?.id,
         isSelected: !!item?.customerReconGlMap?.id,
+        isDisabled: item?.customerReconGlMap?.isEditable === false,
         mapId: item?.customerReconGlMap?.id
       }))
       ?.filter((item) => item?.isSelected === true);
@@ -340,7 +345,8 @@ const CustomerReconGLconfig = () => {
                                 customerGLlist
                                   ?.filter((item) => !!item?.mapId)
                                   ?.map((item) => item?.value) || [],
-                              isAllPreselected: false
+                              isAllPreselected: false,
+                              showDisabledCount: true
                             })}
                           />
                         </Col>

@@ -27,7 +27,8 @@ export const AccCustomMultiselectController = forwardRef(
       propOptions = [],
       dataLabel = 'name',
       dataValue = 'id',
-      isLoading = false
+      isLoading = false,
+      showDisabledCount = false
     },
     ref
   ) => {
@@ -51,6 +52,11 @@ export const AccCustomMultiselectController = forwardRef(
       );
     }, [options, searchQuery]);
 
+    const disabledOptions = useMemo(
+      () => filteredOptions.filter((opt) => opt.isDisabled),
+      [filteredOptions]
+    );
+
     const rowVirtualizer = useVirtualizer({
       count: filteredOptions?.length ?? 0,
       getScrollElement: () => parentRef.current,
@@ -58,9 +64,16 @@ export const AccCustomMultiselectController = forwardRef(
       overscan: 10
     });
 
+    const isItemDisabled = (item) => !!item?.isDisabled;
+
+    const isItemSelected = (item) =>
+      selectedItems.some((i) => i[dataValue] === item[dataValue]);
+
     const toggleItem = (item) => {
+      if (isItemDisabled(item)) return;
+
       let newSelected;
-      if (selectedItems.some((i) => i[dataValue] === item[dataValue])) {
+      if (isItemSelected(item)) {
         newSelected = selectedItems.filter(
           (i) => i[dataValue] !== item[dataValue]
         );
@@ -74,22 +87,28 @@ export const AccCustomMultiselectController = forwardRef(
     const handleSelectAll = (e) => {
       const isChecked = e.target.checked;
 
+      const selectableOptions = filteredOptions?.filter(
+        (item) => !isItemDisabled(item)
+      );
+
       if (isChecked) {
-        const newSelectedItems = [...filteredOptions];
-        setSelectedItems(newSelectedItems);
-        onChangeCustom?.(newSelectedItems);
+        setSelectedItems(selectableOptions);
+        onChangeCustom?.(selectableOptions);
       } else {
         setSelectedItems([]);
         onChangeCustom?.([]);
       }
     };
 
+    const disabledCount = showDisabledCount
+      ? `(disabled: ${disabledOptions?.length})`
+      : '';
     const displayLabel =
       selectedItems.length === 0
         ? ''
         : selectedItems.length === options.length
           ? 'All are selected'
-          : `${selectedItems.length} selected out of ${options.length}`;
+          : `${selectedItems.length} selected out of ${options.length} ${disabledCount}`;
 
     useClickOutside(optionsRef, () => setIsOpen(false));
 
@@ -126,9 +145,16 @@ export const AccCustomMultiselectController = forwardRef(
       if (didInit.current) return;
       if (!options?.length) return;
 
+      const selectableOptions = options?.filter((opt) => !opt.isDisabled);
       const preselectedItems = isAllPreselected
-        ? [...options]
-        : options.filter((opt) => preselectedIds.includes(opt[dataValue]));
+        ? selectableOptions
+        : selectableOptions.filter((opt) =>
+            preselectedIds.includes(opt[dataValue])
+          );
+
+      // const preselectedItems = isAllPreselected
+      //   ? [...options]
+      //   : options.filter((opt) => preselectedIds.includes(opt[dataValue]));
 
       console.log(preselectedItems);
 
@@ -138,6 +164,14 @@ export const AccCustomMultiselectController = forwardRef(
       didInit.current = true;
     }, [options]);
     // ------------ pre-selection ------------
+
+    const selectableCount = filteredOptions.filter(
+      (item) => !item.isDisabled
+    ).length;
+
+    const selectedSelectableCount = selectedItems.filter(
+      (item) => !item.isDisabled
+    ).length;
 
     return (
       // <Controller
@@ -252,7 +286,11 @@ export const AccCustomMultiselectController = forwardRef(
                   <input
                     type="checkbox"
                     id="selectAll"
-                    checked={filteredOptions?.length === selectedItems?.length}
+                    // checked={filteredOptions?.length === selectedItems?.length}
+                    checked={
+                      selectableCount > 0 &&
+                      selectableCount === selectedSelectableCount
+                    }
                     readOnly
                     className="form-check-input"
                     style={{ marginLeft: '10px' }}
@@ -276,9 +314,12 @@ export const AccCustomMultiselectController = forwardRef(
                     const item = filteredOptions?.[virtualRow.index];
                     if (!item) return null;
 
-                    const isChecked = selectedItems.some(
-                      (i) => i[dataValue] === item[dataValue]
-                    );
+                    // const isChecked = selectedItems.some(
+                    //   (i) => i[dataValue] === item[dataValue]
+                    // );
+
+                    const isDisabled = isItemDisabled(item);
+                    const isChecked = isItemSelected(item);
 
                     return (
                       <div
@@ -291,11 +332,14 @@ export const AccCustomMultiselectController = forwardRef(
                           height: virtualRow.size - 5,
                           transform: `translateY(${virtualRow.start}px)`,
                           // padding: '10px 10px 6px 10px',
-                          cursor: 'pointer',
+                          // cursor: 'pointer',
+                          cursor: isDisabled ? 'not-allowed' : 'pointer',
+                          opacity: isDisabled ? 0.5 : 1,
                           background: isChecked ? '#e9ecef' : 'transparent'
                         }}
                         onClick={() => {
                           // console.log(field.value);
+                          if (isDisabled) return;
                           toggleItem(item);
                           // field.onChange(selectedItems.map((i) => i.id));
                         }}>
@@ -305,12 +349,18 @@ export const AccCustomMultiselectController = forwardRef(
                           <input
                             type="checkbox"
                             checked={isChecked}
+                            disabled={isDisabled}
                             readOnly
                             style={{ marginLeft: '10px' }}
                             className="form-check-input"
                             id="selectVirtualizedItem"
                           />
-                          <div htmlFor="selectVirtualizedItem" className="mt-1">
+                          <div
+                            htmlFor="selectVirtualizedItem"
+                            className="mt-1"
+                            style={{
+                              color: isDisabled ? '#999' : 'inherit'
+                            }}>
                             {item[dataLabel] ?? ''}
                           </div>
                         </div>
