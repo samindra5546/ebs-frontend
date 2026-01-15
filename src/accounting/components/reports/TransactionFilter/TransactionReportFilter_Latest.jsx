@@ -1,6 +1,13 @@
 import React, { useEffect, useRef } from 'react';
 import { FORM_TEXTS } from '../../../utils/formText';
-import { Col, Row } from 'react-bootstrap';
+import {
+  Accordion,
+  AccordionBody,
+  AccordionHeader,
+  AccordionItem,
+  Col,
+  Row
+} from 'react-bootstrap';
 import CommonInputFields from '../../common/CommonInputFields';
 import useGET from '../../../hooks/use-get.hook';
 import { API } from '../../../api/endpoints';
@@ -12,6 +19,7 @@ import {
   getCurrentDate,
   getLastWeekDate
 } from '../../../../utilities/dateFormatter';
+import { buildQueryString } from '../../../utils/commonFunc';
 
 const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   const { GEN_REP, CLEAR } = FORM_TEXTS;
@@ -56,6 +64,19 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       id: item?.id
     })) || [];
 
+  const { data: profitCenterList } = useGET(
+    `${API.GetDropdownForProfitCenters}`
+  );
+  const { data: financialCenterList } = useGET(
+    `${API.GetDropdownForFinancialSetups}`
+  );
+  const { data: businessCenterList } = useGET(
+    `${API.GetDropdownForBusinessCenters}`
+  );
+  const { data: departmentList } = useGET(
+    `${API.GetDropdownForDepartmentSetup}`
+  );
+
   const fields = [
     {
       type: 'text',
@@ -72,22 +93,6 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       options: voucherTypeDropDown
     },
     {
-      type: 'searchableDropdown',
-      name: 'isPosted',
-      label: 'Posting Status',
-      dataLabel: 'name',
-      dataValue: 'id',
-      options: isPostedOptions
-    },
-    {
-      type: 'searchableDropdown',
-      name: 'userId',
-      label: 'User',
-      dataLabel: 'name',
-      dataValue: 'id',
-      options: userDropDown
-    },
-    {
       label: 'From Date',
       name: 'fromDate',
       type: 'datePicker'
@@ -98,10 +103,40 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       type: 'datePicker'
     },
     {
-      type: 'text',
-      name: 'bookingCode',
-      label: 'Booking Code',
-      placeholder: 'Enter Booking Code'
+      label: 'SBU',
+      name: 'businessCenterId',
+      type: 'searchableDropdown',
+      options: businessCenterList?.data
+    },
+    {
+      label: 'Service Line',
+      name: 'profitCenterId',
+      type: 'searchableDropdown',
+      options: profitCenterList?.data
+    },
+    {
+      label: 'Department',
+      name: 'departmentSetupId',
+      type: 'searchableDropdown',
+      options: departmentList?.data
+    },
+    {
+      label: 'Financial Center',
+      name: 'financialCenterId',
+      type: 'searchableDropdown',
+      options: financialCenterList?.data
+    },
+    {
+      type: 'searchableDropdown',
+      name: 'isPosted',
+      label: 'Posting Status',
+      options: isPostedOptions
+    },
+    {
+      type: 'searchableDropdown',
+      name: 'userId',
+      label: 'User',
+      options: userDropDown
     },
     {
       type: 'text',
@@ -114,20 +149,33 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       name: 'narration',
       label: 'Narration',
       placeholder: 'Enter Narration'
+    }
+  ];
+
+  const accordionFields = [
+    {
+      type: 'searchableDropdown',
+      name: 'dataSource',
+      label: 'Data Source',
+      options: dataSourceDropdown
+    },
+    {
+      type: 'text',
+      name: 'bookingCode',
+      label: 'Booking Code',
+      placeholder: 'Enter Booking Code'
     },
     {
       type: 'text',
       name: 'paymentGatewayTrackingId',
       label: 'Gateway Tracking ID',
-      placeholder: 'Enter Tracking ID'
+      placeholder: 'Enter ID'
     },
     {
-      type: 'searchableDropdown',
-      name: 'dataSource',
-      label: 'Data Source',
-      dataLabel: 'name',
-      dataValue: 'id',
-      options: dataSourceDropdown
+      type: 'text',
+      name: 'batchCode',
+      label: 'Batch Number',
+      placeholder: 'Enter Code'
     }
   ];
 
@@ -141,7 +189,11 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     bookingCode: null,
     referenceCode: null,
     paymentGatewayTrackingId: null,
-    dataSource: null
+    dataSource: null,
+    profitCenterId: null,
+    financialCenterId: null,
+    businessCenterId: null,
+    departmentSetupId: null
   };
 
   const {
@@ -174,26 +226,6 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     defaultValues: initialValues
   });
 
-  const buildQueryString = (params) => {
-    const queryString = Object.entries(params)
-      .filter(([key, value]) => {
-        if (Array.isArray(value)) {
-          return value.length > 0;
-        }
-        return value !== undefined && value !== null && value !== '';
-      })
-      .flatMap(([key, value]) => {
-        if (Array.isArray(value)) {
-          return value.map(
-            (v) => `${encodeURIComponent(key)}=${encodeURIComponent(v)}`
-          );
-        }
-        return `${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
-      })
-      .join('&');
-    return queryString;
-  };
-
   const onSubmit = (data) => {
     const formData = {
       ...data,
@@ -202,8 +234,6 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       voucherCategoryIds: data?.voucherCategoryIds?.map((item) => item.value)
     };
 
-    // console.log(formData);
-    // console.log(buildQueryString(formData));
     getSearchValues(buildQueryString(formData));
   };
 
@@ -226,7 +256,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
         <Row>
           {fields?.map((field) => (
-            <Col key={field?.name} xs={12} sm={12} lg={6} xl={4} xxl={4}>
+            <Col key={field?.name} lg={6} xl={4} xxl={3}>
               <CommonInputFields
                 control={control}
                 type={field?.type}
@@ -240,8 +270,8 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
 
                 errors={errors}
                 {...(field?.type === 'searchableDropdown' && {
-                  labelKey: field?.dataLabel,
-                  valueKey: field?.dataValue,
+                  // labelKey: field?.dataLabel,
+                  // valueKey: field?.dataValue,
                   options: field?.options,
                   isClearable: true
                   //   onChangeHandler: (data) =>
@@ -258,35 +288,55 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
               />
             </Col>
           ))}
+
+          <Accordion>
+            <AccordionItem>
+              <AccordionHeader>
+                <span className="fs-5 fw-bold">Other Info</span>
+              </AccordionHeader>
+              <AccordionBody>
+                <Row>
+                  {accordionFields?.map((field) => (
+                    <Col key={field?.name} lg={6} xl={4} xxl={3}>
+                      <CommonInputFields
+                        control={control}
+                        type={field?.type}
+                        name={field?.name}
+                        label={field?.label}
+                        placeholder={field?.placeholder}
+                        errors={errors}
+                        {...(field?.type === 'searchableDropdown' && {
+                          options: field?.options,
+                          isClearable: true
+                        })}
+                      />
+                    </Col>
+                  ))}
+                </Row>
+              </AccordionBody>
+            </AccordionItem>
+          </Accordion>
         </Row>
 
         {errors?.['']?.message && (
-          <p className="text-danger m-0 ps-2 text-center">
-            {errors?.['']?.message}
-          </p>
+          <p className="text-danger text-center">{errors?.['']?.message}</p>
         )}
 
         {/* action button  */}
-        <div className="col-xl-12 form-group mb-3">
-          <div className="d-flex align-items-center flex-wrap gap-2 justify-content-center mt-3">
+        <>
+          <div className="d-flex align-items-center justify-content-center gap-4">
             <button
               type="reset"
-              className="btn btn-danger px-3"
-              onClick={handleReset}
-              // disabled={!isDirty}
-            >
+              className="btn btn-danger"
+              onClick={handleReset}>
               {CLEAR}
             </button>
 
-            <button
-              type="submit"
-              className="btn btn-primary px-3"
-              // disabled={!isDirty}
-            >
+            <button type="submit" className="btn btn-primary">
               {GEN_REP}
             </button>
           </div>
-        </div>
+        </>
       </form>
     </div>
   );

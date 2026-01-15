@@ -1,0 +1,152 @@
+table,
+.divTable {
+  border: 1px solid lightgray;
+  width: fit-content;
+}
+
+.tr {
+  display: flex;
+}
+
+tr,
+.tr {
+  width: fit-content;
+  height: 30px;
+}
+
+th,
+.th,
+td,
+.td {
+  box-shadow: inset 0 0 0 1px lightgray;
+  padding: 0.25rem;
+}
+
+th,
+.th {
+  padding: 2px 4px;
+  position: relative;
+  font-weight: bold;
+  text-align: center;
+  height: 30px;
+}
+
+td,
+.td {
+  height: 30px;
+}
+
+.resizer {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 5px;
+  background: rgba(0, 0, 0, 0.5);
+  cursor: col-resize;
+  user-select: none;
+  touch-action: none;
+}
+
+.resizer.ltr {
+  right: 0;
+}
+
+.resizer.rtl {
+  left: 0;
+}
+
+.resizer.isResizing {
+  background: var(--primary);
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .resizer {
+    opacity: 0;
+  }
+
+  *:hover > .resizer {
+    opacity: 1;
+  }
+}
+
+.table-cell-wrap {
+  word-wrap: break-word;
+  word-break: break-word;
+  white-space: normal !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+.column-toggle-wrapper {
+  display: inline-block;
+}
+
+.column-toggle-panel {
+  position: absolute;
+  top: 110%;
+  left: 0;
+  z-index: 100;
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 0.75rem;
+  padding: 0.5rem;
+  min-width: 150px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  display: none;
+}
+
+.column-toggle-panel.show {
+  display: block;
+}
+
+.custom-tooltip-style .tooltip-inner {
+  background-color: var(--primary);
+  color: #ffffff;
+  border-radius: 0.45rem;
+  border: 0.5px solid #ddd;
+}
+
+.custom-overlay-style .tooltip-inner {
+  background-color: rgb(93, 109, 126);
+  /* background-color: var(--primary); */
+  color: #ffffff;
+  border-radius: 0.45rem;
+  border: 1px solid #ddd;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* .custom-tooltip-style .tooltip-arrow::before {
+  border-top-color: var(--primary) !important;
+} */
+
+/* .custom-tooltip-style .tooltip-arrow::before,
+.bs-tooltip-auto[data-popper-placement^='top'] .tooltip-arrow::before {
+  border-top-color: #0062a2 !important;
+} */
+
+.highlight-row {
+  animation: pulseHighlight 2s infinite;
+}
+
+@keyframes pulseHighlight {
+  0% {
+    background-color: #fff3e0;
+  }
+  50% {
+    background-color: #f7ff02;
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@-moz-document url-prefix() {
+  thead > tr > th {
+    outline: 1px solid #fff !important;
+    outline-offset: -0.5px;
+  }
+}
+

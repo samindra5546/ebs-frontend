@@ -8,9 +8,10 @@ import {
   getPaginationRowModel,
   useReactTable
 } from '@tanstack/react-table';
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { AiOutlineCloseCircle } from 'react-icons/ai';
+import { formatDateTimeWithShortMonthYear } from '../../../shared/utils/dateFormatter';
 import useUrlPagination from '../../hooks/useUrlPagination';
 import CustomFilter from './CustomFilter';
 import CustomTablePagination from './CustomTablePaginations';
@@ -51,6 +52,7 @@ import CustomTablePagination from './CustomTablePaginations';
  * @param {PaginationProps} [props.pagination] - Server pagination local instance values
  * @param {Boolean} [props.isMinimalTable] - Table design minimal or not - default false
  * @param {Boolean} [props.isNoSticky] - Table design sticky or not - default false
+ * @param {Boolean} [props.hasAuditInfo] - Show audit info columns (Created By, Updated By) - default false
  *
  * @returns {JSX.Element}
  */
@@ -69,7 +71,8 @@ export const CustomTable = ({
   isHidePagination = false,
   isMinimalTable = false,
   isNoSticky = false,
-  setIsDateSelected = () => {}
+  hasAuditInfo = false,
+  setIsDateSelected = () => { }
 }) => {
   const [globalFilter, setGlobalFilter] = useState('');
   /**
@@ -84,9 +87,67 @@ export const CustomTable = ({
     setSize
   } = pagination || useUrlPagination();
 
+  // Create audit columns if hasAuditInfo is true
+  const auditColumns = useMemo(() => {
+    if (!hasAuditInfo) return [];
+
+    return [
+      {
+        id: 'createdBy',
+        header: 'Created By',
+        cell: ({ row }) => {
+          if (!row?.original?.createdBy && !row?.original?.createdDate) {
+            return <p className="d-flex fw-bold justify-content-center align-items-center pt-3">N/A</p>;
+          }
+
+          return (
+            <div className="audit-info">
+              <div className="fw-medium">{row?.original?.createdBy || 'N/A'}</div>
+              {row?.original?.createdDate && (
+                <small className="text-muted d-block">
+                  {formatDateTimeWithShortMonthYear(row?.original?.createdDate)}
+                </small>
+              )}
+            </div>
+          );
+        }
+      },
+      {
+        id: 'updatedBy',
+        header: 'Updated By',
+        cell: ({ row }) => {
+          if (!row?.original?.modifiedBy && !row?.original?.modifiedDate) {
+            return <p className="d-flex fw-bold justify-content-center align-items-center pt-3">N/A</p>;
+          }
+
+          return (
+            <div className="audit-info">
+              <div className="fw-medium">{row?.original?.modifiedBy || 'N/A'}</div>
+              {row?.original?.modifiedDate && (
+                <small className="text-muted d-block">
+                  {formatDateTimeWithShortMonthYear(row?.original?.modifiedDate)}
+                </small>
+              )}
+            </div>
+          );
+        }
+      }
+    ];
+  }, [hasAuditInfo]);
+
+  // Combine original columns with audit columns, placing them before the last column
+  const enhancedColumns = useMemo(() => {
+    if (!columns || columns.length === 0) return [];
+    if (!hasAuditInfo) return columns;
+
+    const mutatedColumn = [...columns];
+    mutatedColumn.splice(mutatedColumn.length - 1, 0, ...auditColumns);
+    return mutatedColumn;
+  }, [columns, auditColumns, hasAuditInfo]);
+
   const tableInstance = useReactTable({
     data,
-    columns,
+    columns: enhancedColumns,
     manualPagination: !!serverPagination,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
@@ -231,9 +292,9 @@ const TableHeader = ({ tableInstance, isMinimalTable }) => {
               {header.isPlaceholder
                 ? null
                 : flexRender(
-                    header.column.columnDef.header,
-                    header.getContext()
-                  )}
+                  header.column.columnDef.header,
+                  header.getContext()
+                )}
             </th>
           ))}
         </tr>
@@ -273,7 +334,7 @@ function TitleWithFilter({
   fieldArray,
   isPrimarySearch,
   isHideSearch,
-  setIsDateSelected = () => {}
+  setIsDateSelected = () => { }
 }) {
   return (
     <section>
@@ -314,4 +375,3 @@ function TitleWithFilter({
     </section>
   );
 }
-

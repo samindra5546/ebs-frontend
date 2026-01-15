@@ -45,6 +45,11 @@ const DatabaseAuditLogSearch = ({ handleSearchSubmit = () => {}, isLoading = fal
         .nullable()
         .transform((v, o) => (o === '' ? null : v))
         .notRequired(),
+      TransNo: yup
+        .string()
+        .nullable()
+        .transform((v, o) => (o === '' ? null : v))
+        .notRequired(),
     });
 
   const { handleSubmit, reset, control, watch, formState: { errors } } =
@@ -129,6 +134,13 @@ const DatabaseAuditLogSearch = ({ handleSearchSubmit = () => {}, isLoading = fal
       isClearable: true,
       dataLabel: 'name',
       dataValue: 'id'
+    },
+    {
+      name: 'TransNo',
+      label: 'Transaction Number',
+      type: 'text',
+      required: false,
+      placeholder: "Transaction Number"
     }
   ];
 

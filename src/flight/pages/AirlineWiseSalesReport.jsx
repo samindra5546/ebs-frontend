@@ -230,6 +230,7 @@ const AirlineWiseSalesReport = () => {
                               name="toDate"
                               control={control}
                               min={watch('fromDate')}
+                              preserveTime={true}
                               max={new Date().setHours(23, 59, 59, 999)}
                             />
                           </div>

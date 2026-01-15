@@ -10,6 +10,7 @@ import { prettyDateTime } from '../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../utilities/helperUtils';
 import AdvanceFilter from '../components/Common/AdvanceFilter/AdvanceFilter';
 import AdvanceFilterIcon from '../components/Common/AdvanceFilter/AdvanceFilterIcon';
+import CommaSeparateValueRender from '../components/Common/TableComponents/CommaSeparateValueRender';
 import CustomTable from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import PageTitle from '../components/SharedLayouts/PageTitle';
@@ -30,12 +31,11 @@ const InvalidTickets = () => {
   const {
     mutate,
     data: { data: allTickets = {} } = {},
-    isLoading: allTicketsLoading,
-    refetch
+    isLoading: allTicketsLoading
   } = useMutation(
     () =>
       flightAPI.get(
-        `/api/InvalidTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+        `/api/AllTicket/GetAll?GlobalFilterTypeId=15&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
       ),
     {
       onSuccess: ({ data = {} }) => {
@@ -60,7 +60,7 @@ const InvalidTickets = () => {
   const { mutateAsync: bookingCancelMutation } = useFlightUpdate({
     endpoint: `/api/InvalidTicket/CancelInvalidBooking`,
     onSuccess: () => {
-      refetch();
+      mutate();
     }
   });
 
@@ -101,11 +101,26 @@ const InvalidTickets = () => {
       field: 'platformType'
     },
     {
+      field: 'otherPlatformType'
+    },
+    {
       field: 'fareType',
       headerName: 'Special Fare Type'
     },
     {
       field: 'brandedFare'
+    },
+    {
+      field: 'comboReferenceCode',
+      headerName: 'Combo Fare',
+      renderCell: ({ value }) =>
+        value ? (
+          <div>
+            Yes<span className='' style={{ fontSize: '10px'}}>({value})</span>
+          </div>
+        ) : (
+          'No'
+        )
     },
     {
       field: 'supplierName'
@@ -128,40 +143,18 @@ const InvalidTickets = () => {
     },
     {
       field: 'route',
-      renderCell: ({ value }) => {
-        return value?.split(',')?.map((route, idx) => {
-          return (
-            <p key={idx + 1} className="m-0">
-              {route}
-            </p>
-          );
-        });
-      }
+      renderCell: ({ value }) => <CommaSeparateValueRender data={value} />
     },
     {
       field: 'flightDate',
-      renderCell: ({ value }) => {
-        return value?.split(',')?.map((date, idx) => {
-          return (
-            <p key={idx + 1} className="m-0">
-              {prettyDateTime(date, true)}
-            </p>
-          );
-        });
-      }
+      renderCell: ({ value }) => (
+        <CommaSeparateValueRender data={value} isDate />
+      )
     },
     {
       field: 'pax',
       headerName: 'Pax',
-      renderCell: ({ value }) => {
-        return value?.split(',')?.map((p, i) => {
-          return (
-            <p key={i + 1} className="m-0">
-              {p}
-            </p>
-          );
-        });
-      }
+      renderCell: ({ value }) => <CommaSeparateValueRender data={value} />
     },
     {
       field: 'primaryTravelerName'
@@ -191,6 +184,18 @@ const InvalidTickets = () => {
     {
       field: 'emiAddOns',
       headerName: 'EMI'
+    },
+    {
+      field: 'flightDelayProtection'
+    },
+    {
+      field: 'flightNotification'
+    },
+    {
+      field: 'weatherNotification'
+    },
+    {
+      field: 'esim'
     },
     {
       field: 'customerStatus',

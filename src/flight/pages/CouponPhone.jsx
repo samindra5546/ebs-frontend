@@ -2,10 +2,11 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import PhoneNumberInputController from '../../common/components/FormComponents/PhoneNumberInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
@@ -18,12 +19,15 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../helpers/swalConfirmations';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightDelete from '../hooks/useFlightDelete';
+import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 
 const CouponPhone = () => {
   const { id: couponId } = useParams();
   const inputFormRef = useRef(null);
   const [show, setShow] = useState(false);
   const { page, size, searchParam } = useUrlPagination();
+  const navigate = useNavigate();
+  const encodedSearchParam = encodeURIComponent(searchParam);
 
   //getting all data
   const {
@@ -31,7 +35,7 @@ const CouponPhone = () => {
     isLoading: phoneNumbersLoading,
     refetch
   } = useQuery([
-    `/api/CouponPhone/GetAll?CouponId=${couponId}&Phone=${searchParam}&PageNumber=${page}&PageSize=${size}`
+    `/api/CouponPhone/GetAll?CouponId=${couponId}&Phone=${encodedSearchParam}&PageNumber=${page}&PageSize=${size}`
   ]);
 
   // POST Request
@@ -41,7 +45,8 @@ const CouponPhone = () => {
       onSuccess: () => {
         reset();
         refetch();
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     });
 
   //bank info create schema
@@ -59,15 +64,16 @@ const CouponPhone = () => {
   });
 
   const handleFormSubmit = (data) => {
-    addNumberMutate({ couponId: couponId, phone: data?.phone?.toString() });
+    addNumberMutate({ couponId: couponId, ...data });
   };
 
   const formInputs = [
     {
       name: 'phone',
       required: true,
+      controller: PhoneNumberInputController,
       inputProps: {
-        isPhoneNumber: true
+        countryCodeKey: 'phoneCountryCode'
       }
     }
   ];
@@ -126,10 +132,18 @@ const CouponPhone = () => {
     }
   ];
 
+  const isBackCallback = () => {
+    navigate('/coupon');
+  };
+
   return (
     <div>
       <div ref={inputFormRef} />
-      <PageTitle activeMenu="Coupon Phone Number" motherMenu="Coupon" isBack />
+      <PageTitle
+        activeMenu="Coupon Phone Number"
+        motherMenu="Coupon"
+        isBackCallback={isBackCallback}
+      />
       <div className="row">
         <div className="col-lg-12">
           <FormPermissionWrapper

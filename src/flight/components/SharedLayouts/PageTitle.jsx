@@ -1,6 +1,7 @@
 import { Helmet } from 'react-helmet-async';
 import { IoMdArrowRoundBack } from 'react-icons/io';
 import { useNavigate } from 'react-router-dom';
+import { useUserContext } from '../../../context/UserProvider';
 
 const PageTitle = ({
   motherMenu,
@@ -11,6 +12,7 @@ const PageTitle = ({
 }) => {
   const navigate = useNavigate();
   let headerTitle = `${activeMenu} - ${motherMenu}`;
+  const companyName = useUserContext()?.userData?.companyName ?? 'FirstTrip';
 
   if (subMenus?.length) {
     subMenus?.toReversed()?.forEach((menu) => {

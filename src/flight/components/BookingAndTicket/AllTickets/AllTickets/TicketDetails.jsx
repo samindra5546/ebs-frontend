@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import AddonDetails from '../../Shared/AddonDetails';
+import ContactInfo from '../../Shared/ContactInfo';
 import FareDetails from '../../Shared/FareDetails';
 import FlightSegmentDetails from '../../Shared/FlightSegmentDetails';
 import PassengerDetails from '../../Shared/PassengerDetails';
@@ -12,12 +13,15 @@ import TicketStatus from './TicketStatus';
 
 const TicketDetails = ({ ticket = {}, currentTicket = false }) => {
   return (
-    <div className="px-5 mx-auto bg-white">
+    <div className="px-1 mx-auto bg-white">
       <TicketDetailsHeader text="Ticket Booking Info" />
       <TicketBookingInfo bookingInfo={ticket} />
 
       <TicketDetailsHeader text="Ticket Status" />
       <TicketStatus bookingInfo={ticket} />
+
+      <TicketDetailsHeader text="Contact Info" />
+      <ContactInfo contactInfo={ticket} />
 
       <TicketDetailsHeader text="Passenger Details" />
       <PassengerDetails passengers={ticket?.eTicketHistoryPassengerInfo} />
@@ -26,13 +30,7 @@ const TicketDetails = ({ ticket = {}, currentTicket = false }) => {
 
       <FlightSegmentDetails flights={ticket?.eTicketHistoryFlightDetails} />
 
-      {!!currentTicket && (
-        <TicketActions
-          ticketData={ticket}
-          bookingFinalStatus={ticket?.bookingFinalStatus}
-          bookingId={ticket?.bookingId}
-        />
-      )}
+      {!!currentTicket && <TicketActions ticketData={ticket} />}
 
       {ticket?.eTicketHistoryBookingAddons?.length > 0 && (
         <>

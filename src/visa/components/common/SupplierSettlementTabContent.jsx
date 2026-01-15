@@ -5,7 +5,6 @@ import {
   CustomSelect
 } from '../../../shared/hook-form-components';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { PurchaseValidation } from '../../../hotel/components/Reservation/Extranet/PurchaseValidation';
 import { HotelBookingPreviewTitle } from '../../../hotel/components/Reservation/booking-preview/HotelBookingPreviewTitle';
 import { HotelBookingInfo } from '../../../hotel/components/Reservation/booking-preview/HotelBookingInfo';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
@@ -15,10 +14,8 @@ import FormLabel from '../../../shared/components/FormLabel';
 import CustomFileUploader from '../../../shared/components/custom-uploader/custom-file-uploader/CustomFileUploader';
 import { useWatch } from 'react-hook-form';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
-import {
-  HOTEL_PAYMENT_STATUS,
-  VISA_SETTLEMENT_STATUS
-} from '../../../hotel/constants/constants';
+import { VISA_SETTLEMENT_STATUS } from '../../../hotel/constants/constants';
+import { SupplierPurchaseValidation } from '../booking/schema';
 
 export const SupplierSettlementTabContent = ({ bookingDetails }) => {
   const {
@@ -26,7 +23,7 @@ export const SupplierSettlementTabContent = ({ bookingDetails }) => {
     paymentStatus,
     totalPaid,
     inquiryNumber,
-    visaBookingStatus,
+    bookingStatus,
     bookingDate
   } = bookingDetails;
 
@@ -35,9 +32,9 @@ export const SupplierSettlementTabContent = ({ bookingDetails }) => {
     control: controlPurchase,
     setValue: setPurchaseFormValue
   } = useHookForm({
-    resolver: yupResolver(PurchaseValidation),
+    resolver: yupResolver(SupplierPurchaseValidation),
     defaultValues: {
-      invoiceType: 1
+      invoiceType: ''
     }
   });
 
@@ -108,7 +105,7 @@ export const SupplierSettlementTabContent = ({ bookingDetails }) => {
   const bookingInfo = {
     bookingNumber: inquiryNumber,
     bookingDate: bookingDate,
-    bookingStatus: visaBookingStatus,
+    bookingStatus: bookingStatus,
     totalAmount: totalPaid,
     paymentStatus: paymentStatus
   };

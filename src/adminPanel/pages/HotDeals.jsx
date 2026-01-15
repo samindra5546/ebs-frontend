@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
@@ -14,9 +14,8 @@ import TextAreaInputController from '../../common/components/FormComponents/Text
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
-import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import { imageDimensionChecker } from '../../flight/helpers/utilities';
+import flightAPI from '../../flight/helpers/flightAPI';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { validateNumber } from '../../utilities/validationUtils';
 import HotDealsTable from '../components/AdminPanel/HotDealsTable';
@@ -26,7 +25,7 @@ import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 const HotDeals = () => {
   const [hotDealsId, setHotDealsId] = useState(null);
   const inputFormRef = useRef(null);
-  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+  const { page, size, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
   const { ImageConfiguration = {} } = useConfigurationContext();
 
@@ -37,16 +36,11 @@ const HotDeals = () => {
     isLoading: allHotDealsLoading,
     refetch,
     data: allHotDeals
-  } = useQuery(
-    [
-      `/api/HotDeal/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
-    ],
-    {
-      onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalRecords);
-      }
+  } = useQuery([`/api/HotDeal/GetAll`], {
+    onSuccess: ({ data = {} }) => {
+      rollbackPageByRecords(data?.totalRecords);
     }
-  );
+  });
 
   //getting platform types
   const { data: { data: platformTypes = [] } = {} } = useQuery(
@@ -68,89 +62,70 @@ const HotDeals = () => {
       }
     }
   );
+  const { data: { data: { data: otherPlatformTypes = [] } = {} } = {} } =
+    useQuery(['other-platforms'], () =>
+      flightAPI.get('/api/CommonDropdown/DropdownForOtherPlatformTypes')
+    );
+
+  const hotdeals_base_schema = yup.object({
+    name: yup
+      .string()
+      .trim()
+      .required('Hot Deals name is required')
+      .max(200, 'Hot Deals name should be less than 200 characters'),
+
+    description: yup
+      .string()
+      .trim()
+      .required('Description is required')
+      .max(200, 'Max character limit is 200'),
+    platformType: validateNumber().required('Choose a platform type'),
+    serviceCode: validateNumber().required('Choose a service'),
+    resourcePath: yup
+      .string()
+      .max(2000, 'Blog Resource Path should be less than 2000 characters')
+      .notRequired(),
+    externalLink: yup
+      .string()
+      .url('Please input valid url')
+      .max(2000, 'External Link should be less than 2000 characters')
+      .notRequired()
+  });
 
   //hot deals create schema
-  const hotdeals_create_schema = yup
-    .object()
+  const hotdeals_create_schema = hotdeals_base_schema
     .shape({
-      name: yup
-        .string()
-        .trim()
-        .required('Hot Deals name is required')
-        .max(200, 'Hot Deals name should be less than 200 characters'),
-      description: yup
-        .string()
-        .trim()
-        .max(5000, 'Max character limit is 5000')
-        .required('Description is required'),
-      platformType: validateNumber().required('Choose a platform type'),
-      serviceCode: validateNumber().required('Choose a service'),
-      resourcePath: yup
-        .string()
-        .max(2000, 'Blog Resource Path should be less than 2000 characters')
-        .notRequired(),
-      externalLink: yup
-        .string()
-        .url('Please input valid url')
-        .max(2000, 'External Link should be less than 2000 characters')
-        .notRequired(),
       image: yup
         .mixed()
         .test('fileSize', 'Maximum file size 2MB', (value) => {
           return value?.size <= 2 * 1024 * 1024;
         })
-        .test(
-          'fileDimension',
-          `Maximum size: Width: ${1024}px and Height: ${1024}px`,
-          async (value) => {
-            if (typeof value !== 'string') {
-              return await imageDimensionChecker(value, 1024, 1024);
-            }
-            return true;
-          }
-        )
         .required('Image is required')
     })
     .required();
 
-  const hotdeals_update_schema = yup
-    .object()
+  const hotdeals_update_schema = hotdeals_base_schema
     .shape({
-      name: yup
-        .string()
-        .trim()
-        .required('Hot Deals name is required')
-        .max(200, 'Hot Deals name should be less than 200 characters'),
-      description: yup.string().trim().required('Description is required'),
-      platformType: validateNumber().required('Choose a platform type'),
-      serviceCode: validateNumber().required('Choose a service code'),
-      resourcePath: yup
-        .string()
-        .max(2000, 'Blog Resource Path should be less than 2000 characters')
-        .notRequired(),
-      externalLink: yup
-        .string()
-        .url('Please input valid url')
-        .max(2000, 'External Link should be less than 2000 characters')
-        .notRequired(),
       image: yup.lazy((value) => {
         if (typeof value === 'object') {
-          return yup
-            .mixed()
-            .test('fileSize', 'Maximum file size 2MB', (value) => {
-              return value?.size <= 2 * 1024 * 1024;
-            })
-            .test(
-              'fileDimension',
-              `Maximum size: Width: ${1024}px and Height: ${1024}px`,
-              async (value) => {
-                if (typeof value !== 'string') {
-                  return await imageDimensionChecker(value, 1024, 1024);
-                }
-                return true;
-              }
-            )
-            .required('Image is required');
+          return (
+            yup
+              .mixed()
+              .test('fileSize', 'Maximum file size 2MB', (value) => {
+                return value?.size <= 2 * 1024 * 1024;
+              })
+              // .test(
+              //   'fileDimension',
+              //   `Maximum size: Width: ${1024}px and Height: ${1024}px`,
+              //   async (value) => {
+              //     if (typeof value !== 'string') {
+              //       return await imageDimensionChecker(value, 1024, 1024);
+              //     }
+              //     return true;
+              //   }
+              // )
+              .required('Image is required')
+          );
         } else {
           return yup.string().notRequired();
         }
@@ -161,7 +136,6 @@ const HotDeals = () => {
   //getting Single Data
   const { refetch: hotDealsSingleRefetch } = useQuery(
     [`/api/HotDeal/Get/${hotDealsId}`],
-
     {
       enabled: !!hotDealsId,
       cacheTime: 0,
@@ -199,13 +173,23 @@ const HotDeals = () => {
     });
 
   // hot deals submit form
-  const { handleSubmit, setValue, setFocus, reset, clearErrors, control } =
-    useForm({
-      mode: 'onChange',
-      resolver: yupResolver(
-        hotDealsId ? hotdeals_update_schema : hotdeals_create_schema
-      )
-    });
+  const {
+    handleSubmit,
+    setValue,
+    setFocus,
+    reset,
+    clearErrors,
+    watch,
+    control
+  } = useForm({
+    mode: 'onChange',
+    resolver: yupResolver(
+      hotDealsId ? hotdeals_update_schema : hotdeals_create_schema
+    ),
+    defaultValues: {
+      isBusinessClassAllowed: false
+    }
+  });
 
   const onSubmit = (data) => {
     const payload = {
@@ -220,6 +204,7 @@ const HotDeals = () => {
       hotDealsAddMutate(payload);
     }
   };
+  
   // hot deals update handler
   const hotDealsUpdateHandler = (data) => {
     setHotDealsId(data?.id);
@@ -230,15 +215,18 @@ const HotDeals = () => {
     setValue('externalLink', data.externalLink);
     setValue('image', data.imageUrl);
     setValue('platformType', data.platformType);
+    setValue('otherPlatformType', data.otherPlatformType);
     setValue('serviceCode', data.serviceCode);
     setValue('isTrending', data.isTrending);
     setValue('isActive', data.isActive);
+    setValue('isBusinessClassAllowed', data.isBusinessClassAllowed);
     setFocus('name');
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop
     });
   };
+
   const formInputs = [
     {
       name: 'name',
@@ -246,24 +234,21 @@ const HotDeals = () => {
       required: true
     },
     {
-      name: 'isTrending',
-      label: 'Is Trending',
-      controller: SwitchInputController,
-      inputProps: {
-        activeText: 'Yes',
-        inactiveText: 'No'
-      }
-    },
-    {
       name: 'platformType',
-      label: 'Platform Type',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: platformTypes
       }
     },
-
+    {
+      name: 'otherPlatformType',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: otherPlatformTypes,
+        isClearable: true
+      }
+    },
     {
       name: 'serviceCode',
       label: 'Service',
@@ -287,16 +272,24 @@ const HotDeals = () => {
       controller: ImageInputController,
       inputProps: {
         recommendation: `(Recommended size: Width: ${HotDealImageWidth}px X Height: ${HotDealImageWidthHeight}px)`,
-        aspectRatio: 6 / 2
+        aspectRatio: 7 / 2
       }
     },
     {
       name: 'description',
-      label: 'Description',
       required: true,
       controller: TextAreaInputController,
       inputProps: {
         rowNumber: 2
+      }
+    },
+    {
+      name: 'isTrending',
+      label: 'Is Trending',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No'
       }
     },
     {
@@ -307,8 +300,21 @@ const HotDeals = () => {
         activeText: 'Active',
         inactiveText: 'Inactive'
       }
+    },
+    {
+      name: 'isBusinessClassAllowed',
+      label: 'Business Class',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No'
+      },
+      hidden: watch('serviceCode') !== 1
     }
   ];
+
+  const filteredFormInputs = formInputs.filter((input) => !input.hidden);
+
   return (
     <Fragment>
       <div ref={inputFormRef} />
@@ -336,9 +342,8 @@ const HotDeals = () => {
                     onSubmit={handleSubmit(onSubmit)}>
                     <SimpleFormBuilder
                       control={control}
-                      formInputs={formInputs}
+                      formInputs={filteredFormInputs}
                     />
-
                     <SimpleFormActions
                       onFormReset={() => {
                         reset();
@@ -359,11 +364,10 @@ const HotDeals = () => {
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
                 <h4 className="card-title">Hot Deals List</h4>
-                <TableSearchBar />
               </div>
               <div className="card-body">
                 <HotDealsTable
-                  data={allHotDeals?.data}
+                  data={allHotDeals}
                   dataLoading={allHotDealsLoading}
                   page={page}
                   setPage={setPage}

@@ -10,10 +10,12 @@ const OrderForTicketIssue = ({
     orderDetailsInfo?.totalDiscountAmount ||
     0 + orderDetailsInfo?.totalCouponAmount ||
     0;
+
   const totalSavingAmount =
     totalDiscountOfferAmount +
       orderDetailsInfo?.totalSpecialCouponAmount +
-      orderDetailsInfo?.totalLoyaltyRedemptionAmount || 0;
+      orderDetailsInfo?.totalLoyaltyRedemptionAmount +
+      orderDetailsInfo?.totalPerkCouponAmount || 0;
 
   const travellerCount = orderDetailsInfo?.orderDetails?.reduce(
     (acc, item) => acc + item?.count || 0,
@@ -80,6 +82,15 @@ const OrderForTicketIssue = ({
                   </strong>
                 </p>
               )}
+              {!!orderDetailsInfo?.totalPerkCouponAmount && (
+                <p>
+                  Perks{' '}
+                  <strong className="offer-code">
+                    {orderDetailsInfo?.perkCouponCode || ''}
+                  </strong>
+                </p>
+              )}
+
               {!!orderDetailsInfo?.totalSpecialCouponAmount && (
                 <p>
                   Special Coupon{' '}
@@ -90,6 +101,15 @@ const OrderForTicketIssue = ({
               )}
               {!!orderDetailsInfo?.totalLoyaltyRedemptionAmount && (
                 <p>Loyalty</p>
+              )}
+
+              {!!orderDetailsInfo?.totalFlightDelayAmount && <p>Smart Delay</p>}
+              {!!orderDetailsInfo?.totalEsimAmount && <p>Travel eSIM</p>}
+              {!!orderDetailsInfo?.totalFlightNotifyAmount && (
+                <p>Flight Alerts</p>
+              )}
+              {!!orderDetailsInfo?.totalWeatherUpdateAmount && (
+                <p>Weather Updates</p>
               )}
 
               {!!orderDetailsInfo?.totalEMIFeesAmount && (
@@ -117,6 +137,13 @@ const OrderForTicketIssue = ({
               {!!totalDiscountOfferAmount && (
                 <p>{totalDiscountOfferAmount?.toLocaleString('en-IN')}</p>
               )}
+              {!!orderDetailsInfo?.totalPerkCouponAmount && (
+                <p>
+                  {orderDetailsInfo?.totalPerkCouponAmount?.toLocaleString(
+                    'en-IN'
+                  )}
+                </p>
+              )}
               {!!orderDetailsInfo?.totalSpecialCouponAmount && (
                 <p>
                   {orderDetailsInfo?.totalSpecialCouponAmount?.toLocaleString(
@@ -127,6 +154,33 @@ const OrderForTicketIssue = ({
               {!!orderDetailsInfo?.totalLoyaltyRedemptionAmount && (
                 <p>
                   {orderDetailsInfo?.totalLoyaltyRedemptionAmount?.toLocaleString(
+                    'en-IN'
+                  )}
+                </p>
+              )}
+
+              {!!orderDetailsInfo?.totalFlightDelayAmount && (
+                <p>
+                  {orderDetailsInfo?.totalFlightDelayAmount?.toLocaleString(
+                    'en-IN'
+                  )}
+                </p>
+              )}
+              {!!orderDetailsInfo?.totalEsimAmount && (
+                <p>
+                  {orderDetailsInfo?.totalEsimAmount?.toLocaleString('en-IN')}
+                </p>
+              )}
+              {!!orderDetailsInfo?.totalFlightNotifyAmount && (
+                <p>
+                  {orderDetailsInfo?.totalFlightNotifyAmount?.toLocaleString(
+                    'en-IN'
+                  )}
+                </p>
+              )}
+              {!!orderDetailsInfo?.totalWeatherUpdateAmount && (
+                <p>
+                  {orderDetailsInfo?.totalWeatherUpdateAmount?.toLocaleString(
                     'en-IN'
                   )}
                 </p>

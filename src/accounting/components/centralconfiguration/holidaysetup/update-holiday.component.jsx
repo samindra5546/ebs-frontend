@@ -28,7 +28,7 @@ export const UpdateHoliday = ({ items, refetch, closebtn }) => {
 
   // Get fetch dropdown for Financial Year.....
   const { data: fiscaldata, isLoading: fiscalLoading } = useGET(
-    API.fiscaldropdownyear
+    API.FiscalYearDropdown
   );
 
   // For Financial Dropdown .....
@@ -100,7 +100,7 @@ export const UpdateHoliday = ({ items, refetch, closebtn }) => {
   };
 
   return (
-    <CommonFormLayout closebtn={closebtn} title={'Update Holiday Year'}>
+    <CommonFormLayout closeBtn={closebtn} title={'Update Holiday Year'}>
       <div className="card-body">
         <div className="form-validation">
           <Form onSubmit={handleSubmit(_handleSubmit)}>

@@ -283,6 +283,7 @@ const VisaBookingList = () => {
         data={data?.data?.content}
         title="Visa Service Booking List"
         setIsDateSelected={setIsDateSelected}
+        hasAuditInfo
       />
 
       <CustomModal

@@ -103,7 +103,9 @@ export const REFUND_ACTION_BUTTONS_LABEL = Object.freeze({
   refundInitiate: 'Initiate Refund',
   markAsRefundable: 'Mark as Refundable',
   cancel: 'Cancel Refund',
-  approve: 'Approve',
+  approve: 'Approve Refund',
+  voidApprove: 'Approve Void',
+  markRefund: 'Mark as Refunded',
   refunded: 'Refunded'
 });
 
@@ -111,7 +113,7 @@ export const REFUND_ACTION_BUTTONS_TOOLTIP_LABEL = Object.freeze({
   reservationToInit: 'Initiate Refund',
   initToApprovalQueue: 'Refundable',
   queueToManualRefund: 'Approve',
-  manualPendingToRefund: 'Refunded'
+  manualPendingToRefund: 'Refund'
 });
 
 export const HOTEL_VOID_ROUTES = {
@@ -119,7 +121,8 @@ export const HOTEL_VOID_ROUTES = {
 };
 
 export const VOID_ACTION_BUTTONS_LABEL = Object.freeze({
-  voidInitiate: 'Void'
+  voidInitiate: 'Mark as Void',
+  voided: 'Voided'
 });
 
 export const VOID_ACTION_BUTTONS_TOOLTIP_LABEL = Object.freeze({
@@ -129,4 +132,20 @@ export const VOID_ACTION_BUTTONS_TOOLTIP_LABEL = Object.freeze({
 export const HOTEL_VOID_API_ENDPOINTS = {
   voidInitiate: '/void/booking-void'
 };
+
+export const HOTEL_ADDITIONAL_REQUESTS = Object.freeze({
+  roomDecoration: 'Room Decoration',
+  higherFloor: 'Higher Floor',
+  extraBed: 'Extra Bed',
+  airportTransfer: 'Airport Transfer'
+});
+
+export const HOTEL_FOLLOW_UP_ACTION_BUTTONS_LABEL = Object.freeze({
+  followUp: 'Follow Up'
+});
+
+export const HOTEL_EMAIL_RESEND = Object.freeze({
+  customer: '1',
+  supplier: '2'
+});
 

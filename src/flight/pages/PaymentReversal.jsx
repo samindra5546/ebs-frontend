@@ -7,12 +7,12 @@ import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import {
   dateFormatter,
-  prettyDateTime,
   timeFormatter
 } from '../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../utilities/helperUtils';
 import AdvanceFilter from '../components/Common/AdvanceFilter/AdvanceFilter';
 import AdvanceFilterIcon from '../components/Common/AdvanceFilter/AdvanceFilterIcon';
+import CommaSeparateValueRender from '../components/Common/TableComponents/CommaSeparateValueRender';
 import CustomTable from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import PageTitle from '../components/SharedLayouts/PageTitle';
@@ -48,11 +48,26 @@ const PaymentReversal = () => {
       field: 'platformType'
     },
     {
+      field: 'otherPlatformType'
+    },
+    {
       field: 'fareType',
       headerName: 'Special Fare Type'
     },
     {
       field: 'brandedFare'
+    },
+    {
+      field: 'comboReferenceCode',
+      headerName: 'Combo Fare',
+      renderCell: ({ value }) =>
+        value ? (
+          <div>
+            Yes<span className='' style={{ fontSize: '10px'}}>({value})</span>
+          </div>
+        ) : (
+          'No'
+        )
     },
     {
       field: 'supplierName'
@@ -80,39 +95,18 @@ const PaymentReversal = () => {
     },
     {
       field: 'route',
-      renderCell: ({ value }) => {
-        return value?.split(',')?.map((route, idx) => {
-          return (
-            <p key={idx + 1} className="m-0">
-              {route}
-            </p>
-          );
-        });
-      }
+      renderCell: ({ value }) => <CommaSeparateValueRender data={value} />
     },
     {
       field: 'flightDate',
-      renderCell: ({ value }) => {
-        return value?.split(',')?.map((date, idx) => {
-          return (
-            <p key={idx + 1} className="m-0">
-              {prettyDateTime(date, true)}
-            </p>
-          );
-        });
-      }
+      renderCell: ({ value }) => (
+        <CommaSeparateValueRender data={value} isDate />
+      )
     },
     {
       field: 'pax',
-      renderCell: ({ value }) => {
-        return value?.split(',')?.map((r, i) => {
-          return (
-            <p key={i + 1} className="m-0">
-              {r}
-            </p>
-          );
-        });
-      }
+      headerName: 'Pax',
+      renderCell: ({ value }) => <CommaSeparateValueRender data={value} />
     },
     {
       field: 'primaryTravelerName'
@@ -144,6 +138,18 @@ const PaymentReversal = () => {
       headerName: 'EMI'
     },
     {
+      field: 'flightDelayProtection'
+    },
+    {
+      field: 'flightNotification'
+    },
+    {
+      field: 'weatherNotification'
+    },
+    {
+      field: 'esim'
+    },
+    {
       field: 'customerStatus',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
@@ -164,40 +170,14 @@ const PaymentReversal = () => {
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'paymentMethodName',
-      headerName: 'Payment Method'
-    },
-    {
-      field: 'transactionReferenceNumber',
-      headerName: 'Trasanction Ref. No.'
-    },
-    {
-      field: 'attachmentPath',
-      headerName: 'Attachment',
-      renderCell: ({ value }) => {
-        return value ? (
-          <a
-            href={value}
-            target="_blank"
-            className="d-flex gap-2 align-items-center"
-            rel="noreferrer">
-            View Attachment{' '}
-            <i className="fa-solid fa-arrow-up-right-from-square"></i>
-          </a>
-        ) : (
-          <span>N/A</span>
-        );
-      }
-    },
-    {
       field: 'reissueStatus',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'voidedBy'
+      field: 'refundedBy'
     },
     {
-      field: 'actions',
+      field: 'action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {
@@ -223,7 +203,7 @@ const PaymentReversal = () => {
   } = useMutation(
     () =>
       flightAPI.get(
-        `/api/Reservation/PaymentReversalGetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+        `/api/AllTicket/GetAll?GlobalFilterTypeId=8&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
       ),
     {
       onError: ({ response }) => {

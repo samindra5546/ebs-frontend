@@ -7,8 +7,8 @@ import ActionButton from '../button/ActionButton';
 import { defaultConfirmation } from '../../utils/swal';
 import { HttpStatusCode } from 'axios';
 
-export const EditAction = ({ onCLick }) => {
-  return <ActionButton type="edit" onCLick={onCLick} />;
+export const EditAction = ({ onCLick, label = '' }) => {
+  return <ActionButton type="edit" onCLick={onCLick} label={label} />;
 };
 export const CancelAction = ({ onCLick }) => {
   return <ActionButton type="cancel" onCLick={onCLick} />;
@@ -90,10 +90,32 @@ export const ViewBookingCycleAction = ({ onCLick, label, disabled }) => {
   );
 };
 
+export const UpdateMerchantReferenceAction = ({ onClick, label, disabled = false }) => {
+  return (
+    <ActionButton
+      type="update-merchant-reference"
+      label={label}
+      onCLick={onClick}
+      disabled={disabled}
+    />
+  );
+}
+
 export const FetchAction = ({ onCLick, label, disabled }) => {
   return (
     <ActionButton
       type="fetch"
+      label={label}
+      onCLick={onCLick}
+      disabled={disabled}
+    />
+  );
+};
+
+export const FollowUpAction = ({ onCLick, label, disabled }) => {
+  return (
+    <ActionButton
+      type="followUp"
       label={label}
       onCLick={onCLick}
       disabled={disabled}
@@ -231,7 +253,7 @@ export const CustomCell = ({ props }) => {
 export const CreateOrBackToList = ({
   path,
   type = 'create',
-  refetch = () => {}
+  refetch = () => { }
 }) => {
   const navigate = useNavigate();
 
@@ -290,9 +312,8 @@ export const NestedCell = ({ props, type }) => {
     <>
       {props.getValue()?.map((policyMethod, idx) => (
         <div
-          className={`d-flex py-2 gap-2 align-items-center justify-content-center ${
-            idx === props.getValue()?.length - 1 ? `` : ` border-bottom`
-          }`}
+          className={`d-flex py-2 gap-2 align-items-center justify-content-center ${idx === props.getValue()?.length - 1 ? `` : ` border-bottom`
+            }`}
           key={idx + 1}>
           {policyMethod[`${type}`]}
         </div>

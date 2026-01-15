@@ -16,7 +16,10 @@ import Swal from 'sweetalert2';
 import { FilePreviewItem } from '../../../../shared/components/custom-uploader/custom-file-uploader/FilePreviewItem';
 import FormLabel from '../../../../shared/components/FormLabel';
 import CustomFileUploader from '../../../../shared/components/custom-uploader/custom-file-uploader/CustomFileUploader';
-import { HOTEL_PAYMENT_STATUS } from '../../../constants/constants';
+import {
+  HOTEL_BOOKING_STATUS,
+  HOTEL_PAYMENT_STATUS
+} from '../../../constants/constants';
 import { useWatch } from 'react-hook-form';
 import Loader from '../../../../flight/components/SharedLayouts/Loader';
 
@@ -32,6 +35,7 @@ export const ReservationModal = ({
   fetchSearchResults
 }) => {
   const bookingId = singleReservationDetailsForEdit?.id;
+  const bookingStatus = singleReservationDetailsForEdit?.bookingStatus;
 
   const {
     handleSubmit: handleSubmitPurchase,
@@ -94,11 +98,21 @@ export const ReservationModal = ({
     ['invoiceTypeOptions'],
     `/supplierSettlements/invoiceTypes`,
     {
-      select: (data) =>
-        data?.map((item) => ({
+      select: (data) => {
+        // Filter options based on bookingStatus
+        const filteredData = data?.filter((item) => {
+          if (bookingStatus === HOTEL_BOOKING_STATUS.CANCELLED) {
+            return item.id === 2;
+          } else {
+            return item.id === 1;
+          }
+        });
+
+        return filteredData?.map((item) => ({
           label: item?.name,
           value: item?.id
-        }))
+        }));
+      }
     }
   );
 
@@ -187,14 +201,14 @@ export const ReservationModal = ({
 
   return (
     <CustomModal
-      title="Update"
+      title="Purchase Information Update"
       showModal={!!singleReservationDetailsForEdit}
       onClose={handleCloseModal}>
       <Container fluid>
         {/* Booking info preview */}
         <div className="booking-info-list mb-4">
           <div className="booking-info-item">
-            <HotelBookingPreviewTitle>Booking Info</HotelBookingPreviewTitle>
+            <HotelBookingPreviewTitle>Booking Summary</HotelBookingPreviewTitle>
             <HotelBookingInfo bookingInfo={bookingInfo} isUpdateMode />
           </div>
         </div>
@@ -250,7 +264,6 @@ export const ReservationModal = ({
                     inlineLabel={false}
                     hideLabel
                     placeholder="Select invoice type"
-                    isClearable
                   />
                 </div>
               </div>

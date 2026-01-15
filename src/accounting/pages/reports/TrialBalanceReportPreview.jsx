@@ -3,17 +3,13 @@ import { Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 
-import { dateFormatter } from '../../../utilities/dateFormatter';
-// import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
+import { dateFormatter } from '../../utilities/acc_dateFormatter';
 import { API } from '../../api/endpoints';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
-import { exportToExcel } from '../../utils/exportToExcel';
 
 import amountFormatter from '../../utils/other-text';
 import formatTransaction from './transactionHelper';
-import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTable';
-import ReportCustomTreeTableV2 from '../../../requisition/pages/ReportCustomTreeTableV2';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
@@ -24,6 +20,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { gl_summary_report_path } from '../../utilities/pathName';
 import formatDate from '../../utils/formatDate';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
+import DataTable from '../../components/common/DataTable/DataTable';
+import { exportStyledXL } from '../../utils/exportXL';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -44,7 +42,9 @@ const TrialBalanceReportPreview = ({ params }) => {
   const allFilters = locationState.current?.allFilters;
   const stepCounter = locationState.current?.stepCounter ?? 0;
   const goBackRoute = locationState.current?.goBackRoute ?? [];
-  console.log(locationState);
+  const comeBackIdentity =
+    allFilters?.trialBalanceReportPageFilter?.rowIdentity;
+  // console.log(locationState);
 
   // const reportRef = useRef();
 
@@ -63,106 +63,215 @@ const TrialBalanceReportPreview = ({ params }) => {
   );
 
   const dataArr = data?.data?.chartofAccountTree || [];
-  const totalCr = data?.data?.crAmmount || null;
-  const totalDr = data?.data?.drAmmount || null;
+  const totalCr = data?.data?.crAmount || null;
+  const totalDr = data?.data?.drAmount || null;
 
   const detailDataArr = data?.data?.trialBalanceDetailsTree || [];
-  const gtDrAmount = data?.data?.gtDrAmount || null;
-  const gtCrAmount = data?.data?.gtCrAmount || null;
+  const gtDrAmount = data?.data?.totalDrAmount || null;
+  const gtCrAmount = data?.data?.totalCrAmount || null;
+  
   // const gtClosingBalance = data?.data?.gtClosingBalance || null;
   // const gtOpeningBalance = data?.data?.gtOpeningBalance || null;
 
+  const titleText = 'Trial Balance Report';
+  const detailsTitleText = 'Trial Balance Detail Report';
+  const subTitleDateRange = `${dateFormatter(queryParams?.fromDate) || ''} To ${dateFormatter(queryParams?.toDate) || ''}`;
+
   const handleExportExcel = () => {
-    const transformProperties = (obj) => {
-      return {
-        'Account No': obj?.accountNo,
-        'Account Name': obj?.accountName,
-        'Dr. Amount':
-          obj?.parentAccountBalance >= 0
-            ? amountFormatter(obj?.parentAccountBalance)
-            : // ? amountFormatter(obj?.parentAccountBalance)
-              amountFormatter(0),
-        'Cr. Amount':
-          obj?.parentAccountBalance < 0
-            ? amountFormatter(Math.abs(obj?.parentAccountBalance))
-            : // ? amountFormatter(Math.abs(obj?.parentAccountBalance))
-              amountFormatter(0)
-      };
-    };
+    const topHeaders = [
+      [
+        {
+          title: reportType === 'details' ? detailsTitleText : titleText,
+          colspan: reportType === 'details' ? 9 : 7,
+          align: 'center',
+          fontSize: 12,
+          bold: true
+        }
+      ],
+      [
+        {
+          title: subTitleDateRange,
+          colspan: reportType === 'details' ? 9 : 7,
+          align: 'center',
+          fontSize: 10
+        }
+      ],
+      []
+    ];
 
-    const transformDetailProperties = (obj) => {
-      return {
-        'Account No': obj?.accountNo,
-        'Account Name': obj?.accountName,
-        'Opening Balance': (() => {
-          const { amount, transactionType } = formatTransaction(
-            obj?.accTypeId,
-            obj?.openingBalance
+    const detailsDecoration = [
+      {
+        key: 'accountNo',
+        label: 'Account No',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 15
+      },
+      {
+        key: 'accountName',
+        label: 'Account Name',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 40,
+        extra: {
+          bold: true,
+          fontSize: 10,
+          align: 'right'
+        }
+      },
+      {
+        key: 'openingBalance',
+        label: 'Opening Balance',
+        render: (row) => Math.abs(row?.openingBalance || 0),
+        format: '#,##0.00',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 30
+      },
+      {
+        key: 'openingType',
+        label: ' ',
+        render: (row) => {
+          const { transactionType } = formatTransaction(
+            row?.accTypeId,
+            row?.openingBalance || 0
           );
-          return `${amount} ${transactionType}`;
-        })(),
-        'Total Dr.': amountFormatter(Math.abs(obj?.totalDrAmount)),
-        'Total Cr.': amountFormatter(Math.abs(obj?.totalCrAmount)),
-        'Closing Balance': (() => {
-          const { amount, transactionType } = formatTransaction(
-            obj?.accTypeId,
-            obj?.closingBalance
+          return transactionType;
+        },
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : '')
+      },
+      {
+        key: 'totalDrAmount',
+        label: accType === 'c' ? 'Total Dr.' : 'Dr. Amount',
+        render: (row) => Math.abs(row?.totalDrAmount || 0),
+        format: '#,##0.00',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 30
+      },
+      {
+        key: 'totalCrAmount',
+        label: accType === 'c' ? 'Total Cr.' : 'Cr. Amount',
+        render: (row) => Math.abs(row?.totalCrAmount || 0),
+        format: '#,##0.00',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 30
+      },
+      {
+        key: 'closingBalance',
+        label: 'Closing Balance',
+        render: (row) => Math.abs(row?.closingBalance || 0),
+        format: '#,##0.00',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 30
+      },
+      {
+        key: 'closingType',
+        label: ' ',
+        render: (row) => {
+          const { transactionType } = formatTransaction(
+            row?.accTypeId,
+            row?.closingBalance || 0
           );
-          return `${amount} ${transactionType}`;
-        })()
-      };
-    };
+          return transactionType;
+        },
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : '')
+      }
+    ];
 
-    const grantTotalRow = {
-      'Account No': '',
-      'Account Name': 'Grand Total:',
-      'Dr. Amount': amountFormatter(Math.abs(data?.data?.drAmmount)),
-      'Cr. Amount': amountFormatter(Math.abs(data?.data?.crAmmount))
-    };
+    const detailsGrantTotalRow = [
+      {
+        accountName: 'Grand Total: ',
+        totalDrAmount: Math.abs(gtDrAmount || 0),
+        totalCrAmount: Math.abs(gtCrAmount || 0)
+      }
+    ];
 
-    const detailsGrantTotalRow = {
-      'Account No': '',
-      'Account Name': 'Grand Total:',
-      'Opening Balance': amountFormatter(
-        Math.abs(data?.data?.gtOpeningBalance)
-      ),
-      'Total Dr.': amountFormatter(Math.abs(data?.data?.gtDrAmount)),
-      'Total Cr.': amountFormatter(Math.abs(data?.data?.gtCrAmount)),
-      'Closing Balance': amountFormatter(Math.abs(data?.data?.gtClosingBalance))
-    };
+    const decoration = [
+      {
+        key: 'accountNo',
+        label: 'Account No',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 15
+      },
+      {
+        key: 'accountName',
+        label: 'Account Name',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 40,
+        extra: {
+          bold: true,
+          fontSize: 10,
+          align: 'right'
+        }
+      },
+      {
+        key: 'drBalance',
+        label: accType === 'c' ? 'Total Dr.' : 'Dr. Amount',
+        render: (row) => Math.abs(row?.drBalance || 0),
+        format: '#,##0.00',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 30
+      },
+      {
+        key: 'crBalance',
+        label: accType === 'c' ? 'Total Cr.' : 'Cr. Amount',
+        render: (row) => Math.abs(row?.crBalance || 0),
+        format: '#,##0.00',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 30
+      }
+    ];
 
-    exportToExcel(
-      reportType === 'details' ? detailDataArr : dataArr,
-      reportType === 'details'
-        ? 'Trial Balance Detail Report'
-        : 'Trial Balance Report',
-      setIsLoading,
-      reportType === 'details'
-        ? transformDetailProperties
-        : transformProperties,
-      false,
-      reportType === 'details' ? detailsGrantTotalRow : grantTotalRow
-    );
+    const grandTotalRow = [
+      {
+        accountName: 'Grand Total: ',
+        drBalance: Math.abs(totalDr || 0),
+        crBalance: Math.abs(totalCr || 0)
+      }
+    ];
+
+    if (reportType === 'details')
+      exportStyledXL({
+        topHeaders: topHeaders,
+        treeData: detailDataArr,
+        filename: getFormattedFileName(detailsTitleText),
+        decorationStyle: detailsDecoration,
+        showSequence: accType !== 'c',
+        extraRow: detailsGrantTotalRow,
+        setIsLoading
+      });
+    else
+      exportStyledXL({
+        topHeaders: topHeaders,
+        treeData: dataArr,
+        filename: getFormattedFileName(titleText),
+        decorationStyle: decoration,
+        showSequence: accType !== 'c',
+        extraRow: grandTotalRow,
+        setIsLoading
+      });
   };
-
-  // const filteredBySubGlList = useMemo(
-  //   () =>
-  //     data?.data?.chartofAccountTree?.reduce((acc, curr) => {
-  //       if (curr.isParent === 'C') {
-  //         acc.push(curr);
-  //       }
-
-  //       if (curr.subTrees && curr.subTrees.length) {
-  //         const childArray = curr.subTrees.filter(
-  //           (child) => child.isParent === 'C'
-  //         );
-  //         acc.push(...childArray);
-  //       }
-
-  //       return acc;
-  //     }, []),
-  //   [data?.data?.chartofAccountTree]
-  // );
 
   const tableColumns = [
     {
@@ -170,7 +279,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -178,7 +287,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -186,7 +295,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     }
   ];
@@ -197,7 +306,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -205,7 +314,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -213,7 +322,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -221,7 +330,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -229,64 +338,10 @@ const TrialBalanceReportPreview = ({ params }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     }
   ];
-
-  // const tableRows = dataArr?.map(
-  //   ({ accountName, accountNo, parentAccountBalance }) => ({
-  //     accountInfo: accountName ? `${accountName} (${accountNo})` : '',
-  //     drAmount:
-  //       parentAccountBalance > 0 ? amountFormatter(parentAccountBalance) : 0,
-  //     crAmount:
-  //       parentAccountBalance < 0
-  //         ? amountFormatter(Math.abs(parentAccountBalance))
-  //         : 0
-  //   })
-  // );
-
-  // const pdfTableDataRows = (items, level) => {
-  //   const dataRow = items?.map(
-  //     ({
-  //       accountName,
-  //       accountNo,
-  //       parentAccountBalance,
-  //       isParent,
-  //       subTrees
-  //     }) => [
-  //       {
-  //         text: accountName ? `${accountName} (${accountNo})` : '',
-  //         bold: isParent.toUpperCase() === 'P' ? true : false,
-  //         alignment: '',
-  //         fillColor: level === 0 ? '#e1e1e3' : ''
-  //       },
-  //       {
-  //         text:
-  //           parentAccountBalance > 0
-  //             ? amountFormatter(parentAccountBalance)
-  //             : 0,
-  //         bold: isParent.toUpperCase() === 'P' ? true : false,
-  //         alignment: 'right',
-  //         fillColor: level === 0 ? '#e1e1e3' : ''
-  //       },
-  //       {
-  //         text:
-  //           parentAccountBalance < 0
-  //             ? amountFormatter(Math.abs(parentAccountBalance))
-  //             : 0,
-  //         bold: isParent.toUpperCase() === 'P' ? true : false,
-  //         alignment: 'right',
-  //         fillColor: level === 0 ? '#e1e1e3' : ''
-  //       }
-  //     ]
-  //   );
-  //   return dataRow;
-  // };
-
-  // if (subTrees?.length > 0) {
-  //   pdfTableDataRows(subTrees, level + 1);
-  // }
 
   const pdfTableDataRows = (items = [], level) => {
     if (!Array.isArray(items)) {
@@ -294,35 +349,23 @@ const TrialBalanceReportPreview = ({ params }) => {
       return [];
     }
     const dataRow = items?.map(
-      ({
-        accountName,
-        accountNo,
-        parentAccountBalance,
-        isParent,
-        subTrees
-      }) => {
+      ({ accountName, drBalance, crBalance, isParent, subTrees }) => {
         const currentRow = [
           {
-            text: accountName ? `${accountName} (${accountNo})` : '',
+            text: accountName ? `${accountName}` : '',
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: '',
             fillColor: level === 0 ? '#e1e1e3' : '',
             margin: [level * 7 + (level === 0 ? 0 : level * 5), 0, 0, 0]
           },
           {
-            text:
-              parentAccountBalance > 0
-                ? amountFormatter(Math.abs(parentAccountBalance))
-                : 0,
+            text: amountFormatter(Math.abs(drBalance)) || 0,
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: 'right',
             fillColor: level === 0 ? '#e1e1e3' : ''
           },
           {
-            text:
-              parentAccountBalance < 0
-                ? amountFormatter(Math.abs(parentAccountBalance))
-                : 0,
+            text: amountFormatter(Math.abs(crBalance)) || 0,
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: 'right',
             fillColor: level === 0 ? '#e1e1e3' : ''
@@ -351,7 +394,6 @@ const TrialBalanceReportPreview = ({ params }) => {
     const dataRow = items?.map(
       ({
         accountName,
-        accountNo,
         totalDrAmount,
         totalCrAmount,
         closingBalance,
@@ -362,7 +404,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       }) => {
         const currentRow = [
           {
-            text: accountName ? `${accountName} (${accountNo})` : '',
+            text: accountName ? `${accountName}` : '',
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: '',
             fillColor: level === 0 ? '#e1e1e3' : '',
@@ -418,7 +460,7 @@ const TrialBalanceReportPreview = ({ params }) => {
     tableColumns,
     ...pdfTableDataRows(dataArr, 0),
     [
-      { text: `Grand Total`, alignment: 'right', bold: true },
+      { text: `Grand Total: `, alignment: 'right', bold: true },
       {
         text: `${amountFormatter(Math.abs(totalDr)) || ''}`,
         alignment: 'right',
@@ -436,7 +478,7 @@ const TrialBalanceReportPreview = ({ params }) => {
     detailTableColumns,
     ...pdfTableDetailDataRows(detailDataArr, 0),
     [
-      { text: `Grand Total`, alignment: 'right', bold: true },
+      { text: `Grand Total: `, alignment: 'right', bold: true },
       {
         text: ``,
         // text: `${amountFormatter(Math.abs(gtOpeningBalance)) || ''}`,
@@ -473,10 +515,7 @@ const TrialBalanceReportPreview = ({ params }) => {
             body: [
               [
                 {
-                  text:
-                    reportType === 'details'
-                      ? 'Trial Balance Details Report'
-                      : 'Trial Balance Report',
+                  text: reportType === 'details' ? detailsTitleText : titleText,
                   colSpan: 3,
                   alignment: 'center',
                   style: 'header'
@@ -486,7 +525,7 @@ const TrialBalanceReportPreview = ({ params }) => {
               ],
               [
                 {
-                  text: `${dateFormatter(queryParams?.fromDate) || ''} To ${dateFormatter(queryParams?.toDate) || ''}`,
+                  text: subTitleDateRange,
                   colSpan: 3,
                   alignment: 'center'
                 },
@@ -522,7 +561,7 @@ const TrialBalanceReportPreview = ({ params }) => {
         }
       ]
     },
-    'Trial Balance Report'
+    reportType === 'details' ? detailsTitleText : titleText
   );
 
   const printPDFprint = (content) => {
@@ -542,99 +581,155 @@ const TrialBalanceReportPreview = ({ params }) => {
 
   const expandableColumn = [
     {
-      header: '',
-      accessorKey: 'accNameNav'
+      header: 'SL',
+      accessorKey: 'sl',
+      size: 20,
+      enableSorting: false,
+      enableGlobalFilter: false,
+      enableColumnFilter: false
     }
   ];
 
   const generalColumns = [
-    // {
-    //   header: 'Account Name',
-    //   accessorKey: 'accountName'
-    // },
-    // {
-    //   header: 'Account Number',
-    //   accessorKey: 'accountNo'
-    // },
     {
       header: 'Account Information',
-      accessorKey: 'accountInfo',
-      cell: (info) => {
-        const { accountName, accountNo } = info.row.original;
-        return `${accountName} (${accountNo})`;
+      accessorKey: 'accountName',
+      cell: ({ getValue, row }) => {
+        const { isParent } = row.original;
+        return (
+          <span
+            style={
+              isParent?.toLowerCase() === 'p' ? { fontWeight: '600' } : {}
+            }>
+            {getValue()}
+          </span>
+        );
       }
     },
     {
-      id: 'drAmount',
-      accessorKey: 'parentAccountBalance',
-      header: () => 'Dr. Amount',
-      // enableColumnFilter: true
-      // filterFn: filterByColumn
-      cell: (info) =>
-        info.getValue() > 0 ? amountFormatter(info.getValue()) : 0
+      accessorKey: 'drBalance',
+      header: 'Dr. Amount',
+      cell: (info) => {
+        const { isParent } = info.row.original;
+        return (
+          <span
+            style={
+              isParent?.toLowerCase() === 'p' ? { fontWeight: '600' } : {}
+            }>
+            {amountFormatter(Math.abs(info.getValue()))}
+          </span>
+        );
+      },
+      meta: {
+        align: 'right'
+      }
     },
     {
-      id: 'crAmount',
-      accessorKey: 'parentAccountBalance',
-      header: () => 'Cr. Amount',
-      // filterFn: filterByColumn
-      cell: (info) =>
-        info.getValue() < 0 ? amountFormatter(Math.abs(info.getValue())) : 0
+      accessorKey: 'crBalance',
+      header: 'Cr. Amount',
+      cell: (info) => {
+        const { isParent } = info.row.original;
+        return (
+          <span
+            style={
+              isParent?.toLowerCase() === 'p' ? { fontWeight: '600' } : {}
+            }>
+            {amountFormatter(Math.abs(info.getValue()))}
+          </span>
+        );
+      },
+      meta: {
+        align: 'right'
+      }
     }
   ];
 
   const detailsGeneralColumns = [
-    // {
-    //   header: 'Account Name',
-    //   accessorKey: 'accountName'
-    // },
-    // {
-    //   header: 'Account Number',
-    //   accessorKey: 'accountNo'
-    // },
     {
       header: 'Particulars',
-      accessorKey: 'accountInfo',
-      cell: (info) => {
-        const { accountName, accountNo } = info.row.original;
-        return `${accountName} (${accountNo})`;
+      accessorKey: 'accountName',
+      cell: ({ getValue, row }) => {
+        const { isParent } = row.original;
+        return (
+          <span
+            style={
+              isParent?.toLowerCase() === 'p' ? { fontWeight: '600' } : {}
+            }>
+            {getValue()}
+          </span>
+        );
       }
     },
     {
-      // id: 'drAmount',
       accessorKey: 'openingBalance',
-      header: () => 'Opening Balance',
-      // enableColumnFilter: true
-      // filterFn: filterByColumn
+      header: 'Opening Balance',
       cell: (info) => {
-        // amountFormatter(Math.abs(info.getValue()))
-        const { accTypeId, openingBalance } = info.row.original;
-        return formatOpeningClosingBalance(accTypeId, openingBalance);
+        const { accTypeId, openingBalance, isParent } = info.row.original;
+        return (
+          <span
+            style={
+              isParent?.toLowerCase() === 'p' ? { fontWeight: '600' } : {}
+            }>
+            {formatOpeningClosingBalance(accTypeId, openingBalance)}
+          </span>
+        );
+      },
+      meta: {
+        align: 'right'
       }
     },
     {
-      // id: 'crAmount',
       accessorKey: 'totalDrAmount',
-      header: () => 'Total Dr.',
-      // filterFn: filterByColumn
-      cell: (info) => amountFormatter(Math.abs(info.getValue()))
+      header: 'Total Dr.',
+      cell: (info) => {
+        const { isParent } = info.row.original;
+        return (
+          <span
+            style={
+              isParent?.toLowerCase() === 'p' ? { fontWeight: '600' } : {}
+            }>
+            {amountFormatter(Math.abs(info.getValue()))}
+          </span>
+        );
+      },
+      meta: {
+        align: 'right'
+      }
     },
     {
-      // id: 'crAmount',
       accessorKey: 'totalCrAmount',
-      header: () => 'Total Cr.',
-      // filterFn: filterByColumn
-      cell: (info) => amountFormatter(Math.abs(info.getValue()))
+      header: 'Total Cr.',
+      cell: (info) => {
+        const { isParent } = info.row.original;
+        return (
+          <span
+            style={
+              isParent?.toLowerCase() === 'p' ? { fontWeight: '600' } : {}
+            }>
+            {amountFormatter(Math.abs(info.getValue()))}
+          </span>
+        );
+      },
+      meta: {
+        align: 'right'
+      }
     },
     {
-      // id: 'crAmount',
       accessorKey: 'closingBalance',
       header: () => 'Closing Balance',
-      // filterFn: filterByColumn
       cell: (info) => {
-        // amountFormatter(Math.abs(info.getValue()))
-        const { accTypeId, closingBalance } = info.row.original;
-        return formatOpeningClosingBalance(accTypeId, closingBalance);
+        const { accTypeId, closingBalance, isParent } = info.row.original;
+        return (
+          <span
+            style={
+              isParent?.toLowerCase() === 'p' ? { fontWeight: '600' } : {}
+            }>
+            {formatOpeningClosingBalance(accTypeId, closingBalance)}
+          </span>
+        );
+      },
+      meta: {
+        align: 'right'
       }
     }
   ];
@@ -654,79 +749,29 @@ const TrialBalanceReportPreview = ({ params }) => {
   const tableData = useMemo(() => dataArr, [dataArr]);
   const detailTableData = useMemo(() => detailDataArr, [detailDataArr]);
 
-  const conditionalProps =
-    reportType === 'details'
-      ? {
-          colSpan: 6,
-          summaryText: 'Grand Total',
-          columns: detailColumns,
-          data: detailTableData,
-          gtClosingBalance: '',
-          gtOpeningBalance: '',
-          // gtClosingBalance: amountFormatter(Math.abs(gtClosingBalance)),
-          // gtOpeningBalance: amountFormatter(Math.abs(gtOpeningBalance)),
-          gtCrAmount: amountFormatter(Math.abs(gtCrAmount)),
-          gtDrAmount: amountFormatter(Math.abs(gtDrAmount)),
-          summaryTextColSpan: accType === 'c' ? 1 : 2
-        }
-      : {
-          totalCr: amountFormatter(totalCr),
-          totalDr: amountFormatter(totalDr),
-          summaryText: 'Grand Total',
-          columns,
-          data: tableData,
-          summaryTextColSpan: accType === 'c' ? 1 : 2
-        };
-
-  // const detailsGeneralColumns2 = [
-  //   {
-  //     header: '',
-  //     accessorKey: 'accNameNav'
-  //   },
-  //   {
-  //     header: 'Particulars',
-  //     accessorKey: 'accountName',
-  //     cell: (info) => {
-  //       const { accountName, accountNo } = info.row.original;
-  //       return (
-  //         <div
-  //         // style={{
-  //         //   paddingLeft: `${info.row.depth * 1}rem`
-  //         // }}
-  //         >
-  //           {`${accountName} (${accountNo})`}
-  //         </div>
-  //       );
-  //     }
-  //   },
-  //   {
-  //     accessorKey: 'openingBalance',
-  //     header: () => 'Opening Balance',
-
-  //     cell: (info) => {
-  //       const { accTypeId, openingBalance } = info.row.original;
-  //       return 'Test';
-  //     }
-  //   },
-  //   {
-  //     accessorKey: 'totalDrAmount',
-  //     header: () => 'Total Dr.',
-  //     cell: (info) => amountFormatter(Math.abs(info.getValue()))
-  //   },
-  //   {
-  //     accessorKey: 'totalCrAmount',
-  //     header: () => 'Total Cr.',
-  //     cell: (info) => amountFormatter(Math.abs(info.getValue()))
-  //   },
-  //   {
-  //     accessorKey: 'closingBalance',
-  //     header: () => 'Closing Balance',
-  //     cell: (info) => {
-  //       const { accTypeId, closingBalance } = info.row.original;
-  //       return 'Test';
-  //     }
-  //   }
-  // ];
+  // const conditionalProps =
+  //   reportType === 'details'
+  //     ? {
+  //         colSpan: 6,
+  //         summaryText: 'Grand Total',
+  //         columns: detailColumns,
+  //         data: detailTableData,
+  //         gtClosingBalance: '',
+  //         gtOpeningBalance: '',
+  //         // gtClosingBalance: amountFormatter(Math.abs(gtClosingBalance)),
+  //         // gtOpeningBalance: amountFormatter(Math.abs(gtOpeningBalance)),
+  //         gtCrAmount: amountFormatter(Math.abs(gtCrAmount)),
+  //         gtDrAmount: amountFormatter(Math.abs(gtDrAmount)),
+  //         summaryTextColSpan: accType === 'c' ? 1 : 2
+  //       }
+  //     : {
+  //         totalCr: amountFormatter(totalCr),
+  //         totalDr: amountFormatter(totalDr),
+  //         summaryText: 'Grand Total',
+  //         columns,
+  //         data: tableData,
+  //         summaryTextColSpan: accType === 'c' ? 1 : 2
+  //       };
 
   const pathMap = new Map([
     [
@@ -742,26 +787,27 @@ const TrialBalanceReportPreview = ({ params }) => {
         routePath: '/customer-wise-summary-report',
         dropDownListEndPoint: API.CUSTOMER_DD
       }
+    ],
+    [
+      3,
+      {
+        routePath: '/bank-account-wise-summary-report',
+        dropDownListEndPoint: API.DROPDOWN_ACCOUNT
+      }
     ]
-    // [
-    //   3,
-    //   {
-    //     routePath: '/bank-account-wise-summary-report',
-    //     dropDownListEndPoint: API.DROPDOWN_ACCOUNT
-    //   }
-    // ]
   ]);
 
-  const handleSummaryNavigation = async (item) => {
+  const summaryQueryParamGenerator = async (item) => {
+    const reconGLtypeID = parseInt(item?.reconGLType);
     const response = await accountingAxiosInstance.get(
-      `${pathMap.get(item?.reconGLType)?.dropDownListEndPoint}?indicatorId=${item?.glIndicatorId}`
+      `${pathMap.get(reconGLtypeID)?.dropDownListEndPoint}?reconGlId=${item?.accountId}`
     );
     const allAccIds = response?.data?.data?.map((item) => item.id) || [];
 
-    const indicatorWiseReportFilter = {
+    const reconGlWiseReportFilter = {
       accountIds: allAccIds,
-      indicatorId: item?.glIndicatorId,
-      reconGLFor: item?.reconGLType,
+      reconGlId: item?.accountId,
+      reconGLFor: reconGLtypeID,
       fromDate: formatDate(queryParams?.fromDate),
       toDate: formatDate(queryParams?.toDate),
       pageNumber: 1,
@@ -772,17 +818,35 @@ const TrialBalanceReportPreview = ({ params }) => {
       coaNumber: item?.accountNo
     };
 
-    navigate(pathMap.get(item?.reconGLType)?.routePath, {
+    return { reconGlWiseReportFilter, reconGLtypeID };
+  };
+
+  const handleSummaryNavigation = async (item) => {
+    const { reconGlWiseReportFilter, reconGLtypeID } =
+      await summaryQueryParamGenerator(item);
+
+    navigate(pathMap.get(reconGLtypeID)?.routePath, {
       state: {
         allFilters: {
           ...allFilters,
-          indicatorWiseReportFilter: indicatorWiseReportFilter,
-          trialBalanceReportPageFilter: queryParams
+          indicatorWiseReportFilter: reconGlWiseReportFilter,
+          trialBalanceReportPageFilter: {
+            ...queryParams,
+            rowIdentity: item?.accountId
+          }
         },
         stepCounter: stepCounter + 1,
         goBackRoute: [...goBackRoute, location.pathname]
       }
     });
+  };
+
+  const handleRightClick = async (item) => {
+    const { reconGlWiseReportFilter: formData, reconGLtypeID } =
+      await summaryQueryParamGenerator(item);
+    const encoded = encodeURIComponent(JSON.stringify(formData));
+    const targetURL = pathMap.get(reconGLtypeID)?.routePath;
+    window.open(`${targetURL}?data=${encoded}`, '_blank');
   };
 
   const actionIcons = [
@@ -802,27 +866,43 @@ const TrialBalanceReportPreview = ({ params }) => {
                 accountName: item?.accountName,
                 chartOfAccountId: item?.accountId,
                 fromDate: queryParams?.fromDate,
-                toDate: queryParams?.toDate
+                toDate: queryParams?.toDate,
+                profitCenterId: queryParams?.profitCenterId,
+                financialCenterId: queryParams?.financialCenterId,
+                businessCenterId: queryParams?.businessCenterId,
+                departmentSetupId: queryParams?.departmentSetupId
               },
-              trialBalanceReportPageFilter: queryParams
+              trialBalanceReportPageFilter: {
+                ...queryParams,
+                rowIdentity: item?.accountId
+              }
             },
             stepCounter: stepCounter + 1,
             goBackRoute: [...goBackRoute, location.pathname]
           }
         });
       },
-      isShow: (item) => true,
+      isShow: (row) => row?.original?.isParent?.toLowerCase() === 'c',
       bgColor: 'btn-primary',
       tooltip: 'GL Sum'
     },
     {
       icon: <FaRegListAlt color="white" size={14} />,
       handler: handleSummaryNavigation,
+      canRightClick: true,
+      rightClickHandler: handleRightClick,
       bgColor: 'btn-primary',
       tooltip: 'Summary',
-      isShow: (item) =>
-        (item?.isReconGL && item?.reconGLType === 1) ||
-        (item?.isReconGL && item?.reconGLType === 2)
+      isShow: (row) => {
+        const allowedTypes = [1, 2, 3];
+        const canShow =
+          row?.original?.isReconGL &&
+          allowedTypes?.includes(parseInt(row?.original?.reconGLType));
+        return canShow;
+      }
+
+      // (row?.original?.isReconGL && row?.original?.reconGLType === 1) ||
+      // (row?.original?.isReconGL && row?.original?.reconGLType === 2)
     }
   ];
 
@@ -835,7 +915,7 @@ const TrialBalanceReportPreview = ({ params }) => {
               <button
                 onClick={() =>
                   // exportPdfAndSaveAsync(reportRef, 'Trial Balance Preview')
-                  printPDFprint(docDef, 'Trial Balance Report')
+                  printPDFprint(docDef)
                 }
                 className={`btn btn-primary shadow sharp me-1`}
                 disabled={isLoading || trialBalanceDataLoading}>
@@ -847,7 +927,10 @@ const TrialBalanceReportPreview = ({ params }) => {
               <button
                 onClick={() =>
                   // exportPdfAndSaveAsync(reportRef, 'Trial Balance Preview')
-                  printPDF(docDef, 'Trial Balance Report')
+                  printPDF(
+                    docDef,
+                    reportType === 'details' ? detailsTitleText : titleText
+                  )
                 }
                 className={`btn btn-primary shadow sharp me-1`}
                 disabled={isLoading || trialBalanceDataLoading}>
@@ -884,18 +967,51 @@ const TrialBalanceReportPreview = ({ params }) => {
               </thead>
             </Table>
 
-            <ReportCustomTreeTable
+            {/* <ReportCustomTreeTable
               isLoading={trialBalanceDataLoading}
               {...conditionalProps}
               isTree={accType === 'c' ? false : true}
               actionIcons={actionIcons}
               checkPermission={true}
-            />
-
-            {/* <ReportCustomTreeTableV2
-              data={sampleData}
-              columns={detailsGeneralColumns2}
             /> */}
+
+            <DataTable
+              isLoading={trialBalanceDataLoading}
+              showColFilter={false}
+              columns={reportType === 'details' ? detailColumns : columns}
+              data={reportType === 'details' ? detailTableData : tableData}
+              footerRows={
+                reportType === 'details'
+                  ? [
+                      {
+                        accountName: 'Grand Total: ',
+                        openingBalance: '',
+                        totalDrAmount: amountFormatter(Math.abs(gtDrAmount)),
+                        totalCrAmount: amountFormatter(Math.abs(gtCrAmount)),
+                        closingBalance: ''
+                      }
+                    ]
+                  : [
+                      {
+                        accountName: 'Grand Total: ',
+                        drBalance: amountFormatter(totalDr),
+                        crBalance: amountFormatter(totalCr)
+                      }
+                    ]
+              }
+              isTree={accType === 'c' ? false : true}
+              childKey="subTrees"
+              actionIcons={actionIcons}
+              isHeaderSticky={true}
+              isFooterSticky={true}
+              canPaginate={false}
+              {...(comeBackIdentity
+                ? {
+                    highlightValue: comeBackIdentity,
+                    highlightKey: 'accountId'
+                  }
+                : null)}
+            />
           </div>
         </div>
       ) : (
@@ -910,373 +1026,4 @@ const TrialBalanceReportPreview = ({ params }) => {
 };
 
 export default TrialBalanceReportPreview;
-
-const sampleData = [
-  {
-    accountId: 0,
-    accountNo: '10000',
-    isParent: 'P',
-    accTypeId: 1,
-    accountName: 'Assets',
-    parentAccountNo: null,
-    totalDrAmount: '1424.00',
-    totalCrAmount: '-804.00',
-    closingBalance: '620.00',
-    openingBalance: '0.00',
-    level: '1',
-    subTrees: [
-      {
-        accountId: 0,
-        accountNo: '11000',
-        isParent: 'P',
-        accTypeId: 1,
-        accountName: 'Current Asset',
-        parentAccountNo: '10000',
-        totalDrAmount: '1424.00',
-        totalCrAmount: '-804.00',
-        closingBalance: '620.00',
-        openingBalance: '0.00',
-        level: '2',
-        subTrees: [
-          {
-            accountId: 0,
-            accountNo: '11200',
-            isParent: 'P',
-            accTypeId: 1,
-            accountName: 'Trade and Other Receivables',
-            parentAccountNo: '11000',
-            totalDrAmount: '1424.00',
-            totalCrAmount: '-804.00',
-            closingBalance: '620.00',
-            openingBalance: '0.00',
-            level: '3',
-            subTrees: [
-              {
-                accountId: 0,
-                accountNo: '11201',
-                isParent: 'P',
-                accTypeId: 1,
-                accountName: 'Trade Receivables',
-                parentAccountNo: '11200',
-                totalDrAmount: '801.00',
-                totalCrAmount: '-215.00',
-                closingBalance: '586.00',
-                openingBalance: '0.00',
-                level: '4',
-                subTrees: [
-                  {
-                    accountId: 930,
-                    accountNo: '11201002',
-                    isParent: 'C',
-                    accTypeId: 1,
-                    accountName: 'Accounts Receivables-Overseas',
-                    parentAccountNo: '11201',
-                    totalDrAmount: '801.00',
-                    totalCrAmount: '-215.00',
-                    closingBalance: '586.00',
-                    openingBalance: '0.00',
-                    level: '5',
-                    subTrees: []
-                  }
-                ]
-              },
-              {
-                accountId: 0,
-                accountNo: '11203',
-                isParent: 'P',
-                accTypeId: 1,
-                accountName: 'Segment & PLB Receivables',
-                parentAccountNo: '11200',
-                totalDrAmount: '623.00',
-                totalCrAmount: '-589.00',
-                closingBalance: '34.00',
-                openingBalance: '0.00',
-                level: '4',
-                subTrees: [
-                  {
-                    accountId: 938,
-                    accountNo: '11203001',
-                    isParent: 'C',
-                    accTypeId: 1,
-                    accountName: 'Segment Incentive',
-                    parentAccountNo: '11203',
-                    totalDrAmount: '600.00',
-                    totalCrAmount: '-500.00',
-                    closingBalance: '100.00',
-                    openingBalance: '0.00',
-                    level: '5',
-                    subTrees: []
-                  },
-                  {
-                    accountId: 940,
-                    accountNo: '11203002',
-                    isParent: 'C',
-                    accTypeId: 1,
-                    accountName: 'PLB Incentive',
-                    parentAccountNo: '11203',
-                    totalDrAmount: '23.00',
-                    totalCrAmount: '-89.00',
-                    closingBalance: '-66.00',
-                    openingBalance: '0.00',
-                    level: '5',
-                    subTrees: []
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  },
-  {
-    accountId: 0,
-    accountNo: '20000',
-    isParent: 'P',
-    accTypeId: 2,
-    accountName: 'Liablities',
-    parentAccountNo: null,
-    totalDrAmount: '467.00',
-    totalCrAmount: '-1087.00',
-    closingBalance: '620.00',
-    openingBalance: '0.00',
-    level: '1',
-    subTrees: [
-      {
-        accountId: 0,
-        accountNo: '21000',
-        isParent: 'P',
-        accTypeId: 2,
-        accountName: 'Current Liabilities',
-        parentAccountNo: '20000',
-        totalDrAmount: '467.00',
-        totalCrAmount: '-1087.00',
-        closingBalance: '620.00',
-        openingBalance: '0.00',
-        level: '2',
-        subTrees: [
-          {
-            accountId: 0,
-            accountNo: '21100',
-            isParent: 'P',
-            accTypeId: 2,
-            accountName: 'Trade and Other Payables',
-            parentAccountNo: '21000',
-            totalDrAmount: '467.00',
-            totalCrAmount: '-1087.00',
-            closingBalance: '620.00',
-            openingBalance: '0.00',
-            level: '3',
-            subTrees: [
-              {
-                accountId: 0,
-                accountNo: '21101',
-                isParent: 'P',
-                accTypeId: 2,
-                accountName: 'Trade Payables',
-                parentAccountNo: '21100',
-                totalDrAmount: '467.00',
-                totalCrAmount: '-1087.00',
-                closingBalance: '620.00',
-                openingBalance: '0.00',
-                level: '4',
-                subTrees: [
-                  {
-                    accountId: 1002,
-                    accountNo: '21101001',
-                    isParent: 'C',
-                    accTypeId: 2,
-                    accountName: 'Accounts Payables-Local',
-                    parentAccountNo: '21101',
-                    totalDrAmount: '400.00',
-                    totalCrAmount: '-567.00',
-                    closingBalance: '167.00',
-                    openingBalance: '0.00',
-                    level: '5',
-                    subTrees: [
-                      {
-                        accountId: 1002,
-                        accountNo: '21101001',
-                        isParent: 'C',
-                        accTypeId: 2,
-                        accountName: 'Accounts Payables-Local level 6',
-                        parentAccountNo: '21101',
-                        totalDrAmount: '400.00',
-                        totalCrAmount: '-567.00',
-                        closingBalance: '167.00',
-                        openingBalance: '0.00',
-                        level: '6'
-                      }
-                    ]
-                  },
-                  {
-                    accountId: 1006,
-                    accountNo: '21101003',
-                    isParent: 'C',
-                    accTypeId: 2,
-                    accountName: 'Advance from Customer',
-                    parentAccountNo: '21101',
-                    totalDrAmount: '67.00',
-                    totalCrAmount: '-520.00',
-                    closingBalance: '453.00',
-                    openingBalance: '0.00',
-                    level: '5',
-                    subTrees: []
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  },
-  {
-    accountId: 0,
-    accountNo: '50000',
-    isParent: 'P',
-    accTypeId: 5,
-    accountName: 'Expenses',
-    parentAccountNo: null,
-    totalDrAmount: '300.00',
-    totalCrAmount: '-300.00',
-    closingBalance: '0.00',
-    openingBalance: '0.00',
-    level: '1',
-    subTrees: [
-      {
-        accountId: 0,
-        accountNo: '53000',
-        isParent: 'P',
-        accTypeId: 5,
-        accountName: 'General & Administrative Expenses',
-        parentAccountNo: '50000',
-        totalDrAmount: '200.00',
-        totalCrAmount: '-200.00',
-        closingBalance: '0.00',
-        openingBalance: '0.00',
-        level: '2',
-        subTrees: [
-          {
-            accountId: 0,
-            accountNo: '53002',
-            isParent: 'P',
-            accTypeId: 5,
-            accountName: 'Office Support Cost',
-            parentAccountNo: '53000',
-            totalDrAmount: '200.00',
-            totalCrAmount: '-200.00',
-            closingBalance: '0.00',
-            openingBalance: '0.00',
-            level: '3',
-            subTrees: [
-              {
-                accountId: 1236,
-                accountNo: '53002010',
-                isParent: 'C',
-                accTypeId: 5,
-                accountName: 'Food Bill',
-                parentAccountNo: '53002',
-                totalDrAmount: '200.00',
-                totalCrAmount: '-200.00',
-                closingBalance: '0.00',
-                openingBalance: '0.00',
-                level: '4',
-                subTrees: []
-              }
-            ]
-          }
-        ]
-      },
-      {
-        accountId: 0,
-        accountNo: '54000',
-        isParent: 'P',
-        accTypeId: 5,
-        accountName: 'Finance Cost',
-        parentAccountNo: '50000',
-        totalDrAmount: '0.00',
-        totalCrAmount: '-100.00',
-        closingBalance: '0.00',
-        openingBalance: '0.00',
-        level: '2',
-        subTrees: [
-          {
-            accountId: 0,
-            accountNo: '54001',
-            isParent: 'P',
-            accTypeId: 5,
-            accountName: 'Finance Cost',
-            parentAccountNo: '54000',
-            totalDrAmount: '0.00',
-            totalCrAmount: '-100.00',
-            closingBalance: '0.00',
-            openingBalance: '0.00',
-            level: '3',
-            subTrees: [
-              {
-                accountId: 1300,
-                accountNo: '54001004',
-                isParent: 'C',
-                accTypeId: 5,
-                accountName: 'Cash Back Expense',
-                parentAccountNo: '54001',
-                totalDrAmount: '0.00',
-                totalCrAmount: '-100.00',
-                closingBalance: '0.00',
-                openingBalance: '0.00',
-                level: '4',
-                subTrees: []
-              }
-            ]
-          }
-        ]
-      },
-      {
-        accountId: 0,
-        accountNo: '55000',
-        isParent: 'P',
-        accTypeId: 5,
-        accountName: 'Depreciation & Amortization',
-        parentAccountNo: '50000',
-        totalDrAmount: '100.00',
-        totalCrAmount: '0.00',
-        closingBalance: '0.00',
-        openingBalance: '0.00',
-        level: '2',
-        subTrees: [
-          {
-            accountId: 0,
-            accountNo: '55002',
-            isParent: 'P',
-            accTypeId: 5,
-            accountName: 'Amortization',
-            parentAccountNo: '55000',
-            totalDrAmount: '100.00',
-            totalCrAmount: '0.00',
-            closingBalance: '0.00',
-            openingBalance: '0.00',
-            level: '3',
-            subTrees: [
-              {
-                accountId: 1312,
-                accountNo: '55002003',
-                isParent: 'C',
-                accTypeId: 5,
-                accountName: 'Amortization - OTA HR Software System',
-                parentAccountNo: '55002',
-                totalDrAmount: '100.00',
-                totalCrAmount: '0.00',
-                closingBalance: '0.00',
-                openingBalance: '0.00',
-                level: '4',
-                subTrees: []
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  }
-];
 

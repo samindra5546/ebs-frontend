@@ -1,22 +1,24 @@
-import React, { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
+import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
-import useUrlPagination from '../../../../shared/hooks/useUrlPagination';
+import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import { useGetQuery, usePostMutation } from '../../../../shared/api/Mutations';
+import { CustomTable } from '../../../../shared/components/table/CustomTable';
 import {
   RefundAction,
   TableCellLargeText,
   ViewAction
 } from '../../../../shared/components/table/CustomTableActions';
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { dateFormatterWithShortMonth } from '../../../../shared/utils/dateFormatter';
+import useTableColumn from '../../../../shared/hooks/useTableColumn';
+import useUrlPagination from '../../../../shared/hooks/useUrlPagination';
+import {
+  dateFormatterWithShortMonth,
+  formatDateTimeWithShortMonthYear
+} from '../../../../shared/utils/dateFormatter';
 import { formatAdultCount } from '../../../../utilities/formatAdultCount';
 import { formatChildCount } from '../../../../utilities/formatChildCount';
 import { formatAmount } from '../../../../shared/utils/numberFormat';
 import { formatDateOnly } from '../../../../utilities/dateFormatter';
-import useTableColumn from '../../../../shared/hooks/useTableColumn';
-import { CustomTable } from '../../../../shared/components/table/CustomTable';
-import { HotelBookingDetailsModal } from '../../Reservation/Extranet/HotelBookingDetailsModal';
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import {
   HOTEL_BOOKING_STATUS_CLASSES,
   HOTEL_PAYMENT_STATUS_CLASSES,
@@ -25,6 +27,7 @@ import {
   HOTEL_REFUND_STATUS_CLASSES,
   REFUND_ACTION_BUTTONS_TOOLTIP_LABEL
 } from '../../../constants/constants';
+import { HotelBookingDetailsModal } from '../../Reservation/Extranet/HotelBookingDetailsModal';
 
 const HotelPendingManualRefundList = () => {
   const [bookingData, setBookingData] = useState(null);
@@ -123,7 +126,7 @@ const HotelPendingManualRefundList = () => {
                 placement="top"
                 overlay={<Tooltip placement="top">Reservation Date</Tooltip>}>
                 <time className="lh-base" dateTime={bookingDate}>
-                  {dateFormatterWithShortMonth(bookingDate)}
+                  {formatDateTimeWithShortMonthYear(bookingDate)}
                 </time>
               </OverlayTrigger>
             )}
@@ -482,8 +485,8 @@ const HotelPendingManualRefundList = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu={'Pending Manual Refund List'}
-        motherMenu="Hotel Service"
+        activeMenu={'Pending Refund List'}
+        motherMenu="Revenue Action"
         pageContent={'Pending Manual Refund List: Reservation'}
       />
 
@@ -495,6 +498,7 @@ const HotelPendingManualRefundList = () => {
         columns={columnData}
         data={bookingData || []}
         title="Pending Manual Refund List"
+        hasAuditInfo
       />
 
       {!!selectedBookingId && (
@@ -510,3 +514,4 @@ const HotelPendingManualRefundList = () => {
 };
 
 export default HotelPendingManualRefundList;
+

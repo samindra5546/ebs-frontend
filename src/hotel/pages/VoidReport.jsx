@@ -2,22 +2,29 @@ import moment from 'moment';
 import { Fragment, useEffect, useMemo, useState, useCallback } from 'react';
 import CustomLoading from '../../shared/components/CustomLoading';
 import PageTitle from '../../shared/components/Pagetitle';
-// import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
-import * as yup from 'yup';
 import {
   useGetQuery,
   usePostFileMutation,
   usePostMutation
 } from '../../shared/api/Mutations';
 import { CustomTable } from '../../shared/components/table/CustomTable';
-import { CustomDatePicker } from '../../shared/hook-form-components';
+import {
+  CustomInput,
+  CustomSelect,
+  CustomDatePicker
+} from '../../shared/hook-form-components';
 import useTableColumn from '../../shared/hooks/useTableColumn';
 import useUrlPagination from '../../shared/hooks/useUrlPagination';
 import ReportFilter from './ReportFilter';
 import { createColumnHelper } from '@tanstack/react-table';
 import { maxTwoDigitsAfterDecimal } from '../../tour/tour-utils/helperUtils';
-import SelectInputController from '../../common/components/FormComponents/SelectInputController';
 import useHookForm from '../../shared/hooks/useHookForm';
+import { removeEmptyValues } from '../utils';
+import {
+  hotelReportSchema,
+  hotelReportDefaultValues,
+  createReportSearchFields
+} from '../schemas/reportSchemas';
 
 const VoidReport = () => {
   // Hooks
@@ -49,7 +56,6 @@ const VoidReport = () => {
   const reportDownloadHandler = (downloadType, searchQuery) => {
     cpCreateMutate({
       ...searchQuery,
-      ...(searchQuery.email == '' ? { email: null } : {}),
       reportFormat: downloadType.toUpperCase()
     });
   };
@@ -76,105 +82,29 @@ const VoidReport = () => {
   });
 
   // Forms
-  const defaultValues = {
-    dateType: '',
-    fromDate: '',
-    toDate: '',
-    bookingNumber: '',
-    hotelName: '',
-    email: '',
-    contactNo: ''
-  };
 
-  const schema = yup.object({
-    dateType: yup.string().required('Date Type is required'),
-    fromDate: yup
-      .string()
-      .required('From Date is required')
-      .test('minToday', 'From date cannot be greater than today', (value) =>
-        value ? moment(value).isSameOrBefore(moment(), 'day') : true
-      ),
-    toDate: yup
-      .string()
-      .required('To Date is required')
-      .test(
-        'minFromDate',
-        'To date cannot be less than from date',
-        (value, schema) =>
-          !!value && !!schema?.parent?.fromDate
-            ? moment(value).isSameOrAfter(moment(schema?.parent?.fromDate))
-            : true
-      ),
-    email: yup.string().trim().optional()
-  });
-
-  const { control, handleSubmit, reset, watch } = useHookForm({
-    defaultValues,
-    schema
-  });
+  const { control, handleSubmit, reset, watch, setValue, trigger } =
+    useHookForm({
+      defaultValues: hotelReportDefaultValues,
+      schema: hotelReportSchema,
+      mode: 'onChange'
+    });
 
   const watchDateType = watch('dateType');
 
   // handle form reset
   const onFormReset = useCallback(() => {
-    reset(defaultValues);
+    reset(hotelReportDefaultValues);
     setApiUrl('');
   }, [reset]);
 
-  // formatting date type list for select input
-  const formattedDateTypeList = useMemo(
-    () =>
-      dateTypeList?.map((item) => ({
-        id: item.value,
-        name: item.name
-      })) || [],
-    [dateTypeList]
+  const searchFields = createReportSearchFields(
+    dateTypeList,
+    watchDateType,
+    setValue,
+    trigger,
+    { CustomSelect, CustomDatePicker, CustomInput }
   );
-
-  const searchFields = [
-    {
-      name: 'dateType',
-      controller: SelectInputController,
-      required: true,
-      inputProps: {
-        options: formattedDateTypeList
-      }
-    },
-    {
-      name: 'fromDate',
-      controller: CustomDatePicker,
-      required: true,
-      inputProps: {
-        max: new Date(),
-        dateOnly: true,
-        hideLabel: true,
-        disabled: !watchDateType
-      }
-    },
-    {
-      name: 'toDate',
-      controller: CustomDatePicker,
-      required: true,
-      inputProps: {
-        max: new Date().setHours(23, 59, 59, 999),
-        dateOnly: true,
-        hideLabel: true,
-        disabled: !watchDateType
-      }
-    },
-    {
-      name: 'bookingNumber'
-    },
-    {
-      name: 'hotelName'
-    },
-    {
-      name: 'email'
-    },
-    {
-      name: 'contactNo'
-    }
-  ];
 
   const onSubmit = (data, e) => {
     const submitter = e?.nativeEvent?.submitter;
@@ -184,29 +114,30 @@ const VoidReport = () => {
       fromDate: data?.fromDate
         ? moment(data?.fromDate).format('YYYY-MM-DD')
         : '',
-      toDate: data?.toDate ? moment(data?.toDate).format('YYYY-MM-DD') : '',
-      email: data?.email ? data.email.trim() : null,
-      contactNo: data?.contactNo ? data.contactNo.trim() : null
+      toDate: data?.toDate ? moment(data?.toDate).format('YYYY-MM-DD') : ''
     };
 
+    // remove empty values from the newData object
+    const filteredData = removeEmptyValues(newData);
+
     if (submitter?.name === 'excel') {
-      reportDownloadHandler('excel', newData);
+      reportDownloadHandler('excel', filteredData);
       return;
     }
 
     if (submitter?.name === 'csv') {
-      reportDownloadHandler('csv', newData);
+      reportDownloadHandler('csv', filteredData);
       return;
     }
 
     if (submitter?.name === 'pdf') {
-      reportDownloadHandler('pdf', newData);
+      reportDownloadHandler('pdf', filteredData);
       return;
     }
 
     setApiUrl(data);
     setPage(1);
-    handlePostReport(newData);
+    handlePostReport(filteredData);
   };
 
   //  function for rendering number array values in cells
@@ -476,7 +407,7 @@ const VoidReport = () => {
         ]
       }),
       columnHelper.group({
-        header: 'Paid Details',
+        header: 'Payment Details',
         columns: [
           columnHelper.accessor('transactionId', {
             header: 'Transaction ID'
@@ -502,8 +433,7 @@ const VoidReport = () => {
 
   const handlePostReport = (data) => {
     let newData = {
-      ...data,
-      ...(data.email == '' ? { email: null } : {})
+      ...data
     };
     setFilters(newData);
     submitVoidReport({ ...newData, page: 1, size: size });
@@ -533,7 +463,7 @@ const VoidReport = () => {
             <div className="card-body">
               <ReportFilter
                 searchFields={searchFields}
-                schema={schema}
+                schema={hotelReportSchema}
                 onSubmit={onSubmit}
                 reportDownloadHandler={reportDownloadHandler}
                 apiUrl={apiUrl}

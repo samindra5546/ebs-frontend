@@ -1,17 +1,17 @@
-import CustomModal from '../../../../shared/components/CustomModal';
 import * as yup from 'yup';
-import useHookForm from '../../../../shared/hooks/useHookForm';
-import { CustomInput } from '../../../../shared/hook-form-components';
+import Loader from '../../../../flight/components/SharedLayouts/Loader';
 import { useGetQuery, usePostMutation } from '../../../../shared/api/Mutations';
-import CustomFileUploader from '../../../../shared/components/custom-uploader/custom-file-uploader/CustomFileUploader';
 import {
   MAX_IMAGE_FILE_SIZE_IN_BYTE,
   MAX_PDF_FILE_SIZE_IN_BYTE,
   validateFile,
   validateImage
 } from '../../../../shared/components/custom-uploader/common/utils';
+import CustomFileUploader from '../../../../shared/components/custom-uploader/custom-file-uploader/CustomFileUploader';
+import CustomModal from '../../../../shared/components/CustomModal';
+import { CustomInput } from '../../../../shared/hook-form-components';
+import useHookForm from '../../../../shared/hooks/useHookForm';
 import { HOTEL_REFUND_API_ENDPOINTS } from '../../../constants/constants';
-import Loader from '../../../../flight/components/SharedLayouts/Loader';
 
 export const HotelRefundApprovedModal = ({
   showModal,
@@ -28,7 +28,7 @@ export const HotelRefundApprovedModal = ({
   );
 
   return (
-    <CustomModal title="Refunded" showModal={showModal} onClose={onClose}>
+    <CustomModal title="Refund Confirmation" showModal={showModal} onClose={onClose}>
       <RefundDetailsContent
         id={id}
         isLoading={isLoading}
@@ -175,7 +175,7 @@ function RefundDetailsContent({
           <div className="form-group p-0">
             <div className="col-lg-12 p-0 text-end">
               <button type="submit" className="btn btn-primary me-3">
-                Save
+                Confirm
               </button>
               <button
                 type="button"

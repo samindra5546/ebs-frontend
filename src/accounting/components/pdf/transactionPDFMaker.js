@@ -1,7 +1,7 @@
-import {
-  dateFormatterUTC,
-  formatDatewithMonth
-} from '../../../utilities/dateFormatter';
+// import {
+//   dateFormatterUTC,
+//   formatDatewithMonth
+// } from '../../../utilities/dateFormatter';
 import toWords from '../../utils/numberToWordsBD';
 import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
@@ -9,6 +9,10 @@ import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 import { getFormattedFileName } from '../../utils/commonFunc';
+import {
+  dateFormatter,
+  formatDateWithMonth
+} from '../../utilities/acc_dateFormatter';
 
 const transactionPDFMaker = ({
   transNo = '',
@@ -19,8 +23,7 @@ const transactionPDFMaker = ({
   postingBy = '',
   postingDate = '',
   postingStatus = false,
-  // prePostingTransactionId = '',
-  // transactionMasterId = '',
+
   voucherCategory = '',
   voucherDetails = [],
   totalDrCrAmount = ''
@@ -39,15 +42,7 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Posting Key',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -55,7 +50,7 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -63,7 +58,7 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -72,7 +67,7 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -80,7 +75,7 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -88,7 +83,7 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     },
     {
@@ -96,7 +91,7 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14A5AB',
       border: [false, false, false, false]
     }
   ];
@@ -108,13 +103,27 @@ const transactionPDFMaker = ({
       accountParticular,
       crAmount,
       drAmount,
-      postingKeyName,
-      indicator
+      indicator,
+
+      chartofAccountName,
+      profitCenterName,
+      businessCenterName,
+      departmentSetupName,
+      financialCenterName
     }) => {
+      const combinedAccName = [
+        chartofAccountName,
+        profitCenterName,
+        businessCenterName,
+        departmentSetupName,
+        financialCenterName
+      ]
+        .filter(Boolean)
+        .join('  ->  ');
+
       return {
-        postingKeyName: postingKeyName || '',
         accNo: accNo || '',
-        accName: accName || '',
+        accName: combinedAccName || accName || '',
         indicator: indicator || '',
         accountParticular: accountParticular || '',
         drAmount: amountFormatter(Math.abs(drAmount) || 0),
@@ -128,10 +137,6 @@ const transactionPDFMaker = ({
     ...(tableRows || []).map((item, index) => [
       {
         text: index + 1,
-        alignment: ''
-      },
-      {
-        text: item['postingKeyName'],
         alignment: ''
       },
       {
@@ -162,10 +167,9 @@ const transactionPDFMaker = ({
     [
       {
         text: 'Total Amount:',
-        colSpan: 5,
+        colSpan: 4,
         alignment: 'right'
       },
-      {},
       {},
       {},
       {},
@@ -206,7 +210,7 @@ const transactionPDFMaker = ({
                 },
 
                 {
-                  text: `Document Date: ${formatDatewithMonth(transDate) || ''}`,
+                  text: `Document Date: ${formatDateWithMonth(transDate) || ''}`,
                   alignment: 'right'
                   // color: '#fff'
                 }
@@ -241,7 +245,7 @@ const transactionPDFMaker = ({
           fontSize: 8,
           table: {
             headerRows: 1,
-            widths: [20, 80, 60, 80, 100, 65, 65, '*'],
+            widths: [20, 80, 100, 100, 65, 65, '*'],
             body: tableBody
           },
           layout: {
@@ -279,10 +283,10 @@ const transactionPDFMaker = ({
               ],
               [
                 {
-                  text: `Entry Date: ${entryDate ? dateFormatterUTC(entryDate) : ''}`
+                  text: `Entry Date: ${entryDate ? dateFormatter(entryDate) : ''}`
                 },
                 {
-                  text: `Posting Date: ${postingDate ? dateFormatterUTC(postingDate) : ''}`
+                  text: `Posting Date: ${postingDate ? dateFormatter(postingDate) : ''}`
                 }
               ]
             ]

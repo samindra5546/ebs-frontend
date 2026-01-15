@@ -152,7 +152,7 @@ const ReportBuilderTableColForm = ({
                         style={{ padding: 0 }}
                         variant="none">
                         <MdRemoveCircle
-                          style={{ fontSize: '25px', color: 'red' }}
+                          style={{ fontSize: '40px', color: 'red' }}
                         />
                       </Button>
                     </div>

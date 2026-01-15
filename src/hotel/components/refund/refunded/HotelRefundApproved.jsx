@@ -1,14 +1,14 @@
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import { useGetQuery } from '../../../../shared/api/Mutations';
-import { BookingDetailsContent } from '../../Reservation/Extranet/HotelBookingDetailsModal';
-import { useState } from 'react';
-import { HotelRefundApprovedModal } from './HotelRefundApprovedModal';
 import {
   HOTEL_REFUND_STATUS,
   REFUND_ACTION_BUTTONS_LABEL
 } from '../../../constants/constants';
 import { HotelBookingCycle } from '../../booking-cycle/BookingCycle';
+import { BookingDetailsContent } from '../../Reservation/Extranet/HotelBookingDetailsModal';
+import { HotelRefundApprovedModal } from './HotelRefundApprovedModal';
 
 const HotelRefundApproved = () => {
   const { id } = useParams();
@@ -18,6 +18,8 @@ const HotelRefundApproved = () => {
   }
 
   const [showRefundModal, setShowRefundModal] = useState(false);
+
+  const { refunded, markRefund } = REFUND_ACTION_BUTTONS_LABEL
 
   const {
     data: bookingDetailsData,
@@ -41,8 +43,8 @@ const HotelRefundApproved = () => {
   return (
     <>
       <PageTitle
-        activeMenu="Hotel Refund"
-        motherMenu="Hotel Reservation List"
+        activeMenu="Manual Refund"
+        motherMenu="Revenue Action"
         isBack
       />
 
@@ -59,7 +61,7 @@ const HotelRefundApproved = () => {
                   className="btn"
                   disabled={disabledAction}
                   onClick={handleOpenRefundModal}>
-                  {REFUND_ACTION_BUTTONS_LABEL?.refunded}
+                  {disabledAction ? refunded : markRefund}
                 </button>
               </div>
             }

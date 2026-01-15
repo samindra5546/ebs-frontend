@@ -9,6 +9,7 @@ import useGET from '../../../hooks/use-get.hook';
 import { accountNameNumberMapOnView } from '../../../utils/constants';
 import { orderTransactionDataWithSorting } from '../../ota-integration/VoucherTypeParticularMapCreate';
 import PreviewInvoiceAttachments from '../../../components/invoice/PreviewInvoiceAttachments';
+import LogTimeline from '../../../components/invoice/LogTimeline';
 
 const General = ({ show, handleClose, id }) => {
   const reportRef = useRef();
@@ -139,6 +140,15 @@ const General = ({ show, handleClose, id }) => {
                 files={transactionReportDetailsData?.voucherAttachments}
               />
             )}
+
+            <LogTimeline
+              direction="horizontal"
+              url={
+                documentNumber
+                  ? `${API.GetTransactionLog}?PageNumber=1&PageSize=200&transNo=${documentNumber}`
+                  : null
+              }
+            />
           </Modal.Body>
         </Fragment>
       )}

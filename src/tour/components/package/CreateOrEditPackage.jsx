@@ -1,5 +1,5 @@
 import moment from 'moment';
-import React, { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import PageTitle from '../../../shared/components/Pagetitle';

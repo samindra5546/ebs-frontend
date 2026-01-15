@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
@@ -24,7 +24,6 @@ import EmiConfigurationTable from '../components/AdminPanel/EmiConfiguration/Emi
 import EmiPaymentFormTable from '../components/AdminPanel/EmiConfiguration/EmiPaymentFormTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
-import { maxTwoDecimalPlaces } from '../../shared/utils/helperUtils';
 
 export default function EmiConfigurationPage() {
   // emi-config id setup
@@ -47,7 +46,8 @@ export default function EmiConfigurationPage() {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 
@@ -103,7 +103,7 @@ export default function EmiConfigurationPage() {
             message: 'Should have a value or at most two decimal places',
             test: (val) => {
               if (val === 0) return true;
-              return maxTwoDecimalPlaces(val);
+              return /^\d+(\.\d{1,2})?$/.test(val);
             }
           }),
           customerChargeRate: validateNumber().test({
@@ -111,7 +111,7 @@ export default function EmiConfigurationPage() {
             message: 'Should have a value or at most two decimal places',
             test: (val) => {
               if (val === 0) return true;
-              return maxTwoDecimalPlaces(val);
+              return /^\d+(\.\d{1,2})?$/.test(val);
             }
           })
         })

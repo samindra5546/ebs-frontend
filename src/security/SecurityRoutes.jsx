@@ -14,6 +14,7 @@ const Users = lazy(() => import('./pages/Users/Users'));
 const Modules = lazy(() => import('./pages/Module/Modules'));
 const Submodule = lazy(() => import('./pages/Submodule/Submodule'));
 const UserProfile = lazy(() => import('./pages/UserProfile/UserProfile'));
+const APIConsumer = lazy(() => import('./pages/APIConsumer'));
 
 //#endregion
 
@@ -49,6 +50,10 @@ const SecurityRoutes = [
   {
     path: 'menu-action-permission',
     element: <MenuActionPermissionPage />
+  },
+  {
+    path: 'api-consumer',
+    element: <APIConsumer />
   }
 ];
 

@@ -5,7 +5,7 @@
   height: 26px;
   background-color: white;
   border-radius: 100px;
-  transition: all .3s ease-in-out ;
+  transition: all 0.3s ease-in-out;
 }
 
 .remove-item-btn:hover {
@@ -13,19 +13,19 @@
   background-color: red !important;
 }
 
-.material-icons--ad{
+.material-icons--ad {
   border-radius: 100px;
   border: 1px solid rgba(255, 0, 0, 0.4);
 }
 
-.material-icons__sm{
+.material-icons__sm {
   position: absolute;
   top: 2px;
   right: 7px;
   height: 26px;
   background-color: transparent;
   border-radius: 100px;
-  transition: all .3s ease-in-out ;
+  transition: all 0.3s ease-in-out;
 }
 
 .item-container {
@@ -41,12 +41,24 @@
   object-fit: contain !important;
 }
 
-.clear-all-btn {
-  transform: translate(90px, -5px);
+@media screen and (max-width: 1799px) {
+  .clear-all-btn {
+    transform: translate(90px, -5px);
+  }
+
+  .add-more-btn {
+    transform: translate(100px, 30px);
+  }
 }
 
-.add-more-btn{
-  transform: translate(100px, 35px);
+@media screen and (min-width: 1800px) {
+  .clear-all-btn {
+    transform: translate(120px, -5px);
+  }
+
+  .add-more-btn {
+    transform: translate(130px, 45px);
+  }
 }
 
 .pdf-loading {
@@ -75,5 +87,15 @@
   to {
     background-color: white;
     opacity: 1;
-  } 
+  }
 }
+
+.text-truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-block;
+  max-width: 85%;
+  vertical-align: middle;
+}
+

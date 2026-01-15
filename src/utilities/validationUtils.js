@@ -63,3 +63,8 @@ export const validateDate = () => {
   //     : null;
   // });
 };
+
+export const mobileNumberPattern = /^(\+[0-9()]{8,14}|[0-9()]{9,15})$/;
+export const emailAddressPattern =
+  /^[a-zA-Z0-9_.]{2,40}@[a-zA-Z0-9_.]{1,20}(\.[a-zA-Z0-9]{1,10})+$/;
+

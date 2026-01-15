@@ -2,8 +2,13 @@ import { AiFillEye } from 'react-icons/ai';
 import { Link, useLocation } from 'react-router-dom';
 import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
 import { FlightComponentCode } from '../../../constants/PermissionComponentCode';
-import { prettyDateTime } from '../../../utilities/dateFormatter';
+import {
+  dateFormatter,
+  prettyDateTime
+} from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
+import copyToClipboard from '../../helpers/copyToClipboard';
+import CommaSeparateValueRender from '../Common/TableComponents/CommaSeparateValueRender';
 import CustomTable from '../Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../Common/TableComponents/TablePagination';
 
@@ -35,9 +40,18 @@ const ReissueRequestsTable = ({
       field: 'platformType'
     },
     {
-      field: 'requestDate',
+      field: 'otherPlatformType'
+    },
+    {
+      field: 'reissueRequestDate',
       renderCell: ({ value }) => {
         return value ? prettyDateTime(value, true) : 'N/A';
+      }
+    },
+    {
+      field: 'expectedFlightDate',
+      renderCell: ({ value }) => {
+        return value ? dateFormatter(value) : 'N/A';
       }
     },
     {
@@ -46,6 +60,21 @@ const ReissueRequestsTable = ({
     },
     {
       field: 'brandedFare'
+    },
+    {
+      field: 'comboReferenceCode',
+      headerName: 'Combo Fare',
+      renderCell: ({ value }) =>
+        value ? (
+          <div>
+            Yes
+            <span className="" style={{ fontSize: '10px' }}>
+              ({value})
+            </span>
+          </div>
+        ) : (
+          'No'
+        )
     },
     {
       field: 'supplierName'
@@ -68,40 +97,18 @@ const ReissueRequestsTable = ({
     },
     {
       field: 'route',
-      renderCell: ({ value }) => {
-        return value?.split(',')?.map((route, idx) => {
-          return (
-            <p key={idx + 1} className="m-0">
-              {route}
-            </p>
-          );
-        });
-      }
+      renderCell: ({ value }) => <CommaSeparateValueRender data={value} />
     },
     {
       field: 'flightDate',
-      renderCell: ({ value }) => {
-        return value?.split(',')?.map((date, idx) => {
-          return (
-            <p key={idx + 1} className="m-0">
-              {prettyDateTime(date, true)}
-            </p>
-          );
-        });
-      }
+      renderCell: ({ value }) => (
+        <CommaSeparateValueRender data={value} isDate />
+      )
     },
     {
       field: 'pax',
       headerName: 'Pax',
-      renderCell: ({ value }) => {
-        return value?.split(',')?.map((p, i) => {
-          return (
-            <p key={i + 1} className="m-0">
-              {p}
-            </p>
-          );
-        });
-      }
+      renderCell: ({ value }) => <CommaSeparateValueRender data={value} />
     },
     {
       field: 'primaryTravelerName'
@@ -133,6 +140,18 @@ const ReissueRequestsTable = ({
       headerName: 'EMI'
     },
     {
+      field: 'flightDelayProtection'
+    },
+    {
+      field: 'flightNotification'
+    },
+    {
+      field: 'weatherNotification'
+    },
+    {
+      field: 'esim'
+    },
+    {
       field: 'customerStatus',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
@@ -157,7 +176,28 @@ const ReissueRequestsTable = ({
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'actions',
+      field: 'bookingChangeRemarks',
+      headerName: <>Remarks</>,
+      renderCell: ({ value }) => (
+        <div className="d-flex justify-content-between gap-2">
+          <span title={value?.toString() || ''}>
+            {`${value?.toString()?.length > 20 ? `${value?.slice(0, 20)}...` : value || ''}`}
+          </span>
+          {
+            <button
+              disabled={!value}
+              type="button"
+              title="Click to copy"
+              onClick={() => copyToClipboard(value)}
+              className="btn btn-primary shadow btn-xs sharp me-1">
+              <i className="fa-solid fa-copy"></i>
+            </button>
+          }
+        </div>
+      )
+    },
+    {
+      field: 'action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {
@@ -192,3 +232,4 @@ const ReissueRequestsTable = ({
 };
 
 export default ReissueRequestsTable;
+

@@ -9,7 +9,7 @@ import CommonModal from './CommonModal';
 import { AiOutlineSelect } from 'react-icons/ai';
 import { SearchLoader } from '../../assets';
 import useGET from '../../hooks/use-get.hook';
-import { allowOnlyIntegerNumber } from "../../utils/commonFunc";
+import { allowOnlyIntegerNumber } from '../../utils/commonFunc';
 import CommonTable from './CommonTable';
 
 const ShowSearchList = ({
@@ -43,9 +43,9 @@ const ShowSearchList = ({
 
   const actionIcons = [
     {
-      icon: <AiOutlineSelect color="#610EC8" fontWeight={'800'} size={16} />,
+      icon: <AiOutlineSelect color="#fff" fontWeight={'800'} size={16} />,
       handler: handleEdit,
-      bgColor: '#EDE1FC',
+      bgColor: 'var(--primary)',
       tooltip: 'Select'
     }
   ];
@@ -125,12 +125,6 @@ const SearchModal = ({
     setValue
   } = useForm({});
 
-  // useEffect(() => {
-  //   if (category) {
-  //     setValue('categoryId', category ? category : null);
-  //   }
-  // }, [category]);
-
   const {
     data: searchData,
     isLoading,
@@ -187,19 +181,24 @@ const SearchModal = ({
   return (
     <CommonModal show={show} size={size}>
       <CommonFormLayout
-        closebtn={onClose}
+        closeBtn={onClose}
         title={'Search Account'}
         reset={resetClose}>
         <div className="card-body">
           <div className="form-validation">
-            <Form onSubmit={handleSubmit(_handleSubmit)}>
+            <Form
+              onSubmit={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                handleSubmit(_handleSubmit)(e);
+              }}>
               <div className="row mx-auto ">
                 <div className="col-xl-12">
                   {/* Searching Criteria field */}
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
-                      htmlFor="fiscalyear">
+                      htmlFor="criteria">
                       Searching Criteria
                     </label>
                     <div className="col-lg-8">
@@ -243,7 +242,7 @@ const SearchModal = ({
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
-                      htmlFor="fiscalyear">
+                      htmlFor="accountType">
                       Account Type
                     </label>
                     <div className="col-lg-6">
@@ -263,13 +262,14 @@ const SearchModal = ({
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
-                      htmlFor="fiscalyear">
+                      htmlFor="accountNo">
                       Account No.
                     </label>
                     <div className="col-lg-6">
                       <Controller
                         name="accountNo"
                         control={control}
+                        defaultValue={''}
                         render={({ field }) => (
                           <input
                             type="number"
@@ -287,13 +287,14 @@ const SearchModal = ({
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
-                      htmlFor="fiscalyear">
+                      htmlFor="accountName">
                       Account Name
                     </label>
                     <div className="col-lg-6">
                       <Controller
                         name="accountName"
                         control={control}
+                        defaultValue={''}
                         render={({ field }) => (
                           <input
                             type="text"
@@ -329,9 +330,7 @@ const SearchModal = ({
 
                   {/* account status field */}
                   <div className="form-group mb-3 row">
-                    <label
-                      className="col-lg-4 col-form-label"
-                      htmlFor="fiscalyear">
+                    <label className="col-lg-4 col-form-label" htmlFor="status">
                       Account Status
                     </label>
                     <div className="col-lg-8">

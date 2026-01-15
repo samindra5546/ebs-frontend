@@ -1,0 +1,171 @@
+import * as yup from 'yup';
+
+export const multiVoucherValidation = yup.object({
+  // batchDate: yup
+  //   .date()
+  //   .transform((value) => (isNaN(value) ? undefined : value))
+  //   .required('Batch date is required'),
+
+  moduleWiseTransactions: yup
+    .array()
+    .of(
+      yup
+        .object({
+          genParticular: yup.string().trim().required('Narration is required'),
+
+          transDate: yup
+            .date()
+            .transform((value) => (isNaN(value) ? undefined : value))
+            .required('Document Date is required'),
+
+          voucherCategoryId: yup.mixed().required('Document Type is required'),
+
+          // totalDrAmount: yup
+          //   .number()
+          //   .typeError('Invalid total amount')
+          //   .required('Total amount required')
+          //   .min(0, 'Cannot be negative'),
+
+          // totalCrAmount: yup
+          //   .string()
+          //   .typeError('Invalid total amount')
+          //   .required('Total amount required')
+          //   .min(0, 'Cannot be negative'),
+
+          moduleWiseTransactionDetails: yup
+            .array()
+            .of(
+              yup
+                .object({
+                  crAmount: yup
+                    .number()
+                    .transform((value, originalValue) =>
+                      originalValue === '' || originalValue == null ? 0 : value
+                    )
+                    .min(0, 'Cannot be negative')
+                    .typeError('Invalid number')
+                    .default(0),
+
+                  drAmount: yup
+                    .number()
+                    .transform((value, originalValue) =>
+                      originalValue === '' || originalValue == null ? 0 : value
+                    )
+                    .min(0, 'Cannot be negative')
+                    .typeError('Invalid number')
+                    .default(0),
+
+                  chartofAccountId: yup
+                    .string()
+                    .nullable()
+                    .when('drAmount', {
+                      is: (val) => parseFloat(val) > 0,
+                      then: (schema) =>
+                        schema.required(
+                          'Chart of Account is required for debit entry'
+                        ),
+                      otherwise: (schema) => schema.nullable().notRequired()
+                    }),
+
+                  offset_chartofAccountId: yup
+                    .string()
+                    .nullable()
+                    .when('crAmount', {
+                      is: (val) => parseFloat(val) > 0,
+                      then: (schema) =>
+                        schema.required(
+                          'Chart of Account is required for credit entry'
+                        ),
+                      otherwise: (schema) => schema.nullable().notRequired()
+                    }),
+
+                  reconGLType: yup.number().nullable(),
+                  offset_reconGLType: yup.number().nullable(),
+                  reconAccountName: yup.string().nullable(),
+                  offset_reconAccountName: yup.string().nullable()
+                })
+                // Custom rule: at least one of Dr/Cr > 0
+                .test('dr-or-cr', 'Dr or Cr amount is required', (row) => {
+                  const dr = parseFloat(row?.drAmount) || 0;
+                  const cr = parseFloat(row?.crAmount) || 0;
+                  return dr > 0 || cr > 0;
+                })
+
+                // the reverse checks
+                .test(
+                  'chart-dr-link',
+                  'Dr Amount required for selected COA',
+                  (row) => {
+                    if (row?.chartofAccountId && !parseFloat(row?.drAmount))
+                      return false;
+                    return true;
+                  }
+                )
+                .test(
+                  'offset-cr-link',
+                  'Cr Amount required for selected COA',
+                  (row) => {
+                    if (
+                      row?.offset_chartofAccountId &&
+                      !parseFloat(row?.crAmount)
+                    )
+                      return false;
+                    return true;
+                  }
+                )
+
+                // Custom rule: if recon types exist, corresponding names required
+                .test('recon-field', 'S / C / B account is required', (row) => {
+                  const reconType = parseInt(row?.reconGLType) || null;
+                  if (reconType > 0 && !row?.reconAccountName?.trim())
+                    return false;
+                  return true;
+                })
+                .test(
+                  'offset-recon-field',
+                  'S / C / B account is required',
+                  (row) => {
+                    const offsetReconType =
+                      parseInt(row?.offset_reconGLType) || null;
+                    if (
+                      offsetReconType > 0 &&
+                      !row?.offset_reconAccountName?.trim()
+                    )
+                      return false;
+                    return true;
+                  }
+                )
+            )
+            // Voucher-level Dr/Cr total balance check
+            .test(
+              'balanced-entry',
+              'Total Debit and Credit amounts must be equal',
+              (rows = []) => {
+                const totalDr = rows.reduce(
+                  (sum, r) => sum + (parseFloat(r.drAmount) || 0),
+                  0
+                );
+                const totalCr = rows.reduce(
+                  (sum, r) => sum + (parseFloat(r.crAmount) || 0),
+                  0
+                );
+                return (
+                  parseFloat(totalDr.toFixed(2)) ===
+                  parseFloat(totalCr.toFixed(2))
+                );
+              }
+            )
+        })
+        .test(
+          'balanced-voucher',
+          'Total Debit and Credit amounts must be equal',
+          (voucher) => {
+            const dr = parseFloat(voucher?.totalDrAmount) || 0;
+            const cr = parseFloat(voucher?.totalCrAmount) || 0;
+            return parseFloat(dr.toFixed(2)) === parseFloat(cr.toFixed(2));
+          }
+        )
+    )
+    .required('At least one voucher is required')
+});
+

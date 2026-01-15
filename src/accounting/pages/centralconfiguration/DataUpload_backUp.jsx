@@ -578,10 +578,9 @@ export default function DataUpload() {
                 <div className="form-validation">
                   <form
                     encType="multipart/form-data"
-                    className="form-valide"
                     onSubmit={handleSubmit(onSubmit)}>
-                    <div className="row" style={{ height: '270px' }}>
-                      <div className="col-6">
+                    <div className="row">
+                      <div className="col-lg-6">
                         <div className="row flex-column align-items-end justify-content-between">
                           <div className="form-group mb-2 col-12">
                             <label
@@ -648,9 +647,9 @@ export default function DataUpload() {
                         </div>
                       </div>
 
-                      <div className="col-6 h-75">
+                      <div className="col-lg-6">
                         <CustomAttachment
-                          customStyle={{ maxHeight: '100%' }}
+                          // customStyle={{ maxHeight: '100%' }}
                           multiple={false}
                           fileType={{
                             'application/vnd.ms-excel': [

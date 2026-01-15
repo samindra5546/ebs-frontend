@@ -80,6 +80,7 @@ const CouponReport = () => {
       controller: DatePickerController,
       required: true,
       inputProps: {
+        preserveTime: true,
         max: new Date().setHours(23, 59, 59, 999)
       }
     },
@@ -120,7 +121,7 @@ const CouponReport = () => {
                     <thead className="thead-primary">
                       <tr>
                         <th></th>
-                        <th colSpan={3} className="text-center">
+                        <th colSpan={4} className="text-center">
                           Discount
                         </th>
                         <th colSpan={3} className="text-center">
@@ -136,6 +137,7 @@ const CouponReport = () => {
                         <th>Dynamic Code</th>
                         <th>Coupon Code</th>
                         <th>Special Coupon Code</th>
+                        <th>Perk Coupon Code</th>
                         <th className="text-end">Domestic</th>
                         <th className="text-end">International</th>
                         <th className="text-end">Total</th>
@@ -165,6 +167,7 @@ const CouponReport = () => {
                                   <td>{data?.discountCode}</td>
                                   <td>{data?.couponCode}</td>
                                   <td>{data?.specialCouponCode}</td>
+                                  <td>{data?.perkCouponCode}</td>
                                   <td className="text-end">
                                     {data?.totalBookingDomestic}
                                   </td>

@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import CustomLoading from '../../shared/components/CustomLoading';
 import PageTitle from '../../shared/components/Pagetitle';
 // import { downloadExcelCsvFileGet } from '../helpers/downloadExelCsvFile';
@@ -20,6 +20,8 @@ import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
 const CouponReport = () => {
   const [apiUrl, setApiUrl] = useState('');
+  const { page, size, setPagination } = useUrlPagination();
+  const [searchCriteria, setSearchCriteria] = useState(null);
 
   const { mutate: cpCreateMutate } = usePostFileMutation(
     '/couponReport/exportReport',
@@ -27,7 +29,7 @@ const CouponReport = () => {
   );
 
   //download exel/CSV file handler
-  const reportDownloadHandler = (downloadType, searchQuery) => {
+  const reportDownloadHandler = (searchQuery) => {
     cpCreateMutate(searchQuery);
   };
 
@@ -35,8 +37,12 @@ const CouponReport = () => {
     mutate: postCouponReport,
     isLoading: allDataLoading,
     data: allData
-  } = usePostMutation(`/couponReport`);
-  const { setPage } = useUrlPagination();
+  } = usePostMutation(`/couponReport?pageNumber=${page}&pageSize=${size}`, {
+    onSuccess: (res) => {
+      const { content, ...rest } = res.data;
+      setPagination(rest);
+    }
+  });
 
   const columnsData = [
     {
@@ -56,11 +62,14 @@ const CouponReport = () => {
       header: () => <span>Coupon Discount Amount</span>
     }
   ];
+
   const { columnData } = useTableColumn({ columnsData });
+  
   const defaultValues = {
     fromDate: moment().subtract(1, 'days').format('YYYY-MM-DDTHH:mm'),
     toDate: moment().format('YYYY-MM-DDTHH:mm')
   };
+
   const schema = yup.object({
     fromDate: yup
       .string()
@@ -82,6 +91,18 @@ const CouponReport = () => {
         }
       )
   });
+  const fetchSearchResults = () => {
+    if (searchCriteria) {
+      postCouponReport(searchCriteria);
+    }
+  };
+
+  useEffect(() => {
+    if (page && size && searchCriteria) {
+      fetchSearchResults();
+    }
+  }, [page, size]);
+
   const onFormSubmit = (data, e) => {
     const submitter = e?.nativeEvent?.submitter;
     let newData = {
@@ -89,18 +110,21 @@ const CouponReport = () => {
       fromDate: moment(data?.fromDate).format('YYYY-MM-DDTHH:mm'),
       toDate: moment(data?.toDate).format('YYYY-MM-DDTHH:mm')
     };
+
     if (submitter?.name === 'excel') {
-      reportDownloadHandler('excel', newData);
+      reportDownloadHandler(newData);
       return;
     }
 
-    if (submitter?.name === 'csv') {
-      reportDownloadHandler('csv', newData);
-      return;
-    }
+    // uncomment if you want to enable CSV download
+    // if (submitter?.name === 'csv') {
+    //   reportDownloadHandler(newData);
+    //   return;
+    // }
 
+    setSearchCriteria(newData);
     setApiUrl(data);
-    setPage(1);
+    setPagination({ pageNumber: 1, pageSize: size });
     postCouponReport(newData);
   };
 
@@ -112,6 +136,7 @@ const CouponReport = () => {
   const onFormReset = () => {
     reset(defaultValues);
     setApiUrl('');
+    setSearchCriteria(null);
   };
 
   return (
@@ -212,9 +237,10 @@ const CouponReport = () => {
               {allDataLoading && apiUrl && <CustomLoading fullscreen={false} />}
               {allData?.data && apiUrl && (
                 <CustomTable
+                  serverPagination
                   isLoading={allDataLoading}
                   columns={columnData}
-                  data={allData?.data?.content}
+                  data={allData.data?.content || []}
                   title="Coupon Report List"
                 />
               )}

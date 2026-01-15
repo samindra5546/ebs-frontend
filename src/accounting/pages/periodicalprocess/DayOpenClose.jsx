@@ -1,11 +1,7 @@
 import React, { Fragment, useState } from 'react';
 import { RiCheckboxCircleFill, RiCloseCircleFill } from 'react-icons/ri';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import {
-  formatDatewithMonth,
-  formatDatewithTime,
-  formatDateWithTime12H
-} from '../../../utilities/dateFormatter';
+
 import { API } from '../../api/endpoints';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
@@ -17,6 +13,10 @@ import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import {
+  formatDateWithMonth,
+  formatDateWithTime12H
+} from '../../utilities/acc_dateFormatter';
 
 const { PROCESS_TITLE_TXT, DAY_OC_TXT, DAY_OC_LIST_TXT, DAY_OC_CREATE_TXT } =
   BREADCRUMB_TEXT.process;
@@ -33,7 +33,7 @@ const headings = [
     key: 'transDate',
     render: (value) => {
       if (value) {
-        return formatDatewithMonth(value);
+        return formatDateWithMonth(value);
       }
     }
   },
@@ -74,7 +74,7 @@ const searchFields = [
     label: 'Branch',
     name: 'branchId',
     type: 'dropdown',
-    asyncOptionsUrl: API.Branchdropdownyear + '?isActive=true ',
+    asyncOptionsUrl: API.BranchByCompany + '?isActive=true ',
     dataLabel: 'name',
     dataValue: 'id',
     placeholder: 'Select Branch'

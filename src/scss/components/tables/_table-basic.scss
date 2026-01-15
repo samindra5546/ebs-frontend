@@ -631,8 +631,26 @@ table.dataTable.display tbody td {
     }
   }
 
+  th.sticky-col-right-prev,
+  td.sticky-col-right-prev {
+    position: sticky;
+    right: var(--sticky-offset, 150px);
+    z-index: 10;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: -1px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background-color: $border !important;
+    }
+  }
+
   td.sticky-col-left,
-  td.sticky-col-right {
+  td.sticky-col-right,
+  td.sticky-col-right-prev {
     background-color: #fff;
   }
 
@@ -782,6 +800,13 @@ table.dataTable.display tbody td {
   }
 }
 
+// some custom height width for table cell
+.sm-table-cell-h {
+  padding: 0 0.125rem;
+  height: 1.875rem !important;
+  max-height: 1.875rem !important;
+}
+
 .custom-tour-table-container.no-sticky {
   .table {
     thead tr th:last-child,
@@ -791,3 +816,35 @@ table.dataTable.display tbody td {
   }
 }
 
+.custom-divider {
+  height: 1px;
+  width: 100%;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  background-color: #cccccc !important; /* lighter gray */
+}
+
+.table-scroll-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch; /* smooth mobile scroll */
+}
+
+/* Prevent super-squeezing */
+.table-scroll-wrapper table td,
+.table-scroll-wrapper table th {
+  white-space: nowrap;
+}
+
+.blink-highlight {
+  animation: bipBlink 10s ease-in-out;
+}
+
+@keyframes bipBlink {
+  0%, 33%, 66% { background-color: yellow; }
+  16%, 50%, 83% { background-color: transparent; }
+  100% { background-color: transparent; }
+}

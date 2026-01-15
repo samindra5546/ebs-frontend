@@ -1,13 +1,8 @@
-import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import * as yup from 'yup';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../shared/components/card/CardHeader';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
-import { useDebounce } from '../../../shared/hooks/useDebounce';
-import useHookForm from '../../../shared/hooks/useHookForm';
 import { PACKAGE_BOOKING } from '../../constants/constants';
-import { SearchableSelect } from '../common/searchable-select.component';
 
 export const BookingFormHead = ({
   bookingId,
@@ -17,31 +12,6 @@ export const BookingFormHead = ({
   setSelectedBooking = () => {}
 }) => {
   const navigate = useNavigate();
-  const { control, setValue } = useHookForm({
-    schema: yup.object().shape({
-      inquiryId: yup.number().notRequired(),
-      bookingId: yup.number().notRequired()
-    }),
-    defaultValues: {
-      inquiryId: null,
-      bookingId: null
-    }
-  });
-
-  const [inquiryDropdown, setInquiryDropdown] = useState([]);
-  const [bookingDropdown, setBookingDropdown] = useState([]);
-
-  const [tourInquirySearchTerm, setTourInquirySearchTerm] = useState('');
-  const [tourBookingSearchTerm, setTourBookingSearchTerm] = useState('');
-
-  const debouncedTourInquirySearchTerm = useDebounce(
-    tourInquirySearchTerm,
-    500
-  );
-  const debouncedTourBookingSearchTerm = useDebounce(
-    tourBookingSearchTerm,
-    500
-  );
 
   // this is invoked by query parameter "inquiryId"
   // fetches booking data by inquiry id
@@ -53,17 +23,6 @@ export const BookingFormHead = ({
       refetchOnMount: true,
       onSuccess: (data) => {
         // setTourInquirySearchTerm(data?.inquiryNumber);
-
-        if (data?.inquiryNumber && data?.tourInquiryId) {
-          setInquiryDropdown([
-            {
-              label: data?.inquiryNumber,
-              value: data?.tourInquiryId
-            }
-          ]);
-          setValue('inquiryId', data?.tourInquiryId);
-        }
-
         setFetchedFormData(data);
         setSelectedPackage({
           id: data?.tourPackageId,
@@ -90,25 +49,6 @@ export const BookingFormHead = ({
         // setTourInquirySearchTerm(data?.inquiryNumber);
         // setTourBookingSearchTerm(data?.bookingNumber);
 
-        if (data?.bookingNumber && data?.id) {
-          setBookingDropdown([
-            {
-              label: data?.bookingNumber,
-              value: data?.id
-            }
-          ]);
-          setValue('bookingId', data?.id);
-        }
-        if (data?.inquiryNumber && data?.tourInquiryId) {
-          setInquiryDropdown([
-            {
-              label: data?.inquiryNumber,
-              value: data?.tourInquiryId
-            }
-          ]);
-          setValue('inquiryId', data?.tourInquiryId);
-        }
-
         setFetchedFormData(data);
         setSelectedPackage({
           id: data?.tourPackageId,
@@ -124,71 +64,6 @@ export const BookingFormHead = ({
         navigate(PACKAGE_BOOKING);
       },
       enabled: !!bookingId
-    }
-  );
-
-  // this uses debounced react-select server-side search
-  const { data: dataInquiryDropdown } = useGetQuery(
-    ['tour-inquiries', debouncedTourInquirySearchTerm],
-    `/tourInquiryResponses/inquiryNumber/list${
-      debouncedTourInquirySearchTerm
-        ? `?inquiryNumber=${debouncedTourInquirySearchTerm}`
-        : ''
-    }`,
-    {
-      onSuccess: (result) => {
-        setInquiryDropdown(
-          result?.map((tourInquiry) => ({
-            label: tourInquiry?.displayName || tourInquiry?.name,
-            value: tourInquiry?.id
-          }))
-        );
-      }
-      // select: (data) => {
-      //   const dropdownData = data?.map((tourInquiry) => ({
-      //     label: tourInquiry?.displayName || tourInquiry?.name,
-      //     value: tourInquiry?.id
-      //   }));
-
-      //   // // any inquiry associated with booking is not available in the dropdownData list
-      //   // // so we have to append it to the dropdown list in this case
-      //   // if (bookingData?.inquiryNumber && bookingData?.tourInquiryId) {
-      //   //   dropdownData.push({
-      //   //     label: bookingData?.inquiryNumber,
-      //   //     value: bookingData?.tourInquiryId
-      //   //   });
-      //   // }
-
-      //   return dropdownData;
-      // }
-    }
-  );
-
-  // this uses debounced react-select server-side search
-  const { data: dataBookingDropdown } = useGetQuery(
-    ['tour-bookings', debouncedTourBookingSearchTerm],
-    `/tourBookings/bookingNumber/list${
-      debouncedTourBookingSearchTerm
-        ? `?bookingNumber=${debouncedTourBookingSearchTerm}`
-        : ''
-    }`,
-    {
-      onSuccess: (result) => {
-        setBookingDropdown(
-          result?.map((tourBooking) => ({
-            label: tourBooking?.displayName || tourBooking?.name,
-            value: tourBooking?.id
-          }))
-        );
-      }
-      // select: (data) => {
-      //   const dropdownData = data?.map((tourBooking) => ({
-      //     label: tourBooking?.displayName || tourBooking?.name,
-      //     value: tourBooking?.id
-      //   }));
-
-      //   return dropdownData;
-      // }
     }
   );
 
@@ -214,54 +89,22 @@ export const BookingFormHead = ({
         <div className="card-body">
           <div className="form-validation">
             <div className="row">
-              <div className="col-xl-6">
-                <SearchableSelect
-                  fieldName="inquiryId"
-                  label="Inquiry ID"
-                  items={inquiryDropdown}
-                  onChange={(val) => {
-                    if (val?.value) {
-                      navigate(PACKAGE_BOOKING, {
-                        state: {
-                          inquiryId: val?.value
-                        }
-                      });
-                    } else {
-                      navigate(PACKAGE_BOOKING);
-                    }
-                  }}
-                  onInputChange={(val) => {
-                    if (val?.length > 0) {
-                      setTourInquirySearchTerm(val);
-                    }
-                  }}
-                  control={control}
-                />
-              </div>
-              <div className="col-xl-6">
-                <SearchableSelect
-                  fieldName="bookingId"
-                  label="Booking ID"
-                  items={bookingDropdown}
-                  onChange={(val) => {
-                    if (val?.value) {
-                      navigate(PACKAGE_BOOKING, {
-                        state: {
-                          bookingId: val?.value
-                        }
-                      });
-                    } else {
-                      navigate(PACKAGE_BOOKING);
-                    }
-                  }}
-                  onInputChange={(val) => {
-                    if (val?.length > 0) {
-                      setTourBookingSearchTerm(val);
-                    }
-                  }}
-                  control={control}
-                />
-              </div>
+              {inquiryData?.inquiryNumber || bookingData?.inquiryNumber ?
+                <div className="col-xl-6 row  align-content-center">
+                  <label className="col-lg-4 fs-5">
+                    Inquiry ID
+                  </label>
+                  <p className="col-lg-8 p-0 fw-semibold">{inquiryData?.inquiryNumber ?? bookingData?.inquiryNumber}</p>
+                </div>
+                : null}
+              {bookingData?.bookingNumber ?
+                <div className="col-xl-6 row  align-content-center">
+                  <label className="col-lg-4 fs-5">
+                    Booking ID
+                  </label>
+                  <p className="col-lg-8 p-0 fw-semibold">{bookingData?.bookingNumber}</p>
+                </div>
+                : null}
             </div>
           </div>
         </div>

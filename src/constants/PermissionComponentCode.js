@@ -16,6 +16,7 @@ export class AdminComponentCode extends CommonComponentCode {
   static B2CUSerTreeHistoryDetail = '0012';
   static GetApiKey = '0013';
   static UserResetAuthenticator = '0014';
+  static SendEmail = '0015';
 }
 export class FlightComponentCode extends CommonComponentCode {
   static SendEmail = '0005';
@@ -68,6 +69,8 @@ export class FlightComponentCode extends CommonComponentCode {
   static MarkAsRejected = '1027';
   static MarkAsApproved = '1028';
 
+  static RevalidateInvoicePaymentStatus = '1047';
+
   static ViewInvoice = '1029';
   static DeleteInvoice = '1030';
 
@@ -89,6 +92,9 @@ export class FlightComponentCode extends CommonComponentCode {
   static CouponEmailView = '1044';
   static CouponEmailAdd = '1045';
   static CouponEmailDelete = '1046';
+
+  static RepriceETicket = '1048';
+  static SupplierBookingCancel = '1049';
 }
 
 export class GroupFareComponentCode extends CommonComponentCode {
@@ -146,6 +152,10 @@ export class CrmComponentCode extends CommonComponentCode {
   static AddSupportResponse = '0015';
 
   static SupportHistory = '0016';
+}
+
+export class SecurityComponentCode extends CommonComponentCode {
+  static GetApiKey = '0013';
 }
 
 export class TourComponentCode extends CommonComponentCode {}

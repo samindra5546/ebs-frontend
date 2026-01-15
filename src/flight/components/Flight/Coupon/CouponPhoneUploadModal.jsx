@@ -1,6 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import FileSaver from 'file-saver';
-import React from 'react';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
@@ -125,8 +124,7 @@ const CouponPhoneUploadModal = ({ show, handleClose, refetch }) => {
                     downloadExcelCSVFile({
                       apiEndpoint: '/api/CouponPhone/DownloadFormat',
                       fileName: 'CouponPhoneFormat',
-                      requestType: 'GET',
-                      fileType: ''
+                      requestType: 'GET'
                     })
                   }
                   type="button">

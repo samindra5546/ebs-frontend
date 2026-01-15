@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useGetQuery } from '../../../../shared/api/Mutations';
 import { AppCardHeader } from '../../../../shared/components/card/CardHeader';
 import FormLabel from '../../../../shared/components/FormLabel';
@@ -28,7 +28,10 @@ export const VisaServiceCreationStepOne = ({
   const debouncedSearchTerm = useDebounce(inheritFromText, 500);
 
   const setFormFunction = (item, updateVisaCountryId = true) => {
-    setCountryId(item?.visaCountryId);
+    if (updateVisaCountryId && item?.visaCountryId) {
+      setCountryId(item?.visaCountryId);
+      setValue('visaCountryId', item.visaCountryId);
+    }
     setValue('visaServiceName', item.visaServiceName);
     setValue('validity', item.validity);
     setValue('maxStay', item.maxStay);
@@ -41,11 +44,6 @@ export const VisaServiceCreationStepOne = ({
     setValue('visaModeId', item.visaModeId);
     setValue('visaTypeId', item.visaTypeId);
     setValue('visaEntryTypeId', item.visaEntryTypeId);
-    {
-      updateVisaCountryId
-        ? setValue('visaCountryId', item.visaCountryId)
-        : setValue('visaCountryId', '');
-    }
     setValue('isActive', item.isActive);
     setValue('applicationGuideline', item.applicationGuideline);
     setValue('whoCanApply', item.whoCanApply);
@@ -53,7 +51,6 @@ export const VisaServiceCreationStepOne = ({
     setValue('additionalInformation', item.additionalInformation);
     setValue('policy', item.policy);
 
-    // Clear all form errors after setting values
     clearErrors([
       'applicationGuideline',
       'whoCanApply',
@@ -130,6 +127,7 @@ export const VisaServiceCreationStepOne = ({
 
   const handleContryChange = (e) => {
     setValue('visaCountryId', e);
+    setCountryId(e?.id || e); // ensure countryId is set to the selected value
     if (e) {
       clearErrors('visaCountryId');
     }
@@ -158,20 +156,13 @@ export const VisaServiceCreationStepOne = ({
   useEffect(() => {
     if (!countryList) return;
 
-    // state && !formData
-    if ((state && !formData?.visaCountryId) || !inheritFromChanged) {
-      setValue(
-        'visaCountryId',
-        countryList?.find((i) => i.id == countryId)
-      );
-    } else if ((state && formData) || (!state && formData)) {
-      // state && formData
-      setValue(
-        'visaCountryId',
-        countryList?.find((i) => i.id == formData?.visaCountryId)
-      );
+    // only set visaCountryId if not already set
+    if (!formData?.visaCountryId && countryId) {
+      const countryObj = countryList?.find((i) => i.id == countryId);
+      if (countryObj) setValue('visaCountryId', countryObj);
     }
-  }, [countryList, countryId, state, formData, inheritFromChanged]);
+    // don't reset visaCountryId if already present
+  }, [countryList, countryId, formData]);
 
   if (isVisaDataLoading && inheritedFromId)
     return (

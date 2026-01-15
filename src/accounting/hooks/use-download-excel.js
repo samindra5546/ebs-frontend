@@ -18,7 +18,7 @@ const useExcelDownload = () => {
         apiEndPoint,
         nonEmptySearchValues,
         {
-          timeout: 3000,
+          timeout: 0,
           responseType: 'blob' // Specify responseType as 'blob' to receive binary data
         }
       );

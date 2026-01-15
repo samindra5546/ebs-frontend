@@ -1,21 +1,23 @@
-import React, { Fragment, useEffect, useState } from 'react';
-import useUrlPagination from '../../../../shared/hooks/useUrlPagination';
+import { Fragment, useEffect, useState } from 'react';
+import { OverlayTrigger, Tooltip } from 'react-bootstrap';
+import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import { useGetQuery, usePostMutation } from '../../../../shared/api/Mutations';
+import { CustomTable } from '../../../../shared/components/table/CustomTable';
 import {
   TableCellLargeText,
   ViewAction,
   ViewBookingCycleAction
 } from '../../../../shared/components/table/CustomTableActions';
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { dateFormatterWithShortMonth } from '../../../../shared/utils/dateFormatter';
-import { formatAdultCount } from '../../../../utilities/formatAdultCount';
-import { formatChildCount } from '../../../../utilities/formatChildCount';
+import useTableColumn from '../../../../shared/hooks/useTableColumn';
+import useUrlPagination from '../../../../shared/hooks/useUrlPagination';
+import {
+  dateFormatterWithShortMonth,
+  formatDateTimeWithShortMonthYear
+} from '../../../../shared/utils/dateFormatter';
 import { formatAmount } from '../../../../shared/utils/numberFormat';
 import { formatDateOnly } from '../../../../utilities/dateFormatter';
-import useTableColumn from '../../../../shared/hooks/useTableColumn';
-import { CustomTable } from '../../../../shared/components/table/CustomTable';
-import { HotelBookingDetailsModal } from '../../Reservation/Extranet/HotelBookingDetailsModal';
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import { formatAdultCount } from '../../../../utilities/formatAdultCount';
+import { formatChildCount } from '../../../../utilities/formatChildCount';
 import {
   HOTEL_BOOKING_STATUS_CLASSES,
   HOTEL_PAYMENT_STATUS_CLASSES,
@@ -23,6 +25,7 @@ import {
   HOTEL_REFUND_STATUS_CLASSES
 } from '../../../constants/constants';
 import { HotelBookingCycleModal } from '../../booking-cycle/BookingCycleModal';
+import { HotelBookingDetailsModal } from '../../Reservation/Extranet/HotelBookingDetailsModal';
 
 const HotelRefundedList = () => {
   const [bookingData, setBookingData] = useState(null);
@@ -43,15 +46,9 @@ const HotelRefundedList = () => {
         enabled: !!selectedBookingId
       }
     );
-
-  const { data: bookingCycleData, isFetching: isBookingCycleDataFetching } =
-    useGetQuery(
-      ['bookingCycleData', selectedBookingIdForLog],
-      `/bookings/booking-cycle/${selectedBookingIdForLog}`,
-      {
-        enabled: !!selectedBookingIdForLog
-      }
-    );
+  const handleBookingIdForLog = (id) => {
+    setSelectedBookingIdForLog(id)
+  }
 
   const bookingListAction = (row) => {
     return (
@@ -60,10 +57,8 @@ const HotelRefundedList = () => {
           onCLick={() => setSelectedBookingId(row.original.id)}
           disabled={isBookingDetailsDataFetching}
         />
-
         <ViewBookingCycleAction
-          onCLick={() => setSelectedBookingIdForLog(row.original.id)}
-          disabled={isBookingCycleDataFetching}
+          onCLick={() => handleBookingIdForLog(row.original.id)}
         />
       </div>
     );
@@ -126,7 +121,7 @@ const HotelRefundedList = () => {
                 placement="top"
                 overlay={<Tooltip placement="top">Reservation Date</Tooltip>}>
                 <time className="lh-base" dateTime={bookingDate}>
-                  {dateFormatterWithShortMonth(bookingDate)}
+                  {formatDateTimeWithShortMonthYear(bookingDate)}
                 </time>
               </OverlayTrigger>
             )}
@@ -478,9 +473,6 @@ const HotelRefundedList = () => {
   /**
    * Closes the booking cycle modal.
    */
-  function handleCloseBookingCycleModal() {
-    setSelectedBookingIdForLog(null);
-  }
 
   return (
     <Fragment>
@@ -498,6 +490,7 @@ const HotelRefundedList = () => {
         columns={columnData}
         data={bookingData || []}
         title="Refunded List"
+        hasAuditInfo
       />
 
       {!!selectedBookingId && (
@@ -513,9 +506,8 @@ const HotelRefundedList = () => {
       {!!selectedBookingIdForLog && (
         <HotelBookingCycleModal
           showBookingCycleModal={!!selectedBookingIdForLog}
-          onCloseBookingCycleModal={handleCloseBookingCycleModal}
-          bookingCycleData={bookingCycleData}
-          isLoading={isBookingCycleDataFetching}
+          onCloseBookingCycleModal={() => handleBookingIdForLog(null)}
+          bookingId={selectedBookingIdForLog}
         />
       )}
     </Fragment>

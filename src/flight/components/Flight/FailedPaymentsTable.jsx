@@ -4,6 +4,7 @@ import PermissionWrapper from '../../../common/components/AuthorizationComponent
 import { FlightComponentCode } from '../../../constants/PermissionComponentCode';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
+import CommaSeparateValueRender from '../Common/TableComponents/CommaSeparateValueRender';
 import CustomTable from '../Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../Common/TableComponents/TablePagination';
 
@@ -34,11 +35,29 @@ const FailedPaymentsTable = ({
       field: 'platformType'
     },
     {
+      field: 'otherPlatformType'
+    },
+    {
       field: 'fareType',
       headerName: 'Special Fare Type'
     },
     {
       field: 'brandedFare'
+    },
+    {
+      field: 'comboReferenceCode',
+      headerName: 'Combo Fare',
+      renderCell: ({ value }) =>
+        value ? (
+          <div>
+            Yes
+            <span className="" style={{ fontSize: '10px' }}>
+              ({value})
+            </span>
+          </div>
+        ) : (
+          'No'
+        )
     },
     {
       field: 'supplierName'
@@ -61,40 +80,18 @@ const FailedPaymentsTable = ({
     },
     {
       field: 'route',
-      renderCell: ({ value }) => {
-        return value?.split(',')?.map((route, idx) => {
-          return (
-            <p key={idx + 1} className="m-0">
-              {route}
-            </p>
-          );
-        });
-      }
+      renderCell: ({ value }) => <CommaSeparateValueRender data={value} />
     },
     {
       field: 'flightDate',
-      renderCell: ({ value }) => {
-        return value?.split(',')?.map((date, idx) => {
-          return (
-            <p key={idx + 1} className="m-0">
-              {prettyDateTime(date, true)}
-            </p>
-          );
-        });
-      }
+      renderCell: ({ value }) => (
+        <CommaSeparateValueRender data={value} isDate />
+      )
     },
     {
       field: 'pax',
       headerName: 'Pax',
-      renderCell: ({ value }) => {
-        return value?.split(',')?.map((p, i) => {
-          return (
-            <p key={i + 1} className="m-0">
-              {p}
-            </p>
-          );
-        });
-      }
+      renderCell: ({ value }) => <CommaSeparateValueRender data={value} />
     },
     {
       field: 'primaryTravelerName'
@@ -126,6 +123,18 @@ const FailedPaymentsTable = ({
       headerName: 'EMI'
     },
     {
+      field: 'flightDelayProtection'
+    },
+    {
+      field: 'flightNotification'
+    },
+    {
+      field: 'weatherNotification'
+    },
+    {
+      field: 'esim'
+    },
+    {
       field: 'customerStatus',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
@@ -150,7 +159,7 @@ const FailedPaymentsTable = ({
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'actions',
+      field: 'action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {
@@ -185,3 +194,5 @@ const FailedPaymentsTable = ({
 };
 
 export default FailedPaymentsTable;
+
+

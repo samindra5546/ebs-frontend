@@ -1,6 +1,10 @@
 import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
 import { dateFormatter } from '../../../shared/utils/dateFormatter';
+import {
+  emailAddressPattern,
+  mobileNumberPattern
+} from '../../../utilities/validationUtils';
 import { configs } from '../../tour-configs/config';
 import {
   isNumber,
@@ -39,6 +43,8 @@ export const packageBookingFormDefaultValues = {
   discountType: 1,
   currentMarkupType: 2,
   discount: null,
+  convenienceFeeType: 1,
+  convenienceFee: null,
 
   travelerInformation: [
     {
@@ -160,11 +166,15 @@ export function getPackageBookingFormSchema() {
         .required('Booking date is required'),
       mobileNumber: yup
         .string()
-        .matches(/^[0-9\,\-\+\(\)\s]*$/gm, 'Invalid character used') //eslint-disable-line
+        .matches(mobileNumberPattern, 'Enter a valid mobile number') //eslint-disable-line
         .max(15, 'Maximum 15 characters')
         .required('Mobile number is required'),
       bookingEmail: yup
         .string()
+        .matches(
+          emailAddressPattern,
+          'Email must have at least 2 characters before @ sign and be a valid email address'
+        )
         .email('Email is not properly formatted')
         .required('Customer email is required'),
       bookingName: yup
@@ -313,7 +323,7 @@ export function getPackageBookingFormSchema() {
       //   })
       //   .notRequired(),
 
-      // PAX validation 
+      // PAX validation
       perAdultPrice: yup
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
@@ -335,41 +345,66 @@ export function getPackageBookingFormSchema() {
         }),
       perChildPrice: yup
         .number()
-        .transform((val, orig) => (orig == '' ? undefined : val))
+        .nullable()
+        .transform((val, orig) => {
+          if (orig === '' || orig === null || orig === undefined) {
+            return null;
+          }
+          return val;
+        })
         .typeError('Invalid Data')
-        .positive('Please input more than zero')
-        // .test(maxGlobalNumberOfDigitsTest)
-        // .test(maxTwoDecimalPointsTest)
+        .min(0, 'Price cannot be negative.')
         .test({
-          name: 'Max global digits test',
+          name: 'max-digits',
           message: 'Must be less than 10000000',
-          test: (value) =>
-            isNumber(value) ? maxGlobalNumberOfDigitsRegex.test(value) : true
+          test: (value) => {
+            if (value === null || value === undefined) return true;
+            return isNumber(value)
+              ? maxGlobalNumberOfDigitsRegex.test(value)
+              : true;
+          }
         })
         .test({
-          name: 'Max global digits test',
+          name: 'max-decimal-places',
           message: 'Must not exceed two fraction digits',
-          test: (value) =>
-            isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
+          test: (value) => {
+            if (value === null || value === undefined) return true;
+            return isNumber(value)
+              ? maxTwoDecimalPointsRegex.test(value)
+              : true;
+          }
         }),
+
       perInfantPrice: yup
         .number()
-        .transform((val, orig) => (orig == '' ? undefined : val))
+        .nullable()
+        .transform((val, orig) => {
+          if (orig === '' || orig === null || orig === undefined) {
+            return null;
+          }
+          return val;
+        })
         .typeError('Invalid Data')
-        .positive('Please input more than zero')
-        // .test(maxGlobalNumberOfDigitsTest)
-        // .test(maxTwoDecimalPointsTest)
+        .min(0, 'Price cannot be negative.')
         .test({
-          name: 'Max global digits test',
+          name: 'max-digits',
           message: 'Must be less than 10000000',
-          test: (value) =>
-            isNumber(value) ? maxGlobalNumberOfDigitsRegex.test(value) : true
+          test: (value) => {
+            if (value === null || value === undefined) return true;
+            return isNumber(value)
+              ? maxGlobalNumberOfDigitsRegex.test(value)
+              : true;
+          }
         })
         .test({
-          name: 'Max global digits test',
+          name: 'max-decimal-places',
           message: 'Must not exceed two fraction digits',
-          test: (value) =>
-            isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
+          test: (value) => {
+            if (value === null || value === undefined) return true;
+            return isNumber(value)
+              ? maxTwoDecimalPointsRegex.test(value)
+              : true;
+          }
         }),
 
       // travelers information
@@ -482,7 +517,38 @@ export function getPackageBookingFormSchema() {
         })
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
-        .notRequired()
+        .notRequired(),
+      convenienceFeeType: yup.number().notRequired(),
+      convenienceFee: yup
+        .number()
+        .min(0, 'Minimum 0')
+        .when(['convenienceFeeType'], {
+          is: (convenienceFeeType) => convenienceFeeType === 1,
+          then: (schema) =>
+            schema
+              .test({
+                name: 'Max global digits test',
+                message: 'Must be less than 100000',
+                test: (value) =>
+                  isNumber(value) ? maxFiveDigitsRegex.test(value) : true
+              })
+              .test({
+                name: 'Max global digits test',
+                message: 'Must not exceed two fraction digits',
+                test: (value) =>
+                  isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
+              }),
+          otherwise: (schema) =>
+            schema.max(100, 'Maximum 100').test({
+              name: 'Max global digits test',
+              message: 'Must not exceed two fraction digits',
+              test: (value) =>
+                isNumber(value) ? maxTwoDecimalPointsRegex.test(value) : true
+            })
+        })
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .typeError('Invalid Data')
+        .notRequired(),
     },
     [
       ['activityDuration', 'noOfNights'],
@@ -606,9 +672,12 @@ const getTotalPAXValue = (data) => {
   const perChildPrice = parseInt(data?.perChildPrice);
   const perInfantPrice = parseInt(data?.perInfantPrice);
 
-  const totalAmount = (adultCount * perAdultPrice) + (childCouunt * perChildPrice) + (infantCount * perInfantPrice);
+  const totalAmount =
+    adultCount * perAdultPrice +
+    childCouunt * perChildPrice +
+    infantCount * perInfantPrice;
   return totalAmount;
-}
+};
 
 export function setPackageBookingForm(
   data,
@@ -685,6 +754,10 @@ export function setPackageBookingForm(
   setValue('totalPaid', maxTwoDigitsAfterDecimal({ number: data?.totalPaid }));
 
   setValue('discountType', data?.isDiscountInPercentage ? 2 : 1);
+
+  setValue('convenienceFee', maxTwoDigitsAfterDecimal({ number: data?.convenienceFee }))
+  setValue('convenienceFeeType', data?.isConvenienceFeeInPercentage ? 2 : 1)
+
   if (data?.bookingNumber !== null) {
     setValue(
       'currentMarkupType',
@@ -702,9 +775,9 @@ export function setPackageBookingForm(
         : 1
     );
   }
-  setValue('perAdultPrice', data?.perAdultPrice)
-  setValue('perChildPrice', data?.perChildPrice)
-  setValue('perInfantPrice', data?.perInfantPrice)
+  setValue('perAdultPrice', data?.perAdultPrice);
+  setValue('perChildPrice', data?.perChildPrice);
+  setValue('perInfantPrice', data?.perInfantPrice);
 
-  setValue('totalPAXPrice', getTotalPAXValue(data))
+  setValue('totalPAXPrice', getTotalPAXValue(data));
 }

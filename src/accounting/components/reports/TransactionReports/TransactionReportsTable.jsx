@@ -1,6 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
 import General from '../../../pages/reports/Details/General';
-import { dateFormatterUTC } from '../../../../utilities/dateFormatter';
 import { FaEye } from 'react-icons/fa';
 
 import amountFormatter from '../../../utils/other-text';
@@ -8,6 +7,7 @@ import SortingCommonTable from '../../common/SortingCommonTable';
 import TooltipOverlay from '../../common/TooltipOverlay';
 
 import st from './TransactionReportsTable.module.css';
+import { dateFormatter } from '../../../utilities/acc_dateFormatter';
 
 const TransactionReportsTable = ({
   data,
@@ -18,7 +18,7 @@ const TransactionReportsTable = ({
   setPage
 }) => {
   const [transactionId, setTransactionId] = useState('');
-  const [status, setStatus] = useState('');
+  // const [status, setStatus] = useState('');
   const [show, setShow] = useState(false);
   const [tooltip, setTooltip] = useState({
     content: '',
@@ -103,19 +103,19 @@ const TransactionReportsTable = ({
       {
         header: 'Entry Date',
         accessorKey: 'entryDate',
-        cell: ({ getValue }) => <>{dateFormatterUTC(getValue())}</>,
+        cell: ({ getValue }) => <>{dateFormatter(getValue())}</>,
         enableSorting: true
       },
       {
         header: 'Posting Date',
         accessorKey: 'postedDate',
-        cell: ({ getValue }) => <>{dateFormatterUTC(getValue())}</>,
+        cell: ({ getValue }) => <>{dateFormatter(getValue())}</>,
         enableSorting: true
       },
       {
         header: 'Document Date',
         accessorKey: 'transDate',
-        cell: ({ getValue }) => <>{dateFormatterUTC(getValue())}</>,
+        cell: ({ getValue }) => <>{dateFormatter(getValue())}</>,
         enableSorting: true
       },
       // {
@@ -256,7 +256,7 @@ const TransactionReportsTable = ({
       icon: <FaEye color="white" size={16} />,
       handler: (item) => {
         setTransactionId(item?.id);
-        setStatus(item?.postingStatus ? 'pv' : 'uv');
+        // setStatus(item?.postingStatus ? 'pv' : 'uv');
         handleShow();
       },
       bgColor: 'btn-primary',

@@ -104,8 +104,8 @@ const VisaBookingUpdate = () => {
   } = useGetQuery(['booking-details', bookingId], `/visaBooking/${bookingId}`, {
     enabled: !!bookingId,
     onSuccess: (res) => {
+      setDefaultState(res);
       setInquiryNum(res?.inquiryNumber);
-
       handleReadOnlyData(res);
     }
   });
@@ -267,7 +267,6 @@ const VisaBookingUpdate = () => {
     setValue('visaFeePerPerson', data?.visaFeePerPerson);
     setValue('serviceChargePerPerson', data?.serviceChargePerPerson);
     setValue('visaEntryType', data?.visaEntryTypeName);
-    setDefaultState(bookingDetails);
     for (const key in rest) {
       if (Object.hasOwnProperty.call(rest, key)) {
         setValue(key, rest[key]);
@@ -291,18 +290,18 @@ const VisaBookingUpdate = () => {
 
     const supplier = parseFloat(totalSupplierCost) || 0;
 
-    const total = visaFee + serviceCharge + convenience + courier + other;
-    let netAmount = total;
-
+    // total selling price without convenience fee
+    const total = visaFee + serviceCharge + courier + other;
     setValue('totalSellingPriceWithoutDiscBooking', total);
-    if (discount) {
-      netAmount = total - discount;
-      setValue('netServiceAmountAfterDiscBooking', netAmount);
-      setValue('totalDue', netAmount - (defaultState?.totalPaid ?? 0));
-    } else {
-      setValue('netServiceAmountAfterDiscBooking', netAmount);
-      setValue('totalDue', netAmount - (defaultState?.totalPaid ?? 0));
-    }
+
+    // apply discount first
+    let netAmount = total - discount;
+
+    // add convenience fee after discount
+    netAmount = netAmount + convenience;
+
+    setValue('netServiceAmountAfterDiscBooking', netAmount);
+    setValue('totalDue', netAmount - (defaultState?.totalPaid ?? 0));
     setValue('grossMargin', netAmount - supplier);
     trigger('grossMargin');
   };
@@ -527,7 +526,7 @@ const VisaBookingUpdate = () => {
                         </div>
                         <div className="col-lg-6">
                           <CustomReadonlyValue
-                            label="Booking Type"
+                            label="Sales Channel"
                             value={readOnlyValues?.visaBookingType}
                           />
                         </div>
@@ -670,13 +669,6 @@ const VisaBookingUpdate = () => {
                           placeholder="__"
                           isRequired
                         />
-                        <CustomAmountInput
-                          control={control}
-                          name="convinienceFeeBooking"
-                          placeholder="__"
-                          label="Convenience Fee  :"
-                          conditions={{ step: 'any' }}
-                        />
                         {isDeliveryModeCourier && (
                           <CustomAmountInput
                             control={control}
@@ -709,6 +701,13 @@ const VisaBookingUpdate = () => {
                           name="discountInAmount"
                           placeholder="__"
                           label="Discount in Amount  :"
+                          conditions={{ step: 'any' }}
+                        />
+                        <CustomAmountInput
+                          control={control}
+                          name="convinienceFeeBooking"
+                          placeholder="__"
+                          label="Convenience Fee  :"
                           conditions={{ step: 'any' }}
                         />
                         <CustomAmountInput

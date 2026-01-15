@@ -11,6 +11,8 @@ import {
 } from 'react-bootstrap';
 import TrialBalanceReportPreview from './TrialBalanceReportPreview';
 import { useLocation } from 'react-router-dom';
+import { API } from '../../api/endpoints';
+import useGET from '../../hooks/use-get.hook';
 
 const { REPORT_TITLE_TXT, TRIAL_BALANCE_TXT } = BREADCRUMB_TEXT.report;
 
@@ -23,6 +25,165 @@ const TrialBalanceReport = () => {
   const locationState = useRef(location.state ?? {});
   const allFilters = locationState.current?.allFilters;
   const trialBalanceReportPageFilter = allFilters?.trialBalanceReportPageFilter;
+
+  const { data: profitCenterList } = useGET(
+    `${API.GetDropdownForProfitCenters}`
+  );
+  const { data: financialCenterList } = useGET(
+    `${API.GetDropdownForFinancialSetups}`
+  );
+  const { data: businessCenterList } = useGET(
+    `${API.GetDropdownForBusinessCenters}`
+  );
+  const { data: departmentList } = useGET(
+    `${API.GetDropdownForDepartmentSetup}`
+  );
+
+  const fields = [
+    {
+      id: 1,
+      type: 'radioGroup',
+      name: 'accType',
+      title: 'Account Type Details',
+      dataLabel: 'label',
+      dataValue: 'value',
+      options: [
+        {
+          value: 'p',
+          label: 'Parent GL'
+        },
+        {
+          value: 'c',
+          label: 'General Ledger'
+        },
+        {
+          value: '',
+          label: 'Both'
+        }
+      ]
+    },
+    // {
+    //   id: 2,
+    //   type: 'radioGroup',
+    //   name: 'dateFilter',
+    //   title: 'Date Filter',
+    //   dataLabel: 'label',
+    //   dataValue: 'value',
+    //   options: [
+    //     {
+    //       value: 'vd',
+    //       label: 'Clearing Date'
+    //     },
+    //     {
+    //       value: 'td',
+    //       label: 'Document Date'
+    //     }
+    //   ]
+    // },
+    {
+      id: 3,
+      type: 'radioGroup',
+      name: 'reportType',
+      title: 'Report Type',
+      dataLabel: 'label',
+      dataValue: 'value',
+      options: [
+        {
+          value: 'summary',
+          label: 'Trial Balance Summary'
+        },
+        {
+          value: 'details',
+          label: 'Trial Balance Details'
+        }
+      ]
+    },
+    {
+      id: 4,
+      name: 'Others',
+      title: 'Other Information',
+      options: [
+        {
+          type: 'checkbox',
+          name: 'isIgnoreZero',
+          text: 'Ignore Zero Balance'
+        },
+        {
+          type: 'checkbox',
+          name: 'isIgnoreClosingYear',
+          text: 'Ignore Year Closing'
+        },
+        {
+          label: 'SBU',
+          name: 'businessCenterId',
+          type: 'searchableDropdown',
+          options: businessCenterList?.data
+        },
+        {
+          label: ' Service Line',
+          name: 'profitCenterId',
+          type: 'searchableDropdown',
+          options: profitCenterList?.data
+        },
+        {
+          label: 'Department',
+          name: 'departmentSetupId',
+          type: 'searchableDropdown',
+          options: departmentList?.data
+        },
+        {
+          label: 'Financial Center',
+          name: 'financialCenterId',
+          type: 'searchableDropdown',
+          options: financialCenterList?.data
+        }
+      ]
+    },
+    // {
+    //   id: 5,
+    //   name: 'BranchSelection',
+    //   title: 'Branch Selection',
+    //   options: [
+    //     {
+    //       label: 'Branch Code',
+    //       name: 'branchId',
+    //       type: 'dropdown',
+    //       asyncOptionsUrl: API.BranchByCompany,
+    //       placeholder: 'All Branch',
+    //       dataLabel: 'code',
+    //       dataValue: 'id',
+    //       required: true
+    //     },
+    //     {
+    //       label: 'Branch Name',
+    //       name: 'branchName',
+    //       type: 'labelText',
+    //       disabled: true
+    //     }
+    //   ]
+    // },
+    {
+      id: 6,
+      name: 'DateRange',
+      title: 'Date Range',
+      options: [
+        {
+          label: 'From Date',
+          name: 'fromDate',
+          type: 'date',
+          placeholder: 'Select From Date',
+          required: true
+        },
+        {
+          label: 'To Date',
+          name: 'toDate',
+          type: 'date',
+          placeholder: 'Select To Date',
+          required: true
+        }
+      ]
+    }
+  ];
 
   useEffect(() => {
     if (trialBalanceReportPageFilter) {
@@ -95,131 +256,6 @@ const TrialBalanceReport = () => {
     </div>
   );
 };
-
-const fields = [
-  {
-    id: 1,
-    type: 'radioGroup',
-    name: 'accType',
-    title: 'Account Type Details',
-    dataLabel: 'label',
-    dataValue: 'value',
-    options: [
-      {
-        value: 'p',
-        label: 'Parent GL'
-      },
-      {
-        value: 'c',
-        label: 'General Ledger'
-      },
-      {
-        value: '',
-        label: 'Both'
-      }
-    ]
-  },
-
-  // {
-  //   id: 2,
-  //   type: 'radioGroup',
-  //   name: 'dateFilter',
-  //   title: 'Date Filter',
-  //   dataLabel: 'label',
-  //   dataValue: 'value',
-  //   options: [
-  //     {
-  //       value: 'vd',
-  //       label: 'Clearing Date'
-  //     },
-  //     {
-  //       value: 'td',
-  //       label: 'Document Date'
-  //     }
-  //   ]
-  // },
-
-  {
-    id: 3,
-    type: 'radioGroup',
-    name: 'reportType',
-    title: 'Report Type',
-    dataLabel: 'label',
-    dataValue: 'value',
-    options: [
-      {
-        value: 'summary',
-        label: 'Trial Balance Summary'
-      },
-      {
-        value: 'details',
-        label: 'Trial Balance Details'
-      }
-    ]
-  },
-
-  {
-    id: 4,
-    name: 'Others',
-    title: 'Others',
-    options: [
-      {
-        type: 'checkbox',
-        name: 'isIgnoreZero',
-        text: 'Ignore Zero Balance'
-      },
-      {
-        type: 'checkbox',
-        name: 'isIgnoreClosingYear',
-        text: 'Ignore Year Closing'
-      }
-    ]
-  },
-  // {
-  //   id: 5,
-  //   name: 'BranchSelection',
-  //   title: 'Branch Selection',
-  //   options: [
-  //     {
-  //       label: 'Branch Code',
-  //       name: 'branchId',
-  //       type: 'dropdown',
-  //       asyncOptionsUrl: API.Branchdropdownyear,
-  //       placeholder: 'All Branch',
-  //       dataLabel: 'code',
-  //       dataValue: 'id',
-  //       required: true
-  //     },
-  //     {
-  //       label: 'Branch Name',
-  //       name: 'branchName',
-  //       type: 'labelText',
-  //       disabled: true
-  //     }
-  //   ]
-  // },
-  {
-    id: 6,
-    name: 'DateRange',
-    title: 'Date Range',
-    options: [
-      {
-        label: 'From Date',
-        name: 'fromDate',
-        type: 'date',
-        placeholder: 'Select From Date',
-        required: true
-      },
-      {
-        label: 'To Date',
-        name: 'toDate',
-        type: 'date',
-        placeholder: 'Select To Date',
-        required: true
-      }
-    ]
-  }
-];
 
 export default TrialBalanceReport;
 

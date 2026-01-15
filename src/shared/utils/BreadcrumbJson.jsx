@@ -88,7 +88,11 @@ export const BREADCRUMB_TEXT = {
     },
     PACKAGE_BOOKING: {
       path: '/package-booking',
-      name: 'Package / Existing Package Booking'
+      name: 'Package / Create Booking'
+    },
+    BOOKED_BOOKING_UPDATE: {
+      path: '/booked-booking-update',
+      name: 'Package / Update Booking'
     },
     NEW_PACKAGE_BOOKING: {
       path: '/new-booking',
@@ -131,6 +135,10 @@ export const BREADCRUMB_TEXT = {
       path: '/visa-report',
       name: 'Reports / Visa Package'
     },
+    VISA_SALES_REPORT: {
+      path: '/visa-sales-report',
+      name: 'Reports / Visa Sales Report'
+    },
     VISA_INQUIRY_REQUEST_LIST: {
       path: '/visa-inquiry-list',
       name: 'Visa Service / Visa Inquiry List'
@@ -165,10 +173,6 @@ export const BREADCRUMB_TEXT = {
     TRAVELER_WISE_SERVICE_UPDATE: {
       path: '/traveller-status',
       name: 'Visa Service / Traveler Wise Status Update'
-    },
-    SERVICE_COUNTRY_SORT: {
-      path: '/visa-country-dnd',
-      name: 'Visa Service Configuration / Service Country Sort'
     }
   },
   hotelBreadcrumbs: {
@@ -225,6 +229,10 @@ export const BREADCRUMB_TEXT = {
     HOTEL_REFUND_REPORT: {
       path: '/hotel-refund-report',
       name: 'Refund / Refund Report'
+    },
+    SALES_REPORT: {
+      path: '/sales-report',
+      name: 'Sales / Sales Report'
     }
   }
 };

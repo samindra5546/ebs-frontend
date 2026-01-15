@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 
 const CouponBlackoutDateTableRows = ({
@@ -11,16 +11,8 @@ const CouponBlackoutDateTableRows = ({
   setValue
 }) => {
   useEffect(() => {
-    if (item.blackOutFrom && item.blackOutTo) {
-      setValue(
-        `couponDynamicConfigurationBlackOuts.${index}.blackOutFrom`,
-        item.blackOutFrom
-      );
-      setValue(
-        `couponDynamicConfigurationBlackOuts.${index}.blackOutTo`,
-        item.blackOutTo
-      );
-    }
+    setValue(`blackOutDates.${index}.blackOutFrom`, item.blackOutFrom);
+    setValue(`blackOutDates.${index}.blackOutTo`, item.blackOutTo);
   }, [item, index]);
 
   return (
@@ -31,12 +23,10 @@ const CouponBlackoutDateTableRows = ({
           control={control}
           defaultValue={''}
           min={new Date()}
-          name={`couponDynamicConfigurationBlackOuts.${index}.blackOutFrom`}
+          name={`blackOutDates.${index}.blackOutFrom`}
         />
-        {errors.couponDynamicConfigurationBlackOuts?.[index]?.message && (
-          <p className="text-danger">
-            {errors.couponDynamicConfigurationBlackOuts[index].message}
-          </p>
+        {errors.blackOutDates?.[index]?.message && (
+          <p className="text-danger">{errors.blackOutDates[index].message}</p>
         )}
       </td>
 
@@ -46,11 +36,11 @@ const CouponBlackoutDateTableRows = ({
           control={control}
           defaultValue={''}
           min={new Date()}
-          name={`couponDynamicConfigurationBlackOuts.${index}.blackOutTo`}
+          name={`blackOutDates.${index}.blackOutTo`}
         />
       </td>
 
-      <td className="text-center">
+      <td className="text-center align-top">
         <button
           type="button"
           className="btn btn-danger"

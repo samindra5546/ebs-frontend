@@ -1,6 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
@@ -10,6 +9,7 @@ import ReactSelectInputController from '../../../../common/components/FormCompon
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import TextInputController from '../../../../common/components/FormComponents/TextInputController';
 import { saveConfirmation } from '../../../../flight/helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../../../flight/helpers/validationMessageHandler';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import { validateDate } from '../../../../utilities/validationUtils';
 import useAdminPanelCreate from '../../../hooks/useAdminPanelCreate';
@@ -18,12 +18,16 @@ const PaymentReceivedDetails = ({
   serviceId = '',
   bookingOrRequestID = '',
   minPaymentDate = null,
+  setQuery,
   refetch = () => {}
 }) => {
   //.........getting payment Method Data.........//
-  const { data: { data: paymentMethodData = [] } = {} } = useQuery([
-    '/api/PaymentMethod/DropdownForPaymentMethods'
-  ]);
+  const { data: { data: paymentMethodData = [] } = {} } = useQuery(
+    ['/api/PaymentMethod/DropdownForPaymentMethods'],
+    {
+      onError: (error) => handleOnErrorValidationMessage(error)
+    }
+  );
 
   // schema
   const schema = yup.object().shape({
@@ -69,8 +73,15 @@ const PaymentReceivedDetails = ({
     onSuccess: () => {
       resetForm();
       refetch();
+      setQuery('');
     }
   });
+
+  const handleReset = () => {
+    resetForm();
+    const fileInput = document.getElementById('val-attachment');
+    if (fileInput) fileInput.value = '';
+  };
 
   const handleFormSubmit = async (data) => {
     const { isConfirmed = false } = await saveConfirmation();
@@ -167,7 +178,7 @@ const PaymentReceivedDetails = ({
 
           <SimpleFormActions
             isLoading={paymentReceivedDetailsLoading}
-            onFormReset={() => resetForm()}
+            onFormReset={() => handleReset()}
           />
         </form>
       </div>

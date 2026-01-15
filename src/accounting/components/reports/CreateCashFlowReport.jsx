@@ -24,9 +24,9 @@ import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 import CommonInputFields from '../common/CommonInputFields';
 import { ReportType } from '../../utils/constants';
-import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { getFormattedFileName } from '../../utils/commonFunc';
 import { FORM_TEXTS } from '../../utils/formText';
+import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
 
 const CreateCashFlowReport = () => {
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
@@ -120,10 +120,10 @@ const CreateCashFlowReport = () => {
 
   const getDateRange = () => {
     const currentYearDateRange = searchParam?.toDate
-      ? `${formatDatewithMonth(searchParam?.toDate)}`
+      ? `${formatDateWithMonth(searchParam?.toDate)}`
       : '';
     const previousYearDateRange = searchParam?.previousToDate
-      ? `${formatDatewithMonth(searchParam?.previousToDate)}`
+      ? `${formatDateWithMonth(searchParam?.previousToDate)}`
       : '';
     return {
       currentYearDateRange,

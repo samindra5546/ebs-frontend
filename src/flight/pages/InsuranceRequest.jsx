@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
@@ -8,12 +9,15 @@ import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import InsuranceRequestTable from '../components/Flight/InsuranceRequestTable';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import flightAPI from '../helpers/flightAPI';
+import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 
 const InsuranceRequest = () => {
   const { page, size, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
 
   const [searchQueryFilters, setSearchQueryFilter] = useState('');
+
+  const { control, handleSubmit, reset } = useForm();
 
   //.........getting Transaction Posting Status Data.........//
   const { data: { data: transactionPostingStatusData = [] } = {} } = useQuery([
@@ -92,7 +96,8 @@ const InsuranceRequest = () => {
     {
       onSuccess: ({ response = {} }) => {
         rollbackPageByRecords(response?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 
@@ -109,6 +114,9 @@ const InsuranceRequest = () => {
           <div className="card-header d-block">
             <h4 className="card-title">Insurance Request List</h4>
             <FilterFormBuilder
+              control={control}
+              handleSubmit={handleSubmit}
+              reset={reset}
               show
               setQueryFilters={setSearchQueryFilter}
               searchFields={searchFields}

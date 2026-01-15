@@ -6,13 +6,14 @@ import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 
 import { Fragment } from 'react';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-import { saveConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
 import CommonTooltip from '../common/CommonTooltip';
 import transactionPDFMaker from '../pdf/transactionPDFMaker';
 import InvoiceCommonDetails from './InvoiceCommonDetails';
 import PreviewInvoiceAttachments from './PreviewInvoiceAttachments';
+import { checkForConfirmation } from '../../utils/other-text';
+import LogTimeline from './LogTimeline';
 
 export default function ViewPostedUnPostedInvoiceDetails({
   closebtn = () => {},
@@ -24,7 +25,8 @@ export default function ViewPostedUnPostedInvoiceDetails({
   attachmentFiles,
   disabledNarration = true,
   showPostBtn = false,
-  setPostedEditModal = () => {}
+  setPostedEditModal = () => {},
+  showActivityLog = false
 }) {
   const {
     totalDrCrAmount,
@@ -51,7 +53,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
     closebtn();
   };
   const { mutate } = usePost(API.PostTransaction, onSuccess);
-  const { mutate: reviewMutate } = usePost(API.AddVoucherReview, onSuccess);
+  // const { mutate: reviewMutate } = usePost(API.AddVoucherReview, onSuccess);
   const { mutate: updatePostedVoucher } = usePost(
     API.UpdatePostedTransaction,
     onSuccess
@@ -71,25 +73,16 @@ export default function ViewPostedUnPostedInvoiceDetails({
 
   const _handlePostTransaction = async () => {
     if (!transNo) {
-      toast.error('Must be select one transaction');
+      toast.error('Must select a transaction');
       return;
     }
 
-    saveConfirmation()?.then((output) => {
-      if (output?.isConfirmed) {
-        mutate([{ transNo: transNo?.trim()?.toString() }]);
-      }
+    const confirmation = await checkForConfirmation({
+      msg: 'Do you really want to post this Voucher?',
+      isWarning: true
     });
-  };
 
-  const _handleSubmit = (data) => {
-    const payload = {
-      ...data,
-      prePostingTransactionId: prePostingTrnsactionId,
-      transactionNo: transNo?.trim()
-    };
-
-    reviewMutate(payload);
+    if (confirmation) mutate([{ transNo: transNo?.trim()?.toString() }]);
   };
 
   const onSubmit = (data) => {
@@ -182,6 +175,17 @@ export default function ViewPostedUnPostedInvoiceDetails({
             </form>
           )}
         </div>
+
+        {showActivityLog && (
+          <LogTimeline
+            direction="horizontal"
+            url={
+              transNo
+                ? `${API.GetTransactionLog}?PageNumber=1&PageSize=200&transNo=${transNo}`
+                : null
+            }
+          />
+        )}
       </div>
     </Fragment>
   );

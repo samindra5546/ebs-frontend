@@ -83,6 +83,7 @@ export const VisaCountryDndComponent = () => {
                     <Table className="primary-table-bordered table-bordered">
                       <thead className="thead-primary">
                         <tr>
+                          <th>SL</th>
                           <th
                             scope="col"
                             className="text-center"
@@ -103,11 +104,12 @@ export const VisaCountryDndComponent = () => {
                           <SortableContext
                             items={countries}
                             strategy={verticalListSortingStrategy}>
-                            {countries?.map((country) => (
+                            {countries?.map((country, index) => (
                               <SortableCountry
                                 key={country.countryOrder}
                                 country={country}
                                 refetch={refetch}
+                                serialNo={index + 1}
                               />
                             ))}
                           </SortableContext>

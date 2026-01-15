@@ -42,23 +42,24 @@ export const HotelRefundCancelModal = ({ showModal, onClose, id, refetch }) => {
 
   return (
     <CustomModal
-      title="Cancelled Refund"
+      title="Cancel Refund"
       showModal={showModal}
       onClose={onClose}>
       <form onSubmit={handleSubmit(onSubmit)}>
         <CustomInput
-          label="Remarks"
+          label="Cancellation Remarks"
           control={control}
           name="remarks"
           isMultiline
           isRequired
+          position="3/9"
         />
 
         <div className="row my-3">
-          <div className="col-lg-4">
+          <div className="col-lg-3">
             <span className="col-form-label fs-5 mb-0 pe-none">Attachment</span>
           </div>
-          <div className="col-lg-8">
+          <div className="col-lg-9">
             <CustomFileUploader.Single
               control={control}
               name="attachment"
@@ -75,7 +76,7 @@ export const HotelRefundCancelModal = ({ showModal, onClose, id, refetch }) => {
             <div className="form-group p-0">
               <div className="col-lg-12 p-0 text-end">
                 <button type="submit" className="btn btn-primary me-3">
-                  Save
+                  Confirm
                 </button>
                 <button
                   type="button"

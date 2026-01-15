@@ -1,19 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
 import { Modal } from 'react-bootstrap';
 import CustomLoading from '../../../../../../flight/components/SharedLayouts/CustomLoading';
+import { handleOnErrorValidationMessage } from '../../../../../../flight/helpers/validationMessageHandler';
 import InvoiceTicketHistory from './InvoiceTicketHistory';
 
 const B2CUserHistoryFlight = ({ show, handleClose, bookingId }) => {
-  const {
-    data: { data: ticketHistory = [] } = {},
-    isLoading: ticketHistoryLoading
-  } = useQuery(
-    [
-      `/api/CustomerReport/GetETicketBookingById?BookingId=${bookingId}`,
-      bookingId
-    ],
+  const { data: { data: data = [] } = {}, isLoading: dataLoading } = useQuery(
+    [`/api/AllTicket/GetInvoiceRegistryDetails/${bookingId}`, bookingId],
     {
-      enabled: !!bookingId
+      enabled: !!bookingId,
+      onError: (error) => {
+        handleOnErrorValidationMessage(error);
+      }
     }
   );
 
@@ -30,13 +28,13 @@ const B2CUserHistoryFlight = ({ show, handleClose, bookingId }) => {
       </Modal.Header>
 
       <Modal.Body className="py-3">
-        {ticketHistoryLoading ? (
+        {dataLoading ? (
           <CustomLoading fullscreen={false} />
         ) : (
           <InvoiceTicketHistory
             bookingId={bookingId}
-            ticketHistory={ticketHistory}
-            ticketHistoryLoading={ticketHistoryLoading}
+            invoiceTicketData={data}
+            ticketHistoryLoading={dataLoading}
           />
         )}
       </Modal.Body>

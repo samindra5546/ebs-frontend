@@ -118,90 +118,88 @@ const StepTwo = ({
             <AppCardHeader title="Questions and Answers" />
 
             <div className="card-body ">
-              {fields.map((field, index) => (
-                <Fragment key={field.id}>
-                  <div className="row border rounded border-2 mb-3">
-                    <div className="d-flex justify-content-between">
-                      <button
-                        type="button"
-                        style={{
-                          backgroundColor: 'var(--rgba-primary-1)',
-                          cursor: 'auto'
-                        }}
-                        className="btn  mt-2">
-                        {index + 1 >= 10 ? `# ${index + 1}` : `# 0${index + 1}`}
-                      </button>
-                    </div>
-
-                    <div className="row">
-                      <input
-                        className="form-control"
-                        placeholder="Write serialNumber"
-                        {...register(`faq.${index}.serialNumber`)}
-                        value={index + 1}
-                        type="hidden"
-                      />
-
-                      <div className="col-lg-11">
-                        <div className="col-lg-11 mt-3">
-                          <FormLabel title="Question" required />
-
-                          <CustomInput
-                            control={control}
-                            className="form-control"
-                            placeholder="Write Question Here"
-                            name={`faq.${index}.question`}
-                            hideLabel
-                          />
-                        </div>
-
-                        <div className="col-lg-11 mt-3">
-                          <FormLabel title="Answer" required />
-
-                          <CustomInput
-                            control={control}
-                            hideLabel
-                            isMultiline
-                            className="form-control"
-                            placeholder="Write Answer Here"
-                            name={`faq.${index}.answer`}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="col-lg-1 d-flex gap-2 mt-5">
+              {fields.map((field, index) => {
+                const isFirst = index === 0
+                const hasOnlyOneField = (fields?.length - 1) == 0
+                return (
+                  <Fragment key={field.id}>
+                    <div className={`row border rounded border-2 mb-3 pb-3 ${!isFirst ? "mt-4" : ""}`}>
+                      <div className="d-flex justify-content-between">
                         <button
                           type="button"
-                          className="btn btn-lg btn-success shadow px-2 py-0"
-                          onClick={() =>
-                            append({
-                              question: '',
-                              answer: '',
-                              serialNumber: fields.length + 1
-                            })
-                          }>
-                          <i className="bi bi-plus-circle-fill"></i>
+                          style={{
+                            backgroundColor: 'var(--rgba-primary-1)',
+                            cursor: 'auto',
+                            marginTop: "-18px"
+                          }}
+                          className="btn bg-primary text-white fw-bold shadow-lg position-relative">
+                          {index + 1 >= 10 ? `# ${index + 1}` : `# 0${index + 1}`}
                         </button>
-                        {index > 0 ? (
-                          <button
-                            type="button"
-                            className="btn btn-lg btn-danger shadow px-2 py-0"
-                            onClick={() => remove(index)}>
-                            <i className="bi bi-trash-fill"></i>
-                          </button>
-                        ) : (
-                          <button
-                            disabled
-                            type="button"
-                            className="btn btn-lg btn-danger shadow px-2 py-0">
-                            <i className="bi bi-trash-fill"></i>
-                          </button>
-                        )}
+                      </div>
+
+                      <div className="row g-2">
+                        <input
+                          className="form-control"
+                          placeholder="Write serialNumber"
+                          {...register(`faq.${index}.serialNumber`)}
+                          value={index + 1}
+                          type="hidden"
+                        />
+                        <div className="col-lg-12 row">
+                          <FormLabel title="Question" required />
+
+                          <div className='col-lg-11'>
+                            <CustomInput
+                              control={control}
+                              className="form-control "
+                              placeholder="Write Question Here"
+                              name={`faq.${index}.question`}
+                              hideLabel
+                            />
+                          </div>
+
+                        </div>
+                        <div className="col-lg-12 row">
+                          <FormLabel title="Answer" required />
+
+                          <div className='col-lg-11'>
+                            <CustomInput
+                              control={control}
+                              hideLabel
+                              isMultiline
+                              className="form-control"
+                              placeholder="Write Answer Here"
+                              name={`faq.${index}.answer`}
+                            />
+                          </div>
+                          <div className="col-lg-1 d-flex align-items-end gap-2 px-0">
+                            <button
+                              type="button"
+                              className="btn btn-lg btn-success shadow px-2 py-0"
+                              onClick={() =>
+                                append({
+                                  question: '',
+                                  answer: '',
+                                  serialNumber: fields.length + 1
+                                })
+                              }>
+                              <i className="bi bi-plus-circle-fill"></i>
+                            </button>
+                            {!hasOnlyOneField ? (
+                              <button
+                                type="button"
+                                className="btn btn-lg btn-danger shadow px-2 py-0"
+                                onClick={() => remove(index)}>
+                                <i className="bi bi-trash-fill"></i>
+                              </button>
+                            ) : null}
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </Fragment>
-              ))}
+                  </Fragment>
+                )
+              })}
             </div>
           </div>
 

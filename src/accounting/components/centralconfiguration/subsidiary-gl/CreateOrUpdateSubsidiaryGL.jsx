@@ -28,7 +28,7 @@ import { allowOnlyIntegerNumber } from '../../../utils/commonFunc';
 import { FORM_TEXTS } from '../../../utils/formText';
 import SubParentGlValidationSchema from '../validation/sub-parent-gl-validation-schema';
 
-const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
+const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
   const [showModal, setShowModal] = useState(false);
   const [showReconFor, setShowReconFor] = useState(false);
   const [fetchedId, setFetchedId] = useState('');
@@ -102,7 +102,8 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
       reconGLFor: '',
       statementType: null,
       cfsparentId: null,
-      accountCategoryId: null
+      accountCategoryId: null,
+      ...(isPrivate ? { isPrivateGL: true } : {})
     }
   });
 
@@ -177,6 +178,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
     // editItem?.id ? parentGlUpdatedData(data) :
     const formData = {
       ...data,
+      reconGLFor: parseInt(data?.reconGLFor) ?? 0,
       statementType: parseInt(data?.statementType) ?? 0
     };
     // console.log(formData);
@@ -314,7 +316,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
       label: 'Currency',
       name: 'accCurrCode',
       type: 'dropdown',
-      asyncOptionsUrl: API.currencydropdownyear,
+      asyncOptionsUrl: API.DropdownForCurrency ,
       dataLabel: 'code',
       dataValue: 'code',
       placeholder: 'Currency',
@@ -349,7 +351,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
       // required: true,
       // asyncOptionsUrl: API.RECON_GL_FOR_DD,
       dataLabel: 'name',
-      dataValue: 'code',
+      dataValue: 'id',
       options: ReconGLForDD?.data
       // options: [
       //   { name: 'Vendor', value: 'Vendor' },
@@ -427,7 +429,17 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
       // disabled: true,
       placeholder: 'Enter Description'
       // required: false
-    }
+    },
+    ...(isPrivate
+      ? [
+          {
+            label: 'Is Private GL',
+            name: 'isPrivateGL',
+            type: 'booleanRadio',
+            disabled: true
+          }
+        ]
+      : [])
   ];
 
   return (

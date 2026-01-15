@@ -26,7 +26,9 @@ function CActionButton({ action, index, item, hasScrollAnimation = true }) {
             backgroundColor: action?.bgColor
           }} // Set the background color
           disabled={action?.disableHandler && action?.disableHandler(item)}>
-          {action?.icon}
+          {typeof action?.icon === 'function'
+            ? action.icon(item)
+            : action?.icon}
         </button>
       </CommonTooltip>
     </PermissionWrapper>
@@ -34,10 +36,11 @@ function CActionButton({ action, index, item, hasScrollAnimation = true }) {
 }
 
 const CommonTable = ({
+  highlightedRow = null,
   headings,
   data,
   isLoading,
-  actionIcons,
+  actionIcons = [],
   size,
   setSize,
   page,
@@ -141,7 +144,7 @@ const CommonTable = ({
                 {heading?.label}
               </th>
             ))}
-            {actionIcons && (
+            {actionIcons.length && (
               <th
                 scope="col"
                 className="text-center sticky-col-right"
@@ -164,7 +167,11 @@ const CommonTable = ({
             ) : (
               <>
                 {filteredData?.map((item, index) => (
-                  <tr key={index}>
+                  <tr
+                    key={index}
+                    className={
+                      item.id === highlightedRow ? 'blink-highlight' : ''
+                    }>
                     <td>{(page - 1) * size + index + 1}</td>
                     {headings?.map((heading, colIndex) => (
                       <td
@@ -181,7 +188,7 @@ const CommonTable = ({
                           : item[heading.key]}
                       </td>
                     ))}
-                    {actionIcons && (
+                    {actionIcons.length && (
                       <td
                         className="sticky-col-right"
                         style={{

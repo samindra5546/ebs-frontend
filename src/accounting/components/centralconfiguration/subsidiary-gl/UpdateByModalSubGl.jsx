@@ -13,7 +13,7 @@ import CommonInputFields from '../../common/CommonInputFields';
 import SearchModal from '../../common/SearchModal';
 import { SubParentGlValidationSchemaForUpdate } from '../validation/sub-parent-gl-validation-schema';
 
-function UpdateByModalSubGl({ editData, onClose, refetch }) {
+function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate=false }) {
   const [showModal, setShowModal] = useState(false);
   const [showReconFor, setShowReconFor] = useState(false);
 
@@ -48,7 +48,8 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       openingBalanceDate: editData?.openingBalanceDate ?? '',
       reconGLFor: editData?.reconGLFor || '',
       cfsparentId: editData?.cfsparentId || null,
-      accountCategoryId: editData?.accountCategoryId || null
+      accountCategoryId: editData?.accountCategoryId || null,
+      ...(isPrivate ? { isPrivateGL: true } : {})
     }
   });
 
@@ -72,7 +73,6 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
 
   const { data: ReconGLForDD } = useGET(API.RECON_GL_FOR_DD);
 
-  // Close Modal ...
   const handleCloseModal = () => {
     setShowModal(false);
   };
@@ -89,6 +89,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
   const _handleSubmit = (data) => {
     const formData = {
       ...data,
+      reconGLFor: parseInt(data?.reconGLFor) ?? 0,
       statementType: parseInt(data?.statementType) ?? 0
     };
     mutate(formData);
@@ -167,7 +168,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       label: 'Currency',
       name: 'accCurrCode',
       type: 'dropdown',
-      asyncOptionsUrl: API.currencydropdownyear,
+      asyncOptionsUrl: API.DropdownForCurrency ,
       dataLabel: 'code',
       dataValue: 'code',
       placeholder: 'Currency',
@@ -198,7 +199,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       type: 'dropdown',
       placeholder: 'Recon For',
       dataLabel: 'name',
-      dataValue: 'code',
+      dataValue: 'id',
       options: ReconGLForDD?.data
     },
     {
@@ -231,11 +232,21 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       name: 'description',
       type: 'textarea',
       placeholder: 'Enter Description'
-    }
+    },
+    ...(isPrivate
+      ? [
+          {
+            label: 'Is Private GL',
+            name: 'isPrivateGL',
+            type: 'booleanRadio',
+            disabled: true
+          }
+        ]
+      : [])
   ];
 
   return (
-    <CommonFormLayout closebtn={onClose} title={'Update General Ledger'}>
+    <CommonFormLayout closeBtn={onClose} title={'Update General Ledger'}>
       <div className="card-body">
         <div className="form-validation">
           <form onSubmit={handleSubmit(_handleSubmit)}>
@@ -306,20 +317,16 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
               ))}
             </Row>
 
-            <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-              <button
-                type="reset"
-                className="btn btn-danger mt-2"
+            <div className="d-flex justify-content-center pt-5 gap-3">
+              <Button
+                type="button"
+                variant="danger"
                 onClick={() => reset()}
                 disabled={!isDirty}>
                 {FORM_TEXTS.CLEAR}
-              </button>
+              </Button>
 
-              <Button
-                type="submit"
-                variant="primary"
-                className="mt-2"
-                disabled={!isDirty}>
+              <Button type="submit" variant="primary" disabled={!isDirty}>
                 {FORM_TEXTS.UPDATE}
               </Button>
             </div>

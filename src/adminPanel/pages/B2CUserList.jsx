@@ -1,5 +1,7 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
@@ -36,6 +38,9 @@ export default function B2CUserList() {
   const { page, size } = useUrlPagination();
   const isUser = !!userId;
 
+  const { control, handleSubmit, reset } = useForm({
+    resolver: yupResolver(schema)
+  });
   // table column
   const tableColumns = [
     {
@@ -85,10 +90,10 @@ export default function B2CUserList() {
     {
       field: 'passportImageUrl',
       headerName: <>Passport Image</>,
-      renderCell: ({ value, row }) => {
-        return !!value && !!row?.passportImageFileName ? (
+      renderCell: ({ value }) => {
+        return value ? (
           <a
-            href={`${value}/${row?.passportImageFileName}`}
+            href={value}
             target="_blank"
             className="d-flex gap-2 align-items-center"
             rel="noreferrer">
@@ -102,7 +107,6 @@ export default function B2CUserList() {
 
     {
       field: 'actions',
-      headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {
@@ -241,7 +245,8 @@ export default function B2CUserList() {
   // #endregion
 
   //download excel/CSV file handler
-  const { isDownloadingReport, reportDownloaderFn } = useAdminPanelReportDownloader();
+  const { isDownloadingReport, reportDownloaderFn } =
+    useAdminPanelReportDownloader();
 
   const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
@@ -348,6 +353,9 @@ export default function B2CUserList() {
           </div>
 
           <FilterFormBuilder
+            control={control}
+            handleSubmit={handleSubmit}
+            reset={reset}
             show
             searchFields={searchFields}
             setQueryFilters={setQueryFilters}

@@ -1,6 +1,13 @@
 import * as yup from 'yup';
 import { maxTwoDecimalPlaces } from '../../../shared/utils/helperUtils';
 import { configs } from '../../../tour/tour-configs/config';
+import { mbToBytes } from '../../../shared/components/custom-uploader/common/utils';
+import {
+  emailAddressPattern,
+  mobileNumberPattern
+} from '../../../utilities/validationUtils';
+
+const MAX_DOCUMENT_SIZE_IN_MB = 2;
 
 const requiredNumberField = (fieldName) =>
   yup
@@ -48,12 +55,16 @@ export const visaBookingSchema = yup.object({
   phoneNumber: yup
     .string()
     .required('Phone number is required')
-    .matches(
-      /^\+?\d+$/,
-      'Phone number must contain only digits with an optional "+" at the beginning'
-    )
+    .matches(mobileNumberPattern, 'Enter a valid mobile number')
     .max(15, 'Phone number must be at most 15 characters'),
-  email: yup.string().trim().required('Email is required'),
+  email: yup
+    .string()
+    .trim()
+    .required('Email is required')
+    .matches(
+      emailAddressPattern,
+      'Email must have at least 2 characters before @ sign and be a valid email address'
+    ),
   passportDeliveryMode: requiredNumberField('Passport delivery mode'),
   courierAddress: yup.string().when('passportDeliveryMode', {
     is: (val) => val == 2,
@@ -186,5 +197,41 @@ export const visaBookingSchema = yup.object({
     .transform((val, orig) => (orig == '' ? 0 : val))
     .min(0, 'Gross margin should be minimum 0')
     .optional()
+});
+
+export const SupplierPurchaseValidation = yup.object().shape({
+  invoiceType: yup.string().required('Invoice type is required'),
+  purchaseAmount: yup
+    .number()
+    .typeError('Purchase amount must be a valid number')
+    .transform((value, originalValue) =>
+      originalValue === '' ? undefined : value
+    )
+    .required('Purchase amount is required'),
+  purchaseDocument: yup
+    .mixed()
+    .required('Invoice file is required')
+    .test(
+      'fileType',
+      'Only PDF and image files (PNG, JPG, JPEG) are allowed',
+      (value) => {
+        if (!value) return false;
+        const acceptedTypes = [
+          'application/pdf',
+          'image/png',
+          'image/jpeg',
+          'image/jpg'
+        ];
+        return acceptedTypes.includes(value.type);
+      }
+    )
+    .test(
+      'fileSize',
+      `File size limit is ${MAX_DOCUMENT_SIZE_IN_MB}MB.`,
+      (value) => {
+        if (!value) return false;
+        return value.size <= mbToBytes(MAX_DOCUMENT_SIZE_IN_MB);
+      }
+    )
 });
 

@@ -59,7 +59,7 @@ export const CreateOrUpdatePolicy = ({
   });
 
   const { data } = useGET(
-    API.Branchdropdownyear + '?isActive=true&includeHeadOffice=true'
+    API.BranchByCompany + '?isActive=true&includeHeadOffice=true'
   );
 
   let option = data?.data?.map((item) => ({
@@ -76,7 +76,7 @@ export const CreateOrUpdatePolicy = ({
   };
 
   //update Policy
-  const updatePolicy = API.getupdatePolicy;
+  const updatePolicy = API.UpdatePolicy;
   const { mutate: PolicydUpdate } = usePut(updatePolicy, onSuccess);
 
   const curencydefaultname = policydata?.data[0]?.name;

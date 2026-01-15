@@ -3,7 +3,6 @@ import React, { Fragment, useState } from 'react';
 // Inner Import
 import CommonTable from '../../components/common/CommonTable';
 
-// Icons Import
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
@@ -30,7 +29,7 @@ const searchFields = [
     label: 'Fiscal Year Name',
     name: 'FinancialYearId',
     type: 'dropdown',
-    asyncOptionsUrl: API.fiscaldropdownyear,
+    asyncOptionsUrl: API.FiscalYearDropdown,
     dataLabel: 'name',
     dataValue: 'id',
     placeholder: 'Enter Financial Year Name'
@@ -65,7 +64,7 @@ const Weekend = () => {
   };
 
   const { data, isLoading, isError, error, refetch } = useGET(
-    API.fiscaldropdownyear + '?isActive=true',
+    API.FiscalYearDropdown + '?isActive=true',
     null,
     addBtn
   );

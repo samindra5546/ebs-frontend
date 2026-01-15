@@ -22,5 +22,13 @@ const accountingAxiosInstance = axios.create({
 // inject Token Interceptors
 tokenInterceptorInjection(accountingAxiosInstance);
 
+// accounting-only header
+accountingAxiosInstance.interceptors.request.use((config) => {
+  const branch = JSON.parse(localStorage.getItem('activeBranch'));
+  if (branch?.branchId)
+    config.headers['X-Branch-Id'] = branch?.branchId ?? null;
+  return config;
+});
+
 export default accountingAxiosInstance;
 

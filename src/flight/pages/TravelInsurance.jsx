@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
@@ -42,9 +42,14 @@ const TravelInsurance = () => {
     data: travelInsuranceData = {},
     isLoading: travelInsuranceLoading,
     refetch
-  } = useQuery([
-    `/api/TravelInsurance/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
-  ]);
+  } = useQuery(
+    [
+      `/api/TravelInsurance/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
+    ],
+    {
+      onError: (error) => handleOnErrorValidationMessage(error)
+    }
+  );
 
   //getting suppliers
   const { data: { data: allSuppliers = [] } = {} } = useQuery([
@@ -117,8 +122,8 @@ const TravelInsurance = () => {
         .required('Common Supplier is required'),
       flightTypeId: yup
         .number()
-        .typeError('Fligth Type is required')
-        .required('Fligth Type is required'),
+        .typeError('Flight Type is required')
+        .required('Flight Type is required'),
       purchasePrice: yup.string().trim().required('Purchase Price is required'),
       sellingPrice: yup.string().trim().required('Selling Price is required'),
       insuranceType: validateNumber().required('Insurance Type is required'),
@@ -165,8 +170,8 @@ const TravelInsurance = () => {
         .required('Common Supplier is required'),
       flightTypeId: yup
         .number()
-        .typeError('Fligth Type is required')
-        .required('Fligth Type is required'),
+        .typeError('Flight Type is required')
+        .required('Flight Type is required'),
       purchasePrice: yup.string().trim().required('Purchase Price is required'),
       sellingPrice: yup.string().trim().required('Selling Price is required'),
       insuranceType: validateNumber().required('Insurance Type is required'),

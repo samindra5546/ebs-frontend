@@ -172,12 +172,15 @@ function FiscalYearClosing() {
           });
 
           if (noTransactionConfirmation) {
-            const resp = await handleConfirmYearClose();
-            Swal.fire({
-              title: 'Successful!',
-              text: `Financial Year : ${resp?.data?.data?.name} closed successfully.`,
-              icon: 'success'
-            });
+               const resp = await handleConfirmYearClose();
+            // Swal.fire({
+            //   title: 'Successful!',
+            //   text: `Financial Year : ${resp?.data?.data?.name} closed successfully.`,
+            //   icon: 'success'
+            // });
+            // await handleConfirmYearClose();
+          } else {
+            resetFiscalYearState();
           }
         }
       } catch (error) {
@@ -217,7 +220,16 @@ function FiscalYearClosing() {
           icon: 'error'
         });
       }
+    } else {
+      resetFiscalYearState();
     }
+  };
+
+  const resetFiscalYearState = () => {
+    setIsOpenVoucher(false);
+    setYearClosingMessage('');
+    setTransactionID(0);
+    setDisableFiscalYearBtn(!fiscalYearData?.data || fiscalYearData?.data?.isProcessCompleted);
   };
 
   const handleCancelCalculation = async () => {
@@ -267,7 +279,7 @@ function FiscalYearClosing() {
   ]);
 
   useEffect(() => {
-    setDisableFiscalYearBtn(fiscalYearData?.data?.isProcessCompleted);
+    setDisableFiscalYearBtn(!fiscalYearData?.data || fiscalYearData?.data?.isProcessCompleted);
     setFiscalYearId(fiscalYearData?.data?.id);
     setFiscalYearInfo({
       id: fiscalYearData?.data?.id,

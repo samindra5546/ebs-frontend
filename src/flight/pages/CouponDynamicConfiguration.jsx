@@ -1,11 +1,12 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import ReactSelectInput from '../../common/components/CustomInputComponents/ReactSelectInput';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
@@ -17,6 +18,8 @@ import TableSearchBar from '../components/Common/TableComponents/TableSearchBar'
 import CouponBlackoutDateTable from '../components/Flight/Coupon/CouponBlackoutDateTable';
 import CouponDynamicConfigurationTable from '../components/Flight/Coupon/CouponDynamicConfigurationTable';
 import PageTitle from '../components/SharedLayouts/PageTitle';
+import { notifyError } from '../components/SharedLayouts/Toaster';
+import { min1Max16TwoDigitAfterDecimalPointRegExp } from '../helpers/utilities';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
@@ -25,12 +28,30 @@ const CouponDynamicConfiguration = () => {
   // coupon id setup
   const [dynamicConfigId, setDynamicConfigId] = useState(null);
   const [isDomestic, setIsDomestic] = useState(null);
+  const [couponId, setCouponId] = useState(null);
 
   // page and size for pagination
   const { id } = useParams();
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
   const inputFormRef = useRef(null);
+
+  //.........getting single coupon data.........//
+  const { data: { data: singleCoupon = {} } = {} } = useQuery(
+    [`/api/Coupon/Get/${id}`],
+    {
+      enabled: !!id,
+      cacheTime: 0,
+      onSuccess: ({ data }) =>
+        setIsDomestic(
+          data?.flightType === 1 ? true : data?.flightType === 2 ? false : null
+        ),
+      onError: handleOnErrorValidationMessage
+    }
+  );
+
+  const handleAirportCodeFlightTypeParams = () =>
+    isDomestic !== null ? `IsDomestic=${isDomestic}` : '';
 
   //getting all coupons data
   const {
@@ -42,10 +63,11 @@ const CouponDynamicConfiguration = () => {
       `/api/Coupon/CouponDynamicConfigurationGetAll?Code=${searchParam}&PageNumber=${page}&PageSize=${size}&CouponId=${id}`
     ],
     {
-      enabled: !!id,
+      enabled: !!id && !!singleCoupon?.id,
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 
@@ -65,22 +87,6 @@ const CouponDynamicConfiguration = () => {
     }
   );
 
-  //.........getting single coupon data.........//
-  useQuery([`/api/Coupon/Get/${id}`], {
-    enabled: !!id,
-    cacheTime: 0,
-    onSuccess: ({ data }) => {
-      if (data?.flightType === 1) {
-        setIsDomestic(true);
-      } else {
-        setIsDomestic(false);
-      }
-    },
-    onError: (response) => {
-      handleOnErrorValidationMessage(response);
-    }
-  });
-
   const { data: { data: suppliers = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForSuppliersWithCode'
   ]);
@@ -98,11 +104,15 @@ const CouponDynamicConfiguration = () => {
   ]);
 
   const { data: { data: airports = [] } = {} } = useQuery([
-    `/api/CommonDropdown/DropdownForAirportsWithCode?${isDomestic ? 'IsDomestic=true' : ''}`
+    `/api/CommonDropdown/DropdownForAirportsWithCode?${handleAirportCodeFlightTypeParams()}`
   ]);
 
   const { data: { data: discountTypes = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForDiscountTypes'
+  ]);
+
+  const { data: { data: coupons = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForCoupon'
   ]);
 
   const blackoutDateSchema = yup
@@ -149,8 +159,33 @@ const CouponDynamicConfiguration = () => {
     );
 
   const couponSchema = yup.object().shape({
-    supplierCode: yup.string().trim().required('Supplier is required'),
-    airlineCode: yup.string().trim().required('Airlines is required'),
+    suppliers: yup.lazy(() =>
+      singleCoupon?.isForComboFare
+        ? yup
+            .array()
+            .transform((val) => (val == null ? [] : val))
+            .of(
+              yup.object({
+                code: yup.string().required('Supplier code is required')
+              })
+            )
+            .length(2, 'Supplier is required (Exact 2 suppliers)')
+        : yup.string().trim().required('Supplier is required')
+    ),
+
+    airlines: yup.lazy(() =>
+      singleCoupon?.isForComboFare
+        ? yup
+            .array()
+            .transform((val) => (val == null ? [] : val))
+            .of(
+              yup.object({
+                code: yup.string().required('Airline is required')
+              })
+            )
+            .length(2, 'Airlines is required (Exact 2 airlines)')
+        : yup.string().trim().required('Airlines is required')
+    ),
     departureAirportCode: yup
       .string()
       .trim()
@@ -173,10 +208,18 @@ const CouponDynamicConfiguration = () => {
       .test('isValue', 'Please select discount type', (_, context) => {
         return !!context.parent.discountType;
       })
-      .when('discoun-type', (_, schema, context) => {
+      .test(
+        'notMoreThanMaximumDiscount',
+        'Discount Value cannot exceed Maximum Discount Amount',
+        function (value) {
+          const max = parseFloat(this.parent.maximumDiscountAmount);
+          return isNaN(max) || parseFloat(value) <= max;
+        }
+      )
+      .when('discount-type', (_, schema, context) => {
         if (context.parent.discountType === 'P') {
           return schema
-            .required('The field cannot be left blank.')
+            .required('Discount Value is required.')
             .test(
               'greaterThanZero',
               'Discount Rate must be greater than 0 and less than or equal to 50',
@@ -186,7 +229,7 @@ const CouponDynamicConfiguration = () => {
             );
         } else {
           return schema
-            .required('The field cannot be left blank.')
+            .required('Discount Value is required.')
             .test(
               'greaterThanZeroLessThan100000',
               'Dicount Value must be greater than 0 and less than or equal to 100000, with up to 2 decimal places',
@@ -200,20 +243,35 @@ const CouponDynamicConfiguration = () => {
             );
         }
       }),
-    couponDynamicConfigurationBlackOuts: yup.array().of(blackoutDateSchema)
+    maximumDiscountAmount: yup
+      .string()
+      .trim()
+      .required('Maximum Discount Amount is required.')
+      .test(
+        'greaterThanZero',
+        'Value must be greater than 0 with up to 2 decimal places',
+        (value) => {
+          return !!(
+            parseFloat(value) > 0 &&
+            min1Max16TwoDigitAfterDecimalPointRegExp?.exec(value)
+          );
+        }
+      ),
+    blackOutDates: yup.array().of(blackoutDateSchema)
   });
 
   const defaultValues = {
-    supplierCode: null,
-    airlineCode: null,
-    tripTypeId: null,
+    suppliers: null,
+    airlines: null,
+    tripTypeId: singleCoupon?.isForComboFare ? 2 : null,
     cabinClassId: null,
     departureAirportCode: null,
     arrivalAirportCode: null,
     rbds: null,
     discountType: null,
     discountValue: null,
-    couponDynamicConfigurationBlackOuts: [{}]
+    maximumDiscountAmount: singleCoupon?.maximumDiscountAmount || '',
+    blackOutDates: [{}]
   };
 
   // coupon submit form
@@ -231,14 +289,27 @@ const CouponDynamicConfiguration = () => {
     defaultValues
   });
 
+  useEffect(() => {
+    !dynamicConfigId &&
+      setValue(
+        'maximumDiscountAmount',
+        singleCoupon?.maximumDiscountAmount || ''
+      );
+  }, [singleCoupon, dynamicConfigId]);
+
   // form submit handler
   const onSubmit = (data) => {
     const payload = {
-      couponId: parseInt(id),
       ...data,
-      couponDynamicConfigurationBlackOuts: data
-        ?.couponDynamicConfigurationBlackOuts[0]?.blackOutFrom
-        ? data?.couponDynamicConfigurationBlackOuts
+      couponId: parseInt(id),
+      suppliers: singleCoupon?.isForComboFare
+        ? data?.suppliers
+        : [{ code: data.suppliers }],
+      airlines: singleCoupon?.isForComboFare
+        ? data?.airlines
+        : [{ code: data.airlines }],
+      blackOutDates: data?.blackOutDates[0]?.blackOutFrom
+        ? data?.blackOutDates
         : []
     };
     if (!dynamicConfigId) {
@@ -270,25 +341,39 @@ const CouponDynamicConfiguration = () => {
       }
     });
 
+  // Import Mutation
+  const { mutate: importMutation, isLoading: importMutationLoading } =
+    useFlightCreate({
+      endpoint: '/api/Coupon/CouponDynamicConfigurationImport',
+      onSuccess: () => {
+        refetch();
+        reset(defaultValues);
+        setDynamicConfigId(null);
+        setCouponId(null);
+      }
+    });
+
   const formInputs = [
     {
-      name: 'supplierCode',
+      name: 'suppliers',
       label: 'Supplier',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: suppliers,
-        valueKey: 'code'
+        valueKey: 'code',
+        isMulti: singleCoupon?.isForComboFare ?? false
       }
     },
     {
-      name: 'airlineCode',
+      name: 'airlines',
       label: 'Airlines',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: airlines,
-        valueKey: 'code'
+        valueKey: 'code',
+        isMulti: singleCoupon?.isForComboFare ?? false
       }
     },
     {
@@ -315,7 +400,8 @@ const CouponDynamicConfiguration = () => {
       controller: ReactSelectInputController,
       inputProps: {
         options: tripTypes?.filter((t) => t.id !== 3),
-        isClearable: true
+        isClearable: true,
+        readOnly: singleCoupon?.isForComboFare
       }
     },
     {
@@ -346,6 +432,14 @@ const CouponDynamicConfiguration = () => {
       }
     },
     {
+      name: 'maximumDiscountAmount',
+      label: 'Max Discount Amount',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
       name: 'rbds',
       label: 'RBD',
       controller: MultiRbdController,
@@ -356,11 +450,21 @@ const CouponDynamicConfiguration = () => {
     }
   ];
 
+  useEffect(() => {
+    if (singleCoupon?.isForComboFare) {
+      setValue('tripTypeId', 2);
+    }
+  }, [singleCoupon]);
+
   const setFormValues = (data) => {
     reset(defaultValues);
     const payload = {
-      supplierCode: data?.supplierCode,
-      airlineCode: data?.airlineCode,
+      suppliers: singleCoupon?.isForComboFare
+        ? data?.suppliers
+        : data?.suppliers[0]?.code,
+      airlines: singleCoupon?.isForComboFare
+        ? data?.airlines
+        : data?.airlines[0]?.code,
       tripTypeId: data?.tripTypeId,
       cabinClassId: data?.cabinClassId,
       departureAirportCode: data?.departureAirportCode,
@@ -368,15 +472,15 @@ const CouponDynamicConfiguration = () => {
       rbds: data?.rbds,
       discountType: data?.discountType,
       discountValue: data?.discountValue,
-      couponDynamicConfigurationBlackOuts: data
-        ?.couponDynamicConfigurationBlackOuts[0]?.blackOutFrom
-        ? data?.couponDynamicConfigurationBlackOuts
+      maximumDiscountAmount: data?.maximumDiscountAmount,
+      blackOutDates: data?.blackOutDates[0]?.blackOutFrom
+        ? data?.blackOutDates
         : [{ blackOutFrom: '', blackOutTo: '' }]
     };
 
     reset(payload);
 
-    setFocus('supplierCode');
+    setFocus('suppliers');
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop || 0
@@ -386,6 +490,20 @@ const CouponDynamicConfiguration = () => {
   const handleFormReset = () => {
     setDynamicConfigId(null);
     reset(defaultValues);
+  };
+
+  const handleImportConfiguration = () => {
+    if (!couponId) {
+      notifyError('Please select a coupon to import configuration.');
+      return;
+    }
+
+    const payload = {
+      couponId: id,
+      importCouponId: couponId
+    };
+
+    importMutation(payload);
   };
 
   return (
@@ -406,11 +524,31 @@ const CouponDynamicConfiguration = () => {
           <div className="col-lg-12">
             <div ref={inputFormRef} />
             <div className="card">
-              <div className="card-header">
+              <div className="card-header d-flex justify-content-between">
                 <h4 className="card-title">
                   {dynamicConfigId ? 'Update' : 'Create'} Coupon Dynamic
                   Configuration
                 </h4>
+                <div className="d-flex gap-2">
+                  <div style={{ width: '300px' }}>
+                    <ReactSelectInput
+                      placeholder="-- Select a Coupon --"
+                      options={coupons}
+                      onChange={(e) => setCouponId(e)}
+                      className="w-full"
+                      value={couponId}
+                      isClearable
+                      readOnly={allCouponsData?.data?.length > 0}
+                    />
+                  </div>
+                  <button
+                    disabled={!couponId || importMutationLoading}
+                    style={{ width: '140px' }}
+                    className="btn btn-primary"
+                    onClick={() => handleImportConfiguration()}>
+                    {importMutationLoading ? 'Importing...' : 'Import'}
+                  </button>
+                </div>
               </div>
               <div className="card-body">
                 <div className="form-validation">
@@ -434,9 +572,9 @@ const CouponDynamicConfiguration = () => {
                           errors={errors}
                           setValue={setValue}
                         />
-                        {!!errors?.couponBlackOutDates?.root && (
+                        {!!errors?.blackOutDates?.root && (
                           <p className="text-danger mb-4 mx-2">
-                            {errors?.couponBlackOutDates?.root?.message}
+                            {errors?.blackOutDates?.root?.message}
                           </p>
                         )}
                       </div>

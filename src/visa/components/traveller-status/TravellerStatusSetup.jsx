@@ -1,5 +1,5 @@
 import moment from 'moment';
-import React, { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import CreatableSelect from 'react-select/creatable';
 import { useGetQuery, usePutMutation } from '../../../shared/api/Mutations';
@@ -68,12 +68,9 @@ export const TravellerStatusSetup = () => {
     setMenuIsOpen(false);
     setIsManualSearch(false);
     if (selectedItem) {
-      await setBookingId(parseInt(selectedItem?.value?.bookingId));
       setSelectedInquiryNumber(selectedItem);
+      setBookingId(parseInt(selectedItem?.value?.bookingId));
       setMenuIsOpen(false);
-      if (bookingId) {
-        bookingIdInquirySearchRefetch();
-      }
     } else {
       clearForm();
     }
@@ -105,42 +102,40 @@ export const TravellerStatusSetup = () => {
     );
 
   useEffect(() => {
+    if (!inquiryNumbers.length || !stateBookingInquiryNumber) return;
+
     let found = false;
-    inquiryNumbers?.map((item) => {
-      if (item?.label === stateBookingInquiryNumber) {
-        setSelectedInquiryNumber(item);
-        handleInquiryNumberChange(item);
-        setStateBookingInquiryNumber(null);
-        found = true;
-      }
-    });
-    if (!found) {
-      setInquiryNumberForSearch(stateBookingInquiryNumber);
-      if (inquiryNumberForSearch) {
-        requestIdInquirySearchRefetch();
-      }
+    const matchingItem = inquiryNumbers.find(
+      (item) => item?.label === stateBookingInquiryNumber
+    );
+
+    if (matchingItem) {
+      setSelectedInquiryNumber(matchingItem);
+      setBookingId(parseInt(matchingItem?.value?.bookingId));
+      setStateBookingInquiryNumber(null);
+      found = true;
     }
-  }, [stateBookingInquiryNumber]);
+
+    if (!found && stateBookingInquiryNumber) {
+      setInquiryNumberForSearch(stateBookingInquiryNumber);
+    }
+  }, [stateBookingInquiryNumber, inquiryNumbers]);
 
   const {
     data: requestIdInquirySearchResult = [],
     refetch: requestIdInquirySearchRefetch
   } = useGetQuery(
-    [
-      'request_id_inquiry_number_search',
-      inquiryNumberForSearch,
-      stateBookingInquiryNumber
-    ],
+    ['request_id_inquiry_number_search', inquiryNumberForSearch],
     `/visaBooking/searchTravellerStatusInquiries/${inquiryNumberForSearch}`,
     {
-      enabled: !!inquiryNumberForSearch,
+      enabled: !!inquiryNumberForSearch && inquiryNumberForSearch.trim() !== '',
       select: (value) =>
         value?.map((item) => ({
           label: item.inquiryNumber,
           value: item
         })),
       onSuccess: (response) => {
-        if (response) {
+        if (response && response.length > 0) {
           if (isManualSearch) {
             setMenuIsOpen(true);
           } else {
@@ -149,6 +144,7 @@ export const TravellerStatusSetup = () => {
             }
             setSelectedInquiryNumber(response[0]);
           }
+          // clear the search term after successful response
           if (stateBookingInquiryNumber) {
             setStateBookingInquiryNumber(null);
           }
@@ -157,6 +153,7 @@ export const TravellerStatusSetup = () => {
     }
   );
 
+  // fetch booking data by booking ID
   const {
     data: bookingIdInquirySearchResult,
     refetch: bookingIdInquirySearchRefetch,
@@ -267,14 +264,12 @@ export const TravellerStatusSetup = () => {
   //   };
 
   const handleInquiryNumberSearch = (value) => {
-    if (inquiryNumbers.findIndex((item) => item.label === value) === -1) {
+    const existingItem = inquiryNumbers.find((item) => item.label === value);
+    if (!existingItem) {
       clearForm();
       setIsManualSearch(true);
       setInquiryNumberForSearch(value);
       setUseCustomSearchResult(true);
-      if (inquiryNumberForSearch) {
-        requestIdInquirySearchRefetch();
-      }
     }
   };
 
@@ -565,3 +560,4 @@ export const TravellerStatusSetup = () => {
     </Fragment>
   );
 };
+

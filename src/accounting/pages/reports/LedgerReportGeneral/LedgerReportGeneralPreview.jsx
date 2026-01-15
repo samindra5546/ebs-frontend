@@ -1,13 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import General from '../Details/General';
 import { API } from '../../../api/endpoints';
 import usePost from '../../../hooks/use-post.hook';
 import { getFormattedFileName, isEmptyObject } from '../../../utils/commonFunc';
-import { dateFormatter } from '../../../../utilities/dateFormatter';
+import { dateFormatter } from '../../../utilities/acc_dateFormatter';
 import amountFormatter from '../../../utils/other-text';
 import formatTransaction from '../transactionHelper';
-import { exportToExcel } from '../../../utils/exportToExcel';
-import { FaList } from 'react-icons/fa';
+import { FaEye } from 'react-icons/fa';
 import CommonTooltip from '../../../components/common/CommonTooltip';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
@@ -15,65 +14,134 @@ import { SiMicrosoftexcel } from 'react-icons/si';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import { Table } from 'react-bootstrap';
-import CommonTable from '../../../components/common/CommonTable';
+import { toast } from 'react-toastify';
 import { postingKeyTypes } from '../../../utils/constants';
+import DataTable from '../../../components/common/DataTable/DataTable';
+import { CustomOverlay } from '../../../components/common/DataTable/TableHelpers';
+import accountingAxiosInstance from '../../../../accounting/utils/accountingAxiosInstance';
+import { exportStyledXL } from '../../..//utils/exportXL';
 
 const LedgerReportGeneralPreview = ({ params = {} }) => {
-  const {
-    report: { LEDGER_TXT }
-  } = BREADCRUMB_TEXT;
-
   const [isLoading, setIsLoading] = useState(false);
   const [documentId, setDocumentId] = useState('');
 
-  const [totalCr, setTotalCr] = useState(0);
-  const [totalDr, setTotalDr] = useState(0);
   const [dataArr, setDataArr] = useState([]);
+  const [apiData, setApiData] = useState({});
 
   const [show, setShow] = useState(false);
   const handleClose = () => setShow(false);
+
+  const [pageNumber, setPageNumber] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
 
   const reportRef = useRef();
 
   const queryParams = params;
   const selectedAccountType = parseInt(queryParams?.filteringAccountType) || 0;
 
-  // const { data, isLoading: ledgerDataLoading } = useGET(
-  //   API.GetSupplierLedgerReport,
-  //   queryParams,
-  //   // Boolean(Object.values(queryParams).length)
-  //   false
-  // );
-
   const onSuccess = (message, data) => {
-    const apiData = data?.length > 0 ? data : [];
-
-    const { totalDr, totalCr } = calculateTotals(apiData);
+    const apiData = data?.details || [];
     setDataArr(apiData);
-    setTotalCr(totalCr);
-    setTotalDr(totalDr);
+    setApiData(data);
   };
+
+  useEffect(() => {
+    setPageNumber(1);
+    setPageSize(20);
+  }, [params]);
+
+  const onError = (errors) => {
+    setDataArr([]);
+    toast.error(errors.response.data.message);
+  };
+
+  const fetchAllDataForExport = async () => {
+    if (isEmptyObject(queryParams)) return { data: {} };
+
+    if (apiData?.totalRecords <= pageSize) {
+      return { data: apiData };
+    }
+
+    const formData = {
+      ...queryParams,
+      documentTypeIds: queryParams?.documentTypeIds?.map((item) => item?.value),
+      reconGlIds: queryParams?.reconGlIds?.map((item) => item?.value),
+      pageNumber: 1,
+      pageSize: apiData?.totalRecords || 2000
+    };
+
+    const modelMappedData = mapFormToModel(
+      formData,
+      selectedAccountMapping.get(selectedAccountType)?.reqModel
+    );
+
+    try {
+      const response = await accountingAxiosInstance.post(
+        selectedAccountMapping.get(selectedAccountType)?.url,
+        {
+          ...modelMappedData,
+          referenceCode: modelMappedData?.referenceCode?.toString()
+        }
+      );
+
+      const data = response?.data?.data;
+
+      return { data };
+    } catch (err) {
+      throw err;
+    }
+  };
+
+  const footerRows = useMemo(() => {
+    if (!apiData) return [];
+
+    const pageTotal = apiData.pageWiseTotalBalance || {};
+    const grandTotal = apiData.grandTotalBalance || {};
+
+    const formatDrCr = (dr, cr) => {
+      const balance = parseFloat(dr || 0) - parseFloat(cr || 0);
+      if (balance > 0) return `${amountFormatter(balance)} Dr.`;
+      if (balance < 0) return `${amountFormatter(Math.abs(balance))} Cr.`;
+      return '0.00';
+    };
+
+    return [
+      {
+        referenceCode: 'Sub Total: ',
+        drAmount: amountFormatter(pageTotal?.drAmount) || '0.00',
+        crAmount: amountFormatter(pageTotal?.crAmount) || '0.00',
+        runningBalance: '',
+        currentBal: formatDrCr(pageTotal?.drAmount, pageTotal?.crAmount),
+        alignment: 'right'
+      },
+      {
+        referenceCode: 'Grand Total: ',
+        drAmount: amountFormatter(grandTotal?.drAmount) || '0.00',
+        crAmount: amountFormatter(grandTotal?.crAmount) || '0.00',
+        runningBalance: '',
+        currentBal: formatDrCr(grandTotal?.drAmount, grandTotal?.crAmount),
+        alignment: 'right'
+      }
+    ];
+  }, [apiData]);
 
   const mapFormToModel = (formData, reqModelTemplate) => {
     const result = {};
 
     for (const key in reqModelTemplate) {
-      if (
-        formData.hasOwnProperty(key) &&
-        formData[key] !== undefined &&
-        formData[key] !== null
-      ) {
-        const defaultVal = reqModelTemplate[key];
+      const val = formData[key];
 
-        if (defaultVal === null && !isNaN(formData[key])) {
-          result[key] = parseInt(formData[key], 10);
-        } else {
-          result[key] = formData[key];
-        }
+      if (val === null || val === undefined || val === '') {
+        result[key] = reqModelTemplate[key]; // use default
+        continue;
+      }
+      if (Array.isArray(val)) {
+        result[key] = val;
+      } else if (!isNaN(val)) {
+        result[key] = parseInt(val, 10);
       } else {
-        result[key] = reqModelTemplate[key];
+        result[key] = val;
       }
     }
 
@@ -90,9 +158,14 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           pageSize: 20,
           bankAccountId: null,
           documentTypeIds: [],
-          indicatorIds: [],
+          reconGlIds: [],
           fromDate: '',
-          toDate: ''
+          toDate: '',
+          remarks: '',
+          profitCenterId: null,
+          financialCenterId: null,
+          businessCenterId: null,
+          departmentSetupId: null
         },
         accountNameKey: 'accName',
         accountNumberKey: 'accNumber'
@@ -107,9 +180,15 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           pageSize: 20,
           customerId: null,
           documentTypeIds: [],
-          indicatorIds: [],
+          referenceCode: null,
+          reconGlIds: [],
           fromDate: '',
-          toDate: ''
+          toDate: '',
+          narration: '',
+          profitCenterId: null,
+          financialCenterId: null,
+          businessCenterId: null,
+          departmentSetupId: null
         },
         accountNameKey: 'customerName',
         accountNumberKey: 'accountNumber'
@@ -120,12 +199,20 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       {
         url: API.GetLedgerReports,
         reqModel: {
+          pageNumber: 1,
+          pageSize: 20,
           fromDate: '',
           toDate: '',
           chartOfAccountId: null,
-          dateFilter: '',
-          voucherCategoryId: null,
-          referenceCode: null
+          referenceCode: null,
+          documentTypeIds: [],
+          oppositeAccountIds: null,
+          accountType: null,
+          narration: '',
+          profitCenterId: null,
+          financialCenterId: null,
+          businessCenterId: null,
+          departmentSetupId: null
         },
         accountNameKey: 'chartOfAccountName',
         accountNumberKey: 'chartOfAccountNumber'
@@ -140,9 +227,15 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           pageSize: 20,
           supplierId: null,
           documentTypeIds: [],
-          indicatorIds: [],
+          referenceCode: null,
+          reconGlIds: [],
           fromDate: '',
-          toDate: ''
+          toDate: '',
+          narration: '',
+          profitCenterId: null,
+          financialCenterId: null,
+          businessCenterId: null,
+          departmentSetupId: null
         },
         accountNameKey: 'supplierName',
         accountNumberKey: 'accountNumber'
@@ -152,7 +245,8 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
   const { mutate: filterPageWith, isLoading: ledgerDataLoading } = usePost(
     selectedAccountMapping.get(selectedAccountType)?.url,
-    onSuccess
+    onSuccess,
+    onError
   );
 
   useEffect(() => {
@@ -162,540 +256,587 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         documentTypeIds: queryParams?.documentTypeIds?.map(
           (item) => item?.value
         ),
-        indicatorIds: queryParams?.indicatorIds?.map((item) => item?.value)
+        reconGlIds: queryParams?.reconGlIds?.map((item) => item?.value),
+        ...(queryParams?.oppositeAccountIds && {
+          oppositeAccountIds: queryParams.oppositeAccountIds.map((item) => item?.value),
+        }),
+        pageNumber,
+        pageSize
       };
 
       const modelMappedData = mapFormToModel(
         formData,
         selectedAccountMapping.get(selectedAccountType)?.reqModel
       );
-      filterPageWith(modelMappedData);
+
+      filterPageWith({
+        ...modelMappedData,
+        referenceCode: modelMappedData?.referenceCode?.toString()
+      });
     }
-  }, [queryParams]);
+  }, [queryParams, pageNumber, pageSize]);
 
-  const calculateTotals = (data) => {
-    let totalDr = 0;
-    let totalCr = 0;
-
-    data?.forEach((transaction) => {
-      const amt = Number(transaction.transactionAmount) ?? 0;
-      if (amt > 0) {
-        totalDr += amt;
-      } else if (amt < 0) {
-        totalCr += amt * -1;
-      }
-    });
-
-    return {
-      totalDr,
-      totalCr: -totalCr
-    };
-  };
-
-  const headingsLedgerReports = [
+  const columns = [
     {
-      label: 'Document Date',
-      className: 'w-auto',
-      key: 'valueDate',
-      render: (value) => dateFormatter(value)
+      header: 'SL',
+      accessorKey: 'sl',
+      size: 50,
+      cell: ({ row }) => row.index + 1,
+      enableSorting: false,
+      enableGlobalFilter: false,
+      enableColumnFilter: false
     },
     {
-      label: 'Document No',
-      className: 'w-auto',
-      key:
-        selectedAccountType === postingKeyTypes.GL
-          ? 'transNo'
-          : 'documentNumber'
+      header: 'Document Date',
+      accessorKey: 'transactionDate',
+      size: 100,
+      cell: ({ getValue }) => `${dateFormatter(getValue()) || ''}`,
+      filterFn: 'dateFilter',
+      enableSorting: false
     },
     {
-      label: 'SPGL',
-      className: 'w-auto',
-      key: 'spgl'
+      header: 'Document No.',
+      id: 'docNum',
+      accessorKey: 'documentNumber',
+      enableSorting: false,
+      filterFn: 'customFilter'
     },
     {
-      label: 'Particular',
-      className: 'w-auto',
-      key: 'accName',
-      render: (value, item) =>
-        `${value} ${item?.accountNo ? `(${item.accountNo})` : ''}`
+      header: 'Recon GL',
+      accessorKey: 'reconGlName',
+      enableSorting: false,
+      filterFn: 'customFilter'
     },
     {
-      label: 'Document Type',
-      className: 'w-auto',
-      key: 'docTypeName'
+      header: 'Particular',
+      accessorKey: 'accName',
+      enableSorting: false,
+      size: 300,
+      // cell: ({ getValue, row }) => {
+      //   const displayValue = getValue() ?? '';
+      //   const accountNo = row?.original?.accountNo
+      //     ? `(${row?.original?.accountNo})`
+      //     : '';
+      //   return `${displayValue} ${accountNo}`;
+      // }
+      filterFn: 'customFilter'
     },
     {
-      label: 'Reference Number',
-      className: 'w-auto',
-      key: 'referenceCode'
+      header: 'Document Type',
+      accessorKey: 'docTypeName',
+      enableSorting: false,
+      filterFn: 'customFilter'
     },
     {
-      label: 'Dr. Amount',
-      className: 'w-auto text-end',
-      key: 'transactionAmount',
-      render: (value) => (value > 0 ? amountFormatter(value) : 0)
+      header: 'Reference Number',
+      accessorKey: 'referenceCode',
+      enableSorting: false,
+      filterFn: 'customFilter'
     },
     {
-      label: 'Cr. Amount',
-      className: 'w-auto text-end',
-      key: 'transactionAmount',
-      render: (value) => (value < 0 ? amountFormatter(Math.abs(value)) : 0)
+      header: 'Dr. Amount',
+      id: 'drAmount',
+      enableSorting: false,
+      accessorKey: 'drAmount',
+      meta: {
+        align: 'right'
+      },
+      filterFn: 'customFilter',
+      cell: ({ getValue }) => amountFormatter(getValue())
     },
     {
-      label: 'Current Balance',
-      className: 'w-auto text-end',
-      key: 'transactionAmount',
-      render: (value, item) => {
+      header: 'Cr. Amount',
+      id: 'crAmount',
+      enableSorting: false,
+      accessorKey: 'crAmount',
+      meta: {
+        align: 'right'
+      },
+      filterFn: 'customFilter',
+      cell: ({ getValue }) => amountFormatter(getValue())
+    },
+    {
+      header: 'Current Balance',
+      id: 'currentBal',
+      enableSorting: false,
+      accessorFn: (row) => {
+        // Convert to number first
+        const dr = Math.abs(parseFloat(row.drAmount)) || 0;
+        const cr = Math.abs(parseFloat(row.crAmount)) || 0;
+        return dr - cr;
+      },
+      cell: ({ getValue, row }) => {
+        // Optional: format with comma / currency
+        const value = getValue();
         const { amount, transactionType } = formatTransaction(
-          item?.['accTypeId'],
+          row?.original?.['accTypeId'],
           value
         );
         return `${amount} ${transactionType}`;
-      }
+      },
+      meta: {
+        align: 'right'
+      },
+      filterFn: 'customFilter'
     },
     {
-      label: 'Cumulative Balance',
-      className: 'w-auto text-end',
-      key: 'runningBalance',
-      render: (value, item) => {
+      header: 'Cumulative Balance',
+      accessorKey: 'runningBalance',
+      enableSorting: false,
+      cell: ({ getValue, row }) => {
         const { amount, transactionType } = formatTransaction(
-          item?.['accTypeId'],
-          value
+          row?.original?.['accTypeId'],
+          getValue()
         );
         return `${amount} ${transactionType}`;
-      }
-      // render: (value) => amountFormatter(value)
+      },
+      meta: {
+        align: 'right'
+      },
+      filterFn: 'customFilter'
     },
     {
-      label: 'Curr',
-      className: 'w-auto',
-      key: 'currency'
+      header: 'Curr',
+      accessorKey: 'currency',
+      size: 40,
+      enableSorting: false,
+      filterFn: 'customFilter',
+      enableColumnFilter: false
     },
     {
-      label: 'Narration',
-      className: 'w-auto',
-      key: 'narration',
-      render: (value) => {
-        return (
-          <>
-            {value?.length > 30 ? (
-              <div title={value}>{value?.substring(0, 30) + '. . .'}</div>
-            ) : (
-              value
-            )}
-          </>
+      header: 'Narration',
+      accessorKey: 'narration',
+      enableSorting: false,
+      filterFn: 'customFilter',
+      cell: ({ getValue }) => (
+        <>
+          <CustomOverlay body={getValue()} />
+        </>
+      )
+    }
+  ];
+
+  const titleText =
+    selectedAccountType === postingKeyTypes.GL
+      ? `General Ledger Report Details`
+      : selectedAccountType === postingKeyTypes.Vendor
+        ? 'Supplier Report Details'
+        : 'Customer Report Details';
+
+  const subTitleAccNumber = `Account No: ${queryParams?.[selectedAccountMapping.get(selectedAccountType)?.accountNumberKey] || ''}`;
+  const subTitleAccName = `Account Name: ${queryParams?.[selectedAccountMapping.get(selectedAccountType)?.accountNameKey] || ''}`;
+  const subTitleDateRange = `Date Range: ${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`;
+
+  const handleExportExcel = async () => {
+    setIsLoading(true);
+    try {
+      const { data } = await fetchAllDataForExport();
+      const allData = data?.details || [];
+
+      const transformProperties = (obj) => {
+        const dr = Math.abs(parseFloat(obj.drAmount)) || 0;
+        const cr = Math.abs(parseFloat(obj.crAmount)) || 0;
+        const currentBalanceValue = dr - cr;
+
+        const { amount: currentAmt, transactionType: currentType } =
+          formatTransaction(obj.accTypeId, currentBalanceValue);
+        const { amount: runAmt, transactionType: runType } = formatTransaction(
+          obj.accTypeId,
+          obj.runningBalance
         );
-      }
-    }
-  ];
 
-  const handleExportExcel = () => {
-    const transformProperties = (obj) => {
-      const { transactionType, amount } = formatTransaction(
-        obj?.['accTypeId'],
-        obj?.transactionAmount
-      );
-      const { transactionType: runningTranType, amount: runningAmount } =
-        formatTransaction(obj?.['accTypeId'], obj?.runningBalance);
-
-      return {
-        'Document Date': obj?.valueDate ? dateFormatter(obj?.valueDate) : '',
-        'Document No':
-          (selectedAccountType === postingKeyTypes.GL
-            ? obj?.transNo
-            : obj?.documentNumber) ?? '',
-        SPGL: obj?.spgl ?? '',
-        Particular: obj?.accName
-          ? `${obj.accName} ${obj.accountNo ? `(${obj.accountNo})` : ''}`
-          : '',
-        'Document Type': obj?.docTypeName ?? '',
-        'Reference Number': obj?.referenceCode ?? '',
-        'Dr. Amount':
-          obj?.transactionAmount > 0
-            ? amountFormatter(obj?.transactionAmount)
-            : // ? amountFormatter(obj?.transactionAmount)
-              0,
-        'Cr. Amount':
-          obj?.transactionAmount < 0
-            ? amountFormatter(Math.abs(obj?.transactionAmount))
-            : // ? amountFormatter(Math.abs(obj?.transactionAmount))
-              0,
-        // Balance: amountFormatter(obj?.runningBalance),
-        'Current Balance': `${amount} ${transactionType}`,
-        'Cumulative Balance': `${runningAmount} ${runningTranType}`,
-        Curr: obj?.currency ?? '',
-        Narration: obj?.narration ?? ''
+        return {
+          transactionDate: obj.transactionDate
+            ? dateFormatter(obj.transactionDate)
+            : '',
+          documentNumber: obj.documentNumber || '',
+          reconGlName: obj.reconGlName || '',
+          accName: obj.accName || '',
+          docTypeName: obj.docTypeName || '',
+          referenceCode: obj.referenceCode || '',
+          drAmount: dr,
+          crAmount: cr,
+          currentBal: currentAmt,
+          currentType,
+          runningBalance: runAmt,
+          cumulativeType: runType,
+          currency: obj.currency || '',
+          narration: obj.narration || ''
+        };
       };
-    };
 
-    const { transactionType: currentTotType, amount: currentTotAmt } =
-      formatTransaction(0, totalDr + totalCr);
+      const excelData = allData?.map(transformProperties);
+      const grandTotal = data.grandTotalBalance || {};
 
-    const grandTotal = {
-      'Document Date': '',
-      'Document No': '',
-      SPGL: '',
-      'Document Type': 'Total',
-      'Dr. Amount': amountFormatter(Math.abs(totalDr)),
-      'Cr. Amount': amountFormatter(Math.abs(totalCr)),
-      'Current Balance': `${currentTotAmt} ${currentTotType}`
-    };
-
-    exportToExcel(
-      dataArr,
-      LEDGER_TXT,
-      setIsLoading,
-      transformProperties,
-      true,
-      grandTotal
-    );
-  };
-
-  const tableColumns = [
-    {
-      text: 'Document Date',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Document No',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'SPGL',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Particular',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Document Type',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-
-    {
-      text: 'Reference Number',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Dr Amount',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Cr Amount',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Current Balance',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Cumulative Balance',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Curr',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    },
-    {
-      text: 'Narration',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
-    }
-  ];
-
-  const tableRows = dataArr?.map(
-    ({
-      valueDate,
-      documentNumber = '',
-      referenceCode = '',
-      spgl,
-      docTypeName,
-      transactionAmount,
-      runningBalance,
-      accTypeId,
-      currency,
-      narration,
-      transNo = '',
-      accName = '',
-      accountNo = ''
-    }) => {
-      const { transactionType, amount } = formatTransaction(
-        accTypeId,
-        transactionAmount
-      );
-      const { transactionType: runBalTransactionType, amount: runBalAmount } =
-        formatTransaction(accTypeId, runningBalance);
-      return {
-        valueDate: dateFormatter(valueDate) || '',
-        documentNumber:
-          (selectedAccountType === postingKeyTypes.GL
-            ? transNo
-            : documentNumber) || '',
-        docTypeName: docTypeName || '',
-        particular: accName
-          ? `${accName} ${accountNo ? '(' + accountNo + ')' : ''}`
-          : '',
-        referenceCode: referenceCode || '',
-        spgl: spgl || '',
-        drAmount:
-          transactionAmount > 0 ? amountFormatter(transactionAmount) : 0,
-        crAmount:
-          transactionAmount < 0
-            ? amountFormatter(Math.abs(transactionAmount))
-            : 0,
-        curBalance: amount ? `${amount} ${transactionType}` : '',
-        runningBalance: amount
-          ? `${runBalAmount} ${runBalTransactionType}`
-          : '',
-        // runningBalance: amount || '',
-        currency: currency || '',
-        narration: narration || ''
+      const grandTotalRow = {
+        transactionDate: '',
+        documentNumber: '',
+        accName: '',
+        docTypeName: '',
+        referenceCode: 'Grand Total: ',
+        drAmount: Math.abs(parseFloat(grandTotal?.drAmount)),
+        crAmount: Math.abs(parseFloat(grandTotal?.crAmount)),
+        currentBal: Math.abs(parseFloat(grandTotal?.currentAmount)),
+        currentType: parseFloat(grandTotal?.currentAmount) >= 0 ? 'Dr.' : 'Cr.',
+        runningBalance: '',
+        cumulativeType: '',
+        currency: '',
+        narration: ''
       };
-    }
-  );
 
-  const tableBody = [
-    tableColumns,
-    ...tableRows?.map((item) => [
-      {
-        text: item['valueDate'],
-        alignment: ''
-      },
-      {
-        text: item['documentNumber'],
-        alignment: ''
-      },
-      {
-        text: item['spgl'],
-        alignment: ''
-      },
-      {
-        text: item['particular'],
-        alignment: ''
-      },
-      {
-        text: item['docTypeName'],
-        alignment: ''
-      },
-      {
-        text: item['referenceCode'],
-        alignment: ''
-      },
-      {
-        text: item['drAmount'],
-        alignment: 'right'
-      },
-      {
-        text: item['crAmount'],
-        alignment: 'right'
-      },
-      {
-        text: `${item['curBalance']}`,
-        alignment: 'right'
-      },
-      {
-        text: `${item['runningBalance']}`,
-        alignment: 'right'
-      },
-      {
-        text: item['currency'],
-        alignment: 'center'
-      },
-      {
-        text: item['narration'],
-        alignment: 'center'
-      }
-    ]),
-    [
-      {},
-      {},
-      {},
-      {},
-      {},
-      {
-        text: 'Total',
-        alignment: '',
-        bold: true
-      },
-      {
-        text: amountFormatter(totalDr),
-        alignment: 'right',
-        bold: true
-      },
-      {
-        text: amountFormatter(Math.abs(totalCr)),
-        alignment: 'right',
-        bold: true
-      },
-      {
-        text: `${formatTransaction(0, totalCr + totalDr)?.amount} ${formatTransaction(0, totalCr + totalDr)?.transactionType}`,
-        alignment: 'right',
-        bold: true
-      },
-      {},
-      {},
-      {}
-    ]
-  ];
-
-  const docDef = createDocDef(
-    {
-      pageOrientation: 'landscape',
-      content: [
+      // Column definitions for Excel export
+      const decoration = [
+        { key: 'transactionDate', label: 'Document Date', width: 15 },
+        { key: 'documentNumber', label: 'Document No', width: 20 },
+        { key: 'reconGlName', label: 'Recon GL', width: 20 },
+        { key: 'accName', label: 'Particular', width: 30 },
+        { key: 'docTypeName', label: 'Document Type', width: 15 },
         {
-          fontSize: 8,
-          table: {
-            widths: [70, 70, '*', '*', '*', 60, 60, 60],
-            body: [
-              [
-                {
-                  text: 'General Ledger Report Details',
-                  colSpan: 8,
-                  alignment: 'center',
-                  style: 'header'
-                },
-                {},
-                {},
-                {},
-                {},
-                {},
-                {},
-                {}
-              ],
-              // [
-              //   {
-              //     text: `Branch Code: ${dataArr[1]?.branchCode || ''}`,
-              //     alignment: 'left',
-              //     colSpan: 2
-              //   },
-              //   {},
-              //   {
-              //     text: `Branch Name: ${dataArr[1]?.branchName || ''}`,
-              //     alignment: 'center',
-              //     colSpan: 3
-              //   },
-              //   {},
-              //   {},
-              //   {
-              //     text: `Previous Amount: ${dataArr[0]?.previousAmount || ''}`,
-              //     alignment: 'right',
-              //     colSpan: 3,
-              //     color: '#fff'
-              //   },
-              //   {},
-              //   {}
-              // ],
-              [
-                {
-                  text: `Account No: ${
-                    queryParams?.[
-                      selectedAccountMapping.get(selectedAccountType)
-                        ?.accountNumberKey
-                    ] || ''
-                  }`,
-                  alignment: 'left',
-                  colSpan: 2
-                },
-                {},
-                {
-                  text: `Account Name: ${
-                    queryParams?.[
-                      selectedAccountMapping.get(selectedAccountType)
-                        ?.accountNameKey
-                    ] || ''
-                  }`,
-                  alignment: 'center',
-                  colSpan: 3
-                },
-                {},
-                {},
-                {
-                  text: `Date Range: ${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`,
-                  alignment: 'right',
-                  colSpan: 3
-                },
-                {},
-                {}
-              ]
-            ]
-          },
-          layout: {
-            hLineColor: function (i, node) {
-              return i === 0 || i === node.table.body.length ? 'black' : 'gray';
-            },
-            vLineColor: function (i, node) {
-              return i === 0 || i === node.table.widths.length
-                ? 'black'
-                : 'gray';
-            }
+          key: 'referenceCode',
+          label: 'Reference Number',
+          width: 20,
+          extra: {
+            align: 'right'
           }
         },
-        { text: '.', color: '#fff' },
         {
-          // layout: 'lightHorizontalLines', // optional
-          fontSize: 8,
-          table: {
-            headerRows: 1,
-            widths: [50, 50, 20, 50, 50, 40, 70, 70, 70, 70, 40, 80],
-            body: tableBody
-          },
-          layout: {
-            hLineColor: 'gray',
-            vLineColor: 'gray'
+          key: 'drAmount',
+          label: 'Dr. Amount',
+          width: 30,
+          format: '#,##0.00',
+          align: 'right'
+        },
+        {
+          key: 'crAmount',
+          label: 'Cr. Amount',
+          width: 30,
+          format: '#,##0.00',
+          align: 'right'
+        },
+        {
+          key: 'currentBal',
+          label: 'Current Balance',
+          width: 30,
+          format: '#,##0.00',
+          align: 'right'
+        },
+        { key: 'currentType', label: ' ' },
+        {
+          key: 'runningBalance',
+          label: 'Cumulative Balance',
+          width: 30,
+          format: '#,##0.00',
+          align: 'right'
+        },
+        { key: 'cumulativeType', label: ' ' },
+        { key: 'currency', label: 'Curr' },
+        { key: 'narration', label: 'Narration', width: 150 }
+      ];
+
+      const topHeaders = [
+        [
+          {
+            title: titleText,
+            colspan: decoration.length,
+            align: 'center',
+            fontSize: 14,
+            bold: true
           }
+        ],
+        [
+          {
+            title: `${subTitleAccNumber}    |    ${subTitleAccName}    |    ${subTitleDateRange}`,
+            colspan: decoration.length,
+            align: 'center',
+            fontSize: 10
+          }
+        ],
+        []
+      ];
+
+      await exportStyledXL({
+        topHeaders,
+        treeData: excelData,
+        filename: getFormattedFileName(titleText),
+        decorationStyle: decoration,
+        extraRow: [grandTotalRow],
+        setIsLoading
+      });
+    } catch (err) {
+      toast.error('Failed to export Excel');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const generatePDFTableBody = (dataArr, footerRows) => {
+    // Table header
+    const tableColumns = [
+      {
+        text: 'Document Date',
+        bold: true,
+        alignment: 'center',
+        fillColor: '#14A5AB',
+        color: '#fff'
+      },
+      {
+        text: 'Document No',
+        bold: true,
+        alignment: 'center',
+        fillColor: '#14A5AB',
+        color: '#fff'
+      },
+      {
+        text: 'Recon GL',
+        bold: true,
+        alignment: 'center',
+        fillColor: '#14A5AB',
+        color: '#fff'
+      },
+      {
+        text: 'Particular',
+        bold: true,
+        alignment: 'center',
+        fillColor: '#14A5AB',
+        color: '#fff'
+      },
+      {
+        text: 'Document Type',
+        bold: true,
+        alignment: 'center',
+        fillColor: '#14A5AB',
+        color: '#fff'
+      },
+      {
+        text: 'Reference Number',
+        bold: true,
+        alignment: 'center',
+        fillColor: '#14A5AB',
+        color: '#fff'
+      },
+      {
+        text: 'Dr Amount',
+        bold: true,
+        alignment: 'center',
+        fillColor: '#14A5AB',
+        color: '#fff'
+      },
+      {
+        text: 'Cr Amount',
+        bold: true,
+        alignment: 'center',
+        fillColor: '#14A5AB',
+        color: '#fff'
+      },
+      {
+        text: 'Current Balance',
+        bold: true,
+        alignment: 'center',
+        fillColor: '#14A5AB',
+        color: '#fff'
+      },
+      {
+        text: 'Cumulative Balance',
+        bold: true,
+        alignment: 'center',
+        fillColor: '#14A5AB',
+        color: '#fff'
+      },
+      {
+        text: 'Curr',
+        bold: true,
+        alignment: 'center',
+        fillColor: '#14A5AB',
+        color: '#fff'
+      },
+      {
+        text: 'Narration',
+        bold: true,
+        alignment: 'center',
+        fillColor: '#14A5AB',
+        color: '#fff'
+      }
+    ];
+
+    // Data rows
+    const tableRows = dataArr.map((item) => {
+      const dr = Math.abs(parseFloat(item.drAmount)) || 0;
+      const cr = Math.abs(parseFloat(item.crAmount)) || 0;
+      const currentBalanceValue = dr - cr;
+
+      const { amount: formattedAmount, transactionType } = formatTransaction(
+        item.accTypeId,
+        currentBalanceValue
+      );
+      const { transactionType: runType, amount: runAmount } = formatTransaction(
+        item.accTypeId,
+        item.runningBalance
+      );
+
+      return [
+        {
+          text: dateFormatter(item.transactionDate) || '',
+          alignment: 'center'
+        },
+        { text: item.documentNumber || '', alignment: 'center' },
+        { text: item.reconGlName || '', alignment: 'left' },
+        { text: item.accName || '', alignment: 'left' },
+        { text: item.docTypeName || '', alignment: 'center' },
+        { text: item.referenceCode || '', alignment: 'center' },
+        {
+          text: item.drAmount ? amountFormatter(Number(item.drAmount)) : '0.00',
+          alignment: 'right'
+        },
+        {
+          text: item.crAmount ? amountFormatter(Number(item.crAmount)) : '0.00',
+          alignment: 'right'
+        },
+        { text: `${formattedAmount} ${transactionType}`, alignment: 'right' },
+        {
+          text: runAmount ? `${runAmount} ${runType}` : '',
+          alignment: 'right'
+        },
+        { text: item.currency || '', alignment: 'center' },
+        { text: item.narration || '', alignment: 'left' }
+      ];
+    });
+
+    const grandTotalRow = [
+      {
+        text: footerRows[0].referenceCode,
+        colSpan: 6,
+        alignment: 'right',
+        bold: true
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      { text: footerRows[0].drAmount, alignment: 'right', bold: true },
+      { text: footerRows[0].crAmount, alignment: 'right', bold: true },
+      { text: footerRows[0].currentBal, alignment: 'right', bold: true },
+      { text: '', alignment: 'right' },
+      { text: '', alignment: 'center' },
+      { text: '', alignment: 'left' }
+    ];
+
+    return [tableColumns, ...tableRows, grandTotalRow];
+  };
+
+  const handlePrintPDF = async (print = false) => {
+    setIsLoading(true);
+    try {
+      const { data } = await fetchAllDataForExport();
+      const allData = data?.details || [];
+
+      const totalDr = allData.reduce(
+        (sum, t) => sum + Math.abs(parseFloat(t.drAmount) || 0),
+        0
+      );
+      const totalCr = allData.reduce(
+        (sum, t) => sum + Math.abs(parseFloat(t.crAmount) || 0),
+        0
+      );
+
+      const formatDrCr = (dr, cr) => {
+        const balance = parseFloat(dr || 0) - parseFloat(cr || 0);
+        if (balance > 0) return `${amountFormatter(balance)} Dr.`;
+        if (balance < 0) return `${amountFormatter(Math.abs(balance))} Cr.`;
+        return '0.00';
+      };
+
+      const fullFooterRows = [
+        {
+          referenceCode: 'Grand Total: ',
+          drAmount: amountFormatter(totalDr),
+          crAmount: amountFormatter(totalCr),
+
+          currentBal: formatDrCr(totalDr, totalCr),
+          alignment: 'right'
         }
-      ]
-    },
-    LEDGER_TXT
-  );
+      ];
+
+      const tableBody = generatePDFTableBody(allData, fullFooterRows);
+
+      const docDef = createDocDef(
+        {
+          pageOrientation: 'landscape',
+          content: [
+            {
+              fontSize: 8,
+              table: {
+                widths: [70, 70, '*', '*', '*', 60, 60, 60],
+                body: [
+                  [
+                    {
+                      text: titleText,
+                      colSpan: 8,
+                      alignment: 'center',
+                      style: 'header'
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {}
+                  ],
+                  [
+                    {
+                      text: subTitleAccNumber,
+                      alignment: 'left',
+                      colSpan: 2
+                    },
+                    {},
+                    {
+                      text: subTitleAccName,
+                      alignment: 'center',
+                      colSpan: 3
+                    },
+                    {},
+                    {},
+                    {
+                      text: subTitleDateRange,
+                      alignment: 'right',
+                      colSpan: 3
+                    },
+                    {},
+                    {}
+                  ]
+                ]
+              },
+              layout: {
+                hLineColor: (i, node) =>
+                  i === 0 || i === node.table.body.length ? 'black' : 'gray',
+                vLineColor: (i, node) =>
+                  i === 0 || i === node.table.widths.length ? 'black' : 'gray'
+              }
+            },
+            { text: '.', color: '#fff' },
+            {
+              fontSize: 8,
+              table: {
+                headerRows: 1,
+                widths: [40, 40, 50, 60, 40, 40, 60, 60, 70, 70, '*', 100],
+                body: tableBody
+              },
+              layout: { hLineColor: 'gray', vLineColor: 'gray' }
+            }
+          ]
+        },
+        titleText
+      );
+
+      if (print) printPDFprint(docDef);
+      else printPDF(docDef, titleText); // open print dialog
+    } catch (err) {
+      toast.error(err?.message || 'Failed to print PDF');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const printPDFprint = (content) => {
     pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
@@ -709,16 +850,15 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
   const actionIcons = [
     {
-      icon: <FaList color="white" size={14} />,
+      icon: <FaEye color="white" size={14} />,
       handler: (item) => {
-        // console.log({ ...item, ...queryParams });
-        setDocumentId(item?.documentId || item?.moduleWiseTransactionId);
+        setDocumentId(item?.moduleWiseTransactionId);
         setShow(true);
       },
       bgColor: 'btn-primary',
       tooltip: 'Details',
-      isShow: (item) => {
-        if (Number(item?.documentId) || Number(item?.moduleWiseTransactionId)) {
+      isShow: ({ original: item = {} }) => {
+        if (Number(item?.moduleWiseTransactionId)) {
           return true;
         }
         return false;
@@ -733,7 +873,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           <div className="d-flex justify-content-end gap-2 mb-2 me-3">
             <CommonTooltip text={'Print'}>
               <button
-                onClick={() => printPDFprint(docDef, LEDGER_TXT)}
+                onClick={() => handlePrintPDF(true)}
                 className={`btn btn-primary shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
                 <BsPrinter className="fs-3" />
@@ -742,7 +882,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
             <CommonTooltip text={'PDF'}>
               <button
-                onClick={() => printPDF(docDef, LEDGER_TXT)}
+                onClick={() => handlePrintPDF()}
                 className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
                 <BsFiletypePdf className="fs-3" />
@@ -765,82 +905,40 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
               <thead>
                 <tr className="fs-4 fw-bold text-center">
                   <td colSpan={3} className="text-center">
-                    General Ledger Report Details
+                    {titleText}
                   </td>
                 </tr>
 
-                {/* <tr className="  ">
-                  <td className="p-2  text-start">
-                    Branch Code: {dataArr[1]?.branchCode}
-                  </td>
-                  <td className="p-2  text-center ml-2">
-                    Branch Name: {dataArr[1]?.branchName}
-                  </td>{' '}
-                </tr> */}
-                {/* <td className="p-2  text-end">
-                    Previous Amount:{' '}
-                    {dataArr[0]?.previousAmount
-                      ? Math.abs(dataArr[0]?.previousAmount)
-                      : 0}
-                  </td> */}
-
                 <tr>
                   <td className="p-2 text-start" style={{ width: '33.33%' }}>
-                    Account No:{' '}
-                    {queryParams?.[
-                      selectedAccountMapping.get(selectedAccountType)
-                        ?.accountNumberKey
-                    ] || ''}
+                    {subTitleAccNumber}
                   </td>
                   <td className="p-2 text-center" style={{ width: '33.33%' }}>
-                    Account Name:{' '}
-                    {queryParams?.[
-                      selectedAccountMapping.get(selectedAccountType)
-                        ?.accountNameKey
-                    ] || ''}
+                    {subTitleAccName}
                   </td>
                   <td className="p-2 text-end" style={{ width: '33.33%' }}>
-                    Date Range:{' '}
-                    {`${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`}
+                    {subTitleDateRange}{' '}
                   </td>
                 </tr>
               </thead>
             </Table>
 
-            <CommonTable
+            <DataTable
               isLoading={ledgerDataLoading}
-              headings={headingsLedgerReports}
-              data={dataArr}
-              page={0}
-              disablePagination={true}
-              size={0}
-              checkPermission={true}
+              columns={columns}
+              data={dataArr ?? []}
+              footerRows={footerRows}
               actionIcons={actionIcons}
-              enableSearch={true}
-              isActionSticky>
-              {dataArr?.length > 0 && (
-                <tr>
-                  <td colSpan={7} className="text-end">
-                    <strong>Total</strong>
-                  </td>
-                  <td className="text-end">
-                    <strong>{amountFormatter(totalDr)}</strong>
-                  </td>
-                  <td className="text-end">
-                    <strong>{amountFormatter(Math.abs(totalCr))}</strong>
-                  </td>
-                  <td className="text-end">
-                    <strong>
-                      {(() => {
-                        const { amount, transactionType } =
-                          formatTransaction(0, totalDr + totalCr) || {};
-                        return `${amount} ${transactionType}`;
-                      })()}
-                    </strong>
-                  </td>
-                </tr>
-              )}
-            </CommonTable>
+              isHeaderSticky={true}
+              isFooterSticky={true}
+              page={pageNumber}
+              setPage={setPageNumber}
+              size={pageSize}
+              setSize={setPageSize}
+              totalPages={apiData?.totalPages ?? 1}
+              totalRecords={apiData?.totalRecords ?? 1}
+              canPaginate={true}
+            />
           </div>
         </div>
       ) : (

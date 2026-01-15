@@ -29,17 +29,25 @@
     }
   }
   .dashboard_bar {
-    font-size: 1.75rem;
+    font-size: clamp(0.75rem, 2vw, 1.6rem);
     font-weight: 600;
     color: var(--secondary);
+
+    line-height: 1.2;
+    max-width: 100%;
+
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+
     @include respond('tab-land') {
-      font-size: 1rem;
+      font-size: clamp(1.1rem, 3vw, 2.125rem);
     }
     @include respond('phone-land') {
       display: none;
     }
     &.sub-bar {
-      font-size: 1.875rem;
+      font-size: clamp(1rem, 2.5vw, 1.875rem);
     }
   }
   .search-area {

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useState } from 'react';
 import PageTitle from './../../flight/components/SharedLayouts/PageTitle';
 import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
 import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
@@ -65,7 +65,7 @@ function RequisitionCreation() {
 
   const { data: requisitionData, isLoading: requisitionLoading } = useGET({
     apiEndpoint: `${API.GET_REQUISITION__URL}/${requisitionId}`,
-    isEnable: requisitionId ? true : false
+    isEnable: !!requisitionId
   });
 
   const allApprovers = approversData?.data
@@ -91,14 +91,13 @@ function RequisitionCreation() {
       name: 'requisitionCode',
       label: 'Requisition Code',
       placeholder: 'System Generated Code',
-      required: false,
       disabled: true
     },
     // RequisitionDate
     {
-      type: 'date',
+      type: 'datePicker',
       name: 'requisitionDate',
-      label: <span style={{ paddingRight: '5px' }}>Requisition Date</span>,
+      label: 'Requisition Date',
       placeholder: 'Requisition Date',
       disabled: true,
       required: true
@@ -107,51 +106,43 @@ function RequisitionCreation() {
     {
       type: 'text',
       name: 'subject',
-      label: 'Subject',
+      // label: 'Subject',
       placeholder: 'Subject',
       required: true
     },
     // RequisitionType
     {
       name: 'requisitionType',
-      type: 'dropdown',
-      label: <span style={{ paddingRight: '5px' }}>Requisition Type</span>,
+      type: 'searchableDropdown',
+      label: 'Requisition Type',
       placeholder: 'Select Requisition Type',
       options: requisitionTypeData?.data,
-      dataLabel: 'name',
-      dataValue: 'id',
       required: true
     },
     // Priority
     {
       name: 'priority',
-      type: 'dropdown',
-      label: <span style={{ paddingRight: '5px' }}>Priority</span>,
+      type: 'searchableDropdown',
+      label: 'Priority',
       placeholder: 'Select Priority',
-      options: requisitionPriorityData?.data,
-      dataLabel: 'name',
-      dataValue: 'id'
-      // required: true
+      options: requisitionPriorityData?.data
     },
     // RequiredDate
     {
-      type: 'date',
+      type: 'datePicker',
       name: 'requiredDate',
-      label: <span style={{ paddingRight: '5px' }}>Required Date</span>,
+      label: 'Required Date',
       placeholder: 'Required Date',
-      required: true,
-      minDate: new Date()
+      required: true
     },
     // Department
     {
-      name: 'department',
-      label: <span style={{ paddingRight: '5px' }}>Department</span>,
+      name: 'departmentId',
+      label: 'Department',
       placeholder: 'Select Department',
       options: requisitionDeptData?.data,
-      dataLabel: 'name',
-      dataValue: 'name',
       required: true,
-      type: 'dropdown'
+      type: 'searchableDropdown'
     },
     // ApprovedBy
     {
@@ -187,8 +178,8 @@ function RequisitionCreation() {
       type: 'text',
       name: 'attachment',
       label: 'Attachment',
-      placeholder: 'Attachment',
-      required: false
+      placeholder: 'Attachment'
+      // required: false
     }
   ];
 
@@ -211,20 +202,20 @@ function RequisitionCreation() {
                   : REQUISITION_CREATION__TXT
               }
               handleAdd={() => navigate(REQUISITION_CREATION__ROUTE_PATH)}
-              disabledAdd={requisitionId ? false : true}
+              disabledAdd={Boolean(!requisitionId)}
               disabledFilter={true}
-              showCardBadge={requisitionId ? true : false}
+              showCardBadge={Boolean(!requisitionId)}
               badgeContent={requisitionData?.data?.statusName ?? 'N/A'}
             />
 
             <RequisitionCreateOrUpdate
               formFields={FORM_FIELDS}
               requisitionId={requisitionId}
+              setRequisitionId={setRequisitionId}
               requisitionData={requisitionData?.data}
               requisitionDropdownList={requisitionDropdownList}
               approversList={allApprovers}
               notifyByList={allNotifyTo}
-              setRequisitionId={setRequisitionId}
               setEditReqId={setEditReqId}
               isDataLoading={requisitionId ? requisitionLoading : false}
             />

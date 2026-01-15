@@ -1,0 +1,1019 @@
+import {
+  getExpandedRowModel,
+  useReactTable,
+  getCoreRowModel,
+  flexRender,
+  getSortedRowModel,
+  getFilteredRowModel
+  //   ColumnDef,
+  //   ColumnResizeMode,
+  //   ColumnResizeDirection,
+} from '@tanstack/react-table';
+import React, {
+  createContext,
+  Fragment,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
+import { Table as BTable } from 'react-bootstrap';
+import moment from 'moment';
+import {
+  AiOutlineClose,
+  AiOutlineFilter,
+  AiOutlineSetting
+} from 'react-icons/ai';
+import {
+  BsChevronDown,
+  BsChevronRight,
+  BsArrowDown,
+  BsArrowUp,
+  BsArrowDownUp
+} from 'react-icons/bs';
+import TableLoaderSkeleton, {
+  ActionButton,
+  DebouncedInput,
+  Filter,
+  PageStatus,
+  ReactPagination,
+  stickyColumn
+} from './TableHelpers';
+import './DataTable.css';
+
+//------------------ @to-do ------------------
+/**
+ * This table is capable of handling the following:
+ *
+ * 1. renderSubComponent injecting child component from outside --> done (experimental upon request)
+ * 2. row virtualization --> done in sam_test_virtualization (pending column virtualization)
+ * 3. Pagination --> done
+ * 4. Rows per page --> done
+ * 5. fixed / sticky header and footer rendering for subtotal and grand total --> done
+ * 6. column sticky for action button support --> done
+ * 7. multi row selection --> not now
+ * 8. drill down return reference with row high-light --> done
+ * 9. support of date search and selector for status in column search --> done
+ * 10. Hover Effect in tooltip on a particular cell value --> done
+ * 11. Table global search across all columns --> done
+ * 12. Handle table header and header group --> done
+ * 13. Header dynamic wrapping to next line --> done
+ * 14. Column hide and show --> done
+ * 15. Individual column wise filter --> done
+ * 16. Search result highlight --> done
+ * 17. Handle Tree data --> done
+ * 18. Multilevel search --> done
+ * 19. All level sorting --> done
+ * 20. Drill down return row scroll to and highlight --> done
+ * 21. Drag columns for reordering --> not now
+ *
+ * ----> REMEMBER <----
+ * in column definition
+ * meta: { disableHeaderGroupRendering: false }, -> for sticky header do not use disableHeaderGroupRendering: false always use true
+ * for sticky header comment out bootstrap table class responsive, as it overwrites sticky
+ */
+const TooltipContainerContext = createContext(null);
+
+export const useTooltipContainer = () => useContext(TooltipContainerContext);
+
+const DataTable = ({
+  data = [],
+  columns = [],
+  footerRows = [],
+  actionIcons = [],
+
+  isLoading = false,
+  showColVisibilitySetting = true,
+  showColFilter = true,
+  canPaginate = true,
+  canRenderSubComponent = false, //***** experimental *****
+
+  allColMinSize = 50,
+  allColMaxSize = 400,
+  maxHeight = 600, //***** required for sticky behavior *****
+  isHeaderSticky = false,
+  isFooterSticky = false,
+  isActionSticky = true,
+
+  isTree = false, //***** for tree data 'childKey' is required *****
+  childKey = '',
+  renderFirstColumHeaderName = false, //***** Removing 1st column header for tree by default *****
+
+  page = 1,
+  setPage = () => null,
+  size = 1,
+  setSize = () => null,
+  totalPages = 1,
+  totalRecords = 1,
+
+  highlightValue = null,
+  highlightKey = 'id'
+}) => {
+  const dataList = useMemo(() => data, [data]);
+
+  const columnsList = useMemo(() => {
+    if (!columns?.length) return [];
+
+    let found = false;
+
+    const injectExpandArrowToFirstLeaf = (cols) =>
+      cols.map((col) => {
+        // Check if this is a group
+        if (col.columns) {
+          return {
+            ...col,
+            columns: injectExpandArrowToFirstLeaf(col.columns)
+          };
+        }
+
+        // Leaf column
+        if (!found && isTree) {
+          found = true; // only modify the first one
+          return {
+            ...col,
+            header: ({ table }) => (
+              <div
+                className="d-flex gap-2"
+                style={{
+                  cursor: 'pointer'
+                }}
+                onClick={table.getToggleAllRowsExpandedHandler()}>
+                <button
+                  style={{
+                    cursor: 'pointer',
+                    border: 'none',
+                    background: 'none'
+                    // marginRight: '0.25rem'
+                  }}>
+                  {table.getIsAllRowsExpanded() ? (
+                    <BsChevronDown />
+                  ) : (
+                    <BsChevronRight />
+                  )}
+                </button>
+
+                {renderFirstColumHeaderName && (
+                  <span>
+                    {typeof col.header === 'function'
+                      ? col.header({ table })
+                      : col.header || col.id}
+                  </span>
+                )}
+              </div>
+            ),
+            cell: ({ row, getValue }) => {
+              const isLeaf = !row.getCanExpand?.() || row.subRows.length === 0;
+
+              return (
+                <div style={{ paddingLeft: `${row.depth * 1}rem` }}>
+                  {!isLeaf && row.getCanExpand() ? (
+                    <button
+                      onClick={row.getToggleExpandedHandler()}
+                      style={{
+                        cursor: 'pointer',
+                        border: 'none',
+                        background: 'none'
+                      }}>
+                      {row.getIsExpanded() ? (
+                        <BsChevronDown />
+                      ) : (
+                        <BsChevronRight />
+                      )}
+                    </button>
+                  ) : (
+                    '🔵'
+                  )}
+                  {getValue()}
+                </div>
+              );
+            }
+          };
+        }
+
+        return col;
+      });
+
+    return injectExpandArrowToFirstLeaf(columns);
+  }, [columns, isTree]);
+
+  const [columnVisibility, setColumnVisibility] = useState({});
+  const [showOptions, setShowOptions] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+
+  const [columnFilters, setColumnFilters] = useState([]);
+  const [globalFilter, setGlobalFilter] = useState('');
+  const [isColFilter, setIsColFilter] = useState(false);
+
+  const treeIncludesString = (row, columnId, filterValue) => {
+    const value = row.getValue(columnId);
+
+    // Match at current row level
+    if (
+      value
+        ?.toString()
+        .toLowerCase()
+        .includes(filterValue?.trim()?.toLowerCase())
+    ) {
+      return true;
+    }
+
+    // Check children recursively
+    if (row.subRows?.length) {
+      return row.subRows.some((child) =>
+        treeIncludesString(child, columnId, filterValue)
+      );
+    }
+
+    return false;
+  };
+
+  const dateFilterFn = (row, columnId, filterValue) => {
+    const rawDate = row.getValue(columnId);
+    if (!rawDate) return false;
+
+    const formatted = moment.utc(rawDate).format('DD MMM YYYY').toLowerCase();
+    return formatted.includes(filterValue?.trim()?.toLowerCase());
+  };
+
+  const selectorFilterFn = (row, columnId, filterValue) => {
+    if (filterValue === '') return true;
+    return String(row.getValue(columnId)) === String(filterValue);
+  };
+
+  const table = useReactTable({
+    data: dataList,
+    columns: columnsList,
+    defaultColumn: {
+      minSize: allColMinSize,
+      // size: 150, ***** optional default size *****
+      maxSize: allColMaxSize
+    },
+    state: {
+      expanded,
+      columnVisibility,
+      columnFilters,
+      globalFilter
+    },
+    onExpandedChange: setExpanded,
+    onGlobalFilterChange: setGlobalFilter,
+    onColumnFiltersChange: setColumnFilters,
+    onColumnVisibilityChange: setColumnVisibility,
+
+    getSubRows: (row) => (isTree && childKey ? row?.[childKey] : null),
+    // getRowCanExpand: () => true,
+    getCoreRowModel: getCoreRowModel(),
+    getExpandedRowModel: getExpandedRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+
+    globalFilterFn: (row, columnId, filterValue) => {
+      return searchValueExists(row?.original, filterValue);
+    },
+    // filterFns: 'includesString',
+    filterFns: {
+      customFilter: treeIncludesString,
+      dateFilter: dateFilterFn,
+      selectorFilter: selectorFilterFn
+    },
+    enableGlobalFilter: !isColFilter,
+    enableColumnFilters: isColFilter,
+    columnResizeMode: 'onChange',
+    columnResizeDirection: 'ltr'
+    // debugTable: true,
+    // debugHeaders: true,
+    // debugColumns: true
+  });
+
+  // const searchValueExists = (obj, value) => {
+  //   for (const key in obj) {
+  //     if (typeof obj[key] === 'object' && obj[key] !== null) {
+  //       if (searchValueExists(obj[key], value)) {
+  //         return true;
+  //       }
+  //     } else if (Array.isArray(obj[key])) {
+  //       for (const item of obj[key]) {
+  //         if (searchValueExists(item, value)) {
+  //           return true;
+  //         }
+  //       }
+  //     } else if (
+  //       obj[key] &&
+  //       obj[key].toString().toLowerCase().includes(value.toLowerCase())
+  //     ) {
+  //       return true;
+  //     }
+  //   }
+  //   return false;
+  // };
+
+  const searchValueExists = (obj, value) => {
+    if (!obj) return false;
+    const lowerValue = value?.trim()?.toLowerCase();
+
+    const searchableColumns = columnsList
+      ?.filter((col) => col?.enableGlobalFilter !== false && col?.accessorKey)
+      ?.map((col) => col?.accessorKey);
+
+    for (const key in obj) {
+      if (isTree && key === childKey && Array.isArray(obj[key])) {
+        for (const item of obj[key]) {
+          if (searchValueExists(item, value)) {
+            return true;
+          }
+        }
+        continue;
+      }
+
+      if (!searchableColumns?.includes(key)) continue;
+
+      const field = obj[key];
+
+      // Handle nested objects
+      if (
+        typeof field === 'object' &&
+        field !== null &&
+        !Array.isArray(field)
+      ) {
+        if (searchValueExists(field, value)) return true;
+      }
+
+      // Handle arrays
+      else if (Array.isArray(field)) {
+        for (const item of field) {
+          if (searchValueExists(item, value)) return true;
+        }
+      }
+
+      // Handle primitives (string, number, date, etc.)
+      else if (field) {
+        let strVal = field.toString().toLowerCase();
+
+        // 👇 Special-case: treat ISO dates / keys with "date" differently
+        if (
+          key.toLowerCase().includes('date') || // heuristic by key
+          (isNaN(field) && moment(field, moment.ISO_8601, true).isValid()) // heuristic by value
+        ) {
+          strVal = moment.utc(field).format('DD MMM YYYY').toLowerCase();
+        }
+
+        if (strVal.includes(lowerValue)) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  };
+
+  const getColumnLabel = (column) => {
+    const header = column?.columnDef?.header ?? column?.header;
+
+    // If it's a function (e.g. header: () => "Name"), try to call it safely
+    if (typeof header === 'function') {
+      try {
+        return header(); // safe for static header
+      } catch {
+        return column?.id?.toUpperCase() ?? 'Unknown'; // fallback
+      }
+    }
+
+    return header || column?.id || 'Unnamed';
+  };
+
+  const renderSubComponent = ({ row }) => {
+    return (
+      <div
+        style={{
+          fontSize: '10px',
+          // border: '1px solid red',
+          padding: '10px'
+        }}>
+        <BTable
+          //   striped
+          //   bordered
+          //   hover
+          responsive
+          size="sm">
+          <thead className="thead-primary">
+            <tr>
+              <th>Company</th>
+              <th>Contact</th>
+              <th>Country</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Alfreds Futterkiste</td>
+              <td>Maria Anders</td>
+              <td>Germany</td>
+            </tr>
+            <tr>
+              <td>Centro comercial Moctezuma</td>
+              <td>Francisco Chang</td>
+              <td>Mexico</td>
+            </tr>
+          </tbody>
+        </BTable>
+      </div>
+    );
+  };
+
+  const toggleWrapperRef = useRef(null);
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        toggleWrapperRef.current &&
+        !toggleWrapperRef.current.contains(event.target)
+      ) {
+        setShowOptions(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  const SortingIconRenderer = ({ icon }) => {
+    return (
+      <span style={{ cursor: 'pointer' }} className="ms-2">
+        {icon}
+      </span>
+    );
+  };
+
+  const fnSelectedRowStyle = ({ cellValue, columnId }) => {
+    const DEFAULT_BG = { background: 'none', color: 'black' };
+    const SELECTED_BG = {
+      background: 'rgba(244, 244, 20, 0.4)',
+      color: 'black'
+    };
+
+    if (cellValue === null || cellValue === undefined) return DEFAULT_BG;
+
+    let formattedCellValue = cellValue.toString().toLowerCase();
+
+    // Special case for date-like columns/values
+    if (
+      columnId.toLowerCase().includes('date') ||
+      (isNaN(cellValue) && moment(cellValue, moment.ISO_8601, true).isValid())
+    ) {
+      formattedCellValue = moment
+        .utc(cellValue)
+        .format('DD MMM YYYY')
+        .toLowerCase();
+    }
+
+    // Highlight if global search matches
+    if (globalFilter?.trim()) {
+      return formattedCellValue.includes(globalFilter?.trim()?.toLowerCase())
+        ? SELECTED_BG
+        : DEFAULT_BG;
+    }
+
+    // Highlight if column filters match this cell
+    if (columnFilters?.length > 0) {
+      for (const filter of columnFilters) {
+        const filterVal = filter.value?.toString()?.trim()?.toLowerCase();
+        if (filterVal && formattedCellValue.includes(filterVal)) {
+          return SELECTED_BG;
+        }
+      }
+    }
+
+    return DEFAULT_BG;
+  };
+
+  const highlightRef = useRef(null);
+
+  useEffect(() => {
+    if (!highlightValue || !isTree) return;
+    if (highlightRef.current) return;
+
+    const timeout = setTimeout(() => {
+      setExpanded(true);
+    }, 200);
+    return () => clearTimeout(timeout);
+  }, []);
+
+  useEffect(() => {
+    if (!highlightValue) return;
+    if (highlightRef.current) return;
+
+    const timeout = setTimeout(() => {
+      const targetRow = table
+        .getRowModel()
+        .rows.find(
+          (row) =>
+            parseInt(row.original?.[highlightKey]) === parseInt(highlightValue)
+        );
+      if (!targetRow) return; // row not loaded/visible yet
+
+      const el = document.getElementById(
+        `row-${targetRow.original?.[highlightKey]}`
+      );
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('highlight-row');
+        highlightRef.current = true;
+        const timeout = setTimeout(() => {
+          el.classList.remove('highlight-row');
+        }, 5500);
+
+        return () => clearTimeout(timeout);
+      }
+    }, 800);
+
+    return () => clearTimeout(timeout);
+  }, [highlightValue, table.getRowModel().rows.length]);
+
+  //***** Table dynamic height for sticky behavior *****
+  const containerRef = useRef(null);
+  const [dynamicHeight, setDynamicHeight] = useState(maxHeight);
+
+  useEffect(() => {
+    if (!containerRef.current || isTree) return;
+
+    const rowEl = containerRef.current.querySelector('tbody tr');
+    const rowHeight = rowEl?.offsetHeight || 40;
+
+    const headerEl = containerRef.current.querySelector('thead');
+    const headerHeight = headerEl?.offsetHeight || 50;
+
+    const footerEl = containerRef.current.querySelector('tfoot');
+    const footerHeight = footerEl?.offsetHeight || 0;
+
+    const calculatedHeight =
+      headerHeight + footerHeight + (dataList?.length || 0) * rowHeight + 100;
+
+    let newHeight = calculatedHeight;
+
+    if (size && size > 1 && dataList?.length >= parseInt(size, 10)) {
+      // case: full page → cap at maxHeight
+      newHeight = Math.min(maxHeight, calculatedHeight);
+    } else if (!size || size <= 1) {
+      // case: no pagination / default size = 1 → cap at maxHeight
+      newHeight = Math.min(maxHeight, calculatedHeight);
+    } else {
+      // case: fewer rows than page size → cap at maxHeight
+      newHeight = Math.min(maxHeight, calculatedHeight);
+    }
+
+    setDynamicHeight(newHeight);
+  }, [dataList, size, maxHeight]);
+  //***** Table dynamic height for sticky behavior *****
+
+  return (
+    <div
+    // id="table-container"
+    // style={
+    //   {
+    //     border: '1px solid red',
+    //     overflow: 'auto',
+    //     // height: maxHeight
+    //     ...(dataList?.length > 0 ? { height: maxHeight } : {})
+    //   }
+    // }
+    >
+      {dataList?.length > 0 && (
+        <div
+          className="d-flex mb-3 justify-content-between"
+          // style={{ width: tableWidth }}
+          // style={{ minWidth: table.getTotalSize() }}
+        >
+          <div className="d-flex gap-3">
+            {/* ************* column visibility settings ************* */}
+            {showColVisibilitySetting && (
+              <div
+                ref={toggleWrapperRef}
+                className="column-toggle-wrapper position-relative">
+                <button
+                  onClick={() => setShowOptions((prev) => !prev)}
+                  className="btn btn-success shadow sharp">
+                  <AiOutlineSetting className="fs-3" />
+                </button>
+
+                <div
+                  className={`column-toggle-panel ${showOptions ? 'show' : ''}`}
+                  style={{
+                    height: '13rem',
+                    overflow: 'auto'
+                  }}>
+                  <div className="px-1 border-bottom border-black">
+                    <label className="d-flex align-items-center gap-2">
+                      <input
+                        type="checkbox"
+                        className="form-check-input"
+                        checked={table.getIsAllColumnsVisible()}
+                        onChange={table.getToggleAllColumnsVisibilityHandler()}
+                      />
+                      Toggle All
+                    </label>
+                  </div>
+                  {table
+                    .getAllLeafColumns()
+                    ?.filter((column) => !column.columnDef?.meta?.hideInToggler)
+                    ?.map((column) => (
+                      <div key={column.id} className="px-1">
+                        <label className="d-flex align-items-center gap-2">
+                          <input
+                            type="checkbox"
+                            className="form-check-input"
+                            checked={column.getIsVisible()}
+                            onChange={column.getToggleVisibilityHandler()}
+                          />
+                          {column.getContext
+                            ? flexRender(
+                                column.columnDef.header,
+                                column.getContext()
+                              )
+                            : getColumnLabel(column)}
+                        </label>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            )}
+
+            {/* ************* column filtering toggler ************* */}
+            {showColFilter && (
+              <Fragment>
+                {isColFilter ? (
+                  <button
+                    onClick={() => {
+                      setIsColFilter(false);
+                      setColumnFilters([]);
+                    }}
+                    className="btn btn-danger shadow sharp">
+                    <AiOutlineClose className="fs-3" />
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => {
+                      setIsColFilter(true);
+                      setGlobalFilter('');
+                    }}
+                    className="btn btn-success shadow sharp">
+                    <AiOutlineFilter className="fs-3" />
+                  </button>
+                )}
+              </Fragment>
+            )}
+          </div>
+
+          {/* ************* global search ************* */}
+          {!isColFilter && (
+            <div className="pe-1">
+              <DebouncedInput
+                value={globalFilter ?? ''}
+                onChange={(value) => setGlobalFilter(value)}
+                placeholder="Search all columns..."
+              />
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* --- uncomment if you do not want dynamic height --- <div
+        style={{
+          overflow: 'auto',
+          ...(dataList?.length > 0 ? { height: maxHeight } : {})
+        }}> */}
+      <div
+        ref={containerRef}
+        style={{
+          overflow: 'auto',
+          height: dynamicHeight,
+          // border: '1px solid red',
+          position: 'relative'
+        }}>
+        <TooltipContainerContext.Provider value={containerRef}>
+          <BTable
+            // ref={tableRef}
+            // striped
+            bordered
+            // hover
+            responsive={!isHeaderSticky && !isFooterSticky}
+            size="sm"
+            {...{
+              style: {
+                // border: '1px solid red',
+                width: '100%',
+                minWidth: table.getCenterTotalSize()
+                // tableLayout: 'fixed'
+                // width: table.getCenterTotalSize()
+              }
+            }}>
+            <thead
+              style={{
+                ...(isHeaderSticky
+                  ? { position: 'sticky', top: -2, zIndex: 5 }
+                  : {}),
+                background: 'var(--primary)',
+                color: '#FFF'
+              }}
+              // className="thead-primary"
+            >
+              {table.getHeaderGroups().map((headerGroup, rowIndex) => {
+                // ************* conditional header group render *************
+                // const topOffset = rowIndex * 31;
+
+                const allHidden = headerGroup.headers.every(
+                  (header) =>
+                    header.column.columnDef?.meta?.disableHeaderGroupRendering
+                );
+                if (headerGroup.depth === 0 && allHidden) return null; // skip rendering group row
+                // ************* conditional header group render *************
+
+                return (
+                  <tr key={headerGroup.id}>
+                    {headerGroup.headers.map((header) => (
+                      <th
+                        key={header.id}
+                        colSpan={header.colSpan}
+                        style={{
+                          width: header.getSize(),
+                          minWidth: header.column.columnDef.minSize ?? 40
+                          // ...(isHeaderSticky
+                          //   ? {
+                          //       position: 'sticky',
+                          //       top: topOffset,
+                          //       zIndex:
+                          //         3 + (table.getHeaderGroups().length - rowIndex)
+                          //     }
+                          //   : {})
+                        }}
+                        className="table-cell-wrap">
+                        {header.isPlaceholder ? null : (
+                          <>
+                            <div
+                              onClick={header.column.getToggleSortingHandler()}
+                              title={
+                                header.column.getCanSort()
+                                  ? header.column.getNextSortingOrder() ===
+                                    'asc'
+                                    ? 'Sort ascending'
+                                    : header.column.getNextSortingOrder() ===
+                                        'desc'
+                                      ? 'Sort descending'
+                                      : 'Clear sort'
+                                  : undefined
+                              }>
+                              {flexRender(
+                                header.column.columnDef.header,
+                                header.getContext()
+                              )}
+                              {header.column.getCanSort() &&
+                                ({
+                                  asc: (
+                                    <SortingIconRenderer icon={<BsArrowUp />} />
+                                  ),
+                                  desc: (
+                                    <SortingIconRenderer
+                                      icon={<BsArrowDown />}
+                                    />
+                                  )
+                                }[header.column.getIsSorted()] ?? (
+                                  <SortingIconRenderer
+                                    icon={<BsArrowDownUp />}
+                                  />
+                                ))}
+                            </div>
+                            {header.column.getCanFilter() ? (
+                              <div className="mt-1">
+                                <Filter column={header.column} />
+                              </div>
+                            ) : null}
+                          </>
+                        )}
+                        <div
+                          {...{
+                            onDoubleClick: () => header.column.resetSize(),
+                            onMouseDown: header.getResizeHandler(),
+                            onTouchStart: header.getResizeHandler(),
+                            className: `resizer ${
+                              table.options.columnResizeDirection
+                            } ${header.column.getIsResizing() ? 'isResizing' : ''}`
+                          }}
+                        />
+                      </th>
+                    ))}
+
+                    {actionIcons?.length > 0 && (
+                      <th
+                        scope="col"
+                        className="text-center"
+                        style={{
+                          ...(isActionSticky ? stickyColumn : {}),
+                          background: 'var(--primary)',
+                          color: '#FFF',
+                          width: `${actionIcons?.length * 10}px`
+                        }}>
+                        {columnsList?.length > 0 ? 'Action' : null}
+                      </th>
+                    )}
+                  </tr>
+                );
+              })}
+            </thead>
+
+            {isLoading ? (
+              <TableLoaderSkeleton rowCount={10} />
+            ) : (
+              <tbody>
+                {table.getRowModel().rows.length > 0 ? (
+                  table.getRowModel().rows.map((row) => {
+                    return (
+                      <Fragment key={row.id}>
+                        <tr
+                          style={{ position: 'relative' }}
+                          key={row.id}
+                          id={`row-${row?.original?.[highlightKey]}`}>
+                          {row.getVisibleCells().map((cell) => (
+                            <td
+                              key={cell.id}
+                              className="table-cell-wrap"
+                              style={{
+                                width: cell.column.getSize(),
+                                minWidth: cell.column.columnDef.minSize ?? 40,
+                                textAlign:
+                                  cell.column.columnDef.meta?.align ?? 'left' // render value based on meta alignment
+                              }}>
+                              <span
+                                className={`d-inline-block`}
+                                style={fnSelectedRowStyle({
+                                  cellValue: cell.getValue(cell.column.id),
+                                  columnId: cell.column.id
+                                })}>
+                                {flexRender(
+                                  cell.column.columnDef.cell,
+                                  cell.getContext()
+                                )}
+                              </span>
+                            </td>
+                          ))}
+
+                          {actionIcons?.length > 0 && (
+                            <td
+                              // className="table-cell-wrap"
+                              style={{
+                                ...(isActionSticky ? stickyColumn : {}),
+                                background: '#fff'
+                              }}>
+                              <div className="d-flex gap-1 justify-content-center">
+                                {actionIcons?.map((action, index) =>
+                                  action?.isShow && action?.isShow(row) ? (
+                                    <ActionButton
+                                      key={index}
+                                      action={action}
+                                      index={index}
+                                      item={row.original}
+                                      containerRef={containerRef}
+                                    />
+                                  ) : null
+                                )}
+                              </div>
+                            </td>
+                          )}
+                        </tr>
+
+                        {/*-------------- 2nd row is a custom component -------------- */}
+                        {/* {row.getIsExpanded() && canRenderSubComponent && (
+                      <tr>
+                        <td colSpan={row.getVisibleCells().length}>
+                          {renderSubComponent({ row })}
+                        </td>
+                      </tr>
+                    )} */}
+                        {/*-------------- 2nd row is a custom component -------------- */}
+                      </Fragment>
+                    );
+                  })
+                ) : (
+                  <tr className="text-center">
+                    <td
+                      colSpan={columns.length}
+                      className="text-center text-danger">
+                      Sorry! No Data Found.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            )}
+
+            {/*-------------- custom footer -------------- */}
+            {footerRows.length > 0 && dataList?.length > 0 && (
+              <tfoot
+                style={{
+                  ...(isFooterSticky
+                    ? { position: 'sticky', bottom: -2, zIndex: 5 }
+                    : {}),
+                  background: '#d9d9d9',
+                  // background: 'var(--primary)',
+                  color: '#FFF'
+                }}>
+                {footerRows.map((footerRow, fIdx) => (
+                  <tr
+                    key={`footer-${fIdx}`}
+                    // className="bg-gray-100 font-semibold"
+                  >
+                    {table
+                      .getAllLeafColumns()
+                      ?.filter((col) => col.getIsVisible())
+                      ?.map((col) => (
+                        <td
+                          key={col.id}
+                          style={{
+                            width: col.getSize(),
+                            minWidth: col.columnDef.minSize ?? 40,
+                            textAlign: footerRow?.alignment ?? 'right',
+                            fontWeight: 'bold',
+                            color: '#000'
+                          }}
+                          className="table-cell-wrap">
+                          {footerRow[col.id] ?? ''}
+                        </td>
+                      ))}
+                    {actionIcons?.length > 0 && <td></td>}
+                  </tr>
+                ))}
+              </tfoot>
+            )}
+            {/*-------------- custom footer -------------- */}
+
+            {/* 
+        {table.getFooterGroups().length > 0 && (
+          <tfoot>
+            {table.getFooterGroups().map((footerGroup) => (
+              <tr key={footerGroup.id}>
+                {footerGroup.headers.map((header) => (
+                  <th
+                    key={header.id}
+                    colSpan={header.colSpan}
+                    style={{
+                      position: 'sticky',
+                      bottom: 0,
+                      background: 'var(--primary)',
+                      fontWeight: 'bold',
+                      textAlign: 'right',
+                      color: '#FFF'
+                    }}>
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(
+                          header.column.columnDef.footer,
+                          header.getContext()
+                        )}
+                  </th>
+                ))}
+              </tr>
+            ))}
+          </tfoot>
+        )} */}
+          </BTable>
+        </TooltipContainerContext.Provider>
+      </div>
+
+      {/* ************* pagination ************* */}
+      {canPaginate && totalRecords > 1 && (
+        <div
+          className="d-flex gap-2 justify-content-between align-items-center"
+          // style={{ minWidth: table.getTotalSize() }}
+        >
+          <div>
+            <select
+              name="page"
+              id="page"
+              className="form-select"
+              value={size}
+              onChange={(e) => {
+                setSize(e.target.value);
+                setPage(1);
+              }}>
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+              <option value={500}>500</option>
+              <option value={1000}>1000</option>
+              <option value={2000}>2000</option>
+            </select>
+          </div>
+
+          <PageStatus page={page} size={size} totalRecords={totalRecords} />
+
+          <ReactPagination
+            currentPage={page || 1}
+            setCurrentPage={setPage}
+            totalPages={totalPages || 1}
+          />
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default DataTable;
+

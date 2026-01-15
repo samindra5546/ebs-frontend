@@ -68,7 +68,7 @@ export const CreateorUpdateCurrency = ({
   const { mutate, isLoading } = usePost(currencyApiEndpoint, onSuccess);
 
   //update weekend
-  const CurrencyUpdateEndpoint = API.getupdateCurrency;
+  const CurrencyUpdateEndpoint = API.UpdateCurrency;
   const { mutate: CurrencyUpdate, isLoading: Isloading } = usePut(
     CurrencyUpdateEndpoint,
     onSuccess

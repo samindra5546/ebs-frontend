@@ -63,7 +63,8 @@ const EmiReport = () => {
   }, [page, size, payload]);
 
   //download excel/CSV file handler
-  const { isDownloadingReport, reportDownloaderFn } = useFlightReportDownloader();
+  const { isDownloadingReport, reportDownloaderFn } =
+    useFlightReportDownloader();
   const reportDownloadHandler = (downloadType, downloadPayload) => {
     reportDownloaderFn({
       payload: downloadPayload,
@@ -77,11 +78,7 @@ const EmiReport = () => {
     fromDate: validateDate().required('From date is required'),
     toDate: validateDate()
       .required('To date is required')
-      .min(yup.ref('fromDate'), 'To date must be greater than from date'),
-    bankInfoId: yup
-      .number()
-      .typeError('Please select a Bank')
-      .required('Please select a Bank')
+      .min(yup.ref('fromDate'), 'To date must be greater than from date')
   });
 
   const defaultValues = {
@@ -125,7 +122,6 @@ const EmiReport = () => {
       }
       setPayload(payload);
       setPage(1);
-      mutate();
     }
   };
 
@@ -180,6 +176,7 @@ const EmiReport = () => {
                             <DatePickerController
                               name="toDate"
                               control={control}
+                              preserveTime={true}
                               min={watch('fromDate')}
                               max={new Date().setHours(23, 59, 59, 999)}
                             />
@@ -192,13 +189,13 @@ const EmiReport = () => {
                           <label
                             className="col-lg-12 col-form-label"
                             htmlFor="bankInfoId">
-                            Bank<span className="text-danger ps-1">*</span>
+                            Bank
                           </label>
                           <div className="col-lg-12">
                             <Controller
                               control={control}
                               name={'bankInfoId'}
-                              defaultValue={[]}
+                              defaultValue={null}
                               render={({ field }) => (
                                 <ReactSelectInput
                                   inputId={field?.name}
@@ -206,6 +203,7 @@ const EmiReport = () => {
                                   getOptionLabel={(option) => option?.name}
                                   getOptionValue={(option) => option?.id}
                                   classNamePrefix="select"
+                                  isClearable
                                   {...field}
                                 />
                               )}
@@ -283,6 +281,10 @@ const EmiReport = () => {
                     <thead className="thead-primary text-center">
                       <tr>
                         <th>SL No.</th>
+                        <th>Booking Code</th>
+                        <th>Supplier PNR</th>
+                        <th>Airline PNR</th>
+                        <th>Bank Name</th>
                         <th>Transaction Date</th>
                         <th>Card Number</th>
                         <th>Cardholder Name</th>
@@ -312,6 +314,10 @@ const EmiReport = () => {
                                 onClick={() => handleClick(i)}
                                 className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
                                 <td>{(page - 1) * size + (i + 1)}</td>
+                                <td>{data?.bookingCode || 'N/A'}</td>
+                                <td>{data?.supplierPnr || 'N/A'}</td>
+                                <td>{data?.airlinePnr || 'N/A'}</td>
+                                <td>{data?.bankName || 'N/A'}</td>
                                 <td>
                                   {prettyDateTime(data?.transactionDate, true)}
                                 </td>

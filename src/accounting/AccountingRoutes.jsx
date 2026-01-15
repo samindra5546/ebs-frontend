@@ -21,8 +21,6 @@ import {
   INTEGRATED_DATA_LIST,
   journal_invoice_list__path,
   OPERATION,
-  PARTICULAR_W_GL_MAP,
-  PARTICULAR_WISE_GL_CREATE_AND_MAP,
   periods_route__path,
   posting_key_route__path,
   spgl_route__path,
@@ -31,15 +29,13 @@ import {
   SUPPLIER_MASTER,
   SUPPLIER_RECON_CONFIG,
   voucher_category_route__path,
-  voucher_edit_route__path,
-  voucher_entry_route__path,
-  voucher_list_route__path,
   VOUCHER_PARTICULAR,
   VOUCHER_TYPE,
   VOUCHER_TYPE_PARTICULAR,
   general_entry_path,
   general_list_path
 } from '../accounting/utilities/pathName';
+import { element } from 'prop-types';
 
 /**
 
@@ -62,6 +58,18 @@ const BranchSetup = lazy(
 );
 const CurrencySetup = lazy(
   () => import('./pages/centralconfiguration/CurrencySetup')
+);
+const ProfitCenter = lazy(
+  () => import('./pages/centralconfiguration/centerSetup/profitCenter')
+);
+const FinancialCenter = lazy(
+  () => import('./pages/centralconfiguration/centerSetup/financialCenter')
+);
+const BusinessCenter = lazy(
+  () => import('./pages/centralconfiguration/centerSetup/businessCenter')
+);
+const Department = lazy(
+  () => import('./pages/centralconfiguration/centerSetup/department')
 );
 const CurrencyRate = lazy(
   () => import('./pages/centralconfiguration/CurrencyRate')
@@ -113,8 +121,8 @@ const GenericFunction = lazy(
   () => import('./pages/centralconfiguration/GenericFunction')
 );
 
-const AccTransactionLogs= lazy(
-  ()=> import('./pages/centralconfiguration/AccTransactionLogs')
+const AccTransactionLogs = lazy(
+  () => import('./pages/centralconfiguration/AccTransactionLogs')
 );
 //#endregion
 
@@ -123,42 +131,21 @@ const AccTransactionLogs= lazy(
 //#region
 const Operation = lazy(() => import('./pages/ota-integration/Operation'));
 const VoucherType = lazy(() => import('./pages/ota-integration/VoucherType'));
-const VoucherParticulars = lazy(
-  () => import('./pages/ota-integration/VoucherParticulars')
+const VoucherOperationMap = lazy(
+  () => import('./pages/ota-integration/VoucherOperationMap')
 );
-const VoucherTypeParticularMap = lazy(
-  () => import('./pages/ota-integration/VoucherTypeParticularMap')
+const VoucherOperationMapCreate = lazy(
+  () => import('./pages/ota-integration/VoucherOperationMapCreate')
 );
 const VoucherTypeParticularMapCreate = lazy(
   () => import('./pages/ota-integration/VoucherTypeParticularMapCreate')
 );
-const ParticularWiseGLmap = lazy(
-  () => import('./pages/ota-integration/ParticularWiseGLmap')
-);
-const ParticularWiseGLCreateAndMap = lazy(
-  () => import('./pages/ota-integration/ParticularWiseGLCreateAndMap')
-);
-const CreateSupplierParticularWiseGLCreateAndMap = lazy(
-  () =>
-    import('./pages/ota-integration/CreateSupplierParticularWiseGLCreateAndMap')
-);
-// const VoucherParticularGLSubGLMapCreate = lazy(
-//   () => import('./pages/ota-integration/VoucherParticularGLSubGLMapCreate')
-// );
-const CreateParticularWiseGLMap = lazy(
-  () => import('./pages/ota-integration/CreateParticularWiseGLMap')
-);
 const IntegratedDataList = lazy(
   () => import('./pages/ota-integration/IntegratedDataList')
 );
-//#endregion
-
-//--------------------  vouchers --------------------
-
-//#region
-const VoucherEntry = lazy(() => import('./pages/voucher/VoucherEntry'));
-const VoucherEntryList = lazy(() => import('./pages/voucher/VoucherEntryList'));
-// const VoucherReview = lazy(() => import('./pages/voucher/VoucherReview'));
+const AccountCodeSetup = lazy(
+  () => import('./pages/ota-integration/AccountCodeSetup')
+);
 //#endregion
 
 //--------------------  periodical process --------------------
@@ -241,6 +228,13 @@ const ChartOfAccounting = lazy(
 );
 const JVentry = lazy(() => import('./pages/GLmodule/JVentry'));
 const InvoiceList = lazy(() => import('./pages/shared/InvoiceList'));
+const MultiVoucher365 = lazy(
+  () => import('./components/GLmodule/MultiVoucher365')
+);
+const Voucher365List = lazy(() => import('./pages/GLmodule/Voucher365List'));
+const BatchWiseTransactionDetails = lazy(
+  () => import('./pages/GLmodule/BatchWiseTransactionDetails')
+);
 //#endregion
 
 //--------------------  account payable --------------------
@@ -297,6 +291,31 @@ const BankLedgerReport = lazy(
 const AccountWiseSummaryReport = lazy(
   () => import('./pages/reports/SummaryReport/AccountWiseSummaryReport')
 );
+
+const CenterConfigurationSetup = lazy(
+  () =>
+    import('./pages/centralconfiguration/centerSetup/centerConfigurationSetup')
+);
+
+const BudgetHeadGlMappings = lazy(
+  () => import('./components/budgetManagement/BudgetHeadGlMappings')
+);
+
+const BudgetHeadGLMappingCreate = lazy(
+  ()=> import('./components/budgetManagement/BudgetHeadGLMappingCreate')
+)
+
+const BudgetHeadList = lazy(
+  () => import('./components/budgetManagement/BudgetHeadList')
+);
+
+const BudgetHeadWiseAmount = lazy(
+  () => import('./components/budgetManagement/BudgetHeadWiseAmount')
+)
+const BudgetHeadWiseAmountCreate = lazy(
+  ()=> import('./components/budgetManagement/budget-head-wise-amount-create.component')
+)
+const BudgetReport = lazy(() => import('./components/reports/BudgetReport'));
 //#endregion
 
 const AccountingRoutes = [
@@ -305,6 +324,38 @@ const AccountingRoutes = [
    * **/
 
   //#region
+  {
+    path: 'private-general-ledger',
+    element: <SubsidiaryGL isPrivate={true} />
+  },
+  {
+    path: 'budget-report',
+    element: <BudgetReport/>
+  },
+  {
+    path: 'budget-head-wise-amount/create',
+    element: <BudgetHeadWiseAmountCreate />
+  },
+  {
+    path: 'budget-head-wise-amount',
+    element: <BudgetHeadWiseAmount />
+  },
+  {
+    path: 'budget-head-gl-mappings',
+    element: <BudgetHeadGlMappings />
+  },
+  {
+    path: 'budget-head-gl-mappings/create',
+    element: <BudgetHeadGLMappingCreate />
+  },
+  {
+    path: 'budget-head-gl-mappings/create/:budgetHeadId',
+    element: <BudgetHeadGLMappingCreate />
+  },
+  {
+    path: 'budget-head-list',
+    element: <BudgetHeadList />
+  },
   {
     path: 'fiscal-year',
     element: <FiscalYearSetup />
@@ -336,6 +387,22 @@ const AccountingRoutes = [
   {
     path: 'currency-rate',
     element: <CurrencyRate />
+  },
+  {
+    path: 'sbu',
+    element: <ProfitCenter />
+  },
+  {
+    path: 'financial-center',
+    element: <FinancialCenter />
+  },
+  {
+    path: 'service-line',
+    element: <BusinessCenter />
+  },
+  {
+    path: 'department',
+    element: <Department />
   },
   {
     path: 'policy',
@@ -403,7 +470,7 @@ const AccountingRoutes = [
   },
   {
     path: 'acc-transaction-logs',
-    element: <AccTransactionLogs/>
+    element: <AccTransactionLogs />
   },
   //#endregion
 
@@ -421,38 +488,22 @@ const AccountingRoutes = [
     element: <VoucherType />
   },
   {
-    path: VOUCHER_PARTICULAR,
-    element: <VoucherParticulars />
-  },
-  // {
-  //   path: VOUCHER_TYPE_PARTICULAR,
-  //   element: <VoucherTypeParticularMap />
-  // },
-  {
     // path: `${VOUCHER_TYPE_PARTICULAR}/${CHEQUE_MODIFY_CREATE}`,
     path: `${VOUCHER_TYPE_PARTICULAR}`,
     element: <VoucherTypeParticularMapCreate />
   },
-  // {
-  //   path: PARTICULAR_W_GL_MAP,
-  //   element: <ParticularWiseGLmap />
-  // },
   // {
   //   path: `${PARTICULAR_W_GL_MAP}/${CHEQUE_MODIFY_CREATE}`,
   //   element: <CreateParticularWiseGLMap />
   //   // element: <VoucherParticularGLSubGLMapCreate />
   // },
   {
-    path: PARTICULAR_WISE_GL_CREATE_AND_MAP,
-    element: <ParticularWiseGLCreateAndMap />
-  },
-  {
-    path: `${PARTICULAR_WISE_GL_CREATE_AND_MAP}/${CHEQUE_MODIFY_CREATE}`,
-    element: <CreateSupplierParticularWiseGLCreateAndMap />
-  },
-  {
     path: INTEGRATED_DATA_LIST,
     element: <IntegratedDataList />
+  },
+  {
+    path: 'account-code-setup',
+    element: <AccountCodeSetup />
   },
   //#endregion
 
@@ -463,22 +514,19 @@ const AccountingRoutes = [
   //#region
   {
     // CREATE
-    path: voucher_entry_route__path,
-    element: <VoucherEntry />
+    path: 'batch-voucher',
+    element: <MultiVoucher365 />
   },
   {
-    // EDIT
-    path: voucher_edit_route__path,
-    element: <VoucherEntry />
+    // View
+    path: 'batch-voucher-list',
+    element: <Voucher365List />
   },
   {
-    // LIST
-    path: voucher_list_route__path,
-    element: <InvoiceList />
+    // View
+    path: 'batch-voucher-list/:id',
+    element: <BatchWiseTransactionDetails />
   },
-
-  //latest code @09 Jul 2025
-
   {
     path: `${general_entry_path}`,
     element: <JVentry />
@@ -491,7 +539,6 @@ const AccountingRoutes = [
     path: general_list_path,
     element: <InvoiceList />
   },
-  //latest code @09 Jul 2025
 
   //#endregion
 
@@ -757,6 +804,18 @@ const AccountingRoutes = [
   {
     path: 'payment-gateway',
     element: <PaymentGateway />
+  },
+  {
+    path: 'center-configuration-setup',
+    element: <CenterConfigurationSetup />
+  },
+  {
+    path: 'voucher-operation-map',
+    element: <VoucherOperationMap />
+  },
+  {
+    path: 'voucher-operation-map/create',
+    element: <VoucherOperationMapCreate />
   }
   //#endregion
 ];

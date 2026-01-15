@@ -1,5 +1,5 @@
 import moment from 'moment';
-import React, { Fragment, useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { useFieldArray, useWatch } from 'react-hook-form';
 import Select from 'react-select';
 import * as yup from 'yup';
@@ -17,6 +17,11 @@ import useHookForm from '../../../shared/hooks/useHookForm';
 import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
 import { childAgesList } from '../package-booking/staticData/staticData';
 import { TourSmallCounter } from '../package-booking/tour-small-counter.component';
+import { trimObjectValues } from '../../../utilities/trimObjectValues';
+import {
+  emailAddressPattern,
+  mobileNumberPattern
+} from '../../../utilities/validationUtils';
 
 export const PackageInquirySetup = () => {
   // * Hooks
@@ -30,10 +35,6 @@ export const PackageInquirySetup = () => {
     noOfChilds: 0,
     noOfInfants: 0
   };
-
-  const mobileNumberPattern = /^[0-9\-\+\(\)\s]{9,15}$/gm;
-  const emailAddressPattern =
-    /^[a-zA-Z0-9_.]{1,40}@[a-zA-Z0-9_.]{1,20}(\.[a-zA-Z0-9]{1,10})+$/;
 
   // * States
   const [isTourSpecificInquiry, setIsTourSpecificInquiry] = useState(true);
@@ -108,7 +109,10 @@ export const PackageInquirySetup = () => {
         .string()
         .trim()
         .required('Email is required')
-        .matches(emailAddressPattern, 'Must be a valid email address'),
+        .matches(
+          emailAddressPattern,
+          'Email must have at least 2 characters before @ sign and be a valid email address'
+        ),
       customerMobile: yup
         .string()
         .trim()
@@ -228,27 +232,30 @@ export const PackageInquirySetup = () => {
     });
 
   const onSubmit = (data) => {
+    // trim all string values in the data object
+    const trimmedData = trimObjectValues(data);
+
     if (inquiryType === '2') {
-      data.locationId = locationId;
-      data.packageId = packageId;
-      data.journeyDestination = null;
+      trimmedData.locationId = locationId;
+      trimmedData.packageId = packageId;
+      trimmedData.journeyDestination = null;
     } else {
-      data.locationId = null;
-      data.packageId = null;
-      data.isHajjUmrah = false;
+      trimmedData.locationId = null;
+      trimmedData.packageId = null;
+      trimmedData.isHajjUmrah = false;
     }
-    data.journeyDate = moment(data.journeyDate).format(
+    trimmedData.journeyDate = moment(trimmedData.journeyDate).format(
       'YYYY-MM-DDTHH:mm:ss.SSS'
     );
-    data.childAges = data.childAges?.map((item) => item.age);
-    data = { ...data, ...nonInputVariables };
+    trimmedData.childAges = trimmedData.childAges?.map((item) => item.age);
+    const finalData = { ...trimmedData, ...nonInputVariables };
 
-    setUpdatedData({ ...data, selectedDropdownPackage });
+    setUpdatedData({ ...finalData, selectedDropdownPackage });
 
     if (isCreate) {
-      piCreateMutation(data);
+      piCreateMutation(finalData);
     } else {
-      piUpdateMutate(data);
+      piUpdateMutate(finalData);
     }
   };
 

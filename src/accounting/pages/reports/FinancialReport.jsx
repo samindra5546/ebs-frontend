@@ -11,6 +11,8 @@ import {
 } from 'react-bootstrap';
 import FinancialReportPreview from './FinancialReportPreview';
 import { useLocation } from 'react-router-dom';
+import useGET from '../../hooks/use-get.hook';
+import { API } from '../../api/endpoints';
 
 // Breadcrumb text
 const { REPORT_TITLE_TXT, FINANCE_TXT } = BREADCRUMB_TEXT.report;
@@ -20,6 +22,7 @@ function FinancialReport() {
   const locationState = useRef(location.state ?? {});
   const allFilters = locationState.current?.allFilters;
   const financialReportPageFilter = allFilters?.financialReportPageFilter;
+  // console.log(financialReportPageFilter)
 
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
@@ -27,6 +30,101 @@ function FinancialReport() {
   const [currentForm, setCurrentForm] = useState(
     financialReportPageFilter?.reportType
   );
+
+  const { data: profitCenterList } = useGET(
+    `${API.GetDropdownForProfitCenters}`
+  );
+  const { data: financialCenterList } = useGET(
+    `${API.GetDropdownForFinancialSetups}`
+  );
+  const { data: businessCenterList } = useGET(
+    `${API.GetDropdownForBusinessCenters}`
+  );
+  const { data: departmentList } = useGET(
+    `${API.GetDropdownForDepartmentSetup}`
+  );
+
+  const ISfields = [
+    {
+      id: 4,
+      name: 'Others',
+      title: 'Others',
+      options: [
+        {
+          type: 'checkbox',
+          name: 'isIgnoreZero',
+          text: 'Ignore Zero Balance'
+        },
+        {
+          type: 'checkbox',
+          name: 'isIgnoreClosingYear',
+          text: 'Ignore Year Closing'
+        },
+        {
+          label: 'SBU',
+          name: 'businessCenterId',
+          type: 'searchableDropdown',
+          options: businessCenterList?.data
+        },
+        {
+          label: 'Service Line',
+          name: 'profitCenterId',
+          type: 'searchableDropdown',
+          options: profitCenterList?.data
+        },
+        {
+          label: 'Department',
+          name: 'departmentSetupId',
+          type: 'searchableDropdown',
+          options: departmentList?.data
+        },
+        {
+          label: 'Financial Center',
+          name: 'financialCenterId',
+          type: 'searchableDropdown',
+          options: financialCenterList?.data
+        }
+      ]
+    },
+    {
+      id: 8,
+      name: 'dateRange',
+      title: 'Current Year',
+      options: [
+        {
+          label: 'From',
+          name: 'currentFromDate',
+          type: 'date',
+          placeholder: 'Select Date'
+        },
+        {
+          label: 'To',
+          name: 'currentToDate',
+          type: 'date',
+          placeholder: 'Select Date'
+        }
+      ]
+    },
+    {
+      id: 9,
+      name: 'dateRange',
+      title: 'Comparative Year',
+      options: [
+        {
+          label: 'From',
+          name: 'previousFromDate',
+          type: 'date',
+          placeholder: 'Select Date'
+        },
+        {
+          label: 'To',
+          name: 'previousToDate',
+          type: 'date',
+          placeholder: 'Select Date'
+        }
+      ]
+    }
+  ];
 
   useEffect(() => {
     if (Object.keys(params).length > 0) {
@@ -103,6 +201,18 @@ function FinancialReport() {
 
 const BSfields = [
   {
+    id: 1,
+    name: 'Others',
+    title: 'Others',
+    options: [
+      {
+        type: 'checkbox',
+        name: 'isIgnoreZero',
+        text: 'Ignore Zero Balance'
+      }
+    ]
+  },
+  {
     id: 2,
     name: 'dateRange',
     title: 'As On Date',
@@ -115,94 +225,6 @@ const BSfields = [
       },
       {
         label: 'Comparative Year',
-        name: 'previousToDate',
-        type: 'date',
-        placeholder: 'Select Date'
-      }
-    ]
-  },
-  {
-    id: 1,
-    name: 'Others',
-    title: 'Others',
-    options: [
-      {
-        type: 'checkbox',
-        name: 'isIgnoreZero',
-        text: 'Ignore Zero Balance'
-      }
-    ]
-  }
-];
-
-const ISfields = [
-  // {
-  //   id: 6,
-  //   type: 'radioGroup',
-  //   name: 'dateFilter',
-  //   title: 'Date Filter',
-  //   dataLabel: 'label',
-  //   dataValue: 'value',
-  //   options: [
-  //     {
-  //       value: 'vd',
-  //       label: 'Clearing Date'
-  //     },
-  //     {
-  //       value: 'td',
-  //       label: 'Transaction Date'
-  //     }
-  //   ]
-  // },
-  {
-    id: 4,
-    name: 'Others',
-    title: 'Others',
-    options: [
-      {
-        type: 'checkbox',
-        name: 'isIgnoreZero',
-        text: 'Ignore Zero Balance'
-      },
-      {
-        type: 'checkbox',
-        name: 'isIgnoreClosingYear',
-        text: 'Ignore Year Closing'
-      }
-    ]
-  },
-  {
-    id: 8,
-    name: 'dateRange',
-    title: 'Current Year',
-    options: [
-      {
-        label: 'From',
-        name: 'currentFromDate',
-        type: 'date',
-        placeholder: 'Select Date'
-      },
-      {
-        label: 'To',
-        name: 'currentToDate',
-        type: 'date',
-        placeholder: 'Select Date'
-      }
-    ]
-  },
-  {
-    id: 9,
-    name: 'dateRange',
-    title: 'Comparative Year',
-    options: [
-      {
-        label: 'From',
-        name: 'previousFromDate',
-        type: 'date',
-        placeholder: 'Select Date'
-      },
-      {
-        label: 'To',
         name: 'previousToDate',
         type: 'date',
         placeholder: 'Select Date'

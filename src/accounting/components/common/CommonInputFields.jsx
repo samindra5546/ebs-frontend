@@ -1,4 +1,11 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  forwardRef,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import { Controller } from 'react-hook-form';
 import { FixedSizeList as List } from 'react-window';
 import get from 'lodash/get';
@@ -13,7 +20,6 @@ import useGET from '../../hooks/use-get.hook';
 import useClickOutside from '../../hooks/useClickOutside';
 import formatDate from '../../utils/formatDate';
 
-import './__datepicker__adjust.css';
 import AccDatePickerController from './AccDatePickerController';
 import styles from './CommonInputFields.module.css';
 import AccReactSelectInputController, {
@@ -21,166 +27,195 @@ import AccReactSelectInputController, {
 } from './FormController/AccReactSelectInputController';
 import Loading from './Loading';
 import { MultiSelect } from 'react-multi-select-component';
+import { AccCustomMultiselectController } from './AccCustomMultiselectController';
+import './__input_field_adjust.css';
 
-function CommonInputFields({
-  label,
-  type,
-  name,
-  helpingText,
-  errors,
-  placeholder = '',
-  required,
-  control,
-  noBottomMargin,
-  floatingLabel,
-  nestedData,
-  ...rest
-}) {
-  const _components = {
-    text: (
-      <CustomInput
-        name={name}
-        control={control}
-        placeholder={placeholder}
-        {...rest}
-      />
-    ),
-    number: (
-      <CustomInput
-        name={name}
-        control={control}
-        type={'number'}
-        placeholder={placeholder}
-        {...rest}
-        style={{
-          textAlign: 'right'
-        }}
-      />
-    ),
-    labelText: (
-      <CustomLabelText
-        name={name}
-        control={control}
-        placeholder={placeholder}
-        {...rest}
-      />
-    ),
-    textarea: (
-      <CustomInput
-        as={'textarea'}
-        name={name}
-        control={control}
-        placeholder={placeholder}
-        {...rest}
-      />
-    ),
-    status: (
-      <CustomStatusCheckbox
-        type={'checkbox'}
-        name={name}
-        control={control}
-        placeholder={placeholder}
-        {...rest}
-      />
-    ),
-    checkbox: (
-      <CustomCheckbox
-        type={'checkbox'}
-        name={name}
-        control={control}
-        placeholder={placeholder}
-        {...rest}
-      />
-    ),
-    date: (
-      <CustomDate
-        name={name}
-        control={control}
-        placeholder={placeholder}
-        {...rest}
-      />
-    ),
-    datePicker: (
-      <CustomDatePicker
-        showError={false}
-        name={name}
-        control={control}
-        {...rest}
-      />
-    ),
-    dropdown: (
-      <CustomDropdown
-        name={name}
-        control={control}
-        placeholder={placeholder}
-        {...rest}
-      />
-    ),
-    // autocomplete2: (
-    //   <AutoCompleteCustom
-    //     name={name}
-    //     control={control}
-    //     placeholder={placeholder}
-    //     {...rest}
-    //   />
-    // ),
-    autocomplete: (
-      <AutoComplete
-        name={name}
-        control={control}
-        placeholder={placeholder}
-        {...rest}
-      />
-    ),
-    booleanRadio: (
-      <CustomBooleanRadio
-        name={name}
-        control={control}
-        placeholder={placeholder}
-        {...rest}
-      />
-    ),
-    searchableDropdown: (
-      <AccReactSelectInputController
-        control={control}
-        name={name}
-        hideErrorMessage={true}
-        placeholder={placeholder}
-        {...rest}
-      />
-    ),
-    creatableSearchableDropdown: (
-      <AccCreatableSelectInputController
-        control={control}
-        name={name}
-        hideErrorMessage={true}
-        placeholder={placeholder}
-        {...rest}
-      />
-    ),
-    searchableMultiselectDropdown: (
-      <CustomMultiSelect control={control} name={name} {...rest} />
-    ),
+const CommonInputFields = forwardRef(
+  (
+    {
+      label,
+      type,
+      name,
+      helpingText,
+      errors,
+      placeholder = '',
+      required,
+      control,
+      noBottomMargin,
+      floatingLabel,
+      nestedData,
+      isWiderLabel = false,
+      ...rest
+    },
+    ref
+  ) => {
+    const _components = {
+      text: (
+        <CustomInput
+          name={name}
+          control={control}
+          placeholder={placeholder}
+          style={{
+            minHeight: '2.7rem'
+            // fontSize: '0.85rem'
+          }}
+          {...rest}
+        />
+      ),
+      number: (
+        <CustomInput
+          name={name}
+          control={control}
+          type={'number'}
+          placeholder={placeholder}
+          {...rest}
+          style={{
+            textAlign: 'right'
+          }}
+        />
+      ),
+      labelText: (
+        <CustomLabelText
+          name={name}
+          control={control}
+          placeholder={placeholder}
+          {...rest}
+        />
+      ),
+      textarea: (
+        <CustomInput
+          as={'textarea'}
+          name={name}
+          control={control}
+          placeholder={placeholder}
+          {...rest}
+        />
+      ),
+      htmlTextarea: (
+        <CustomTextarea
+          name={name}
+          control={control}
+          placeholder={placeholder}
+          {...rest}
+        />
+      ),
+      status: (
+        <CustomStatusCheckbox
+          type={'checkbox'}
+          name={name}
+          control={control}
+          placeholder={placeholder}
+          {...rest}
+        />
+      ),
+      checkbox: (
+        <CustomCheckbox
+          type={'checkbox'}
+          name={name}
+          control={control}
+          placeholder={placeholder}
+          {...rest}
+        />
+      ),
+      date: (
+        <CustomDate
+          name={name}
+          control={control}
+          placeholder={placeholder}
+          {...rest}
+        />
+      ),
+      datePicker: (
+        <CustomDatePicker
+          showError={false}
+          name={name}
+          control={control}
+          {...rest}
+        />
+      ),
+      dropdown: (
+        <CustomDropdown
+          name={name}
+          control={control}
+          placeholder={placeholder}
+          {...rest}
+        />
+      ),
+      // autocomplete2: (
+      //   <AutoCompleteCustom
+      //     name={name}
+      //     control={control}
+      //     placeholder={placeholder}
+      //     {...rest}
+      //   />
+      // ),
+      autocomplete: (
+        <AutoComplete
+          name={name}
+          control={control}
+          placeholder={placeholder}
+          {...rest}
+        />
+      ),
+      booleanRadio: (
+        <CustomBooleanRadio
+          name={name}
+          control={control}
+          placeholder={placeholder}
+          {...rest}
+        />
+      ),
+      searchableDropdown: (
+        <AccReactSelectInputController
+          control={control}
+          name={name}
+          hideErrorMessage={true}
+          placeholder={placeholder}
+          {...rest}
+        />
+      ),
+      creatableSearchableDropdown: (
+        <AccCreatableSelectInputController
+          control={control}
+          name={name}
+          hideErrorMessage={true}
+          placeholder={placeholder}
+          {...rest}
+        />
+      ),
+      searchableMultiselectDropdown: (
+        <CustomMultiSelect control={control} name={name} {...rest} />
+      ),
+      accCustomSearchableMultiselectDropdown: (
+        <AccCustomMultiselectController
+          control={control}
+          name={name}
+          ref={ref}
+          {...rest}
+        />
+      ),
 
-    radioGroup: <CustomRadioGroup name={name} control={control} {...rest} />,
-    checkboxGroup: <CheckBoxGroup name={name} control={control} {...rest} />,
-    color: <ColorPickerController name={name} control={control} {...rest} />
-  };
-  // return _components[type] || null
-  return _components[type] ? (
-    <CustomFieldLayout
-      label={label}
-      required={required}
-      helpingText={helpingText}
-      errors={errors}
-      name={name}
-      nestedData={nestedData}
-      noBottomMargin={noBottomMargin}
-      floatingLabel={floatingLabel}>
-      {_components[type]}
-    </CustomFieldLayout>
-  ) : null;
-}
+      radioGroup: <CustomRadioGroup name={name} control={control} {...rest} />,
+      checkboxGroup: <CheckBoxGroup name={name} control={control} {...rest} />,
+      color: <ColorPickerController name={name} control={control} {...rest} />
+    };
+    // return _components[type] || null
+    return _components[type] ? (
+      <CustomFieldLayout
+        isWiderLabel={isWiderLabel}
+        label={label}
+        required={required}
+        helpingText={helpingText}
+        errors={errors}
+        name={name}
+        nestedData={nestedData}
+        noBottomMargin={noBottomMargin}
+        floatingLabel={floatingLabel}>
+        {_components[type]}
+      </CustomFieldLayout>
+    ) : null;
+  }
+);
 
 export const CustomInput = ({
   name,
@@ -210,6 +245,49 @@ export const CustomInput = ({
         />
       )}
       rules={{ ...rules }}
+    />
+  );
+};
+
+export const CustomTextarea = ({
+  name,
+  control,
+  rules,
+  disabled,
+  onChangeCustom,
+  rows = 1,
+  errors,
+  ...props
+}) => {
+  return (
+    <Controller
+      name={name}
+      control={control}
+      rules={{ ...rules }}
+      render={({ field: { value, ...rest } }) => (
+        <textarea
+          value={value ?? ''}
+          rows={rows}
+          {...props}
+          {...rest}
+          disabled={disabled}
+          autoComplete="off"
+          onChange={(e) => {
+            onChangeCustom && onChangeCustom(e);
+            rest.onChange(e);
+            // Remove manual error clearing
+          }}
+          style={{
+            resize: 'both',
+            width: '100%',
+            padding: '0.375rem 0.75rem',
+            borderRadius: '0.625rem',
+            border: '1px solid var(--primary)',
+            fontSize: '1rem',
+            ...props?.style
+          }}
+        />
+      )}
     />
   );
 };
@@ -331,7 +409,7 @@ const CustomRadioGroup = ({
   return (
     <>
       {_options?.length > 0 && (
-        <div className=" d-flex gap-4 fs-5 flex-wrap">
+        <div className="d-flex gap-3 fs-5 flex-wrap">
           {_options?.map((option, index) => (
             <label key={index}>
               <Controller
@@ -774,12 +852,14 @@ export const AutoComplete = ({
   options,
   onChange,
   dataLabel,
+  accName = 'accName',
   asyncOptionsUrl,
   dataValue,
   getSelectedValue,
   onUseMemo = true,
   inputDisable,
   onPasteAutoFill = false,
+  optionMaxHeight = '250px',
   ...props
 }) => {
   const elementRef = useRef(null);
@@ -837,9 +917,8 @@ export const AutoComplete = ({
         const _options = optionList?.map((option) => ({
           label: option[dataLabel] ?? '',
           value: option[dataValue] ?? '',
-          accName: option['accName'] ?? ''
+          accName: option[accName] ?? ''
         }));
-
         // onClick edit account info set to func getSelectedValue
         useMemo(() => {
           if (!onFocus && data?.data?.length === 1 && value) {
@@ -961,7 +1040,8 @@ export const AutoComplete = ({
                   width: '100%'
                 }}>
                 {_options && _options.length > 0 && onFocus && (
-                  <ListGroup style={{ maxHeight: '250px', overflow: 'auto' }}>
+                  <ListGroup
+                    style={{ maxHeight: optionMaxHeight, overflow: 'auto' }}>
                     {_options.map((option, index) => (
                       <ListGroup.Item
                         key={index}
@@ -1060,6 +1140,7 @@ export const CustomFieldLayout = ({
   children,
   noBottomMargin = false,
   floatingLabel = false,
+  isWiderLabel = false,
   nestedData = false
 }) => {
   return (
@@ -1075,49 +1156,55 @@ export const CustomFieldLayout = ({
           )}
           <Row>
             <Col xs={12}>
-              {children}
+              <div style={{ width: '100%' }}>{children}</div>
               {helpingText && (
                 <Form.Text className="text-muted">{helpingText}</Form.Text>
               )}
-              {errors?.[name] && (
-                <Form.Text className="text-danger">
-                  {' '}
-                  {errors?.[name]?.message}
-                </Form.Text>
-              )}
+              {nestedData
+                ? errors &&
+                  Object.keys(errors).length > 0 && (
+                    <Form.Text className="text-danger">
+                      {get(errors, name, '')?.message}
+                    </Form.Text>
+                  )
+                : errors?.[name] && (
+                    <Form.Text className="text-danger">
+                      {errors?.[name]?.message}
+                    </Form.Text>
+                  )}
             </Col>
           </Row>
         </>
       ) : (
-        <Row>
+        <Row className="align-items-center">
           {label && (
-            <Col xs={4}>
+            <Col
+              xs={isWiderLabel ? 8 : 4}
+              className="text-end pe-0"
+              style={{
+                whiteSpace: 'normal', // allow wrapping
+                wordBreak: 'break-word' // break long words if needed
+              }}>
               <Label label={label} required={required} />
             </Col>
           )}
-          <Col xs={label ? 8 : 12}>
-            {children}
+          <Col xs={label ? (isWiderLabel ? 4 : 8) : 12}>
+            <div style={{ width: '100%' }}>{children}</div>
             {helpingText && (
               <Form.Text className="text-muted">{helpingText}</Form.Text>
             )}
-
-            {nestedData ? (
-              <>
-                {errors && Object.keys(errors).length > 0 && (
+            {nestedData
+              ? errors &&
+                Object.keys(errors).length > 0 && (
                   <Form.Text className="text-danger">
                     {get(errors, name, '')?.message}
                   </Form.Text>
-                )}
-              </>
-            ) : (
-              <>
-                {errors?.[name] && (
+                )
+              : errors?.[name] && (
                   <Form.Text className="text-danger">
                     {errors?.[name]?.message}
                   </Form.Text>
                 )}
-              </>
-            )}
           </Col>
         </Row>
       )}
@@ -1128,12 +1215,14 @@ export const CustomFieldLayout = ({
 // Label Component
 export const Label = ({ label, required, className, style }) =>
   label ? (
-    <Form.Label className={`fs-5 d-flex w-100 ${className}`}>
+    <Form.Label className={`fs-5 w-100 ${className}`}>
+      {/* <span style={{ fontSize: '0.85rem' }}> {label} </span> */}
       <span style={style}> {label} </span>
       {required && <span className="text-danger">*</span>}
     </Form.Label>
   ) : (
     <></>
   );
+
 export default CommonInputFields;
 
