@@ -144,7 +144,7 @@ const CommonTable = ({
                 {heading?.label}
               </th>
             ))}
-            {actionIcons.length && (
+            {actionIcons.length > 0 && (
               <th
                 scope="col"
                 className="text-center sticky-col-right"
@@ -188,7 +188,7 @@ const CommonTable = ({
                           : item[heading.key]}
                       </td>
                     ))}
-                    {actionIcons.length && (
+                    {actionIcons.length > 0 && (
                       <td
                         className="sticky-col-right"
                         style={{
