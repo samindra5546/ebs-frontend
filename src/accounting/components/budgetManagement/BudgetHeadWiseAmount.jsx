@@ -85,7 +85,7 @@ const BudgetHeadWiseAmount = () => {
   const handleAddBtn = () => {
     setAddBtn(true);
     setTitle('');
-    navigate(`/create`);
+    navigate(`create`);
   };
 
   const handleCloseBtn = () => {
