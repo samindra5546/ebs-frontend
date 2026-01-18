@@ -1,66 +1,109 @@
 variables:
-  CENTRAL_HCR_REGISTRY: "registry.home-k8s.lab"
-  TAG: "$CI_PIPELINE_IID"
-  DEPLOYMENT_FILE: "ft-admin-frontend-deployment.yaml"
-  IMAGE_NAME_STAGE: "ft-k8s-admin-frontend"
-  IMAGE_NAME: "${CENTRAL_HCR_REGISTRY}/ft-k8s-dev/${IMAGE_NAME_STAGE}:${TAG}"
-  MAIN_IMAGE: "image: $IMAGE_NAME"
-  CONFIG_FILES_STAGE: "/opt/k8s-config/ft-admin-frontend/."
+  TAG: "${CI_PIPELINE_IID}" 
+  DEV_IMAGE_NAME: usb_accounting_frontend
+  DEV_CONTAINER_NAME: usb_accounting_frontend
+ # DEV_CONFIG_FILE: /opt/mh-auth-api-dev/*
+  DEV_PORT: 4000
+#   STAGE_IMAGE_NAME: stage-mh-auth-api-dev
+#   STAGE_CONTAINER_NAME: stage-mh-auth-api-dev
+#   STAGE_CONFIG_FILE: /opt/mh-auth-api-dev-stage/*
+#   STAGE_PORT: 6600
 
 stages:
   - build_stage
-  - update_argocd_repo
+  - deploy_stage
 
-# ======== STAGE ENV ========
-build_stage:
+build-dev:
   stage: build_stage
   script:
-   # - cp -a $CONFIG_FILES_STAGE .
-    - docker build -t $IMAGE_NAME .
-    - docker push $IMAGE_NAME
-    - docker rmi $IMAGE_NAME || true
+   # - cp -a $DEV_CONFIG_FILE .
+    - docker build -t $DEV_IMAGE_NAME:"$TAG" .
   tags:
-    - b2c-k8s-dev-stage
+    - accounting_module_123.176.58.47
   only:
-    - "b2c-first-trip/deployment-dev"
+    - deployment-dev
 
-update_argocd_repo:
-  stage: update_argocd_repo
+deploy-dev:
+  stage: deploy_stage
   script:
-    - cd /home/gitlab-runner/firsttrip-k8s-cluster/Manifest-File/FT-Admin-Frontend
-    - git fetch origin
-    - git checkout deployment-dev
-    - git reset --hard origin/deployment-dev
-    - git config user.email "shayok.islam@technonext.com"
-    - git config user.name "shayok.islam"
-    - sed -i "s|image *:.*|${MAIN_IMAGE}|g" ${DEPLOYMENT_FILE}
-    - git add ${DEPLOYMENT_FILE}
-    - git commit -m "Update image tag to ${TAG}"
-    - git push origin deployment-dev
+    - docker rm -f $DEV_CONTAINER_NAME || true
+    - docker run -d --name $DEV_CONTAINER_NAME -p $DEV_PORT:80  --restart always $DEV_IMAGE_NAME:"$TAG"
   tags:
-    - b2c-k8s-dev-stage
+    - accounting_module_123.176.58.47
   only:
-    - "b2c-first-trip/deployment-dev"
-#############################################################
-# # ======== DEV ENV ========
-# build_dev:
+    - deployment-dev
+
+# build-stage:
 #   stage: build_stage
 #   script:
-#     - cp $CONFIG_FILES_STAGE .
+#     - cp -a $STAGE_CONFIG_FILE . # Copy stage configuration files
+#     - docker build -t $STAGE_IMAGE_NAME:"$TAG" .
+#   tags:
+#     - makeholiday-dev
+#   only:
+#     - deployment-stage
+
+# deploy-stage:
+#   stage: deploy_stage
+#   script:
+#     - docker rm -f $STAGE_CONTAINER_NAME 
+#     - docker run -d --name $STAGE_CONTAINER_NAME -p $STAGE_PORT:8080 --restart always $STAGE_IMAGE_NAME:"$TAG"
+#   tags:
+#     - makeholiday-dev
+#   only:
+#     - deployment-stage
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# variables:
+#   CENTRAL_HCR_REGISTRY: "registry.home-k8s.lab"
+#   TAG: "$CI_PIPELINE_IID"
+#   DEPLOYMENT_FILE: "ft-admin-frontend-deployment.yaml"
+#   IMAGE_NAME_STAGE: "ft-k8s-admin-frontend"
+#   IMAGE_NAME: "${CENTRAL_HCR_REGISTRY}/ft-k8s-dev/${IMAGE_NAME_STAGE}:${TAG}"
+#   MAIN_IMAGE: "image: $IMAGE_NAME"
+#   CONFIG_FILES_STAGE: "/opt/k8s-config/ft-admin-frontend/."
+
+# stages:
+#   - build_stage
+#   - update_argocd_repo
+
+# # ======== STAGE ENV ========
+# build_stage:
+#   stage: build_stage
+#   script:
+#    # - cp -a $CONFIG_FILES_STAGE .
 #     - docker build -t $IMAGE_NAME .
 #     - docker push $IMAGE_NAME
 #     - docker rmi $IMAGE_NAME || true
 #   tags:
-#     - b2c-k8s-dev
+#     - b2c-k8s-dev-stage
 #   only:
-#     - "deployment-dev"
+#     - "b2c-first-trip/deployment-dev"
 
-# update_argocd_repo_dev:
+# update_argocd_repo:
 #   stage: update_argocd_repo
 #   script:
-#     - cd /home/gitlab-runner/firsttrip-k8s-cluster/Manifest-File/MH-Admin-Backend-Hotel
-#     - git pull
+#     - cd /home/gitlab-runner/firsttrip-k8s-cluster/Manifest-File/FT-Admin-Frontend
+#     - git fetch origin
 #     - git checkout deployment-dev
+#     - git reset --hard origin/deployment-dev
 #     - git config user.email "shayok.islam@technonext.com"
 #     - git config user.name "shayok.islam"
 #     - sed -i "s|image *:.*|${MAIN_IMAGE}|g" ${DEPLOYMENT_FILE}
@@ -68,6 +111,36 @@ update_argocd_repo:
 #     - git commit -m "Update image tag to ${TAG}"
 #     - git push origin deployment-dev
 #   tags:
-#     - b2c-k8s-dev
+#     - b2c-k8s-dev-stage
 #   only:
-#     - "deployment-dev"
+#     - "b2c-first-trip/deployment-dev"
+# #############################################################
+# # # ======== DEV ENV ========
+# # build_dev:
+# #   stage: build_stage
+# #   script:
+# #     - cp $CONFIG_FILES_STAGE .
+# #     - docker build -t $IMAGE_NAME .
+# #     - docker push $IMAGE_NAME
+# #     - docker rmi $IMAGE_NAME || true
+# #   tags:
+# #     - b2c-k8s-dev
+# #   only:
+# #     - "deployment-dev"
+
+# # update_argocd_repo_dev:
+# #   stage: update_argocd_repo
+# #   script:
+# #     - cd /home/gitlab-runner/firsttrip-k8s-cluster/Manifest-File/MH-Admin-Backend-Hotel
+# #     - git pull
+# #     - git checkout deployment-dev
+# #     - git config user.email "shayok.islam@technonext.com"
+# #     - git config user.name "shayok.islam"
+# #     - sed -i "s|image *:.*|${MAIN_IMAGE}|g" ${DEPLOYMENT_FILE}
+# #     - git add ${DEPLOYMENT_FILE}
+# #     - git commit -m "Update image tag to ${TAG}"
+# #     - git push origin deployment-dev
+# #   tags:
+# #     - b2c-k8s-dev
+# #   only:
+# #     - "deployment-dev"
