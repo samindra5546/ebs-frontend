@@ -5,7 +5,7 @@ import useGET from '../hooks/use-get.hook';
 import { API } from '../api/endpoints';
 import { decryptData, encryptData } from '../../utilities/encryptionUtils';
 
-const B_KEY = '___TX21nrt__re43wqhbt__iifd';
+export const B_KEY = '___TX21nrt__re43wqhbt__iifd';
 const availableMultiBranchModules = ['Accounting', 'Requisition'];
 const BranchContext = createContext();
 
