@@ -40,14 +40,17 @@
     word-break: break-word;
     overflow-wrap: anywhere;
 
+    min-width: 150px;
+    margin-right: 10px;
+
     @include respond('tab-land') {
-      font-size: clamp(1.1rem, 3vw, 2.125rem);
+      font-size: clamp(1.1rem, 3vw, 1.6rem);
     }
     @include respond('phone-land') {
       display: none;
     }
     &.sub-bar {
-      font-size: clamp(1rem, 2.5vw, 1.875rem);
+      font-size: clamp(1rem, 2.5vw, 1.6rem);
     }
   }
   .search-area {
