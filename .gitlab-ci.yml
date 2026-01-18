@@ -27,7 +27,7 @@ deploy-dev:
   stage: deploy_stage
   script:
     - docker rm -f $DEV_CONTAINER_NAME || true
-    - docker run -d --name $DEV_CONTAINER_NAME -p $DEV_PORT:80  --restart always $DEV_IMAGE_NAME:"$TAG"
+    - docker run -d --name $DEV_CONTAINER_NAME -p $DEV_PORT:3000  --restart always $DEV_IMAGE_NAME:"$TAG"
   tags:
     - accounting_module_123.176.58.47
   only:
