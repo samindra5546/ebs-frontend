@@ -403,6 +403,9 @@ export const API = {
   DEL_CONSUMER_USER: `${ApiPrefix}/ApiConsumerWithUserMap/Delete`,
   UPDATE_CONSUMER_USER: `${ApiPrefix}/ApiConsumerWithUserMap/Update`,
 
+  //Get Subsidiary Digit Sum
+  SUBSIDIARY_DIGIT_SUM: `${ApiPrefix}/ChartofAccount/GetSubsidiryDigitSuggation`,
+
   //-------------------------------- Account Receivable --------------------------------
   GET_LIST_CUSTOMER: `${ApiPrefix}/Customer/GetAll`,
   ADD_CUSTOMER: `${ApiPrefix}/Customer/Add`,
