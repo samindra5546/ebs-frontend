@@ -2,7 +2,7 @@ variables:
   TAG: "${CI_PIPELINE_IID}" 
   DEV_IMAGE_NAME: usb_accounting_frontend
   DEV_CONTAINER_NAME: usb_accounting_frontend
- # DEV_CONFIG_FILE: /opt/mh-auth-api-dev/*
+  DEV_CONFIG_FILE: /opt/usb-accounting-frontend/.
   DEV_PORT: 4000
 #   STAGE_IMAGE_NAME: stage-mh-auth-api-dev
 #   STAGE_CONTAINER_NAME: stage-mh-auth-api-dev
@@ -16,7 +16,7 @@ stages:
 build-dev:
   stage: build_stage
   script:
-   # - cp -a $DEV_CONFIG_FILE .
+    - cp -a $DEV_CONFIG_FILE .
     - docker build -t $DEV_IMAGE_NAME:"$TAG" .
   tags:
     - accounting_module_123.176.58.47
