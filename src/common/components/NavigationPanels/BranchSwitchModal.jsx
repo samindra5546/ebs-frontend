@@ -45,12 +45,16 @@ const BranchSwitchModal = ({ show, onSelect, setShow }) => {
               <div className="d-flex flex-column col-10">
                 <div className="d-flex align-items-center">
                   <i className="material-icons fs-1">connecting_airports</i>
-                  <span className="ms-2 fs-4">{b.branchName}</span>
+                  <span className="ms-2 fs-4">{b?.branchName ?? 'N/A'}</span>
                 </div>
 
                 <div className="d-flex justify-content-between">
-                  <span className="text-muted">Code: BGD</span>
-                  <span className="text-muted">Currency: BDT</span>
+                  <span className="text-muted">
+                    Code: {b?.branchCode ?? 'N/A'}
+                  </span>
+                  <span className="text-muted">
+                    Currency: {b?.currencyCode ?? 'N/A'}
+                  </span>
                 </div>
               </div>
 
