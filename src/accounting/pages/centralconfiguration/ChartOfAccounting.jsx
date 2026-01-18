@@ -135,7 +135,7 @@ function ChartOfAccounting() {
       },
       {
         header: 'Recon GL For',
-        accessorKey: 'reconGLFor',
+        accessorKey: 'reconGlForName',
         filterFn: filterByColumn
       },
       {
@@ -201,6 +201,7 @@ function ChartOfAccounting() {
       .map((node) => filterNode(node, filters))
       .filter((node) => node !== null);
   }
+
   return (
     <Fragment>
       <PageTitle
