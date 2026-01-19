@@ -6,19 +6,18 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import { Button, Table } from 'react-bootstrap';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import { MdAddCircle, MdDelete, MdRemoveCircle } from 'react-icons/md';
+import UserBranchRoleMap, { initialMapping } from './UserBranchRoleMap';
+import { toPositiveIntOrNull } from '../../utils/other-text';
 
 const UserBranchMap = () => {
   const { CONFIG_TITLE_TXT, USER_BRANCH_MAPPING } = BREADCRUMB_TEXT.config;
 
   const branchRoleMap = {
-    userMap: [{ email: null, roleId: null, branchId: null, isDefault: false }]
+    userMap: [initialMapping]
   };
 
   const initialValues = {
-    userBranchRoleMap: {
-      userId: null,
-      userRow: [branchRoleMap]
-    }
+    userRow: [branchRoleMap]
   };
 
   const {
@@ -45,7 +44,29 @@ const UserBranchMap = () => {
     name: 'userRow'
   });
 
+  const prepareFormData = (rawData = {}) => {
+    const addOrUpdate = [];
+
+    rawData.userRow.forEach((userRow) => {
+      userRow.userMap.forEach((map) => {
+        addOrUpdate.push({
+          userBranchId: null, // or existing ID if editing
+          userId: toPositiveIntOrNull(userRow.userId),
+          roleId: toPositiveIntOrNull(map.roleId),
+          branchId: toPositiveIntOrNull(map.branchId),
+          isDefault: !!map.isDefault
+        });
+      });
+    });
+
+    const finalData = { addOrUpdate };
+    return finalData;
+  };
+
   const submitMap = (data) => {
+    const formPayload = prepareFormData(data) ?? {};
+    console.log(formPayload);
+    console.log('--------------->');
     console.log(data);
   };
 
@@ -73,56 +94,15 @@ const UserBranchMap = () => {
               </thead>
               <tbody>
                 {userRows?.map((user, userIndex) => (
-                  <tr key={userIndex}>
-                    <td>User dropdown {userIndex + 1}</td>
-                    <td>User email</td>
-                    <td>Branch dropdown</td>
-                    <td>Yes</td>
-                    <td>Role dropdown</td>
-                    <td>
-                      <div
-                        className="text-center"
-                        style={{
-                          minWidth: '3.5rem'
-                        }}>
-                        <CommonTooltip text={'Remove'}>
-                          <Button
-                            type="button"
-                            className="p-0"
-                            variant="none"
-                            onClick={() =>
-                              userIndex > 0 && removeUser(userIndex)
-                            }>
-                            <MdRemoveCircle
-                              style={{
-                                width: '2rem',
-                                height: '2rem',
-                                color: userRows?.length < 2 ? 'gray' : 'red'
-                              }}
-                            />
-                          </Button>
-                        </CommonTooltip>
-                      </div>
-                    </td>
-                    <td>
-                      <div
-                        className="text-center"
-                        style={{
-                          minWidth: '3.5rem'
-                        }}>
-                        <CommonTooltip text="User" placement="top" show>
-                          <Button
-                            type="button"
-                            className="px-1 py-0"
-                            variant="outline-danger"
-                            disabled={userRows?.length < 2}
-                            onClick={() => removeUser(userIndex)}>
-                            <MdDelete size={28} />
-                          </Button>
-                        </CommonTooltip>
-                      </div>
-                    </td>
-                  </tr>
+                  <UserBranchRoleMap
+                    key={userIndex}
+                    userIndex={userIndex}
+                    userRows={userRows}
+                    removeUser={removeUser}
+                    control={control}
+                    errors={errors}
+                    setValue={setValue}
+                  />
                 ))}
               </tbody>
             </Table>
