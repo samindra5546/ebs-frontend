@@ -11,13 +11,19 @@ import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
-import { convertToTitleCase } from '../../visa/visa-utils/helperUtils';
+
 import PushNotificationPermissionListForm from '../components/AdminPanel/PushNotificationPermissin/PushNotificationPermissionListForm';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 
 export default function PushNotificationPermission() {
   const [roleId, setRoleId] = useState('');
   const [pushNotificationTypeId, setPushNotificationTypeId] = useState('');
+
+  const convertToTitleCase = (str = '') => {
+    return str
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .replace(/^./, (s) => s.toUpperCase());
+  };
 
   const notificationPermissionSchema = yup.object().shape({
     permissionList: yup.array().of(
