@@ -16,6 +16,7 @@ Stage Server: http://18.138.20.165:6xxx
 */
 
 export const PROD_AUTH_ADMIN_BASE_URL = 'http://192.168.169.98:30006';
+// export const PROD_AUTH_ADMIN_BASE_URL = 'https://acc-beta.us-bangla.com/auth';
 
 export const PROD_ADMIN_PANEL_BASE_URL = 'http://192.168.169.98:30001';
 
@@ -40,7 +41,10 @@ export const PROD_HOTEL_BASE_URL =
   'http://192.168.169.101:30304/hotel-admin/api/v1';
 
 export const PROD_ACCOUNTING_BASE_URL = 'http://192.168.169.101:30009';
+// export const PROD_ACCOUNTING_BASE_URL =
+//   'https://acc-beta.us-bangla.com/accounting';
 
 export const PROD_REQUISITION_BASE_URL = 'http://192.168.169.101:30002';
 
 export const PROD_ASSET_MGMT_BASE_URL = 'http://192.168.61.26:5302';
+

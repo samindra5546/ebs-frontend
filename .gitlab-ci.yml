@@ -1,5 +1,5 @@
 variables:
-  TAG: '${CI_PIPELINE_IID}'
+  TAG: "${CI_PIPELINE_IID}" 
   DEV_IMAGE_NAME: usb_accounting_frontend
   DEV_CONTAINER_NAME: usb_accounting_frontend
   DEV_CONFIG_FILE: /opt/usb-accounting-frontend/.
@@ -46,12 +46,30 @@ deploy-dev:
 # deploy-stage:
 #   stage: deploy_stage
 #   script:
-#     - docker rm -f $STAGE_CONTAINER_NAME
+#     - docker rm -f $STAGE_CONTAINER_NAME 
 #     - docker run -d --name $STAGE_CONTAINER_NAME -p $STAGE_PORT:8080 --restart always $STAGE_IMAGE_NAME:"$TAG"
 #   tags:
 #     - makeholiday-dev
 #   only:
 #     - deployment-stage
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 # variables:
 #   CENTRAL_HCR_REGISTRY: "registry.home-k8s.lab"
@@ -126,3 +144,4 @@ deploy-dev:
 # #     - b2c-k8s-dev
 # #   only:
 # #     - "deployment-dev"
+
