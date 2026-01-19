@@ -1,6 +1,8 @@
 import axios from 'axios';
 import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection';
 import { PROD_ACCOUNTING_BASE_URL } from '../../constants/prodVariables';
+import { decryptData } from '../../utilities/encryptionUtils';
+import { B_KEY } from '../context/BranchProvider';
 
 // BACKEND URLs
 /**
@@ -21,6 +23,14 @@ const accountingAxiosInstance = axios.create({
 
 // inject Token Interceptors
 tokenInterceptorInjection(accountingAxiosInstance);
+
+// accounting-only header
+accountingAxiosInstance.interceptors.request.use((config) => {
+  const branch = decryptData(localStorage.getItem(B_KEY));
+  if (branch?.branchId)
+    config.headers['X-Branch-Id'] = branch?.branchId ?? null;
+  return config;
+});
 
 export default accountingAxiosInstance;
 

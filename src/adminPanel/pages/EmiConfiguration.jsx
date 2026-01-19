@@ -24,7 +24,6 @@ import EmiConfigurationTable from '../components/AdminPanel/EmiConfiguration/Emi
 import EmiPaymentFormTable from '../components/AdminPanel/EmiConfiguration/EmiPaymentFormTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
-import { maxTwoDecimalPlaces } from '../../shared/utils/helperUtils';
 
 export default function EmiConfigurationPage() {
   // emi-config id setup
@@ -104,7 +103,7 @@ export default function EmiConfigurationPage() {
             message: 'Should have a value or at most two decimal places',
             test: (val) => {
               if (val === 0) return true;
-              return maxTwoDecimalPlaces(val);
+              return /^\d+(\.\d{1,2})?$/.test(val);
             }
           }),
           customerChargeRate: validateNumber().test({
@@ -112,7 +111,7 @@ export default function EmiConfigurationPage() {
             message: 'Should have a value or at most two decimal places',
             test: (val) => {
               if (val === 0) return true;
-              return maxTwoDecimalPlaces(val);
+              return /^\d+(\.\d{1,2})?$/.test(val);
             }
           })
         })

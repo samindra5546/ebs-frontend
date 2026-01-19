@@ -4,7 +4,7 @@ import FlightDetailsForGroupFare from '../../../../flight/components/BookingAndT
 import NoticeForGroupFareNGreetTravellers from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/NoticeForGroupFareNGreetTravellers';
 import OrderDetailsForGroupFare from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/OrderDetailsForGroupFare';
 import SectionHeader from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/SectionHeader';
-import logo from '../../../../images/logo/logo.svg';
+import FirstTripLogoRed from '../../../../images/logo/logo.svg';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
 
 const noticeData = [
@@ -34,7 +34,7 @@ const noticeData = [
     title: 'Booking Conditions',
     contents: [
       'Changes to group fare bookings are subject to availability and may incur additional charges. Cancellation policies vary by airline and may involve penalties.',
-      'Any service or carriage provided is subject to the terms and conditions specified by Firsttrip and the respective service providers. Any deviation from these terms and conditions releases Firsttrip from liability.'
+      'Any service or carriage provided is subject to the terms and conditions specified by US-Bangla Airlines and the respective service providers. Any deviation from these terms and conditions releases US-Bangla Airlines from liability.'
     ]
   }
 ];
@@ -107,7 +107,7 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
       <div className="row">
         <div className="col-6 d-flex flex-column justify-content-between align-items-start">
           <div className="brand-logo-container">
-            <img className="w-100" src={logo} alt="brand-logo" />
+            <img className="w-100" src={FirstTripLogoRed} alt="brand-logo" />
           </div>
           <table className="mt-3">
             <thead>

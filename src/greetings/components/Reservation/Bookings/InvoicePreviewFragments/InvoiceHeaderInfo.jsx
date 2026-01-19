@@ -5,7 +5,7 @@ import {
     FaMapMarkerAlt,
     FaPhoneAlt
 } from 'react-icons/fa';
-import BrandLogo from '../../../../../images/logo/logo-full.svg';
+import BrandLogo from '../../../../../images/logo/logo.svg';
 
 const InvoiceHeaderInfo = ({ invoiceData = {} }) => {
   return (
@@ -36,18 +36,18 @@ const InvoiceHeaderInfo = ({ invoiceData = {} }) => {
       </div>
       <div className="col-md-4 header-right-text">
         <p className="fw-bold margin-bottom">
-          <FaDiceD20 /> &nbsp;&nbsp;Firsttrip Ltd
+          <FaDiceD20 /> &nbsp;&nbsp;US-Bangla Airlines Ltd
         </p>
         <p className="fw-bold margin-bottom">
           <FaMapMarkerAlt />
-          &nbsp;&nbsp;Sharif Plaza (Level-3), 39 Kemal Ataturk Avenue, Banani,
-          Dhaka 1213
+          &nbsp;&nbsp;House - 77, Sohrawardi Avenue, Baridhara Diplomatic Zone,
+          Dhaka-1212 Bangladesh
         </p>
         <p className="fw-bold margin-bottom">
-          <FaPhoneAlt /> 01777707577
+          <FaPhoneAlt /> 09613713605
         </p>
         <p className="fw-bold margin-bottom">
-          <FaEnvelope /> &nbsp;&nbsp;reservation@firsttrip.com
+          <FaEnvelope /> &nbsp;&nbsp;info@usbair.com
         </p>
         <p className="mt-3 mb-0 fw-bold">
           <b>
@@ -62,3 +62,4 @@ const InvoiceHeaderInfo = ({ invoiceData = {} }) => {
 };
 
 export default InvoiceHeaderInfo;
+

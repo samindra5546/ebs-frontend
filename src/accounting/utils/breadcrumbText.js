@@ -51,6 +51,7 @@ export const BREADCRUMB_TEXT = {
     WEEKEND_CREATE_TXT: 'Weekend / Create',
 
     USER_BRANCH: 'User Branch',
+    USER_BRANCH_MAPPING: 'User Branch Mapping',
     USER_BRANCH_LIST: 'User Branch List',
 
     CONSUMER_USER_MENU: 'API Consumer - User',

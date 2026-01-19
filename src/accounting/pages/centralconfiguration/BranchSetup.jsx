@@ -24,7 +24,7 @@ import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import { Button, Col, Row } from 'react-bootstrap';
-import { isEmptyObject } from '../../utils/commonFunc';
+import { allowOnlyIntegerNumber, isEmptyObject } from '../../utils/commonFunc';
 import CommonModal from '../../components/common/CommonModal';
 import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
@@ -45,7 +45,7 @@ const ValidationSchema = yup
     branchCode: yup
       .string()
       .trim()
-      .max(100, 'Maximum 100 characters allowed')
+      .max(3, 'Maximum 3 characters allowed')
       .required('Branch Code is mandatory')
   })
   .required();
@@ -163,7 +163,8 @@ const BranchSetup = () => {
       name: 'branchCode',
       type: 'text',
       placeholder: 'Enter Code',
-      required: true
+      required: true,
+      maxLength: 3
     },
     {
       label: 'VAT Reg. No.',
@@ -369,9 +370,8 @@ const BranchSetup = () => {
               searchlayout={searchLayout}
               addbtn={isAdd}
               handleAdd={handleAdd}
-              disabledAdd={false}
+              disabledAdd={!hasAddPermission}
               handleExport={handleExport}
-              disableAdd={true}
               excelIsLoading={excelLoading}
               disabledFilter={!hasViewPermission}
               enableExport={hasDownloadPermission}
@@ -432,6 +432,9 @@ const BranchSetup = () => {
                                 control={control}
                                 errors={errors}
                                 maxLength={field?.maxLength}
+                                {...(field?.name === 'branchCode' && {
+                                  onKeyPress: allowOnlyIntegerNumber
+                                })}
                                 {...(field?.type === 'searchableDropdown' && {
                                   options:
                                     field?.options?.length > 0

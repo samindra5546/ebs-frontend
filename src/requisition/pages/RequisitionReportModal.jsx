@@ -92,7 +92,7 @@ const RequisitionReportModal = ({ show, handleClose, item, status }) => {
             <button
               type="button"
               onClick={downloadPdf}
-              className={`btn btn-success shadow sharp me-1`}>
+              className={`btn btn-primary shadow sharp me-1`}>
               <BsFiletypePdf className="fs-3" />
             </button>
           </CommonTooltip>

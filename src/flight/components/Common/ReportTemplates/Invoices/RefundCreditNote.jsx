@@ -33,7 +33,7 @@ const RefundCreditNote = ({ invoiceData = {} }) => {
                 {[
                   'Original Ticket Price',
                   'Refund Penalty',
-                  'Firsttrip Service Charge',
+                  'US-Bangla Airlines Service Charge',
                   'Others Charge'
                 ].map((item) => (
                   <tr key={item}>

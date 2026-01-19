@@ -109,7 +109,7 @@ export default function BudgetGLMappingForm() {
       drillId
         ? `/budget-head-list?drillId=${drillId}`
         : `/budget-head-list`
-    );;
+    );
   };
 
   const { mutate } = usePost(API.ADD_BUDGET_GL_MAPPING,  onSuccess);

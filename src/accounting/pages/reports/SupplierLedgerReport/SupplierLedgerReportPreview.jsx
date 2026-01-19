@@ -523,8 +523,11 @@ const SupplierLedgerReportPreview = ({ params }) => {
 
             <CommonTooltip text={'PDF'}>
               <button
-                onClick={() => printPDF(docDef, SUP_LEDGER_TXT)}
-                className={`btn btn-success shadow sharp me-1`}
+                onClick={() =>
+                  // exportPdfAndSaveAsync(reportRef, SUP_LEDGER_TXT)
+                  printPDF(docDef, SUP_LEDGER_TXT)
+                }
+                className={`btn btn-primary shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
                 <BsFiletypePdf className="fs-3" />
               </button>

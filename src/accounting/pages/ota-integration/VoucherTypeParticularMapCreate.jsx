@@ -710,7 +710,7 @@ const VoucherTypeParticularMapCreate = () => {
                               onClick={() =>
                                 printPDF(docDef, 'Preview Invoice')
                               }
-                              className={`btn btn-success shadow sharp me-1`}
+                              className={`btn btn-primary shadow sharp me-1`}
                               disabled={isLoading}>
                               <BsFiletypePdf className="fs-3" />
                             </button>

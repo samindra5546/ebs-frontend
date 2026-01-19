@@ -30,6 +30,7 @@ import styles from '../chequeManagement/common.module.css';
 import useExcelDownload from '../../hooks/use-download-excel';
 import { FaToggleOff, FaToggleOn } from 'react-icons/fa';
 import { checkForConfirmation } from '../../utils/other-text';
+import { useNavigate } from 'react-router-dom';
 
 const UserBranch = () => {
   const {
@@ -41,6 +42,7 @@ const UserBranch = () => {
 
   const { USER_BRANCH_LIST, USER_BRANCH, CONFIG_TITLE_TXT } =
     BREADCRUMB_TEXT.config;
+  const navigate = useNavigate();
   const { userData } = useUserContext();
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
@@ -64,7 +66,8 @@ const UserBranch = () => {
   };
 
   const handleAddBtn = () => {
-    setIsAdd(true);
+    // setIsAdd(true);
+    navigate('mapping');
   };
 
   //Delete Map
@@ -246,7 +249,7 @@ const UserBranch = () => {
       // disableHandler: (item) => !!item?.isDefault,
       handler: handleDefault,
       bgColor: 'btn-primary',
-      tooltip: 'Set as Default',
+      tooltip: 'Default',
       componentCode: AccountingComponentCode.Update
     },
     {

@@ -359,6 +359,7 @@ export const API = {
   DEL_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Delete`,
   UPDATE_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Update`,
   USER_BRANCH_EXPORT: `${ApiPrefix}/UserBranch/ExportExcel`,
+  BRANCH_BY_USER_ID: `${ApiPrefix}/UserBranch/DropdownForUserBranch`,
 
   //-posting-key
   get_all_posting_key__api: `${ApiPrefix}/PostingKey/GetAll`,
@@ -401,6 +402,9 @@ export const API = {
   CONSUMER_USER_LIST: `${ApiPrefix}/ApiConsumerWithUserMap/GetAll`,
   DEL_CONSUMER_USER: `${ApiPrefix}/ApiConsumerWithUserMap/Delete`,
   UPDATE_CONSUMER_USER: `${ApiPrefix}/ApiConsumerWithUserMap/Update`,
+
+  //Get Subsidiary Digit Sum
+  SUBSIDIARY_DIGIT_SUM: `${ApiPrefix}/ChartofAccount/GetSubsidiryDigitSuggation`,
 
   //-------------------------------- Account Receivable --------------------------------
   GET_LIST_CUSTOMER: `${ApiPrefix}/Customer/GetAll`,

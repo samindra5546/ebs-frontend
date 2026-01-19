@@ -29,7 +29,7 @@ import { exportToExcel } from '../../utils/exportToExcel';
 const { CONFIG_TITLE_TXT, SUB_GL_TXT, SUB_GL_LIST_TXT, SUB_GL_CREATE_TXT } =
   BREADCRUMB_TEXT.glModule;
 
-function SubsidiaryGL({isPrivate=false}) {
+function SubsidiaryGL({ isPrivate = false }) {
   const {
     hasViewPermission,
     hasAddPermission,
@@ -61,7 +61,11 @@ function SubsidiaryGL({isPrivate=false}) {
     data,
     isLoading: subLoading,
     refetch
-  } = useGET(`${API.GetChartOfAccount_subGL}${isPrivate?'?HasPrivateFilter=true':''}`, null, hasViewPermission);
+  } = useGET(
+    `${API.GetChartOfAccount_subGL}${isPrivate ? '?HasPrivateFilter=true' : ''}`,
+    null,
+    hasViewPermission
+  );
 
   const filterByColumn = useCallback((row, _columnId, filterValue) => {
     return searchValueInColumn(row?.original, _columnId, filterValue);
@@ -86,6 +90,12 @@ function SubsidiaryGL({isPrivate=false}) {
     {
       header: 'GL Type',
       accessorKey: 'accTypeName',
+      enableColumnFilter: true,
+      filterFn: filterByColumn
+    },
+    {
+      header: 'Branch',
+      accessorKey: 'branchName',
       enableColumnFilter: true,
       filterFn: filterByColumn
     },
@@ -304,7 +314,7 @@ function SubsidiaryGL({isPrivate=false}) {
             <div className="card-body">
               {hasViewPermission ? (
                 <>
-                  <div className="d-flex pe-3 align-items-center justify-content-end">
+                  {/* <div className="d-flex pe-3 align-items-center justify-content-end">
                     <input
                       type="checkbox"
                       className="form-check-input"
@@ -318,7 +328,7 @@ function SubsidiaryGL({isPrivate=false}) {
                       htmlFor="val-includeHeadOffice">
                       Include Head Office
                     </label>
-                  </div>
+                  </div> */}
                   <CustomTreeTable
                     columns={columns}
                     data={tableData}

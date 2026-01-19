@@ -58,7 +58,7 @@ const OrderForTicketRefund = ({
             <td></td>
             <td></td>
             <td>
-              <p className="font-w600">Firsttrip Service Charge (-)</p>
+              <p className="font-w600">US-Bangla Airlines Service Charge (-)</p>
               {!!orderDetails?.totalEMIFeesAmount && (
                 <p>
                   EMI{' '}

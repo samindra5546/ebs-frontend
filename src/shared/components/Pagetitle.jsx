@@ -44,9 +44,7 @@ const PageTitle = ({
   return (
     <>
       <Helmet>
-        <title>
-          {headerTitle} - {companyName} - Admin
-        </title>
+        <title>{headerTitle} - US-Bangla Airlines - Admin</title>
       </Helmet>
 
       <div className="row page-titles mx-0">
