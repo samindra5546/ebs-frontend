@@ -46,7 +46,7 @@ const OrderForTicketReIssue = ({
             <td></td>
             <td></td>
             <td>
-              <p className="font-w600">Firsttrip Service Charge</p>
+              <p className="font-w600">US-Bangla Airlines Service Charge</p>
 
               {!!orderDetails?.totalEMIFeesAmount && (
                 <p>
@@ -56,11 +56,17 @@ const OrderForTicketReIssue = ({
               )}
             </td>
             <td className="text-end pe-5">
-              <p>{orderDetails?.firstTripServiceCharge?.toLocaleString('en-IN')}</p>
+              <p>
+                {orderDetails?.firstTripServiceCharge?.toLocaleString('en-IN')}
+              </p>
 
-              {!!orderDetails?.totalEMIFeesAmount &&  <p>
-              {(orderDetails?.totalEMIFeesAmount || 0)?.toLocaleString('en-IN')}
-              </p>}
+              {!!orderDetails?.totalEMIFeesAmount && (
+                <p>
+                  {(orderDetails?.totalEMIFeesAmount || 0)?.toLocaleString(
+                    'en-IN'
+                  )}
+                </p>
+              )}
             </td>
           </tr>
 
@@ -94,3 +100,4 @@ const OrderForTicketReIssue = ({
 };
 
 export default OrderForTicketReIssue;
+

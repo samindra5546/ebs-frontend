@@ -196,10 +196,9 @@ const ChangeDefaultPassword = () => {
               <span>
                 © Copyright by&nbsp;{' '}
                 <strong className="text-primary">
-                  {' '}
-                  Firsttrip {new Date().getFullYear()} .
-                </strong>{' '}
-                All rights reserved.
+                  US-Bangla Airlines {new Date().getFullYear()}
+                </strong>
+                . All rights reserved.
               </span>
             </div>
           </div>
@@ -212,3 +211,4 @@ const ChangeDefaultPassword = () => {
 };
 
 export default ChangeDefaultPassword;
+

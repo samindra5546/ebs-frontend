@@ -15,9 +15,6 @@ import * as yup from 'yup';
 import { useUserContext } from '../../../context/UserProvider';
 import CommonModal from '../../components/common/CommonModal';
 
-//Requisition
-import RequisitionUseGet from '../../../requisition/hooks/useGet';
-
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
 import useDelete from '../../hooks/use-delete';
@@ -31,6 +28,9 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 import useAccessPermission from '../../hooks/useAccessPermission';
 import styles from '../chequeManagement/common.module.css';
 import useExcelDownload from '../../hooks/use-download-excel';
+import { FaToggleOff, FaToggleOn } from 'react-icons/fa';
+import { checkForConfirmation } from '../../utils/other-text';
+import { useNavigate } from 'react-router-dom';
 
 const UserBranch = () => {
   const {
@@ -42,6 +42,7 @@ const UserBranch = () => {
 
   const { USER_BRANCH_LIST, USER_BRANCH, CONFIG_TITLE_TXT } =
     BREADCRUMB_TEXT.config;
+  const navigate = useNavigate();
   const { userData } = useUserContext();
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
@@ -65,7 +66,8 @@ const UserBranch = () => {
   };
 
   const handleAddBtn = () => {
-    setIsAdd(true);
+    // setIsAdd(true);
+    navigate('mapping');
   };
 
   //Delete Map
@@ -106,7 +108,7 @@ const UserBranch = () => {
 
   // Get all branch dropdown list
   const { data: branchDropdown } = useGET(
-    `${API.GetBranchesByCompanyId}?includeHeadOffice=true&IsActive=true`
+    `${API.BranchByCompany}?includeHeadOffice=true&IsActive=true`
   );
   const branches = branchDropdown?.data;
 
@@ -216,6 +218,20 @@ const UserBranch = () => {
     setIsUpdating(true);
   };
 
+  const handleDefault = async (data) => {
+    const confirmation = await checkForConfirmation({
+      msg: `<div style="line-height:1.6">
+      <strong style="color:#d33">${data?.branchName}</strong></br>
+      will be ${data?.isDefault ? `removed` : `set`} as the default branch for</br>
+      <strong>${data?.userName}</strong> <small>&lt;${data?.userEmail}&gt;</small>
+    </div>`
+    });
+
+    if (confirmation) {
+      UpdateMap({ ...data, isDefault: !data?.isDefault });
+    }
+  };
+
   const headings = [
     { label: 'User Name', className: '', key: 'userName' },
     { label: 'User Email', className: '', key: 'userEmail' },
@@ -224,14 +240,27 @@ const UserBranch = () => {
 
   const actionIcons = [
     {
-      icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
-      handler: handleEdit,
+      icon: (item) =>
+        item?.isDefault ? (
+          <FaToggleOn color="white" size={16} />
+        ) : (
+          <FaToggleOff color="white" size={16} />
+        ),
+      // disableHandler: (item) => !!item?.isDefault,
+      handler: handleDefault,
       bgColor: 'btn-primary',
+      tooltip: 'Default',
+      componentCode: AccountingComponentCode.Update
+    },
+    {
+      icon: <MdModeEditOutline color="white" size={16} />,
+      handler: handleEdit,
+      bgColor: 'btn-warning',
       tooltip: 'Edit',
       componentCode: AccountingComponentCode.Update
     },
     {
-      icon: <MdDelete color="white" size={16} />, // Delete icon
+      icon: <MdDelete color="white" size={16} />,
       handler: handleDelete,
       bgColor: 'btn-danger',
       tooltip: 'Delete',

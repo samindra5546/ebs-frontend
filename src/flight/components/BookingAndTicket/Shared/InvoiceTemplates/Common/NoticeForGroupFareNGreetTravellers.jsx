@@ -1,4 +1,6 @@
-export default function NoticeForGroupFareNGreetTravellers({noticeData = []}) {
+export default function NoticeForGroupFareNGreetTravellers({
+  noticeData = []
+}) {
   return (
     <div className="mt-5">
       <div className="break-avoid mt-4">
@@ -10,8 +12,11 @@ export default function NoticeForGroupFareNGreetTravellers({noticeData = []}) {
       {noticeData?.map(({ id, title, contents }) => (
         <article key={id} className="break-avoid mb-2">
           <p className="font-w600 lh-base">{title}:</p>
-          <div className="d-flex flex-column gap-1">{contents?.map((item, index) => <p key={index + 1}>{item}</p>)}</div>
-          
+          <div className="d-flex flex-column gap-1">
+            {contents?.map((item, index) => (
+              <p key={index + 1}>{item}</p>
+            ))}
+          </div>
         </article>
       ))}
 
@@ -20,11 +25,10 @@ export default function NoticeForGroupFareNGreetTravellers({noticeData = []}) {
           <span className="font-w600 lh-base">Important:</span> For more
           detailed terms and conditions, which include important information
           about your booking, rights, and responsibilities, please refer to the
-          full terms and conditions on Firsttrip website.
+          full terms and conditions on US-Bangla Airlines website.
         </p>
       </article>
     </div>
   );
-
-
 }
+

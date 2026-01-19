@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
-// import { BiSearch } from 'react-icons/bi';
+import { useForm, useWatch } from 'react-hook-form';
+
 import { MdClose } from 'react-icons/md';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
@@ -14,7 +14,6 @@ import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import CommonModal from '../../components/common/CommonModal';
-import { MultiSelect } from 'react-multi-select-component';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
@@ -23,17 +22,16 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
 import DataTable from '../../components/common/DataTable/DataTable';
+import { toPositiveIntOrNull } from '../../utils/other-text';
 
 const CustomerReconGLconfig = () => {
-  const {
-    hasViewPermission,
-    hasAddPermission,
-    // hasDownloadPermission,
-    hasUpdatePermission
-  } = useAccessPermission();
+  const { hasViewPermission, hasAddPermission, hasUpdatePermission } =
+    useAccessPermission();
 
   const { CUSTOMER_RECON_TITLE_TEXT, TITLE_TEXT, CUSTOMER_RECON_LIST } =
     BREADCRUMB_TEXT.accReceivable;
+
+  const multiSelectClearAllRef = useRef(null);
 
   const [isAdd, setIsAdd] = useState(false);
   const [searchLayout, setSearchLayout] = useState(false);
@@ -81,7 +79,7 @@ const CustomerReconGLconfig = () => {
   const resetFormHandler = () => {
     reset();
     setSelected([]);
-    // setIsReset((prev) => !prev);
+    multiSelectClearAllRef.current?.clearAll();
   };
 
   const initialValues = {
@@ -100,6 +98,8 @@ const CustomerReconGLconfig = () => {
     values: initialValues
   });
 
+  const selectedReconGlId = useWatch({ control, name: 'reconGlId' });
+
   const onSuccess = (message) => {
     modalClose();
     notifySuccess(message);
@@ -114,8 +114,14 @@ const CustomerReconGLconfig = () => {
   );
 
   const prepareFinalData = (initialArr, finalArr, reconGlId) => {
-    const initialMap = new Map(initialArr.map((item) => [item.value, item]));
-    const finalMap = new Map(finalArr.map((item) => [item.value, item]));
+    const filterSelectable = (arr = []) =>
+      arr.filter((item) => !item?.isDisabled);
+
+    const cleanInitial = filterSelectable(initialArr);
+    const cleanFinal = filterSelectable(finalArr);
+
+    const initialMap = new Map(cleanInitial.map((item) => [item.value, item]));
+    const finalMap = new Map(cleanFinal.map((item) => [item.value, item]));
 
     const addedItems = Array.from(finalMap.values())
       .filter((item) => !initialMap.has(item.value))
@@ -128,7 +134,6 @@ const CustomerReconGLconfig = () => {
         id: item?.mapId,
         reconGlId: reconGlId
       }));
-    // console.log({ addedItems, deletedItems });
     return {
       addedItems,
       deletedItems
@@ -136,16 +141,18 @@ const CustomerReconGLconfig = () => {
   };
 
   const onSubmit = (data) => {
-    if (selected?.length === 0) {
-      notifyWarning('Empty Selection');
-      return;
-    }
+    // if (selected?.length === 0) {
+    //   notifyWarning('Empty Selection!');
+    //   return;
+    // }
 
     const formData = prepareFinalData(
       initialSelectedItems,
       selected,
-      parseInt(data?.reconGlId)
+      toPositiveIntOrNull(data?.reconGlId)
     );
+
+    // console.log(formData)
 
     if (
       formData?.addedItems?.length === 0 &&
@@ -153,17 +160,6 @@ const CustomerReconGLconfig = () => {
     ) {
       notifyWarning('No changes to submit!');
     } else mutate(formData);
-  };
-
-  const handleDropdownChange = (val) => {
-    setValue('reconGlId', val.id);
-  };
-
-  const handleRadioChange = (val, option) => {
-    setValue('accName', '', { shouldDirty: true });
-    setValue('accountNo', '', { shouldDirty: true });
-    setValue('chartOfParentAccountId', '', { shouldDirty: true });
-    // setValue('customerGLlist', []);
   };
 
   const { data, isLoading, refetch } = useGET(
@@ -184,20 +180,17 @@ const CustomerReconGLconfig = () => {
 
   const SPGLdataList = SPGLdata?.data?.map((data) => ({
     ...data,
-    name: `${data?.name}`,
-    code: data?.id
+    name: `(${data?.code}) ${data?.name}`
   }));
-
-  // const { greaterThan2000 } = splitArrayById(SPGLdata?.data);
 
   const {
     data: CustomerReconData,
     isLoading: customerGlLoading,
     isSuccess
   } = useGET(
-    `${API.CUSTOMER_RECON_GL_MAP}/?reconGlId=${watch('reconGlId')}`,
+    `${API.CUSTOMER_RECON_GL_MAP}?reconGlId=${selectedReconGlId}`,
     null,
-    watch('reconGlId') ? true : false
+    !!selectedReconGlId
   );
 
   //transformed data
@@ -205,11 +198,29 @@ const CustomerReconGLconfig = () => {
     const option = {
       label: item?.name,
       value: item?.id,
-      disabled: item?.customerReconGlMap?.isEditable === false,
-      mapId: item?.customerReconGlMap?.id
+      isDisabled: item?.customerReconGlMap?.isEditable === false,
+      mapId: item?.customerReconGlMap?.id ?? null
     };
     return option;
   });
+
+  const fields = useMemo(
+    () => [
+      {
+        label: 'Recon GL',
+        name: 'reconGlId',
+        type: 'searchableDropdown',
+        options: SPGLdataList
+      },
+      {
+        label: 'Customer',
+        name: 'customerIds',
+        type: 'accCustomSearchableMultiselectDropdown',
+        options: customerGLlist
+      }
+    ],
+    [SPGLdataList, customerGLlist]
+  );
 
   const [selected, setSelected] = useState([]);
   const [initialSelectedItems, setInitialSelectedItems] = useState([]);
@@ -220,6 +231,7 @@ const CustomerReconGLconfig = () => {
         label: item?.name,
         value: item?.id,
         isSelected: !!item?.customerReconGlMap?.id,
+        isDisabled: item?.customerReconGlMap?.isEditable === false,
         mapId: item?.customerReconGlMap?.id
       }))
       ?.filter((item) => item?.isSelected === true);
@@ -229,6 +241,10 @@ const CustomerReconGLconfig = () => {
       selectedCustomers?.length > 0 ? selectedCustomers : []
     );
   }, [isSuccess, CustomerReconData]);
+
+  const handleSelection = (data) => {
+    setSelected(data);
+  };
 
   const searchFields = [
     {
@@ -257,27 +273,6 @@ const CustomerReconGLconfig = () => {
     }
   ];
 
-  const sections = [
-    {
-      id: 2,
-      name: 'glInfo',
-      title: 'Recon GL',
-      fields: [
-        {
-          label: 'Recon GL',
-          name: 'reconGlId',
-          type: 'searchableDropdown',
-          options: SPGLdataList
-        }
-      ]
-    }
-  ];
-
-  const handleSelection = (data) => {
-    // const filtered = data?.filter((item) => !item?.disabled);
-    setSelected(data);
-  };
-
   return (
     <>
       <PageTitle
@@ -294,141 +289,90 @@ const CustomerReconGLconfig = () => {
               handleClose={modalClose}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
-              //   refetch={refetch}
+              //refetch={refetch}
               disabledFilter={!hasViewPermission}
               disabledAdd={!hasAddPermission}
-              //   enableExport={hasDownloadPermission}
-              //   handleExport={handleExport}
             />
+
             {/*...................... Modal Form ......................*/}
             {isAdd && (hasAddPermission || hasUpdatePermission) && (
-              <>
-                <CommonModal show={true}>
-                  <div className="form-validation">
-                    <form
-                      className="form-valide"
-                      action="#"
-                      method="post"
-                      onSubmit={handleSubmit(onSubmit)}>
-                      <div className="d-flex justify-content-between">
-                        <h3 className="mb-3">{`Modify Customer Recon GL`}</h3>
-                        {/* <h3 className="mb-3">{`${isUpdating ? 'Update' : 'Add'} Customer Recon GL`}</h3> */}
-                        <div
-                          onClick={modalClose}
-                          className={styles.hoverEffectPointer}>
-                          <MdClose size={20} />
-                        </div>
-                      </div>
+              <CommonModal show={true}>
+                <div className="form-validation">
+                  <form onSubmit={handleSubmit(onSubmit)}>
+                    <div className="d-flex justify-content-between">
+                      <h3 className="mb-3">{`Modify Customer Recon GL`}</h3>
                       <div
-                      // style={{ border: '1px solid red' }}
-                      >
-                        {sections?.map((item, index) => (
-                          <fieldset
-                            key={item?.id}
-                            className="border rounded"
-                            style={{
-                              marginBottom: '2%',
-                              paddingLeft: '2%',
-                              paddingRight: '2%'
-                            }}>
-                            <legend className="float-none w-auto fs-4 fw-bold">
-                              {item?.title}
-                            </legend>
-
-                            <Row>
-                              {item?.fields?.map((field, filedIndex) => (
-                                <Col key={field?.name}>
-                                  <div
-                                    //   style={{ border: '1px solid red' }}
-                                    className={`${field?.type === 'autocomplete' ? 'position-relative' : ''}`}>
-                                    <CommonInputFields
-                                      type={field?.type}
-                                      name={field?.name}
-                                      ///label={field?.label}
-                                      placeholder={field?.placeholder}
-                                      disabled={field?.disabled}
-                                      //   required={field?.required}
-                                      errors={errors}
-                                      control={control}
-                                      {...(field?.type === 'radioGroup' && {
-                                        dataLabel: field?.dataLabel,
-                                        dataValue: field?.dataValue,
-                                        options: field?.options,
-                                        onChangeCallback: handleRadioChange
-                                      })}
-                                      {...(field?.type ===
-                                        'searchableDropdown' && {
-                                        dataLabel: field?.dataLabel,
-                                        dataValue: field?.dataValue,
-                                        options: field?.options,
-                                        onChangeHandler: handleDropdownChange
-                                      })}
-                                    />
-                                  </div>
-                                </Col>
-                              ))}
-                            </Row>
-                          </fieldset>
-                        ))}
+                        onClick={modalClose}
+                        className={styles.hoverEffectPointer}>
+                        <MdClose size={20} />
                       </div>
+                    </div>
 
-                      <fieldset
-                        className="border rounded"
-                        style={{
-                          marginBottom: '2%',
-                          paddingLeft: '2%',
-                          paddingRight: '2%'
-                        }}>
-                        <legend className="float-none w-auto fs-4 fw-bold">
-                          Customer
-                        </legend>
-                        <MultiSelect
-                          options={
-                            customerGLlist?.length > 0 ? customerGLlist : []
-                          }
-                          // isOpen={true}
-                          className={`mb-3 ${styles.rmsc}`}
-                          value={selected}
-                          onChange={handleSelection}
-                          // isCreatable={true}
-                          overrideStrings={{
-                            selectSomeItems: 'Select one or more',
-                            allItemsAreSelected: 'All are selected'
-                          }}
-                          ClearSelectedIcon={null}
-                          valueRenderer={() => {
-                            if (
-                              selected?.length > 0 &&
-                              customerGLlist?.length > 0 &&
-                              selected?.length !== customerGLlist?.length
-                            )
-                              return `${selected?.length} Selected out of ${customerGLlist?.length}`;
-                            else return;
-                          }}
-                        />
-                      </fieldset>
+                    {/* --- form body --- */}
+                    <Row>
+                      {fields?.map((field) => (
+                        <Col key={field?.name} xs={12}>
+                          <CommonInputFields
+                            key={`customer-${selectedReconGlId}`}
+                            type={field?.type}
+                            name={field?.name}
+                            label={field?.label}
+                            placeholder={field?.placeholder}
+                            disabled={field?.disabled}
+                            errors={errors}
+                            control={control}
+                            floatingLabel
+                            {...(field?.type === 'searchableDropdown' && {
+                              dataLabel: field?.dataLabel,
+                              dataValue: field?.dataValue,
+                              options: field?.options,
+                              isClearable: true,
+                              optionMaxWidth: '400px'
+                            })}
+                            {...(field?.type ===
+                              'accCustomSearchableMultiselectDropdown' && {
+                              propOptions:
+                                field?.options?.length > 0
+                                  ? field?.options
+                                  : [],
+                              ref: multiSelectClearAllRef,
+                              dataValue: 'value',
+                              dataLabel: 'label',
+                              isLoading:
+                                !!selectedReconGlId && customerGlLoading,
+                              onChangeCustom: handleSelection,
+                              preselectedIds:
+                                customerGLlist
+                                  ?.filter((item) => !!item?.mapId)
+                                  ?.map((item) => item?.value) || [],
+                              isAllPreselected: false,
+                              showDisabledCount: true
+                            })}
+                          />
+                        </Col>
+                      ))}
+                    </Row>
 
-                      <div className="d-flex align-items-center justify-content-center mt-3 gap-3">
-                        <button
-                          type="reset"
-                          className="btn btn-danger mt-2"
-                          onClick={resetFormHandler}
-                          disabled={addInProgress || !isDirty}>
-                          {FORM_TEXTS.CLEAR}
-                        </button>
+                    {/* --- buttons --- */}
+                    <div className="d-flex align-items-center justify-content-center mt-3 gap-3">
+                      <Button
+                        type="reset"
+                        variant="danger"
+                        onClick={resetFormHandler}
+                        disabled={addInProgress || !isDirty}>
+                        {FORM_TEXTS.CLEAR}
+                      </Button>
 
-                        <Button
-                          type="submit"
-                          variant="primary"
-                          className="mt-2"
-                          disabled={addInProgress || !isDirty}>
-                          {FORM_TEXTS.SUBMIT}
-                        </Button>
-                      </div>
-                    </form>
-                  </div>
-                </CommonModal>
-              </>
+                      <Button
+                        type="submit"
+                        variant="primary"
+                        disabled={addInProgress || !isDirty}>
+                        {FORM_TEXTS.SUBMIT}
+                      </Button>
+                    </div>
+                  </form>
+                </div>
+              </CommonModal>
             )}
 
             {/*...................... Filter Component  ......................*/}

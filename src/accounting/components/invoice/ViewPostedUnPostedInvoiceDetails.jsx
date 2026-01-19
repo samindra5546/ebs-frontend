@@ -127,7 +127,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
           <button
             type="button"
             onClick={() => printPDF(docDef, 'Transaction Details')}
-            className={`btn btn-success shadow sharp`}>
+            className={`btn btn-primary shadow sharp`}>
             <BsFiletypePdf className="fs-3" />
           </button>
         </CommonTooltip>

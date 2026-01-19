@@ -69,7 +69,7 @@ const TrialBalanceReportPreview = ({ params }) => {
   const detailDataArr = data?.data?.trialBalanceDetailsTree || [];
   const gtDrAmount = data?.data?.totalDrAmount || null;
   const gtCrAmount = data?.data?.totalCrAmount || null;
-  
+
   // const gtClosingBalance = data?.data?.gtClosingBalance || null;
   // const gtOpeningBalance = data?.data?.gtOpeningBalance || null;
 
@@ -932,7 +932,7 @@ const TrialBalanceReportPreview = ({ params }) => {
                     reportType === 'details' ? detailsTitleText : titleText
                   )
                 }
-                className={`btn btn-success shadow sharp me-1`}
+                className={`btn btn-primary shadow sharp me-1`}
                 disabled={isLoading || trialBalanceDataLoading}>
                 <BsFiletypePdf className="fs-3" />
               </button>

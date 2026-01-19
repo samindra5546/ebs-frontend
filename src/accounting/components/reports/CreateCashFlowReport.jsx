@@ -502,7 +502,7 @@ const CreateCashFlowReport = () => {
                     <CommonTooltip text={'PDF'}>
                       <button
                         onClick={() => printPDF(`Cash Flow Statement`)}
-                        className={`btn btn-success shadow sharp me-1`}
+                        className={`btn btn-primary shadow sharp me-1`}
                         disabled={!data?.data?.length > 0}>
                         <BsFiletypePdf className="fs-3" />
                       </button>

@@ -51,6 +51,7 @@ export const BREADCRUMB_TEXT = {
     WEEKEND_CREATE_TXT: 'Weekend / Create',
 
     USER_BRANCH: 'User Branch',
+    USER_BRANCH_MAPPING: 'User Branch Mapping',
     USER_BRANCH_LIST: 'User Branch List',
 
     CONSUMER_USER_MENU: 'API Consumer - User',
@@ -93,8 +94,7 @@ export const BREADCRUMB_TEXT = {
     BUDGET_HEAD_GL_MAPPING_LIST: 'Budget Head GL Mapping List',
     BUDGET_HEAD_GL_MAPPING_CREATE: 'Budget Head GL Mapping Create',
     BUDGET_HEAD_GL_MAPPING_TXT: 'Budget Head GL Mapping'
-
-},
+  },
 
   // ota integration
   otaIntegration: {
@@ -172,9 +172,8 @@ export const BREADCRUMB_TEXT = {
     BAL_SHEET_TXT: 'Balance Sheet',
     SUPPLIER_BAL_TXT: 'Supplier Activity Report',
     CUSTOMER_BAL_TXT: 'Customer Activity Report',
-    BUDGET_REPORT_TXT: 'Budget Report',
+    BUDGET_REPORT_TXT: 'Budget Report'
   },
-
 
   //GL Module
   glModule: {

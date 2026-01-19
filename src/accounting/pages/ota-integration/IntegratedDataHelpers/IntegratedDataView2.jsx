@@ -454,7 +454,7 @@ const IntegratedDataView2 = ({ data, refetch }) => {
               type="button"
               disabled={isExporting}
               onClick={handleDownload}
-              className={`btn btn-success shadow sharp`}>
+              className={`btn btn-primary shadow sharp`}>
               <BsFiletypePdf className="fs-3" />
             </button>
           </CommonTooltip>

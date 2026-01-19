@@ -5,6 +5,7 @@ import { useMenuContext } from '../../../context/MenuProvider';
 import ReactSelectInput from '../CustomInputComponents/ReactSelectInput';
 import NotificationToggle from './NotificationToggle';
 import ProfileMenu from './ProfileMenu';
+import { useBranchContext } from '../../../accounting/context/BranchProvider';
 
 const Header = () => {
   const navigate = useNavigate();
@@ -24,6 +25,8 @@ const Header = () => {
     setSelectedModuleId,
     setSelectedSubmoduleId
   } = useMenuContext() ?? {};
+
+  const { activeBranch, isMultiBranchModule } = useBranchContext();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -54,10 +57,37 @@ const Header = () => {
         <nav className="navbar navbar-expand">
           <div className="collapse navbar-collapse justify-content-between">
             <div className="header-left">
-              <div className="dashboard_bar text-capitalize">Banani</div>
+              <div className="dashboard_bar text-capitalize">
+                {isMultiBranchModule ? activeBranch?.branchName : 'Banani'}
+              </div>
             </div>
             <div className="navbar-nav header-right">
               <div className="nav-item d-flex align-items-center gap-3">
+                {activeBranch?.branchName && (
+                  <div
+                    className="px-4 d-flex align-items-center gap-3"
+                    style={{
+                      border: '1px solid var(--primary)',
+                      borderRadius: '0.625rem',
+                      backgroundColor: '#fff',
+                      height: '2.5rem'
+                    }}>
+                    <span
+                      className="text-start"
+                      style={{
+                        wordWrap: 'break-word',
+                        overflowWrap: 'break-word',
+                        whiteSpace: 'normal',
+                        lineHeight: '1'
+                      }}>
+                      Active Currency:
+                    </span>
+                    <span className="fw-bold fs-3 text-primary">
+                      {activeBranch?.currencyCode ?? 'N/A'}
+                    </span>
+                  </div>
+                )}
+
                 {/* module selector */}
                 <ReactSelectInput
                   className="menu-control"

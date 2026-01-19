@@ -17,9 +17,7 @@ import CommonInputFields from '../../common/CommonInputFields';
 import CurrencyRateValidationSchema from '../validation/currencyrate-validation-schema';
 
 export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
-  // Get fetch dropdownyear
-  const currencydropdownyear = API.currencydropdownyear;
-  const { data, isLoading: IsLoading } = useGET(currencydropdownyear);
+  const { data, isLoading: IsLoading } = useGET(API.DropdownForCurrency);
 
   const currencyData = Object.entries(CurrencyList).map(([code, name]) => ({
     name: name,
@@ -56,7 +54,7 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
   const handleReset = () => reset();
 
   const getSelectedValue = (obj) => {
-    setValue('currencyInformationId', obj?.id, { shouldDirty: true })
+    setValue('currencyInformationId', obj?.id, { shouldDirty: true });
     setValue('currencyCode', obj?.code, { shouldDirty: true });
     setValue('currencyName', obj?.name, { shouldDirty: true });
   };
@@ -221,3 +219,4 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
     </div>
   );
 };
+

@@ -350,19 +350,18 @@ const fields = [
     label: 'Currency',
     name: 'currencyCode',
     type: 'dropdown',
-    asyncOptionsUrl: API.currencydropdownyear,
+    asyncOptionsUrl: API.DropdownForCurrency,
     dataLabel: 'code',
     dataValue: 'code',
     placeholder: 'Currency',
     required: true,
     disabled: true
   },
-
   {
     label: 'Status',
     name: 'accStatus',
     placeholder: 'Check Status',
     type: 'status'
   }
-  // Add more field objects for other types (daterange, select, radio, checkbox) here
 ];
+

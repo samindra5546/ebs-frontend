@@ -23,7 +23,7 @@ const HeaderInfo = ({ reportName, invoiceData = {} }) => {
               <img src={FanLogo} alt="Fan" />
             </div>
             <div className="information-text-container">
-              <p>Firsttrip Ltd</p>
+              <p>US-Bangla Airlines Ltd</p>
             </div>
           </div>
           <div className="company-information-container">
@@ -32,8 +32,8 @@ const HeaderInfo = ({ reportName, invoiceData = {} }) => {
             </div>
             <div className="information-text-container">
               <p>
-                Sharif Plaza (Level-3), 39 Kemal <br />
-                Ataturk Avenue, Banani, Dhaka 1213
+                House - 77, Sohrawardi Avenue, Baridhara <br />
+                Diplomatic Zone, Dhaka-1212 Bangladesh
               </p>
             </div>
           </div>
@@ -42,7 +42,7 @@ const HeaderInfo = ({ reportName, invoiceData = {} }) => {
               <img src={CallLogo} alt="Fan" />
             </div>
             <div className="information-text-container">
-              <p>01777707577</p>
+              <p>09613713605</p>
             </div>
           </div>
           <div className="company-information-container">
@@ -50,7 +50,7 @@ const HeaderInfo = ({ reportName, invoiceData = {} }) => {
               <img src={MailLogo} alt="Fan" />
             </div>
             <div className="information-text-container">
-              <p>reservation@firsttrip.com</p>
+              <p>info@usbair.com</p>
             </div>
           </div>
         </div>

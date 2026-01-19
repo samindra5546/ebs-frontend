@@ -214,7 +214,7 @@ const ReissueReport = () => {
                         <th>Reissued Sub-Total</th>
                         <th>Public Price Difference</th>
                         <th>Total Re-Issue Penalty</th>
-                        <th>{companyName} Service Charge for Re-Issue</th>
+                        <th>US-Bangla Airlines Service Charge for Re-Issue</th>
                         <th>Other Charges for Re-Issue</th>
                         <th>Re-Issue Invoice Amount</th>
                         <th>Ticket Status</th>
@@ -387,3 +387,4 @@ const ReissueReport = () => {
 };
 
 export default ReissueReport;
+

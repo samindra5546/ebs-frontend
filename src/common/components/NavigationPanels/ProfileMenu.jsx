@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Dropdown } from 'react-bootstrap';
 import { FaUserAlt } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
@@ -12,12 +12,29 @@ import {
   getAccessToken,
   getRefreshToken
 } from '../../../utilities/localStorage';
+import { useBranchContext } from '../../../accounting/context/BranchProvider';
+import BranchSwitchModal from './BranchSwitchModal';
+import { BranchWelcomeAnimation } from './BranchWelcomeAnimation';
 
 const ProfileMenu = () => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
   const { userData } = useUserContext();
+  const {
+    branches,
+    isMultiBranchModule,
+    switchBranch,
+    showAnimation,
+    activeBranch,
+    setShowAnimation
+  } = useBranchContext();
+  const [showBranchModal, setShowBranchModal] = useState(false);
+
+  const handleBranchSwitching = (branch) => {
+    switchBranch(branch);
+    setShowBranchModal(false);
+  };
 
   const { mutate: logoutMutation } = useMutation(
     ({ refreshToken, accessToken }) =>
@@ -97,40 +114,71 @@ const ProfileMenu = () => {
   }, [userData?.id]);
 
   return (
-    <Dropdown as="li" className="nav-item dropdown">
-      <Dropdown.Toggle
-        className="nav-link i-false c-pointer header-nav-toggle"
-        variant="">
-        <FaUserAlt />
-      </Dropdown.Toggle>
-      <Dropdown.Menu
-        align="right"
-        className="mt-2 dropdown-menu dropdown-menu-end">
-        <Dropdown.Item
-          className="dropdown-item ai-icon ms-1 d-flex align-items-center"
-          onClick={(e) => e.preventDefault()}>
-          <i className="material-icons">person</i>
-          <span className="ms-2 text-uppercase fw-bold">
-            {userData.userName}
-          </span>
-          <span className="ms-1 badge badge-primary ">{userData.roleName}</span>
-        </Dropdown.Item>
-        <Dropdown.Item
-          as={Link}
-          to={'/user-profile'}
-          className="dropdown-item ai-icon ms-1 d-flex align-items-center">
-          <i className="material-icons">account_box</i>
-          <span className="ms-2">User Profile</span>
-        </Dropdown.Item>
+    <>
+      <Dropdown as="li" className="nav-item dropdown">
+        <Dropdown.Toggle
+          className="nav-link i-false c-pointer header-nav-toggle"
+          variant="">
+          <FaUserAlt />
+        </Dropdown.Toggle>
+        <Dropdown.Menu
+          align="right"
+          className="mt-2 dropdown-menu dropdown-menu-end">
+          <Dropdown.Item
+            className="dropdown-item ai-icon ms-1 d-flex align-items-center"
+            onClick={(e) => e.preventDefault()}>
+            <i className="material-icons">person</i>
+            <span className="ms-2 text-uppercase fw-bold">
+              {userData.userName}
+            </span>
+            <span className="ms-1 badge badge-primary ">
+              {userData.roleName}
+            </span>
+          </Dropdown.Item>
+          <Dropdown.Item
+            as={Link}
+            to={'/user-profile'}
+            className="dropdown-item ai-icon ms-1 d-flex align-items-center">
+            <i className="material-icons">account_box</i>
+            <span className="ms-2">User Profile</span>
+          </Dropdown.Item>
+          {isMultiBranchModule && branches?.length > 1 && (
+            <Dropdown.Item
+              className="dropdown-item ai-icon ms-1 d-flex align-items-center"
+              onClick={(e) => {
+                e.preventDefault();
+                setShowBranchModal(true);
+              }}>
+              <i className="material-icons">corporate_fare</i>
+              <span className="ms-2 fw-bold">Switch Branch</span>
+            </Dropdown.Item>
+          )}
+          <button
+            className="dropdown-item ai-icon ms-1 d-flex align-items-center"
+            onClick={() => logoutHandler()}>
+            <i className="material-icons">logout</i>
+            <span className="ms-2">Logout</span>
+          </button>
+        </Dropdown.Menu>
+      </Dropdown>
 
-        <button
-          className="dropdown-item ai-icon ms-1 d-flex align-items-center"
-          onClick={() => logoutHandler()}>
-          <i className="material-icons">logout</i>
-          <span className="ms-2">Logout</span>
-        </button>
-      </Dropdown.Menu>
-    </Dropdown>
+      <BranchSwitchModal
+        show={showBranchModal}
+        onSelect={handleBranchSwitching}
+        setShow={setShowBranchModal}
+      />
+
+      {showAnimation && activeBranch && (
+        <BranchWelcomeAnimation
+          branchName={activeBranch.branchName}
+          isOpen={showAnimation}
+          onComplete={() => {
+            setShowAnimation(false);
+            window.location.reload();
+          }}
+        />
+      )}
+    </>
   );
 };
 

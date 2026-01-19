@@ -1,6 +1,11 @@
-import React, { Fragment, useState} from 'react';
+import React, { Fragment, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MdDelete, MdModeEditOutline, MdArrowForward , MdVisibility} from 'react-icons/md';
+import {
+  MdDelete,
+  MdModeEditOutline,
+  MdArrowForward,
+  MdVisibility
+} from 'react-icons/md';
 
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
@@ -27,11 +32,16 @@ const {
 } = BREADCRUMB_TEXT.config;
 
 const BudgetHeadWiseAmount = () => {
+  const { data: { data: financialYears = [] } = {} } = useGET(
+    API.DROPDOWN_FOR_FINANCIAL_YEAR
+  );
 
-  const {data: { data: financialYears = [] } = {}} = useGET(API.DROPDOWN_FOR_FINANCIAL_YEAR);
-  
-  const {data: { data: categories = [] } = {}} = useGET(API.DROPDOWN_FOR_BUDGET_CATEGORY);
-  const { data: { data: budgetHeads = [] } = {} } = useGET(API.DROPDOWN_FOR_BUDGET_HEAD);
+  const { data: { data: categories = [] } = {} } = useGET(
+    API.DROPDOWN_FOR_BUDGET_CATEGORY
+  );
+  const { data: { data: budgetHeads = [] } = {} } = useGET(
+    API.DROPDOWN_FOR_BUDGET_HEAD
+  );
   const [searchLayout, setSearchLayout] = useState(false);
   const [addBtn, setAddBtn] = useState();
   const [searchValues, setSearchValues] = useState({});
@@ -52,7 +62,7 @@ const BudgetHeadWiseAmount = () => {
 
   // ===== Table Headings =====
   const headings = [
-    {label: 'financial Year', key: 'financialYearName'},
+    { label: 'financial Year', key: 'financialYearName' },
     { label: 'Category', key: 'budgetCategoryName' },
     { label: 'Code', key: 'budgetCode' },
     { label: 'Head Name', key: 'budgetHeadName' },
@@ -75,7 +85,7 @@ const BudgetHeadWiseAmount = () => {
   const handleAddBtn = () => {
     setAddBtn(true);
     setTitle('');
-    navigate(`/budget-head-wise-amount/create`, { state: { route: '/budget-head-wise-amount' } });
+    navigate(`create`);
   };
 
   const handleCloseBtn = () => {
@@ -90,10 +100,13 @@ const BudgetHeadWiseAmount = () => {
 
   function convertSearchValues(searchValues) {
     return {
-      financialYearIds: searchValues.financialYearIds?.reduce((acc, item, index) => {
-        acc[index] = item.value;
-        return acc;
-      }, {}),
+      financialYearIds: searchValues.financialYearIds?.reduce(
+        (acc, item, index) => {
+          acc[index] = item.value;
+          return acc;
+        },
+        {}
+      ),
       categoryIds: searchValues.categoryIds?.reduce((acc, item, index) => {
         acc[index] = item.value;
         return acc;
@@ -108,7 +121,8 @@ const BudgetHeadWiseAmount = () => {
   // ===== Fetch Data =====
   const isSearching = useIsSearching(searchValues);
   const { data, isLoading, refetch } = useGET(
-    API.GET_ALL_BUDGET_WISE_AMOUNT + `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    API.GET_ALL_BUDGET_WISE_AMOUNT +
+      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     convertSearchValues(searchValues),
     hasViewPermission
   );
@@ -120,10 +134,7 @@ const BudgetHeadWiseAmount = () => {
 
   // ===== Edit =====
 
-  const handleRedirect = (item)=> {
-    
-  }
-
+  const handleRedirect = (item) => {};
 
   // ===== Delete =====
   const { mutate } = useDelete(API.DeleteBudgetHead, onSuccess);
@@ -140,7 +151,6 @@ const BudgetHeadWiseAmount = () => {
 
   // ===== Actions =====
 
-
   // ===== Search Fields =====
   const searchFields = [
     {
@@ -148,7 +158,7 @@ const BudgetHeadWiseAmount = () => {
       name: 'financialYearIds',
       type: 'searchableMultiselectDropdown',
       placeholder: 'Select Category',
-      options: financialYears.map(c=> ({label: c.name, value: c.id})),
+      options: financialYears.map((c) => ({ label: c.name, value: c.id })),
       defaultAllSelect: true,
       col: { xs: 12, md: 4 }
     },
@@ -157,7 +167,7 @@ const BudgetHeadWiseAmount = () => {
       name: 'categoryIds',
       type: 'searchableMultiselectDropdown',
       placeholder: 'Select Category',
-      options: categories.map(c=> ({label: c.name, value: c.id})),
+      options: categories.map((c) => ({ label: c.name, value: c.id })),
       defaultAllSelect: true,
       col: { xs: 12, md: 4 }
     },
@@ -169,7 +179,7 @@ const BudgetHeadWiseAmount = () => {
       options: budgetHeads.map((c) => ({ label: c.name, value: c.id })),
       defaultAllSelect: true,
       col: { xs: 12, md: 4 }
-    },
+    }
   ];
 
   // ===== Render =====
@@ -185,7 +195,11 @@ const BudgetHeadWiseAmount = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={addBtn ? BUDGET_HEAD_WISE_AMOUNT_CREATE : BUDGET_HEAD_WISE_AMOUNT_LIST}
+              title={
+                addBtn
+                  ? BUDGET_HEAD_WISE_AMOUNT_CREATE
+                  : BUDGET_HEAD_WISE_AMOUNT_LIST
+              }
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

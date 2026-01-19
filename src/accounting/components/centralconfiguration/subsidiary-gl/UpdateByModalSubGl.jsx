@@ -13,7 +13,7 @@ import CommonInputFields from '../../common/CommonInputFields';
 import SearchModal from '../../common/SearchModal';
 import { SubParentGlValidationSchemaForUpdate } from '../validation/sub-parent-gl-validation-schema';
 
-function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate=false }) {
+function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
   const [showModal, setShowModal] = useState(false);
   const [showReconFor, setShowReconFor] = useState(false);
 
@@ -168,7 +168,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate=false }) {
       label: 'Currency',
       name: 'accCurrCode',
       type: 'dropdown',
-      asyncOptionsUrl: API.currencydropdownyear,
+      asyncOptionsUrl: API.DropdownForCurrency,
       dataLabel: 'code',
       dataValue: 'code',
       placeholder: 'Currency',

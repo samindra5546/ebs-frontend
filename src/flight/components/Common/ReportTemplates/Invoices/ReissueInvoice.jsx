@@ -33,7 +33,7 @@ const ReissueInvoice = ({ invoiceData = {} }) => {
                 {[
                   'Price Adjustment for Reissue',
                   'Reissue Penalty',
-                  'Firsttrip Service Charge',
+                  'US-Bangla Airlines Service Charge',
                   'Others Charge'
                 ].map((item) => (
                   <tr key={item}>

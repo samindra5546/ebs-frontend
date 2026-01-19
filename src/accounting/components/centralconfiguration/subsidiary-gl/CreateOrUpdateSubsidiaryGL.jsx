@@ -28,7 +28,11 @@ import { allowOnlyIntegerNumber } from '../../../utils/commonFunc';
 import { FORM_TEXTS } from '../../../utils/formText';
 import SubParentGlValidationSchema from '../validation/sub-parent-gl-validation-schema';
 
-const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
+const CreateOrUpdateSubsidiaryGL = ({
+  closeBtn,
+  refetch,
+  isPrivate = false
+}) => {
   const [showModal, setShowModal] = useState(false);
   const [showReconFor, setShowReconFor] = useState(false);
   const [fetchedId, setFetchedId] = useState('');
@@ -316,7 +320,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) =>
       label: 'Currency',
       name: 'accCurrCode',
       type: 'dropdown',
-      asyncOptionsUrl: API.currencydropdownyear,
+      asyncOptionsUrl: API.DropdownForCurrency,
       dataLabel: 'code',
       dataValue: 'code',
       placeholder: 'Currency',

@@ -34,7 +34,7 @@ const requisitionDetailsSchema = yup.object().shape({
 const RequisitionSchema = yup.object({
   // priority: yup.string().required('Priority is required'),
   requisitionType: yup.string().required('Requisition Type is required'),
-  department: yup.string().required('Department is required'),
+  departmentId: yup.string().required('Department is required'),
   subject: yup
     .string()
     .required('Subject is required')

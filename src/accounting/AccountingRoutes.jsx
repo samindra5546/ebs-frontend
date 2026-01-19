@@ -86,6 +86,9 @@ const CashFlowStatement = lazy(
 const UserBranch = lazy(
   () => import('./pages/centralconfiguration/UserBranch')
 );
+const UserBranchMap = lazy(
+  () => import('./pages/centralconfiguration/UserBranchMap')
+);
 const ConsumerUserMap = lazy(
   () => import('./pages/centralconfiguration/ConsumerUserMap')
 );
@@ -302,8 +305,8 @@ const BudgetHeadGlMappings = lazy(
 );
 
 const BudgetHeadGLMappingCreate = lazy(
-  ()=> import('./components/budgetManagement/BudgetHeadGLMappingCreate')
-)
+  () => import('./components/budgetManagement/BudgetHeadGLMappingCreate')
+);
 
 const BudgetHeadList = lazy(
   () => import('./components/budgetManagement/BudgetHeadList')
@@ -311,10 +314,11 @@ const BudgetHeadList = lazy(
 
 const BudgetHeadWiseAmount = lazy(
   () => import('./components/budgetManagement/BudgetHeadWiseAmount')
-)
+);
 const BudgetHeadWiseAmountCreate = lazy(
-  ()=> import('./components/budgetManagement/budget-head-wise-amount-create.component')
-)
+  () =>
+    import('./components/budgetManagement/budget-head-wise-amount-create.component')
+);
 const BudgetReport = lazy(() => import('./components/reports/BudgetReport'));
 //#endregion
 
@@ -330,7 +334,7 @@ const AccountingRoutes = [
   },
   {
     path: 'budget-report',
-    element: <BudgetReport/>
+    element: <BudgetReport />
   },
   {
     path: 'budget-head-wise-amount/create',
@@ -390,7 +394,7 @@ const AccountingRoutes = [
   },
   {
     path: 'sbu',
-    element: <ProfitCenter />
+    element: <BusinessCenter />
   },
   {
     path: 'financial-center',
@@ -398,7 +402,7 @@ const AccountingRoutes = [
   },
   {
     path: 'service-line',
-    element: <BusinessCenter />
+    element: <ProfitCenter />
   },
   {
     path: 'department',
@@ -419,6 +423,10 @@ const AccountingRoutes = [
   {
     path: 'user-branch',
     element: <UserBranch />
+  },
+  {
+    path: 'user-branch/mapping',
+    element: <UserBranchMap />
   },
   {
     path: 'data-upload',

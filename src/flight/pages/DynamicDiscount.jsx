@@ -23,7 +23,6 @@ import { showSubmitButtonText } from '../helpers/utilities';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
-import { maxTwoDecimalPlaces } from '../../shared/utils/helperUtils';
 
 const FLAG_TYPES = ['None', 'All', 'Only', 'AllExcept'];
 const REQUIRED_FLAG_TYPES = ['Only', 'AllExcept'];
@@ -243,15 +242,15 @@ const DynamicDiscount = () => {
       'airlines-switch': Boolean(newFormValues?.airlineFlag !== 'None'),
       'airport-switch': Boolean(
         newFormValues?.originAirportFlag !== 'None' ||
-          newFormValues?.destinationAirportFlag !== 'None'
+        newFormValues?.destinationAirportFlag !== 'None'
       ),
       'city-switch': Boolean(
         newFormValues?.originCityFlag !== 'None' ||
-          newFormValues?.destinationCityFlag !== 'None'
+        newFormValues?.destinationCityFlag !== 'None'
       ),
       'country-switch': Boolean(
         newFormValues?.originCountryFlag !== 'None' ||
-          newFormValues?.destinationCountryFlag !== 'None'
+        newFormValues?.destinationCountryFlag !== 'None'
       )
     });
 

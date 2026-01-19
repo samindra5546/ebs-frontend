@@ -8,13 +8,12 @@ import FormPermissionWrapper from '../../common/components/AuthorizationComponen
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
+import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
+import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
+import { convertToTitleCase } from '../../visa/visa-utils/helperUtils';
 import PushNotificationPermissionListForm from '../components/AdminPanel/PushNotificationPermissin/PushNotificationPermissionListForm';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
-
-// import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
-// import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-// import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
-// import { convertToTitleCase } from '../../visa/visa-utils/helperUtils';
 
 export default function PushNotificationPermission() {
   const [roleId, setRoleId] = useState('');
@@ -53,8 +52,7 @@ export default function PushNotificationPermission() {
     ],
     {
       enabled: !!roleId && !!pushNotificationTypeId,
-      onError: (error) => console.log(error)
-      // handleOnErrorValidationMessage(error)
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 
@@ -120,10 +118,10 @@ export default function PushNotificationPermission() {
 
   return (
     <div>
-      {/* <PageTitle
+      <PageTitle
         activeMenu={'Push Notification Permission'}
         motherMenu={'Notification'}
-      /> */}
+      />
 
       {/* select options */}
       <div className="card">
@@ -145,9 +143,8 @@ export default function PushNotificationPermission() {
                     inputId={'push-notification-type-input'}
                     isLoading={pushNotificatoinTypesLoading}
                     options={pushNotificatoinTypes}
-                    getOptionLabel={
-                      ({ name, id } = {}) => `${name} - ${id}`
-                      // `${convertToTitleCase(name)} - ${id}`
+                    getOptionLabel={({ name, id } = {}) =>
+                      `${convertToTitleCase(name)} - ${id}`
                     }
                     getOptionValue={(option) => option?.id}
                     classNamePrefix="select"
@@ -195,8 +192,7 @@ export default function PushNotificationPermission() {
             {!!pushNotificationTypeId &&
             !!roleId &&
             pushNotificationPermissinListLoading ? (
-              // <CustomLoading />
-              <div>Custom loading component</div>
+              <CustomLoading />
             ) : (
               renderFormContent()
             )}
@@ -206,3 +202,4 @@ export default function PushNotificationPermission() {
     </div>
   );
 }
+
