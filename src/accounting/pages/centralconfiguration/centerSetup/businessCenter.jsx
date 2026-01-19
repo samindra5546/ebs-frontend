@@ -23,10 +23,10 @@ import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
 
 const {
   CONFIG_TITLE_TXT,
-  BUSINESS_CENTER_TXT,
-  BUSINESS_CENTER_LIST_TXT,
-  BUSINESS_CENTER_CREATE_TXT,
-  BUSINESS_CENTER_UPDATE_TXT
+  PROFIT_CENTER_TXT,
+  PROFIT_CENTER_LIST_TXT,
+  PROFIT_CENTER_CREATE_TXT,
+  PROFIT_CENTER_UPDATE_TXT
 } = BREADCRUMB_TEXT.config;
 
 const BusinessCenter = () => {
@@ -155,9 +155,9 @@ const BusinessCenter = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu={BUSINESS_CENTER_TXT}
+        activeMenu={PROFIT_CENTER_TXT}
         motherMenu={CONFIG_TITLE_TXT}
-        pageContent={BUSINESS_CENTER_TXT}
+        pageContent={PROFIT_CENTER_TXT}
       />
 
       <div className="row">
@@ -167,9 +167,9 @@ const BusinessCenter = () => {
               title={
                 addBtn
                   ? editItem
-                    ? BUSINESS_CENTER_UPDATE_TXT
-                    : BUSINESS_CENTER_CREATE_TXT
-                  : BUSINESS_CENTER_LIST_TXT
+                    ? PROFIT_CENTER_UPDATE_TXT
+                    : PROFIT_CENTER_CREATE_TXT
+                  : PROFIT_CENTER_LIST_TXT
               }
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
@@ -226,3 +226,4 @@ const BusinessCenter = () => {
 };
 
 export default BusinessCenter;
+

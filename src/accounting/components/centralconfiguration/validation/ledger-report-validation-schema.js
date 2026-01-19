@@ -3,11 +3,7 @@ import * as yup from 'yup';
 const LedgerReportSchema = yup
   .object({
     accountName: yup.string().required('Account Name is Required'),
-    accountNumber: yup
-      .string()
-      .required('Account Number is Required')
-      .min(8, 'Please enter correct Account Number')
-      .max(8, 'Please enter correct Account Number'),
+    accountNumber: yup.string().required('Account Number is Required'),
     fromDate: yup.string().required('From Date is Required'),
     toDate: yup.string().required('To Date is Required'),
     businessCenterId: yup.string().nullable(),

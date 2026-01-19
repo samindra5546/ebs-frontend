@@ -22,201 +22,209 @@ import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
 
 const {
-CONFIG_TITLE_TXT,
-PROFIT_CENTER_TXT,
-PROFIT_CENTER_LIST_TXT,
-PROFIT_CENTER_CREATE_TXT,
-PROFIT_CENTER_UPDATE_TXT
+  CONFIG_TITLE_TXT,
+  BUSINESS_CENTER_TXT,
+  BUSINESS_CENTER_LIST_TXT,
+  BUSINESS_CENTER_CREATE_TXT,
+  BUSINESS_CENTER_UPDATE_TXT
 } = BREADCRUMB_TEXT.config;
 
 const ProfitCenter = () => {
-const [searchLayout, setSearchLayout] = useState(false);
-const [addBtn, setAddBtn] = useState();
-const [searchValues, setSearchValues] = useState({});
-const [page, setPage] = useState(1);
-const [size, setSize] = useState(20);
-const [editItem, setEditItem] = useState();
-const [title, setTitle] = useState();
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [addBtn, setAddBtn] = useState();
+  const [searchValues, setSearchValues] = useState({});
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
+  const [editItem, setEditItem] = useState();
+  const [title, setTitle] = useState();
 
-const {
+  const {
     hasViewPermission,
     hasAddPermission,
     hasDownloadPermission,
     hasUpdatePermission
-} = useAccessPermission();
+  } = useAccessPermission();
 
-const headings = [
-{ label: 'Code', className: '', key: 'code' },
-{ label: 'Name', className: '', key: 'name' },
-{ label: 'Email', className: '', key: 'email' },
-{ label: 'Status',
-  className: 'text-center',
-  key: 'status',
-  render: (value) =>
-      value === false ? (
-        <CommonTooltip text={'Inactive'}>❌</CommonTooltip>
-    ) : (
-        <CommonTooltip text={'Active'}>✔️</CommonTooltip>
-    )
-}
-];
+  const headings = [
+    { label: 'Code', className: '', key: 'code' },
+    { label: 'Name', className: '', key: 'name' },
+    { label: 'Email', className: '', key: 'email' },
+    {
+      label: 'Status',
+      className: 'text-center',
+      key: 'status',
+      render: (value) =>
+        value === false ? (
+          <CommonTooltip text={'Inactive'}>❌</CommonTooltip>
+        ) : (
+          <CommonTooltip text={'Active'}>✔️</CommonTooltip>
+        )
+    }
+  ];
 
-const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-const profitCenterExport = API.ProfitCenterExport;
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
+  const profitCenterExport = API.ProfitCenterExport;
 
-const handleExport = () => {
+  const handleExport = () => {
     const fileName = 'ProfitCenter';
     downloadExcel(profitCenterExport, searchValues, fileName);
-};
+  };
 
-const handleAddBtn = () => {
+  const handleAddBtn = () => {
     setAddBtn(true);
     setTitle('');
     setEditItem('');
-};
+  };
 
-const handleCloseBtn = () => {
+  const handleCloseBtn = () => {
     setAddBtn(false);
     setTitle('');
     setEditItem('');
-};
+  };
 
-const handleCloseForm = () => {
+  const handleCloseForm = () => {
     setAddBtn(false);
-};
+  };
 
-const isSearching = useIsSearching(searchValues);
+  const isSearching = useIsSearching(searchValues);
 
-const { data, isLoading, refetch } = useGET(
+  const { data, isLoading, refetch } = useGET(
     API.getallProfitCenter +
-    `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
     hasViewPermission
-);
+  );
 
-const onSuccess = (message) => {
+  const onSuccess = (message) => {
     notifySuccess(message);
     refetch();
-};
+  };
 
-const handleEdit = (item) => {
+  const handleEdit = (item) => {
     setSearchLayout(false);
     setAddBtn(true);
     setEditItem(item);
     setTitle(CRUD_ACTION_TYPE.UPDATE);
-};
+  };
 
-const ProfitCenterDeleteApiEndpoint = API.DeleteProfitCenter;
-const { mutate } = useDelete(ProfitCenterDeleteApiEndpoint, onSuccess);
+  const ProfitCenterDeleteApiEndpoint = API.DeleteProfitCenter;
+  const { mutate } = useDelete(ProfitCenterDeleteApiEndpoint, onSuccess);
 
-const handleDelete = (item) => {
-let id = item?.id;
-if (id) {
-deleteConfirmation().then((result) => {
-    if (result.isConfirmed) {
-    mutate(id);
-}
-});
-}
-};
+  const handleDelete = (item) => {
+    let id = item?.id;
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          mutate(id);
+        }
+      });
+    }
+  };
 
-const actionIcons = [
-{
-    icon: <MdModeEditOutline color="white" size={16} />,
-    handler: handleEdit,
-    bgColor: 'btn-primary',
-    tooltip: 'Edit',
-    componentCode: AccountingComponentCode.Update
-},
-{
-    icon: <MdDelete color="white" size={16} />,
-    handler: handleDelete,
-    bgColor: 'btn-danger',
-    tooltip: 'Delete',
-    componentCode: AccountingComponentCode.Delete
-}
-];
+  const actionIcons = [
+    {
+      icon: <MdModeEditOutline color="white" size={16} />,
+      handler: handleEdit,
+      bgColor: 'btn-primary',
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
+    },
+    {
+      icon: <MdDelete color="white" size={16} />,
+      handler: handleDelete,
+      bgColor: 'btn-danger',
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
+    }
+  ];
 
-const searchFields = [
-{
-    label: 'Search Text',
-    name: 'SearchText',
-    type: 'text',
-    placeholder: 'Search by name or email'
-},
-{
-    label: 'Status',
-    name: 'status',
-    type: 'status',
-    isClearable: true
-    // placeholder: 'Select Status'
-}
-];
+  const searchFields = [
+    {
+      label: 'Search Text',
+      name: 'SearchText',
+      type: 'text',
+      placeholder: 'Search by name or email'
+    },
+    {
+      label: 'Status',
+      name: 'status',
+      type: 'status',
+      isClearable: true
+      // placeholder: 'Select Status'
+    }
+  ];
 
-return (<Fragment> <PageTitle
-     activeMenu={PROFIT_CENTER_TXT}
-     motherMenu={CONFIG_TITLE_TXT}
-     pageContent={PROFIT_CENTER_TXT}
-   />
-
-  <div className="row">
-    <div className="col-lg-12">
-      <div className="card">
-        <CommonCardHeader
-          title={addBtn ? editItem?PROFIT_CENTER_UPDATE_TXT : PROFIT_CENTER_CREATE_TXT : PROFIT_CENTER_LIST_TXT}
-          handleAdd={handleAddBtn}
-          handleClose={handleCloseBtn}
-          setSearchLayout={setSearchLayout}
-          searchlayout={searchLayout}
-          disabledFilter={!hasViewPermission}
-          addbtn={addBtn}
-          disabledAdd={!hasAddPermission}
-          handleExport={handleExport}
-          enableExport={hasDownloadPermission}
-          excelIsLoading={excelLoading}
-        />
-
-        {addBtn && (hasAddPermission || hasUpdatePermission) && (
-          <CreateorUpdateProfitCenter
-            closebtn={handleCloseForm}
-            edititem={editItem}
-            title={title}
-            refetch={refetch}
-          />
-        )}
-
-        {searchLayout && hasViewPermission && (
-          <CommonFilterFields
-            fields={searchFields}
-            getSearchFieldsValue={setSearchValues}
-            searchValues={searchValues}
-            refetch={refetch}
-          />
-        )}
-
-        <div className="card-body">
-          {hasViewPermission ? (
-            <CommonTable
-              headings={headings}
-              data={data?.data}
-              isLoading={isLoading}
-              actionIcons={actionIcons}
-              page={page}
-              setPage={setPage}
-              size={size}
-              setSize={setSize}
-              refetch={refetch}
+  return (
+    <Fragment>
+      <PageTitle
+        activeMenu={BUSINESS_CENTER_TXT}
+        motherMenu={CONFIG_TITLE_TXT}
+        pageContent={BUSINESS_CENTER_TXT}
+      />
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <CommonCardHeader
+              title={
+                addBtn
+                  ? editItem
+                    ? BUSINESS_CENTER_UPDATE_TXT
+                    : BUSINESS_CENTER_CREATE_TXT
+                  : BUSINESS_CENTER_LIST_TXT
+              }
+              handleAdd={handleAddBtn}
+              handleClose={handleCloseBtn}
+              setSearchLayout={setSearchLayout}
+              searchlayout={searchLayout}
+              disabledFilter={!hasViewPermission}
+              addbtn={addBtn}
+              disabledAdd={!hasAddPermission}
+              handleExport={handleExport}
+              enableExport={hasDownloadPermission}
+              excelIsLoading={excelLoading}
             />
-          ) : (
-            <UnauthorizedError />
-          )}
+
+            {addBtn && (hasAddPermission || hasUpdatePermission) && (
+              <CreateorUpdateProfitCenter
+                closebtn={handleCloseForm}
+                edititem={editItem}
+                title={title}
+                refetch={refetch}
+              />
+            )}
+
+            {searchLayout && hasViewPermission && (
+              <CommonFilterFields
+                fields={searchFields}
+                getSearchFieldsValue={setSearchValues}
+                searchValues={searchValues}
+                refetch={refetch}
+              />
+            )}
+
+            <div className="card-body">
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={headings}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  </div>
-</Fragment>
-)};
+    </Fragment>
+  );
+};
 
 export default ProfitCenter;
-
 

@@ -147,7 +147,7 @@ export function BranchWelcomeAnimation({ branchName, isOpen, onComplete }) {
         </h2>
 
         {/* Subtitle */}
-        <p
+        {/* <p
           className="lead text-white-50 mb-4"
           style={{
             transition: 'all 1s',
@@ -155,7 +155,7 @@ export function BranchWelcomeAnimation({ branchName, isOpen, onComplete }) {
             opacity: phase === 'display' ? 1 : 0
           }}>
           US-Bangla Airlines ERP System
-        </p>
+        </p> */}
 
         {/* Loading indicator */}
         <div
