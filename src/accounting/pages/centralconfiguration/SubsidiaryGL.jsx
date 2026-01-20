@@ -37,7 +37,7 @@ function SubsidiaryGL({ isPrivate = false }) {
     hasUpdatePermission
   } = useAccessPermission();
 
-  const [includeHeadOffice, setIncludeHeadOffice] = useState(false);
+  // const [includeHeadOffice, setIncludeHeadOffice] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [searchLayout, setSearchLayout] = useState(false);
   const [addBtn, setAddBtn] = useState(false);
@@ -47,9 +47,9 @@ function SubsidiaryGL({ isPrivate = false }) {
   const [showModal, setShowModal] = useState(false);
   const [filteredData, setFilteredData] = useState([]);
 
-  const handleHeadOffice = () => {
-    setIncludeHeadOffice((prev) => !prev);
-  };
+  // const handleHeadOffice = () => {
+  //   setIncludeHeadOffice((prev) => !prev);
+  // };
 
   const handleFilteredDataChange = useCallback((data) => {
     setFilteredData(data);
@@ -157,32 +157,36 @@ function SubsidiaryGL({ isPrivate = false }) {
     }
   ];
 
-  const headOfficeColumn = {
-    header: 'Branch',
-    accessorKey: 'branchName',
-    enableColumnFilter: true,
-    filterFn: filterByColumn
-  };
+  // const headOfficeColumn = {
+  //   header: 'Branch',
+  //   accessorKey: 'branchName',
+  //   enableColumnFilter: true,
+  //   filterFn: filterByColumn
+  // };
 
-  const columns = useMemo(() => {
-    let columnsToReturn = [...commonColumns];
-    if (includeHeadOffice) {
-      columnsToReturn.splice(5, 0, headOfficeColumn);
-    }
-    return columnsToReturn;
-  }, [includeHeadOffice]);
+  // const columns = useMemo(() => {
+  //   let columnsToReturn = [...commonColumns];
+  //   if (includeHeadOffice) {
+  //     columnsToReturn.splice(5, 0, headOfficeColumn);
+  //   }
+  //   return columnsToReturn;
+  // }, [includeHeadOffice]);
+
+  const columns = commonColumns;
 
   const apiListData = data?.data ?? [];
 
-  const tableData = useMemo(() => {
-    let dataToReturn = [...apiListData];
-    if (!includeHeadOffice) {
-      dataToReturn = dataToReturn.filter(
-        (item) => item?.branchCode.toString() !== '000'
-      );
-    }
-    return dataToReturn;
-  }, [includeHeadOffice, apiListData]);
+  const tableData = apiListData;
+
+  // const tableData = useMemo(() => {
+  //   let dataToReturn = [...apiListData];
+  //   if (!includeHeadOffice) {
+  //     dataToReturn = dataToReturn.filter(
+  //       (item) => item?.branchCode.toString() !== '000'
+  //     );
+  //   }
+  //   return dataToReturn;
+  // }, [includeHeadOffice, apiListData]);
 
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -203,7 +207,7 @@ function SubsidiaryGL({ isPrivate = false }) {
         'GL Code': obj?.accountNo,
         'GL Type': obj?.accTypeName,
         Currency: obj?.currencyCode,
-        ...(includeHeadOffice && { Branch: obj?.branchName }),
+        // ...(includeHeadOffice && { Branch: obj?.branchName }),
         'Parent GL Code': obj?.accParent,
         'Is Recon GL': obj?.isReconGL === true ? 'Yes' : 'No',
         'Recon GL For': obj?.reconGLFor,

@@ -63,7 +63,7 @@ const Header = () => {
             </div>
             <div className="navbar-nav header-right">
               <div className="nav-item d-flex align-items-center gap-3">
-                {activeBranch?.branchName && (
+                {isMultiBranchModule && activeBranch?.branchName && (
                   <div
                     className="px-4 d-flex align-items-center gap-3"
                     style={{
@@ -80,7 +80,7 @@ const Header = () => {
                         whiteSpace: 'normal',
                         lineHeight: '1'
                       }}>
-                      Active Currency:
+                      Branch Currency:
                     </span>
                     <span className="fw-bold fs-3 text-primary">
                       {activeBranch?.currencyCode ?? 'N/A'}
