@@ -83,6 +83,7 @@ const AccReactSelectInputController = ({
               components={{ MenuList: VirtualizedReactSelectMenu }}
               isDisabled={readOnly}
               options={availableDropdownList}
+              isOptionDisabled={(option) => option?.['disabled']}
               getOptionLabel={(option) => option?.[labelKey]}
               getOptionValue={(option) => option?.[valueKey]}
               // onInputChange={(option) => onInputChange(option)}

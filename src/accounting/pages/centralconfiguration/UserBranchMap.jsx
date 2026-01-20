@@ -101,11 +101,11 @@ const UserBranchMap = () => {
             <Table responsive>
               <thead className="thead-primary">
                 <tr>
-                  <th className="text-center">User</th>
-                  <th className="text-center">Email</th>
-                  <th className="text-center">Branch</th>
+                  <th className="text-center w-25">User</th>
+                  <th className="text-center w-25">Email</th>
+                  <th className="text-center w-25">Branch</th>
                   <th className="text-center">IsDefault</th>
-                  <th className="text-center">Role</th>
+                  <th className="text-center w-25">Role</th>
                   <th className="text-center"></th>
                   <th className="text-center"></th>
                 </tr>
@@ -113,7 +113,8 @@ const UserBranchMap = () => {
               <tbody>
                 {userRows?.map((user, userIndex) => (
                   <UserBranchRoleMap
-                    key={userIndex}
+                    key={user.id}
+                    userId={user.id}
                     userIndex={userIndex}
                     userRows={userRows}
                     removeUser={removeUser}
@@ -132,17 +133,11 @@ const UserBranchMap = () => {
                 <Button
                   type="button"
                   variant="danger"
-                  onClick={handleFormReset}
-                  // disabled={journalSubmitLoading || attachmentLoading}
-                >
+                  onClick={handleFormReset}>
                   {'Clear'}
                 </Button>
 
-                <Button
-                  type="submit"
-                  variant="primary"
-                  // disabled={journalSubmitLoading || attachmentLoading}
-                >
+                <Button type="submit" variant="primary">
                   {'Submit'}
                 </Button>
               </div>
@@ -157,7 +152,6 @@ const UserBranchMap = () => {
                     variant="none"
                     disabled={isButtonDisabled}
                     onClick={() => {
-                      // if (userRows.length >= 50) return;
                       if (!existingMapping[0]['userId']) {
                         notifyError('Please select user first');
                         return;

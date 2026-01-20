@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import { Button } from 'react-bootstrap';
 import { MdAddCircle, MdDelete, MdRemoveCircle } from 'react-icons/md';
-import { useFieldArray } from 'react-hook-form';
+import { useFieldArray, useWatch } from 'react-hook-form';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import { useQuery } from '@tanstack/react-query';
 import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
@@ -17,6 +17,7 @@ export const initialMapping = {
 
 const UserBranchRoleMap = ({
   userIndex,
+  userId,
   userRows,
   removeUser,
   control,
@@ -31,8 +32,33 @@ const UserBranchRoleMap = ({
     name: mapIndex
   });
 
+  const existingUserMap = useWatch({ control, name: 'userRow' }) || [];
+  const existingBranchRoleMap = useWatch({ control, name: mapIndex });
+
+  //#region
   const { isLoading: userLoading, data: { data: allUsers = [] } = {} } = useGET(
     API.GetDropdownForUsers
+  );
+
+  const selectedUserIds = useMemo(
+    () => existingUserMap?.map((f) => f.userId).filter(Boolean) || [],
+    [existingUserMap]
+  );
+
+  const selectedBranchIds = useMemo(
+    () => existingBranchRoleMap?.map((f) => f.branchId).filter(Boolean) || [],
+    [existingBranchRoleMap]
+  );
+
+  const userOptions = useMemo(
+    () =>
+      allUsers.map((user) => ({
+        ...user,
+        disabled:
+          selectedUserIds.includes(user.id) &&
+          user.id !== existingUserMap[userIndex]?.userId
+      })),
+    [allUsers, selectedUserIds, existingUserMap, userIndex]
   );
 
   const {
@@ -46,6 +72,7 @@ const UserBranchRoleMap = ({
     );
   const parsed = typeof response === 'string' ? JSON.parse(response) : response;
   const allRoles = parsed?.data ?? [];
+  //#endregion
 
   const mapFields = useMemo(
     () => [
@@ -90,12 +117,13 @@ const UserBranchRoleMap = ({
                   errors={errors}
                   type={'searchableDropdown'}
                   name={`${rowIndexKey}.userId`}
-                  options={allUsers}
+                  options={userOptions}
                   isLoading={userLoading}
                   control={control}
                   noBottomMargin
                   nestedData
                   onChangeHandler={handleUserSelection}
+                  isClearable
                 />
               </td>
 
@@ -112,23 +140,41 @@ const UserBranchRoleMap = ({
             </>
           )}
 
-          {mapFields.map((field, fieldIndex) => (
-            <td key={fieldIndex}>
-              <CommonInputFields
-                type={field?.type}
-                name={namePropSetter(field?.name, index)}
-                control={control}
-                errors={errors}
-                noBottomMargin
-                nestedData
-                style={{ textAlign: 'center' }}
-                {...(field?.type === 'searchableDropdown' && {
-                  options: field?.options,
-                  isLoading: field?.isLoading
-                })}
-              />
-            </td>
-          ))}
+          {mapFields.map((field, fieldIndex) => {
+            let options = field.options;
+
+            if (field.name === 'branchId') {
+              // const selectedBranchIds = existingBranchRoleMap
+              //   .map((f) => f.branchId)
+              //   .filter(Boolean);
+
+              options = allBranches.map((branch) => ({
+                ...branch,
+                disabled:
+                  selectedBranchIds.includes(branch.id) &&
+                  branch.id !== existingBranchRoleMap[index]?.branchId
+              }));
+            }
+
+            return (
+              <td key={fieldIndex}>
+                <CommonInputFields
+                  type={field?.type}
+                  name={namePropSetter(field?.name, index)}
+                  control={control}
+                  errors={errors}
+                  noBottomMargin
+                  nestedData
+                  style={{ textAlign: 'center' }}
+                  {...(field?.type === 'searchableDropdown' && {
+                    options,
+                    isLoading: field?.isLoading,
+                    isClearable: true
+                  })}
+                />
+              </td>
+            );
+          })}
 
           <td>
             <div className="text-center" style={{ minWidth: '3.5rem' }}>
@@ -137,9 +183,7 @@ const UserBranchRoleMap = ({
                   type="button"
                   className="p-0"
                   variant="none"
-                  onClick={() =>
-                    index > 0 && remove(`${rowIndexKey}.${index}`)
-                  }>
+                  onClick={() => fields?.length > 1 && remove(index)}>
                   <MdRemoveCircle
                     style={{
                       width: '2rem',
@@ -173,7 +217,12 @@ const UserBranchRoleMap = ({
                     className="px-1 py-0"
                     variant="outline-danger"
                     disabled={userRows?.length < 2}
-                    onClick={() => removeUser(userIndex)}>
+                    onClick={() => {
+                      const idxToRemove = userRows.findIndex(
+                        (u) => u.id === userId
+                      );
+                      if (idxToRemove >= 0) removeUser(idxToRemove);
+                    }}>
                     <MdDelete size={28} />
                   </Button>
                 </CommonTooltip>
