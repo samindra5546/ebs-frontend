@@ -360,6 +360,7 @@ export const API = {
   UPDATE_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Update`,
   USER_BRANCH_EXPORT: `${ApiPrefix}/UserBranch/ExportExcel`,
   BRANCH_BY_USER_ID: `${ApiPrefix}/UserBranch/DropdownForUserBranch`,
+  BRANCH_USER_ROLE: `${ApiPrefix}/UserBranch/UpsertMapping`,
 
   //-posting-key
   get_all_posting_key__api: `${ApiPrefix}/PostingKey/GetAll`,
