@@ -36,7 +36,8 @@ const AccReactSelectInputController = ({
       [valueKey]: option[valueKey] || ''
     })) || [];
 
-  const availableDropdownList = Boolean(asyncOptionsUrl) ? _options : options;
+  const initialList = Boolean(asyncOptionsUrl) ? _options : options;
+  const availableDropdownList = Array.isArray(initialList) ? initialList : [];
 
   return (
     <Controller
@@ -81,9 +82,7 @@ const AccReactSelectInputController = ({
               isLoading={Boolean(asyncOptionsUrl) ? asyncLoading : isLoading}
               components={{ MenuList: VirtualizedReactSelectMenu }}
               isDisabled={readOnly}
-              options={
-                availableDropdownList?.length > 0 ? availableDropdownList : []
-              }
+              options={availableDropdownList}
               getOptionLabel={(option) => option?.[labelKey]}
               getOptionValue={(option) => option?.[valueKey]}
               // onInputChange={(option) => onInputChange(option)}

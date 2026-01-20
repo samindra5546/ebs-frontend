@@ -1,13 +1,16 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
 import AccPageTitle from '../../components/common/AccPageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { Button, Table } from 'react-bootstrap';
 import CommonTooltip from '../../components/common/CommonTooltip';
-import { MdAddCircle, MdDelete, MdRemoveCircle } from 'react-icons/md';
+import { MdAddCircle } from 'react-icons/md';
 import UserBranchRoleMap, { initialMapping } from './UserBranchRoleMap';
-import { toPositiveIntOrNull } from '../../utils/other-text';
+import {
+  checkForConfirmation,
+  toPositiveIntOrNull
+} from '../../utils/other-text';
+import { notifyError } from '../../utils/customToast';
 
 const UserBranchMap = () => {
   const { CONFIG_TITLE_TXT, USER_BRANCH_MAPPING } = BREADCRUMB_TEXT.config;
@@ -44,6 +47,19 @@ const UserBranchMap = () => {
     name: 'userRow'
   });
 
+  const handleFormReset = async () => {
+    if (userRows?.length > 1) {
+      const confirmation = await checkForConfirmation({
+        msg: `Do you really want to clear all ${userRows.length} entries?`,
+        isWarning: true
+      });
+
+      if (confirmation) reset();
+    } else reset();
+  };
+
+  const existingMapping = useWatch({ control, name: 'userRow' });
+
   const prepareFormData = (rawData = {}) => {
     const addOrUpdate = [];
 
@@ -70,6 +86,8 @@ const UserBranchMap = () => {
     console.log(data);
   };
 
+  const isButtonDisabled =
+    userRows.length >= existingMapping[0]['userLength']?.length;
   return (
     <>
       <AccPageTitle
@@ -114,7 +132,7 @@ const UserBranchMap = () => {
                 <Button
                   type="button"
                   variant="danger"
-                  // onClick={handleFormReset}
+                  onClick={handleFormReset}
                   // disabled={journalSubmitLoading || attachmentLoading}
                 >
                   {'Clear'}
@@ -137,12 +155,15 @@ const UserBranchMap = () => {
                     type="button"
                     className="p-0"
                     variant="none"
+                    disabled={isButtonDisabled}
                     onClick={() => {
-                      if (userRows.length >= 50) return;
+                      // if (userRows.length >= 50) return;
+                      if (!existingMapping[0]['userId']) {
+                        notifyError('Please select user first');
+                        return;
+                      }
                       appendUser(branchRoleMap);
-                    }}
-                    // disabled={journalSubmitLoading || attachmentLoading}
-                  >
+                    }}>
                     <MdAddCircle
                       size={36}
                       style={{

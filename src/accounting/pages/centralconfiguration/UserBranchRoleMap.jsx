@@ -4,6 +4,10 @@ import { Button } from 'react-bootstrap';
 import { MdAddCircle, MdDelete, MdRemoveCircle } from 'react-icons/md';
 import { useFieldArray } from 'react-hook-form';
 import CommonInputFields from '../../components/common/CommonInputFields';
+import { useQuery } from '@tanstack/react-query';
+import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
+import useGET from '../../hooks/use-get.hook';
+import { API } from '../../api/endpoints';
 
 export const initialMapping = {
   branchId: null,
@@ -27,12 +31,29 @@ const UserBranchRoleMap = ({
     name: mapIndex
   });
 
+  const { isLoading: userLoading, data: { data: allUsers = [] } = {} } = useGET(
+    API.GetDropdownForUsers
+  );
+
+  const {
+    data: { data: allBranches = [] } = {},
+    loading: loadingUserBranches
+  } = useGET(`${API.BranchByCompany}`);
+
+  const { isLoading: roleLoading, data: { data: response = {} } = {} } =
+    useQuery(['accounting_DropdownForRoles'], () =>
+      encryptedSecurityAPI(`/api/Role/DropdownForRoles`)
+    );
+  const parsed = typeof response === 'string' ? JSON.parse(response) : response;
+  const allRoles = parsed?.data ?? [];
+
   const mapFields = useMemo(
     () => [
       {
         name: `branchId`,
-        options: [{ name: 'Dhaka', id: 100 }],
-        type: 'searchableDropdown'
+        type: 'searchableDropdown',
+        options: allBranches,
+        isLoading: loadingUserBranches
       },
       {
         name: `isDefault`,
@@ -40,11 +61,12 @@ const UserBranchRoleMap = ({
       },
       {
         name: `roleId`,
-        options: [{ name: 'Admin', id: 500000 }],
-        type: 'searchableDropdown'
+        type: 'searchableDropdown',
+        options: allRoles,
+        isLoading: roleLoading
       }
     ],
-    []
+    [allBranches, allRoles]
   );
 
   const namePropSetter = (name, index) => {
@@ -52,7 +74,8 @@ const UserBranchRoleMap = ({
   };
 
   const handleUserSelection = (option) => {
-    setValue(`${rowIndexKey}.emailId`, option?.email ?? '');
+    setValue(`${rowIndexKey}.emailId`, option?.code ?? '');
+    setValue(`${rowIndexKey}.userLength`, allUsers?.slice(0, 5));
   };
 
   return (
@@ -67,9 +90,8 @@ const UserBranchRoleMap = ({
                   errors={errors}
                   type={'searchableDropdown'}
                   name={`${rowIndexKey}.userId`}
-                  options={[
-                    { name: 'Samindra Saha', id: 500, email: 'test@gmail.com' }
-                  ]}
+                  options={allUsers}
+                  isLoading={userLoading}
                   control={control}
                   noBottomMargin
                   nestedData
@@ -101,7 +123,8 @@ const UserBranchRoleMap = ({
                 nestedData
                 style={{ textAlign: 'center' }}
                 {...(field?.type === 'searchableDropdown' && {
-                  options: field?.options
+                  options: field?.options,
+                  isLoading: field?.isLoading
                 })}
               />
             </td>
@@ -138,6 +161,7 @@ const UserBranchRoleMap = ({
                     type="button"
                     className="p-0"
                     variant="none"
+                    disabled={fields.length === allBranches?.length}
                     onClick={() => append(initialMapping)}>
                     <MdAddCircle size={28} style={{ color: 'green' }} />
                   </Button>
