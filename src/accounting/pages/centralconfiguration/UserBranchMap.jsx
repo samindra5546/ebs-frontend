@@ -10,10 +10,15 @@ import {
   checkForConfirmation,
   toPositiveIntOrNull
 } from '../../utils/other-text';
-import { notifyError } from '../../utils/customToast';
+import { notifyError, notifySuccess } from '../../utils/customToast';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { userBranchRoleSchema } from './userBranchRoleValidation';
+import { API } from '../../api/endpoints';
+import usePost from '../../hooks/use-post.hook';
+import { useNavigate } from 'react-router-dom';
 
 const UserBranchMap = () => {
+  const navigate = useNavigate();
   const { CONFIG_TITLE_TXT, USER_BRANCH_MAPPING } = BREADCRUMB_TEXT.config;
 
   const branchRoleMap = {
@@ -28,14 +33,11 @@ const UserBranchMap = () => {
     handleSubmit,
     control,
     reset,
-    watch,
     setValue,
-    getValues,
-    clearErrors,
-    formState: { errors, isDirty, dirtyFields },
+    formState: { errors },
     trigger
   } = useForm({
-    // resolver: yupResolver(singleVoucherValidation),
+    resolver: yupResolver(userBranchRoleSchema),
     defaultValues: initialValues
   });
 
@@ -67,7 +69,7 @@ const UserBranchMap = () => {
     rawData.userRow.forEach((userRow) => {
       userRow.userMap.forEach((map) => {
         addOrUpdate.push({
-          userBranchId: null, // or existing ID if editing
+          userBranchId: 0, // or existing ID if editing
           userId: toPositiveIntOrNull(userRow.userId),
           roleId: toPositiveIntOrNull(map.roleId),
           branchId: toPositiveIntOrNull(map.branchId),
@@ -80,15 +82,19 @@ const UserBranchMap = () => {
     return finalData;
   };
 
-  const submitMap = (data) => {
-    const formPayload = prepareFormData(data) ?? {};
-    console.log(formPayload);
-    console.log('--------------->');
-    console.log(data);
+  const onSuccess = (message) => {
+    notifySuccess(message);
+    navigate(-1);
   };
 
-  const isButtonDisabled =
-    userRows.length >= existingMapping[0]['userLength'];
+  const { mutate } = usePost(API.BRANCH_USER_ROLE, onSuccess);
+
+  const submitMap = (data) => {
+    const formPayload = prepareFormData(data) ?? {};
+    mutate([{ ...formPayload, deletable: [] }]);
+  };
+
+  const isButtonDisabled = userRows.length >= existingMapping[0]['userLength'];
 
   return (
     <>
@@ -123,6 +129,7 @@ const UserBranchMap = () => {
                     control={control}
                     errors={errors}
                     setValue={setValue}
+                    trigger={trigger}
                   />
                 ))}
               </tbody>
