@@ -102,7 +102,13 @@ const UserBranchRoleMap = ({
 
   const handleUserSelection = (option) => {
     setValue(`${rowIndexKey}.emailId`, option?.code ?? '');
-    setValue(`${rowIndexKey}.userLength`, allUsers?.slice(0, 5));
+    setValue(`${rowIndexKey}.userLength`, allUsers?.length);
+  };
+
+  const handleIsDefaultChange = (rowIndex) => {
+    existingBranchRoleMap.forEach((row, idx) => {
+      setValue(`${mapIndex}.${idx}.isDefault`, idx === rowIndex);
+    });
   };
 
   return (
@@ -170,6 +176,9 @@ const UserBranchRoleMap = ({
                     options,
                     isLoading: field?.isLoading,
                     isClearable: true
+                  })}
+                  {...(field?.type === 'checkbox' && {
+                    onChange: () => handleIsDefaultChange(index)
                   })}
                 />
               </td>

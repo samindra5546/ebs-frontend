@@ -11,6 +11,7 @@ import {
   toPositiveIntOrNull
 } from '../../utils/other-text';
 import { notifyError } from '../../utils/customToast';
+import { yupResolver } from '@hookform/resolvers/yup';
 
 const UserBranchMap = () => {
   const { CONFIG_TITLE_TXT, USER_BRANCH_MAPPING } = BREADCRUMB_TEXT.config;
@@ -87,7 +88,8 @@ const UserBranchMap = () => {
   };
 
   const isButtonDisabled =
-    userRows.length >= existingMapping[0]['userLength']?.length;
+    userRows.length >= existingMapping[0]['userLength'];
+
   return (
     <>
       <AccPageTitle
