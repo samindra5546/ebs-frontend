@@ -1,15 +1,16 @@
 import React, { Fragment, useMemo } from 'react';
-import CommonTooltip from '../../components/common/CommonTooltip';
 import { Button } from 'react-bootstrap';
 import { MdAddCircle, MdDelete, MdRemoveCircle } from 'react-icons/md';
 import { useFieldArray, useWatch } from 'react-hook-form';
-import CommonInputFields from '../../components/common/CommonInputFields';
+import CommonInputFields from '../../../components/common/CommonInputFields';
 import { useQuery } from '@tanstack/react-query';
-import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
-import useGET from '../../hooks/use-get.hook';
-import { API } from '../../api/endpoints';
+import encryptedSecurityAPI from '../../../../security/helpers/encryptedSecurityAPI';
+import useGET from '../../../hooks/use-get.hook';
+import { API } from '../../../api/endpoints';
+import CommonTooltip from '../../../components/common/CommonTooltip';
 
 export const initialMapping = {
+  userBranchId: null,
   branchId: null,
   isDefault: false,
   roleId: null
@@ -23,7 +24,8 @@ const UserBranchRoleMap = ({
   control,
   errors,
   setValue,
-  trigger
+  clearErrors,
+  getValues
 }) => {
   const rowIndexKey = `userRow.${userIndex}`;
   const mapIndex = `${rowIndexKey}.userMap`;
@@ -73,6 +75,7 @@ const UserBranchRoleMap = ({
     );
   const parsed = typeof response === 'string' ? JSON.parse(response) : response;
   const allRoles = parsed?.data ?? [];
+
   //#endregion
 
   const mapFields = useMemo(
@@ -104,6 +107,7 @@ const UserBranchRoleMap = ({
   const handleUserSelection = (option) => {
     setValue(`${rowIndexKey}.emailId`, option?.code ?? '');
     setValue(`${rowIndexKey}.userLength`, allUsers?.length);
+    clearErrors(`${rowIndexKey}.emailId`);
   };
 
   const handleIsDefaultChange = (rowIndex) => {
@@ -111,16 +115,19 @@ const UserBranchRoleMap = ({
       ...row,
       isDefault: idx === rowIndex
     }));
-
-    setValue(mapIndex, updated, {
-      shouldDirty: true,
-      shouldTouch: true
-    });
-
-    trigger(mapIndex);
+    setValue(mapIndex, updated);
+    clearErrors(mapIndex);
   };
 
   const userError = errors?.userRow?.[userIndex];
+
+  const handleRemove = (index, userBranchRole) => {
+    if (userBranchRole?.userBranchId) {
+      const existing = getValues('deletable') || [];
+      setValue('deletable', [...existing, userBranchRole.userBranchId]);
+    }
+    remove(index);
+  };
 
   return (
     <>
@@ -164,10 +171,6 @@ const UserBranchRoleMap = ({
               let options = field.options;
 
               if (field.name === 'branchId') {
-                // const selectedBranchIds = existingBranchRoleMap
-                //   .map((f) => f.branchId)
-                //   .filter(Boolean);
-
                 options = allBranches.map((branch) => ({
                   ...branch,
                   disabled:
@@ -206,7 +209,9 @@ const UserBranchRoleMap = ({
                     type="button"
                     className="p-0"
                     variant="none"
-                    onClick={() => fields?.length > 1 && remove(index)}>
+                    onClick={() =>
+                      fields?.length > 1 && handleRemove(index, userBranchRole)
+                    }>
                     <MdRemoveCircle
                       style={{
                         width: '2rem',
