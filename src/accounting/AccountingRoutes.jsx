@@ -84,10 +84,10 @@ const CashFlowStatement = lazy(
   () => import('./pages/centralconfiguration/CashFlowStatement')
 );
 const UserBranch = lazy(
-  () => import('./pages/centralconfiguration/UserBranch')
+  () => import('./pages/centralconfiguration/userBranchRoleMap/UserBranch')
 );
 const UserBranchMap = lazy(
-  () => import('./pages/centralconfiguration/UserBranchMap')
+  () => import('./pages/centralconfiguration/userBranchRoleMap/UserBranchMap')
 );
 const ConsumerUserMap = lazy(
   () => import('./pages/centralconfiguration/ConsumerUserMap')
@@ -426,6 +426,10 @@ const AccountingRoutes = [
   },
   {
     path: 'user-branch/mapping',
+    element: <UserBranchMap />
+  },
+  {
+    path: 'user-branch/:id',
     element: <UserBranchMap />
   },
   {

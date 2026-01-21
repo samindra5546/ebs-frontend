@@ -3,11 +3,12 @@ import AccPageTitle from '../../components/common/AccPageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { API } from '../../api/endpoints';
 import useAccessPermission from '../../hooks/useAccessPermission';
+import { useMemo } from 'react';
 import useGET from '../../hooks/use-get.hook';
 import { Badge, Button, Form } from 'react-bootstrap';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import usePut from '../../hooks/use-put.hook';
-import CommonTable from '../../components/common/CommonTable';
+import DataTable from '../../components/common/DataTable/DataTable';
 
 const AccountCodeSetup = () => {
   const [postData, setPostData] = useState([]);
@@ -35,15 +36,17 @@ const AccountCodeSetup = () => {
     mutate(postData);
   };
 
-  const headings = [
+  const columns = useMemo(() => [
     {
-      label: '',
-      key: 'id',
-      className: 'px-2 text-center',
-      render: (value, item) => {
-        const id = value;
-        const originalCode = item?.accountCode ?? '';
-        const isSelected = postData.some((p) => p.chartOfAccountId === id);
+      header: '',
+      accessorKey: 'id',
+      size: 50,
+      cell: ({ getValue, row }) => {
+        const id = getValue();
+        const originalCode = row.original?.accountCode ?? '';
+        const isSelected = postData.some(
+          (p) => p.chartOfAccountId === id
+        );
 
         return (
           <Form.Check
@@ -64,16 +67,20 @@ const AccountCodeSetup = () => {
             }}
           />
         );
-      }
+      },
+      enableSorting: false,
+      enableColumnFilter: false
     },
     {
-      label: 'Code',
-      key: 'accountCode',
-      style: { width: '150px' },
-      render: (value, item) => {
-        const id = item?.id;
-        const originalCode = value ?? '';
-        const selectedItem = postData.find((p) => p.chartOfAccountId === id);
+      header: 'Code',
+      accessorKey: 'accountCode',
+      size: 150,
+      cell: ({ getValue, row }) => {
+        const id = row.original?.id;
+        const originalCode = getValue() ?? '';
+        const selectedItem = postData.find(
+          (p) => p.chartOfAccountId === id
+        );
 
         const fieldValue = selectedItem
           ? selectedItem.accountCode
@@ -101,15 +108,15 @@ const AccountCodeSetup = () => {
         );
       }
     },
-    { label: 'Name', key: 'accName' },
-    { label: 'Number', key: 'accountNo' },
-    { label: 'Type', key: 'accTypeName' },
+    { header: 'Name', accessorKey: 'accName' },
+    { header: 'Number', accessorKey: 'accountNo' },
+    { header: 'Type', accessorKey: 'accTypeName' },
     {
-      label: 'Is Recon GL',
-      key: 'isReconGL',
-      className: 'text-center',
-      render: (value) =>
-        value ? (
+      header: 'Is Recon GL',
+      accessorKey: 'isReconGL',
+      meta: { align: 'center' },
+      cell: ({ getValue }) =>
+        getValue() ? (
           <Badge bg="success" pill>
             Yes
           </Badge>
@@ -120,13 +127,13 @@ const AccountCodeSetup = () => {
         )
     },
     {
-      label: 'Status',
-      key: 'accStatus',
-      className: 'text-center',
-      render: (value) =>
-        value ? <span>🟢 Active</span> : <span>🔴 Inactive</span>
+      header: 'Status',
+      accessorKey: 'accStatus',
+      meta: { align: 'center' },
+      cell: ({ getValue }) =>
+        getValue() ? <span>🟢 Active</span> : <span>🔴 Inactive</span>
     }
-  ];
+  ], [postData]);
 
   return (
     <>
@@ -138,14 +145,20 @@ const AccountCodeSetup = () => {
         <div className="col-12">
           <div className="card p-3">
             <div className="card-body">
-              <CommonTable
-                headings={headings}
+            <DataTable
+                columns={columns}
                 data={glList}
                 isLoading={isLoading}
-                disablePagination={true}
-                page={0}
-                size={0}
-                enableSearch
+                page={1}
+                size={glList.length}
+                setPage={() => {}}
+                setSize={() => {}}
+                totalPages={1}
+                canPaginate={false}
+                totalRecords={glList.length}
+                enableGlobalFilter={true}
+                showColVisibilitySetting={false}
+                isHeaderSticky={true}
               />
             </div>
 
@@ -180,4 +193,3 @@ const floatingButtonStyle = {
   boxShadow: '0 0 10px rgba(0,0,0,0.1)',
   border: '1px solid var(--primary)'
 };
-
