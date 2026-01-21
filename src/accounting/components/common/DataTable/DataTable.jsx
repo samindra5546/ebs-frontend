@@ -825,10 +825,23 @@ const DataTable = ({
               <tbody>
                 {table.getRowModel().rows.length > 0 ? (
                   table.getRowModel().rows.map((row) => {
+                    const rowBgDef = row
+                      .getVisibleCells()
+                      .find((cell) => cell.column.columnDef.rowBg)?.column
+                      ?.columnDef?.rowBg;
+
+                    const rowBgColor =
+                      typeof rowBgDef === 'function'
+                        ? rowBgDef(row.original)
+                        : (rowBgDef ?? '');
+
                     return (
                       <Fragment key={row.id}>
                         <tr
-                          style={{ position: 'relative' }}
+                          style={{
+                            position: 'relative',
+                            backgroundColor: rowBgColor
+                          }}
                           key={row.id}
                           id={`row-${row?.original?.[highlightKey]}`}>
                           {row.getVisibleCells().map((cell) => (
@@ -838,6 +851,10 @@ const DataTable = ({
                               style={{
                                 width: cell.column.getSize(),
                                 minWidth: cell.column.columnDef.minSize ?? 40,
+                                fontStyle:
+                                  cell.column.columnDef.meta?.fontStyle ?? '',
+                                fontWeight:
+                                  cell.column.columnDef.meta?.fontWeight ?? '',
                                 textAlign:
                                   cell.column.columnDef.meta?.align ?? 'left' // render value based on meta alignment
                               }}>
@@ -860,7 +877,7 @@ const DataTable = ({
                               // className="table-cell-wrap"
                               style={{
                                 ...(isActionSticky ? stickyColumn : {}),
-                                background: '#fff'
+                                background: rowBgColor || '#fff'
                               }}>
                               <div className="d-flex gap-1 justify-content-center">
                                 {actionIcons?.map((action, index) =>

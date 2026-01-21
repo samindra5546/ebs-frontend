@@ -31,6 +31,7 @@ import { FaToggleOff, FaToggleOn } from 'react-icons/fa';
 import { checkForConfirmation } from '../../../utils/other-text';
 import { useNavigate } from 'react-router-dom';
 import styles from '../../chequeManagement/common.module.css';
+import DataTable from '../../../components/common/DataTable/DataTable';
 
 const UserBranch = () => {
   const {
@@ -106,6 +107,34 @@ const UserBranch = () => {
     hasViewPermission
   );
 
+  const userBranchRoleMap =
+    data?.data?.data?.length > 0
+      ? data?.data?.data?.map((user) => ({
+          userName: user?.userName ?? '',
+          userEmail: user?.userEmail ?? '',
+          branchName: '',
+          role: '',
+          isDefault: '',
+          isParent: true,
+          userId: user?.userId,
+          id: null,
+
+          userBranches:
+            user.userBranches?.length > 0
+              ? user.userBranches?.map((map) => ({
+                  isParent: false,
+                  userName: '',
+                  userEmail: '',
+                  userId: null,
+                  id: map?.id,
+                  branchName: map?.branchName ?? '',
+                  role: map?.role ?? '',
+                  isDefault: !!map?.isDefault
+                }))
+              : []
+        }))
+      : [];
+
   // Get all branch dropdown list
   const { data: branchDropdown } = useGET(
     `${API.BranchByCompany}?includeHeadOffice=true&IsActive=true`
@@ -162,14 +191,12 @@ const UserBranch = () => {
     reset();
   };
 
-  //Create Bank
   const addEndPint = API.ADD_USER_BRANCH_LIST;
   const { mutate: CreateMap, isLoading: mapCreationInProgress } = usePost(
     addEndPint,
     onSuccess
   );
 
-  //Update Map
   const mapUpdateEndpoint = API.UPDATE_USER_BRANCH_LIST;
   const { mutate: UpdateMap, isLoading: updateMapInProgress } = usePut(
     mapUpdateEndpoint,
@@ -207,15 +234,18 @@ const UserBranch = () => {
     }
   });
 
-  const handleEdit = (data) => {
-    setEditableItem({
-      userId: data?.userId,
-      branchId: data?.branchId,
-      id: data?.id
-    });
-    updateSetVal('userId', data?.userId, { shouldDirty: true });
-    updateSetVal('branchId', data?.branchId, { shouldDirty: true });
-    setIsUpdating(true);
+  const handleEdit = (user) => {
+    console.log(user);
+    navigate(`${user?.userId}`);
+
+    // setEditableItem({
+    //   userId: data?.userId,
+    //   branchId: data?.branchId,
+    //   id: data?.id
+    // });
+    // updateSetVal('userId', data?.userId, { shouldDirty: true });
+    // updateSetVal('branchId', data?.branchId, { shouldDirty: true });
+    // setIsUpdating(true);
   };
 
   const handleDefault = async (data) => {
@@ -232,39 +262,74 @@ const UserBranch = () => {
     }
   };
 
-  const headings = [
-    { label: 'User Name', className: '', key: 'userName' },
-    { label: 'User Email', className: '', key: 'userEmail' },
-    { label: 'Branch Name', className: '', key: 'branchName' }
+  const columns = [
+    {
+      header: 'SL',
+      accessorKey: 'sl',
+      size: 50,
+      cell: ({ row }) => row.index + 1 + size * (page - 1),
+      enableSorting: false,
+      enableGlobalFilter: false,
+      enableColumnFilter: false
+    },
+    {
+      header: 'User Name',
+      accessorKey: 'userName',
+      filterFn: 'customFilter',
+      minSize: 200,
+      cell: ({ getValue, row }) => {
+        const { isParent } = row.original;
+        return (
+          <span style={!!isParent ? { fontWeight: '600' } : {}}>
+            {getValue()}
+          </span>
+        );
+      }
+    },
+    {
+      header: 'User Email',
+      accessorKey: 'userEmail',
+      filterFn: 'customFilter',
+      minSize: 300
+    },
+    {
+      header: 'Branch Name',
+      accessorKey: 'branchName',
+      filterFn: 'customFilter',
+      rowBg: (row) => (!row.isParent ? '#f3f3f3' : ''),
+      meta: {
+        align: 'center',
+        fontWeight: 'bold'
+      }
+    },
+    {
+      header: 'Role',
+      accessorKey: 'role',
+      filterFn: 'customFilter',
+      rowBg: (row) => (!row.isParent ? '#f3f3f3' : ''),
+      meta: {
+        align: 'center',
+        fontStyle: 'italic'
+      }
+    }
   ];
 
   const actionIcons = [
-    {
-      icon: (item) =>
-        item?.isDefault ? (
-          <FaToggleOn color="white" size={16} />
-        ) : (
-          <FaToggleOff color="white" size={16} />
-        ),
-      // disableHandler: (item) => !!item?.isDefault,
-      handler: handleDefault,
-      bgColor: 'btn-primary',
-      tooltip: 'Default',
-      componentCode: AccountingComponentCode.Update
-    },
     {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
       bgColor: 'btn-warning',
       tooltip: 'Edit',
-      componentCode: AccountingComponentCode.Update
+      componentCode: AccountingComponentCode.Update,
+      isShow: (item) => !!item?.original?.isParent
     },
     {
       icon: <MdDelete color="white" size={16} />,
       handler: handleDelete,
       bgColor: 'btn-danger',
       tooltip: 'Delete',
-      componentCode: AccountingComponentCode.Delete
+      componentCode: AccountingComponentCode.Delete,
+      isShow: (item) => Boolean(!item?.original?.isParent)
     }
   ];
 
@@ -579,17 +644,20 @@ const UserBranch = () => {
 
             <div className="card-body">
               {hasViewPermission ? (
-                <CommonTable
-                  headings={headings}
-                  data={data?.data}
-                  isLoading={isLoading}
-                  actionIcons={actionIcons}
+                <DataTable
+                  columns={columns}
+                  data={userBranchRoleMap}
                   page={page}
-                  setPage={setPage}
                   size={size}
+                  setPage={setPage}
                   setSize={setSize}
-                  refetch={refetch}
-                  isActionSticky
+                  childKey="userBranches"
+                  isLoading={isLoading}
+                  totalPages={data?.data?.totalPages}
+                  totalRecords={data?.data?.totalRecords}
+                  isHeaderSticky={true}
+                  isTree={true}
+                  actionIcons={actionIcons}
                 />
               ) : (
                 <UnauthorizedError />

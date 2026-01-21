@@ -429,6 +429,10 @@ const AccountingRoutes = [
     element: <UserBranchMap />
   },
   {
+    path: 'user-branch/:id',
+    element: <UserBranchMap />
+  },
+  {
     path: 'data-upload',
     element: <DataUpload />
   },
