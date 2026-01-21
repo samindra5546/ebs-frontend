@@ -1,13 +1,13 @@
 import React, { Fragment, useMemo } from 'react';
-import CommonTooltip from '../../components/common/CommonTooltip';
 import { Button } from 'react-bootstrap';
 import { MdAddCircle, MdDelete, MdRemoveCircle } from 'react-icons/md';
 import { useFieldArray, useWatch } from 'react-hook-form';
-import CommonInputFields from '../../components/common/CommonInputFields';
+import CommonInputFields from '../../../components/common/CommonInputFields';
 import { useQuery } from '@tanstack/react-query';
-import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
-import useGET from '../../hooks/use-get.hook';
-import { API } from '../../api/endpoints';
+import encryptedSecurityAPI from '../../../../security/helpers/encryptedSecurityAPI';
+import useGET from '../../../hooks/use-get.hook';
+import { API } from '../../../api/endpoints';
+import CommonTooltip from '../../../components/common/CommonTooltip';
 
 export const initialMapping = {
   branchId: null,
@@ -23,7 +23,8 @@ const UserBranchRoleMap = ({
   control,
   errors,
   setValue,
-  trigger
+
+  clearErrors
 }) => {
   const rowIndexKey = `userRow.${userIndex}`;
   const mapIndex = `${rowIndexKey}.userMap`;
@@ -104,6 +105,7 @@ const UserBranchRoleMap = ({
   const handleUserSelection = (option) => {
     setValue(`${rowIndexKey}.emailId`, option?.code ?? '');
     setValue(`${rowIndexKey}.userLength`, allUsers?.length);
+    clearErrors(`${rowIndexKey}.emailId`);
   };
 
   const handleIsDefaultChange = (rowIndex) => {
@@ -111,13 +113,8 @@ const UserBranchRoleMap = ({
       ...row,
       isDefault: idx === rowIndex
     }));
-
-    setValue(mapIndex, updated, {
-      shouldDirty: true,
-      shouldTouch: true
-    });
-
-    trigger(mapIndex);
+    setValue(mapIndex, updated);
+    clearErrors(mapIndex);
   };
 
   const userError = errors?.userRow?.[userIndex];

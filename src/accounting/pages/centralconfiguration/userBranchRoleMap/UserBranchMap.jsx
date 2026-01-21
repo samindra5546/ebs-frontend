@@ -1,20 +1,20 @@
 import React from 'react';
-import AccPageTitle from '../../components/common/AccPageTitle';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import AccPageTitle from '../../../components/common/AccPageTitle';
+import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { Button, Table } from 'react-bootstrap';
-import CommonTooltip from '../../components/common/CommonTooltip';
+import CommonTooltip from '../../../components/common/CommonTooltip';
 import { MdAddCircle } from 'react-icons/md';
 import UserBranchRoleMap, { initialMapping } from './UserBranchRoleMap';
 import {
   checkForConfirmation,
   toPositiveIntOrNull
-} from '../../utils/other-text';
-import { notifyError, notifySuccess } from '../../utils/customToast';
+} from '../../../utils/other-text';
+import { notifyError, notifySuccess } from '../../../utils/customToast';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { userBranchRoleSchema } from './userBranchRoleValidation';
-import { API } from '../../api/endpoints';
-import usePost from '../../hooks/use-post.hook';
+import { API } from '../../../api/endpoints';
+import usePost from '../../../hooks/use-post.hook';
 import { useNavigate } from 'react-router-dom';
 
 const UserBranchMap = () => {
@@ -35,7 +35,8 @@ const UserBranchMap = () => {
     reset,
     setValue,
     formState: { errors },
-    trigger
+
+    clearErrors
   } = useForm({
     resolver: yupResolver(userBranchRoleSchema),
     defaultValues: initialValues
@@ -129,7 +130,7 @@ const UserBranchMap = () => {
                     control={control}
                     errors={errors}
                     setValue={setValue}
-                    trigger={trigger}
+                    clearErrors={clearErrors}
                   />
                 ))}
               </tbody>
