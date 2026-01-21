@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useMemo } from 'react';
 import AccPageTitle from '../../../components/common/AccPageTitle';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
@@ -15,11 +15,39 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { userBranchRoleSchema } from './userBranchRoleValidation';
 import { API } from '../../../api/endpoints';
 import usePost from '../../../hooks/use-post.hook';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { isEmptyObject } from '../../../utils/commonFunc';
 
 const UserBranchMap = () => {
-  const navigate = useNavigate();
   const { CONFIG_TITLE_TXT, USER_BRANCH_MAPPING } = BREADCRUMB_TEXT.config;
+
+  const navigate = useNavigate();
+  const { pathname, state } = useLocation();
+  const selectedId = toPositiveIntOrNull(
+    pathname.split('/').filter(Boolean)[1]
+  );
+
+  const editData = useMemo(() => {
+    if (isEmptyObject(state)) return null;
+
+    return {
+      userRow: [
+        {
+          emailId: state?.user?.userEmail,
+          userId: state?.user?.userId,
+          userMap:
+            state?.user?.userBranches?.length > 0
+              ? state.user.userBranches.map((br) => ({
+                  branchId: toPositiveIntOrNull(br?.branchId),
+                  isDefault: !!br?.isDefault,
+                  roleId: toPositiveIntOrNull(br?.roleId),
+                  userBranchId: toPositiveIntOrNull(br?.id)
+                }))
+              : []
+        }
+      ]
+    };
+  }, [state]);
 
   const branchRoleMap = {
     userMap: [initialMapping]
@@ -35,11 +63,14 @@ const UserBranchMap = () => {
     reset,
     setValue,
     formState: { errors },
-
+    getValues,
     clearErrors
   } = useForm({
     resolver: yupResolver(userBranchRoleSchema),
-    defaultValues: initialValues
+    defaultValues: {
+      ...initialValues,
+      deletable: []
+    }
   });
 
   const {
@@ -50,6 +81,12 @@ const UserBranchMap = () => {
     control,
     name: 'userRow'
   });
+
+  useEffect(() => {
+    if (!isEmptyObject(editData)) {
+      reset(editData);
+    }
+  }, [editData, reset]);
 
   const handleFormReset = async () => {
     if (userRows?.length > 1) {
@@ -70,7 +107,7 @@ const UserBranchMap = () => {
     rawData.userRow.forEach((userRow) => {
       userRow.userMap.forEach((map) => {
         addOrUpdate.push({
-          userBranchId: 0, // or existing ID if editing
+          userBranchId: toPositiveIntOrNull(map?.userBranchId) || 0, // or existing ID if editing
           userId: toPositiveIntOrNull(userRow.userId),
           roleId: toPositiveIntOrNull(map.roleId),
           branchId: toPositiveIntOrNull(map.branchId),
@@ -88,11 +125,11 @@ const UserBranchMap = () => {
     navigate(-1);
   };
 
-  const { mutate } = usePost(API.BRANCH_USER_ROLE, onSuccess);
+  const { mutate, isLoading } = usePost(API.BRANCH_USER_ROLE, onSuccess);
 
   const submitMap = (data) => {
     const formPayload = prepareFormData(data) ?? {};
-    mutate([{ ...formPayload, deletable: [] }]);
+    mutate([{ ...formPayload, deletable: data.deletable || [] }]);
   };
 
   const isButtonDisabled = userRows.length >= existingMapping[0]['userLength'];
@@ -131,6 +168,7 @@ const UserBranchMap = () => {
                     errors={errors}
                     setValue={setValue}
                     clearErrors={clearErrors}
+                    getValues={getValues}
                   />
                 ))}
               </tbody>
@@ -143,40 +181,43 @@ const UserBranchMap = () => {
                 <Button
                   type="button"
                   variant="danger"
+                  disabled={isLoading}
                   onClick={handleFormReset}>
-                  {'Clear'}
+                  {selectedId ? 'Reset' : 'Clear'}
                 </Button>
 
-                <Button type="submit" variant="primary">
+                <Button type="submit" variant="primary" disabled={isLoading}>
                   {'Submit'}
                 </Button>
               </div>
 
-              <div
-                className="d-flex align-items-center justify-content-end pe-3"
-                style={{ width: '45%' }}>
-                <CommonTooltip text={'User'} placement={'top'}>
-                  <Button
-                    type="button"
-                    className="p-0"
-                    variant="none"
-                    disabled={isButtonDisabled}
-                    onClick={() => {
-                      if (!existingMapping[0]['userId']) {
-                        notifyError('Please select user first');
-                        return;
-                      }
-                      appendUser(branchRoleMap);
-                    }}>
-                    <MdAddCircle
-                      size={36}
-                      style={{
-                        color: 'green'
-                      }}
-                    />
-                  </Button>
-                </CommonTooltip>
-              </div>
+              {!selectedId && (
+                <div
+                  className="d-flex align-items-center justify-content-end pe-3"
+                  style={{ width: '45%' }}>
+                  <CommonTooltip text={'User'} placement={'top'}>
+                    <Button
+                      type="button"
+                      className="p-0"
+                      variant="none"
+                      disabled={isButtonDisabled}
+                      onClick={() => {
+                        if (!existingMapping[0]['userId']) {
+                          notifyError('Please select user first');
+                          return;
+                        }
+                        appendUser(branchRoleMap);
+                      }}>
+                      <MdAddCircle
+                        size={36}
+                        style={{
+                          color: 'green'
+                        }}
+                      />
+                    </Button>
+                  </CommonTooltip>
+                </div>
+              )}
             </div>
           </form>
         </div>
