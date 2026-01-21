@@ -17,7 +17,7 @@ import UnauthorizedError from '../../../../common/pages/Error/UnauthorizedError'
 import useAccessPermission from '../../../hooks/useAccessPermission';
 import useExcelDownload from '../../../hooks/use-download-excel';
 
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import DataTable from '../../../components/common/DataTable/DataTable';
 import AccPageTitle from '../../../components/common/AccPageTitle';
 
@@ -32,6 +32,8 @@ const UserBranch = () => {
 
   const { USER_BRANCH_LIST, USER_BRANCH, CONFIG_TITLE_TXT } =
     BREADCRUMB_TEXT.config;
+
+  const { state } = useLocation();
   const navigate = useNavigate();
   const { userData } = useUserContext();
   const { downloadExcel } = useExcelDownload();
@@ -288,6 +290,8 @@ const UserBranch = () => {
                   actionIcons={
                     (hasUpdatePermission || hasDeletePermission) && actionIcons
                   }
+                  highlightKey="userId"
+                  highlightValue={state?.tableHighLightId}
                 />
               ) : (
                 <UnauthorizedError />
