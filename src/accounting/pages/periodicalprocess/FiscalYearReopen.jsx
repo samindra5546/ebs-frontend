@@ -15,6 +15,7 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 import { accountNameNumberMapOnView } from '../../utils/constants';
 import { ErrorResponseHandler } from '../../utils/error-handler';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { normalizeDate } from '../../../shared/components/custom-uploader/common/utils';
 
 // api endpoints
 const {
@@ -274,8 +275,8 @@ function FiscalYearReopen() {
     });
 
     setValue('financialYearName', fiscalYearData?.data?.name);
-    setValue('fromDate', fiscalYearData?.data?.fromDate);
-    setValue('toDate', fiscalYearData?.data?.toDate);
+    setValue('fromDate', normalizeDate(fiscalYearData?.data?.fromDate));
+    setValue('toDate', normalizeDate(fiscalYearData?.data?.toDate));
 
     if (fiscalYearData?.data?.isProcessCompleted)
       fetchPrePostingTransaction(fiscalYearData?.data?.moduleWiseTransactionId);

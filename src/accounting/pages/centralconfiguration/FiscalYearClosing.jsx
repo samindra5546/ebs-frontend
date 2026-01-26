@@ -1,6 +1,7 @@
 import React, { Fragment, useEffect, useState } from 'react';
 // import DatePicker from 'react-datepicker';
 import { useForm } from 'react-hook-form';
+import { normalizeDate } from '../../../shared/components/custom-uploader/common/utils';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import { API } from './../../api/endpoints';
@@ -278,6 +279,7 @@ function FiscalYearClosing() {
     ]
   ]);
 
+
   useEffect(() => {
     setDisableFiscalYearBtn(!fiscalYearData?.data || fiscalYearData?.data?.isProcessCompleted);
     setFiscalYearId(fiscalYearData?.data?.id);
@@ -294,8 +296,8 @@ function FiscalYearClosing() {
     });
 
     setValue('financialYearName', fiscalYearData?.data?.name);
-    setValue('fromDate', fiscalYearData?.data?.fromDate);
-    setValue('toDate', fiscalYearData?.data?.toDate);
+    setValue('fromDate', normalizeDate(fiscalYearData?.data?.fromDate));
+    setValue('toDate', normalizeDate(fiscalYearData?.data?.toDate));
     setTransactionID(fiscalYearData?.data?.moduleWiseTransactionId);
 
     if (fiscalYearData?.data?.isProcessCompleted)
