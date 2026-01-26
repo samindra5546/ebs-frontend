@@ -6,6 +6,7 @@ import CommonInputFields from '../../components/common/CommonInputFields';
 import { API } from './../../api/endpoints';
 // import CommonTable from './../../components/common/CommonTable';
 import useGET from './../../hooks/use-get.hook';
+import { normalizeDate } from '../../utils/commonFunc';
 // import { BsEye } from 'react-icons/bs';
 import { toast } from 'react-toastify';
 import accountingAxiosInstance from '../../../accounting/utils/accountingAxiosInstance';
@@ -294,8 +295,8 @@ function FiscalYearClosing() {
     });
 
     setValue('financialYearName', fiscalYearData?.data?.name);
-    setValue('fromDate', fiscalYearData?.data?.fromDate);
-    setValue('toDate', fiscalYearData?.data?.toDate);
+    setValue('fromDate', normalizeDate(fiscalYearData?.data?.fromDate));
+    setValue('toDate', normalizeDate(fiscalYearData?.data?.toDate));
     setTransactionID(fiscalYearData?.data?.moduleWiseTransactionId);
 
     if (fiscalYearData?.data?.isProcessCompleted)
