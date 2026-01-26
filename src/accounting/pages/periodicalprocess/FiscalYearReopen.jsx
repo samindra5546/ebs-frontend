@@ -15,7 +15,7 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 import { accountNameNumberMapOnView } from '../../utils/constants';
 import { ErrorResponseHandler } from '../../utils/error-handler';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-import { normalizeDate } from '../../../shared/components/custom-uploader/common/utils';
+import { normalizeDate } from '../../utils/commonFunc';
 
 // api endpoints
 const {

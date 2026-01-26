@@ -225,11 +225,6 @@ export function getFileNameFromUrl(url) {
   }
 }
 
-export function normalizeDate(dateStr)  {
-  if (!dateStr) return null;
-  const d = new Date(dateStr);
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-};
 
 // Custom rounding utility
 function customRound(value, precision = 2) {
