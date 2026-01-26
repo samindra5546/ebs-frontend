@@ -56,14 +56,12 @@ export default function DataUpload() {
   );
 
   const excelTypes = [
-    ...apiExcelTypes,
-    ...[
-      {
-        name: 'Any',
-        id: 99999
-      }
-    ]
-  ];
+    {
+      name: 'Any',
+      id: 99999
+    },
+    ...apiExcelTypes
+  ]
 
   const { data: { data: selectedExcelColumnHeader } = {} } = useGET(
     'api/DataUpload/GetColumnHeader',
