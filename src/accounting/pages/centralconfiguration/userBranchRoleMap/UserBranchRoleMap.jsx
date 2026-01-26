@@ -10,6 +10,7 @@ import { API } from '../../../api/endpoints';
 import CommonTooltip from '../../../components/common/CommonTooltip';
 
 export const initialMapping = {
+  userBranchId: null,
   branchId: null,
   isDefault: false,
   roleId: null
@@ -23,8 +24,8 @@ const UserBranchRoleMap = ({
   control,
   errors,
   setValue,
-
-  clearErrors
+  clearErrors,
+  getValues
 }) => {
   const rowIndexKey = `userRow.${userIndex}`;
   const mapIndex = `${rowIndexKey}.userMap`;
@@ -74,6 +75,7 @@ const UserBranchRoleMap = ({
     );
   const parsed = typeof response === 'string' ? JSON.parse(response) : response;
   const allRoles = parsed?.data ?? [];
+
   //#endregion
 
   const mapFields = useMemo(
@@ -119,6 +121,14 @@ const UserBranchRoleMap = ({
 
   const userError = errors?.userRow?.[userIndex];
 
+  const handleRemove = (index, userBranchRole) => {
+    if (userBranchRole?.userBranchId) {
+      const existing = getValues('deletable') || [];
+      setValue('deletable', [...existing, userBranchRole.userBranchId]);
+    }
+    remove(index);
+  };
+
   return (
     <>
       {fields.map((userBranchRole, index) => (
@@ -161,10 +171,6 @@ const UserBranchRoleMap = ({
               let options = field.options;
 
               if (field.name === 'branchId') {
-                // const selectedBranchIds = existingBranchRoleMap
-                //   .map((f) => f.branchId)
-                //   .filter(Boolean);
-
                 options = allBranches.map((branch) => ({
                   ...branch,
                   disabled:
@@ -203,7 +209,9 @@ const UserBranchRoleMap = ({
                     type="button"
                     className="p-0"
                     variant="none"
-                    onClick={() => fields?.length > 1 && remove(index)}>
+                    onClick={() =>
+                      fields?.length > 1 && handleRemove(index, userBranchRole)
+                    }>
                     <MdRemoveCircle
                       style={{
                         width: '2rem',
