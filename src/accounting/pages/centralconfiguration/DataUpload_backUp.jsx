@@ -1,25 +1,23 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Fragment, useState } from 'react';
 import { Spinner, ProgressBar } from 'react-bootstrap';
-import { Controller, useForm, useWatch } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { BsFileEarmarkExcel } from 'react-icons/bs';
-import Select from 'react-select';
-import * as XLSX from 'xlsx';
-import * as yup from 'yup';
+
 import FormPermissionWrapper from '../../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-// import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import CustomAttachment from '../../../requisition/components/custom/CustomAttachment';
-// import errorMessageHandler from '../../hooks/errorMessageHandler';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
-// import usePost from '../../hooks/use-post.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-// import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import customFetch from '../../utilities/customFetch';
-import Swal from 'sweetalert2';
 import { ACCOUNTING_BASE_URL } from '../../utils/accountingAxiosInstance';
+import CommonInputFields from '../../components/common/CommonInputFields';
+import Swal from 'sweetalert2';
+
+import * as XLSX from 'xlsx';
+import * as yup from 'yup';
 
 export default function DataUpload() {
   const [fileError, setFileError] = useState(null);
@@ -99,13 +97,6 @@ export default function DataUpload() {
 
   const handleDownloadExcel = () =>
     downloadExcel(downloadUrl, {}, `${fileName}-file-format`);
-
-  // const { mutate: dataUploadMutation, isLoading: dataUploadLoading } = usePost(
-  //   `api/DataUpload/UploadExcelFile?fieldType=${selectedExcelTypeId}`,
-  //   onSuccess,
-  //   errorMessageHandler,
-  //   true
-  // );
 
   function onSubmit(data) {
     const file = data?.files?.[0];
@@ -580,53 +571,18 @@ export default function DataUpload() {
                     <div className="row">
                       <div className="col-lg-6">
                         <div className="row flex-column align-items-end justify-content-between">
-                          <div className="form-group mb-2 col-12">
-                            <label
-                              className="col-lg-12 col-form-label"
-                              htmlFor="val-excelTypeId">
-                              Select Excel Type
-                              <span className="text-danger">&nbsp;*</span>
-                            </label>
-                            <div className="col-lg-12">
-                              <Controller
-                                control={control}
-                                name="excelTypeId"
-                                defaultValue={null}
-                                render={({
-                                  field: { onChange, value, ref }
-                                }) => {
-                                  const selectedDataType = excelTypes?.find(
-                                    (e) => value === e?.id
-                                  );
-
-                                  return (
-                                    <Select
-                                      inputRef={ref}
-                                      isDisabled={dataUploadLoading}
-                                      inputId="val-excelTypeId"
-                                      options={excelTypes}
-                                      getOptionLabel={(option) => option?.name}
-                                      getOptionValue={(option) => option?.id}
-                                      onChange={(e) => onChange(e.id)}
-                                      value={selectedDataType ?? null}
-                                      classNamePrefix="select"
-                                      placeholder="-- Select a excel type --"
-                                      style={{
-                                        lineHeight: '35px',
-                                        color: '#7e7e7e',
-                                        paddingLeft: ' 15px'
-                                      }}
-                                    />
-                                  );
-                                }}
-                              />
-                              {errors && (
-                                <p className="text-danger m-0">
-                                  {errors.excelTypeId?.message}
-                                </p>
-                              )}
-                            </div>
-                          </div>
+                          <CommonInputFields
+                            label={`Select Excel Type`}
+                            name={'excelTypeId'}
+                            placeholder={'-- Select a excel type --'}
+                            type={'searchableDropdown'}
+                            control={control}
+                            options={excelTypes}
+                            errors={errors}
+                            floatingLabel
+                            required
+                            isClearable
+                          />
 
                           <div className="col-12 mt-3">
                             {!!selectedExcelTypeId &&
