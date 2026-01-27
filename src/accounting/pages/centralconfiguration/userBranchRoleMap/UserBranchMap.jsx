@@ -122,7 +122,7 @@ const UserBranchMap = () => {
 
   const onSuccess = (message) => {
     notifySuccess(message);
-    navigate(-1);
+    navigate('/user-branch', { state: { tableHighLightId: selectedId } });
   };
 
   const { mutate, isLoading } = usePost(API.BRANCH_USER_ROLE, onSuccess);
