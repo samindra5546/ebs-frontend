@@ -1,6 +1,7 @@
 import React, { Fragment, useEffect, useState } from 'react';
 // import DatePicker from 'react-datepicker';
 import { useForm } from 'react-hook-form';
+import { normalizeDate } from '../../utils/commonFunc';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import { API } from './../../api/endpoints';
@@ -278,6 +279,7 @@ function FiscalYearClosing() {
       { accNo: 'supplierCode', accName: 'supplierName' }
     ]
   ]);
+
 
   useEffect(() => {
     setDisableFiscalYearBtn(!fiscalYearData?.data || fiscalYearData?.data?.isProcessCompleted);
