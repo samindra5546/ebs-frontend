@@ -165,39 +165,6 @@ const UserBranch = () => {
       //   fontWeight: 'bold'
       // }
     }
-    // {
-    //   header: 'Branch Name',
-    //   accessorKey: 'branchName',
-    //   filterFn: 'customFilter',
-    //   rowBg: (row) => (!row.isParent ? '#f3f3f3' : ''),
-
-    //   minSize: 200
-    // },
-    // {
-    //   header: 'Is Default',
-    //   accessorKey: 'isDefault',
-    //   filterFn: 'customFilter',
-    //   rowBg: (row) => (!row.isParent ? '#f3f3f3' : ''),
-    //   cell: ({ getValue, row }) => {
-    //     const value = getValue();
-    //     return value
-    //       ? !row.original.isParent && <span>🟢 YES</span>
-    //       : !row.original.isParent && <span>🔴 NO</span>;
-    //   },
-    //   meta: {
-    //     align: 'center'
-    //   }
-    // },
-    // {
-    //   header: 'Role',
-    //   accessorKey: 'role',
-    //   filterFn: 'customFilter',
-    //   rowBg: (row) => (!row.isParent ? '#f3f3f3' : ''),
-    //   meta: {
-    //     align: 'center',
-    //     fontStyle: 'italic'
-    //   }
-    // }
   ];
 
   const actionIcons = [
