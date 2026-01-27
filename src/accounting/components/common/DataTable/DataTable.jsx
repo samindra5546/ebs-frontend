@@ -88,6 +88,7 @@ const DataTable = ({
   showColFilter = true,
   canPaginate = true,
   canRenderSubComponent = false, //***** experimental *****
+  subTableConfig = null,
 
   allColMinSize = 50,
   allColMaxSize = 400,
@@ -381,38 +382,71 @@ const DataTable = ({
     return header || column?.id || 'Unnamed';
   };
 
-  const renderSubComponent = ({ row }) => {
+  const renderSubComponent = ({ row, subTableConfig }) => {
+    const { columns, getData, showActions } = subTableConfig;
+    const data = getData(row.original);
+
+    if (!data || data.length === 0) return null;
+
     return (
       <div
         style={{
-          fontSize: '10px',
-          // border: '1px solid red',
-          padding: '10px'
+          // fontSize: '10px',
+          padding: '5px'
         }}>
         <BTable
-          //   striped
-          //   bordered
-          //   hover
-          responsive
-          size="sm">
-          <thead className="thead-primary">
+          // striped
+          bordered
+          hover
+          responsive>
+          <thead className="thead-child">
             <tr>
-              <th>Company</th>
-              <th>Contact</th>
-              <th>Country</th>
+              {columns.map((col, i) => (
+                <th key={i}>{col.header}</th>
+              ))}
+              {showActions && <th className="text-center">Actions</th>}
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td>Alfreds Futterkiste</td>
-              <td>Maria Anders</td>
-              <td>Germany</td>
-            </tr>
-            <tr>
-              <td>Centro comercial Moctezuma</td>
-              <td>Francisco Chang</td>
-              <td>Mexico</td>
-            </tr>
+            {data.map((item, rowIndex) => (
+              <tr key={rowIndex}>
+                {columns.map((col, colIndex) => (
+                  <td
+                    key={colIndex}
+                    style={
+                      typeof col?.customCss === 'function'
+                        ? col?.customCss(item)
+                        : typeof col?.customCss === 'object'
+                          ? col?.customCss
+                          : undefined
+                    }>
+                    {col?.cell
+                      ? col?.cell(item[col?.accessorKey], item)
+                      : item[col?.accessorKey]}
+                  </td>
+                ))}
+
+                {showActions && (
+                  <td className="text-center">
+                    <div className="d-flex gap-1 justify-content-center">
+                      {actionIcons?.map(
+                        (action, index) =>
+                          action?.isShow &&
+                          action.isShow({ original: item }) && (
+                            <ActionButton
+                              key={index}
+                              action={action}
+                              index={index}
+                              item={item}
+                              containerRef={containerRef}
+                            />
+                          )
+                      )}
+                    </div>
+                  </td>
+                )}
+              </tr>
+            ))}
           </tbody>
         </BTable>
       </div>
@@ -825,6 +859,15 @@ const DataTable = ({
               <tbody>
                 {table.getRowModel().rows.length > 0 ? (
                   table.getRowModel().rows.map((row) => {
+                    // Skip child rows completely as it is rendering in the sub-component
+                    if (
+                      canRenderSubComponent &&
+                      row.original?.isParent === false
+                    ) {
+                      return null;
+                    }
+                    // Skip child rows completely
+
                     const rowBgDef = row
                       .getVisibleCells()
                       .find((cell) => cell.column.columnDef.rowBg)?.column
@@ -897,13 +940,24 @@ const DataTable = ({
                         </tr>
 
                         {/*-------------- 2nd row is a custom component -------------- */}
-                        {/* {row.getIsExpanded() && canRenderSubComponent && (
-                      <tr>
-                        <td colSpan={row.getVisibleCells().length}>
-                          {renderSubComponent({ row })}
-                        </td>
-                      </tr>
-                    )} */}
+                        {row.getIsExpanded() &&
+                          canRenderSubComponent &&
+                          subTableConfig && (
+                            <tr>
+                              <td
+                                colSpan={
+                                  row.getVisibleCells().length +
+                                  (actionIcons?.length ? 1 : 0)
+                                }>
+                                {renderSubComponent({
+                                  row,
+                                  subTableConfig,
+                                  actionIcons,
+                                  containerRef
+                                })}
+                              </td>
+                            </tr>
+                          )}
                         {/*-------------- 2nd row is a custom component -------------- */}
                       </Fragment>
                     );
