@@ -120,9 +120,12 @@ const UserBranchMap = () => {
     return finalData;
   };
 
+  const goBack = () =>
+    navigate('/user-branch', { state: { tableHighLightId: selectedId } });
+
   const onSuccess = (message) => {
     notifySuccess(message);
-    navigate('/user-branch', { state: { tableHighLightId: selectedId } });
+    goBack();
   };
 
   const { mutate, isLoading } = usePost(API.BRANCH_USER_ROLE, onSuccess);
@@ -140,7 +143,9 @@ const UserBranchMap = () => {
         motherMenu={CONFIG_TITLE_TXT}
         activeMenu={USER_BRANCH_MAPPING}
         isBack
+        isBackCallback={goBack}
       />
+
       <div className="card">
         <div className="card-body">
           <form onSubmit={handleSubmit(submitMap)}>
