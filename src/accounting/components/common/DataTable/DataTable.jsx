@@ -46,15 +46,15 @@ import './DataTable.css';
 /**
  * This table is capable of handling the following:
  *
- * 1. renderSubComponent injecting child component from outside --> done (experimental upon request)
- * 2. row virtualization --> done in sam_test_virtualization (pending column virtualization)
+ * 1. renderSubComponent injecting child component from outside --> done
+ * 2. All level sorting --> done
  * 3. Pagination --> done
  * 4. Rows per page --> done
- * 5. fixed / sticky header and footer rendering for subtotal and grand total --> done
+ * 5. Fixed / sticky header and footer rendering for subtotal and grand total --> done
  * 6. column sticky for action button support --> done
- * 7. multi row selection --> not now
- * 8. drill down return reference with row high-light --> done
- * 9. support of date search and selector for status in column search --> done
+ * 7. Drill down return row scroll to and highlight --> done
+ * 8. Drill down return reference with row high-light --> done
+ * 9. Support of date search and selector for status in column search --> done
  * 10. Hover Effect in tooltip on a particular cell value --> done
  * 11. Table global search across all columns --> done
  * 12. Handle table header and header group --> done
@@ -64,8 +64,8 @@ import './DataTable.css';
  * 16. Search result highlight --> done
  * 17. Handle Tree data --> done
  * 18. Multilevel search --> done
- * 19. All level sorting --> done
- * 20. Drill down return row scroll to and highlight --> done
+ * 19. row virtualization --> done in sam_test_virtualization (pending column virtualization)
+ * 20. Multi row selection --> not now
  * 21. Drag columns for reordering --> not now
  *
  * ----> REMEMBER <----
@@ -88,6 +88,7 @@ const DataTable = ({
   showColFilter = true,
   canPaginate = true,
   canRenderSubComponent = false, //***** experimental *****
+  subTableConfig = null,
 
   allColMinSize = 50,
   allColMaxSize = 400,
@@ -381,38 +382,71 @@ const DataTable = ({
     return header || column?.id || 'Unnamed';
   };
 
-  const renderSubComponent = ({ row }) => {
+  const renderSubComponent = ({ row, subTableConfig }) => {
+    const { columns, getData, showActions } = subTableConfig;
+    const data = getData(row.original);
+
+    if (!data || data.length === 0) return null;
+
     return (
       <div
         style={{
-          fontSize: '10px',
-          // border: '1px solid red',
-          padding: '10px'
+          // fontSize: '10px',
+          padding: '5px'
         }}>
         <BTable
-          //   striped
-          //   bordered
-          //   hover
-          responsive
-          size="sm">
-          <thead className="thead-primary">
+          // striped
+          bordered
+          hover
+          responsive>
+          <thead className="thead-child">
             <tr>
-              <th>Company</th>
-              <th>Contact</th>
-              <th>Country</th>
+              {columns.map((col, i) => (
+                <th key={i}>{col.header}</th>
+              ))}
+              {showActions && <th className="text-center">Actions</th>}
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td>Alfreds Futterkiste</td>
-              <td>Maria Anders</td>
-              <td>Germany</td>
-            </tr>
-            <tr>
-              <td>Centro comercial Moctezuma</td>
-              <td>Francisco Chang</td>
-              <td>Mexico</td>
-            </tr>
+            {data.map((item, rowIndex) => (
+              <tr key={rowIndex}>
+                {columns.map((col, colIndex) => (
+                  <td
+                    key={colIndex}
+                    style={
+                      typeof col?.customCss === 'function'
+                        ? col?.customCss(item)
+                        : typeof col?.customCss === 'object'
+                          ? col?.customCss
+                          : undefined
+                    }>
+                    {col?.cell
+                      ? col?.cell(item[col?.accessorKey], item)
+                      : item[col?.accessorKey]}
+                  </td>
+                ))}
+
+                {showActions && (
+                  <td className="text-center">
+                    <div className="d-flex gap-1 justify-content-center">
+                      {actionIcons?.map(
+                        (action, index) =>
+                          action?.isShow &&
+                          action.isShow({ original: item }) && (
+                            <ActionButton
+                              key={index}
+                              action={action}
+                              index={index}
+                              item={item}
+                              containerRef={containerRef}
+                            />
+                          )
+                      )}
+                    </div>
+                  </td>
+                )}
+              </tr>
+            ))}
           </tbody>
         </BTable>
       </div>
@@ -825,6 +859,15 @@ const DataTable = ({
               <tbody>
                 {table.getRowModel().rows.length > 0 ? (
                   table.getRowModel().rows.map((row) => {
+                    // Skip child rows completely as it is rendering in the sub-component
+                    if (
+                      canRenderSubComponent &&
+                      row.original?.isParent === false
+                    ) {
+                      return null;
+                    }
+                    // Skip child rows completely
+
                     const rowBgDef = row
                       .getVisibleCells()
                       .find((cell) => cell.column.columnDef.rowBg)?.column
@@ -897,13 +940,24 @@ const DataTable = ({
                         </tr>
 
                         {/*-------------- 2nd row is a custom component -------------- */}
-                        {/* {row.getIsExpanded() && canRenderSubComponent && (
-                      <tr>
-                        <td colSpan={row.getVisibleCells().length}>
-                          {renderSubComponent({ row })}
-                        </td>
-                      </tr>
-                    )} */}
+                        {row.getIsExpanded() &&
+                          canRenderSubComponent &&
+                          subTableConfig && (
+                            <tr>
+                              <td
+                                colSpan={
+                                  row.getVisibleCells().length +
+                                  (actionIcons?.length ? 1 : 0)
+                                }>
+                                {renderSubComponent({
+                                  row,
+                                  subTableConfig,
+                                  actionIcons,
+                                  containerRef
+                                })}
+                              </td>
+                            </tr>
+                          )}
                         {/*-------------- 2nd row is a custom component -------------- */}
                       </Fragment>
                     );

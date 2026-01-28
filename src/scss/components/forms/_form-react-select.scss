@@ -6,6 +6,14 @@
       box-shadow: 0 0 0 0.25rem var(--rgba-primary-2) !important;
     }
 
+    &--is-disabled {
+      background-color: #e9ecef !important;
+
+      .select__single-value--is-disabled {
+        color: #000 !important;
+      }
+    }
+
     .select__multi {
       &-value {
         border-radius: 5px;

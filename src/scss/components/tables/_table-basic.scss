@@ -257,6 +257,11 @@
     color: $white;
   }
 
+  .thead-child th {
+    background-color: var(--accent);
+    color: $white;
+  }
+
   .thead-info th {
     background-color: $info;
     color: $white;
@@ -844,7 +849,18 @@ table.dataTable.display tbody td {
 }
 
 @keyframes bipBlink {
-  0%, 33%, 66% { background-color: yellow; }
-  16%, 50%, 83% { background-color: transparent; }
-  100% { background-color: transparent; }
+  0%,
+  33%,
+  66% {
+    background-color: yellow;
+  }
+  16%,
+  50%,
+  83% {
+    background-color: transparent;
+  }
+  100% {
+    background-color: transparent;
+  }
 }
+
