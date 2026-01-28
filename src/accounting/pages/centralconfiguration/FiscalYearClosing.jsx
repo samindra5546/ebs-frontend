@@ -7,7 +7,6 @@ import CommonInputFields from '../../components/common/CommonInputFields';
 import { API } from './../../api/endpoints';
 // import CommonTable from './../../components/common/CommonTable';
 import useGET from './../../hooks/use-get.hook';
-import { normalizeDate } from '../../utils/commonFunc';
 // import { BsEye } from 'react-icons/bs';
 import { toast } from 'react-toastify';
 import accountingAxiosInstance from '../../../accounting/utils/accountingAxiosInstance';
