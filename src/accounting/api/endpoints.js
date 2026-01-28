@@ -67,6 +67,7 @@ export const API = {
   AddCurrencyRate: `${ApiPrefix}/CurrencyRateInformation/Add`,
   DropdownForCurrency: `${ApiPrefix}/CurrencyInformation/GetDropdownForCurrency`,
   GetallCurrencyRate: `${ApiPrefix}/CurrencyRateInformation/GetAll?`,
+  GetConversionRate: `${ApiPrefix}/CurrencyRateInformation/GetConversionRate`,
 
   //GL setup API
   GetBranchesByGLId: `${ApiPrefix}/Branch/GetUnmappedBranches`, // get

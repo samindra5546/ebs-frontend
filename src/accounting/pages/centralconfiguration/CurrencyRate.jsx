@@ -1,31 +1,27 @@
 import React, { Fragment, useState } from 'react';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-
 import { API } from '../../api/endpoints';
-import { CreateorUpdateCurrencyRate } from '../../components/centralconfiguration';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonTable from '../../components/common/CommonTable';
-import useExcelDownload from '../../hooks/use-download-excel';
+
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import useGET from '../../hooks/use-get.hook';
 import useIsSearching from '../../hooks/useIsSearching';
-// import CurrencyList from '../../utils/CurrencyList.json';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 import { formatDateWithTime12H } from '../../utilities/acc_dateFormatter';
 import formatDate from '../../utils/formatDate';
+import { useNavigate } from 'react-router-dom';
+import AccPageTitle from '../../components/common/AccPageTitle';
 
-const {
-  CONFIG_TITLE_TXT,
-  CURRENCY_RATE_TXT,
-  CURRENCY_RATE_LIST_TXT,
-  CURRENCY_RATE_CREATE_TXT
-} = BREADCRUMB_TEXT.config;
+const { CONFIG_TITLE_TXT, CURRENCY_RATE_TXT, CURRENCY_RATE_LIST_TXT } =
+  BREADCRUMB_TEXT.config;
 
 const CurrencyRate = () => {
   const { hasViewPermission, hasAddPermission } = useAccessPermission();
+
+  const navigate = useNavigate();
 
   const { data: currencyDropdown } = useGET(API.DropdownForCurrency);
   const { data: branchDropdown } = useGET(
@@ -61,10 +57,6 @@ const CurrencyRate = () => {
   const [size, setSize] = useState(20);
 
   const [searchLayout, setSearchLayout] = useState(false);
-  const [addBtn, setAddBtn] = useState(false);
-
-  const [editItem, setEditItem] = useState();
-  const [title, setTitle] = useState();
   const [searchValues, setSearchValues] = useState({});
 
   const headings = [
@@ -84,17 +76,7 @@ const CurrencyRate = () => {
   ];
 
   const handleAddBtn = () => {
-    setAddBtn(true);
-  };
-
-  const handleCloseBtn = () => {
-    setAddBtn(false);
-    setEditItem('');
-    setTitle('');
-  };
-
-  const handleCloseForm = () => {
-    setAddBtn(false);
+    navigate('set-up');
   };
 
   // check is searching or not
@@ -113,34 +95,22 @@ const CurrencyRate = () => {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={CURRENCY_RATE_TXT}
         motherMenu={CONFIG_TITLE_TXT}
-        pageContent={CURRENCY_RATE_TXT}
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={addBtn ? CURRENCY_RATE_CREATE_TXT : CURRENCY_RATE_LIST_TXT}
+              title={CURRENCY_RATE_LIST_TXT}
               handleAdd={handleAddBtn}
-              handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
-              addbtn={addBtn}
               disabledFilter={!hasViewPermission}
               disabledAdd={!hasAddPermission}
             />
-
-            {addBtn && hasAddPermission && (
-              <CreateorUpdateCurrencyRate
-                closebtn={handleCloseForm}
-                edititem={editItem}
-                title={title}
-                refetch={refetch}
-              />
-            )}
 
             {searchLayout && hasViewPermission && (
               <CommonFilterFields

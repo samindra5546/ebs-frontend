@@ -9,7 +9,7 @@ const AccDatePickerController = ({
   min = null,
   max = null,
   readOnly = false,
-  dateOnly = false,
+  dateOnly = true,
   disabledOkBtn = true,
   onDateSelect = () => {},
   canEdit = false,
