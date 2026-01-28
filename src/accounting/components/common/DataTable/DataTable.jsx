@@ -46,15 +46,15 @@ import './DataTable.css';
 /**
  * This table is capable of handling the following:
  *
- * 1. renderSubComponent injecting child component from outside --> done (experimental upon request)
- * 2. row virtualization --> done in sam_test_virtualization (pending column virtualization)
+ * 1. renderSubComponent injecting child component from outside --> done
+ * 2. All level sorting --> done
  * 3. Pagination --> done
  * 4. Rows per page --> done
- * 5. fixed / sticky header and footer rendering for subtotal and grand total --> done
+ * 5. Fixed / sticky header and footer rendering for subtotal and grand total --> done
  * 6. column sticky for action button support --> done
- * 7. multi row selection --> not now
- * 8. drill down return reference with row high-light --> done
- * 9. support of date search and selector for status in column search --> done
+ * 7. Drill down return row scroll to and highlight --> done
+ * 8. Drill down return reference with row high-light --> done
+ * 9. Support of date search and selector for status in column search --> done
  * 10. Hover Effect in tooltip on a particular cell value --> done
  * 11. Table global search across all columns --> done
  * 12. Handle table header and header group --> done
@@ -64,8 +64,8 @@ import './DataTable.css';
  * 16. Search result highlight --> done
  * 17. Handle Tree data --> done
  * 18. Multilevel search --> done
- * 19. All level sorting --> done
- * 20. Drill down return row scroll to and highlight --> done
+ * 19. row virtualization --> done in sam_test_virtualization (pending column virtualization)
+ * 20. Multi row selection --> not now
  * 21. Drag columns for reordering --> not now
  *
  * ----> REMEMBER <----

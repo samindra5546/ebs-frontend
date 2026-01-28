@@ -41,7 +41,7 @@ const UserBranch = () => {
   const [searchLayout, setSearchLayout] = useState(false);
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(20);
+  const [size, setSize] = useState(10);
 
   const handleExport = () => {
     const fileName = 'User Branches';
@@ -151,7 +151,7 @@ const UserBranch = () => {
       header: 'User Name',
       accessorKey: 'userName',
       filterFn: 'customFilter',
-      minSize: 200,
+      minSize: 300,
       meta: {
         fontWeight: 'bold'
       }
