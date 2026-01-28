@@ -17,41 +17,6 @@ import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { formatDateWithTime12H } from '../../utilities/acc_dateFormatter';
 import formatDate from '../../utils/formatDate';
 
-// const currencyData = Object.entries(CurrencyList).map(([code, name]) => ({
-//   name: name,
-//   code: code
-// }));
-
-const searchFields = [
-  {
-    label: 'Currency code',
-    name: 'CurrencyInformationId',
-    type: 'dropdown',
-    asyncOptionsUrl: API.DropdownForCurrency ,
-    dataLabel: 'code',
-    dataValue: 'id',
-    placeholder: 'Enter Currency code'
-  },
-  {
-    label: 'Rate For Date',
-    name: 'RateForDate',
-    type: 'date',
-    placeholder: 'Select Rate Date'
-  },
-  {
-    label: 'Rate At Buy',
-    name: 'RateAtBuy',
-    type: 'text',
-    placeholder: 'Select Buy Rate'
-  },
-  {
-    label: 'Rate At Sale',
-    name: 'RateAtSale',
-    type: 'text',
-    placeholder: 'Select Sale Rate'
-  }
-];
-
 const {
   CONFIG_TITLE_TXT,
   CURRENCY_RATE_TXT,
@@ -60,50 +25,63 @@ const {
 } = BREADCRUMB_TEXT.config;
 
 const CurrencyRate = () => {
-  const {
-    hasViewPermission,
-    hasAddPermission,
-    hasDownloadPermission,
-    hasUpdatePermission
-  } = useAccessPermission();
+  const { hasViewPermission, hasAddPermission } = useAccessPermission();
+
+  const { data: currencyDropdown } = useGET(API.DropdownForCurrency);
+  const { data: branchDropdown } = useGET(
+    `${API.BranchByCompany}?includeHeadOffice=true&IsActive=true`
+  );
+
+  const searchFields = [
+    {
+      label: 'Currency code',
+      name: 'currencyId',
+      type: 'searchableDropdown',
+      options: currencyDropdown?.data,
+      dataLabel: 'code',
+      dataValue: 'id',
+      placeholder: 'Select Currency'
+    },
+    {
+      label: 'Branch',
+      name: 'branchId',
+      type: 'searchableDropdown',
+      options: branchDropdown?.data,
+      placeholder: 'Select branch'
+    },
+    {
+      label: 'Rate For Date',
+      name: 'conversionDate',
+      type: 'date',
+      placeholder: 'Select Rate Date'
+    }
+  ];
+
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
 
   const [searchLayout, setSearchLayout] = useState(false);
   const [addBtn, setAddBtn] = useState(false);
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(20);
+
   const [editItem, setEditItem] = useState();
   const [title, setTitle] = useState();
   const [searchValues, setSearchValues] = useState({});
 
   const headings = [
-    { label: 'Currency Code', className: 'w-25', key: 'currencyCode' },
-    { label: 'Currency Name', className: 'w-25', key: 'currencyName' },
+    { label: 'Branch Name', key: 'branchName' },
+    { label: 'Currency Code', key: 'currencyCode' },
     {
-      label: 'Order',
-      className: 'w-10',
-      key: 'serialNo'
-    },
-    {
-      label: 'Date',
-      className: 'w-25',
-      key: 'rateForDate',
+      label: 'Conversion Date',
+      key: 'conversionDate',
       render: (value) => {
         if (value) {
           return formatDateWithTime12H(value);
         }
       }
     },
-    { label: 'Buy Rate', className: 'w-25', key: 'rateAtBuy' },
-    { label: 'Sale Rate', className: 'w-25', key: 'rateAtSale' }
+    { label: 'To USD', key: 'toUSD' },
+    { label: 'To BDT', key: 'toBDT' }
   ];
-
-  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-  const currencyExport = API.CurrencyRateExport;
-
-  const handleExport = () => {
-    const fileName = 'CurrencyRateData';
-    downloadExcel(currencyExport, searchValues, fileName);
-  };
 
   const handleAddBtn = () => {
     setAddBtn(true);
@@ -123,12 +101,12 @@ const CurrencyRate = () => {
   const isSearching = useIsSearching(searchValues);
 
   // Get fetch all Currency RATE
-  const { data, isLoading, isError, error, refetch } = useGET(
-    API.getallCurrencyRate +
+  const { data, isLoading, refetch } = useGET(
+    API.GetallCurrencyRate +
       `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     {
       ...searchValues,
-      RateForDate: formatDate(searchValues?.RateForDate)
+      conversionDate: formatDate(searchValues?.conversionDate)
     },
     hasViewPermission
   );
@@ -151,14 +129,11 @@ const CurrencyRate = () => {
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
               addbtn={addBtn}
-              handleExport={handleExport}
-              excelIsLoading={excelLoading}
               disabledFilter={!hasViewPermission}
               disabledAdd={!hasAddPermission}
-              enableExport={hasDownloadPermission}
             />
 
-            {addBtn && (hasAddPermission || hasUpdatePermission) && (
+            {addBtn && hasAddPermission && (
               <CreateorUpdateCurrencyRate
                 closebtn={handleCloseForm}
                 edititem={editItem}
