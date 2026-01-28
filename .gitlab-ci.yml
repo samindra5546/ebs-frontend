@@ -2,7 +2,7 @@ variables:
   TAG: "${CI_PIPELINE_IID}" 
   DEV_IMAGE_NAME: usb_accounting_frontend
   DEV_CONTAINER_NAME: usb_accounting_frontend
-  DEV_CONFIG_FILE: /opt/usb-accounting-frontend/.env
+  DEV_CONFIG_FILE: /opt/usb-airlines-accounting-frontend/.env
   DEV_PORT: 4000
 #   STAGE_IMAGE_NAME: stage-mh-auth-api-dev
 #   STAGE_CONTAINER_NAME: stage-mh-auth-api-dev
@@ -19,7 +19,7 @@ build-dev:
     - cp  $DEV_CONFIG_FILE .
     - docker build -t $DEV_IMAGE_NAME:"$TAG" .
   tags:
-    - accounting_module_123.176.58.47
+    - usb-airlines-57.48
   only:
     - deployment-dev
 
@@ -29,7 +29,7 @@ deploy-dev:
     - docker rm -f $DEV_CONTAINER_NAME || true
     - docker run -d --name $DEV_CONTAINER_NAME -p $DEV_PORT:3000  --restart always $DEV_IMAGE_NAME:"$TAG"
   tags:
-    - accounting_module_123.176.58.47
+    - usb-airlines-57.48
   only:
     - deployment-dev
 
