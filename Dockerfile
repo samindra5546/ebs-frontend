@@ -8,7 +8,7 @@ RUN yarn install --frozen-lockfile
 
 # Copy project files and build
 COPY . .
-RUN NODE_OPTIONS="--max-old-space-size=2048" yarn build
+RUN NODE_OPTIONS="--max-old-space-size=4096" yarn build
 
 # Run stage
 FROM nginx:alpine
