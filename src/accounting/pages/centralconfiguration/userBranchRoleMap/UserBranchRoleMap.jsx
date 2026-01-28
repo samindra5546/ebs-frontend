@@ -8,6 +8,8 @@ import encryptedSecurityAPI from '../../../../security/helpers/encryptedSecurity
 import useGET from '../../../hooks/use-get.hook';
 import { API } from '../../../api/endpoints';
 import CommonTooltip from '../../../components/common/CommonTooltip';
+import { useLocation } from 'react-router-dom';
+import { toPositiveIntOrNull } from '../../../utils/other-text';
 
 export const initialMapping = {
   userBranchId: null,
@@ -27,6 +29,11 @@ const UserBranchRoleMap = ({
   clearErrors,
   getValues
 }) => {
+  const { pathname } = useLocation();
+  const selectedId = toPositiveIntOrNull(
+    pathname.split('/').filter(Boolean)[1]
+  );
+
   const rowIndexKey = `userRow.${userIndex}`;
   const mapIndex = `${rowIndexKey}.userMap`;
 
@@ -149,6 +156,7 @@ const UserBranchRoleMap = ({
                     nestedData
                     onChangeHandler={handleUserSelection}
                     isClearable
+                    readOnly={!!selectedId}
                   />
                 </td>
 
@@ -239,21 +247,23 @@ const UserBranchRoleMap = ({
                     </Button>
                   </CommonTooltip>
 
-                  <CommonTooltip text="User" placement="top">
-                    <Button
-                      type="button"
-                      className="px-1 py-0"
-                      variant="outline-danger"
-                      disabled={userRows?.length < 2}
-                      onClick={() => {
-                        const idxToRemove = userRows.findIndex(
-                          (u) => u.id === userId
-                        );
-                        if (idxToRemove >= 0) removeUser(idxToRemove);
-                      }}>
-                      <MdDelete size={28} />
-                    </Button>
-                  </CommonTooltip>
+                  {!selectedId && (
+                    <CommonTooltip text="User" placement="top">
+                      <Button
+                        type="button"
+                        className="px-1 py-0"
+                        variant="outline-danger"
+                        disabled={userRows?.length < 2}
+                        onClick={() => {
+                          const idxToRemove = userRows.findIndex(
+                            (u) => u.id === userId
+                          );
+                          if (idxToRemove >= 0) removeUser(idxToRemove);
+                        }}>
+                        <MdDelete size={28} />
+                      </Button>
+                    </CommonTooltip>
+                  )}
                 </div>
               </td>
             )}

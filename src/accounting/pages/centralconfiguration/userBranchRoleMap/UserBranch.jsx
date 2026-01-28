@@ -41,7 +41,7 @@ const UserBranch = () => {
   const [searchLayout, setSearchLayout] = useState(false);
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(20);
+  const [size, setSize] = useState(10);
 
   const handleExport = () => {
     const fileName = 'User Branches';
@@ -151,7 +151,7 @@ const UserBranch = () => {
       header: 'User Name',
       accessorKey: 'userName',
       filterFn: 'customFilter',
-      minSize: 200,
+      minSize: 300,
       meta: {
         fontWeight: 'bold'
       }
@@ -160,43 +160,10 @@ const UserBranch = () => {
       header: 'User Email',
       accessorKey: 'userEmail',
       filterFn: 'customFilter',
-      minSize: 300,
-      meta: {
-        fontWeight: 'bold'
-      }
-    },
-    {
-      header: 'Branch Name',
-      accessorKey: 'branchName',
-      filterFn: 'customFilter',
-      rowBg: (row) => (!row.isParent ? '#f3f3f3' : ''),
-
-      minSize: 200
-    },
-    {
-      header: 'Is Default',
-      accessorKey: 'isDefault',
-      filterFn: 'customFilter',
-      rowBg: (row) => (!row.isParent ? '#f3f3f3' : ''),
-      cell: ({ getValue, row }) => {
-        const value = getValue();
-        return value
-          ? !row.original.isParent && <span>🟢 YES</span>
-          : !row.original.isParent && <span>🔴 NO</span>;
-      },
-      meta: {
-        align: 'center'
-      }
-    },
-    {
-      header: 'Role',
-      accessorKey: 'role',
-      filterFn: 'customFilter',
-      rowBg: (row) => (!row.isParent ? '#f3f3f3' : ''),
-      meta: {
-        align: 'center',
-        fontStyle: 'italic'
-      }
+      minSize: 300
+      // meta: {
+      //   fontWeight: 'bold'
+      // }
     }
   ];
 
@@ -292,6 +259,35 @@ const UserBranch = () => {
                   }
                   highlightKey="userId"
                   highlightValue={state?.tableHighLightId}
+                  canRenderSubComponent
+                  subTableConfig={{
+                    columns: [
+                      { header: 'Branch Name', accessorKey: 'branchName' },
+                      {
+                        header: 'Role',
+                        accessorKey: 'role',
+                        customCss: (row) => ({
+                          // ----- function that can be used later -----
+                          textAlign: 'center',
+                          fontStyle:
+                            row?.role !== 'Super Admin' ? 'italic' : 'normal',
+                          fontWeight: row?.role === 'Super Admin' ? 'bold' : ''
+                        })
+                      },
+                      {
+                        header: 'Is Default',
+                        accessorKey: 'isDefault',
+                        customCss: {
+                          // ----- generally used like -----
+                          textAlign: 'center'
+                        },
+                        cell: (v) =>
+                          v ? <span>🟢 YES</span> : <span>🔴 NO</span>
+                      }
+                    ],
+                    getData: (row) => row.userBranches || [],
+                    showActions: true
+                  }}
                 />
               ) : (
                 <UnauthorizedError />
