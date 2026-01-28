@@ -13,7 +13,7 @@ import { removeFirebaseServiceWorker } from '../utilities/firebaseFcm';
 import Swal from 'sweetalert2';
 
 const PROMPT_WARNING = 30; // (in sec)
-const INACTIVITY_PERIOD = 2; // (in min) // 30 minutes by default
+const INACTIVITY_PERIOD = 30; // (in min) // 30 minutes by default
 
 const InactivityWrapper = ({ children }) => {
   const queryClient = useQueryClient();
