@@ -25,10 +25,11 @@ export const formatDateWithLocalTime12H = () => {
   return moment().format('DD MMM YYYY hh:mm A');
 };
 
-export function formatDateTimeWithISO(dateString, subtractDays = 0) {
+export function formatDateTimeWithUTC(dateString, subtractDays = 0) {
   if (!dateString) return null;
 
-  return moment(dateString)
+  return moment()
+    .utc()
     .subtract(subtractDays, 'days')
     .format('YYYY-MM-DDTHH:mm:ss.SSS');
 }

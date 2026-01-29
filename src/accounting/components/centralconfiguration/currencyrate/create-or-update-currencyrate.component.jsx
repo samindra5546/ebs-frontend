@@ -16,7 +16,7 @@ import { Button, Table } from 'react-bootstrap';
 import TableNoDataFound from '../../common/TableNoDataFound';
 import TableLoaderSkeleton from '../../../../shared/components/table/TableLoaderSkeleton';
 import {
-  formatDateTimeWithISO,
+  formatDateTimeWithUTC,
   formatDateWithTime12H
 } from '../../../utilities/acc_dateFormatter';
 import { allowOnlyNumber } from '../../../utils/commonFunc';
@@ -49,8 +49,11 @@ const CreateOrUpdateCurrencyRate = () => {
   const previousDate = useWatch({ control, name: 'sameAsPrevious' });
 
   const conversionDate = useMemo(() => {
-    return formatDateTimeWithISO(selectedDate || new Date());
-  }, [selectedDate]);
+    return formatDateTimeWithUTC(
+      selectedDate || new Date(),
+      previousDate ? 1 : 0
+    );
+  }, [selectedDate, previousDate]);
 
   const { data, isLoading: IsLoading } = useGET(
     `${API.GetConversionRate}?ConversionDate=${conversionDate}`
@@ -92,7 +95,7 @@ const CreateOrUpdateCurrencyRate = () => {
     const formData =
       data?.rates?.length > 0
         ? data?.rates?.map(({ currencyId, branchId, toUSD, toBDT }) => ({
-            conversionDate: formatDateTimeWithISO(data?.conversionDate),
+            conversionDate: formatDateTimeWithUTC(data?.conversionDate),
             currencyId,
             branchId,
             toUSD: parseFloat(toUSD),
