@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { Fragment, useEffect } from 'react';
+import React, { Fragment, useEffect, useMemo } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
@@ -15,7 +15,10 @@ import formatDate from '../../../utils/formatDate';
 import { Button, Table } from 'react-bootstrap';
 import TableNoDataFound from '../../common/TableNoDataFound';
 import TableLoaderSkeleton from '../../../../shared/components/table/TableLoaderSkeleton';
-import { formatDateWithTime12H } from '../../../utilities/acc_dateFormatter';
+import {
+  formatDateTimeWithISO,
+  formatDateWithTime12H
+} from '../../../utilities/acc_dateFormatter';
 import { allowOnlyNumber } from '../../../utils/commonFunc';
 import { useNavigate } from 'react-router-dom';
 
@@ -43,20 +46,27 @@ const CreateOrUpdateCurrencyRate = () => {
   });
 
   const selectedDate = useWatch({ control, name: 'conversionDate' });
+  const previousDate = useWatch({ control, name: 'sameAsPrevious' });
+
+  const conversionDate = useMemo(() => {
+    return formatDateTimeWithISO(selectedDate || new Date());
+  }, [selectedDate]);
 
   const { data, isLoading: IsLoading } = useGET(
-    `${API.GetConversionRate}?ConversionDate=${selectedDate || formatDate(new Date())}`
+    `${API.GetConversionRate}?ConversionDate=${conversionDate}`
   );
 
   useEffect(() => {
     if (data?.data?.length) {
       replace(
         data.data.map((curr) => ({
-          branchId: curr.branchId,
-          currencyId: curr.currencyId,
-          conversionDate: curr.conversionDate,
-          toUSD: curr.toUSD ?? '',
-          toBDT: curr.toBDT ?? ''
+          branchName: curr?.branchName,
+          currencyCode: curr?.currencyCode,
+          branchId: curr?.branchId,
+          currencyId: curr?.currencyId,
+          conversionDate: curr?.conversionDate,
+          toUSD: curr?.toUSD ?? '',
+          toBDT: curr?.toBDT ?? ''
         }))
       );
     }
@@ -79,18 +89,17 @@ const CreateOrUpdateCurrencyRate = () => {
   );
 
   const onSubmit = (data) => {
-    console.log(data);
-
-    // expected output
-    //     [
-    //   {
-    //     "conversionDate": "2026-01-28T10:54:13.078Z",
-    //     "currencyId": 1,
-    //     "branchId": 1,
-    //     "toUSD": 1,
-    //     "toBDT": 1
-    //   }
-    // ]
+    const formData =
+      data?.rates?.length > 0
+        ? data?.rates?.map(({ currencyId, branchId, toUSD, toBDT }) => ({
+            conversionDate: formatDateTimeWithISO(data?.conversionDate),
+            currencyId,
+            branchId,
+            toUSD: parseFloat(toUSD),
+            toBDT: parseFloat(toBDT)
+          }))
+        : [];
+    console.log(formData);
   };
 
   const handleDecimalInputs = (e) => {
@@ -174,14 +183,12 @@ const CreateOrUpdateCurrencyRate = () => {
                           {fields?.map((curr, index) => (
                             <tr key={curr?.id}>
                               <td>{index + 1}</td>
-                              <td>{data?.data?.[index]?.branchName || ''}</td>
+                              <td>{curr?.branchName || ''}</td>
                               <td className="text-center">
-                                {data?.data?.[index]?.currencyCode || ''}
+                                {curr?.currencyCode || ''}
                               </td>
                               <td className="text-center">
-                                {formatDateWithTime12H(
-                                  data?.data?.[index]?.conversionDate
-                                ) || ''}
+                                {formatDateWithTime12H(curr?.conversionDate)}
                               </td>
                               <td>
                                 <CommonInputFields

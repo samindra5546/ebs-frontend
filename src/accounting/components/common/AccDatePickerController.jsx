@@ -1,6 +1,10 @@
 import React, { Fragment } from 'react';
 import { Controller } from 'react-hook-form';
 import { DatePicker } from 'rsuite';
+import {
+  formatDateWithLocalTime12H,
+  formatDateWithMonth
+} from '../../utilities/acc_dateFormatter';
 
 const AccDatePickerController = ({
   name = '',
@@ -33,10 +37,16 @@ const AccDatePickerController = ({
               disabled={readOnly}
               readOnly={readOnly}
               id={`input-${name}`}
-              placeholder={dateOnly ? 'dd MMM yyyy' : 'dd MMM yyyy - HH:mm'}
+              placeholder={
+                dateOnly
+                  ? `${formatDateWithMonth(new Date())}`
+                  : `${formatDateWithLocalTime12H(new Date())}`
+              }
               classPrefix="custom-date-picker"
               // className="date-picker-small-font"
-              format={dateOnly ? 'dd MMM yyyy' : 'dd MMM yyyy - HH:mm'}
+              type="datetime-local"
+              showMeridian={true}
+              format={dateOnly ? 'dd MMM yyyy' : 'dd MMM yyyy - HH:mm aa'}
               shouldDisableDate={(date) =>
                 handleDateDisable(min, max, date, weekEnds, holidays)
               }

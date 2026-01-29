@@ -21,3 +21,15 @@ export const getCurrentDate = () => {
   return moment().format('YYYY-MM-DD');
 };
 
+export const formatDateWithLocalTime12H = () => {
+  return moment().format('DD MMM YYYY hh:mm A');
+};
+
+export function formatDateTimeWithISO(dateString, subtractDays = 0) {
+  if (!dateString) return null;
+
+  return moment(dateString)
+    .subtract(subtractDays, 'days')
+    .format('YYYY-MM-DDTHH:mm:ss.SSS');
+}
+
