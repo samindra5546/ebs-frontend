@@ -25,7 +25,7 @@ const UserBranch = () => {
   const {
     hasViewPermission,
     hasAddPermission,
-    // hasDownloadPermission,
+    hasDownloadPermission,
     hasUpdatePermission,
     hasDeletePermission
   } = useAccessPermission();
@@ -225,7 +225,7 @@ const UserBranch = () => {
               searchlayout={searchLayout}
               disabledFilter={!hasViewPermission}
               disabledAdd={!hasAddPermission}
-              enableExport={true}
+              enableExport={!!hasDownloadPermission}
               handleExport={handleExport}
             />
 
