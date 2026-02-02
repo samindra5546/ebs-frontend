@@ -35,7 +35,6 @@ import {
   general_entry_path,
   general_list_path
 } from '../accounting/utilities/pathName';
-import { element } from 'prop-types';
 
 /**
 
@@ -59,6 +58,11 @@ const BranchSetup = lazy(
 const CurrencySetup = lazy(
   () => import('./pages/centralconfiguration/CurrencySetup')
 );
+const CreateOrUpdateCurrencyRate = lazy(
+  () =>
+    import('./components/centralconfiguration/currencyrate/create-or-update-currencyrate.component')
+);
+
 const ProfitCenter = lazy(
   () => import('./pages/centralconfiguration/centerSetup/profitCenter')
 );
@@ -391,6 +395,10 @@ const AccountingRoutes = [
   {
     path: 'currency-rate',
     element: <CurrencyRate />
+  },
+  {
+    path: 'currency-rate/set-up',
+    element: <CreateOrUpdateCurrencyRate />
   },
   {
     path: 'sbu',

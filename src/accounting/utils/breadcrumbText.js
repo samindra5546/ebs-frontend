@@ -22,7 +22,7 @@ export const BREADCRUMB_TEXT = {
 
     CURRENCY_RATE_TXT: 'Currency Rate',
     CURRENCY_RATE_LIST_TXT: 'Currency Rate List',
-    CURRENCY_RATE_CREATE_TXT: 'Currency Rate / Create',
+    CURRENCY_RATE_CREATE_TXT: 'Currency Rate / Setup',
 
     FISCAL_TXT: 'Fiscal Year',
     FISCAL_LIST_TXT: 'Fiscal Year List',
