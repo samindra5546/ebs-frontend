@@ -7,6 +7,7 @@ import {
   setAccessToken,
   setRefreshToken
 } from './localStorage';
+import { branchStore } from '../accounting/context/branchStore';
 
 //#region Refreshing process and unauthorized request queue
 let isRefreshingToken = false;
@@ -30,6 +31,10 @@ const tokenInterceptorInjection = (axiosInstance) => {
     const accessToken = getAccessToken();
     if (!config.headers.Authorization && accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`;
+      if (branchStore.branchId) {
+       //  config.headers = config.headers || {};
+        config.headers['x-branch-id'] = branchStore.branchId;
+      }
       if (window?.location?.pathname) {
         const pathnameParts = window.location.pathname
           ?.split('/')
