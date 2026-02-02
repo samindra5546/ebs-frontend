@@ -1,222 +1,250 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React from 'react';
-import { useForm } from 'react-hook-form';
+import React, { Fragment, useEffect, useMemo } from 'react';
+import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import usePost from '../../../hooks/use-post.hook';
-import CurrencyList from '../../../utils/CurrencyList.json';
-import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
-import { FORM_TEXTS } from '../../../utils/formText';
-import {
-  fnBlockInvalidChar,
-  fnFixTwoDecimal
-} from '../../../utils/inputNumberValidator';
+
 import CommonInputFields from '../../common/CommonInputFields';
 import CurrencyRateValidationSchema from '../validation/currencyrate-validation-schema';
+import AccPageTitle from '../../common/AccPageTitle';
+import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
+import formatDate from '../../../utils/formatDate';
+import { Button, Table } from 'react-bootstrap';
+import TableNoDataFound from '../../common/TableNoDataFound';
+import TableLoaderSkeleton from '../../../../shared/components/table/TableLoaderSkeleton';
+import {
+  formatDateTimeWithUTC,
+  formatDateWithTime12H
+} from '../../../utilities/acc_dateFormatter';
+import { allowOnlyNumber } from '../../../utils/commonFunc';
+import { useNavigate } from 'react-router-dom';
 
-export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
-  const { data, isLoading: IsLoading } = useGET(API.DropdownForCurrency);
+const { CONFIG_TITLE_TXT, CURRENCY_RATE_CREATE_TXT } = BREADCRUMB_TEXT.config;
 
-  const currencyData = Object.entries(CurrencyList).map(([code, name]) => ({
-    name: name,
-    code: code
-  }));
+const CreateOrUpdateCurrencyRate = () => {
+  const navigate = useNavigate();
 
   const {
-    register,
     handleSubmit,
     reset,
     setValue,
     control,
-    formState: { errors, isDirty }
+    formState: { errors }
   } = useForm({
-    resolver: yupResolver(CurrencyRateValidationSchema),
     defaultValues: {
-      currencyInformationId: data?.data[0]?.id || '',
-      currencyCode: data?.data[0]?.code || '',
-      currencyName: data?.data[0]?.name || '',
-      rateAtBuy: '',
-      rateAtSale: ''
-    },
-    values: {
-      currencyInformationId: data?.data[0]?.id || '',
-      currencyCode: data?.data[0]?.code || '',
-      currencyName: data?.data[0]?.name || '',
-      rateAtBuy: '',
-      rateAtSale: ''
+      rates: []
     }
+    // resolver: yupResolver(CurrencyRateValidationSchema)
   });
 
-  const { SUBMIT, UPDATE, CLEAR } = FORM_TEXTS;
+  const { fields, replace } = useFieldArray({
+    control,
+    name: 'rates'
+  });
+
+  const selectedDate = useWatch({ control, name: 'conversionDate' });
+  const previousDate = useWatch({ control, name: 'sameAsPrevious' });
+
+  const conversionDate = useMemo(() => {
+    return formatDateTimeWithUTC(
+      selectedDate || new Date(),
+      previousDate ? 1 : 0
+    );
+  }, [selectedDate, previousDate]);
+
+  const { data, isLoading: IsLoading } = useGET(
+    `${API.GetConversionRate}?ConversionDate=${conversionDate}`
+  );
+
+  useEffect(() => {
+    if (data?.data?.length) {
+      replace(
+        data.data.map((curr) => ({
+          branchName: curr?.branchName,
+          currencyCode: curr?.currencyCode,
+          branchId: curr?.branchId,
+          currencyId: curr?.currencyId,
+          conversionDate: curr?.conversionDate,
+          toUSD: curr?.toUSD ?? '',
+          toBDT: curr?.toBDT ?? ''
+        }))
+      );
+    }
+  }, [data, replace]);
 
   const handleReset = () => reset();
-
-  const getSelectedValue = (obj) => {
-    setValue('currencyInformationId', obj?.id, { shouldDirty: true });
-    setValue('currencyCode', obj?.code, { shouldDirty: true });
-    setValue('currencyName', obj?.name, { shouldDirty: true });
-  };
 
   //success response
   const onSuccess = (message) => {
     notifySuccess(message);
-    reset();
-    refetch();
-    closebtn();
+    handleReset();
+    navigate(-1);
   };
 
   //post CurrencyRate
   const AddCurrencyRate = API.AddCurrencyRate;
-  const { mutate, isLoading } = usePost(AddCurrencyRate, onSuccess);
-
-  const currencyDefaultCode = data?.data[0]?.code;
+  const { mutate, isLoading: mutationInProgress } = usePost(
+    AddCurrencyRate,
+    onSuccess
+  );
 
   const onSubmit = (data) => {
-    delete data?.currencyName;
-    data.rateAtBuy = parseFloat(data.rateAtBuy);
-    data.rateAtSale = parseFloat(data.rateAtSale);
+    const formData =
+      data?.rates?.length > 0
+        ? data?.rates?.map(({ currencyId, branchId, toUSD, toBDT }) => ({
+            conversionDate: formatDateTimeWithUTC(data?.conversionDate),
+            currencyId,
+            branchId,
+            toUSD: parseFloat(toUSD),
+            toBDT: parseFloat(toBDT)
+          }))
+        : [];
+    console.log(formData);
+  };
 
-    data?.currencyCode ?? currencyDefaultCode;
-    mutate(data);
+  const handleDecimalInputs = (e) => {
+    let input = e.target.value;
+    input = input
+      .replace(/[^\d.]/g, '')
+      .replace(/^(\d*\.)(.*)$/, (_, g1, g2) => `${g1}${g2.replace(/\./g, '')}`);
+    const parts = input.split('.');
+    if (parts[0].length > 13) {
+      parts[0] = parts[0].slice(0, 13);
+    }
+    if (parts[1] && parts[1].length > 3) {
+      parts[1] = parts[1].slice(0, 3);
+    }
+    e.target.value = parts.join('.');
   };
 
   return (
-    <div className="row">
-      <div className="card-body">
-        <div className="form-validation">
-          <form
-            className="form-valide"
-            action="#"
-            method="post"
-            onSubmit={handleSubmit(onSubmit)}>
-            <div className="row px-5 d-flex align-items-center justify-content-center">
-              <div className="col-xl-6">
-                <div className="form-group mb-3 row ">
-                  <label
-                    className="col-lg-4 col-form-label"
-                    htmlFor="val-currencyInformationId">
-                    Currency Code
-                    <span className="text-danger">&nbsp;*</span>
-                  </label>
-                  <div className="col-lg-6">
-                    <CommonInputFields
-                      name={'currencyInformationId'}
-                      placeholder="Select Currency Code"
-                      required={true}
-                      dataLabel="code"
-                      dataValue="id"
-                      options={data?.data}
-                      type={'dropdown'}
-                      control={control}
-                      errors={errors}
-                      getSelectedValue={getSelectedValue}
-                    />
-                  </div>
-                </div>
-                <div className="form-group mb-3 row">
-                  <label
-                    className="col-lg-4 col-form-label"
-                    htmlFor="val-currencyInformationId">
-                    Currency Name
-                  </label>
-                  <div className="col-lg-6">
-                    <CommonInputFields
-                      name={'currencyName'}
-                      placeholder="Select Currency Code"
-                      type={'text'}
-                      control={control}
-                      errors={errors}
-                      readOnly
-                    />
-                  </div>
-                </div>
+    <Fragment>
+      <AccPageTitle
+        activeMenu={CURRENCY_RATE_CREATE_TXT}
+        motherMenu={CONFIG_TITLE_TXT}
+        isBack
+      />
 
-                <div className="form-group mb-3 row">
-                  <label
-                    className="col-lg-4 col-form-label"
-                    htmlFor="val-rateAtBuy">
-                    Buy Rate
-                    <span className="text-danger">&nbsp;*</span>
-                  </label>
-                  <div className="col-lg-6">
-                    <input
-                      type="number"
-                      inputMode="decimal"
-                      className="form-control"
-                      id="val-rateAtBuy"
-                      name="val-rateAtBuy"
-                      placeholder="Enter Buy Rate"
-                      {...register('rateAtBuy', {
-                        onChange: (e) => {
-                          fnFixTwoDecimal(e);
-                        }
-                      })}
-                      step="0.01"
-                      onKeyDown={fnBlockInvalidChar}
+      <div className="row">
+        <div className="col-lg-12">
+          <form method="post" onSubmit={handleSubmit(onSubmit)}>
+            <div className="card">
+              <div className="card-body">
+                <h4 className="card-title">Conversion Setting</h4>
+                <div className="row">
+                  <div className="col-md-12 col-lg-6">
+                    <CommonInputFields
+                      label="Conversion Date"
+                      type="datePicker"
+                      name={`conversionDate`}
+                      control={control}
+                      noBottomMargin
+                      required
+                      dateOnly={false}
+                      disabledOkBtn={false}
                     />
-                    {errors.rateAtBuy && (
-                      <p className="text-danger m-0">
-                        {errors.rateAtBuy.message}
-                      </p>
-                    )}
                   </div>
-                </div>
-
-                <div className="form-group mb-3 row">
-                  <label
-                    className="col-lg-4 col-form-label"
-                    htmlFor="val-rateAtSale">
-                    Sale Rate
-                    <span className="text-danger">&nbsp;*</span>
-                  </label>
-                  <div className="col-lg-6">
-                    <input
-                      type="number"
-                      inputMode="decimal"
-                      className="form-control"
-                      id="val-rateAtSale"
-                      name="val-rateAtSale"
-                      placeholder="Enter Sale rate"
-                      {...register('rateAtSale', {
-                        onChange: (e) => {
-                          fnFixTwoDecimal(e);
-                        }
-                      })}
-                      step="0.01"
-                      onKeyDown={fnBlockInvalidChar}
+                  <div className="col-md-12 col-lg-3">
+                    <CommonInputFields
+                      text="Same As previous Date"
+                      type="checkbox"
+                      name={`sameAsPrevious`}
+                      control={control}
+                      noBottomMargin
                     />
-                    {errors.rateAtSale && (
-                      <p className="text-danger m-0">
-                        {errors.rateAtSale?.message}
-                      </p>
-                    )}
                   </div>
                 </div>
               </div>
+            </div>
 
-              <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-                <button
-                  type="reset"
-                  className="btn btn-danger mt-2"
-                  onClick={handleReset}
-                  disabled={!isDirty}>
-                  {CLEAR}
-                </button>
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">Branch Currency Rates</h4>
+              </div>
+              <div className="card-body">
+                <Table className="table table-bordered">
+                  <thead className="thead-primary">
+                    <tr>
+                      <th className="text-center">SL</th>
+                      <th className="text-center">Branch Name</th>
+                      <th className="text-center">Currency Code</th>
+                      <th className="text-center">Conversion Date</th>
+                      <th className="text-center">To USD</th>
+                      <th className="text-center">To BDT</th>
+                    </tr>
+                  </thead>
 
-                <button
-                  type="submit"
-                  className="btn btn-primary mt-2"
-                  disabled={!isDirty}>
-                  {title === CRUD_ACTION_TYPE.UPDATE ? UPDATE : SUBMIT}
-                </button>
+                  {IsLoading ? (
+                    <TableLoaderSkeleton rowCount={10} />
+                  ) : (
+                    <tbody>
+                      {fields?.length > 0 ? (
+                        <>
+                          {fields?.map((curr, index) => (
+                            <tr key={curr?.id}>
+                              <td>{index + 1}</td>
+                              <td>{curr?.branchName || ''}</td>
+                              <td className="text-center">
+                                {curr?.currencyCode || ''}
+                              </td>
+                              <td className="text-center">
+                                {formatDateWithTime12H(curr?.conversionDate)}
+                              </td>
+                              <td>
+                                <CommonInputFields
+                                  type="text"
+                                  name={`rates.${index}.toUSD`}
+                                  control={control}
+                                  noBottomMargin
+                                  placeholder="0.000"
+                                  onKeyPress={allowOnlyNumber}
+                                  onChangeCustom={handleDecimalInputs}
+                                />
+                              </td>
+                              <td>
+                                <CommonInputFields
+                                  type="text"
+                                  name={`rates.${index}.toBDT`}
+                                  control={control}
+                                  noBottomMargin
+                                  placeholder="0.000"
+                                  onKeyPress={allowOnlyNumber}
+                                  onChangeCustom={handleDecimalInputs}
+                                />
+                              </td>
+                            </tr>
+                          ))}
+                        </>
+                      ) : (
+                        <TableNoDataFound
+                          colSpan={6}
+                          title="No data added yet"
+                          messageType="primary"
+                        />
+                      )}
+                    </tbody>
+                  )}
+                </Table>
+
+                <div className="d-flex justify-content-center gap-3">
+                  <Button type="button" variant="danger" onClick={handleReset}>
+                    Clear
+                  </Button>
+                  <Button type="submit" variant="primary">
+                    Save
+                  </Button>
+                </div>
               </div>
             </div>
           </form>
         </div>
       </div>
-    </div>
+    </Fragment>
   );
 };
+
+export default CreateOrUpdateCurrencyRate;
 
