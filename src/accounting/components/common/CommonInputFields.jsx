@@ -675,14 +675,7 @@ export const CustomDate = ({ name, control, placeholder, ...props }) => {
 };
 
 export const CustomDatePicker = ({ name, control, ...props }) => {
-  return (
-    <AccDatePickerController
-      control={control}
-      name={name}
-      dateOnly
-      {...props}
-    />
-  );
+  return <AccDatePickerController control={control} name={name} {...props} />;
 };
 
 export const CustomDropdown = ({

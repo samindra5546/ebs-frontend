@@ -64,9 +64,10 @@ export const API = {
   getDeleteCurrency: `${ApiPrefix}/CurrencyInformation/Delete`, //delete
 
   //Currency Rate Api
-  AddCurrencyRate: `${ApiPrefix}/CurrencyRateRateInformation/Add`,
-  DropdownForCurrency: `${ApiPrefix}/CurrencyInformation/GetDropdownForCurrency`, // get  dropdown
-  getallCurrencyRate: `${ApiPrefix}/CurrencyRateRateInformation/GetAll?`, //get all
+  AddCurrencyRate: `${ApiPrefix}/CurrencyRateInformation/Add`,
+  DropdownForCurrency: `${ApiPrefix}/CurrencyInformation/GetDropdownForCurrency`,
+  GetallCurrencyRate: `${ApiPrefix}/CurrencyRateInformation/GetAll?`,
+  GetConversionRate: `${ApiPrefix}/CurrencyRateInformation/GetConversionRate`,
 
   //GL setup API
   GetBranchesByGLId: `${ApiPrefix}/Branch/GetUnmappedBranches`, // get
@@ -149,7 +150,7 @@ export const API = {
 
   BranchExport: `${ApiPrefix}/Branch/ExportExcel`,
   CurrencyExport: `${ApiPrefix}/CurrencyInformation/ExportExcel`,
-  CurrencyRateExport: `${ApiPrefix}/CurrencyRateRateInformation/ExportExcel`,
+  
   FinancialExport: `${ApiPrefix}/FinancialYear/ExportExcel`,
   TransactionReport: `${ApiPrefix}/Transaction/ModuleWiseTransactionWithDetailsExportExcel`,
   AllTransactionExport: `${ApiPrefix}/Transaction/ModuleWiseTransactionExportExcel`,

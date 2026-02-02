@@ -22,7 +22,7 @@ export const BREADCRUMB_TEXT = {
 
     CURRENCY_RATE_TXT: 'Currency Rate',
     CURRENCY_RATE_LIST_TXT: 'Currency Rate List',
-    CURRENCY_RATE_CREATE_TXT: 'Currency Rate / Create',
+    CURRENCY_RATE_CREATE_TXT: 'Currency Rate / Setup',
 
     FISCAL_TXT: 'Fiscal Year',
     FISCAL_LIST_TXT: 'Fiscal Year List',
@@ -94,8 +94,7 @@ export const BREADCRUMB_TEXT = {
     BUDGET_HEAD_GL_MAPPING_LIST: 'Budget Head GL Mapping List',
     BUDGET_HEAD_GL_MAPPING_CREATE: 'Budget Head GL Mapping Create',
     BUDGET_HEAD_GL_MAPPING_TXT: 'Budget Head GL Mapping'
-
-},
+  },
 
   // ota integration
   otaIntegration: {
@@ -173,9 +172,8 @@ export const BREADCRUMB_TEXT = {
     BAL_SHEET_TXT: 'Balance Sheet',
     SUPPLIER_BAL_TXT: 'Supplier Activity Report',
     CUSTOMER_BAL_TXT: 'Customer Activity Report',
-    BUDGET_REPORT_TXT: 'Budget Report',
+    BUDGET_REPORT_TXT: 'Budget Report'
   },
-
 
   //GL Module
   glModule: {

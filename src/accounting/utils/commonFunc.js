@@ -9,12 +9,11 @@ export const allowOnlyNumber = (e) => {
   }
 };
 
-
-export function normalizeDate(dateStr)  {
+export function normalizeDate(dateStr) {
   if (!dateStr) return null;
   const d = new Date(dateStr);
   return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-};
+}
 
 export const allowOnlyIntegerNumberWithPasting = (e) => {
   const isKeyboardEvent = e.type === 'keydown';
