@@ -54,6 +54,7 @@ import {
 } from './Helpers365/initialConfiguration';
 
 import styles from './Journals.module.css';
+import { branchStore } from '../../context/branchStore';
 
 const Journals = ({
   invoiceDataRefetch = () => {},
@@ -280,6 +281,23 @@ const Journals = ({
     null,
     isBankPath && !!watch('bankId')
   );
+
+  const { data: {data: conversionRate }={}} = useGET(
+    `${API.GetConversionRate}?ConversionDate=${formatDate(watch('transDate'))}&BranchId=${branchStore.branchId}`,
+    null,
+    !!watch("transDate") && !!branchStore.branchId,
+    true
+  );
+
+  useEffect(() => {
+    if (!conversionRate?.length) return;
+
+    const { currencyCode, toUSD, toBDT } = conversionRate[0];
+
+    setValue("currencyCode", currencyCode, { shouldDirty: true });
+    setValue("toUSD", toUSD, { shouldDirty: true });
+    setValue("toBDT", toBDT, { shouldDirty: true });
+  }, [conversionRate, setValue]);
 
   //template
   const { data: templateDropOptions, refetch: refetchTemplateDD } = useGET(
@@ -829,6 +847,30 @@ const Journals = ({
           type: 'text',
           placeholder: 'Enter Payment Mode',
           // required: true,
+          disabled: false,
+          floatingLabel: true
+        },
+        {
+          label: 'Base Currency',
+          name: 'currencyCode',
+          type: 'text',
+          placeholder: 'Auto Fill',
+          disabled: true,
+          floatingLabel: true
+        },
+        {
+          label: `1 ${getValues("currencyCode")} = USD`,
+          name: 'toUSD',
+          type: 'text',
+          placeholder: 'Auto Fill',
+          disabled: false,
+          floatingLabel: true
+        },
+        {
+          label: `1 ${getValues("currencyCode")} = BDT`,
+          name: 'toBDT',
+          type: 'text',
+          placeholder: 'Auto Fill',
           disabled: false,
           floatingLabel: true
         },

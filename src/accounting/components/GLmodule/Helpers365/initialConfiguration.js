@@ -30,6 +30,7 @@ export const newVoucher = [
     transDate: '',
     voucherCategoryId: null,
     currencyInformationId: 1,
+    baseCurrency: null,
     requisitionNo: null,
     // periodId: null,
     bookingCode: null,
@@ -215,6 +216,9 @@ export const initialValues = {
   requisitionId: null,
   templateId: null,
   voucherCategoryId: null,
+  currencyCode: null,
+  toBDT: null,
+  toUSD: null,
 
   transDate: formatDate(new Date())
 };
