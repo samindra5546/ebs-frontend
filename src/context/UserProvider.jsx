@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import React, { createContext, useCallback, useContext, useMemo } from 'react';
 import accountingAxiosInstance from '../accounting/utils/accountingAxiosInstance';
 import { getActiveBranch, setActiveBranch } from '../utilities/localStorage';
@@ -6,8 +6,6 @@ import { getActiveBranch, setActiveBranch } from '../utilities/localStorage';
 const UserContext = createContext();
 
 const UserProvider = ({ children }) => {
-  const queryClient = useQueryClient();
-
   const {
     data: { data: userData = {} } = {},
     isLoading: userLoading = true,
@@ -19,6 +17,7 @@ const UserProvider = ({ children }) => {
   });
 
   const userBranchEndPoint = `/api/UserBranch/DropdownForUserBranch`;
+  const branch = getActiveBranch();
 
   const { data: branchResponse } = useQuery([userBranchEndPoint], {
     enabled: Boolean(userData?.id),
@@ -29,12 +28,9 @@ const UserProvider = ({ children }) => {
     onSuccess: ({ data }) => {
       const branches = data?.data ?? [];
       const activeBranch = branches?.find((b) => b?.isDefault) ?? branches[0];
-
-      if (activeBranch) setActiveBranch(activeBranch);
+      if (activeBranch && !branch?.branchId) setActiveBranch(activeBranch);
     }
   });
-
-  const branch = getActiveBranch();
 
   const {
     data: { data: authorizedMenus = [] } = {},

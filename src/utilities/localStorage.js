@@ -6,7 +6,7 @@ const MODULE_STORAGE_KEY = '___MS98qmd__dsrhg3q44h';
 const SUBMODULE_STORAGE_KEY = '___MS98qsmd__dsfb5w4g5';
 const ACTIVE_MENU_STORAGE_KEY = '___MS98qam__dtr3qgq43';
 const LAST_FCM_TOKEN_SYNC_DATE = '___FM57hty__sy49fuj30';
-const B_KEY = '___TX21nrt__re43wqhbt__iifd';
+export const B_KEY = '___TX21nrt__re43wqhbt__iifd';
 
 //#region Access Token storage
 export const getAccessToken = () => {

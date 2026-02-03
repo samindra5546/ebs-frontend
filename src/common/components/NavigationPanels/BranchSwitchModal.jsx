@@ -58,7 +58,7 @@ const BranchSwitchModal = ({ show, onSelect, setShow }) => {
                 </div>
               </div>
 
-              {b.branchId === currentBranchId && (
+              {b.isDefault && (
                 <i className="material-icons fs-1 text-primary">
                   assured_workload
                 </i>

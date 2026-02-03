@@ -58,7 +58,9 @@ const Header = () => {
           <div className="collapse navbar-collapse justify-content-between">
             <div className="header-left">
               <div className="dashboard_bar text-capitalize">
-                {isMultiBranchModule ? activeBranch?.branchName : 'Banani'}
+                <span style={{ color: '#fff' }}>
+                  {isMultiBranchModule ? activeBranch?.branchName : '...'}
+                </span>
               </div>
             </div>
             <div className="navbar-nav header-right">
