@@ -2,10 +2,9 @@ import { useUserContext } from '../../context/UserProvider';
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { useMenuContext } from '../../context/MenuProvider';
 import useGET from '../hooks/use-get.hook';
-import { useQueryClient } from '@tanstack/react-query';
+
 import { API } from '../api/endpoints';
 import { decryptData, encryptData } from '../../utilities/encryptionUtils';
-import { branchStore } from './branchStore';
 
 export const B_KEY = '___TX21nrt__re43wqhbt__iifd';
 const availableMultiBranchModules = ['Accounting', 'Requisition'];
@@ -39,18 +38,6 @@ const BranchProvider = ({ children }) => {
     }
     return branches.find((b) => b.isDefault) || branches[0] || null;
   };
-
-  const queryClient = useQueryClient();
-
-  useEffect(() => {
-    if (activeBranch?.branchId) {
-      branchStore.branchId = activeBranch.branchId;
-
-      queryClient.invalidateQueries([
-        '/api/RoleWiseMenu/GetRoleWiseMenuPermission'
-      ]);
-    }
-  }, [activeBranch?.branchId]);
 
   useEffect(() => {
     if (!availableUserBranches?.length) return;

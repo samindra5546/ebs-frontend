@@ -3,11 +3,11 @@ import encryptedSecurityAPI from '../security/helpers/encryptedSecurityAPI';
 import {
   clearLocalStorage,
   getAccessToken,
+  getActiveBranch,
   getRefreshToken,
   setAccessToken,
   setRefreshToken
 } from './localStorage';
-import { branchStore } from '../accounting/context/branchStore';
 
 //#region Refreshing process and unauthorized request queue
 let isRefreshingToken = false;
@@ -31,10 +31,12 @@ const tokenInterceptorInjection = (axiosInstance) => {
     const accessToken = getAccessToken();
     if (!config.headers.Authorization && accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`;
-      if (branchStore.branchId) {
-       //  config.headers = config.headers || {};
-        config.headers['x-branch-id'] = branchStore.branchId;
+
+      const branch = getActiveBranch();
+      if (branch?.branchId) {
+        config.headers['X-Branch-Id'] = branch?.branchId;
       }
+
       if (window?.location?.pathname) {
         const pathnameParts = window.location.pathname
           ?.split('/')
@@ -97,3 +99,4 @@ const tokenInterceptorInjection = (axiosInstance) => {
 };
 
 export default tokenInterceptorInjection;
+

@@ -8,8 +8,7 @@ import CommonInputFields from '../../common/CommonInputFields';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import formatDate from '../../../utils/formatDate';
-import { decryptData } from '../../../../utilities/encryptionUtils';
-import { B_KEY } from '../../../context/BranchProvider';
+import { getActiveBranch } from '../../../../utilities/localStorage';
 
 const VoucherAccordionItem = ({
   voucherForms,
@@ -28,7 +27,7 @@ const VoucherAccordionItem = ({
   activeOverlay,
   setActiveOverlay
 }) => {
-  const branch = decryptData(localStorage.getItem(B_KEY));
+  const branch = getActiveBranch();
 
   const [badgeText, setBadgeText] = useState('');
   const [badgeColor, setBadgeColor] = useState('#ee3232');

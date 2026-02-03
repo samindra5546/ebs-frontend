@@ -54,7 +54,7 @@ import {
 } from './Helpers365/initialConfiguration';
 
 import styles from './Journals.module.css';
-import { branchStore } from '../../context/branchStore';
+import { getActiveBranch } from '../../../utilities/localStorage';
 
 const Journals = ({
   invoiceDataRefetch = () => {},
@@ -242,6 +242,8 @@ const Journals = ({
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
   const selectedDocumentType = watch('voucherCategoryCode');
 
+  const branch = getActiveBranch();
+
   // -------------------- All Dropdowns --------------------
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
     useGET(`${API.GlCode}?getAll=true&isActive=true&isReconGL=`) ?? {};
@@ -254,7 +256,7 @@ const Journals = ({
   const isBankPath =
     selectedDocumentType === postingKeyTypesMap.get(3) && includeChequeInfo;
 
-  const { data: currencyList } = useGET(`${API.DropdownForCurrency }`);
+  const { data: currencyList } = useGET(`${API.DropdownForCurrency}`);
   const { data: profitCenterList } = useGET(
     `${API.GetDropdownForProfitCenters}`
   );
@@ -282,10 +284,10 @@ const Journals = ({
     isBankPath && !!watch('bankId')
   );
 
-  const { data: {data: conversionRate }={}} = useGET(
-    `${API.GetConversionRate}?ConversionDate=${formatDate(watch('transDate'))}&BranchId=${branchStore.branchId}`,
+  const { data: { data: conversionRate } = {} } = useGET(
+    `${API.GetConversionRate}?ConversionDate=${formatDate(watch('transDate'))}&BranchId=${branch?.branchId}`,
     null,
-    !!watch("transDate") && !!branchStore.branchId,
+    !!watch('transDate') && !!branch?.branchId,
     true
   );
 
@@ -294,9 +296,9 @@ const Journals = ({
 
     const { currencyCode, toUSD, toBDT } = conversionRate[0];
 
-    setValue("currencyCode", currencyCode, { shouldDirty: true });
-    setValue("toUSD", toUSD, { shouldDirty: true });
-    setValue("toBDT", toBDT, { shouldDirty: true });
+    setValue('currencyCode', currencyCode, { shouldDirty: true });
+    setValue('toUSD', toUSD, { shouldDirty: true });
+    setValue('toBDT', toBDT, { shouldDirty: true });
   }, [conversionRate, setValue]);
 
   //template
@@ -859,7 +861,7 @@ const Journals = ({
           floatingLabel: true
         },
         {
-          label: `1 ${getValues("currencyCode")} = USD`,
+          label: `1 ${getValues('currencyCode')} = USD`,
           name: 'toUSD',
           type: 'text',
           placeholder: 'Auto Fill',
@@ -867,7 +869,7 @@ const Journals = ({
           floatingLabel: true
         },
         {
-          label: `1 ${getValues("currencyCode")} = BDT`,
+          label: `1 ${getValues('currencyCode')} = BDT`,
           name: 'toBDT',
           type: 'text',
           placeholder: 'Auto Fill',

@@ -1,9 +1,13 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import React, { createContext, useCallback, useContext, useMemo } from 'react';
+import accountingAxiosInstance from '../accounting/utils/accountingAxiosInstance';
+import { getActiveBranch, setActiveBranch } from '../utilities/localStorage';
 
 const UserContext = createContext();
 
 const UserProvider = ({ children }) => {
+  const queryClient = useQueryClient();
+
   const {
     data: { data: userData = {} } = {},
     isLoading: userLoading = true,
@@ -14,13 +18,31 @@ const UserProvider = ({ children }) => {
     cacheTime: 0
   });
 
+  const userBranchEndPoint = `/api/UserBranch/DropdownForUserBranch`;
+
+  const { data: branchResponse } = useQuery([userBranchEndPoint], {
+    enabled: Boolean(userData?.id),
+    queryFn: () =>
+      accountingAxiosInstance.get(
+        `${userBranchEndPoint}?userId=${userData?.id}`
+      ),
+    onSuccess: ({ data }) => {
+      const branches = data?.data ?? [];
+      const activeBranch = branches?.find((b) => b?.isDefault) ?? branches[0];
+
+      if (activeBranch) setActiveBranch(activeBranch);
+    }
+  });
+
+  const branch = getActiveBranch();
+
   const {
     data: { data: authorizedMenus = [] } = {},
     isLoading: authorizedMenusLoading
   } = useQuery(
     ['/api/RoleWiseMenu/GetRoleWiseMenuPermission', userData?.roleId],
     {
-      enabled: Boolean(userData?.roleId),
+      enabled: Boolean(userData?.roleId) && Boolean(branch?.branchId),
       retry: false,
       refetchOnWindowFocus: false,
       cacheTime: 0
