@@ -57,6 +57,14 @@ const VoucherAccordionItem = ({
   );
   const currentBranchRate = currencyRateData?.data[0];
 
+  const handleDocumentDate = (date) => {
+    if (!date) {
+      setValue(`${rowIndexKey}.currencyCode`, '');
+      setValue(`${rowIndexKey}.toUSD`, '');
+      setValue(`${rowIndexKey}.toBDT`, '');
+    }
+  };
+
   useEffect(() => {
     if (currentBranchRate?.currencyCode) {
       setValue(`${rowIndexKey}.currencyCode`, currentBranchRate?.currencyCode);
@@ -140,6 +148,7 @@ const VoucherAccordionItem = ({
                   }
                   min={fnMinValueDate(yearInfo?.data)}
                   max={new Date()}
+                  onDateSelect={handleDocumentDate}
                 />
 
                 {/*------------- voucher category / type -------------*/}
