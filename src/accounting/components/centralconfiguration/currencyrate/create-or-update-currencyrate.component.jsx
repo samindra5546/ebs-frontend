@@ -16,7 +16,7 @@ import { Button, Table } from 'react-bootstrap';
 import TableNoDataFound from '../../common/TableNoDataFound';
 import TableLoaderSkeleton from '../../../../shared/components/table/TableLoaderSkeleton';
 import {
-  formatDateTimeWithUTC,
+  // formatDateTimeWithUTC,
   formatDateWithTime12H
 } from '../../../utilities/acc_dateFormatter';
 import { allowOnlyNumber } from '../../../utils/commonFunc';
@@ -26,18 +26,20 @@ const { CONFIG_TITLE_TXT, CURRENCY_RATE_CREATE_TXT } = BREADCRUMB_TEXT.config;
 
 const CreateOrUpdateCurrencyRate = () => {
   const navigate = useNavigate();
+  const today = new Date();
 
   const {
     handleSubmit,
     reset,
-    setValue,
+    // setValue,
     control,
     formState: { errors }
   } = useForm({
     defaultValues: {
-      rates: []
-    }
-    // resolver: yupResolver(CurrencyRateValidationSchema)
+      rates: [],
+      conversionDate: today
+    },
+    resolver: yupResolver(CurrencyRateValidationSchema)
   });
 
   const { fields, replace } = useFieldArray({
@@ -48,19 +50,24 @@ const CreateOrUpdateCurrencyRate = () => {
   const selectedDate = useWatch({ control, name: 'conversionDate' });
   const previousDate = useWatch({ control, name: 'sameAsPrevious' });
 
-  const conversionDate = useMemo(() => {
-    return formatDateTimeWithUTC(
-      selectedDate || new Date(),
-      previousDate ? 1 : 0
-    );
+  // const handleCheckbox = (data) => console.log(data);
+
+  const convertedParams = useMemo(() => {
+    let url = `?ConversionDate=${formatDate(selectedDate || today)}`;
+
+    if (!!previousDate) {
+      url = `${url}&previousDate=true`;
+    }
+
+    return url;
   }, [selectedDate, previousDate]);
 
   const { data, isLoading: IsLoading } = useGET(
-    `${API.GetConversionRate}?ConversionDate=${conversionDate}`
+    `${API.GetConversionRate}${convertedParams}`
   );
 
   useEffect(() => {
-    if (data?.data?.length) {
+    if (data?.data?.length > 0) {
       replace(
         data.data.map((curr) => ({
           branchName: curr?.branchName,
@@ -95,14 +102,16 @@ const CreateOrUpdateCurrencyRate = () => {
     const formData =
       data?.rates?.length > 0
         ? data?.rates?.map(({ currencyId, branchId, toUSD, toBDT }) => ({
-            conversionDate: formatDateTimeWithUTC(data?.conversionDate),
+            conversionDate: formatDate(data?.conversionDate),
             currencyId,
             branchId,
             toUSD: parseFloat(toUSD),
             toBDT: parseFloat(toBDT)
           }))
         : [];
-    console.log(formData);
+
+    // console.log(formData);
+    if (formData?.length > 0) mutate(formData);
   };
 
   const handleDecimalInputs = (e) => {
@@ -143,8 +152,9 @@ const CreateOrUpdateCurrencyRate = () => {
                       control={control}
                       noBottomMargin
                       required
-                      dateOnly={false}
-                      disabledOkBtn={false}
+                      max={new Date()}
+                      // dateOnly={false}
+                      // disabledOkBtn={false}
                     />
                   </div>
                   <div className="col-md-12 col-lg-3">
@@ -154,6 +164,7 @@ const CreateOrUpdateCurrencyRate = () => {
                       name={`sameAsPrevious`}
                       control={control}
                       noBottomMargin
+                      // onChange={handleCheckbox}
                     />
                   </div>
                 </div>
@@ -202,6 +213,8 @@ const CreateOrUpdateCurrencyRate = () => {
                                   placeholder="0.000"
                                   onKeyPress={allowOnlyNumber}
                                   onChangeCustom={handleDecimalInputs}
+                                  errors={errors}
+                                  nestedData
                                 />
                               </td>
                               <td>
@@ -213,6 +226,8 @@ const CreateOrUpdateCurrencyRate = () => {
                                   placeholder="0.000"
                                   onKeyPress={allowOnlyNumber}
                                   onChangeCustom={handleDecimalInputs}
+                                  errors={errors}
+                                  nestedData
                                 />
                               </td>
                             </tr>
@@ -229,14 +244,23 @@ const CreateOrUpdateCurrencyRate = () => {
                   )}
                 </Table>
 
-                <div className="d-flex justify-content-center gap-3">
-                  <Button type="button" variant="danger" onClick={handleReset}>
-                    Clear
-                  </Button>
-                  <Button type="submit" variant="primary">
-                    Save
-                  </Button>
-                </div>
+                {data?.data?.length > 0 && (
+                  <div className="d-flex justify-content-center gap-3">
+                    <Button
+                      type="button"
+                      variant="danger"
+                      onClick={handleReset}
+                      disabled={mutationInProgress}>
+                      Clear
+                    </Button>
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      disabled={mutationInProgress}>
+                      Save
+                    </Button>
+                  </div>
+                )}
               </div>
             </div>
           </form>
