@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Accordion, Button } from 'react-bootstrap';
 import { MdClose, MdDelete } from 'react-icons/md';
 import { FaTag } from 'react-icons/fa';
@@ -7,6 +7,9 @@ import Voucher365 from '../Voucher365';
 import CommonInputFields from '../../common/CommonInputFields';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
+import formatDate from '../../../utils/formatDate';
+import { decryptData } from '../../../../utilities/encryptionUtils';
+import { B_KEY } from '../../../context/BranchProvider';
 
 const VoucherAccordionItem = ({
   voucherForms,
@@ -25,6 +28,8 @@ const VoucherAccordionItem = ({
   activeOverlay,
   setActiveOverlay
 }) => {
+  const branch = decryptData(localStorage.getItem(B_KEY));
+
   const [badgeText, setBadgeText] = useState('');
   const [badgeColor, setBadgeColor] = useState('#ee3232');
 
@@ -44,6 +49,22 @@ const VoucherAccordionItem = ({
       return new Date();
     }
   };
+
+  const conversionRate = formatDate(getValues(rowIndexKey)['transDate']);
+  const { data: currencyRateData, isLoading: IsLoading } = useGET(
+    `${API.GetConversionRate}?ConversionDate=${conversionRate}&branchId=${branch?.branchId}`,
+    null,
+    !!conversionRate && !!branch?.branchId
+  );
+  const currentBranchRate = currencyRateData?.data[0];
+
+  useEffect(() => {
+    if (currentBranchRate?.currencyCode) {
+      setValue(`${rowIndexKey}.currencyCode`, currentBranchRate?.currencyCode);
+      setValue(`${rowIndexKey}.toUSD`, currentBranchRate?.toUSD);
+      setValue(`${rowIndexKey}.toBDT`, currentBranchRate?.toBDT);
+    }
+  }, [currentBranchRate]);
 
   return (
     <div className="tiles-card p-1">
@@ -84,11 +105,12 @@ const VoucherAccordionItem = ({
           <Accordion.Body className="px-2 py-0">
             <div
               id="parent"
-              className="d-grid gap-3 mb-2"
-              style={{
-                // border: '1px solid red',
-                gridTemplateColumns: `repeat(auto-fit, minmax(300px, 1fr))`
-              }}>
+              className="d-flex flex-column gap-2 mb-2"
+              // style={{
+              //   // border: '1px solid red',
+              //   gridTemplateColumns: `repeat(auto-fit, minmax(600px, 1fr))`
+              // }}
+            >
               <div
                 id="c1"
                 className="d-grid gap-2"
@@ -134,11 +156,50 @@ const VoucherAccordionItem = ({
                   isClearable
                   nestedData
                 />
+
+                {/*------------- Base Currency -------------*/}
+                <CommonInputFields
+                  label={`Branch Currency`}
+                  floatingLabel
+                  noBottomMargin
+                  errors={errors}
+                  control={control}
+                  type={'text'}
+                  placeholder={'Auto-filled'}
+                  name={`${rowIndexKey}.currencyCode`}
+                  disabled
+                />
+
+                {/*------------- 1 Base Currency = USD -------------*/}
+                <CommonInputFields
+                  label={`1 ${currentBranchRate?.currencyCode ?? '[Branch Currency]'} = USD`}
+                  floatingLabel
+                  noBottomMargin
+                  errors={errors}
+                  control={control}
+                  type={'text'}
+                  placeholder={'Auto-filled'}
+                  name={`${rowIndexKey}.toUSD`}
+                  disabled
+                />
+
+                {/*------------- 1 Base Currency = BDT -------------*/}
+                <CommonInputFields
+                  label={`1 ${currentBranchRate?.currencyCode ?? '[Branch Currency]'} = BDT`}
+                  floatingLabel
+                  noBottomMargin
+                  errors={errors}
+                  control={control}
+                  type={'text'}
+                  placeholder={'Auto-filled'}
+                  name={`${rowIndexKey}.toBDT`}
+                  disabled
+                />
               </div>
 
               <div
                 id="c2"
-                className="d-flex align-items-end justify-content-between mb-1">
+                className="d-flex align-items-end justify-content-between">
                 {/*------------- tags -------------*/}
                 <div className="d-flex align-items-center gap-2">
                   <input

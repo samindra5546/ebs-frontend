@@ -46,7 +46,6 @@ const BranchProvider = ({ children }) => {
     if (activeBranch?.branchId) {
       branchStore.branchId = activeBranch.branchId;
 
-      // 🔥 FORCE react-query to re-evaluate enabled + refetch
       queryClient.invalidateQueries([
         '/api/RoleWiseMenu/GetRoleWiseMenuPermission'
       ]);
