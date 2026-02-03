@@ -7,7 +7,7 @@ import { AiOutlineClose } from 'react-icons/ai';
 import { BiSearch } from 'react-icons/bi';
 import { useBranchContext } from '../../../accounting/context/BranchProvider';
 
-const SideBar = () => {
+const SideBar = ({ toggle }) => {
   const { menuData, selectedRootMenuId, setSelectedRootMenuId } =
     useMenuContext() ?? {};
 
@@ -45,7 +45,7 @@ const SideBar = () => {
 
   return (
     <div className="deznav border-right rounded-0">
-      {isMultiBranchModule && (
+      {isMultiBranchModule && !toggle && (
         <div className="d-flex align-items-center justify-content-center gap-1 px-1 mb-3">
           <div style={{ position: 'relative', width: '80%' }}>
             <input

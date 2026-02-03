@@ -20,8 +20,7 @@ export function NavMenuToggle() {
   }, 200);
 }
 
-const NavHeader = () => {
-  const [toggle, setToggle] = useState(false);
+const NavHeader = ({ toggle, setToggle }) => {
   return (
     <div
       className="nav-header"
