@@ -38,7 +38,7 @@ const UserProvider = ({ children }) => {
   } = useQuery(
     ['/api/RoleWiseMenu/GetRoleWiseMenuPermission', userData?.roleId],
     {
-      enabled: Boolean(userData?.roleId) && Boolean(branch?.branchId),
+      enabled: Boolean(userData?.roleId) && parseInt(branch?.branchId) > 0,
       retry: false,
       refetchOnWindowFocus: false,
       cacheTime: 0

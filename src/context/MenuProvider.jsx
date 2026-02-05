@@ -8,6 +8,7 @@ import React, {
 } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
+  getActiveBranch,
   getLocalActiveMenu,
   getLocalModuleId,
   getLocalSubmoduleId,
@@ -20,6 +21,8 @@ import { useUserContext } from './UserProvider';
 const MenuContext = createContext();
 
 const MenuProvider = ({ children }) => {
+  const branch = getActiveBranch();
+
   const [selectedModuleId, setSelectedModuleId] = useState(getLocalModuleId());
   const [selectedSubmoduleId, setSelectedSubmoduleId] = useState(
     getLocalSubmoduleId()
@@ -61,6 +64,7 @@ const MenuProvider = ({ children }) => {
   const { data: moduleResponse, isLoading: moduleLoading } = useQuery(
     ['/api/Module/DropdownForUserWiseModules'],
     {
+      enabled: parseInt(branch?.branchId) > 0,
       cacheTime: 0,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
@@ -84,7 +88,7 @@ const MenuProvider = ({ children }) => {
   const { data: submoduleResponse, isLoading: submoduleLoading } = useQuery(
     [`/api/Submodule/DropdownForSubmodulesByUserAndModuleId/${parsedModuleId}`],
     {
-      enabled: Boolean(parsedModuleId),
+      enabled: Boolean(parsedModuleId) && parseInt(branch?.branchId) > 0,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false
     }
@@ -109,7 +113,7 @@ const MenuProvider = ({ children }) => {
   const { data: menuResponse } = useQuery(
     [`/api/Menu/GetUserWiseMenu?SubmoduleId=${parsedSubmoduleId}`],
     {
-      enabled: Boolean(parsedSubmoduleId),
+      enabled: Boolean(parsedSubmoduleId) && parseInt(branch?.branchId) > 0,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false
     }
