@@ -60,19 +60,20 @@ const CurrencyRate = () => {
   const [searchValues, setSearchValues] = useState({});
 
   const headings = [
-    { label: 'Branch Name', key: 'branchName' },
-    { label: 'Currency Code', key: 'currencyCode' },
+    { label: 'Branch Name', key: 'branchName', className: 'w-25' },
+    { label: 'Currency Code', key: 'currencyCode', className: 'text-center' },
     {
       label: 'Conversion Date',
       key: 'conversionDate',
+      className: 'w-25',
       render: (value) => {
         if (value) {
           return formatDateWithTime12H(value);
         }
       }
     },
-    { label: 'To USD', key: 'toUSD' },
-    { label: 'To BDT', key: 'toBDT' }
+    { label: 'To USD', key: 'toUSD', className: 'w-25 text-end' },
+    { label: 'To BDT', key: 'toBDT', className: 'w-25 text-end' }
   ];
 
   const handleAddBtn = () => {
