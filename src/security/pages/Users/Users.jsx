@@ -72,11 +72,11 @@ const Users = () => {
         .max(200, 'Name should be less than 200 characters'),
       email: validateEmail()
         .required('Email is required')
-        .max(200, 'Email should be less than 200 characters'),
-      roleId: yup
-        .number()
-        .transform((p, o) => (o === '' ? null : p))
-        .required('Role is required')
+        .max(200, 'Email should be less than 200 characters')
+      // roleId: yup
+      //   .number()
+      //   .transform((p, o) => (o === '' ? null : p))
+      //   .required('Role is required')
     })
     .required();
 
@@ -147,7 +147,7 @@ const Users = () => {
     {
       label: 'Role',
       name: 'roleId',
-      required: true,
+      // required: true,
       controller: SelectInputController,
       inputProps: {
         options: filteredRoles
@@ -393,3 +393,4 @@ const Users = () => {
 };
 
 export default Users;
+

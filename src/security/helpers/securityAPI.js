@@ -8,3 +8,4 @@ const securityAPI = axios.create({ baseURL: AUTH_ADMIN_BASE_URL });
 tokenInterceptorInjection(securityAPI);
 
 export default securityAPI;
+
