@@ -56,7 +56,7 @@ const CreateOrUpdateCurrencyRate = () => {
     let url = `?ConversionDate=${formatDate(selectedDate || today)}`;
 
     if (!!previousDate) {
-      url = `${url}&previousDate=true`;
+      url = `${url}&IsPreviousRate=true`;
     }
 
     return url;
