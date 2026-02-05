@@ -115,7 +115,7 @@ const Header = () => {
                 />
 
                 {/* action buttons */}
-                <NotificationToggle />
+                {/* <NotificationToggle /> */}
 
                 {/* user profile */}
                 <ProfileMenu />

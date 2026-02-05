@@ -81,6 +81,7 @@ const NotificationToggle = () => {
     isFetchingNextPage,
     refetch: refetchNotifications
   } = useInfiniteQuery({
+    enabled: false,
     queryKey: ['/api/PushNotification/GetAllByUser'],
     refetchOnReconnect: true,
     queryFn: ({ pageParam = 1, queryKey, signal }) =>
@@ -235,3 +236,4 @@ const NotificationToggle = () => {
 };
 
 export default NotificationToggle;
+

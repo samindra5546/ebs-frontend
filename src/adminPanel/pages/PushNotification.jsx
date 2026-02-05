@@ -28,6 +28,7 @@ const Notifications = () => {
       `/api/PushNotification/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
     ],
     {
+      enabled: false,
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
       },
@@ -229,3 +230,4 @@ const Notifications = () => {
 };
 
 export default Notifications;
+

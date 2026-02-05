@@ -29,6 +29,7 @@ const UserNotification = () => {
     data: { data: notificationsData = {} } = {},
     isLoading: isNotificationsLoading
   } = useQuery({
+    enabled: false,
     queryKey: [
       '/api/PushNotification/GetAllByUser',
       searchParam,
@@ -269,3 +270,4 @@ const NotificationActions = ({ notification }) => {
 };
 
 export default UserNotification;
+

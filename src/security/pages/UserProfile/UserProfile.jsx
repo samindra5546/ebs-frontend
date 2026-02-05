@@ -26,11 +26,11 @@ const tabConfig = [
     title: 'Change Password',
     component: ChangePassword
   },
-  {
-    key: 'notifications',
-    title: 'Notifications',
-    component: UserNotification
-  }
+  // {
+  //   key: 'notifications',
+  //   title: 'Notifications',
+  //   component: UserNotification
+  // }
 ];
 
 const UserProfile = () => {
