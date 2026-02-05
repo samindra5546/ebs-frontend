@@ -285,7 +285,7 @@ const Journals = ({
   );
 
   const { data: { data: conversionRate } = {} } = useGET(
-    `${API.GetConversionRate}?ConversionDate=${formatDate(watch('transDate'))}&BranchId=${branch?.branchId}`,
+    `${API.GetConversionRate}?ConversionDate=${formatDate(watch('transDate'))}&IsBranchFiltered=true`,
     null,
     !!watch('transDate') && !!branch?.branchId,
     true
