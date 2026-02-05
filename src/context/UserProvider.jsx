@@ -36,9 +36,9 @@ const UserProvider = ({ children }) => {
     data: { data: authorizedMenus = [] } = {},
     isLoading: authorizedMenusLoading
   } = useQuery(
-    ['/api/RoleWiseMenu/GetRoleWiseMenuPermission', userData?.roleId],
+    ['/api/RoleWiseMenu/GetRoleWiseMenuPermission', branch?.roleId],
     {
-      enabled: Boolean(userData?.roleId) && parseInt(branch?.branchId) > 0,
+      enabled: Boolean(branch?.roleId) && parseInt(branch?.branchId) > 0,
       retry: false,
       refetchOnWindowFocus: false,
       cacheTime: 0
@@ -87,7 +87,7 @@ const UserProvider = ({ children }) => {
     () => ({
       userData,
       userLoading:
-        userLoading || (Boolean(userData?.roleId) && authorizedMenusLoading),
+        userLoading || (Boolean(branch?.roleId) && authorizedMenusLoading),
       userFound: !userLoading && Boolean(userData?.id),
       requireUserPasswordUpdate:
         !userLoading && Boolean(userData?.requireUserPasswordUpdate),
