@@ -21,7 +21,7 @@ include:
 
 # deployment-pre-prod for all OTA
   - <<: *default_include
-    file: "/deployment-pre-prod/.gitlab-ci-airlines-uat.yml"
+    file: "/deployment-UAT/.gitlab-ci-airlines-uat.yml"
     rules:
       - if: '$CI_COMMIT_BRANCH == "deployment-UAT"'
 
