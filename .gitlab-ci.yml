@@ -1,31 +1,36 @@
-variables:
-  TAG: "${CI_PIPELINE_IID}" 
-  DEV_IMAGE_NAME: dev-usb_accounting_frontend
-  DEV_CONTAINER_NAME: dev-usb_accounting_frontend
-  DEV_PORT: 4000
+.defaults: &default_include
+  project: "TechnoNext/common/usb-accounting/usb-accounting-frontend"
+  ref: "pipeline"
 
-stages:
-  - build_stage
-  - deploy_stage
+include:
 
-build-dev:
-  stage: build_stage
-  script:
-    - docker build -t $DEV_IMAGE_NAME:"$TAG" .
-  tags:
-    - airlines-dev-stage-57.91
-  only:
-    - deployment-dev
+# deployment-dev for all OTA
+  - <<: *default_include
+    file: "/deployment-dev/.gitlab-ci-airlines-dev.yml"
+    rules:
+      - if: '$CI_COMMIT_BRANCH == "deployment-dev"'
 
-deploy-dev:
-  stage: deploy_stage
-  script:
-    - docker rm -f $DEV_CONTAINER_NAME || true
-    - docker run -d --name $DEV_CONTAINER_NAME -p $DEV_PORT:3000  --restart always $DEV_IMAGE_NAME:"$TAG"
-  tags:
-    - airlines-dev-stage-57.91
-  only:
-    - deployment-dev
+
+# deployment-stage for all OTA
+  - <<: *default_include
+    file: "/deployment-stage/.gitlab-ci-airlines-stage.yml"
+    rules:
+      - if: '$CI_COMMIT_BRANCH == "deployment-stage"'
 
 
 
+# deployment-pre-prod for all OTA
+  - <<: *default_include
+    file: "/deployment-pre-prod/.gitlab-ci-airlines-uat.yml"
+    rules:
+      - if: '$CI_COMMIT_BRANCH == "deployment-UAT"'
+
+
+
+# Fallback include (applies for all other branches)
+  - <<: *default_include
+    file: "/default/.gitlab-ci-default.yml"
+    rules:
+      - if: '$CI_COMMIT_BRANCH != "deployment-dev" &&
+              $CI_COMMIT_BRANCH != "deployment-stage" &&
+              $CI_COMMIT_BRANCH != "deployment-UAT"'
