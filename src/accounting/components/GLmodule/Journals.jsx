@@ -235,8 +235,12 @@ const Journals = ({
   useEffect(() => {
     if (hasInvoiceId && invoiceEditData) {
       initialRatesRef.current = {
-        toUSD: invoiceEditData?.moduleWiseTransactionDetails?.[0]?.usdConversionRate || null,
-        toBDT: invoiceEditData?.moduleWiseTransactionDetails?.[0]?.bdtConversionRate || null
+        toUSD:
+          invoiceEditData?.moduleWiseTransactionDetails?.[0]
+            ?.usdConversionRate || null,
+        toBDT:
+          invoiceEditData?.moduleWiseTransactionDetails?.[0]
+            ?.bdtConversionRate || null
       };
     }
   }, [hasInvoiceId, invoiceEditData]);
@@ -298,8 +302,12 @@ const Journals = ({
   const prevTransDateRef = useRef(formTransDate);
   const isResettingRef = useRef(false);
   const initialRatesRef = useRef({
-    toUSD: invoiceEditData?.moduleWiseTransactionDetails?.[0]?.usdConversionRate || null,
-    toBDT: invoiceEditData?.moduleWiseTransactionDetails?.[0]?.bdtConversionRate || null
+    toUSD:
+      invoiceEditData?.moduleWiseTransactionDetails?.[0]?.usdConversionRate ||
+      null,
+    toBDT:
+      invoiceEditData?.moduleWiseTransactionDetails?.[0]?.bdtConversionRate ||
+      null
   });
 
   const { data: { data: conversionRate } = {} } = useGET(
@@ -367,8 +375,12 @@ const Journals = ({
       reset();
       // Restore initial saved rates after reset to prevent API overwrite
       if (initialRatesRef.current) {
-        setValue('toUSD', initialRatesRef.current.toUSD, { shouldDirty: false });
-        setValue('toBDT', initialRatesRef.current.toBDT, { shouldDirty: false });
+        setValue('toUSD', initialRatesRef.current.toUSD, {
+          shouldDirty: false
+        });
+        setValue('toBDT', initialRatesRef.current.toBDT, {
+          shouldDirty: false
+        });
       }
       setShouldResetForm((prev) => !prev);
     } else {
@@ -704,6 +716,7 @@ const Journals = ({
         referenceCode: data?.referenceCode || null,
         bdtConversionRate: parseFloat(data?.toBDT),
         usdConversionRate: parseFloat(data?.toUSD),
+
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
           (details) => {
             return {
@@ -756,6 +769,8 @@ const Journals = ({
       includeChequeInfo
         ? (formattedPayload = payload)
         : (formattedPayload = rest);
+
+        // console.log(formattedPayload)
 
       if (hasInvoiceId) return journalUpdateMutation(formattedPayload);
       else return journalSubmitMutation(formattedPayload);
@@ -1546,7 +1561,6 @@ const Journals = ({
                         // Show paymentMode, referenceCode, and common fields for KZ
                         return (
                           field?.name === 'paymentMode' ||
-                          // field?.name === 'referenceCode' ||
                           !['purchaseOrderNumber'].includes(field?.name)
                         );
                       } else if (
@@ -1556,18 +1570,13 @@ const Journals = ({
                         // Show purchaseOrderNumber and common fields for KA or KR
                         return (
                           field?.name === 'purchaseOrderNumber' ||
-                          !['paymentMode'].includes(
-                            // !['paymentMode', 'referenceCode'].includes(
-                            field?.name
-                          )
+                          !['paymentMode'].includes(field?.name)
                         );
                       } else {
                         // Show only common fields for other document types
-                        return ![
-                          'paymentMode',
-                          // 'referenceCode',
-                          'purchaseOrderNumber'
-                        ].includes(field?.name);
+                        return !['paymentMode', 'purchaseOrderNumber'].includes(
+                          field?.name
+                        );
                       }
                     })
                     ?.map((field) => (

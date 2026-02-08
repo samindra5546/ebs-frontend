@@ -146,6 +146,7 @@ const MultiVoucher365 = () => {
           (item = {}, voucherIndex) => ({
             voucherId: voucherIndex + 1,
             attachment: item?.attachment,
+
             // profitCenterId: item?.profitCenterId || null,
             // financialCenterId: item?.financialCenterId || null,
             // businessCenterId: item?.businessCenterId || null,
@@ -159,23 +160,24 @@ const MultiVoucher365 = () => {
             voucherCategoryId: item?.voucherCategoryId || null,
             transDate: formatDate(item?.transDate),
 
-            currencyInformationId: 1,
+            // currencyInformationId: 1,
             requisitionNo: null,
             // periodId: null,
-            bookingCode: null,
-            paymentGatewayTrackingId: null,
-            isAutoPosted: false,
+            // bookingCode: null,
+            // paymentGatewayTrackingId: null,
+            // isAutoPosted: false,
 
             moduleWiseTransactionDetails: mapTransactionsForApi(
               item?.moduleWiseTransactionDetails,
               {
-                currencyInformationId: 0,
                 bdtConversionRate: parseFloat(item?.toBDT),
-                usdConversionRate: parseFloat(item?.toBDT),
-                bdtDrCrAmount: 0,
-                usdDrCrAmount: 0,
-                branchId: branch?.branchId,
-                branchCode: branch?.branchCode
+                usdConversionRate: parseFloat(item?.toBDT)
+
+                // currencyInformationId: 0,
+                // bdtDrCrAmount: 0,
+                // usdDrCrAmount: 0,
+                // branchId: branch?.branchId,
+                // branchCode: branch?.branchCode
               }
             )
           })
@@ -195,6 +197,8 @@ const MultiVoucher365 = () => {
           ({ attachment, ...rest }) => rest
         )
       };
+
+      // console.log(payloadWithoutAttachments)
 
       journalSubmitMutation(payloadWithoutAttachments);
     }

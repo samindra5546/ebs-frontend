@@ -1,6 +1,8 @@
 import { getActiveBranch } from '../../../../utilities/localStorage';
 import formatDate from '../../../utils/formatDate';
 
+const branch = getActiveBranch();
+
 //------------------- BATCH VOUCHER SETUP -------------------
 
 // single transaction set either Dr or Cr or both
@@ -31,13 +33,16 @@ export const newVoucher = [
     transDate: '',
     voucherCategoryId: null,
     currencyInformationId: 1,
-    baseCurrency: null,
     requisitionNo: null,
+    currencyCode: branch?.currencyCode,
+
+    // baseCurrency: null,
     // periodId: null,
-    bookingCode: null,
-    paymentGatewayTrackingId: null,
-    isAutoPosted: false,
+    // bookingCode: null,
+    // paymentGatewayTrackingId: null,
+    // isAutoPosted: false,
     // budgetAmount: '0.00',
+
     moduleWiseTransactionDetails: [{ ...singleTransaction }],
     attachment: []
   }
@@ -194,8 +199,6 @@ export const journalDetailSingleRow = {
   profitCenterId: null
 };
 
-const branch = getActiveBranch();
-
 export const initialValues = {
   currencyInformationId: 1,
   transactionDetailsGlobals: [
@@ -220,7 +223,7 @@ export const initialValues = {
   requisitionId: null,
   templateId: null,
   voucherCategoryId: null,
-  currencyCode: null,
+
   toBDT: null,
   toUSD: null,
 

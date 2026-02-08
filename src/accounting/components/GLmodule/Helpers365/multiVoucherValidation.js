@@ -11,6 +11,18 @@ export const multiVoucherValidation = yup.object({
     .of(
       yup
         .object({
+          toUSD: yup
+            .number()
+            .typeError('USD rate must be a number')
+            .moreThan(0, 'USD rate must be greater than 0')
+            .required('USD rate is required'),
+
+          toBDT: yup
+            .number()
+            .typeError('BDT rate must be a number')
+            .moreThan(0, 'BDT rate must be greater than 0')
+            .required('BDT rate is required'),
+
           genParticular: yup.string().trim().required('Narration is required'),
 
           transDate: yup

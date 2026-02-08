@@ -9,6 +9,10 @@ import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import formatDate from '../../../utils/formatDate';
 import { getActiveBranch } from '../../../../utilities/localStorage';
+import {
+  allowOnlyNumber,
+  handleDecimalInputs
+} from '../../../utils/commonFunc';
 
 const VoucherAccordionItem = ({
   voucherForms,
@@ -59,7 +63,7 @@ const VoucherAccordionItem = ({
 
   const handleDocumentDate = (date) => {
     if (!date) {
-      setValue(`${rowIndexKey}.currencyCode`, '');
+      // setValue(`${rowIndexKey}.currencyCode`, '');
       setValue(`${rowIndexKey}.toUSD`, '');
       setValue(`${rowIndexKey}.toBDT`, '');
     }
@@ -67,7 +71,7 @@ const VoucherAccordionItem = ({
 
   useEffect(() => {
     if (currentBranchRate?.currencyCode) {
-      setValue(`${rowIndexKey}.currencyCode`, currentBranchRate?.currencyCode);
+      // setValue(`${rowIndexKey}.currencyCode`, currentBranchRate?.currencyCode);
       setValue(`${rowIndexKey}.toUSD`, currentBranchRate?.toUSD);
       setValue(`${rowIndexKey}.toBDT`, currentBranchRate?.toBDT);
     }
@@ -180,7 +184,7 @@ const VoucherAccordionItem = ({
 
                 {/*------------- 1 Base Currency = USD -------------*/}
                 <CommonInputFields
-                  label={`1 ${currentBranchRate?.currencyCode ?? '[Branch Currency]'} = USD`}
+                  label={`1 ${branch?.currencyCode} = USD`}
                   floatingLabel
                   noBottomMargin
                   errors={errors}
@@ -188,12 +192,14 @@ const VoucherAccordionItem = ({
                   type={'text'}
                   placeholder={'Auto-filled'}
                   name={`${rowIndexKey}.toUSD`}
-                  disabled
+                  onKeyPress={allowOnlyNumber}
+                  onChangeCustom={handleDecimalInputs}
+                  nestedData
                 />
 
                 {/*------------- 1 Base Currency = BDT -------------*/}
                 <CommonInputFields
-                  label={`1 ${currentBranchRate?.currencyCode ?? '[Branch Currency]'} = BDT`}
+                  label={`1 ${branch?.currencyCode} = BDT`}
                   floatingLabel
                   noBottomMargin
                   errors={errors}
@@ -201,7 +207,9 @@ const VoucherAccordionItem = ({
                   type={'text'}
                   placeholder={'Auto-filled'}
                   name={`${rowIndexKey}.toBDT`}
-                  disabled
+                  onKeyPress={allowOnlyNumber}
+                  onChangeCustom={handleDecimalInputs}
+                  nestedData
                 />
               </div>
 
