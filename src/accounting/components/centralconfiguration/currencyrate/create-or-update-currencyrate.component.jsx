@@ -30,8 +30,8 @@ const CreateOrUpdateCurrencyRate = () => {
 
   const {
     handleSubmit,
-    reset,
-    // setValue,
+    setValue,
+    clearErrors,
     control,
     formState: { errors }
   } = useForm({
@@ -56,7 +56,7 @@ const CreateOrUpdateCurrencyRate = () => {
     let url = `?ConversionDate=${formatDate(selectedDate || today)}`;
 
     if (!!previousDate) {
-      url = `${url}&previousDate=true`;
+      url = `${url}&IsPreviousRate=true`;
     }
 
     return url;
@@ -82,7 +82,13 @@ const CreateOrUpdateCurrencyRate = () => {
     }
   }, [data, replace]);
 
-  const handleReset = () => reset();
+  const handleReset = () => {
+    fields.forEach((_, index) => {
+      setValue(`rates.${index}.toUSD`, 0);
+      setValue(`rates.${index}.toBDT`, 0);
+    });
+    clearErrors('rates');
+  };
 
   //success response
   const onSuccess = (message) => {

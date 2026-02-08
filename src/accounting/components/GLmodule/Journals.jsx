@@ -285,7 +285,7 @@ const Journals = ({
   );
 
   const { data: { data: conversionRate } = {} } = useGET(
-    `${API.GetConversionRate}?ConversionDate=${formatDate(watch('transDate'))}&IsBranchFiltered=true`,
+    `${API.GetConversionRate}?ConversionDate=${formatDate(watch('transDate'))}&BranchId=${branch?.branchId}&IsBranchFiltered=true`,
     null,
     !!watch('transDate') && !!branch?.branchId,
     true
@@ -675,6 +675,8 @@ const Journals = ({
         requisitionNo: data?.requisitionId ? data?.requisitionId : null,
         paymentMode: data?.paymentMode || null,
         referenceCode: data?.referenceCode || null,
+        bdtConversionRate: parseFloat(data?.toBDT),
+        usdConversionRate: parseFloat(data?.toUSD),
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
           (details) => {
             return {
@@ -865,7 +867,7 @@ const Journals = ({
           name: 'toUSD',
           type: 'text',
           placeholder: 'Auto Fill',
-          disabled: false,
+          disabled: true,
           floatingLabel: true
         },
         {
@@ -873,7 +875,7 @@ const Journals = ({
           name: 'toBDT',
           type: 'text',
           placeholder: 'Auto Fill',
-          disabled: false,
+          disabled: true,
           floatingLabel: true
         },
         {

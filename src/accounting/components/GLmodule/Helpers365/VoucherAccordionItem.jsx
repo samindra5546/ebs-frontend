@@ -51,7 +51,7 @@ const VoucherAccordionItem = ({
 
   const conversionRate = formatDate(getValues(rowIndexKey)['transDate']);
   const { data: currencyRateData, isLoading: IsLoading } = useGET(
-    `${API.GetConversionRate}?ConversionDate=${conversionRate}&branchId=${branch?.branchId}`,
+    `${API.GetConversionRate}?ConversionDate=${conversionRate}&branchId=${branch?.branchId}&IsBranchFiltered=true`,
     null,
     !!conversionRate && !!branch?.branchId
   );

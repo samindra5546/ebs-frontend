@@ -50,6 +50,9 @@ const BranchSwitchModal = ({ show, onSelect, setShow }) => {
 
                 <div className="d-flex justify-content-between">
                   <span className="text-muted">
+                    Role: {b?.roleName ?? 'N/A'}
+                  </span>
+                  <span className="text-muted">
                     Code: {b?.branchCode ?? 'N/A'}
                   </span>
                   <span className="text-muted">

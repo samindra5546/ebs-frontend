@@ -49,7 +49,7 @@ export const multiFormInitialValue = {
   moduleWiseTransactions: [...newVoucher]
 };
 
-export const mapTransactionsForApi = (formData = []) => {
+export const mapTransactionsForApi = (formData = [], multiCurr = {}) => {
   const safeNum = (val) =>
     val !== undefined && val !== null && val !== '' ? Number(val) : null;
   const safeStr = (val) =>
@@ -120,7 +120,8 @@ export const mapTransactionsForApi = (formData = []) => {
         profitCenterId: safeNum(profitCenterId),
         financialCenterId: safeNum(financialCenterId),
         businessCenterId: safeNum(businessCenterId),
-        departmentSetupId: safeNum(departmentSetupId)
+        departmentSetupId: safeNum(departmentSetupId),
+        ...multiCurr
       });
     }
 

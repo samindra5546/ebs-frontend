@@ -55,12 +55,15 @@ const ProfileMenu = () => {
       accessToken: getAccessToken()
     };
 
+    // Call logout API first (fire and forget)
     logoutMutation(tokenPayload);
 
+    // Clear all storage
     clearLocalStorage();
     removeFirebaseServiceWorker();
-    queryClient.resetQueries();
-    navigate('/login', { state: null });
+
+    // Full page redirect - this clears all React state and query cache
+    window.location.href = '/login';
   };
 
   useEffect(() => {

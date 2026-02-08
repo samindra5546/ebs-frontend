@@ -16,9 +16,10 @@ const PROMPT_WARNING = 30; // (in sec)
 const INACTIVITY_PERIOD = 30; // (in min) // 30 minutes by default
 
 const InactivityWrapper = ({ children }) => {
-  const queryClient = useQueryClient();
-  const navigate = useNavigate();
+  // const queryClient = useQueryClient();
+  // const navigate = useNavigate();
   // const intervalRef = useRef(null);
+
   const { pathname } = useLocation();
 
   const { mutate: logoutMutation } = useMutation(
@@ -35,20 +36,24 @@ const InactivityWrapper = ({ children }) => {
   );
 
   const logoutHandler = () => {
-    if (pathname === '/login') return;
-    // console.log('Logging out from API');
+    // Check current path directly from window.location for immediate accuracy
+    if (pathname === '/login' || window.location.pathname === '/login') return;
 
     const tokenPayload = {
       refreshToken: getRefreshToken(),
       accessToken: getAccessToken()
     };
 
+    // Call logout API first (fire and forget)
     logoutMutation(tokenPayload);
+
+    // Clear all storage
     clearLocalStorage();
     sessionStorage.clear();
     removeFirebaseServiceWorker();
-    queryClient.resetQueries();
-    navigate('/login', { state: null });
+
+    // Full page redirect - this clears all React state and query cache
+    window.location.href = '/login';
   };
 
   const { getRemainingTime, reset, message } = useIdleTimer({
@@ -82,13 +87,14 @@ const InactivityWrapper = ({ children }) => {
     // },
 
     onAction: () => {
+      // Skip if already on login page
+      if (pathname === '/login' || window.location.pathname === '/login')
+        return;
+
       if (!getAccessToken()) {
-        // console.log('NO TOKEN: Try Forced Logout');
         logoutHandler();
         return;
       }
-      // reset();
-      // console.log('⚡ User action detected → Idle-timer refreshed.');
     },
     onPrompt: () => {
       if (pathname === '/login') return;

@@ -25,11 +25,13 @@ import Swal from 'sweetalert2';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import useLoadingToast from '../../utils/useLoadingToast';
 import useLoadingSwal from '../../utils/useLoadingSwal';
+import { getActiveBranch } from '../../../utilities/localStorage';
 
 import './Helpers365/__common_styles_365.css';
 
 const MultiVoucher365 = () => {
   const [activeOverlay, setActiveOverlay] = useState(null);
+  const branch = getActiveBranch();
 
   const {
     handleSubmit,
@@ -165,7 +167,16 @@ const MultiVoucher365 = () => {
             isAutoPosted: false,
 
             moduleWiseTransactionDetails: mapTransactionsForApi(
-              item?.moduleWiseTransactionDetails
+              item?.moduleWiseTransactionDetails,
+              {
+                currencyInformationId: 0,
+                bdtConversionRate: parseFloat(item?.toBDT),
+                usdConversionRate: parseFloat(item?.toBDT),
+                bdtDrCrAmount: 0,
+                usdDrCrAmount: 0,
+                branchId: branch?.branchId,
+                branchCode: branch?.branchCode
+              }
             )
           })
         )

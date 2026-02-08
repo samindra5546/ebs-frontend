@@ -39,13 +39,9 @@ export const PROD_HOTEL_BASE_URL =
 
 export const PROD_ASSET_MGMT_BASE_URL = 'http://192.168.61.26:5302';
 
-export const PROD_AUTH_ADMIN_BASE_URL = 'http://192.168.169.98:30006';
-// export const PROD_AUTH_ADMIN_BASE_URL = 'http://10.70.57.48:3002';
+export const PROD_AUTH_ADMIN_BASE_URL = 'http://10.70.57.91:4002';
 
-export const PROD_ACCOUNTING_BASE_URL = 'http://192.168.169.101:30009';
-// export const PROD_ACCOUNTING_BASE_URL =
-//   'http://10.70.57.48:3001';
+export const PROD_ACCOUNTING_BASE_URL = 'http://10.70.57.91:4001';
 
-export const PROD_REQUISITION_BASE_URL = 'http://192.168.169.101:30002';
-// export const PROD_REQUISITION_BASE_URL = 'http://10.70.57.48:3003';
+export const PROD_REQUISITION_BASE_URL = 'http://10.70.57.91:4003';
 
