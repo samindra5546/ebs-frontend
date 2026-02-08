@@ -113,21 +113,18 @@ function FiscalYearClosing() {
         }));
 
       const _voucherInfo = {
+        ...txnResponse?.data?.data,
         entryUser: txnResponse?.data?.data?.entryBy,
-        entryDate: txnResponse?.data?.data?.entryDate,
         postingUser: txnResponse?.data?.data?.postingBy,
         postingDate: txnResponse?.data?.data?.postedDate,
         voucherType: txnResponse?.data?.data?.voucherCategory,
         transNo: txnResponse?.data?.data?.documentNumber,
-        transDate: txnResponse?.data?.data?.transDate,
-        clearingDate: txnResponse?.data?.data?.clearingDate,
         voucherCategory: txnResponse?.data?.data?.voucherCategoryName,
-        postingStatus: txnResponse?.data?.data?.postingStatus,
+        totalDrCrAmount: txnResponse?.data?.data?.total
+
         // prePostingTransactionId:
         //   txnResponse?.data?.data?.prePostingTrnsactionId,
         // transactionMasterId: txnResponse?.data?.data?.transactionMasterId,
-        genParticular: txnResponse?.data?.data?.genParticular,
-        totalDrCrAmount: txnResponse?.data?.data?.total
       };
 
       setVoucherInfo(_voucherInfo);
@@ -173,7 +170,7 @@ function FiscalYearClosing() {
           });
 
           if (noTransactionConfirmation) {
-               const resp = await handleConfirmYearClose();
+            const resp = await handleConfirmYearClose();
             // Swal.fire({
             //   title: 'Successful!',
             //   text: `Financial Year : ${resp?.data?.data?.name} closed successfully.`,
@@ -230,7 +227,9 @@ function FiscalYearClosing() {
     setIsOpenVoucher(false);
     setYearClosingMessage('');
     setTransactionID(0);
-    setDisableFiscalYearBtn(!fiscalYearData?.data || fiscalYearData?.data?.isProcessCompleted);
+    setDisableFiscalYearBtn(
+      !fiscalYearData?.data || fiscalYearData?.data?.isProcessCompleted
+    );
   };
 
   const handleCancelCalculation = async () => {
@@ -279,9 +278,10 @@ function FiscalYearClosing() {
     ]
   ]);
 
-
   useEffect(() => {
-    setDisableFiscalYearBtn(!fiscalYearData?.data || fiscalYearData?.data?.isProcessCompleted);
+    setDisableFiscalYearBtn(
+      !fiscalYearData?.data || fiscalYearData?.data?.isProcessCompleted
+    );
     setFiscalYearId(fiscalYearData?.data?.id);
     setFiscalYearInfo({
       id: fiscalYearData?.data?.id,

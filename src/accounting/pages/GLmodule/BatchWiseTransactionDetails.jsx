@@ -62,20 +62,19 @@ const BatchWiseTransactionDetails = () => {
       crAmount: details?.drCrAmount < 0 ? Math.abs(details?.drCrAmount) : 0
     }));
 
+    const voucherInfo = {
+      ...voucher,
+      transNo: voucher?.documentNumber,
+      totalDrCrAmount: voucher?.total,
+      entryUser: voucher?.entryBy,
+      postingUser: voucher?.postingBy,
+      postingDate: voucher?.postedDate,
+      genParticularValue: voucher?.genParticular
+    };
+
     const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
       voucherDetails,
-      totalDrCrAmount: voucher?.total,
-      transNo: voucher?.documentNumber,
-      transDate: voucher?.transDate,
-      genParticular: voucher?.genParticular,
-      entryUser: voucher?.entryBy,
-      entryDate: voucher?.entryDate,
-      postingBy: voucher?.postingBy,
-      postingDate: voucher?.postedDate,
-      // prePostingTransactionId: prePostingTrnsactionId,
-      // transactionMasterId,
-      postingStatus: voucher?.postingStatus,
-      voucherCategory: voucher?.voucherCategoryName
+      voucherInfo
     });
 
     isPrint ? printPDFprint(docDef) : printPDF(docDef, 'Transaction Details');
@@ -201,21 +200,18 @@ const BatchWiseTransactionDetails = () => {
 
                 <InvoiceCommonDetails
                   isReport={true}
-                  transNo={item?.documentNumber}
-                  transDate={item?.transDate}
                   cModuleWiseTransactionDetails={
                     item?.moduleWiseTransactionResponseDetailsDto
                   }
-                  postingStatus={item?.postingStatus}
-                  totalDrCrAmount={item?.total}
-                  entryUser={item?.entryBy}
-                  entryDate={item?.entryDate}
-                  postingUser={item?.postingBy}
-                  postingDate={item?.postedDate}
-                  genParticularValue={item?.genParticular}
-                  voucherCategoryName={item?.voucherCategoryName}
-                  // prePostingTransactionId={prePostingTrnsactionId}
-                  // transactionMasterId={transactionMasterId}
+                  voucherInfo={{
+                    ...item,
+                    transNo: item?.documentNumber,
+                    totalDrCrAmount: item?.total,
+                    entryUser: item?.entryBy,
+                    postingUser: item?.postingBy,
+                    postingDate: item?.postedDate,
+                    genParticularValue: item?.genParticular
+                  }}
                 />
 
                 {/* {transactionReportDetailsData?.voucherAttachments?.length > 0 && (

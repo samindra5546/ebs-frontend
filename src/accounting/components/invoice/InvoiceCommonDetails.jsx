@@ -10,22 +10,42 @@ import { dateFormatter } from '../../utilities/acc_dateFormatter';
 
 const InvoiceCommonDetails = ({
   isReport = false,
-  postingStatus = false,
-  transNo,
-  transDate,
-  // prePostingTransactionId,
-  // transactionMasterId,
-  cModuleWiseTransactionDetails,
-  totalDrCrAmount,
-  entryUser,
-  postingUser,
-  entryDate,
-  postingDate,
   disabledNarration,
   register,
   genParticularValue = '',
-  voucherCategoryName = ''
+  voucherInfo = {},
+  cModuleWiseTransactionDetails = []
+
+  // prePostingTransactionId,
+  // transactionMasterId,
 }) => {
+  const {
+    totalDrCrAmount = '',
+    transNo = '',
+    transDate = '',
+
+    entryUser = '',
+    entryDate = '',
+    postingUser = '',
+    postingDate = '',
+
+    postingStatus = false,
+    voucherCategoryName = '',
+    currencyInformationCode = '',
+    currencyInformationSymbol = '',
+    totalInBDT = '',
+    totalInUSD = ''
+
+    // prePostingTransactionId: prePostingTrnsactionId,
+    // transactionMasterId,
+    // clearingDate
+  } = voucherInfo || {};
+
+  const usdConversionRate =
+    voucherInfo?.moduleWiseTransactionDetails?.[0]?.usdConversionRate;
+
+  const bdtConversionRate =
+    voucherInfo?.moduleWiseTransactionDetails?.[0]?.bdtConversionRate;
 
   function totalDrCrAmountInWords() {
     if (totalDrCrAmount) {
@@ -67,7 +87,7 @@ const InvoiceCommonDetails = ({
   return (
     <Fragment>
       <Table className={`table-responsive table-bordered`}>
-        <thead className="thead-white "></thead>
+        <thead className="thead-white"></thead>
         <thead>
           <tr>
             <td className="p-2">
@@ -110,10 +130,12 @@ const InvoiceCommonDetails = ({
               S / C / B
             </th>
             <th scope="col" className="fs-6 fw-normal py-1 text-end">
-              Dr. Amount
+              Dr. Amount{' '}
+              {`(${currencyInformationCode} - ${currencyInformationSymbol})`}
             </th>
             <th scope="col" className="fs-6 fw-normal py-1 text-end">
-              Cr. Amount
+              Cr. Amount{' '}
+              {`(${currencyInformationCode} - ${currencyInformationSymbol})`}
             </th>
             <th scope="col" className="fs-6 fw-normal py-1">
               Remarks / Note
@@ -125,106 +147,105 @@ const InvoiceCommonDetails = ({
           {cModuleWiseTransactionDetails?.length === 0 ? (
             <TableNoDataFound colSpan={7} />
           ) : (
-            orderTransactionDataWithSorting(cModuleWiseTransactionDetails, 'serialNo')?.map(
-              (item = {}, index) => {
-                return (
-                  <Fragment key={index}>
-                    <tr key={item.id}>
-                      <td>{index + 1}</td>
-                      <td className="">
-                        {/* {getAccountNameNumberByPostingKey({
+            orderTransactionDataWithSorting(
+              cModuleWiseTransactionDetails,
+              'serialNo'
+            )?.map((item = {}, index) => {
+              return (
+                <Fragment key={index}>
+                  <tr key={item.id}>
+                    <td>{index + 1}</td>
+                    <td className="">
+                      {/* {getAccountNameNumberByPostingKey({
                           currentPostingKeyType: postingKeyTypesMap?.get(
                             item?.postingKeyType
                           ),
                           transaction: item,
                           type: 'number'
                         })} */}
-                        {item?.chartOfAccountNo ?? ''}
-                      </td>
+                      {item?.chartOfAccountNo ?? ''}
+                    </td>
 
-                      <td className="">
-                        {/* {getAccountNameNumberByPostingKey({
+                    <td className="">
+                      {/* {getAccountNameNumberByPostingKey({
                           currentPostingKeyType: postingKeyTypesMap?.get(
                             item?.postingKeyType
                           ),
                           transaction: item,
                           type: 'name'
                         })} */}
-                        {[
-                          item?.chartofAccountName,
-                          item?.profitCenterName,
-                          item?.businessCenterName,
-                          item?.departmentSetupName,
-                          item?.financialCenterName
-                        ]
-                          .filter(Boolean)
-                          .join('  ➜  ')}
-                      </td>
+                      {[
+                        item?.chartofAccountName,
+                        item?.profitCenterName,
+                        item?.businessCenterName,
+                        item?.departmentSetupName,
+                        item?.financialCenterName
+                      ]
+                        .filter(Boolean)
+                        .join('  ➜  ')}
+                    </td>
 
-                      <td className="">
-                        {/* {item?.indicator ? `${item?.indicator}` : ''} */}
-                        {item?.postingKeyType === 4
-                          ? ''
-                          : `${getAccountNameNumberByPostingKey({
-                              currentPostingKeyType: postingKeyTypesMap?.get(
-                                item?.postingKeyType
-                              ),
-                              transaction: item,
-                              type: 'name'
-                            })} (${getAccountNameNumberByPostingKey({
-                              currentPostingKeyType: postingKeyTypesMap?.get(
-                                item?.postingKeyType
-                              ),
-                              transaction: item,
-                              type: 'number'
-                            })})`}
-                      </td>
+                    <td className="">
+                      {/* {item?.indicator ? `${item?.indicator}` : ''} */}
+                      {item?.postingKeyType === 4
+                        ? ''
+                        : `${getAccountNameNumberByPostingKey({
+                            currentPostingKeyType: postingKeyTypesMap?.get(
+                              item?.postingKeyType
+                            ),
+                            transaction: item,
+                            type: 'name'
+                          })} (${getAccountNameNumberByPostingKey({
+                            currentPostingKeyType: postingKeyTypesMap?.get(
+                              item?.postingKeyType
+                            ),
+                            transaction: item,
+                            type: 'number'
+                          })})`}
+                    </td>
 
-                      <td
-                        className="text-end"
-                        style={{
-                          backgroundColor:
-                            item?.isDebitAmount === true
-                              ? 'rgba(12, 189, 80, 0.58)'
-                              : undefined,
-                          color:
-                            item?.isDebitAmount === true ? '#ffffff' : undefined
-                        }}>
-                        {item?.drCrAmount > 0
-                          ? amountFormatter(item?.drCrAmount)
-                          : 0}
-                      </td>
+                    <td
+                      className="text-end"
+                      style={{
+                        backgroundColor:
+                          item?.isDebitAmount === true
+                            ? 'rgba(12, 189, 80, 0.58)'
+                            : undefined,
+                        color:
+                          item?.isDebitAmount === true ? '#ffffff' : undefined
+                      }}>
+                      {item?.drCrAmount > 0
+                        ? amountFormatter(item?.drCrAmount)
+                        : 0}
+                    </td>
 
-                      <td
-                        className="text-end"
-                        style={{
-                          backgroundColor:
-                            item?.isDebitAmount === false
-                              ? 'rgba(209, 10, 10, 0.66)'
-                              : undefined,
-                          color:
-                            item?.isDebitAmount === false
-                              ? '#ffffff'
-                              : undefined
-                        }}>
-                        {item?.drCrAmount < 0
-                          ? amountFormatter(-item?.drCrAmount)
-                          : 0}
-                      </td>
-                      <td
-                        className=""
-                        style={{
-                          maxWidth: '300px',
-                          wordWrap: 'break-word',
-                          whiteSpace: 'normal'
-                        }}>
-                        {item?.accountParticular ?? ''}
-                      </td>
-                    </tr>
-                  </Fragment>
-                );
-              }
-            )
+                    <td
+                      className="text-end"
+                      style={{
+                        backgroundColor:
+                          item?.isDebitAmount === false
+                            ? 'rgba(209, 10, 10, 0.66)'
+                            : undefined,
+                        color:
+                          item?.isDebitAmount === false ? '#ffffff' : undefined
+                      }}>
+                      {item?.drCrAmount < 0
+                        ? amountFormatter(-item?.drCrAmount)
+                        : 0}
+                    </td>
+                    <td
+                      className=""
+                      style={{
+                        maxWidth: '300px',
+                        wordWrap: 'break-word',
+                        whiteSpace: 'normal'
+                      }}>
+                      {item?.accountParticular ?? ''}
+                    </td>
+                  </tr>
+                </Fragment>
+              );
+            })
           )}
           <tr>
             <td colSpan="3"></td>
@@ -235,6 +256,24 @@ const InvoiceCommonDetails = ({
             <td className="text-end">
               {amountFormatter(totalDrCrAmount) || ''}
             </td>
+          </tr>
+          <tr>
+            <td colSpan="3"></td>
+            <td className="text-end">
+              Converted to USD ({'\u0024'} {amountFormatter(usdConversionRate)})
+              :
+            </td>
+            <td className="text-end">{amountFormatter(totalInUSD) || ''}</td>
+            <td className="text-end">{amountFormatter(totalInUSD) || ''}</td>
+          </tr>
+          <tr>
+            <td colSpan="3"></td>
+            <td className="text-end">
+              Converted to BDT ({'\u09F3'} {amountFormatter(bdtConversionRate)})
+              :
+            </td>
+            <td className="text-end">{amountFormatter(totalInBDT) || ''}</td>
+            <td className="text-end">{amountFormatter(totalInBDT) || ''}</td>
           </tr>
         </tbody>
       </Table>

@@ -13,7 +13,7 @@
   margin-bottom: 0 !important;
 }
 
-.custom-btn-bg{
+.custom-btn-bg {
   background-color: white;
 }
 
@@ -23,7 +23,8 @@
 }
 
 .custom-overlay-card-header {
-  background-color: rgba(20, 165, 171, 0.85);
+  /* background-color: rgba(20, 165, 171, 0.85); */
+  background-color: var(--primary);
   border-radius: 0.3rem;
   padding: 0.5rem;
   display: flex;

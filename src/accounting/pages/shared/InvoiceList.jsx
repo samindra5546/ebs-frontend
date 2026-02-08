@@ -489,17 +489,13 @@ export default function InvoiceList() {
       );
 
       setVoucherInfo({
+        ...response?.data?.data,
         entryUser: response?.data?.data?.entryBy,
-        entryDate: response?.data?.data?.entryDate,
         postingUser: response?.data?.data?.postingBy,
         postingDate: response?.data?.data?.postedDate,
         voucherType: response?.data?.data?.voucherCategory,
         transNo: response?.data?.data?.documentNumber,
-        transDate: response?.data?.data?.transDate,
-        clearingDate: response?.data?.data?.clearingDate,
         voucherCategory: response?.data?.data?.voucherCategoryName,
-        postingStatus: response?.data?.data?.postingStatus,
-        genParticular: response?.data?.data?.genParticular,
         totalDrCrAmount: response?.data?.data?.total,
         postedVoucherId: response?.data?.data?.id
       });

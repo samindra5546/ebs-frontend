@@ -52,8 +52,6 @@ function FiscalYearReopen() {
   const [transactionID, setTransactionID] = useState(0);
   const [fiscalYearInfo, setFiscalYearInfo] = useState({});
 
-
-
   const [disableFiscalYearBtn, setDisableFiscalYearBtn] = useState(true);
   const [yearClosingMessage, setYearClosingMessage] = useState('');
   const [voucherInfo, setVoucherInfo] = useState({
@@ -71,7 +69,6 @@ function FiscalYearReopen() {
       setTransactionID(fiscalYearData.data.moduleWiseTransactionId);
     }
   }, [fiscalYearData]);
-
 
   const checkForConfirmation = async ({
     title = 'Are you sure!',
@@ -115,21 +112,18 @@ function FiscalYearReopen() {
         }));
 
       const _voucherInfo = {
+        ...txnResponse?.data?.data,
         entryUser: txnResponse?.data?.data?.entryBy,
-        entryDate: txnResponse?.data?.data?.entryDate,
         postingUser: txnResponse?.data?.data?.postingBy,
         postingDate: txnResponse?.data?.data?.postedDate,
         voucherType: txnResponse?.data?.data?.voucherCategory,
         transNo: txnResponse?.data?.data?.documentNumber,
-        transDate: txnResponse?.data?.data?.transDate,
-        clearingDate: txnResponse?.data?.data?.clearingDate,
         voucherCategory: txnResponse?.data?.data?.voucherCategoryName,
-        postingStatus: txnResponse?.data?.data?.postingStatus,
+        totalDrCrAmount: txnResponse?.data?.data?.total
+
         // prePostingTransactionId:
         //   txnResponse?.data?.data?.prePostingTrnsactionId,
         // transactionMasterId: txnResponse?.data?.data?.transactionMasterId,
-        genParticular: txnResponse?.data?.data?.genParticular,
-        totalDrCrAmount: txnResponse?.data?.data?.total
       };
 
       setVoucherInfo(_voucherInfo);
@@ -182,7 +176,7 @@ function FiscalYearReopen() {
             //   text: `Financial Year : ${resp?.data?.data?.name} opening successfully.`,
             //   icon: 'success'
             // });
-          }else {
+          } else {
             resetFiscalYearState(); // reset page state if user cancels
           }
         }
@@ -199,7 +193,9 @@ function FiscalYearReopen() {
     setIsOpenVoucher(false);
     setYearClosingMessage('');
     setTransactionID(0);
-    setDisableFiscalYearBtn(!fiscalYearData?.data || fiscalYearData?.data?.isProcessCompleted);
+    setDisableFiscalYearBtn(
+      !fiscalYearData?.data || fiscalYearData?.data?.isProcessCompleted
+    );
   };
 
   const handleConfirmYearOpen = async () => {
@@ -262,7 +258,9 @@ function FiscalYearReopen() {
   };
 
   useEffect(() => {
-    setDisableFiscalYearBtn(!fiscalYearData?.data || fiscalYearData?.data?.isProcessCompleted);
+    setDisableFiscalYearBtn(
+      !fiscalYearData?.data || fiscalYearData?.data?.isProcessCompleted
+    );
     setFiscalYearId(fiscalYearData?.data?.id);
     setFiscalYearInfo({
       id: fiscalYearData?.data?.id,

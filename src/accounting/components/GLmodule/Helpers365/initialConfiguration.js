@@ -1,3 +1,4 @@
+import { getActiveBranch } from '../../../../utilities/localStorage';
 import formatDate from '../../../utils/formatDate';
 
 //------------------- BATCH VOUCHER SETUP -------------------
@@ -193,6 +194,8 @@ export const journalDetailSingleRow = {
   profitCenterId: null
 };
 
+const branch = getActiveBranch();
+
 export const initialValues = {
   currencyInformationId: 1,
   transactionDetailsGlobals: [
@@ -221,6 +224,7 @@ export const initialValues = {
   toBDT: null,
   toUSD: null,
 
-  transDate: formatDate(new Date())
+  transDate: formatDate(new Date()),
+  currencyCode: branch?.currencyCode
 };
 

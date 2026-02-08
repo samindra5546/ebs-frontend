@@ -1,9 +1,7 @@
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
-
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
-
 import { Fragment } from 'react';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { API } from '../../api/endpoints';
@@ -17,7 +15,7 @@ import LogTimeline from './LogTimeline';
 
 export default function ViewPostedUnPostedInvoiceDetails({
   closebtn = () => {},
-  voucherInfo,
+  voucherInfo = {},
   voucherDetails,
   cModuleWiseTransactionDetails = [],
   refetch,
@@ -28,21 +26,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
   setPostedEditModal = () => {},
   showActivityLog = false
 }) {
-  const {
-    totalDrCrAmount,
-    transNo,
-    transDate,
-    genParticular,
-    entryUser,
-    entryDate,
-    postingUser,
-    postingDate,
-    // prePostingTransactionId: prePostingTrnsactionId,
-    // transactionMasterId,
-    voucherCategory,
-    postingStatus
-    // clearingDate
-  } = voucherInfo || {};
+  const transNo = voucherInfo?.documentNumber;
 
   // add transaction success function
   const onSuccess = (message) => {
@@ -52,22 +36,18 @@ export default function ViewPostedUnPostedInvoiceDetails({
     refetch();
     closebtn();
   };
+
   const { mutate } = usePost(API.PostTransaction, onSuccess);
-  // const { mutate: reviewMutate } = usePost(API.AddVoucherReview, onSuccess);
+
   const { mutate: updatePostedVoucher } = usePost(
     API.UpdatePostedTransaction,
     onSuccess
   );
 
-  const {
-    handleSubmit,
-    register,
-    reset,
-    formState: { errors, isDirty }
-  } = useForm({
-    defaultValues: { genParticular: genParticular },
+  const { handleSubmit, register, reset } = useForm({
+    defaultValues: { genParticular: voucherInfo?.genParticular },
     values: {
-      genParticular: genParticular
+      genParticular: voucherInfo?.genParticular
     }
   });
 
@@ -97,18 +77,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
 
   const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
     voucherDetails,
-    totalDrCrAmount,
-    transNo,
-    transDate,
-    genParticular,
-    entryUser,
-    entryDate,
-    postingBy: postingUser,
-    postingDate,
-    postingStatus,
-    // prePostingTransactionId: prePostingTrnsactionId,
-    // transactionMasterId,
-    voucherCategory
+    voucherInfo
   });
 
   return (
@@ -135,20 +104,13 @@ export default function ViewPostedUnPostedInvoiceDetails({
 
       <div className="mt-4">
         <InvoiceCommonDetails
-          transNo={transNo}
-          transDate={transDate}
-          // prePostingTransactionId={prePostingTrnsactionId}
-          // transactionMasterId={transactionMasterId}
-          postingStatus={postingStatus}
           cModuleWiseTransactionDetails={cModuleWiseTransactionDetails}
-          totalDrCrAmount={totalDrCrAmount}
-          entryUser={entryUser}
-          entryDate={entryDate}
-          postingUser={postingUser}
-          postingDate={postingDate}
           register={register}
           disabledNarration={disabledNarration}
-          voucherCategoryName={voucherCategory}
+          voucherInfo={voucherInfo}
+
+          // prePostingTransactionId={prePostingTrnsactionId}
+          // transactionMasterId={transactionMasterId}
         />
 
         <PreviewInvoiceAttachments

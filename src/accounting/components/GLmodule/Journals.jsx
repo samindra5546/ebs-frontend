@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
@@ -17,7 +17,7 @@ import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
 import formatTransaction from '../../pages/reports/transactionHelper';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
-import { allowOnlyNumber } from '../../utils/commonFunc';
+import { allowOnlyNumber, handleDecimalInputs } from '../../utils/commonFunc';
 import formatDate from '../../utils/formatDate';
 import toWords from '../../utils/numberToWordsBD';
 import CommonInputFields, { Label } from '../common/CommonInputFields';
@@ -63,6 +63,8 @@ const Journals = ({
   getMenuName = () => {},
   resetInvoiceEditData = async () => {}
 }) => {
+  const branch = getActiveBranch();
+
   const [deletedIds, setDeletedIds] = useState(['']);
   const [reqID, setReqID] = useState('');
   const [reqAttachments, setReqAttachments] = useState([]);
@@ -182,6 +184,7 @@ const Journals = ({
                   : null,
               accParticular: item?.accountParticular || null
             })),
+          transDate: formatDate(invoiceEditData?.transDate),
           requisitionId: invoiceEditData?.requisitionNo || null,
           bankId: invoiceEditData?.bankCheque?.bankId || null,
           bankBranchId: invoiceEditData?.bankCheque?.bankBranchId || null,
@@ -192,16 +195,16 @@ const Journals = ({
           chequeNo: invoiceEditData?.bankCheque?.chequeNo || null,
           chequeType: invoiceEditData?.bankCheque?.chequeType || null,
           passDate: invoiceEditData?.bankCheque?.passDate || null,
-          expireDate: invoiceEditData?.bankCheque?.expireDate || null
+          expireDate: invoiceEditData?.bankCheque?.expireDate || null,
+          toBDT:
+            invoiceEditData?.moduleWiseTransactionDetails?.[0]
+              ?.bdtConversionRate || null,
+          toUSD:
+            invoiceEditData?.moduleWiseTransactionDetails?.[0]
+              ?.usdConversionRate || null
         }
       : initialValues
   });
-
-  const { data: periodData } = useGET(
-    `${API.GetPeriodID}?transactionDate=${formatDate(watch('transDate'))}`,
-    null,
-    !!formatDate(watch('transDate'))
-  );
 
   useEffect(() => {
     if (!scbDropdown) return;
@@ -228,6 +231,16 @@ const Journals = ({
     fetchAccountDetails(invoiceEditData);
   }, [hasInvoiceId, invoiceEditData, shouldResetForm]);
 
+  // Update initialRatesRef when invoiceEditData changes
+  useEffect(() => {
+    if (hasInvoiceId && invoiceEditData) {
+      initialRatesRef.current = {
+        toUSD: invoiceEditData?.moduleWiseTransactionDetails?.[0]?.usdConversionRate || null,
+        toBDT: invoiceEditData?.moduleWiseTransactionDetails?.[0]?.bdtConversionRate || null
+      };
+    }
+  }, [hasInvoiceId, invoiceEditData]);
+
   const {
     fields: transactionRow,
     append,
@@ -242,8 +255,6 @@ const Journals = ({
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
   const selectedDocumentType = watch('voucherCategoryCode');
 
-  const branch = getActiveBranch();
-
   // -------------------- All Dropdowns --------------------
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
     useGET(`${API.GlCode}?getAll=true&isActive=true&isReconGL=`) ?? {};
@@ -256,7 +267,6 @@ const Journals = ({
   const isBankPath =
     selectedDocumentType === postingKeyTypesMap.get(3) && includeChequeInfo;
 
-  const { data: currencyList } = useGET(`${API.DropdownForCurrency}`);
   const { data: profitCenterList } = useGET(
     `${API.GetDropdownForProfitCenters}`
   );
@@ -284,22 +294,39 @@ const Journals = ({
     isBankPath && !!watch('bankId')
   );
 
+  const formTransDate = watch('transDate');
+  const prevTransDateRef = useRef(formTransDate);
+  const isResettingRef = useRef(false);
+  const initialRatesRef = useRef({
+    toUSD: invoiceEditData?.moduleWiseTransactionDetails?.[0]?.usdConversionRate || null,
+    toBDT: invoiceEditData?.moduleWiseTransactionDetails?.[0]?.bdtConversionRate || null
+  });
+
   const { data: { data: conversionRate } = {} } = useGET(
-    `${API.GetConversionRate}?ConversionDate=${formatDate(watch('transDate'))}&BranchId=${branch?.branchId}&IsBranchFiltered=true`,
+    `${API.GetConversionRate}?ConversionDate=${formatDate(formTransDate)}&BranchId=${branch?.branchId}&IsBranchFiltered=true`,
     null,
-    !!watch('transDate') && !!branch?.branchId,
+    !!formTransDate && !!branch?.branchId,
     true
   );
 
   useEffect(() => {
     if (!conversionRate?.length) return;
 
-    const { currencyCode, toUSD, toBDT } = conversionRate[0];
+    if (isResettingRef.current) {
+      isResettingRef.current = false;
+      prevTransDateRef.current = formTransDate;
+      return;
+    }
 
-    setValue('currencyCode', currencyCode, { shouldDirty: true });
-    setValue('toUSD', toUSD, { shouldDirty: true });
-    setValue('toBDT', toBDT, { shouldDirty: true });
-  }, [conversionRate, setValue]);
+    const prevTransDate = prevTransDateRef.current;
+    if (hasInvoiceId && prevTransDate === formTransDate) return;
+
+    const { currencyCode, toUSD, toBDT } = conversionRate[0];
+    setValue('toUSD', toUSD ?? 0, { shouldDirty: true });
+    setValue('toBDT', toBDT ?? 0, { shouldDirty: true });
+
+    prevTransDateRef.current = formTransDate;
+  }, [conversionRate, setValue, formTransDate, hasInvoiceId]);
 
   //template
   const { data: templateDropOptions, refetch: refetchTemplateDD } = useGET(
@@ -333,29 +360,30 @@ const Journals = ({
     // setTemplateId(null);
     setReqAttachments([]);
     setTempName('');
+
+    isResettingRef.current = true;
+
     if (hasInvoiceId) {
       reset();
-      setValue('periodId', periodData?.data?.id);
-      setValue('periodIdName', periodData?.data?.name);
+      // Restore initial saved rates after reset to prevent API overwrite
+      if (initialRatesRef.current) {
+        setValue('toUSD', initialRatesRef.current.toUSD, { shouldDirty: false });
+        setValue('toBDT', initialRatesRef.current.toBDT, { shouldDirty: false });
+      }
       setShouldResetForm((prev) => !prev);
     } else {
       reset({
         ...initialValues
       });
-      setValue('periodId', periodData?.data?.id);
-      setValue('periodIdName', periodData?.data?.name);
     }
   };
 
   const cleanForm = async (isEdit = false) => {
     await resetInvoiceEditData(isEdit);
-
     // setTemplateId(null);
     setReqAttachments([]);
     setTempName('');
     reset({ ...initialValues });
-    setValue('periodId', periodData?.data?.id);
-    setValue('periodIdName', periodData?.data?.name);
   };
 
   const totalDrCrAmount = () => {
@@ -666,12 +694,11 @@ const Journals = ({
       const payload = {
         id: invoiceEditData?.id,
         transDate: formatDate(data?.transDate),
-        // clearingDate: formatDate(data?.valueDate),
+
         genParticular: data?.genParticular,
         purchaseOrderNumber: data?.purchaseOrderNumber,
         voucherCategoryId: toPositiveIntOrNull(data?.voucherCategoryId),
-        currencyInformationId: 1,
-        periodId: toPositiveIntOrNull(data?.periodId),
+
         requisitionNo: data?.requisitionId ? data?.requisitionId : null,
         paymentMode: data?.paymentMode || null,
         referenceCode: data?.referenceCode || null,
@@ -696,15 +723,15 @@ const Journals = ({
                 details.reconGlFor === reconGlTypes.Bank
                   ? toPositiveIntOrNull(details.scbId)
                   : null,
-              // reconGlId: null,
+
               reconGlId: toPositiveIntOrNull(details?.reconGlId),
-              // cpc: details?.cpc,
+
               drCrAmount: checkCrDrAmount({
                 drAmount: details?.drAmount,
                 crAmount: details?.crAmount
               }),
               accountParticular: details?.accParticular,
-              conversionRate: 0,
+
               businessCenterId:
                 toPositiveIntOrNull(details.businessCenterId) || null,
               departmentSetupId:
@@ -818,17 +845,6 @@ const Journals = ({
           required: true,
           floatingLabel: true
         },
-
-        {
-          label: 'Period',
-          name: 'periodIdName',
-          type: 'text',
-          required: true,
-          placeholder: 'Auto Fill',
-          disabled: true,
-          floatingLabel: true
-        },
-
         {
           label: 'PO Number',
           name: 'purchaseOrderNumber',
@@ -863,30 +879,19 @@ const Journals = ({
           floatingLabel: true
         },
         {
-          label: `1 ${getValues('currencyCode')} = USD`,
+          label: `1 ${branch?.currencyCode || '[Branch Currency]'} = USD`,
           name: 'toUSD',
           type: 'text',
           placeholder: 'Auto Fill',
-          disabled: true,
+          disabled: false,
           floatingLabel: true
         },
         {
-          label: `1 ${getValues('currencyCode')} = BDT`,
+          label: `1 ${branch?.currencyCode || '[Branch Currency]'} = BDT`,
           name: 'toBDT',
           type: 'text',
           placeholder: 'Auto Fill',
-          disabled: true,
-          floatingLabel: true
-        },
-        {
-          label: 'Currency',
-          name: 'currencyInformationId',
-          type: 'dropdown',
-          options: currencyList?.data,
-          dataLabel: 'code',
-          dataValue: 'id',
-          required: true,
-          disabled: true,
+          disabled: false,
           floatingLabel: true
         }
       ]
@@ -1108,16 +1113,6 @@ const Journals = ({
     }
   }, [watch('requisitionId')]);
 
-  useEffect(() => {
-    if (!!periodData?.data?.id) {
-      setValue('periodId', periodData?.data?.id);
-      setValue('periodIdName', periodData?.data?.name);
-    } else {
-      setValue('periodId', '');
-      setValue('periodIdName', '');
-    }
-  }, [periodData?.data, hasInvoiceId]);
-
   const passDate = watch('passDate');
   const expireDate = watch('expireDate');
 
@@ -1293,10 +1288,10 @@ const Journals = ({
           scbDropdown: [],
           postingKeyId: item?.postingKeyId,
           reconGlId: item?.reconGlId,
-          cpc: item?.cpc,
+
           accParticular: item?.accParticular,
           currentAccTypeId: item?.currentAccTypeId,
-          isSPGL: item?.isSPGL,
+
           isDebit: item?.isDebit,
           drAmount: amount > 0 ? amount : '',
           crAmount: amount < 0 ? Math.abs(amount) : ''
@@ -1313,7 +1308,7 @@ const Journals = ({
 
       // Set top-level fields
       setValue('templateId', id, { shouldDirty: true });
-      setValue('currencyInformationId', 1, { shouldDirty: true });
+      // setValue('currencyInformationId', 1, { shouldDirty: true });
       setValue('genParticular', savedTemplateData?.genParticular || '', {
         shouldDirty: true
       });
@@ -1383,10 +1378,6 @@ const Journals = ({
     // setTempName('');
     setValue('templateId', respData?.id, { shouldDirty: true });
     refetchTemplateDD();
-
-    // reset({accParent: ''});
-    // refetch();
-    // closebtn();
   };
 
   const { mutate: saveTemplate, isLoading: templateLoading } = usePost(
@@ -1425,8 +1416,7 @@ const Journals = ({
         serialNo,
         accParticular,
         drAmount,
-        crAmount,
-        cpc
+        crAmount
       }) => ({
         chartofAccountId: chartofAccountId ? parseInt(chartofAccountId) : null,
         postingKeyId: postingKeyId ? parseInt(postingKeyId) : null,
@@ -1436,7 +1426,6 @@ const Journals = ({
         bankAccountId: bankAccountId ? parseInt(bankAccountId) : null,
         serialNo,
         accParticular,
-        cpc,
         drCrAmount:
           parseFloat(drAmount) > 0
             ? parseFloat(drAmount)
@@ -1445,11 +1434,11 @@ const Journals = ({
               : null
       })
     );
+
     const formData = {
       templateName,
       genParticular,
       voucherCategoryId: voucherCategoryId ? parseInt(voucherCategoryId) : null,
-      currencyInformationId: 1,
       accountingTemplateDetails: detailsArr
     };
     saveTemplate(formData);
@@ -1486,7 +1475,7 @@ const Journals = ({
         bankAccountId,
         serialNo,
         accParticular,
-        cpc,
+
         drAmount,
         crAmount
       }) => ({
@@ -1498,7 +1487,6 @@ const Journals = ({
         bankAccountId: bankAccountId ? parseInt(bankAccountId) : null,
         serialNo,
         accParticular,
-        cpc,
         drCrAmount: checkCrDrAmount({ drAmount, crAmount })
       })
     );
@@ -1508,7 +1496,6 @@ const Journals = ({
       genParticular,
       id: id ? parseInt(id) : null,
       voucherCategoryId: voucherCategoryId ? parseInt(voucherCategoryId) : null,
-      currencyInformationId: 1,
       accountingTemplateDetails: detailsArr
     };
 
@@ -1555,8 +1542,6 @@ const Journals = ({
                   {/* <Row> */}
                   {section?.fields
                     ?.filter((field) => {
-                      if (field.name === 'periodIdName') return false;
-                      if (field.name === 'currencyInformationId') return false;
                       if (selectedDocumentType === postingKeyTypesMap.get(3)) {
                         // Show paymentMode, referenceCode, and common fields for KZ
                         return (
@@ -1603,6 +1588,11 @@ const Journals = ({
                           label={field?.label}
                           placeholder={field?.placeholder}
                           disabled={field?.disabled}
+                          {...((field?.name === 'toUSD' ||
+                            field?.name === 'toBDT') && {
+                            onKeyPress: (e) => allowOnlyNumber(e),
+                            onChangeCustom: (e) => handleDecimalInputs(e)
+                          })}
                           {...(field?.name === 'transDate' && {
                             weekEnds: !yearInfo?.data?.weekendTransAllowed
                               ? yearInfo?.data?.weekends
@@ -1678,26 +1668,9 @@ const Journals = ({
                         label={field?.label}
                         placeholder={field?.placeholder}
                         disabled={field?.disabled}
-                        // {...(field?.name === 'transDate' && {
-                        //   weekEnds: !yearInfo?.data?.weekendTransAllowed
-                        //     ? yearInfo?.data?.weekends
-                        //     : '',
-                        //   canEdit: true,
-                        //   holidays: !yearInfo?.data?.holidayTransAllowed
-                        //     ? yearInfo?.data?.holidays
-                        //     : '',
-                        //   min: fnMinValueDate(yearInfo?.data),
-                        //   max: new Date()
-                        // })}
                         required={field?.required}
                         floatingLabel={field?.floatingLabel}
                         noBottomMargin={true}
-                        // noBottomMargin={field?.noBottomMargin}
-                        // {...(field?.type === 'dropdown' && {
-                        //   dataLabel: field?.dataLabel,
-                        //   dataValue: field?.dataValue,
-                        //   options: field?.options
-                        // })}
                         {...(field?.type === 'searchableDropdown' && {
                           labelKey: field?.dataLabel,
                           valueKey: field?.dataValue,

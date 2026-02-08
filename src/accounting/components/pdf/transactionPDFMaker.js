@@ -14,20 +14,37 @@ import {
   formatDateWithMonth
 } from '../../utilities/acc_dateFormatter';
 
-const transactionPDFMaker = ({
-  transNo = '',
-  transDate = '',
-  genParticular = '',
-  entryUser = '',
-  entryDate = '',
-  postingBy = '',
-  postingDate = '',
-  postingStatus = false,
+const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
+  const {
+    totalDrCrAmount = '',
+    transNo = '',
+    transDate = '',
+    genParticular = '',
 
-  voucherCategory = '',
-  voucherDetails = [],
-  totalDrCrAmount = ''
-}) => {
+    entryUser = '',
+    entryDate = '',
+    postingUser: postingBy = '',
+    postingDate = '',
+
+    voucherCategoryName = '',
+    postingStatus = false,
+
+    currencyInformationCode = '',
+    currencyInformationSymbol = '',
+    totalInBDT = '',
+    totalInUSD = ''
+
+    // prePostingTransactionId: prePostingTrnsactionId,
+    // transactionMasterId,
+    // clearingDate
+  } = voucherInfo || {};
+
+  const usdConversionRate =
+    voucherInfo?.moduleWiseTransactionDetails?.[0]?.usdConversionRate;
+
+  const bdtConversionRate =
+    voucherInfo?.moduleWiseTransactionDetails?.[0]?.bdtConversionRate;
+
   function totalDrCrAmountInWords() {
     if (totalDrCrAmount) {
       const amountToNumber = parseAmountToNumber(totalDrCrAmount);
@@ -42,7 +59,7 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#14A5AB',
+      fillColor: '#144BAB',
       border: [false, false, false, false]
     },
     {
@@ -50,7 +67,7 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#14A5AB',
+      fillColor: '#144BAB',
       border: [false, false, false, false]
     },
     {
@@ -58,7 +75,7 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#14A5AB',
+      fillColor: '#144BAB',
       border: [false, false, false, false]
     },
     {
@@ -67,23 +84,23 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#14A5AB',
+      fillColor: '#144BAB',
       border: [false, false, false, false]
     },
     {
-      text: 'Dr. Amount',
+      text: `Dr. Amount (${currencyInformationCode} - ${currencyInformationSymbol})`,
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#14A5AB',
+      fillColor: '#144BAB',
       border: [false, false, false, false]
     },
     {
-      text: 'Cr. Amount',
+      text: `Cr. Amount (${currencyInformationCode} - ${currencyInformationSymbol})`,
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#14A5AB',
+      fillColor: '#144BAB',
       border: [false, false, false, false]
     },
     {
@@ -91,7 +108,7 @@ const transactionPDFMaker = ({
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#14A5AB',
+      fillColor: '#144BAB',
       border: [false, false, false, false]
     }
   ];
@@ -182,6 +199,45 @@ const transactionPDFMaker = ({
         alignment: 'right'
       },
       {}
+    ],
+    [
+      {
+        text: `Converted to USD (\u0024 ${amountFormatter(usdConversionRate)}):`,
+        colSpan: 4,
+        alignment: 'right'
+      },
+      {},
+      {},
+      {},
+      {
+        text: amountFormatter(totalInUSD || 0),
+        alignment: 'right'
+      },
+      {
+        text: amountFormatter(totalInUSD || 0),
+        alignment: 'right'
+      },
+      {}
+    ],
+    [
+      {
+        // text: `Converted to BDT (৳ ${amountFormatter(bdtConversionRate)}):`,
+        text: `Converted to BDT (\u09F3 ${amountFormatter(bdtConversionRate)}):`,
+        colSpan: 4,
+        alignment: 'right'
+      },
+      {},
+      {},
+      {},
+      {
+        text: amountFormatter(totalInBDT || 0),
+        alignment: 'right'
+      },
+      {
+        text: amountFormatter(totalInBDT || 0),
+        alignment: 'right'
+      },
+      {}
     ]
   ];
 
@@ -217,7 +273,7 @@ const transactionPDFMaker = ({
               ],
               [
                 {
-                  text: `Document Type: ${voucherCategory}`,
+                  text: `Document Type: ${voucherCategoryName}`,
                   alignment: 'left'
                 },
                 {
