@@ -55,7 +55,7 @@ export const multiFormInitialValue = {
   moduleWiseTransactions: [...newVoucher]
 };
 
-export const mapTransactionsForApi = (formData = [], multiCurr = {}) => {
+export const mapTransactionsForApi = (formData = []) => {
   const safeNum = (val) =>
     val !== undefined && val !== null && val !== '' ? Number(val) : null;
   const safeStr = (val) =>
@@ -119,15 +119,15 @@ export const mapTransactionsForApi = (formData = [], multiCurr = {}) => {
         serialNo: mapped.length + 1,
         ...accountFields,
         // cpc: null,
+        // conversionRate: 1,
+
         drCrAmount: safeNum(drAmount), // positive
         accountParticular: safeStr(accountParticular),
-        conversionRate: 1,
 
         profitCenterId: safeNum(profitCenterId),
         financialCenterId: safeNum(financialCenterId),
         businessCenterId: safeNum(businessCenterId),
-        departmentSetupId: safeNum(departmentSetupId),
-        ...multiCurr
+        departmentSetupId: safeNum(departmentSetupId)
       });
     }
 
@@ -145,15 +145,15 @@ export const mapTransactionsForApi = (formData = [], multiCurr = {}) => {
         serialNo: mapped.length + 1,
         ...accountFields,
         // cpc: null,
+        // conversionRate: 1,
+
         drCrAmount: -Math.abs(safeNum(crAmount)), // negative
         accountParticular: safeStr(offset_accountParticular ?? ''),
-        conversionRate: 1,
 
         profitCenterId: safeNum(offset_profitCenterId),
         financialCenterId: safeNum(offset_financialCenterId),
         businessCenterId: safeNum(offset_businessCenterId),
-        departmentSetupId: safeNum(offset_departmentSetupId),
-        ...multiCurr
+        departmentSetupId: safeNum(offset_departmentSetupId)
       });
     }
   });

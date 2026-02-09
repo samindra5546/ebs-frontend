@@ -151,43 +151,35 @@ const MultiVoucher365 = () => {
       const formattedPayload = {
         ...data,
         batchDate: formatDate(data?.batchDate),
+
         moduleWiseTransactions: data?.moduleWiseTransactions?.map(
           (item = {}, voucherIndex) => ({
+            transDate: formatDate(item?.transDate),
+            genParticular: item?.genParticular || '',
+            purchaseOrderNumber: item?.purchaseOrderNumber || '',
+            voucherCategoryId: item?.voucherCategoryId || null,
+            requisitionNo: null,
+            voucherCode: item?.voucherCode || '', //auto-generated
+            referenceCode: item?.referenceCode || '',
+            paymentMode: item?.paymentMode || '',
             voucherId: voucherIndex + 1, // used to track attachment-voucher relation from frontend
             attachment: item?.attachment,
+            bdtConversionRate: parseFloat(item?.toBDT),
+            usdConversionRate: parseFloat(item?.toUSD),
 
             // profitCenterId: item?.profitCenterId || null,
             // financialCenterId: item?.financialCenterId || null,
             // businessCenterId: item?.businessCenterId || null,
             // departmentSetupId: item?.departmentSetupId || null,
 
-            referenceCode: item?.referenceCode || '',
-            purchaseOrderNumber: item?.purchaseOrderNumber || '',
-            paymentMode: item?.paymentMode || '',
-            genParticular: item?.genParticular || '',
-            voucherCode: item?.voucherCode || '', //auto-generated
-            voucherCategoryId: item?.voucherCategoryId || null,
-            transDate: formatDate(item?.transDate),
-
             // currencyInformationId: 1,
-            requisitionNo: null,
             // periodId: null,
             // bookingCode: null,
             // paymentGatewayTrackingId: null,
             // isAutoPosted: false,
 
             moduleWiseTransactionDetails: mapTransactionsForApi(
-              item?.moduleWiseTransactionDetails,
-              {
-                bdtConversionRate: parseFloat(item?.toBDT),
-                usdConversionRate: parseFloat(item?.toUSD)
-
-                // currencyInformationId: 0,
-                // bdtDrCrAmount: 0,
-                // usdDrCrAmount: 0,
-                // branchId: branch?.branchId,
-                // branchCode: branch?.branchCode
-              }
+              item?.moduleWiseTransactionDetails
             )
           })
         )
@@ -207,7 +199,7 @@ const MultiVoucher365 = () => {
         )
       };
 
-      // console.log(payloadWithoutAttachments)
+      // console.log(payloadWithoutAttachments);
 
       journalSubmitMutation(payloadWithoutAttachments);
     }
@@ -481,6 +473,7 @@ const MultiVoucher365 = () => {
                 watch={watch}
                 getValues={getValues}
                 setValue={setValue}
+                clearErrors={clearErrors}
                 activeOverlay={activeOverlay}
                 setActiveOverlay={setActiveOverlay}
               />

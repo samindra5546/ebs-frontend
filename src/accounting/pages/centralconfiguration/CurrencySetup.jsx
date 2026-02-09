@@ -134,15 +134,15 @@ const CurrencySetup = () => {
   const handleEdit = (item) => {
     setSearchLayout(false);
 
-    // if (!!item?.baseCurrYn) {
-    //   toast.error('Cannot update Base Currency');
-    //   setAddBtn(false);
-    //   setEditItem({});
-    // } else {
-    setAddBtn(true);
-    setEditItem(item);
-    setTitle(CRUD_ACTION_TYPE.UPDATE);
-    // }
+    if (!!item?.baseCurrYn) {
+      toast.error('Cannot update Base Currency');
+      setAddBtn(false);
+      setEditItem({});
+    } else {
+      setAddBtn(true);
+      setEditItem(item);
+      setTitle(CRUD_ACTION_TYPE.UPDATE);
+    }
   };
 
   //delete api call

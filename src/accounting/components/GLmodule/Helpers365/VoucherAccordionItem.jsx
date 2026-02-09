@@ -28,6 +28,7 @@ const VoucherAccordionItem = ({
   watch,
   getValues,
   setValue,
+  clearErrors,
   activeOverlay,
   setActiveOverlay
 }) => {
@@ -67,6 +68,7 @@ const VoucherAccordionItem = ({
       setValue(`${rowIndexKey}.toUSD`, '');
       setValue(`${rowIndexKey}.toBDT`, '');
     }
+    clearErrors([`${rowIndexKey}.toUSD`, `${rowIndexKey}.toBDT`]);
   };
 
   useEffect(() => {
@@ -74,6 +76,7 @@ const VoucherAccordionItem = ({
       // setValue(`${rowIndexKey}.currencyCode`, currentBranchRate?.currencyCode);
       setValue(`${rowIndexKey}.toUSD`, currentBranchRate?.toUSD);
       setValue(`${rowIndexKey}.toBDT`, currentBranchRate?.toBDT);
+      clearErrors([`${rowIndexKey}.toUSD`, `${rowIndexKey}.toBDT`]);
     }
   }, [currentBranchRate]);
 
