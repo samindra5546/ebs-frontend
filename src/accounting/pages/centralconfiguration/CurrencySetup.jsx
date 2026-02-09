@@ -23,6 +23,7 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
 import { toast } from 'react-toastify';
 import renderUnicode from '../../utilities/unicodeRenderer';
+import CurrencyList from '../../utils/CurrencyList.json';
 
 const {
   CONFIG_TITLE_TXT,
@@ -190,14 +191,15 @@ const CurrencySetup = () => {
     {
       label: 'Currency code',
       name: 'CurrencyCode',
-      type: 'text',
-      placeholder: 'Enter Currency code'
-    },
-    {
-      label: 'Currency name',
-      name: 'currencyName',
-      type: 'text',
-      placeholder: 'Enter Currency name'
+      type: 'dropdown',
+      isSearchable: true,
+      dataLabel: 'name',
+      dataValue: 'id',
+      placeholder: 'Select currency',
+      options: CurrencyList.map((cur) => ({
+        name: `${cur.name} (${cur.code} ${cur.symbol})`,
+        id: cur.code
+      }))
     },
     {
       label: 'Base Currency',
