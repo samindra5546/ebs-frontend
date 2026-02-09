@@ -30,6 +30,7 @@ import {
 } from '../../utils/other-text';
 import useLoadingSwal from '../../utils/useLoadingSwal';
 import useLoadingToast from '../../utils/useLoadingToast';
+import copyToClipboard from '../../utilities/AccCopyToClipBoard';
 import { singleVoucherValidation } from './Helpers365/SingleVoucherValidation';
 import OverlayInput from './Helpers365/OverlayInput';
 import {
@@ -607,11 +608,19 @@ const Journals = ({
           shouldDirty: true
         });
 
+        const docNo = res?.documentNumber ?? '-0-';
         setTimeout(() => {
           Swal.fire({
             title: msg,
-            text: `Document No: ${res?.documentNumber ?? '-0-'}`,
-            icon: 'success'
+            html: `<p>Document No: ${docNo} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
+            icon: 'success',
+            didOpen: () => {
+              document
+                .getElementById('swal-copy-btn')
+                ?.addEventListener('click', () => {
+                  copyToClipboard(String(docNo));
+                });
+            }
           });
         }, 100);
 
@@ -639,11 +648,19 @@ const Journals = ({
           shouldDirty: true
         });
 
+        const docNo = res?.documentNumber ?? '-0-';
         setTimeout(() => {
           Swal.fire({
             title: msg,
-            text: `Document No: ${res?.documentNumber ?? '-0-'}`,
-            icon: 'success'
+            html: `<p>Document No: ${docNo} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
+            icon: 'success',
+            didOpen: () => {
+              document
+                .getElementById('swal-copy-btn')
+                ?.addEventListener('click', () => {
+                  copyToClipboard(String(docNo));
+                });
+            }
           });
         }, 100);
 
@@ -770,7 +787,7 @@ const Journals = ({
         ? (formattedPayload = payload)
         : (formattedPayload = rest);
 
-        // console.log(formattedPayload)
+      // console.log(formattedPayload)
 
       if (hasInvoiceId) return journalUpdateMutation(formattedPayload);
       else return journalSubmitMutation(formattedPayload);
