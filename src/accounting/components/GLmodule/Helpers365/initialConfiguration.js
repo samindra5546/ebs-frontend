@@ -118,7 +118,7 @@ export const mapTransactionsForApi = (formData = [], multiCurr = {}) => {
       mapped.push({
         serialNo: mapped.length + 1,
         ...accountFields,
-        cpc: null,
+        // cpc: null,
         drCrAmount: safeNum(drAmount), // positive
         accountParticular: safeStr(accountParticular),
         conversionRate: 1,
@@ -144,7 +144,7 @@ export const mapTransactionsForApi = (formData = [], multiCurr = {}) => {
       mapped.push({
         serialNo: mapped.length + 1,
         ...accountFields,
-        cpc: null,
+        // cpc: null,
         drCrAmount: -Math.abs(safeNum(crAmount)), // negative
         accountParticular: safeStr(offset_accountParticular ?? ''),
         conversionRate: 1,
@@ -152,7 +152,8 @@ export const mapTransactionsForApi = (formData = [], multiCurr = {}) => {
         profitCenterId: safeNum(offset_profitCenterId),
         financialCenterId: safeNum(offset_financialCenterId),
         businessCenterId: safeNum(offset_businessCenterId),
-        departmentSetupId: safeNum(offset_departmentSetupId)
+        departmentSetupId: safeNum(offset_departmentSetupId),
+        ...multiCurr
       });
     }
   });

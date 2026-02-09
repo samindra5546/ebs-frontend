@@ -25,6 +25,7 @@ import Swal from 'sweetalert2';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import useLoadingToast from '../../utils/useLoadingToast';
 import useLoadingSwal from '../../utils/useLoadingSwal';
+import copyToClipboard from '../../utilities/AccCopyToClipBoard';
 import { getActiveBranch } from '../../../utilities/localStorage';
 
 import './Helpers365/__common_styles_365.css';
@@ -84,12 +85,20 @@ const MultiVoucher365 = () => {
     usePost(
       API.PostMultipleVouchers,
       async (msg, res) => {
+        const batchNo = res[0]?.batchCode ?? '- N/A -';
         setTimeout(() => {
           Swal.fire({
             title: msg,
-            text: `Batch No: ${res[0]?.batchCode ?? '- N/A -'}`,
+            html: `<p>Batch No: ${batchNo} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
             icon: 'success',
-            allowOutsideClick: attachmentLoading ? false : true
+            allowOutsideClick: attachmentLoading ? false : true,
+            didOpen: () => {
+              document
+                .getElementById('swal-copy-btn')
+                ?.addEventListener('click', () => {
+                  copyToClipboard(String(batchNo));
+                });
+            }
           });
         }, 100);
 
@@ -171,7 +180,7 @@ const MultiVoucher365 = () => {
               item?.moduleWiseTransactionDetails,
               {
                 bdtConversionRate: parseFloat(item?.toBDT),
-                usdConversionRate: parseFloat(item?.toBDT)
+                usdConversionRate: parseFloat(item?.toUSD)
 
                 // currencyInformationId: 0,
                 // bdtDrCrAmount: 0,
