@@ -7,6 +7,7 @@ import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
 import TableNoDataFound from '../common/TableNoDataFound';
 import { orderTransactionDataWithSorting } from '../../pages/ota-integration/VoucherTypeParticularMapCreate';
 import { dateFormatter } from '../../utilities/acc_dateFormatter';
+import renderUnicode from '../../utilities/unicodeRenderer';
 
 const InvoiceCommonDetails = ({
   isReport = false,
@@ -131,11 +132,11 @@ const InvoiceCommonDetails = ({
             </th>
             <th scope="col" className="fs-6 fw-normal py-1 text-end">
               Dr. Amount{' '}
-              {`(${currencyInformationCode} - ${currencyInformationSymbol})`}
+              {`(${currencyInformationCode} - ${renderUnicode(currencyInformationSymbol)})`}
             </th>
             <th scope="col" className="fs-6 fw-normal py-1 text-end">
               Cr. Amount{' '}
-              {`(${currencyInformationCode} - ${currencyInformationSymbol})`}
+              {`(${currencyInformationCode} - ${renderUnicode(currencyInformationSymbol)})`}
             </th>
             <th scope="col" className="fs-6 fw-normal py-1">
               Remarks / Note

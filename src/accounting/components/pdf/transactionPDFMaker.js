@@ -13,6 +13,7 @@ import {
   dateFormatter,
   formatDateWithMonth
 } from '../../utilities/acc_dateFormatter';
+import renderUnicode from '../../utilities/unicodeRenderer';
 
 const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
   const {
@@ -88,7 +89,7 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
       border: [false, false, false, false]
     },
     {
-      text: `Dr. Amount (${currencyInformationCode} - ${currencyInformationSymbol})`,
+      text: `Dr. Amount (${currencyInformationCode} - ${renderUnicode(currencyInformationSymbol)})`,
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -96,7 +97,7 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
       border: [false, false, false, false]
     },
     {
-      text: `Cr. Amount (${currencyInformationCode} - ${currencyInformationSymbol})`,
+      text: `Cr. Amount (${currencyInformationCode} - ${renderUnicode(currencyInformationSymbol)})`,
       bold: true,
       alignment: 'center',
       color: '#fff',

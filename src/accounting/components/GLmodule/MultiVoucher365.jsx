@@ -153,7 +153,7 @@ const MultiVoucher365 = () => {
         batchDate: formatDate(data?.batchDate),
         moduleWiseTransactions: data?.moduleWiseTransactions?.map(
           (item = {}, voucherIndex) => ({
-            voucherId: voucherIndex + 1,
+            voucherId: voucherIndex + 1, // used to track attachment-voucher relation from frontend
             attachment: item?.attachment,
 
             // profitCenterId: item?.profitCenterId || null,

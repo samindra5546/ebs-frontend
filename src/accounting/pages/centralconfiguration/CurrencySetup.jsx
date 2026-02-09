@@ -21,6 +21,8 @@ import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
+import { toast } from 'react-toastify';
+import renderUnicode from '../../utilities/unicodeRenderer';
 
 const {
   CONFIG_TITLE_TXT,
@@ -35,7 +37,7 @@ const CurrencySetup = () => {
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
-  const [editItem, setEditItem] = useState();
+  const [editItem, setEditItem] = useState({});
   const [title, setTitle] = useState();
 
   const {
@@ -49,7 +51,12 @@ const CurrencySetup = () => {
   const headings = [
     { label: 'Currency Code', className: '', key: 'currencyCode' },
     { label: 'Currency Name', className: '', key: 'currencyName' },
-    { label: 'Symbol', className: '', key: 'currencySymbol' },
+    {
+      label: 'Symbol',
+      className: '',
+      key: 'currencySymbol',
+      render: (value) => renderUnicode(value)
+    },
     { label: 'Unit', className: '', key: 'currencyUnitName' },
     { label: 'SubUnit', className: '', key: 'currencySubUnitName' },
     {
@@ -92,13 +99,13 @@ const CurrencySetup = () => {
   const handleAddBtn = () => {
     setAddBtn(true);
     setTitle('');
-    setEditItem('');
+    setEditItem({});
   };
 
   const handleCloseBtn = () => {
     setAddBtn(false);
     setTitle('');
-    setEditItem('');
+    setEditItem({});
   };
 
   const handleCloseForm = () => {
@@ -127,14 +134,15 @@ const CurrencySetup = () => {
   const handleEdit = (item) => {
     setSearchLayout(false);
 
-    if (item?.baseCurrYn === true) {
-      setAddBtn(false);
-      setEditItem(null);
-    } else {
-      setAddBtn(true);
-      setEditItem(item);
-      setTitle(CRUD_ACTION_TYPE.UPDATE);
-    }
+    // if (!!item?.baseCurrYn) {
+    //   toast.error('Cannot update Base Currency');
+    //   setAddBtn(false);
+    //   setEditItem({});
+    // } else {
+    setAddBtn(true);
+    setEditItem(item);
+    setTitle(CRUD_ACTION_TYPE.UPDATE);
+    // }
   };
 
   //delete api call
@@ -159,8 +167,6 @@ const CurrencySetup = () => {
       }
     }
   };
-
-  // For Excel Download
 
   //actions
   const actionIcons = [
