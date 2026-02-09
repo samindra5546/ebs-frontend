@@ -243,7 +243,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                     bold: true,
                     alignment: 'center',
                     color: '#fff',
-                    fillColor: '#14A5AB',
+                    fillColor: '#144BAB',
                     border: [false, false, false, false]
                   },
                   {
@@ -251,7 +251,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                     bold: true,
                     alignment: 'center',
                     color: '#fff',
-                    fillColor: '#14A5AB',
+                    fillColor: '#144BAB',
                     border: [false, false, false, false]
                   },
                   {
@@ -259,7 +259,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                     bold: true,
                     alignment: 'center',
                     color: '#fff',
-                    fillColor: '#14A5AB',
+                    fillColor: '#144BAB',
                     border: [false, false, false, false]
                   },
                   {
@@ -267,7 +267,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                     bold: true,
                     alignment: 'center',
                     color: '#fff',
-                    fillColor: '#14A5AB',
+                    fillColor: '#144BAB',
                     border: [false, false, false, false]
                   },
                   {
@@ -275,7 +275,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                     bold: true,
                     alignment: 'center',
                     color: '#fff',
-                    fillColor: '#14A5AB',
+                    fillColor: '#144BAB',
                     border: [false, false, false, false]
                   },
                   {
@@ -283,7 +283,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                     bold: true,
                     alignment: 'center',
                     color: '#fff',
-                    fillColor: '#14A5AB',
+                    fillColor: '#144BAB',
                     border: [false, false, false, false]
                   },
                   {
@@ -291,7 +291,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                     bold: true,
                     alignment: 'center',
                     color: '#fff',
-                    fillColor: '#14A5AB',
+                    fillColor: '#144BAB',
                     border: [false, false, false, false]
                   }
                 ],

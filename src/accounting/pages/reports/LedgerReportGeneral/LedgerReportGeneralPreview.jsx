@@ -576,84 +576,84 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         text: 'Document Date',
         bold: true,
         alignment: 'center',
-        fillColor: '#14A5AB',
+        fillColor: '#144BAB',
         color: '#fff'
       },
       {
         text: 'Document No',
         bold: true,
         alignment: 'center',
-        fillColor: '#14A5AB',
+        fillColor: '#144BAB',
         color: '#fff'
       },
       {
         text: 'Recon GL',
         bold: true,
         alignment: 'center',
-        fillColor: '#14A5AB',
+        fillColor: '#144BAB',
         color: '#fff'
       },
       {
         text: 'Particular',
         bold: true,
         alignment: 'center',
-        fillColor: '#14A5AB',
+        fillColor: '#144BAB',
         color: '#fff'
       },
       {
         text: 'Document Type',
         bold: true,
         alignment: 'center',
-        fillColor: '#14A5AB',
+        fillColor: '#144BAB',
         color: '#fff'
       },
       {
         text: 'Reference Number',
         bold: true,
         alignment: 'center',
-        fillColor: '#14A5AB',
+        fillColor: '#144BAB',
         color: '#fff'
       },
       {
         text: 'Dr Amount',
         bold: true,
         alignment: 'center',
-        fillColor: '#14A5AB',
+        fillColor: '#144BAB',
         color: '#fff'
       },
       {
         text: 'Cr Amount',
         bold: true,
         alignment: 'center',
-        fillColor: '#14A5AB',
+        fillColor: '#144BAB',
         color: '#fff'
       },
       {
         text: 'Current Balance',
         bold: true,
         alignment: 'center',
-        fillColor: '#14A5AB',
+        fillColor: '#144BAB',
         color: '#fff'
       },
       {
         text: 'Cumulative Balance',
         bold: true,
         alignment: 'center',
-        fillColor: '#14A5AB',
+        fillColor: '#144BAB',
         color: '#fff'
       },
       {
         text: 'Curr',
         bold: true,
         alignment: 'center',
-        fillColor: '#14A5AB',
+        fillColor: '#144BAB',
         color: '#fff'
       },
       {
         text: 'Narration',
         bold: true,
         alignment: 'center',
-        fillColor: '#14A5AB',
+        fillColor: '#144BAB',
         color: '#fff'
       }
     ];
