@@ -210,7 +210,17 @@ const BatchWiseTransactionDetails = () => {
                     entryUser: item?.entryBy,
                     postingUser: item?.postingBy,
                     postingDate: item?.postedDate,
-                    genParticularValue: item?.genParticular
+                    genParticularValue: item?.genParticular,
+                    moduleWiseTransactionDetails: [
+                      {
+                        usdConversionRate:
+                          item?.moduleWiseTransactionResponseDetailsDto?.[0]
+                            ?.usdConversionRate,
+                        bdtConversionRate:
+                          item?.moduleWiseTransactionResponseDetailsDto?.[0]
+                            ?.bdtConversionRate
+                      }
+                    ]
                   }}
                 />
 
