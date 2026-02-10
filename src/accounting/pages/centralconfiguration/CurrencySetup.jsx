@@ -50,13 +50,13 @@ const CurrencySetup = () => {
 
   //table heading
   const headings = [
-    { label: 'Currency Code', className: '', key: 'currencyCode' },
     { label: 'Currency Name', className: '', key: 'currencyName' },
+    { label: 'Currency Code', className: 'text-center', key: 'currencyCode' },
     {
       label: 'Symbol',
-      className: '',
+      className: 'text-center',
       key: 'currencySymbol',
-      render: (value) => renderUnicode(value)
+      render: (value) => <span className="fs-3">{renderUnicode(value)}</span>
     },
     { label: 'Unit', className: '', key: 'currencyUnitName' },
     { label: 'SubUnit', className: '', key: 'currencySubUnitName' },
