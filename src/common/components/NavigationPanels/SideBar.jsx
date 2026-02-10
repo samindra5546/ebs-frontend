@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import PerfectScrollbar from 'react-perfect-scrollbar';
 import { useMenuContext } from '../../../context/MenuProvider';
+import { useLocation } from 'react-router-dom';
 import SideBarMenuItem from './SideBarMenuItem';
 
 import { AiOutlineClose } from 'react-icons/ai';
@@ -8,6 +9,9 @@ import { BiSearch } from 'react-icons/bi';
 import { useBranchContext } from '../../../accounting/context/BranchProvider';
 
 const SideBar = ({ toggle }) => {
+  const { pathname } = useLocation();
+  const isRoot = pathname === '/';
+
   const { menuData, selectedRootMenuId, setSelectedRootMenuId } =
     useMenuContext() ?? {};
 
@@ -60,7 +64,14 @@ const SideBar = ({ toggle }) => {
   return (
     <div
       className="deznav border-right rounded-0"
-      style={{ display: 'flex', flexDirection: 'column' }}>
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        ...(isRoot && {
+          backgroundColor: 'rgba(0, 0, 0, 0.25)',
+          backdropFilter: 'blur(6px)'
+        })
+      }}>
       {isMultiBranchModule && (
         <>
           {!toggle ? (
@@ -106,8 +117,7 @@ const SideBar = ({ toggle }) => {
           ) : (
             <div
               className="d-flex align-items-center justify-content-center mb-3"
-              style={{ position: 'relative', padding: '10px 0' }}
-            >
+              style={{ position: 'relative', padding: '10px 0' }}>
               <BiSearch
                 size={22}
                 onClick={() => {
@@ -133,8 +143,7 @@ const SideBar = ({ toggle }) => {
                     padding: '8px',
                     zIndex: 999,
                     minWidth: '200px'
-                  }}
-                >
+                  }}>
                   <div style={{ position: 'relative' }}>
                     <input
                       ref={inputRef}
