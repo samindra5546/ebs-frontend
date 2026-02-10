@@ -20,7 +20,7 @@
 }
 .nav-header {
   height: 5rem;
-  width: 18.75rem;
+  width: 19.75rem;
   display: inline-block;
   text-align: left;
   position: absolute;
@@ -38,7 +38,7 @@
 
   @include respond('laptop') {
     height: 5.5rem;
-    width: 17rem;
+    width: 18rem;
   }
   .brand-logo {
     display: flex;

@@ -7,7 +7,7 @@
   padding: 0rem;
   background: var(--headerbg);
   z-index: 3;
-  padding-left: 18.563rem;
+  padding-left: 19.563rem;
   padding-right: 1.875rem;
   padding-top: 0rem;
   transition: all 0.2s ease;
@@ -205,7 +205,7 @@ svg.pulse-svg {
 
     @include respond('laptop') {
       width: 100%;
-      padding-left: 17rem;
+      padding-left: 18rem;
     }
 
     @include custommq($max: 63.9375rem) {

@@ -27,13 +27,13 @@
 }
 
 .content-body {
-  margin-left: 18.563rem;
+  margin-left: 19.563rem;
   min-height: 100vh - 45;
   z-index: 0;
   transition: all 0.2s ease;
 
   @include respond('laptop') {
-    margin-left: 17rem;
+    margin-left: 18rem;
   }
 
   @include respond('phone-land') {
@@ -351,7 +351,7 @@
 // Sidebar
 //////////////
 .deznav {
-  width: 18.75rem;
+  width: 19.75rem;
   padding-bottom: 10px;
   height: calc(100% - 5rem);
   position: absolute;
@@ -373,7 +373,7 @@
   }
 
   @include respond('phone-land') {
-    width: 18rem;
+    width: 19rem;
   }
 
   .deznav-scroll {
@@ -383,7 +383,7 @@
   }
 
   @include respond('laptop') {
-    width: 17rem;
+    width: 18rem;
   }
 
   ul {
