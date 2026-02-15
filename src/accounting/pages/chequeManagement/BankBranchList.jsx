@@ -5,7 +5,7 @@ import {
   MdModeEditOutline,
   MdOutlineRemoveRedEye
 } from 'react-icons/md';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
@@ -47,9 +47,12 @@ const BankBranchList = () => {
   const [searchLayout, setSearchLayout] = useState(false);
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(20);
+  const [size, setSize] = useState(10);
   const [bankBranchId, setBankBranchId] = useState(null);
   const [showViewModal, setShowViewModal] = useState(false);
+
+  const location = useLocation();
+  const highlightRow = location.state?.filtering?.bankBranchId;
 
   const navigate = useNavigate();
 
@@ -261,6 +264,8 @@ const BankBranchList = () => {
                   setSize={setSize}
                   refetch={refetch}
                   isActionSticky
+                  highlightedRow={highlightRow}
+                  hasScrollAnimation={false}
                 />
               ) : (
                 <UnauthorizedError />
@@ -299,3 +304,4 @@ const BankBranchList = () => {
 };
 
 export default BankBranchList;
+
