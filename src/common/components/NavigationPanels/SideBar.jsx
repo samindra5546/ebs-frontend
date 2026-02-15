@@ -139,6 +139,10 @@ const SideBar = ({ toggle }) => {
                     transform: 'translateY(-50%)',
                     backgroundColor: 'var(--sidebar-bg)',
                     boxShadow: '0rem 0rem 2.5rem 0rem rgba(82, 63, 105, 0.1)',
+                    ...(isRoot && {
+                      backgroundColor: 'rgba(0, 0, 0, 0.25)',
+                      backdropFilter: 'blur(6px)'
+                    }),
                     borderRadius: '0.375rem',
                     padding: '8px',
                     zIndex: 999,
