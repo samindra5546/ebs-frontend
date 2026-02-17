@@ -59,36 +59,37 @@ const Header = () => {
             <div className="header-left">
               <div className="dashboard_bar text-capitalize">
                 <span style={{ color: pathname === '/' ? '#fff' : undefined }}>
-                  {isMultiBranchModule ? activeBranch?.branchName : '...'}
+                  {/* {isMultiBranchModule ? activeBranch?.branchName : '...'} */}
+                  {activeBranch?.branchName || '...'}
                 </span>
               </div>
             </div>
             <div className="navbar-nav header-right">
               <div className="nav-item d-flex align-items-center gap-3">
-                {isMultiBranchModule && activeBranch?.branchName && (
-                  <div
-                    className="px-4 d-flex align-items-center gap-3"
+                {/* {isMultiBranchModule && activeBranch?.branchName && ( */}
+                <div
+                  className="px-4 d-flex align-items-center gap-3"
+                  style={{
+                    border: '1px solid var(--primary)',
+                    borderRadius: '0.625rem',
+                    backgroundColor: '#fff',
+                    height: '2.5rem'
+                  }}>
+                  <span
+                    className="text-start"
                     style={{
-                      border: '1px solid var(--primary)',
-                      borderRadius: '0.625rem',
-                      backgroundColor: '#fff',
-                      height: '2.5rem'
+                      wordWrap: 'break-word',
+                      overflowWrap: 'break-word',
+                      whiteSpace: 'normal',
+                      lineHeight: '1'
                     }}>
-                    <span
-                      className="text-start"
-                      style={{
-                        wordWrap: 'break-word',
-                        overflowWrap: 'break-word',
-                        whiteSpace: 'normal',
-                        lineHeight: '1'
-                      }}>
-                      Branch Currency:
-                    </span>
-                    <span className="fw-bold fs-3 text-primary">
-                      {activeBranch?.currencyCode ?? 'N/A'}
-                    </span>
-                  </div>
-                )}
+                    Branch Currency:
+                  </span>
+                  <span className="fw-bold fs-3 text-primary">
+                    {activeBranch?.currencyCode ?? 'N/A'}
+                  </span>
+                </div>
+                {/* )} */}
 
                 {/* module selector */}
                 <ReactSelectInput
