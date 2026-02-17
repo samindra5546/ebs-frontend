@@ -97,7 +97,7 @@ const CreateOrUpdateSubsidiaryGL = ({
       actualAccountNo: '',
       allowManualTransaction: true,
       allowAutoTransaction: true,
-      branchConsolidation: 'consolidate',
+      branchConsolidation: 'all',
       currencyInformationId: '',
       chartOfParentAccountId: '',
       description: '',
@@ -413,15 +413,16 @@ const CreateOrUpdateSubsidiaryGL = ({
       ]
     },
     {
-      label: 'Branch Consolidation',
+      label: 'Account For',
       name: 'branchConsolidation',
       type: 'dropdown',
-      disabled: true,
+      disabled: false,
       placeholder: 'Select Consolidation',
       required: true,
       options: [
-        { label: 'Consolidate', value: 'consolidate' },
-        { label: 'Only Head Office', value: 'branch' }
+        { label: 'All Branch', value: 'all' },
+        { label: 'Consolidate Branch', value: 'consolidate' },
+        { label: 'virtual Branch', value: 'virtual' }
       ],
       dataLabel: 'label',
       dataValue: 'value'
