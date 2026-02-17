@@ -15,10 +15,17 @@ import '@fontsource/poppins/900.css';
 import '@fontsource/roboto';
 
 // module imports
-import React, { createContext, useEffect, useMemo, useReducer } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer
+} from 'react';
 import { Slide, ToastContainer } from 'react-toastify';
 import { debounce } from '../utilities/helperUtils';
 import { dezThemeSet } from './ThemeDemo';
+import { ACTIVE_THEME, applyTheme } from './themeMap';
 
 export const ThemeContext = createContext();
 const reducer = (previousState, updatedState) => ({
@@ -39,6 +46,7 @@ const initialState = {
   sidebarColor: 'color_4',
   background: { value: 'light', label: 'Light' },
   containerPositionSize: { value: 'wide-boxed', label: 'Wide Boxed' },
+  selectedTheme: 'light',
   iconHover: false,
   menuToggle: false,
   windowWidth: 0,
@@ -60,6 +68,7 @@ const ThemeContextProvider = (props) => {
     sidebarColor,
     background,
     containerPositionSize,
+    selectedTheme,
     iconHover,
     menuToggle,
     windowWidth,
@@ -82,7 +91,7 @@ const ThemeContextProvider = (props) => {
     { value: 'icon-hover', label: 'Icon-hover' }
   ];
   const backgroundOption = [
-    // { value: "dark", label: "Dark" },
+    { value: 'dark', label: 'Dark' },
     { value: 'light', label: 'Light' }
   ];
   const sidebarpositions = [
@@ -205,6 +214,14 @@ const ThemeContextProvider = (props) => {
     dispatch({ background: name });
   };
 
+  const toggleTheme = useCallback(() => {
+    const next = selectedTheme === 'light' ? 'dark' : 'light';
+    dispatch({ selectedTheme: next });
+    dispatch({ background: { value: next, label: next === 'dark' ? 'Dark' : 'Light' } });
+    localStorage.setItem('selectedTheme', next);
+    applyTheme(ACTIVE_THEME, next);
+  }, [selectedTheme, body]);
+
   const changeContainerPosition = (name) => {
     dispatch({ containerPositionSize: name });
     body.setAttribute('data-container', name.value);
@@ -253,14 +270,16 @@ const ThemeContextProvider = (props) => {
   useEffect(() => {
     const body = document.querySelector('body');
     body.setAttribute('data-typography', 'poppins');
-    body.setAttribute('data-theme-version', 'light');
+    const savedTheme = localStorage.getItem('selectedTheme') || 'light';
+    dispatch({ selectedTheme: savedTheme });
+    dispatch({ background: { value: savedTheme, label: savedTheme === 'dark' ? 'Dark' : 'Light' } });
+
+    // Apply theme colors via CSS custom properties (replaces data-primary, data-secondary, etc.)
+    applyTheme(ACTIVE_THEME, savedTheme);
+
+    // Layout-related attributes (not managed by themeMap)
     body.setAttribute('data-layout', 'vertical');
-    body.setAttribute('data-primary', 'color_1');
-    body.setAttribute('data-nav-headerbg', 'color_4');
-    body.setAttribute('data-headerbg', 'color_1');
     body.setAttribute('data-sidebar-style', 'overlay');
-    body.setAttribute('data-sidebarbg', 'color_4');
-    body.setAttribute('data-secondary', 'color_1');
     body.setAttribute('data-sidebar-position', 'fixed');
     body.setAttribute('data-header-position', 'fixed');
     body.setAttribute('data-container', 'wide');
@@ -324,7 +343,9 @@ const ThemeContextProvider = (props) => {
       changeBackground,
       background,
       containerPositionSize,
-      setDemoTheme
+      setDemoTheme,
+      selectedTheme,
+      toggleTheme
     }),
     [
       body,
@@ -366,7 +387,9 @@ const ThemeContextProvider = (props) => {
       changeBackground,
       background,
       containerPositionSize,
-      setDemoTheme
+      setDemoTheme,
+      selectedTheme,
+      toggleTheme
     ]
   );
 
@@ -382,7 +405,7 @@ const ThemeContextProvider = (props) => {
         draggable={false}
         closeOnClick
         pauseOnHover
-        theme="light"
+        theme={selectedTheme}
       />
     </ThemeContext.Provider>
   );

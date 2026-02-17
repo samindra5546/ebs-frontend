@@ -1,11 +1,13 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import PerfectScrollbar from 'react-perfect-scrollbar';
 import { useMenuContext } from '../../../context/MenuProvider';
+import { ThemeContext } from '../../../context/ThemeContext';
 import { useLocation } from 'react-router-dom';
 import SideBarMenuItem from './SideBarMenuItem';
 
 import { AiOutlineClose } from 'react-icons/ai';
 import { BiSearch } from 'react-icons/bi';
+import { BsSunFill, BsMoonStarsFill } from 'react-icons/bs';
 // import { useBranchContext } from '../../../accounting/context/BranchProvider';
 
 const SideBar = ({ toggle }) => {
@@ -14,6 +16,7 @@ const SideBar = ({ toggle }) => {
 
   const { menuData, selectedRootMenuId, setSelectedRootMenuId } =
     useMenuContext() ?? {};
+  const { selectedTheme, toggleTheme } = useContext(ThemeContext);
 
   // const { isMultiBranchModule } = useBranchContext();
   const [searchValue, setSearchValue] = useState('');
@@ -96,7 +99,7 @@ const SideBar = ({ toggle }) => {
                     top: '50%',
                     transform: 'translateY(-50%)',
                     cursor: 'pointer',
-                    color: '#000'
+                    color: 'var(--sidebar-search-close)'
                   }}
                 />
               ) : (
@@ -108,7 +111,7 @@ const SideBar = ({ toggle }) => {
                     top: '50%',
                     transform: 'translateY(-50%)',
                     cursor: 'text',
-                    color: '#6e6e6e'
+                    color: 'var(--sidebar-search-icon)'
                   }}
                 />
               )}
@@ -177,7 +180,7 @@ const SideBar = ({ toggle }) => {
                         top: '50%',
                         transform: 'translateY(-50%)',
                         cursor: 'pointer',
-                        color: '#000'
+                        color: 'var(--sidebar-search-close)'
                       }}
                     />
                   )}
@@ -215,6 +218,37 @@ const SideBar = ({ toggle }) => {
           ))}
         </ul>
       </PerfectScrollbar>
+
+      {/* Theme toggle */}
+      <div
+        className="d-flex align-items-center px-3 py-2"
+        style={{
+          borderTop: '1px solid var(--sidebar-menu-icon, #e6e6e6)',
+          cursor: 'pointer',
+          justifyContent: toggle ? 'center' : 'flex-start',
+          gap: '0.625rem'
+        }}
+        onClick={toggleTheme}
+        title={selectedTheme === 'dark' ? 'Light Mode' : 'Dark Mode'}>
+        {selectedTheme === 'dark' ? (
+          <BsSunFill size={18} style={{ color: 'var(--sidebar-menu-icon)' }} />
+        ) : (
+          <BsMoonStarsFill
+            size={16}
+            style={{ color: 'var(--sidebar-menu-icon)' }}
+          />
+        )}
+        {!toggle && (
+          <span
+            style={{
+              color: 'var(--sidebar-menu-text)',
+              fontSize: '0.9rem',
+              fontWeight: 500
+            }}>
+            {selectedTheme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+          </span>
+        )}
+      </div>
     </div>
   );
 };

@@ -452,7 +452,7 @@
             width: auto;
             font-size: 1.5rem;
             padding: 0;
-            color: #969ba0;
+            color: var(--sidebar-menu-icon);
           }
         }
       }
@@ -461,10 +461,10 @@
         font-weight: 500;
         display: inline-block;
         font-size: 1rem;
-        color: #737b8b;
+        color: var(--sidebar-menu-text);
 
         i {
-          color: #96a0af;
+          color: var(--sidebar-menu-icon);
         }
 
         svg {
@@ -475,12 +475,12 @@
           margin-top: -0.0875rem;
 
           path {
-            fill: #96a0af;
+            fill: var(--sidebar-menu-icon);
           }
         }
 
         g [fill] {
-          fill: #8088a1;
+          fill: var(--sidebar-menu-icon);
         }
       }
 
@@ -619,7 +619,7 @@
       display: block;
       padding: 0.625rem 1.875rem;
       outline-width: 0;
-      color: #737b8b;
+      color: var(--sidebar-menu-text);
       text-decoration: none;
       margin-bottom: 2px;
 
@@ -679,7 +679,7 @@
     span {
       font-size: 1.25rem;
       font-weight: 500;
-      color: #393939;
+      color: var(--sidebar-info-text);
 
       @include respond('laptop') {
         font-size: 0.9rem;
@@ -744,14 +744,14 @@
 .sidebar-dropdown {
   font-size: 0.875rem;
   font-weight: 500;
-  color: #000;
+  color: var(--sidebar-dropdown-text);
   cursor: pointer;
 
   .sidebar-select {
     i {
       transition: all 0.5s;
       font-size: 1rem;
-      color: #000;
+      color: var(--sidebar-dropdown-text);
     }
   }
 
