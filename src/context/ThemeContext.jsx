@@ -382,6 +382,7 @@ const ThemeContextProvider = (props) => {
         draggable={false}
         closeOnClick
         pauseOnHover
+        theme="light"
       />
     </ThemeContext.Provider>
   );
