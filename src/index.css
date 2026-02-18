@@ -47,8 +47,19 @@ tfoot th {
 .custom-tooltip-top::before {
   content: '';
   position: absolute;
+  bottom: -7px;
+  left: 50%;
+  margin-left: -6px;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 7px solid #fff;
+}
+.custom-tooltip-top::after {
+  content: '';
+  position: absolute;
   bottom: -5px;
-  /* Change 'top' to 'bottom' to place the arrow at the bottom */
   left: 50%;
   margin-left: -5px;
   width: 0;
@@ -56,7 +67,6 @@ tfoot th {
   border-left: 5px solid transparent;
   border-right: 5px solid transparent;
   border-top: 5px solid var(--primary);
-  /* Change 'border-bottom' to 'border-top' */
 }
 
 .custom-tooltip-bottom {
@@ -69,6 +79,7 @@ tfoot th {
   left: 50%;
   transform: translateX(-50%);
   opacity: 0;
+  border: 0.5px solid #fff;
   transition: opacity 0.2s;
   pointer-events: none;
   margin-top: 10px; /* Adjust margin as needed */
@@ -81,14 +92,26 @@ tfoot th {
 .custom-tooltip-bottom::before {
   content: '';
   position: absolute;
-  top: -5px; /* Change 'bottom' to 'top' to place the arrow at the top */
+  top: -7px;
+  left: 50%;
+  margin-left: -6px;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-bottom: 7px solid #fff;
+}
+.custom-tooltip-bottom::after {
+  content: '';
+  position: absolute;
+  top: -5px;
   left: 50%;
   margin-left: -5px;
   width: 0;
   height: 0;
   border-left: 5px solid transparent;
   border-right: 5px solid transparent;
-  border-bottom: 5px solid var(--primary); /* Change 'border-top' to 'border-bottom' */
+  border-bottom: 5px solid var(--primary);
 }
 
 .react-datepicker-wrapper {

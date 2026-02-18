@@ -193,7 +193,7 @@ const CommonTable = ({
                         className="sticky-col-right"
                         style={{
                           ...(isActionSticky
-                            ? { ...stickyCSS, backgroundColor: '#fff' }
+                            ? { ...stickyCSS, backgroundColor: 'var(--card-bg)' }
                             : {})
                         }}>
                         <div className="d-flex gap-1 justify-content-center">

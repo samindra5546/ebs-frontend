@@ -45,7 +45,7 @@ table.dataTable thead th {
   font-weight: 600;
   padding: 1.25rem 0.9375rem;
   @at-root [data-theme-version='dark'] & {
-    color: $white;
+    color: var(--table-body-text);
   }
   @include respond('laptop') {
     font-size: 1rem;
@@ -74,7 +74,7 @@ table.dataTable tfoot th {
   color: $dark;
   font-weight: 600;
   @at-root [data-theme-version='dark'] & {
-    color: $white;
+    color: var(--table-body-text);
   }
 }
 td.text-ov {
@@ -160,7 +160,7 @@ td.text-ov {
     @at-root [data-theme-version='dark'] & {
       background: $d-bg;
       border-color: $d-border;
-      color: $white;
+      color: var(--table-body-text);
     }
   }
   .dataTables_length {
@@ -370,7 +370,7 @@ table.tickettable thead th {
         color: var(--secondary);
         font-weight: 400;
         @at-root [data-theme-version='dark'] & {
-          color: $white;
+          color: var(--table-body-text);
         }
         a {
           font-size: 1rem;

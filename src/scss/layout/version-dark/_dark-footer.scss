@@ -6,7 +6,10 @@
       background-color: transparent;
 
       p {
-        color: $white;
+        color: var(--table-body-text);
+      }
+      a {
+        color: #fff !important;
       }
     }
   }

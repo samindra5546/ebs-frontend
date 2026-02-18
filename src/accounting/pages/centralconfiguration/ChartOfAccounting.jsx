@@ -209,29 +209,31 @@ function ChartOfAccounting() {
         pageContent={CHART_OF_ACC_TXT}
       />
 
-      <CommonCardHeader
-        title={CHART_OF_ACC_TXT}
-        enableExport
-        disabledAdd
-        handleExport={handleExport}
-        excelIsLoading={isLoading}
-        setSearchLayout={setSearchLayout}
-        searchlayout={searchLayout}
-      />
+      <div className="card">
+        <CommonCardHeader
+          title={CHART_OF_ACC_TXT}
+          enableExport
+          disabledAdd
+          handleExport={handleExport}
+          excelIsLoading={isLoading}
+          setSearchLayout={setSearchLayout}
+          searchlayout={searchLayout}
+        />
 
-      <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-body">
-              <Suspense fallback>
-                <CustomTreeTable
-                  columns={columns}
-                  data={tableData}
-                  showColumnFilters={searchLayout}
-                  isLoading={ChartDataLoading}
-                  onFilteredDataChange={handleFilteredDataChange}
-                />
-              </Suspense>
+        <div className="row">
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-body">
+                <Suspense fallback>
+                  <CustomTreeTable
+                    columns={columns}
+                    data={tableData}
+                    showColumnFilters={searchLayout}
+                    isLoading={ChartDataLoading}
+                    onFilteredDataChange={handleFilteredDataChange}
+                  />
+                </Suspense>
+              </div>
             </div>
           </div>
         </div>

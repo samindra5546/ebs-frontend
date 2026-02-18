@@ -28,7 +28,7 @@ function Filter({ column, setExpandedAllRow }) {
   };
 
   // status dropdown style
-  const dropdownStyle = { height: '35px', color: 'black', borderRadius: '7px' };
+  const dropdownStyle = { height: '35px', color: 'var(--table-body-text)', borderRadius: '7px' };
 
   const isStatusColumnId = column.id === 'accStatus';
   const isReconGLColumnId = column.id === 'isReconGL';
@@ -59,7 +59,7 @@ function Filter({ column, setExpandedAllRow }) {
     <div
       style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
       <input
-        style={{ color: 'black', paddingRight: '25px' }}
+        style={{ color: 'var(--table-body-text)', paddingRight: '25px' }}
         type="text"
         value={rawInput}
         onChange={(e) => {
@@ -270,13 +270,13 @@ function CustomTreeTable({
   const fnSelectedRowStyle = ({ cellValue }) => {
     // background colors
     const DEFAULT_BG = {
-      background: 'white',
-      color: 'black'
+      background: 'transparent',
+      color: 'inherit'
     };
 
     const SELECTED_BG = {
-      background: 'rgba(244, 244, 20, 0.4)',
-      color: 'black'
+      background: 'var(--table-highlight-bg)',
+      color: 'inherit'
     };
 
     const filteredColumnsArray = columnFilters?.map((item) => item.value);
@@ -405,10 +405,11 @@ function CustomTreeTable({
                         <td
                           key={cell.id}
                           className={`${
-                            isReconGL ? 'fst-italic bg-light' : ''
-                          } ${isParent ? 'fw-bold' : ''}`}>
+                            isReconGL ? 'fst-italic' : ''
+                          } ${isParent ? 'fw-bold' : ''}`}
+                          style={isReconGL ? { backgroundColor: 'var(--table-row-muted-bg)' } : undefined}>
                           <span
-                            className={`d-inline-block ${isReconGL ? 'bg-light' : ''}`}
+                            className="d-inline-block"
                             style={fnSelectedRowStyle({
                               cellValue: cell.getValue(cell.column.id)
                             })}>

@@ -9,7 +9,6 @@ import {
 import CommonTable from '../../components/common/CommonTable';
 import useGET from '../../hooks/use-get.hook';
 
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonModal from '../../components/common/CommonModal';
@@ -22,6 +21,7 @@ import useAccessPermission from '../../hooks/useAccessPermission';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
+import AccPageTitle from '../../components/common/AccPageTitle';
 
 const { CONFIG_TITLE_TXT, HOLIDAY_TXT, HOLIDAY_LIST_TXT, HOLIDAY_CREATE_TXT } =
   BREADCRUMB_TEXT.config;
@@ -54,7 +54,7 @@ const HolidaySetup = () => {
   const isSearching = useIsSearching(searchValues);
 
   // Get All Holiday Year Function
-  const { data, isLoading, isError, error, refetch } = useGET(
+  const { data, isLoading, refetch } = useGET(
     API.GetAllHolidayYear +
       `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     {
@@ -99,7 +99,7 @@ const HolidaySetup = () => {
         }
       }
     },
-    { label: 'No. Of Days', className: 'w-20', key: 'noOfDays' },
+    { label: 'No. Of Days', className: 'w-20 text-center', key: 'noOfDays' },
     { label: 'Branch', className: 'w-25', key: 'branchName' }
   ];
 
@@ -188,11 +188,7 @@ const HolidaySetup = () => {
 
   return (
     <Fragment>
-      <PageTitle
-        activeMenu={HOLIDAY_TXT}
-        motherMenu={CONFIG_TITLE_TXT}
-        pageContent={HOLIDAY_TXT}
-      />
+      <AccPageTitle activeMenu={HOLIDAY_TXT} motherMenu={CONFIG_TITLE_TXT} />
 
       <div className="row">
         <div className="col-lg-12">

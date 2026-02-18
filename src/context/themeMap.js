@@ -122,7 +122,11 @@ export const themeMap = {
       '--header-pulse-bg': '#fe8630',
       '--header-pulse-ring': '#d8b9c3',
       '--sidebar-menu-hover-bg': 'rgba(255, 255, 255, 0.15)',
-      '--sidebar-menu-hover-text': '#ffffff'
+      '--sidebar-menu-hover-text': '#ffffff',
+      '--table-body-text': '#000000',
+      '--table-highlight-bg': 'rgba(244, 244, 20, 0.4)',
+      '--table-row-muted-bg': '#f8f9fa',
+      '--card-bg': '#ffffff'
     },
     dark: {
       '--primary': '#430E18',
@@ -145,7 +149,11 @@ export const themeMap = {
       '--header-pulse-bg': '#430e18',
       '--header-pulse-ring': '#411d2b',
       '--sidebar-menu-hover-bg': 'rgba(255, 255, 255, 0.15)',
-      '--sidebar-menu-hover-text': '#ffffff'
+      '--sidebar-menu-hover-text': '#ffffff',
+      '--table-body-text': '#828690',
+      '--table-highlight-bg': 'rgba(255, 193, 7, 0.25)',
+      '--table-row-muted-bg': 'rgba(255, 255, 255, 0.05)',
+      '--card-bg': '#211720'
     }
   },
 
@@ -172,7 +180,11 @@ export const themeMap = {
       '--header-pulse-bg': '#48cae4',
       '--header-pulse-ring': '#ade8f4',
       '--sidebar-menu-hover-bg': 'rgba(0, 119, 182, 0.1)',
-      '--sidebar-menu-hover-text': '#0077b6'
+      '--sidebar-menu-hover-text': '#0077b6',
+      '--table-body-text': '#000000',
+      '--table-highlight-bg': 'rgba(244, 244, 20, 0.4)',
+      '--table-row-muted-bg': '#f8f9fa',
+      '--card-bg': '#ffffff'
     },
     dark: {
       '--primary': '#0096c7',
@@ -195,7 +207,11 @@ export const themeMap = {
       '--header-pulse-bg': '#023e8a',
       '--header-pulse-ring': '#0077b6',
       '--sidebar-menu-hover-bg': 'rgba(255, 255, 255, 0.15)',
-      '--sidebar-menu-hover-text': '#ffffff'
+      '--sidebar-menu-hover-text': '#ffffff',
+      '--table-body-text': '#828690',
+      '--table-highlight-bg': 'rgba(255, 193, 7, 0.25)',
+      '--table-row-muted-bg': 'rgba(255, 255, 255, 0.05)',
+      '--card-bg': '#03071e'
     }
   }
 };
