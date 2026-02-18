@@ -32,7 +32,12 @@
   legend {
     color: $white;
   }
-  fieldset.border {
+  h1, h2, h3, h4, h5, h6,
+  .h1, .h2, .h3, .h4, .h5, .h6 {
+    color: $white;
+  }
+  fieldset.border,
+  .border {
     border-color: var(--table-body-text) !important;
   }
 
@@ -43,11 +48,22 @@
     &::placeholder {
       color: rgba(255, 255, 255, 0.5);
     }
+    &:disabled,
+    &[readonly] {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+      color: var(--table-body-text);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
   }
   .form-select {
     background-color: $d-bg;
     border-color: $d-border;
     color: $white;
+    &:disabled {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+      color: var(--table-body-text);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
   }
 
   .toggle-switch.form-check .form-check-input {
@@ -564,7 +580,8 @@
       stroke: $d-border;
     }
   }
-  .form-label {
+  .form-label,
+  .col-form-label {
     color: $white;
   }
   .datepicker-switch {

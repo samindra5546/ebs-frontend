@@ -29,7 +29,7 @@
 
   &:focus {
     border-color: var(--focus-highlight);
-    box-shadow: 0 0 0 0.15rem rgba(243, 67, 143, 0.25);
+    box-shadow: 0 0 0 0.15rem var(--focus-highlight-ring);
     outline: 0;
   }
 

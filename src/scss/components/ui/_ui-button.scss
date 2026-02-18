@@ -40,23 +40,17 @@ button {
     font-size: 0.813rem;
   }
   &.btn-danger-rounded {
-    background-color: $danger;
-
-    border-color: $danger;
+    background-color: var(--danger);
+    border-color: var(--danger);
     padding: 0rem 0.8rem;
-
     border-radius: 50%;
     color: $white;
     g [fill] {
-      fill: $danger;
-    }
-    @at-root [data-theme-version='dark'] & {
-      background-color: $danger-opacity;
-      border-color: transparent;
+      fill: var(--danger);
     }
     &:hover {
-      background-color: $danger-light;
-      border-color: $danger-light;
+      background-color: var(--danger-hover);
+      border-color: var(--danger-hover);
       color: #fff;
       g [fill] {
         fill: $white;
@@ -83,23 +77,88 @@ button {
   }
 }
 .btn-secondary {
-  background-color: $secondary;
-  border-color: $secondary;
+  border-color: var(--secondary);
+  background-color: var(--secondary);
   color: $white;
-
-  @at-root [data-theme-version='dark'] & {
-    background-color: $secondary-opacity;
-    border-color: transparent;
+  &:active,
+  &:focus,
+  &:hover {
+    border-color: var(--secondary-hover);
+    background-color: var(--secondary-hover);
     color: $white;
   }
+  &:disabled,
+  &.disabled {
+    background-color: var(--secondary);
+    border-color: var(--secondary);
+  }
+}
+.btn-success {
+  border-color: var(--success);
+  background-color: var(--success);
+  color: $white;
+  &:active,
+  &:focus,
   &:hover {
-    background-color: $secondary-light;
-    border-color: $secondary-light;
-    color: $secondary;
-
-    g [fill] {
-      fill: $secondary-light;
-    }
+    border-color: var(--success-hover);
+    background-color: var(--success-hover);
+    color: $white;
+  }
+  &:disabled,
+  &.disabled {
+    background-color: var(--success);
+    border-color: var(--success);
+  }
+}
+.btn-info {
+  border-color: var(--info);
+  background-color: var(--info);
+  color: $white;
+  &:active,
+  &:focus,
+  &:hover {
+    border-color: var(--info-hover);
+    background-color: var(--info-hover);
+    color: $white;
+  }
+  &:disabled,
+  &.disabled {
+    background-color: var(--info);
+    border-color: var(--info);
+  }
+}
+.btn-warning {
+  border-color: var(--warning);
+  background-color: var(--warning);
+  color: $white;
+  &:active,
+  &:focus,
+  &:hover {
+    border-color: var(--warning-hover);
+    background-color: var(--warning-hover);
+    color: $white;
+  }
+  &:disabled,
+  &.disabled {
+    background-color: var(--warning);
+    border-color: var(--warning);
+  }
+}
+.btn-danger {
+  border-color: var(--danger);
+  background-color: var(--danger);
+  color: $white;
+  &:active,
+  &:focus,
+  &:hover {
+    border-color: var(--danger-hover);
+    background-color: var(--danger-hover);
+    color: $white;
+  }
+  &:disabled,
+  &.disabled {
+    background-color: var(--danger);
+    border-color: var(--danger);
   }
 }
 
@@ -121,6 +180,51 @@ button {
   &:hover {
     border-color: var(--primary-hover);
     background-color: var(--primary-hover);
+  }
+}
+.btn-outline-secondary {
+  color: var(--secondary);
+  border-color: var(--secondary);
+  &:hover {
+    border-color: var(--secondary-hover);
+    background-color: var(--secondary-hover);
+    color: $white;
+  }
+}
+.btn-outline-success {
+  color: var(--success);
+  border-color: var(--success);
+  &:hover {
+    border-color: var(--success-hover);
+    background-color: var(--success-hover);
+    color: $white;
+  }
+}
+.btn-outline-info {
+  color: var(--info);
+  border-color: var(--info);
+  &:hover {
+    border-color: var(--info-hover);
+    background-color: var(--info-hover);
+    color: $white;
+  }
+}
+.btn-outline-warning {
+  color: var(--warning);
+  border-color: var(--warning);
+  &:hover {
+    border-color: var(--warning-hover);
+    background-color: var(--warning-hover);
+    color: $white;
+  }
+}
+.btn-outline-danger {
+  color: var(--danger);
+  border-color: var(--danger);
+  &:hover {
+    border-color: var(--danger-hover);
+    background-color: var(--danger-hover);
+    color: $white;
   }
 }
 .sharp {

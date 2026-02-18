@@ -51,7 +51,7 @@
 
     .rs-picker-toggle-active {
       border-color: var(--focus-highlight) !important;
-      box-shadow: 0 0 0 0.15rem rgba(243, 67, 143, 0.25) !important;
+      box-shadow: 0 0 0 0.15rem var(--focus-highlight-ring) !important;
       outline: 0;
     }
   }
@@ -164,12 +164,34 @@
 
       .rs-calendar-table-cell-content {
         color: $white;
+        transition: transform 0.15s ease, background-color 0.15s ease;
+      }
+
+      // Hover state — keep text white, subtle highlight + zoom
+      .rs-calendar-table-cell:hover .rs-calendar-table-cell-content {
+        background-color: rgba(255, 255, 255, 0.12);
+        color: $white;
+        transform: scale(1.1);
+      }
+
+      // Selected cell hover — keep primary bg + white text
+      .rs-calendar-table-cell-selected:hover .rs-calendar-table-cell-content {
+        background-color: var(--primary) !important;
+        color: $white;
+        transform: scale(1.1);
       }
 
       .rs-calendar-header-title,
       .rs-calendar-header-backward,
       .rs-calendar-header-forward {
         color: $white;
+      }
+
+      // Month/year dropdown in dark mode
+      .rs-calendar-header-title:hover,
+      .rs-calendar-header-backward:hover,
+      .rs-calendar-header-forward:hover {
+        background-color: rgba(255, 255, 255, 0.1);
       }
     }
 

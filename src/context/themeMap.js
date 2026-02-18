@@ -71,7 +71,8 @@ function adjustLightness(hex, amount) {
   return hslToHex(hsl.h, hsl.s, hsl.l);
 }
 
-function generateDerivedColors(primary, secondary) {
+function generateDerivedColors(colors) {
+  const { primary, secondary, success, info, warning, danger } = colors;
   const pRgb = hexToRgb(primary);
   const sRgb = hexToRgb(secondary);
   const derived = {};
@@ -91,7 +92,12 @@ function generateDerivedColors(primary, secondary) {
   // Hover / dark adjustments (match SCSS color.adjust $lightness offsets)
   derived['--primary-hover'] = adjustLightness(primary, -10);
   derived['--primary-dark'] = adjustLightness(primary, -30);
+  derived['--secondary-hover'] = adjustLightness(secondary, -10);
   derived['--secondary-dark'] = adjustLightness(secondary, -10);
+  derived['--success-hover'] = adjustLightness(success, -10);
+  derived['--info-hover'] = adjustLightness(info, -10);
+  derived['--warning-hover'] = adjustLightness(warning, -10);
+  derived['--danger-hover'] = adjustLightness(danger, -10);
 
   return derived;
 }
@@ -131,12 +137,12 @@ export const themeMap = {
     },
     dark: {
       '--primary': '#430E18',
-      '--secondary': '#053148',
+      '--secondary': '#828690',
       '--accent': '#333333',
-      '--success': '#144bab',
-      '--info': '#1564b5',
+      '--success': '#828690',
+      '--info': '#828690',
       '--warning': '#ffbb33',
-      '--danger': '#b2192c',
+      '--danger': '#F3438F',
       '--light': '#f3f3f3',
       '--nav-headbg': '#211720',
       '--sidebar-bg': '#211720',
@@ -243,13 +249,28 @@ export function applyTheme(themeId, mode) {
   }
 
   // 2. Apply derived colors (rgba variants, hover/dark shades)
-  const primary = variant['--primary'];
-  const secondary = variant['--secondary'];
-  const derived = generateDerivedColors(primary, secondary);
+  const derived = generateDerivedColors({
+    primary: variant['--primary'],
+    secondary: variant['--secondary'],
+    success: variant['--success'],
+    info: variant['--info'],
+    warning: variant['--warning'],
+    danger: variant['--danger']
+  });
   for (const [prop, value] of Object.entries(derived)) {
     root.style.setProperty(prop, value);
   }
 
-  // 3. Set the theme-version attribute (triggers SCSS dark structural rules)
+  // 3. Derive focus-highlight ring color from --focus-highlight
+  const focusHighlight = variant['--focus-highlight'];
+  if (focusHighlight) {
+    const fRgb = hexToRgb(focusHighlight);
+    root.style.setProperty(
+      '--focus-highlight-ring',
+      `rgba(${fRgb.r}, ${fRgb.g}, ${fRgb.b}, 0.25)`
+    );
+  }
+
+  // 4. Set the theme-version attribute (triggers SCSS dark structural rules)
   document.body.setAttribute('data-theme-version', mode);
 }

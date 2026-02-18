@@ -462,7 +462,7 @@ const BranchSetup = () => {
 
                         <Button
                           type="submit"
-                          variant="primary"
+                          variant="success"
                           disabled={addInProgress || updateInProgress}>
                           {FORM_TEXTS.SUBMIT}
                         </Button>

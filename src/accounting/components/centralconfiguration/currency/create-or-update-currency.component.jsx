@@ -160,7 +160,7 @@ export const CreateorUpdateCurrency = ({
                 {CRUD_ACTION_TYPE.UPDATE ? FORM_TEXTS.RESET : FORM_TEXTS.CLEAR}
               </Button>
 
-              <Button type="submit" variant="primary" disabled={!isDirty}>
+              <Button type="submit" variant="success" disabled={!isDirty}>
                 {title === CRUD_ACTION_TYPE.UPDATE
                   ? FORM_TEXTS.UPDATE
                   : FORM_TEXTS.SUBMIT}

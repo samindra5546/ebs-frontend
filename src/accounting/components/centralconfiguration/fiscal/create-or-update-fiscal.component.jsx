@@ -351,7 +351,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
               Clear
             </Button>
 
-            <Button type="submit" variant="primary" disabled={financialLoading}>
+            <Button type="submit" variant="success" disabled={financialLoading}>
               {id ? 'Update' : 'Submit'}
             </Button>
           </div>
