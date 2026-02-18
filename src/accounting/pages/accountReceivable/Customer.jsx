@@ -673,7 +673,7 @@ const Customer = () => {
                             style={{
                               marginBottom: '2%',
                               paddingLeft: '2%',
-                              paddingRight: '2%'
+                              paddingRight: '2%',
                             }}>
                             <legend className="float-none w-auto fs-4 fw-bold">
                               {item?.title}
@@ -688,7 +688,6 @@ const Customer = () => {
                                   lg={field?.type === 'checkboxGroup' ? 12 : 6}
                                   key={fieldIndex}>
                                   <div
-                                    //   style={{ border: '1px solid red' }}
                                     className={`${field?.type === 'autocomplete' ? 'position-relative' : ''}`}>
                                     <CommonInputFields
                                       type={field?.type}

@@ -18,11 +18,9 @@
   height: 3rem;
   border-radius: $radius;
   border-color: $border-color;
-  &:hover,
-  &.active {
+  &:hover:not(:focus),
+  &.active:not(:focus) {
     box-shadow: none;
-    background: $white;
-    color: $dark;
   }
   &.solid {
     background: $body-bg;

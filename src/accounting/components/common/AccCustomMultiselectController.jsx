@@ -213,23 +213,18 @@ export const AccCustomMultiselectController = forwardRef(
               top: '2.5rem',
               left: 0,
               width: '100%',
-              background: '#fff',
+              background: 'var(--card-bg)',
               zIndex: 100
             }}>
             {/* ------------ search ------------ */}
             <div
               className="d-flex align-items-center justify-content-between ps-2 pe-3"
               style={{
-                // width: '100%',
                 borderTopRightRadius: '0.6rem',
                 borderTopLeftRadius: '0.6rem',
-                borderTop: '1px solid rgb(213, 212, 212)',
-                borderLeft: '1px solid rgb(213, 212, 212)',
-                borderRight: '1px solid rgb(213, 212, 212)',
+                border: '1px solid var(--rgba-primary-2)',
                 borderBottom: '1px solid var(--primary)',
-                // lineHeight: 2.4,
-                // paddingLeft: '6px',
-                background: '#f1f3f5',
+                background: 'var(--rgba-primary-1)',
                 marginTop: '5px'
               }}>
               <input
@@ -238,10 +233,11 @@ export const AccCustomMultiselectController = forwardRef(
                 value={inputValue}
                 style={{
                   lineHeight: 2.4,
-                  // paddingLeft: '6px',
                   background: 'transparent',
                   borderColor: 'transparent',
-                  width: '90%'
+                  width: '90%',
+                  color: 'inherit',
+                  outline: 'none'
                 }}
                 onChange={(e) => {
                   const value = e.target.value;
@@ -265,8 +261,7 @@ export const AccCustomMultiselectController = forwardRef(
                 style={{
                   height: 200,
                   overflow: 'auto',
-                  // border: '1px solid var(--primary)',
-                  border: '1px solid rgb(213, 212, 212)',
+                  border: '1px solid var(--rgba-primary-2)',
                   borderBottomRightRadius: '0.6rem',
                   borderBottomLeftRadius: '0.6rem',
                   position: 'relative'
@@ -277,7 +272,7 @@ export const AccCustomMultiselectController = forwardRef(
                   style={{
                     background:
                       filteredOptions?.length === selectedItems?.length
-                        ? '#e9ecef'
+                        ? 'var(--rgba-primary-1)'
                         : 'transparent',
                     height: '35px',
                     cursor: 'pointer'
@@ -335,7 +330,7 @@ export const AccCustomMultiselectController = forwardRef(
                           // cursor: 'pointer',
                           cursor: isDisabled ? 'not-allowed' : 'pointer',
                           opacity: isDisabled ? 0.5 : 1,
-                          background: isChecked ? '#e9ecef' : 'transparent'
+                          background: isChecked ? 'var(--rgba-primary-1)' : 'transparent'
                         }}
                         onClick={() => {
                           // console.log(field.value);
@@ -376,12 +371,11 @@ export const AccCustomMultiselectController = forwardRef(
                 style={{
                   height: 40,
                   overflow: 'auto',
-                  // border: '1px solid var(--primary)',
-                  border: '1px solid rgb(213, 212, 212)',
+                  border: '1px solid var(--rgba-primary-2)',
                   borderBottomRightRadius: '0.6rem',
                   borderBottomLeftRadius: '0.6rem',
                   position: 'relative',
-                  color: '#aaa'
+                  color: 'var(--table-body-text)'
                 }}>
                 No options
               </div>

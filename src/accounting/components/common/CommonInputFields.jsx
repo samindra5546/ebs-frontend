@@ -277,13 +277,10 @@ export const CustomTextarea = ({
             rest.onChange(e);
             // Remove manual error clearing
           }}
+          className="form-control"
           style={{
             resize: 'both',
-            width: '100%',
-            padding: '0.375rem 0.75rem',
-            borderRadius: '0.625rem',
-            border: '1px solid var(--primary)',
-            fontSize: '1rem',
+            height: 'auto',
             ...props?.style
           }}
         />
@@ -740,7 +737,6 @@ export const CustomDropdown = ({
             className={`${styles['form-select']}`}
             style={{
               opacity: props.disabled ? (value ? 0.9 : 0.7) : 1,
-              color: props.disabled ? (value ? '#000' : '#333') : '#000',
               transition: 'all .3s ease-in-out',
               marginBottom: props.customBottomMargin
                 ? props.customBottomMargin
@@ -1027,7 +1023,7 @@ export const AutoComplete = ({
               <div
                 style={{
                   position: 'absolute',
-                  background: 'white',
+                  background: 'var(--card-bg)',
                   zIndex: 10,
                   top: 35,
                   width: '100%'

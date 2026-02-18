@@ -221,7 +221,7 @@ const SideBar = ({ toggle }) => {
 
       {/* Theme toggle */}
       <div
-        className="d-flex align-items-center px-3 py-2"
+        className="d-flex align-items-center justify-content-end px-3 py-2"
         style={{
           borderTop: '1px solid var(--sidebar-menu-icon, #e6e6e6)',
           cursor: 'pointer',
@@ -229,7 +229,9 @@ const SideBar = ({ toggle }) => {
           gap: '0.625rem'
         }}
         onClick={toggleTheme}
-        title={selectedTheme === 'dark' ? 'Light Mode' : 'Dark Mode'}>
+        title={
+          selectedTheme === 'dark' ? 'Go to Light Mode' : 'Go to Dark Mode'
+        }>
         {selectedTheme === 'dark' ? (
           <BsSunFill size={18} style={{ color: 'var(--sidebar-menu-icon)' }} />
         ) : (
@@ -245,7 +247,7 @@ const SideBar = ({ toggle }) => {
               fontSize: '0.9rem',
               fontWeight: 500
             }}>
-            {selectedTheme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+            {selectedTheme === 'dark' ? 'Go to Light Mode' : 'Go to Dark Mode'}
           </span>
         )}
       </div>
