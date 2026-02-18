@@ -5,15 +5,15 @@
   }
   .dropdown-menu {
     background-color: $dark-card;
-    box-shadow: 0rem 0rem 0rem 0.0625rem rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--focus-highlight);
     .dropdown-item {
-      color: #777777;
+      color: var(--table-body-text);
       &.selected,
       &.selected.active,
       &.active,
       &:hover,
       &:focus {
-        background-color: $dark-card;
+        background-color: rgba(255, 255, 255, 0.08);
         color: $white;
       }
     }

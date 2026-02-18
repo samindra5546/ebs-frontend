@@ -10,10 +10,10 @@
     }
 
     &--is-disabled {
-      background-color: #e9ecef !important;
+      background-color: $input-disabled-bg !important;
 
       .select__single-value--is-disabled {
-        color: #000 !important;
+        color: inherit !important;
       }
     }
 
@@ -79,15 +79,30 @@
     color: rgba(255, 255, 255, 0.5) !important;
   }
 
+  .select__control--is-disabled {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+
+    .select__single-value--is-disabled {
+      color: var(--table-body-text) !important;
+    }
+  }
+
   .select__menu {
     background-color: var(--card-bg) !important;
-    border: 1px solid $d-border;
+    border: 1px solid var(--focus-highlight);
 
     .select__option {
       color: $white;
+      transition: background-color 0.15s ease;
 
       &--is-focused {
-        background-color: var(--rgba-primary-2) !important;
+        background-color: rgba(255, 255, 255, 0.12) !important;
+      }
+
+      &--is-selected {
+        background-color: var(--focus-highlight) !important;
+        color: $white;
       }
     }
   }

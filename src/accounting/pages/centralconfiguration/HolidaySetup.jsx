@@ -160,10 +160,10 @@ const HolidaySetup = () => {
     {
       label: 'Fiscal Year Name',
       name: 'FinancialYearId',
-      type: 'dropdown',
+      type: 'searchableDropdown',
       asyncOptionsUrl: API.FiscalYearDropdown,
-      dataLabel: 'name',
-      dataValue: 'id',
+      // dataLabel: 'name',
+      // dataValue: 'id',
       placeholder: 'Enter Financial Year Name'
     },
     {

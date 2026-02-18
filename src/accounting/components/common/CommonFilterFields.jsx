@@ -182,9 +182,8 @@ const CommonFilterFields = ({
           </Row>
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-            <button
-              type="button"
-              className="btn btn-danger mt-2"
+            <Button
+              variant="danger"
               onClick={() => {
                 getSearchFieldsValue({});
                 refetch();
@@ -198,9 +197,9 @@ const CommonFilterFields = ({
                 reset(emptyObject);
               }}>
               Clear
-            </button>
+            </Button>
 
-            <Button type="submit" variant="primary" className="mt-2">
+            <Button type="submit" variant="success">
               {'Search'}
             </Button>
           </div>

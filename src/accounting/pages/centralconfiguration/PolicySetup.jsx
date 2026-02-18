@@ -23,19 +23,15 @@ const searchFields = [
   {
     label: 'Policy Rules Name',
     name: 'PolicyRuleId',
-    type: 'dropdown',
+    type: 'searchableDropdown',
     asyncOptionsUrl: API.policyDropdown,
-    dataLabel: 'name',
-    dataValue: 'id',
     placeholder: 'Enter Policy Name'
   },
   {
     label: 'Branch Name',
     name: 'BranchId',
-    type: 'dropdown',
+    type: 'searchableDropdown',
     asyncOptionsUrl: API.BranchByCompany,
-    dataLabel: 'name',
-    dataValue: 'id',
     placeholder: 'Enter Branch Name'
   }
 ];

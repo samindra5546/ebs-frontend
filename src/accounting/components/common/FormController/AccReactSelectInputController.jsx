@@ -109,7 +109,7 @@ const AccReactSelectInputController = ({
                     : '--- Select ---'
               }
               onChange={handleSelectChange}
-              value={!value ? value : selectedOption}
+              value={value == null || value === '' ? null : selectedOption}
               menuPortalTarget={document?.body}
               isClearable={isClearable}
               formatOptionLabel={(option) => (
