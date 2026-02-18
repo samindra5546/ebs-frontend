@@ -88,13 +88,14 @@ td,
   top: 110%;
   left: 0;
   z-index: 100;
-  background-color: #fff;
-  border: 1px solid #ddd;
+  background-color: var(--card-bg);
+  border: 1px solid var(--rgba-primary-2);
   border-radius: 0.75rem;
   padding: 0.5rem;
   min-width: 150px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   display: none;
+  color: var(--table-body-text);
 }
 
 .column-toggle-panel.show {
@@ -148,5 +149,16 @@ td,
     outline: 1px solid #fff !important;
     outline-offset: -0.5px;
   }
+}
+
+/* Dark theme overrides for DataTable inputs */
+[data-theme-version='dark'] thead .form-control,
+[data-theme-version='dark'] thead .form-select {
+  background-color: var(--card-bg);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+[data-theme-version='dark'] thead .form-control::placeholder {
+  color: rgba(255, 255, 255, 0.5);
 }
 

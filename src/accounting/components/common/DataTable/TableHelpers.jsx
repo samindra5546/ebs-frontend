@@ -78,7 +78,7 @@ export function ActionButton({ action, index, item, containerRef }) {
           createPortal(
             <div
               ref={popoverRef}
-              className="customPopoverBox border rounded p-2 bg-white shadow"
+              className="customPopoverBox border rounded p-2 shadow"
               style={{
                 position: 'absolute',
                 minWidth: '160px',
@@ -86,7 +86,9 @@ export function ActionButton({ action, index, item, containerRef }) {
                   buttonRef.current?.getBoundingClientRect().top +
                   window.scrollY +
                   25,
-                left: buttonRef.current?.getBoundingClientRect().left - 120
+                left: buttonRef.current?.getBoundingClientRect().left - 120,
+                backgroundColor: 'var(--card-bg)',
+                color: 'var(--table-body-text)'
               }}>
               <button className="btn btn-link p-0" onClick={handleOpenInNewTab}>
                 Open in New Tab
@@ -157,7 +159,8 @@ export function Filter({ column }) {
   if (meta.filterType === 'select') {
     return (
       <select
-        style={{ height: '35px', color: 'black', borderRadius: '7px' }}
+        className="form-select"
+        style={{ height: '35px', borderRadius: '7px' }}
         value={columnFilterValue ?? ''}
         onChange={(e) => column.setFilterValue(e.target.value || '')}>
         {meta.filterOptions?.map((opt) => (
@@ -216,7 +219,7 @@ export function DebouncedInput({
             position: 'absolute',
             right: '8px',
             cursor: 'pointer',
-            color: '#000'
+            color: 'var(--table-body-text)'
           }}
         />
       )}

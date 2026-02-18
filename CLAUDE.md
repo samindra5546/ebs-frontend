@@ -72,6 +72,7 @@ src/
 - `--table-highlight-bg` — Search/filter highlight background
 - `--table-row-muted-bg` — Muted row distinction background (replaces Bootstrap `bg-light` in tables)
 - `--card-bg` — Card/table container background (use for sticky columns, overlays needing opaque bg)
+- `--focus-highlight` — Input focus border/glow color (`#F3438F`); used by `.form-control` and `.form-select` on `:focus`
 
 ### Git Workflow
 - Working branch: `samindra`

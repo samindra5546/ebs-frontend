@@ -12,6 +12,10 @@
 
     @at-root [data-theme-version='dark'] & {
       border-color: $d-border;
+    }
+  }
+  td {
+    @at-root [data-theme-version='dark'] & {
       color: var(--table-body-text);
     }
   }
@@ -734,6 +738,10 @@ table.dataTable.display tbody td {
 
       @at-root [data-theme-version='dark'] & {
         border-color: $d-border;
+      }
+    }
+    td {
+      @at-root [data-theme-version='dark'] & {
         color: var(--table-body-text);
       }
     }

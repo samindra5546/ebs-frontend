@@ -126,7 +126,8 @@ export const themeMap = {
       '--table-body-text': '#000000',
       '--table-highlight-bg': 'rgba(244, 244, 20, 0.4)',
       '--table-row-muted-bg': '#f8f9fa',
-      '--card-bg': '#ffffff'
+      '--card-bg': '#ffffff',
+      '--focus-highlight': '#144bab'
     },
     dark: {
       '--primary': '#430E18',
@@ -153,7 +154,8 @@ export const themeMap = {
       '--table-body-text': '#828690',
       '--table-highlight-bg': 'rgba(255, 193, 7, 0.25)',
       '--table-row-muted-bg': 'rgba(255, 255, 255, 0.05)',
-      '--card-bg': '#211720'
+      '--card-bg': '#211720',
+      '--focus-highlight': '#F3438F'
     }
   },
 
@@ -184,7 +186,8 @@ export const themeMap = {
       '--table-body-text': '#000000',
       '--table-highlight-bg': 'rgba(244, 244, 20, 0.4)',
       '--table-row-muted-bg': '#f8f9fa',
-      '--card-bg': '#ffffff'
+      '--card-bg': '#ffffff',
+      '--focus-highlight': '#0077b6'
     },
     dark: {
       '--primary': '#0096c7',
@@ -211,7 +214,8 @@ export const themeMap = {
       '--table-body-text': '#828690',
       '--table-highlight-bg': 'rgba(255, 193, 7, 0.25)',
       '--table-row-muted-bg': 'rgba(255, 255, 255, 0.05)',
-      '--card-bg': '#03071e'
+      '--card-bg': '#03071e',
+      '--focus-highlight': '#F3438F'
     }
   }
 };

@@ -45,7 +45,7 @@ table.dataTable thead th {
   font-weight: 600;
   padding: 1.25rem 0.9375rem;
   @at-root [data-theme-version='dark'] & {
-    color: var(--table-body-text);
+    color: $white;
   }
   @include respond('laptop') {
     font-size: 1rem;
@@ -74,7 +74,7 @@ table.dataTable tfoot th {
   color: $dark;
   font-weight: 600;
   @at-root [data-theme-version='dark'] & {
-    color: var(--table-body-text);
+    color: $white;
   }
 }
 td.text-ov {

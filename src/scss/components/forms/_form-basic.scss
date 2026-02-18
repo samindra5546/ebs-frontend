@@ -2,6 +2,14 @@
 
 // Basic Input
 
+.form-control,
+.form-select {
+  &:focus {
+    border-color: var(--focus-highlight);
+    box-shadow: 0 0 0 0.15rem rgba(243, 67, 143, 0.25);
+  }
+}
+
 .form-control {
   background: $white;
   color: $dark;
@@ -11,14 +19,10 @@
   border-radius: $radius;
   border-color: $border-color;
   &:hover,
-  &:focus,
   &.active {
     box-shadow: none;
     background: $white;
     color: $dark;
-  }
-  &:focus {
-    border-color: var(--primary);
   }
   &.solid {
     background: $body-bg;
@@ -167,8 +171,8 @@ textarea.form-control {
   color: $dark;
   // border-radius: 0rem
   &:focus {
-    box-shadow: none;
-    border-color: var(--primary);
+    box-shadow: 0 0 0 0.15rem rgba(243, 67, 143, 0.25);
+    border-color: var(--focus-highlight);
     color: var(--primary);
   }
 }

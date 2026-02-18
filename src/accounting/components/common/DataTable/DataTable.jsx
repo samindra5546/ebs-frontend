@@ -479,10 +479,10 @@ const DataTable = ({
   };
 
   const fnSelectedRowStyle = ({ cellValue, columnId }) => {
-    const DEFAULT_BG = { background: 'none', color: 'black' };
+    const DEFAULT_BG = { background: 'transparent', color: 'inherit' };
     const SELECTED_BG = {
-      background: 'rgba(244, 244, 20, 0.4)',
-      color: 'black'
+      background: 'var(--table-highlight-bg)',
+      color: 'inherit'
     };
 
     if (cellValue === null || cellValue === undefined) return DEFAULT_BG;
@@ -625,7 +625,8 @@ const DataTable = ({
                 className="column-toggle-wrapper position-relative">
                 <button
                   onClick={() => setShowOptions((prev) => !prev)}
-                  className="btn btn-success shadow sharp">
+                  className="btn shadow sharp"
+                  style={{ backgroundColor: 'var(--primary)', color: '#fff' }}>
                   <AiOutlineSetting className="fs-3" />
                 </button>
 
@@ -680,7 +681,8 @@ const DataTable = ({
                       setIsColFilter(false);
                       setColumnFilters([]);
                     }}
-                    className="btn btn-danger shadow sharp">
+                    className="btn shadow sharp"
+                    style={{ backgroundColor: 'var(--danger)', color: '#fff' }}>
                     <AiOutlineClose className="fs-3" />
                   </button>
                 ) : (
@@ -689,7 +691,8 @@ const DataTable = ({
                       setIsColFilter(true);
                       setGlobalFilter('');
                     }}
-                    className="btn btn-success shadow sharp">
+                    className="btn shadow sharp"
+                    style={{ backgroundColor: 'var(--primary)', color: '#fff' }}>
                     <AiOutlineFilter className="fs-3" />
                   </button>
                 )}
@@ -920,7 +923,7 @@ const DataTable = ({
                               // className="table-cell-wrap"
                               style={{
                                 ...(isActionSticky ? stickyColumn : {}),
-                                background: rowBgColor || '#fff'
+                                background: rowBgColor || 'var(--card-bg)'
                               }}>
                               <div className="d-flex gap-1 justify-content-center">
                                 {actionIcons?.map((action, index) =>
@@ -981,9 +984,8 @@ const DataTable = ({
                   ...(isFooterSticky
                     ? { position: 'sticky', bottom: -2, zIndex: 5 }
                     : {}),
-                  background: '#d9d9d9',
-                  // background: 'var(--primary)',
-                  color: '#FFF'
+                  background: 'var(--table-row-muted-bg)',
+                  color: 'var(--table-body-text)'
                 }}>
                 {footerRows.map((footerRow, fIdx) => (
                   <tr
@@ -1001,7 +1003,7 @@ const DataTable = ({
                             minWidth: col.columnDef.minSize ?? 40,
                             textAlign: footerRow?.alignment ?? 'right',
                             fontWeight: 'bold',
-                            color: '#000'
+                            color: 'var(--table-body-text)'
                           }}
                           className="table-cell-wrap">
                           {footerRow[col.id] ?? ''}

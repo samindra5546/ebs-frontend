@@ -33,6 +33,9 @@
     background-color: $d-bg;
     border-color: $d-border;
     color: $white;
+    &::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
   }
   .form-select {
     background-color: $d-bg;
