@@ -913,7 +913,7 @@ export const AutoComplete = ({
           accName: option[accName] ?? ''
         }));
         // onClick edit account info set to func getSelectedValue
-        useMemo(() => {
+        useEffect(() => {
           if (!onFocus && data?.data?.length === 1 && value) {
             getSelectedValue && getSelectedValue(data?.data[0]);
           }
