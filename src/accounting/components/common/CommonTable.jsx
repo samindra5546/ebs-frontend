@@ -234,6 +234,7 @@ const CommonTable = ({
           </tbody>
         )}
       </Table>
+
       {!searchTerm && filteredData.length > 0 && !disablePagination && (
         <div className="d-flex gap-2 justify-content-between align-items-center pt-4">
           <div>
@@ -254,6 +255,7 @@ const CommonTable = ({
               <option value={1000}>1000</option>
             </select>
           </div>
+          
           <ReactPagination
             currentPage={page}
             setCurrentPage={setPage}

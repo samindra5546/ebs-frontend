@@ -6,7 +6,7 @@
 // in the UI switches between these variants at runtime.
 // ============================================================
 
-export const ACTIVE_THEME = 'oceanBlue';
+export const ACTIVE_THEME = 'default';
 
 // --------------- Utility Functions ---------------
 
@@ -110,20 +110,22 @@ export const themeMap = {
       '--warning': '#ffbb33',
       '--danger': '#b2192c',
       '--light': '#f3f3f3',
-      '--nav-headbg': '#ffffff',
-      '--sidebar-bg': '#ffffff',
+      '--nav-headbg': '#053148',
+      '--sidebar-bg': '#053148',
       '--headerbg': 'transparent',
-      '--sidebar-menu-text': '#737b8b',
-      '--sidebar-menu-icon': '#96a0af',
+      '--sidebar-menu-text': '#ffffff',
+      '--sidebar-menu-icon': '#ffffff',
       '--sidebar-info-text': '#393939',
       '--sidebar-dropdown-text': '#000',
       '--sidebar-search-icon': '#6e6e6e',
       '--sidebar-search-close': '#000',
       '--header-pulse-bg': '#fe8630',
-      '--header-pulse-ring': '#d8b9c3'
+      '--header-pulse-ring': '#d8b9c3',
+      '--sidebar-menu-hover-bg': 'rgba(255, 255, 255, 0.15)',
+      '--sidebar-menu-hover-text': '#ffffff'
     },
     dark: {
-      '--primary': '#144bab',
+      '--primary': '#430E18',
       '--secondary': '#053148',
       '--accent': '#333333',
       '--success': '#144bab',
@@ -141,7 +143,9 @@ export const themeMap = {
       '--sidebar-search-icon': '#828690',
       '--sidebar-search-close': '#ddd',
       '--header-pulse-bg': '#430e18',
-      '--header-pulse-ring': '#411d2b'
+      '--header-pulse-ring': '#411d2b',
+      '--sidebar-menu-hover-bg': 'rgba(255, 255, 255, 0.15)',
+      '--sidebar-menu-hover-text': '#ffffff'
     }
   },
 
@@ -166,7 +170,9 @@ export const themeMap = {
       '--sidebar-search-icon': '#6c757d',
       '--sidebar-search-close': '#000',
       '--header-pulse-bg': '#48cae4',
-      '--header-pulse-ring': '#ade8f4'
+      '--header-pulse-ring': '#ade8f4',
+      '--sidebar-menu-hover-bg': 'rgba(0, 119, 182, 0.1)',
+      '--sidebar-menu-hover-text': '#0077b6'
     },
     dark: {
       '--primary': '#0096c7',
@@ -187,7 +193,9 @@ export const themeMap = {
       '--sidebar-search-icon': '#90e0ef',
       '--sidebar-search-close': '#caf0f8',
       '--header-pulse-bg': '#023e8a',
-      '--header-pulse-ring': '#0077b6'
+      '--header-pulse-ring': '#0077b6',
+      '--sidebar-menu-hover-bg': 'rgba(255, 255, 255, 0.15)',
+      '--sidebar-menu-hover-text': '#ffffff'
     }
   }
 };

@@ -343,7 +343,7 @@
   .active-pagination {
     border-radius: 0.75rem;
     color: #fff;
-    background-color: $primary;
+    background-color: var(--primary);
   }
 
   .next {
@@ -354,7 +354,7 @@
 
   .pagination {
     align-items: center;
-    background-color: #fff;
+    background-color: transparent;
     display: flex;
     flex-direction: row;
     height: 60px;

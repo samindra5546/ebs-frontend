@@ -25,13 +25,13 @@ const CommonCardHeader = ({
 }) => {
   return (
     <div
-      className="px-4 py-2 rounded d-flex justify-content-between gap-2"
+      className="px-4 py-3 rounded d-flex justify-content-between gap-2 align-items-center"
       style={{
-        background: 'white',
-        paddingTop: '20px',
-        marginTop: '15px',
-        borderBottom: '1px solid',
-        borderColor: '#D3D3D3'
+        // background: 'transparent',
+        // paddingTop: '20px',
+        // marginTop: '15px',
+        borderBottom: '1px solid #D3D3D3',
+        // borderColor: '',
       }}>
       <div className="col-lg-4">
         <h4 className="card-title">{title}</h4>

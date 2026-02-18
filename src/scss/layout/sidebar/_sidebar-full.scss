@@ -161,7 +161,7 @@
             }
           }
           &.mm-active > a {
-            background: var(--primary);
+            background: var(--sidebar-menu-hover-bg);
             border-radius: $radius;
             i {
               color: $white;
@@ -177,11 +177,8 @@
             }
             & > a {
               border-radius: $radius;
-              background: var(--primary);
+              background: var(--sidebar-menu-hover-bg);
               color: $white;
-              @at-root [data-theme-version='dark']#{&} {
-                background: $dark-card;
-              }
               i {
                 color: $white;
               }
