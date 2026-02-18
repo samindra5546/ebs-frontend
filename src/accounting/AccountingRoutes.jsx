@@ -84,6 +84,9 @@ const PolicySetup = lazy(
 const GlCodeMapping = lazy(
   () => import('./pages/centralconfiguration/GlCodeMapping')
 );
+const GLcodeMappingV2 = lazy(
+  () => import('./pages/centralconfiguration/GLcodeMappingV2')
+);
 const CashFlowStatement = lazy(
   () => import('./pages/centralconfiguration/CashFlowStatement')
 );
@@ -422,7 +425,8 @@ const AccountingRoutes = [
   },
   {
     path: 'branch-wise-gl-code-mapping',
-    element: <GlCodeMapping />
+    element: <GLcodeMappingV2 />
+    // element: <GlCodeMapping />
   },
   {
     path: 'cash-flow-caption',

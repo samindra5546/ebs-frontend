@@ -73,7 +73,7 @@ export const API = {
   GetBranchesByGLId: `${ApiPrefix}/Branch/GetUnmappedBranches`, // get
   GetValidTransactionDate: `${ApiPrefix}/ValidTransactionDate/GetValidTransactionDate`,
   GetByGLCodeForGLMapping: `${ApiPrefix}/ChartofAccount/GetByGLCodeForGLMapping`, // get
-
+  GetBranchesForConsolidateAccount: `${ApiPrefix}/Branch/GetBranchesForConsolidateAccount`, // get
   AddGlCodeMapping: `${ApiPrefix}/ChartofAccount/GLCodeMappingAdd`,
 
   //policy add api
