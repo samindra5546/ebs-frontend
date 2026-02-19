@@ -1,6 +1,6 @@
 // hook/usePut.js
 import { useMutation } from '@tanstack/react-query';
-import { notifyError } from '../../flight/components/SharedLayouts/Toaster';
+import { notifyError } from '../utils/customToast';
 import accountingAxiosInstance from '../utils/accountingAxiosInstance';
 import errorMessageHandler from './errorMessageHandler';
 

@@ -12,7 +12,7 @@ import CommonFilterFields from '../../components/common/CommonFilterFields';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import {
   checkForConfirmation,
   toPositiveIntOrNull
@@ -30,14 +30,13 @@ import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
 import { FORM_TEXTS } from '../../utils/formText';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-
-import styles from '../chequeManagement/common.module.css';
 import CommonFormLayout from '../../components/common/CommonFormLayout';
 
 const ValidationSchema = yup
   .object({
     currencyId: yup.string().trim().required('This field is mandatory'),
     countryId: yup.string().trim().required('This field is mandatory'),
+    branchTypeId: yup.string().trim().required('This field is mandatory'),
     name: yup
       .string()
       .trim()
@@ -67,6 +66,7 @@ const BranchSetup = () => {
   //dropdown options
   const { data: CountryDropdown } = useGET(API.Country_DD);
   const { data: CurrencyDropdown } = useGET(API.DropdownForCurrency);
+  const { data: BranchTypeDropdown } = useGET(API.GetDropdownForBranchTypes);
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
   const {
@@ -78,6 +78,7 @@ const BranchSetup = () => {
 
   const headings = [
     { label: 'Branch Code', key: 'branchCode' },
+    { label: 'Branch Type', key: 'branchTypeName' },
     { label: 'Branch Name', key: 'name' },
     { label: 'Country', key: 'country' },
     { label: 'Currency', key: 'currency' },
@@ -120,6 +121,14 @@ const BranchSetup = () => {
       placeholder: 'Enter branch name'
     },
     {
+      label: 'Branch Type',
+      name: 'branchTypeId',
+      type: 'searchableDropdown',
+      placeholder: 'Select Country',
+      options: BranchTypeDropdown?.data,
+      isSearchable: true
+    },
+    {
       label: 'Country',
       name: 'countryId',
       type: 'searchableDropdown',
@@ -148,7 +157,8 @@ const BranchSetup = () => {
     isActive: true,
     currencyId: null,
     location: '',
-    remarks: ''
+    remarks: '',
+    branchTypeId: null
   };
 
   const fields = [
@@ -225,6 +235,14 @@ const BranchSetup = () => {
       label: 'Status',
       name: 'isActive',
       type: 'status'
+    },
+    {
+      label: 'Branch Type',
+      name: 'branchTypeId',
+      type: 'searchableDropdown',
+      placeholder: 'Select one',
+      options: BranchTypeDropdown?.data,
+      required: true
     }
   ];
 
@@ -249,7 +267,8 @@ const BranchSetup = () => {
           remarks: editableItem?.remarks ?? '',
           vatRegNo: editableItem?.vatRegNo ?? '',
           tinNo: editableItem?.tinNo ?? '',
-          isActive: !!editableItem?.isActive
+          isActive: !!editableItem?.isActive,
+          branchTypeId: editableItem?.branchTypeId
         }
   });
 
@@ -257,7 +276,8 @@ const BranchSetup = () => {
     const formData = {
       ...data,
       countryId: toPositiveIntOrNull(data?.countryId),
-      currencyId: toPositiveIntOrNull(data?.currencyId)
+      currencyId: toPositiveIntOrNull(data?.currencyId),
+      branchTypeId: toPositiveIntOrNull(data?.branchTypeId)
     };
     isUpdating
       ? BranchUpdate({ ...formData, id: editableItem?.id })
@@ -293,15 +313,18 @@ const BranchSetup = () => {
     reset();
   };
 
+  //add
   const { mutate: CreateBranch, isLoading: addInProgress } = usePost(
     API.CreateBranch,
     onSuccess
   );
+
   const handleAdd = () => {
     setIsAdd(true);
     setIsUpdating(false);
   };
 
+  //update
   const { mutate: BranchUpdate, isLoading: updateInProgress } = usePut(
     API.UpdateBranch,
     onSuccess,
@@ -309,17 +332,21 @@ const BranchSetup = () => {
     null,
     true
   );
+
   const handleUpdate = (item) => {
     const editableObject = Object.keys(initialValues).reduce(
       (acc, k) => ({ ...acc, [k]: item[k] ?? '' }),
       { id: item?.id ?? null }
     );
+
     setEditableItem(!isEmptyObject(editableObject) ? editableObject : {});
     setIsUpdating(true);
     setIsAdd(false);
   };
 
+  // delete
   const { mutate: DeleteAccount } = useDelete(API.DeleteBranch, onSuccess);
+
   const handleDelete = async (item) => {
     let id = item?.id;
     const confirmation = await checkForConfirmation({
@@ -330,6 +357,7 @@ const BranchSetup = () => {
     if (id && confirmation) DeleteAccount(id);
   };
 
+  //actions
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />,

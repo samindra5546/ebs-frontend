@@ -201,6 +201,60 @@
   }
   .swal2-popup {
     background: $dark-card;
+    border: 1px solid var(--focus-highlight);
+    color: $white;
+
+    .swal2-title {
+      color: $white;
+    }
+
+    .swal2-html-container,
+    .swal2-content {
+      color: var(--table-body-text);
+    }
+
+    .swal2-icon {
+      &.swal2-success {
+        border-color: var(--success);
+        color: var(--success);
+
+        .swal2-success-ring {
+          border-color: var(--success);
+        }
+
+        [class^='swal2-success-line'] {
+          background-color: var(--success);
+        }
+      }
+
+      &.swal2-error {
+        border-color: var(--danger);
+        color: var(--danger);
+
+        .swal2-x-mark-line-left,
+        .swal2-x-mark-line-right {
+          background-color: var(--danger);
+        }
+      }
+
+      &.swal2-warning {
+        border-color: var(--warning);
+        color: var(--warning);
+      }
+
+      &.swal2-info {
+        border-color: var(--info);
+        color: var(--info);
+      }
+    }
+
+    .swal2-confirm {
+      background-color: var(--success) !important;
+    }
+
+    .swal2-cancel {
+      background-color: var(--danger) !important;
+    }
   }
   .form-head .btn-outline-primary {
     border-color: $d-border;
@@ -303,9 +357,7 @@
   }
   .swal2-popup .swal2-styled:focus {
     outline: 0;
-    box-shadow:
-      0 0 0 0.125rem $d-border,
-      0 0 0 0.25rem var(--rgba-primary-1);
+    box-shadow: 0 0 0 0.15rem var(--focus-highlight-ring);
   }
   .dd-handle {
     border-color: $d-border;
