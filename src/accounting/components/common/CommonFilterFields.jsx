@@ -218,6 +218,21 @@ const CommonFilterFields = ({
   );
 };
 
+// Strip field-config-only keys so they never reach a DOM element
+function sanitizeField(field) {
+  const {
+    isRequired,
+    handler,
+    isSearchable,
+    col,
+    defaultAllSelect,
+    floatingLabel,
+    noBottomMargin,
+    ...rest
+  } = field || {};
+  return rest;
+}
+
 function FilterCommonInput({
   type = '',
   isSearchable = false,
@@ -225,8 +240,8 @@ function FilterCommonInput({
   label = '',
   control = {},
   options = [],
-  dataLabel = '',
-  dataValue = '',
+  dataLabel = 'name',
+  dataValue = 'id',
   field,
   errors,
   placeholder,
@@ -236,6 +251,7 @@ function FilterCommonInput({
   optionMaxWidth = '400px',
   isClearable = true
 }) {
+  const safeField = sanitizeField(field);
   if (isSearchable) {
     return (
       <Col xs={12} sm={6} key={name}>
@@ -260,7 +276,6 @@ function FilterCommonInput({
                 optionMaxWidth={optionMaxWidth}
                 isClearable={isClearable}
                 onChangeHandler={(data) => handleSelectedData(name, data)}
-                {...field}
               />
             </div>
           </div>
@@ -289,34 +304,6 @@ function FilterCommonInput({
               name={name}
               dateOnly
               canEdit
-            />
-          </div>
-        </div>
-      </Col>
-    );
-  } else if (type === 'reactInputDropDown') {
-    // alert("fired");
-    return (
-      <Col key={name} {...(field.col || { xs: 12, sm: 6 })}>
-        <div className="form-group mb-3 row">
-          <label
-            className="col-lg-4 col-form-label text-lg-end"
-            htmlFor={`val-${name}`}
-            style={{
-              whiteSpace: 'normal',
-              wordBreak: 'break-word',
-              paddingRight: '7px' // optional, for slight spacing
-            }}>
-            {label}
-          </label>
-          <div className="col-lg-8">
-            <AccReactSelectInputController
-              control={control}
-              options={options}
-              name={name}
-              placeholder={placeholder}
-              isClearable
-              {...field}
             />
           </div>
         </div>
@@ -376,9 +363,9 @@ function FilterCommonInput({
               labelKey="name"
               valueKey="code"
               placeholder={placeholder}
-              isClearable={true}
+              // isClearable={true}
               options={options?.length > 0 ? options : booleanOptions(true)}
-              {...field}
+              {...safeField}
             />
           </div>
         </div>
@@ -394,7 +381,7 @@ function FilterCommonInput({
             type={field?.type}
             name={field?.name}
             control={control}
-            {...field}
+            {...safeField}
             {...(field?.name === 'accParent' && {
               asyncOptionsUrl:
                 API.ChartOfParentAccountGetByGLCodeAndTypeId +

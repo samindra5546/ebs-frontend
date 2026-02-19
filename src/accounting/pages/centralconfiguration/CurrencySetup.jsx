@@ -204,21 +204,7 @@ const CurrencySetup = () => {
     {
       label: 'Base Currency',
       name: 'baseCurrency',
-      type: 'dropdown',
-      placeholder: 'All',
-      required: true,
-      options: [
-        {
-          label: 'Active',
-          value: true
-        },
-        {
-          label: 'Inactive',
-          value: false
-        }
-      ],
-      dataLabel: 'label',
-      dataValue: 'value'
+      type: 'status'
     },
     {
       label: 'Status',

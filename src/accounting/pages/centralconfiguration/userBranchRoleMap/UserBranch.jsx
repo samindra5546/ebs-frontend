@@ -192,8 +192,6 @@ const UserBranch = () => {
       dataLabel: 'name',
       dataValue: 'id',
       name: 'BranchId',
-      //type: 'reactInputDropDown',
-      // asyncOptionsUrl: API.DROPDOWN_BANK,
       options: branches,
       isSearchable: true
     },
@@ -203,8 +201,6 @@ const UserBranch = () => {
       dataLabel: 'label',
       dataValue: 'value',
       name: 'UserId',
-      //type: 'reactInputDropDown',
-      // asyncOptionsUrl: API.DROPDOWN_BANK_BRANCH,
       options: users,
       isSearchable: true
     }

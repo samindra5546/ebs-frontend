@@ -92,48 +92,6 @@ const PostingKey = () => {
     setEditableItem({});
   };
 
-  const searchFields = [
-    {
-      label: 'Posting Key Code',
-      name: 'code',
-      type: 'text',
-      placeholder: 'Enter Posting Key Code'
-    },
-    {
-      label: 'Posting Key Name',
-      name: 'name',
-      type: 'text',
-      placeholder: 'Enter Posting Key Name'
-    },
-    {
-      label: 'Is SPGL',
-      name: 'isSPGL',
-      type: 'dropdown',
-      options: booleanOptions(),
-      dataLabel: 'name',
-      dataValue: 'code',
-      placeholder: 'Select your value'
-    },
-    {
-      label: 'Is Debit',
-      name: 'isDebit',
-      type: 'dropdown',
-      options: booleanOptions(),
-      dataLabel: 'name',
-      dataValue: 'code',
-      placeholder: 'Select your value'
-    },
-    {
-      label: 'Posting Key Type',
-      name: 'type',
-      type: 'searchableDropdown',
-      options: postingKeyTypeOptions,
-      dataLabel: 'name',
-      dataValue: 'code',
-      placeholder: 'Select Posting Key Type'
-    }
-  ];
-
   const {
     handleSubmit,
     reset,
@@ -183,20 +141,6 @@ const PostingKey = () => {
             type: 1
           }
   });
-
-  // get selected values
-  const getSelectedValuesForIsSPGL = (obj) => {
-    if (!obj) return;
-    setValue('isSPGL', obj?.code, { shouldDirty: true });
-  };
-  const getSelectedValuesForIsDebit = (obj) => {
-    if (!obj) return;
-    setValue('isDebit', obj?.code, { shouldDirty: true });
-  };
-  const getSelectedValuesForPostingKeyType = (obj) => {
-    if (!obj) return;
-    setValue('type', obj?.code, { shouldDirty: true });
-  };
 
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -270,7 +214,7 @@ const PostingKey = () => {
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-warning',
       tooltip: 'Edit',
       componentCode: AccountingComponentCode.Update
     },
@@ -319,8 +263,7 @@ const PostingKey = () => {
       required: true,
       dataLabel: 'name',
       dataValue: 'code',
-      placeholder: 'Select a value',
-      handler: getSelectedValuesForIsSPGL
+      isSearchable: true
     },
     {
       label: 'Is Debit',
@@ -330,20 +273,24 @@ const PostingKey = () => {
       required: true,
       dataLabel: 'name',
       dataValue: 'code',
-      placeholder: 'Select a value',
-      handler: getSelectedValuesForIsDebit
+      isSearchable: true
     },
     {
-      label: 'Type',
+      label: 'Posting Key Type',
       name: 'type',
       type: 'searchableDropdown',
       options: postingKeyTypeOptions,
       required: true,
-
-      placeholder: 'Select a value',
-      handler: getSelectedValuesForPostingKeyType
+      isSearchable: true
     }
   ];
+
+  const isMutationLoading =
+    isCreatePostingKeyLoading ||
+    isUpdatePostingKeyLoading ||
+    isDeletePostingKeyLoading;
+
+  const shouldDisableActions = isMutationLoading || !isDirty;
 
   return (
     <>
@@ -376,55 +323,44 @@ const PostingKey = () => {
                   </div>
 
                   <form onSubmit={handleSubmit(onSubmit)}>
-                    <>
-                      {fields?.map((field) => (
-                        <div key={field?.name}>
-                          <CommonInputFields
-                            errors={errors}
-                            control={control}
-                            type={field?.type}
-                            name={field?.name}
-                            label={field?.label}
-                            placeholder={field?.placeholder}
-                            required={field?.isRequired}
-                            {...(field?.type === 'searchableDropdown' && {
-                              labelKey: field?.dataLabel,
-                              valueKey: field?.dataValue,
-                              options: field?.options,
-                              isClearable: true,
-                              onChangeHandler: (data) => field?.handler(data)
-                            })}
-                          />
-                        </div>
-                      ))}
-
-                      <div className="d-flex justify-content-end gap-3 mt-4">
-                        <Button
-                          type="button"
-                          variant="danger"
-                          onClick={fnClear}
-                          disabled={
-                            isCreatePostingKeyLoading ||
-                            isUpdatePostingKeyLoading ||
-                            isDeletePostingKeyLoading ||
-                            !isDirty
-                          }>
-                          Reset
-                        </Button>
-
-                        <Button
-                          type="submit"
-                          variant="success"
-                          disabled={
-                            isCreatePostingKeyLoading ||
-                            isUpdatePostingKeyLoading ||
-                            isDeletePostingKeyLoading ||
-                            !isDirty
-                          }>
-                          {isUpdating ? 'Update' : 'Save'}
-                        </Button>
+                    {fields?.map((field) => (
+                      <div key={field?.name}>
+                        <CommonInputFields
+                          errors={errors}
+                          control={control}
+                          type={field?.type}
+                          name={field?.name}
+                          label={field?.label}
+                          placeholder={field?.placeholder}
+                          required={field?.isRequired}
+                          {...(field?.type === 'searchableDropdown' && {
+                            placeholder: 'Select a value',
+                            labelKey: field?.dataLabel,
+                            valueKey: field?.dataValue,
+                            options: field?.options,
+                            isClearable: true
+                            // onChangeHandler: (data) => field?.handler(data)
+                          })}
+                        />
                       </div>
-                    </>
+                    ))}
+
+                    <div className="d-flex justify-content-end gap-3 mt-4">
+                      <Button
+                        type="button"
+                        variant="danger"
+                        onClick={fnClear}
+                        disabled={shouldDisableActions}>
+                        Reset
+                      </Button>
+
+                      <Button
+                        type="submit"
+                        variant="success"
+                        disabled={shouldDisableActions}>
+                        {isUpdating ? 'Update' : 'Save'}
+                      </Button>
+                    </div>
                   </form>
                 </div>
               </CommonModal>
@@ -433,7 +369,7 @@ const PostingKey = () => {
             {/*...................... Filter Component  ......................*/}
             {searchLayout && hasViewPermission && (
               <CommonFilterFields
-                fields={searchFields}
+                fields={fields}
                 getSearchFieldsValue={setSearchValues}
                 searchValues={searchValues}
                 refetch={allPostingKeyRefetch}

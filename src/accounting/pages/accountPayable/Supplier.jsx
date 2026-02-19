@@ -829,9 +829,8 @@ const Supplier = () => {
     {
       label: 'Group',
       name: 'groupId',
-      type: 'reactInputDropDown',
-      dataLabel: 'name',
-      dataCode: 'id',
+      isSearchable: true,
+      type: 'searchableDropdown',
       placeholder: 'Select Group',
       options: groupDropDown?.data || []
     },

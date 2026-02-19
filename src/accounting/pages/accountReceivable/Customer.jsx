@@ -575,9 +575,8 @@ const Customer = () => {
     {
       label: 'Group',
       name: 'customerGroupId',
-      type: 'reactInputDropDown',
-      dataLabel: 'name',
-      dataCode: 'id',
+      isSearchable: true,
+      type: 'searchableDropdown',
       options: customerGroupOptions?.data || [],
       placeholder: 'Select Group'
     },
@@ -673,7 +672,7 @@ const Customer = () => {
                             style={{
                               marginBottom: '2%',
                               paddingLeft: '2%',
-                              paddingRight: '2%',
+                              paddingRight: '2%'
                             }}>
                             <legend className="float-none w-auto fs-4 fw-bold">
                               {item?.title}

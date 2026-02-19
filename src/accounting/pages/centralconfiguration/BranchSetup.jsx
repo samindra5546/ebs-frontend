@@ -32,6 +32,7 @@ import { FORM_TEXTS } from '../../utils/formText';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 
 import styles from '../chequeManagement/common.module.css';
+import CommonFormLayout from '../../components/common/CommonFormLayout';
 
 const ValidationSchema = yup
   .object({
@@ -407,68 +408,68 @@ const BranchSetup = () => {
             {(isAdd || isUpdating) &&
               (hasAddPermission || hasUpdatePermission) && (
                 <CommonModal show={true} size={'xl'}>
-                  <div className="form-validation">
-                    <form onSubmit={handleSubmit(onSubmit)}>
-                      <div className="d-flex justify-content-between">
-                        <h3 className="mb-3">{`${isUpdating ? 'Update' : 'Add'} Branch`}</h3>
-                        <div
-                          onClick={modalClose}
-                          className={styles.hoverEffectPointer}>
-                          <MdClose size={20} />
+                  <CommonFormLayout
+                    title={`${isUpdating ? 'Update' : 'Add'} Branch`}
+                    closeBtn={modalClose}>
+                    <div className="form-validation">
+                      <form onSubmit={handleSubmit(onSubmit)}>
+                        <Row>
+                          {fields?.map((field) => (
+                            <Col
+                              xs={12}
+                              sm={12}
+                              md={12}
+                              lg={6}
+                              key={field?.name}>
+                              <div>
+                                <CommonInputFields
+                                  type={field?.type}
+                                  name={field?.name}
+                                  label={field?.label}
+                                  placeholder={field?.placeholder}
+                                  disabled={field?.disabled}
+                                  required={field?.required}
+                                  control={control}
+                                  errors={errors}
+                                  maxLength={field?.maxLength}
+                                  {...(field?.name === 'branchCode' && {
+                                    onKeyPress: allowOnlyIntegerNumber
+                                  })}
+                                  {...(field?.type === 'searchableDropdown' && {
+                                    options:
+                                      field?.options?.length > 0
+                                        ? field?.options
+                                        : [],
+                                    isClearable: true
+                                  })}
+                                  {...(field?.type === 'htmlTextarea' && {
+                                    rows: 2,
+                                    style: { resize: 'vertical' }
+                                  })}
+                                />
+                              </div>
+                            </Col>
+                          ))}
+                        </Row>
+
+                        <div className="d-flex align-items-center justify-content-center mt-3 gap-3">
+                          <Button
+                            variant="danger"
+                            onClick={handleReset}
+                            disabled={addInProgress || updateInProgress}>
+                            {isUpdating ? FORM_TEXTS.RESET : FORM_TEXTS.CLEAR}
+                          </Button>
+
+                          <Button
+                            type="submit"
+                            variant="success"
+                            disabled={addInProgress || updateInProgress}>
+                            {FORM_TEXTS.SUBMIT}
+                          </Button>
                         </div>
-                      </div>
-
-                      <Row>
-                        {fields?.map((field) => (
-                          <Col xs={12} sm={12} md={12} lg={6} key={field?.name}>
-                            <div>
-                              <CommonInputFields
-                                type={field?.type}
-                                name={field?.name}
-                                label={field?.label}
-                                placeholder={field?.placeholder}
-                                disabled={field?.disabled}
-                                required={field?.required}
-                                control={control}
-                                errors={errors}
-                                maxLength={field?.maxLength}
-                                {...(field?.name === 'branchCode' && {
-                                  onKeyPress: allowOnlyIntegerNumber
-                                })}
-                                {...(field?.type === 'searchableDropdown' && {
-                                  options:
-                                    field?.options?.length > 0
-                                      ? field?.options
-                                      : [],
-                                  isClearable: true
-                                })}
-                                {...(field?.type === 'htmlTextarea' && {
-                                  rows: 2,
-                                  style: { resize: 'vertical' }
-                                })}
-                              />
-                            </div>
-                          </Col>
-                        ))}
-                      </Row>
-
-                      <div className="d-flex align-items-center justify-content-center mt-3 gap-3">
-                        <Button
-                          variant="danger"
-                          onClick={handleReset}
-                          disabled={addInProgress || updateInProgress}>
-                          {isUpdating ? FORM_TEXTS.RESET : FORM_TEXTS.CLEAR}
-                        </Button>
-
-                        <Button
-                          type="submit"
-                          variant="success"
-                          disabled={addInProgress || updateInProgress}>
-                          {FORM_TEXTS.SUBMIT}
-                        </Button>
-                      </div>
-                    </form>
-                  </div>
+                      </form>
+                    </div>
+                  </CommonFormLayout>
                 </CommonModal>
               )}
           </div>

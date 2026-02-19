@@ -249,7 +249,7 @@ const CreateOrUpdateCurrencyRate = () => {
                     </Button>
                     <Button
                       type="submit"
-                      variant="primary"
+                      variant="success"
                       disabled={mutationInProgress}>
                       Save
                     </Button>
