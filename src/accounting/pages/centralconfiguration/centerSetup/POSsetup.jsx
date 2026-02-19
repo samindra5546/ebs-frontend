@@ -12,10 +12,7 @@ import {
   checkForConfirmation,
   toPositiveIntOrNull
 } from '../../../utils/other-text';
-import {
-  allowOnlyIntegerNumber,
-  isEmptyObject
-} from '../../../utils/commonFunc';
+import { isEmptyObject } from '../../../utils/commonFunc';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import { FORM_TEXTS } from '../../../utils/formText';
 import { notifySuccess } from '../../../utils/customToast';
@@ -40,24 +37,27 @@ import AccPageTitle from '../../../components/common/AccPageTitle';
 
 const ValidationSchema = yup
   .object({
-    currencyId: yup.string().trim().required('This field is mandatory'),
-    countryId: yup.string().trim().required('This field is mandatory'),
-    branchTypeId: yup.string().trim().required('This field is mandatory'),
-    name: yup
+    posName: yup
       .string()
       .trim()
       .max(100, 'Maximum 100 characters allowed')
       .required('Name is mandatory'),
-    branchCode: yup
+    location: yup
       .string()
       .trim()
-      .max(3, 'Maximum 3 characters allowed')
-      .required('Branch Code is mandatory')
+      .max(255, 'Maximum 255 characters allowed')
+      .required('Location is mandatory'),
+    posCode: yup
+      .string()
+      .trim()
+      .max(10, 'Maximum 10 characters allowed')
+      .required('Code is mandatory'),
+    posType: yup.string().trim().required('Select Type'),
+    branchId: yup.string().trim().required('Select a Branch')
   })
   .required();
 
-const { BRANCH_TXT, BRANCH_LIST_TXT, CONFIG_TITLE_TXT } =
-  BREADCRUMB_TEXT.config;
+const { POS_TXT, POS_LIST_TXT, CONFIG_TITLE_TXT } = BREADCRUMB_TEXT.config;
 
 const POSsetup = () => {
   const [page, setPage] = useState(1);
@@ -69,10 +69,19 @@ const POSsetup = () => {
   const [searchLayout, setSearchLayout] = useState(false);
   const [searchValues, setSearchValues] = useState({});
 
+  const {
+    GetDropdownForPosTypes,
+    BranchByCompany,
+    GetAllPOS,
+    CreatePOS,
+    UpdatePOS,
+    DeletePOS,
+    ExportExcelPOS
+  } = API;
+
   //dropdown options
-  const { data: CountryDropdown } = useGET(API.Country_DD);
-  const { data: CurrencyDropdown } = useGET(API.DropdownForCurrency);
-  const { data: BranchTypeDropdown } = useGET(API.GetDropdownForBranchTypes);
+  const { data: PosDropdown } = useGET(GetDropdownForPosTypes);
+  const { data: BranchTypeDropdown } = useGET(BranchByCompany);
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
   const {
@@ -83,14 +92,11 @@ const POSsetup = () => {
   } = useAccessPermission();
 
   const headings = [
-    { label: 'Branch Code', key: 'branchCode' },
-    { label: 'Branch Type', key: 'branchTypeName' },
-    { label: 'Branch Name', key: 'name' },
-    { label: 'Country', key: 'country' },
-    { label: 'Currency', key: 'currency' },
-    { label: 'Address', key: 'address' },
-    { label: 'Mobile', key: 'mobileNo' },
-    { label: 'Remarks', key: 'remarks' },
+    { label: 'Name', key: 'posName' },
+    { label: 'Code', key: 'posCode' },
+    { label: 'Type', key: 'posTypeName' },
+    { label: 'Branch', key: 'branchName' },
+    { label: 'Location', key: 'location' },
     {
       label: 'Status',
       className: 'text-center',
@@ -113,129 +119,38 @@ const POSsetup = () => {
     }
   ];
 
-  const searchFields = [
+  const fields = [
     {
-      label: 'Branch code',
-      name: 'branchCode',
+      label: 'POS Name',
+      name: 'posName',
+      isRequired: true,
       type: 'text',
-      placeholder: 'Enter Branch code'
+      placeholder: 'Enter name'
     },
     {
-      label: 'Branch Name',
-      name: 'name',
+      label: 'Code',
+      name: 'posCode',
+      isRequired: true,
       type: 'text',
-      placeholder: 'Enter branch name'
+      placeholder: 'Enter POS code'
     },
     {
-      label: 'Branch Type',
-      name: 'branchTypeId',
+      label: 'Branch',
+      name: 'branchId',
+      isRequired: true,
       type: 'searchableDropdown',
-      placeholder: 'Select Country',
+      placeholder: 'Select Branch',
       options: BranchTypeDropdown?.data,
       isSearchable: true
     },
     {
-      label: 'Country',
-      name: 'countryId',
+      label: 'Type',
+      name: 'posType',
+      isRequired: true,
       type: 'searchableDropdown',
-      placeholder: 'Select Country',
-      options: CountryDropdown?.data,
+      placeholder: 'Select Type',
+      options: PosDropdown?.data,
       isSearchable: true
-    },
-    {
-      label: 'Currency',
-      name: 'currencyId',
-      type: 'searchableDropdown',
-      placeholder: 'Select Currency',
-      options: CurrencyDropdown?.data,
-      isSearchable: true
-    }
-  ];
-
-  const initialValues = {
-    name: '',
-    branchCode: '',
-    address: '',
-    countryId: null,
-    mobileNo: '',
-    vatRegNo: '',
-    tinNo: '',
-    isActive: true,
-    currencyId: null,
-    location: '',
-    remarks: '',
-    branchTypeId: null
-  };
-
-  const fields = [
-    {
-      label: 'Branch Name',
-      name: 'name',
-      type: 'text',
-      placeholder: 'Enter Name',
-      required: true
-    },
-    {
-      label: 'Branch Code',
-      name: 'branchCode',
-      type: 'text',
-      placeholder: 'Enter Code',
-      required: true,
-      maxLength: 3
-    },
-    {
-      label: 'VAT Reg. No.',
-      name: 'vatRegNo',
-      type: 'text',
-      placeholder: 'Enter Registration',
-      maxLength: 70
-    },
-    {
-      label: 'TIN No.',
-      name: 'tinNo',
-      type: 'text',
-      placeholder: 'Tax Identification Number',
-      maxLength: 70
-    },
-    {
-      label: 'Country',
-      name: 'countryId',
-      type: 'searchableDropdown',
-      placeholder: 'Select Country',
-      options: CountryDropdown?.data,
-      required: true
-    },
-    {
-      label: 'Mobile',
-      name: 'mobileNo',
-      type: 'text',
-      placeholder: 'Number with Country Code'
-    },
-    {
-      label: 'Currency',
-      name: 'currencyId',
-      type: 'searchableDropdown',
-      placeholder: 'Select Currency',
-      options: CurrencyDropdown?.data,
-      required: true
-    },
-    {
-      label: 'Location',
-      name: 'location',
-      type: 'text',
-      placeholder: 'Enter Location'
-    },
-    {
-      label: 'Address',
-      name: 'address',
-      type: 'htmlTextarea',
-      placeholder: 'Enter Address'
-    },
-    {
-      label: 'Remarks',
-      name: 'remarks',
-      type: 'htmlTextarea',
-      placeholder: 'Enter Remarks'
     },
     {
       label: 'Status',
@@ -243,14 +158,22 @@ const POSsetup = () => {
       type: 'status'
     },
     {
-      label: 'Branch Type',
-      name: 'branchTypeId',
-      type: 'searchableDropdown',
-      placeholder: 'Select one',
-      options: BranchTypeDropdown?.data,
-      required: true
+      label: 'Location',
+      name: 'location',
+      isRequired: true,
+      type: 'htmlTextarea',
+      placeholder: 'Enter address'
     }
   ];
+
+  const initialValues = {
+    posName: '',
+    posCode: '',
+    isActive: true,
+    location: '',
+    branchId: null,
+    posType: null
+  };
 
   const {
     handleSubmit,
@@ -263,31 +186,24 @@ const POSsetup = () => {
     values: isEmptyObject(editableItem)
       ? initialValues
       : {
-          name: editableItem?.name ?? '',
-          branchCode: editableItem?.branchCode ?? '',
-          address: editableItem?.address ?? '',
-          countryId: editableItem?.countryId ?? '',
-          currencyId: editableItem?.currencyId ?? '',
+          posName: editableItem?.posName ?? '',
+          posCode: editableItem?.posCode ?? '',
           location: editableItem?.location ?? '',
-          mobileNo: editableItem?.mobileNo ?? '',
-          remarks: editableItem?.remarks ?? '',
-          vatRegNo: editableItem?.vatRegNo ?? '',
-          tinNo: editableItem?.tinNo ?? '',
           isActive: !!editableItem?.isActive,
-          branchTypeId: editableItem?.branchTypeId
+          posType: editableItem?.posType,
+          branchId: editableItem?.branchId
         }
   });
 
   const onSubmit = (data) => {
     const formData = {
       ...data,
-      countryId: toPositiveIntOrNull(data?.countryId),
-      currencyId: toPositiveIntOrNull(data?.currencyId),
-      branchTypeId: toPositiveIntOrNull(data?.branchTypeId)
+      posType: toPositiveIntOrNull(data?.posType),
+      branchId: toPositiveIntOrNull(data?.branchId)
     };
     isUpdating
-      ? BranchUpdate({ ...formData, id: editableItem?.id })
-      : CreateBranch(formData);
+      ? airportUpdate({ ...formData, id: editableItem?.id })
+      : mutateAirport(formData);
   };
 
   const {
@@ -295,7 +211,7 @@ const POSsetup = () => {
     isLoading,
     refetch
   } = useGET(
-    `${API.GetAllBranches}?` + `PageNumber=${page}&PageSize=${size}`,
+    `${GetAllPOS}?` + `PageNumber=${page}&PageSize=${size}`,
     {
       ...searchValues
     },
@@ -320,8 +236,8 @@ const POSsetup = () => {
   };
 
   //add
-  const { mutate: CreateBranch, isLoading: addInProgress } = usePost(
-    API.CreateBranch,
+  const { mutate: mutateAirport, isLoading: addInProgress } = usePost(
+    CreatePOS,
     onSuccess
   );
 
@@ -331,8 +247,8 @@ const POSsetup = () => {
   };
 
   //update
-  const { mutate: BranchUpdate, isLoading: updateInProgress } = usePut(
-    API.UpdateBranch,
+  const { mutate: airportUpdate, isLoading: updateInProgress } = usePut(
+    UpdatePOS,
     onSuccess,
     false,
     null,
@@ -351,7 +267,7 @@ const POSsetup = () => {
   };
 
   // delete
-  const { mutate: DeleteAccount } = useDelete(API.DeleteBranch, onSuccess);
+  const { mutate: airportDelete } = useDelete(DeletePOS, onSuccess);
 
   const handleDelete = async (item) => {
     let id = item?.id;
@@ -360,7 +276,7 @@ const POSsetup = () => {
       isWarning: false
     });
 
-    if (id && confirmation) DeleteAccount(id);
+    if (id && confirmation) airportDelete(id);
   };
 
   //actions
@@ -382,25 +298,24 @@ const POSsetup = () => {
   ];
 
   //export excel
-  const branchExport = API.BranchExport;
   const handleExport = () => {
-    const fileName = 'Branch List';
-    downloadExcel(branchExport, searchValues, fileName);
+    const fileName = 'POS List';
+    downloadExcel(ExportExcelPOS, searchValues, fileName);
   };
 
   return (
     <Fragment>
       <AccPageTitle
-        activeMenu={BRANCH_TXT}
+        activeMenu={POS_TXT}
         motherMenu={CONFIG_TITLE_TXT}
-        pageContent={BRANCH_TXT}
+        pageContent={POS_TXT}
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={BRANCH_LIST_TXT}
+              title={POS_LIST_TXT}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
               addbtn={isAdd}
@@ -414,7 +329,7 @@ const POSsetup = () => {
 
             {searchLayout && hasViewPermission && (
               <CommonFilterFields
-                fields={searchFields}
+                fields={fields}
                 getSearchFieldsValue={setSearchValues}
                 refetch={refetch}
               />
@@ -443,7 +358,7 @@ const POSsetup = () => {
               (hasAddPermission || hasUpdatePermission) && (
                 <CommonModal show={true} size={'xl'}>
                   <CommonFormLayout
-                    title={`${isUpdating ? 'Update' : 'Add'} Branch`}
+                    title={`${isUpdating ? 'Update' : 'Add'} POS`}
                     closeBtn={modalClose}>
                     <div className="form-validation">
                       <form onSubmit={handleSubmit(onSubmit)}>
@@ -462,13 +377,10 @@ const POSsetup = () => {
                                   label={field?.label}
                                   placeholder={field?.placeholder}
                                   disabled={field?.disabled}
-                                  required={field?.required}
+                                  required={field?.isRequired}
                                   control={control}
                                   errors={errors}
                                   maxLength={field?.maxLength}
-                                  {...(field?.name === 'branchCode' && {
-                                    onKeyPress: allowOnlyIntegerNumber
-                                  })}
                                   {...(field?.type === 'searchableDropdown' && {
                                     options:
                                       field?.options?.length > 0

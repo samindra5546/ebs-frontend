@@ -354,6 +354,20 @@ export const API = {
   DeleteBranch: `${ApiPrefix}/Branch/Delete`,
   GetAllBranches: `${ApiPrefix}/Branch/GetAll`,
 
+  // Airport Setup
+  CreateAirport: `${ApiPrefix}/Airport/Add`,
+  UpdateAirport: `${ApiPrefix}/Airport/Update`,
+  DeleteAirport: `${ApiPrefix}/Airport/Delete`,
+  GetAllAirport: `${ApiPrefix}/Airport/GetAll`,
+  ExportExcelAirport: `${ApiPrefix}/Airport/ExportExcel`,
+
+  // POS Setup
+  CreatePOS: `${ApiPrefix}/POS/Add`,
+  UpdatePOS: `${ApiPrefix}/POS/Update`,
+  DeletePOS: `${ApiPrefix}/POS/Delete`,
+  GetAllPOS: `${ApiPrefix}/POS/GetAll`,
+  ExportExcelPOS: `${ApiPrefix}/POS/ExportExcel`,
+
   //User Branch
   ADD_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Add`,
   USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/GetAll`,
@@ -454,6 +468,7 @@ export const API = {
   REF_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForVoucherReferenceNumber`,
   Country_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForCountry`,
   GetDropdownForBranchTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForBranchTypes`,
+  GetDropdownForPosTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForPosTypes`,
 
   //-------------------------------- Generic Entry --------------------------------
   TAB_DD: `${ApiPrefix}/GenericEntity/GetDropdownForEntities`,

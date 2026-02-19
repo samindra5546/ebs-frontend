@@ -6,6 +6,12 @@ export const BREADCRUMB_TEXT = {
     BRANCH_TXT: 'Branch',
     BRANCH_LIST_TXT: 'Branches List',
 
+    AIRPORT_TXT: 'Airport',
+    AIRPORT_LIST_TXT: 'Airport List',
+
+    POS_TXT: 'POS',
+    POS_LIST_TXT: 'Available POS',
+
     CASHFLOW_TXT: 'Cash Flow Caption',
     CASHFLOW_LIST_TXT: 'Cash Flow Caption List',
     CASHFLOW_CREATE_TXT: 'Cash Flow Caption / Create',

@@ -12,10 +12,7 @@ import {
   checkForConfirmation,
   toPositiveIntOrNull
 } from '../../../utils/other-text';
-import {
-  allowOnlyIntegerNumber,
-  isEmptyObject
-} from '../../../utils/commonFunc';
+import { isEmptyObject } from '../../../utils/commonFunc';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import { FORM_TEXTS } from '../../../utils/formText';
 import { notifySuccess } from '../../../utils/customToast';
@@ -40,23 +37,27 @@ import AccPageTitle from '../../../components/common/AccPageTitle';
 
 const ValidationSchema = yup
   .object({
-    currencyId: yup.string().trim().required('This field is mandatory'),
-    countryId: yup.string().trim().required('This field is mandatory'),
-    branchTypeId: yup.string().trim().required('This field is mandatory'),
-    name: yup
+    airportName: yup
       .string()
       .trim()
       .max(100, 'Maximum 100 characters allowed')
       .required('Name is mandatory'),
-    branchCode: yup
+    city: yup
       .string()
       .trim()
-      .max(3, 'Maximum 3 characters allowed')
-      .required('Branch Code is mandatory')
+      .max(100, 'Maximum 100 characters allowed')
+      .required('City is mandatory'),
+    airportCode: yup
+      .string()
+      .trim()
+      .max(10, 'Maximum 10 characters allowed')
+      .required('Code is mandatory'),
+    countryId: yup.string().trim().required('Select a country'),
+    branchId: yup.string().trim().required('Select a Branch')
   })
   .required();
 
-const { BRANCH_TXT, BRANCH_LIST_TXT, CONFIG_TITLE_TXT } =
+const { AIRPORT_TXT, AIRPORT_LIST_TXT, CONFIG_TITLE_TXT } =
   BREADCRUMB_TEXT.config;
 
 const AirportSetup = () => {
@@ -69,10 +70,19 @@ const AirportSetup = () => {
   const [searchLayout, setSearchLayout] = useState(false);
   const [searchValues, setSearchValues] = useState({});
 
+  const {
+    Country_DD,
+    BranchByCompany,
+    GetAllAirport,
+    CreateAirport,
+    UpdateAirport,
+    DeleteAirport,
+    ExportExcelAirport
+  } = API;
+
   //dropdown options
-  const { data: CountryDropdown } = useGET(API.Country_DD);
-  const { data: CurrencyDropdown } = useGET(API.DropdownForCurrency);
-  const { data: BranchTypeDropdown } = useGET(API.GetDropdownForBranchTypes);
+  const { data: CountryDropdown } = useGET(Country_DD);
+  const { data: BranchTypeDropdown } = useGET(BranchByCompany);
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
   const {
@@ -83,14 +93,11 @@ const AirportSetup = () => {
   } = useAccessPermission();
 
   const headings = [
-    { label: 'Branch Code', key: 'branchCode' },
-    { label: 'Branch Type', key: 'branchTypeName' },
-    { label: 'Branch Name', key: 'name' },
-    { label: 'Country', key: 'country' },
-    { label: 'Currency', key: 'currency' },
-    { label: 'Address', key: 'address' },
-    { label: 'Mobile', key: 'mobileNo' },
-    { label: 'Remarks', key: 'remarks' },
+    { label: 'Name', key: 'airportName' },
+    { label: 'Code', key: 'airportCode' },
+    { label: 'Country', key: 'countryName' },
+    { label: 'City', key: 'city' },
+    { label: 'Branch', key: 'branchName' },
     {
       label: 'Status',
       className: 'text-center',
@@ -113,144 +120,61 @@ const AirportSetup = () => {
     }
   ];
 
-  const searchFields = [
+  const fields = [
     {
-      label: 'Branch code',
-      name: 'branchCode',
+      label: 'Code',
+      name: 'airportCode',
+      isRequired: true,
       type: 'text',
-      placeholder: 'Enter Branch code'
+      placeholder: 'Enter Airport code'
     },
     {
-      label: 'Branch Name',
-      name: 'name',
+      label: 'Airport Name',
+      name: 'airportName',
+      isRequired: true,
       type: 'text',
-      placeholder: 'Enter branch name'
+      placeholder: 'Enter name'
     },
     {
-      label: 'Branch Type',
-      name: 'branchTypeId',
+      label: 'City Name',
+      name: 'city',
+      isRequired: true,
+      type: 'text',
+      placeholder: 'Enter city'
+    },
+    {
+      label: 'Branch',
+      name: 'branchId',
+      isRequired: true,
       type: 'searchableDropdown',
-      placeholder: 'Select Country',
+      placeholder: 'Select Branch',
       options: BranchTypeDropdown?.data,
       isSearchable: true
     },
     {
       label: 'Country',
       name: 'countryId',
+      isRequired: true,
       type: 'searchableDropdown',
       placeholder: 'Select Country',
       options: CountryDropdown?.data,
       isSearchable: true
-    },
-    {
-      label: 'Currency',
-      name: 'currencyId',
-      type: 'searchableDropdown',
-      placeholder: 'Select Currency',
-      options: CurrencyDropdown?.data,
-      isSearchable: true
-    }
-  ];
-
-  const initialValues = {
-    name: '',
-    branchCode: '',
-    address: '',
-    countryId: null,
-    mobileNo: '',
-    vatRegNo: '',
-    tinNo: '',
-    isActive: true,
-    currencyId: null,
-    location: '',
-    remarks: '',
-    branchTypeId: null
-  };
-
-  const fields = [
-    {
-      label: 'Branch Name',
-      name: 'name',
-      type: 'text',
-      placeholder: 'Enter Name',
-      required: true
-    },
-    {
-      label: 'Branch Code',
-      name: 'branchCode',
-      type: 'text',
-      placeholder: 'Enter Code',
-      required: true,
-      maxLength: 3
-    },
-    {
-      label: 'VAT Reg. No.',
-      name: 'vatRegNo',
-      type: 'text',
-      placeholder: 'Enter Registration',
-      maxLength: 70
-    },
-    {
-      label: 'TIN No.',
-      name: 'tinNo',
-      type: 'text',
-      placeholder: 'Tax Identification Number',
-      maxLength: 70
-    },
-    {
-      label: 'Country',
-      name: 'countryId',
-      type: 'searchableDropdown',
-      placeholder: 'Select Country',
-      options: CountryDropdown?.data,
-      required: true
-    },
-    {
-      label: 'Mobile',
-      name: 'mobileNo',
-      type: 'text',
-      placeholder: 'Number with Country Code'
-    },
-    {
-      label: 'Currency',
-      name: 'currencyId',
-      type: 'searchableDropdown',
-      placeholder: 'Select Currency',
-      options: CurrencyDropdown?.data,
-      required: true
-    },
-    {
-      label: 'Location',
-      name: 'location',
-      type: 'text',
-      placeholder: 'Enter Location'
-    },
-    {
-      label: 'Address',
-      name: 'address',
-      type: 'htmlTextarea',
-      placeholder: 'Enter Address'
-    },
-    {
-      label: 'Remarks',
-      name: 'remarks',
-      type: 'htmlTextarea',
-      placeholder: 'Enter Remarks'
     },
     {
       label: 'Status',
       name: 'isActive',
       type: 'status'
-    },
-    {
-      label: 'Branch Type',
-      name: 'branchTypeId',
-      type: 'searchableDropdown',
-      placeholder: 'Select one',
-      options: BranchTypeDropdown?.data,
-      required: true
     }
   ];
+
+  const initialValues = {
+    airportName: '',
+    airportCode: '',
+    isActive: true,
+    city: '',
+    countryId: null,
+    branchId: null
+  };
 
   const {
     handleSubmit,
@@ -263,18 +187,12 @@ const AirportSetup = () => {
     values: isEmptyObject(editableItem)
       ? initialValues
       : {
-          name: editableItem?.name ?? '',
-          branchCode: editableItem?.branchCode ?? '',
-          address: editableItem?.address ?? '',
-          countryId: editableItem?.countryId ?? '',
-          currencyId: editableItem?.currencyId ?? '',
-          location: editableItem?.location ?? '',
-          mobileNo: editableItem?.mobileNo ?? '',
-          remarks: editableItem?.remarks ?? '',
-          vatRegNo: editableItem?.vatRegNo ?? '',
-          tinNo: editableItem?.tinNo ?? '',
+          airportName: editableItem?.airportName ?? '',
+          airportCode: editableItem?.airportCode ?? '',
+          city: editableItem?.city ?? '',
           isActive: !!editableItem?.isActive,
-          branchTypeId: editableItem?.branchTypeId
+          countryId: editableItem?.countryId,
+          branchId: editableItem?.branchId
         }
   });
 
@@ -282,12 +200,11 @@ const AirportSetup = () => {
     const formData = {
       ...data,
       countryId: toPositiveIntOrNull(data?.countryId),
-      currencyId: toPositiveIntOrNull(data?.currencyId),
-      branchTypeId: toPositiveIntOrNull(data?.branchTypeId)
+      branchId: toPositiveIntOrNull(data?.branchId)
     };
     isUpdating
-      ? BranchUpdate({ ...formData, id: editableItem?.id })
-      : CreateBranch(formData);
+      ? airportUpdate({ ...formData, id: editableItem?.id })
+      : mutateAirport(formData);
   };
 
   const {
@@ -295,7 +212,7 @@ const AirportSetup = () => {
     isLoading,
     refetch
   } = useGET(
-    `${API.GetAllBranches}?` + `PageNumber=${page}&PageSize=${size}`,
+    `${GetAllAirport}?` + `PageNumber=${page}&PageSize=${size}`,
     {
       ...searchValues
     },
@@ -320,8 +237,8 @@ const AirportSetup = () => {
   };
 
   //add
-  const { mutate: CreateBranch, isLoading: addInProgress } = usePost(
-    API.CreateBranch,
+  const { mutate: mutateAirport, isLoading: addInProgress } = usePost(
+    CreateAirport,
     onSuccess
   );
 
@@ -331,8 +248,8 @@ const AirportSetup = () => {
   };
 
   //update
-  const { mutate: BranchUpdate, isLoading: updateInProgress } = usePut(
-    API.UpdateBranch,
+  const { mutate: airportUpdate, isLoading: updateInProgress } = usePut(
+    UpdateAirport,
     onSuccess,
     false,
     null,
@@ -351,7 +268,7 @@ const AirportSetup = () => {
   };
 
   // delete
-  const { mutate: DeleteAccount } = useDelete(API.DeleteBranch, onSuccess);
+  const { mutate: airportDelete } = useDelete(DeleteAirport, onSuccess);
 
   const handleDelete = async (item) => {
     let id = item?.id;
@@ -360,7 +277,7 @@ const AirportSetup = () => {
       isWarning: false
     });
 
-    if (id && confirmation) DeleteAccount(id);
+    if (id && confirmation) airportDelete(id);
   };
 
   //actions
@@ -382,25 +299,24 @@ const AirportSetup = () => {
   ];
 
   //export excel
-  const branchExport = API.BranchExport;
   const handleExport = () => {
-    const fileName = 'Branch List';
-    downloadExcel(branchExport, searchValues, fileName);
+    const fileName = 'Airport List';
+    downloadExcel(ExportExcelAirport, searchValues, fileName);
   };
 
   return (
     <Fragment>
       <AccPageTitle
-        activeMenu={BRANCH_TXT}
+        activeMenu={AIRPORT_TXT}
         motherMenu={CONFIG_TITLE_TXT}
-        pageContent={BRANCH_TXT}
+        pageContent={AIRPORT_TXT}
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={BRANCH_LIST_TXT}
+              title={AIRPORT_LIST_TXT}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
               addbtn={isAdd}
@@ -414,7 +330,7 @@ const AirportSetup = () => {
 
             {searchLayout && hasViewPermission && (
               <CommonFilterFields
-                fields={searchFields}
+                fields={fields}
                 getSearchFieldsValue={setSearchValues}
                 refetch={refetch}
               />
@@ -443,7 +359,7 @@ const AirportSetup = () => {
               (hasAddPermission || hasUpdatePermission) && (
                 <CommonModal show={true} size={'xl'}>
                   <CommonFormLayout
-                    title={`${isUpdating ? 'Update' : 'Add'} Branch`}
+                    title={`${isUpdating ? 'Update' : 'Add'} Airport`}
                     closeBtn={modalClose}>
                     <div className="form-validation">
                       <form onSubmit={handleSubmit(onSubmit)}>
@@ -462,13 +378,10 @@ const AirportSetup = () => {
                                   label={field?.label}
                                   placeholder={field?.placeholder}
                                   disabled={field?.disabled}
-                                  required={field?.required}
+                                  required={field?.isRequired}
                                   control={control}
                                   errors={errors}
                                   maxLength={field?.maxLength}
-                                  {...(field?.name === 'branchCode' && {
-                                    onKeyPress: allowOnlyIntegerNumber
-                                  })}
                                   {...(field?.type === 'searchableDropdown' && {
                                     options:
                                       field?.options?.length > 0
