@@ -72,6 +72,12 @@ const FinancialCenter = lazy(
 const BusinessCenter = lazy(
   () => import('./pages/centralconfiguration/centerSetup/businessCenter')
 );
+const AirportSetup = lazy(
+  () => import('./pages/centralconfiguration/centerSetup/AirportSetup')
+);
+const POSsetup = lazy(
+  () => import('./pages/centralconfiguration/centerSetup/POSsetup')
+);
 const Department = lazy(
   () => import('./pages/centralconfiguration/centerSetup/department')
 );
@@ -406,6 +412,14 @@ const AccountingRoutes = [
   {
     path: 'sbu',
     element: <BusinessCenter />
+  },
+  {
+    path: 'airport-setup',
+    element: <AirportSetup />
+  },
+  {
+    path: 'pos-setup',
+    element: <POSsetup />
   },
   {
     path: 'financial-center',
