@@ -351,7 +351,7 @@ export const CustomStatusCheckbox = ({ name, control, ...props }) => {
       name={name}
       control={control}
       render={({ field: { value, ...rest } }) => (
-        <Form.Check label={'Active'} checked={value} {...props} {...rest} />
+        <Form.Check label={'Active'} checked={!!value} {...props} {...rest} />
       )}
     />
   );
