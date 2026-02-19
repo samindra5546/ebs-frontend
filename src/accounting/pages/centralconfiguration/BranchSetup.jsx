@@ -12,7 +12,7 @@ import CommonFilterFields from '../../components/common/CommonFilterFields';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import {
   checkForConfirmation,
   toPositiveIntOrNull
@@ -30,13 +30,13 @@ import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
 import { FORM_TEXTS } from '../../utils/formText';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-
-import styles from '../chequeManagement/common.module.css';
+import CommonFormLayout from '../../components/common/CommonFormLayout';
 
 const ValidationSchema = yup
   .object({
     currencyId: yup.string().trim().required('This field is mandatory'),
     countryId: yup.string().trim().required('This field is mandatory'),
+    branchTypeId: yup.string().trim().required('This field is mandatory'),
     name: yup
       .string()
       .trim()
@@ -66,6 +66,7 @@ const BranchSetup = () => {
   //dropdown options
   const { data: CountryDropdown } = useGET(API.Country_DD);
   const { data: CurrencyDropdown } = useGET(API.DropdownForCurrency);
+  const { data: BranchTypeDropdown } = useGET(API.GetDropdownForBranchTypes);
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
   const {
@@ -77,6 +78,7 @@ const BranchSetup = () => {
 
   const headings = [
     { label: 'Branch Code', key: 'branchCode' },
+    { label: 'Branch Type', key: 'branchTypeName' },
     { label: 'Branch Name', key: 'name' },
     { label: 'Country', key: 'country' },
     { label: 'Currency', key: 'currency' },
@@ -119,6 +121,14 @@ const BranchSetup = () => {
       placeholder: 'Enter branch name'
     },
     {
+      label: 'Branch Type',
+      name: 'branchTypeId',
+      type: 'searchableDropdown',
+      placeholder: 'Select Country',
+      options: BranchTypeDropdown?.data,
+      isSearchable: true
+    },
+    {
       label: 'Country',
       name: 'countryId',
       type: 'searchableDropdown',
@@ -147,7 +157,8 @@ const BranchSetup = () => {
     isActive: true,
     currencyId: null,
     location: '',
-    remarks: ''
+    remarks: '',
+    branchTypeId: null
   };
 
   const fields = [
@@ -224,6 +235,14 @@ const BranchSetup = () => {
       label: 'Status',
       name: 'isActive',
       type: 'status'
+    },
+    {
+      label: 'Branch Type',
+      name: 'branchTypeId',
+      type: 'searchableDropdown',
+      placeholder: 'Select one',
+      options: BranchTypeDropdown?.data,
+      required: true
     }
   ];
 
@@ -248,7 +267,8 @@ const BranchSetup = () => {
           remarks: editableItem?.remarks ?? '',
           vatRegNo: editableItem?.vatRegNo ?? '',
           tinNo: editableItem?.tinNo ?? '',
-          isActive: !!editableItem?.isActive
+          isActive: !!editableItem?.isActive,
+          branchTypeId: editableItem?.branchTypeId
         }
   });
 
@@ -256,7 +276,8 @@ const BranchSetup = () => {
     const formData = {
       ...data,
       countryId: toPositiveIntOrNull(data?.countryId),
-      currencyId: toPositiveIntOrNull(data?.currencyId)
+      currencyId: toPositiveIntOrNull(data?.currencyId),
+      branchTypeId: toPositiveIntOrNull(data?.branchTypeId)
     };
     isUpdating
       ? BranchUpdate({ ...formData, id: editableItem?.id })
@@ -292,15 +313,18 @@ const BranchSetup = () => {
     reset();
   };
 
+  //add
   const { mutate: CreateBranch, isLoading: addInProgress } = usePost(
     API.CreateBranch,
     onSuccess
   );
+
   const handleAdd = () => {
     setIsAdd(true);
     setIsUpdating(false);
   };
 
+  //update
   const { mutate: BranchUpdate, isLoading: updateInProgress } = usePut(
     API.UpdateBranch,
     onSuccess,
@@ -308,17 +332,21 @@ const BranchSetup = () => {
     null,
     true
   );
+
   const handleUpdate = (item) => {
     const editableObject = Object.keys(initialValues).reduce(
       (acc, k) => ({ ...acc, [k]: item[k] ?? '' }),
       { id: item?.id ?? null }
     );
+
     setEditableItem(!isEmptyObject(editableObject) ? editableObject : {});
     setIsUpdating(true);
     setIsAdd(false);
   };
 
+  // delete
   const { mutate: DeleteAccount } = useDelete(API.DeleteBranch, onSuccess);
+
   const handleDelete = async (item) => {
     let id = item?.id;
     const confirmation = await checkForConfirmation({
@@ -329,6 +357,7 @@ const BranchSetup = () => {
     if (id && confirmation) DeleteAccount(id);
   };
 
+  //actions
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />,
@@ -407,68 +436,68 @@ const BranchSetup = () => {
             {(isAdd || isUpdating) &&
               (hasAddPermission || hasUpdatePermission) && (
                 <CommonModal show={true} size={'xl'}>
-                  <div className="form-validation">
-                    <form onSubmit={handleSubmit(onSubmit)}>
-                      <div className="d-flex justify-content-between">
-                        <h3 className="mb-3">{`${isUpdating ? 'Update' : 'Add'} Branch`}</h3>
-                        <div
-                          onClick={modalClose}
-                          className={styles.hoverEffectPointer}>
-                          <MdClose size={20} />
+                  <CommonFormLayout
+                    title={`${isUpdating ? 'Update' : 'Add'} Branch`}
+                    closeBtn={modalClose}>
+                    <div className="form-validation">
+                      <form onSubmit={handleSubmit(onSubmit)}>
+                        <Row>
+                          {fields?.map((field) => (
+                            <Col
+                              xs={12}
+                              sm={12}
+                              md={12}
+                              lg={6}
+                              key={field?.name}>
+                              <div>
+                                <CommonInputFields
+                                  type={field?.type}
+                                  name={field?.name}
+                                  label={field?.label}
+                                  placeholder={field?.placeholder}
+                                  disabled={field?.disabled}
+                                  required={field?.required}
+                                  control={control}
+                                  errors={errors}
+                                  maxLength={field?.maxLength}
+                                  {...(field?.name === 'branchCode' && {
+                                    onKeyPress: allowOnlyIntegerNumber
+                                  })}
+                                  {...(field?.type === 'searchableDropdown' && {
+                                    options:
+                                      field?.options?.length > 0
+                                        ? field?.options
+                                        : [],
+                                    isClearable: true
+                                  })}
+                                  {...(field?.type === 'htmlTextarea' && {
+                                    rows: 2,
+                                    style: { resize: 'vertical' }
+                                  })}
+                                />
+                              </div>
+                            </Col>
+                          ))}
+                        </Row>
+
+                        <div className="d-flex align-items-center justify-content-center mt-3 gap-3">
+                          <Button
+                            variant="danger"
+                            onClick={handleReset}
+                            disabled={addInProgress || updateInProgress}>
+                            {isUpdating ? FORM_TEXTS.RESET : FORM_TEXTS.CLEAR}
+                          </Button>
+
+                          <Button
+                            type="submit"
+                            variant="success"
+                            disabled={addInProgress || updateInProgress}>
+                            {FORM_TEXTS.SUBMIT}
+                          </Button>
                         </div>
-                      </div>
-
-                      <Row>
-                        {fields?.map((field) => (
-                          <Col xs={12} sm={12} md={12} lg={6} key={field?.name}>
-                            <div>
-                              <CommonInputFields
-                                type={field?.type}
-                                name={field?.name}
-                                label={field?.label}
-                                placeholder={field?.placeholder}
-                                disabled={field?.disabled}
-                                required={field?.required}
-                                control={control}
-                                errors={errors}
-                                maxLength={field?.maxLength}
-                                {...(field?.name === 'branchCode' && {
-                                  onKeyPress: allowOnlyIntegerNumber
-                                })}
-                                {...(field?.type === 'searchableDropdown' && {
-                                  options:
-                                    field?.options?.length > 0
-                                      ? field?.options
-                                      : [],
-                                  isClearable: true
-                                })}
-                                {...(field?.type === 'htmlTextarea' && {
-                                  rows: 2,
-                                  style: { resize: 'vertical' }
-                                })}
-                              />
-                            </div>
-                          </Col>
-                        ))}
-                      </Row>
-
-                      <div className="d-flex align-items-center justify-content-center mt-3 gap-3">
-                        <Button
-                          variant="danger"
-                          onClick={handleReset}
-                          disabled={addInProgress || updateInProgress}>
-                          {isUpdating ? FORM_TEXTS.RESET : FORM_TEXTS.CLEAR}
-                        </Button>
-
-                        <Button
-                          type="submit"
-                          variant="primary"
-                          disabled={addInProgress || updateInProgress}>
-                          {FORM_TEXTS.SUBMIT}
-                        </Button>
-                      </div>
-                    </form>
-                  </div>
+                      </form>
+                    </div>
+                  </CommonFormLayout>
                 </CommonModal>
               )}
           </div>
