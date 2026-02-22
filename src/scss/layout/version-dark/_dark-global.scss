@@ -363,7 +363,7 @@
     border-color: $d-border;
   }
   .menu-toggle .deznav .metismenu li > ul {
-    background: $dark-card !important;
+    background: var(--sidebar-bg) !important;
   }
   .header-right .notification_dropdown .nav-link {
     border-color: $d-border;
