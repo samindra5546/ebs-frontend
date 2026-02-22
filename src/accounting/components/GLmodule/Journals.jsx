@@ -286,7 +286,9 @@ const Journals = ({
   const { data: departmentList } = useGET(
     `${API.GetDropdownForDepartmentSetup}`
   );
-  const { data: airportList } = useGET(`${API.DropdownForAirport}?isActive=true`);
+  const { data: airportList } = useGET(
+    `${API.DropdownForAirport}?isActive=true`
+  );
   const { data: posList } = useGET(`${API.DropdownForPOS}?isActive=true`);
 
   //bank dropdown
@@ -821,10 +823,10 @@ const Journals = ({
         ? (formattedPayload = payload)
         : (formattedPayload = rest);
 
-      console.log(formattedPayload);
+      // console.log(formattedPayload);
 
-      // if (hasInvoiceId) return journalUpdateMutation(formattedPayload);
-      // else return journalSubmitMutation(formattedPayload);
+      if (hasInvoiceId) return journalUpdateMutation(formattedPayload);
+      else return journalSubmitMutation(formattedPayload);
     }
 
     // ------------------ checker mechanisms --------------------
