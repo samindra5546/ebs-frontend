@@ -73,9 +73,7 @@ export const multiVoucherValidation = yup.object({
                     .when('drAmount', {
                       is: (val) => parseFloat(val) > 0,
                       then: (schema) =>
-                        schema.required(
-                          'Chart of Account is required for debit entry'
-                        ),
+                        schema.required('Chart of Account is required'),
                       otherwise: (schema) => schema.nullable().notRequired()
                     }),
 
@@ -85,9 +83,43 @@ export const multiVoucherValidation = yup.object({
                     .when('crAmount', {
                       is: (val) => parseFloat(val) > 0,
                       then: (schema) =>
-                        schema.required(
-                          'Chart of Account is required for credit entry'
-                        ),
+                        schema.required('Chart of Account is required'),
+                      otherwise: (schema) => schema.nullable().notRequired()
+                    }),
+
+                  airportId: yup
+                    .string()
+                    .nullable()
+                    .when('drAmount', {
+                      is: (val) => parseFloat(val) > 0,
+                      then: (schema) => schema.required('Airport is required'),
+                      otherwise: (schema) => schema.nullable().notRequired()
+                    }),
+
+                  offset_airportId: yup
+                    .string()
+                    .nullable()
+                    .when('crAmount', {
+                      is: (val) => parseFloat(val) > 0,
+                      then: (schema) => schema.required('Airport is required'),
+                      otherwise: (schema) => schema.nullable().notRequired()
+                    }),
+
+                  posId: yup
+                    .string()
+                    .nullable()
+                    .when('drAmount', {
+                      is: (val) => parseFloat(val) > 0,
+                      then: (schema) => schema.required('POS is required'),
+                      otherwise: (schema) => schema.nullable().notRequired()
+                    }),
+
+                  offset_posId: yup
+                    .string()
+                    .nullable()
+                    .when('crAmount', {
+                      is: (val) => parseFloat(val) > 0,
+                      then: (schema) => schema.required('POS is required'),
                       otherwise: (schema) => schema.nullable().notRequired()
                     }),
 

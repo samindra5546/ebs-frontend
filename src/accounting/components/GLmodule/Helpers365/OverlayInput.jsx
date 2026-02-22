@@ -164,7 +164,8 @@ const OverlayInput = ({
 
       {errorMessages.length > 0 && (
         <small className="text-danger form-text text-wrap">
-          {errorMessages.join(' | ')}
+          {errorMessages[0]}
+          {/* {errorMessages.join(' | ')} */}
         </small>
       )}
 

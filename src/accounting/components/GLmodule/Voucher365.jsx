@@ -18,6 +18,7 @@ import formatDate from '../../utils/formatDate';
 import { toast } from 'react-toastify';
 
 import './Helpers365/__common_styles_365.css';
+import { getActiveBranch } from '../../../utilities/localStorage';
 
 function Voucher365({
   control,
@@ -29,6 +30,8 @@ function Voucher365({
   activeOverlay,
   setActiveOverlay
 }) {
+  const branch = getActiveBranch();
+
   const { data: { data: allGLs } = {}, isSuccess: coaLoaded } =
     useGET(`${API.GlCode}?getAll=true&isActive=true&isReconGL=`) ?? {};
 
@@ -373,26 +376,26 @@ function Voucher365({
       //   displayOrder: 2,
       //   displayFieldNameKey: 'code'
       // },
-      {
-        label: 'SBU',
-        name: 'businessCenterId',
-        asyncOptionsUrl: `${API.GetDropdownForBusinessCenters}`,
-        type: 'searchableDropdown',
-        handler: searchableDropdownHandler,
-        required: false,
-        displayFieldNameKey: 'profitCenterName',
-        displayOrder: 3
-      },
-      {
-        label: 'Service Line',
-        name: 'profitCenterId',
-        asyncOptionsUrl: `${API.GetDropdownForProfitCenters}`,
-        type: 'searchableDropdown',
-        handler: searchableDropdownHandler,
-        required: false,
-        displayFieldNameKey: 'businessCenterName',
-        displayOrder: 4
-      },
+      // {
+      //   label: 'SBU',
+      //   name: 'businessCenterId',
+      //   asyncOptionsUrl: `${API.GetDropdownForBusinessCenters}`,
+      //   type: 'searchableDropdown',
+      //   handler: searchableDropdownHandler,
+      //   required: false,
+      //   displayFieldNameKey: 'profitCenterName',
+      //   displayOrder: 3
+      // },
+      // {
+      //   label: 'Service Line',
+      //   name: 'profitCenterId',
+      //   asyncOptionsUrl: `${API.GetDropdownForProfitCenters}`,
+      //   type: 'searchableDropdown',
+      //   handler: searchableDropdownHandler,
+      //   required: false,
+      //   displayFieldNameKey: 'businessCenterName',
+      //   displayOrder: 4
+      // },
       {
         label: 'Department',
         name: 'departmentSetupId',
@@ -404,15 +407,35 @@ function Voucher365({
         displayOrder: 5
       },
       {
-        label: 'Financial Center',
-        name: 'financialCenterId',
-        asyncOptionsUrl: `${API.GetDropdownForFinancialSetups}`,
+        label: 'Airport',
+        name: 'airportId',
+        asyncOptionsUrl: `${API.DropdownForAirport}?isActive=true&branchId=${branch?.branchId}`,
         type: 'searchableDropdown',
         handler: searchableDropdownHandler,
-        required: false,
-        displayFieldNameKey: 'financialCenterName',
-        displayOrder: 6
+        required: true,
+        displayFieldNameKey: 'airportName',
+        displayOrder: 7
+      },
+      {
+        label: 'POS',
+        name: 'posId',
+        asyncOptionsUrl: `${API.DropdownForPOS}?isActive=true&branchId=${branch?.branchId}`,
+        type: 'searchableDropdown',
+        handler: searchableDropdownHandler,
+        required: true,
+        displayFieldNameKey: 'posName',
+        displayOrder: 8
       }
+      // {
+      //   label: 'Financial Center',
+      //   name: 'financialCenterId',
+      //   asyncOptionsUrl: `${API.GetDropdownForFinancialSetups}`,
+      //   type: 'searchableDropdown',
+      //   handler: searchableDropdownHandler,
+      //   required: false,
+      //   displayFieldNameKey: 'financialCenterName',
+      //   displayOrder: 6
+      // }
     ],
     [reconGLdropDownURL, allGLs, isSuccess]
   );
@@ -567,7 +590,11 @@ function Voucher365({
                         rowHeight={3}
                         control={control}
                         errors={errors}
-                        errorCheckingKeys={['chartofAccountId']}
+                        errorCheckingKeys={[
+                          'chartofAccountId',
+                          'airportId',
+                          'posId'
+                        ]}
                         getValues={getValues}
                         resetField={setValue}
                         clearReset={true}
@@ -701,7 +728,11 @@ function Voucher365({
                         rowHeight={3}
                         control={control}
                         errors={errors}
-                        errorCheckingKeys={['offset_chartofAccountId']}
+                        errorCheckingKeys={[
+                          'offset_chartofAccountId',
+                          'offset_airportId',
+                          'offset_posId'
+                        ]}
                         clearReset={true}
                         getValues={getValues}
                         resetField={setValue}

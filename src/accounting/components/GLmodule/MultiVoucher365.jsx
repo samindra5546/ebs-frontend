@@ -26,13 +26,11 @@ import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster'
 import useLoadingToast from '../../utils/useLoadingToast';
 import useLoadingSwal from '../../utils/useLoadingSwal';
 import copyToClipboard from '../../utilities/AccCopyToClipBoard';
-import { getActiveBranch } from '../../../utilities/localStorage';
 
 import './Helpers365/__common_styles_365.css';
 
 const MultiVoucher365 = () => {
   const [activeOverlay, setActiveOverlay] = useState(null);
-  const branch = getActiveBranch();
 
   const {
     handleSubmit,
