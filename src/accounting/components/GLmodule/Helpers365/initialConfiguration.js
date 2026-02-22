@@ -17,10 +17,14 @@ export const singleTransaction = {
   crAmount: null,
   accountParticular: '', // remarks/note
   budgetAmount: '0.00', // disabled
-  profitCenterId: null,
-  financialCenterId: null,
-  businessCenterId: null,
-  departmentSetupId: null
+
+  // profitCenterId: null,
+  // financialCenterId: null,
+  // businessCenterId: null,
+
+  departmentSetupId: null,
+  airportId: null,
+  posId: null
 };
 
 export const newVoucher = [
@@ -72,10 +76,13 @@ export const mapTransactionsForApi = (formData = []) => {
       bankAccountId,
       accountParticular,
 
-      profitCenterId,
-      financialCenterId,
-      businessCenterId,
+      // profitCenterId,
+      // financialCenterId,
+      // businessCenterId,
+
       departmentSetupId,
+      airportId,
+      posId,
 
       drAmount,
       crAmount,
@@ -87,10 +94,13 @@ export const mapTransactionsForApi = (formData = []) => {
       offset_bankAccountId,
       offset_accountParticular,
 
-      offset_profitCenterId,
-      offset_financialCenterId,
-      offset_businessCenterId,
-      offset_departmentSetupId
+      // offset_profitCenterId,
+      // offset_financialCenterId,
+      // offset_businessCenterId,
+
+      offset_departmentSetupId,
+      offset_airportId,
+      offset_posId
     } = item;
 
     const getAccountFields = (reconId, coaId, supId, custId, bankId) => {
@@ -124,10 +134,13 @@ export const mapTransactionsForApi = (formData = []) => {
         drCrAmount: safeNum(drAmount), // positive
         accountParticular: safeStr(accountParticular),
 
-        profitCenterId: safeNum(profitCenterId),
-        financialCenterId: safeNum(financialCenterId),
-        businessCenterId: safeNum(businessCenterId),
-        departmentSetupId: safeNum(departmentSetupId)
+        // profitCenterId: safeNum(profitCenterId),
+        // financialCenterId: safeNum(financialCenterId),
+        // businessCenterId: safeNum(businessCenterId),
+
+        departmentSetupId: safeNum(departmentSetupId),
+        airportId: safeNum(airportId),
+        posId: safeNum(posId)
       });
     }
 
@@ -150,10 +163,13 @@ export const mapTransactionsForApi = (formData = []) => {
         drCrAmount: -Math.abs(safeNum(crAmount)), // negative
         accountParticular: safeStr(offset_accountParticular ?? ''),
 
-        profitCenterId: safeNum(offset_profitCenterId),
-        financialCenterId: safeNum(offset_financialCenterId),
-        businessCenterId: safeNum(offset_businessCenterId),
-        departmentSetupId: safeNum(offset_departmentSetupId)
+        // profitCenterId: safeNum(offset_profitCenterId),
+        // financialCenterId: safeNum(offset_financialCenterId),
+        // businessCenterId: safeNum(offset_businessCenterId),
+
+        departmentSetupId: safeNum(offset_departmentSetupId),
+        airportId: safeNum(offset_airportId),
+        posId: safeNum(offset_posId)
       });
     }
   });
@@ -194,10 +210,13 @@ export const journalDetailSingleRow = {
   bankAccountName: '',
   bankAccountId: '',
 
-  businessCenterId: null,
+  // businessCenterId: null,
+  // financialCenterId: null,
+  // profitCenterId: null,
+
   departmentSetupId: null,
-  financialCenterId: null,
-  profitCenterId: null
+  airportId: null,
+  posId: null
 };
 
 export const initialValues = {

@@ -305,7 +305,7 @@ export const API = {
   CHEQUE_LIST: `${ApiPrefix}/ChequeManagement/GetAll`,
   DROPDOWN_CHEQUE_STATUS: `${ApiPrefix}/ChequeManagement/DropdownForChequeStatus`,
 
-  //-------------------------------- OTA integration --------------------------------
+  //-------------------------------- ACC integration --------------------------------
 
   //operation
   ADD_OPERATION: `${ApiPrefix}/Operation/Add`,
@@ -360,6 +360,7 @@ export const API = {
   DeleteAirport: `${ApiPrefix}/Airport/Delete`,
   GetAllAirport: `${ApiPrefix}/Airport/GetAll`,
   ExportExcelAirport: `${ApiPrefix}/Airport/ExportExcel`,
+  DropdownForAirport: `${ApiPrefix}/Airport/DropdownForAirport`,
 
   // POS Setup
   CreatePOS: `${ApiPrefix}/POS/Add`,
@@ -367,6 +368,7 @@ export const API = {
   DeletePOS: `${ApiPrefix}/POS/Delete`,
   GetAllPOS: `${ApiPrefix}/POS/GetAll`,
   ExportExcelPOS: `${ApiPrefix}/POS/ExportExcel`,
+  DropdownForPOS: `${ApiPrefix}/POS/DropdownForPOS`,
 
   //User Branch
   ADD_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Add`,

@@ -26,18 +26,20 @@ const TrialBalanceReport = () => {
   const allFilters = locationState.current?.allFilters;
   const trialBalanceReportPageFilter = allFilters?.trialBalanceReportPageFilter;
 
-  const { data: profitCenterList } = useGET(
-    `${API.GetDropdownForProfitCenters}`
-  );
-  const { data: financialCenterList } = useGET(
-    `${API.GetDropdownForFinancialSetups}`
-  );
-  const { data: businessCenterList } = useGET(
-    `${API.GetDropdownForBusinessCenters}`
-  );
+  // const { data: profitCenterList } = useGET(
+  //   `${API.GetDropdownForProfitCenters}`
+  // );
+  // const { data: financialCenterList } = useGET(
+  //   `${API.GetDropdownForFinancialSetups}`
+  // );
+  // const { data: businessCenterList } = useGET(
+  //   `${API.GetDropdownForBusinessCenters}`
+  // );
   const { data: departmentList } = useGET(
     `${API.GetDropdownForDepartmentSetup}`
   );
+  const { data: airportList } = useGET(`${API.DropdownForAirport}`);
+  const { data: posList } = useGET(`${API.DropdownForPOS}`);
 
   const fields = [
     {
@@ -113,18 +115,18 @@ const TrialBalanceReport = () => {
           name: 'isIgnoreClosingYear',
           text: 'Ignore Year Closing'
         },
-        {
-          label: 'SBU',
-          name: 'businessCenterId',
-          type: 'searchableDropdown',
-          options: businessCenterList?.data
-        },
-        {
-          label: ' Service Line',
-          name: 'profitCenterId',
-          type: 'searchableDropdown',
-          options: profitCenterList?.data
-        },
+        // {
+        //   label: 'SBU',
+        //   name: 'businessCenterId',
+        //   type: 'searchableDropdown',
+        //   options: businessCenterList?.data
+        // },
+        // {
+        //   label: ' Service Line',
+        //   name: 'profitCenterId',
+        //   type: 'searchableDropdown',
+        //   options: profitCenterList?.data
+        // },
         {
           label: 'Department',
           name: 'departmentSetupId',
@@ -132,11 +134,23 @@ const TrialBalanceReport = () => {
           options: departmentList?.data
         },
         {
-          label: 'Financial Center',
-          name: 'financialCenterId',
+          label: 'Airport',
+          name: 'airportId',
           type: 'searchableDropdown',
-          options: financialCenterList?.data
+          options: airportList?.data
+        },
+        {
+          label: 'POS',
+          name: 'posId',
+          type: 'searchableDropdown',
+          options: posList?.data
         }
+        // {
+        //   label: 'Financial Center',
+        //   name: 'financialCenterId',
+        //   type: 'searchableDropdown',
+        //   options: financialCenterList?.data
+        // }
       ]
     },
     // {

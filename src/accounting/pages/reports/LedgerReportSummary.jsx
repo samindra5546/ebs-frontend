@@ -14,14 +14,16 @@ import LedgerReportSummaryPreview from './LedgerReportSummaryPreview';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 const LedgerReportSummary = () => {
-  const { data: profitCenterList } = useGET(API.GetDropdownForProfitCenters);
-  const { data: financialCenterList } = useGET(
-    API.GetDropdownForFinancialSetups
-  );
-  const { data: businessCenterList } = useGET(
-    API.GetDropdownForBusinessCenters
-  );
+  // const { data: profitCenterList } = useGET(API.GetDropdownForProfitCenters);
+  // const { data: financialCenterList } = useGET(
+  //   API.GetDropdownForFinancialSetups
+  // );
+  // const { data: businessCenterList } = useGET(
+  //   API.GetDropdownForBusinessCenters
+  // );
   const { data: departmentList } = useGET(API.GetDropdownForDepartmentSetup);
+  const { data: airportList } = useGET(`${API.DropdownForAirport}`);
+  const { data: posList } = useGET(`${API.DropdownForPOS}`);
 
   const fields = [
     // {
@@ -110,34 +112,45 @@ const LedgerReportSummary = () => {
       name: 'center',
       title: 'Other Information',
       options: [
-        {
-          label: 'SBU',
-          name: 'businessCenterId',
-          type: 'searchableDropdown',
-          options: businessCenterList?.data,
-          required: false
-        },
-        {
-          label: 'Service Line',
-          name: 'profitCenterId',
-          type: 'searchableDropdown',
-          options: profitCenterList?.data,
-          required: false
-        },
+        // {
+        //   label: 'SBU',
+        //   name: 'businessCenterId',
+        //   type: 'searchableDropdown',
+        //   options: businessCenterList?.data,
+        //   required: false
+        // },
+        // {
+        //   label: 'Service Line',
+        //   name: 'profitCenterId',
+        //   type: 'searchableDropdown',
+        //   options: profitCenterList?.data,
+        //   required: false
+        // },
         {
           label: 'Department',
           name: 'departmentSetupId',
           type: 'searchableDropdown',
-          options: departmentList?.data,
-          required: false
+          options: departmentList?.data
         },
         {
-          label: 'Financial Center',
-          name: 'financialCenterId',
+          label: 'Airport',
+          name: 'airportId',
           type: 'searchableDropdown',
-          options: financialCenterList?.data,
-          required: false
+          options: airportList?.data
+        },
+        {
+          label: 'POS',
+          name: 'posId',
+          type: 'searchableDropdown',
+          options: posList?.data
         }
+        // {
+        //   label: 'Financial Center',
+        //   name: 'financialCenterId',
+        //   type: 'searchableDropdown',
+        //   options: financialCenterList?.data,
+        //   required: false
+        // }
       ]
     }
   ];

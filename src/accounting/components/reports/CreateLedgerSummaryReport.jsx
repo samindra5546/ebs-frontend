@@ -253,7 +253,8 @@ const CreateLedgerSummaryReport = ({
                               labelKey: field?.dataLabel,
                               valueKey: field?.dataValue,
                               options: field?.options,
-                              isClearable: true
+                              isClearable: true,
+                              optionMaxWidth: '400px'
                               // floatingLabel: false
                             })}
                             {...(field?.type === 'datePicker' && {
