@@ -100,6 +100,9 @@ export const singleVoucherValidation = yup
       yup
         .object()
         .shape({
+          airportId: yup.string().required('Required Field'),
+          posId: yup.string().required('Required Field'),
+
           accountNo: yup.string().required('Required Field'),
           chartofAccountId: yup
             .string()

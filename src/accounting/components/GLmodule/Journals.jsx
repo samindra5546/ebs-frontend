@@ -54,8 +54,8 @@ import {
   journalDetailSingleRow
 } from './Helpers365/initialConfiguration';
 
-import styles from './Journals.module.css';
 import { getActiveBranch } from '../../../utilities/localStorage';
+import styles from './Journals.module.css';
 
 const Journals = ({
   invoiceDataRefetch = () => {},
@@ -272,18 +272,22 @@ const Journals = ({
   const isBankPath =
     selectedDocumentType === postingKeyTypesMap.get(3) && includeChequeInfo;
 
-  const { data: profitCenterList } = useGET(
-    `${API.GetDropdownForProfitCenters}`
-  );
-  const { data: financialCenterList } = useGET(
-    `${API.GetDropdownForFinancialSetups}`
-  );
-  const { data: businessCenterList } = useGET(
-    `${API.GetDropdownForBusinessCenters}`
-  );
+  // not need in airlines
+  // const { data: profitCenterList } = useGET(
+  //   `${API.GetDropdownForProfitCenters}`
+  // );
+  // const { data: financialCenterList } = useGET(
+  //   `${API.GetDropdownForFinancialSetups}`
+  // );
+  // const { data: businessCenterList } = useGET(
+  //   `${API.GetDropdownForBusinessCenters}`
+  // );
+
   const { data: departmentList } = useGET(
     `${API.GetDropdownForDepartmentSetup}`
   );
+  const { data: airportList } = useGET(`${API.DropdownForAirport}`);
+  const { data: posList } = useGET(`${API.DropdownForPOS}`);
 
   //bank dropdown
   const { data: bankDropOptions } = useGET(API.DROPDOWN_BANK, null, isBankPath);
@@ -365,7 +369,14 @@ const Journals = ({
   // #region
   const files = useWatch({ control, name: 'files' });
 
-  const resetForm = () => {
+  const resetForm = async () => {
+    const goAhead = await checkForConfirmation({
+      msg: 'You are going to clear all your entries, the form will be empty.',
+      isWarning: true
+    });
+    if (!goAhead) return;
+
+    setActiveOverlay(null);
     // setTemplateId(null);
     setReqAttachments([]);
     setTempName('');
@@ -707,6 +718,26 @@ const Journals = ({
     return true;
   };
 
+  const onInvalidSubmit = (formErrors) => {
+    if (!getValues('voucherCategoryId')) return;
+
+    const txErrors = formErrors?.transactionDetailsGlobals;
+    if (!Array.isArray(txErrors)) return;
+
+    // Find the first transaction row with airportId or posId errors
+    const firstErrorIndex = txErrors.findIndex(
+      (row) => row?.airportId || row?.posId
+    );
+
+    if (firstErrorIndex >= 0) {
+      setActiveOverlay({
+        rowIndex: firstErrorIndex,
+        colIndex: firstErrorIndex,
+        voucherIndex: firstErrorIndex
+      });
+    }
+  };
+
   const submitJournal = async (data) => {
     function submitHandler(data) {
       if (!checkAccountNames(data)) return;
@@ -762,14 +793,17 @@ const Journals = ({
               }),
               accountParticular: details?.accParticular,
 
-              businessCenterId:
-                toPositiveIntOrNull(details.businessCenterId) || null,
+              // businessCenterId:
+              //   toPositiveIntOrNull(details.businessCenterId) || null,
+              // financialCenterId:
+              //   toPositiveIntOrNull(details?.financialCenterId) || null,
+              // profitCenterId:
+              //   toPositiveIntOrNull(details?.profitCenterId) || null
+
               departmentSetupId:
                 toPositiveIntOrNull(details?.departmentSetupId) || null,
-              financialCenterId:
-                toPositiveIntOrNull(details?.financialCenterId) || null,
-              profitCenterId:
-                toPositiveIntOrNull(details?.profitCenterId) || null
+              airportId: toPositiveIntOrNull(details?.airportId) || null,
+              posId: toPositiveIntOrNull(details?.posId) || null
             };
           }
         ),
@@ -787,10 +821,10 @@ const Journals = ({
         ? (formattedPayload = payload)
         : (formattedPayload = rest);
 
-      // console.log(formattedPayload)
+      console.log(formattedPayload);
 
-      if (hasInvoiceId) return journalUpdateMutation(formattedPayload);
-      else return journalSubmitMutation(formattedPayload);
+      // if (hasInvoiceId) return journalUpdateMutation(formattedPayload);
+      // else return journalSubmitMutation(formattedPayload);
     }
 
     // ------------------ checker mechanisms --------------------
@@ -945,26 +979,26 @@ const Journals = ({
       title: 'Center Setup',
       showLegend: true,
       fields: [
-        {
-          label: 'SBU',
-          displayFieldNameKey: 'businessCenterName',
-          name: 'businessCenterId',
-          type: 'searchableDropdown',
-          options: businessCenterList?.data,
-          floatingLabel: true,
-          isClearable: true,
-          handler: searchableDropdownHandler
-        },
-        {
-          label: 'Service Line',
-          displayFieldNameKey: 'profitCenterName',
-          name: 'profitCenterId',
-          type: 'searchableDropdown',
-          options: profitCenterList?.data,
-          floatingLabel: true,
-          isClearable: true,
-          handler: searchableDropdownHandler
-        },
+        // {
+        //   label: 'SBU',
+        //   displayFieldNameKey: 'businessCenterName',
+        //   name: 'businessCenterId',
+        //   type: 'searchableDropdown',
+        //   options: businessCenterList?.data,
+        //   floatingLabel: true,
+        //   isClearable: true,
+        //   handler: searchableDropdownHandler
+        // },
+        // {
+        //   label: 'Service Line',
+        //   displayFieldNameKey: 'profitCenterName',
+        //   name: 'profitCenterId',
+        //   type: 'searchableDropdown',
+        //   options: profitCenterList?.data,
+        //   floatingLabel: true,
+        //   isClearable: true,
+        //   handler: searchableDropdownHandler
+        // },
         {
           label: 'Department',
           displayFieldNameKey: 'departmentSetupName',
@@ -975,15 +1009,37 @@ const Journals = ({
           isClearable: true,
           handler: searchableDropdownHandler
         },
+        // {
+        //   label: 'Financial Center',
+        //   displayFieldNameKey: 'financialCenterName',
+        //   name: 'financialCenterId',
+        //   type: 'searchableDropdown',
+        //   options: financialCenterList?.data,
+        //   floatingLabel: true,
+        //   isClearable: true,
+        //   handler: searchableDropdownHandler
+        // }
         {
-          label: 'Financial Center',
-          displayFieldNameKey: 'financialCenterName',
-          name: 'financialCenterId',
+          label: 'Airport',
+          displayFieldNameKey: 'airportName',
+          name: 'airportId',
           type: 'searchableDropdown',
-          options: financialCenterList?.data,
+          options: airportList?.data,
           floatingLabel: true,
           isClearable: true,
-          handler: searchableDropdownHandler
+          handler: searchableDropdownHandler,
+          required: true
+        },
+        {
+          label: 'POS',
+          displayFieldNameKey: 'posName',
+          name: 'posId',
+          type: 'searchableDropdown',
+          options: posList?.data,
+          floatingLabel: true,
+          isClearable: true,
+          handler: searchableDropdownHandler,
+          required: true
         }
       ]
     }
@@ -1542,7 +1598,7 @@ const Journals = ({
 
   return (
     <div className="p-3">
-      <form onSubmit={handleSubmit(submitJournal)}>
+      <form onSubmit={handleSubmit(submitJournal, onInvalidSubmit)}>
         {commonSections
           ?.filter((field) => {
             if (selectedDocumentType === postingKeyTypesMap.get(3)) {
