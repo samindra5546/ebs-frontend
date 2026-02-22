@@ -36,8 +36,11 @@ import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { getActiveBranch } from '../../../utilities/localStorage';
 
 const VoucherTypeParticularMapCreate = () => {
+  const branch = getActiveBranch();
+
   const { hasAddPermission } = useAccessPermission();
 
   const initialInvoiceProps = {
@@ -322,10 +325,10 @@ const VoucherTypeParticularMapCreate = () => {
     `${API.GET_DEPARTMENTS}`
   );
   const { data: { data: airportList = [] } = {} } = useGET(
-    `${API.DropdownForAirport}?isActive=true`
+    `${API.DropdownForAirport}?isActive=true&branchId=${branch?.branchId}`
   );
   const { data: { data: posList = [] } = {} } = useGET(
-    `${API.DropdownForPOS}?isActive=true`
+    `${API.DropdownForPOS}?isActive=true&branchId=${branch?.branchId}`
   );
 
   const STATIC_ID = 12345000;
