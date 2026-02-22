@@ -305,7 +305,7 @@ export const API = {
   CHEQUE_LIST: `${ApiPrefix}/ChequeManagement/GetAll`,
   DROPDOWN_CHEQUE_STATUS: `${ApiPrefix}/ChequeManagement/DropdownForChequeStatus`,
 
-  //-------------------------------- OTA integration --------------------------------
+  //-------------------------------- ACC integration --------------------------------
 
   //operation
   ADD_OPERATION: `${ApiPrefix}/Operation/Add`,

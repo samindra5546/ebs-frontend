@@ -286,8 +286,8 @@ const Journals = ({
   const { data: departmentList } = useGET(
     `${API.GetDropdownForDepartmentSetup}`
   );
-  const { data: airportList } = useGET(`${API.DropdownForAirport}`);
-  const { data: posList } = useGET(`${API.DropdownForPOS}`);
+  const { data: airportList } = useGET(`${API.DropdownForAirport}?isActive=true`);
+  const { data: posList } = useGET(`${API.DropdownForPOS}?isActive=true`);
 
   //bank dropdown
   const { data: bankDropOptions } = useGET(API.DROPDOWN_BANK, null, isBankPath);

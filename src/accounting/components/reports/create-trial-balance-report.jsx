@@ -146,31 +146,27 @@ const CreateTrialBalanceReport = ({ fields, setFields, filtering = {} }) => {
                 </div>
               ) : item?.name === 'Others' ? (
                 <>
-                  <div className="row">
-                    <div className="d-flex gap-4">
-                      {item?.options
-                        ?.filter((field) => field?.type === 'checkbox')
-                        ?.map((field, index) => (
-                          <div key={index}>
-                            <CommonInputFields
-                              errors={errors}
-                              type={field?.type}
-                              name={field?.name}
-                              control={control}
-                              {...field}
-                            />
-                          </div>
-                        ))}
-                    </div>
+                  <div className="row d-flex">
+                    {item?.options
+                      ?.filter((field) => field?.type === 'checkbox')
+                      ?.map((field, index) => (
+                        <div key={index} className="col-12 col-sm-6 col-md-4">
+                          <CommonInputFields
+                            errors={errors}
+                            type={field?.type}
+                            name={field?.name}
+                            control={control}
+                            {...field}
+                          />
+                        </div>
+                      ))}
                   </div>
                   {/* {watch('reportType') === 'details' && ( */}
                   <div className="row d-flex">
                     {item?.options
                       ?.filter((field) => field?.type !== 'checkbox')
                       ?.map((field, index) => (
-                        <div
-                          key={index}
-                          className="col-lg-6 col-xl-3 col-xxl-3">
+                        <div key={index} className="col-lg-6 col-xl-4">
                           <CommonInputFields
                             errors={errors}
                             type={field?.type}

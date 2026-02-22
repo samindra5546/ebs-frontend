@@ -104,7 +104,7 @@ export const BREADCRUMB_TEXT = {
 
   // ota integration
   otaIntegration: {
-    INTEGRATION_TITLE_TXT: 'OTA Integration',
+    INTEGRATION_TITLE_TXT: 'ACC Integration',
 
     ACC_CODE_SET_UP: 'Account Code Setup',
 

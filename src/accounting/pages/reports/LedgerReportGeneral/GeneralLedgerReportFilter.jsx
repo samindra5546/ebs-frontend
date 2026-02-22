@@ -189,14 +189,16 @@ const GeneralLedgerReportFilter = ({
     ]
   ]);
 
-  const { data: profitCenterList } = useGET(API.GetDropdownForProfitCenters);
-  const { data: financialCenterList } = useGET(
-    API.GetDropdownForFinancialSetups
-  );
-  const { data: businessCenterList } = useGET(
-    API.GetDropdownForBusinessCenters
-  );
+  // const { data: profitCenterList } = useGET(API.GetDropdownForProfitCenters);
+  // const { data: financialCenterList } = useGET(
+  //   API.GetDropdownForFinancialSetups
+  // );
+  // const { data: businessCenterList } = useGET(
+  //   API.GetDropdownForBusinessCenters
+  // );
   const { data: departmentList } = useGET(API.GetDropdownForDepartmentSetup);
+  const { data: airportList } = useGET(`${API.DropdownForAirport}`);
+  const { data: posList } = useGET(`${API.DropdownForPOS}`);
 
   const dateRangeSection = {
     name: 'dateRange',
@@ -309,7 +311,6 @@ const GeneralLedgerReportFilter = ({
       //   type: 'text',
       //   placeholder: 'Select GL to autofill',
       //   required: true,
-      //   disabled: true,
       //   floatingLabel: true
       //   // noBottomMargin: true
       // }
@@ -340,7 +341,6 @@ const GeneralLedgerReportFilter = ({
       //   type: 'text',
       //   placeholder: 'Select code to autofill',
       //   required: true,
-      //   disabled: true,
       //   floatingLabel: true
       //   // noBottomMargin: true
       // },
@@ -382,7 +382,6 @@ const GeneralLedgerReportFilter = ({
       //   type: 'text',
       //   placeholder: 'Select code to autofill',
       //   required: true,
-      //   disabled: true,
       //   floatingLabel: true
       //   // noBottomMargin: true
       // },
@@ -424,7 +423,6 @@ const GeneralLedgerReportFilter = ({
   //       type: 'text',
   //       placeholder: 'Select account to autofill',
   //       required: true,
-  //       disabled: true,
   //       floatingLabel: true
   //       // noBottomMargin: true
   //     },
@@ -447,54 +445,60 @@ const GeneralLedgerReportFilter = ({
     title: 'Other Information',
     showLegend: true,
     fields: [
-      {
-        label: 'SBU',
-        name: 'businessCenterId',
-        type: 'searchableDropdown',
-        options: businessCenterList?.data,
-        dataLabel: 'name',
-        dataValue: 'id',
-        required: false,
-        disabled: true,
-        floatingLabel: true,
-        isClearable: true
-      },
-      {
-        label: 'Service Line',
-        name: 'profitCenterId',
-        type: 'searchableDropdown',
-        options: profitCenterList?.data,
-        dataLabel: 'name',
-        dataValue: 'id',
-        required: false,
-        disabled: true,
-        floatingLabel: true,
-        isClearable: true
-      },
+      // {
+      //   label: 'SBU',
+      //   name: 'businessCenterId',
+      //   type: 'searchableDropdown',
+      //   options: businessCenterList?.data,
+      //   required: false,
+      //   floatingLabel: true,
+      //   isClearable: true
+      // },
+      // {
+      //   label: 'Service Line',
+      //   name: 'profitCenterId',
+      //   type: 'searchableDropdown',
+      //   options: profitCenterList?.data,
+      //   required: false,
+      //   floatingLabel: true,
+      //   isClearable: true
+      // },
       {
         label: 'Department',
         name: 'departmentSetupId',
         type: 'searchableDropdown',
         options: departmentList?.data,
-        dataLabel: 'name',
-        dataValue: 'id',
         required: false,
-        disabled: true,
         floatingLabel: true,
         isClearable: true
       },
       {
-        label: 'Financial Center',
-        name: 'financialCenterId',
+        label: 'Airport',
+        name: 'airportId',
         type: 'searchableDropdown',
-        options: financialCenterList?.data,
-        dataLabel: 'name',
-        dataValue: 'id',
+        options: airportList?.data,
         required: false,
-        disabled: true,
+        floatingLabel: true,
+        isClearable: true
+      },
+      {
+        label: 'POS',
+        name: 'posId',
+        type: 'searchableDropdown',
+        options: posList?.data,
+        required: false,
         floatingLabel: true,
         isClearable: true
       }
+      // {
+      //   label: 'Financial Center',
+      //   name: 'financialCenterId',
+      //   type: 'searchableDropdown',
+      //   options: financialCenterList?.data,
+      //   required: false,
+      //   floatingLabel: true,
+      //   isClearable: true
+      // }
     ]
   };
 
