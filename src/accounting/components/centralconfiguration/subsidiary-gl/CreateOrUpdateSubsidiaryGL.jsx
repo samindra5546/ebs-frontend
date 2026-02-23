@@ -166,6 +166,9 @@ const CreateOrUpdateSubsidiaryGL = ({
   const isReconAccount = watch('isReconGL');
 
   const { data: ReconGLForDD } = useGET(API.RECON_GL_FOR_DD);
+  const { data: { data: subTypes = [] } = {} } = useGET(
+    API.GetDropdownForAccountSubTypes
+  );
 
   useEffect(() => {
     if (isReconAccount) {
@@ -183,7 +186,8 @@ const CreateOrUpdateSubsidiaryGL = ({
     const formData = {
       ...data,
       reconGLFor: parseInt(data?.reconGLFor) ?? 0,
-      statementType: parseInt(data?.statementType) ?? 0
+      statementType: parseInt(data?.statementType) ?? 0,
+      accountSubType: parseInt(data?.accountSubType) ?? null
     };
     // console.log(formData);
     mutate(formData);
@@ -352,16 +356,9 @@ const CreateOrUpdateSubsidiaryGL = ({
       name: 'reconGLFor',
       type: 'dropdown',
       placeholder: 'Recon For',
-      // required: true,
-      // asyncOptionsUrl: API.RECON_GL_FOR_DD,
       dataLabel: 'name',
       dataValue: 'id',
       options: ReconGLForDD?.data
-      // options: [
-      //   { name: 'Vendor', value: 'Vendor' },
-      //   { name: 'Customer', value: 'Customer' },
-      //   { name: 'Bank', value: 'Bank' }
-      // ]
     },
     {
       label: 'Auto Transaction',
@@ -369,28 +366,12 @@ const CreateOrUpdateSubsidiaryGL = ({
       required: true,
       type: 'booleanRadio'
     },
-    // {
-    //   label: 'Opening Balance',
-    //   name: 'openingBalance',
-    //   type: 'number',
-    //   placeholder: 'Enter Opening Balance Amount'
-    //   // disabled: true,
-    //   // required: true
-    // },
     {
       label: 'Open Item',
       name: 'isOpenItem',
       // required: true,
       type: 'booleanRadio'
     },
-    // {
-    //   label: 'Opening Date',
-    //   name: 'openingDate',
-    //   type: 'datePicker',
-    //   // placeholder: 'Enter TXN Date',
-    //   // disabled: true,
-    //   // required: true
-    // },
     {
       label: 'Status',
       name: 'accStatus',
@@ -434,6 +415,17 @@ const CreateOrUpdateSubsidiaryGL = ({
       // disabled: true,
       placeholder: 'Enter Description'
       // required: false
+    },
+    {
+      label: 'Account Sub Type',
+      name: 'accountSubType',
+      type: 'dropdown',
+      disabled: false,
+      placeholder: 'Select one',
+      required: false,
+      options: subTypes,
+      dataLabel: 'name',
+      dataValue: 'id'
     },
     ...(isPrivate
       ? [
