@@ -287,7 +287,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       enableColumnFilter: false
     },
     {
-      header: 'Document Date',
+      header: 'Voucher Date',
       accessorKey: 'transactionDate',
       size: 100,
       cell: ({ getValue }) => `${dateFormatter(getValue()) || ''}`,
@@ -295,7 +295,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       enableSorting: false
     },
     {
-      header: 'Document No.',
+      header: 'Voucher No.',
       id: 'docNum',
       accessorKey: 'documentNumber',
       enableSorting: false,
@@ -322,7 +322,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       filterFn: 'customFilter'
     },
     {
-      header: 'Document Type',
+      header: 'Voucher Type',
       accessorKey: 'docTypeName',
       enableSorting: false,
       filterFn: 'customFilter'
@@ -486,11 +486,11 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
       // Column definitions for Excel export
       const decoration = [
-        { key: 'transactionDate', label: 'Document Date', width: 15 },
-        { key: 'documentNumber', label: 'Document No', width: 20 },
+        { key: 'transactionDate', label: 'Voucher Date', width: 15 },
+        { key: 'documentNumber', label: 'Voucher No', width: 20 },
         { key: 'reconGlName', label: 'Recon GL', width: 20 },
         { key: 'accName', label: 'Particular', width: 30 },
-        { key: 'docTypeName', label: 'Document Type', width: 15 },
+        { key: 'docTypeName', label: 'Voucher Type', width: 15 },
         {
           key: 'referenceCode',
           label: 'Reference Number',
@@ -573,14 +573,14 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     // Table header
     const tableColumns = [
       {
-        text: 'Document Date',
+        text: 'Voucher Date',
         bold: true,
         alignment: 'center',
         fillColor: '#144BAB',
         color: '#fff'
       },
       {
-        text: 'Document No',
+        text: 'Voucher No',
         bold: true,
         alignment: 'center',
         fillColor: '#144BAB',
@@ -601,7 +601,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         color: '#fff'
       },
       {
-        text: 'Document Type',
+        text: 'Voucher Type',
         bold: true,
         alignment: 'center',
         fillColor: '#144BAB',

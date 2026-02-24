@@ -90,14 +90,14 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                 ],
                 [
                   {
-                    text: `Document No: ${master?.documentNumber || ''} `,
+                    text: `Voucher No: ${master?.documentNumber || ''} `,
                     alignment: 'left',
                     colSpan: 3
                   },
                   {},
                   {},
                   {
-                    text: `Document Date: ${dateFormatter(master?.transDate) || ''} `,
+                    text: `Voucher Date: ${dateFormatter(master?.transDate) || ''} `,
                     alignment: 'right',
                     colSpan: 4
                   },
@@ -107,7 +107,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                 ],
                 [
                   {
-                    text: `Document Type: ${master?.voucherCategoryName || ''} `,
+                    text: `Voucher Type: ${master?.voucherCategoryName || ''} `,
                     alignment: 'left',
                     colSpan: 3
                   },
@@ -568,12 +568,12 @@ const TransactionReports = () => {
       cell: ({ row }) => row.index + 1 + size * (page - 1)
     },
     {
-      header: 'Document Number',
+      header: 'Voucher Number',
       accessorKey: 'documentNumber',
       filterFn: 'customFilter'
     },
     {
-      header: 'Document Type',
+      header: 'Voucher Type',
       accessorKey: 'voucherCategoryName'
     },
     {
@@ -619,7 +619,7 @@ const TransactionReports = () => {
       size: 100
     },
     {
-      header: 'Document Date',
+      header: 'Voucher Date',
       accessorKey: 'transDate',
       cell: ({ getValue }) => <>{dateFormatter(getValue())}</>,
       filterFn: 'dateFilter',

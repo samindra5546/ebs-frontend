@@ -182,12 +182,12 @@ const Voucher365List = () => {
       name: 'createdUserId',
       label: 'User',
       options: usersData?.length > 0 ? usersData : []
-      // placeholder: 'Enter Document No.'
+      // placeholder: 'Enter Voucher No.'
     },
     // {
     //   type: 'searchableMultiselectDropdown',
     //   name: 'voucherCategoryIds',
-    //   label: 'Document Type',
+    //   label: 'Voucher Type',
     //   options: voucherTypeDropDown
     // },
     {

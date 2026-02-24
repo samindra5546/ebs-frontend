@@ -18,9 +18,9 @@ export const singleVoucherValidation = yup
     transDate: yup
       .date()
       .transform((value) => (isNaN(value) ? undefined : value))
-      .required('Document Date is required'),
+      .required('Voucher Date is required'),
 
-    voucherCategoryId: yup.string().required('Document type is required'),
+    voucherCategoryId: yup.string().required('Voucher type is required'),
 
     profitCenterId: yup.string().nullable(),
     financialCenterId: yup.string().nullable(),

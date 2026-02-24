@@ -55,10 +55,10 @@ const VoucherCategory = () => {
   } = useAccessPermission();
 
   const headings = [
-    { label: 'Document Type Code', className: '', key: 'code' },
-    { label: 'Document Type Name', className: '', key: 'name' },
+    { label: 'Voucher Type Code', className: '', key: 'code' },
+    { label: 'Voucher Type Name', className: '', key: 'name' },
     // {
-    //   label: 'Document Type',
+    //   label: 'Voucher Type',
     //   className: '',
     //   key: 'type',
     //   render: (value) => `${postingKeyTypesMap?.get(value)} - (${value})`
@@ -86,25 +86,25 @@ const VoucherCategory = () => {
 
   const searchFields = [
     {
-      label: 'Document Type Code',
+      label: 'Voucher Type Code',
       name: 'code',
       type: 'text',
-      placeholder: 'Enter Document Type Code'
+      placeholder: 'Enter Voucher Type Code'
     },
     {
-      label: 'Document Type Name',
+      label: 'Voucher Type Name',
       name: 'name',
       type: 'text',
-      placeholder: 'Enter Document Type Name'
+      placeholder: 'Enter Voucher Type Name'
     },
     {
-      label: 'Document Type',
+      label: 'Voucher Type',
       name: 'type',
       type: 'dropdown',
       options: postingKeyTypeOptions,
       dataLabel: 'name',
       dataValue: 'code',
-      placeholder: 'Select Document Type'
+      placeholder: 'Select Voucher Type'
     }
   ];
 
@@ -120,17 +120,17 @@ const VoucherCategory = () => {
       yup.object().shape({
         code: yup
           .string()
-          .required('Document Type Code is required.')
+          .required('Voucher Type Code is required.')
           .test(
             'max-length-two',
             'Category Code length cannot be greater than 2',
             (value) => value?.length <= 2
           ),
-        name: yup.string().required('Document Type Name is required.'),
+        name: yup.string().required('Voucher Type Name is required.'),
         type: yup
           .number()
           .transform((value) => (isNaN(value) ? undefined : value))
-          .required('Document Type is required'),
+          .required('Voucher Type is required'),
         fromRange: yup
           .number()
           .positive("Can't be negative")
@@ -274,13 +274,13 @@ const VoucherCategory = () => {
 
   return (
     <>
-      <PageTitle motherMenu={CONFIG_TITLE_TXT} activeMenu={'Document Type'} />
+      <PageTitle motherMenu={CONFIG_TITLE_TXT} activeMenu={'Voucher Type'} />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Document Type'}
+              title={'Voucher Type'}
               handleAdd={handleAddBtn}
               handleClose={modalClose}
               setSearchLayout={setSearchLayout}
@@ -296,7 +296,7 @@ const VoucherCategory = () => {
               <CommonModal show={true}>
                 <>
                   <div className="d-flex justify-content-between">
-                    <h3>{isUpdating ? 'Update' : 'Add'} Document Type Info</h3>
+                    <h3>{isUpdating ? 'Update' : 'Add'} Voucher Type Info</h3>
                     <div onClick={modalClose}>
                       <MdClose style={{ cursor: 'pointer' }} size={16} />
                     </div>
@@ -309,7 +309,7 @@ const VoucherCategory = () => {
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="val-name">
-                          Document Type Name
+                          Voucher Type Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-12">
@@ -317,7 +317,7 @@ const VoucherCategory = () => {
                             control={control}
                             name={'name'}
                             type={'text'}
-                            placeholder={'Enter Document Type Name'}
+                            placeholder={'Enter Voucher Type Name'}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -332,7 +332,7 @@ const VoucherCategory = () => {
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="val-code">
-                          Document Type Code
+                          Voucher Type Code
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-12">
@@ -340,7 +340,7 @@ const VoucherCategory = () => {
                             control={control}
                             name={'code'}
                             type={'text'}
-                            placeholder={'Enter Document Type Code'}
+                            placeholder={'Enter Voucher Type Code'}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -355,7 +355,7 @@ const VoucherCategory = () => {
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="type">
-                          Document Type
+                          Voucher Type
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-12">

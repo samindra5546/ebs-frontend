@@ -134,7 +134,7 @@ const VoucherAccordionItem = ({
                 }}>
                 {/*------------- Date -------------*/}
                 <CommonInputFields
-                  label={`Document Date`}
+                  label={`Voucher Date`}
                   floatingLabel
                   noBottomMargin
                   errors={errors}
@@ -160,7 +160,7 @@ const VoucherAccordionItem = ({
 
                 {/*------------- voucher category / type -------------*/}
                 <CommonInputFields
-                  label={`Document Type`}
+                  label={`Voucher Type`}
                   floatingLabel
                   noBottomMargin
                   errors={errors}

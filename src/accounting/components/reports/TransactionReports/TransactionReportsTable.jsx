@@ -37,12 +37,12 @@ const TransactionReportsTable = ({
         enableSorting: false
       },
       {
-        header: 'Document Number',
+        header: 'Voucher Number',
         accessorKey: 'documentNumber',
         enableSorting: true
       },
       {
-        header: 'Document Type',
+        header: 'Voucher Type',
         accessorKey: 'voucherCategoryName'
       },
       {
@@ -113,7 +113,7 @@ const TransactionReportsTable = ({
         enableSorting: true
       },
       {
-        header: 'Document Date',
+        header: 'Voucher Date',
         accessorKey: 'transDate',
         cell: ({ getValue }) => <>{dateFormatter(getValue())}</>,
         enableSorting: true

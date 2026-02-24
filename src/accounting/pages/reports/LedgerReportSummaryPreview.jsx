@@ -91,7 +91,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       enableGlobalFilter: false,
       enableColumnFilter: false
     },
-    { header: 'Document Date', accessorKey: 'monthName', enableSorting: false },
+    { header: 'Voucher Date', accessorKey: 'monthName', enableSorting: false },
     {
       header: 'Dr Amount',
       accessorKey: 'totalDrAmount',
@@ -187,7 +187,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     const decoration = [
       {
         key: 'monthName',
-        label: 'Document Date',
+        label: 'Voucher Date',
         width: 40,
         extra: {
           bold: true,
@@ -271,7 +271,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
 
   const tableColumns = [
     {
-      text: 'Document Date',
+      text: 'Voucher Date',
       bold: true,
       alignment: 'center',
       color: '#fff',

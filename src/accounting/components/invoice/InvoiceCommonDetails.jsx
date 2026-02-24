@@ -92,18 +92,18 @@ const InvoiceCommonDetails = ({
         <thead>
           <tr>
             <td className="p-2">
-              <span className="fw-bolder">Document No.: </span>
+              <span className="fw-bolder">Voucher No.: </span>
               {transNo}
             </td>
 
             <td className="p-2  text-end">
-              <span className="fw-bolder">Document Date: </span>
+              <span className="fw-bolder">Voucher Date: </span>
               {transDate ? dateFormatter(transDate) : ''}
             </td>
           </tr>
           <tr>
             <td className="p-2">
-              <span className="fw-bolder">Document Type: </span>
+              <span className="fw-bolder">Voucher Type: </span>
               {voucherCategoryName}
             </td>
 

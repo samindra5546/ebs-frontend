@@ -184,9 +184,9 @@ export default function InvoiceList() {
       enableGlobalFilter: false,
       enableColumnFilter: false
     },
-    { header: 'Document Number', accessorKey: 'documentNumber' },
+    { header: 'Voucher Number', accessorKey: 'documentNumber' },
     {
-      header: 'Document Date',
+      header: 'Voucher Date',
       accessorKey: 'transDate',
       cell: ({ getValue }) => formatDateWithMonth(getValue()),
       filterFn: 'dateFilter'
@@ -427,10 +427,10 @@ export default function InvoiceList() {
     ];
 
     const decoration = [
-      { key: 'documentNumber', label: 'Document Number', width: 15 },
+      { key: 'documentNumber', label: 'Voucher Number', width: 15 },
       {
         key: 'transDate',
-        label: 'Document Date',
+        label: 'Voucher Date',
         render: (row) => formatDateWithMonth(row?.transDate),
         width: 15
       },

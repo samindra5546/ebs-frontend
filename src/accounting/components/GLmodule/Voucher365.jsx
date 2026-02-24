@@ -248,7 +248,7 @@ function Voucher365({
     );
 
     if (!documentDate) {
-      toast.error(`Provide Document Date to get Budget`, {
+      toast.error(`Provide Voucher Date to get Budget`, {
         autoClose: true,
         toastId: 'no-date-toast',
         closeButton: true

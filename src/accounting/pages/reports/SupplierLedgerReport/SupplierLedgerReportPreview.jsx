@@ -96,13 +96,13 @@ const SupplierLedgerReportPreview = ({ params }) => {
 
   const headingsLedgerReports = [
     {
-      label: 'Document Date',
+      label: 'Voucher Date',
       className: 'w-auto',
       key: 'valueDate',
       render: (value) => dateFormatter(value)
     },
     {
-      label: 'Document No',
+      label: 'Voucher No',
       className: 'w-auto',
       key: 'documentNumber'
     },
@@ -112,7 +112,7 @@ const SupplierLedgerReportPreview = ({ params }) => {
       key: 'spgl'
     },
     {
-      label: 'Document Type',
+      label: 'Voucher Type',
       className: 'w-auto',
       key: 'docTypeName'
     },
@@ -162,10 +162,10 @@ const SupplierLedgerReportPreview = ({ params }) => {
       );
 
       return {
-        'Document Date': obj?.valueDate ? dateFormatter(obj?.valueDate) : '',
-        'Document No': obj?.documentNumber ?? '',
+        'Voucher Date': obj?.valueDate ? dateFormatter(obj?.valueDate) : '',
+        'Voucher No': obj?.documentNumber ?? '',
         SPGL: obj?.spgl ?? '',
-        'Document Type': obj?.docTypeName ?? '',
+        'Voucher Type': obj?.docTypeName ?? '',
         'Dr. Amount':
           obj?.transactionAmount > 0
             ? amountFormatter(obj?.transactionAmount)
@@ -184,10 +184,10 @@ const SupplierLedgerReportPreview = ({ params }) => {
     };
 
     const grandTotal = {
-      'Document Date': '',
-      'Document No': '',
+      'Voucher Date': '',
+      'Voucher No': '',
       SPGL: '',
-      'Document Type': 'Total',
+      'Voucher Type': 'Total',
       'Dr. Amount': amountFormatter(Math.abs(totalDr)),
       'Cr. Amount': amountFormatter(Math.abs(totalCr))
     };
@@ -204,7 +204,7 @@ const SupplierLedgerReportPreview = ({ params }) => {
 
   const tableColumns = [
     {
-      text: 'Document Date',
+      text: 'Voucher Date',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -212,7 +212,7 @@ const SupplierLedgerReportPreview = ({ params }) => {
       border: [false, false, false, false]
     },
     {
-      text: 'Document No',
+      text: 'Voucher No',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -228,7 +228,7 @@ const SupplierLedgerReportPreview = ({ params }) => {
       border: [false, false, false, false]
     },
     {
-      text: 'Document Type',
+      text: 'Voucher Type',
       bold: true,
       alignment: 'center',
       color: '#fff',

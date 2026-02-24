@@ -40,7 +40,7 @@ const LedgerReportSummary = () => {
     //     },
     //     {
     //       value: 'td',
-    //       label: 'Document Date'
+    //       label: 'Voucher Date'
     //     }
     //   ]
     // },
