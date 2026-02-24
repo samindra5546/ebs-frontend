@@ -44,7 +44,7 @@ const VoucherType = () => {
       voucherCategoryId: yup
         .string()
         .trim()
-        .required('Document Type is required')
+        .required('Voucher Type is required')
     })
     .required();
 
@@ -62,7 +62,7 @@ const VoucherType = () => {
   const headings = [
     { label: 'Voucher Name', className: '', key: 'voucherName' },
     { label: 'Voucher Code', className: '', key: 'code' },
-    { label: 'Document Type', className: '', key: 'voucherCategoryName' }
+    { label: 'Voucher Type', className: '', key: 'voucherCategoryName' }
   ];
 
   const handleEdit = (data) => {
@@ -182,10 +182,10 @@ const VoucherType = () => {
       placeholder: 'Enter Code'
     },
     {
-      label: 'Document Type',
+      label: 'Voucher Type',
       name: 'voucherCategoryId',
       type: 'dropdown',
-      placeholder: 'Select Document Type',
+      placeholder: 'Select Voucher Type',
       dataLabel: 'name',
       dataValue: 'id',
       options: documentTypeList,
@@ -292,12 +292,12 @@ const VoucherType = () => {
                         </div>
                       </div>
 
-                      {/* Document type */}
+                      {/* Voucher type */}
                       <div className="form-group mb-2 mt-2 row">
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="val-voucherCategoryId">
-                          Select Document Type
+                          Select Voucher Type
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-12">

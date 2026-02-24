@@ -124,17 +124,23 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
       indicator,
 
       chartofAccountName,
-      profitCenterName,
-      businessCenterName,
-      departmentSetupName,
-      financialCenterName
+      departmentSetupName = '',
+      airportName = '',
+      posName = ''
+
+      // profitCenterName,
+      // businessCenterName,
+      // financialCenterName
     }) => {
       const combinedAccName = [
         chartofAccountName,
-        profitCenterName,
-        businessCenterName,
         departmentSetupName,
-        financialCenterName
+        airportName,
+        posName
+
+        // profitCenterName,
+        // businessCenterName,
+        // financialCenterName
       ]
         .filter(Boolean)
         .join('  ->  ');
@@ -262,19 +268,19 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
               ],
               [
                 {
-                  text: `Document Number: ${transNo}`,
+                  text: `Voucher Number: ${transNo}`,
                   alignment: 'left'
                 },
 
                 {
-                  text: `Document Date: ${formatDateWithMonth(transDate) || ''}`,
+                  text: `Voucher Date: ${formatDateWithMonth(transDate) || ''}`,
                   alignment: 'right'
                   // color: '#fff'
                 }
               ],
               [
                 {
-                  text: `Document Type: ${voucherCategoryName}`,
+                  text: `Voucher Type: ${voucherCategoryName}`,
                   alignment: 'left'
                 },
                 {

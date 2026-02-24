@@ -78,7 +78,7 @@ const TrialBalanceReport = () => {
     //     },
     //     {
     //       value: 'td',
-    //       label: 'Document Date'
+    //       label: 'Voucher Date'
     //     }
     //   ]
     // },

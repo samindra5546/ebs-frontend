@@ -627,7 +627,7 @@ const Journals = ({
         setTimeout(() => {
           Swal.fire({
             title: msg,
-            html: `<p>Document No: ${docNo} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
+            html: `<p>Voucher No: ${docNo} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
             icon: 'success',
             didOpen: () => {
               document
@@ -667,7 +667,7 @@ const Journals = ({
         setTimeout(() => {
           Swal.fire({
             title: msg,
-            html: `<p>Document No: ${docNo} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
+            html: `<p>Voucher No: ${docNo} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
             icon: 'success',
             didOpen: () => {
               document
@@ -890,7 +890,7 @@ const Journals = ({
       showLegend: true,
       fields: [
         {
-          label: 'Document Type',
+          label: 'Voucher Type',
           name: 'voucherCategoryId',
           type: 'searchableDropdown',
           options: documentTypeList?.data,
@@ -900,7 +900,7 @@ const Journals = ({
           floatingLabel: true
         },
         {
-          label: 'Document Number',
+          label: 'Voucher Number',
           name: 'documentNumber',
           type: 'text',
           placeholder: 'Auto Generated',
@@ -908,7 +908,7 @@ const Journals = ({
           floatingLabel: true
         },
         {
-          label: 'Document Date',
+          label: 'Voucher Date',
           name: 'transDate',
           type: 'datePicker',
           disabled: false,

@@ -83,13 +83,13 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     {
       type: 'text',
       name: 'transactionNo',
-      label: 'Document No.',
-      placeholder: 'Enter Document No.'
+      label: 'Voucher No.',
+      placeholder: 'Enter Voucher No.'
     },
     {
       type: 'searchableMultiselectDropdown',
       name: 'voucherCategoryIds',
-      label: 'Document Type',
+      label: 'Voucher Type',
       //   dataLabel: 'name',
       //   dataValue: 'id',
       options: voucherTypeDropDown

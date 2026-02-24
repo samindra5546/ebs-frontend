@@ -168,7 +168,7 @@ const ChequeQueue = () => {
     { label: 'Bank Name', className: '', key: 'bankName' },
     { label: 'Branch Name', className: '', key: 'bankBranchName' },
     { label: 'Bank Account Number', className: '', key: 'bankAccountNo' },
-    { label: 'Document Number', className: '', key: 'transactionNo' },
+    { label: 'Voucher Number', className: '', key: 'transactionNo' },
     { label: 'Cheque Number', className: '', key: 'chequeNo' },
     // { label: 'Cheque Type', className: '', key: 'chequeType' },
     { label: 'Amount', className: '', key: 'chequeAmount' },
@@ -216,10 +216,10 @@ const ChequeQueue = () => {
       placeholder: 'Enter Account Number'
     },
     {
-      label: 'Document No.',
+      label: 'Voucher No.',
       name: 'TransactionNo',
       type: 'text',
-      placeholder: 'Enter Document Number '
+      placeholder: 'Enter Voucher Number '
     },
     {
       label: 'Cheque Number',
@@ -299,7 +299,7 @@ const ChequeQueue = () => {
     ['Bank', 'bankName'],
     ['Branch', 'bankBranchName'],
     ['Account Number', 'bankAccountNo'],
-    ['Document Number', 'transactionNo'],
+    ['Voucher Number', 'transactionNo'],
     ['Cheque Number', 'chequeNo'],
     ['Remarks', 'remarks'],
     ['Status', 'statusName'],
@@ -363,7 +363,7 @@ const ChequeQueue = () => {
       title: 'Other Information',
       fields: [
         {
-          label: 'Document Number'
+          label: 'Voucher Number'
         },
         {
           label: 'Status'
@@ -460,7 +460,7 @@ const ChequeQueue = () => {
                     <p className="fs-4">
                       (
                       {editableItem?.transactionNo
-                        ? `Document Number: ${editableItem.transactionNo}`
+                        ? `Voucher Number: ${editableItem.transactionNo}`
                         : ''}
                       )
                     </p>
@@ -557,7 +557,7 @@ const ChequeQueue = () => {
                     <p className="fs-4">
                       (
                       {editableItem?.transactionNo
-                        ? `Document Number: ${editableItem.transactionNo}`
+                        ? `Voucher Number: ${editableItem.transactionNo}`
                         : ''}
                       )
                     </p>

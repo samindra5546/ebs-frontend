@@ -72,7 +72,7 @@ const CustomerLedgerReport = () => {
       showLegend: true,
       fields: [
         {
-          label: 'Document Type',
+          label: 'Voucher Type',
           name: 'documentTypeIds',
           type: 'searchableMultiselectDropdown',
           options: documentTypesList,

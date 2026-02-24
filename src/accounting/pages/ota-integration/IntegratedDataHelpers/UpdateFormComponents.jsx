@@ -177,7 +177,7 @@ export const UpdateVoucherTypeForm = ({
                 <label
                   className="col-form-label fs-5"
                   htmlFor={`input-operationId`}>
-                  Document Type:
+                  Voucher Type:
                 </label>
               </div>
               <div className="col-8">

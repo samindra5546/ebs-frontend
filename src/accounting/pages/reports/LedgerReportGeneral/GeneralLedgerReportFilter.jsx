@@ -15,7 +15,7 @@ const GeneralLedgerReportFilter = ({
     incomingType ?? postingKeyTypes?.GL
   );
 
-  // ---------- Document Types ----------
+  // ---------- Voucher Types ----------
   const { data: documentTypes } = useGET(
     `${API.DOCUMENT_TYPES_DD}`,
     // `${API.DOCUMENT_TYPES_DD}?typeId=${currentType}`,
@@ -245,7 +245,7 @@ const GeneralLedgerReportFilter = ({
   const documentTypeSection = useMemo(() => {
     const fields = [
       {
-        label: 'Document Type',
+        label: 'Voucher Type',
         name: 'documentTypeIds',
         type: 'searchableMultiselectDropdown',
         options: documentTypesList,

@@ -28,9 +28,9 @@ export const multiVoucherValidation = yup.object({
           transDate: yup
             .date()
             .transform((value) => (isNaN(value) ? undefined : value))
-            .required('Document Date is required'),
+            .required('Voucher Date is required'),
 
-          voucherCategoryId: yup.mixed().required('Document Type is required'),
+          voucherCategoryId: yup.mixed().required('Voucher Type is required'),
 
           // totalDrAmount: yup
           //   .number()

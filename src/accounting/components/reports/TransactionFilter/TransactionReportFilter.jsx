@@ -187,8 +187,8 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
     {
       type: 'text',
       name: 'transactionNo',
-      label: 'Document No.',
-      placeholder: 'Enter Document No.'
+      label: 'Voucher No.',
+      placeholder: 'Enter Voucher No.'
       // dataLabel: 'name',
       // dataValue: 'id',
       // options: []
@@ -196,7 +196,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
     {
       type: 'multiselectDropdown',
       name: 'voucherCategoryIds', //VoucherCategoryIds
-      label: 'Document Type',
+      label: 'Voucher Type',
       dataLabel: 'name',
       dataValue: 'id',
       options: voucherTypeDropDown
