@@ -91,7 +91,7 @@ const CurrencySetup = () => {
 
   // All Functionality
   const handleExport = () => {
-    searchValues.baseCurrency = searchValues.baseCurrency === 'true';
+    // searchValues.baseCurrency = searchValues.baseCurrency === 'true';
 
     const fileName = 'Currency';
     downloadExcel(currencyExport, searchValues, fileName);
@@ -193,8 +193,6 @@ const CurrencySetup = () => {
       name: 'CurrencyCode',
       type: 'dropdown',
       isSearchable: true,
-      dataLabel: 'name',
-      dataValue: 'id',
       placeholder: 'Select currency',
       options: CurrencyList.map((cur) => ({
         name: `${cur.name} (${cur.code} ${cur.symbol})`,
@@ -204,21 +202,8 @@ const CurrencySetup = () => {
     {
       label: 'Base Currency',
       name: 'baseCurrency',
-      type: 'dropdown',
-      placeholder: 'All',
-      required: true,
-      options: [
-        {
-          label: 'Active',
-          value: true
-        },
-        {
-          label: 'Inactive',
-          value: false
-        }
-      ],
-      dataLabel: 'label',
-      dataValue: 'value'
+      type: 'status',
+      placeholder: 'All'
     },
     {
       label: 'Status',
