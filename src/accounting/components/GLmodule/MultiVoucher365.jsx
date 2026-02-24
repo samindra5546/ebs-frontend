@@ -395,63 +395,61 @@ const MultiVoucher365 = () => {
       <AccPageTitle activeMenu={'Batch Voucher'} motherMenu={'Voucher'} />
       <div className="multi-voucher-container">
         <form onSubmit={handleSubmit(submitJournal, onError)}>
-          <div className="batch-voucher-head pb-1 mb-3">
-            <div className="tiles-card px-2 pb-2 voucher-gen">
-              <Row className="g-3">
-                {batchFields?.map((field, index) => (
-                  <Col
-                    key={field?.label}
-                    xs={12}
-                    sm={12}
-                    md={6}
-                    lg={6}
-                    xl={3}
-                    className={
-                      field?.name === 'batchReference' ? 'col-reference' : ''
-                    }
-                    // title={field?.label}
-                  >
-                    <CommonInputFields
-                      errors={errors}
-                      control={control}
-                      type={field?.type}
-                      name={field?.name}
-                      label={field?.label}
-                      placeholder={field?.placeholder}
-                      disabled={field?.disabled}
-                      {...(field?.name === 'batchGrandTotal' && {
-                        style: { textAlign: 'right' }
-                      })}
-                      {...(field?.type === 'datePicker' && {
-                        readOnly: field?.disabled
-                      })}
-                      required={field?.required}
-                      floatingLabel={false}
-                      noBottomMargin={true}
-                    />
-                  </Col>
-                ))}
+          <div className="tiles-card pt-3 px-3">
+            <Row>
+              {batchFields?.map((field, index) => (
+                <Col
+                  key={field?.label}
+                  xs={12}
+                  sm={12}
+                  md={6}
+                  lg={6}
+                  xl={3}
+                  className={
+                    field?.name === 'batchReference' ? 'col-reference' : ''
+                  }
+                  // title={field?.label}
+                >
+                  <CommonInputFields
+                    errors={errors}
+                    control={control}
+                    type={field?.type}
+                    name={field?.name}
+                    label={field?.label}
+                    placeholder={field?.placeholder}
+                    disabled={field?.disabled}
+                    {...(field?.name === 'batchGrandTotal' && {
+                      style: { textAlign: 'right' }
+                    })}
+                    {...(field?.type === 'datePicker' && {
+                      readOnly: field?.disabled
+                    })}
+                    required={field?.required}
+                    floatingLabel={false}
+                    noBottomMargin={true}
+                  />
+                </Col>
+              ))}
 
-                {voucherForms?.length > 1 && (
-                  <Col>
-                    <div className="d-flex align-items-center justify-content-end">
-                      <Button
-                        size="sm"
-                        variant={
-                          openKeys.length === voucherForms.length
-                            ? 'outline-danger'
-                            : 'outline-primary'
-                        }
-                        onClick={toggleAll}>
-                        {openKeys.length === voucherForms.length
-                          ? `Collapse ${voucherForms?.length}`
-                          : `Expand ${voucherForms?.length}`}
-                      </Button>
-                    </div>
-                  </Col>
-                )}
-              </Row>
-            </div>
+              {voucherForms?.length > 1 && (
+                <Col>
+                  <div className="d-flex align-items-center justify-content-end">
+                    <Button
+                      size="sm"
+                      variant={
+                        openKeys.length === voucherForms.length
+                          ? 'outline-danger'
+                          : 'outline-primary'
+                      }
+                      onClick={toggleAll}>
+                      {openKeys.length === voucherForms.length
+                        ? `Collapse ${voucherForms?.length}`
+                        : `Expand ${voucherForms?.length}`}
+                    </Button>
+                  </div>
+                </Col>
+              )}
+            </Row>
           </div>
 
           {voucherForms?.map((voucher, voucherIndex) => {

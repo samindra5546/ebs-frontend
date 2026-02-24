@@ -122,12 +122,12 @@ const CustomAttachment = ({
                   style={{
                     opacity: disableClearAddBtn ? 0.6 : 1
                   }}>
-                  <p className="text-primary px-3 text-center">
+                  <p className="text-muted px-3 text-center">
                     Drag and drop files here
                   </p>
 
                   <p
-                    className="text-primary text-center"
+                    className="text-muted text-center"
                     style={{
                       fontSize: '.75rem',
                       fontStyle: 'italic'
@@ -141,7 +141,7 @@ const CustomAttachment = ({
                     disabled={disableClearAddBtn}
                     type="button"
                     onClick={open}
-                    className={`btn btn-primary mt-2 ${styles['text-truncate']}`}>
+                    className={`btn btn-success mt-2 ${styles['text-truncate']}`}>
                     Choose [ {componentTextLabel} ]
                   </button>
                 </div>
@@ -223,7 +223,7 @@ const CustomAttachment = ({
                 <div
                   className={`position-relative p-1 mt-2`}
                   style={{
-                    backgroundColor: 'hsl(0, 0%, 90%)',
+                    backgroundColor: 'var(--table-row-muted-bg)',
                     borderRadius: '0.45rem'
                   }}
                   key={index}>

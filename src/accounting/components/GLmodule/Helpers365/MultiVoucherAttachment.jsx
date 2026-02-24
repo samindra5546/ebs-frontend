@@ -121,7 +121,7 @@ const MultiVoucherAttachment = ({
                     style={{
                       opacity: disableClearAddBtn ? 0.6 : 1
                     }}>
-                    <span className="text-muted text-wrap fs-12 text-primary text-center">
+                    <span className="text-muted text-wrap fs-12 text-center">
                       Drag & Drop multiple files <br />
                       [Only Image / PDF / Excel — max 5MB each]
                     </span>
@@ -130,7 +130,7 @@ const MultiVoucherAttachment = ({
                       disabled={disableClearAddBtn}
                       type="button"
                       onClick={open}
-                      className={`btn btn-primary small-upload-btn p-0 px-5`}>
+                      className={`btn btn-success small-upload-btn p-0 px-5`}>
                       Upload
                     </button>
                   </div>

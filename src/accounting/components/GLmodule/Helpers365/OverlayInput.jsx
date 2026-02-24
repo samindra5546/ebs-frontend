@@ -97,6 +97,7 @@ const OverlayInput = ({
         }}>
         <textarea
           ref={overlayInputFieldRef}
+          className="form-control"
           rows={rowHeight}
           style={{
             resize: 'both',
@@ -105,7 +106,7 @@ const OverlayInput = ({
             width: '100%',
             position: 'relative',
             borderRadius: '0.625rem',
-            border: '1px solid var(--primary)'
+            // border: '1px solid var(--primary)'
             // border: '1px solid red', ------------------------>
 
             // maxWidth: '200px',
@@ -113,7 +114,7 @@ const OverlayInput = ({
             // whiteSpace: 'pre-wrap',
             // wordWrap: 'break-word',
             // resize: 'vertical',
-            // lineHeight: '1.25',
+            lineHeight: '1.25'
           }}
           value={overlayFieldValue}
           placeholder={placeholderText()}
@@ -156,7 +157,7 @@ const OverlayInput = ({
               position: 'absolute',
               right: '0.65rem',
               cursor: 'pointer',
-              color: '#000'
+              color: 'inherit'
             }}
           />
         )}

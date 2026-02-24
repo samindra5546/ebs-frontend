@@ -128,6 +128,7 @@
     .rs-input-group input {
       background-color: $d-bg;
       color: $white;
+      border: none;
 
       &::placeholder {
         color: rgba(255, 255, 255, 0.5);
@@ -151,6 +152,32 @@
       &-placeholder {
         color: rgba(255, 255, 255, 0.5) !important;
       }
+    }
+  }
+
+  // Disabled state
+  .rs-custom-date-picker-disabled {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+
+    .rs-input-group-disabled {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    .rs-input {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+      color: var(--table-body-text);
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    .rs-input-group-addon {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+      color: var(--table-body-text);
+    }
+
+    .rs-btn-disabled {
+      background-color: rgba(255, 255, 255, 0.08) !important;
     }
   }
 

@@ -3,7 +3,7 @@
   top: 5px;
   right: 5px;
   height: 26px;
-  background-color: white;
+  background-color: var(--card-bg);
   border-radius: 100px;
   transition: all 0.3s ease-in-out;
 }
@@ -81,11 +81,11 @@
 
 @keyframes loading {
   from {
-    background-color: white;
+    background-color: var(--card-bg);
     opacity: 0.1;
   }
   to {
-    background-color: white;
+    background-color: var(--card-bg);
     opacity: 1;
   }
 }
