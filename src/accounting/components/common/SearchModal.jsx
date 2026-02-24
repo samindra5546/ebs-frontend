@@ -171,6 +171,7 @@ const SearchModal = ({
     ` + `&isActive=${status ? status : formData.status}`;
     setParams(queryParams);
   };
+
   const resetClose = () => {
     reset();
     setParams('');

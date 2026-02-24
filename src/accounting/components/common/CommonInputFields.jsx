@@ -22,6 +22,7 @@ import formatDate from '../../utils/formatDate';
 
 import AccDatePickerController from './AccDatePickerController';
 import styles from './CommonInputFields.module.css';
+import Select from 'react-select';
 import AccReactSelectInputController, {
   AccCreatableSelectInputController
 } from './FormController/AccReactSelectInputController';
@@ -699,7 +700,7 @@ export const CustomDropdown = ({
   const optionList = options ?? data?.data ?? [];
   const _options = optionList?.map((option) => ({
     ...option,
-    label: (fnCustomLabel ? option : option[dataLabel]) ?? '',
+    label: fnCustomLabel ? fnCustomLabel(option) : (option[dataLabel] ?? ''),
     value: option[dataValue] ?? ''
   }));
 
@@ -708,7 +709,7 @@ export const CustomDropdown = ({
       if (isLoading) return 'Loading...';
       if (!_options?.length) return placeholder ?? 'No options are available';
     }
-    return placeholder;
+    return placeholder || '--- Select ---';
   };
 
   return (
@@ -716,44 +717,55 @@ export const CustomDropdown = ({
       name={name}
       control={control}
       render={({ field: { value, onChange: fieldOnChange, ...rest } }) => {
-        const handleOnChange = (e) => {
-          fieldOnChange(e?.target?.value); // Update the form field value with the selected option
+        const selectedOption =
+          _options?.find(
+            (opt) => opt.value?.toString() === value?.toString()
+          ) || null;
+
+        const handleOnChange = (option) => {
+          fieldOnChange(option?.value ?? '');
           getSelectedValue &&
             getSelectedValue(
               optionList?.find(
                 (item) =>
-                  item?.[dataValue]?.toString() === e?.target?.value?.toString()
+                  item?.[dataValue]?.toString() === option?.value?.toString()
               )
             );
         };
 
         return (
-          <Form.Select
+          <Select
+            classNamePrefix="select"
+            isSearchable={false}
+            isDisabled={props?.disabled}
+            isLoading={Boolean(asyncOptionsUrl) && isLoading}
+            options={_options}
+            value={selectedOption}
             onChange={handleOnChange}
-            {...rest}
-            disabled={props?.disabled}
-            // defaultValue=""
-            value={value ?? ''}
-            className={`${styles['form-select']}`}
-            style={{
-              opacity: props.disabled ? (value ? 0.9 : 0.7) : 1,
-              transition: 'all .3s ease-in-out',
-              marginBottom: props.customBottomMargin
-                ? props.customBottomMargin
-                : '',
-              minWidth: props.customMinWidth ? props.customMinWidth : ''
-            }}>
-            <option value="">{fnShowPlaceholderItem()}</option>
-            {_options?.length &&
-              _options.map((option) => (
-                <option
-                  key={option.value}
-                  value={option.value}
-                  title={showToolTip ? option[toolTipKey] : undefined}>
-                  {fnCustomLabel ? fnCustomLabel(option.label) : option.label}
-                </option>
-              ))}
-          </Form.Select>
+            placeholder={fnShowPlaceholderItem()}
+            menuPortalTarget={document?.body}
+            styles={{
+              control: (base, state) => ({
+                ...base,
+                boxShadow: state.isFocused ? 'none' : base.boxShadow,
+                borderColor: state.isFocused
+                  ? 'var(--focus-highlight)'
+                  : base.borderColor,
+                opacity: props.disabled ? (value ? 0.9 : 0.7) : 1,
+                transition: 'all .3s ease-in-out',
+                marginBottom: props.customBottomMargin || '',
+                minWidth: props.customMinWidth || ''
+              }),
+              menu: (base) => ({ ...base, zIndex: 9999 })
+            }}
+            {...(showToolTip && {
+              formatOptionLabel: (option) => (
+                <span title={option[toolTipKey]}>
+                  {option.label}
+                </span>
+              )
+            })}
+          />
         );
       }}
     />

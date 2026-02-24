@@ -1,5 +1,6 @@
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import { Table } from 'react-bootstrap';
+import Select from 'react-select';
 
 import ReactPagination from '../../../flight/components/SharedLayouts/ReactPagination';
 import TableLoaderSkeleton from '../../../shared/components/table/TableLoaderSkeleton';
@@ -237,23 +238,35 @@ const CommonTable = ({
 
       {!searchTerm && filteredData.length > 0 && !disablePagination && (
         <div className="d-flex gap-2 justify-content-between align-items-center pt-4">
-          <div>
-            <select
-              name="page"
-              id="page"
-              className="form-select"
-              value={size}
-              onChange={(e) => {
-                setSize(e.target.value);
+          <div style={{ minWidth: '5.5rem' }}>
+            <Select
+              classNamePrefix="select"
+              isSearchable={false}
+              menuPlacement="auto"
+              options={[
+                { value: 10, label: '10' },
+                { value: 20, label: '20' },
+                { value: 50, label: '50' },
+                { value: 100, label: '100' },
+                { value: 500, label: '500' },
+                { value: 1000, label: '1000' }
+              ]}
+              value={{ value: Number(size), label: String(size) }}
+              onChange={(option) => {
+                setSize(option.value);
                 setPage(1);
-              }}>
-              <option value={10}>10</option>
-              <option value={20}>20</option>
-              <option value={50}>50</option>
-              <option value={100}>100</option>
-              <option value={500}>500</option>
-              <option value={1000}>1000</option>
-            </select>
+              }}
+              styles={{
+                control: (base, state) => ({
+                  ...base,
+                  boxShadow: state.isFocused ? 'none' : base.boxShadow,
+                  borderColor: state.isFocused
+                    ? 'var(--focus-highlight)'
+                    : base.borderColor
+                }),
+                menu: (base) => ({ ...base, zIndex: 9999 })
+              }}
+            />
           </div>
           
           <ReactPagination
