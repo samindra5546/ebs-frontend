@@ -780,7 +780,7 @@ const TransactionReports = () => {
                           handleShow();
                         },
                         isShow: () => true,
-                        bgColor: 'btn-primary',
+                        bgColor: 'btn-success',
                         tooltip: 'View'
                       }
                     ]}

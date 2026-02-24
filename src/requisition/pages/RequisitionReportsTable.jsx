@@ -187,7 +187,7 @@ const RequisitionReportsTable = ({
   //       setStatus(item?.postingStatus ? 'pv' : 'uv');
   //       handleShow();
   //     },
-  //     bgColor: 'btn-primary',
+  //     bgColor: 'btn-success',
   //     tooltip: 'View',
 
   //     disableHandler: () => {

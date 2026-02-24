@@ -548,7 +548,7 @@ export default function InvoiceList() {
     {
       icon: <BsEye color="white" size={16} />,
       handler: ({ id }) => handleView(id),
-      bgColor: 'btn-primary',
+      bgColor: 'btn-success',
       tooltip: 'View',
       isShow: () => true
     },

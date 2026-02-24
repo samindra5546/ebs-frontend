@@ -469,7 +469,7 @@ const Voucher365List = () => {
     {
       icon: <BsEye color="white" size={16} />,
       handler: (item) => handleView(item),
-      bgColor: 'btn-primary',
+      bgColor: 'btn-success',
       tooltip: 'View',
       isShow: () => true
     },

@@ -353,7 +353,7 @@ function RequisitionDashboard() {
         navigate(`${REQUISITION_CREATION__ROUTE_PATH}/${item?.id}`, {
           replace: true
         }),
-      bgColor: 'btn-primary',
+      bgColor: 'btn-warning',
       tooltip: 'Edit',
       disableHandler: (item) => {
         if (
@@ -421,7 +421,7 @@ function RequisitionDashboard() {
     {
       icon: <BsEyeFill size={16} />,
       handler: (item) => navigate(`${REQUISITION_VIEW__ROUTE_PATH}/${item.id}`),
-      bgColor: 'btn-info',
+      bgColor: 'btn-success',
       tooltip: 'View',
       isShow: () => true,
       componentCode: RequisitionComponentCode.ViewRequisition
