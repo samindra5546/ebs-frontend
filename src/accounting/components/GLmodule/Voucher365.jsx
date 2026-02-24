@@ -285,7 +285,7 @@ function Voucher365({
     setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
     setValue(`${formIndex}chartofAccountId`, coaId);
 
-    if (parseInt(reconGLType) > 0) {
+    if (parseInt(reconGLType) > 0 && parseInt(reconGLType) < 4) {
       setDropdownURL(reconGLType, coaId);
       setValue(`${formIndex}reconGlId`, coaId);
       setValue(`${formIndex}reconGLType`, reconGLType || null);
@@ -318,7 +318,7 @@ function Voucher365({
     setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
     setValue(`${formIndex}chartofAccountId`, coaId);
 
-    if (parseInt(reconGLType) > 0) {
+    if (parseInt(reconGLType) > 0 && parseInt(reconGLType) < 4) {
       setDropdownURL(reconGLType, coaId);
       setValue(`${formIndex}reconGlId`, coaId);
       setValue(`${formIndex}reconGLType`, reconGLType || null);

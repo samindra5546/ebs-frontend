@@ -124,17 +124,23 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
       indicator,
 
       chartofAccountName,
-      profitCenterName,
-      businessCenterName,
-      departmentSetupName,
-      financialCenterName
+      departmentSetupName = '',
+      airportName = '',
+      posName = ''
+
+      // profitCenterName,
+      // businessCenterName,
+      // financialCenterName
     }) => {
       const combinedAccName = [
         chartofAccountName,
-        profitCenterName,
-        businessCenterName,
         departmentSetupName,
-        financialCenterName
+        airportName,
+        posName
+
+        // profitCenterName,
+        // businessCenterName,
+        // financialCenterName
       ]
         .filter(Boolean)
         .join('  ->  ');

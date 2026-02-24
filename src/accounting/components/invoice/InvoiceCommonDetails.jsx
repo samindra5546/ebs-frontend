@@ -177,10 +177,13 @@ const InvoiceCommonDetails = ({
                         })} */}
                       {[
                         item?.chartofAccountName,
-                        item?.profitCenterName,
-                        item?.businessCenterName,
                         item?.departmentSetupName,
-                        item?.financialCenterName
+                        item?.airportName,
+                        item?.posName
+
+                        // item?.profitCenterName,
+                        // item?.businessCenterName,
+                        // item?.financialCenterName
                       ]
                         .filter(Boolean)
                         .join('  ➜  ')}
