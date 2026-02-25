@@ -77,12 +77,12 @@ export const API = {
   AddGlCodeMapping: `${ApiPrefix}/ChartofAccount/GLCodeMappingAdd`,
 
   //policy add api
-  AddPolicy: `${ApiPrefix}/PolicyRule/Add`,
+  // AddPolicy: `${ApiPrefix}/PolicyRule/Add`,
   GetAllBranchWisePolicy: `${ApiPrefix}/PolicyRule/GetAll?`,
-  getPolicyId: `${ApiPrefix}/PolicyRule/Get`, //update
-  getDeletePolicy: `${ApiPrefix}/PolicyRule/Delete`, //delete
-  BranchByCompany: `${ApiPrefix}/Branch/DropdownForBranch`, // get
-  UpdatePolicy: `${ApiPrefix}/PolicyRule/Update`, //update
+  getPolicyId: `${ApiPrefix}/PolicyRule/Get`,
+  getDeletePolicy: `${ApiPrefix}/PolicyRule/Delete`,
+  BranchByCompany: `${ApiPrefix}/Branch/DropdownForBranch`,
+  UpdatePolicy: `${ApiPrefix}/PolicyRule/Update`,
   policyDropdown: `${ApiPrefix}/PolicyRule/DropdownForPolicyRule`,
 
   //chart of accounting tree list

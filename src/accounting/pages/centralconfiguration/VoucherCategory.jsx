@@ -518,6 +518,7 @@ const VoucherCategory = () => {
                     data={currentFinancialData?.financialYears || []}
                     page={0}
                     size={0}
+                     disablePagination={true}
                   />
                 </>
               </CommonModal>

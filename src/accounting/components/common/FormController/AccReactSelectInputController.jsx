@@ -80,7 +80,7 @@ const AccReactSelectInputController = ({
         }, [isMulti, value, availableDropdownList, labelKey, valueKey]);
 
         const handleSelectChange = (option) => {
-          const newValue = isMulti ? option : option?.[valueKey];
+          const newValue = isMulti ? option : (option?.[valueKey] ?? null);
           onChange(newValue);
           onChangeHandler(option);
         };
