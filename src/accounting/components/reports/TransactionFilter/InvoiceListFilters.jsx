@@ -344,6 +344,14 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
           }
         });
 
+        // Populate searchValues in parent so posted tab uses restored
+        // filter dates instead of defaulting to today
+        searchParams.delete('pageNumber');
+        searchParams.delete('pageSize');
+        searchParams.delete('isPosted');
+        searchParams.delete('ignoreYearClose');
+        getSearchValues(searchParams.toString());
+
         return;
       } else setValue('voucherCategoryIds', voucherTypeDropDown);
     }
