@@ -120,9 +120,18 @@
     background: $d-bg;
   }
   .nav-tabs {
-    border-color: var(--primary);
+    border-color: var(--success);
     .nav-link {
-      color: $white;
+      color: var(--table-body-text);
+      &:hover {
+        border-color: transparent;
+        color: $white;
+      }
+      &.active {
+        background-color: $dark-card;
+        color: $white;
+        border-color: var(--success) var(--success) $dark-card;
+      }
     }
   }
   .mail-list .list-group-item.active i {
@@ -1168,5 +1177,8 @@
         color: $white;
       }
     }
+  }
+  .view-voucher-details {
+    background-color: $d-bg;
   }
 }

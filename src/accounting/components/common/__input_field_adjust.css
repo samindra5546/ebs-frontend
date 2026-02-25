@@ -32,6 +32,7 @@
 [data-theme-version='dark'] .dropdown-container {
   background-color: #110e15 !important;
   border-color: rgba(255, 255, 255, 0.2) !important;
+  border-radius: 0.625rem !important;
   color: #fff;
 }
 [data-theme-version='dark'] .dropdown-container:focus-within {
@@ -39,6 +40,7 @@
 }
 [data-theme-version='dark'] .dropdown-heading {
   background-color: #110e15 !important;
+  border-radius: 0.625rem !important;
   color: #fff !important;
 }
 [data-theme-version='dark'] .dropdown-heading-value span {

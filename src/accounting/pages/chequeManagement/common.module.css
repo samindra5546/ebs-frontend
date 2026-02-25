@@ -19,7 +19,7 @@
   --rmsc-gray: #aaa;
   --rmsc-bg: #fff;
   --rmsc-p: 10px; /* Spacing */
-  --rmsc-radius: 0.6rem !important; /* Radius */
+  --rmsc-radius: 0.625rem !important; /* Radius */
   --rmsc-h: 2.5rem !important; /* Height */
 }
 

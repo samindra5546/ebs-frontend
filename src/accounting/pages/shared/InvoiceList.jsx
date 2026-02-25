@@ -810,7 +810,7 @@ export default function InvoiceList() {
                 </Modal.Title>
               </Modal.Header>
 
-              <Modal.Body className="border rounded mt-1">
+              <Modal.Body className="p-0">
                 <ViewPostedUnPostedInvoiceDetails
                   cModuleWiseTransactionDetails={cModuleWiseTransactionDetails}
                   voucherInfo={voucherInfo}
@@ -836,7 +836,7 @@ export default function InvoiceList() {
                 <Modal.Title>Posted Voucher Details</Modal.Title>
               </Modal.Header>
 
-              <Modal.Body className="border rounded mt-1">
+              <Modal.Body className="p-0">
                 <ViewPostedUnPostedInvoiceDetails
                   voucherInfo={voucherInfo}
                   cModuleWiseTransactionDetails={cModuleWiseTransactionDetails}

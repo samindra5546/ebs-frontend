@@ -81,7 +81,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
   });
 
   return (
-    <Fragment>
+    <div className="p-3 view-voucher-details">
       <div className="d-flex justify-content-end gap-2">
         <CommonTooltip text={'Print'}>
           <button
@@ -149,7 +149,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
           />
         )}
       </div>
-    </Fragment>
+    </div>
   );
 }
 

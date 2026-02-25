@@ -109,6 +109,37 @@ td,
   border: 0.5px solid #ddd;
 }
 
+/* Arrow border: ::before = outer #ddd border, ::after = inner fill matching tooltip bg */
+.custom-tooltip-style[data-popper-placement^='top'] .tooltip-arrow::before {
+  border-top-color: #ddd !important;
+}
+.custom-tooltip-style[data-popper-placement^='top'] .tooltip-arrow::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-style: solid;
+  border-color: transparent;
+  border-width: 0.3rem 0.3rem 0;
+  border-top-color: var(--primary);
+}
+
+.custom-tooltip-style[data-popper-placement^='bottom'] .tooltip-arrow::before {
+  border-bottom-color: #ddd !important;
+}
+.custom-tooltip-style[data-popper-placement^='bottom'] .tooltip-arrow::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-style: solid;
+  border-color: transparent;
+  border-width: 0 0.3rem 0.3rem;
+  border-bottom-color: var(--primary);
+}
+
 .custom-overlay-style .tooltip-inner {
   background-color: rgb(93, 109, 126);
   /* background-color: var(--primary); */
@@ -119,14 +150,6 @@ td,
   font-weight: 600;
 }
 
-/* .custom-tooltip-style .tooltip-arrow::before {
-  border-top-color: var(--primary) !important;
-} */
-
-/* .custom-tooltip-style .tooltip-arrow::before,
-.bs-tooltip-auto[data-popper-placement^='top'] .tooltip-arrow::before {
-  border-top-color: #0062a2 !important;
-} */
 
 .highlight-row {
   animation: pulseHighlight 2s infinite;
