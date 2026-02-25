@@ -258,7 +258,7 @@ function FilterCommonInput({
         <div className="position-relative">
           <div className="mb-3 form-group row">
             <label
-              className="col-lg-4 col-form-label text-lg-end"
+              className="col-lg-4 fs-5 text-lg-end"
               htmlFor={`val-${name}`}>
               {label}
               {/* <span className="text-danger">&nbsp;*</span> */}

@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
-import Select from 'react-select';
+import React from 'react';
+import { useForm } from 'react-hook-form';
 
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
 import { API } from '../../../api/endpoints';
@@ -55,8 +54,8 @@ export const CreateOrUpdatePolicy = ({ closeBtn, editItem = {}, refetch }) => {
       policyRuleId: parseInt(data?.policyRuleId)
     };
 
-    console.log(payload);
-    // PolicyUpdate(payload);
+    // console.log(payload);
+    PolicyUpdate(payload);
   };
 
   const { UPDATE } = FORM_TEXTS;
