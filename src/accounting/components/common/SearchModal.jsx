@@ -368,7 +368,7 @@ const SearchModal = ({
 
                   {/* search button */}
                   <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-                    <button type="submit" className="btn btn-primary mt-2">
+                    <button type="submit" className="btn btn-success mt-2">
                       Search
                     </button>
                   </div>

@@ -147,7 +147,7 @@ const SpecialOffersTable = ({
         <div className="d-flex gap-1 justify-content-center">
           <button
             onClick={() => setId(row?.id)}
-            className="btn btn-primary shadow btn-xs sharp me-1"
+            className="btn btn-success shadow btn-xs sharp me-1"
             disabled={row?.id === id}>
             <i className="fas fa-edit"></i>
           </button>

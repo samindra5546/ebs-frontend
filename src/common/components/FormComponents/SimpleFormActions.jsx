@@ -18,12 +18,12 @@ const SimpleFormActions = ({
         {!isUpdating ? (
           <button
             type="submit"
-            className="btn btn-primary"
+            className="btn btn-success"
             disabled={isLoading || disableActions}>
             {isLoading ? `Saving...` : saveText}
           </button>
         ) : (
-          <button type="submit" className="btn btn-primary">
+          <button type="submit" className="btn btn-success">
             {isLoading ? `Updating...` : 'Update'}
           </button>
         )}

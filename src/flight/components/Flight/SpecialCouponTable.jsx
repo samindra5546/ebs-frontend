@@ -112,7 +112,7 @@ const SpecialCouponTable = ({
           <PermissionWrapper componentCode={FlightComponentCode?.Update}>
             <button
               onClick={() => setId(row?.id)}
-              className="btn btn-primary shadow btn-xs sharp me-1"
+              className="btn btn-success shadow btn-xs sharp me-1"
               disabled={row?.id === couponId}>
               <i className="fas fa-edit"></i>
             </button>

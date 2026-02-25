@@ -54,7 +54,7 @@ const BookingRestrictionsTable = ({
           <PermissionWrapper componentCode={FlightComponentCode?.Update}>
             <button
               onClick={() => updateHandler(row?.id)}
-              className="btn btn-primary shadow btn-xs sharp me-1"
+              className="btn btn-success shadow btn-xs sharp me-1"
               disabled={bookingRestrictionUpdateId === row?.id}>
               <i className="fas fa-edit"></i>
             </button>

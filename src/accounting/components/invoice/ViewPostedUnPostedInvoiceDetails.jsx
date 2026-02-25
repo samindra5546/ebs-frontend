@@ -87,7 +87,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
           <button
             type="button"
             onClick={() => printPDFprint(docDef)}
-            className={`btn btn-primary shadow sharp`}>
+            className={`btn btn-success shadow sharp`}>
             <BsPrinter className="fs-3" />
           </button>
         </CommonTooltip>
@@ -96,7 +96,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
           <button
             type="button"
             onClick={() => printPDF(docDef, 'Transaction Details')}
-            className={`btn btn-primary shadow sharp`}>
+            className={`btn btn-success shadow sharp`}>
             <BsFiletypePdf className="fs-3" />
           </button>
         </CommonTooltip>

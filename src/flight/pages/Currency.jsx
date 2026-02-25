@@ -303,14 +303,14 @@ const Currency = () => {
                           {!currencyUpdate?.id ? (
                             <button
                               type="submit"
-                              className="btn btn-primary"
+                              className="btn btn-success"
                               disabled={addCurrencyLoading}>
                               {addCurrencyLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button
                               type="submit"
-                              className="btn btn-primary"
+                              className="btn btn-success"
                               disabled={updateCurrencyLoading}>
                               {updateCurrencyLoading ? 'Updating...' : 'Update'}
                             </button>

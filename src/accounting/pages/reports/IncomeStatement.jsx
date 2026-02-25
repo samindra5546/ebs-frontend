@@ -559,7 +559,7 @@ const IncomeStatement = () => {
 
                           <button
                             type="submit"
-                            className="btn btn-primary px-3"
+                            className="btn btn-success px-3"
                             // disabled={!isDirty}
                           >
                             {GEN_REP}
@@ -595,7 +595,7 @@ const IncomeStatement = () => {
                     <CommonTooltip text={'PDF'}>
                       <button
                         onClick={() => printPDF(`Income Statement`)}
-                        className={`btn btn-primary shadow sharp me-1`}
+                        className={`btn btn-success shadow sharp me-1`}
                         disabled={!data?.data?.length > 0}>
                         <BsFiletypePdf className="fs-3" />
                       </button>

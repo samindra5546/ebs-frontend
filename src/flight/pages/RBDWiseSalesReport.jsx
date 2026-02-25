@@ -302,7 +302,7 @@ export default function RBDWiseSalesReport() {
                           <button
                             type="submit"
                             name="view"
-                            className="btn btn-primary px-3"
+                            className="btn btn-success px-3"
                             disabled={
                               allRBDReportsDataLoading || isDownloadingReport
                             }>

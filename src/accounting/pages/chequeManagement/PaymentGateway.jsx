@@ -268,7 +268,7 @@ const PaymentGateway = () => {
 
                     <button
                       type="submit"
-                      className="btn btn-primary"
+                      className="btn btn-success"
                       disabled={mapCreationInProgress || updateMapInProgress}>
                       {isUpdating ? 'Update' : 'Save'}
                     </button>

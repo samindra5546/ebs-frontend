@@ -69,7 +69,7 @@ const CommonCardHeader = ({
                 <CommonTooltip text="Filter">
                   <button
                     type="button"
-                    className="btn btn-primary d-inline-flex text-center p-2"
+                    className="btn btn-success d-inline-flex text-center p-2"
                     onClick={() => {
                       setSearchLayout(true);
                     }}
@@ -119,7 +119,7 @@ const CommonCardHeader = ({
               <CommonTooltip text="Add" placement="top">
                 <button
                   type="button"
-                  className="btn btn-primary d-inline-flex text-center p-1"
+                  className="btn btn-success d-inline-flex text-center p-1"
                   onClick={() => handleAdd()}
                   disabled={searchlayout ? true : false}>
                   <MdAdd
@@ -136,7 +136,7 @@ const CommonCardHeader = ({
             <CommonTooltip text="List" placement="top">
               <button
                 type="button"
-                className="btn btn-primary d-inline-flex text-center p-1"
+                className="btn btn-success d-inline-flex text-center p-1"
                 onClick={() => showListAction && showListAction()}>
                 <BsListUl
                   className="p-0 font-bold fs-3"

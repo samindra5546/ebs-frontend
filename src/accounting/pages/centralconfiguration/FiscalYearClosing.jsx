@@ -407,7 +407,7 @@ function FiscalYearClosing() {
 
                       <button
                         onClick={handleConfirmYearClose}
-                        className="btn btn-primary"
+                        className="btn btn-success"
                         disabled={isLoading}>
                         Confirm Year Close
                       </button>

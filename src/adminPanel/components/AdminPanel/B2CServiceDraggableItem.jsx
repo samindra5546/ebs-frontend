@@ -145,7 +145,7 @@ const B2CServiceDraggableItem = ({
           <PermissionWrapper componentCode={AdminComponentCode.Update}>
             <button
               onClick={() => b2cServiceUpdateHandler(b2cService.id)}
-              className="btn btn-primary shadow btn-xs sharp me-1"
+              className="btn btn-success shadow btn-xs sharp me-1"
               disabled={b2cServiceIdFromParent === b2cService?.id}>
               <i className="fas fa-edit"></i>
             </button>

@@ -309,7 +309,7 @@ const DepartmentInfo = () => {
 
                         <button
                           type="submit"
-                          className="btn btn-primary"
+                          className="btn btn-success"
                           // disabled={isLoading}
                         >
                           {isUpdating ? 'Update' : 'Save'}

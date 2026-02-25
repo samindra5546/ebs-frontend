@@ -281,7 +281,7 @@ const BankList = () => {
 
                         <button
                           type="submit"
-                          className="btn btn-primary"
+                          className="btn btn-success"
                           disabled={
                             !isFormChanged ||
                             addBankInProgress ||

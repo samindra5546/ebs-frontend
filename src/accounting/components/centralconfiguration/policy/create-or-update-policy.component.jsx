@@ -220,7 +220,7 @@ export const CreateOrUpdatePolicy = ({
                   onClick={fnClear}>
                   {CLEAR}
                 </button>
-                <button type="submit" className="btn btn-primary mt-2">
+                <button type="submit" className="btn btn-success mt-2">
                   {fnIsEditing() ? UPDATE : SUBMIT}
                 </button>
               </div>

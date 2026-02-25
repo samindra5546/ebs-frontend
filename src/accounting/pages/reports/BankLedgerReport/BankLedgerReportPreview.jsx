@@ -510,7 +510,7 @@ const BankLedgerReportPreview = ({ params }) => {
             <CommonTooltip text={'Print'}>
               <button
                 onClick={() => printPDFprint(docDef, BANK_LEDGER_TXT)}
-                className={`btn btn-primary shadow sharp me-1`}
+                className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
                 <BsPrinter className="fs-3" />
               </button>
@@ -522,7 +522,7 @@ const BankLedgerReportPreview = ({ params }) => {
                   // exportPdfAndSaveAsync(reportRef, BANK_LEDGER_TXT)
                   printPDF(docDef, BANK_LEDGER_TXT)
                 }
-                className={`btn btn-primary shadow sharp me-1`}
+                className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
                 <BsFiletypePdf className="fs-3" />
               </button>

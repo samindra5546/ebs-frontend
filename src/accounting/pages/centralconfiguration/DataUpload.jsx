@@ -289,7 +289,7 @@ export default function DataUpload() {
 
                           <button
                             type="submit"
-                            className="btn btn-primary"
+                            className="btn btn-success"
                             disabled={!isDirty || dataUploadLoading}>
                             {dataUploadLoading ? 'Saving...' : 'Save'}
                           </button>

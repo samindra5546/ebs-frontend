@@ -386,7 +386,7 @@ function FiscalYearReopen() {
 
                       <button
                         onClick={handleConfirmYearOpen}
-                        className="btn btn-primary"
+                        className="btn btn-success"
                         disabled={isLoading}>
                         Confirm Year Open
                       </button>

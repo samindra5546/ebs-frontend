@@ -73,7 +73,7 @@ const GenerateInvoice = ({ modalShow, setModalShow, refetchAllInvoices }) => {
                   </select>
                 </div>
                 <div className="col-lg-4">
-                  <button type="submit" className="btn btn-primary">
+                  <button type="submit" className="btn btn-success">
                     Apply
                   </button>
                 </div>

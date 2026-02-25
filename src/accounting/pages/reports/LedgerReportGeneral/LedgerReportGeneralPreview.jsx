@@ -874,7 +874,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
             <CommonTooltip text={'Print'}>
               <button
                 onClick={() => handlePrintPDF(true)}
-                className={`btn btn-primary shadow sharp me-1`}
+                className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
                 <BsPrinter className="fs-3" />
               </button>

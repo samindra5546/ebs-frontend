@@ -272,7 +272,7 @@ const BankBranchModify = () => {
                           </button>
                           <button
                             type="submit"
-                            className="btn btn-primary"
+                            className="btn btn-success"
                             disabled={
                               !isFormChanged ||
                               addBranchInProgress ||

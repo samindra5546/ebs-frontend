@@ -79,7 +79,7 @@ const InsuranceRequest = () => {
       id: 1,
       title: ' Search',
       name: 'view',
-      className: 'btn btn-primary px-3',
+      className: 'btn btn-success px-3',
       permissionCode: FlightComponentCode.View
     }
   ];

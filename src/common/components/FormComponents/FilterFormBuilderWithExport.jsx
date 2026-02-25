@@ -112,7 +112,7 @@ const FilterFormBuilderWithExport = ({
             <button
               type="submit"
               name={'view'}
-              className={'btn btn-primary px-3'}
+              className={'btn btn-success px-3'}
               disabled={disableButtons}>
               <FaEye
                 style={{ fontSize: '16px', marginTop: -3, marginRight: 3 }}

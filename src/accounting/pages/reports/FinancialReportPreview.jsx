@@ -620,7 +620,7 @@ const FinancialReportPreview = ({ params = {} }) => {
                   // exportPdfAndSaveAsync(reportRef, 'Trial Balance Preview')
                   printPDFprint(docDef, titleText)
                 }
-                className={`btn btn-primary shadow sharp me-1`}
+                className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || financialDataLoading}>
                 <BsPrinter className="fs-3" />
               </button>
@@ -632,7 +632,7 @@ const FinancialReportPreview = ({ params = {} }) => {
                   // exportPdfAndSaveAsync(reportRef, titleText)
                   printPDF(docDef, titleText)
                 }
-                className={`btn btn-primary shadow sharp me-1`}
+                className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || financialDataLoading}>
                 <BsFiletypePdf className="fs-3" />
               </button>

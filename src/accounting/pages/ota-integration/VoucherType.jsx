@@ -333,7 +333,7 @@ const VoucherType = () => {
 
                         <button
                           type="submit"
-                          className="btn btn-primary"
+                          className="btn btn-success"
                           disabled={
                             addVoucherInProgress ||
                             updateVoucherInProgress ||

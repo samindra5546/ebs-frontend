@@ -57,7 +57,7 @@ const ImageDropzone = ({
                     <button
                       type="button"
                       onClick={open}
-                      className="btn btn-primary mt-1 choose-image-dzone-btn">
+                      className="btn btn-success mt-1 choose-image-dzone-btn">
                       Choose image
                     </button>
                   </div>

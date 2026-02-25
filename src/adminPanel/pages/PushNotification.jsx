@@ -160,7 +160,7 @@ const Notifications = () => {
           return (
             <div className="d-flex justify-content-center">
               <button
-                className="btn btn-primary shadow btn-xs sharp"
+                className="btn btn-success shadow btn-xs sharp"
                 title="Notification Action"
                 onClick={() => window?.open(redirectPath, '_blank')}>
                 <i className="fas fa-link"></i>

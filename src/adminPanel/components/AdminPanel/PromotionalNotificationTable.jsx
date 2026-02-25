@@ -109,7 +109,7 @@ const PromotionalNotificationTable = ({
           <PermissionWrapper componentCode={AdminComponentCode.Update}>
             <button
               onClick={() => setId(row?.id)}
-              className="btn btn-primary shadow btn-xs sharp me-1"
+              className="btn btn-success shadow btn-xs sharp me-1"
               disabled={row?.id === id || row?.isNotificationSent}>
               <i className="fas fa-edit"></i>
             </button>

@@ -126,7 +126,7 @@ const TransactionReportPreview = () => {
                 onClick={() =>
                   exportPdfAndSaveAsync(reportRef, 'Transaction Report')
                 }
-                className={`btn btn-primary shadow sharp me-1`}
+                className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || transactionDataLoading}>
                 <BsFiletypePdf className="fs-3" />
               </button>

@@ -544,7 +544,7 @@ const CouponDynamicConfiguration = () => {
                   <button
                     disabled={!couponId || importMutationLoading}
                     style={{ width: '140px' }}
-                    className="btn btn-primary"
+                    className="btn btn-success"
                     onClick={() => handleImportConfiguration()}>
                     {importMutationLoading ? 'Importing...' : 'Import'}
                   </button>

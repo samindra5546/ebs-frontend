@@ -384,7 +384,7 @@ const Configuration = () => {
                               Reset
                             </button>
 
-                            <button type="submit" className="btn btn-primary">
+                            <button type="submit" className="btn btn-success">
                               Save
                             </button>
                           </div>
@@ -512,7 +512,7 @@ const Configuration = () => {
                           <div className="d-flex justify-content-end gap-3 mt-4">
                             <button
                               type="submit"
-                              className="btn btn-primary"
+                              className="btn btn-success"
                               //   disabled={updateMapInProgress}
                             >
                               Update

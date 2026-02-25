@@ -122,7 +122,7 @@ const SetupAuthenticator = () => {
                         />
                         <button
                           type="submit"
-                          className="btn btn-primary"
+                          className="btn btn-success"
                           style={{ width: '200px' }}
                           disabled={isLoading || !qrCodeData?.secret}>
                           {isLoading ? 'Verifying......' : 'Verify OTP'}

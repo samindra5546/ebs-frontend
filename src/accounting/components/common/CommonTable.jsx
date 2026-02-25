@@ -116,7 +116,7 @@ const CommonTable = ({
               )}
             </div>
             <button
-              className="btn btn-primary"
+              className="btn btn-success"
               onClick={() => setSearchTerm(inputValue)}>
               Search
             </button>

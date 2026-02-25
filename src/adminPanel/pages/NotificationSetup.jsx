@@ -120,7 +120,7 @@ const NotificationSetup = () => {
 
               <button
                 disabled={notificationAddLoading}
-                className="btn btn-primary w-100 mt-3"
+                className="btn btn-success w-100 mt-3"
                 onClick={() =>
                   notificationAddMutate({
                     notificationSetupList: remainNotificationsList ?? []

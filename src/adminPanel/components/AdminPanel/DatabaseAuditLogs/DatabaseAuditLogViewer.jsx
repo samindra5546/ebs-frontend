@@ -168,7 +168,7 @@ const AccordionBody = ({ log }) => {
           <button
             title="Click to copy"
             onClick={handleCopyToClipboard}
-            className="btn btn-primary">
+            className="btn btn-success">
             <i className="fa-solid fa-copy me-2"></i> Copy Log
           </button>
         </div>

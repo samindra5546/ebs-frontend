@@ -106,7 +106,7 @@ const DynamicDiscountTable = ({
             <button
               onClick={() => updateHandler(row?.id)}
               disabled={discountForUpdateId === row?.id}
-              className="btn btn-primary shadow btn-xs sharp me-1">
+              className="btn btn-success shadow btn-xs sharp me-1">
               <i className="fas fa-edit"></i>
             </button>
           </PermissionWrapper>

@@ -63,7 +63,7 @@ const DatabaseAuditLogs = () => {
             {!!searchQuery && !!auditLogs?.data?.length && (
               <div className="d-flex justify-content-end gap-3">
                 <button
-                  className="btn btn-primary"
+                  className="btn btn-success"
                   onClick={() => {
                     setActiveAccordionTabs(
                       auditLogs?.data?.map((_, idx) => idx + 1)
@@ -72,7 +72,7 @@ const DatabaseAuditLogs = () => {
                   Expand All
                 </button>
                 <button
-                  className="btn btn-primary"
+                  className="btn btn-success"
                   onClick={() => {
                     setActiveAccordionTabs([]);
                   }}>

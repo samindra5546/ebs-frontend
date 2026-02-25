@@ -456,7 +456,7 @@ const DynamicDiscount = () => {
                   <div className="col-lg-10 ms-auto d-flex gap-1">
                     <button
                       type="submit"
-                      className="btn btn-primary"
+                      className="btn btn-success"
                       disabled={
                         isDiscountSubmissionLoading || discountUpdateLoading
                       }>

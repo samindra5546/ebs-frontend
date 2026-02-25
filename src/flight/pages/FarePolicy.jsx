@@ -233,7 +233,7 @@ const FarePolicy = () => {
             <PermissionWrapper componentCode={FlightComponentCode?.Update}>
               <button
                 onClick={() => setFarePolicyId(row?.id)}
-                className="btn btn-primary shadow btn-xs sharp me-1"
+                className="btn btn-success shadow btn-xs sharp me-1"
                 disabled={farePolicyId === row?.id}>
                 <i className="fas fa-edit"></i>
               </button>

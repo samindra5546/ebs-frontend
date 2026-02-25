@@ -201,7 +201,7 @@ function PromoCodeModal({
 
             <div className="col-4 col-md-2 text-end">
               <button
-                className="btn btn-primary w-100"
+                className="btn btn-success w-100"
                 type="button"
                 onClick={addDataListHandler}>
                 Add
@@ -270,7 +270,7 @@ function PromoCodeModal({
             <div className="d-flex gap-2 justify-content-center">
               <button
                 type="submit"
-                className="btn btn-primary px-5"
+                className="btn btn-success px-5"
                 disabled={promoCodeBlackoutDateUpdateLoading}>
                 Submit
               </button>

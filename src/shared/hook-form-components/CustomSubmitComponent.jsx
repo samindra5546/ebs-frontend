@@ -40,7 +40,7 @@ const CustomSubmit = ({
     <div className="d-flex justify-content-end gap-1">
       <button
         type="submit"
-        className={`btn btn-primary ${submitClassName ? submitClassName : ''}`}
+        className={`btn btn-success ${submitClassName ? submitClassName : ''}`}
         disabled={isLoading || disableButton}
         onClick={onSubmit}>
         {isLoading

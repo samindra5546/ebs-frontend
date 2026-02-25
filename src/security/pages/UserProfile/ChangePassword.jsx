@@ -213,7 +213,7 @@ const ChangePassword = () => {
                     <div className="col-lg-8 ms-auto d-flex gap-1">
                       <button
                         type="submit"
-                        className="btn btn-primary"
+                        className="btn btn-success"
                         disabled={
                           isPasswordLoading || Object.keys(errors).length > 0
                         }>

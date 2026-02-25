@@ -44,7 +44,7 @@ const BookingTicketForm = ({
       <div className="d-flex gap-2 justify-content-center mt-4">
         <button
           type="submit"
-          className="btn btn-primary"
+          className="btn btn-success"
           disabled={formSubmissionLoading}>
           {showSubmitBtnTxt(formSubmissionLoading, isReissue)}
         </button>

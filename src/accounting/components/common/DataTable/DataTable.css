@@ -175,6 +175,10 @@ td,
 }
 
 /* Dark theme overrides for DataTable inputs */
+[data-theme-version='dark'] .column-toggle-panel {
+  border-color: var(--focus-highlight);
+}
+
 [data-theme-version='dark'] thead .form-control,
 [data-theme-version='dark'] thead .form-select {
   background-color: var(--card-bg);

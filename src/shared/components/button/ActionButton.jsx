@@ -5,7 +5,7 @@ const ACTION_BTN_INIT_DATA = {
   edit: {
     label: 'Edit',
     iconClass: 'fas fa-edit ',
-    btnClass: 'btn btn-primary'
+    btnClass: 'btn btn-success'
   },
   cancel: {
     label: 'Cancel',
@@ -109,7 +109,7 @@ const ActionButton = ({
 }) => {
   const [showTooltip, setShowTooltip] = useState(false);
 
-  if (!type) return <button className="btn btn-primary">Select type</button>;
+  if (!type) return <button className="btn btn-success">Select type</button>;
   const btnData = new Map(Object.entries(ACTION_BTN_INIT_DATA));
 
   const data = useMemo(() => btnData.get(type), [btnData, type]);

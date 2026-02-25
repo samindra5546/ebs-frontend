@@ -332,7 +332,7 @@ const RouteWiseSalesReport = () => {
                         <div className="col-lg-12  d-flex align-items-center flex-wrap gap-2 ">
                           <button
                             type="submit"
-                            className="btn btn-primary px-3"
+                            className="btn btn-success px-3"
                             disabled={
                               allRoutesReportsDataLoading || isDownloadingReport
                             }>

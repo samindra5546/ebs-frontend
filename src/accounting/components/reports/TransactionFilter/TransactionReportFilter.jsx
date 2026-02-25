@@ -404,7 +404,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
 
             <button
               type="submit"
-              className="btn btn-primary px-3"
+              className="btn btn-success px-3"
               // disabled={!isDirty}
             >
               {GEN_REP}

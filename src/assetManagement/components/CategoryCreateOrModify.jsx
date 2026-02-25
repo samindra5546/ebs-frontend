@@ -309,7 +309,7 @@ const CategoryCreateOrModify = ({ editItem }) => {
 
                   <button
                     type="submit"
-                    className="btn btn-primary"
+                    className="btn btn-success"
                     disabled={
                       addCategoryInProgress || updateCategoryInProgress
                     }>

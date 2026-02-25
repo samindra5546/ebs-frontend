@@ -367,7 +367,7 @@ function CreateOrUpdateFinancialReportCaption({
 
               <button
                 type="submit"
-                className="btn btn-primary mt-2"
+                className="btn btn-success mt-2"
                 disabled={createIsLoading || updateIsLoading || !isDirty}>
                 {title === CRUD_ACTION_TYPE.UPDATE ? UPDATE : SUBMIT}
               </button>

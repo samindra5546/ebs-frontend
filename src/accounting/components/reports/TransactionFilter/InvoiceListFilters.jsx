@@ -487,7 +487,7 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
               {CLEAR}
             </button>
 
-            <button type="submit" className="btn btn-primary px-3">
+            <button type="submit" className="btn btn-success px-3">
               {SUBMIT}
             </button>
           </div>

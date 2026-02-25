@@ -538,7 +538,7 @@ const ChequeQueue = () => {
 
                       <button
                         type="submit"
-                        className="btn btn-primary"
+                        className="btn btn-success"
                         disabled={updateChequeInProgress}>
                         Save
                       </button>

@@ -181,7 +181,7 @@ const BatchWiseTransactionDetails = () => {
                     <button
                       type="button"
                       onClick={() => handleExport(item, true)}
-                      className={`btn btn-primary shadow sharp`}
+                      className={`btn btn-success shadow sharp`}
                       disabled={postingOnGoing || deleteOnGoing}>
                       <BsPrinter className="fs-3" />
                     </button>

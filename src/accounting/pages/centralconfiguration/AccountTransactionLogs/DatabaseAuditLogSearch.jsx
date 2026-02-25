@@ -186,7 +186,7 @@ const DatabaseAuditLogSearch = ({ handleSearchSubmit = () => {}, isLoading = fal
               </button>
               <button
                 type="submit"
-                className="btn btn-primary"
+                className="btn btn-success"
                 disabled={!isFormChanged || isLoading}>
                 Search
               </button>

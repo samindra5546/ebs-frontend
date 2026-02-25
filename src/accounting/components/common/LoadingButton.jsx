@@ -18,7 +18,7 @@ const LoadingButton = ({
             variant={disable ? 'danger' : 'primary'}
             disabled={isLoading ? isLoading : disable}
             onClick={onClick}
-            className="btn btn-primary d-inine-flex text-center p-2">
+            className="btn btn-success d-inine-flex text-center p-2">
             {isLoading ? (
               <>
                 <Spinner
@@ -40,7 +40,7 @@ const LoadingButton = ({
           variant={disable ? 'danger' : 'primary'}
           disabled={isLoading ? isLoading : disable}
           onClick={onClick}
-          className="btn btn-primary d-inine-flex text-center"
+          className="btn btn-success d-inine-flex text-center"
           style={{ marginTop: '5px' }}>
           {isLoading ? (
             <>

@@ -287,7 +287,7 @@ const TicketManualRefund = ({ bookingId = '', isUsdPayment }) => {
           <div className="d-flex gap-2 justify-content-center">
             <button
               type="submit"
-              className="btn btn-primary"
+              className="btn btn-success"
               disabled={paymentRefundLoading}>
               Submit
             </button>

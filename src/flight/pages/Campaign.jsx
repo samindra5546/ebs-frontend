@@ -174,11 +174,11 @@ const Campaign = () => {
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
                           {!airlineId ? (
-                            <button type="submit" className="btn btn-primary">
+                            <button type="submit" className="btn btn-success">
                               save
                             </button>
                           ) : (
-                            <button type="submit" className="btn btn-primary">
+                            <button type="submit" className="btn btn-success">
                               update
                             </button>
                           )}

@@ -232,7 +232,7 @@ const EditETicket = ({
                 <div className="ms-auto d-flex gap-2 px-1">
                   <button
                     type="submit"
-                    className="btn btn-primary"
+                    className="btn btn-success"
                     disabled={updatePassengerInfoLoading}>
                     {updatePassengerInfoLoading ? 'Updating...' : 'Update'}
                   </button>

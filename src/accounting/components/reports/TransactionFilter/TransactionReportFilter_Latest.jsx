@@ -346,7 +346,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
               {CLEAR}
             </button>
 
-            <button type="submit" className="btn btn-primary">
+            <button type="submit" className="btn btn-success">
               {GEN_REP}
             </button>
           </div>

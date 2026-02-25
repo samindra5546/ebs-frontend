@@ -150,7 +150,7 @@ export default function B2CUserHistoryFlightBookingListTable() {
       renderCell: ({ row }) => {
         return (
           <button
-            className="btn btn-primary shadow btn-xs sharp me-1"
+            className="btn btn-success shadow btn-xs sharp me-1"
             title="View Details"
             onClick={() => {
               handleOpenUserDetailsModal();

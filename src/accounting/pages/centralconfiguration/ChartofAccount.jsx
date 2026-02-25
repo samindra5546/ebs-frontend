@@ -126,7 +126,7 @@ const ChartofAccount = () => {
                       <td>{childRecord.status}</td>
                       <td>
                         <button
-                          className="btn btn-primary"
+                          className="btn btn-success"
                           onClick={() => handleEditClick(childRecord)}>
                           Edit
                         </button>

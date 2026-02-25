@@ -197,7 +197,7 @@ const PeriodForm = ({ closeBtn, currentItem, title, refetch, options }) => {
 
               <button
                 type="submit"
-                className="btn btn-primary mt-2"
+                className="btn btn-success mt-2"
                 disabled={!isDirty}>
                 {title === CRUD_ACTION_TYPE.UPDATE
                   ? FORM_TEXTS.UPDATE

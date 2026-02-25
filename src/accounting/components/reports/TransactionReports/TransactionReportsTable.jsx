@@ -213,7 +213,7 @@ const TransactionReportsTable = ({
   //             setStatus(row?.postingStatus ? 'pv' : 'uv');
   //             handleShow();
   //           }}
-  //           className="btn btn-primary shadow btn-xs sharp me-1">
+  //           className="btn btn-success shadow btn-xs sharp me-1">
   //           <i className="fas fa-eye"></i>
   //         </button>
   //       </div>

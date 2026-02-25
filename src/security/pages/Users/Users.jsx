@@ -288,7 +288,7 @@ const Users = () => {
             <button
               onClick={() => setUserId(row?.id)}
               title="User Update"
-              className="btn btn-primary shadow btn-xs sharp me-1"
+              className="btn btn-success shadow btn-xs sharp me-1"
               disabled={row?.id === userId}>
               <i className="fas fa-edit"></i>
             </button>

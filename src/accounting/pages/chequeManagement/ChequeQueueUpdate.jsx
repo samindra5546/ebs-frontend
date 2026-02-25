@@ -416,7 +416,7 @@ const ChequeQueueUpdate = ({ data: formData, modalClose, refresh }) => {
 
             <button
               type="submit"
-              className="btn btn-primary"
+              className="btn btn-success"
               disabled={updateChequeInProgress}>
               Save
             </button>

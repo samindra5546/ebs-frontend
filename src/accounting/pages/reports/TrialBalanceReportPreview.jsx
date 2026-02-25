@@ -917,7 +917,7 @@ const TrialBalanceReportPreview = ({ params }) => {
                   // exportPdfAndSaveAsync(reportRef, 'Trial Balance Preview')
                   printPDFprint(docDef)
                 }
-                className={`btn btn-primary shadow sharp me-1`}
+                className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || trialBalanceDataLoading}>
                 <BsPrinter className="fs-3" />
               </button>
@@ -932,7 +932,7 @@ const TrialBalanceReportPreview = ({ params }) => {
                     reportType === 'details' ? detailsTitleText : titleText
                   )
                 }
-                className={`btn btn-primary shadow sharp me-1`}
+                className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || trialBalanceDataLoading}>
                 <BsFiletypePdf className="fs-3" />
               </button>

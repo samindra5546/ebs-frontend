@@ -187,7 +187,7 @@ const SortingCommonTable = ({
                           })}
                           {/* <td>
                             <button
-                              className="btn btn-primary"
+                              className="btn btn-success"
                               onClick={() => onActionClick(row.original)}>
                               Action
                             </button>

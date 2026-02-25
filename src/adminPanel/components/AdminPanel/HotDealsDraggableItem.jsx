@@ -137,7 +137,7 @@ const HotDealsDraggableItem = ({
           <PermissionWrapper componentCode={AdminComponentCode.Update}>
             <button
               onClick={() => hotDealUpdateHandler(hotDeal?.id)}
-              className="btn btn-primary shadow btn-xs sharp me-1"
+              className="btn btn-success shadow btn-xs sharp me-1"
               disabled={hotDealIdFromParent === hotDeal?.id}>
               <i className="fas fa-edit"></i>
             </button>

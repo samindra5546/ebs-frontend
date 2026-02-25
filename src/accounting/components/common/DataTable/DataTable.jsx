@@ -40,6 +40,7 @@ import TableLoaderSkeleton, {
   ReactPagination,
   stickyColumn
 } from './TableHelpers';
+import Select from 'react-select';
 import './DataTable.css';
 
 //------------------ @to-do ------------------
@@ -692,7 +693,10 @@ const DataTable = ({
                       setGlobalFilter('');
                     }}
                     className="btn shadow sharp"
-                    style={{ backgroundColor: 'var(--primary)', color: '#fff' }}>
+                    style={{
+                      backgroundColor: 'var(--primary)',
+                      color: '#fff'
+                    }}>
                     <AiOutlineFilter className="fs-3" />
                   </button>
                 )}
@@ -1056,23 +1060,35 @@ const DataTable = ({
           // style={{ minWidth: table.getTotalSize() }}
         >
           <div>
-            <select
-              name="page"
-              id="page"
-              className="form-select"
-              value={size}
-              onChange={(e) => {
-                setSize(e.target.value);
+            <Select
+              classNamePrefix="select"
+              isSearchable={false}
+              menuPlacement="auto"
+              options={[
+                { value: 10, label: '10' },
+                { value: 20, label: '20' },
+                { value: 50, label: '50' },
+                { value: 100, label: '100' },
+                { value: 500, label: '500' },
+                { value: 1000, label: '1000' },
+                { value: 2000, label: '2000' }
+              ]}
+              value={{ value: Number(size), label: String(size) }}
+              onChange={(option) => {
+                setSize(option.value);
                 setPage(1);
-              }}>
-              <option value={10}>10</option>
-              <option value={20}>20</option>
-              <option value={50}>50</option>
-              <option value={100}>100</option>
-              <option value={500}>500</option>
-              <option value={1000}>1000</option>
-              <option value={2000}>2000</option>
-            </select>
+              }}
+              styles={{
+                control: (base, state) => ({
+                  ...base,
+                  boxShadow: state.isFocused ? 'none' : base.boxShadow,
+                  borderColor: state.isFocused
+                    ? 'var(--focus-highlight)'
+                    : base.borderColor
+                }),
+                menu: (base) => ({ ...base, zIndex: 9999 })
+              }}
+            />
           </div>
 
           <PageStatus page={page} size={size} totalRecords={totalRecords} />

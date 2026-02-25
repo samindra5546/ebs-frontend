@@ -240,7 +240,7 @@ const GenerateNewInvoice = () => {
                       <button
                         disabled={!!invoiceId}
                         type="submit"
-                        className="btn btn-primary me-2">
+                        className="btn btn-success me-2">
                         Apply
                       </button>
                     </div>

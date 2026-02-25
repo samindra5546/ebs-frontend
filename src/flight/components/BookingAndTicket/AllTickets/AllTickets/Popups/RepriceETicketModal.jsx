@@ -546,7 +546,7 @@ const RepriceETicketModal = ({
                           isRepriceUpdateMutationLoading
                         }
                         type="submit"
-                        className="btn btn-primary btn-sm">
+                        className="btn btn-success btn-sm">
                         {!isUpdate ? 'Save' : 'Update Calculated Price'}
                       </button>
                     </div>

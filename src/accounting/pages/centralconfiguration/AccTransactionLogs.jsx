@@ -60,7 +60,7 @@ const AccTransactionLogs = () => {
               <div className="d-flex justify-content-end gap-3">
                 <button
                   type="button"
-                  className="btn btn-primary"
+                  className="btn btn-success"
                   onClick={() => {
                     setActiveAccordionTabs(
                       auditLogs?.data?.map((_, idx) => idx + 1)
@@ -73,7 +73,7 @@ const AccTransactionLogs = () => {
 
                 <button
                   type="button"
-                  className="btn btn-primary"
+                  className="btn btn-success"
                   onClick={() => {
                     setActiveAccordionTabs([]);
                   }}

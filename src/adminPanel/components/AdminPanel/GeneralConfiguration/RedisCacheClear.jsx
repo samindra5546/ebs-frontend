@@ -97,7 +97,7 @@ const RedisCacheClear = () => {
                           <div className="col-lg-4">
                             <button
                               type="submit"
-                              className="btn btn-primary"
+                              className="btn btn-success"
                               disabled={redisLoading}>
                               Clear
                             </button>

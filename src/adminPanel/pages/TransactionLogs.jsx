@@ -75,14 +75,14 @@ const TransactionLogs = () => {
             {!!searchQuery && !!data?.length && (
               <div className="d-flex justify-content-end gap-3">
                 <button
-                  className="btn btn-primary"
+                  className="btn btn-success"
                   onClick={() => {
                     setActiveAccordionTabs(data?.map((_, idx) => idx + 1));
                   }}>
                   Expand All
                 </button>
                 <button
-                  className="btn btn-primary"
+                  className="btn btn-success"
                   onClick={() => {
                     setActiveAccordionTabs([]);
                   }}>

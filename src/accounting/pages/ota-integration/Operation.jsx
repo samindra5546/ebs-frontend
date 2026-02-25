@@ -357,7 +357,7 @@ const Operation = () => {
 
                         <button
                           type="submit"
-                          className="btn btn-primary"
+                          className="btn btn-success"
                           disabled={
                             addOperationInProgress ||
                             updateOperationInProgress ||

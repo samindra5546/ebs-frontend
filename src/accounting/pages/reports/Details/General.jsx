@@ -80,7 +80,7 @@ const General = ({ show, handleClose, id }) => {
               <button
                 type="button"
                 onClick={() => printPDFprint(docDef)}
-                className={`btn btn-primary shadow sharp me-1`}
+                className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading}>
                 <BsPrinter className="fs-3" />
               </button>
@@ -90,7 +90,7 @@ const General = ({ show, handleClose, id }) => {
               <button
                 type="button"
                 onClick={() => printPDF(docDef, 'Transaction Details')}
-                className={`btn btn-primary shadow sharp me-1`}
+                className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading}>
                 <BsFiletypePdf className="fs-3" />
               </button>

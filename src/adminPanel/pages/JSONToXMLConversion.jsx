@@ -125,7 +125,7 @@ function JSONToXMLConversion() {
 
                   <button
                     disabled={!isDirty}
-                    className="btn btn-primary"
+                    className="btn btn-success"
                     type="submit">
                     {isLoading ? 'Converting...' : 'Convert'}
                   </button>
@@ -140,7 +140,7 @@ function JSONToXMLConversion() {
                         disabled={!convertedValue}
                         title="Click to copy"
                         onClick={() => copyToClipboard(convertedValue)}
-                        className="btn btn-primary shadow btn-xs sharp me-1">
+                        className="btn btn-success shadow btn-xs sharp me-1">
                         <i className="fa-solid fa-copy"></i>
                       </button>
                     </div>

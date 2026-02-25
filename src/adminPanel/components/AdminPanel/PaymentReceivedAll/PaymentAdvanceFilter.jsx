@@ -124,7 +124,7 @@ const PaymentAdvanceFilter = ({
           <PermissionWrapper componentCode={AdminComponentCode.View}>
             <button
               type="submit"
-              className="btn btn-primary px-3"
+              className="btn btn-success px-3"
               name="view"
               disabled={isButtonDisabled}>
               <FaEye style={{ fontSize: '16px', marginTop: -3 }} /> View

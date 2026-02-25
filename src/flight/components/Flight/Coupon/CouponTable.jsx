@@ -236,7 +236,7 @@ const CouponTable = ({
               <button
                 title="Edit"
                 onClick={() => setCouponIdFromParent(row?.id)}
-                className="btn btn-primary shadow btn-xs sharp me-1"
+                className="btn btn-success shadow btn-xs sharp me-1"
                 disabled={couponIdFromParent === row?.id}>
                 <i className="fas fa-edit"></i>
               </button>

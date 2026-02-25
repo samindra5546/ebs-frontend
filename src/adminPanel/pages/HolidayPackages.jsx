@@ -371,14 +371,14 @@ const HolidayPackages = () => {
                           {!holidayPackageId ? (
                             <button
                               type="submit"
-                              className="btn btn-primary"
+                              className="btn btn-success"
                               disabled={holidayPackageAddMutateLoading}>
                               {holidayPackageAddMutateLoading
                                 ? `Saving...`
                                 : 'Save'}
                             </button>
                           ) : (
-                            <button type="submit" className="btn btn-primary">
+                            <button type="submit" className="btn btn-success">
                               {holidayPackageUpdateLoading
                                 ? 'Updating...'
                                 : 'Update'}
