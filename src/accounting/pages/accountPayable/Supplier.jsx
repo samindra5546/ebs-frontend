@@ -1045,7 +1045,7 @@ const Supplier = () => {
                                       {field?.type === 'autocomplete' && (
                                         <Button
                                           className="position-absolute top-0 p-2"
-                                          variant="outline-primary"
+                                          variant="outline-success"
                                           style={{ right: 0 }}
                                           onClick={() => {
                                             setShowModal(true);

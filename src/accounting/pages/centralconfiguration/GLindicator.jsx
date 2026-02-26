@@ -477,7 +477,7 @@ const GLindicator = () => {
                             {field?.type === 'autocomplete' && (
                               <Button
                                 className="position-absolute top-0 p-2"
-                                variant="outline-primary"
+                                variant="outline-success"
                                 style={{ right: 15 }}
                                 onClick={() => {
                                   setShowModal(true);

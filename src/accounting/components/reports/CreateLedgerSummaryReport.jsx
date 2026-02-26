@@ -224,7 +224,7 @@ const CreateLedgerSummaryReport = ({
 
                             <Button
                               className="position-absolute p-2"
-                              variant="outline-primary"
+                              variant="outline-success"
                               style={{
                                 right: 0,
                                 bottom: errors?.accountNumber ? '18px' : 0

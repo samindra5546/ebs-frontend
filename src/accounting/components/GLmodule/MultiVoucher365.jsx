@@ -439,7 +439,7 @@ const MultiVoucher365 = () => {
                       variant={
                         openKeys.length === voucherForms.length
                           ? 'outline-danger'
-                          : 'outline-primary'
+                          : 'outline-success'
                       }
                       onClick={toggleAll}>
                       {openKeys.length === voucherForms.length
@@ -490,7 +490,7 @@ const MultiVoucher365 = () => {
 
               <Button
                 type="submit"
-                variant="primary"
+                variant="success"
                 disabled={journalSubmitLoading || attachmentLoading}>
                 {'Submit'}
               </Button>

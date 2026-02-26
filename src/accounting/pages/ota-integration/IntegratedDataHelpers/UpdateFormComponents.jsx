@@ -697,7 +697,7 @@ export const UpdateCOAParticularForm = ({
 
                 <Button
                   className="position-absolute"
-                  variant="outline-primary"
+                  variant="outline-success"
                   style={{ right: 15, top: 0, padding: 10 }}>
                   <BiSearch
                     size={20}
@@ -748,7 +748,7 @@ export const UpdateCOAParticularForm = ({
 
                 <Button
                   className="position-absolute"
-                  variant="outline-primary"
+                  variant="outline-success"
                   style={{ right: 15, top: 0, padding: 10 }}>
                   <BiSearch
                     size={20}

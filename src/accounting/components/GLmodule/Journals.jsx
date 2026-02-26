@@ -1894,7 +1894,7 @@ const Journals = ({
                                   />
                                   <Button
                                     className="position-absolute top-0 p-2"
-                                    variant="outline-primary"
+                                    variant="outline-success"
                                     style={{ right: 0 }}>
                                     <BiSearch
                                       size={25}
@@ -2428,9 +2428,9 @@ const Journals = ({
 
         <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
           {watch('templateId') && (
-            <button
+            <Button
               type="button"
-              className="btn btn-secondary mt-2"
+              variant="warning"
               onClick={handleUpdateTemplate}
               disabled={
                 templateUpdateInProgress ||
@@ -2438,13 +2438,13 @@ const Journals = ({
                 attachmentLoading
               }>
               Update Template
-            </button>
+            </Button>
           )}
 
           {!watch('templateId') && (
-            <button
+            <Button
               type="button"
-              className="btn btn-secondary mt-2"
+              variant="warning"
               onClick={handleTemplateValidation}
               disabled={
                 templateUpdateInProgress ||
@@ -2455,13 +2455,13 @@ const Journals = ({
                 !isDirty
               }>
               Save Template
-            </button>
+            </Button>
           )}
 
           {
-            <button
+            <Button
               type="reset"
-              className="btn btn-danger mt-2"
+              variant="danger"
               onClick={resetForm}
               disabled={
                 templateUpdateInProgress ||
@@ -2472,13 +2472,12 @@ const Journals = ({
                 !isDirty
               }>
               {hasInvoiceId ? 'Reset' : 'Clear'}
-            </button>
+            </Button>
           }
 
           <Button
             type="submit"
-            variant="primary"
-            className="mt-2"
+            variant="success"
             disabled={
               templateUpdateInProgress ||
               journalSubmitLoading ||

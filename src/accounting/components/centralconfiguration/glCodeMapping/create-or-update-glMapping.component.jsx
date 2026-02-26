@@ -287,7 +287,7 @@ export const CreateorUpdateGlMapping = () =>
                         />
                         <Button
                           className="position-absolute top-0 p-2"
-                          variant="outline-primary"
+                          variant="outline-success"
                           style={{ right: 0 }}>
                           <BiSearch
                             size={25}

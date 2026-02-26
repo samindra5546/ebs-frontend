@@ -240,14 +240,14 @@ const VoucherAccordionItem = ({
                   />
                   <CommonTooltip text="Add" placement="top">
                     <Button
-                      variant="outline-primary"
+                      variant="outline-success"
                       disabled={badges.length >= 5 || !badgeText?.trim()}
                       onClick={(e) => {
                         e?.preventDefault();
                         addBadge(voucherIndex, badgeText, badgeColor);
                         setBadgeText('');
                       }}>
-                      <FaTag size={16} />
+                      <FaTag size={16} color="var(--success)" />
                     </Button>
                   </CommonTooltip>
                   <small className="text-muted">{badges.length}/5 used</small>

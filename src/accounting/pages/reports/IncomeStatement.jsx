@@ -631,7 +631,7 @@ const IncomeStatement = () => {
                           variant={
                             index + 1 <= activeIndex
                               ? 'primary'
-                              : 'outline-primary'
+                              : 'outline-success'
                           }
                           onClick={() => handleClick(index + 1)}
                           className="m-1">

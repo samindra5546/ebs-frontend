@@ -330,7 +330,7 @@ function FilterCommonInput({
 
           <Button
             className="position-absolute top-0 p-2"
-            variant="outline-primary"
+            variant="outline-success"
             style={{ right: 0 }}>
             <BiSearch
               size={25}
@@ -391,7 +391,7 @@ function FilterCommonInput({
           {field?.name === 'accParent' && (
             <Button
               className="position-absolute top-0 "
-              variant="outline-primary"
+              variant="outline-success"
               style={{ padding: 6, left: '77%' }}>
               <BiSearch
                 size={25}

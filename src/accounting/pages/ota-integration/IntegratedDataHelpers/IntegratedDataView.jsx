@@ -448,7 +448,7 @@ const TreeNode = forwardRef(
               className="fs-4"
               onClick={toggleExpanded}
               size="sm"
-              // variant="outline-primary"
+              // variant="outline-success"
               disabled={level === 4}
               style={
                 {

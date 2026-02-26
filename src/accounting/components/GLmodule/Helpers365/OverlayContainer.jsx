@@ -128,7 +128,7 @@ const OverlayContainer = ({
                   {f?.type === 'autocomplete' && (
                     <Button
                       className="position-absolute p-2 custom-btn-bg"
-                      variant="outline-primary"
+                      variant="outline-success"
                       style={{ right: 0, bottom: 0 }}>
                       <BiSearch
                         size={25}

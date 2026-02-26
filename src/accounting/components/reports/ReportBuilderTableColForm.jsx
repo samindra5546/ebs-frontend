@@ -261,7 +261,7 @@ const ReportBuilderTableColForm = ({
 
                         <Button
                           className="position-absolute p-2"
-                          variant="outline-primary"
+                          variant="outline-success"
                           style={{ right: 0, top: '2rem' }}
                           onClick={() => {
                             rest?.setShowModal(true);
