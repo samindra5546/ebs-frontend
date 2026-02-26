@@ -12,7 +12,6 @@ const PageTitle = ({
 }) => {
   const navigate = useNavigate();
   let headerTitle = `${activeMenu} - ${motherMenu}`;
-  const companyName = useUserContext()?.userData?.companyName ?? 'FirstTrip';
 
   if (subMenus?.length) {
     subMenus?.toReversed()?.forEach((menu) => {
@@ -54,8 +53,9 @@ const PageTitle = ({
           <div>
             {(!!isBack || !!isBackCallback) && (
               <IoMdArrowRoundBack
-                className="text-primary cursor-pointer"
-                style={{ fontSize: '26px', cursor: 'pointer' }}
+                className="text-secondary"
+                size={26}
+                style={{ cursor: 'pointer' }}
                 onClick={handleNavigateBack}
               />
             )}

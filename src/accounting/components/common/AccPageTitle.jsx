@@ -52,8 +52,9 @@ const AccPageTitle = ({
           <div>
             {(!!isBack || !!isBackCallback) && (
               <IoMdArrowRoundBack
-                className="text-primary cursor-pointer"
-                style={{ fontSize: '26px', cursor: 'pointer' }}
+                className="text-secondary"
+                size={26}
+                style={{ cursor: 'pointer' }}
                 onClick={handleNavigateBack}
               />
             )}

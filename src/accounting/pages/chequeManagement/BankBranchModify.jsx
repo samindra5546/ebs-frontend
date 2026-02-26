@@ -21,6 +21,7 @@ import {
   allowOnlyPhoneNumber
 } from '../../utils/commonFunc';
 import detectFormChange from '../../utils/detectFormChange';
+import { Button } from 'react-bootstrap';
 
 const BankBranchModify = () => {
   const { MOTHER_MENU, BANK_BRANCH, BANK_MODIFY_CREATE, BANK_MODIFY_UPDATE } =
@@ -256,32 +257,28 @@ const BankBranchModify = () => {
                       </div>
                     ))}
 
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-3">
-                          <button
-                            type="button"
-                            onClick={fnClear}
-                            className="btn btn-danger"
-                            disabled={
-                              !isFormChanged ||
-                              addBranchInProgress ||
-                              updateBranchInProgress
-                            }>
-                            Reset
-                          </button>
-                          <button
-                            type="submit"
-                            className="btn btn-success"
-                            disabled={
-                              !isFormChanged ||
-                              addBranchInProgress ||
-                              updateBranchInProgress
-                            }>
-                            {MODE === 'create' ? 'Save' : 'Update'}
-                          </button>
-                        </div>
-                      </div>
+                    <div className="d-flex align-items-center justify-content-center gap-3">
+                      <Button
+                        type="button"
+                        onClick={fnClear}
+                        variant="danger"
+                        disabled={
+                          !isFormChanged ||
+                          addBranchInProgress ||
+                          updateBranchInProgress
+                        }>
+                        Reset
+                      </Button>
+                      <Button
+                        type="submit"
+                        variant="success"
+                        disabled={
+                          !isFormChanged ||
+                          addBranchInProgress ||
+                          updateBranchInProgress
+                        }>
+                        {MODE === 'create' ? 'Save' : 'Update'}
+                      </Button>
                     </div>
                   </div>
                 </form>

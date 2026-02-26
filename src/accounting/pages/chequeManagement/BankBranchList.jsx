@@ -6,7 +6,7 @@ import {
   MdOutlineRemoveRedEye
 } from 'react-icons/md';
 import { useLocation, useNavigate } from 'react-router-dom';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
@@ -31,6 +31,7 @@ import useGET from '../../hooks/use-get.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { allowOnlyIntegerNumber } from '../../utils/commonFunc';
+import AccPageTitle from '../../components/common/AccPageTitle';
 
 const BankBranchList = () => {
   const {
@@ -221,7 +222,7 @@ const BankBranchList = () => {
 
   return (
     <>
-      <PageTitle motherMenu={MOTHER_MENU} activeMenu={BANK_BRANCH} />
+      <AccPageTitle motherMenu={MOTHER_MENU} activeMenu={BANK_BRANCH} />
 
       <div className="row">
         <div className="col-lg-12">
