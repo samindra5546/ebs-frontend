@@ -1,9 +1,7 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import React from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
 
-// Internal Import
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
@@ -12,11 +10,15 @@ import { FORM_TEXTS } from '../../utils/formText';
 import CommonInputFields, { CustomCheckbox } from '../common/CommonInputFields';
 
 import BudgetHeadValidationSchema from '../centralconfiguration/validation/budget-head-validation-schema';
+import { notifySuccess } from '../../utils/customToast';
 
-
-
-export const CreateOrUpdateBudgetHead = ({ closebtn, edititem, title, refetch , fields}) => {
-  
+export const CreateOrUpdateBudgetHead = ({
+  closebtn,
+  edititem,
+  title,
+  refetch,
+  fields
+}) => {
   const {
     handleSubmit,
     reset,
@@ -58,7 +60,10 @@ export const CreateOrUpdateBudgetHead = ({ closebtn, edititem, title, refetch , 
   const updateEndpoint = API.UpdateBudgetHead;
 
   const { mutate, isLoading } = usePost(addEndpoint, onSuccess);
-  const { mutate: updateMutate, isLoading: Isloading } = usePut(updateEndpoint, onSuccess);
+  const { mutate: updateMutate, isLoading: Isloading } = usePut(
+    updateEndpoint,
+    onSuccess
+  );
 
   const onSubmit = (data) => {
     if (title !== CRUD_ACTION_TYPE.UPDATE) {
@@ -74,10 +79,9 @@ export const CreateOrUpdateBudgetHead = ({ closebtn, edititem, title, refetch , 
       <div className="form-validation">
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="row px-5 pt-3">
-
             {fields.map((item) => (
               <div className="col-6" key={item?.name}>
-                {(
+                {
                   <CommonInputFields
                     label={item?.label}
                     name={item?.name}
@@ -92,7 +96,7 @@ export const CreateOrUpdateBudgetHead = ({ closebtn, edititem, title, refetch , 
                       dataValue: item?.dataValue
                     })}
                   />
-                )}
+                }
               </div>
             ))}
 
@@ -101,25 +105,23 @@ export const CreateOrUpdateBudgetHead = ({ closebtn, edititem, title, refetch , 
                 type="reset"
                 className="btn btn-danger mt-2"
                 onClick={handleReset}
-                disabled={!isDirty}
-              >
+                disabled={!isDirty}>
                 {FORM_TEXTS.CLEAR}
               </button>
 
               <button
                 type="submit"
                 className="btn btn-success mt-2"
-                disabled={!isDirty}
-              >
+                disabled={!isDirty}>
                 {title === CRUD_ACTION_TYPE.UPDATE
                   ? FORM_TEXTS.UPDATE
                   : FORM_TEXTS.SUBMIT}
               </button>
             </div>
-
           </div>
         </form>
       </div>
     </div>
   );
 };
+

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useForm } from 'react-hook-form';
 
-import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '../../../utils/customToast';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import usePut from '../../../hooks/use-put.hook';

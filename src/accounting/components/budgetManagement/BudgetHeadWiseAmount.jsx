@@ -1,29 +1,21 @@
 import React, { Fragment, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  MdDelete,
-  MdModeEditOutline,
-  MdArrowForward,
-  MdVisibility
-} from 'react-icons/md';
 
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { API } from '../../api/endpoints';
 import { CreateOrUpdateBudgetHead } from '../../components/centralconfiguration';
 import CommonCardHeader from '../common/CommonCardHeader';
 import CommonFilterFields from '../common/CommonFilterFields';
 import CommonTable from '../common/CommonTable';
-import CommonTooltip from '../common/CommonTooltip';
 import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import AccPageTitle from '../common/AccPageTitle';
+import { notifySuccess } from '../../utils/customToast';
 
 const {
   BUDGET_HEAD_TXT,
@@ -185,7 +177,7 @@ const BudgetHeadWiseAmount = () => {
   // ===== Render =====
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={BUDGET_HEAD_WISE_AMOUNT_LIST}
         motherMenu={BUDGET_HEAD_TXT}
         pageContent={BUDGET_HEAD_TXT}
@@ -245,3 +237,4 @@ const BudgetHeadWiseAmount = () => {
 };
 
 export default BudgetHeadWiseAmount;
+

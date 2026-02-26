@@ -1,9 +1,7 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import React from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
 
-// Internal Import
-import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
 import { API } from '../../../api/endpoints';
 import usePost from '../../../hooks/use-post.hook';
 import usePut from '../../../hooks/use-put.hook';
@@ -11,6 +9,7 @@ import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
 import { FORM_TEXTS } from '../../../utils/formText';
 import CommonInputFields from '../../common/CommonInputFields';
 import BusinessCenterValidationSchema from '../validation/BusinessCenterValidationSchema';
+import { notifySuccess } from '../../../utils/customToast';
 
 export const CreateorUpdateBusinessCenter = ({
   closebtn,
@@ -89,10 +88,7 @@ export const CreateorUpdateBusinessCenter = ({
             {fields
               .filter((f) => f.name !== 'code') // remove code if update
               .map((item) => (
-                <div
-                  className="col-6 mb-3"
-                  key={item.name}
-                >
+                <div className="col-6 mb-3" key={item.name}>
                   <CommonInputFields
                     label={item?.label}
                     name={item?.name}
@@ -110,21 +106,19 @@ export const CreateorUpdateBusinessCenter = ({
                 type="reset"
                 className="btn btn-danger mt-2"
                 onClick={handleReset}
-                disabled={!isDirty || isLoading || Isloading}
-              >
+                disabled={!isDirty || isLoading || Isloading}>
                 {FORM_TEXTS.CLEAR}
               </button>
 
               <button
                 type="submit"
                 className="btn btn-success mt-2"
-                disabled={!isDirty || isLoading || Isloading}
-              >
-                {(isLoading || Isloading)
+                disabled={!isDirty || isLoading || Isloading}>
+                {isLoading || Isloading
                   ? 'Processing...'
                   : title === CRUD_ACTION_TYPE.UPDATE
-                  ? FORM_TEXTS.UPDATE
-                  : FORM_TEXTS.SUBMIT}
+                    ? FORM_TEXTS.UPDATE
+                    : FORM_TEXTS.SUBMIT}
               </button>
             </div>
           </div>
@@ -155,3 +149,4 @@ const fields = [
     type: 'status'
   }
 ];
+
