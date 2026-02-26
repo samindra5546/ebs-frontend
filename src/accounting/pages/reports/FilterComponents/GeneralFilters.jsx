@@ -288,7 +288,7 @@ const GeneralFilters = ({
       if (field?.name === 'reconGlId') {
         setValue('statementType', data?.statementType);
         setValue('coaName', data?.name);
-        setValue('coaNumber', data?.code)
+        setValue('coaNumber', data?.code);
       }
     }
     //-------------for summary report in customer/supplier/bank-------------
@@ -484,20 +484,19 @@ const GeneralFilters = ({
           </p>
         )}
 
-        <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
-          <button
+        <div className="d-flex align-items-center justify-content-center gap-3">
+          <Button
             type="reset"
-            className="btn btn-danger mt-2"
+            variant="danger"
             onClick={handleFormReset}
             // disabled={!isDirty}
           >
             Clear
-          </button>
+          </Button>
 
           <Button
             type="submit"
-            variant="primary"
-            className="mt-2"
+            variant="success"
             // disabled={!isDirty}
           >
             Preview

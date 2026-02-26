@@ -365,7 +365,7 @@ const CustomerReconGLconfig = () => {
 
                       <Button
                         type="submit"
-                        variant="primary"
+                        variant="success"
                         disabled={addInProgress || !isDirty}>
                         {FORM_TEXTS.SUBMIT}
                       </Button>

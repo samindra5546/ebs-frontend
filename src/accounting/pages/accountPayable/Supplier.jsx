@@ -1061,20 +1061,19 @@ const Supplier = () => {
                         ))}
                       </div>
                       <div className="d-flex align-items-center justify-content-center mt-3 gap-3">
-                        <button
+                        <Button
                           type="reset"
-                          className="btn btn-danger mt-2"
+                          variant="danger"
                           onClick={resetFormHandler}
                           disabled={
                             addInProgress || isSupplierUpdating || !isDirty
                           }>
                           {FORM_TEXTS.CLEAR}
-                        </button>
+                        </Button>
 
                         <Button
                           type="submit"
-                          variant="primary"
-                          className="mt-2"
+                          variant="success"
                           disabled={
                             addInProgress || isSupplierUpdating || !isDirty
                           }>

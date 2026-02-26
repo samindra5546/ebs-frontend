@@ -11,6 +11,7 @@ import CommonInputFields, { CustomCheckbox } from '../common/CommonInputFields';
 
 import BudgetHeadValidationSchema from '../centralconfiguration/validation/budget-head-validation-schema';
 import { notifySuccess } from '../../utils/customToast';
+import { Button } from 'react-bootstrap';
 
 export const CreateOrUpdateBudgetHead = ({
   closebtn,
@@ -100,23 +101,20 @@ export const CreateOrUpdateBudgetHead = ({
               </div>
             ))}
 
-            <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-              <button
+            <div className="d-flex align-items-center justify-content-center gap-3">
+              <Button
                 type="reset"
-                className="btn btn-danger mt-2"
+                variant="danger"
                 onClick={handleReset}
                 disabled={!isDirty}>
                 {FORM_TEXTS.CLEAR}
-              </button>
+              </Button>
 
-              <button
-                type="submit"
-                className="btn btn-success mt-2"
-                disabled={!isDirty}>
+              <Button type="submit" variant="success" disabled={!isDirty}>
                 {title === CRUD_ACTION_TYPE.UPDATE
                   ? FORM_TEXTS.UPDATE
                   : FORM_TEXTS.SUBMIT}
-              </button>
+              </Button>
             </div>
           </div>
         </form>

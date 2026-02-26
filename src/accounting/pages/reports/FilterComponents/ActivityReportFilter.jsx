@@ -414,7 +414,7 @@ const ActivityReportFilter = ({
             Clear
           </Button>
 
-          <Button type="submit" variant="primary">
+          <Button type="submit" variant="success">
             Preview
           </Button>
         </div>

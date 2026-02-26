@@ -557,20 +557,16 @@ const CreateOrUpdateSubsidiaryGL = ({
             )}
           </Row>
 
-          <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-            <button
+          <div className="d-flex align-items-center justify-content-center gap-3">
+            <Button
               type="reset"
               disabled={!isDirty}
-              className="btn btn-danger mt-2"
+              variant="danger"
               onClick={() => reset()}>
               {CLEAR}
-            </button>
+            </Button>
 
-            <Button
-              type="submit"
-              variant="primary"
-              className="mt-2"
-              disabled={!isDirty}>
+            <Button type="submit" variant="success" disabled={!isDirty}>
               {SUBMIT}
             </Button>
           </div>

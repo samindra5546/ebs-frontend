@@ -392,32 +392,28 @@ const BankAccountModify = () => {
                       customQuery="&isReconGL=true&reconGLFor=bank"
                     />
 
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-3">
-                          <button
-                            type="button"
-                            onClick={fnClear}
-                            className="btn btn-danger"
-                            disabled={
-                              // !isFormChanged ||
-                              addAccountInProgress || updateAccountInProgress
-                            }>
-                            Reset
-                          </button>
-                          <button
-                            type="submit"
-                            className="btn btn-success"
-                            disabled={
-                              // !isFormChanged ||
-                              addAccountInProgress || updateAccountInProgress
-                            }>
-                            {MODE === 'create'
-                              ? FORM_TEXTS?.SUBMIT
-                              : FORM_TEXTS?.UPDATE}
-                          </button>
-                        </div>
-                      </div>
+                    <div className="d-flex align-items-center justify-content-center gap-3 mt-3">
+                      <Button
+                        type="button"
+                        onClick={fnClear}
+                        variant="danger"
+                        disabled={
+                          // !isFormChanged ||
+                          addAccountInProgress || updateAccountInProgress
+                        }>
+                        Reset
+                      </Button>
+                      <Button
+                        type="submit"
+                        variant="success"
+                        disabled={
+                          // !isFormChanged ||
+                          addAccountInProgress || updateAccountInProgress
+                        }>
+                        {MODE === 'create'
+                          ? FORM_TEXTS?.SUBMIT
+                          : FORM_TEXTS?.UPDATE}
+                      </Button>
                     </div>
                   </div>
                 </form>

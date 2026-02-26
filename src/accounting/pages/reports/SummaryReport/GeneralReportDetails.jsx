@@ -485,7 +485,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     {
       icon: <FaList color="white" size={14} />,
       handler: handleLedgerPageNavigation,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-success',
       tooltip: 'Ledger',
       isShow: () => {
         return parseInt(postingKeyType) === 1 || parseInt(postingKeyType) === 2;
@@ -496,7 +496,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       handler: handleActivityPageNavigation,
       canRightClick: true,
       rightClickHandler: handleRightClick,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-success',
       tooltip: 'Activity',
       isShow: () => {
         return parseInt(postingKeyType) === 1 || parseInt(postingKeyType) === 2;

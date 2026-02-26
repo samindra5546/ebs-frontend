@@ -282,19 +282,24 @@ function SubsidiaryGL({ isPrivate = false }) {
     }
   ];
 
+  const Create_TXT = isPrivate
+    ? `Private ${SUB_GL_CREATE_TXT}`
+    : SUB_GL_CREATE_TXT;
+  const List_TXT = isPrivate ? `Private ${SUB_GL_LIST_TXT}` : SUB_GL_LIST_TXT;
+
   return (
     <Fragment>
       <PageTitle
-        activeMenu={SUB_GL_TXT}
-        motherMenu={CONFIG_TITLE_TXT}
-        pageContent={SUB_GL_TXT}
+        activeMenu={isPrivate ? 'Private General Ledger' : SUB_GL_TXT}
+        motherMenu={isPrivate ? 'Audit' : CONFIG_TITLE_TXT}
+        pageContent={isPrivate ? 'Private General Ledger' : SUB_GL_TXT}
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={addBtn ? SUB_GL_CREATE_TXT : SUB_GL_LIST_TXT}
+              title={addBtn ? `${Create_TXT}` : `${List_TXT}`}
               addbtn={addBtn}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
