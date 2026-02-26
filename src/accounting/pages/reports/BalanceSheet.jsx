@@ -531,23 +531,23 @@ const BalanceSheet = () => {
 
                       {/* action button  */}
                       <div className="col-xl-12 form-group mb-3">
-                        <div className="d-flex align-items-center flex-wrap gap-2 justify-content-center mt-3">
-                          <button
+                        <div className="d-flex align-items-center flex-wrap gap-3 justify-content-center mt-3">
+                          <Button
                             type="reset"
-                            className="btn btn-danger px-3"
+                            variant="danger"
                             onClick={handleReset}
                             // disabled={!isDirty}
                           >
                             {CLEAR}
-                          </button>
+                          </Button>
 
-                          <button
+                          <Button
                             type="submit"
-                            className="btn btn-success px-3"
+                            variant="success"
                             // disabled={!isDirty}
                           >
                             {GEN_REP}
-                          </button>
+                          </Button>
                         </div>
                       </div>
                     </form>

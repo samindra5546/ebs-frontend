@@ -5,6 +5,7 @@ import {
   AccordionBody,
   AccordionHeader,
   AccordionItem,
+  Button,
   Col,
   Row
 } from 'react-bootstrap';
@@ -336,19 +337,15 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
           <p className="text-danger text-center">{errors?.['']?.message}</p>
         )}
 
-        {/* action button  */}
         <>
-          <div className="d-flex align-items-center justify-content-center gap-4">
-            <button
-              type="reset"
-              className="btn btn-danger"
-              onClick={handleReset}>
+          <div className="d-flex align-items-center justify-content-center gap-3">
+            <Button type="reset" variant="danger" onClick={handleReset}>
               {CLEAR}
-            </button>
+            </Button>
 
-            <button type="submit" className="btn btn-success">
+            <Button type="submit" variant="success">
               {GEN_REP}
-            </button>
+            </Button>
           </div>
         </>
       </form>

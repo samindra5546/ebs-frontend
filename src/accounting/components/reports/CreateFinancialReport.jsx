@@ -315,18 +315,18 @@ const CreateFinancialReport = ({
           </Row>
 
           <div className="d-flex align-items-center justify-content-center gap-3 mt-1">
-            <button
+            <Button
               type="reset"
-              className="btn btn-danger"
+              variant="danger"
               onClick={() => {
                 resetBS();
                 setBSinitialValue();
               }}
               disabled={!isDirtyBS}>
               {CLEAR}
-            </button>
+            </Button>
 
-            <Button type="submit" variant="primary" disabled={!isDirtyBS}>
+            <Button type="submit" variant="success" disabled={!isDirtyBS}>
               {GEN_REP}
             </Button>
           </div>
@@ -441,22 +441,18 @@ const CreateFinancialReport = ({
             </Row>
 
             <div className="d-flex align-items-center justify-content-center gap-3">
-              <button
+              <Button
                 type="reset"
-                className="btn btn-danger mt-2"
+                variant="danger"
                 onClick={() => {
                   resetIS();
                   setISinitialValue();
                 }}
                 disabled={!isDirtyIS}>
                 {CLEAR}
-              </button>
+              </Button>
 
-              <Button
-                type="submit"
-                variant="primary"
-                className="mt-2"
-                disabled={!isDirtyIS}>
+              <Button type="submit" variant="success" disabled={!isDirtyIS}>
                 {GEN_REP}
               </Button>
             </div>

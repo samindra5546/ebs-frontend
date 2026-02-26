@@ -284,7 +284,7 @@ const CreateLedgerSummaryReport = ({
             {CLEAR}
           </Button>
 
-          <Button type="submit" variant="primary" disabled={!isDirty}>
+          <Button type="submit" variant="success" disabled={!isDirty}>
             {GEN_REP}
           </Button>
         </div>

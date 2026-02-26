@@ -883,7 +883,7 @@ const TrialBalanceReportPreview = ({ params }) => {
         });
       },
       isShow: (row) => row?.original?.isParent?.toLowerCase() === 'c',
-      bgColor: 'btn-primary',
+      bgColor: 'btn-success',
       tooltip: 'GL Sum'
     },
     {
@@ -891,7 +891,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       handler: handleSummaryNavigation,
       canRightClick: true,
       rightClickHandler: handleRightClick,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-success',
       tooltip: 'Summary',
       isShow: (row) => {
         const allowedTypes = [1, 2, 3];
@@ -909,8 +909,8 @@ const TrialBalanceReportPreview = ({ params }) => {
   return (
     <div>
       {Object.values(queryParams).length > 0 ? (
-        <div className="bg-white rounded ">
-          <div className="d-flex justify-content-end gap-2 mb-2 me-3">
+        <div className="rounded">
+          <div className="d-flex justify-content-end gap-2 mb-3">
             <CommonTooltip text={'Print'}>
               <button
                 onClick={() =>
