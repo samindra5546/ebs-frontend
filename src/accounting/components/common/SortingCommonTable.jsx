@@ -11,6 +11,7 @@ import CommonTooltip from './CommonTooltip';
 import { scrollToTopOnAction } from '../../../utilities/helperUtils';
 import ReactPagination from '../../../flight/components/SharedLayouts/ReactPagination';
 import TableLoaderSkeleton from '../../../flight/components/SharedLayouts/TableLoaderSkeleton';
+import TableNoDataFound from './TableNoDataFound';
 
 const SortingCommonTable = ({
   columns,
@@ -223,13 +224,7 @@ const SortingCommonTable = ({
                     {children}
                   </>
                 ) : (
-                  <tr className="text-center">
-                    <td
-                      colSpan={columnCount}
-                      className="text-center text-danger">
-                      Sorry! No Data Found.
-                    </td>
-                  </tr>
+                  <TableNoDataFound colSpan={columnCount} />
                 )}
               </>
             </tbody>

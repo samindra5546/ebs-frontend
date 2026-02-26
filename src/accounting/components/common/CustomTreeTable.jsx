@@ -8,8 +8,10 @@ import {
 import React, { memo, useEffect, useMemo, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
+import Select from 'react-select';
 import TableLoaderSkeleton from '../../../shared/components/table/TableLoaderSkeleton';
 import { AiOutlineClose } from 'react-icons/ai';
+import TableNoDataFound from './TableNoDataFound';
 
 // column filter component
 function Filter({ column, setExpandedAllRow }) {
@@ -27,31 +29,52 @@ function Filter({ column, setExpandedAllRow }) {
     setExpandedAllRow(true);
   };
 
-  // status dropdown style
-  const dropdownStyle = { height: '35px', color: 'var(--table-body-text)', borderRadius: '7px' };
-
   const isStatusColumnId = column.id === 'accStatus';
   const isReconGLColumnId = column.id === 'isReconGL';
 
   if (isStatusColumnId || isReconGLColumnId) {
+    const options = [
+      { value: '', label: '-- Select --' },
+      { value: 'true', label: isReconGLColumnId ? 'Yes' : 'Active' },
+      { value: 'false', label: isReconGLColumnId ? 'No' : 'In Active' }
+    ];
+
+    const selectedOption =
+      options.find((opt) => opt.value === (columnFilterValue || '')) ||
+      options[0];
+
     return (
-      <select
-        style={dropdownStyle}
-        value={columnFilterValue || ''}
-        onChange={(e) => {
+      <Select
+        classNamePrefix="select"
+        isSearchable={false}
+        menuPlacement="auto"
+        options={options}
+        value={selectedOption}
+        onChange={(option) => {
           setExpandedAllRow(true);
-          column.setFilterValue(e.target.value || '');
-        }}>
-        <option value={''} className="text-center">
-          -- Select --
-        </option>
-        <option value={true} className="text-center">
-          {isReconGLColumnId ? 'Yes' : '  Active'}
-        </option>
-        <option value={false} className="text-center">
-          {isReconGLColumnId ? 'No' : '  In Active'}
-        </option>
-      </select>
+          column.setFilterValue(option?.value || '');
+        }}
+        styles={{
+          control: (base, state) => ({
+            ...base,
+            minHeight: '35px',
+            color: 'var(--table-body-text)',
+            boxShadow: state.isFocused ? 'none' : base.boxShadow,
+            borderColor: state.isFocused
+              ? 'var(--focus-highlight)'
+              : base.borderColor
+          }),
+          singleValue: (base) => ({
+            ...base,
+            color: 'var(--table-body-text)'
+          }),
+          option: (base) => ({
+            ...base,
+            color: 'var(--table-body-text)'
+          }),
+          menu: (base) => ({ ...base, zIndex: 9999 })
+        }}
+      />
     );
   }
 
@@ -407,7 +430,11 @@ function CustomTreeTable({
                           className={`${
                             isReconGL ? 'fst-italic' : ''
                           } ${isParent ? 'fw-bold' : ''}`}
-                          style={isReconGL ? { backgroundColor: 'var(--table-row-muted-bg)' } : undefined}>
+                          style={
+                            isReconGL
+                              ? { backgroundColor: 'var(--table-row-muted-bg)' }
+                              : undefined
+                          }>
                           <span
                             className="d-inline-block"
                             style={fnSelectedRowStyle({
@@ -425,13 +452,7 @@ function CustomTreeTable({
                 );
               })
             ) : (
-              <tr className="text-center">
-                <td
-                  colSpan={columns?.length ?? '6'}
-                  className="text-center text-danger">
-                  Sorry! No Data Found.
-                </td>
-              </tr>
+              <TableNoDataFound colSpan={columns.length ?? 6} />
             )}
           </tbody>
         )}

@@ -3,6 +3,7 @@ import { Overlay, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { AiOutlineClose } from 'react-icons/ai';
 import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
 import ReactPaginate from 'react-paginate';
+import Select from 'react-select';
 import { useTooltipContainer } from './DataTable';
 import { createPortal } from 'react-dom';
 
@@ -157,18 +158,45 @@ export function Filter({ column }) {
   const meta = column.columnDef.meta || {};
 
   if (meta.filterType === 'select') {
+    const options = meta.filterOptions?.map((opt) => ({
+      value: String(opt.value),
+      label: opt.label
+    }));
+
+    const selectedOption =
+      options?.find((opt) => opt.value === String(columnFilterValue ?? '')) ||
+      options?.[0];
+
     return (
-      <select
-        className="form-select"
-        style={{ height: '35px', borderRadius: '7px' }}
-        value={columnFilterValue ?? ''}
-        onChange={(e) => column.setFilterValue(e.target.value || '')}>
-        {meta.filterOptions?.map((opt) => (
-          <option key={String(opt.value)} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
+      <Select
+        classNamePrefix="select"
+        isSearchable={false}
+        menuPlacement="auto"
+        menuPortalTarget={document.body}
+        options={options}
+        value={selectedOption}
+        onChange={(option) => column.setFilterValue(option?.value || '')}
+        styles={{
+          control: (base, state) => ({
+            ...base,
+            color: 'var(--table-body-text)',
+            boxShadow: state.isFocused ? 'none' : base.boxShadow,
+            borderColor: state.isFocused
+              ? 'var(--focus-highlight)'
+              : base.borderColor
+          }),
+          singleValue: (base) => ({
+            ...base,
+            color: 'var(--table-body-text)'
+          }),
+          option: (base) => ({
+            ...base,
+            color: 'var(--table-body-text)'
+          }),
+          menuPortal: (base) => ({ ...base, zIndex: 9999 }),
+          menu: (base) => ({ ...base, zIndex: 9999 })
+        }}
+      />
     );
   }
 

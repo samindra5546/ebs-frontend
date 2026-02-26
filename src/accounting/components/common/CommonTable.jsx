@@ -125,8 +125,11 @@ const CommonTable = ({
       )}
 
       <Table
+        // borderless
         responsive
-        className="primary-table-bordered table-bordered table-hover">
+        hover
+        // className="primary-table-bordered table-bordered table-hover"
+      >
         {showTopRow && <tbody>{showTopRow}</tbody>}
         <thead className="thead-primary">
           <tr>
@@ -194,7 +197,10 @@ const CommonTable = ({
                         className="sticky-col-right"
                         style={{
                           ...(isActionSticky
-                            ? { ...stickyCSS, backgroundColor: 'var(--card-bg)' }
+                            ? {
+                                ...stickyCSS,
+                                backgroundColor: 'var(--card-bg)'
+                              }
                             : {})
                         }}>
                         <div className="d-flex gap-1 justify-content-center">
@@ -268,7 +274,7 @@ const CommonTable = ({
               }}
             />
           </div>
-          
+
           <ReactPagination
             currentPage={page}
             setCurrentPage={setPage}

@@ -42,6 +42,7 @@ import TableLoaderSkeleton, {
 } from './TableHelpers';
 import Select from 'react-select';
 import './DataTable.css';
+import TableNoDataFound from '../TableNoDataFound';
 
 //------------------ @to-do ------------------
 /**
@@ -970,13 +971,7 @@ const DataTable = ({
                     );
                   })
                 ) : (
-                  <tr className="text-center">
-                    <td
-                      colSpan={columns.length}
-                      className="text-center text-danger">
-                      Sorry! No Data Found.
-                    </td>
-                  </tr>
+                  <TableNoDataFound colSpan={columns.length} />
                 )}
               </tbody>
             )}
