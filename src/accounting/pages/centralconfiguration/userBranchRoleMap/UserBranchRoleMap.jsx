@@ -74,7 +74,9 @@ const UserBranchRoleMap = ({
   const {
     data: { data: allBranches = [] } = {},
     loading: loadingUserBranches
-  } = useGET(`${API.BranchByCompany}?includeHeadOffice=true`);
+  } = useGET(
+    `${API.DropdownForBranch}?includeInactive=true&includeConsolidate=true&includeHeadOffice=true`
+  );
 
   const { isLoading: roleLoading, data: { data: response = {} } = {} } =
     useQuery(['accounting_DropdownForRoles'], () =>

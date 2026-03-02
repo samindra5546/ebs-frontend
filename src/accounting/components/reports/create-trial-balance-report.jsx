@@ -18,7 +18,9 @@ const { GEN_REP, CLEAR } = FORM_TEXTS;
 const CreateTrialBalanceReport = ({ fields, setFields, filtering = {} }) => {
   const { userData } = useUserContext();
 
-  const { data: branchData } = useGET(API.BranchByCompany);
+  const { data: branchData } = useGET(
+    `${API.DropdownForBranch}?includeInactive=true&includeVirtual=true`
+  );
 
   const initialDate = '';
   // const initialDate = new Date(new Date().setHours(0, 0, 0, 0));

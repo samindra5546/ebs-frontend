@@ -81,7 +81,7 @@ export const API = {
   GetAllBranchWisePolicy: `${ApiPrefix}/PolicyRule/GetAll?`,
   getPolicyId: `${ApiPrefix}/PolicyRule/Get`,
   getDeletePolicy: `${ApiPrefix}/PolicyRule/Delete`,
-  BranchByCompany: `${ApiPrefix}/Branch/DropdownForBranch`,
+  DropdownForBranch: `${ApiPrefix}/Branch/DropdownForBranch`,
   UpdatePolicy: `${ApiPrefix}/PolicyRule/Update`,
   policyDropdown: `${ApiPrefix}/PolicyRule/DropdownForPolicyRule`,
 

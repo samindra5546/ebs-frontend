@@ -29,7 +29,7 @@ const searchFields = [
     label: 'Branch Name',
     name: 'BranchId',
     type: 'searchableDropdown',
-    asyncOptionsUrl: API.BranchByCompany,
+    asyncOptionsUrl: API.DropdownForBranch,
     placeholder: 'Enter Branch Name'
   }
 ];

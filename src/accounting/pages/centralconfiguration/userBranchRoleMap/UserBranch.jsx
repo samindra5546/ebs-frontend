@@ -118,7 +118,7 @@ const UserBranch = () => {
 
   // Get all branch dropdown list
   const { data: branchDropdown } = useGET(
-    `${API.BranchByCompany}?includeHeadOffice=true&IsActive=true`
+    `${API.DropdownForBranch}?includeInactive=true&includeConsolidate=true&includeHeadOffice=true`
   );
   const branches = branchDropdown?.data;
 

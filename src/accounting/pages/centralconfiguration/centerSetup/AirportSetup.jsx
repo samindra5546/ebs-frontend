@@ -72,7 +72,7 @@ const AirportSetup = () => {
 
   const {
     Country_DD,
-    BranchByCompany,
+    DropdownForBranch,
     GetAllAirport,
     CreateAirport,
     UpdateAirport,
@@ -82,7 +82,7 @@ const AirportSetup = () => {
 
   //dropdown options
   const { data: CountryDropdown } = useGET(Country_DD);
-  const { data: BranchTypeDropdown } = useGET(BranchByCompany);
+  const { data: BranchTypeDropdown } = useGET(DropdownForBranch);
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
   const {

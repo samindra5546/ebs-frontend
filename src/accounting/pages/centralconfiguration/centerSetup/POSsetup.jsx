@@ -71,7 +71,7 @@ const POSsetup = () => {
 
   const {
     GetDropdownForPosTypes,
-    BranchByCompany,
+    DropdownForBranch,
     GetAllPOS,
     CreatePOS,
     UpdatePOS,
@@ -81,7 +81,7 @@ const POSsetup = () => {
 
   //dropdown options
   const { data: PosDropdown } = useGET(GetDropdownForPosTypes);
-  const { data: BranchTypeDropdown } = useGET(BranchByCompany);
+  const { data: BranchTypeDropdown } = useGET(DropdownForBranch);
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
   const {

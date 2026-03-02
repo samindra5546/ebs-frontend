@@ -162,7 +162,7 @@ const TrialBalanceReport = () => {
     //       label: 'Branch Code',
     //       name: 'branchId',
     //       type: 'dropdown',
-    //       asyncOptionsUrl: API.BranchByCompany,
+    //       asyncOptionsUrl: `${API.DropdownForBranch}?includeInactive=true&includeVirtual=true`,
     //       placeholder: 'All Branch',
     //       dataLabel: 'code',
     //       dataValue: 'id',

@@ -32,10 +32,7 @@ export const CreateOrUpdatePolicy = ({ closeBtn, editItem = {}, refetch }) => {
     }
   });
 
-  const { data: { data: Branches = [] } = {} } = useGET(
-    API.BranchByCompany
-    // + '?includeInactive=true&includeVirtual=true&includeConsolidate=true&includeHeadOffice=true'
-  );
+  const { data: { data: Branches = [] } = {} } = useGET(API.DropdownForBranch);
   const { data: { data: PolicyRules = [] } = {} } = useGET(API.policyDropdown);
 
   // policy create mutation

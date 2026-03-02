@@ -85,9 +85,7 @@ export const CreateHoliday = ({ closeBtn, refetch }) => {
   };
 
   // For Branch DropDown and Multi Select API
-  const { data: branchData } = useGET(
-    API.BranchByCompany + '?isActive=true&includeHeadOffice=true'
-  );
+  const { data: branchData } = useGET(API.DropdownForBranch);
 
   let optionBranch = branchData?.data?.map((item) => ({
     label: item?.name,
@@ -408,7 +406,7 @@ export const CreateHoliday = ({ closeBtn, refetch }) => {
                                 position: 'sticky',
                                 right: '0',
                                 zIndex: '1',
-                                background: '#fff',
+                                // background: '#fff',
                                 maxWidth: '100px'
                               }}>
                               <Button
