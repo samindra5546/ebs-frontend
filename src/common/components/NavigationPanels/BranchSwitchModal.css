@@ -24,3 +24,30 @@
   border: 1px solid var(--primary);
   font-weight: 600;
 }
+
+/* Dark theme */
+[data-theme-version='dark'] .branch-option {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+[data-theme-version='dark'] .branch-option:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+[data-theme-version='dark'] .branch-option.selected {
+  background: var(--rgba-primary-2);
+  border-color: var(--focus-highlight);
+}
+
+[data-theme-version='dark'] .branch-option .material-icons {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+[data-theme-version='dark'] .branch-option.selected .material-icons {
+  color: var(--focus-highlight);
+}
+
+[data-theme-version='dark'] .branch-option .text-muted {
+  color: rgba(255, 255, 255, 0.5) !important;
+}
