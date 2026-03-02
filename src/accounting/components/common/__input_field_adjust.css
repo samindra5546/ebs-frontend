@@ -24,7 +24,7 @@
 /* react-multi-select-component: focus-highlight on focus */
 .dropdown-container:focus-within {
   border-color: var(--focus-highlight) !important;
-  box-shadow: none !important;
+  box-shadow: 0 0 0 0.15rem var(--focus-highlight-ring) !important;
 }
 
 /* Dark theme for react-multi-select-component */

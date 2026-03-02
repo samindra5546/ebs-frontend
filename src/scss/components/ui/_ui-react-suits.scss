@@ -8,6 +8,11 @@
     border: 1px solid $input-border-color;
     border-radius: 0.6rem;
 
+    &:focus-within {
+      border-color: var(--focus-highlight);
+      box-shadow: 0 0 0 0.15rem var(--focus-highlight-ring);
+    }
+
     .rs-input-group {
       border: unset;
       height: 2.5rem !important;
@@ -54,6 +59,11 @@
       box-shadow: 0 0 0 0.15rem var(--focus-highlight-ring) !important;
       outline: 0;
     }
+
+    .rs-input-group.rs-input-group-focus {
+      outline: none !important;
+      box-shadow: none !important;
+    }
   }
 
   &-disabled {
@@ -84,6 +94,7 @@
   --rs-primary-700: var(--rgba-primary-8) !important;
   --rs-primary-800: var(--rgba-primary-9) !important;
   --rs-primary-900: var(--primary) !important;
+  --rs-input-focus-border: var(--focus-highlight) !important;
 }
 
 .rs-calendar-time-view {
