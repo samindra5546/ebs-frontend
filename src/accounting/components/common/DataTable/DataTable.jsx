@@ -43,6 +43,7 @@ import TableLoaderSkeleton, {
 import Select from 'react-select';
 import './DataTable.css';
 import TableNoDataFound from '../TableNoDataFound';
+import { ThemeContext } from '../../../../context/ThemeContext';
 
 //------------------ @to-do ------------------
 /**
@@ -113,6 +114,9 @@ const DataTable = ({
   highlightValue = null,
   highlightKey = 'id'
 }) => {
+  const { selectedTheme } = useContext(ThemeContext);
+  const isDark = selectedTheme === 'dark';
+
   const dataList = useMemo(() => data, [data]);
 
   const columnsList = useMemo(() => {
@@ -735,8 +739,8 @@ const DataTable = ({
           <BTable
             // ref={tableRef}
             // striped
-            bordered
-            // hover
+            {...(isDark && { bordered: true })}
+            hover
             responsive={!isHeaderSticky && !isFooterSticky}
             size="sm"
             {...{

@@ -5,13 +5,14 @@ import {
   getFilteredRowModel,
   useReactTable
 } from '@tanstack/react-table';
-import React, { memo, useEffect, useMemo, useState } from 'react';
+import React, { memo, useEffect, useMemo, useState, useContext } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
 import Select from 'react-select';
 import TableLoaderSkeleton from '../../../shared/components/table/TableLoaderSkeleton';
 import { AiOutlineClose } from 'react-icons/ai';
 import TableNoDataFound from './TableNoDataFound';
+import { ThemeContext } from '../../../context/ThemeContext';
 
 // column filter component
 function Filter({ column, setExpandedAllRow }) {
@@ -138,12 +139,13 @@ function CustomTreeTable({
   isLoading,
   onFilteredDataChange
 }) {
-  // use states
+  const { selectedTheme } = useContext(ThemeContext);
+  const isDark = selectedTheme === 'dark';
+
   const [globalFilter, setGlobalFilter] = useState('');
   const [columnFilters, setColumnFilters] = useState([]);
   const [expanded, setExpanded] = useState({});
 
-  // columns
   const columnList = useMemo(
     () =>
       columns?.length
@@ -210,10 +212,8 @@ function CustomTreeTable({
     [columns, isTree]
   );
 
-  // data
   const dataList = useMemo(() => data, [data]);
 
-  // react-table config
   const table = useReactTable({
     data: dataList ?? [],
     columns: columnList ?? [],
@@ -375,7 +375,12 @@ function CustomTreeTable({
         </div>
       )} */}
 
-      <Table responsive className="primary-table-bordered table-bordered">
+      <Table
+        {...(isDark && { bordered: true })}
+        responsive
+        hover
+        // className="primary-table-bordered table-bordered"
+      >
         <thead className="thead-primary">
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>

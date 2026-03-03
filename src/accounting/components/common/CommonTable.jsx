@@ -1,4 +1,10 @@
-import React, { Fragment, useEffect, useMemo, useState } from 'react';
+import React, {
+  Fragment,
+  useContext,
+  useEffect,
+  useMemo,
+  useState
+} from 'react';
 import { Table } from 'react-bootstrap';
 import Select from 'react-select';
 
@@ -10,6 +16,7 @@ import TableNoDataFound from './TableNoDataFound';
 import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
 import { format } from 'date-fns';
 import { BsX } from 'react-icons/bs';
+import { ThemeContext } from '../../../context/ThemeContext';
 
 function CActionButton({ action, index, item, hasScrollAnimation = true }) {
   return (
@@ -54,6 +61,9 @@ const CommonTable = ({
   showTopRow = null,
   enableSearch = false
 }) => {
+  const { selectedTheme } = useContext(ThemeContext);
+  const isDark = selectedTheme === 'dark';
+
   const stickyCSS = {
     position: 'sticky',
     right: '0',
@@ -126,6 +136,7 @@ const CommonTable = ({
 
       <Table
         // borderless
+        {...(isDark && { bordered: true })}
         responsive
         hover
         // className="primary-table-bordered table-bordered table-hover"
