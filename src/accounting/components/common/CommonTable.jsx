@@ -136,7 +136,7 @@ const CommonTable = ({
 
       <Table
         // borderless
-        {...(isDark && { bordered: true })}
+        {...(isDark && { borderless: true })}
         responsive
         hover
         // className="primary-table-bordered table-bordered table-hover"

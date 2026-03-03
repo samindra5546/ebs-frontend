@@ -760,7 +760,7 @@ const DataTable = ({
           <BTable
             // ref={tableRef}
             // striped
-            {...(isDark && { bordered: true })}
+            {...(isDark && { borderless: true })}
             hover
             responsive={!isHeaderSticky && !isFooterSticky}
             size="sm"
