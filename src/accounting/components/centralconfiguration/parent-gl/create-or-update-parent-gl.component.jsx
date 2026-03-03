@@ -213,7 +213,7 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
                       type={field?.type}
                       name={field?.name}
                       control={control}
-                      onUseMemo={false}
+                      {...(field?.type === 'autocomplete' && { onUseMemo: false })}
                       {...field}
                       {...(field?.name === 'accountNo'
                         ? {

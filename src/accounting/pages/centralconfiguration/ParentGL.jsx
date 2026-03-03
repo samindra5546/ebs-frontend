@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useMemo, useState } from 'react';
+import { Fragment, useCallback, useState } from 'react';
 
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
@@ -6,13 +6,12 @@ import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 
 import CreateOrUpdateParentGL from '../../components/centralconfiguration/parent-gl/create-or-update-parent-gl.component';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CustomTreeTable from '../../components/common/CustomTreeTable';
-import TreeTableActions from '../../components/common/TreeTableActions';
+import DataTable from '../../components/common/DataTable/DataTable';
 
 //import hooks
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../components/common/AccPageTitle';
 import { scrollToTopOnAction } from '../../../utilities/helperUtils';
 import { API } from '../../api/endpoints';
 import useDelete from '../../hooks/use-delete';
@@ -20,7 +19,6 @@ import useGET from '../../hooks/use-get.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { searchValueInColumn } from '../../utils/commonFunc';
 import { exportToExcel } from '../../utils/exportToExcel';
 
 const { CONFIG_TITLE_TXT, PARENT_TXT, PARENT_LIST_TXT, PARENT_CREATE_TXT } =
@@ -28,7 +26,6 @@ const { CONFIG_TITLE_TXT, PARENT_TXT, PARENT_LIST_TXT, PARENT_CREATE_TXT } =
 
 function ParentGL() {
   const [isLoading, setIsLoading] = useState(false);
-  const [searchLayout, setSearchLayout] = useState(false);
   const [addBtn, setAddBtn] = useState(false);
   const [editData, setEditData] = useState();
   const [filteredData, setFilteredData] = useState([]);
@@ -84,73 +81,73 @@ function ParentGL() {
     setEditData(null);
   };
 
-  const filterByColumn = useCallback((row, _columnId, filterValue) => {
-    return searchValueInColumn(row?.original, _columnId, filterValue);
-  }, []);
+  const columns = [
+    {
+      header: '',
+      accessorKey: 'sl',
+      size: 50,
+      enableSorting: false,
+      enableGlobalFilter: false,
+      enableColumnFilter: false,
+      meta: { hideInToggler: true }
+    },
+    {
+      header: 'GL Name',
+      accessorKey: 'accName',
+      enableColumnFilter: true,
+      filterFn: 'customFilter',
+      size: 280
+    },
+    {
+      header: 'GL Code',
+      accessorKey: 'accountNo',
+      enableColumnFilter: true,
+      filterFn: 'customFilter'
+    },
+    {
+      header: 'GL Type',
+      accessorKey: 'accTypeName',
+      enableColumnFilter: true,
+      filterFn: 'customFilter',
+      meta: { align: 'center' }
+    },
+    {
+      header: 'Currency',
+      accessorKey: 'currencyCode',
+      enableColumnFilter: true,
+      filterFn: 'customFilter',
+      meta: { align: 'center' }
+    },
+    {
+      header: 'Parent GL Code',
+      accessorKey: 'accParent',
+      enableColumnFilter: true,
+      enableSorting: false,
+      filterFn: 'customFilter'
+    },
+    {
+      header: 'Status',
+      accessorKey: 'accStatus',
+      enableSorting: false,
+      cell: ({ getValue }) => {
+        const value = getValue();
+        return value ? <span>🟢 Active</span> : <span>🔴 Inactive</span>;
+      },
+      meta: {
+        align: 'center',
+        filterType: 'select',
+        filterOptions: [
+          { value: '', label: '-- Select --' },
+          { value: true, label: 'Active' },
+          { value: false, label: 'Inactive' }
+        ]
+      },
+      filterFn: 'selectorFilter',
+      enableGlobalFilter: false
+    }
+  ];
 
-  const columns = useMemo(
-    () => [
-      {
-        header: '',
-        accessorKey: 'accNameNav'
-      },
-      {
-        header: 'GL Name',
-        accessorKey: 'accName',
-        enableColumnFilter: true,
-        filterFn: filterByColumn
-      },
-      {
-        header: 'GL Code',
-        accessorKey: 'accountNo',
-        filterFn: filterByColumn
-      },
-      {
-        header: 'GL Type',
-        accessorKey: 'accTypeName',
-        enableColumnFilter: true,
-        filterFn: filterByColumn
-      },
-      {
-        header: 'Currency',
-        accessorKey: 'currencyCode',
-        enableColumnFilter: true,
-        filterFn: filterByColumn
-      },
-      {
-        header: 'Parent GL Code',
-        accessorKey: 'accParent',
-        filterFn: filterByColumn
-      },
-      {
-        accessorKey: 'accStatus',
-        enableColumnFilter: true,
-        filterFn: filterByColumn,
-        header: 'Status',
-        cell: (info) => {
-          let value = info.getValue();
-          if (value) {
-            return '🟢 Active';
-          } else {
-            return '🔴 In Active';
-          }
-        }
-      },
-      {
-        header: 'Action',
-        cell: ({ row }) => (
-          <TreeTableActions
-            showAction={row?.original?.accParent}
-            actionIcons={actionIcons}
-            data={row?.original}
-          />
-        )
-      }
-    ],
-    []
-  );
-
-  const tableData = useMemo(() => data?.data, [data?.data]);
+  const tableData = data?.data ?? [];
 
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -204,14 +201,18 @@ function ParentGL() {
       handler: handleEdit,
       bgColor: 'btn-warning',
       tooltip: 'Edit',
-      componentCode: AccountingComponentCode.Update
+      componentCode: AccountingComponentCode.Update,
+      isShow: ({ original: item = {} }) =>
+        parseInt(item?.accLevel) > 1 ? true : false
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
       tooltip: 'Delete',
-      componentCode: AccountingComponentCode.Delete
+      componentCode: AccountingComponentCode.Delete,
+      isShow: ({ original: item = {} }) =>
+        parseInt(item?.accLevel) > 1 ? true : false
     }
   ];
 
@@ -261,7 +262,7 @@ function ParentGL() {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={PARENT_TXT}
         motherMenu={CONFIG_TITLE_TXT}
         pageContent={PARENT_TXT}
@@ -272,17 +273,14 @@ function ParentGL() {
           <div className="card">
             <CommonCardHeader
               title={addBtn ? PARENT_CREATE_TXT : PARENT_LIST_TXT}
-              handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
-              setSearchLayout={setSearchLayout}
-              searchlayout={searchLayout}
-              setEdititem={setEditData}
+              handleAdd={handleAddBtn}
               addbtn={addBtn}
               disabledAdd={!hasAddPermission}
-              disabledFilter={!hasViewPermission}
               enableExport={hasDownloadPermission}
               handleExport={handleExport}
               excelIsLoading={isLoading}
+              disabledFilter
             />
 
             {addBtn && (hasAddPermission || hasUpdatePermission) && (
@@ -296,12 +294,22 @@ function ParentGL() {
 
             <div className="card-body">
               {hasViewPermission ? (
-                <CustomTreeTable
+                <DataTable
                   columns={columns}
-                  data={tableData}
-                  showColumnFilters={searchLayout}
+                  data={tableData ?? []}
+                  isTree={true}
+                  childKey="chartOfAccountTrees"
                   isLoading={ParentLoading}
                   onFilteredDataChange={handleFilteredDataChange}
+                  canPaginate={false}
+                  showColFilter={true}
+                  showColVisibilitySetting
+                  actionIcons={actionIcons}
+                  isHeaderSticky
+                  rowClassName={(original) => {
+                    if (original?.accLevel === 1) return 'fw-bold';
+                    if (original?.accLevel === 4) return 'fst-italic';
+                  }}
                 />
               ) : (
                 <UnauthorizedError />

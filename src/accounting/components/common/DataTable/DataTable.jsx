@@ -112,7 +112,10 @@ const DataTable = ({
   totalRecords = 1,
 
   highlightValue = null,
-  highlightKey = 'id'
+  highlightKey = 'id',
+
+  onFilteredDataChange = null,
+  rowClassName = null
 }) => {
   const { selectedTheme } = useContext(ThemeContext);
   const isDark = selectedTheme === 'dark';
@@ -245,7 +248,16 @@ const DataTable = ({
 
   const selectorFilterFn = (row, columnId, filterValue) => {
     if (filterValue === '') return true;
-    return String(row.getValue(columnId)) === String(filterValue);
+    if (String(row.getValue(columnId)) === String(filterValue)) return true;
+
+    // Check children recursively for tree data
+    if (row.subRows?.length) {
+      return row.subRows.some((child) =>
+        selectorFilterFn(child, columnId, filterValue)
+      );
+    }
+
+    return false;
   };
 
   const table = useReactTable({
@@ -291,6 +303,15 @@ const DataTable = ({
     // debugHeaders: true,
     // debugColumns: true
   });
+
+  useEffect(() => {
+    if (onFilteredDataChange) {
+      const filteredData = table
+        .getFilteredRowModel()
+        .rows.map((row) => row.original);
+      onFilteredDataChange(filteredData, columnFilters);
+    }
+  }, [table.getFilteredRowModel().rows, onFilteredDataChange]);
 
   // const searchValueExists = (obj, value) => {
   //   for (const key in obj) {
@@ -753,15 +774,12 @@ const DataTable = ({
               }
             }}>
             <thead
+              className="thead-primary"
               style={{
                 ...(isHeaderSticky
                   ? { position: 'sticky', top: -2, zIndex: 5 }
-                  : {}),
-                background: 'var(--primary)',
-                color: '#FFF'
-              }}
-              // className="thead-primary"
-            >
+                  : {})
+              }}>
               {table.getHeaderGroups().map((headerGroup, rowIndex) => {
                 // ************* conditional header group render *************
                 // const topOffset = rowIndex * 31;
@@ -897,6 +915,11 @@ const DataTable = ({
                             position: 'relative',
                             backgroundColor: rowBgColor
                           }}
+                          className={
+                            typeof rowClassName === 'function'
+                              ? rowClassName(row.original)
+                              : ''
+                          }
                           key={row.id}
                           id={`row-${row?.original?.[highlightKey]}`}>
                           {row.getVisibleCells().map((cell) => (

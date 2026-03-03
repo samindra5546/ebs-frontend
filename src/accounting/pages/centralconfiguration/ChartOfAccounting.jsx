@@ -5,14 +5,13 @@ import React, {
   useMemo,
   useState
 } from 'react';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { API } from '../../api/endpoints';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CustomTreeTable from '../../components/common/CustomTreeTable';
+import DataTable from '../../components/common/DataTable/DataTable';
 import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { searchValueInColumn } from '../../utils/commonFunc';
 import { exportToExcel } from '../../utils/exportToExcel';
+import AccPageTitle from '../../components/common/AccPageTitle';
 
 function ChartOfAccounting() {
   const {
@@ -21,7 +20,6 @@ function ChartOfAccounting() {
   } = BREADCRUMB_TEXT;
 
   const [isLoading, setIsLoading] = useState(false);
-  const [searchLayout, setSearchLayout] = useState(false);
   const [filteredData, setFilteredData] = useState([]);
   const [filters, setFilters] = useState(null);
 
@@ -57,104 +55,130 @@ function ChartOfAccounting() {
     );
   };
 
-  const filterByColumn = useCallback((row, _columnId, filterValue) => {
-    return searchValueInColumn(row?.original, _columnId, filterValue);
-  }, []);
-
   // tanstack table columns
-  const columns = useMemo(
-    () => [
-      {
-        header: '',
-        accessorKey: 'accNameNav'
-      },
-      {
-        header: 'GL Name',
-        accessorKey: 'accName',
-        enableColumnFilter: true,
-        filterFn: filterByColumn,
-        cell: (info) => info.getValue() ?? 'N/A'
-      },
-      {
-        accessorKey: 'accountNo',
-        header: () => 'Account',
-        enableColumnFilter: true,
-        filterFn: filterByColumn
-      },
-      {
-        accessorKey: 'accParent',
-        header: () => <span>GL Parent No.</span>,
-        filterFn: filterByColumn
-      },
-      {
-        accessorKey: 'accTypeName',
-        header: 'GL Type',
-        cell: (info) => info.getValue() ?? 'N/A',
-        enableColumnFilter: true,
-        filterFn: filterByColumn
-      },
-      {
-        header: 'Branch',
-        accessorKey: 'branchName',
-        enableColumnFilter: true,
-        filterFn: filterByColumn,
-        cell: (info) => info.getValue() ?? 'N/A'
-      },
-      {
-        accessorKey: 'currencyCode',
-        header: 'Currency',
-        cell: (info) => info.getValue() ?? 'N/A',
-        enableColumnFilter: true,
-        filterFn: filterByColumn
-      },
-      {
-        header: 'Is ReconGL',
-        accessorKey: 'isReconGL',
-        enableColumnFilter: true,
-        cell: ({ row }) => {
-          const value = row?.original?.isReconGL;
-          const isParent = row?.original?.isParent;
+  const columns = [
+    {
+      header: '',
+      accessorKey: 'sl',
+      meta: { hideInToggler: true },
+      size: 50,
+      enableSorting: false,
+      enableGlobalFilter: false,
+      enableColumnFilter: false,
+      rowBg: (original) =>
+        original?.isReconGL ? 'var(--table-row-muted-bg)' : ''
+    },
+    {
+      header: 'GL Name',
+      accessorKey: 'accName',
+      size: 350,
+      enableColumnFilter: true,
+      filterFn: 'customFilter',
+      cell: (info) => info.getValue() ?? 'N/A'
+    },
+    {
+      accessorKey: 'accountNo',
+      header: () => 'Account',
+      enableColumnFilter: true,
+      filterFn: 'customFilter'
+    },
+    {
+      accessorKey: 'accParent',
+      header: () => <span>GL Parent</span>,
+      enableColumnFilter: true,
+      enableSorting: false,
+      filterFn: 'customFilter',
+      size: 120
+    },
+    {
+      accessorKey: 'accTypeName',
+      header: 'GL Type',
+      cell: (info) => info.getValue() ?? 'N/A',
+      enableColumnFilter: true,
+      filterFn: 'customFilter',
+      size: 120
+    },
+    {
+      header: 'Branch',
+      accessorKey: 'branchName',
+      enableColumnFilter: true,
+      enableSorting: false,
+      filterFn: 'customFilter',
+      size: 120,
+      cell: (info) => info.getValue() ?? 'N/A'
+    },
+    {
+      accessorKey: 'currencyCode',
+      header: 'Currency',
+      size: 100,
+      cell: (info) => info.getValue() ?? 'N/A',
+      enableColumnFilter: true,
+      enableSorting: false,
+      filterFn: 'customFilter'
+    },
+    {
+      header: 'Is Recon',
+      accessorKey: 'isReconGL',
+      enableColumnFilter: true,
+      enableGlobalFilter: false,
+      size: 100,
+      cell: ({ row }) => {
+        const value = row?.original?.isReconGL;
+        const isParent = row?.original?.isParent;
 
-          if (isParent?.toUpperCase() === 'C') {
-            if (value) {
-              return 'Yes';
-            } else {
-              return 'No';
-            }
-          } else '';
-        },
-        // cell: (info) => {
-        //   let value = info.getValue();
-        //   if (value) {
-        //     return 'Yes';
-        //   } else {
-        //     return 'No';
-        //   }
-        // },
-        filterFn: filterByColumn
-      },
-      {
-        header: 'Recon GL For',
-        accessorKey: 'reconGlForName',
-        filterFn: filterByColumn
-      },
-      {
-        accessorKey: 'accStatus',
-        header: 'Status',
-        enableColumnFilter: true,
-        filterFn: filterByColumn,
-        cell: (info) => {
-          let value = info.getValue();
+        if (isParent?.toUpperCase() === 'C') {
           if (value) {
-            return '🟢 Active';
+            return 'Yes';
           } else {
-            return '🔴 In Active';
+            return 'No';
           }
-        }
+        } else '';
+      },
+      filterFn: 'selectorFilter',
+      meta: {
+        align: 'center',
+        filterType: 'select',
+        filterOptions: [
+          { value: '', label: '-- Select --' },
+          { value: true, label: 'Yes' },
+          { value: false, label: 'No' }
+        ]
       }
-    ],
-    []
-  );
+    },
+    {
+      header: 'Recon For',
+      accessorKey: 'reconGlForName',
+      enableColumnFilter: true,
+      filterFn: 'customFilter',
+      size: 100
+    },
+    {
+      accessorKey: 'accStatus',
+      header: 'Status',
+      size: 100,
+      enableColumnFilter: true,
+      enableGlobalFilter: false,
+      enableSorting: false,
+      filterFn: 'selectorFilter',
+      cell: (info) => {
+        let value = info.getValue();
+        if (value) {
+          return '🟢 Active';
+        } else {
+          return '🔴 In Active';
+        }
+      },
+      meta: {
+        align: 'center',
+        filterType: 'select',
+        filterOptions: [
+          { value: '', label: '-- Select --' },
+          { value: true, label: 'Active' },
+          { value: false, label: 'In Active' }
+        ]
+      }
+    }
+  ];
 
   const tableData = useMemo(() => data?.data, [data?.data]);
 
@@ -203,7 +227,7 @@ function ChartOfAccounting() {
   }
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={CHART_OF_ACC_TXT}
         motherMenu={CONFIG_TITLE_TXT}
         pageContent={CHART_OF_ACC_TXT}
@@ -216,8 +240,6 @@ function ChartOfAccounting() {
           disabledAdd
           handleExport={handleExport}
           excelIsLoading={isLoading}
-          setSearchLayout={setSearchLayout}
-          searchlayout={searchLayout}
         />
 
         <div className="row">
@@ -225,12 +247,24 @@ function ChartOfAccounting() {
             <div className="card">
               <div className="card-body">
                 <Suspense fallback>
-                  <CustomTreeTable
+                  <DataTable
                     columns={columns}
-                    data={tableData}
-                    showColumnFilters={searchLayout}
+                    data={tableData ?? []}
+                    isTree={true}
+                    childKey="chartOfAccountTrees"
                     isLoading={ChartDataLoading}
                     onFilteredDataChange={handleFilteredDataChange}
+                    canPaginate={false}
+                    showColFilter={true}
+                    showColVisibilitySetting
+                    isHeaderSticky
+                    rowClassName={(original) => {
+                      const c = [];
+                      if (original?.isReconGL) c.push('fst-italic');
+                      if (original?.isParent?.toLowerCase() === 'p')
+                        c.push('fw-bold');
+                      return c.join(' ');
+                    }}
                   />
                 </Suspense>
               </div>
