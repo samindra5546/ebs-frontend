@@ -110,13 +110,13 @@ function FinancialReport() {
         {
           label: 'From',
           name: 'currentFromDate',
-          type: 'date',
+          type: 'datePicker',
           placeholder: 'Select Date'
         },
         {
           label: 'To',
           name: 'currentToDate',
-          type: 'date',
+          type: 'datePicker',
           placeholder: 'Select Date'
         }
       ]
@@ -129,13 +129,13 @@ function FinancialReport() {
         {
           label: 'From',
           name: 'previousFromDate',
-          type: 'date',
+          type: 'datePicker',
           placeholder: 'Select Date'
         },
         {
           label: 'To',
           name: 'previousToDate',
-          type: 'date',
+          type: 'datePicker',
           placeholder: 'Select Date'
         }
       ]
@@ -225,13 +225,13 @@ function FinancialReport() {
         {
           label: 'Current Year',
           name: 'currentToDate',
-          type: 'date',
+          type: 'datePicker',
           placeholder: 'Select Date'
         },
         {
           label: 'Comparative Year',
           name: 'previousToDate',
-          type: 'date',
+          type: 'datePicker',
           placeholder: 'Select Date'
         }
       ]

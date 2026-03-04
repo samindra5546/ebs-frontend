@@ -20,10 +20,13 @@ const CreateFinancialReport = ({
 }) => {
   const { userData } = useUserContext();
   const availableBranches =
-    userData?.userBranches?.map((b) => ({
-      label: b?.branchName,
-      value: b?.branchId
-    })) ?? [];
+    userData?.userBranches
+      ?.filter((b) => b?.branchTypeName === 'OperationalBranch')
+      ?.map((b) => ({
+        label: b?.branchName,
+        value: b?.branchId,
+        branchCurrency: b?.currencyCode
+      })) ?? [];
 
   const activeBranch = getActiveBranch();
   const isActiveBranchConsolidated =
@@ -63,10 +66,11 @@ const CreateFinancialReport = ({
     formState: { errors: errorsIS, isDirty: isDirtyIS }
   } = useForm({
     defaultValues: {
-      branchId: 2,
+      // branchId: 2,
+      // dateFilter: 'vd',
+      
       currentToDate: '',
       currentFromDate: '',
-      // dateFilter: 'vd',
       isIgnoreClosingYear: false,
       isIgnoreZero: true,
       previousToDate: '',
