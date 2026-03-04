@@ -5,7 +5,6 @@ import {
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
@@ -14,6 +13,7 @@ import GeneralFilters from '../FilterComponents/GeneralFilters';
 import SupplierLedgerReportPreview from './SupplierLedgerReportPreview';
 import { isEmptyObject } from '../../../utils/commonFunc';
 import { useLocation, useNavigate } from 'react-router-dom';
+import AccPageTitle from '../../../components/common/AccPageTitle';
 
 const {
   report: { SUP_LEDGER_TXT, SUP_LEDGER_FILTER_TXT, SUP_LEDGER_PREVIEW_TXT },
@@ -32,7 +32,7 @@ const SupplierLedgerReport = () => {
   const stepCounter = locationState.current?.stepCounter ?? 0;
   const goBackRoute = locationState.current?.goBackRoute ?? [];
   const filteringParams = allFilters?.supplierLedgerFilter;
-  console.log(locationState);
+  // console.log(locationState);
 
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
@@ -182,7 +182,7 @@ const SupplierLedgerReport = () => {
 
   return (
     <div>
-      <PageTitle
+      <AccPageTitle
         activeMenu={SUP_LEDGER_TXT}
         motherMenu={TITLE_TEXT}
         pageContent={SUP_LEDGER_TXT}

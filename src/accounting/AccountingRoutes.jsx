@@ -229,6 +229,9 @@ const SupplierWiseBalance = lazy(
 const SupplierWiseSummaryReport = lazy(
   () => import('./pages/reports/SummaryReport/SupplierWiseSummaryReport')
 );
+const PaymentReceiptReport = lazy(
+  () => import('./pages/reports/PaymentReceiptReport/PaymentReceiptReport')
+);
 
 //#endregion
 
@@ -681,6 +684,10 @@ const AccountingRoutes = [
   {
     path: 'customer-wise-summary-report',
     element: <CustomerWiseSummaryReport />
+  },
+  {
+    path: 'payment-receipt-report',
+    element: <PaymentReceiptReport />
   },
   //#endregion
 

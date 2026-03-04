@@ -178,7 +178,11 @@ export const BREADCRUMB_TEXT = {
     BAL_SHEET_TXT: 'Balance Sheet',
     SUPPLIER_BAL_TXT: 'Supplier Activity Report',
     CUSTOMER_BAL_TXT: 'Customer Activity Report',
-    BUDGET_REPORT_TXT: 'Budget Report'
+    BUDGET_REPORT_TXT: 'Budget Report',
+
+    PR_REPORT: 'Payment Receipt Report',
+    PR_REPORT_FILTER_TXT: 'Payment Receipt Report Filters',
+    PR_REPORT_PREVIEW_TXT: 'Payment Receipt Report Preview'
   },
 
   //GL Module
