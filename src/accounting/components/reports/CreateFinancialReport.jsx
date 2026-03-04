@@ -5,6 +5,8 @@ import formatDate from '../../utils/formatDate';
 import { FORM_TEXTS } from '../../utils/formText';
 import CommonInputFields from '../common/CommonInputFields';
 import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
+import { getActiveBranch } from '../../../utilities/localStorage';
+import { useUserContext } from '../../../context/UserProvider';
 
 const { CLEAR, GEN_REP } = FORM_TEXTS;
 
@@ -16,6 +18,17 @@ const CreateFinancialReport = ({
   setFields,
   filtering
 }) => {
+  const { userData } = useUserContext();
+  const availableBranches =
+    userData?.userBranches?.map((b) => ({
+      label: b?.branchName,
+      value: b?.branchId
+    })) ?? [];
+
+  const activeBranch = getActiveBranch();
+  const isActiveBranchConsolidated =
+    activeBranch?.branchTypeName === 'ConsolidateBranch';
+
   const {
     handleSubmit: handleSubmitBS,
     setValue: setValueBS,
@@ -24,14 +37,21 @@ const CreateFinancialReport = ({
     formState: { errors: errorsBS, isDirty: isDirtyBS }
   } = useForm({
     defaultValues: {
-      branchId: 2,
-      accType: '',
-      currentToDate: '',
+      // branchId: 2,
+      // accType: '',
       // dateFilter: 'vd',
+
+      currentToDate: '',
       isIgnoreClosingYear: false,
       isIgnoreZero: true,
       previousToDate: '',
-      reportType: 'BS'
+      reportType: 'BS',
+      currencyCode: isActiveBranchConsolidated
+        ? 'bdt'
+        : activeBranch?.currencyCode,
+      branchIds: isActiveBranchConsolidated
+        ? availableBranches
+        : [{ label: activeBranch?.branchName, value: activeBranch?.branchId }]
     }
   });
 
@@ -79,14 +99,17 @@ const CreateFinancialReport = ({
       };
     } else {
       return {
-        branchId: data?.branchId,
-        accType: data?.accType,
+        // branchId: data?.branchId,
+        // accType: data?.accType,
         // dateFilter: data?.dateFilter,
+
         currentToDate: formatDate(data?.currentToDate) ?? '',
+        previousToDate: formatDate(data?.previousToDate) ?? '',
         reportType: data?.reportType,
         isIgnoreClosingYear: data?.isIgnoreClosingYear,
         isIgnoreZero: data?.isIgnoreZero,
-        previousToDate: formatDate(data?.previousToDate) ?? ''
+        currencyCode: data?.currencyCode,
+        branchIds: data?.branchIds?.map((b) => b?.value)?.join(',')
       };
     }
   };
@@ -160,10 +183,27 @@ const CreateFinancialReport = ({
 
   const setBSinitialValue = () => {
     // setValueBS('dateFilter', 'vd', { shouldDirty: true });
+    // setValueBS('branchId', 2, { shouldDirty: true });
+
     setValueBS('reportType', 'BS', { shouldDirty: true });
     setValueBS('isIgnoreZero', true, { shouldDirty: true });
     setValueBS('isIgnoreClosingYear', false, { shouldDirty: true });
-    setValueBS('branchId', 2, { shouldDirty: true });
+    setValueBS(
+      'currencyCode',
+      isActiveBranchConsolidated ? 'bdt' : activeBranch?.currencyCode,
+      {
+        shouldDirty: true
+      }
+    );
+    setValueBS(
+      'branchIds',
+      isActiveBranchConsolidated
+        ? availableBranches
+        : [{ label: activeBranch?.branchName, value: activeBranch?.branchId }],
+      {
+        shouldDirty: true
+      }
+    );
   };
 
   useEffect(() => {
@@ -212,11 +252,12 @@ const CreateFinancialReport = ({
 
         break;
       case 'BS':
-        setValueBS('branchId', filtering?.branchId || 2, {
-          shouldDirty: true
-        });
-        setValueBS('accType', filtering?.accType || '', { shouldDirty: true });
+        // setValueBS('branchId', filtering?.branchId || 2, {
+        //   shouldDirty: true
+        // });
+        // setValueBS('accType', filtering?.accType || '', { shouldDirty: true });
         // setValueBS('dateFilter', 'vd', { shouldDirty: true });
+
         setValueBS('currentToDate', filtering?.currentToDate || '', {
           shouldDirty: true
         });
@@ -228,6 +269,23 @@ const CreateFinancialReport = ({
         setValueBS('previousToDate', filtering?.previousToDate || '', {
           shouldDirty: true
         });
+        setValueBS('currencyCode', activeBranch?.currencyCode, {
+          shouldDirty: true
+        });
+        setValueBS(
+          'branchIds',
+          isActiveBranchConsolidated
+            ? availableBranches
+            : [
+                {
+                  label: activeBranch?.branchName,
+                  value: activeBranch?.branchId
+                }
+              ],
+          {
+            shouldDirty: true
+          }
+        );
 
         break;
 
@@ -254,8 +312,8 @@ const CreateFinancialReport = ({
       <Tab eventKey="BS" title="Balance Sheet">
         <form onSubmit={handleSubmitBS(_handleSubmit)}>
           <Row>
-            {BSfields.map((item, index) => (
-              <Col key={item?.id} lg={item?.name === 'dateRange' ? 8 : 4}>
+            {BSfields.map((item) => (
+              <Col key={item?.id} sm={12}>
                 <fieldset
                   // key={item?.index}
                   className="border border-2 rounded"
@@ -272,7 +330,7 @@ const CreateFinancialReport = ({
                     {item?.name === 'dateRange' && (
                       <Row>
                         {item?.options?.map((field, index) => (
-                          <Col xl={6} key={index}>
+                          <Col lg={6} key={index}>
                             <CommonInputFields
                               control={controlBS}
                               type={'datePicker'}
@@ -292,21 +350,33 @@ const CreateFinancialReport = ({
                     )}
 
                     {item?.name === 'Others' && (
-                      <>
-                        {item?.options?.map(
-                          (field, index) =>
-                            field?.name === 'isIgnoreZero' && (
-                              <CommonInputFields
-                                key={index}
-                                errors={errorsBS}
-                                type={field?.type}
-                                name={field?.name}
-                                control={controlBS}
-                                {...field}
-                              />
-                            )
-                        )}
-                      </>
+                      <Row>
+                        {item?.options?.map((field, index) => (
+                          <Col key={index} lg={6} xl={4}>
+                            <CommonInputFields
+                              errors={errorsBS}
+                              type={field?.type}
+                              name={field?.name}
+                              control={controlBS}
+                              {...field}
+                              {...(field?.type === 'radioGroup' && {
+                                options: isActiveBranchConsolidated
+                                  ? field?.options?.filter((op) => op?.code > 1)
+                                  : field?.options,
+                                dataLabel: field?.dataLabel,
+                                dataValue: field?.dataValue
+                              })}
+                              {...(field?.type ===
+                                'searchableMultiselectDropdown' && {
+                                // labelKey: field?.dataLabel,
+                                // valueKey: field?.dataValue,
+                                options: field?.options,
+                                disabled: !isActiveBranchConsolidated
+                              })}
+                            />
+                          </Col>
+                        ))}
+                      </Row>
                     )}
                   </>
                 </fieldset>
@@ -314,7 +384,7 @@ const CreateFinancialReport = ({
             ))}
           </Row>
 
-          <div className="d-flex align-items-center justify-content-center gap-3 mt-1">
+          <div className="d-flex align-items-center justify-content-center gap-3">
             <Button
               type="reset"
               variant="danger"
