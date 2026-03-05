@@ -198,7 +198,7 @@ const PaymentReceiptReport = () => {
                   <form onSubmit={handleSubmit(formSubmit)}>
                     <Row>
                       {filterFields.map((item) => (
-                        <Col key={item?.id} sm={12}>
+                        <Col key={item?.id} xl={6}>
                           <fieldset
                             className="border border-2 rounded"
                             style={{
@@ -213,7 +213,7 @@ const PaymentReceiptReport = () => {
                             <>
                               <Row>
                                 {item?.options?.map((field, index) => (
-                                  <Col key={index} lg={6}>
+                                  <Col key={index} xl={6}>
                                     <CommonInputFields
                                       name={field?.name}
                                       label={field?.label}
