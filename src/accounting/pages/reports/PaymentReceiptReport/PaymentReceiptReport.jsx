@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import AccPageTitle from '../../../components/common/AccPageTitle';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import {
@@ -16,6 +16,7 @@ import { getActiveBranch } from '../../../../utilities/localStorage';
 import { useUserContext } from '../../../../context/UserProvider';
 import CommonInputFields from '../../../components/common/CommonInputFields';
 import { FORM_TEXTS } from '../../../utils/formText';
+import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions';
 import formatDate from '../../../utils/formatDate';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -91,66 +92,10 @@ const PaymentReceiptReport = () => {
     );
   };
 
-  const watchedBranches = watch('branchIds');
-
-  const bdtOption = { value: 'bdt', label: 'BDT' };
-  const usdOption = { value: 'usd', label: 'USD' };
-
-  const consolidatedRadioOptions = useMemo(() => {
-    if (!isActiveBranchConsolidated) return null;
-
-    const uniqueCurrencies = [
-      ...new Set(
-        (watchedBranches || [])
-          .map((b) => b.branchCurrency?.toLowerCase())
-          .filter(Boolean)
-      )
-    ];
-
-    if (uniqueCurrencies.length === 1) {
-      const branchCurrency = uniqueCurrencies[0];
-      if (branchCurrency !== 'bdt' && branchCurrency !== 'usd') {
-        return [
-          {
-            value: branchCurrency,
-            label: `${branchCurrency.toUpperCase()}`
-          },
-          bdtOption,
-          usdOption
-        ];
-      }
-    }
-
-    return [bdtOption, usdOption];
-  }, [watchedBranches, isActiveBranchConsolidated]);
-
-  const nonConsolidatedOptions = useMemo(() => {
-    const branchCurrency = activeBranch?.currencyCode?.toLowerCase();
-    if (
-      !branchCurrency ||
-      branchCurrency === 'bdt' ||
-      branchCurrency === 'usd'
-    ) {
-      return [bdtOption, usdOption];
-    }
-
-    return [
-      { value: branchCurrency, label: branchCurrency.toUpperCase() },
-      bdtOption,
-      usdOption
-    ];
-  }, [activeBranch?.currencyCode]);
-
-  useEffect(() => {
-    if (!isActiveBranchConsolidated || !consolidatedRadioOptions) return;
-
-    const validValues = new Set(consolidatedRadioOptions.map((o) => o?.value));
-    const currentCurrency = watch('currencyCode');
-
-    if (currentCurrency && !validValues.has(currentCurrency)) {
-      setValue('currencyCode', consolidatedRadioOptions[0]?.value || 'bdt');
-    }
-  }, [consolidatedRadioOptions]);
+  const { currencyOptions } = useDynamicCurrencyOptions({
+    watch,
+    setValue
+  });
 
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
@@ -172,9 +117,7 @@ const PaymentReceiptReport = () => {
       ...data,
       toDate: formatDate(data?.toDate) ?? '',
       fromDate: formatDate(data?.fromDate) ?? '',
-      branchIds: data?.branchIds
-        ?.map((b) => b?.value)
-        ?.join(',')
+      branchIds: data?.branchIds?.map((b) => b?.value)?.join(',')
     };
     console.log(formData);
 
@@ -283,9 +226,7 @@ const PaymentReceiptReport = () => {
                                         canEdit: true
                                       })}
                                       {...(field?.type === 'radioGroup' && {
-                                        options: isActiveBranchConsolidated
-                                          ? consolidatedRadioOptions
-                                          : nonConsolidatedOptions,
+                                        options: currencyOptions,
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue
                                       })}

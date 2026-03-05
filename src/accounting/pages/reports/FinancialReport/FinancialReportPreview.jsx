@@ -4,14 +4,14 @@ import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { useNavigate, useLocation } from 'react-router-dom';
 
-import { API } from '../../api/endpoints';
-import CommonTooltip from '../../components/common/CommonTooltip';
-import useGET from '../../hooks/use-get.hook';
-import amountFormatter from '../../utils/other-text';
-import formatTransaction from './transactionHelper';
+import { API } from '../../../api/endpoints';
+import CommonTooltip from '../../../components/common/CommonTooltip';
+import useGET from '../../../hooks/use-get.hook';
+import amountFormatter from '../../../utils/other-text';
+import formatTransaction from '../transactionHelper';
 import { FaList } from 'react-icons/fa';
-import formatDate from '../../utils/formatDate';
-import { createDocDef } from '../../utilities/pdfBaseConfiguration';
+import formatDate from '../../../utils/formatDate';
+import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -23,12 +23,12 @@ import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../../utilities/vfs_fonts';
-import { getFormattedFileName } from '../../utils/commonFunc';
-import { gl_summary_report_path } from '../../utilities/pathName';
-import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
-import DataTable from '../../components/common/DataTable/DataTable';
-import { exportStyledXL } from '../../utils/exportXL';
+import { vfs_fonts } from '../../../utilities/vfs_fonts';
+import { getFormattedFileName } from '../../../utils/commonFunc';
+import { gl_summary_report_path } from '../../../utilities/pathName';
+import { formatDateWithMonth } from '../../../utilities/acc_dateFormatter';
+import DataTable from '../../../components/common/DataTable/DataTable';
+import { exportStyledXL } from '../../../utils/exportXL';
 
 const FinancialReportPreview = ({ params = {} }) => {
   const [isLoading, setIsLoading] = useState(false);

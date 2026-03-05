@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import CreateFinancialReport from '../../components/reports/CreateFinancialReport';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import CreateFinancialReport from './CreateFinancialReport';
+import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import {
   Accordion,
   AccordionBody,
@@ -9,11 +9,11 @@ import {
 } from 'react-bootstrap';
 import FinancialReportPreview from './FinancialReportPreview';
 import { useLocation } from 'react-router-dom';
-import useGET from '../../hooks/use-get.hook';
-import { API } from '../../api/endpoints';
-import { useUserContext } from '../../../context/UserProvider';
-import { getActiveBranch } from '../../../utilities/localStorage';
-import AccPageTitle from '../../components/common/AccPageTitle';
+import useGET from '../../../hooks/use-get.hook';
+import { API } from '../../../api/endpoints';
+import { useUserContext } from '../../../../context/UserProvider';
+import { getActiveBranch } from '../../../../utilities/localStorage';
+import AccPageTitle from '../../../components/common/AccPageTitle';
 
 // Breadcrumb text
 const { REPORT_TITLE_TXT, FINANCE_TXT } = BREADCRUMB_TEXT.report;
@@ -48,22 +48,91 @@ function FinancialReport() {
   const { data: airportList } = useGET(`${API.DropdownForAirport}`);
   const { data: posList } = useGET(`${API.DropdownForPOS}`);
 
+  const { userData } = useUserContext();
+  const activeBranch = getActiveBranch();
+  const availableBranches =
+    userData?.userBranches
+      ?.filter((b) => b?.branchTypeName === 'OperationalBranch')
+      ?.map((b) => ({
+        label: b?.branchName,
+        value: b?.branchId,
+        branchCurrency: b?.currencyCode
+      })) ?? [];
+
+  const branchCurrencyFields = [
+    {
+      type: 'searchableMultiselectDropdown',
+      name: 'branchIds',
+      label: 'Branches',
+      options: availableBranches ?? [],
+      isRequired: true
+    },
+    {
+      type: 'radioGroup',
+      name: 'currencyCode',
+      label: 'Currency',
+      dataLabel: 'label',
+      dataValue: 'value',
+      options: [
+        {
+          value: activeBranch?.currencyCode,
+          label: `${activeBranch?.currencyCode}`
+        },
+        { value: 'bdt', label: 'BDT' },
+        { value: 'usd', label: 'USD' }
+      ],
+      isRequired: true
+    }
+  ];
+
   const ISfields = [
+    {
+      id: 8,
+      name: 'dateRange',
+      title: 'Current Year',
+      options: [
+        {
+          label: 'From',
+          name: 'currentFromDate',
+          type: 'datePicker',
+          placeholder: 'Select Date',
+          isRequired: true
+        },
+        {
+          label: 'To',
+          name: 'currentToDate',
+          type: 'datePicker',
+          placeholder: 'Select Date',
+          isRequired: true
+        }
+      ]
+    },
+    {
+      id: 9,
+      name: 'dateRange',
+      title: 'Comparative Year',
+      options: [
+        {
+          label: 'From',
+          name: 'previousFromDate',
+          type: 'datePicker',
+          placeholder: 'Select Date'
+        },
+        {
+          label: 'To',
+          name: 'previousToDate',
+          type: 'datePicker',
+          placeholder: 'Select Date'
+        }
+      ]
+    },
     {
       id: 4,
       name: 'Others',
       title: 'Others',
       options: [
-        {
-          type: 'checkbox',
-          name: 'isIgnoreZero',
-          text: 'Ignore Zero Balance'
-        },
-        {
-          type: 'checkbox',
-          name: 'isIgnoreClosingYear',
-          text: 'Ignore Year Closing'
-        },
+        ...branchCurrencyFields,
+
         // {
         //   label: 'SBU',
         //   name: 'businessCenterId',
@@ -99,44 +168,16 @@ function FinancialReport() {
           name: 'posId',
           type: 'searchableDropdown',
           options: posList?.data
-        }
-      ]
-    },
-    {
-      id: 8,
-      name: 'dateRange',
-      title: 'Current Year',
-      options: [
-        {
-          label: 'From',
-          name: 'currentFromDate',
-          type: 'datePicker',
-          placeholder: 'Select Date'
         },
         {
-          label: 'To',
-          name: 'currentToDate',
-          type: 'datePicker',
-          placeholder: 'Select Date'
-        }
-      ]
-    },
-    {
-      id: 9,
-      name: 'dateRange',
-      title: 'Comparative Year',
-      options: [
-        {
-          label: 'From',
-          name: 'previousFromDate',
-          type: 'datePicker',
-          placeholder: 'Select Date'
+          type: 'checkbox',
+          name: 'isIgnoreZero',
+          text: 'Ignore Zero Balance'
         },
         {
-          label: 'To',
-          name: 'previousToDate',
-          type: 'datePicker',
-          placeholder: 'Select Date'
+          type: 'checkbox',
+          name: 'isIgnoreClosingYear',
+          text: 'Ignore Year Closing'
         }
       ]
     }
@@ -164,52 +205,13 @@ function FinancialReport() {
     setIsAccordion1Open(!isAccordion1Open);
   };
 
-  const { userData } = useUserContext();
-
-  const activeBranch = getActiveBranch();
-  const availableBranches = userData?.userBranches?.map((b) => ({
-    label: b?.branchName,
-    value: b?.branchId
-  }));
-
   const BSfields = [
     {
       id: 1,
       name: 'Others',
       title: 'Others',
       options: [
-        {
-          type: 'searchableMultiselectDropdown',
-          name: 'branchIds',
-          label: 'Branches',
-          options: availableBranches ?? [],
-          isRequired: true
-        },
-        {
-          type: 'radioGroup',
-          name: 'currencyCode',
-          label: 'Currency:',
-          isRequired: true,
-          dataLabel: 'label',
-          dataValue: 'value',
-          options: [
-            {
-              value: activeBranch?.currencyCode,
-              label: `Branch Currency (${activeBranch?.currencyCode})`,
-              code: 1
-            },
-            {
-              value: 'bdt',
-              label: 'BDT',
-              code: 2
-            },
-            {
-              value: 'usd',
-              label: 'USD',
-              code: 3
-            }
-          ]
-        },
+        ...branchCurrencyFields,
         {
           type: 'checkbox',
           name: 'isIgnoreZero',
@@ -226,13 +228,12 @@ function FinancialReport() {
           label: 'Current Year',
           name: 'currentToDate',
           type: 'datePicker',
-          placeholder: 'Select Date'
+          isRequired: true
         },
         {
           label: 'Comparative Year',
           name: 'previousToDate',
-          type: 'datePicker',
-          placeholder: 'Select Date'
+          type: 'datePicker'
         }
       ]
     }
@@ -256,7 +257,6 @@ function FinancialReport() {
                 </AccordionHeader>
                 <AccordionBody>
                   <CreateFinancialReport
-                    // fields={BSfields}
                     BSfields={BSfields}
                     ISfields={ISfields}
                     currentForm={currentForm}

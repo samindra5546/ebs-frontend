@@ -191,7 +191,9 @@ const FinancialReportCaption = lazy(
 const LedgerReportGeneral = lazy(
   () => import('./pages/reports/LedgerReportGeneral/LedgerReportGeneral')
 );
-const FinancialReport = lazy(() => import('./pages/reports/FinancialReport'));
+const FinancialReport = lazy(
+  () => import('./pages/reports/FinancialReport/FinancialReport')
+);
 const CashFlowReport = lazy(() => import('./pages/reports/CashFlowReport'));
 const TransactionReports = lazy(
   () => import('./pages/reports/TransactionReports')
