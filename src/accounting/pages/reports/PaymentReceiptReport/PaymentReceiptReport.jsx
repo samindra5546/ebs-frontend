@@ -64,7 +64,7 @@ const PaymentReceiptReport = () => {
       currencyCode: isActiveBranchConsolidated
         ? 'bdt'
         : activeBranch?.currencyCode?.toLowerCase(),
-      commaSeparatedBranchIds: isActiveBranchConsolidated
+      branchIds: isActiveBranchConsolidated
         ? availableBranches
         : [{ label: activeBranch?.branchName, value: activeBranch?.branchId }]
     }
@@ -81,7 +81,7 @@ const PaymentReceiptReport = () => {
       }
     );
     setValue(
-      'commaSeparatedBranchIds',
+      'branchIds',
       isActiveBranchConsolidated
         ? availableBranches
         : [{ label: activeBranch?.branchName, value: activeBranch?.branchId }],
@@ -91,7 +91,7 @@ const PaymentReceiptReport = () => {
     );
   };
 
-  const watchedBranches = watch('commaSeparatedBranchIds');
+  const watchedBranches = watch('branchIds');
 
   const bdtOption = { value: 'bdt', label: 'BDT' };
   const usdOption = { value: 'usd', label: 'USD' };
@@ -172,7 +172,7 @@ const PaymentReceiptReport = () => {
       ...data,
       toDate: formatDate(data?.toDate) ?? '',
       fromDate: formatDate(data?.fromDate) ?? '',
-      commaSeparatedBranchIds: data?.commaSeparatedBranchIds
+      branchIds: data?.branchIds
         ?.map((b) => b?.value)
         ?.join(',')
     };
@@ -206,7 +206,7 @@ const PaymentReceiptReport = () => {
       options: [
         {
           type: 'searchableMultiselectDropdown',
-          name: 'commaSeparatedBranchIds',
+          name: 'branchIds',
           label: 'Branches',
           options: availableBranches ?? []
         },
@@ -355,7 +355,7 @@ const PaymentReceiptReport = () => {
 
 const ValidationSchema = yup
   .object({
-    commaSeparatedBranchIds: yup
+    branchIds: yup
       .array()
       .min(1, 'At least a Branch is required')
       .required('At least a Branch is required'),
