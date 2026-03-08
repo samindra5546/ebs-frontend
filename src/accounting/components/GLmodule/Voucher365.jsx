@@ -412,7 +412,7 @@ function Voucher365({
         asyncOptionsUrl: `${API.DropdownForAirport}?isActive=true&branchId=${branch?.branchId}`,
         type: 'searchableDropdown',
         handler: searchableDropdownHandler,
-        required: true,
+        required: false,
         displayFieldNameKey: 'airportName',
         displayOrder: 7
       },
@@ -422,7 +422,7 @@ function Voucher365({
         asyncOptionsUrl: `${API.DropdownForPOS}?isActive=true&branchId=${branch?.branchId}`,
         type: 'searchableDropdown',
         handler: searchableDropdownHandler,
-        required: true,
+        required: false,
         displayFieldNameKey: 'posName',
         displayOrder: 8
       }
@@ -591,9 +591,9 @@ function Voucher365({
                         control={control}
                         errors={errors}
                         errorCheckingKeys={[
-                          'chartofAccountId',
-                          'airportId',
-                          'posId'
+                          'chartofAccountId'
+                          // 'airportId',
+                          // 'posId'
                         ]}
                         getValues={getValues}
                         resetField={setValue}
@@ -729,9 +729,9 @@ function Voucher365({
                         control={control}
                         errors={errors}
                         errorCheckingKeys={[
-                          'offset_chartofAccountId',
-                          'offset_airportId',
-                          'offset_posId'
+                          'offset_chartofAccountId'
+                          // 'offset_airportId',
+                          // 'offset_posId'
                         ]}
                         clearReset={true}
                         getValues={getValues}

@@ -1032,7 +1032,7 @@ const Journals = ({
           floatingLabel: true,
           isClearable: true,
           handler: searchableDropdownHandler,
-          required: true
+          required: false
         },
         {
           label: 'POS',
@@ -1043,7 +1043,7 @@ const Journals = ({
           floatingLabel: true,
           isClearable: true,
           handler: searchableDropdownHandler,
-          required: true
+          required: false
         }
       ]
     }
