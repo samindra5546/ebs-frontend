@@ -321,43 +321,49 @@ const CreateFinancialReport = ({
                   </legend>
 
                   <Row>
-                    {item?.options?.map((field, index) => (
-                      <Col
-                        key={index}
-                        lg={6}
-                        xl={4}
-                        {...(field?.type === 'datePicker' && {
-                          xl: 6
-                        })}>
-                        <CommonInputFields
-                          name={field?.name}
-                          label={field?.label}
-                          type={field?.type}
-                          errors={errorsBS}
-                          control={controlBS}
-                          placeholder={field?.placeholder}
-                          required={field?.isRequired}
+                    {item?.options
+                      ?.filter((field) =>
+                        field?.name === 'branchIds'
+                          ? isActiveBranchConsolidated
+                          : true
+                      )
+                      ?.map((field, index) => (
+                        <Col
+                          key={index}
+                          lg={6}
+                          xl={4}
                           {...(field?.type === 'datePicker' && {
-                            canEdit: true
-                          })}
-                          {...(field?.type === 'checkbox' && {
-                            text: field?.text
-                          })}
-                          {...(field?.type === 'radioGroup' && {
-                            options: bsCurrencyOptions,
-                            dataLabel: field?.dataLabel,
-                            dataValue: field?.dataValue
-                          })}
-                          {...(field?.type ===
-                            'searchableMultiselectDropdown' && {
-                            options: field?.options,
-                            disabled: !isActiveBranchConsolidated
-                            // onChangeCustom: (data) =>
-                            //     console.log(data)
-                          })}
-                        />
-                      </Col>
-                    ))}
+                            xl: 6
+                          })}>
+                          <CommonInputFields
+                            name={field?.name}
+                            label={field?.label}
+                            type={field?.type}
+                            errors={errorsBS}
+                            control={controlBS}
+                            placeholder={field?.placeholder}
+                            required={field?.isRequired}
+                            {...(field?.type === 'datePicker' && {
+                              canEdit: true
+                            })}
+                            {...(field?.type === 'checkbox' && {
+                              text: field?.text
+                            })}
+                            {...(field?.type === 'radioGroup' && {
+                              options: bsCurrencyOptions,
+                              dataLabel: field?.dataLabel,
+                              dataValue: field?.dataValue
+                            })}
+                            {...(field?.type ===
+                              'searchableMultiselectDropdown' && {
+                              options: field?.options,
+                              disabled: !isActiveBranchConsolidated
+                              // onChangeCustom: (data) =>
+                              //     console.log(data)
+                            })}
+                          />
+                        </Col>
+                      ))}
                   </Row>
                 </fieldset>
               </Col>
@@ -407,45 +413,51 @@ const CreateFinancialReport = ({
                     </legend>
 
                     <Row>
-                      {item?.options?.map((field, index) => (
-                        <Col
-                          key={index}
-                          xl={field?.type === 'checkbox' ? 3 : 6}
-                          {...(field?.type === 'checkbox' && {
-                            lg: 6
-                          })}>
-                          <CommonInputFields
-                            name={field?.name}
-                            label={field?.label}
-                            type={field?.type}
-                            errors={errorsIS}
-                            control={controlIS}
-                            placeholder={field?.placeholder}
-                            required={field?.isRequired}
-                            {...(field?.type === 'datePicker' && {
-                              canEdit: true
-                            })}
+                      {item?.options
+                        ?.filter((field) =>
+                          field?.name === 'branchIds'
+                            ? isActiveBranchConsolidated
+                            : true
+                        )
+                        ?.map((field, index) => (
+                          <Col
+                            key={index}
+                            xl={field?.type === 'checkbox' ? 3 : 6}
                             {...(field?.type === 'checkbox' && {
-                              text: field?.text
-                            })}
-                            {...(field?.type === 'searchableDropdown' && {
-                              isClearable: true
-                            })}
-                            {...(field?.type === 'radioGroup' && {
-                              options: isCurrencyOptions,
-                              dataLabel: field?.dataLabel,
-                              dataValue: field?.dataValue
-                            })}
-                            {...(field?.type ===
-                              'searchableMultiselectDropdown' && {
-                              options: field?.options,
-                              disabled: !isActiveBranchConsolidated
-                              // onChangeCustom: (data) =>
-                              //     console.log(data)
-                            })}
-                          />
-                        </Col>
-                      ))}
+                              lg: 6
+                            })}>
+                            <CommonInputFields
+                              name={field?.name}
+                              label={field?.label}
+                              type={field?.type}
+                              errors={errorsIS}
+                              control={controlIS}
+                              placeholder={field?.placeholder}
+                              required={field?.isRequired}
+                              {...(field?.type === 'datePicker' && {
+                                canEdit: true
+                              })}
+                              {...(field?.type === 'checkbox' && {
+                                text: field?.text
+                              })}
+                              {...(field?.type === 'searchableDropdown' && {
+                                isClearable: true
+                              })}
+                              {...(field?.type === 'radioGroup' && {
+                                options: isCurrencyOptions,
+                                dataLabel: field?.dataLabel,
+                                dataValue: field?.dataValue
+                              })}
+                              {...(field?.type ===
+                                'searchableMultiselectDropdown' && {
+                                options: field?.options,
+                                disabled: !isActiveBranchConsolidated
+                                // onChangeCustom: (data) =>
+                                //     console.log(data)
+                              })}
+                            />
+                          </Col>
+                        ))}
                     </Row>
                   </fieldset>
                 </Col>

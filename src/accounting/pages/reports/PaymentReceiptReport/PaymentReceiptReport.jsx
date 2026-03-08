@@ -212,34 +212,40 @@ const PaymentReceiptReport = () => {
 
                             <>
                               <Row>
-                                {item?.options?.map((field, index) => (
-                                  <Col key={index} xl={6}>
-                                    <CommonInputFields
-                                      name={field?.name}
-                                      label={field?.label}
-                                      type={field?.type}
-                                      errors={errors}
-                                      control={control}
-                                      placeholder={field?.placeholder}
-                                      required
-                                      {...(field?.type === 'datePicker' && {
-                                        canEdit: true
-                                      })}
-                                      {...(field?.type === 'radioGroup' && {
-                                        options: currencyOptions,
-                                        dataLabel: field?.dataLabel,
-                                        dataValue: field?.dataValue
-                                      })}
-                                      {...(field?.type ===
-                                        'searchableMultiselectDropdown' && {
-                                        options: field?.options,
-                                        disabled: !isActiveBranchConsolidated
-                                        // onChangeCustom: (data) =>
-                                        //     console.log(data)
-                                      })}
-                                    />
-                                  </Col>
-                                ))}
+                                {item?.options
+                                  ?.filter((field) =>
+                                    field?.name === 'branchIds'
+                                      ? isActiveBranchConsolidated
+                                      : true
+                                  )
+                                  ?.map((field, index) => (
+                                    <Col key={index} xl={6}>
+                                      <CommonInputFields
+                                        name={field?.name}
+                                        label={field?.label}
+                                        type={field?.type}
+                                        errors={errors}
+                                        control={control}
+                                        placeholder={field?.placeholder}
+                                        required
+                                        {...(field?.type === 'datePicker' && {
+                                          canEdit: true
+                                        })}
+                                        {...(field?.type === 'radioGroup' && {
+                                          options: currencyOptions,
+                                          dataLabel: field?.dataLabel,
+                                          dataValue: field?.dataValue
+                                        })}
+                                        {...(field?.type ===
+                                          'searchableMultiselectDropdown' && {
+                                          options: field?.options,
+                                          disabled: !isActiveBranchConsolidated
+                                          // onChangeCustom: (data) =>
+                                          //     console.log(data)
+                                        })}
+                                      />
+                                    </Col>
+                                  ))}
                               </Row>
                             </>
                           </fieldset>
