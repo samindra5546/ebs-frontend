@@ -758,6 +758,7 @@ const Journals = ({
       const payload = {
         id: invoiceEditData?.id,
         transDate: formatDate(data?.transDate),
+        isIgnore: data?.isIgnore ?? false,
 
         genParticular: data?.genParticular,
         purchaseOrderNumber: data?.purchaseOrderNumber,
@@ -1598,6 +1599,10 @@ const Journals = ({
     setIncludeChequeInfo(ev?.target?.checked);
   };
 
+  const handleIsIgnore = (ev) => {
+    setValue('isIgnore', ev?.target?.checked, { shouldDirty: true });
+  };
+
   //#endregion
 
   return (
@@ -2350,21 +2355,24 @@ const Journals = ({
 
               {section?.name === 'chequeInfo' && (
                 <>
-                  <div className="d-flex pe-3 align-items-center justify-content-end">
-                    <input
-                      type="checkbox"
-                      className="form-check-input"
-                      id="val-includeChequeInfo"
-                      name="val-includeChequeInfo"
-                      checked={includeChequeInfo}
-                      onChange={handleChequeBox}
-                    />
-                    <label
-                      className="col-form-label ps-3"
-                      htmlFor="val-includeChequeInfo">
-                      Include Cheque Information
-                    </label>
+                  <div className="d-flex justify-content-end mb-3">
+                    <div className="d-flex align-items-center justify-content-end">
+                      <input
+                        type="checkbox"
+                        className="form-check-input"
+                        id="val-includeChequeInfo"
+                        name="val-includeChequeInfo"
+                        checked={includeChequeInfo}
+                        onChange={handleChequeBox}
+                      />
+                      <label
+                        className="col-form-label ps-3"
+                        htmlFor="val-includeChequeInfo">
+                        Include Cheque Information
+                      </label>
+                    </div>
                   </div>
+
                   {includeChequeInfo && (
                     <Row>
                       {section?.fields?.map((field) => (
@@ -2426,6 +2434,20 @@ const Journals = ({
             </fieldset>
           ))}
 
+        <div className="d-flex align-items-center justify-content-end tiles-card multi-voucher-buttons">
+          <input
+            type="checkbox"
+            className="form-check-input"
+            id="val-isIgnore"
+            name="val-isIgnore"
+            checked={watch('isIgnore')}
+            onChange={handleIsIgnore}
+          />
+          <label className="col-form-label px-3 fw-bold" htmlFor="val-isIgnore">
+            Exclude From Tax Accounting
+          </label>
+        </div>
+
         <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
           {watch('templateId') && (
             <Button
@@ -2460,7 +2482,7 @@ const Journals = ({
 
           {
             <Button
-              type="reset"
+              type="button"
               variant="danger"
               onClick={resetForm}
               disabled={

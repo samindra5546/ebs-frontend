@@ -80,6 +80,10 @@ const VoucherAccordionItem = ({
     }
   }, [currentBranchRate]);
 
+  const handleIsIgnore = (ev) => {
+    setValue(`${rowIndexKey}.isIgnore`, ev?.target?.checked);
+  };
+
   return (
     <div className="tiles-card p-1">
       <Accordion
@@ -119,10 +123,10 @@ const VoucherAccordionItem = ({
           <Accordion.Body className="px-2 py-0">
             <div
               id="parent"
-              className="d-flex flex-column gap-2 mb-2"
+              className="d-flex flex-column gap-2 my-2"
               // style={{
-              //   // border: '1px solid red',
-              //   gridTemplateColumns: `repeat(auto-fit, minmax(600px, 1fr))`
+              //   border: '1px solid red',
+              //   // gridTemplateColumns: `repeat(auto-fit, minmax(600px, 1fr))`
               // }}
             >
               <div
@@ -279,6 +283,22 @@ const VoucherAccordionItem = ({
               activeOverlay={activeOverlay}
               setActiveOverlay={setActiveOverlay}
             />
+
+            <div className="d-flex align-items-center justify-content-end my-2">
+              <input
+                type="checkbox"
+                className="form-check-input"
+                id="val-isIgnore"
+                name="val-isIgnore"
+                checked={watch(`${rowIndexKey}.isIgnore`)}
+                onChange={handleIsIgnore}
+              />
+              <label
+                className="col-form-label px-3 fw-bold"
+                htmlFor="val-isIgnore">
+                Exclude From Tax Accounting
+              </label>
+            </div>
           </Accordion.Body>
         </Accordion.Item>
       </Accordion>

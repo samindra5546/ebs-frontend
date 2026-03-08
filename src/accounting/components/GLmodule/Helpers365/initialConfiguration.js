@@ -30,6 +30,7 @@ export const singleTransaction = {
 export const newVoucher = [
   {
     referenceCode: '',
+    isIgnore: false,
     purchaseOrderNumber: '',
     paymentMode: '',
     genParticular: '',
@@ -248,6 +249,7 @@ export const initialValues = {
   toUSD: null,
 
   transDate: formatDate(new Date()),
-  currencyCode: branch?.currencyCode
+  currencyCode: branch?.currencyCode,
+  isIgnore: false
 };
 

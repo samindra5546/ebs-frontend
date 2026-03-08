@@ -153,6 +153,8 @@ const MultiVoucher365 = () => {
         moduleWiseTransactions: data?.moduleWiseTransactions?.map(
           (item = {}, voucherIndex) => ({
             transDate: formatDate(item?.transDate),
+            isIgnore: item?.isIgnore ?? false,
+
             genParticular: item?.genParticular || '',
             purchaseOrderNumber: item?.purchaseOrderNumber || '',
             voucherCategoryId: item?.voucherCategoryId || null,
