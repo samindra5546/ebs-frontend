@@ -24,7 +24,7 @@ import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toast
 import useGET from '../../../hooks/use-get.hook';
 // import usePut from '../../../hooks/use-put.hook';
 import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
-import { allowOnlyIntegerNumber } from '../../../utils/commonFunc';
+import { allowOnlyIntegerNumber, allowOnlyIntegerNumberWithPasting } from '../../../utils/commonFunc';
 import { FORM_TEXTS } from '../../../utils/formText';
 import SubParentGlValidationSchema from '../validation/sub-parent-gl-validation-schema';
 
@@ -464,13 +464,15 @@ const CreateOrUpdateSubsidiaryGL = ({
                           </InputGroup.Text>
                           <Form.Control
                             value={value}
-                            type="number"
-                            onKeyPress={allowOnlyIntegerNumber}
+                            type="text"
+                            inputMode="numeric"
+                            onKeyDown={allowOnlyIntegerNumber}
+                            onPaste={allowOnlyIntegerNumberWithPasting}
                             onChange={(e) => {
-                              if (e.target.value.length > 6) {
-                                e.preventDefault();
-                                return;
-                              }
+                              const input = e.target.value
+                                .replace(/[^0-9]/g, '')
+                                .slice(0, 6);
+                              e.target.value = input;
                               onChange(e);
                               control.setError(field?.name, null);
                             }}

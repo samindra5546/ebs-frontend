@@ -87,9 +87,17 @@ export const allowOnlyIntegerNumberWithPasting = (e) => {
 };
 
 export const allowOnlyIntegerNumber = (e) => {
-  const isValidKey = /^[0-9]$/.test(e.key);
-
-  if (!isValidKey || e.key === 'e') {
+  const allowedKeys = [
+    'Backspace',
+    'ArrowLeft',
+    'ArrowRight',
+    'Tab',
+    'Delete',
+    'Home',
+    'End'
+  ];
+  if (allowedKeys.includes(e.key) || e.ctrlKey || e.metaKey) return;
+  if (!/^[0-9]$/.test(e.key)) {
     e.preventDefault();
   }
 };
