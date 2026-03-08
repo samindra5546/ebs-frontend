@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import formatDate from '../../../utils/formatDate';
 import { FORM_TEXTS } from '../../../utils/formText';
 import CommonInputFields from '../../../components/common/CommonInputFields';
-import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
+// import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
 import { getActiveBranch } from '../../../../utilities/localStorage';
 import { useUserContext } from '../../../../context/UserProvider';
 import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions';
@@ -56,7 +56,7 @@ const CreateFinancialReport = ({
       reportType: 'BS',
       currencyCode: isActiveBranchConsolidated
         ? 'bdt'
-        : activeBranch?.currencyCode,
+        : activeBranch?.currencyCode?.toLowerCase(),
       branchIds: isActiveBranchConsolidated
         ? availableBranches
         : [{ label: activeBranch?.branchName, value: activeBranch?.branchId }]
@@ -76,7 +76,9 @@ const CreateFinancialReport = ({
     setValueBS('isIgnoreClosingYear', false);
     setValueBS(
       'currencyCode',
-      isActiveBranchConsolidated ? 'bdt' : activeBranch?.currencyCode,
+      isActiveBranchConsolidated
+        ? 'bdt'
+        : activeBranch?.currencyCode?.toLowerCase(),
       {
         shouldDirty: true
       }

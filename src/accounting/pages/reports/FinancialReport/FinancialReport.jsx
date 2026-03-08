@@ -73,14 +73,14 @@ function FinancialReport() {
       label: 'Currency',
       dataLabel: 'label',
       dataValue: 'value',
-      options: [
-        {
-          value: activeBranch?.currencyCode,
-          label: `${activeBranch?.currencyCode}`
-        },
-        { value: 'bdt', label: 'BDT' },
-        { value: 'usd', label: 'USD' }
-      ],
+      // options: [
+      //   {
+      //     value: activeBranch?.currencyCode,
+      //     label: `${activeBranch?.currencyCode}`
+      //   },
+      //   { value: 'bdt', label: 'BDT' },
+      //   { value: 'usd', label: 'USD' }
+      // ],
       isRequired: true
     }
   ];
