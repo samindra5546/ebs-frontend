@@ -13,7 +13,7 @@ import {
   dateFormatter,
   formatDateWithMonth
 } from '../../utilities/acc_dateFormatter';
-import renderUnicode from '../../utilities/unicodeRenderer';
+// import renderUnicode from '../../utilities/unicodeRenderer';
 
 const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
   const {
@@ -89,7 +89,7 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
       border: [false, false, false, false]
     },
     {
-      text: `Dr. Amount (${currencyInformationCode} - ${renderUnicode(currencyInformationSymbol)})`,
+      text: `Dr. Amount (${currencyInformationCode})`, //- ${renderUnicode(currencyInformationSymbol)})
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -97,7 +97,7 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
       border: [false, false, false, false]
     },
     {
-      text: `Cr. Amount (${currencyInformationCode} - ${renderUnicode(currencyInformationSymbol)})`,
+      text: `Cr. Amount (${currencyInformationCode})`, //- ${renderUnicode(currencyInformationSymbol)})
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -209,7 +209,7 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
     ],
     [
       {
-        text: `Converted to USD (\u0024 ${amountFormatter(usdConversionRate)}):`,
+        text: `Converted to USD (${amountFormatter(usdConversionRate)}):`, //\u0024
         colSpan: 4,
         alignment: 'right'
       },
@@ -229,7 +229,7 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
     [
       {
         // text: `Converted to BDT (৳ ${amountFormatter(bdtConversionRate)}):`,
-        text: `Converted to BDT (\u09F3 ${amountFormatter(bdtConversionRate)}):`,
+        text: `Converted to BDT (${amountFormatter(bdtConversionRate)}):`, //\u09F3
         colSpan: 4,
         alignment: 'right'
       },
