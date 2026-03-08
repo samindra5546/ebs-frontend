@@ -88,6 +88,7 @@ const DataTable = ({
 
   isLoading = false,
   showColVisibilitySetting = true,
+  showTableTools = true,
   showColFilter = true,
   canPaginate = true,
   canRenderSubComponent = false, //***** experimental *****
@@ -261,6 +262,57 @@ const DataTable = ({
     return false;
   };
 
+  const searchValueExists = (obj, value) => {
+    if (!obj) return false;
+    const lowerValue = value?.trim()?.toLowerCase();
+
+    const searchableColumns = columnsList
+      ?.filter((col) => col?.enableGlobalFilter !== false && col?.accessorKey)
+      ?.map((col) => col?.accessorKey);
+
+    for (const key in obj) {
+      if (isTree && key === childKey && Array.isArray(obj[key])) {
+        for (const item of obj[key]) {
+          if (searchValueExists(item, value)) {
+            return true;
+          }
+        }
+        continue;
+      }
+
+      if (!searchableColumns?.includes(key)) continue;
+
+      const field = obj[key];
+
+      if (
+        typeof field === 'object' &&
+        field !== null &&
+        !Array.isArray(field)
+      ) {
+        if (searchValueExists(field, value)) return true;
+      } else if (Array.isArray(field)) {
+        for (const item of field) {
+          if (searchValueExists(item, value)) return true;
+        }
+      } else if (field) {
+        let strVal = field.toString().toLowerCase();
+
+        if (
+          key.toLowerCase().includes('date') ||
+          (isNaN(field) && moment(field, moment.ISO_8601, true).isValid())
+        ) {
+          strVal = moment.utc(field).format('DD MMM YYYY').toLowerCase();
+        }
+
+        if (strVal.includes(lowerValue)) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  };
+
   const table = useReactTable({
     data: dataList,
     columns: columnsList,
@@ -313,87 +365,6 @@ const DataTable = ({
       onFilteredDataChange(filteredData, columnFilters);
     }
   }, [table.getFilteredRowModel().rows, onFilteredDataChange]);
-
-  // const searchValueExists = (obj, value) => {
-  //   for (const key in obj) {
-  //     if (typeof obj[key] === 'object' && obj[key] !== null) {
-  //       if (searchValueExists(obj[key], value)) {
-  //         return true;
-  //       }
-  //     } else if (Array.isArray(obj[key])) {
-  //       for (const item of obj[key]) {
-  //         if (searchValueExists(item, value)) {
-  //           return true;
-  //         }
-  //       }
-  //     } else if (
-  //       obj[key] &&
-  //       obj[key].toString().toLowerCase().includes(value.toLowerCase())
-  //     ) {
-  //       return true;
-  //     }
-  //   }
-  //   return false;
-  // };
-
-  const searchValueExists = (obj, value) => {
-    if (!obj) return false;
-    const lowerValue = value?.trim()?.toLowerCase();
-
-    const searchableColumns = columnsList
-      ?.filter((col) => col?.enableGlobalFilter !== false && col?.accessorKey)
-      ?.map((col) => col?.accessorKey);
-
-    for (const key in obj) {
-      if (isTree && key === childKey && Array.isArray(obj[key])) {
-        for (const item of obj[key]) {
-          if (searchValueExists(item, value)) {
-            return true;
-          }
-        }
-        continue;
-      }
-
-      if (!searchableColumns?.includes(key)) continue;
-
-      const field = obj[key];
-
-      // Handle nested objects
-      if (
-        typeof field === 'object' &&
-        field !== null &&
-        !Array.isArray(field)
-      ) {
-        if (searchValueExists(field, value)) return true;
-      }
-
-      // Handle arrays
-      else if (Array.isArray(field)) {
-        for (const item of field) {
-          if (searchValueExists(item, value)) return true;
-        }
-      }
-
-      // Handle primitives (string, number, date, etc.)
-      else if (field) {
-        let strVal = field.toString().toLowerCase();
-
-        // 👇 Special-case: treat ISO dates / keys with "date" differently
-        if (
-          key.toLowerCase().includes('date') || // heuristic by key
-          (isNaN(field) && moment(field, moment.ISO_8601, true).isValid()) // heuristic by value
-        ) {
-          strVal = moment.utc(field).format('DD MMM YYYY').toLowerCase();
-        }
-
-        if (strVal.includes(lowerValue)) {
-          return true;
-        }
-      }
-    }
-
-    return false;
-  };
 
   const getColumnLabel = (column) => {
     const header = column?.columnDef?.header ?? column?.header;
@@ -639,7 +610,7 @@ const DataTable = ({
     //   }
     // }
     >
-      {dataList?.length > 0 && (
+      {dataList?.length > 0 && showTableTools && (
         <div
           className="d-flex mb-3 justify-content-between"
           // style={{ width: tableWidth }}
@@ -749,6 +720,7 @@ const DataTable = ({
           overflow: 'auto',
           ...(dataList?.length > 0 ? { height: maxHeight } : {})
         }}> */}
+
       <div
         ref={containerRef}
         style={{

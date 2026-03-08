@@ -249,6 +249,7 @@ const UserBranch = () => {
                   totalPages={data?.data?.totalPages}
                   totalRecords={data?.data?.totalRecords}
                   isHeaderSticky={true}
+                  showTableTools={false}
                   isTree={true}
                   actionIcons={
                     (hasUpdatePermission || hasDeletePermission) && actionIcons

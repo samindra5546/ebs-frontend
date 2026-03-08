@@ -27,6 +27,9 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
   const RECEIPT_ARR = [...opening, ...receipts];
   const PAYMENT_ARR = [...payments, ...closing];
 
+  const selectedCurrencyText = `(${params?.currencyCode?.toUpperCase()})`;
+  const grandTotalText = `Grand Total ${selectedCurrencyText}: `;
+
   const columns = [
     {
       header: '',
@@ -49,23 +52,24 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
       enableColumnFilter: true,
       enableSorting: false,
       filterFn: 'customFilter',
-      size: 150
+      size: 200
     },
     {
-      header: 'Amount',
+      header: `Amount ${selectedCurrencyText}`,
       accessorKey: 'amount',
       cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
       enableColumnFilter: true,
       enableSorting: false,
       filterFn: 'customFilter',
+      size: 100,
       meta: { align: 'right' }
     }
   ];
 
   return (
-    <Row>
-      <Col lg={6} className="p-0 m-0">
-        <p className="text-center fw-bold fs-3">Receipt</p>
+    <Row className="g-3">
+      <Col lg={6}>
+        <p className="text-center fw-bold fs-3 p-0 m-0">Receipt</p>
         <DataTable
           columns={columns}
           data={RECEIPT_ARR ?? []}
@@ -73,7 +77,7 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
           childKey="subTrees"
           isLoading={Boolean(Object.values(params).length) && prDataLoading}
           canPaginate={false}
-          showColFilter={true}
+          showColFilter={false}
           showColVisibilitySetting={false}
           // onFilteredDataChange={handleFilteredDataChange}
           // actionIcons={actionIcons}
@@ -85,15 +89,15 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
           }}
           footerRows={[
             {
-              particulars: 'Grand Total: ',
+              particulars: grandTotalText,
               amount: amountFormatter(totalReceipt)
             }
           ]}
         />
       </Col>
-      
-      <Col lg={6} className="p-0 m-0">
-        <p className="text-center fw-bold fs-3">Payment</p>
+
+      <Col lg={6}>
+        <p className="text-center fw-bold fs-3 p-0 m-0">Payment</p>
         <DataTable
           columns={columns}
           data={PAYMENT_ARR ?? []}
@@ -101,7 +105,7 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
           childKey="subTrees"
           isLoading={Boolean(Object.values(params).length) && prDataLoading}
           canPaginate={false}
-          showColFilter={true}
+          showColFilter={false}
           showColVisibilitySetting={false}
           // onFilteredDataChange={handleFilteredDataChange}
           // actionIcons={actionIcons}
@@ -113,7 +117,7 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
           }}
           footerRows={[
             {
-              particulars: 'Grand Total: ',
+              particulars: grandTotalText,
               amount: amountFormatter(totalPayment)
             }
           ]}
