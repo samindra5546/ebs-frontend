@@ -119,7 +119,7 @@ const PaymentReceiptReport = () => {
       fromDate: formatDate(data?.fromDate) ?? '',
       branchIds: data?.branchIds?.map((b) => b?.value)?.join(',')
     };
-    console.log(formData);
+    // console.log(formData);
 
     setParams(formData);
   };

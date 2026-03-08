@@ -1004,6 +1004,7 @@ const TrialBalanceReportPreview = ({ params }) => {
               actionIcons={actionIcons}
               isHeaderSticky={true}
               isFooterSticky={true}
+              isExpanded
               canPaginate={false}
               {...(comeBackIdentity
                 ? {
@@ -1012,6 +1013,7 @@ const TrialBalanceReportPreview = ({ params }) => {
                   }
                 : null)}
             />
+            
           </div>
         </div>
       ) : (

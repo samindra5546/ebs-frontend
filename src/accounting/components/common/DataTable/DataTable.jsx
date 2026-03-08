@@ -115,7 +115,8 @@ const DataTable = ({
   highlightKey = 'id',
 
   onFilteredDataChange = null,
-  rowClassName = null
+  rowClassName = null,
+  isExpanded = false
 }) => {
   const { selectedTheme } = useContext(ThemeContext);
   const isDark = selectedTheme === 'dark';
@@ -209,7 +210,7 @@ const DataTable = ({
 
   const [columnVisibility, setColumnVisibility] = useState({});
   const [showOptions, setShowOptions] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(isExpanded);
 
   const [columnFilters, setColumnFilters] = useState([]);
   const [globalFilter, setGlobalFilter] = useState('');

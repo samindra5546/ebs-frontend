@@ -65,7 +65,7 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
   return (
     <Row>
       <Col lg={6} className="p-0 m-0">
-        <p className="text-center fw-bold">Receipt</p>
+        <p className="text-center fw-bold fs-3">Receipt</p>
         <DataTable
           columns={columns}
           data={RECEIPT_ARR ?? []}
@@ -78,6 +78,7 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
           // onFilteredDataChange={handleFilteredDataChange}
           // actionIcons={actionIcons}
           isHeaderSticky
+          isExpanded={true}
           rowClassName={(original) => {
             if (original?.isParent?.toLowerCase() === 'p') return 'fw-bold';
             // if (original?.accLevel === 4) return 'fst-italic';
@@ -92,7 +93,7 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
       </Col>
       
       <Col lg={6} className="p-0 m-0">
-        <p className="text-center fw-bold">Payment</p>
+        <p className="text-center fw-bold fs-3">Payment</p>
         <DataTable
           columns={columns}
           data={PAYMENT_ARR ?? []}
@@ -105,6 +106,7 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
           // onFilteredDataChange={handleFilteredDataChange}
           // actionIcons={actionIcons}
           isHeaderSticky
+          isExpanded={true}
           rowClassName={(original) => {
             if (original?.isParent?.toLowerCase() === 'p') return 'fw-bold';
             // if (original?.accLevel === 4) return 'fst-italic';
