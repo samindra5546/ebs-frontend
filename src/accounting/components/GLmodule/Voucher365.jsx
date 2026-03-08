@@ -856,7 +856,7 @@ function Voucher365({
               <label
                 className="fs-5 fw-bold"
                 htmlFor={`${rowIndexKey}.genParticular`}>
-                Narration
+                Narration <span className="text-danger">*</span>
               </label>
               <CommonInputFields
                 errors={errors}

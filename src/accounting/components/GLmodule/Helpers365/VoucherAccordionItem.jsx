@@ -160,6 +160,7 @@ const VoucherAccordionItem = ({
                   min={fnMinValueDate(yearInfo?.data)}
                   max={new Date()}
                   onDateSelect={handleDocumentDate}
+                  required
                 />
 
                 {/*------------- voucher category / type -------------*/}
@@ -174,6 +175,7 @@ const VoucherAccordionItem = ({
                   asyncOptionsUrl={`${API.DOCUMENT_TYPES_DD}`}
                   isClearable
                   nestedData
+                  required
                 />
 
                 {/*------------- Base Currency -------------*/}
@@ -187,6 +189,7 @@ const VoucherAccordionItem = ({
                   placeholder={'Auto-filled'}
                   name={`${rowIndexKey}.currencyCode`}
                   disabled
+                  required
                 />
 
                 {/*------------- 1 Base Currency = USD -------------*/}
@@ -202,6 +205,7 @@ const VoucherAccordionItem = ({
                   onKeyPress={allowOnlyNumber}
                   onChangeCustom={handleDecimalInputs}
                   nestedData
+                  required
                 />
 
                 {/*------------- 1 Base Currency = BDT -------------*/}
@@ -217,6 +221,7 @@ const VoucherAccordionItem = ({
                   onKeyPress={allowOnlyNumber}
                   onChangeCustom={handleDecimalInputs}
                   nestedData
+                  required
                 />
               </div>
 

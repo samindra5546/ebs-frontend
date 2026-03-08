@@ -242,7 +242,7 @@ const BatchWiseTransactionDetails = () => {
                     </Button>
                     <Button
                       type="button"
-                      variant="primary"
+                      variant="success"
                       onClick={() =>
                         handlePostTransaction(item?.documentNumber)
                       }
