@@ -80,7 +80,7 @@
 }
 
 [data-theme-version='dark'] .multi-voucher-buttons {
-  background-color: rgba(33, 23, 32, 0.95) !important;
+  background-color: white !important;
 }
 
 .custom-table-wrapper .table-responsive::-webkit-scrollbar {
