@@ -79,7 +79,7 @@ function SubsidiaryGL({ isPrivate = false }) {
     {
       header: 'Name',
       accessorKey: 'accName',
-      size: 350,
+      size: 250,
       enableColumnFilter: true,
       filterFn: 'customFilter',
       rowBg: (original) =>
@@ -113,6 +113,7 @@ function SubsidiaryGL({ isPrivate = false }) {
       size: 100
     },
     {
+      size: 100,
       header: 'Parent GL',
       accessorKey: 'accParent',
       enableColumnFilter: true,
@@ -315,7 +316,6 @@ function SubsidiaryGL({ isPrivate = false }) {
       <AccPageTitle
         activeMenu={isPrivate ? 'Private General Ledger' : SUB_GL_TXT}
         motherMenu={isPrivate ? 'Audit' : CONFIG_TITLE_TXT}
-        pageContent={isPrivate ? 'Private General Ledger' : SUB_GL_TXT}
       />
 
       <div className="row">
@@ -372,6 +372,9 @@ function SubsidiaryGL({ isPrivate = false }) {
                     showColVisibilitySetting
                     isHeaderSticky
                     isRowVirtualized
+                    isColumnVirtualized
+                    autoFillWidth
+                    allColMinSize={20}
                     rowClassName={(original) => {
                       const c = [];
                       if (original?.isReconGL) c.push('fst-italic');

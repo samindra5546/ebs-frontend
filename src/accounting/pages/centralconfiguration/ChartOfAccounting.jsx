@@ -61,7 +61,7 @@ function ChartOfAccounting() {
       header: '',
       accessorKey: 'sl',
       meta: { hideInToggler: true },
-      size: 50,
+      size: 100,
       enableSorting: false,
       enableGlobalFilter: false,
       enableColumnFilter: false,
@@ -71,7 +71,7 @@ function ChartOfAccounting() {
     {
       header: 'GL Name',
       accessorKey: 'accName',
-      size: 350,
+      size: 300,
       enableColumnFilter: true,
       filterFn: 'customFilter',
       cell: (info) => info.getValue() ?? 'N/A'
@@ -84,19 +84,17 @@ function ChartOfAccounting() {
     },
     {
       accessorKey: 'accParent',
-      header: () => <span>GL Parent</span>,
+      header: () => <span>Parent</span>,
       enableColumnFilter: true,
       enableSorting: false,
-      filterFn: 'customFilter',
-      size: 120
+      filterFn: 'customFilter'
     },
     {
       accessorKey: 'accTypeName',
       header: 'GL Type',
       cell: (info) => info.getValue() ?? 'N/A',
       enableColumnFilter: true,
-      filterFn: 'customFilter',
-      size: 120
+      filterFn: 'customFilter'
     },
     {
       header: 'Branch',
@@ -104,13 +102,11 @@ function ChartOfAccounting() {
       enableColumnFilter: true,
       enableSorting: false,
       filterFn: 'customFilter',
-      size: 120,
       cell: (info) => info.getValue() ?? 'N/A'
     },
     {
       accessorKey: 'currencyCode',
       header: 'Currency',
-      size: 100,
       cell: (info) => info.getValue() ?? 'N/A',
       enableColumnFilter: true,
       enableSorting: false,
@@ -121,7 +117,6 @@ function ChartOfAccounting() {
       accessorKey: 'isReconGL',
       enableColumnFilter: true,
       enableGlobalFilter: false,
-      size: 100,
       cell: ({ row }) => {
         const value = row?.original?.isReconGL;
         const isParent = row?.original?.isParent;
@@ -230,7 +225,6 @@ function ChartOfAccounting() {
       <AccPageTitle
         activeMenu={CHART_OF_ACC_TXT}
         motherMenu={CONFIG_TITLE_TXT}
-        pageContent={CHART_OF_ACC_TXT}
       />
 
       <div className="card">
@@ -258,6 +252,7 @@ function ChartOfAccounting() {
                     showColFilter={true}
                     showColVisibilitySetting
                     isRowVirtualized
+                    autoFillWidth
                     isHeaderSticky
                     rowClassName={(original) => {
                       const c = [];

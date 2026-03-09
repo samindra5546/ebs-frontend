@@ -21,7 +21,7 @@
         border-radius: 0.6rem;
         z-index: inherit;
         height: 2.5rem !important;
-        color: inherit;
+        color: $input-color;
         font-size: 1rem !important;
       }
 
@@ -50,7 +50,7 @@
       }
 
       &-value {
-        color: inherit;
+        color: $input-color;
       }
     }
 

@@ -11,7 +11,7 @@ table,
 tr,
 .tr {
   width: fit-content;
-  height: 30px;
+  min-height: 30px;
 }
 
 th,
@@ -33,7 +33,7 @@ th,
 
 td,
 .td {
-  height: 30px;
+  min-height: 30px;
 }
 
 .resizer {
@@ -74,8 +74,6 @@ td,
   word-wrap: break-word;
   word-break: break-word;
   white-space: normal !important;
-  overflow: hidden;
-  text-overflow: ellipsis;
   line-height: 1.2;
 }
 

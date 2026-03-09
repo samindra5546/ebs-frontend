@@ -14,6 +14,7 @@ import React, {
   Fragment,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState
@@ -68,7 +69,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
  * 16. Search result highlight --> done
  * 17. Handle Tree data --> done
  * 18. Multilevel search --> done
- * 19. row virtualization --> done in sam_test_virtualization (pending column virtualization)
+ * 19. row & column virtualization --> done
  * 20. Multi row selection --> not now
  * 21. Drag columns for reordering --> not now
  *
@@ -121,7 +122,8 @@ const DataTable = ({
   isExpanded = false,
 
   isRowVirtualized = false,
-  isColumnVirtualized = false
+  isColumnVirtualized = false,
+  autoFillWidth = true
 }) => {
   const { selectedTheme } = useContext(ThemeContext);
   const isDark = selectedTheme === 'dark';
@@ -220,6 +222,7 @@ const DataTable = ({
   const [columnFilters, setColumnFilters] = useState([]);
   const [globalFilter, setGlobalFilter] = useState('');
   const [isColFilter, setIsColFilter] = useState(false);
+  const [columnSizing, setColumnSizing] = useState({});
 
   const treeIncludesString = (row, columnId, filterValue) => {
     const value = row.getValue(columnId);
@@ -329,12 +332,14 @@ const DataTable = ({
       expanded,
       columnVisibility,
       columnFilters,
-      globalFilter
+      globalFilter,
+      columnSizing
     },
     onExpandedChange: setExpanded,
     onGlobalFilterChange: setGlobalFilter,
     onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
+    onColumnSizingChange: setColumnSizing,
 
     getSubRows: (row) => (isTree && childKey ? row?.[childKey] : null),
     // getRowCanExpand: () => true,
@@ -636,6 +641,30 @@ const DataTable = ({
   const totalColumnWidth = isColumnVirtualized ? columnVirtualizer.getTotalSize() : 0;
   const useFlexRows = isRowVirtualized || isColumnVirtualized;
 
+  const actionColWidth =
+    actionIcons.length > 0 ? Math.max(actionIcons.length * 38 + 8, 70) : 0;
+
+  const hasAutoFilled = useRef(false);
+
+  useLayoutEffect(() => {
+    if (!autoFillWidth || hasAutoFilled.current) return;
+    if (!containerRef.current || !dataList.length) return;
+
+    const containerWidth = containerRef.current.clientWidth;
+    const availableWidth = containerWidth - actionColWidth;
+    const cols = table.getVisibleLeafColumns();
+    const currentTotal = cols.reduce((sum, col) => sum + col.getSize(), 0);
+    if (availableWidth <= currentTotal) return;
+
+    const ratio = availableWidth / currentTotal;
+    const newSizing = {};
+    cols.forEach((col) => {
+      newSizing[col.id] = Math.floor(col.getSize() * ratio);
+    });
+    setColumnSizing(newSizing);
+    hasAutoFilled.current = true;
+  }, [dataList]);
+
   return (
     <div
     // id="table-container"
@@ -897,7 +926,7 @@ const DataTable = ({
                           ...(isActionSticky ? stickyColumn : {}),
                           background: 'var(--primary)',
                           color: '#FFF',
-                          width: `${actionIcons?.length * 10}px`
+                          width: actionColWidth
                         }}>
                         {columnsList?.length > 0 ? 'Action' : null}
                       </th>
@@ -974,9 +1003,9 @@ const DataTable = ({
                                       key={cell.id}
                                       className="table-cell-wrap"
                                       style={{
-                                        width: vCol.size,
+                                        width: cell.column.getSize(),
                                         minWidth:
-                                          cell.column.columnDef.minSize ?? 40,
+                                          cell.column.columnDef.minSize ?? allColMinSize,
                                         fontStyle:
                                           cell.column.columnDef.meta
                                             ?.fontStyle ?? '',
@@ -1021,7 +1050,7 @@ const DataTable = ({
                                   style={{
                                     width: cell.column.getSize(),
                                     minWidth:
-                                      cell.column.columnDef.minSize ?? 40,
+                                      cell.column.columnDef.minSize ?? allColMinSize,
                                     fontStyle:
                                       cell.column.columnDef.meta?.fontStyle ??
                                       '',
@@ -1050,7 +1079,8 @@ const DataTable = ({
                               <td
                                 style={{
                                   ...(isActionSticky ? stickyColumn : {}),
-                                  background: rowBgColor || 'var(--card-bg)'
+                                  background: rowBgColor || 'var(--card-bg)',
+                                  width: actionColWidth
                                 }}>
                                 <div className="d-flex gap-1 justify-content-center">
                                   {actionIcons?.map((action, index) =>
@@ -1127,9 +1157,9 @@ const DataTable = ({
                                       key={cell.id}
                                       className="table-cell-wrap"
                                       style={{
-                                        width: vCol.size,
+                                        width: cell.column.getSize(),
                                         minWidth:
-                                          cell.column.columnDef.minSize ?? 40,
+                                          cell.column.columnDef.minSize ?? allColMinSize,
                                         fontStyle:
                                           cell.column.columnDef.meta
                                             ?.fontStyle ?? '',
@@ -1174,7 +1204,7 @@ const DataTable = ({
                                   style={{
                                     width: cell.column.getSize(),
                                     minWidth:
-                                      cell.column.columnDef.minSize ?? 40,
+                                      cell.column.columnDef.minSize ?? allColMinSize,
                                     fontStyle:
                                       cell.column.columnDef.meta?.fontStyle ??
                                       '',
@@ -1203,7 +1233,8 @@ const DataTable = ({
                               <td
                                 style={{
                                   ...(isActionSticky ? stickyColumn : {}),
-                                  background: rowBgColor || 'var(--card-bg)'
+                                  background: rowBgColor || 'var(--card-bg)',
+                                  width: actionColWidth
                                 }}>
                                 <div className="d-flex gap-1 justify-content-center">
                                   {actionIcons?.map((action, index) =>
