@@ -257,6 +257,7 @@ function ChartOfAccounting() {
                     canPaginate={false}
                     showColFilter={true}
                     showColVisibilitySetting
+                    isRowVirtualized
                     isHeaderSticky
                     rowClassName={(original) => {
                       const c = [];

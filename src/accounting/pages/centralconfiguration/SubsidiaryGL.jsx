@@ -371,6 +371,7 @@ function SubsidiaryGL({ isPrivate = false }) {
                     showColFilter={hasViewPermission}
                     showColVisibilitySetting
                     isHeaderSticky
+                    isRowVirtualized
                     rowClassName={(original) => {
                       const c = [];
                       if (original?.isReconGL) c.push('fst-italic');
