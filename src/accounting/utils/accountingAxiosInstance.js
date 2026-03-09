@@ -1,6 +1,6 @@
 import axios from 'axios';
 import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection';
-import { PROD_ACCOUNTING_BASE_URL } from '../../constants/prodVariables';
+import { ACCOUNTING_BASE_URL } from '../../constants/ServerEndpoints';
 
 // BACKEND URLs
 /**
@@ -11,9 +11,6 @@ import { PROD_ACCOUNTING_BASE_URL } from '../../constants/prodVariables';
  for local development backend URL
  * 
 **/
-
-export const ACCOUNTING_BASE_URL =
-  import.meta.env.VITE_ACCOUNTING_BASE_URL ?? PROD_ACCOUNTING_BASE_URL;
 
 const accountingAxiosInstance = axios.create({
   baseURL: ACCOUNTING_BASE_URL

@@ -12,7 +12,7 @@ import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import customFetch from '../../utilities/customFetch';
-import { ACCOUNTING_BASE_URL } from '../../utils/accountingAxiosInstance';
+import { ACCOUNTING_BASE_URL } from '../../../constants/ServerEndpoints';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import Swal from 'sweetalert2';
 
