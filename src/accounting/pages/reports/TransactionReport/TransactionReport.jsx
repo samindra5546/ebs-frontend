@@ -1,41 +1,41 @@
 import React, { useEffect, useState } from 'react';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
+import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
 
-import useAccUrlPagination from '../../hooks/useAccUrlPagination';
-
-import CommonTooltip from '../../components/common/CommonTooltip';
+import CommonTooltip from '../../../components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
-import useGET from '../../hooks/use-get.hook';
-import { API } from '../../api/endpoints';
+import useGET from '../../../hooks/use-get.hook';
+import { API } from '../../../api/endpoints';
 
-import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
-import toWords from '../../utils/numberToWordsBD';
+import amountFormatter, {
+  parseAmountToNumber
+} from '../../../utils/other-text';
+import toWords from '../../../utils/numberToWordsBD';
 import {
   Accordion,
   AccordionBody,
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-
-import { postingKeyTypesMap } from '../../utils/constants';
-import useExcelDownload from '../../hooks/use-download-excel';
+import { postingKeyTypesMap } from '../../../utils/constants';
+import useExcelDownload from '../../../hooks/use-download-excel';
 import { SiMicrosoftexcel } from 'react-icons/si';
-
-import pdfMake from 'pdfmake/build/pdfmake';
-import { vfs_fonts } from '../../utilities/vfs_fonts';
-import { createDocDef } from '../../utilities/pdfBaseConfiguration';
-import { orderTransactionDataWithSorting } from '../ota-integration/VoucherTypeParticularMapCreate';
-import { getFormattedFileName } from '../../utils/commonFunc';
-import TransactionReportFilter_Latest from '../../components/reports/TransactionFilter/TransactionReportFilter_Latest';
-import DataTable from '../../components/common/DataTable/DataTable';
+import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
+import { orderTransactionDataWithSorting } from '../../ota-integration/VoucherTypeParticularMapCreate';
+import { getFormattedFileName } from '../../../utils/commonFunc';
+import TransactionReportFilter_Latest from './TransactionReportFilter_Latest';
+import DataTable from '../../../components/common/DataTable/DataTable';
 import { FaEye } from 'react-icons/fa';
 import {
   dateFormatter,
   getCurrentDate
-} from '../../utilities/acc_dateFormatter';
-import General from './Details/General';
-// import { CustomOverlay } from '../../components/common/DataTable/TableHelpers';
+} from '../../../utilities/acc_dateFormatter';
+import General from '../Details/General';
+import AccPageTitle from '../../../components/common/AccPageTitle';
+
+import pdfMake from 'pdfmake/build/pdfmake';
+import { vfs_fonts } from '../../../utilities/vfs_fonts';
+import Swal from 'sweetalert2';
 
 function generateTransactionMasterDetailsReport(data, showInSinglePage) {
   function totalDrCrAmountInWords(totalDrCrAmount) {
@@ -420,7 +420,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
   // .download(`Transaction Master Details Report`);
 }
 
-const TransactionReports = () => {
+const TransactionReport = () => {
   const { REPORT_TITLE_TXT, TRANSACTION_TXT } = BREADCRUMB_TEXT.report;
   const [query, setQuery] = useState(
     `PostingStatus=both&FromDate=${getCurrentDate()}&ToDate=${getCurrentDate()}&PostingType=both`
@@ -428,8 +428,7 @@ const TransactionReports = () => {
     // `&DateFilter=vd`
   );
   const [showInSinglePage, setShowInSinglePage] = useState('yes');
-  const [isTransactionReportEnabled, setIsTransactionReportEnabled] =
-    useState(true);
+  const [hasSubmittedFilter, setHasSubmittedFilter] = useState(false);
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
 
@@ -498,11 +497,10 @@ const TransactionReports = () => {
 
   const handleSetQuery = (newQuery) => {
     setQuery(newQuery);
+    setHasSubmittedFilter(true);
+    setIsAccordion0Open(false);
+    setIsAccordion1Open(true);
   };
-
-  // const handleSetIsTransactionReportEnabled = (newState) => {
-  //   setIsTransactionReportEnabled(newState);
-  // };
 
   const { page, size, setPage, setSize, rollbackPageByRecords } =
     useAccUrlPagination();
@@ -510,7 +508,7 @@ const TransactionReports = () => {
   const handleExport = () => {
     const fileName = 'Transaction Report';
     downloadExcel(
-      API.TransactionReport,
+      API.ExportExcelForTransactionReport,
       { ...mapQueryStringToFormData(query), pageNumber: page, pageSize: size },
       fileName
     );
@@ -522,7 +520,9 @@ const TransactionReports = () => {
     isLoading: transactionReportsLoading,
     isSuccess
   } = useGET(
-    `${API.ModuleWiseTransactionReport}?PageNumber=${page}&PageSize=${size}&${query}&ignoreYearClose=false`
+    `${API.ModuleWiseTransactionReport}?PageNumber=${page}&PageSize=${size}&${query}&ignoreYearClose=false`,
+    undefined,
+    hasSubmittedFilter
   );
 
   let transactionReportsData = {};
@@ -541,25 +541,30 @@ const TransactionReports = () => {
     };
   }
 
-  // get transaction data
-  const { data, isLoading: transactionDataLoading } = useGET(
+  const activateAlert = (text = 'Preparing Report') => {
+    Swal.fire({
+      title: text,
+      icon: 'info',
+      iconHtml: '<i class="fas fa-hourglass" style="font-size:40px; "></i>',
+      html: 'This may take a while, please wait...',
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      didOpen: () => {
+        Swal.showLoading();
+      }
+    });
+  };
+
+  // PDF transaction data
+  const { refetch: refetchPdfData } = useGET(
     `${API.GetTransactionReport}?${query}`,
     { pageNumber: page, pageSize: size, ignoreYearClose: false },
-    isTransactionReportEnabled
+    false
   );
-
-  const recordLength = data?.data?.data?.length ?? 0;
 
   useEffect(() => {
     rollbackPageByRecords(transactionReportsData?.data?.totalRecords);
   }, [isSuccess]);
-
-  useEffect(() => {
-    if (isTransactionReportEnabled) {
-      setIsAccordion0Open(false);
-      setIsAccordion1Open(true);
-    }
-  }, [isTransactionReportEnabled]);
 
   const transactionColumns = [
     {
@@ -662,7 +667,7 @@ const TransactionReports = () => {
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         activeMenu={TRANSACTION_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={TRANSACTION_TXT}
@@ -706,14 +711,19 @@ const TransactionReports = () => {
 
                     <CommonTooltip text={'All'}>
                       <button
-                        onClick={() => {
+                        onClick={async () => {
+                          activateAlert();
+                          const result = await refetchPdfData();
+                          Swal.close();
                           generateTransactionMasterDetailsReport(
-                            data?.data?.data,
+                            result?.data?.data?.data,
                             showInSinglePage
                           );
                         }}
                         className={`btn btn-success shadow sharp me-1`}
-                        disabled={!recordLength > 0}>
+                        disabled={
+                          !(transactionReportsData?.data?.totalRecords > 0)
+                        }>
                         <BsFiletypePdf className="fs-3" />
                       </button>
                     </CommonTooltip>
@@ -725,7 +735,9 @@ const TransactionReports = () => {
                       name="is-all-content-in-single-page"
                       onChange={(e) => setShowInSinglePage(e?.target?.value)}
                       value={showInSinglePage}
-                      disabled={!recordLength > 0}>
+                      disabled={
+                        !(transactionReportsData?.data?.totalRecords > 0)
+                      }>
                       <option value={'yes'}>One report per page</option>
                       <option value={'no'}>Multiple report per page</option>
                     </select>
@@ -809,5 +821,5 @@ const TransactionReports = () => {
   );
 };
 
-export default TransactionReports;
+export default TransactionReport;
 
