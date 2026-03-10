@@ -158,21 +158,7 @@ const PaymentReceiptReport = () => {
           name: 'currencyCode',
           label: 'Currency',
           dataLabel: 'label',
-          dataValue: 'value',
-          options: [
-            {
-              value: activeBranch?.currencyCode,
-              label: `${activeBranch?.currencyCode}`
-            },
-            {
-              value: 'bdt',
-              label: 'BDT'
-            },
-            {
-              value: 'usd',
-              label: 'USD'
-            }
-          ]
+          dataValue: 'value'
         }
       ]
     }

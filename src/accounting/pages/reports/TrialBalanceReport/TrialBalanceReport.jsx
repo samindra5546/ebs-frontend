@@ -1,18 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-// import { API } from '../../api/endpoints';
-import CreateTrialBalanceReport from '../../components/reports/create-trial-balance-report';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+
 import {
   Accordion,
   AccordionBody,
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import TrialBalanceReportPreview from './TrialBalanceReportPreview';
 import { useLocation } from 'react-router-dom';
-import { API } from '../../api/endpoints';
-import useGET from '../../hooks/use-get.hook';
+import { API } from '../../../api/endpoints';
+import useGET from '../../../hooks/use-get.hook';
+import AccPageTitle from '../../../components/common/AccPageTitle';
+import { useUserContext } from '../../../../context/UserProvider';
+import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
+import TrialBalanceReportPreview from './TrialBalanceReportPreview';
+import TrialBalanceReportFilter from './TrialBalanceReportFilter';
 
 const { REPORT_TITLE_TXT, TRIAL_BALANCE_TXT } = BREADCRUMB_TEXT.report;
 
@@ -35,74 +36,74 @@ const TrialBalanceReport = () => {
   // const { data: businessCenterList } = useGET(
   //   `${API.GetDropdownForBusinessCenters}`
   // );
+
   const { data: departmentList } = useGET(
     `${API.GetDropdownForDepartmentSetup}`
   );
   const { data: airportList } = useGET(`${API.DropdownForAirport}`);
   const { data: posList } = useGET(`${API.DropdownForPOS}`);
 
+  const { userData } = useUserContext();
+
+  const availableBranches =
+    userData?.userBranches
+      ?.filter((b) => b?.branchTypeName === 'OperationalBranch')
+      ?.map((b) => ({
+        label: b?.branchName,
+        value: b?.branchId,
+        branchCurrency: b?.currencyCode
+      })) ?? [];
+
   const fields = [
     {
       id: 1,
-      type: 'radioGroup',
       name: 'accType',
       title: 'Account Type Details',
-      dataLabel: 'label',
-      dataValue: 'value',
       options: [
         {
-          value: 'p',
-          label: 'Parent GL'
-        },
-        {
-          value: 'c',
-          label: 'General Ledger'
-        },
-        {
-          value: '',
-          label: 'Both'
+          type: 'radioGroup',
+          name: 'accType',
+          options: [
+            {
+              label: 'Parent GL',
+              value: 'p'
+            },
+            {
+              label: 'General Ledger',
+              value: 'c'
+            },
+            {
+              label: 'Both',
+              value: ''
+            }
+          ]
         }
       ]
     },
-    // {
-    //   id: 2,
-    //   type: 'radioGroup',
-    //   name: 'dateFilter',
-    //   title: 'Date Filter',
-    //   dataLabel: 'label',
-    //   dataValue: 'value',
-    //   options: [
-    //     {
-    //       value: 'vd',
-    //       label: 'Clearing Date'
-    //     },
-    //     {
-    //       value: 'td',
-    //       label: 'Voucher Date'
-    //     }
-    //   ]
-    // },
     {
-      id: 3,
-      type: 'radioGroup',
+      id: 2,
       name: 'reportType',
       title: 'Report Type',
-      dataLabel: 'label',
-      dataValue: 'value',
       options: [
         {
-          value: 'summary',
-          label: 'Trial Balance Summary'
-        },
-        {
-          value: 'details',
-          label: 'Trial Balance Details'
+          type: 'radioGroup',
+          name: 'reportType',
+          options: [
+            {
+              label: 'Summary Report',
+              value: 'summary'
+            },
+            {
+              label: 'Details Report',
+              value: 'details'
+            }
+          ]
         }
       ]
     },
     {
-      id: 4,
-      name: 'Others',
+      id: 3,
+      name: 'others',
       title: 'Other Information',
       options: [
         {
@@ -153,46 +154,41 @@ const TrialBalanceReport = () => {
         // }
       ]
     },
-    // {
-    //   id: 5,
-    //   name: 'BranchSelection',
-    //   title: 'Branch Selection',
-    //   options: [
-    //     {
-    //       label: 'Branch Code',
-    //       name: 'branchId',
-    //       type: 'dropdown',
-    //       asyncOptionsUrl: `${API.DropdownForBranch}?includeInactive=true&includeVirtual=true`,
-    //       placeholder: 'All Branch',
-    //       dataLabel: 'code',
-    //       dataValue: 'id',
-    //       required: true
-    //     },
-    //     {
-    //       label: 'Branch Name',
-    //       name: 'branchName',
-    //       type: 'labelText',
-    //       disabled: true
-    //     }
-    //   ]
-    // },
     {
-      id: 6,
-      name: 'DateRange',
+      id: 4,
+      name: 'dateRange',
       title: 'Date Range',
       options: [
         {
           label: 'From Date',
           name: 'fromDate',
-          type: 'date',
-          placeholder: 'Select From Date',
+          type: 'datePicker',
           required: true
         },
         {
           label: 'To Date',
           name: 'toDate',
-          type: 'date',
-          placeholder: 'Select To Date',
+          type: 'datePicker',
+          required: true
+        }
+      ]
+    },
+    {
+      id: 5,
+      name: 'general',
+      title: 'General Selection',
+      options: [
+        {
+          type: 'searchableMultiselectDropdown',
+          name: 'branchIds',
+          label: 'Branches',
+          options: availableBranches ?? [],
+          required: true
+        },
+        {
+          type: 'radioGroup',
+          name: 'currencyCode',
+          label: 'Currency',
           required: true
         }
       ]
@@ -222,7 +218,7 @@ const TrialBalanceReport = () => {
 
   return (
     <div>
-      <PageTitle
+      <AccPageTitle
         activeMenu={TRIAL_BALANCE_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={TRIAL_BALANCE_TXT}
@@ -239,7 +235,7 @@ const TrialBalanceReport = () => {
                   </span>
                 </AccordionHeader>
                 <AccordionBody>
-                  <CreateTrialBalanceReport
+                  <TrialBalanceReportFilter
                     fields={fields}
                     setFields={setParams}
                     filtering={trialBalanceReportPageFilter}

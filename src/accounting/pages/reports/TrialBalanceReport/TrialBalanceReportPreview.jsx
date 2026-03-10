@@ -3,25 +3,25 @@ import { Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 
-import { dateFormatter } from '../../utilities/acc_dateFormatter';
-import { API } from '../../api/endpoints';
-import CommonTooltip from '../../components/common/CommonTooltip';
-import useGET from '../../hooks/use-get.hook';
+import { dateFormatter } from '../../../utilities/acc_dateFormatter';
+import { API } from '../../../api/endpoints';
+import CommonTooltip from '../../../components/common/CommonTooltip';
+import useGET from '../../../hooks/use-get.hook';
 
-import amountFormatter from '../../utils/other-text';
-import formatTransaction from './transactionHelper';
+import amountFormatter from '../../../utils/other-text';
+import formatTransaction from '../transactionHelper';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../../utilities/vfs_fonts';
-import { createDocDef } from '../../utilities/pdfBaseConfiguration';
-import { getFormattedFileName } from '../../utils/commonFunc';
+import { vfs_fonts } from '../../../utilities/vfs_fonts';
+import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
+import { getFormattedFileName } from '../../../utils/commonFunc';
 import { FaList, FaRegListAlt } from 'react-icons/fa';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { gl_summary_report_path } from '../../utilities/pathName';
-import formatDate from '../../utils/formatDate';
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
-import DataTable from '../../components/common/DataTable/DataTable';
-import { exportStyledXL } from '../../utils/exportXL';
+import { gl_summary_report_path } from '../../../utilities/pathName';
+import formatDate from '../../../utils/formatDate';
+import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
+import DataTable from '../../../components/common/DataTable/DataTable';
+import { exportStyledXL } from '../../../utils/exportXL';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -67,8 +67,8 @@ const TrialBalanceReportPreview = ({ params }) => {
   const totalDr = data?.data?.drAmount || null;
 
   const detailDataArr = data?.data?.trialBalanceDetailsTree || [];
-  const gtDrAmount = data?.data?.totalDrAmount || null;
-  const gtCrAmount = data?.data?.totalCrAmount || null;
+  const gtDrAmount = data?.data?.gtDrAmount || null;
+  const gtCrAmount = data?.data?.gtCrAmount || null;
 
   // const gtClosingBalance = data?.data?.gtClosingBalance || null;
   // const gtOpeningBalance = data?.data?.gtOpeningBalance || null;
