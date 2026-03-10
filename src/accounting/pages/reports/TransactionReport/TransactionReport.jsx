@@ -699,109 +699,126 @@ const TransactionReport = () => {
                   <span className="fs-5 fw-bold">Transaction Report</span>
                 </AccordionHeader>
                 <AccordionBody>
-                  <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
-                    <CommonTooltip text={'Excel'}>
-                      <button
-                        onClick={handleExport}
-                        className={`btn btn-info shadow sharp me-1`}
-                        disabled={excelLoading}>
-                        <SiMicrosoftexcel className="fs-3" />
-                      </button>
-                    </CommonTooltip>
+                  {!hasSubmittedFilter ? (
+                    <div className="alert alert-info" role="alert">
+                      <p className="m-0 text-success text-center fs-5">
+                        Please filter to view{' '}
+                        <strong>transaction report</strong> data
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
+                        <CommonTooltip text={'Excel'}>
+                          <button
+                            onClick={handleExport}
+                            className={`btn btn-info shadow sharp me-1`}
+                            disabled={excelLoading}>
+                            <SiMicrosoftexcel className="fs-3" />
+                          </button>
+                        </CommonTooltip>
 
-                    <CommonTooltip text={'All'}>
-                      <button
-                        onClick={async () => {
-                          activateAlert();
-                          const result = await refetchPdfData();
-                          Swal.close();
-                          generateTransactionMasterDetailsReport(
-                            result?.data?.data?.data,
-                            showInSinglePage
-                          );
-                        }}
-                        className={`btn btn-success shadow sharp me-1`}
-                        disabled={
-                          !(transactionReportsData?.data?.totalRecords > 0)
-                        }>
-                        <BsFiletypePdf className="fs-3" />
-                      </button>
-                    </CommonTooltip>
+                        <CommonTooltip text={'All'}>
+                          <button
+                            onClick={async () => {
+                              activateAlert();
+                              const result = await refetchPdfData();
+                              Swal.close();
+                              generateTransactionMasterDetailsReport(
+                                result?.data?.data?.data,
+                                showInSinglePage
+                              );
+                            }}
+                            className={`btn btn-success shadow sharp me-1`}
+                            disabled={
+                              !(transactionReportsData?.data?.totalRecords > 0)
+                            }>
+                            <BsFiletypePdf className="fs-3" />
+                          </button>
+                        </CommonTooltip>
 
-                    <select
-                      className="form-select"
-                      style={{ maxWidth: '230px' }}
-                      id="is-all-content-in-single-page"
-                      name="is-all-content-in-single-page"
-                      onChange={(e) => setShowInSinglePage(e?.target?.value)}
-                      value={showInSinglePage}
-                      disabled={
-                        !(transactionReportsData?.data?.totalRecords > 0)
-                      }>
-                      <option value={'yes'}>One report per page</option>
-                      <option value={'no'}>Multiple report per page</option>
-                    </select>
-                  </div>
+                        <select
+                          className="form-select"
+                          style={{ maxWidth: '230px' }}
+                          id="is-all-content-in-single-page"
+                          name="is-all-content-in-single-page"
+                          onChange={(e) =>
+                            setShowInSinglePage(e?.target?.value)
+                          }
+                          value={showInSinglePage}
+                          disabled={
+                            !(transactionReportsData?.data?.totalRecords > 0)
+                          }>
+                          <option value={'yes'}>One report per page</option>
+                          <option value={'no'}>Multiple report per page</option>
+                        </select>
+                      </div>
 
-                  <DataTable
-                    columns={transactionColumns}
-                    data={transactionReportsData?.data?.data ?? []}
-                    page={page}
-                    size={size}
-                    setPage={setPage}
-                    setSize={setSize}
-                    isLoading={transactionReportsLoading}
-                    totalPages={transactionReportsData?.data?.totalPages}
-                    totalRecords={transactionReportsData?.data?.totalRecords}
-                    footerRows={[
-                      {
-                        sl: '',
-                        documentNumber: '',
-                        voucherCategoryName: '',
-                        accName: '',
-                        bookingCode: '',
-                        referenceCode: '',
-                        entryDate: '',
-                        postedDate: '',
-                        transDate: 'Sub Total:',
-                        debitAmount:
-                          amountFormatter(
-                            transactionReportsData?.data?.subTotal
-                          ) ?? '',
-                        dataSourceName: ''
-                      },
-                      {
-                        sl: '',
-                        documentNumber: '',
-                        voucherCategoryName: '',
-                        accName: '',
-                        bookingCode: '',
-                        referenceCode: '',
-                        entryDate: '',
-                        postedDate: '',
-                        transDate: 'Grand Total:',
-                        debitAmount:
-                          amountFormatter(
-                            transactionReportsData?.data?.grandTotal
-                          ) ?? '',
-                        dataSourceName: ''
-                      }
-                    ]}
-                    actionIcons={[
-                      {
-                        icon: <FaEye color="white" size={16} />,
-                        handler: (item) => {
-                          setTransactionId(item?.id);
-                          handleShow();
-                        },
-                        isShow: () => true,
-                        bgColor: 'btn-success',
-                        tooltip: 'View'
-                      }
-                    ]}
-                    isHeaderSticky={true}
-                    isFooterSticky={true}
-                  />
+                      <DataTable
+                        columns={transactionColumns}
+                        data={transactionReportsData?.data?.data ?? []}
+                        page={page}
+                        size={size}
+                        setPage={setPage}
+                        setSize={setSize}
+                        isLoading={
+                          hasSubmittedFilter && transactionReportsLoading
+                        }
+                        totalPages={transactionReportsData?.data?.totalPages}
+                        totalRecords={
+                          transactionReportsData?.data?.totalRecords
+                        }
+                        footerRows={[
+                          {
+                            sl: '',
+                            documentNumber: '',
+                            voucherCategoryName: '',
+                            accName: '',
+                            bookingCode: '',
+                            referenceCode: '',
+                            entryDate: '',
+                            postedDate: '',
+                            transDate: 'Sub Total:',
+                            debitAmount:
+                              amountFormatter(
+                                transactionReportsData?.data?.subTotal
+                              ) ?? '',
+                            dataSourceName: ''
+                          },
+                          {
+                            sl: '',
+                            documentNumber: '',
+                            voucherCategoryName: '',
+                            accName: '',
+                            bookingCode: '',
+                            referenceCode: '',
+                            entryDate: '',
+                            postedDate: '',
+                            transDate: 'Grand Total:',
+                            debitAmount:
+                              amountFormatter(
+                                transactionReportsData?.data?.grandTotal
+                              ) ?? '',
+                            dataSourceName: ''
+                          }
+                        ]}
+                        actionIcons={[
+                          {
+                            icon: <FaEye color="white" size={16} />,
+                            handler: (item) => {
+                              setTransactionId(item?.id);
+                              handleShow();
+                            },
+                            isShow: () => true,
+                            bgColor: 'btn-success',
+                            tooltip: 'View'
+                          }
+                        ]}
+                        isHeaderSticky={true}
+                        isFooterSticky={true}
+                      />
+                    </>
+                  )}
 
                   {!!transactionId && (
                     <General
