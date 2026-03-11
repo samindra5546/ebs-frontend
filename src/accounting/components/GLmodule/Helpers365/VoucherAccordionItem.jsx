@@ -48,7 +48,7 @@ const VoucherAccordionItem = ({
     if (backdateTransAllowed) {
       return new Date(activeYearFromDate);
     } else if (activeYearFromDate) {
-      return new Date(getValues('transDate'));
+      return new Date(activeYearFromDate);
     } else {
       return new Date();
     }

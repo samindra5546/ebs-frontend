@@ -1226,7 +1226,7 @@ const Journals = ({
     if (backdateTransAllowed) {
       return new Date(activeYearFromDate);
     } else if (activeYearFromDate) {
-      return new Date(getValues('transDate'));
+      return new Date(activeYearFromDate);
     } else {
       return new Date();
     }
@@ -2443,7 +2443,9 @@ const Journals = ({
             checked={watch('isIgnore')}
             onChange={handleIsIgnore}
           />
-          <label className="col-form-label px-3 fw-bold text-primary" htmlFor="val-isIgnore">
+          <label
+            className="col-form-label px-3 fw-bold text-primary"
+            htmlFor="val-isIgnore">
             Exclude From Tax Accounting
           </label>
         </div>

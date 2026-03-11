@@ -17,6 +17,15 @@ export const CreateOrUpdatePolicy = ({ closeBtn, editItem = {}, refetch }) => {
     branchId: yup.array().min(1, 'At Least A Branch is required')
   });
 
+  const { data: { data: Branches = [] } = {} } = useGET(API.DropdownForBranch);
+  const { data: { data: PolicyRules = [] } = {} } = useGET(API.policyDropdown);
+
+  const presentlySelectedBranchIds = editItem?.branchId;
+
+  const preSelectedBranches = Branches?.filter((b) =>
+    presentlySelectedBranchIds?.includes(b?.id)
+  )?.map((b) => ({ label: b?.name, value: b?.id }));
+
   const {
     control,
     handleSubmit,
@@ -26,14 +35,9 @@ export const CreateOrUpdatePolicy = ({ closeBtn, editItem = {}, refetch }) => {
     resolver: yupResolver(holidayDetailsSchema),
     defaultValues: {
       policyRuleId: editItem?.policyRuleId ?? null,
-      branchId: [
-        { label: editItem?.branchName, value: editItem?.branchId?.[0] }
-      ]
+      branchId: preSelectedBranches ?? []
     }
   });
-
-  const { data: { data: Branches = [] } = {} } = useGET(API.DropdownForBranch);
-  const { data: { data: PolicyRules = [] } = {} } = useGET(API.policyDropdown);
 
   // policy create mutation
   const onSuccess = (message) => {
