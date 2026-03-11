@@ -55,7 +55,11 @@ const JVentry = () => {
     data: invoiceEditData,
     refetch: invoiceDataRefetch,
     loading: invoiceEditDataLoading
-  } = useGET(`${API?.GetModuleWiseTransaction}/${invoiceId}`, {}, !!invoiceId);
+  } = useGET(
+    `${API?.GetModuleWiseTransactionById}/${invoiceId}`,
+    {},
+    !!invoiceId
+  );
 
   useEffect(() => {
     setInitialData(invoiceEditData?.data ?? {});

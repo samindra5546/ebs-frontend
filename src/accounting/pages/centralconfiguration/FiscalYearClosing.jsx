@@ -30,7 +30,7 @@ const {
   GetFirstActiveFiscalYear,
   // GetSingleFiscalYear,
   CALC_YEAR_CLOSE,
-  GetModuleWiseTransaction,
+  GetModuleWiseTransactionById,
   CONF_YEAR_CLOSE,
   DELETE_TNX_REV_ENTRY
   // ModuleWiseTransactionReport
@@ -94,7 +94,7 @@ function FiscalYearClosing() {
   const fetchPrePostingTransaction = async (transactionId) => {
     try {
       const txnResponse = await accountingAxiosInstance.get(
-        `${GetModuleWiseTransaction}/` + transactionId
+        `${GetModuleWiseTransactionById}/` + transactionId
       );
       // console.log('all data', txnResponse?.data?.data);
 

@@ -15,7 +15,7 @@ const General = ({ show, handleClose, id }) => {
   const reportRef = useRef();
 
   const { data: { data: transactionReportDetailsData = {} } = {}, isLoading } =
-    useGET(`${API.GetModuleWiseTransaction}/${id}`, null, !!id);
+    useGET(`${API.GetModuleWiseTransactionById}/${id}`, null, !!id);
 
   let { documentNumber, moduleWiseTransactionDetails } =
     transactionReportDetailsData ?? {};
@@ -27,7 +27,7 @@ const General = ({ show, handleClose, id }) => {
     entryUser: transactionReportDetailsData?.entryBy,
     postingUser: transactionReportDetailsData?.postingBy,
     postingDate: transactionReportDetailsData?.postedDate,
-    genParticularValue: transactionReportDetailsData?.genParticular,
+    genParticularValue: transactionReportDetailsData?.genParticular
   };
 
   const sortedTransactionTableData = orderTransactionDataWithSorting(

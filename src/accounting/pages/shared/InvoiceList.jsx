@@ -45,7 +45,6 @@ import {
 } from '../../utils/constants';
 import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
-import { toast } from 'react-toastify';
 
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import InvoiceListFilters from '../../components/reports/TransactionFilter/InvoiceListFilters';
@@ -58,6 +57,7 @@ import {
 import { exportStyledXL } from '../../utils/exportXL';
 import AccPageTitle from '../../components/common/AccPageTitle';
 import useLoadingToast from '../../utils/useLoadingToast';
+import { getActiveBranch } from '../../../utilities/localStorage';
 
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -116,6 +116,8 @@ const postingKeyConfig = {
 };
 
 export default function InvoiceList() {
+  const activeBranch = getActiveBranch();
+
   const location = useLocation();
   const { pathname, state = {} } = location || {};
 
@@ -286,7 +288,7 @@ export default function InvoiceList() {
   const [attachmentFiles, setAttachmentFiles] = useState([]);
   const [isPosted, setIsPosted] = useState(false);
 
-  const baseURL = `${API.ModuleWiseTransactionReport}`;
+  const baseURL = `${API.ModuleWiseTransactionReport}?branchIds=${activeBranch?.branchId}&currencyCode=${activeBranch?.currencyCode}`;
   const [searchURL, setSearchURL] = useState('');
 
   const navigate = useNavigate();
@@ -359,17 +361,14 @@ export default function InvoiceList() {
         const hasFromDate = params.has('fromDate');
         const hasToDate = params.has('toDate');
 
-        let initialReqURL = `${baseURL}?`;
+        let initialReqURL = `${baseURL}`;
 
-        if (!hasFromDate) initialReqURL += `fromDate=${getCurrentDate()}`;
-        if (!hasToDate) {
-          initialReqURL += `${!hasFromDate ? '&' : ''}toDate=${getCurrentDate()}`;
-        }
+        if (!hasFromDate) initialReqURL += `&fromDate=${getCurrentDate()}`;
+        if (!hasToDate) initialReqURL += `&toDate=${getCurrentDate()}`;
 
-        url = `${initialReqURL}${hasFromDate || hasToDate ? '' : '&'}${searchValues}${addParams}`;
+        url = `${initialReqURL}&${searchValues}${addParams}`;
       } else {
-        const initialReqURL = `${baseURL}`;
-        url = `${initialReqURL}?${searchValues}${addParams}`;
+        url = `${baseURL}&${searchValues}${addParams}`;
       }
     } else {
       const navigationQueryString =
@@ -381,9 +380,9 @@ export default function InvoiceList() {
 
       if (key === postedTab) {
         if (navigationQueryString) {
-          url = `${baseURL}?${navigationQueryString}`;
+          url = `${baseURL}&${navigationQueryString}`;
         } else {
-          url = `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
+          url = `${baseURL}&fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
         }
 
         url += `&${allVoucherIDs}${addParams}`;
@@ -393,13 +392,13 @@ export default function InvoiceList() {
         // priority to Current page filter
         if (filterParam) {
           // url = `${baseURL}?${filterParam}`;
-          setSearchURL(`${baseURL}?${filterParam}`);
+          setSearchURL(`${baseURL}&${filterParam}`);
           return;
         }
 
         url = navigationQueryString
-          ? `${baseURL}?${navigationQueryString}&`
-          : `${baseURL}?`;
+          ? `${baseURL}&${navigationQueryString}&`
+          : `${baseURL}&`;
         url += `${allVoucherIDs}${addParams}`;
       }
     }
@@ -521,7 +520,7 @@ export default function InvoiceList() {
       });
     } else {
       setPostedEditModal(true);
-      const path2 = `${API.GetModuleWiseTransaction}/${item?.id}`;
+      const path2 = `${API.GetModuleWiseTransactionById}/${item?.id}`;
       fetchShowInfo(path2);
     }
   }
@@ -541,7 +540,7 @@ export default function InvoiceList() {
 
   const handleView = (id) => {
     setShow(true);
-    fetchShowInfo(`${API.GetModuleWiseTransaction}/${id}`);
+    fetchShowInfo(`${API.GetModuleWiseTransactionById}/${id}`);
   };
 
   const actionIcons = [
@@ -644,7 +643,7 @@ export default function InvoiceList() {
 
   const getSearchValues = (queryString) => {
     setSearchValues(queryString);
-    setSearchURL(`${baseURL}?${queryString}`);
+    setSearchURL(`${baseURL}&${queryString}`);
   };
 
   const downloadPermissionResolver = () => {
