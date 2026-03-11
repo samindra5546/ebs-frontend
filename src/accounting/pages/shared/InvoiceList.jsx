@@ -198,8 +198,6 @@ export default function InvoiceList() {
       header: 'Particular',
       accessorKey: 'accName',
       filterFn: 'customFilter',
-      // cell: ({ getValue, row }) =>
-      //   `${getValue()} (${row?.original?.accountNo})`,
       size: 400
     },
     {
@@ -326,21 +324,19 @@ export default function InvoiceList() {
     refetch
   } = useGET(searchURL, null, !!searchURL);
 
-  let data = {};
-  if (dataFromAPI?.data?.data?.length > 0) {
-    data = {
+  const data = useMemo(() => {
+    if (!dataFromAPI?.data?.data?.length) return dataFromAPI ?? {};
+    return {
       ...dataFromAPI,
       data: {
-        ...dataFromAPI?.data,
-        data: dataFromAPI?.data?.data?.map(
-          ({ accName, accountNo, ...rest }) => ({
-            ...rest,
-            accName: `${accName} (${accountNo})`
-          })
-        )
+        ...dataFromAPI.data,
+        data: dataFromAPI.data.data.map(({ accName, accountNo, ...rest }) => ({
+          ...rest,
+          accName: `${accName} (${accountNo})`
+        }))
       }
     };
-  }
+  }, [dataFromAPI]);
 
   useEffect(() => {
     if (!voucherIdList?.length) return;
