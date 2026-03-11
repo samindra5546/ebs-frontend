@@ -19,11 +19,13 @@ import usePost from '../../hooks/use-post.hook';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import errorMessageHandler from '../../hooks/errorMessageHandler';
 import { accountNameNumberMapOnView } from '../../utils/constants';
+import { getActiveBranch } from '../../../utilities/localStorage';
 
 import '../../components/GLmodule/Helpers365/__common_styles_365.css';
 
 const BatchWiseTransactionDetails = () => {
   const { pathname, state } = useLocation();
+  const activeBranch = getActiveBranch();
 
   const navigate = useNavigate();
   const selectedBatch = pathname.split('/').filter(Boolean)[1] || '';
@@ -33,7 +35,7 @@ const BatchWiseTransactionDetails = () => {
     isLoading: transactionDataLoading,
     refetch
   } = useGET(
-    `${API.GetTransactionReport}?batchCode=${selectedBatch}`,
+    `${API.GetTransactionReport}?batchCode=${selectedBatch}&branchIds=${activeBranch?.branchId}&currencyCode=${activeBranch?.currencyCode}`,
     { ignoreYearClose: false },
     !!selectedBatch
   );
