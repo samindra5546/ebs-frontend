@@ -580,6 +580,11 @@ const DataTable = ({
   }, [isRowVirtualized, maxHeight]);
 
   useEffect(() => {
+    if (isLoading) {
+      setDynamicHeight(maxHeight);
+      return;
+    }
+
     if (!containerRef.current || isTree || isRowVirtualized) return;
 
     const rowEl = containerRef.current.querySelector('tbody tr');
@@ -608,7 +613,7 @@ const DataTable = ({
     }
 
     setDynamicHeight(newHeight);
-  }, [dataList, size, maxHeight]);
+  }, [dataList, size, maxHeight, isLoading]);
   //***** Table dynamic height for sticky behavior *****
 
   const rows = table.getRowModel().rows;
@@ -637,8 +642,12 @@ const DataTable = ({
     enabled: isColumnVirtualized
   });
 
-  const virtualColumns = isColumnVirtualized ? columnVirtualizer.getVirtualItems() : null;
-  const totalColumnWidth = isColumnVirtualized ? columnVirtualizer.getTotalSize() : 0;
+  const virtualColumns = isColumnVirtualized
+    ? columnVirtualizer.getVirtualItems()
+    : null;
+  const totalColumnWidth = isColumnVirtualized
+    ? columnVirtualizer.getTotalSize()
+    : 0;
   const useFlexRows = isRowVirtualized || isColumnVirtualized;
 
   const actionColWidth =
@@ -890,7 +899,9 @@ const DataTable = ({
                 return (
                   <tr
                     key={headerGroup.id}
-                    style={useFlexRows ? { display: 'flex', width: '100%' } : {}}>
+                    style={
+                      useFlexRows ? { display: 'flex', width: '100%' } : {}
+                    }>
                     {isColumnVirtualized ? (
                       <>
                         <th
@@ -908,14 +919,17 @@ const DataTable = ({
                         <th
                           style={{
                             width:
-                              totalColumnWidth - (virtualColumns.at(-1)?.end ?? 0),
+                              totalColumnWidth -
+                              (virtualColumns.at(-1)?.end ?? 0),
                             padding: 0,
                             border: 0
                           }}
                         />
                       </>
                     ) : (
-                      headerGroup.headers.map((header) => renderHeaderCell(header))
+                      headerGroup.headers.map((header) =>
+                        renderHeaderCell(header)
+                      )
                     )}
 
                     {actionIcons?.length > 0 && (
@@ -1005,7 +1019,8 @@ const DataTable = ({
                                       style={{
                                         width: cell.column.getSize(),
                                         minWidth:
-                                          cell.column.columnDef.minSize ?? allColMinSize,
+                                          cell.column.columnDef.minSize ??
+                                          allColMinSize,
                                         fontStyle:
                                           cell.column.columnDef.meta
                                             ?.fontStyle ?? '',
@@ -1050,7 +1065,8 @@ const DataTable = ({
                                   style={{
                                     width: cell.column.getSize(),
                                     minWidth:
-                                      cell.column.columnDef.minSize ?? allColMinSize,
+                                      cell.column.columnDef.minSize ??
+                                      allColMinSize,
                                     fontStyle:
                                       cell.column.columnDef.meta?.fontStyle ??
                                       '',
@@ -1058,7 +1074,8 @@ const DataTable = ({
                                       cell.column.columnDef.meta?.fontWeight ??
                                       '',
                                     textAlign:
-                                      cell.column.columnDef.meta?.align ?? 'left'
+                                      cell.column.columnDef.meta?.align ??
+                                      'left'
                                   }}>
                                   <span
                                     className="d-inline-block"
@@ -1159,7 +1176,8 @@ const DataTable = ({
                                       style={{
                                         width: cell.column.getSize(),
                                         minWidth:
-                                          cell.column.columnDef.minSize ?? allColMinSize,
+                                          cell.column.columnDef.minSize ??
+                                          allColMinSize,
                                         fontStyle:
                                           cell.column.columnDef.meta
                                             ?.fontStyle ?? '',
@@ -1204,7 +1222,8 @@ const DataTable = ({
                                   style={{
                                     width: cell.column.getSize(),
                                     minWidth:
-                                      cell.column.columnDef.minSize ?? allColMinSize,
+                                      cell.column.columnDef.minSize ??
+                                      allColMinSize,
                                     fontStyle:
                                       cell.column.columnDef.meta?.fontStyle ??
                                       '',
@@ -1212,7 +1231,8 @@ const DataTable = ({
                                       cell.column.columnDef.meta?.fontWeight ??
                                       '',
                                     textAlign:
-                                      cell.column.columnDef.meta?.align ?? 'left'
+                                      cell.column.columnDef.meta?.align ??
+                                      'left'
                                   }}>
                                   <span
                                     className="d-inline-block"

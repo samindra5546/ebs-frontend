@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
 
@@ -6,6 +6,7 @@ import CommonTooltip from '../../../components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
 import useGET from '../../../hooks/use-get.hook';
 import { API } from '../../../api/endpoints';
+import Select from 'react-select';
 
 import amountFormatter, {
   parseAmountToNumber
@@ -26,16 +27,13 @@ import { getFormattedFileName } from '../../../utils/commonFunc';
 import TransactionReportFilter_Latest from './TransactionReportFilter_Latest';
 import DataTable from '../../../components/common/DataTable/DataTable';
 import { FaEye } from 'react-icons/fa';
-import {
-  dateFormatter,
-  getCurrentDate
-} from '../../../utilities/acc_dateFormatter';
+import { dateFormatter } from '../../../utilities/acc_dateFormatter';
 import General from '../Details/General';
 import AccPageTitle from '../../../components/common/AccPageTitle';
 
+import Swal from 'sweetalert2';
 import pdfMake from 'pdfmake/build/pdfmake';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
-import Swal from 'sweetalert2';
 
 function generateTransactionMasterDetailsReport(data, showInSinglePage) {
   function totalDrCrAmountInWords(totalDrCrAmount) {
@@ -422,78 +420,26 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
 
 const TransactionReport = () => {
   const { REPORT_TITLE_TXT, TRANSACTION_TXT } = BREADCRUMB_TEXT.report;
-  const [query, setQuery] = useState(
-    `PostingStatus=both&FromDate=${getCurrentDate()}&ToDate=${getCurrentDate()}&PostingType=both`
-    // `PostingStatus=both&FromDate=${getLastWeekDate()}&ToDate=${getCurrentDate()}&PostingType=both`
-    // `&DateFilter=vd`
-  );
-  const [showInSinglePage, setShowInSinglePage] = useState('yes');
+
+  const [query, setQuery] = useState('');
+  const [transactionId, setTransactionId] = useState('');
+  const [show, setShow] = useState(false);
+
+  const PDFoptions = [
+    { label: `One report per page`, value: 'yes' },
+    { label: `Multiple report per page`, value: 'no' }
+  ];
+
+  const [showInSinglePage, setShowInSinglePage] = useState(PDFoptions[0]);
   const [hasSubmittedFilter, setHasSubmittedFilter] = useState(false);
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
 
-  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-
-  const [transactionId, setTransactionId] = useState('');
-  const [show, setShow] = useState(false);
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
 
-  function mapQueryStringToFormData(queryString) {
-    const params = new URLSearchParams(queryString);
-
-    let formData = {
-      isPosted: null,
-      voucherCategoryIds: [],
-      transactionNo: null,
-      moduleWiseTransactionId: null,
-      financialyearId: null,
-      userId: null,
-      fromDate: null,
-      toDate: null,
-      postingStatus: null,
-      bookingCode: null,
-      referenceCode: null,
-      paymentGatewayTrackingId: null,
-      dataSource: null
-    };
-
-    params.forEach((value, key) => {
-      if (key === 'voucherCategoryIds') {
-        formData.voucherCategoryIds.push(Number(value));
-      } else if (
-        key === 'userId' ||
-        // key === 'transactionNo' ||
-        key === 'moduleWiseTransactionId' ||
-        key === 'financialyearId' ||
-        key === 'dataSource'
-      ) {
-        formData[key] = Number(value);
-      } else if (
-        key.toLowerCase() === 'isposted' ||
-        key.toLowerCase() === 'postingstatus'
-      ) {
-        formData.isPosted =
-          value === 'both' ? null : value.toLowerCase() === 'true';
-      } else if (key.toLowerCase() === 'fromdate') {
-        formData.fromDate = value;
-      } else if (key.toLowerCase() === 'todate') {
-        formData.toDate = value;
-      } else {
-        formData[key] = value;
-      }
-    });
-
-    return formData;
-  }
-
-  const handleAccordion0Toggle = () => {
-    setIsAccordion0Open(!isAccordion0Open);
-  };
-
-  const handleAccordion1Toggle = () => {
-    setIsAccordion1Open(!isAccordion1Open);
-  };
+  const handleAccordion0Toggle = () => setIsAccordion0Open(!isAccordion0Open);
+  const handleAccordion1Toggle = () => setIsAccordion1Open(!isAccordion1Open);
 
   const handleSetQuery = (newQuery) => {
     setQuery(newQuery);
@@ -505,16 +451,7 @@ const TransactionReport = () => {
   const { page, size, setPage, setSize, rollbackPageByRecords } =
     useAccUrlPagination();
 
-  const handleExport = () => {
-    const fileName = 'Transaction Report';
-    downloadExcel(
-      API.ExportExcelForTransactionReport,
-      { ...mapQueryStringToFormData(query), pageNumber: page, pageSize: size },
-      fileName
-    );
-  };
-
-  // getting summary table data
+  // preview table data
   const {
     data: transactionReportsDataFromAPI = {},
     isLoading: transactionReportsLoading,
@@ -525,6 +462,7 @@ const TransactionReport = () => {
     hasSubmittedFilter
   );
 
+  // to enable search functionality in the data table with accName & accountNo in a single column
   let transactionReportsData = {};
   if (transactionReportsDataFromAPI?.data?.data?.length > 0) {
     transactionReportsData = {
@@ -541,6 +479,89 @@ const TransactionReport = () => {
     };
   }
 
+  // PDF download get request
+  const { refetch: refetchPdfData } = useGET(
+    `${API.GetTransactionReport}?${query}`,
+    { pageNumber: page, pageSize: size, ignoreYearClose: false },
+    false
+  );
+
+  const mapQueryStringToFormData = (queryString) => {
+    const params = new URLSearchParams(queryString);
+
+    const formData = {
+      isPosted: null,
+      voucherCategoryIds: [],
+      transactionNo: null,
+      moduleWiseTransactionId: null,
+      financialyearId: null,
+      userId: null,
+      fromDate: null,
+      toDate: null,
+      postingStatus: null,
+      bookingCode: null,
+      referenceCode: null,
+      paymentGatewayTrackingId: null,
+      dataSource: null,
+      currencyCode: '',
+      branchIds: []
+    };
+
+    // const arrayKeys = new Set(['voucherCategoryIds', 'branchIds']);
+    const numberKeys = new Set([
+      'userId',
+      'moduleWiseTransactionId',
+      'financialyearId',
+      'dataSource'
+    ]);
+    const dateKeys = new Set(['fromDate', 'toDate']);
+
+    params.forEach((value, key) => {
+      const lowerKey = key.toLowerCase();
+
+      // if (arrayKeys.has(key)) {
+      //   formData[key].push(Number(value));
+      //   return;
+      // }
+
+      if (numberKeys.has(key)) {
+        formData[key] = Number(value);
+        return;
+      }
+
+      if (lowerKey === 'isposted' || lowerKey === 'postingstatus') {
+        formData.isPosted =
+          value === 'both' ? null : value.toLowerCase() === 'true';
+        return;
+      }
+
+      if (dateKeys.has(key)) {
+        formData[key] = value;
+        return;
+      }
+
+      formData[key] = value;
+    });
+
+    return formData;
+  };
+
+  // excel download
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
+  const handleExport = () => {
+    const fileName = 'Transaction Report';
+    downloadExcel(
+      API.ExportExcelForTransactionReport,
+      {
+        ...mapQueryStringToFormData(query),
+        pageNumber: page,
+        pageSize: size,
+        ignoreYearClose: false
+      },
+      fileName
+    );
+  };
+
   const activateAlert = (text = 'Preparing Report') => {
     Swal.fire({
       title: text,
@@ -555,115 +576,146 @@ const TransactionReport = () => {
     });
   };
 
-  // PDF transaction data
-  const { refetch: refetchPdfData } = useGET(
-    `${API.GetTransactionReport}?${query}`,
-    { pageNumber: page, pageSize: size, ignoreYearClose: false },
-    false
-  );
-
   useEffect(() => {
     rollbackPageByRecords(transactionReportsData?.data?.totalRecords);
   }, [isSuccess]);
 
-  const transactionColumns = [
-    {
-      id: 'sl',
-      header: 'SL',
-      size: 50,
-      enableSorting: false,
-      enableGlobalFilter: false,
-      cell: ({ row }) => row.index + 1 + size * (page - 1)
-    },
-    {
-      header: 'Voucher Number',
-      accessorKey: 'documentNumber',
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Voucher Type',
-      accessorKey: 'voucherCategoryName'
-    },
-    {
-      header: 'Particular',
-      accessorKey: 'accName',
-      filterFn: 'customFilter'
-      // cell: ({ getValue, row }) => `${getValue()} (${row?.original?.accountNo})`
-    },
-    // {
-    //   header: 'Narration',
-    //   accessorKey: 'genParticular',
-    //   cell: ({ getValue }) => (
-    //     <>
-    //       <CustomOverlay body={getValue()} />
-    //     </>
-    //   )
-    // },
-    {
-      header: 'Booking Code',
-      accessorKey: 'bookingCode'
-    },
-    {
-      header: 'Reference Code',
-      accessorKey: 'referenceCode'
-    },
-    // {
-    //   header: 'Gateway Tracking ID',
-    //   accessorKey: 'paymentGatewayTrackingId',
-    //   enableSorting: true
-    // },
-    {
-      header: 'Entry Date',
-      accessorKey: 'entryDate',
-      cell: ({ getValue }) => <>{dateFormatter(getValue())}</>,
-      filterFn: 'dateFilter',
-      size: 100
-    },
-    {
-      header: 'Posting Date',
-      accessorKey: 'postedDate',
-      cell: ({ getValue }) => <>{dateFormatter(getValue())}</>,
-      filterFn: 'dateFilter',
-      size: 100
-    },
-    {
-      header: 'Voucher Date',
-      accessorKey: 'transDate',
-      cell: ({ getValue }) => <>{dateFormatter(getValue())}</>,
-      filterFn: 'dateFilter',
-      size: 120
-    },
-    // {
-    //   header: 'TXN No',
-    //   accessorKey: 'transactionNo',
-    //   enableSorting: true
-    // },
-    {
-      header: 'Transaction Amount',
-      id: 'debitAmount',
-      accessorKey: 'total',
-      cell: ({ getValue }) => amountFormatter(getValue() || ''),
-      // enableSorting: false,
-      meta: {
-        align: 'right'
+  const transactionColumns = useMemo(
+    () => [
+      {
+        id: 'sl',
+        header: 'SL',
+        size: 50,
+        enableSorting: false,
+        enableGlobalFilter: false,
+        cell: ({ row }) => row.index + 1 + size * (page - 1)
+      },
+      {
+        header: 'Voucher Number',
+        accessorKey: 'documentNumber',
+        filterFn: 'customFilter'
+      },
+      {
+        header: 'Voucher Type',
+        accessorKey: 'voucherCategoryName'
+      },
+      {
+        header: 'Particular',
+        accessorKey: 'accName',
+        filterFn: 'customFilter'
+        // cell: ({ getValue, row }) => `${getValue()} (${row?.original?.accountNo})`
+      },
+      // {
+      //   header: 'Narration',
+      //   accessorKey: 'genParticular',
+      //   cell: ({ getValue }) => (
+      //     <>
+      //       <CustomOverlay body={getValue()} />
+      //     </>
+      //   )
+      // },
+      {
+        header: 'Booking Code',
+        accessorKey: 'bookingCode'
+      },
+      {
+        header: 'Reference Code',
+        accessorKey: 'referenceCode'
+      },
+      // {
+      //   header: 'Gateway Tracking ID',
+      //   accessorKey: 'paymentGatewayTrackingId',
+      //   enableSorting: true
+      // },
+      {
+        header: 'Entry Date',
+        accessorKey: 'entryDate',
+        cell: ({ getValue }) => <>{dateFormatter(getValue())}</>,
+        filterFn: 'dateFilter',
+        size: 100
+      },
+      {
+        header: 'Posting Date',
+        accessorKey: 'postedDate',
+        cell: ({ getValue }) => <>{dateFormatter(getValue())}</>,
+        filterFn: 'dateFilter',
+        size: 100
+      },
+      {
+        header: 'Voucher Date',
+        accessorKey: 'transDate',
+        cell: ({ getValue }) => <>{dateFormatter(getValue())}</>,
+        filterFn: 'dateFilter',
+        size: 120
+      },
+      // {
+      //   header: 'TXN No',
+      //   accessorKey: 'transactionNo',
+      //   enableSorting: true
+      // },
+      {
+        header: 'Transaction Amount',
+        id: 'debitAmount',
+        accessorKey: 'total',
+        cell: ({ getValue }) => amountFormatter(getValue() || ''),
+        // enableSorting: false,
+        meta: {
+          align: 'right'
+        }
+      },
+      // {
+      //   header: 'Credit Amount',
+      //   id: 'creditAmount',
+      //   accessorKey: 'total',
+      //   cell: ({ getValue }) => amountFormatter(getValue() || ''),
+      //   enableSorting: false,
+      //   meta: {
+      //     className: 'text-end'
+      //   }
+      // },
+      {
+        header: 'Data Source',
+        accessorKey: 'dataSourceName',
+        size: 80
       }
-    },
-    // {
-    //   header: 'Credit Amount',
-    //   id: 'creditAmount',
-    //   accessorKey: 'total',
-    //   cell: ({ getValue }) => amountFormatter(getValue() || ''),
-    //   enableSorting: false,
-    //   meta: {
-    //     className: 'text-end'
-    //   }
-    // },
-    {
-      header: 'Data Source',
-      accessorKey: 'dataSourceName',
-      size: 80
-    }
-  ];
+    ],
+    [page, size]
+  );
+
+  const memoizedFooterRows = useMemo(
+    () => [
+      {
+        transDate: 'Sub Total:',
+        debitAmount:
+          amountFormatter(transactionReportsData?.data?.subTotal) ?? ''
+      },
+      {
+        transDate: 'Grand Total:',
+        debitAmount:
+          amountFormatter(transactionReportsData?.data?.grandTotal) ?? ''
+      }
+    ],
+    [
+      transactionReportsData?.data?.subTotal,
+      transactionReportsData?.data?.grandTotal
+    ]
+  );
+
+  const memoizedActionIcons = useMemo(
+    () => [
+      {
+        icon: <FaEye color="white" size={16} />,
+        handler: (item) => {
+          setTransactionId(item?.id);
+          handleShow();
+        },
+        isShow: () => true,
+        bgColor: 'btn-success',
+        tooltip: 'View'
+      }
+    ],
+    []
+  );
 
   return (
     <>
@@ -691,6 +743,7 @@ const TransactionReport = () => {
             </Accordion>
           </div>
         </div>
+
         <div className="col-lg-12">
           <div className="card p-2 mb-3">
             <Accordion activeKey={isAccordion1Open ? '0' : null}>
@@ -724,10 +777,12 @@ const TransactionReport = () => {
                               activateAlert();
                               const result = await refetchPdfData();
                               Swal.close();
-                              generateTransactionMasterDetailsReport(
-                                result?.data?.data?.data,
-                                showInSinglePage
-                              );
+
+                              if (result?.data?.data?.data?.length > 0)
+                                generateTransactionMasterDetailsReport(
+                                  result?.data?.data?.data,
+                                  showInSinglePage?.value
+                                );
                             }}
                             className={`btn btn-success shadow sharp me-1`}
                             disabled={
@@ -737,21 +792,26 @@ const TransactionReport = () => {
                           </button>
                         </CommonTooltip>
 
-                        <select
-                          className="form-select"
-                          style={{ maxWidth: '230px' }}
-                          id="is-all-content-in-single-page"
-                          name="is-all-content-in-single-page"
-                          onChange={(e) =>
-                            setShowInSinglePage(e?.target?.value)
-                          }
+                        <Select
+                          classNamePrefix="select"
+                          isSearchable={false}
+                          menuPlacement="auto"
+                          options={PDFoptions}
                           value={showInSinglePage}
-                          disabled={
-                            !(transactionReportsData?.data?.totalRecords > 0)
-                          }>
-                          <option value={'yes'}>One report per page</option>
-                          <option value={'no'}>Multiple report per page</option>
-                        </select>
+                          onChange={setShowInSinglePage}
+                          styles={{
+                            control: (base, state) => ({
+                              ...base,
+                              boxShadow: state.isFocused
+                                ? 'none'
+                                : base.boxShadow,
+                              borderColor: state.isFocused
+                                ? 'var(--focus-highlight)'
+                                : base.borderColor
+                            }),
+                            menu: (base) => ({ ...base, zIndex: 9999 })
+                          }}
+                        />
                       </div>
 
                       <DataTable
@@ -768,52 +828,8 @@ const TransactionReport = () => {
                         totalRecords={
                           transactionReportsData?.data?.totalRecords
                         }
-                        footerRows={[
-                          {
-                            sl: '',
-                            documentNumber: '',
-                            voucherCategoryName: '',
-                            accName: '',
-                            bookingCode: '',
-                            referenceCode: '',
-                            entryDate: '',
-                            postedDate: '',
-                            transDate: 'Sub Total:',
-                            debitAmount:
-                              amountFormatter(
-                                transactionReportsData?.data?.subTotal
-                              ) ?? '',
-                            dataSourceName: ''
-                          },
-                          {
-                            sl: '',
-                            documentNumber: '',
-                            voucherCategoryName: '',
-                            accName: '',
-                            bookingCode: '',
-                            referenceCode: '',
-                            entryDate: '',
-                            postedDate: '',
-                            transDate: 'Grand Total:',
-                            debitAmount:
-                              amountFormatter(
-                                transactionReportsData?.data?.grandTotal
-                              ) ?? '',
-                            dataSourceName: ''
-                          }
-                        ]}
-                        actionIcons={[
-                          {
-                            icon: <FaEye color="white" size={16} />,
-                            handler: (item) => {
-                              setTransactionId(item?.id);
-                              handleShow();
-                            },
-                            isShow: () => true,
-                            bgColor: 'btn-success',
-                            tooltip: 'View'
-                          }
-                        ]}
+                        footerRows={memoizedFooterRows}
+                        actionIcons={memoizedActionIcons}
                         isHeaderSticky={true}
                         isFooterSticky={true}
                       />

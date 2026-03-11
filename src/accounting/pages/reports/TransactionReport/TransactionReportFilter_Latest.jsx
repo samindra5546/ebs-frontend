@@ -16,10 +16,10 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import formatDate from '../../../utils/formatDate';
-import {
-  getCurrentDate,
-  getLastWeekDate
-} from '../../../../utilities/dateFormatter';
+// import {
+//   getCurrentDate,
+//   getLastWeekDate
+// } from '../../../../utilities/dateFormatter';
 import { buildQueryString } from '../../../utils/commonFunc';
 import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions';
 import { useUserContext } from '../../../../context/UserProvider';
@@ -213,11 +213,9 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
 
   const initialValues = {
     isPosted: null,
-    ignoreYearClose: true,
     transactionNo: null,
     voucherCategoryIds: [],
     isProcessCompletedYear: false,
-
     fromDate: '',
     toDate: '',
     narration: '',
@@ -245,7 +243,6 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   const {
     handleSubmit,
     setValue,
-    getValues,
     reset,
     control,
     watch,
@@ -265,8 +262,9 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       ...data,
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate),
-      voucherCategoryIds: data?.voucherCategoryIds?.map((item) => item.value),
-      // ?.join(','),
+      voucherCategoryIds: data?.voucherCategoryIds
+        ?.map((item) => item.value)
+        ?.join(','),
       branchIds: data?.branchIds?.map((b) => b?.value)?.join(',')
     };
 
@@ -283,8 +281,8 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     if (voucherTypeDropDown?.length > 0 && !hasInitialized.current) {
       hasInitialized.current = true;
       setValue('voucherCategoryIds', voucherTypeDropDown);
-      setValue('fromDate', getCurrentDate());
-      setValue('toDate', getCurrentDate());
+      // setValue('fromDate', getCurrentDate());
+      // setValue('toDate', getCurrentDate());
     }
   }, [voucherTypeDropDown]);
 
