@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
@@ -12,6 +11,8 @@ import {
 import CreateLedgerSummaryReport from '../../components/reports/CreateLedgerSummaryReport';
 import LedgerReportSummaryPreview from './LedgerReportSummaryPreview';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useUserContext } from '../../../context/UserProvider';
+import AccPageTitle from '../../components/common/AccPageTitle';
 
 const LedgerReportSummary = () => {
   // const { data: profitCenterList } = useGET(API.GetDropdownForProfitCenters);
@@ -21,50 +22,24 @@ const LedgerReportSummary = () => {
   // const { data: businessCenterList } = useGET(
   //   API.GetDropdownForBusinessCenters
   // );
+
   const { data: departmentList } = useGET(API.GetDropdownForDepartmentSetup);
   const { data: airportList } = useGET(`${API.DropdownForAirport}`);
   const { data: posList } = useGET(`${API.DropdownForPOS}`);
 
-  const fields = [
-    // {
-    //   id: 1,
-    //   type: 'radioGroup',
-    //   name: 'dateFilter',
-    //   title: 'Date Filter',
-    //   dataLabel: 'label',
-    //   dataValue: 'value',
-    //   options: [
-    //     {
-    //       value: 'vd',
-    //       label: 'Clearing Date'
-    //     },
-    //     {
-    //       value: 'td',
-    //       label: 'Voucher Date'
-    //     }
-    //   ]
-    // },
-    // {
-    //   id: 2,
-    //   dataLabel: 'label',
-    //   dataValue: 'value',
-    //   type: 'radioGroup',
-    //   name: 'glType',
-    //   title: 'GLType',
-    //   options: [
-    //     {
-    //       value: 'p',
-    //       label: 'Parent GL'
-    //     },
-    //     {
-    //       value: 'c',
-    //       label: 'Subsidiary GL'
-    //     }
-    //   ]
-    // },
+  const { userData } = useUserContext();
+  const availableBranches =
+    userData?.userBranches
+      ?.filter((b) => b?.branchTypeName === 'OperationalBranch')
+      ?.map((b) => ({
+        label: b?.branchName,
+        value: b?.branchId,
+        branchCurrency: b?.currencyCode
+      })) ?? [];
 
+  const fields = [
     {
-      id: 3,
+      id: 1,
       name: 'glDetails',
       title: 'GL Details',
       options: [
@@ -89,7 +64,7 @@ const LedgerReportSummary = () => {
       ]
     },
     {
-      id: 4,
+      id: 2,
       name: 'DateRange',
       title: 'Date Range',
       options: [
@@ -108,7 +83,7 @@ const LedgerReportSummary = () => {
       ]
     },
     {
-      id: 5,
+      id: 3,
       name: 'center',
       title: 'Other Information',
       options: [
@@ -143,7 +118,7 @@ const LedgerReportSummary = () => {
           name: 'posId',
           type: 'searchableDropdown',
           options: posList?.data
-        }
+        },
         // {
         //   label: 'Financial Center',
         //   name: 'financialCenterId',
@@ -151,6 +126,19 @@ const LedgerReportSummary = () => {
         //   options: financialCenterList?.data,
         //   required: false
         // }
+        {
+          type: 'searchableMultiselectDropdown',
+          name: 'branchIds',
+          label: 'Branches',
+          options: availableBranches ?? [],
+          required: true
+        },
+        {
+          type: 'radioGroup',
+          name: 'currencyCode',
+          label: 'Currency',
+          required: true
+        }
       ]
     }
   ];
@@ -194,7 +182,7 @@ const LedgerReportSummary = () => {
 
   return (
     <div>
-      <PageTitle
+      <AccPageTitle
         activeMenu={LEDGER_SUM_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={LEDGER_SUM_TXT}

@@ -558,10 +558,13 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
               dateFilter: null,
               voucherCategoryId: null,
 
-              profitCenterId: queryParams?.profitCenterId,
+              profitCenterId: queryParams?.profitCenterId ,
               financialCenterId: queryParams?.financialCenterId,
               businessCenterId: queryParams?.businessCenterId,
-              departmentSetupId: queryParams?.departmentSetupId
+              departmentSetupId: queryParams?.departmentSetupId,
+
+              currencyCode: queryParams?.currencyCode,
+              branchIds: queryParams?.branchIds
             },
             glSummaryReportPageFilter: {
               ...queryParams,

@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { FORM_TEXTS } from '../../utils/formText';
@@ -10,6 +10,10 @@ import { BiSearch } from 'react-icons/bi';
 import SearchModal from '../common/SearchModal';
 import LedgerReportSchema from '../centralconfiguration/validation/ledger-report-validation-schema.js';
 import { isEmptyObject } from '../../utils/commonFunc.js';
+import { useUserContext } from '../../../context/UserProvider.jsx';
+import { getActiveBranch } from '../../../utilities/localStorage.js';
+import useDynamicCurrencyOptions from '../../hooks/useDynamicCurrencyOptions.js';
+import { useLocation } from 'react-router-dom';
 
 const { GEN_REP, CLEAR } = FORM_TEXTS;
 
@@ -42,8 +46,35 @@ const CreateLedgerSummaryReport = ({
     });
   };
 
+  const location = useLocation();
+  const locationState = useRef(location.state ?? {});
+
+  const glSummaryReportPageFilterBranchIds =
+    locationState.current?.allFilters?.glSummaryReportPageFilter?.branchIds;
+
+  const { userData } = useUserContext();
+  const availableBranches =
+    userData?.userBranches
+      ?.filter((b) => b?.branchTypeName === 'OperationalBranch')
+      ?.map((b) => ({
+        label: b?.branchName,
+        value: b?.branchId,
+        branchCurrency: b?.currencyCode
+      })) ?? [];
+
+  const activeBranch = getActiveBranch();
+  const isActiveBranchConsolidated =
+    activeBranch?.branchTypeName === 'ConsolidateBranch';
+
+  const preSelectedBranches = availableBranches
+    ?.filter((b) =>
+      glSummaryReportPageFilterBranchIds
+        ?.split(',')
+        ?.includes(b?.value?.toString())
+    )
+    ?.map((b) => ({ label: b?.label, value: parseInt(b?.value) }));
+
   useEffect(() => {
-    // console.log(filtering);
     if (filtering) {
       setValue('accTypeId', filtering?.accTypeId || '', { shouldDirty: true });
       setValue('accountName', filtering?.accountName || '', {
@@ -55,9 +86,7 @@ const CreateLedgerSummaryReport = ({
       setValue('chartOfAccountId', filtering?.chartOfAccountId || '', {
         shouldDirty: true
       });
-      // setValue('dateFilter', filtering?.dateFilter || '', {
-      //   shouldDirty: true
-      // });
+
       setValue('fromDate', filtering?.fromDate || '', { shouldDirty: true });
       setValue('toDate', filtering?.toDate || '', { shouldDirty: true });
       setValue('isIgnoreClosingYear', filtering?.isIgnoreClosingYear || false, {
@@ -90,11 +119,15 @@ const CreateLedgerSummaryReport = ({
           shouldDirty: true
         }
       );
+
+      setValue('currencyCode', filtering?.currencyCode || '', {
+        shouldDirty: true
+      });
+      setValue('branchIds', preSelectedBranches || [], {
+        shouldDirty: true
+      });
     }
   }, [filtering]);
-
-  const initialDate = '';
-  // const initialDate = new Date(new Date().setHours(0, 0, 0, 0));
 
   const {
     handleSubmit,
@@ -115,19 +148,37 @@ const CreateLedgerSummaryReport = ({
       isIgnoreClosingYear: false,
       fromDate: '',
       toDate: '',
-      businessCenterId: null,
-      profitCenterId: null,
-      financialCenterId: null,
-      departmentSetupId: null
+      // businessCenterId: null,
+      // profitCenterId: null,
+      // financialCenterId: null,
+      posId: null,
+      airportId: null,
+      departmentSetupId: null,
+      currencyCode: isActiveBranchConsolidated
+        ? 'bdt'
+        : activeBranch?.currencyCode?.toLowerCase(),
+      branchIds: isActiveBranchConsolidated
+        ? availableBranches
+        : [{ label: activeBranch?.branchName, value: activeBranch?.branchId }]
     }
+  });
+
+  const { currencyOptions } = useDynamicCurrencyOptions({
+    watch,
+    setValue
   });
 
   const _handleSubmit = (data) => {
     const filterFields = {
       ...data,
       fromDate: formatDate(data?.fromDate),
-      toDate: formatDate(data?.toDate)
+      toDate: formatDate(data?.toDate),
+      departmentSetupId: data.departmentSetupId ?? null,
+      posId: data.posId ?? null,
+      airportId: data.airportId ?? null,
+      branchIds: data?.branchIds?.map((b) => b?.value)?.join(',')
     };
+
     setFields(filterFields);
   };
 
@@ -196,75 +247,96 @@ const CreateLedgerSummaryReport = ({
                     display: 'grid',
                     gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))'
                   }}>
-                  {item?.options?.map((field) => (
-                    <div key={field.name}>
-                      <>
-                        {field?.name === 'accountNumber' ? (
-                          <div className="position-relative">
+                  {item?.options
+                    ?.filter((field) =>
+                      field?.name === 'branchIds'
+                        ? isActiveBranchConsolidated
+                        : true
+                    )
+                    ?.map((field) => (
+                      <div key={field.name}>
+                        <>
+                          {field?.name === 'accountNumber' ? (
+                            <div className="position-relative">
+                              <CommonInputFields
+                                label={field?.label}
+                                errors={errors}
+                                type={field?.type}
+                                name={field?.name}
+                                control={control}
+                                getSelectedValue={getSelectedValueParentGlName}
+                                asyncOptionsUrl={
+                                  GLType === 'p'
+                                    ? `${API.ChartOfParentAccountGetByGLCodeAndTypeId}?isActive=true&glCode=`
+                                    : `${API.GlCode}?glCode=`
+                                }
+                                dataLabel="accountNo"
+                                dataValue="accountNo"
+                                placeholder={field?.placeholder}
+                                onPasteAutoFill
+                                required={field?.required}
+                                floatingLabel={true}
+                                noBottomMargin={true}
+                              />
+
+                              <Button
+                                className="position-absolute p-2"
+                                variant="outline-success"
+                                style={{
+                                  right: 0,
+                                  bottom: errors?.accountNumber ? '18px' : 0
+                                }}>
+                                <BiSearch
+                                  size={25}
+                                  onClick={() => {
+                                    setShowModal(true);
+                                  }}
+                                />
+                              </Button>
+                            </div>
+                          ) : (
                             <CommonInputFields
                               label={field?.label}
                               errors={errors}
                               type={field?.type}
                               name={field?.name}
                               control={control}
-                              getSelectedValue={getSelectedValueParentGlName}
-                              asyncOptionsUrl={
-                                GLType === 'p'
-                                  ? `${API.ChartOfParentAccountGetByGLCodeAndTypeId}?isActive=true&glCode=`
-                                  : `${API.GlCode}?glCode=`
-                              }
-                              dataLabel="accountNo"
-                              dataValue="accountNo"
-                              placeholder={field?.placeholder}
-                              onPasteAutoFill
-                              required={field?.required}
                               floatingLabel={true}
+                              required={field?.required}
+                              placeholder={field?.placeholder}
+                              disabled={field?.disabled}
                               noBottomMargin={true}
+                              {...(field?.type === 'searchableDropdown' && {
+                                labelKey: field?.dataLabel,
+                                valueKey: field?.dataValue,
+                                options: field?.options,
+                                isClearable: true,
+                                optionMaxWidth: '400px'
+                                // floatingLabel: false
+                              })}
+                              {...(field?.type === 'datePicker' && {
+                                canEdit: true
+                              })}
+                              {...(field?.type === 'radioGroup' && {
+                                options:
+                                  field?.name === 'currencyCode'
+                                    ? currencyOptions
+                                    : field?.options,
+                                dataLabel: 'label',
+                                dataValue: 'value'
+                              })}
+                              {...(field?.type ===
+                                'searchableMultiselectDropdown' && {
+                                options: field?.options,
+                                disabled: !isActiveBranchConsolidated
+                                // onChangeCustom: (data) =>
+                                //     console.log(data)
+                              })}
                             />
-
-                            <Button
-                              className="position-absolute p-2"
-                              variant="outline-success"
-                              style={{
-                                right: 0,
-                                bottom: errors?.accountNumber ? '18px' : 0
-                              }}>
-                              <BiSearch
-                                size={25}
-                                onClick={() => {
-                                  setShowModal(true);
-                                }}
-                              />
-                            </Button>
-                          </div>
-                        ) : (
-                          <CommonInputFields
-                            label={field?.label}
-                            errors={errors}
-                            type={field?.type}
-                            name={field?.name}
-                            control={control}
-                            floatingLabel={true}
-                            required={field?.required}
-                            placeholder={field?.placeholder}
-                            disabled={field?.disabled}
-                            noBottomMargin={true}
-                            {...(field?.type === 'searchableDropdown' && {
-                              labelKey: field?.dataLabel,
-                              valueKey: field?.dataValue,
-                              options: field?.options,
-                              isClearable: true,
-                              optionMaxWidth: '400px'
-                              // floatingLabel: false
-                            })}
-                            {...(field?.type === 'datePicker' && {
-                              canEdit: true
-                            })}
-                          />
-                        )}
-                      </>
-                    </div>
-                  ))}
+                          )}
+                        </>
+                      </div>
+                    ))}
                 </div>
               </fieldset>
             </Col>

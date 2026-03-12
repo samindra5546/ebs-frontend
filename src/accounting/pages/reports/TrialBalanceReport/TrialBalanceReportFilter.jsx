@@ -61,11 +61,8 @@ const TrialBalanceReportFilter = ({ fields, setFields, filtering = {} }) => {
         : activeBranch?.currencyCode?.toLowerCase(),
       branchIds: isActiveBranchConsolidated
         ? availableBranches
-        : [{ label: activeBranch?.branchName, value: activeBranch?.branchId }],
+        : [{ label: activeBranch?.branchName, value: activeBranch?.branchId }]
 
-      branchId: branchData?.data?.[0]?.id || 2
-
-      // dateFilter: 'vd',
       // profitCenterId: null,
       // financialCenterId: null,
       // businessCenterId: null,
