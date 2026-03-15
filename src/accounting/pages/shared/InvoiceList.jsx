@@ -309,7 +309,7 @@ export default function InvoiceList() {
 
   function convertArrayToQueryString(key, array) {
     if (Array.isArray(array) && array.length > 0) {
-      return `voucherCategoryIds=${array.join(',')}`;
+      return `${encodeURIComponent(key)}=${array.join(',')}`;
     }
     return '';
   }

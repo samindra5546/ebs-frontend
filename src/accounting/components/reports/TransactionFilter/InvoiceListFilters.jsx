@@ -246,7 +246,9 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
       ...data,
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate),
-      voucherCategoryIds: data?.voucherCategoryIds?.map((item) => item.value)
+      voucherCategoryIds: data?.voucherCategoryIds
+        ?.map((item) => item.value)
+        .join(',')
     };
 
     getSearchValues(buildQueryString(formData));
