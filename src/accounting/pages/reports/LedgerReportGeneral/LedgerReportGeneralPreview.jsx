@@ -67,6 +67,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       ...queryParams,
       documentTypeIds: queryParams?.documentTypeIds?.map((item) => item?.value),
       reconGlIds: queryParams?.reconGlIds?.map((item) => item?.value),
+      branchIds: queryParams?.branchIds?.map((item) => item?.value),
       pageNumber: 1,
       pageSize: apiData?.totalRecords || 2000
     };
@@ -159,13 +160,17 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           bankAccountId: null,
           documentTypeIds: [],
           reconGlIds: [],
+          branchIds: [],
+          currencyCode: '',
           fromDate: '',
           toDate: '',
           remarks: '',
-          profitCenterId: null,
-          financialCenterId: null,
-          businessCenterId: null,
-          departmentSetupId: null
+          // profitCenterId: null,
+          // financialCenterId: null,
+          // businessCenterId: null,
+          departmentSetupId: null,
+          airportId: null,
+          posId: null
         },
         accountNameKey: 'accName',
         accountNumberKey: 'accNumber'
@@ -182,13 +187,17 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           documentTypeIds: [],
           referenceCode: null,
           reconGlIds: [],
+          branchIds: [],
+          currencyCode: '',
           fromDate: '',
           toDate: '',
           narration: '',
-          profitCenterId: null,
-          financialCenterId: null,
-          businessCenterId: null,
-          departmentSetupId: null
+          // profitCenterId: null,
+          // financialCenterId: null,
+          // businessCenterId: null,
+          departmentSetupId: null,
+          airportId: null,
+          posId: null
         },
         accountNameKey: 'customerName',
         accountNumberKey: 'accountNumber'
@@ -206,13 +215,17 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           chartOfAccountId: null,
           referenceCode: null,
           documentTypeIds: [],
+          branchIds: [],
+          currencyCode: '',
           oppositeAccountIds: null,
           accountType: null,
           narration: '',
-          profitCenterId: null,
-          financialCenterId: null,
-          businessCenterId: null,
-          departmentSetupId: null
+          // profitCenterId: null,
+          // financialCenterId: null,
+          // businessCenterId: null,
+          departmentSetupId: null,
+          airportId: null,
+          posId: null
         },
         accountNameKey: 'chartOfAccountName',
         accountNumberKey: 'chartOfAccountNumber'
@@ -229,13 +242,17 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           documentTypeIds: [],
           referenceCode: null,
           reconGlIds: [],
+          branchIds: [],
+          currencyCode: '',
           fromDate: '',
           toDate: '',
           narration: '',
-          profitCenterId: null,
-          financialCenterId: null,
-          businessCenterId: null,
-          departmentSetupId: null
+          // profitCenterId: null,
+          // financialCenterId: null,
+          // businessCenterId: null,
+          departmentSetupId: null,
+          airportId: null,
+          posId: null
         },
         accountNameKey: 'supplierName',
         accountNumberKey: 'accountNumber'
@@ -257,8 +274,11 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           (item) => item?.value
         ),
         reconGlIds: queryParams?.reconGlIds?.map((item) => item?.value),
+        branchIds: queryParams?.branchIds?.map((item) => item?.value),
         ...(queryParams?.oppositeAccountIds && {
-          oppositeAccountIds: queryParams.oppositeAccountIds.map((item) => item?.value),
+          oppositeAccountIds: queryParams.oppositeAccountIds.map(
+            (item) => item?.value
+          )
         }),
         pageNumber,
         pageSize
@@ -830,7 +850,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       );
 
       if (print) printPDFprint(docDef);
-      else printPDF(docDef, titleText); // open print dialog
+      else printPDF(docDef, titleText);
     } catch (err) {
       toast.error(err?.message || 'Failed to print PDF');
     } finally {

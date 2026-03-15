@@ -5,6 +5,7 @@ import Forms from './Forms';
 import useGET from '../../../hooks/use-get.hook';
 import { API } from '../../../api/endpoints';
 import { isEmptyObject } from '../../../utils/commonFunc';
+import { useUserContext } from '../../../../context/UserProvider';
 
 const GeneralLedgerReportFilter = ({
   setFields = () => null,
@@ -30,22 +31,22 @@ const GeneralLedgerReportFilter = ({
         }))
       : [];
 
-  // ---------- Indicators ----------
-  const { data: spglDropDown } = useGET(
+  // ---------- Recon GLs ----------
+  const { data: reconGlDropDown } = useGET(
     `${API.SP_CODE_DD}?reconGlFor=${currentType}`,
     {},
     currentType >= 1 && currentType <= 3
   );
-  const transactionTypeList =
-    spglDropDown?.data?.length > 0
-      ? spglDropDown?.data?.map((item) => ({
+  const reconGLList =
+    reconGlDropDown?.data?.length > 0
+      ? reconGlDropDown?.data?.map((item) => ({
           label: `${item?.name} (${item?.code})`,
           value: item?.id
         }))
       : [];
 
   // ---------- GL ----------
-  const { data: allGL } = useGET(
+  const { data: allGL, isLoading: allGLloading } = useGET(
     `${API.GlCode}?getAll=true`,
     null,
     currentType === postingKeyTypes.GL
@@ -61,7 +62,7 @@ const GeneralLedgerReportFilter = ({
       : [];
 
   // ---------- suppliers ----------
-  const { data: allSuppliers } = useGET(
+  const { data: allSuppliers, isLoading: suppliersLoading } = useGET(
     `${API.SUPPLIER_DD}?hasReconGL=false&active=false`,
     null,
     currentType === postingKeyTypes.Vendor
@@ -77,7 +78,7 @@ const GeneralLedgerReportFilter = ({
       : [];
 
   // ---------- customers ----------
-  const { data: allCustomers } = useGET(
+  const { data: allCustomers, isLoading: customerLoading } = useGET(
     API.CUSTOMER_DD,
     null,
     currentType === postingKeyTypes.Customer
@@ -93,20 +94,20 @@ const GeneralLedgerReportFilter = ({
       : [];
 
   // ---------- bank accounts ----------
-  const { data: allBankAccounts } = useGET(
-    API.DROPDOWN_ACCOUNT,
-    {},
-    currentType === postingKeyTypes.Bank
-  );
-  const allBankAccountList =
-    allBankAccounts?.data?.length > 0
-      ? allBankAccounts?.data?.map((acc) => ({
-          code: `${acc.code} (${acc.name})`,
-          id: acc.id,
-          bankAccountName: acc.name,
-          number: acc.code
-        }))
-      : [];
+  // const { data: allBankAccounts } = useGET(
+  //   API.DROPDOWN_ACCOUNT,
+  //   {},
+  //   currentType === postingKeyTypes.Bank
+  // );
+  // const allBankAccountList =
+  //   allBankAccounts?.data?.length > 0
+  //     ? allBankAccounts?.data?.map((acc) => ({
+  //         code: `${acc.code} (${acc.name})`,
+  //         id: acc.id,
+  //         bankAccountName: acc.name,
+  //         number: acc.code
+  //       }))
+  //     : [];
 
   const baseModel = useMemo(
     () => ({
@@ -120,24 +121,33 @@ const GeneralLedgerReportFilter = ({
           : documentTypesList,
       reconGlIds:
         initialFiltering?.reconGlIds?.length > 0
-          ? transactionTypeList?.filter((item) =>
+          ? reconGLList?.filter((item) =>
               initialFiltering?.reconGlIds?.includes(item?.value)
             )
           : [],
       fromDate: initialFiltering?.fromDate ?? '',
       toDate: initialFiltering?.toDate ?? '',
       incomingType,
-      profitCenterId: parseInt(initialFiltering?.profitCenterId) ?? null,
-      financialCenterId: parseInt(initialFiltering?.financialCenterId) ?? null,
-      businessCenterId: parseInt(initialFiltering?.businessCenterId) ?? null,
-      departmentSetupId: parseInt(initialFiltering?.departmentSetupId) ?? null
+
+      // profitCenterId: parseInt(initialFiltering?.profitCenterId) ?? null,
+      // financialCenterId: parseInt(initialFiltering?.financialCenterId) ?? null,
+      // businessCenterId: parseInt(initialFiltering?.businessCenterId) ?? null,
+
+      airportId: initialFiltering?.airportId
+        ? parseInt(initialFiltering?.airportId)
+        : null,
+      posId: initialFiltering?.posId ? parseInt(initialFiltering?.posId) : null,
+      departmentSetupId: initialFiltering?.departmentSetupId
+        ? parseInt(initialFiltering?.departmentSetupId)
+        : null
     }),
-    [documentTypesList, transactionTypeList, initialFiltering, incomingType]
+    [documentTypesList, reconGLList, initialFiltering, incomingType]
   );
 
-  const { data: { data: accountTypeList = [] } = {} } = useGET(
-    `${API.RECON_GL_FOR_DD}`
-  );
+  const {
+    data: { data: accountTypeList = [] } = {},
+    isLoading: accTypeLoading
+  } = useGET(`${API.RECON_GL_FOR_DD}`);
 
   const accountTypeMap = new Map([
     [
@@ -196,9 +206,15 @@ const GeneralLedgerReportFilter = ({
   // const { data: businessCenterList } = useGET(
   //   API.GetDropdownForBusinessCenters
   // );
-  const { data: departmentList } = useGET(API.GetDropdownForDepartmentSetup);
-  const { data: airportList } = useGET(`${API.DropdownForAirport}`);
-  const { data: posList } = useGET(`${API.DropdownForPOS}`);
+  const { data: departmentList, isLoading: departmentLoading } = useGET(
+    API.GetDropdownForDepartmentSetup
+  );
+  const { data: airportList, isLoading: airportLoading } = useGET(
+    `${API.DropdownForAirport}`
+  );
+  const { data: posList, isLoading: posLoading } = useGET(
+    `${API.DropdownForPOS}`
+  );
 
   const dateRangeSection = {
     name: 'dateRange',
@@ -265,7 +281,7 @@ const GeneralLedgerReportFilter = ({
           dataLabel: 'name',
           // required: true,
           floatingLabel: true,
-          isClearable: true
+          isLoading: accTypeLoading
         },
         {
           label: 'Opposite GL / Sub GL',
@@ -273,8 +289,8 @@ const GeneralLedgerReportFilter = ({
           type: 'searchableMultiselectDropdown',
           // options: oppositeAccountOptions,
           // required: true,
-          floatingLabel: true,
-          isClearable: true
+          floatingLabel: true
+          // isLoading: oppositeAccLoading
         }
       );
     }
@@ -288,11 +304,42 @@ const GeneralLedgerReportFilter = ({
     };
   }, [documentTypesList, accountTypeList, currentType]);
 
+  const { userData } = useUserContext();
+  const availableBranches =
+    userData?.userBranches
+      ?.filter((b) => b?.branchTypeName === 'OperationalBranch')
+      ?.map((b) => ({
+        label: b?.branchName,
+        value: b?.branchId,
+        branchCurrency: b?.currencyCode
+      })) ?? [];
+
+  const multiBranchAndCurrency = [
+    {
+      label: 'Branches',
+      name: 'branchIds',
+      type: 'searchableMultiselectDropdown',
+      options: availableBranches ?? [],
+      required: true,
+      floatingLabel: true
+    },
+    {
+      label: 'Currency',
+      name: 'currencyCode',
+      type: 'radioGroup',
+      dataLabel: 'label',
+      dataValue: 'value',
+      required: true,
+      floatingLabel: true
+    }
+  ];
+
   const glSection = {
     name: 'GlDetails',
-    title: 'GL Details',
+    title: 'Branch Currency GL Details',
     showLegend: true,
     fields: [
+      ...multiBranchAndCurrency,
       {
         label: 'Account Number & Name',
         name: 'chartOfAccountId',
@@ -302,8 +349,8 @@ const GeneralLedgerReportFilter = ({
         dataLabel: 'code',
         dataValue: 'id',
         floatingLabel: true,
+        isLoading: allGLloading
         // noBottomMargin: true,
-        isClearable: true
       },
       // {
       //   label: 'Account Name',
@@ -320,9 +367,10 @@ const GeneralLedgerReportFilter = ({
 
   const supplerSection = {
     name: 'supplierDetails',
-    title: 'Supplier Details',
+    title: 'Branch Currency Supplier Details',
     showLegend: true,
     fields: [
+      ...multiBranchAndCurrency,
       {
         label: 'Supplier Code & Name',
         name: 'supplierId',
@@ -333,27 +381,15 @@ const GeneralLedgerReportFilter = ({
         dataValue: 'id',
         floatingLabel: true,
         // noBottomMargin: true,
-        isClearable: true
+        isLoading: suppliersLoading
       },
-      // {
-      //   label: 'Supplier Name',
-      //   name: 'supplierName',
-      //   type: 'text',
-      //   placeholder: 'Select code to autofill',
-      //   required: true,
-      //   floatingLabel: true
-      //   // noBottomMargin: true
-      // },
       {
         label: 'Recon GL',
         name: 'reconGlIds',
         type: 'searchableMultiselectDropdown',
-        options: transactionTypeList,
+        options: reconGLList,
         required: true,
         floatingLabel: true
-        // placeholder: 'All',
-        // dataLabel: 'name',
-        // dataValue: 'id',
       },
       ...documentTypeSection.fields
     ]
@@ -361,9 +397,10 @@ const GeneralLedgerReportFilter = ({
 
   const customerSection = {
     name: 'customerDetails',
-    title: 'Customer Details',
+    title: 'Branch Currency Customer Details',
     showLegend: true,
     fields: [
+      ...multiBranchAndCurrency,
       {
         label: 'Customer Code & Name',
         name: 'customerId',
@@ -374,27 +411,15 @@ const GeneralLedgerReportFilter = ({
         dataValue: 'id',
         floatingLabel: true,
         // noBottomMargin: true,
-        isClearable: true
+        isLoading: customerLoading
       },
-      // {
-      //   label: 'Customer Name',
-      //   name: 'customerName',
-      //   type: 'text',
-      //   placeholder: 'Select code to autofill',
-      //   required: true,
-      //   floatingLabel: true
-      //   // noBottomMargin: true
-      // },
       {
         label: 'Recon GL',
         name: 'reconGlIds',
         type: 'searchableMultiselectDropdown',
-        options: transactionTypeList,
+        options: reconGLList,
         required: true,
         floatingLabel: true
-        // placeholder: 'All',
-        // dataLabel: 'name',
-        // dataValue: 'id',
       },
       ...documentTypeSection.fields
     ]
@@ -430,7 +455,7 @@ const GeneralLedgerReportFilter = ({
   //       label: 'Recon GL',
   //       name: 'reconGlIds',
   //       type: 'searchableMultiselectDropdown',
-  //       options: transactionTypeList,
+  //       options: reconGLList,
   //       required: true,
   //       floatingLabel: true
   //       // placeholder: 'All',
@@ -452,7 +477,7 @@ const GeneralLedgerReportFilter = ({
       //   options: businessCenterList?.data,
       //   required: false,
       //   floatingLabel: true,
-      //   isClearable: true
+      //   isLoading:
       // },
       // {
       //   label: 'Service Line',
@@ -461,7 +486,7 @@ const GeneralLedgerReportFilter = ({
       //   options: profitCenterList?.data,
       //   required: false,
       //   floatingLabel: true,
-      //   isClearable: true
+      //   isLoading:
       // },
       {
         label: 'Department',
@@ -469,8 +494,8 @@ const GeneralLedgerReportFilter = ({
         type: 'searchableDropdown',
         options: departmentList?.data,
         required: false,
-        floatingLabel: true,
-        isClearable: true
+        floatingLabel: false,
+        isLoading: departmentLoading
       },
       {
         label: 'Airport',
@@ -478,8 +503,8 @@ const GeneralLedgerReportFilter = ({
         type: 'searchableDropdown',
         options: airportList?.data,
         required: false,
-        floatingLabel: true,
-        isClearable: true
+        floatingLabel: false,
+        isLoading: airportLoading
       },
       {
         label: 'POS',
@@ -487,8 +512,8 @@ const GeneralLedgerReportFilter = ({
         type: 'searchableDropdown',
         options: posList?.data,
         required: false,
-        floatingLabel: true,
-        isClearable: true
+        floatingLabel: false,
+        isLoading: posLoading
       }
       // {
       //   label: 'Financial Center',
@@ -497,17 +522,17 @@ const GeneralLedgerReportFilter = ({
       //   options: financialCenterList?.data,
       //   required: false,
       //   floatingLabel: true,
-      //   isClearable: true
+      //   isLoading:
       // }
     ]
   };
 
   const documentListAvailable = documentTypesList?.length > 0;
-  const transactionListAvailable = transactionTypeList?.length > 0;
-  const canRender = documentListAvailable && transactionListAvailable;
+  const reconListAvailable = reconGLList?.length > 0;
+  const canRender = documentListAvailable && reconListAvailable;
 
   return (
-    <div className="mt-3">
+    <div className="mt-1">
       <Tabs
         activeKey={currentType}
         style={{ fontSize: '15px', padding: '0' }}
@@ -521,7 +546,7 @@ const GeneralLedgerReportFilter = ({
           title={accountTypeMap?.get(postingKeyTypes?.GL)?.tabTitle}>
           <Forms
             key={currentType + '-' + documentTypesList.length}
-            sections={[dateRangeSection, glSection, otherInformationSection]}
+            sections={[glSection, dateRangeSection, otherInformationSection]}
             setFields={setFields}
             currentType={currentType}
             accountTypeList={accountTypeList}
@@ -536,8 +561,8 @@ const GeneralLedgerReportFilter = ({
           <Forms
             key={currentType + '-' + documentTypesList.length}
             sections={[
-              dateRangeSection,
               supplerSection,
+              dateRangeSection,
               ...(canRender ? [otherInformationSection] : [])
             ]}
             setFields={setFields}
@@ -555,8 +580,8 @@ const GeneralLedgerReportFilter = ({
           <Forms
             key={currentType + '-' + documentTypesList.length}
             sections={[
-              dateRangeSection,
               customerSection,
+              dateRangeSection,
               ...(canRender ? [otherInformationSection] : [])
             ]}
             setFields={setFields}
@@ -568,6 +593,7 @@ const GeneralLedgerReportFilter = ({
             }
           />
         </Tab>
+
         {/* <Tab
           eventKey={postingKeyTypes?.Bank}
           title={accountTypeMap?.get(postingKeyTypes?.Bank)?.tabTitle}>

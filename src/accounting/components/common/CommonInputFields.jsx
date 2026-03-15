@@ -760,9 +760,7 @@ export const CustomDropdown = ({
             }}
             {...(showToolTip && {
               formatOptionLabel: (option) => (
-                <span title={option[toolTipKey]}>
-                  {option.label}
-                </span>
+                <span title={option[toolTipKey]}>{option.label}</span>
               )
             })}
           />
@@ -1089,6 +1087,7 @@ export const CustomMultiSelect = ({
   options = [],
   disabled,
   onChangeCustom,
+  isLoading = false,
   ...props
 }) => {
   return (
@@ -1123,6 +1122,7 @@ export const CustomMultiSelect = ({
               }
               return null;
             }}
+            isLoading={isLoading}
             {...props}
           />
         );

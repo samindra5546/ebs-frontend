@@ -1,5 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -15,6 +14,7 @@ import { isEmptyObject } from '../../../utils/commonFunc';
 // import { postingKeyTypes } from '../../../utils/constants';
 import LedgerReportGeneralPreview from './LedgerReportGeneralPreview';
 import GeneralLedgerReportFilter from './GeneralLedgerReportFilter';
+import AccPageTitle from '../../../components/common/AccPageTitle';
 
 const LedgerReportGeneral = () => {
   const {
@@ -89,7 +89,7 @@ const LedgerReportGeneral = () => {
 
   return (
     <div>
-      <PageTitle
+      <AccPageTitle
         activeMenu={LEDGER_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={LEDGER_TXT}

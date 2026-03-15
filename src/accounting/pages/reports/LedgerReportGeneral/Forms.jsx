@@ -15,6 +15,9 @@ import useGET from '../../../hooks/use-get.hook';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import formatDate from '../../../utils/formatDate';
+import { getActiveBranch } from '../../../../utilities/localStorage';
+import { useUserContext } from '../../../../context/UserProvider';
+import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions';
 // import { isEmptyObject } from '../../../utils/commonFunc';
 
 const Forms = ({
@@ -32,6 +35,11 @@ const Forms = ({
         if (field?.required) {
           switch (field.type) {
             case 'text':
+              schemaFields[field.name] = yup
+                .string()
+                .required(`${field.label} is required`);
+              break;
+            case 'radioGroup':
               schemaFields[field.name] = yup
                 .string()
                 .required(`${field.label} is required`);
@@ -75,6 +83,22 @@ const Forms = ({
       );
   };
 
+  //currency and branch
+  const { userData } = useUserContext();
+  const availableBranches =
+    userData?.userBranches
+      ?.filter((b) => b?.branchTypeName === 'OperationalBranch')
+      ?.map((b) => ({
+        label: b?.branchName,
+        value: b?.branchId,
+        branchCurrency: b?.currencyCode
+      })) ?? [];
+
+  const activeBranch = getActiveBranch();
+  const isActiveBranchConsolidated =
+    activeBranch?.branchTypeName === 'ConsolidateBranch';
+
+  //validation
   const validationSchema = generateValidationSchema(sections);
 
   const {
@@ -92,12 +116,19 @@ const Forms = ({
     resolver: yupResolver(validationSchema)
   });
 
+  //dynamic currency
+  const { currencyOptions } = useDynamicCurrencyOptions({
+    watch,
+    setValue
+  });
+
   const endpointMap = {
     Vendor: `${API.SUPPLIER_DD}?hasReconGL=true&active=true`,
     Customer: `${API.CUSTOMER_DD}?hasReconGL=true&active=true`,
     Bank: `${API.DROPDOWN_ACCOUNT}`,
     GL: `${API.GlCode}?isActive=true&getAll=true`
   };
+
   const accountType = watch('accountType');
   const oppositeAccountIds = watch('oppositeAccountIds');
 
@@ -113,7 +144,7 @@ const Forms = ({
     !!endpoint
   );
   const oppositeAccountOptions = oppositeAccounts
-    .map((acc) => {
+    ?.map((acc) => {
       if (accountType === 'GL') {
         return {
           name: `${acc.accName}(${acc.accountNo})`,
@@ -125,7 +156,7 @@ const Forms = ({
         id: acc.id
       };
     })
-    .map((i) => ({
+    ?.map((i) => ({
       label: i.name,
       value: i.id
     }));
@@ -181,6 +212,14 @@ const Forms = ({
 
       const initialFormValues = {
         ...initialFormValue,
+        currencyCode: isActiveBranchConsolidated
+          ? 'bdt'
+          : activeBranch?.currencyCode?.toLowerCase(),
+        branchIds: isActiveBranchConsolidated
+          ? availableBranches
+          : [
+              { label: activeBranch?.branchName, value: activeBranch?.branchId }
+            ],
         ...(allDocumentTypes?.length > 0
           ? { documentTypeIds: allDocumentTypes }
           : {}),
@@ -269,7 +308,7 @@ const Forms = ({
 
   return (
     <form onSubmit={handleSubmit(submitForm)}>
-      <div className="d-flex flex-wrap gap-3">
+      <div className="d-flex flex-column gap-1">
         {sections?.map((section) => {
           const dynamicInputFields = (
             <div
@@ -279,12 +318,17 @@ const Forms = ({
                 gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))'
               }}>
               {section.fields
-                .map((field) =>
+                ?.filter((field) =>
+                  field?.name === 'branchIds'
+                    ? isActiveBranchConsolidated
+                    : true
+                )
+                ?.map((field) =>
                   field.name === 'oppositeAccountIds'
                     ? { ...field, options: oppositeAccountOptions }
                     : field
                 )
-                .map((field) => (
+                ?.map((field) => (
                   <CommonInputFields
                     key={field?.name}
                     errors={errors}
@@ -302,18 +346,24 @@ const Forms = ({
                       canEdit: true
                       // min: field?.name === 'toDate' ? new Date(fromDate) : ''
                     })}
+                    {...(field?.type === 'radioGroup' && {
+                      options: currencyOptions,
+                      dataLabel: field?.dataLabel,
+                      dataValue: field?.dataValue
+                    })}
                     {...(field?.type === 'searchableDropdown' && {
-                      isClearable: field?.isClearable,
+                      isClearable: true,
                       labelKey: field?.dataLabel,
                       valueKey: field?.dataValue,
                       optionMaxWidth: '400px',
+                      isLoading: field?.isLoading,
                       options: field?.options,
                       onChangeHandler: (data) =>
                         handleSearchableDropdown(data, field)
                     })}
                     {...(field?.type === 'searchableMultiselectDropdown' && {
-                      options: field?.options?.length > 0 ? field?.options : []
-                      // : optionsDecider(field?.name),
+                      options: field?.options?.length > 0 ? field?.options : [],
+                      isLoading: field?.isLoading
                       // onChangeCustom: (data) =>
                       //   handleSearchableMultiselectDropdown(data, field)
                     })}
@@ -325,12 +375,13 @@ const Forms = ({
           return (
             <div
               key={section?.name}
-              className="flex-grow-1"
-              style={{
-                flexBasis: '400px',
-                minWidth: '250px',
-                maxWidth: '100%'
-              }}>
+              // className="flex-grow-1"
+              // style={{
+              //   flexBasis: '400px',
+              //   minWidth: '250px',
+              //   maxWidth: '100%'
+              // }}
+            >
               {section?.isAccordion ? (
                 <Accordion defaultActiveKey={['0']}>
                   <AccordionItem eventKey="0">
@@ -348,13 +399,12 @@ const Forms = ({
                   style={
                     section?.showLegend
                       ? {
-                          padding: '0.825rem',
-                          marginBottom: '0.825rem'
+                          padding: '0 0.5rem 0.5rem 0.825rem'
                         }
                       : undefined
                   }>
                   {section?.showLegend && (
-                    <legend className="float-none w-auto fs-4 fw-bold">
+                    <legend className="float-none w-auto fs-4 fw-bold mb-0">
                       {section?.title}
                     </legend>
                   )}
@@ -370,15 +420,12 @@ const Forms = ({
         <p className="text-danger text-center">{errors?.['']?.message}</p>
       )}
 
-      <div className="d-flex align-items-center justify-content-center gap-3">
-        <button
-          type="reset"
-          className="btn btn-danger"
-          onClick={handleFormReset}>
+      <div className="d-flex align-items-center justify-content-center gap-3 mt-3">
+        <Button variant="danger" onClick={handleFormReset}>
           Clear
-        </button>
+        </Button>
 
-        <Button type="submit" variant="primary">
+        <Button type="submit" variant="success">
           Preview
         </Button>
       </div>
