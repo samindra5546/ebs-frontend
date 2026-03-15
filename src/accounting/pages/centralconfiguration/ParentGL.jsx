@@ -111,13 +111,13 @@ function ParentGL() {
       filterFn: 'customFilter',
       meta: { align: 'center' }
     },
-    {
-      header: 'Currency',
-      accessorKey: 'currencyCode',
-      enableColumnFilter: true,
-      filterFn: 'customFilter',
-      meta: { align: 'center' }
-    },
+    // {
+    //   header: 'Currency',
+    //   accessorKey: 'currencyCode',
+    //   enableColumnFilter: true,
+    //   filterFn: 'customFilter',
+    //   meta: { align: 'center' }
+    // },
     {
       header: 'Parent GL Code',
       accessorKey: 'accParent',
