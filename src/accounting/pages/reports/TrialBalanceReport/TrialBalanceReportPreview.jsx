@@ -887,25 +887,25 @@ const TrialBalanceReportPreview = ({ params }) => {
       isShow: (row) => row?.original?.isParent?.toLowerCase() === 'c',
       bgColor: 'btn-success',
       tooltip: 'GL Sum'
-    }
-    // {
-    //   icon: <FaRegListAlt color="white" size={14} />,
-    //   handler: handleSummaryNavigation,
-    //   canRightClick: true,
-    //   rightClickHandler: handleRightClick,
-    //   bgColor: 'btn-success',
-    //   tooltip: 'Summary',
-    //   isShow: (row) => {
-    //     const allowedTypes = [1, 2, 3];
-    //     const canShow =
-    //       row?.original?.isReconGL &&
-    //       allowedTypes?.includes(parseInt(row?.original?.reconGLType));
-    //     return canShow;
-    //   }
+    },
+    {
+      icon: <FaRegListAlt color="white" size={14} />,
+      handler: handleSummaryNavigation,
+      canRightClick: true,
+      rightClickHandler: handleRightClick,
+      bgColor: 'btn-success',
+      tooltip: 'Summary',
+      isShow: (row) => {
+        const allowedTypes = [1, 2, 3];
+        const canShow =
+          row?.original?.isReconGL &&
+          allowedTypes?.includes(parseInt(row?.original?.reconGLType));
+        return canShow;
+      }
 
-    //   // (row?.original?.isReconGL && row?.original?.reconGLType === 1) ||
-    //   // (row?.original?.isReconGL && row?.original?.reconGLType === 2)
-    // }
+      // (row?.original?.isReconGL && row?.original?.reconGLType === 1) ||
+      // (row?.original?.isReconGL && row?.original?.reconGLType === 2)
+    }
   ];
 
   return (

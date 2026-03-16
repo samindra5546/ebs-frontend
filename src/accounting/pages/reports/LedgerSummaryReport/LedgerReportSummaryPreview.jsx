@@ -637,15 +637,15 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
         }
         return false;
       }
+    },
+    {
+      icon: <FaRegListAlt color="white" size={14} />,
+      handler: handleSummaryBtnClick,
+      bgColor: 'btn-primary',
+      tooltip: 'Summary',
+      isShow: ({ original: item = {} }) =>
+        !!(specialParams?.isReconGL && Number(item?.year))
     }
-    // {
-    //   icon: <FaRegListAlt color="white" size={14} />,
-    //   handler: handleSummaryBtnClick,
-    //   bgColor: 'btn-primary',
-    //   tooltip: 'Summary',
-    //   isShow: ({ original: item = {} }) =>
-    //     !!(specialParams?.isReconGL && Number(item?.year))
-    // }
   ];
 
   const calculateTotals = (data) => {
