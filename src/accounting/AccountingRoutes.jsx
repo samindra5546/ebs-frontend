@@ -202,7 +202,7 @@ const IncomeStatement = lazy(() => import('./pages/reports/IncomeStatement'));
 const BalanceSheet = lazy(() => import('./pages/reports/BalanceSheet'));
 const LedgerReport = lazy(() => import('./pages/reports/LedgerReport'));
 const LedgerReportSummary = lazy(
-  () => import('./pages/reports/LedgerReportSummary')
+  () => import('./pages/reports/LedgerSummaryReport/LedgerReportSummary')
 );
 const TrialBalanceReport = lazy(
   () => import('./pages/reports/TrialBalanceReport/TrialBalanceReport')

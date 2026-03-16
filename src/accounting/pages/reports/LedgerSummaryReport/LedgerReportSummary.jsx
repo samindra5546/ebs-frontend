@@ -1,18 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
-import useGET from '../../hooks/use-get.hook';
-import { API } from '../../api/endpoints';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import useGET from '../../../hooks/use-get.hook';
+import { API } from '../../../api/endpoints';
+import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import {
   Accordion,
   AccordionBody,
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import CreateLedgerSummaryReport from '../../components/reports/CreateLedgerSummaryReport';
-import LedgerReportSummaryPreview from './LedgerReportSummaryPreview';
+import LedgerSummaryReportFilter from './LedgerSummaryReportFilter';
+import LedgerReportSummaryPreview from '../LedgerReportSummaryPreview';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useUserContext } from '../../../context/UserProvider';
-import AccPageTitle from '../../components/common/AccPageTitle';
+import AccPageTitle from '../../../components/common/AccPageTitle';
+import useBranches from '../useBranches';
 
 const LedgerReportSummary = () => {
   // const { data: profitCenterList } = useGET(API.GetDropdownForProfitCenters);
@@ -27,15 +27,7 @@ const LedgerReportSummary = () => {
   const { data: airportList } = useGET(`${API.DropdownForAirport}`);
   const { data: posList } = useGET(`${API.DropdownForPOS}`);
 
-  const { userData } = useUserContext();
-  const availableBranches =
-    userData?.userBranches
-      ?.filter((b) => b?.branchTypeName === 'OperationalBranch')
-      ?.map((b) => ({
-        label: b?.branchName,
-        value: b?.branchId,
-        branchCurrency: b?.currencyCode
-      })) ?? [];
+  const { operationalBranchesOnly } = useBranches();
 
   const fields = [
     {
@@ -130,7 +122,7 @@ const LedgerReportSummary = () => {
           type: 'searchableMultiselectDropdown',
           name: 'branchIds',
           label: 'Branches',
-          options: availableBranches ?? [],
+          options: operationalBranchesOnly ?? [],
           required: true
         },
         {
@@ -211,7 +203,7 @@ const LedgerReportSummary = () => {
                   </span>
                 </AccordionHeader>
                 <AccordionBody>
-                  <CreateLedgerSummaryReport
+                  <LedgerSummaryReportFilter
                     fields={fields}
                     setFields={setParams}
                     filtering={glSummaryReportPageFilter}

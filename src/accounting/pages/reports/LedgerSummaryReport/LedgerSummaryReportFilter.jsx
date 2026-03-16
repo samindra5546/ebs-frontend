@@ -2,22 +2,22 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect, useRef, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { FORM_TEXTS } from '../../utils/formText';
-import CommonInputFields from '../common/CommonInputFields';
-import { API } from '../../api/endpoints';
-import formatDate from '../../utils/formatDate';
+import { FORM_TEXTS } from '../../../utils/formText.js';
+import CommonInputFields from '../../../components/common/CommonInputFields.jsx';
+import { API } from '../../../api/endpoints.js';
+import formatDate from '../../../utils/formatDate.js';
 import { BiSearch } from 'react-icons/bi';
-import SearchModal from '../common/SearchModal';
-import LedgerReportSchema from '../centralconfiguration/validation/ledger-report-validation-schema.js';
-import { isEmptyObject } from '../../utils/commonFunc.js';
-import { useUserContext } from '../../../context/UserProvider.jsx';
-import { getActiveBranch } from '../../../utilities/localStorage.js';
-import useDynamicCurrencyOptions from '../../hooks/useDynamicCurrencyOptions.js';
+import SearchModal from '../../../components/common/SearchModal.jsx';
+import LedgerReportSchema from '../../../components/centralconfiguration/validation/ledger-report-validation-schema.js';
+import { isEmptyObject } from '../../../utils/commonFunc.js';
+import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions.js';
 import { useLocation } from 'react-router-dom';
+import { getPreselectedBranchArrOptions } from '../transactionHelper.js';
+import useBranches from '../useBranches.js';
 
 const { GEN_REP, CLEAR } = FORM_TEXTS;
 
-const CreateLedgerSummaryReport = ({
+const LedgerSummaryReportFilter = ({
   fields,
   setFields,
   filtering,
@@ -52,27 +52,16 @@ const CreateLedgerSummaryReport = ({
   const glSummaryReportPageFilterBranchIds =
     locationState.current?.allFilters?.glSummaryReportPageFilter?.branchIds;
 
-  const { userData } = useUserContext();
-  const availableBranches =
-    userData?.userBranches
-      ?.filter((b) => b?.branchTypeName === 'OperationalBranch')
-      ?.map((b) => ({
-        label: b?.branchName,
-        value: b?.branchId,
-        branchCurrency: b?.currencyCode
-      })) ?? [];
+  const {
+    isActiveBranchConsolidated,
+    activeBranch,
+    operationalBranchesOnly
+  } = useBranches();
 
-  const activeBranch = getActiveBranch();
-  const isActiveBranchConsolidated =
-    activeBranch?.branchTypeName === 'ConsolidateBranch';
-
-  const preSelectedBranches = availableBranches
-    ?.filter((b) =>
-      glSummaryReportPageFilterBranchIds
-        ?.split(',')
-        ?.includes(b?.value?.toString())
-    )
-    ?.map((b) => ({ label: b?.label, value: parseInt(b?.value) }));
+  const preSelectedBranches = getPreselectedBranchArrOptions(
+    glSummaryReportPageFilterBranchIds,
+    operationalBranchesOnly
+  );
 
   useEffect(() => {
     if (filtering) {
@@ -158,7 +147,7 @@ const CreateLedgerSummaryReport = ({
         ? 'bdt'
         : activeBranch?.currencyCode?.toLowerCase(),
       branchIds: isActiveBranchConsolidated
-        ? availableBranches
+        ? operationalBranchesOnly
         : [{ label: activeBranch?.branchName, value: activeBranch?.branchId }]
     }
   });
@@ -373,5 +362,5 @@ const CreateLedgerSummaryReport = ({
   );
 };
 
-export default CreateLedgerSummaryReport;
+export default LedgerSummaryReportFilter;
 

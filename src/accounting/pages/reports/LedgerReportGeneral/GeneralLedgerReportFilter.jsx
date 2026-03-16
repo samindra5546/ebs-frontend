@@ -5,7 +5,8 @@ import Forms from './Forms';
 import useGET from '../../../hooks/use-get.hook';
 import { API } from '../../../api/endpoints';
 import { isEmptyObject } from '../../../utils/commonFunc';
-import { useUserContext } from '../../../../context/UserProvider';
+import useBranches from '../useBranches';
+import { getPreselectedBranchArrOptions } from '../transactionHelper';
 
 const GeneralLedgerReportFilter = ({
   setFields = () => null,
@@ -15,6 +16,8 @@ const GeneralLedgerReportFilter = ({
   const [currentType, setCurrentType] = useState(
     incomingType ?? postingKeyTypes?.GL
   );
+
+  const { operationalBranchesOnly } = useBranches();
 
   // ---------- Voucher Types ----------
   const { data: documentTypes } = useGET(
@@ -139,7 +142,13 @@ const GeneralLedgerReportFilter = ({
       posId: initialFiltering?.posId ? parseInt(initialFiltering?.posId) : null,
       departmentSetupId: initialFiltering?.departmentSetupId
         ? parseInt(initialFiltering?.departmentSetupId)
-        : null
+        : null,
+
+      currencyCode: initialFiltering?.currencyCode ?? 'bdt',
+      branchIds: getPreselectedBranchArrOptions(
+        initialFiltering?.branchIds,
+        operationalBranchesOnly
+      )
     }),
     [documentTypesList, reconGLList, initialFiltering, incomingType]
   );
@@ -304,22 +313,12 @@ const GeneralLedgerReportFilter = ({
     };
   }, [documentTypesList, accountTypeList, currentType]);
 
-  const { userData } = useUserContext();
-  const availableBranches =
-    userData?.userBranches
-      ?.filter((b) => b?.branchTypeName === 'OperationalBranch')
-      ?.map((b) => ({
-        label: b?.branchName,
-        value: b?.branchId,
-        branchCurrency: b?.currencyCode
-      })) ?? [];
-
   const multiBranchAndCurrency = [
     {
       label: 'Branches',
       name: 'branchIds',
       type: 'searchableMultiselectDropdown',
-      options: availableBranches ?? [],
+      options: operationalBranchesOnly ?? [],
       required: true,
       floatingLabel: true
     },

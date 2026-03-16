@@ -14,6 +14,7 @@ import { useUserContext } from '../../../../context/UserProvider';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import TrialBalanceReportPreview from './TrialBalanceReportPreview';
 import TrialBalanceReportFilter from './TrialBalanceReportFilter';
+import useBranches from '../useBranches';
 
 const { REPORT_TITLE_TXT, TRIAL_BALANCE_TXT } = BREADCRUMB_TEXT.report;
 
@@ -43,16 +44,7 @@ const TrialBalanceReport = () => {
   const { data: airportList } = useGET(`${API.DropdownForAirport}`);
   const { data: posList } = useGET(`${API.DropdownForPOS}`);
 
-  const { userData } = useUserContext();
-
-  const availableBranches =
-    userData?.userBranches
-      ?.filter((b) => b?.branchTypeName === 'OperationalBranch')
-      ?.map((b) => ({
-        label: b?.branchName,
-        value: b?.branchId,
-        branchCurrency: b?.currencyCode
-      })) ?? [];
+  const { operationalBranchesOnly } = useBranches();
 
   const fields = [
     {
@@ -182,7 +174,7 @@ const TrialBalanceReport = () => {
           type: 'searchableMultiselectDropdown',
           name: 'branchIds',
           label: 'Branches',
-          options: availableBranches ?? [],
+          options: operationalBranchesOnly ?? [],
           required: true
         },
         {
