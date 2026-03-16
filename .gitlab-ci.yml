@@ -17,6 +17,11 @@ include:
     rules:
       - if: '$CI_COMMIT_BRANCH == "deployment-stage"'
 
+  - <<: *default_include
+    file: "/deployment-audit/.gitlab-ci-airlines-audit.yml"
+    rules:
+      - if: '$CI_COMMIT_BRANCH == "deployment-audit"'
+
 
 
 # deployment-pre-prod for all OTA
@@ -27,10 +32,12 @@ include:
 
 
 
+
 # Fallback include (applies for all other branches)
   - <<: *default_include
     file: "/default/.gitlab-ci-default.yml"
     rules:
       - if: '$CI_COMMIT_BRANCH != "deployment-dev" &&
               $CI_COMMIT_BRANCH != "deployment-stage" &&
+              $CI_COMMIT_BRANCH != "deployment-audit" &&
               $CI_COMMIT_BRANCH != "deployment-UAT"'
