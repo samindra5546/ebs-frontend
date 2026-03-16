@@ -9,7 +9,7 @@ import {
   AccordionItem
 } from 'react-bootstrap';
 import LedgerSummaryReportFilter from './LedgerSummaryReportFilter';
-import LedgerReportSummaryPreview from '../LedgerReportSummaryPreview';
+import LedgerReportSummaryPreview from './LedgerReportSummaryPreview';
 import { useLocation, useNavigate } from 'react-router-dom';
 import AccPageTitle from '../../../components/common/AccPageTitle';
 import useBranches from '../useBranches';

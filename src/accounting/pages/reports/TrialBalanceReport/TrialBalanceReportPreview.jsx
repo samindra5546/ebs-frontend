@@ -11,8 +11,6 @@ import useGET from '../../../hooks/use-get.hook';
 import amountFormatter from '../../../utils/other-text';
 import formatTransaction from '../transactionHelper';
 
-import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 import { getFormattedFileName } from '../../../utils/commonFunc';
 import { FaList, FaRegListAlt } from 'react-icons/fa';
@@ -22,6 +20,9 @@ import formatDate from '../../../utils/formatDate';
 import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
 import DataTable from '../../../components/common/DataTable/DataTable';
 import { exportStyledXL } from '../../../utils/exportXL';
+
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from '../../../utilities/vfs_fonts';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -44,7 +45,6 @@ const TrialBalanceReportPreview = ({ params }) => {
   const goBackRoute = locationState.current?.goBackRoute ?? [];
   const comeBackIdentity =
     allFilters?.trialBalanceReportPageFilter?.rowIdentity;
-  // console.log(locationState);
 
   // const reportRef = useRef();
 
@@ -867,10 +867,12 @@ const TrialBalanceReportPreview = ({ params }) => {
                 chartOfAccountId: item?.accountId,
                 fromDate: queryParams?.fromDate,
                 toDate: queryParams?.toDate,
-                profitCenterId: queryParams?.profitCenterId,
-                financialCenterId: queryParams?.financialCenterId,
-                businessCenterId: queryParams?.businessCenterId,
-                departmentSetupId: queryParams?.departmentSetupId
+                // profitCenterId: queryParams?.profitCenterId,
+                // financialCenterId: queryParams?.financialCenterId,
+                // businessCenterId: queryParams?.businessCenterId,
+                departmentSetupId: queryParams?.departmentSetupId,
+                currencyCode: queryParams?.currencyCode,
+                branchIds: queryParams?.branchIds
               },
               trialBalanceReportPageFilter: {
                 ...queryParams,
@@ -885,25 +887,25 @@ const TrialBalanceReportPreview = ({ params }) => {
       isShow: (row) => row?.original?.isParent?.toLowerCase() === 'c',
       bgColor: 'btn-success',
       tooltip: 'GL Sum'
-    },
-    {
-      icon: <FaRegListAlt color="white" size={14} />,
-      handler: handleSummaryNavigation,
-      canRightClick: true,
-      rightClickHandler: handleRightClick,
-      bgColor: 'btn-success',
-      tooltip: 'Summary',
-      isShow: (row) => {
-        const allowedTypes = [1, 2, 3];
-        const canShow =
-          row?.original?.isReconGL &&
-          allowedTypes?.includes(parseInt(row?.original?.reconGLType));
-        return canShow;
-      }
-
-      // (row?.original?.isReconGL && row?.original?.reconGLType === 1) ||
-      // (row?.original?.isReconGL && row?.original?.reconGLType === 2)
     }
+    // {
+    //   icon: <FaRegListAlt color="white" size={14} />,
+    //   handler: handleSummaryNavigation,
+    //   canRightClick: true,
+    //   rightClickHandler: handleRightClick,
+    //   bgColor: 'btn-success',
+    //   tooltip: 'Summary',
+    //   isShow: (row) => {
+    //     const allowedTypes = [1, 2, 3];
+    //     const canShow =
+    //       row?.original?.isReconGL &&
+    //       allowedTypes?.includes(parseInt(row?.original?.reconGLType));
+    //     return canShow;
+    //   }
+
+    //   // (row?.original?.isReconGL && row?.original?.reconGLType === 1) ||
+    //   // (row?.original?.isReconGL && row?.original?.reconGLType === 2)
+    // }
   ];
 
   return (
@@ -1013,7 +1015,6 @@ const TrialBalanceReportPreview = ({ params }) => {
                   }
                 : null)}
             />
-            
           </div>
         </div>
       ) : (

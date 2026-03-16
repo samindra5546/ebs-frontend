@@ -2,40 +2,20 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { useUserContext } from '../../../../context/UserProvider';
-import { API } from '../../../api/endpoints';
-import useGET from '../../../hooks/use-get.hook';
 import formatDate from '../../../utils/formatDate';
 import { FORM_TEXTS } from '../../../utils/formText';
-
 import CommonInputFields from '../../../components/common/CommonInputFields';
 import { isEmptyObject } from '../../../utils/commonFunc';
 import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions';
-import { getActiveBranch } from '../../../../utilities/localStorage';
 import TrialBalanceReportSchema from './trialBalanceValidationSchema';
+import useBranches from '../useBranches';
+import { getPreselectedBranchArrOptions } from '../transactionHelper';
 
 const { GEN_REP, CLEAR } = FORM_TEXTS;
 
 const TrialBalanceReportFilter = ({ fields, setFields, filtering = {} }) => {
-  // will be deprecated
-  const { data: branchData } = useGET(
-    `${API.DropdownForBranch}?includeInactive=true&includeVirtual=true`
-  );
-  // will be deprecated
-
-  const { userData } = useUserContext();
-  const availableBranches =
-    userData?.userBranches
-      ?.filter((b) => b?.branchTypeName === 'OperationalBranch')
-      ?.map((b) => ({
-        label: b?.branchName,
-        value: b?.branchId,
-        branchCurrency: b?.currencyCode
-      })) ?? [];
-
-  const activeBranch = getActiveBranch();
-  const isActiveBranchConsolidated =
-    activeBranch?.branchTypeName === 'ConsolidateBranch';
+  const { operationalBranchesOnly, activeBranch, isActiveBranchConsolidated } =
+    useBranches();
 
   const {
     handleSubmit,
@@ -60,7 +40,7 @@ const TrialBalanceReportFilter = ({ fields, setFields, filtering = {} }) => {
         ? 'bdt'
         : activeBranch?.currencyCode?.toLowerCase(),
       branchIds: isActiveBranchConsolidated
-        ? availableBranches
+        ? operationalBranchesOnly
         : [{ label: activeBranch?.branchName, value: activeBranch?.branchId }]
 
       // profitCenterId: null,
@@ -77,7 +57,12 @@ const TrialBalanceReportFilter = ({ fields, setFields, filtering = {} }) => {
   useEffect(() => {
     !isEmptyObject(filtering) &&
       Object.entries(filtering).forEach(([key, value]) => {
-        setValue(key, value);
+        if (key === 'branchIds') {
+          setValue(
+            key,
+            getPreselectedBranchArrOptions(value, operationalBranchesOnly)
+          );
+        } else setValue(key, value);
       });
   }, [filtering]);
 

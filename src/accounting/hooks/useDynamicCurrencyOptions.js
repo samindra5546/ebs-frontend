@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { getActiveBranch } from '../../utilities/localStorage';
+import useBranches from '../pages/reports/useBranches';
 
 const BDT_OPTION = { value: 'bdt', label: 'BDT' };
 const USD_OPTION = { value: 'usd', label: 'USD' };
@@ -12,28 +13,30 @@ const USD_OPTION = { value: 'usd', label: 'USD' };
  * @param {Function} params.setValue     - setValue() from the same useForm instance
  * @param {string}   [params.branchField='branchIds']   - form field name for branches
  * @param {string}   [params.currencyField='currencyCode'] - form field name for currency
- * @returns {{ currencyOptions: Array, isConsolidated: boolean, activeBranch: Object }}
+ * @returns {{ currencyOptions: Array, isActiveBranchConsolidated: boolean, activeBranch: Object }}
  */
+
 export default function useDynamicCurrencyOptions({
   watch,
   setValue,
   branchField = 'branchIds',
   currencyField = 'currencyCode'
 }) {
-  const activeBranch = getActiveBranch();
-  const isConsolidated =
-    activeBranch?.branchTypeName === 'ConsolidateBranch';
+  const { isActiveBranchConsolidated, activeBranch } = useBranches();
+
   const watchedBranches = watch(branchField);
 
   // Consolidated: BDT + USD always; add branch currency only if all selected branches share the same one
   const consolidatedOptions = useMemo(() => {
-    if (!isConsolidated) return null;
+    if (!isActiveBranchConsolidated) return null;
+
+    const branchArray = Array.isArray(watchedBranches) ? watchedBranches : [];
 
     const uniqueCurrencies = [
       ...new Set(
-        (watchedBranches || [])
-          .map((b) => b.branchCurrency?.toLowerCase())
-          .filter(Boolean)
+        (branchArray || [])
+          ?.map((b) => b.branchCurrency?.toLowerCase())
+          ?.filter(Boolean)
       )
     ];
 
@@ -49,7 +52,7 @@ export default function useDynamicCurrencyOptions({
     }
 
     return [BDT_OPTION, USD_OPTION];
-  }, [watchedBranches, isConsolidated]);
+  }, [watchedBranches, isActiveBranchConsolidated]);
 
   // Non-consolidated: branch currency + BDT + USD, skip duplicates
   const nonConsolidatedOptions = useMemo(() => {
@@ -71,7 +74,7 @@ export default function useDynamicCurrencyOptions({
 
   // Reset currency when consolidated options change and current value becomes invalid
   useEffect(() => {
-    if (!isConsolidated || !consolidatedOptions) return;
+    if (!isActiveBranchConsolidated || !consolidatedOptions) return;
 
     const validValues = new Set(consolidatedOptions.map((o) => o?.value));
     const currentCurrency = watch(currencyField);
@@ -82,8 +85,9 @@ export default function useDynamicCurrencyOptions({
   }, [consolidatedOptions]);
 
   return {
-    currencyOptions: isConsolidated
+    currencyOptions: isActiveBranchConsolidated
       ? consolidatedOptions
       : nonConsolidatedOptions
   };
 }
+

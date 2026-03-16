@@ -5,20 +5,20 @@ import { SiMicrosoftexcel } from 'react-icons/si';
 import { FaList, FaRegListAlt } from 'react-icons/fa';
 
 import { useLocation, useNavigate } from 'react-router-dom';
-import { dateFormatter } from '../../utilities/acc_dateFormatter';
-import amountFormatter from '../../utils/other-text';
-import { API } from '../../api/endpoints';
-import CommonTooltip from '../../components/common/CommonTooltip';
-import useGET from '../../hooks/use-get.hook';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { exportStyledXL } from '../../utils/exportXL';
-import formatTransaction from './transactionHelper';
-import formatDate from '../../utils/formatDate';
-import { createDocDef } from '../../utilities/pdfBaseConfiguration';
-import { getFormattedFileName } from '../../utils/commonFunc';
-import { postingKeyTypes } from '../../utils/constants';
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
-import DataTable from '../../components/common/DataTable/DataTable';
+import { dateFormatter } from '../../../utilities/acc_dateFormatter';
+import amountFormatter from '../../../utils/other-text';
+import { API } from '../../../api/endpoints';
+import CommonTooltip from '../../../components/common/CommonTooltip';
+import useGET from '../../../hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
+import { exportStyledXL } from '../../../utils/exportXL';
+import formatTransaction from '../transactionHelper';
+import formatDate from '../../../utils/formatDate';
+import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
+import { getFormattedFileName } from '../../../utils/commonFunc';
+import { postingKeyTypes } from '../../../utils/constants';
+import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
+import DataTable from '../../../components/common/DataTable/DataTable';
 
 //pdfMake
 //importing pdfmake to generate our PDF file
@@ -34,7 +34,7 @@ import DataTable from '../../components/common/DataTable/DataTable';
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../../utilities/vfs_fonts';
+import { vfs_fonts } from '../../../utilities/vfs_fonts';
 
 // pdfMake.vfs = vfs_fonts;
 // // eslint-disable-next-line no-import-assign

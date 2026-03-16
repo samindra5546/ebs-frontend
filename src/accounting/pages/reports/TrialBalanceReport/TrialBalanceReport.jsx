@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-
 import {
   Accordion,
   AccordionBody,
@@ -10,7 +9,6 @@ import { useLocation } from 'react-router-dom';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import AccPageTitle from '../../../components/common/AccPageTitle';
-import { useUserContext } from '../../../../context/UserProvider';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import TrialBalanceReportPreview from './TrialBalanceReportPreview';
 import TrialBalanceReportFilter from './TrialBalanceReportFilter';
@@ -27,6 +25,8 @@ const TrialBalanceReport = () => {
   const locationState = useRef(location.state ?? {});
   const allFilters = locationState.current?.allFilters;
   const trialBalanceReportPageFilter = allFilters?.trialBalanceReportPageFilter;
+
+  // console.log(trialBalanceReportPageFilter)
 
   // const { data: profitCenterList } = useGET(
   //   `${API.GetDropdownForProfitCenters}`
