@@ -24,7 +24,10 @@ import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toast
 import useGET from '../../../hooks/use-get.hook';
 // import usePut from '../../../hooks/use-put.hook';
 import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
-import { allowOnlyIntegerNumber, allowOnlyIntegerNumberWithPasting } from '../../../utils/commonFunc';
+import {
+  allowOnlyIntegerNumber,
+  allowOnlyIntegerNumberWithPasting
+} from '../../../utils/commonFunc';
 import { FORM_TEXTS } from '../../../utils/formText';
 import SubParentGlValidationSchema from '../validation/sub-parent-gl-validation-schema';
 
@@ -133,12 +136,15 @@ const CreateOrUpdateSubsidiaryGL = ({
     }
   }, [parentGlCode]);
 
+  //change this
   const getItemFromParentGlTable = (obj) => {
     setValue('statementType', setAccountType(obj?.accTypeId), {
       shouldDirty: true
     });
-    obj?.accountNo &&
+    if (obj?.accountNo) {
       setValue('accParent', obj?.accountNo, { shouldDirty: true });
+      setValue('accParent_', obj?.accountNo, { shouldDirty: true });
+    }
 
     setValue('accTypeId', obj?.accTypeId, { shouldDirty: true });
     setValue('accCurrCode', obj?.currencyCode, { shouldDirty: true });
@@ -208,6 +214,7 @@ const CreateOrUpdateSubsidiaryGL = ({
   };
 
   const getSelectedValueParentGlName = (obj) => {
+    setValue('accParent', obj?.accountNo, { shouldDirty: true });
     setValue('statementType', setAccountType(obj?.accTypeId), {
       shouldDirty: true
     });
@@ -227,6 +234,7 @@ const CreateOrUpdateSubsidiaryGL = ({
   const getSelectedValueCurrency = (obj) => {
     setValue('currencyInformationId', obj?.id, { shouldDirty: true });
   };
+
   const accParentWatch = watch('accParent');
   const accNoWatch = watch('accNo');
 
@@ -271,7 +279,7 @@ const CreateOrUpdateSubsidiaryGL = ({
   const fields = [
     {
       label: 'Parent GL Code',
-      name: 'accParent',
+      name: 'accParent_',
       type: 'autocomplete',
       inputDisable: true,
       dataLabel: 'accountNo',
@@ -528,7 +536,7 @@ const CreateOrUpdateSubsidiaryGL = ({
                               ? {
                                   getSelectedValue: getSelectedValueAccountId
                                 }
-                              : field?.name === 'accParent'
+                              : field?.name === 'accParent_'
                                 ? {
                                     asyncOptionsUrl:
                                       API.ChartOfParentAccountGetByGLCodeAndTypeId +
@@ -539,7 +547,7 @@ const CreateOrUpdateSubsidiaryGL = ({
                                 : null)}
                       />
 
-                      {field?.name === 'accParent' && (
+                      {field?.name === 'accParent_' && (
                         <Button
                           className="position-absolute top-0 p-2"
                           variant="outline-success"
