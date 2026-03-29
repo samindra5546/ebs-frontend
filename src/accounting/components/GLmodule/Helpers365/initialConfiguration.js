@@ -24,7 +24,8 @@ export const singleTransaction = {
 
   departmentSetupId: null,
   airportId: null,
-  posId: null
+  posId: null,
+  isIgnore: false
 };
 
 export const newVoucher = [
@@ -217,7 +218,8 @@ export const journalDetailSingleRow = {
 
   departmentSetupId: null,
   airportId: null,
-  posId: null
+  posId: null,
+  isIgnore: false
 };
 
 export const initialValues = {

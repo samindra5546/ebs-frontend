@@ -310,6 +310,7 @@ const Journals = ({
   const formTransDate = watch('transDate');
   const prevTransDateRef = useRef(formTransDate);
   const isResettingRef = useRef(false);
+
   const initialRatesRef = useRef({
     toUSD:
       invoiceEditData?.moduleWiseTransactionDetails?.[0]?.usdConversionRate ||
@@ -414,60 +415,72 @@ const Journals = ({
     reset({ ...initialValues });
   };
 
-  const totalDrCrAmount = () => {
+  const totalAmounts = () => {
     let totalDrAmount = 0;
     let totalCrAmount = 0;
 
+    let exTotalDrAmount = 0;
+    let exTotalCrAmount = 0;
+
     transactionDetailsGlobalsList?.forEach((item) => {
-      const drAmount = parseFloat(item?.drAmount);
-      const crAmount = parseFloat(item?.crAmount);
+      const drAmount = parseFloat(item?.drAmount) || 0;
+      const crAmount = parseFloat(item?.crAmount) || 0;
 
-      if (!isNaN(drAmount)) {
-        totalDrAmount += drAmount;
-      }
+      // Total amounts (all rows)
+      if (!isNaN(drAmount)) totalDrAmount += drAmount;
+      if (!isNaN(crAmount)) totalCrAmount += crAmount;
 
-      if (!isNaN(crAmount)) {
-        totalCrAmount += crAmount;
+      // Excluded totals (excluding rows where isIgnore === true)
+      if (item?.isIgnore) {
+        if (!isNaN(drAmount)) exTotalDrAmount += drAmount;
+        if (!isNaN(crAmount)) exTotalCrAmount += crAmount;
       }
     });
 
-    totalDrAmount = totalDrAmount.toFixed(2);
-    totalCrAmount = totalCrAmount.toFixed(2);
-
     return {
-      totalDrAmount,
-      totalCrAmount
+      totalDrAmount: parseFloat(totalDrAmount.toFixed(2)),
+      totalCrAmount: parseFloat(totalCrAmount.toFixed(2)),
+
+      exTotalDrAmount: parseFloat(exTotalDrAmount.toFixed(2)),
+      exTotalCrAmount: parseFloat(exTotalCrAmount.toFixed(2))
     };
   };
 
-  const remainingCrDrAmount = () => {
-    const remainingCrDrAmount =
-      totalDrCrAmount()?.totalDrAmount - totalDrCrAmount()?.totalCrAmount;
+  // Helper for remaining amount calculation
+  const calculateRemainingAmounts = (drAmount, crAmount) => {
+    const diff = drAmount - crAmount;
 
-    if (remainingCrDrAmount === 0) {
-      return {
-        remainingCrAmount: '0.00',
-        remainingDrAmount: '0.00'
-      };
-    } else if (remainingCrDrAmount > 0) {
-      return {
-        remainingCrAmount: remainingCrDrAmount.toFixed(2),
-        remainingDrAmount: '0.00'
-      };
+    if (diff === 0) {
+      return { remainingCrAmount: '0.00', remainingDrAmount: '0.00' };
+    } else if (diff > 0) {
+      return { remainingCrAmount: diff.toFixed(2), remainingDrAmount: '0.00' };
     } else {
       return {
         remainingCrAmount: '0.00',
-        remainingDrAmount: Math.abs(remainingCrDrAmount).toFixed(2)
+        remainingDrAmount: Math.abs(diff).toFixed(2)
       };
     }
   };
 
-  const totalDrCrAmountInWords = () => {
-    const { totalDrAmount, totalCrAmount } = totalDrCrAmount();
+  const remainingAmounts = () =>
+    calculateRemainingAmounts(
+      totalAmounts().totalDrAmount,
+      totalAmounts().totalCrAmount
+    );
 
-    if (totalDrAmount === totalCrAmount) {
+  const exRemainingAmounts = () =>
+    calculateRemainingAmounts(
+      totalAmounts().exTotalDrAmount,
+      totalAmounts().exTotalCrAmount
+    );
+
+  const amountInWords = () => {
+    const totals = totalAmounts();
+    if (totals.totalDrAmount === totals.totalCrAmount) {
       return toWords.convert(
-        totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount
+        totals.totalDrAmount > totals.totalCrAmount
+          ? totals.totalDrAmount
+          : totals.totalCrAmount
       );
     }
     return '';
@@ -745,13 +758,21 @@ const Journals = ({
   const submitJournal = async (data) => {
     function submitHandler(data) {
       if (!checkAccountNames(data)) return;
-      const total = totalDrCrAmount();
+      const total = totalAmounts();
+
+      //over-all amount
       if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
         toast.error('Total of Dr. or Cr. amount must be greater than zero');
         return;
       }
       if (total?.totalDrAmount !== total?.totalCrAmount) {
         toast.error('Error! Dr and Cr amount must be equal.');
+        return;
+      }
+
+      //excluded amount
+      if (total?.exTotalDrAmount !== total?.exTotalCrAmount) {
+        toast.error('Error! Excluded Dr and Cr amount must be equal.');
         return;
       }
 
@@ -774,6 +795,7 @@ const Journals = ({
           (details) => {
             return {
               serialNo: details?.serialNo,
+              isIgnore: details?.isIgnore,
               chartofAccountId: !details.isReconGL
                 ? toPositiveIntOrNull(details.chartofAccountId)
                 : null,
@@ -815,7 +837,7 @@ const Journals = ({
         bankCheque: isBankPath
           ? {
               ...bankInfoPayload,
-              chequeAmount: parseFloat(totalDrCrAmount()?.totalCrAmount) || 0
+              chequeAmount: parseFloat(totalAmounts.totalCrAmount) || 0
             }
           : null
       };
@@ -900,14 +922,14 @@ const Journals = ({
           dataValue: 'id',
           floatingLabel: true
         },
-        {
-          label: 'Voucher Number',
-          name: 'documentNumber',
-          type: 'text',
-          placeholder: 'Auto Generated',
-          disabled: true,
-          floatingLabel: true
-        },
+        // {
+        //   label: 'Voucher Number',
+        //   name: 'documentNumber',
+        //   type: 'text',
+        //   placeholder: 'Auto Generated',
+        //   disabled: true,
+        //   floatingLabel: true
+        // },
         {
           label: 'Voucher Date',
           name: 'transDate',
@@ -1600,7 +1622,28 @@ const Journals = ({
   };
 
   const handleIsIgnore = (ev) => {
-    setValue('isIgnore', ev?.target?.checked, { shouldDirty: true });
+    const isChecked = ev?.target?.checked;
+
+    // Set the voucher-level checkbox
+    setValue('isIgnore', isChecked, { shouldDirty: true });
+
+    // Batch update all transaction rows to match
+    if (transactionDetailsGlobalsList?.length > 0) {
+      transactionDetailsGlobalsList.forEach((_, index) => {
+        setValue(`transactionDetailsGlobals.${index}.isIgnore`, isChecked, {
+          shouldDirty: true
+        });
+      });
+    }
+  };
+
+  const rowExcludedFromTax = (data) => {
+    // Check if ANY row has isIgnore = true
+    const hasAnyChecked = transactionDetailsGlobalsList.some(
+      (row) => row?.isIgnore === true
+    );
+
+    setValue('isIgnore', hasAnyChecked, { shouldDirty: true });
   };
 
   //#endregion
@@ -1860,6 +1903,7 @@ const Journals = ({
                         <th className="text-center">Cr. Amount</th>
                         <th className="text-center">Other Info</th>
                         <th className="text-center">Remarks / Note</th>
+                        <th className="text-center">Ex. Tax</th>
                         <th className="text-center"></th>
                       </tr>
                     </thead>
@@ -2118,6 +2162,24 @@ const Journals = ({
                               </div>
                             </td>
 
+                            {/*------------- tax checkbox -------------*/}
+                            <td>
+                              <div
+                                className="text-center mt-2"
+                                // style={{
+                                //   minWidth: '2rem'
+                                // }}
+                              >
+                                <CommonInputFields
+                                  errors={errors}
+                                  type={'checkbox'}
+                                  name={`transactionDetailsGlobals.${index}.isIgnore`}
+                                  control={control}
+                                  onChange={rowExcludedFromTax}
+                                />
+                              </div>
+                            </td>
+
                             {/*------------- Action Button -------------*/}
                             <td>
                               <div
@@ -2149,7 +2211,7 @@ const Journals = ({
 
                       <tr>
                         {/*------------- Narration -------------*/}
-                        <td colSpan={3} rowSpan={3} className="p-1">
+                        <td colSpan={3} rowSpan={4} className="p-1">
                           <CommonInputFields
                             label={'Narration'}
                             floatingLabel
@@ -2163,6 +2225,7 @@ const Journals = ({
                             rows={4}
                           />
                         </td>
+
                         {/*------------- total amount -------------*/}
                         <td>
                           <div className="text-end fs-4 fw-bold">
@@ -2176,7 +2239,7 @@ const Journals = ({
                             name={`totalDrAmount`}
                             control={control}
                             disabled={true}
-                            value={totalDrCrAmount()?.totalDrAmount}
+                            value={totalAmounts().totalDrAmount}
                             noBottomMargin
                           />
                         </td>
@@ -2187,10 +2250,11 @@ const Journals = ({
                             name={`totalCrAmount`}
                             control={control}
                             disabled={true}
-                            value={totalDrCrAmount()?.totalCrAmount}
+                            value={totalAmounts().totalCrAmount}
                             noBottomMargin
                           />
                         </td>
+                        <td></td>
                         <td></td>
                         <td></td>
                         <td></td>
@@ -2200,7 +2264,7 @@ const Journals = ({
                       <tr>
                         <td>
                           <div className="text-end fs-4 fw-bold">
-                            Remaining Amount:
+                            Remaining Amt:
                           </div>
                         </td>
                         <td className="p-1">
@@ -2210,7 +2274,7 @@ const Journals = ({
                             name={`remainingDrAmount`}
                             control={control}
                             disabled={true}
-                            value={remainingCrDrAmount()?.remainingDrAmount}
+                            value={remainingAmounts().remainingDrAmount}
                             noBottomMargin
                           />
                         </td>
@@ -2222,11 +2286,12 @@ const Journals = ({
                             name={`remainingCrAmount`}
                             control={control}
                             disabled={true}
-                            value={remainingCrDrAmount()?.remainingCrAmount}
+                            value={remainingAmounts().remainingCrAmount}
                             noBottomMargin
                           />
                         </td>
 
+                        <td></td>
                         <td colSpan={2}></td>
                         <td>
                           <Button
@@ -2255,6 +2320,41 @@ const Journals = ({
                         </td>
                       </tr>
 
+                      {/*------------- excluded remaining amount -------------*/}
+                      <tr>
+                        <td>
+                          <div className="text-end fs-4 fw-bold">
+                            Ex. Remaining Amt:
+                          </div>
+                        </td>
+                        <td className="p-1">
+                          <CommonInputFields
+                            errors={errors}
+                            type={'number'}
+                            name={`exRemainingDrAmount`}
+                            control={control}
+                            disabled={true}
+                            // value={exRemainingAmounts().remainingDrAmount}
+                            value={exRemainingAmounts().remainingDrAmount}
+                            noBottomMargin
+                          />
+                        </td>
+
+                        <td className="p-1">
+                          <CommonInputFields
+                            errors={errors}
+                            type={'number'}
+                            name={`exRemainingCrAmount`}
+                            control={control}
+                            disabled={true}
+                            // value={exRemainingAmounts().remainingCrAmount}
+                            value={exRemainingAmounts().remainingCrAmount}
+                            noBottomMargin
+                          />
+                        </td>
+                        <td colSpan={4}></td>
+                      </tr>
+
                       {/*------------- amount in words -------------*/}
                       <tr>
                         <td>
@@ -2262,7 +2362,7 @@ const Journals = ({
                             Amount In Words:
                           </div>
                         </td>
-                        <td colSpan={4}>
+                        <td colSpan={6}>
                           <div
                             style={{
                               overflow: 'hidden'
@@ -2274,12 +2374,11 @@ const Journals = ({
                               control={control}
                               disabled={true}
                               placeholder={'Amount in Words'}
-                              value={totalDrCrAmountInWords()}
+                              value={amountInWords()}
                               noBottomMargin
                             />
                           </div>
                         </td>
-                        <td></td>
                       </tr>
                     </tbody>
                   </Table>
