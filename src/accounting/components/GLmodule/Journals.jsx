@@ -1666,12 +1666,6 @@ const Journals = ({
                 padding: '0.25rem',
                 marginBottom: '0.25rem'
               }}>
-              {/*{section?.showLegend && (
-                <legend className="float-none w-auto fs-4 fw-bold">
-                  {section?.title}
-                </legend>
-              )}*/}
-
               {section?.name === 'generalInfo' && (
                 <div
                   className="grid gap-3"
@@ -1679,7 +1673,6 @@ const Journals = ({
                     display: 'grid',
                     gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))'
                   }}>
-                  {/* <Row> */}
                   {section?.fields
                     ?.filter((field) => {
                       if (selectedDocumentType === postingKeyTypesMap.get(3)) {
@@ -1706,14 +1699,6 @@ const Journals = ({
                     })
                     ?.map((field) => (
                       <div key={field?.name}>
-                        {/* <Col
-                              key={field?.name}
-                              xs={12}
-                              sm={6}
-                              lg={4}
-                              xl={3}
-                              xxl={2}
-                              > */}
                         <CommonInputFields
                           errors={errors}
                           control={control}
@@ -1783,17 +1768,8 @@ const Journals = ({
                     display: 'grid',
                     gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))'
                   }}>
-                  {/* <Row> */}
                   {section?.fields?.map((field) => (
                     <div key={field?.name}>
-                      {/* <Col
-                              key={field?.name}
-                              xs={12}
-                              sm={6}
-                              lg={4}
-                              xl={3}
-                              xxl={2}
-                              > */}
                       <CommonInputFields
                         errors={errors}
                         control={control}
@@ -1813,20 +1789,6 @@ const Journals = ({
                           onChangeHandler: (data) =>
                             handleVoucherCategoryChange(data, field)
                         })}
-                        // {...(field?.type === 'creatableSearchableDropdown' && {
-                        //   options: refOptions,
-                        //   // onChangeHandler: (data) => {
-                        //   //   return;
-                        //   // },
-                        //   onCreateOption: (data) => {
-                        //     const newOption = {
-                        //       value: data,
-                        //       label: data
-                        //     };
-                        //     setRefOptions((prev) => [...prev, newOption]);
-                        //     setValue(field?.name, data);
-                        //   }
-                        // })}
                       />
                     </div>
                   ))}
