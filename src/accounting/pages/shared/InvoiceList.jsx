@@ -62,6 +62,7 @@ import useLoadingToast from '../../utils/useLoadingToast';
 import { getActiveBranch } from '../../../utilities/localStorage';
 
 import 'react-toastify/dist/ReactToastify.css';
+import TaxStatusToggler from './TaxStatusToggler';
 
 const unPostedTab = 'unPostedTab';
 const postedTab = 'postedTab';
@@ -180,6 +181,8 @@ export default function InvoiceList() {
 
   const updateBaseUrl = API.ToggleIgnore;
   const [updateURL, setUpdateURL] = useState(updateBaseUrl);
+  const [showTaxConfirmModal, setShowTaxConfirmModal] = useState(false);
+  const [selectedVoucher, setSelectedVoucher] = useState({});
 
   const postedColumns = [
     {
@@ -223,6 +226,7 @@ export default function InvoiceList() {
     // setPostData([]);
     uncheckCheckbox();
     refetch();
+    setUpdateURL(`${updateBaseUrl}`);
   };
 
   const { mutate: updateTaxStatus, isLoading: isUpdating } = usePut(
@@ -232,8 +236,22 @@ export default function InvoiceList() {
 
   const handleTaxStatusToggle = (voucher) => {
     if (!voucher?.id || isUpdating) return;
+    setSelectedVoucher(voucher);
     setUpdateURL(`${updateBaseUrl}/${voucher?.id}`);
-    updateTaxStatus({ isIgnore: !Boolean(voucher?.isIgnore) });
+    setShowTaxConfirmModal(true);
+  };
+
+  const handleConfirmTaxStatusChange = () => {
+    if (!selectedVoucher) return;
+    updateTaxStatus({ isIgnore: !Boolean(selectedVoucher?.isIgnore) });
+    setShowTaxConfirmModal(false);
+    setSelectedVoucher({});
+  };
+
+  const handleCancelTaxStatusChange = () => {
+    setShowTaxConfirmModal(false);
+    setSelectedVoucher({});
+    setUpdateURL(`${updateBaseUrl}`);
   };
 
   const unPostedColumns = [
@@ -833,6 +851,7 @@ export default function InvoiceList() {
               )}
             </div>
 
+            {/* --- un-posted details modal --- */}
             <CommonModal
               onClose={handleClose}
               size={'xl'}
@@ -862,6 +881,7 @@ export default function InvoiceList() {
               </Modal.Body>
             </CommonModal>
 
+            {/* --- posted details modal --- */}
             <CommonModal
               onClose={handlePostalEditModalClose}
               show={postalEditModal}
@@ -887,6 +907,15 @@ export default function InvoiceList() {
                 />
               </Modal.Body>
             </CommonModal>
+
+            {/* Tax Status Confirmation Modal */}
+            <TaxStatusToggler
+              show={showTaxConfirmModal}
+              onClose={handleCancelTaxStatusChange}
+              voucher={selectedVoucher}
+              cancelCallBack={handleCancelTaxStatusChange}
+              confirmCallBack={handleConfirmTaxStatusChange}
+            />
           </div>
         </div>
       </div>
