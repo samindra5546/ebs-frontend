@@ -189,7 +189,8 @@ export default function InvoiceList() {
       cell: ({ row }) => row.index + 1 + size * (page - 1),
       enableSorting: false,
       enableGlobalFilter: false,
-      enableColumnFilter: false
+      enableColumnFilter: false,
+      meta: { hideInToggler: true }
     },
     { header: 'Voucher Number', accessorKey: 'documentNumber' },
     {
@@ -203,7 +204,7 @@ export default function InvoiceList() {
       header: 'Particular',
       accessorKey: 'accName',
       filterFn: 'customFilter',
-      size: 400
+      size: 300
     },
     {
       header: 'Amount',
@@ -240,6 +241,9 @@ export default function InvoiceList() {
     {
       header: 'Tax Status',
       accessorKey: 'isIgnore',
+      enableSorting: false,
+      enableGlobalFilter: false,
+      enableColumnFilter: false,
       cell: ({ getValue, row }) => {
         const value = getValue();
         return (
@@ -260,7 +264,8 @@ export default function InvoiceList() {
       },
       minSize: 180,
       meta: {
-        align: 'center'
+        align: 'center',
+        hideInToggler: true
       }
     },
     {
