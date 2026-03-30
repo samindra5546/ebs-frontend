@@ -141,6 +141,9 @@ const InvoiceCommonDetails = ({
             <th scope="col" className="fs-6 fw-normal py-1">
               Remarks / Note
             </th>
+            <th scope="col" className="fs-6 fw-normal py-1">
+              Tax Status
+            </th>
           </tr>
         </thead>
 
@@ -167,7 +170,7 @@ const InvoiceCommonDetails = ({
                       {item?.chartOfAccountNo ?? ''}
                     </td>
 
-                    <td className="">
+                    <td className="text-wrap" style={{ maxWidth: '300px' }}>
                       {/* {getAccountNameNumberByPostingKey({
                           currentPostingKeyType: postingKeyTypesMap?.get(
                             item?.postingKeyType
@@ -237,6 +240,7 @@ const InvoiceCommonDetails = ({
                         ? amountFormatter(-item?.drCrAmount)
                         : 0}
                     </td>
+
                     <td
                       className=""
                       style={{
@@ -246,11 +250,34 @@ const InvoiceCommonDetails = ({
                       }}>
                       {item?.accountParticular ?? ''}
                     </td>
+
+                    <td>
+                      {item?.isIgnore ? (
+                        <span
+                          style={{
+                            color: 'var(--danger)',
+                            textAlign: 'center',
+                            display: 'block'
+                          }}>
+                          Excluded
+                        </span>
+                      ) : (
+                        <span
+                          style={{
+                            color: 'var(--primary)',
+                            textAlign: 'center',
+                            display: 'block'
+                          }}>
+                          Included
+                        </span>
+                      )}
+                    </td>
                   </tr>
                 </Fragment>
               );
             })
           )}
+
           <tr>
             <td colSpan="3"></td>
             <td className="text-end">Total Amount :</td>

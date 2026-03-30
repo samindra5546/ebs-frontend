@@ -119,6 +119,7 @@ export const API = {
   GetTransactionLog: `${ApiPrefix}/Transaction/GetAuditTransactionLogs`,
   GetAllReviewTransaction: `${ApiPrefix}/Transaction/GetAllReviewList?`,
   PostTransaction: `${ApiPrefix}/Transaction/VoucherPosting`,
+  ToggleIgnore: `${ApiPrefix}/Transaction/ToggleIgnore`,
   BulkDelete: `${ApiPrefix}/Transaction/BulkDeleteUnpostedTransactions`,
   UpdatePostedTransaction: `${ApiPrefix}/Transaction/UpdatePostedVoucher`,
   FinancialDateTransaction: `${ApiPrefix}/FinancialYear/GetFinancialYearInfo`,

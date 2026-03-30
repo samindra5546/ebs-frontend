@@ -4,7 +4,7 @@ import { MdDelete, MdLocalPostOffice, MdModeEditOutline } from 'react-icons/md';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 
 import Modal from 'react-bootstrap/Modal';
-import { BsEye } from 'react-icons/bs';
+import { BsEye, BsShieldCheck, BsShieldSlash } from 'react-icons/bs';
 import { useLocation, useNavigate } from 'react-router-dom';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
@@ -26,6 +26,8 @@ import errorMessageHandler from '../../hooks/errorMessageHandler';
 
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
+import usePut from '../../hooks/use-put.hook';
+
 import useAccessPermission from '../../hooks/useAccessPermission';
 import {
   bank_payment_create__path,
@@ -176,6 +178,9 @@ export default function InvoiceList() {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
 
+  const updateBaseUrl = API.ToggleIgnore;
+  const [updateURL, setUpdateURL] = useState(updateBaseUrl);
+
   const postedColumns = [
     {
       header: 'SL',
@@ -212,8 +217,52 @@ export default function InvoiceList() {
     { header: 'Data Source', accessorKey: 'dataSourceName' }
   ];
 
+  const onSuccess = (msg) => {
+    notifySuccess(msg);
+    // setPostData([]);
+    uncheckCheckbox();
+    refetch();
+  };
+
+  const { mutate: updateTaxStatus, isLoading: isUpdating } = usePut(
+    updateURL,
+    onSuccess
+  );
+
+  const handleTaxStatusToggle = (voucher) => {
+    if (!voucher?.id || isUpdating) return;
+    setUpdateURL(`${updateBaseUrl}/${voucher?.id}`);
+    updateTaxStatus({ isIgnore: !Boolean(voucher?.isIgnore) });
+  };
+
   const unPostedColumns = [
     ...postedColumns,
+    {
+      header: 'Tax Status',
+      accessorKey: 'isIgnore',
+      cell: ({ getValue, row }) => {
+        const value = getValue();
+        return (
+          <Button
+            onClick={() => handleTaxStatusToggle(row?.original)}
+            variant={value ? 'danger' : 'success'}>
+            {value ? (
+              <>
+                <BsShieldSlash /> Excluded
+              </>
+            ) : (
+              <>
+                <BsShieldCheck /> Included
+              </>
+            )}
+          </Button>
+        );
+      },
+      minSize: 180,
+      meta: {
+        align: 'center'
+      }
+    },
     {
       header: () => (
         <label className="d-flex align-items-center justify-content-center gap-2">
@@ -573,24 +622,14 @@ export default function InvoiceList() {
 
   const { mutate: invoicePostMutate, isLoading: invoicePostLoading } = usePost(
     API.PostTransaction,
-    (msg) => {
-      notifySuccess(msg);
-      // setPostData([]);
-      uncheckCheckbox();
-      refetch();
-    },
+    onSuccess,
     errorMessageHandler
   );
 
   // bulk delete
   const { mutate: handleBulkDelete, isLoading: bulkDeleteLoading } = usePost(
     API.BulkDelete,
-    (msg) => {
-      notifySuccess(msg);
-      // setPostData([]);
-      uncheckCheckbox();
-      refetch();
-    },
+    onSuccess,
     errorMessageHandler
   );
 
