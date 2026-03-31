@@ -50,7 +50,8 @@ export const newVoucher = [
     // budgetAmount: '0.00',
 
     moduleWiseTransactionDetails: [{ ...singleTransaction }],
-    attachment: []
+    attachment: [],
+    isIgnore: false
   }
 ];
 
@@ -102,7 +103,9 @@ export const mapTransactionsForApi = (formData = []) => {
 
       offset_departmentSetupId,
       offset_airportId,
-      offset_posId
+      offset_posId,
+
+      isIgnore = false
     } = item;
 
     const getAccountFields = (reconId, coaId, supId, custId, bankId) => {

@@ -837,7 +837,7 @@ const Journals = ({
         bankCheque: isBankPath
           ? {
               ...bankInfoPayload,
-              chequeAmount: parseFloat(totalAmounts.totalCrAmount) || 0
+              chequeAmount: parseFloat(totalAmounts().totalCrAmount) || 0
             }
           : null
       };

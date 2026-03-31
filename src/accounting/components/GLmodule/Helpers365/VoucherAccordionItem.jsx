@@ -81,7 +81,19 @@ const VoucherAccordionItem = ({
   }, [currentBranchRate]);
 
   const handleIsIgnore = (ev) => {
-    setValue(`${rowIndexKey}.isIgnore`, ev?.target?.checked);
+    const isChecked = ev?.target?.checked;
+    setValue(`${rowIndexKey}.isIgnore`, isChecked);
+
+    // Update all rows immediately using getValues and setValue                                                                   │
+    const details = getValues(`${rowIndexKey}.moduleWiseTransactionDetails`);
+    if (details?.length > 0) {
+      details.forEach((_, rowIndex) => {
+        setValue(
+          `${rowIndexKey}.moduleWiseTransactionDetails.${rowIndex}.isIgnore`,
+          isChecked
+        );
+      });
+    }
   };
 
   return (

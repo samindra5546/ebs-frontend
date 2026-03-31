@@ -544,11 +544,21 @@ function Voucher365({
   };
 
   const rowExcludedFromTax = (data) => {
-    // Check if ANY row has isIgnore = true
-    // const hasAnyChecked = transactionDetailsGlobalsList.some(
-    //   (row) => row?.isIgnore === true
-    // );
-    // setValue('isIgnore', hasAnyChecked, { shouldDirty: true });
+    // Check if ANY row has isIgnore = true                                                                                       │
+    const hasAnyChecked = transactionDetailsGlobalsList.some(
+      (row) => row?.isIgnore === true
+    );
+
+    const voucherLevelIsIgnore = watch(
+      `moduleWiseTransactions.${currentIndex}.isIgnore`
+    );
+
+    if (hasAnyChecked !== voucherLevelIsIgnore) {
+      setValue(
+        `moduleWiseTransactions.${currentIndex}.isIgnore`,
+        hasAnyChecked
+      );
+    }
   };
 
   return (
