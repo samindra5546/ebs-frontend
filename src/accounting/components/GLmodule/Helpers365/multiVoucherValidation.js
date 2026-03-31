@@ -180,6 +180,7 @@ export const multiVoucherValidation = yup.object({
                   }
                 )
             )
+
             // Voucher-level Dr/Cr total balance check
             .test(
               'balanced-entry',
@@ -196,6 +197,30 @@ export const multiVoucherValidation = yup.object({
                 return (
                   parseFloat(totalDr.toFixed(2)) ===
                   parseFloat(totalCr.toFixed(2))
+                );
+              }
+            )
+
+            // Calculate excluded Dr and Cr totals
+            .test(
+              'balanced-excluded-entry',
+              'Excluded Debit and Credit amounts must be equal',
+              (rows = []) => {
+                const excludedRows = rows.filter((row) => row?.isIgnore);
+                if (excludedRows.length === 0) return true;
+
+                const exTotalDr = excludedRows.reduce(
+                  (sum, r) => sum + (parseFloat(r?.drAmount) || 0),
+                  0
+                );
+                const exTotalCr = excludedRows.reduce(
+                  (sum, r) => sum + (parseFloat(r?.crAmount) || 0),
+                  0
+                );
+
+                return (
+                  parseFloat(exTotalDr.toFixed(2)) ===
+                  parseFloat(exTotalCr.toFixed(2))
                 );
               }
             )

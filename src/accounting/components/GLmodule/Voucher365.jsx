@@ -66,9 +66,12 @@ function Voucher365({
     let totalDrAmount = 0;
     let totalCrAmount = 0;
 
+    let exTotalDrAmount = 0;
+    let exTotalCrAmount = 0;
+
     transactionDetailsGlobalsList?.forEach((item) => {
-      const drAmount = parseFloat(item?.drAmount);
-      const crAmount = parseFloat(item?.crAmount);
+      const drAmount = parseFloat(item?.drAmount) || 0;
+      const crAmount = parseFloat(item?.crAmount) || 0;
 
       if (!isNaN(drAmount)) {
         totalDrAmount += drAmount;
@@ -77,38 +80,56 @@ function Voucher365({
       if (!isNaN(crAmount)) {
         totalCrAmount += crAmount;
       }
+
+      // Excluded totals (rows where isIgnore === true)
+      if (item?.isIgnore) {
+        if (!isNaN(drAmount)) {
+          exTotalDrAmount += drAmount;
+        }
+
+        if (!isNaN(crAmount)) {
+          exTotalCrAmount += crAmount;
+        }
+      }
     });
 
-    totalDrAmount = totalDrAmount.toFixed(2);
-    totalCrAmount = totalCrAmount.toFixed(2);
-
     return {
-      totalDrAmount,
-      totalCrAmount
+      totalDrAmount: parseFloat(totalDrAmount.toFixed(2)),
+      totalCrAmount: parseFloat(totalCrAmount.toFixed(2)),
+      exTotalDrAmount: parseFloat(exTotalDrAmount.toFixed(2)),
+      exTotalCrAmount: parseFloat(exTotalCrAmount.toFixed(2))
     };
   };
 
-  const remainingCrDrAmount = () => {
-    const remainingCrDrAmount =
-      totalDrCrAmount()?.totalDrAmount - totalDrCrAmount()?.totalCrAmount;
+  const calculateRemainingAmounts = (drAmount, crAmount) => {
+    const diff = drAmount - crAmount;
 
-    if (remainingCrDrAmount === 0) {
+    if (diff === 0) {
+      return { remainingCrAmount: '0.00', remainingDrAmount: '0.00' };
+    } else if (diff > 0) {
       return {
-        remainingCrAmount: '0.00',
-        remainingDrAmount: '0.00'
-      };
-    } else if (remainingCrDrAmount > 0) {
-      return {
-        remainingCrAmount: remainingCrDrAmount.toFixed(2),
+        remainingCrAmount: diff.toFixed(2),
         remainingDrAmount: '0.00'
       };
     } else {
       return {
         remainingCrAmount: '0.00',
-        remainingDrAmount: Math.abs(remainingCrDrAmount).toFixed(2)
+        remainingDrAmount: Math.abs(diff).toFixed(2)
       };
     }
   };
+
+  const remainingAmounts = () =>
+    calculateRemainingAmounts(
+      totalDrCrAmount().totalDrAmount,
+      totalDrCrAmount().totalCrAmount
+    );
+
+  const exRemainingAmounts = () =>
+    calculateRemainingAmounts(
+      totalDrCrAmount().exTotalDrAmount,
+      totalDrCrAmount().exTotalCrAmount
+    );
 
   const handleAmountInput = (e) => {
     let input = e.target.value;
@@ -967,7 +988,7 @@ function Voucher365({
                 name={`${rowIndexKey}.remainingDrAmount`}
                 control={control}
                 disabled={true}
-                value={remainingCrDrAmount()?.remainingDrAmount}
+                value={remainingAmounts()?.remainingDrAmount}
                 noBottomMargin
               />
             </td>
@@ -979,7 +1000,7 @@ function Voucher365({
                 name={`${rowIndexKey}.remainingCrAmount`}
                 control={control}
                 disabled={true}
-                value={remainingCrDrAmount()?.remainingCrAmount}
+                value={remainingAmounts()?.remainingCrAmount}
                 noBottomMargin
               />
             </td>
@@ -995,10 +1016,10 @@ function Voucher365({
               <CommonInputFields
                 errors={errors}
                 type={'number'}
-                name={`${rowIndexKey}.remainingDrAmount`}
+                name={`${rowIndexKey}.exRemainingDrAmount`}
                 control={control}
                 disabled={true}
-                value={remainingCrDrAmount()?.remainingDrAmount}
+                value={exRemainingAmounts()?.remainingDrAmount}
                 noBottomMargin
               />
             </td>
@@ -1007,10 +1028,10 @@ function Voucher365({
               <CommonInputFields
                 errors={errors}
                 type={'number'}
-                name={`${rowIndexKey}.remainingCrAmount`}
+                name={`${rowIndexKey}.exRemainingCrAmount`}
                 control={control}
                 disabled={true}
-                value={remainingCrDrAmount()?.remainingCrAmount}
+                value={exRemainingAmounts()?.remainingCrAmount}
                 noBottomMargin
               />
             </td>

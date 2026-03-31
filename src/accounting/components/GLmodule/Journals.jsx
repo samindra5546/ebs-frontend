@@ -2296,7 +2296,6 @@ const Journals = ({
                             name={`exRemainingDrAmount`}
                             control={control}
                             disabled={true}
-                            // value={exRemainingAmounts().remainingDrAmount}
                             value={exRemainingAmounts().remainingDrAmount}
                             noBottomMargin
                           />
@@ -2309,7 +2308,6 @@ const Journals = ({
                             name={`exRemainingCrAmount`}
                             control={control}
                             disabled={true}
-                            // value={exRemainingAmounts().remainingCrAmount}
                             value={exRemainingAmounts().remainingCrAmount}
                             noBottomMargin
                           />
