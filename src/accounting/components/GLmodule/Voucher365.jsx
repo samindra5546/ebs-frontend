@@ -543,6 +543,14 @@ function Voucher365({
     return <small className="text-danger form-text tex-wrap">{data}</small>;
   };
 
+  const rowExcludedFromTax = (data) => {
+    // Check if ANY row has isIgnore = true
+    // const hasAnyChecked = transactionDetailsGlobalsList.some(
+    //   (row) => row?.isIgnore === true
+    // );
+    // setValue('isIgnore', hasAnyChecked, { shouldDirty: true });
+  };
+
   return (
     <div className="custom-table-wrapper">
       <Table responsive={true} bordered={true} className="mb-0">
@@ -556,6 +564,7 @@ function Voucher365({
             <th className="text-center">Cr. Amount</th>
             <th className="text-center">Account Details</th>
             <th className="text-center">Remarks</th>
+            <th className="text-center">Ex. Tax</th>
             <th className="text-center">Action</th>
           </tr>
         </thead>
@@ -777,6 +786,24 @@ function Voucher365({
                     </div>
                   </td>
 
+                  <td>
+                    <div
+                      className="text-center mt-2"
+                      // style={{
+                      //   minWidth: '2rem'
+                      // }}
+                    >
+                      <CommonInputFields
+                        errors={errors}
+                        type={'checkbox'}
+                        name={`${accessor(index)}.isIgnore`}
+                        control={control}
+                        onChange={rowExcludedFromTax}
+                        noBottomMargin
+                      />
+                    </div>
+                  </td>
+
                   {/*------------- Action Button -------------*/}
                   <td className="p-1">
                     <div
@@ -784,7 +811,7 @@ function Voucher365({
                       style={{
                         minWidth: '3.5rem'
                       }}>
-                      <CommonTooltip text={'Remove'}>
+                      <CommonTooltip text={'Entry'}>
                         <Button
                           type="button"
                           className="p-0"
@@ -808,7 +835,7 @@ function Voucher365({
 
           <tr>
             {/*------------- attachments -------------*/}
-            <td colSpan={3} rowSpan={3} className="p-1">
+            <td colSpan={3} rowSpan={4} className="p-1">
               <label
                 className="fs-5 fw-bold"
                 htmlFor={`${rowIndexKey}.attachment`}>
@@ -852,7 +879,7 @@ function Voucher365({
             </td>
 
             {/*------------- Narration -------------*/}
-            <td rowSpan={2} className="p-1">
+            <td rowSpan={3} className="p-1">
               <label
                 className="fs-5 fw-bold"
                 htmlFor={`${rowIndexKey}.genParticular`}>
@@ -871,7 +898,7 @@ function Voucher365({
             </td>
 
             {/*------------- other Info -------------*/}
-            <td rowSpan={3} className="p-1">
+            <td rowSpan={3} colSpan={2} className="p-1">
               <label className="fs-5 fw-bold" htmlFor={rowIndexKey}>
                 Other Info
               </label>
@@ -896,9 +923,9 @@ function Voucher365({
             </td>
 
             {/*------------- add new dr-cr pair -------------*/}
-            <td className="p-1" rowSpan={3}>
+            <td className="p-1" rowSpan={4}>
               <div className="text-center">
-                <CommonTooltip text={'Entry'} placement={'top'}>
+                <CommonTooltip text={'Row'} placement={'top'}>
                   <Button
                     type="button"
                     className="p-0"
@@ -920,7 +947,38 @@ function Voucher365({
           {/*------------- remaining amount -------------*/}
           <tr>
             <td className="p-1">
-              <div className="text-end fs-5 fw-bold">Remaining Amount:</div>
+              <div className="text-end fs-5 fw-bold">Remaining Amt:</div>
+            </td>
+
+            <td className="p-1">
+              <CommonInputFields
+                errors={errors}
+                type={'number'}
+                name={`${rowIndexKey}.remainingDrAmount`}
+                control={control}
+                disabled={true}
+                value={remainingCrDrAmount()?.remainingDrAmount}
+                noBottomMargin
+              />
+            </td>
+
+            <td className="p-1">
+              <CommonInputFields
+                errors={errors}
+                type={'number'}
+                name={`${rowIndexKey}.remainingCrAmount`}
+                control={control}
+                disabled={true}
+                value={remainingCrDrAmount()?.remainingCrAmount}
+                noBottomMargin
+              />
+            </td>
+          </tr>
+
+          {/*------------- excluded remaining amount -------------*/}
+          <tr>
+            <td className="p-1">
+              <div className="text-end fs-5 fw-bold">Ex. Remaining Amt:</div>
             </td>
 
             <td className="p-1">
@@ -954,7 +1012,7 @@ function Voucher365({
               <div className="text-end fs-5 fw-bold">Amount In Words:</div>
             </td>
 
-            <td className="p-1" colSpan={3}>
+            <td className="p-1" colSpan={5}>
               <CommonInputFields
                 errors={errors}
                 type={'htmlTextarea'}
@@ -973,12 +1031,12 @@ function Voucher365({
           {totalMisMatchError && (
             <tr>
               <td colSpan={3}></td>
-              <td colSpan={2} className="text-center">
+              <td colSpan={3} className="text-center">
                 <small className="text-danger form-text">
                   {totalMisMatchError}
                 </small>
               </td>
-              <td colSpan={3}></td>
+              <td colSpan={4}></td>
             </tr>
           )}
         </tbody>

@@ -223,7 +223,7 @@ const MultiVoucher365 = () => {
   };
 
   const handleFormReset = async () => {
-    if (voucherForms?.length > 1) {
+    if (voucherForms?.length > 0) {
       const confirmation = await checkForConfirmation({
         msg: `Do you really want to clear all ${voucherForms.length} entries?`,
         isWarning: true
@@ -395,6 +395,7 @@ const MultiVoucher365 = () => {
   return (
     <>
       <AccPageTitle activeMenu={'Batch Voucher'} motherMenu={'Voucher'} />
+
       <div className="multi-voucher-container">
         <form onSubmit={handleSubmit(submitJournal, onError)}>
           <div className="tiles-card pt-3 px-3">
