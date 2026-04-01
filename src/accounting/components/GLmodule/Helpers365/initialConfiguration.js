@@ -145,7 +145,8 @@ export const mapTransactionsForApi = (formData = []) => {
 
         departmentSetupId: safeNum(departmentSetupId),
         airportId: safeNum(airportId),
-        posId: safeNum(posId)
+        posId: safeNum(posId),
+        isIgnore
       });
     }
 
@@ -174,7 +175,8 @@ export const mapTransactionsForApi = (formData = []) => {
 
         departmentSetupId: safeNum(offset_departmentSetupId),
         airportId: safeNum(offset_airportId),
-        posId: safeNum(offset_posId)
+        posId: safeNum(offset_posId),
+        isIgnore
       });
     }
   });
