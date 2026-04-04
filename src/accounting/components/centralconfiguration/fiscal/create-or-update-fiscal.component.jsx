@@ -20,9 +20,12 @@ import SearchModal from '../../common/SearchModal';
 import formatDate from '../../../utils/formatDate';
 
 import useAccessPermission from '../../../hooks/useAccessPermission';
-import { formatDateWithMonth } from '../../../utilities/acc_dateFormatter';
+import {
+  formatDateWithMonth,
+  parseLocalDate
+} from '../../../utilities/acc_dateFormatter';
 
-export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
+export const CreateOrUpdateFiscal = ({ data, id, closeBtn, refetch }) => {
   const { hasUpdatePermission, hasAddPermission } = useAccessPermission();
 
   const [showModal, setShowModal] = useState(false);
@@ -60,8 +63,8 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   const formInitialValues = {
     retainedEarningGlCode: data?.retainedEarningGlCode || '',
     isEffective: data?.isEffective ? true : true,
-    fromDate: data ? new Date(data?.fromDate) : '',
-    toDate: data ? new Date(data?.toDate) : '',
+    fromDate: data?.fromDate ? parseLocalDate(data?.fromDate) : '',
+    toDate: data?.toDate ? parseLocalDate(data?.toDate) : '',
     retainedEarningGlName: data ? data?.retainedEarningGlName : '',
     chartofAccountId: data?.setChartOfIdchartofAccountId || ''
   };
@@ -142,8 +145,8 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     }
 
     if (data) {
-      setValue('fromDate', data?.fromDate);
-      setValue('toDate', data?.toDate);
+      setValue('fromDate', parseLocalDate(data?.fromDate));
+      setValue('toDate', parseLocalDate(data?.toDate));
       setValue(
         'name',
         `${formatDateWithMonth(data?.fromDate)} to ${formatDateWithMonth(
@@ -195,7 +198,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     GetLastYearRefetch();
     refetch();
     reset();
-    closebtn();
+    closeBtn();
     handleClear();
   };
 

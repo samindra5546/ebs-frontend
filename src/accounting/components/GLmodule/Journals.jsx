@@ -1721,7 +1721,13 @@ const Journals = ({
                               ? yearInfo?.data?.holidays
                               : '',
                             min: fnMinValueDate(yearInfo?.data),
-                            max: new Date()
+                            max: !isNaN(
+                              new Date(
+                                yearInfo?.data?.activeYearToDate
+                              ).getTime()
+                            )
+                              ? new Date(yearInfo?.data?.activeYearToDate)
+                              : new Date()
                           })}
                           required={field?.required}
                           floatingLabel={field?.floatingLabel}

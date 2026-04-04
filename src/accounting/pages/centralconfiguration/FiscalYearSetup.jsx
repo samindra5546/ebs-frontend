@@ -4,7 +4,7 @@ import { BiSolidFoodMenu } from 'react-icons/bi';
 import { MdModeEditOutline } from 'react-icons/md';
 
 import { API } from '../../api/endpoints';
-import { CreateorUpdateFiscal } from '../../components/centralconfiguration/fiscal/create-or-update-fiscal.component';
+import { CreateOrUpdateFiscal } from '../../components/centralconfiguration/fiscal/create-or-update-fiscal.component';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonTable from '../../components/common/CommonTable';
 import useGET from '../../hooks/use-get.hook';
@@ -253,10 +253,10 @@ const FiscalYearSetup = () => {
             />
 
             {addBtn && (hasAddPermission || hasUpdatePermission) && (
-              <CreateorUpdateFiscal
+              <CreateOrUpdateFiscal
                 id={isUpdateMode}
                 data={fiscalData}
-                closebtn={handleCloseForm}
+                closeBtn={handleCloseForm}
                 refetch={refetch}
               />
             )}
