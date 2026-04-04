@@ -13,6 +13,7 @@ import {
   allowOnlyNumber,
   handleDecimalInputs
 } from '../../../utils/commonFunc';
+import { fnMaxValueDate, fnMinValueDate } from './VoucherCommonFunction';
 
 const VoucherAccordionItem = ({
   voucherForms,
@@ -41,18 +42,6 @@ const VoucherAccordionItem = ({
   const rowIndexKey = `moduleWiseTransactions.${voucherIndex}`;
 
   const { data: yearInfo } = useGET(API.FinancialDateTransaction);
-
-  const fnMinValueDate = (transactionData = {}) => {
-    const { backdateTransAllowed, activeYearFromDate } = transactionData;
-
-    if (backdateTransAllowed) {
-      return new Date(activeYearFromDate);
-    } else if (activeYearFromDate) {
-      return new Date(activeYearFromDate);
-    } else {
-      return new Date();
-    }
-  };
 
   const conversionRate = formatDate(getValues(rowIndexKey)['transDate']);
   const { data: currencyRateData, isLoading: IsLoading } = useGET(
@@ -170,7 +159,7 @@ const VoucherAccordionItem = ({
                       : ''
                   }
                   min={fnMinValueDate(yearInfo?.data)}
-                  max={new Date()}
+                  max={fnMaxValueDate(yearInfo?.data?.activeYearToDate)}
                   onDateSelect={handleDocumentDate}
                   required
                 />

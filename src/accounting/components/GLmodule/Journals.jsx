@@ -56,6 +56,10 @@ import {
 
 import { getActiveBranch } from '../../../utilities/localStorage';
 import styles from './Journals.module.css';
+import {
+  fnMaxValueDate,
+  fnMinValueDate
+} from './Helpers365/VoucherCommonFunction';
 
 const Journals = ({
   invoiceDataRefetch = () => {},
@@ -1242,18 +1246,6 @@ const Journals = ({
     handleDateChange();
   }, [passDate, handleDateChange]);
 
-  const fnMinValueDate = (transactionData) => {
-    const { backdateTransAllowed, activeYearFromDate } = transactionData ?? {};
-
-    if (backdateTransAllowed) {
-      return new Date(activeYearFromDate);
-    } else if (activeYearFromDate) {
-      return new Date(activeYearFromDate);
-    } else {
-      return new Date();
-    }
-  };
-
   const getSelectedValueGlName = (obj, index) => {
     if (!obj) {
       setValue(`${index}.accName`, '', { shouldDirty: true });
@@ -1721,13 +1713,9 @@ const Journals = ({
                               ? yearInfo?.data?.holidays
                               : '',
                             min: fnMinValueDate(yearInfo?.data),
-                            max: !isNaN(
-                              new Date(
-                                yearInfo?.data?.activeYearToDate
-                              ).getTime()
+                            max: fnMaxValueDate(
+                              yearInfo?.data?.activeYearToDate
                             )
-                              ? new Date(yearInfo?.data?.activeYearToDate)
-                              : new Date()
                           })}
                           required={field?.required}
                           floatingLabel={field?.floatingLabel}

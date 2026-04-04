@@ -1,5 +1,4 @@
 import { getActiveBranch } from '../../../../utilities/localStorage';
-import formatDate from '../../../utils/formatDate';
 
 const branch = getActiveBranch();
 
@@ -255,7 +254,7 @@ export const initialValues = {
   toBDT: null,
   toUSD: null,
 
-  transDate: formatDate(new Date()),
+  transDate: '',
   currencyCode: branch?.currencyCode,
   isIgnore: false
 };
