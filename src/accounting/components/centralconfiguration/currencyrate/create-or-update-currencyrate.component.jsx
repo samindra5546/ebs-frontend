@@ -24,6 +24,7 @@ import {
   handleDecimalInputs
 } from '../../../utils/commonFunc';
 import { useNavigate } from 'react-router-dom';
+import { toPositiveIntOrNull } from '../../../utils/other-text';
 
 const { CONFIG_TITLE_TXT, CURRENCY_RATE_CREATE_TXT } = BREADCRUMB_TEXT.config;
 
@@ -78,8 +79,8 @@ const CreateOrUpdateCurrencyRate = () => {
           branchId: curr?.branchId,
           currencyId: curr?.currencyId,
           conversionDate: curr?.conversionDate,
-          toUSD: curr?.toUSD ?? '',
-          toBDT: curr?.toBDT ?? ''
+          usdToTargetRateBank: curr?.usdToTargetRateBank ?? '0.00',
+          usdToTargetRateIATA: curr?.usdToTargetRateIATA ?? '0.00'
         }))
       );
     }
@@ -87,8 +88,8 @@ const CreateOrUpdateCurrencyRate = () => {
 
   const handleReset = () => {
     fields.forEach((_, index) => {
-      setValue(`rates.${index}.toUSD`, 0);
-      setValue(`rates.${index}.toBDT`, 0);
+      setValue(`rates.${index}.usdToTargetRateBank`, '0.00');
+      setValue(`rates.${index}.usdToTargetRateIATA`, '0.00');
     });
     clearErrors('rates');
   };
@@ -110,13 +111,20 @@ const CreateOrUpdateCurrencyRate = () => {
   const onSubmit = (data) => {
     const formData =
       data?.rates?.length > 0
-        ? data?.rates?.map(({ currencyId, branchId, toUSD, toBDT }) => ({
-            conversionDate: formatDate(data?.conversionDate),
-            currencyId,
-            branchId,
-            toUSD: parseFloat(toUSD),
-            toBDT: parseFloat(toBDT)
-          }))
+        ? data?.rates
+            ?.filter(({ usdToTargetRateBank, usdToTargetRateIATA }) => {
+              const bank = toPositiveIntOrNull(usdToTargetRateBank);
+              const iata = toPositiveIntOrNull(usdToTargetRateIATA);
+              return bank !== null || iata !== null;
+            })
+            ?.map(
+              ({ currencyId, usdToTargetRateBank, usdToTargetRateIATA }) => ({
+                conversionDate: formatDate(data?.conversionDate),
+                currencyId,
+                usdToTargetRateBank: toPositiveIntOrNull(usdToTargetRateBank),
+                usdToTargetRateIATA: toPositiveIntOrNull(usdToTargetRateIATA)
+              })
+            )
         : [];
 
     // console.log(formData);
@@ -167,18 +175,18 @@ const CreateOrUpdateCurrencyRate = () => {
 
             <div className="card">
               <div className="card-header">
-                <h4 className="card-title">Branch Currency Rates</h4>
+                <h4 className="card-title">Currency Rates</h4>
               </div>
               <div className="card-body">
                 <Table className="table table-bordered">
                   <thead className="thead-primary">
                     <tr>
                       <th className="text-center">SL</th>
-                      <th className="text-center">Branch Name</th>
+                      <th className="text-center">USD - $</th>
                       <th className="text-center">Currency Code</th>
                       <th className="text-center">Conversion Date</th>
-                      <th className="text-center">To USD</th>
-                      <th className="text-center">To BDT</th>
+                      <th className="text-center">Bank Rate</th>
+                      <th className="text-center">IATA Rate</th>
                     </tr>
                   </thead>
 
@@ -191,7 +199,14 @@ const CreateOrUpdateCurrencyRate = () => {
                           {fields?.map((curr, index) => (
                             <tr key={curr?.id}>
                               <td>{index + 1}</td>
-                              <td>{curr?.branchName || ''}</td>
+                              {index === 0 ? (
+                                <td
+                                  rowSpan={fields?.length}
+                                  className="text-center">
+                                  1 USD =
+                                </td>
+                              ) : null}
+
                               <td className="text-center">
                                 {curr?.currencyCode || ''}
                               </td>
@@ -201,7 +216,7 @@ const CreateOrUpdateCurrencyRate = () => {
                               <td>
                                 <CommonInputFields
                                   type="text"
-                                  name={`rates.${index}.toUSD`}
+                                  name={`rates.${index}.usdToTargetRateBank`}
                                   control={control}
                                   noBottomMargin
                                   placeholder="0.00000"
@@ -214,7 +229,7 @@ const CreateOrUpdateCurrencyRate = () => {
                               <td>
                                 <CommonInputFields
                                   type="text"
-                                  name={`rates.${index}.toBDT`}
+                                  name={`rates.${index}.usdToTargetRateIATA`}
                                   control={control}
                                   noBottomMargin
                                   placeholder="0.00000"
@@ -226,6 +241,15 @@ const CreateOrUpdateCurrencyRate = () => {
                               </td>
                             </tr>
                           ))}
+                          {errors.rates?.root?.message && (
+                            <tr>
+                              <td
+                                colSpan={6}
+                                className="text-center text-danger">
+                                {errors.rates?.root?.message}
+                              </td>
+                            </tr>
+                          )}
                         </>
                       ) : (
                         <TableNoDataFound
