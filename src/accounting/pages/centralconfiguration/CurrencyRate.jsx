@@ -24,7 +24,7 @@ const CurrencyRate = () => {
   const navigate = useNavigate();
 
   const { data: currencyDropdown } = useGET(API.DropdownForCurrency);
-  const { data: branchDropdown } = useGET(`${API.DropdownForBranch}`);
+  // const { data: branchDropdown } = useGET(`${API.DropdownForBranch}`);
 
   const searchFields = [
     {
@@ -36,13 +36,13 @@ const CurrencyRate = () => {
       dataValue: 'id',
       placeholder: 'Select Currency'
     },
-    {
-      label: 'Branch',
-      name: 'branchId',
-      type: 'searchableDropdown',
-      options: branchDropdown?.data,
-      placeholder: 'Select branch'
-    },
+    // {
+    //   label: 'Branch',
+    //   name: 'branchId',
+    //   type: 'searchableDropdown',
+    //   options: branchDropdown?.data,
+    //   placeholder: 'Select branch'
+    // },
     {
       label: 'Rate For Date',
       name: 'conversionDate',
@@ -58,7 +58,7 @@ const CurrencyRate = () => {
   const [searchValues, setSearchValues] = useState({});
 
   const headings = [
-    { label: 'Branch Name', key: 'branchName', className: 'w-25' },
+    // { label: 'Branch Name', key: 'branchName', className: 'w-25' },
     { label: 'Currency Code', key: 'currencyCode', className: 'text-center' },
     {
       label: 'Conversion Date',
@@ -70,8 +70,16 @@ const CurrencyRate = () => {
         }
       }
     },
-    { label: 'To USD', key: 'toUSD', className: 'w-25 text-end' },
-    { label: 'To BDT', key: 'toBDT', className: 'w-25 text-end' }
+    {
+      label: 'Bank Rate',
+      key: 'usdToTargetRateBank',
+      className: 'w-25 text-end'
+    },
+    {
+      label: 'IATA Rate',
+      key: 'usdToTargetRateIATA',
+      className: 'w-25 text-end'
+    }
   ];
 
   const handleAddBtn = () => {

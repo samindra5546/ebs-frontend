@@ -474,6 +474,7 @@ export const API = {
   GetDropdownForBranchTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForBranchTypes`,
   GetDropdownForPosTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForPosTypes`,
   GetDropdownForAccountSubTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForAccountSubTypes`,
+  GetDropdownForRateTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForRateTypes`,
 
   //-------------------------------- Generic Entry --------------------------------
   TAB_DD: `${ApiPrefix}/GenericEntity/GetDropdownForEntities`,
