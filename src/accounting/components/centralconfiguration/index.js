@@ -1,4 +1,4 @@
-export { CreateorUpdateFiscal } from './fiscal/create-or-update-fiscal.component';
+export { CreateOrUpdateFiscal } from './fiscal/create-or-update-fiscal.component';
 export { CreateorUpdateWeekend } from './weekend/create-or-update-weekend';
 export { CreateHoliday } from './holidaysetup/create-holiday.component';
 export { UpdateHoliday } from './holidaysetup/update-holiday.component';

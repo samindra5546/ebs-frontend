@@ -296,14 +296,14 @@ const SMSTemplate = () => {
                           {!smsId ? (
                             <button
                               type="submit"
-                              className="btn btn-primary"
+                              className="btn btn-success"
                               disabled={addSMSTemplateLoading}>
                               {addSMSTemplateLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button
                               type="submit"
-                              className="btn btn-primary"
+                              className="btn btn-success"
                               disabled={updateSMSlTemplateLoading}>
                               {updateSMSlTemplateLoading
                                 ? 'Updating...'

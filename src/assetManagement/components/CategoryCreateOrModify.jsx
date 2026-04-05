@@ -281,7 +281,7 @@ const CategoryCreateOrModify = ({ editItem }) => {
                           {field?.name === 'accParent' && (
                             <Button
                               className="position-absolute top-0 p-2"
-                              variant="outline-primary"
+                              variant="outline-success"
                               style={{ right: 0 }}>
                               <BiSearch
                                 size={25}
@@ -309,7 +309,7 @@ const CategoryCreateOrModify = ({ editItem }) => {
 
                   <button
                     type="submit"
-                    className="btn btn-primary"
+                    className="btn btn-success"
                     disabled={
                       addCategoryInProgress || updateCategoryInProgress
                     }>

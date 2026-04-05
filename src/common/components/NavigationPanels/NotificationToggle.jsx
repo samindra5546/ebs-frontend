@@ -210,7 +210,7 @@ const NotificationToggle = () => {
                   <div className="load_more_container">
                     <button
                       type="button"
-                      className="btn btn-primary load_more_btn"
+                      className="btn btn-success load_more_btn"
                       disabled={isFetchingNextPage}
                       onClick={() => fetchNextPage()}>
                       {isFetchingNextPage

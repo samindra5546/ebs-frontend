@@ -1,5 +1,4 @@
-import 'leaflet/dist/leaflet.css'; // <- Leaflet styles
-import 'react-bootstrap/dist/react-bootstrap';
+import 'react-bootstrap';
 import './scss/main.scss';
 import './utilities/blockConsole';
 import './utilities/encryptionInterceptorInjection';

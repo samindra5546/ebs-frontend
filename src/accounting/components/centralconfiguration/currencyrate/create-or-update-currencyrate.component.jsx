@@ -19,7 +19,10 @@ import {
   // formatDateTimeWithUTC,
   formatDateWithTime12H
 } from '../../../utilities/acc_dateFormatter';
-import { allowOnlyNumber } from '../../../utils/commonFunc';
+import {
+  allowOnlyNumber,
+  handleDecimalInputs
+} from '../../../utils/commonFunc';
 import { useNavigate } from 'react-router-dom';
 
 const { CONFIG_TITLE_TXT, CURRENCY_RATE_CREATE_TXT } = BREADCRUMB_TEXT.config;
@@ -120,21 +123,6 @@ const CreateOrUpdateCurrencyRate = () => {
     if (formData?.length > 0) mutate(formData);
   };
 
-  const handleDecimalInputs = (e) => {
-    let input = e.target.value;
-    input = input
-      .replace(/[^\d.]/g, '')
-      .replace(/^(\d*\.)(.*)$/, (_, g1, g2) => `${g1}${g2.replace(/\./g, '')}`);
-    const parts = input.split('.');
-    if (parts[0].length > 13) {
-      parts[0] = parts[0].slice(0, 13);
-    }
-    if (parts[1] && parts[1].length > 3) {
-      parts[1] = parts[1].slice(0, 3);
-    }
-    e.target.value = parts.join('.');
-  };
-
   return (
     <Fragment>
       <AccPageTitle
@@ -216,7 +204,7 @@ const CreateOrUpdateCurrencyRate = () => {
                                   name={`rates.${index}.toUSD`}
                                   control={control}
                                   noBottomMargin
-                                  placeholder="0.000"
+                                  placeholder="0.00000"
                                   onKeyPress={allowOnlyNumber}
                                   onChangeCustom={handleDecimalInputs}
                                   errors={errors}
@@ -229,7 +217,7 @@ const CreateOrUpdateCurrencyRate = () => {
                                   name={`rates.${index}.toBDT`}
                                   control={control}
                                   noBottomMargin
-                                  placeholder="0.000"
+                                  placeholder="0.00000"
                                   onKeyPress={allowOnlyNumber}
                                   onChangeCustom={handleDecimalInputs}
                                   errors={errors}
@@ -261,7 +249,7 @@ const CreateOrUpdateCurrencyRate = () => {
                     </Button>
                     <Button
                       type="submit"
-                      variant="primary"
+                      variant="success"
                       disabled={mutationInProgress}>
                       Save
                     </Button>

@@ -4,7 +4,7 @@ import { MdDelete, MdLocalPostOffice, MdModeEditOutline } from 'react-icons/md';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 
 import Modal from 'react-bootstrap/Modal';
-import { BsEye } from 'react-icons/bs';
+import { BsEye, BsShieldCheck, BsShieldSlash } from 'react-icons/bs';
 import { useLocation, useNavigate } from 'react-router-dom';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
@@ -26,6 +26,8 @@ import errorMessageHandler from '../../hooks/errorMessageHandler';
 
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
+import usePut from '../../hooks/use-put.hook';
+
 import useAccessPermission from '../../hooks/useAccessPermission';
 import {
   bank_payment_create__path,
@@ -45,7 +47,6 @@ import {
 } from '../../utils/constants';
 import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
-import { toast } from 'react-toastify';
 
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import InvoiceListFilters from '../../components/reports/TransactionFilter/InvoiceListFilters';
@@ -58,8 +59,10 @@ import {
 import { exportStyledXL } from '../../utils/exportXL';
 import AccPageTitle from '../../components/common/AccPageTitle';
 import useLoadingToast from '../../utils/useLoadingToast';
+import { getActiveBranch } from '../../../utilities/localStorage';
 
 import 'react-toastify/dist/ReactToastify.css';
+import TaxStatusToggler from './TaxStatusToggler';
 
 const unPostedTab = 'unPostedTab';
 const postedTab = 'postedTab';
@@ -116,6 +119,8 @@ const postingKeyConfig = {
 };
 
 export default function InvoiceList() {
+  const activeBranch = getActiveBranch();
+
   const location = useLocation();
   const { pathname, state = {} } = location || {};
 
@@ -174,6 +179,11 @@ export default function InvoiceList() {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
 
+  const updateBaseUrl = API.ToggleIgnore;
+  const [updateURL, setUpdateURL] = useState(updateBaseUrl);
+  const [showTaxConfirmModal, setShowTaxConfirmModal] = useState(false);
+  const [selectedVoucher, setSelectedVoucher] = useState({});
+
   const postedColumns = [
     {
       header: 'SL',
@@ -182,11 +192,12 @@ export default function InvoiceList() {
       cell: ({ row }) => row.index + 1 + size * (page - 1),
       enableSorting: false,
       enableGlobalFilter: false,
-      enableColumnFilter: false
+      enableColumnFilter: false,
+      meta: { hideInToggler: true }
     },
-    { header: 'Document Number', accessorKey: 'documentNumber' },
+    { header: 'Voucher Number', accessorKey: 'documentNumber' },
     {
-      header: 'Document Date',
+      header: 'Voucher Date',
       accessorKey: 'transDate',
       cell: ({ getValue }) => formatDateWithMonth(getValue()),
       filterFn: 'dateFilter'
@@ -196,9 +207,7 @@ export default function InvoiceList() {
       header: 'Particular',
       accessorKey: 'accName',
       filterFn: 'customFilter',
-      // cell: ({ getValue, row }) =>
-      //   `${getValue()} (${row?.original?.accountNo})`,
-      size: 400
+      size: 300
     },
     {
       header: 'Amount',
@@ -212,8 +221,71 @@ export default function InvoiceList() {
     { header: 'Data Source', accessorKey: 'dataSourceName' }
   ];
 
+  const onSuccess = (msg) => {
+    notifySuccess(msg);
+    // setPostData([]);
+    uncheckCheckbox();
+    refetch();
+    setUpdateURL(`${updateBaseUrl}`);
+  };
+
+  const { mutate: updateTaxStatus, isLoading: isUpdating } = usePut(
+    updateURL,
+    onSuccess
+  );
+
+  const handleTaxStatusToggle = (voucher) => {
+    if (!voucher?.id || isUpdating) return;
+    setSelectedVoucher(voucher);
+    setUpdateURL(`${updateBaseUrl}/${voucher?.id}`);
+    setShowTaxConfirmModal(true);
+  };
+
+  const handleConfirmTaxStatusChange = () => {
+    if (!selectedVoucher) return;
+    updateTaxStatus({ isIgnore: !Boolean(selectedVoucher?.isIgnore) });
+    setShowTaxConfirmModal(false);
+    setSelectedVoucher({});
+  };
+
+  const handleCancelTaxStatusChange = () => {
+    setShowTaxConfirmModal(false);
+    setSelectedVoucher({});
+    setUpdateURL(`${updateBaseUrl}`);
+  };
+
   const unPostedColumns = [
     ...postedColumns,
+    {
+      header: 'Tax Status',
+      accessorKey: 'isIgnore',
+      enableSorting: false,
+      enableGlobalFilter: false,
+      enableColumnFilter: false,
+      cell: ({ getValue, row }) => {
+        const value = getValue();
+        return (
+          <Button
+            onClick={() => handleTaxStatusToggle(row?.original)}
+            variant={value ? 'danger' : 'success'}>
+            {value ? (
+              <>
+                <BsShieldSlash /> Excluded
+              </>
+            ) : (
+              <>
+                <BsShieldCheck /> Included
+              </>
+            )}
+          </Button>
+        );
+      },
+      minSize: 180,
+      meta: {
+        align: 'center',
+        hideInToggler: true
+      }
+    },
     {
       header: () => (
         <label className="d-flex align-items-center justify-content-center gap-2">
@@ -286,7 +358,7 @@ export default function InvoiceList() {
   const [attachmentFiles, setAttachmentFiles] = useState([]);
   const [isPosted, setIsPosted] = useState(false);
 
-  const baseURL = `${API.ModuleWiseTransactionReport}`;
+  const baseURL = `${API.ModuleWiseTransactionReport}?branchIds=${activeBranch?.branchId}&currencyCode=${activeBranch?.currencyCode}`;
   const [searchURL, setSearchURL] = useState('');
 
   const navigate = useNavigate();
@@ -309,11 +381,7 @@ export default function InvoiceList() {
 
   function convertArrayToQueryString(key, array) {
     if (Array.isArray(array) && array.length > 0) {
-      return array
-        .map(
-          (value) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
-        )
-        .join('&');
+      return `${encodeURIComponent(key)}=${array.join(',')}`;
     }
     return '';
   }
@@ -324,21 +392,19 @@ export default function InvoiceList() {
     refetch
   } = useGET(searchURL, null, !!searchURL);
 
-  let data = {};
-  if (dataFromAPI?.data?.data?.length > 0) {
-    data = {
+  const data = useMemo(() => {
+    if (!dataFromAPI?.data?.data?.length) return dataFromAPI ?? {};
+    return {
       ...dataFromAPI,
       data: {
-        ...dataFromAPI?.data,
-        data: dataFromAPI?.data?.data?.map(
-          ({ accName, accountNo, ...rest }) => ({
-            ...rest,
-            accName: `${accName} (${accountNo})`
-          })
-        )
+        ...dataFromAPI.data,
+        data: dataFromAPI.data.data.map(({ accName, accountNo, ...rest }) => ({
+          ...rest,
+          accName: `${accName} (${accountNo})`
+        }))
       }
     };
-  }
+  }, [dataFromAPI]);
 
   useEffect(() => {
     if (!voucherIdList?.length) return;
@@ -359,17 +425,14 @@ export default function InvoiceList() {
         const hasFromDate = params.has('fromDate');
         const hasToDate = params.has('toDate');
 
-        let initialReqURL = `${baseURL}?`;
+        let initialReqURL = `${baseURL}`;
 
-        if (!hasFromDate) initialReqURL += `fromDate=${getCurrentDate()}`;
-        if (!hasToDate) {
-          initialReqURL += `${!hasFromDate ? '&' : ''}toDate=${getCurrentDate()}`;
-        }
+        if (!hasFromDate) initialReqURL += `&fromDate=${getCurrentDate()}`;
+        if (!hasToDate) initialReqURL += `&toDate=${getCurrentDate()}`;
 
-        url = `${initialReqURL}${hasFromDate || hasToDate ? '' : '&'}${searchValues}${addParams}`;
+        url = `${initialReqURL}&${searchValues}${addParams}`;
       } else {
-        const initialReqURL = `${baseURL}`;
-        url = `${initialReqURL}?${searchValues}${addParams}`;
+        url = `${baseURL}&${searchValues}${addParams}`;
       }
     } else {
       const navigationQueryString =
@@ -381,9 +444,9 @@ export default function InvoiceList() {
 
       if (key === postedTab) {
         if (navigationQueryString) {
-          url = `${baseURL}?${navigationQueryString}`;
+          url = `${baseURL}&${navigationQueryString}`;
         } else {
-          url = `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
+          url = `${baseURL}&fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
         }
 
         url += `&${allVoucherIDs}${addParams}`;
@@ -393,13 +456,13 @@ export default function InvoiceList() {
         // priority to Current page filter
         if (filterParam) {
           // url = `${baseURL}?${filterParam}`;
-          setSearchURL(`${baseURL}?${filterParam}`);
+          setSearchURL(`${baseURL}&${filterParam}`);
           return;
         }
 
         url = navigationQueryString
-          ? `${baseURL}?${navigationQueryString}&`
-          : `${baseURL}?`;
+          ? `${baseURL}&${navigationQueryString}&`
+          : `${baseURL}&`;
         url += `${allVoucherIDs}${addParams}`;
       }
     }
@@ -427,10 +490,10 @@ export default function InvoiceList() {
     ];
 
     const decoration = [
-      { key: 'documentNumber', label: 'Document Number', width: 15 },
+      { key: 'documentNumber', label: 'Voucher Number', width: 15 },
       {
         key: 'transDate',
-        label: 'Document Date',
+        label: 'Voucher Date',
         render: (row) => formatDateWithMonth(row?.transDate),
         width: 15
       },
@@ -489,17 +552,13 @@ export default function InvoiceList() {
       );
 
       setVoucherInfo({
+        ...response?.data?.data,
         entryUser: response?.data?.data?.entryBy,
-        entryDate: response?.data?.data?.entryDate,
         postingUser: response?.data?.data?.postingBy,
         postingDate: response?.data?.data?.postedDate,
         voucherType: response?.data?.data?.voucherCategory,
         transNo: response?.data?.data?.documentNumber,
-        transDate: response?.data?.data?.transDate,
-        clearingDate: response?.data?.data?.clearingDate,
         voucherCategory: response?.data?.data?.voucherCategoryName,
-        postingStatus: response?.data?.data?.postingStatus,
-        genParticular: response?.data?.data?.genParticular,
         totalDrCrAmount: response?.data?.data?.total,
         postedVoucherId: response?.data?.data?.id
       });
@@ -525,7 +584,7 @@ export default function InvoiceList() {
       });
     } else {
       setPostedEditModal(true);
-      const path2 = `${API.GetModuleWiseTransaction}/${item?.id}`;
+      const path2 = `${API.GetModuleWiseTransactionById}/${item?.id}`;
       fetchShowInfo(path2);
     }
   }
@@ -545,14 +604,14 @@ export default function InvoiceList() {
 
   const handleView = (id) => {
     setShow(true);
-    fetchShowInfo(`${API.GetModuleWiseTransaction}/${id}`);
+    fetchShowInfo(`${API.GetModuleWiseTransactionById}/${id}`);
   };
 
   const actionIcons = [
     {
       icon: <BsEye color="white" size={16} />,
       handler: ({ id }) => handleView(id),
-      bgColor: 'btn-primary',
+      bgColor: 'btn-success',
       tooltip: 'View',
       isShow: () => true
     },
@@ -586,24 +645,14 @@ export default function InvoiceList() {
 
   const { mutate: invoicePostMutate, isLoading: invoicePostLoading } = usePost(
     API.PostTransaction,
-    (msg) => {
-      notifySuccess(msg);
-      // setPostData([]);
-      uncheckCheckbox();
-      refetch();
-    },
+    onSuccess,
     errorMessageHandler
   );
 
   // bulk delete
   const { mutate: handleBulkDelete, isLoading: bulkDeleteLoading } = usePost(
     API.BulkDelete,
-    (msg) => {
-      notifySuccess(msg);
-      // setPostData([]);
-      uncheckCheckbox();
-      refetch();
-    },
+    onSuccess,
     errorMessageHandler
   );
 
@@ -648,7 +697,7 @@ export default function InvoiceList() {
 
   const getSearchValues = (queryString) => {
     setSearchValues(queryString);
-    setSearchURL(`${baseURL}?${queryString}`);
+    setSearchURL(`${baseURL}&${queryString}`);
   };
 
   const downloadPermissionResolver = () => {
@@ -802,6 +851,7 @@ export default function InvoiceList() {
               )}
             </div>
 
+            {/* --- un-posted details modal --- */}
             <CommonModal
               onClose={handleClose}
               size={'xl'}
@@ -814,7 +864,7 @@ export default function InvoiceList() {
                 </Modal.Title>
               </Modal.Header>
 
-              <Modal.Body className="border rounded mt-1">
+              <Modal.Body className="p-0">
                 <ViewPostedUnPostedInvoiceDetails
                   cModuleWiseTransactionDetails={cModuleWiseTransactionDetails}
                   voucherInfo={voucherInfo}
@@ -831,6 +881,7 @@ export default function InvoiceList() {
               </Modal.Body>
             </CommonModal>
 
+            {/* --- posted details modal --- */}
             <CommonModal
               onClose={handlePostalEditModalClose}
               show={postalEditModal}
@@ -840,7 +891,7 @@ export default function InvoiceList() {
                 <Modal.Title>Posted Voucher Details</Modal.Title>
               </Modal.Header>
 
-              <Modal.Body className="border rounded mt-1">
+              <Modal.Body className="p-0">
                 <ViewPostedUnPostedInvoiceDetails
                   voucherInfo={voucherInfo}
                   cModuleWiseTransactionDetails={cModuleWiseTransactionDetails}
@@ -856,6 +907,15 @@ export default function InvoiceList() {
                 />
               </Modal.Body>
             </CommonModal>
+
+            {/* Tax Status Confirmation Modal */}
+            <TaxStatusToggler
+              show={showTaxConfirmModal}
+              onClose={handleCancelTaxStatusChange}
+              voucher={selectedVoucher}
+              cancelCallBack={handleCancelTaxStatusChange}
+              confirmCallBack={handleConfirmTaxStatusChange}
+            />
           </div>
         </div>
       </div>

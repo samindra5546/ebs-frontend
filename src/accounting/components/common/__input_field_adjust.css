@@ -19,6 +19,65 @@
 .react-selector-small-font .select__single-value,
 .react-selector-small-font .select__input {
   font-size: 0.85rem !important;
-  /* color: red !important; */
+}
+
+/* react-multi-select-component: focus-highlight on focus */
+.dropdown-container:focus-within {
+  border-color: var(--focus-highlight) !important;
+  box-shadow: 0 0 0 0.15rem var(--focus-highlight-ring) !important;
+}
+
+/* Dark theme for react-multi-select-component */
+/* $d-bg: #110e15 matches .form-control dark bg */
+[data-theme-version='dark'] .dropdown-container {
+  background-color: #110e15 !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  border-radius: 0.625rem !important;
+  color: #fff;
+}
+[data-theme-version='dark'] .dropdown-container:focus-within {
+  border-color: var(--focus-highlight) !important;
+}
+[data-theme-version='dark'] .dropdown-heading {
+  background-color: #110e15 !important;
+  border-radius: 0.625rem !important;
+  color: #fff !important;
+}
+[data-theme-version='dark'] .dropdown-heading-value span {
+  color: #fff !important;
+}
+[data-theme-version='dark'] .dropdown-content {
+  background-color: #110e15 !important;
+  border: 1px solid var(--focus-highlight) !important;
+  border-radius: 0 0 0.375rem 0.375rem;
+  color: #fff;
+}
+[data-theme-version='dark'] .dropdown-content .panel-content {
+  background-color: #110e15 !important;
+}
+[data-theme-version='dark'] .select-item {
+  color: #fff !important;
+  background-color: #110e15 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+[data-theme-version='dark'] .select-item:hover {
+  background-color: var(--rgba-primary-2) !important;
+}
+[data-theme-version='dark'] .select-item.selected {
+  background-color: var(--rgba-primary-1) !important;
+}
+[data-theme-version='dark'] .search input {
+  background-color: #110e15 !important;
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+[data-theme-version='dark'] .search input:focus {
+  border-color: var(--focus-highlight) !important;
+}
+[data-theme-version='dark'] .search input::placeholder {
+  color: rgba(255, 255, 255, 0.5) !important;
+}
+[data-theme-version='dark'] .gray {
+  color: rgba(255, 255, 255, 0.5) !important;
 }
 

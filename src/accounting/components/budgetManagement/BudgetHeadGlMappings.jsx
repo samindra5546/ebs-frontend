@@ -1,8 +1,8 @@
 import React, { Fragment, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import AccPageTitle from '../common/AccPageTitle';
+import { notifySuccess } from '../../utils/customToast';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
@@ -26,14 +26,20 @@ const {
 } = BREADCRUMB_TEXT.config;
 
 const BudgetHeadGLMapping = () => {
-
   // ===== Dropdowns =====
-  const { data: { data: budgetHeads = [] } = {} } = useGET(API.DROPDOWN_FOR_BUDGET_HEAD);
+  const { data: { data: budgetHeads = [] } = {} } = useGET(
+    API.DROPDOWN_FOR_BUDGET_HEAD
+  );
 
-  const { data: coaResp } = useGET(`${API.GlCode}?allowedTransaction=A&getAll=true&isActive=true`);
+  const { data: coaResp } = useGET(
+    `${API.GlCode}?allowedTransaction=A&getAll=true&isActive=true`
+  );
   const coaOptions =
     coaResp?.data?.map((c) => ({
-      label: c?.accountNo && c?.accName ? `${c.accountNo} - ${c.accName}` : c?.accName || c?.accountNo,
+      label:
+        c?.accountNo && c?.accName
+          ? `${c.accountNo} - ${c.accName}`
+          : c?.accName || c?.accountNo,
       value: c?.id
     })) ?? [];
 
@@ -90,10 +96,13 @@ const BudgetHeadGLMapping = () => {
   // ====================
   function convertSearchValues(searchValues) {
     return {
-      chartOfAccountIds: searchValues.chartOfAccountIds?.reduce((acc, item, index) => {
-        acc[index] = item.value;
-        return acc;
-      }, {}),
+      chartOfAccountIds: searchValues.chartOfAccountIds?.reduce(
+        (acc, item, index) => {
+          acc[index] = item.value;
+          return acc;
+        },
+        {}
+      ),
       budgetHeadIds: searchValues.budgetHeadIds?.reduce((acc, item, index) => {
         acc[index] = item.value;
         return acc;
@@ -154,7 +163,7 @@ const BudgetHeadGLMapping = () => {
       type: 'searchableMultiselectDropdown',
       placeholder: 'Select Budget Head',
       options: budgetHeads.map((c) => ({ label: c.name, value: c.id })),
-      defaultAllSelect: true,
+      defaultAllSelect: true
     },
     {
       label: 'Chart Of Accounts',
@@ -162,7 +171,7 @@ const BudgetHeadGLMapping = () => {
       type: 'searchableMultiselectDropdown',
       placeholder: 'Select Chart of Accounts',
       options: coaOptions,
-      defaultAllSelect: true,
+      defaultAllSelect: true
     }
   ];
 
@@ -171,7 +180,7 @@ const BudgetHeadGLMapping = () => {
   // ====================
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={BUDGET_HEAD_GL_MAPPING_LIST}
         motherMenu={BUDGET_HEAD_GL_MAPPING_TXT}
         pageContent={BUDGET_HEAD_GL_MAPPING_TXT}
@@ -231,3 +240,4 @@ const BudgetHeadGLMapping = () => {
 };
 
 export default BudgetHeadGLMapping;
+

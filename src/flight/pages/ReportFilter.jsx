@@ -135,7 +135,7 @@ const ReportFilter = ({
             <button
               type="submit"
               name="view"
-              className="btn btn-primary px-3"
+              className="btn btn-success px-3"
               disabled={isLoading || isFileDownloading}>
               <FaEye style={{ fontSize: '17px', marginTop: -3 }} />
               {isLoading ? ' Viewing...' : ' View'}

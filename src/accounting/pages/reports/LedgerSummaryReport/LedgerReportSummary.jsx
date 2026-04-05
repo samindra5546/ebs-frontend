@@ -1,68 +1,37 @@
 import React, { useState, useEffect, useRef } from 'react';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useGET from '../../hooks/use-get.hook';
-import { API } from '../../api/endpoints';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import useGET from '../../../hooks/use-get.hook';
+import { API } from '../../../api/endpoints';
+import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import {
   Accordion,
   AccordionBody,
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import CreateLedgerSummaryReport from '../../components/reports/CreateLedgerSummaryReport';
+import LedgerSummaryReportFilter from './LedgerSummaryReportFilter';
 import LedgerReportSummaryPreview from './LedgerReportSummaryPreview';
 import { useLocation, useNavigate } from 'react-router-dom';
+import AccPageTitle from '../../../components/common/AccPageTitle';
+import useBranches from '../useBranches';
 
 const LedgerReportSummary = () => {
-  const { data: profitCenterList } = useGET(API.GetDropdownForProfitCenters);
-  const { data: financialCenterList } = useGET(
-    API.GetDropdownForFinancialSetups
-  );
-  const { data: businessCenterList } = useGET(
-    API.GetDropdownForBusinessCenters
-  );
+  // const { data: profitCenterList } = useGET(API.GetDropdownForProfitCenters);
+  // const { data: financialCenterList } = useGET(
+  //   API.GetDropdownForFinancialSetups
+  // );
+  // const { data: businessCenterList } = useGET(
+  //   API.GetDropdownForBusinessCenters
+  // );
+
   const { data: departmentList } = useGET(API.GetDropdownForDepartmentSetup);
+  const { data: airportList } = useGET(`${API.DropdownForAirport}`);
+  const { data: posList } = useGET(`${API.DropdownForPOS}`);
+
+  const { operationalBranchesOnly } = useBranches();
 
   const fields = [
-    // {
-    //   id: 1,
-    //   type: 'radioGroup',
-    //   name: 'dateFilter',
-    //   title: 'Date Filter',
-    //   dataLabel: 'label',
-    //   dataValue: 'value',
-    //   options: [
-    //     {
-    //       value: 'vd',
-    //       label: 'Clearing Date'
-    //     },
-    //     {
-    //       value: 'td',
-    //       label: 'Document Date'
-    //     }
-    //   ]
-    // },
-    // {
-    //   id: 2,
-    //   dataLabel: 'label',
-    //   dataValue: 'value',
-    //   type: 'radioGroup',
-    //   name: 'glType',
-    //   title: 'GLType',
-    //   options: [
-    //     {
-    //       value: 'p',
-    //       label: 'Parent GL'
-    //     },
-    //     {
-    //       value: 'c',
-    //       label: 'Subsidiary GL'
-    //     }
-    //   ]
-    // },
-
     {
-      id: 3,
+      id: 1,
       name: 'glDetails',
       title: 'GL Details',
       options: [
@@ -87,7 +56,7 @@ const LedgerReportSummary = () => {
       ]
     },
     {
-      id: 4,
+      id: 2,
       name: 'DateRange',
       title: 'Date Range',
       options: [
@@ -106,37 +75,61 @@ const LedgerReportSummary = () => {
       ]
     },
     {
-      id: 5,
+      id: 3,
       name: 'center',
       title: 'Other Information',
       options: [
-        {
-          label: 'SBU',
-          name: 'businessCenterId',
-          type: 'searchableDropdown',
-          options: businessCenterList?.data,
-          required: false
-        },
-        {
-          label: 'Service Line',
-          name: 'profitCenterId',
-          type: 'searchableDropdown',
-          options: profitCenterList?.data,
-          required: false
-        },
+        // {
+        //   label: 'SBU',
+        //   name: 'businessCenterId',
+        //   type: 'searchableDropdown',
+        //   options: businessCenterList?.data,
+        //   required: false
+        // },
+        // {
+        //   label: 'Service Line',
+        //   name: 'profitCenterId',
+        //   type: 'searchableDropdown',
+        //   options: profitCenterList?.data,
+        //   required: false
+        // },
         {
           label: 'Department',
           name: 'departmentSetupId',
           type: 'searchableDropdown',
-          options: departmentList?.data,
-          required: false
+          options: departmentList?.data
         },
         {
-          label: 'Financial Center',
-          name: 'financialCenterId',
+          label: 'Airport',
+          name: 'airportId',
           type: 'searchableDropdown',
-          options: financialCenterList?.data,
-          required: false
+          options: airportList?.data
+        },
+        {
+          label: 'POS',
+          name: 'posId',
+          type: 'searchableDropdown',
+          options: posList?.data
+        },
+        // {
+        //   label: 'Financial Center',
+        //   name: 'financialCenterId',
+        //   type: 'searchableDropdown',
+        //   options: financialCenterList?.data,
+        //   required: false
+        // }
+        {
+          type: 'searchableMultiselectDropdown',
+          name: 'branchIds',
+          label: 'Branches',
+          options: operationalBranchesOnly ?? [],
+          required: true
+        },
+        {
+          type: 'radioGroup',
+          name: 'currencyCode',
+          label: 'Currency',
+          required: true
         }
       ]
     }
@@ -181,7 +174,7 @@ const LedgerReportSummary = () => {
 
   return (
     <div>
-      <PageTitle
+      <AccPageTitle
         activeMenu={LEDGER_SUM_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={LEDGER_SUM_TXT}
@@ -210,7 +203,7 @@ const LedgerReportSummary = () => {
                   </span>
                 </AccordionHeader>
                 <AccordionBody>
-                  <CreateLedgerSummaryReport
+                  <LedgerSummaryReportFilter
                     fields={fields}
                     setFields={setParams}
                     filtering={glSummaryReportPageFilter}

@@ -344,12 +344,12 @@
   .active-pagination {
     border-radius: 0.75rem;
     color: #fff;
-    background-color: $primary;
+    background-color: var(--primary);
   }
 
   .pagination {
     align-items: center;
-    background-color: #fff;
+    background-color: transparent;
     display: flex;
     flex-direction: row;
     justify-content: center;

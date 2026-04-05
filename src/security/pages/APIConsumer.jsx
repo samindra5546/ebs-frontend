@@ -146,7 +146,7 @@ const APIConsumer = () => {
           <div className="d-flex gap-1 justify-content-center">
             <PermissionWrapper componentCode={SecurityComponentCode.Update}>
               <button
-                className="btn btn-primary shadow btn-xs sharp me-1"
+                className="btn btn-success shadow btn-xs sharp me-1"
                 title="Edit"
                 disabled={consumerId === row?.id}
                 onClick={() => setConsumerId(row?.id)}>

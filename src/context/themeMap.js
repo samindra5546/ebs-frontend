@@ -1,0 +1,276 @@
+// ============================================================
+// Theme Map — Central color configuration for all themes
+// ============================================================
+// To change the active theme, set ACTIVE_THEME to a key from themeMap.
+// Each theme has a 'light' and 'dark' variant. The light/dark toggle
+// in the UI switches between these variants at runtime.
+// ============================================================
+
+export const ACTIVE_THEME = 'default';
+
+// --------------- Utility Functions ---------------
+
+function hexToRgb(hex) {
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  if (!result) return { r: 0, g: 0, b: 0 };
+  return {
+    r: parseInt(result[1], 16),
+    g: parseInt(result[2], 16),
+    b: parseInt(result[3], 16)
+  };
+}
+
+function rgbToHsl(r, g, b) {
+  r /= 255;
+  g /= 255;
+  b /= 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  let h,
+    s,
+    l = (max + min) / 2;
+
+  if (max === min) {
+    h = s = 0;
+  } else {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r:
+        h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+        break;
+      case g:
+        h = ((b - r) / d + 2) / 6;
+        break;
+      case b:
+        h = ((r - g) / d + 4) / 6;
+        break;
+    }
+  }
+  return { h: h * 360, s: s * 100, l: l * 100 };
+}
+
+function hslToHex(h, s, l) {
+  s /= 100;
+  l /= 100;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n) => {
+    const k = (n + h / 30) % 12;
+    const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+    return Math.round(255 * Math.max(0, Math.min(1, color)))
+      .toString(16)
+      .padStart(2, '0');
+  };
+  return `#${f(0)}${f(8)}${f(4)}`;
+}
+
+function adjustLightness(hex, amount) {
+  const { r, g, b } = hexToRgb(hex);
+  const hsl = rgbToHsl(r, g, b);
+  hsl.l = Math.max(0, Math.min(100, hsl.l + amount));
+  return hslToHex(hsl.h, hsl.s, hsl.l);
+}
+
+function generateDerivedColors(colors) {
+  const { primary, secondary, success, info, warning, danger } = colors;
+  const pRgb = hexToRgb(primary);
+  const sRgb = hexToRgb(secondary);
+  const derived = {};
+
+  // Primary rgba variants (0.1 – 0.9)
+  for (let i = 1; i <= 9; i++) {
+    derived[`--rgba-primary-${i}`] =
+      `rgba(${pRgb.r}, ${pRgb.g}, ${pRgb.b}, ${(i * 0.1).toFixed(1)})`;
+  }
+
+  // Secondary rgba variants (0.1 – 0.9)
+  for (let i = 1; i <= 9; i++) {
+    derived[`--rgba-secondary-${i}`] =
+      `rgba(${sRgb.r}, ${sRgb.g}, ${sRgb.b}, ${(i * 0.1).toFixed(1)})`;
+  }
+
+  // Hover / dark adjustments (match SCSS color.adjust $lightness offsets)
+  derived['--primary-hover'] = adjustLightness(primary, -10);
+  derived['--primary-dark'] = adjustLightness(primary, -30);
+  derived['--secondary-hover'] = adjustLightness(secondary, -10);
+  derived['--secondary-dark'] = adjustLightness(secondary, -10);
+  derived['--success-hover'] = adjustLightness(success, -10);
+  derived['--info-hover'] = adjustLightness(info, -10);
+  derived['--warning-hover'] = adjustLightness(warning, -10);
+  derived['--danger-hover'] = adjustLightness(danger, -10);
+
+  return derived;
+}
+
+// --------------- Theme Definitions ---------------
+
+export const themeMap = {
+  default: {
+    label: 'Default',
+    light: {
+      '--primary': '#144bab',
+      '--secondary': '#053148',
+      '--accent': '#333333',
+      '--success': '#144bab',
+      '--info': '#1564b5',
+      '--warning': '#ffbb33',
+      '--danger': '#b2192c',
+      '--light': '#f3f3f3',
+      '--nav-headbg': '#053148',
+      '--sidebar-bg': '#053148',
+      '--headerbg': 'transparent',
+      '--sidebar-menu-text': '#ffffff',
+      '--sidebar-menu-icon': '#ffffff',
+      '--sidebar-info-text': '#393939',
+      '--sidebar-dropdown-text': '#000',
+      '--sidebar-search-icon': '#6e6e6e',
+      '--sidebar-search-close': '#000',
+      '--header-pulse-bg': '#fe8630',
+      '--header-pulse-ring': '#d8b9c3',
+      '--sidebar-menu-hover-bg': 'rgba(255, 255, 255, 0.15)',
+      '--sidebar-menu-hover-text': '#ffffff',
+      '--table-body-text': '#000000',
+      '--table-highlight-bg': 'rgba(244, 244, 20, 0.4)',
+      '--table-row-muted-bg': '#f8f9fa',
+      '--card-bg': '#ffffff',
+      '--focus-highlight': '#144bab'
+    },
+    dark: {
+      '--primary': '#430E18',
+      '--secondary': '#828690',
+      '--accent': '#333333',
+      '--success': '#828690',
+      '--info': '#828690',
+      '--warning': 'rgba(255, 193, 7, 0.25)',
+      '--danger': '#F3438F',
+      '--light': '#f3f3f3',
+      '--nav-headbg': '#211720',
+      '--sidebar-bg': '#211720',
+      '--headerbg': '#211720',
+      '--sidebar-menu-text': '#ddd',
+      '--sidebar-menu-icon': '#828690',
+      '--sidebar-info-text': '#ddd',
+      '--sidebar-dropdown-text': '#ddd',
+      '--sidebar-search-icon': '#828690',
+      '--sidebar-search-close': '#ddd',
+      '--header-pulse-bg': '#430e18',
+      '--header-pulse-ring': '#411d2b',
+      '--sidebar-menu-hover-bg': 'rgba(255, 255, 255, 0.15)',
+      '--sidebar-menu-hover-text': '#ffffff',
+      '--table-body-text': '#ddd',
+      '--table-highlight-bg': 'rgba(255, 193, 7, 0.25)',
+      '--table-row-muted-bg': 'rgba(255, 255, 255, 0.05)',
+      '--card-bg': '#211720',
+      '--focus-highlight': '#F3438F'
+    }
+  },
+
+  oceanBlue: {
+    label: 'Ocean Blue',
+    light: {
+      '--primary': '#0077b6',
+      '--secondary': '#023e8a',
+      '--accent': '#2b2d42',
+      '--success': '#2a9d8f',
+      '--info': '#48cae4',
+      '--warning': '#f4a261',
+      '--danger': '#e63946',
+      '--light': '#f1faee',
+      '--nav-headbg': '#ffffff',
+      '--sidebar-bg': '#ffffff',
+      '--headerbg': 'transparent',
+      '--sidebar-menu-text': '#6c757d',
+      '--sidebar-menu-icon': '#90a4ae',
+      '--sidebar-info-text': '#2b2d42',
+      '--sidebar-dropdown-text': '#000',
+      '--sidebar-search-icon': '#6c757d',
+      '--sidebar-search-close': '#000',
+      '--header-pulse-bg': '#48cae4',
+      '--header-pulse-ring': '#ade8f4',
+      '--sidebar-menu-hover-bg': 'rgba(0, 119, 182, 0.1)',
+      '--sidebar-menu-hover-text': '#0077b6',
+      '--table-body-text': '#000000',
+      '--table-highlight-bg': 'rgba(244, 244, 20, 0.4)',
+      '--table-row-muted-bg': '#f8f9fa',
+      '--card-bg': '#ffffff',
+      '--focus-highlight': '#0077b6'
+    },
+    dark: {
+      '--primary': '#0096c7',
+      '--secondary': '#023e8a',
+      '--accent': '#caf0f8',
+      '--success': '#2a9d8f',
+      '--info': '#48cae4',
+      '--warning': '#f4a261',
+      '--danger': '#e63946',
+      '--light': '#f1faee',
+      '--nav-headbg': '#03071e',
+      '--sidebar-bg': '#03071e',
+      '--headerbg': '#03071e',
+      '--sidebar-menu-text': '#caf0f8',
+      '--sidebar-menu-icon': '#90e0ef',
+      '--sidebar-info-text': '#caf0f8',
+      '--sidebar-dropdown-text': '#caf0f8',
+      '--sidebar-search-icon': '#90e0ef',
+      '--sidebar-search-close': '#caf0f8',
+      '--header-pulse-bg': '#023e8a',
+      '--header-pulse-ring': '#0077b6',
+      '--sidebar-menu-hover-bg': 'rgba(255, 255, 255, 0.15)',
+      '--sidebar-menu-hover-text': '#ffffff',
+      '--table-body-text': '#828690',
+      '--table-highlight-bg': 'rgba(255, 193, 7, 0.25)',
+      '--table-row-muted-bg': 'rgba(255, 255, 255, 0.05)',
+      '--card-bg': '#03071e',
+      '--focus-highlight': '#F3438F'
+    }
+  }
+};
+
+// --------------- Apply Theme ---------------
+
+export function applyTheme(themeId, mode) {
+  const theme = themeMap[themeId];
+  if (!theme) {
+    console.warn(`[themeMap] Unknown theme "${themeId}", falling back to default`);
+    return applyTheme('default', mode);
+  }
+
+  const variant = theme[mode];
+  if (!variant) {
+    console.warn(`[themeMap] Unknown mode "${mode}" for theme "${themeId}", falling back to light`);
+    return applyTheme(themeId, 'light');
+  }
+
+  const root = document.documentElement;
+
+  // 1. Apply all explicit color variables from the theme variant
+  for (const [prop, value] of Object.entries(variant)) {
+    root.style.setProperty(prop, value);
+  }
+
+  // 2. Apply derived colors (rgba variants, hover/dark shades)
+  const derived = generateDerivedColors({
+    primary: variant['--primary'],
+    secondary: variant['--secondary'],
+    success: variant['--success'],
+    info: variant['--info'],
+    warning: variant['--warning'],
+    danger: variant['--danger']
+  });
+  for (const [prop, value] of Object.entries(derived)) {
+    root.style.setProperty(prop, value);
+  }
+
+  // 3. Derive focus-highlight ring color from --focus-highlight
+  const focusHighlight = variant['--focus-highlight'];
+  if (focusHighlight) {
+    const fRgb = hexToRgb(focusHighlight);
+    root.style.setProperty(
+      '--focus-highlight-ring',
+      `rgba(${fRgb.r}, ${fRgb.g}, ${fRgb.b}, 0.25)`
+    );
+  }
+
+  // 4. Set the theme-version attribute (triggers SCSS dark structural rules)
+  document.body.setAttribute('data-theme-version', mode);
+}

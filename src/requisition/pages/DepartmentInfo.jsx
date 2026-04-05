@@ -207,7 +207,7 @@ const DepartmentInfo = () => {
     {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-warning',
       tooltip: 'Edit',
       componentCode: AccountingComponentCode.Update
     },
@@ -309,7 +309,7 @@ const DepartmentInfo = () => {
 
                         <button
                           type="submit"
-                          className="btn btn-primary"
+                          className="btn btn-success"
                           // disabled={isLoading}
                         >
                           {isUpdating ? 'Update' : 'Save'}

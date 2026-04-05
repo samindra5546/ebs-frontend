@@ -1,16 +1,19 @@
 .select {
   &__control {
     min-height: 2.5rem !important;
+    border-color: $input-border-color !important;
+    background-color: $input-bg !important;
 
     &--is-focused {
-      box-shadow: 0 0 0 0.25rem var(--rgba-primary-2) !important;
+      border-color: var(--focus-highlight) !important;
+      box-shadow: 0 0 0 0.15rem var(--focus-highlight-ring) !important;
     }
 
     &--is-disabled {
-      background-color: #e9ecef !important;
+      background-color: $input-disabled-bg !important;
 
       .select__single-value--is-disabled {
-        color: #000 !important;
+        color: inherit !important;
       }
     }
 
@@ -28,6 +31,11 @@
       font-size: 1rem;
     }
 
+    .select__input-container,
+    .select__single-value {
+      color: inherit;
+    }
+
     .select__value-container {
       max-height: 130px;
       overflow-y: auto;
@@ -36,11 +44,75 @@
 
   &__menu {
     z-index: 9999;
+    background-color: var(--card-bg) !important;
+    color: inherit;
 
     li {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+  }
+}
+
+// Dark theme overrides for react-select
+[data-theme-version='dark'] {
+  .select__control {
+    background-color: $d-bg !important;
+    border-color: $d-border !important;
+    color: $white;
+
+    &--is-focused {
+      border-color: var(--focus-highlight) !important;
+    }
+  }
+
+  .select__single-value {
+    color: $white !important;
+  }
+
+  .select__input-container {
+    color: $white !important;
+  }
+
+  .select__placeholder {
+    color: rgba(255, 255, 255, 0.5) !important;
+  }
+
+  .select__control--is-disabled {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+
+    .select__single-value--is-disabled {
+      color: var(--table-body-text) !important;
+    }
+  }
+
+  .select__menu {
+    background-color: var(--card-bg) !important;
+    border: 1px solid var(--focus-highlight);
+
+    .select__option {
+      color: $white;
+      transition: background-color 0.15s ease;
+
+      &--is-focused {
+        background-color: rgba(255, 255, 255, 0.12) !important;
+      }
+
+      &--is-selected {
+        background-color: var(--focus-highlight) !important;
+        color: $white;
+      }
+    }
+  }
+
+  .select__indicator-separator {
+    background-color: $d-border;
+  }
+
+  .select__dropdown-indicator,
+  .select__clear-indicator {
+    color: rgba(255, 255, 255, 0.5) !important;
   }
 }

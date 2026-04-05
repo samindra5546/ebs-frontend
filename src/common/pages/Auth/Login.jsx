@@ -178,7 +178,7 @@ const Login = () => {
                     <div className="form-group text-left mb-5">
                       <button
                         type="submit"
-                        className="btn btn-primary dz-xs-flex m-r5"
+                        className="btn btn-success dz-xs-flex m-r5"
                         disabled={loginLoading}>
                         {loginLoading ? 'Logging...' : 'Login'}
                       </button>
@@ -201,7 +201,7 @@ const Login = () => {
                         />
                         <button
                           type="submit"
-                          className="btn btn-primary"
+                          className="btn btn-success"
                           style={{ width: '200px' }}
                           disabled={otpLoginLoading}>
                           {otpLoginLoading ? 'Verifying......' : 'Verify OTP'}

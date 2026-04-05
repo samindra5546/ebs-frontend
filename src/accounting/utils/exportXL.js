@@ -297,7 +297,7 @@ export const exportStyledXL = async ({
         type: 'pattern',
         pattern: 'solid',
         fgColor: {
-          argb: toARGB(colDef.headerBgColor || '14A5AB')
+          argb: toARGB(colDef.headerBgColor || '144BAB')
         }
       };
 

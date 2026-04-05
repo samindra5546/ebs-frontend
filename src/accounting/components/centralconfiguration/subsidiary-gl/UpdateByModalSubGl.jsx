@@ -49,6 +49,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
       reconGLFor: editData?.reconGLFor || '',
       cfsparentId: editData?.cfsparentId || null,
       accountCategoryId: editData?.accountCategoryId || null,
+      accountSubType: editData?.accountSubType || null,
       ...(isPrivate ? { isPrivateGL: true } : {})
     }
   });
@@ -72,6 +73,9 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
   }, [isReconAccount]);
 
   const { data: ReconGLForDD } = useGET(API.RECON_GL_FOR_DD);
+  const { data: { data: subTypes = [] } = {} } = useGET(
+    API.GetDropdownForAccountSubTypes
+  );
 
   const handleCloseModal = () => {
     setShowModal(false);
@@ -90,7 +94,8 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
     const formData = {
       ...data,
       reconGLFor: parseInt(data?.reconGLFor) ?? 0,
-      statementType: parseInt(data?.statementType) ?? 0
+      statementType: parseInt(data?.statementType) ?? 0,
+      accountSubType: parseInt(data?.accountSubType) ?? null
     };
     mutate(formData);
   };
@@ -232,6 +237,17 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
       name: 'description',
       type: 'textarea',
       placeholder: 'Enter Description'
+    },
+    {
+      label: 'Account Sub Type',
+      name: 'accountSubType',
+      type: 'dropdown',
+      disabled: false,
+      placeholder: 'Select one',
+      required: false,
+      options: subTypes,
+      dataLabel: 'name',
+      dataValue: 'id'
     },
     ...(isPrivate
       ? [

@@ -251,7 +251,7 @@ const NotificationActions = ({ notification }) => {
     <div className="d-flex justify-content-center gap-2">
       <button
         type="button"
-        className="btn btn-primary d-flex shadow rounded px-2 align-items-center"
+        className="btn btn-success d-flex shadow rounded px-2 align-items-center"
         title="Notification Action"
         disabled={!redirectPath}
         onClick={() => window?.open(redirectPath, '_blank')}>
@@ -259,7 +259,7 @@ const NotificationActions = ({ notification }) => {
       </button>
       <button
         type="button"
-        className="btn btn-primary d-flex shadow rounded px-2 align-items-center"
+        className="btn btn-success d-flex shadow rounded px-2 align-items-center"
         title="Mark as Read"
         disabled={notification?.readTime || readNotificationMutationLoading}
         onClick={() => readNotificationMutation({ id: notification?.id })}>

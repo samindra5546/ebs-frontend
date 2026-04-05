@@ -25,13 +25,13 @@ const CommonCardHeader = ({
 }) => {
   return (
     <div
-      className="px-4 py-2 rounded d-flex justify-content-between gap-2"
+      className="px-4 py-3 rounded d-flex justify-content-between gap-2 align-items-center"
       style={{
-        background: 'white',
-        paddingTop: '20px',
-        marginTop: '15px',
-        borderBottom: '1px solid',
-        borderColor: '#D3D3D3'
+        // background: 'transparent',
+        // paddingTop: '20px',
+        // marginTop: '15px',
+        borderBottom: '1px solid #D3D3D3',
+        // borderColor: '',
       }}>
       <div className="col-lg-4">
         <h4 className="card-title">{title}</h4>
@@ -69,7 +69,7 @@ const CommonCardHeader = ({
                 <CommonTooltip text="Filter">
                   <button
                     type="button"
-                    className="btn btn-primary d-inline-flex text-center p-2"
+                    className="btn btn-success d-inline-flex text-center p-2"
                     onClick={() => {
                       setSearchLayout(true);
                     }}
@@ -119,7 +119,7 @@ const CommonCardHeader = ({
               <CommonTooltip text="Add" placement="top">
                 <button
                   type="button"
-                  className="btn btn-primary d-inline-flex text-center p-1"
+                  className="btn btn-success d-inline-flex text-center p-1"
                   onClick={() => handleAdd()}
                   disabled={searchlayout ? true : false}>
                   <MdAdd
@@ -136,7 +136,7 @@ const CommonCardHeader = ({
             <CommonTooltip text="List" placement="top">
               <button
                 type="button"
-                className="btn btn-primary d-inline-flex text-center p-1"
+                className="btn btn-success d-inline-flex text-center p-1"
                 onClick={() => showListAction && showListAction()}>
                 <BsListUl
                   className="p-0 font-bold fs-3"

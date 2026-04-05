@@ -10,7 +10,7 @@ export const reconGlTypes = {
   Vendor: 1,
   Customer: 2,
   Bank: 3
-}
+};
 
 export const ParticularType = {
   Common: 1,
@@ -32,13 +32,20 @@ export const postingKeyTypesMap = new Map([
   [5, 'Gateway']
 ]);
 
-export const ChartOfAccounts ={
+export const ChartOfAccounts = {
   Asset: 1,
   Liability: 2,
   Equity: 3,
   Income: 4,
   Expense: 5
-}
+};
+
+export const BranchTypes = {
+  OperationalBranch: 1,
+  ConsolidateBranch: 2,
+  VirtualBranch: 3,
+  HeadOffice: 4
+};
 
 export const accountNameNumberMapOnView = new Map([
   [
@@ -53,12 +60,8 @@ export const accountNameNumberMapOnView = new Map([
     postingKeyTypes?.GL,
     { accNo: 'chartOfAccountNo', accName: 'chartofAccountName' }
   ],
-  [
-    postingKeyTypes?.Vendor,
-    { accNo: 'supplierCode', accName: 'supplierName' }
-  ]
+  [postingKeyTypes?.Vendor, { accNo: 'supplierCode', accName: 'supplierName' }]
 ]);
-
 
 export const booleanOptions = (isStatus = false) => [
   {

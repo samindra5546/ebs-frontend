@@ -181,7 +181,7 @@ const TwoFactorAuthentication = () => {
                         <div className="col-lg-8 ms-auto d-flex gap-1">
                           <button
                             type="submit"
-                            className="btn btn-primary"
+                            className="btn btn-success"
                             disabled={isLoading}>
                             {isLoading
                               ? 'Please wait'
@@ -204,7 +204,7 @@ const TwoFactorAuthentication = () => {
                       <div className="col-lg-8 ms-auto d-flex gap-1">
                         <button
                           type="button"
-                          className="btn btn-primary ms-2"
+                          className="btn btn-success ms-2"
                           onClick={() => setIsNewSetup(true)}>
                           Setup New Authenticator
                         </button>

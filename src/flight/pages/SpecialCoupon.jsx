@@ -392,7 +392,7 @@ const SpecialCoupon = () => {
                       <div className="d-flex justify-content-between align-items-center">
                         <h4 className="m-0">User Information</h4>
                         <button
-                          className="btn btn-primary btn-md m-0"
+                          className="btn btn-success btn-md m-0"
                           type="button"
                           onClick={() => setShow(true)}>
                           Add User
@@ -445,14 +445,14 @@ const SpecialCoupon = () => {
                           {!specialCouponId ? (
                             <button
                               type="submit"
-                              className="btn btn-primary"
+                              className="btn btn-success"
                               disabled={couponLoading}>
                               {couponLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button
                               type="submit"
-                              className="btn btn-primary"
+                              className="btn btn-success"
                               disabled={couponUpdateLoading}>
                               {couponUpdateLoading ? 'Updating...' : 'Update'}
                             </button>
@@ -551,7 +551,7 @@ const SpecialCoupon = () => {
             </div>
             <button
               type="submit"
-              className="btn btn-primary"
+              className="btn btn-success"
               onClick={() => setIsClicked(true)}
               disabled={!searchText?.length}>
               {userisFetching ? 'Searching...' : 'Search'}
@@ -661,14 +661,14 @@ const SpecialCoupon = () => {
               </div>
               <button
                 type="submit"
-                className="btn btn-primary me-2"
+                className="btn btn-success me-2"
                 name="add"
                 disabled={!userCode}>
                 Add
               </button>
               <button
                 type="submit"
-                className="btn btn-primary"
+                className="btn btn-success"
                 name="addAnother"
                 disabled={!userCode}>
                 Add Another

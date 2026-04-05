@@ -5,8 +5,8 @@ import {
   MdModeEditOutline,
   MdOutlineRemoveRedEye
 } from 'react-icons/md';
-import { useNavigate } from 'react-router-dom';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { useLocation, useNavigate } from 'react-router-dom';
+
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
@@ -31,6 +31,7 @@ import useGET from '../../hooks/use-get.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { allowOnlyIntegerNumber } from '../../utils/commonFunc';
+import AccPageTitle from '../../components/common/AccPageTitle';
 
 const BankBranchList = () => {
   const {
@@ -47,9 +48,12 @@ const BankBranchList = () => {
   const [searchLayout, setSearchLayout] = useState(false);
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(20);
+  const [size, setSize] = useState(10);
   const [bankBranchId, setBankBranchId] = useState(null);
   const [showViewModal, setShowViewModal] = useState(false);
+
+  const location = useLocation();
+  const highlightRow = location.state?.filtering?.bankBranchId;
 
   const navigate = useNavigate();
 
@@ -156,14 +160,14 @@ const BankBranchList = () => {
     {
       icon: <MdOutlineRemoveRedEye color="white" size={16} />, // Edit icon
       handler: handleView,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-success',
       tooltip: 'View',
       componentCode: AccountingComponentCode.View
     },
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-warning',
       tooltip: 'Edit',
       componentCode: AccountingComponentCode.Update
     },
@@ -218,7 +222,7 @@ const BankBranchList = () => {
 
   return (
     <>
-      <PageTitle motherMenu={MOTHER_MENU} activeMenu={BANK_BRANCH} />
+      <AccPageTitle motherMenu={MOTHER_MENU} activeMenu={BANK_BRANCH} />
 
       <div className="row">
         <div className="col-lg-12">
@@ -261,6 +265,8 @@ const BankBranchList = () => {
                   setSize={setSize}
                   refetch={refetch}
                   isActionSticky
+                  highlightedRow={highlightRow}
+                  hasScrollAnimation={false}
                 />
               ) : (
                 <UnauthorizedError />
@@ -299,3 +305,4 @@ const BankBranchList = () => {
 };
 
 export default BankBranchList;
+

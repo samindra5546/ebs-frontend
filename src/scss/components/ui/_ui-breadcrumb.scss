@@ -33,6 +33,18 @@
   z-index: 1;
   @at-root [data-theme-version='dark'] & {
     background: $dark-card;
+
+    .breadcrumb li {
+      &.active {
+        color: #fff;
+        a {
+          color: #fff;
+        }
+      }
+    }
+    .breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+      color: #fff;
+    }
   }
 
   @include respond('tab-land') {

@@ -1,5 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -15,6 +14,9 @@ import { isEmptyObject } from '../../../utils/commonFunc';
 // import { postingKeyTypes } from '../../../utils/constants';
 import LedgerReportGeneralPreview from './LedgerReportGeneralPreview';
 import GeneralLedgerReportFilter from './GeneralLedgerReportFilter';
+import AccPageTitle from '../../../components/common/AccPageTitle';
+import useBranches from '../useBranches';
+import { getPreselectedBranchArrOptions } from '../transactionHelper';
 
 const LedgerReportGeneral = () => {
   const {
@@ -32,8 +34,8 @@ const LedgerReportGeneral = () => {
   const allFilters = locationState.current?.allFilters;
   const stepCounter = locationState.current?.stepCounter ?? 0;
   const goBackRoute = locationState.current?.goBackRoute ?? [];
-  const filteringParams = allFilters?.generalLedgerReportFilter;
-  const selectedAccountType = filteringParams?.filteringAccountType;
+  const generalLedgerReportFilter = allFilters?.generalLedgerReportFilter;
+  const selectedAccountType = generalLedgerReportFilter?.filteringAccountType;
 
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
@@ -72,24 +74,30 @@ const LedgerReportGeneral = () => {
     }
   }, [params]);
 
+  const { operationalBranchesOnly } = useBranches();
+
   useEffect(() => {
-    if (!isEmptyObject(filteringParams)) {
+    if (!isEmptyObject(generalLedgerReportFilter)) {
       const transformedFilteringParams = {
-        ...filteringParams,
+        ...generalLedgerReportFilter,
         documentTypeIds: documentTypesList,
         reconGlIds: transactionTypeList?.filter(
-          (item) => filteringParams?.reconGlIds?.includes(item?.value)
-          //  item?.value === filteringParams?.indicatorIds[0]
+          (item) => generalLedgerReportFilter?.reconGlIds?.includes(item?.value)
+          //  item?.value === generalLedgerReportFilter?.indicatorIds[0]
+        ),
+        branchIds: getPreselectedBranchArrOptions(
+          generalLedgerReportFilter?.branchIds,
+          operationalBranchesOnly
         )
       };
       setParams(transformedFilteringParams);
       // setSelectedAccountType(transformedFilteringParams?.filteringAccountType);
     }
-  }, [filteringParams, transactionTypeList?.length > 0]);
+  }, [generalLedgerReportFilter, transactionTypeList?.length > 0]);
 
   return (
     <div>
-      <PageTitle
+      <AccPageTitle
         activeMenu={LEDGER_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={LEDGER_TXT}
@@ -119,7 +127,7 @@ const LedgerReportGeneral = () => {
                   <GeneralLedgerReportFilter
                     setFields={setParams}
                     incomingType={selectedAccountType}
-                    initialFiltering={filteringParams}
+                    initialFiltering={generalLedgerReportFilter}
                   />
                 </AccordionBody>
               </AccordionItem>

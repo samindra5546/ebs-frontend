@@ -55,7 +55,11 @@ const JVentry = () => {
     data: invoiceEditData,
     refetch: invoiceDataRefetch,
     loading: invoiceEditDataLoading
-  } = useGET(`${API?.GetModuleWiseTransaction}/${invoiceId}`, {}, !!invoiceId);
+  } = useGET(
+    `${API?.GetModuleWiseTransactionById}/${invoiceId}`,
+    {},
+    !!invoiceId
+  );
 
   useEffect(() => {
     setInitialData(invoiceEditData?.data ?? {});
@@ -70,7 +74,7 @@ const JVentry = () => {
   return (
     <>
       <AccPageTitle
-        activeMenu={getMenuName({ pathname, MapToCheck: locationMenuMap })}
+        activeMenu={`${getMenuName({ pathname, MapToCheck: locationMenuMap })}  ${invoiceEditData?.data?.documentNumber ? ' / ' + invoiceEditData?.data?.documentNumber : ''}`}
         motherMenu={getMenuName({ pathname, MapToCheck: titleMenuMap })}
         isBackCallback={!isEmptyObject(state) ? handleBackNavigation : null}
       />

@@ -191,7 +191,7 @@ const OperationWiseVoucherType = () => {
         <div className="col-12 mt-4 text-center">
           <button
             type="submit"
-            className="btn btn-primary"
+            className="btn btn-success"
             disabled={isLoading}
           >
             {isLoading ? "Saving..." : "Save"}

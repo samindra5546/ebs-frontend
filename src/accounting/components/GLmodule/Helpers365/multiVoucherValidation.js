@@ -11,14 +11,26 @@ export const multiVoucherValidation = yup.object({
     .of(
       yup
         .object({
+          toUSD: yup
+            .number()
+            .typeError('USD rate must be a number')
+            .moreThan(0, 'USD rate must be greater than 0')
+            .required('USD rate is required'),
+
+          toBDT: yup
+            .number()
+            .typeError('BDT rate must be a number')
+            .moreThan(0, 'BDT rate must be greater than 0')
+            .required('BDT rate is required'),
+
           genParticular: yup.string().trim().required('Narration is required'),
 
           transDate: yup
             .date()
             .transform((value) => (isNaN(value) ? undefined : value))
-            .required('Document Date is required'),
+            .required('Voucher Date is required'),
 
-          voucherCategoryId: yup.mixed().required('Document Type is required'),
+          voucherCategoryId: yup.mixed().required('Voucher Type is required'),
 
           // totalDrAmount: yup
           //   .number()
@@ -61,9 +73,7 @@ export const multiVoucherValidation = yup.object({
                     .when('drAmount', {
                       is: (val) => parseFloat(val) > 0,
                       then: (schema) =>
-                        schema.required(
-                          'Chart of Account is required for debit entry'
-                        ),
+                        schema.required('Chart of Account is required'),
                       otherwise: (schema) => schema.nullable().notRequired()
                     }),
 
@@ -73,11 +83,45 @@ export const multiVoucherValidation = yup.object({
                     .when('crAmount', {
                       is: (val) => parseFloat(val) > 0,
                       then: (schema) =>
-                        schema.required(
-                          'Chart of Account is required for credit entry'
-                        ),
+                        schema.required('Chart of Account is required'),
                       otherwise: (schema) => schema.nullable().notRequired()
                     }),
+
+                  // airportId: yup
+                  //   .string()
+                  //   .nullable()
+                  //   .when('drAmount', {
+                  //     is: (val) => parseFloat(val) > 0,
+                  //     then: (schema) => schema.required('Airport is required'),
+                  //     otherwise: (schema) => schema.nullable().notRequired()
+                  //   }),
+
+                  // offset_airportId: yup
+                  //   .string()
+                  //   .nullable()
+                  //   .when('crAmount', {
+                  //     is: (val) => parseFloat(val) > 0,
+                  //     then: (schema) => schema.required('Airport is required'),
+                  //     otherwise: (schema) => schema.nullable().notRequired()
+                  //   }),
+
+                  // posId: yup
+                  //   .string()
+                  //   .nullable()
+                  //   .when('drAmount', {
+                  //     is: (val) => parseFloat(val) > 0,
+                  //     then: (schema) => schema.required('POS is required'),
+                  //     otherwise: (schema) => schema.nullable().notRequired()
+                  //   }),
+
+                  // offset_posId: yup
+                  //   .string()
+                  //   .nullable()
+                  //   .when('crAmount', {
+                  //     is: (val) => parseFloat(val) > 0,
+                  //     then: (schema) => schema.required('POS is required'),
+                  //     otherwise: (schema) => schema.nullable().notRequired()
+                  //   }),
 
                   reconGLType: yup.number().nullable(),
                   offset_reconGLType: yup.number().nullable(),
@@ -136,6 +180,7 @@ export const multiVoucherValidation = yup.object({
                   }
                 )
             )
+
             // Voucher-level Dr/Cr total balance check
             .test(
               'balanced-entry',
@@ -152,6 +197,30 @@ export const multiVoucherValidation = yup.object({
                 return (
                   parseFloat(totalDr.toFixed(2)) ===
                   parseFloat(totalCr.toFixed(2))
+                );
+              }
+            )
+
+            // Calculate excluded Dr and Cr totals
+            .test(
+              'balanced-excluded-entry',
+              'Excluded Debit and Credit amounts must be equal',
+              (rows = []) => {
+                const excludedRows = rows.filter((row) => row?.isIgnore);
+                if (excludedRows.length === 0) return true;
+
+                const exTotalDr = excludedRows.reduce(
+                  (sum, r) => sum + (parseFloat(r?.drAmount) || 0),
+                  0
+                );
+                const exTotalCr = excludedRows.reduce(
+                  (sum, r) => sum + (parseFloat(r?.crAmount) || 0),
+                  0
+                );
+
+                return (
+                  parseFloat(exTotalDr.toFixed(2)) ===
+                  parseFloat(exTotalCr.toFixed(2))
                 );
               }
             )

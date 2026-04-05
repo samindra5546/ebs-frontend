@@ -5,8 +5,13 @@
 
   &-date {
     display: block;
-    border: 1px solid $primary;
+    border: 1px solid $input-border-color;
     border-radius: 0.6rem;
+
+    &:focus-within {
+      border-color: var(--focus-highlight);
+      box-shadow: 0 0 0 0.15rem var(--focus-highlight-ring);
+    }
 
     .rs-input-group {
       border: unset;
@@ -16,7 +21,7 @@
         border-radius: 0.6rem;
         z-index: inherit;
         height: 2.5rem !important;
-        color: black !important;
+        color: $input-color;
         font-size: 1rem !important;
       }
 
@@ -45,14 +50,19 @@
       }
 
       &-value {
-        color: $black !important;
+        color: $input-color;
       }
     }
 
     .rs-picker-toggle-active {
-      background-color: $input-focus-bg;
-      box-shadow: 0 0 0 0.35rem var(--rgba-primary-2) !important;
+      border-color: var(--focus-highlight) !important;
+      box-shadow: 0 0 0 0.15rem var(--focus-highlight-ring) !important;
       outline: 0;
+    }
+
+    .rs-input-group.rs-input-group-focus {
+      outline: none !important;
+      box-shadow: none !important;
     }
   }
 
@@ -84,6 +94,7 @@
   --rs-primary-700: var(--rgba-primary-8) !important;
   --rs-primary-800: var(--rgba-primary-9) !important;
   --rs-primary-900: var(--primary) !important;
+  --rs-input-focus-border: var(--focus-highlight) !important;
 }
 
 .rs-calendar-time-view {
@@ -108,6 +119,122 @@
       height: 18px;
       width: 18px;
       z-index: inherit;
+    }
+  }
+}
+
+// Dark theme overrides for rsuite datePicker
+[data-theme-version='dark'] {
+  .rs-custom-date-picker-date {
+    border-color: $d-border;
+
+    .rs-input-group {
+      background-color: $d-bg;
+    }
+
+    .rs-input-group-inside {
+      background-color: $d-bg;
+    }
+
+    .rs-input-group input {
+      background-color: $d-bg;
+      color: $white;
+      border: none;
+
+      &::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+      }
+    }
+
+    .rs-input-group-addon {
+      background-color: $d-bg;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .rs-picker-toggle {
+      background-color: $d-bg;
+      border-color: $d-border;
+      color: $white;
+
+      &-value {
+        color: $white !important;
+      }
+
+      &-placeholder {
+        color: rgba(255, 255, 255, 0.5) !important;
+      }
+    }
+  }
+
+  // Disabled state
+  .rs-custom-date-picker-disabled {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+
+    .rs-input-group-disabled {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    .rs-input {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+      color: var(--table-body-text);
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    .rs-input-group-addon {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+      color: var(--table-body-text);
+    }
+
+    .rs-btn-disabled {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+    }
+  }
+
+  // rsuite popup (calendar dropdown)
+  .rs-picker-popup {
+    background-color: var(--card-bg);
+    border: 1px solid var(--focus-highlight);
+
+    .rs-calendar {
+      background-color: var(--card-bg);
+
+      .rs-calendar-table-cell-content {
+        color: $white;
+        transition: transform 0.15s ease, background-color 0.15s ease;
+      }
+
+      // Hover state — keep text white, subtle highlight + zoom
+      .rs-calendar-table-cell:hover .rs-calendar-table-cell-content {
+        background-color: rgba(255, 255, 255, 0.12);
+        color: $white;
+        transform: scale(1.1);
+      }
+
+      // Selected cell hover — keep primary bg + white text
+      .rs-calendar-table-cell-selected:hover .rs-calendar-table-cell-content {
+        background-color: var(--primary) !important;
+        color: $white;
+        transform: scale(1.1);
+      }
+
+      .rs-calendar-header-title,
+      .rs-calendar-header-backward,
+      .rs-calendar-header-forward {
+        color: $white;
+      }
+
+      // Month/year dropdown in dark mode
+      .rs-calendar-header-title:hover,
+      .rs-calendar-header-backward:hover,
+      .rs-calendar-header-forward:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+    }
+
+    .rs-picker-toolbar {
+      border-color: $d-border;
     }
   }
 }

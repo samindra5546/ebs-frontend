@@ -2,6 +2,7 @@ import encryptedSecurityAPI from '../../security/helpers/encryptedSecurityAPI';
 import {
   clearLocalStorage,
   getAccessToken,
+  getActiveBranch,
   getRefreshToken,
   setAccessToken
 } from '../../utilities/localStorage';
@@ -67,6 +68,7 @@ const refreshAccessToken = async () => {
 // Custom fetch wrapper
 const customFetch = async (url, options = {}) => {
   let accessToken = getAccessToken();
+  const branch = getActiveBranch();
 
   // Add Authorization header if not present
   if (accessToken) {
@@ -74,6 +76,10 @@ const customFetch = async (url, options = {}) => {
       ...options.headers,
       Authorization: `Bearer ${accessToken}`
     };
+
+    if (branch?.branchId) {
+      options.headers['X-Branch-Id'] = branch?.branchId;
+    }
 
     // Add X-Active-Route header
     if (window?.location?.pathname) {

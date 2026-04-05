@@ -29,7 +29,7 @@ const AccPageTitle = ({
   return (
     <>
       <Helmet>
-        <title>{headerTitle} - Firsttrip - Admin</title>
+        <title>{headerTitle} - US-Bangla Airlines</title>
       </Helmet>
       <div className="row page-titles mx-0">
         <div className="d-flex justify-content-between align-items-center">
@@ -38,7 +38,7 @@ const AccPageTitle = ({
               {motherMenu}
               {/* <Link to={`/${path[path.length - 1]}`}>{motherMenu}</Link> */}
             </li>
-            <li className="breadcrumb-item  ">
+            <li className="breadcrumb-item">
               {/* <Link to={`/${path[path.length - 1]}`}>{activeMenu}</Link> */}
               {activeMenu}
             </li>
@@ -52,8 +52,9 @@ const AccPageTitle = ({
           <div>
             {(!!isBack || !!isBackCallback) && (
               <IoMdArrowRoundBack
-                className="text-primary cursor-pointer"
-                style={{ fontSize: '26px', cursor: 'pointer' }}
+                className="text-secondary"
+                size={26}
+                style={{ cursor: 'pointer' }}
                 onClick={handleNavigateBack}
               />
             )}

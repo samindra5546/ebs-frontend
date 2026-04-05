@@ -28,7 +28,7 @@ const headings = [
     key: 'branchName'
   },
   {
-    label: 'Document Date',
+    label: 'Voucher Date',
     className: 'w-25',
     key: 'transDate',
     render: (value) => {
@@ -74,7 +74,7 @@ const searchFields = [
     label: 'Branch',
     name: 'branchId',
     type: 'dropdown',
-    asyncOptionsUrl: API.BranchByCompany + '?isActive=true ',
+    asyncOptionsUrl: API.DropdownForBranch,
     dataLabel: 'name',
     dataValue: 'id',
     placeholder: 'Select Branch'

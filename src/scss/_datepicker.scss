@@ -23,3 +23,65 @@
     width: 100%;
   }
 }
+
+// Dark theme overrides for react-datepicker popup
+[data-theme-version='dark'] {
+  .react-datepicker {
+    background-color: var(--card-bg);
+    border: 1px solid var(--focus-highlight);
+    color: $white;
+
+    &__header {
+      background-color: $d-bg;
+      border-color: $d-border;
+      color: $white;
+    }
+
+    &__current-month,
+    &__day-name {
+      color: $white;
+    }
+
+    &__day {
+      color: $white;
+
+      &:hover {
+        background-color: var(--rgba-primary-2);
+      }
+
+      &--selected,
+      &--keyboard-selected {
+        background-color: var(--primary);
+        color: $white;
+      }
+
+      &--outside-month {
+        color: rgba(255, 255, 255, 0.3);
+      }
+
+      &--disabled {
+        color: rgba(255, 255, 255, 0.2);
+      }
+    }
+
+    &__navigation-icon::before {
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    &__month-select,
+    &__year-select {
+      background-color: $d-bg;
+      color: $white;
+      border-color: $d-border;
+    }
+
+    &__triangle {
+      &::before {
+        border-bottom-color: $d-border !important;
+      }
+      &::after {
+        border-bottom-color: $d-bg !important;
+      }
+    }
+  }
+}

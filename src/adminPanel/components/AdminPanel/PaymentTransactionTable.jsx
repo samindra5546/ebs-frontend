@@ -117,7 +117,7 @@ const PaymentTransactionTable = ({
         <div className="d-flex gap-1 justify-content-center">
           <PermissionWrapper componentCode={AdminComponentCode.Update}>
             <button
-              className="btn btn-primary shadow btn-xs sharp me-1"
+              className="btn btn-success shadow btn-xs sharp me-1"
               title="Retry transaction"
               disabled={row?.transactionNumber}
               onClick={() =>
@@ -185,7 +185,7 @@ function JsonViewerForRequestAndResponseBody({
     <button
       title={title}
       onClick={onClick}
-      className="btn btn-primary shadow btn-xs sharp me-1">
+      className="btn btn-success shadow btn-xs sharp me-1">
       <i className="fa-solid fa-eye"></i>
     </button>
   );

@@ -18,7 +18,7 @@ const FilterFormBuilder = ({
   submitActionButtons = [
     {
       title: filterButtonText,
-      className: 'btn btn-primary px-3'
+      className: 'btn btn-success px-3'
     }
   ],
   mutate

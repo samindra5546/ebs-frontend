@@ -443,7 +443,7 @@ const PaymentMethodCardInformation = () => {
                           {!cardInfoId ? (
                             <button
                               type="submit"
-                              className="btn btn-primary"
+                              className="btn btn-success"
                               disabled={paymentMethodCardInfoCreateLoading}>
                               {paymentMethodCardInfoCreateLoading
                                 ? `Saving...`
@@ -452,7 +452,7 @@ const PaymentMethodCardInformation = () => {
                           ) : (
                             <button
                               type="submit"
-                              className="btn btn-primary"
+                              className="btn btn-success"
                               disabled={updatePaymentMethodCardInfoLoading}>
                               {updatePaymentMethodCardInfoLoading
                                 ? 'Updating...'

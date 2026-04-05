@@ -1,4 +1,7 @@
+import { getActiveBranch } from '../../../../utilities/localStorage';
 import formatDate from '../../../utils/formatDate';
+
+const branch = getActiveBranch();
 
 //------------------- BATCH VOUCHER SETUP -------------------
 
@@ -14,15 +17,21 @@ export const singleTransaction = {
   crAmount: null,
   accountParticular: '', // remarks/note
   budgetAmount: '0.00', // disabled
-  profitCenterId: null,
-  financialCenterId: null,
-  businessCenterId: null,
-  departmentSetupId: null
+
+  // profitCenterId: null,
+  // financialCenterId: null,
+  // businessCenterId: null,
+
+  departmentSetupId: null,
+  airportId: null,
+  posId: null,
+  isIgnore: false
 };
 
 export const newVoucher = [
   {
     referenceCode: '',
+    isIgnore: false,
     purchaseOrderNumber: '',
     paymentMode: '',
     genParticular: '',
@@ -30,15 +39,19 @@ export const newVoucher = [
     transDate: '',
     voucherCategoryId: null,
     currencyInformationId: 1,
-    baseCurrency: null,
     requisitionNo: null,
+    currencyCode: branch?.currencyCode,
+
+    // baseCurrency: null,
     // periodId: null,
-    bookingCode: null,
-    paymentGatewayTrackingId: null,
-    isAutoPosted: false,
+    // bookingCode: null,
+    // paymentGatewayTrackingId: null,
+    // isAutoPosted: false,
     // budgetAmount: '0.00',
+
     moduleWiseTransactionDetails: [{ ...singleTransaction }],
-    attachment: []
+    attachment: [],
+    isIgnore: false
   }
 ];
 
@@ -49,7 +62,7 @@ export const multiFormInitialValue = {
   moduleWiseTransactions: [...newVoucher]
 };
 
-export const mapTransactionsForApi = (formData = [], multiCurr = {}) => {
+export const mapTransactionsForApi = (formData = []) => {
   const safeNum = (val) =>
     val !== undefined && val !== null && val !== '' ? Number(val) : null;
   const safeStr = (val) =>
@@ -66,10 +79,13 @@ export const mapTransactionsForApi = (formData = [], multiCurr = {}) => {
       bankAccountId,
       accountParticular,
 
-      profitCenterId,
-      financialCenterId,
-      businessCenterId,
+      // profitCenterId,
+      // financialCenterId,
+      // businessCenterId,
+
       departmentSetupId,
+      airportId,
+      posId,
 
       drAmount,
       crAmount,
@@ -81,10 +97,15 @@ export const mapTransactionsForApi = (formData = [], multiCurr = {}) => {
       offset_bankAccountId,
       offset_accountParticular,
 
-      offset_profitCenterId,
-      offset_financialCenterId,
-      offset_businessCenterId,
-      offset_departmentSetupId
+      // offset_profitCenterId,
+      // offset_financialCenterId,
+      // offset_businessCenterId,
+
+      offset_departmentSetupId,
+      offset_airportId,
+      offset_posId,
+
+      isIgnore = false
     } = item;
 
     const getAccountFields = (reconId, coaId, supId, custId, bankId) => {
@@ -112,16 +133,20 @@ export const mapTransactionsForApi = (formData = [], multiCurr = {}) => {
       mapped.push({
         serialNo: mapped.length + 1,
         ...accountFields,
-        cpc: null,
+        // cpc: null,
+        // conversionRate: 1,
+
         drCrAmount: safeNum(drAmount), // positive
         accountParticular: safeStr(accountParticular),
-        conversionRate: 1,
 
-        profitCenterId: safeNum(profitCenterId),
-        financialCenterId: safeNum(financialCenterId),
-        businessCenterId: safeNum(businessCenterId),
+        // profitCenterId: safeNum(profitCenterId),
+        // financialCenterId: safeNum(financialCenterId),
+        // businessCenterId: safeNum(businessCenterId),
+
         departmentSetupId: safeNum(departmentSetupId),
-        ...multiCurr
+        airportId: safeNum(airportId),
+        posId: safeNum(posId),
+        isIgnore
       });
     }
 
@@ -138,15 +163,20 @@ export const mapTransactionsForApi = (formData = [], multiCurr = {}) => {
       mapped.push({
         serialNo: mapped.length + 1,
         ...accountFields,
-        cpc: null,
+        // cpc: null,
+        // conversionRate: 1,
+
         drCrAmount: -Math.abs(safeNum(crAmount)), // negative
         accountParticular: safeStr(offset_accountParticular ?? ''),
-        conversionRate: 1,
 
-        profitCenterId: safeNum(offset_profitCenterId),
-        financialCenterId: safeNum(offset_financialCenterId),
-        businessCenterId: safeNum(offset_businessCenterId),
-        departmentSetupId: safeNum(offset_departmentSetupId)
+        // profitCenterId: safeNum(offset_profitCenterId),
+        // financialCenterId: safeNum(offset_financialCenterId),
+        // businessCenterId: safeNum(offset_businessCenterId),
+
+        departmentSetupId: safeNum(offset_departmentSetupId),
+        airportId: safeNum(offset_airportId),
+        posId: safeNum(offset_posId),
+        isIgnore
       });
     }
   });
@@ -187,10 +217,14 @@ export const journalDetailSingleRow = {
   bankAccountName: '',
   bankAccountId: '',
 
-  businessCenterId: null,
+  // businessCenterId: null,
+  // financialCenterId: null,
+  // profitCenterId: null,
+
   departmentSetupId: null,
-  financialCenterId: null,
-  profitCenterId: null
+  airportId: null,
+  posId: null,
+  isIgnore: false
 };
 
 export const initialValues = {
@@ -217,10 +251,12 @@ export const initialValues = {
   requisitionId: null,
   templateId: null,
   voucherCategoryId: null,
-  currencyCode: null,
+
   toBDT: null,
   toUSD: null,
 
-  transDate: formatDate(new Date())
+  transDate: formatDate(new Date()),
+  currencyCode: branch?.currencyCode,
+  isIgnore: false
 };
 

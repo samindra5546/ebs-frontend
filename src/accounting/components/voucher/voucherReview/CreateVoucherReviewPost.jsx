@@ -270,12 +270,12 @@ function CreateVoucherReviewPost({
               ],
               [
                 {
-                  text: `Document No: ${voucherInfo?.transNo}`,
+                  text: `Voucher No: ${voucherInfo?.transNo}`,
                   alignment: 'left'
                 },
 
                 {
-                  text: `Document Date: ${formatDatewithMonth(voucherInfo?.transDate) ?? ''}`,
+                  text: `Voucher Date: ${formatDatewithMonth(voucherInfo?.transDate) ?? ''}`,
                   alignment: 'right'
                   // color: '#fff'
                 }
@@ -394,7 +394,7 @@ function CreateVoucherReviewPost({
             <button
               type="button"
               onClick={() => printPDFprint(docDef)}
-              className={`btn btn-primary shadow sharp`}
+              className={`btn btn-success shadow sharp`}
               // disabled={isLoading}
             >
               <BsPrinter className="fs-3" />
@@ -404,7 +404,7 @@ function CreateVoucherReviewPost({
             <button
               type="button"
               onClick={() => printPDF(docDef, 'Voucher Details')}
-              className={`btn btn-primary shadow sharp`}
+              className={`btn btn-success shadow sharp`}
               // disabled={isLoading}
             >
               <BsFiletypePdf className="fs-3" />
@@ -422,10 +422,10 @@ function CreateVoucherReviewPost({
 
               <div className="d-flex gap-3 flex-wrap m-3 fs-3">
                 <Badge bg="info" className="flex-grow-1">
-                  Document No - {voucherInfo?.transNo}
+                  Voucher No - {voucherInfo?.transNo}
                 </Badge>
                 <Badge bg="success" className="flex-grow-1">
-                  Document Date - {formatDatewithMonth(voucherInfo?.transDate)}
+                  Voucher Date - {formatDatewithMonth(voucherInfo?.transDate)}
                 </Badge>
                 <Badge bg="primary" className="flex-grow-1">
                   Clearing Date -{' '}

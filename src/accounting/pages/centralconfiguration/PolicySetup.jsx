@@ -12,9 +12,7 @@ import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
 import usePut from '../../hooks/use-put.hook';
 import useIsSearching from '../../hooks/useIsSearching';
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
@@ -23,19 +21,15 @@ const searchFields = [
   {
     label: 'Policy Rules Name',
     name: 'PolicyRuleId',
-    type: 'dropdown',
+    type: 'searchableDropdown',
     asyncOptionsUrl: API.policyDropdown,
-    dataLabel: 'name',
-    dataValue: 'id',
     placeholder: 'Enter Policy Name'
   },
   {
     label: 'Branch Name',
     name: 'BranchId',
-    type: 'dropdown',
-    asyncOptionsUrl: API.BranchByCompany,
-    dataLabel: 'name',
-    dataValue: 'id',
+    type: 'searchableDropdown',
+    asyncOptionsUrl: API.DropdownForBranch,
     placeholder: 'Enter Branch Name'
   }
 ];
@@ -54,20 +48,10 @@ const PolicySetup = () => {
   const [editItem, setEditItem] = useState();
   const [searchLayout, setSearchLayout] = useState(false);
   const [addBtn, setAddBtn] = useState(false);
-  const [title, setTitle] = useState();
+
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [searchValues, setSearchValues] = useState({});
-
-  const fetchApiData = async (id) => {
-    const PolicyByIdEndpoint = `${API.getPolicyId}/${id}`;
-    try {
-      const response = await accountingAxiosInstance.get(PolicyByIdEndpoint);
-      setEditItem(response?.data?.data);
-    } catch (error) {
-      throw new Error('Error fetching data from API', { cause: error });
-    }
-  };
 
   const headings = [
     { label: 'policy Rules Name', className: 'w-35', key: 'policyRulesName' },
@@ -82,23 +66,19 @@ const PolicySetup = () => {
     searchValues,
     hasViewPermission
   );
-  const handleAddBtn = () => {
-    setAddBtn(true);
-    setTitle('');
-  };
+
+  // const handleAddBtn = () => setAddBtn(true);
+
   const handleCloseBtn = () => {
     setAddBtn(false);
-    setTitle('');
     refetch();
   };
 
   const handleEdit = (item) => {
-    fetchApiData(item?.policyRuleId ? item?.policyRuleId : item);
+    setEditItem(item);
     setAddBtn(true);
-    setTitle(CRUD_ACTION_TYPE.UPDATE);
   };
 
-  //delete api call
   const onSuccess = (message) => {
     notifySuccess(message);
     refetch();
@@ -110,8 +90,7 @@ const PolicySetup = () => {
   const handleDelete = (item) => {
     let payload = {
       branchId: [],
-      policyRuleId: item?.policyRuleId,
-      policyRulesName: item?.policyRulesName
+      policyRuleId: item?.policyRuleId
     };
     if (item?.policyRuleId) {
       deleteConfirmation().then((result) => {
@@ -124,10 +103,10 @@ const PolicySetup = () => {
 
   // All Functionality
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-  const policyExport = API.PolicyExport;
+
   const handleExport = () => {
     const fileName = 'PolicyData';
-    downloadExcel(policyExport, searchValues, fileName);
+    downloadExcel(API.PolicyExport, searchValues, fileName);
   };
 
   const handleCloseForm = () => {
@@ -138,7 +117,7 @@ const PolicySetup = () => {
     {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-warning',
       tooltip: 'Edit',
       componentCode: AccountingComponentCode.Update
     },
@@ -164,7 +143,8 @@ const PolicySetup = () => {
           <div className="card">
             <CommonCardHeader
               title={addBtn ? POLICY_CREATE_TXT : POLICY_LIST_TXT}
-              handleAdd={handleAddBtn}
+              disabledAdd
+              // handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
@@ -175,15 +155,14 @@ const PolicySetup = () => {
               excelIsLoading={excelLoading}
               // setEditId={setEditId}
               disabledFilter={!hasViewPermission}
-              disabledAdd={!hasAddPermission}
+              // disabledAdd={!hasAddPermission}
               enableExport={hasDownloadPermission}
             />
 
             {addBtn && (hasAddPermission || hasUpdatePermission) && (
               <CreateOrUpdatePolicy
-                closebtn={handleCloseForm}
-                edititem={editItem}
-                title={title}
+                closeBtn={handleCloseForm}
+                editItem={editItem}
                 refetch={refetch}
                 handleEdit={handleEdit}
               />

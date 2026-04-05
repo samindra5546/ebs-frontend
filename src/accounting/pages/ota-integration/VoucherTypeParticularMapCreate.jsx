@@ -36,8 +36,11 @@ import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { getActiveBranch } from '../../../utilities/localStorage';
 
 const VoucherTypeParticularMapCreate = () => {
+  const branch = getActiveBranch();
+
   const { hasAddPermission } = useAccessPermission();
 
   const initialInvoiceProps = {
@@ -307,17 +310,25 @@ const VoucherTypeParticularMapCreate = () => {
   const { data: coaResp } = useGET(
     `${API.GlCode}?allowedTransaction=a&getAll=true&isPrivateGl=true`
   );
-  const { data: { data: profitCenterOptions } = {} } = useGET(
-    `${API.GET_PROFIT_CENTERS}`
-  );
-  const { data: { data: sbuOptions } = {} } = useGET(
-    `${API.GetDropdownForBusinessCenters}`
-  );
-  const { data: { data: departmentOptions } = {} } = useGET(
+
+  // const { data: { data: profitCenterOptions= [] } = {} } = useGET(
+  //   `${API.GET_PROFIT_CENTERS}`
+  // );
+  // const { data: { data: sbuOptions= [] } = {} } = useGET(
+  //   `${API.GetDropdownForBusinessCenters}`
+  // );
+  // const { data: { data: financialCenterOptions= [] } = {} } = useGET(
+  //   `${API.GET_FINANCIAL_CENTERS}`
+  // );
+
+  const { data: { data: departmentOptions = [] } = {} } = useGET(
     `${API.GET_DEPARTMENTS}`
   );
-  const { data: { data: financialCenterOptions } = {} } = useGET(
-    `${API.GET_FINANCIAL_CENTERS}`
+  const { data: { data: airportList = [] } = {} } = useGET(
+    `${API.DropdownForAirport}?isActive=true&branchId=${branch?.branchId}`
+  );
+  const { data: { data: posList = [] } = {} } = useGET(
+    `${API.DropdownForPOS}?isActive=true&branchId=${branch?.branchId}`
   );
 
   const STATIC_ID = 12345000;
@@ -435,10 +446,14 @@ const VoucherTypeParticularMapCreate = () => {
       parseToIntOrNull(item?.chartOfAccountId) === STATIC_ID
         ? null
         : parseToIntOrNull(item?.chartOfAccountId),
-    profitCenterId: parseToIntOrNull(item?.profitCenterId),
-    businessCenterId: parseToIntOrNull(item?.businessCenterId),
+
+    // profitCenterId: parseToIntOrNull(item?.profitCenterId),
+    // businessCenterId: parseToIntOrNull(item?.businessCenterId),
+    // financialCenterId: parseToIntOrNull(item?.financialCenterId),
+
     departmentSetupId: parseToIntOrNull(item?.departmentSetupId),
-    financialCenterId: parseToIntOrNull(item?.financialCenterId),
+    airportId: parseToIntOrNull(item?.airportId),
+    posId: parseToIntOrNull(item?.posId),
     isDebit: !!item?.isDebit,
     isIdentifierRequired: !!item?.isIdentifierRequired,
     defaultValue: item?.defaultValue || null,
@@ -499,20 +514,20 @@ const VoucherTypeParticularMapCreate = () => {
       options: coaOptions,
       styles: { minWidth: '250px' }
     },
-    {
-      label: 'SBU',
-      name: 'businessCenterId',
-      type: 'searchableDropdown',
-      options: sbuOptions,
-      styles: { minWidth: '120px' }
-    },
-    {
-      label: 'Service Line',
-      name: 'profitCenterId',
-      type: 'searchableDropdown',
-      options: profitCenterOptions,
-      styles: { minWidth: '120px' }
-    },
+    // {
+    //   label: 'SBU',
+    //   name: 'businessCenterId',
+    //   type: 'searchableDropdown',
+    //   options: sbuOptions,
+    //   styles: { minWidth: '120px' }
+    // },
+    // {
+    //   label: 'Service Line',
+    //   name: 'profitCenterId',
+    //   type: 'searchableDropdown',
+    //   options: profitCenterOptions,
+    //   styles: { minWidth: '120px' }
+    // },
     {
       label: 'Department',
       name: 'departmentSetupId',
@@ -521,12 +536,26 @@ const VoucherTypeParticularMapCreate = () => {
       styles: { minWidth: '120px' }
     },
     {
-      label: 'Financial Center',
-      name: 'financialCenterId',
+      label: 'Airport',
+      name: 'airportId',
       type: 'searchableDropdown',
-      options: financialCenterOptions,
-      styles: { minWidth: '150px' }
+      options: airportList,
+      styles: { minWidth: '120px' }
     },
+    {
+      label: 'POS',
+      name: 'posId',
+      type: 'searchableDropdown',
+      options: posList,
+      styles: { minWidth: '120px' }
+    },
+    // {
+    //   label: 'Financial Center',
+    //   name: 'financialCenterId',
+    //   type: 'searchableDropdown',
+    //   options: financialCenterOptions,
+    //   styles: { minWidth: '150px' }
+    // },
     {
       label: 'Is Debit',
       name: 'isDebit',
@@ -698,7 +727,7 @@ const VoucherTypeParticularMapCreate = () => {
                             <button
                               type="button"
                               onClick={() => printPDFprint(docDef)}
-                              className={`btn btn-primary shadow sharp me-1`}
+                              className={`btn btn-success shadow sharp me-1`}
                               disabled={isLoading}>
                               <BsPrinter className="fs-3" />
                             </button>
@@ -710,7 +739,7 @@ const VoucherTypeParticularMapCreate = () => {
                               onClick={() =>
                                 printPDF(docDef, 'Preview Invoice')
                               }
-                              className={`btn btn-primary shadow sharp me-1`}
+                              className={`btn btn-success shadow sharp me-1`}
                               disabled={isLoading}>
                               <BsFiletypePdf className="fs-3" />
                             </button>
@@ -745,10 +774,12 @@ const VoucherTypeParticularMapCreate = () => {
                           {/* <th>SL</th> */}
                           <th>Code</th>
                           <th>Chart of Account</th>
-                          <th>SBU</th>
-                          <th>Service Line</th>
+                          {/* <th>SBU</th>
+                          <th>Service Line</th> */}
                           <th>Department</th>
-                          <th>Financial Center</th>
+                          <th>Airport</th>
+                          <th>SBU</th>
+                          {/* <th>Financial Center</th> */}
                           <th>Is Debit</th>
                           <th>Identifier</th>
                           <th>Default Value</th>
@@ -896,7 +927,7 @@ const VoucherTypeParticularMapCreate = () => {
                     </button>
                     <button
                       type="submit"
-                      className="btn btn-primary"
+                      className="btn btn-success"
                       disabled={isLoading || !isDirty}>
                       Save
                     </button>

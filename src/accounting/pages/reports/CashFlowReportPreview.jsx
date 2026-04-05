@@ -340,7 +340,7 @@ const CashFlowReportPreview = () => {
                 // exportPdfAndSaveAsync(reportRef, CASHFLOW_REPORT_TXT)
                 printPDF(docDef, CASHFLOW_REPORT_TXT)
               }
-              className={`btn btn-primary shadow sharp me-1`}
+              className={`btn btn-success shadow sharp me-1`}
               disabled={isLoading || cashFlowDataLoading}>
               <BsFiletypePdf className="fs-3" />
             </button>

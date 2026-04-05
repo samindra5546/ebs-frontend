@@ -125,7 +125,7 @@ const FinancialCenter = () => {
     {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-warning',
       tooltip: 'Edit',
       componentCode: AccountingComponentCode.Update
     },

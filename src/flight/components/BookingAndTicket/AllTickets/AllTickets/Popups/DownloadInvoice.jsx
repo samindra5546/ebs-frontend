@@ -39,12 +39,12 @@ const DownloadInvoice = ({
           id="download-invoice-preview-modal"
           className="d-flex gap-3">
           <button
-            className="btn btn-primary"
+            className="btn btn-success"
             disabled={isDownloading}
             onClick={handleDownloadPdf}>
             Download
           </button>
-          <button className="btn btn-primary" onClick={handlePrint}>
+          <button className="btn btn-success" onClick={handlePrint}>
             Print
           </button>
         </Modal.Title>

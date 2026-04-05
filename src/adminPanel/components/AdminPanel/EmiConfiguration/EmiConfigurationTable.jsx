@@ -84,7 +84,7 @@ export default function EmiConfigurationTable({
             <PermissionWrapper componentCode={FlightComponentCode?.Update}>
               <button
                 onClick={() => setConfigIdFromParent(row?.id)}
-                className="btn btn-primary shadow btn-xs sharp me-1"
+                className="btn btn-success shadow btn-xs sharp me-1"
                 disabled={configIdFromParent === row?.id}>
                 <i className="fas fa-edit"></i>
               </button>

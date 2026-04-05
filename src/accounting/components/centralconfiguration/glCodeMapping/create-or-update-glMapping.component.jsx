@@ -287,7 +287,7 @@ export const CreateorUpdateGlMapping = () =>
                         />
                         <Button
                           className="position-absolute top-0 p-2"
-                          variant="outline-primary"
+                          variant="outline-success"
                           style={{ right: 0 }}>
                           <BiSearch
                             size={25}
@@ -442,7 +442,7 @@ export const CreateorUpdateGlMapping = () =>
 
                   <button
                     type="submit"
-                    className="btn btn-primary mt-2"
+                    className="btn btn-success mt-2"
                     disabled={!isFieldEmpty || !isDirty}>
                     {ADD}
                   </button>

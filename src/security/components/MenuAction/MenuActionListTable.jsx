@@ -66,7 +66,7 @@ const MenuActionListTable = ({ menu = {} }) => {
           <div className="d-flex gap-1 justify-content-center">
             <button
               onClick={() => setMenuActionIdForModal(row?.id)}
-              className="btn btn-primary shadow btn-xs sharp me-1"
+              className="btn btn-success shadow btn-xs sharp me-1"
               title="Edit"
               disabled={deleteMenuLoading}>
               <i className="fas fa-edit"></i>
@@ -89,7 +89,7 @@ const MenuActionListTable = ({ menu = {} }) => {
     <div className="menu-action-list-container">
       <div className="add-new-menu-button">
         <button
-          className="btn btn-primary"
+          className="btn btn-success"
           onClick={() => setMenuActionIdForModal(0)}>
           Add Action
         </button>

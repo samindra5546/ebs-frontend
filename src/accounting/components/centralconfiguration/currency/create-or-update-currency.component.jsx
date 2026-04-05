@@ -16,6 +16,8 @@ import CommonInputFields, {
   CustomCheckbox
 } from '../../common/CommonInputFields';
 import CurrencyValidationSchema from '../validation/currency-validation-schema';
+import { Button } from 'react-bootstrap';
+import renderUnicode from '../../../utilities/unicodeRenderer';
 
 export const CreateorUpdateCurrency = ({
   closebtn,
@@ -23,9 +25,10 @@ export const CreateorUpdateCurrency = ({
   title,
   refetch
 }) => {
-  const currencyData = Object.entries(CurrencyList).map(([code, name]) => ({
-    name: name,
-    code: code
+  const currencyData = CurrencyList.map((cur) => ({
+    ...cur,
+    dispName: `${cur.name} (${cur.code} ${cur.symbol})`,
+    id: cur.code
   }));
 
   const {
@@ -38,19 +41,23 @@ export const CreateorUpdateCurrency = ({
   } = useForm({
     resolver: yupResolver(CurrencyValidationSchema),
     defaultValues: {
+      currency: '',
       currencyCode: '',
+      currencyName: '',
       currencySymbol: '',
       currencyUnitName: '',
+      currencySubUnitName: '',
       isActive: true
     },
     values: {
+      currency: edititem?.currencyCode || '',
       currencyCode: edititem?.currencyCode || '',
       currencyName: edititem?.currencyName || '',
-      currencySymbol: edititem?.currencySymbol || '',
+      currencySymbol: renderUnicode(edititem?.currencySymbol) || '',
       currencyUnitName: edititem?.currencyUnitName || '',
       currencySubUnitName: edititem?.currencySubUnitName || '',
       baseCurrYn: edititem?.baseCurrYn,
-      isActive: edititem?.isActive ?? false
+      isActive: edititem?.isActive ?? true
     }
   });
 
@@ -74,36 +81,48 @@ export const CreateorUpdateCurrency = ({
     onSuccess
   );
 
+  const toUnicodeEscape = (str = '') =>
+    [...str]
+      .map((char) => '\\u' + char.codePointAt(0).toString(16).padStart(4, '0'))
+      .join('');
+
   const onSubmit = (data) => {
+    const payload = {
+      ...data,
+      currencySymbol: toUnicodeEscape(data.currencySymbol)
+    };
+
     if (title !== CRUD_ACTION_TYPE.UPDATE) {
-      mutate(data);
+      mutate(payload);
     } else {
-      data.id = edititem?.id;
-      CurrencyUpdate(data);
+      payload.id = edititem?.id;
+      CurrencyUpdate(payload);
     }
   };
 
   const getSelectedValue = (obj) => {
-    setValue('currencyName', obj?.name ?? '', { shouldDirty: true });
-    if (obj?.name) {
-      clearErrors('currencyName');
-    }
+    const {
+      name = '',
+      code = '',
+      unit = '',
+      subUnit = '',
+      symbol = ''
+    } = obj ?? {};
 
-    const words = obj?.name.split(' ');
-    const lastWord = words?.[words?.length - 1];
-    setValue('currencyUnitName', lastWord ?? '', { shouldDirty: true });
-    if (lastWord) {
-      clearErrors('currencyUnitName');
-    }
+    setValue('currencyName', name);
+    setValue('currencyCode', code);
+    setValue('currencyUnitName', unit);
+    setValue('currencySubUnitName', subUnit);
+    setValue('currencySymbol', renderUnicode(symbol));
   };
 
   return (
     <div className="card-body">
       <div className="form-validation">
         <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="row px-5 pt-3">
+          <div className="row">
             {fields.map((item) => (
-              <div className="col-6" key={item?.name}>
+              <div className="col-12 col-md-6 col-xl-3" key={item?.name}>
                 {item?.name === 'isActive' && (
                   <CustomCheckbox
                     name={item?.name}
@@ -117,36 +136,35 @@ export const CreateorUpdateCurrency = ({
                   name={item?.name}
                   placeholder={item?.placeholder}
                   required={item?.isRequired}
+                  disabled={item?.isDisabled}
                   type={item?.type}
                   control={control}
                   errors={errors}
-                  {...(item?.type === 'dropdown' && {
-                    dataLabel: 'code',
-                    dataValue: 'code',
+                  floatingLabel
+                  {...(item?.type === 'searchableDropdown' && {
                     options: currencyData,
-                    getSelectedValue: getSelectedValue
+                    onChangeHandler: getSelectedValue,
+                    optionMaxWidth: '500px',
+                    isClearable: true,
+                    labelKey: 'dispName'
                   })}
                 />
               </div>
             ))}
 
-            <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-              <button
-                type="reset"
-                className="btn btn-danger mt-2"
+            <div className="d-flex align-items-center justify-content-center gap-3">
+              <Button
+                variant="danger"
                 onClick={handleReset}
                 disabled={!isDirty}>
-                {FORM_TEXTS.CLEAR}
-              </button>
+                {CRUD_ACTION_TYPE.UPDATE ? FORM_TEXTS.RESET : FORM_TEXTS.CLEAR}
+              </Button>
 
-              <button
-                type="submit"
-                className="btn btn-primary mt-2"
-                disabled={!isDirty}>
+              <Button type="submit" variant="success" disabled={!isDirty}>
                 {title === CRUD_ACTION_TYPE.UPDATE
                   ? FORM_TEXTS.UPDATE
                   : FORM_TEXTS.SUBMIT}
-              </button>
+              </Button>
             </div>
           </div>
         </form>
@@ -157,10 +175,10 @@ export const CreateorUpdateCurrency = ({
 
 const fields = [
   {
-    label: 'Currency code',
-    name: 'currencyCode',
-    type: 'dropdown',
-    placeholder: 'Select Currency code',
+    label: 'Currency',
+    name: 'currency',
+    type: 'searchableDropdown',
+    placeholder: 'Select Currency',
     isRequired: true
   },
   {
@@ -168,31 +186,44 @@ const fields = [
     name: 'currencyName',
     type: 'text',
     placeholder: 'Enter Currency name',
-    isRequired: true
+    isRequired: true,
+    isDisabled: true
   },
   {
-    label: 'Unit',
-    name: 'currencyUnitName',
+    label: 'Currency code',
+    name: 'currencyCode',
     type: 'text',
-    placeholder: 'Enter Unit Name',
-    isRequired: true
-  },
-  {
-    label: 'Sub Unit',
-    name: 'currencySubUnitName',
-    type: 'text',
-    placeholder: 'Enter Currency Sub Unit Name',
-    isRequired: true
+    placeholder: 'Enter Currency code',
+    isRequired: true,
+    isDisabled: true
   },
   {
     label: 'Symbol',
     name: 'currencySymbol',
     type: 'text',
     placeholder: 'Enter Currency Symbol',
-    isRequired: false
+    isRequired: true,
+    isDisabled: true
+  },
+  {
+    label: 'Unit',
+    name: 'currencyUnitName',
+    type: 'text',
+    placeholder: 'Enter Unit Name',
+    isRequired: true,
+    isDisabled: true
+  },
+  {
+    label: 'Sub Unit',
+    name: 'currencySubUnitName',
+    type: 'text',
+    placeholder: 'Enter Currency Sub Unit Name',
+    isRequired: false,
+    isDisabled: false
   },
   {
     label: 'Active',
     name: 'isActive'
   }
 ];
+

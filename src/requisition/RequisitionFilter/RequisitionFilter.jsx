@@ -436,7 +436,7 @@ const RequisitionFilter = ({ setSearchValues, userApprovers = [] }) => {
           {/* action button  */}
           <div className="col-xl-12 form-group mb-3">
             <div className="d-flex align-items-center  flex-wrap gap-2 ">
-              <button type="submit" className="btn btn-primary px-3">
+              <button type="submit" className="btn btn-success px-3">
                 Search
               </button>
               <button

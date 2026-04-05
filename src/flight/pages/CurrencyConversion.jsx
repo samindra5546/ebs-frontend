@@ -243,14 +243,14 @@ const CurrencyConversion = () => {
                           {!singleCurrencyCon?.id ? (
                             <button
                               type="submit"
-                              className="btn btn-primary"
+                              className="btn btn-success"
                               disabled={currencyConvLoading}>
                               {currencyConvLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button
                               type="submit"
-                              className="btn btn-primary"
+                              className="btn btn-success"
                               disabled={currencyConversionUpdateLoading}>
                               {currencyConversionUpdateLoading
                                 ? 'Updating...'

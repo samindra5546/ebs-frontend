@@ -67,6 +67,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       ...queryParams,
       documentTypeIds: queryParams?.documentTypeIds?.map((item) => item?.value),
       reconGlIds: queryParams?.reconGlIds?.map((item) => item?.value),
+      branchIds: queryParams?.branchIds?.map((item) => item?.value),
       pageNumber: 1,
       pageSize: apiData?.totalRecords || 2000
     };
@@ -159,13 +160,17 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           bankAccountId: null,
           documentTypeIds: [],
           reconGlIds: [],
+          branchIds: [],
+          currencyCode: '',
           fromDate: '',
           toDate: '',
           remarks: '',
-          profitCenterId: null,
-          financialCenterId: null,
-          businessCenterId: null,
-          departmentSetupId: null
+          // profitCenterId: null,
+          // financialCenterId: null,
+          // businessCenterId: null,
+          departmentSetupId: null,
+          airportId: null,
+          posId: null
         },
         accountNameKey: 'accName',
         accountNumberKey: 'accNumber'
@@ -182,13 +187,17 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           documentTypeIds: [],
           referenceCode: null,
           reconGlIds: [],
+          branchIds: [],
+          currencyCode: '',
           fromDate: '',
           toDate: '',
           narration: '',
-          profitCenterId: null,
-          financialCenterId: null,
-          businessCenterId: null,
-          departmentSetupId: null
+          // profitCenterId: null,
+          // financialCenterId: null,
+          // businessCenterId: null,
+          departmentSetupId: null,
+          airportId: null,
+          posId: null
         },
         accountNameKey: 'customerName',
         accountNumberKey: 'accountNumber'
@@ -206,13 +215,17 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           chartOfAccountId: null,
           referenceCode: null,
           documentTypeIds: [],
+          branchIds: [],
+          currencyCode: '',
           oppositeAccountIds: null,
           accountType: null,
           narration: '',
-          profitCenterId: null,
-          financialCenterId: null,
-          businessCenterId: null,
-          departmentSetupId: null
+          // profitCenterId: null,
+          // financialCenterId: null,
+          // businessCenterId: null,
+          departmentSetupId: null,
+          airportId: null,
+          posId: null
         },
         accountNameKey: 'chartOfAccountName',
         accountNumberKey: 'chartOfAccountNumber'
@@ -229,13 +242,17 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           documentTypeIds: [],
           referenceCode: null,
           reconGlIds: [],
+          branchIds: [],
+          currencyCode: '',
           fromDate: '',
           toDate: '',
           narration: '',
-          profitCenterId: null,
-          financialCenterId: null,
-          businessCenterId: null,
-          departmentSetupId: null
+          // profitCenterId: null,
+          // financialCenterId: null,
+          // businessCenterId: null,
+          departmentSetupId: null,
+          airportId: null,
+          posId: null
         },
         accountNameKey: 'supplierName',
         accountNumberKey: 'accountNumber'
@@ -257,8 +274,11 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           (item) => item?.value
         ),
         reconGlIds: queryParams?.reconGlIds?.map((item) => item?.value),
+        branchIds: queryParams?.branchIds?.map((item) => item?.value),
         ...(queryParams?.oppositeAccountIds && {
-          oppositeAccountIds: queryParams.oppositeAccountIds.map((item) => item?.value),
+          oppositeAccountIds: queryParams.oppositeAccountIds.map(
+            (item) => item?.value
+          )
         }),
         pageNumber,
         pageSize
@@ -287,7 +307,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       enableColumnFilter: false
     },
     {
-      header: 'Document Date',
+      header: 'Voucher Date',
       accessorKey: 'transactionDate',
       size: 100,
       cell: ({ getValue }) => `${dateFormatter(getValue()) || ''}`,
@@ -295,7 +315,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       enableSorting: false
     },
     {
-      header: 'Document No.',
+      header: 'Voucher No.',
       id: 'docNum',
       accessorKey: 'documentNumber',
       enableSorting: false,
@@ -322,7 +342,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       filterFn: 'customFilter'
     },
     {
-      header: 'Document Type',
+      header: 'Voucher Type',
       accessorKey: 'docTypeName',
       enableSorting: false,
       filterFn: 'customFilter'
@@ -486,11 +506,11 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
       // Column definitions for Excel export
       const decoration = [
-        { key: 'transactionDate', label: 'Document Date', width: 15 },
-        { key: 'documentNumber', label: 'Document No', width: 20 },
+        { key: 'transactionDate', label: 'Voucher Date', width: 15 },
+        { key: 'documentNumber', label: 'Voucher No', width: 20 },
         { key: 'reconGlName', label: 'Recon GL', width: 20 },
         { key: 'accName', label: 'Particular', width: 30 },
-        { key: 'docTypeName', label: 'Document Type', width: 15 },
+        { key: 'docTypeName', label: 'Voucher Type', width: 15 },
         {
           key: 'referenceCode',
           label: 'Reference Number',
@@ -573,87 +593,87 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     // Table header
     const tableColumns = [
       {
-        text: 'Document Date',
+        text: 'Voucher Date',
         bold: true,
         alignment: 'center',
-        fillColor: '#14A5AB',
+        fillColor: '#144BAB',
         color: '#fff'
       },
       {
-        text: 'Document No',
+        text: 'Voucher No',
         bold: true,
         alignment: 'center',
-        fillColor: '#14A5AB',
+        fillColor: '#144BAB',
         color: '#fff'
       },
       {
         text: 'Recon GL',
         bold: true,
         alignment: 'center',
-        fillColor: '#14A5AB',
+        fillColor: '#144BAB',
         color: '#fff'
       },
       {
         text: 'Particular',
         bold: true,
         alignment: 'center',
-        fillColor: '#14A5AB',
+        fillColor: '#144BAB',
         color: '#fff'
       },
       {
-        text: 'Document Type',
+        text: 'Voucher Type',
         bold: true,
         alignment: 'center',
-        fillColor: '#14A5AB',
+        fillColor: '#144BAB',
         color: '#fff'
       },
       {
         text: 'Reference Number',
         bold: true,
         alignment: 'center',
-        fillColor: '#14A5AB',
+        fillColor: '#144BAB',
         color: '#fff'
       },
       {
         text: 'Dr Amount',
         bold: true,
         alignment: 'center',
-        fillColor: '#14A5AB',
+        fillColor: '#144BAB',
         color: '#fff'
       },
       {
         text: 'Cr Amount',
         bold: true,
         alignment: 'center',
-        fillColor: '#14A5AB',
+        fillColor: '#144BAB',
         color: '#fff'
       },
       {
         text: 'Current Balance',
         bold: true,
         alignment: 'center',
-        fillColor: '#14A5AB',
+        fillColor: '#144BAB',
         color: '#fff'
       },
       {
         text: 'Cumulative Balance',
         bold: true,
         alignment: 'center',
-        fillColor: '#14A5AB',
+        fillColor: '#144BAB',
         color: '#fff'
       },
       {
         text: 'Curr',
         bold: true,
         alignment: 'center',
-        fillColor: '#14A5AB',
+        fillColor: '#144BAB',
         color: '#fff'
       },
       {
         text: 'Narration',
         bold: true,
         alignment: 'center',
-        fillColor: '#14A5AB',
+        fillColor: '#144BAB',
         color: '#fff'
       }
     ];
@@ -830,7 +850,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       );
 
       if (print) printPDFprint(docDef);
-      else printPDF(docDef, titleText); // open print dialog
+      else printPDF(docDef, titleText);
     } catch (err) {
       toast.error(err?.message || 'Failed to print PDF');
     } finally {
@@ -874,7 +894,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
             <CommonTooltip text={'Print'}>
               <button
                 onClick={() => handlePrintPDF(true)}
-                className={`btn btn-primary shadow sharp me-1`}
+                className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
                 <BsPrinter className="fs-3" />
               </button>

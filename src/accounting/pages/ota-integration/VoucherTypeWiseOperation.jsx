@@ -182,7 +182,7 @@ const VoucherTypeWiseOperation = () => {
 
         {/* Save Button */}
         <div className="col-12 mt-4 text-center">
-          <button type="submit" className="btn btn-primary">
+          <button type="submit" className="btn btn-success">
             Save
           </button>
         </div>

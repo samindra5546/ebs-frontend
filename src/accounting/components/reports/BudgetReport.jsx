@@ -283,7 +283,7 @@ function BudgetReport() {
                       <Button type="button" variant="secondary" className="mt-3  me-2" onClick={handleReset}>
                         Reset
                       </Button>
-                      <Button type="submit" className="mt-3" variant="primary">
+                      <Button type="submit" className="mt-3" variant="success">
                         Generate Report
                       </Button>
                     </div>

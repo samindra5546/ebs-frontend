@@ -155,7 +155,7 @@ const EmailConfigurations = ({ control = {}, reset = () => {}, isLoading }) => {
           <div className="form-group mb-3 row gap-2">
             <div className="col-lg-9 ms-auto d-flex gap-1">
               <button
-                className="btn btn-primary"
+                className="btn btn-success"
                 type="submit"
                 disabled={isLoading}>
                 {!isLoading ? 'Send E-mail' : 'Sending E-mail'}

@@ -216,7 +216,7 @@ const GLindicator = () => {
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-warning',
       tooltip: 'Edit',
       componentCode: AccountingComponentCode.Update
     },
@@ -477,7 +477,7 @@ const GLindicator = () => {
                             {field?.type === 'autocomplete' && (
                               <Button
                                 className="position-absolute top-0 p-2"
-                                variant="outline-primary"
+                                variant="outline-success"
                                 style={{ right: 15 }}
                                 onClick={() => {
                                   setShowModal(true);
@@ -505,7 +505,7 @@ const GLindicator = () => {
 
                         <button
                           type="submit"
-                          className="btn btn-primary"
+                          className="btn btn-success"
                           disabled={
                             isCreateSPGLLoading ||
                             isUpdateSPGLLoading ||

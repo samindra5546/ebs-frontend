@@ -115,7 +115,7 @@ export default function B2CUserList() {
             {/* edit action */}
             <PermissionWrapper componentCode={AdminComponentCode.Update}>
               <button
-                className="btn btn-primary shadow btn-xs sharp me-1"
+                className="btn btn-success shadow btn-xs sharp me-1"
                 title="Edit User Info"
                 onClick={() => {
                   setUserId(row?.id);
@@ -271,7 +271,7 @@ export default function B2CUserList() {
       title: ' Filter',
       name: 'view',
       icon: <FaEye style={{ fontSize: '17px', marginTop: -3 }} />,
-      className: 'btn btn-primary px-3',
+      className: 'btn btn-success px-3',
       permissionCode: AdminComponentCode.View
     },
     {

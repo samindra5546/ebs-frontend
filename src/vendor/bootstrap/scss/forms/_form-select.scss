@@ -18,7 +18,7 @@
   background-repeat: no-repeat;
   background-position: $form-select-bg-position;
   background-size: $form-select-bg-size;
-  border: $form-select-border-width solid var(--primary) !important;
+  border: $form-select-border-width solid $form-select-border-color;
   @include border-radius($form-select-border-radius, 0);
   @include box-shadow($form-select-box-shadow);
   appearance: none;
@@ -28,17 +28,9 @@
   }
 
   &:focus {
-    border-color: $form-select-focus-border-color;
+    border-color: var(--focus-highlight);
+    box-shadow: 0 0 0 0.15rem var(--focus-highlight-ring);
     outline: 0;
-
-    @if $enable-shadows {
-      @include box-shadow($form-select-box-shadow, $form-select-focus-box-shadow);
-    }
-
-    @else {
-      // Avoid using mixin so we can pass custom focus shadow properly
-      box-shadow: $form-select-focus-box-shadow;
-    }
   }
 
   &[multiple],
@@ -75,6 +67,5 @@
 }
 
 .select__control{
-  border-color: var(--primary)!important;
   border-radius: 0.625rem!important;
 }

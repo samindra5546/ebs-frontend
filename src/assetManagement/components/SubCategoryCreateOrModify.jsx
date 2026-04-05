@@ -345,7 +345,7 @@ const SubCategoryCreateOrModify = ({ editItem }) => {
                             (field?.name == 'subsidiaryGl' && (
                               <Button
                                 className="position-absolute top-0 p-2"
-                                variant="outline-primary"
+                                variant="outline-success"
                                 style={{ right: 0 }}>
                                 <BiSearch
                                   size={25}
@@ -373,7 +373,7 @@ const SubCategoryCreateOrModify = ({ editItem }) => {
 
                   <button
                     type="submit"
-                    className="btn btn-primary"
+                    className="btn btn-success"
                     disabled={
                       addSubCategoryInProgress || updateSubCategoryInProgress
                     }>

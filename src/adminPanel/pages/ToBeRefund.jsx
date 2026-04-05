@@ -237,7 +237,7 @@ const ToBeRefund = () => {
       title: ' View',
       name: 'view',
       icon: <FaEye style={{ fontSize: '17px', marginTop: -3 }} />,
-      className: 'btn btn-primary px-3',
+      className: 'btn btn-success px-3',
       permissionCode: AdminComponentCode.View
     },
     {

@@ -70,5 +70,16 @@ const formatTransaction = (accTypeID = 0, amount = 0) => {
   return { amount: formattedAmount, transactionType: transactionType };
 };
 
+export const getPreselectedBranchArrOptions = (
+  stringBranchIds = '',
+  availableBranches = []
+) => {
+  const preSelectedBranches = availableBranches
+    ?.filter((b) => stringBranchIds?.split(',')?.includes(b?.value?.toString()))
+    ?.map((b) => ({ label: b?.label, value: parseInt(b?.value) }));
+
+  return preSelectedBranches;
+};
+
 export default formatTransaction;
 

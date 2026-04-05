@@ -5,20 +5,20 @@ import { SiMicrosoftexcel } from 'react-icons/si';
 import { FaList, FaRegListAlt } from 'react-icons/fa';
 
 import { useLocation, useNavigate } from 'react-router-dom';
-import { dateFormatter } from '../../utilities/acc_dateFormatter';
-import amountFormatter from '../../utils/other-text';
-import { API } from '../../api/endpoints';
-import CommonTooltip from '../../components/common/CommonTooltip';
-import useGET from '../../hooks/use-get.hook';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { exportStyledXL } from '../../utils/exportXL';
-import formatTransaction from './transactionHelper';
-import formatDate from '../../utils/formatDate';
-import { createDocDef } from '../../utilities/pdfBaseConfiguration';
-import { getFormattedFileName } from '../../utils/commonFunc';
-import { postingKeyTypes } from '../../utils/constants';
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
-import DataTable from '../../components/common/DataTable/DataTable';
+import { dateFormatter } from '../../../utilities/acc_dateFormatter';
+import amountFormatter from '../../../utils/other-text';
+import { API } from '../../../api/endpoints';
+import CommonTooltip from '../../../components/common/CommonTooltip';
+import useGET from '../../../hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
+import { exportStyledXL } from '../../../utils/exportXL';
+import formatTransaction from '../transactionHelper';
+import formatDate from '../../../utils/formatDate';
+import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
+import { getFormattedFileName } from '../../../utils/commonFunc';
+import { postingKeyTypes } from '../../../utils/constants';
+import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
+import DataTable from '../../../components/common/DataTable/DataTable';
 
 //pdfMake
 //importing pdfmake to generate our PDF file
@@ -34,7 +34,7 @@ import DataTable from '../../components/common/DataTable/DataTable';
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../../utilities/vfs_fonts';
+import { vfs_fonts } from '../../../utilities/vfs_fonts';
 
 // pdfMake.vfs = vfs_fonts;
 // // eslint-disable-next-line no-import-assign
@@ -91,7 +91,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       enableGlobalFilter: false,
       enableColumnFilter: false
     },
-    { header: 'Document Date', accessorKey: 'monthName', enableSorting: false },
+    { header: 'Voucher Date', accessorKey: 'monthName', enableSorting: false },
     {
       header: 'Dr Amount',
       accessorKey: 'totalDrAmount',
@@ -187,7 +187,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     const decoration = [
       {
         key: 'monthName',
-        label: 'Document Date',
+        label: 'Voucher Date',
         width: 40,
         extra: {
           bold: true,
@@ -271,11 +271,11 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
 
   const tableColumns = [
     {
-      text: 'Document Date',
+      text: 'Voucher Date',
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#14A5AB',
+      fillColor: '#144BAB',
       border: [false, false, false, false]
     },
     {
@@ -283,7 +283,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#14A5AB',
+      fillColor: '#144BAB',
       border: [false, false, false, false]
     },
     {
@@ -291,7 +291,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#14A5AB',
+      fillColor: '#144BAB',
       border: [false, false, false, false]
     },
     {
@@ -299,7 +299,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#14A5AB',
+      fillColor: '#144BAB',
       border: [false, false, false, false]
     },
     {
@@ -307,7 +307,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#14A5AB',
+      fillColor: '#144BAB',
       border: [false, false, false, false]
     }
   ];
@@ -561,7 +561,10 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
               profitCenterId: queryParams?.profitCenterId,
               financialCenterId: queryParams?.financialCenterId,
               businessCenterId: queryParams?.businessCenterId,
-              departmentSetupId: queryParams?.departmentSetupId
+              departmentSetupId: queryParams?.departmentSetupId,
+
+              currencyCode: queryParams?.currencyCode,
+              branchIds: queryParams?.branchIds
             },
             glSummaryReportPageFilter: {
               ...queryParams,
@@ -674,7 +677,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
             <CommonTooltip text={'Print'}>
               <button
                 onClick={() => printPDFprint(docDef, LEDGER_SUM_TXT)}
-                className={`btn btn-primary shadow sharp me-1`}
+                className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
                 <BsPrinter className="fs-3" />
               </button>

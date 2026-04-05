@@ -174,13 +174,13 @@ const ChangeDefaultPassword = () => {
                   <div className="form-group text-left mb-5 d-flex gap-3">
                     <button
                       type="submit"
-                      className="btn btn-primary dz-xs-flex m-r5"
+                      className="btn btn-success dz-xs-flex m-r5"
                       disabled={isLoading}>
                       {isLoading ? 'Changing...' : 'Change Password'}
                     </button>
                     <button
                       type="button"
-                      className="btn btn-primary dz-xs-flex m-r5"
+                      className="btn btn-success dz-xs-flex m-r5"
                       onClick={() => {
                         queryClient.resetQueries();
                         clearLocalStorage();

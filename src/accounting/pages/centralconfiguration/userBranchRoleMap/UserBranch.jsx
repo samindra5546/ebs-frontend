@@ -118,7 +118,7 @@ const UserBranch = () => {
 
   // Get all branch dropdown list
   const { data: branchDropdown } = useGET(
-    `${API.BranchByCompany}?includeHeadOffice=true&IsActive=true`
+    `${API.DropdownForBranch}?includeInactive=true&includeConsolidate=true&includeHeadOffice=true`
   );
   const branches = branchDropdown?.data;
 
@@ -192,8 +192,6 @@ const UserBranch = () => {
       dataLabel: 'name',
       dataValue: 'id',
       name: 'BranchId',
-      //type: 'reactInputDropDown',
-      // asyncOptionsUrl: API.DROPDOWN_BANK,
       options: branches,
       isSearchable: true
     },
@@ -203,8 +201,6 @@ const UserBranch = () => {
       dataLabel: 'label',
       dataValue: 'value',
       name: 'UserId',
-      //type: 'reactInputDropDown',
-      // asyncOptionsUrl: API.DROPDOWN_BANK_BRANCH,
       options: users,
       isSearchable: true
     }
@@ -253,6 +249,7 @@ const UserBranch = () => {
                   totalPages={data?.data?.totalPages}
                   totalRecords={data?.data?.totalRecords}
                   isHeaderSticky={true}
+                  showTableTools={false}
                   isTree={true}
                   actionIcons={
                     (hasUpdatePermission || hasDeletePermission) && actionIcons

@@ -272,7 +272,7 @@ const SupplierAddOn = () => {
           <div className="d-flex gap-1 justify-content-center">
             <PermissionWrapper componentCode={AdminComponentCode.Update}>
               <button
-                className="btn btn-primary shadow btn-xs sharp me-1"
+                className="btn btn-success shadow btn-xs sharp me-1"
                 title="Edit"
                 disabled={supplierAddOnId === row?.id}
                 onClick={() => setSupplierAddOnId(row?.id)}>

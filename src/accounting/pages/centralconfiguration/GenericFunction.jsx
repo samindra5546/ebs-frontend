@@ -60,7 +60,7 @@ function GenericFunction() {
     {
       icon: <FaEye color="white" size={16} />,
       handler: handleView,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-success',
       tooltip: 'View'
       // componentCode: AccountingComponentCode.View
     },

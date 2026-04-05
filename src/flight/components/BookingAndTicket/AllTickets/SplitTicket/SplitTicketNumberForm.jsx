@@ -80,7 +80,7 @@ const SplitTicketNumberForm = ({
               <div className="col-lg-2 d-flex gap-2">
                 <button
                   type="submit"
-                  className="btn btn-primary w-100"
+                  className="btn btn-success w-100"
                   disabled={!!errors.splitSize || disabled}>
                   Apply
                 </button>

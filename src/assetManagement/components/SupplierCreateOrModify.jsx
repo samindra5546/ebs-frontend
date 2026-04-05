@@ -178,7 +178,7 @@ const SupplierCreateOrModify = ({ editItem }) => {
 
                   <button
                     type="submit"
-                    className="btn btn-primary"
+                    className="btn btn-success"
                     disabled={
                       addSupplierInProgress || updateSupplierInProgress
                     }>

@@ -25,13 +25,12 @@ import Swal from 'sweetalert2';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import useLoadingToast from '../../utils/useLoadingToast';
 import useLoadingSwal from '../../utils/useLoadingSwal';
-import { getActiveBranch } from '../../../utilities/localStorage';
+import copyToClipboard from '../../utilities/AccCopyToClipBoard';
 
 import './Helpers365/__common_styles_365.css';
 
 const MultiVoucher365 = () => {
   const [activeOverlay, setActiveOverlay] = useState(null);
-  const branch = getActiveBranch();
 
   const {
     handleSubmit,
@@ -84,12 +83,20 @@ const MultiVoucher365 = () => {
     usePost(
       API.PostMultipleVouchers,
       async (msg, res) => {
+        const batchNo = res[0]?.batchCode ?? '- N/A -';
         setTimeout(() => {
           Swal.fire({
             title: msg,
-            text: `Batch No: ${res[0]?.batchCode ?? '- N/A -'}`,
+            html: `<p>Batch No: ${batchNo} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
             icon: 'success',
-            allowOutsideClick: attachmentLoading ? false : true
+            allowOutsideClick: attachmentLoading ? false : true,
+            didOpen: () => {
+              document
+                .getElementById('swal-copy-btn')
+                ?.addEventListener('click', () => {
+                  copyToClipboard(String(batchNo));
+                });
+            }
           });
         }, 100);
 
@@ -142,41 +149,37 @@ const MultiVoucher365 = () => {
       const formattedPayload = {
         ...data,
         batchDate: formatDate(data?.batchDate),
+
         moduleWiseTransactions: data?.moduleWiseTransactions?.map(
           (item = {}, voucherIndex) => ({
-            voucherId: voucherIndex + 1,
+            transDate: formatDate(item?.transDate),
+            isIgnore: item?.isIgnore ?? false,
+
+            genParticular: item?.genParticular || '',
+            purchaseOrderNumber: item?.purchaseOrderNumber || '',
+            voucherCategoryId: item?.voucherCategoryId || null,
+            requisitionNo: null,
+            voucherCode: item?.voucherCode || '', //auto-generated
+            referenceCode: item?.referenceCode || '',
+            paymentMode: item?.paymentMode || '',
+            voucherId: voucherIndex + 1, // used to track attachment-voucher relation from frontend
             attachment: item?.attachment,
+            bdtConversionRate: parseFloat(item?.toBDT),
+            usdConversionRate: parseFloat(item?.toUSD),
+
             // profitCenterId: item?.profitCenterId || null,
             // financialCenterId: item?.financialCenterId || null,
             // businessCenterId: item?.businessCenterId || null,
             // departmentSetupId: item?.departmentSetupId || null,
 
-            referenceCode: item?.referenceCode || '',
-            purchaseOrderNumber: item?.purchaseOrderNumber || '',
-            paymentMode: item?.paymentMode || '',
-            genParticular: item?.genParticular || '',
-            voucherCode: item?.voucherCode || '', //auto-generated
-            voucherCategoryId: item?.voucherCategoryId || null,
-            transDate: formatDate(item?.transDate),
-
-            currencyInformationId: 1,
-            requisitionNo: null,
+            // currencyInformationId: 1,
             // periodId: null,
-            bookingCode: null,
-            paymentGatewayTrackingId: null,
-            isAutoPosted: false,
+            // bookingCode: null,
+            // paymentGatewayTrackingId: null,
+            // isAutoPosted: false,
 
             moduleWiseTransactionDetails: mapTransactionsForApi(
-              item?.moduleWiseTransactionDetails,
-              {
-                currencyInformationId: 0,
-                bdtConversionRate: parseFloat(item?.toBDT),
-                usdConversionRate: parseFloat(item?.toBDT),
-                bdtDrCrAmount: 0,
-                usdDrCrAmount: 0,
-                branchId: branch?.branchId,
-                branchCode: branch?.branchCode
-              }
+              item?.moduleWiseTransactionDetails
             )
           })
         )
@@ -195,6 +198,8 @@ const MultiVoucher365 = () => {
           ({ attachment, ...rest }) => rest
         )
       };
+
+      // console.log(payloadWithoutAttachments);
 
       journalSubmitMutation(payloadWithoutAttachments);
     }
@@ -218,7 +223,7 @@ const MultiVoucher365 = () => {
   };
 
   const handleFormReset = async () => {
-    if (voucherForms?.length > 1) {
+    if (voucherForms?.length > 0) {
       const confirmation = await checkForConfirmation({
         msg: `Do you really want to clear all ${voucherForms.length} entries?`,
         isWarning: true
@@ -390,65 +395,64 @@ const MultiVoucher365 = () => {
   return (
     <>
       <AccPageTitle activeMenu={'Batch Voucher'} motherMenu={'Voucher'} />
+
       <div className="multi-voucher-container">
         <form onSubmit={handleSubmit(submitJournal, onError)}>
-          <div className="batch-voucher-head pb-1 mb-3">
-            <div className="tiles-card px-2 pb-2 voucher-gen">
-              <Row className="g-3">
-                {batchFields?.map((field, index) => (
-                  <Col
-                    key={field?.label}
-                    xs={12}
-                    sm={12}
-                    md={6}
-                    lg={6}
-                    xl={3}
-                    className={
-                      field?.name === 'batchReference' ? 'col-reference' : ''
-                    }
-                    // title={field?.label}
-                  >
-                    <CommonInputFields
-                      errors={errors}
-                      control={control}
-                      type={field?.type}
-                      name={field?.name}
-                      label={field?.label}
-                      placeholder={field?.placeholder}
-                      disabled={field?.disabled}
-                      {...(field?.name === 'batchGrandTotal' && {
-                        style: { textAlign: 'right' }
-                      })}
-                      {...(field?.type === 'datePicker' && {
-                        readOnly: field?.disabled
-                      })}
-                      required={field?.required}
-                      floatingLabel={false}
-                      noBottomMargin={true}
-                    />
-                  </Col>
-                ))}
+          <div className="tiles-card pt-3 px-3">
+            <Row>
+              {batchFields?.map((field, index) => (
+                <Col
+                  key={field?.label}
+                  xs={12}
+                  sm={12}
+                  md={6}
+                  lg={6}
+                  xl={3}
+                  className={
+                    field?.name === 'batchReference' ? 'col-reference' : ''
+                  }
+                  // title={field?.label}
+                >
+                  <CommonInputFields
+                    errors={errors}
+                    control={control}
+                    type={field?.type}
+                    name={field?.name}
+                    label={field?.label}
+                    placeholder={field?.placeholder}
+                    disabled={field?.disabled}
+                    {...(field?.name === 'batchGrandTotal' && {
+                      style: { textAlign: 'right' }
+                    })}
+                    {...(field?.type === 'datePicker' && {
+                      readOnly: field?.disabled
+                    })}
+                    required={field?.required}
+                    floatingLabel={false}
+                    noBottomMargin={true}
+                  />
+                </Col>
+              ))}
 
-                {voucherForms?.length > 1 && (
-                  <Col>
-                    <div className="d-flex align-items-center justify-content-end">
-                      <Button
-                        size="sm"
-                        variant={
-                          openKeys.length === voucherForms.length
-                            ? 'outline-danger'
-                            : 'outline-primary'
-                        }
-                        onClick={toggleAll}>
-                        {openKeys.length === voucherForms.length
-                          ? `Collapse ${voucherForms?.length}`
-                          : `Expand ${voucherForms?.length}`}
-                      </Button>
-                    </div>
-                  </Col>
-                )}
-              </Row>
-            </div>
+              {voucherForms?.length > 1 && (
+                <Col>
+                  <div className="d-flex align-items-center justify-content-end">
+                    <Button
+                      size="sm"
+                      variant={
+                        openKeys.length === voucherForms.length
+                          ? 'outline-danger'
+                          : 'outline-success'
+                      }
+                      onClick={toggleAll}>
+                      {openKeys.length === voucherForms.length
+                        ? `Collapse ${voucherForms?.length}`
+                        : `Expand ${voucherForms?.length}`}
+                    </Button>
+                  </div>
+                </Col>
+              )}
+            </Row>
           </div>
 
           {voucherForms?.map((voucher, voucherIndex) => {
@@ -468,6 +472,7 @@ const MultiVoucher365 = () => {
                 watch={watch}
                 getValues={getValues}
                 setValue={setValue}
+                clearErrors={clearErrors}
                 activeOverlay={activeOverlay}
                 setActiveOverlay={setActiveOverlay}
               />
@@ -488,7 +493,7 @@ const MultiVoucher365 = () => {
 
               <Button
                 type="submit"
-                variant="primary"
+                variant="success"
                 disabled={journalSubmitLoading || attachmentLoading}>
                 {'Submit'}
               </Button>

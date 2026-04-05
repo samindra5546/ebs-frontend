@@ -30,3 +30,35 @@
     }
   }
 }
+
+// Dark theme overrides for react-toastify
+[data-theme-version='dark'] {
+  // Bind toastify colors to theme CSS variables
+  --toastify-color-light: var(--card-bg);
+  --toastify-text-color-light: #fff;
+  --toastify-color-success: var(--success);
+  --toastify-color-error: var(--danger);
+  --toastify-color-warning: var(--warning);
+  --toastify-color-info: var(--info);
+  --toastify-icon-color-success: var(--success);
+  --toastify-icon-color-error: var(--danger);
+  --toastify-icon-color-warning: var(--warning);
+  --toastify-icon-color-info: var(--info);
+  --toastify-color-progress-success: var(--success);
+  --toastify-color-progress-error: var(--danger);
+  --toastify-color-progress-warning: var(--warning);
+  --toastify-color-progress-info: var(--info);
+
+  .Toastify__toast {
+    border: 1px solid var(--focus-highlight);
+    color: $white;
+  }
+
+  .Toastify__close-button {
+    color: rgba(255, 255, 255, 0.7);
+
+    &:hover {
+      color: $white;
+    }
+  }
+}

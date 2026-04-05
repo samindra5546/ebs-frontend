@@ -24,9 +24,7 @@ const CurrencyRate = () => {
   const navigate = useNavigate();
 
   const { data: currencyDropdown } = useGET(API.DropdownForCurrency);
-  const { data: branchDropdown } = useGET(
-    `${API.BranchByCompany}?includeHeadOffice=true&IsActive=true`
-  );
+  const { data: branchDropdown } = useGET(`${API.DropdownForBranch}`);
 
   const searchFields = [
     {

@@ -200,7 +200,7 @@ const GatewayBankAccountMap = () => {
     {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-warning',
       tooltip: 'Edit',
       componentCode: AccountingComponentCode.Update
     },
@@ -312,7 +312,7 @@ const GatewayBankAccountMap = () => {
 
                     <button
                       type="submit"
-                      className="btn btn-primary"
+                      className="btn btn-success"
                       disabled={mapCreationInProgress || updateMapInProgress}>
                       {isUpdating ? 'Update' : 'Save'}
                     </button>

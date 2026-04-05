@@ -5,6 +5,18 @@ import { FixedSizeList as List } from 'react-window';
 import CreatableSelect from 'react-select/creatable';
 import useGET from '../../../hooks/use-get.hook';
 
+// Override react-select inline styles so CSS classes win
+const reactSelectStyles = {
+  control: (base, state) => ({
+    ...base,
+    boxShadow: state.isFocused ? 'none' : base.boxShadow,
+    borderColor: state.isFocused
+      ? 'var(--focus-highlight)'
+      : base.borderColor
+  }),
+  menu: (base) => ({ ...base, zIndex: 9999 })
+};
+
 const AccReactSelectInputController = ({
   control = {},
   name = '',
@@ -68,7 +80,7 @@ const AccReactSelectInputController = ({
         }, [isMulti, value, availableDropdownList, labelKey, valueKey]);
 
         const handleSelectChange = (option) => {
-          const newValue = isMulti ? option : option?.[valueKey];
+          const newValue = isMulti ? option : (option?.[valueKey] ?? null);
           onChange(newValue);
           onChangeHandler(option);
         };
@@ -86,10 +98,9 @@ const AccReactSelectInputController = ({
               isOptionDisabled={(option) => option?.['disabled']}
               getOptionLabel={(option) => option?.[labelKey]}
               getOptionValue={(option) => option?.[valueKey]}
-              // onInputChange={(option) => onInputChange(option)}
               onInputChange={onInputChange}
-              // className="react-selector-small-font"
               classNamePrefix="select"
+              styles={reactSelectStyles}
               placeholder={
                 placeholder
                   ? placeholder
@@ -98,7 +109,7 @@ const AccReactSelectInputController = ({
                     : '--- Select ---'
               }
               onChange={handleSelectChange}
-              value={!value ? value : selectedOption}
+              value={value == null || value === '' ? null : selectedOption}
               menuPortalTarget={document?.body}
               isClearable={isClearable}
               formatOptionLabel={(option) => (
@@ -177,7 +188,7 @@ export const AccCreatableSelectInputController = ({
               options={options}
               placeholder={'Select or create'}
               classNamePrefix="select"
-              // className="react-selector-small-font"
+              styles={reactSelectStyles}
               value={selectedOption}
               onChange={handleSelectChange}
               onCreateOption={onCreateOption}

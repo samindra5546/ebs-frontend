@@ -44,7 +44,7 @@ const VoucherType = () => {
       voucherCategoryId: yup
         .string()
         .trim()
-        .required('Document Type is required')
+        .required('Voucher Type is required')
     })
     .required();
 
@@ -62,7 +62,7 @@ const VoucherType = () => {
   const headings = [
     { label: 'Voucher Name', className: '', key: 'voucherName' },
     { label: 'Voucher Code', className: '', key: 'code' },
-    { label: 'Document Type', className: '', key: 'voucherCategoryName' }
+    { label: 'Voucher Type', className: '', key: 'voucherCategoryName' }
   ];
 
   const handleEdit = (data) => {
@@ -182,10 +182,10 @@ const VoucherType = () => {
       placeholder: 'Enter Code'
     },
     {
-      label: 'Document Type',
+      label: 'Voucher Type',
       name: 'voucherCategoryId',
       type: 'dropdown',
-      placeholder: 'Select Document Type',
+      placeholder: 'Select Voucher Type',
       dataLabel: 'name',
       dataValue: 'id',
       options: documentTypeList,
@@ -196,14 +196,14 @@ const VoucherType = () => {
   //actions
   const actionIcons = [
     {
-      icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
+      icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-warning',
       tooltip: 'Edit',
       componentCode: AccountingComponentCode.Update
     },
     {
-      icon: <MdDelete color="white" size={16} />, // Delete icon
+      icon: <MdDelete color="white" size={16} />,
       handler: handleDelete,
       bgColor: 'btn-danger',
       tooltip: 'Delete',
@@ -215,7 +215,7 @@ const VoucherType = () => {
   const isSearching = useIsSearching(searchValues);
 
   // Get all voucher type list
-  const { data, isLoading, isError, error, refetch } = useGET(
+  const { data, isLoading, refetch } = useGET(
     API.VOUCHER_TYPE_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
@@ -292,12 +292,12 @@ const VoucherType = () => {
                         </div>
                       </div>
 
-                      {/* Document type */}
+                      {/* Voucher type */}
                       <div className="form-group mb-2 mt-2 row">
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="val-voucherCategoryId">
-                          Select Document Type
+                          Select Voucher Type
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-12">
@@ -333,7 +333,7 @@ const VoucherType = () => {
 
                         <button
                           type="submit"
-                          className="btn btn-primary"
+                          className="btn btn-success"
                           disabled={
                             addVoucherInProgress ||
                             updateVoucherInProgress ||
@@ -383,3 +383,4 @@ const VoucherType = () => {
 };
 
 export default VoucherType;
+

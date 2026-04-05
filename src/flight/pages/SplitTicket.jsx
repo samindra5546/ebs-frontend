@@ -249,7 +249,7 @@ const SplitTicket = () => {
 
                     <div className="col-lg-3 mx-auto">
                       <button
-                        className="btn btn-primary w-100 mx-auto"
+                        className="btn btn-success w-100 mx-auto"
                         disabled={
                           totalTickets <= 1 ||
                           ticketInfo?.passengersInfoSplitETicket?.length <= 1

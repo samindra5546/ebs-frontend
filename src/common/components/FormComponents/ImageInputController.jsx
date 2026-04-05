@@ -86,7 +86,7 @@ const ImageInputController = ({
                         <button
                           type="button"
                           onClick={open}
-                          className="btn btn-primary dropzone__selector__content__btn">
+                          className="btn btn-success dropzone__selector__content__btn">
                           Drag and drop or <br /> Click to select an image
                           here..
                         </button>

@@ -242,7 +242,7 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
               </span>
             ))}
         </div>
-        <button className="btn btn-primary" type="submit">
+        <button className="btn btn-success" type="submit">
           {refundLoading ? 'Saving...' : 'Save'}
         </button>
       </div>

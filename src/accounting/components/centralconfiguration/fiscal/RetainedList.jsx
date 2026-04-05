@@ -41,11 +41,23 @@ const RetainedList = ({ tableData, show, setShow }) => {
   return (
     <CommonModal show={show} size={'xl'}>
       <CommonFormLayout title={'Retained List'} closeBtn={onClose}>
-        {data?.data?.totalRecords > 0 ? (
+        {isLoading ? (
+          <CommonTable
+            headings={headings}
+            data={{}}
+            isLoading={true}
+            page={page}
+            size={size}
+            setPage={setPage}
+            setSize={setSize}
+            action
+            disablePagination={true}
+          />
+        ) : data?.data?.totalRecords > 0 ? (
           <CommonTable
             headings={headings}
             data={data?.data}
-            isLoading={isLoading}
+            isLoading={false}
             page={page}
             size={size}
             setPage={setPage}
@@ -69,7 +81,13 @@ const RetainedList = ({ tableData, show, setShow }) => {
                 }}>
                 No Data Found !
               </p>
-              <img src={SearchLoader} alt="loader" width={200} height={200} />
+              <img
+                src={SearchLoader}
+                alt="loader"
+                width={200}
+                height={200}
+                style={{ borderRadius: '0.625rem' }}
+              />
             </div>
           </div>
         )}

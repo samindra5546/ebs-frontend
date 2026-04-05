@@ -72,6 +72,12 @@ const FinancialCenter = lazy(
 const BusinessCenter = lazy(
   () => import('./pages/centralconfiguration/centerSetup/businessCenter')
 );
+const AirportSetup = lazy(
+  () => import('./pages/centralconfiguration/centerSetup/AirportSetup')
+);
+const POSsetup = lazy(
+  () => import('./pages/centralconfiguration/centerSetup/POSsetup')
+);
 const Department = lazy(
   () => import('./pages/centralconfiguration/centerSetup/department')
 );
@@ -83,6 +89,9 @@ const PolicySetup = lazy(
 );
 const GlCodeMapping = lazy(
   () => import('./pages/centralconfiguration/GlCodeMapping')
+);
+const GLcodeMappingV2 = lazy(
+  () => import('./pages/centralconfiguration/GLcodeMappingV2')
 );
 const CashFlowStatement = lazy(
   () => import('./pages/centralconfiguration/CashFlowStatement')
@@ -182,19 +191,21 @@ const FinancialReportCaption = lazy(
 const LedgerReportGeneral = lazy(
   () => import('./pages/reports/LedgerReportGeneral/LedgerReportGeneral')
 );
-const FinancialReport = lazy(() => import('./pages/reports/FinancialReport'));
+const FinancialReport = lazy(
+  () => import('./pages/reports/FinancialReport/FinancialReport')
+);
 const CashFlowReport = lazy(() => import('./pages/reports/CashFlowReport'));
-const TransactionReports = lazy(
-  () => import('./pages/reports/TransactionReports')
+const TransactionReport = lazy(
+  () => import('./pages/reports/TransactionReport/TransactionReport')
 );
 const IncomeStatement = lazy(() => import('./pages/reports/IncomeStatement'));
 const BalanceSheet = lazy(() => import('./pages/reports/BalanceSheet'));
 const LedgerReport = lazy(() => import('./pages/reports/LedgerReport'));
 const LedgerReportSummary = lazy(
-  () => import('./pages/reports/LedgerReportSummary')
+  () => import('./pages/reports/LedgerSummaryReport/LedgerReportSummary')
 );
 const TrialBalanceReport = lazy(
-  () => import('./pages/reports/TrialBalanceReport')
+  () => import('./pages/reports/TrialBalanceReport/TrialBalanceReport')
 );
 
 // const TrialBalanceReportPreview = lazy(
@@ -219,6 +230,9 @@ const SupplierWiseBalance = lazy(
 );
 const SupplierWiseSummaryReport = lazy(
   () => import('./pages/reports/SummaryReport/SupplierWiseSummaryReport')
+);
+const PaymentReceiptReport = lazy(
+  () => import('./pages/reports/PaymentReceiptReport/PaymentReceiptReport')
 );
 
 //#endregion
@@ -405,6 +419,14 @@ const AccountingRoutes = [
     element: <BusinessCenter />
   },
   {
+    path: 'airport-setup',
+    element: <AirportSetup />
+  },
+  {
+    path: 'pos-setup',
+    element: <POSsetup />
+  },
+  {
     path: 'financial-center',
     element: <FinancialCenter />
   },
@@ -422,7 +444,8 @@ const AccountingRoutes = [
   },
   {
     path: 'branch-wise-gl-code-mapping',
-    element: <GlCodeMapping />
+    element: <GLcodeMappingV2 />
+    // element: <GlCodeMapping />
   },
   {
     path: 'cash-flow-caption',
@@ -609,7 +632,7 @@ const AccountingRoutes = [
   },
   {
     path: 'transaction-report',
-    element: <TransactionReports />
+    element: <TransactionReport />
   },
   {
     path: 'ledger-report',
@@ -663,6 +686,10 @@ const AccountingRoutes = [
   {
     path: 'customer-wise-summary-report',
     element: <CustomerWiseSummaryReport />
+  },
+  {
+    path: 'payment-receipt-report',
+    element: <PaymentReceiptReport />
   },
   //#endregion
 

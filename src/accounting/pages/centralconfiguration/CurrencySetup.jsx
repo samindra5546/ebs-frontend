@@ -21,6 +21,9 @@ import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
+import { toast } from 'react-toastify';
+import renderUnicode from '../../utilities/unicodeRenderer';
+import CurrencyList from '../../utils/CurrencyList.json';
 
 const {
   CONFIG_TITLE_TXT,
@@ -35,7 +38,7 @@ const CurrencySetup = () => {
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
-  const [editItem, setEditItem] = useState();
+  const [editItem, setEditItem] = useState({});
   const [title, setTitle] = useState();
 
   const {
@@ -47,9 +50,14 @@ const CurrencySetup = () => {
 
   //table heading
   const headings = [
-    { label: 'Currency Code', className: '', key: 'currencyCode' },
     { label: 'Currency Name', className: '', key: 'currencyName' },
-    { label: 'Symbol', className: '', key: 'currencySymbol' },
+    { label: 'Currency Code', className: 'text-center', key: 'currencyCode' },
+    {
+      label: 'Symbol',
+      className: 'text-center',
+      key: 'currencySymbol',
+      render: (value) => <span className="fs-3">{renderUnicode(value)}</span>
+    },
     { label: 'Unit', className: '', key: 'currencyUnitName' },
     { label: 'SubUnit', className: '', key: 'currencySubUnitName' },
     {
@@ -83,7 +91,7 @@ const CurrencySetup = () => {
 
   // All Functionality
   const handleExport = () => {
-    searchValues.baseCurrency = searchValues.baseCurrency === 'true';
+    // searchValues.baseCurrency = searchValues.baseCurrency === 'true';
 
     const fileName = 'Currency';
     downloadExcel(currencyExport, searchValues, fileName);
@@ -92,13 +100,13 @@ const CurrencySetup = () => {
   const handleAddBtn = () => {
     setAddBtn(true);
     setTitle('');
-    setEditItem('');
+    setEditItem({});
   };
 
   const handleCloseBtn = () => {
     setAddBtn(false);
     setTitle('');
-    setEditItem('');
+    setEditItem({});
   };
 
   const handleCloseForm = () => {
@@ -127,9 +135,10 @@ const CurrencySetup = () => {
   const handleEdit = (item) => {
     setSearchLayout(false);
 
-    if (item?.baseCurrYn === true) {
+    if (!!item?.baseCurrYn) {
+      toast.error('Cannot update Base Currency');
       setAddBtn(false);
-      setEditItem(null);
+      setEditItem({});
     } else {
       setAddBtn(true);
       setEditItem(item);
@@ -160,14 +169,12 @@ const CurrencySetup = () => {
     }
   };
 
-  // For Excel Download
-
   //actions
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-warning',
       tooltip: 'Edit',
       componentCode: AccountingComponentCode.Update
     },
@@ -184,33 +191,19 @@ const CurrencySetup = () => {
     {
       label: 'Currency code',
       name: 'CurrencyCode',
-      type: 'text',
-      placeholder: 'Enter Currency code'
-    },
-    {
-      label: 'Currency name',
-      name: 'currencyName',
-      type: 'text',
-      placeholder: 'Enter Currency name'
+      type: 'dropdown',
+      isSearchable: true,
+      placeholder: 'Select currency',
+      options: CurrencyList.map((cur) => ({
+        name: `${cur.name} (${cur.code} ${cur.symbol})`,
+        id: cur.code
+      }))
     },
     {
       label: 'Base Currency',
       name: 'baseCurrency',
-      type: 'dropdown',
-      placeholder: 'All',
-      required: true,
-      options: [
-        {
-          label: 'Active',
-          value: true
-        },
-        {
-          label: 'Inactive',
-          value: false
-        }
-      ],
-      dataLabel: 'label',
-      dataValue: 'value'
+      type: 'status',
+      placeholder: 'All'
     },
     {
       label: 'Status',

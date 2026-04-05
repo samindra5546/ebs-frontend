@@ -1,5 +1,4 @@
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
   Accordion,
   AccordionBody,
@@ -18,7 +17,7 @@ import useGET from '../../hooks/use-get.hook';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import CommonTooltip from '../../components/common/CommonTooltip';
-// import { SiMicrosoftexcel } from 'react-icons/si';
+import AccPageTitle from '../../components/common/AccPageTitle';
 import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { Fragment } from 'react';
@@ -31,10 +30,19 @@ import { FORM_TEXTS } from '../../utils/formText';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 import { getFormattedFileName } from '../../utils/commonFunc';
+// import { useUserContext } from '../../../context/UserProvider';
+// import { getActiveBranch } from '../../../utilities/localStorage';
 
 const BalanceSheet = () => {
   const { REPORT_TITLE_TXT, BAL_SHEET_TXT } = BREADCRUMB_TEXT.report;
   const { CLEAR, GEN_REP } = FORM_TEXTS;
+  // const { userData } = useUserContext();
+
+  // const activeBranch = getActiveBranch();
+  // const availableBranches = userData?.userBranches?.map((b) => ({
+  //   name: b?.branchName,
+  //   id: b?.branchId
+  // }));
 
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
@@ -54,16 +62,42 @@ const BalanceSheet = () => {
 
   const fields = [
     // {
-    //   type: 'searchableDropdown',
-    //   name: 'reportType',
-    //   label: 'Report Type',
-    //   dataLabel: 'name',
-    //   dataValue: 'id',
-    //   options: reportTypeData,
-    //   isRequired: true
+    //   id: 1,
+    //   title: 'General Selection',
+    //   fields: [
+    //     {
+    //       type: 'searchableDropdown',
+    //       name: 'branchId',
+    //       label: 'Branch',
+    //       options: availableBranches ?? [],
+    //       isRequired: true
+    //     },
+    //     {
+    //       type: 'radioGroup',
+    //       name: 'currencyId',
+    //       label: 'Currency',
+    //       isRequired: true,
+    //       dataLabel: 'label',
+    //       dataValue: 'value',
+    //       options: [
+    //         {
+    //           value: activeBranch?.currencyCode,
+    //           label: `Branch Currency (${activeBranch?.currencyCode})`
+    //         },
+    //         {
+    //           value: 'BDT',
+    //           label: 'BDT'
+    //         },
+    //         {
+    //           value: 'USD',
+    //           label: 'USD'
+    //         }
+    //       ]
+    //     }
+    //   ]
     // },
     {
-      id: 1,
+      id: 2,
       title: 'Current Year',
       fields: [
         // {
@@ -81,7 +115,7 @@ const BalanceSheet = () => {
       ]
     },
     {
-      id: 2,
+      id: 3,
       title: 'Comparative Year',
       fields: [
         // {
@@ -453,7 +487,7 @@ const BalanceSheet = () => {
 
   return (
     <>
-      <PageTitle activeMenu={BAL_SHEET_TXT} motherMenu={REPORT_TITLE_TXT} />
+      <AccPageTitle activeMenu={BAL_SHEET_TXT} motherMenu={REPORT_TITLE_TXT} />
 
       <div className="row">
         <div className="col-lg-12">
@@ -466,17 +500,13 @@ const BalanceSheet = () => {
                 <AccordionBody>
                   <div className="form-validation">
                     <form
-                      className="form-valide"
+                      className="form-valid"
                       onSubmit={handleSubmit(onSubmit)}>
                       <Row>
                         {fields?.map((item) => (
                           <Col
                             key={item?.id}
-                            xs={12}
-                            sm={12}
-                            lg={6}
-                            xl={6}
-                            xxl={6}>
+                            {...(item?.id > 1 ? { lg: 6 } : { sm: 12 })}>
                             <fieldset
                               className="border border-2 rounded"
                               style={{
@@ -488,36 +518,50 @@ const BalanceSheet = () => {
                                 {item?.title}
                               </legend>
 
-                              {/* Ensure `item.fields` is an array */}
-                              {Array.isArray(item?.fields) &&
-                                item.fields.map((field) => (
-                                  <CommonInputFields
-                                    key={field?.name}
-                                    control={control}
-                                    type={field?.type}
-                                    name={field?.name}
-                                    label={field?.label}
-                                    placeholder={field?.placeholder}
-                                    required={field?.isRequired}
-                                    errors={errors}
-                                    {...(field?.type ===
-                                      'searchableDropdown' && {
-                                      labelKey: field?.dataLabel,
-                                      valueKey: field?.dataValue,
-                                      options: field?.options,
-                                      isClearable: true
-                                    })}
-                                    {...(field?.type === 'datePicker' && {
-                                      canEdit: true,
-                                      min:
-                                        field?.name === 'toDate'
-                                          ? new Date(fromDate)
-                                          : '',
-                                      onDateSelect: (e) =>
-                                        handleDatePickerChange(e, field?.name)
-                                    })}
-                                  />
-                                ))}
+                              <Row>
+                                {Array.isArray(item?.fields) &&
+                                  item.fields.map((field) => (
+                                    <Col
+                                      key={field?.name}
+                                      {...(item?.id > 1
+                                        ? { lg: 12 }
+                                        : { sm: 6 })}>
+                                      <CommonInputFields
+                                        control={control}
+                                        type={field?.type}
+                                        name={field?.name}
+                                        label={field?.label}
+                                        placeholder={field?.placeholder}
+                                        required={field?.isRequired}
+                                        errors={errors}
+                                        {...(field?.type === 'radioGroup' && {
+                                          options: field?.options,
+                                          dataLabel: field?.dataLabel,
+                                          dataValue: field?.dataValue
+                                        })}
+                                        {...(field?.type ===
+                                          'searchableDropdown' && {
+                                          labelKey: field?.dataLabel,
+                                          valueKey: field?.dataValue,
+                                          options: field?.options,
+                                          isClearable: true
+                                        })}
+                                        {...(field?.type === 'datePicker' && {
+                                          canEdit: true,
+                                          min:
+                                            field?.name === 'toDate'
+                                              ? new Date(fromDate)
+                                              : '',
+                                          onDateSelect: (e) =>
+                                            handleDatePickerChange(
+                                              e,
+                                              field?.name
+                                            )
+                                        })}
+                                      />
+                                    </Col>
+                                  ))}
+                              </Row>
                             </fieldset>
                           </Col>
                         ))}
@@ -529,26 +573,17 @@ const BalanceSheet = () => {
                         </p>
                       )}
 
-                      {/* action button  */}
-                      <div className="col-xl-12 form-group mb-3">
-                        <div className="d-flex align-items-center flex-wrap gap-2 justify-content-center mt-3">
-                          <button
-                            type="reset"
-                            className="btn btn-danger px-3"
-                            onClick={handleReset}
-                            // disabled={!isDirty}
-                          >
-                            {CLEAR}
-                          </button>
+                      <div className="d-flex align-items-center gap-3 justify-content-center mt-3">
+                        <Button
+                          type="reset"
+                          variant="danger"
+                          onClick={handleReset}>
+                          {CLEAR}
+                        </Button>
 
-                          <button
-                            type="submit"
-                            className="btn btn-primary px-3"
-                            // disabled={!isDirty}
-                          >
-                            {GEN_REP}
-                          </button>
-                        </div>
+                        <Button type="submit" variant="success">
+                          {GEN_REP}
+                        </Button>
                       </div>
                     </form>
                   </div>
@@ -579,7 +614,7 @@ const BalanceSheet = () => {
                     <CommonTooltip text={'PDF'}>
                       <button
                         onClick={() => printPDF(`Balance Sheet`)}
-                        className={`btn btn-primary shadow sharp me-1`}
+                        className={`btn btn-success shadow sharp me-1`}
                         disabled={!data?.data?.length > 0}>
                         <BsFiletypePdf className="fs-3" />
                       </button>
@@ -615,7 +650,7 @@ const BalanceSheet = () => {
                           variant={
                             index + 1 <= activeIndex
                               ? 'primary'
-                              : 'outline-primary'
+                              : 'outline-success'
                           }
                           onClick={() => handleClick(index + 1)}
                           className="m-1">

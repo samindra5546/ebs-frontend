@@ -18,6 +18,7 @@ import formatDate from '../../utils/formatDate';
 import { toast } from 'react-toastify';
 
 import './Helpers365/__common_styles_365.css';
+import { getActiveBranch } from '../../../utilities/localStorage';
 
 function Voucher365({
   control,
@@ -29,6 +30,8 @@ function Voucher365({
   activeOverlay,
   setActiveOverlay
 }) {
+  const branch = getActiveBranch();
+
   const { data: { data: allGLs } = {}, isSuccess: coaLoaded } =
     useGET(`${API.GlCode}?getAll=true&isActive=true&isReconGL=`) ?? {};
 
@@ -63,9 +66,12 @@ function Voucher365({
     let totalDrAmount = 0;
     let totalCrAmount = 0;
 
+    let exTotalDrAmount = 0;
+    let exTotalCrAmount = 0;
+
     transactionDetailsGlobalsList?.forEach((item) => {
-      const drAmount = parseFloat(item?.drAmount);
-      const crAmount = parseFloat(item?.crAmount);
+      const drAmount = parseFloat(item?.drAmount) || 0;
+      const crAmount = parseFloat(item?.crAmount) || 0;
 
       if (!isNaN(drAmount)) {
         totalDrAmount += drAmount;
@@ -74,38 +80,56 @@ function Voucher365({
       if (!isNaN(crAmount)) {
         totalCrAmount += crAmount;
       }
+
+      // Excluded totals (rows where isIgnore === true)
+      if (item?.isIgnore) {
+        if (!isNaN(drAmount)) {
+          exTotalDrAmount += drAmount;
+        }
+
+        if (!isNaN(crAmount)) {
+          exTotalCrAmount += crAmount;
+        }
+      }
     });
 
-    totalDrAmount = totalDrAmount.toFixed(2);
-    totalCrAmount = totalCrAmount.toFixed(2);
-
     return {
-      totalDrAmount,
-      totalCrAmount
+      totalDrAmount: parseFloat(totalDrAmount.toFixed(2)),
+      totalCrAmount: parseFloat(totalCrAmount.toFixed(2)),
+      exTotalDrAmount: parseFloat(exTotalDrAmount.toFixed(2)),
+      exTotalCrAmount: parseFloat(exTotalCrAmount.toFixed(2))
     };
   };
 
-  const remainingCrDrAmount = () => {
-    const remainingCrDrAmount =
-      totalDrCrAmount()?.totalDrAmount - totalDrCrAmount()?.totalCrAmount;
+  const calculateRemainingAmounts = (drAmount, crAmount) => {
+    const diff = drAmount - crAmount;
 
-    if (remainingCrDrAmount === 0) {
+    if (diff === 0) {
+      return { remainingCrAmount: '0.00', remainingDrAmount: '0.00' };
+    } else if (diff > 0) {
       return {
-        remainingCrAmount: '0.00',
-        remainingDrAmount: '0.00'
-      };
-    } else if (remainingCrDrAmount > 0) {
-      return {
-        remainingCrAmount: remainingCrDrAmount.toFixed(2),
+        remainingCrAmount: diff.toFixed(2),
         remainingDrAmount: '0.00'
       };
     } else {
       return {
         remainingCrAmount: '0.00',
-        remainingDrAmount: Math.abs(remainingCrDrAmount).toFixed(2)
+        remainingDrAmount: Math.abs(diff).toFixed(2)
       };
     }
   };
+
+  const remainingAmounts = () =>
+    calculateRemainingAmounts(
+      totalDrCrAmount().totalDrAmount,
+      totalDrCrAmount().totalCrAmount
+    );
+
+  const exRemainingAmounts = () =>
+    calculateRemainingAmounts(
+      totalDrCrAmount().exTotalDrAmount,
+      totalDrCrAmount().exTotalCrAmount
+    );
 
   const handleAmountInput = (e) => {
     let input = e.target.value;
@@ -245,7 +269,7 @@ function Voucher365({
     );
 
     if (!documentDate) {
-      toast.error(`Provide Document Date to get Budget`, {
+      toast.error(`Provide Voucher Date to get Budget`, {
         autoClose: true,
         toastId: 'no-date-toast',
         closeButton: true
@@ -282,7 +306,7 @@ function Voucher365({
     setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
     setValue(`${formIndex}chartofAccountId`, coaId);
 
-    if (parseInt(reconGLType) > 0) {
+    if (parseInt(reconGLType) > 0 && parseInt(reconGLType) < 4) {
       setDropdownURL(reconGLType, coaId);
       setValue(`${formIndex}reconGlId`, coaId);
       setValue(`${formIndex}reconGLType`, reconGLType || null);
@@ -315,7 +339,7 @@ function Voucher365({
     setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
     setValue(`${formIndex}chartofAccountId`, coaId);
 
-    if (parseInt(reconGLType) > 0) {
+    if (parseInt(reconGLType) > 0 && parseInt(reconGLType) < 4) {
       setDropdownURL(reconGLType, coaId);
       setValue(`${formIndex}reconGlId`, coaId);
       setValue(`${formIndex}reconGLType`, reconGLType || null);
@@ -373,26 +397,26 @@ function Voucher365({
       //   displayOrder: 2,
       //   displayFieldNameKey: 'code'
       // },
-      {
-        label: 'SBU',
-        name: 'businessCenterId',
-        asyncOptionsUrl: `${API.GetDropdownForBusinessCenters}`,
-        type: 'searchableDropdown',
-        handler: searchableDropdownHandler,
-        required: false,
-        displayFieldNameKey: 'profitCenterName',
-        displayOrder: 3
-      },
-      {
-        label: 'Service Line',
-        name: 'profitCenterId',
-        asyncOptionsUrl: `${API.GetDropdownForProfitCenters}`,
-        type: 'searchableDropdown',
-        handler: searchableDropdownHandler,
-        required: false,
-        displayFieldNameKey: 'businessCenterName',
-        displayOrder: 4
-      },
+      // {
+      //   label: 'SBU',
+      //   name: 'businessCenterId',
+      //   asyncOptionsUrl: `${API.GetDropdownForBusinessCenters}`,
+      //   type: 'searchableDropdown',
+      //   handler: searchableDropdownHandler,
+      //   required: false,
+      //   displayFieldNameKey: 'profitCenterName',
+      //   displayOrder: 3
+      // },
+      // {
+      //   label: 'Service Line',
+      //   name: 'profitCenterId',
+      //   asyncOptionsUrl: `${API.GetDropdownForProfitCenters}`,
+      //   type: 'searchableDropdown',
+      //   handler: searchableDropdownHandler,
+      //   required: false,
+      //   displayFieldNameKey: 'businessCenterName',
+      //   displayOrder: 4
+      // },
       {
         label: 'Department',
         name: 'departmentSetupId',
@@ -404,15 +428,35 @@ function Voucher365({
         displayOrder: 5
       },
       {
-        label: 'Financial Center',
-        name: 'financialCenterId',
-        asyncOptionsUrl: `${API.GetDropdownForFinancialSetups}`,
+        label: 'Airport',
+        name: 'airportId',
+        asyncOptionsUrl: `${API.DropdownForAirport}?isActive=true&branchId=${branch?.branchId}`,
         type: 'searchableDropdown',
         handler: searchableDropdownHandler,
         required: false,
-        displayFieldNameKey: 'financialCenterName',
-        displayOrder: 6
+        displayFieldNameKey: 'airportName',
+        displayOrder: 7
+      },
+      {
+        label: 'POS',
+        name: 'posId',
+        asyncOptionsUrl: `${API.DropdownForPOS}?isActive=true&branchId=${branch?.branchId}`,
+        type: 'searchableDropdown',
+        handler: searchableDropdownHandler,
+        required: false,
+        displayFieldNameKey: 'posName',
+        displayOrder: 8
       }
+      // {
+      //   label: 'Financial Center',
+      //   name: 'financialCenterId',
+      //   asyncOptionsUrl: `${API.GetDropdownForFinancialSetups}`,
+      //   type: 'searchableDropdown',
+      //   handler: searchableDropdownHandler,
+      //   required: false,
+      //   displayFieldNameKey: 'financialCenterName',
+      //   displayOrder: 6
+      // }
     ],
     [reconGLdropDownURL, allGLs, isSuccess]
   );
@@ -520,6 +564,24 @@ function Voucher365({
     return <small className="text-danger form-text tex-wrap">{data}</small>;
   };
 
+  const rowExcludedFromTax = (data) => {
+    // Check if ANY row has isIgnore = true                                                                                       │
+    const hasAnyChecked = transactionDetailsGlobalsList.some(
+      (row) => row?.isIgnore === true
+    );
+
+    const voucherLevelIsIgnore = watch(
+      `moduleWiseTransactions.${currentIndex}.isIgnore`
+    );
+
+    if (hasAnyChecked !== voucherLevelIsIgnore) {
+      setValue(
+        `moduleWiseTransactions.${currentIndex}.isIgnore`,
+        hasAnyChecked
+      );
+    }
+  };
+
   return (
     <div className="custom-table-wrapper">
       <Table responsive={true} bordered={true} className="mb-0">
@@ -533,6 +595,7 @@ function Voucher365({
             <th className="text-center">Cr. Amount</th>
             <th className="text-center">Account Details</th>
             <th className="text-center">Remarks</th>
+            <th className="text-center">Ex. Tax</th>
             <th className="text-center">Action</th>
           </tr>
         </thead>
@@ -567,7 +630,11 @@ function Voucher365({
                         rowHeight={3}
                         control={control}
                         errors={errors}
-                        errorCheckingKeys={['chartofAccountId']}
+                        errorCheckingKeys={[
+                          'chartofAccountId'
+                          // 'airportId',
+                          // 'posId'
+                        ]}
                         getValues={getValues}
                         resetField={setValue}
                         clearReset={true}
@@ -701,7 +768,11 @@ function Voucher365({
                         rowHeight={3}
                         control={control}
                         errors={errors}
-                        errorCheckingKeys={['offset_chartofAccountId']}
+                        errorCheckingKeys={[
+                          'offset_chartofAccountId'
+                          // 'offset_airportId',
+                          // 'offset_posId'
+                        ]}
                         clearReset={true}
                         getValues={getValues}
                         resetField={setValue}
@@ -746,6 +817,24 @@ function Voucher365({
                     </div>
                   </td>
 
+                  <td>
+                    <div
+                      className="text-center mt-2"
+                      // style={{
+                      //   minWidth: '2rem'
+                      // }}
+                    >
+                      <CommonInputFields
+                        errors={errors}
+                        type={'checkbox'}
+                        name={`${accessor(index)}.isIgnore`}
+                        control={control}
+                        onChange={rowExcludedFromTax}
+                        noBottomMargin
+                      />
+                    </div>
+                  </td>
+
                   {/*------------- Action Button -------------*/}
                   <td className="p-1">
                     <div
@@ -753,7 +842,7 @@ function Voucher365({
                       style={{
                         minWidth: '3.5rem'
                       }}>
-                      <CommonTooltip text={'Remove'}>
+                      <CommonTooltip text={'Entry'}>
                         <Button
                           type="button"
                           className="p-0"
@@ -777,7 +866,7 @@ function Voucher365({
 
           <tr>
             {/*------------- attachments -------------*/}
-            <td colSpan={3} rowSpan={3} className="p-1">
+            <td colSpan={3} rowSpan={4} className="p-1">
               <label
                 className="fs-5 fw-bold"
                 htmlFor={`${rowIndexKey}.attachment`}>
@@ -821,11 +910,11 @@ function Voucher365({
             </td>
 
             {/*------------- Narration -------------*/}
-            <td rowSpan={2} className="p-1">
+            <td rowSpan={3} className="p-1">
               <label
                 className="fs-5 fw-bold"
                 htmlFor={`${rowIndexKey}.genParticular`}>
-                Narration
+                Narration <span className="text-danger">*</span>
               </label>
               <CommonInputFields
                 errors={errors}
@@ -840,7 +929,7 @@ function Voucher365({
             </td>
 
             {/*------------- other Info -------------*/}
-            <td rowSpan={3} className="p-1">
+            <td rowSpan={3} colSpan={2} className="p-1">
               <label className="fs-5 fw-bold" htmlFor={rowIndexKey}>
                 Other Info
               </label>
@@ -865,9 +954,9 @@ function Voucher365({
             </td>
 
             {/*------------- add new dr-cr pair -------------*/}
-            <td className="p-1" rowSpan={3}>
+            <td className="p-1" rowSpan={4}>
               <div className="text-center">
-                <CommonTooltip text={'Entry'} placement={'top'}>
+                <CommonTooltip text={'Row'} placement={'top'}>
                   <Button
                     type="button"
                     className="p-0"
@@ -889,7 +978,7 @@ function Voucher365({
           {/*------------- remaining amount -------------*/}
           <tr>
             <td className="p-1">
-              <div className="text-end fs-5 fw-bold">Remaining Amount:</div>
+              <div className="text-end fs-5 fw-bold">Remaining Amt:</div>
             </td>
 
             <td className="p-1">
@@ -899,7 +988,7 @@ function Voucher365({
                 name={`${rowIndexKey}.remainingDrAmount`}
                 control={control}
                 disabled={true}
-                value={remainingCrDrAmount()?.remainingDrAmount}
+                value={remainingAmounts()?.remainingDrAmount}
                 noBottomMargin
               />
             </td>
@@ -911,7 +1000,38 @@ function Voucher365({
                 name={`${rowIndexKey}.remainingCrAmount`}
                 control={control}
                 disabled={true}
-                value={remainingCrDrAmount()?.remainingCrAmount}
+                value={remainingAmounts()?.remainingCrAmount}
+                noBottomMargin
+              />
+            </td>
+          </tr>
+
+          {/*------------- excluded remaining amount -------------*/}
+          <tr>
+            <td className="p-1">
+              <div className="text-end fs-5 fw-bold">Ex. Remaining Amt:</div>
+            </td>
+
+            <td className="p-1">
+              <CommonInputFields
+                errors={errors}
+                type={'number'}
+                name={`${rowIndexKey}.exRemainingDrAmount`}
+                control={control}
+                disabled={true}
+                value={exRemainingAmounts()?.remainingDrAmount}
+                noBottomMargin
+              />
+            </td>
+
+            <td className="p-1">
+              <CommonInputFields
+                errors={errors}
+                type={'number'}
+                name={`${rowIndexKey}.exRemainingCrAmount`}
+                control={control}
+                disabled={true}
+                value={exRemainingAmounts()?.remainingCrAmount}
                 noBottomMargin
               />
             </td>
@@ -923,7 +1043,7 @@ function Voucher365({
               <div className="text-end fs-5 fw-bold">Amount In Words:</div>
             </td>
 
-            <td className="p-1" colSpan={3}>
+            <td className="p-1" colSpan={5}>
               <CommonInputFields
                 errors={errors}
                 type={'htmlTextarea'}
@@ -942,12 +1062,12 @@ function Voucher365({
           {totalMisMatchError && (
             <tr>
               <td colSpan={3}></td>
-              <td colSpan={2} className="text-center">
+              <td colSpan={3} className="text-center">
                 <small className="text-danger form-text">
                   {totalMisMatchError}
                 </small>
               </td>
-              <td colSpan={3}></td>
+              <td colSpan={4}></td>
             </tr>
           )}
         </tbody>

@@ -11,7 +11,7 @@ import {
 import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
 import { FORM_TEXTS } from '../../../utils/formText';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Col, Row } from 'react-bootstrap';
+import { Button, Col, Row } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
@@ -187,8 +187,8 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
     {
       type: 'text',
       name: 'transactionNo',
-      label: 'Document No.',
-      placeholder: 'Enter Document No.'
+      label: 'Voucher No.',
+      placeholder: 'Enter Voucher No.'
       // dataLabel: 'name',
       // dataValue: 'id',
       // options: []
@@ -196,7 +196,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
     {
       type: 'multiselectDropdown',
       name: 'voucherCategoryIds', //VoucherCategoryIds
-      label: 'Document Type',
+      label: 'Voucher Type',
       dataLabel: 'name',
       dataValue: 'id',
       options: voucherTypeDropDown
@@ -392,23 +392,24 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
 
         {/* action button  */}
         <div className="col-xl-12 form-group mb-3">
-          <div className="d-flex align-items-center flex-wrap gap-2 justify-content-center mt-3">
-            <button
+          <div className="d-flex align-items-center flex-wrap gap-3 justify-content-center">
+            <Button
               type="reset"
-              className="btn btn-danger px-3"
+              variant="danger"
               onClick={handleReset}
               // disabled={!isDirty}
             >
               {RESET}
-            </button>
+            </Button>
 
-            <button
+            <Button
               type="submit"
-              className="btn btn-primary px-3"
+              variant="success"
+              className="btn btn-success px-3"
               // disabled={!isDirty}
             >
               {GEN_REP}
-            </button>
+            </Button>
           </div>
         </div>
       </form>

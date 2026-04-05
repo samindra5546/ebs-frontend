@@ -549,7 +549,7 @@ const Supplier = () => {
     {
       icon: <FaEye color="white" size={16} />, // View icon
       handler: handleView,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-success',
       tooltip: 'View',
       componentCode: AccountingComponentCode.View,
       isShow: () => true
@@ -829,9 +829,8 @@ const Supplier = () => {
     {
       label: 'Group',
       name: 'groupId',
-      type: 'reactInputDropDown',
-      dataLabel: 'name',
-      dataCode: 'id',
+      isSearchable: true,
+      type: 'searchableDropdown',
       placeholder: 'Select Group',
       options: groupDropDown?.data || []
     },
@@ -1046,7 +1045,7 @@ const Supplier = () => {
                                       {field?.type === 'autocomplete' && (
                                         <Button
                                           className="position-absolute top-0 p-2"
-                                          variant="outline-primary"
+                                          variant="outline-success"
                                           style={{ right: 0 }}
                                           onClick={() => {
                                             setShowModal(true);
@@ -1062,20 +1061,19 @@ const Supplier = () => {
                         ))}
                       </div>
                       <div className="d-flex align-items-center justify-content-center mt-3 gap-3">
-                        <button
+                        <Button
                           type="reset"
-                          className="btn btn-danger mt-2"
+                          variant="danger"
                           onClick={resetFormHandler}
                           disabled={
                             addInProgress || isSupplierUpdating || !isDirty
                           }>
                           {FORM_TEXTS.CLEAR}
-                        </button>
+                        </Button>
 
                         <Button
                           type="submit"
-                          variant="primary"
-                          className="mt-2"
+                          variant="success"
                           disabled={
                             addInProgress || isSupplierUpdating || !isDirty
                           }>

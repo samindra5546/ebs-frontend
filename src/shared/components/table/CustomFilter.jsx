@@ -58,7 +58,7 @@ function CustomFilter({
                     }}
                   />
 
-                  <button className="btn btn-primary px-3" type="submit">
+                  <button className="btn btn-success px-3" type="submit">
                     Search
                   </button>
                 </>
@@ -141,7 +141,7 @@ function CustomFilter({
 
               <div className="form-group mb-3 row gap-2">
                 <div className="col-lg-12  d-flex justify-content-end align-items-center flex-wrap gap-2">
-                  <button type="submit" className="btn btn-primary px-3">
+                  <button type="submit" className="btn btn-success px-3">
                     Filter
                   </button>
                   <button

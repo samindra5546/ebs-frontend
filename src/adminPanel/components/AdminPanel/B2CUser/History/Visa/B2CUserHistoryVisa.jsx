@@ -55,12 +55,12 @@ export const B2CUserHistoryVisa = ({ show, handleClose, bookingId }) => {
               style={{ marginRight: '2.5rem' }}>
               <div className="d-flex gap-3">
                 <button
-                  className="btn btn-primary"
+                  className="btn btn-success"
                   disabled={isDownloading}
                   onClick={handleDownloadPdf}>
                   Download
                 </button>
-                <button className="btn btn-primary" onClick={handlePrint}>
+                <button className="btn btn-success" onClick={handlePrint}>
                   Print
                 </button>
               </div>

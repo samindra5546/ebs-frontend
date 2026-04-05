@@ -9,6 +9,10 @@ import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import formatDate from '../../../utils/formatDate';
 import { getActiveBranch } from '../../../../utilities/localStorage';
+import {
+  allowOnlyNumber,
+  handleDecimalInputs
+} from '../../../utils/commonFunc';
 
 const VoucherAccordionItem = ({
   voucherForms,
@@ -24,6 +28,7 @@ const VoucherAccordionItem = ({
   watch,
   getValues,
   setValue,
+  clearErrors,
   activeOverlay,
   setActiveOverlay
 }) => {
@@ -43,7 +48,7 @@ const VoucherAccordionItem = ({
     if (backdateTransAllowed) {
       return new Date(activeYearFromDate);
     } else if (activeYearFromDate) {
-      return new Date(getValues('transDate'));
+      return new Date(activeYearFromDate);
     } else {
       return new Date();
     }
@@ -59,19 +64,37 @@ const VoucherAccordionItem = ({
 
   const handleDocumentDate = (date) => {
     if (!date) {
-      setValue(`${rowIndexKey}.currencyCode`, '');
+      // setValue(`${rowIndexKey}.currencyCode`, '');
       setValue(`${rowIndexKey}.toUSD`, '');
       setValue(`${rowIndexKey}.toBDT`, '');
     }
+    clearErrors([`${rowIndexKey}.toUSD`, `${rowIndexKey}.toBDT`]);
   };
 
   useEffect(() => {
     if (currentBranchRate?.currencyCode) {
-      setValue(`${rowIndexKey}.currencyCode`, currentBranchRate?.currencyCode);
+      // setValue(`${rowIndexKey}.currencyCode`, currentBranchRate?.currencyCode);
       setValue(`${rowIndexKey}.toUSD`, currentBranchRate?.toUSD);
       setValue(`${rowIndexKey}.toBDT`, currentBranchRate?.toBDT);
+      clearErrors([`${rowIndexKey}.toUSD`, `${rowIndexKey}.toBDT`]);
     }
   }, [currentBranchRate]);
+
+  const handleIsIgnore = (ev) => {
+    const isChecked = ev?.target?.checked;
+    setValue(`${rowIndexKey}.isIgnore`, isChecked);
+
+    // Update all rows immediately using getValues and setValue                                                                   │
+    const details = getValues(`${rowIndexKey}.moduleWiseTransactionDetails`);
+    if (details?.length > 0) {
+      details.forEach((_, rowIndex) => {
+        setValue(
+          `${rowIndexKey}.moduleWiseTransactionDetails.${rowIndex}.isIgnore`,
+          isChecked
+        );
+      });
+    }
+  };
 
   return (
     <div className="tiles-card p-1">
@@ -112,10 +135,10 @@ const VoucherAccordionItem = ({
           <Accordion.Body className="px-2 py-0">
             <div
               id="parent"
-              className="d-flex flex-column gap-2 mb-2"
+              className="d-flex flex-column gap-2 my-2"
               // style={{
-              //   // border: '1px solid red',
-              //   gridTemplateColumns: `repeat(auto-fit, minmax(600px, 1fr))`
+              //   border: '1px solid red',
+              //   // gridTemplateColumns: `repeat(auto-fit, minmax(600px, 1fr))`
               // }}
             >
               <div
@@ -127,7 +150,7 @@ const VoucherAccordionItem = ({
                 }}>
                 {/*------------- Date -------------*/}
                 <CommonInputFields
-                  label={`Document Date`}
+                  label={`Voucher Date`}
                   floatingLabel
                   noBottomMargin
                   errors={errors}
@@ -149,11 +172,12 @@ const VoucherAccordionItem = ({
                   min={fnMinValueDate(yearInfo?.data)}
                   max={new Date()}
                   onDateSelect={handleDocumentDate}
+                  required
                 />
 
                 {/*------------- voucher category / type -------------*/}
                 <CommonInputFields
-                  label={`Document Type`}
+                  label={`Voucher Type`}
                   floatingLabel
                   noBottomMargin
                   errors={errors}
@@ -163,6 +187,7 @@ const VoucherAccordionItem = ({
                   asyncOptionsUrl={`${API.DOCUMENT_TYPES_DD}`}
                   isClearable
                   nestedData
+                  required
                 />
 
                 {/*------------- Base Currency -------------*/}
@@ -176,11 +201,12 @@ const VoucherAccordionItem = ({
                   placeholder={'Auto-filled'}
                   name={`${rowIndexKey}.currencyCode`}
                   disabled
+                  required
                 />
 
                 {/*------------- 1 Base Currency = USD -------------*/}
                 <CommonInputFields
-                  label={`1 ${currentBranchRate?.currencyCode ?? '[Branch Currency]'} = USD`}
+                  label={`1 ${branch?.currencyCode} = USD`}
                   floatingLabel
                   noBottomMargin
                   errors={errors}
@@ -188,12 +214,15 @@ const VoucherAccordionItem = ({
                   type={'text'}
                   placeholder={'Auto-filled'}
                   name={`${rowIndexKey}.toUSD`}
-                  disabled
+                  onKeyPress={allowOnlyNumber}
+                  onChangeCustom={handleDecimalInputs}
+                  nestedData
+                  required
                 />
 
                 {/*------------- 1 Base Currency = BDT -------------*/}
                 <CommonInputFields
-                  label={`1 ${currentBranchRate?.currencyCode ?? '[Branch Currency]'} = BDT`}
+                  label={`1 ${branch?.currencyCode} = BDT`}
                   floatingLabel
                   noBottomMargin
                   errors={errors}
@@ -201,7 +230,10 @@ const VoucherAccordionItem = ({
                   type={'text'}
                   placeholder={'Auto-filled'}
                   name={`${rowIndexKey}.toBDT`}
-                  disabled
+                  onKeyPress={allowOnlyNumber}
+                  onChangeCustom={handleDecimalInputs}
+                  nestedData
+                  required
                 />
               </div>
 
@@ -229,14 +261,14 @@ const VoucherAccordionItem = ({
                   />
                   <CommonTooltip text="Add" placement="top">
                     <Button
-                      variant="outline-primary"
+                      variant="outline-success"
                       disabled={badges.length >= 5 || !badgeText?.trim()}
                       onClick={(e) => {
                         e?.preventDefault();
                         addBadge(voucherIndex, badgeText, badgeColor);
                         setBadgeText('');
                       }}>
-                      <FaTag size={16} />
+                      <FaTag size={16} color="var(--success)" />
                     </Button>
                   </CommonTooltip>
                   <small className="text-muted">{badges.length}/5 used</small>
@@ -268,6 +300,22 @@ const VoucherAccordionItem = ({
               activeOverlay={activeOverlay}
               setActiveOverlay={setActiveOverlay}
             />
+
+            <div className="d-flex align-items-center justify-content-end my-2">
+              <input
+                type="checkbox"
+                className="form-check-input"
+                id="val-isIgnore"
+                name="val-isIgnore"
+                checked={watch(`${rowIndexKey}.isIgnore`)}
+                onChange={handleIsIgnore}
+              />
+              <label
+                className="col-form-label px-3 fw-bold"
+                htmlFor="val-isIgnore">
+                Exclude From Tax Accounting
+              </label>
+            </div>
           </Accordion.Body>
         </Accordion.Item>
       </Accordion>

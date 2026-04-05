@@ -154,7 +154,7 @@ const CustomFileUpload = ({
                           <button
                             type="button"
                             onClick={open}
-                            className="btn btn-primary dropzone__selector__btn">
+                            className="btn btn-success dropzone__selector__btn">
                             {btnText}
                           </button>
                         </div>

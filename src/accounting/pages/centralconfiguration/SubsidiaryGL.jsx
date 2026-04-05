@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useMemo, useState } from 'react';
+import { Fragment, useCallback, useState } from 'react';
 
 //import components
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
@@ -6,8 +6,7 @@ import CreateOrUpdateSubsidiaryGL from '../../components/centralconfiguration/su
 import UpdateByModalSubGl from '../../components/centralconfiguration/subsidiary-gl/UpdateByModalSubGl';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonModal from '../../components/common/CommonModal';
-import CustomTreeTable from '../../components/common/CustomTreeTable';
-import TreeTableActions from '../../components/common/TreeTableActions';
+import DataTable from '../../components/common/DataTable/DataTable';
 
 //API endpoint
 import { API } from '../../api/endpoints';
@@ -15,7 +14,7 @@ import { API } from '../../api/endpoints';
 // hooks
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import useDelete from '../../hooks/use-delete';
@@ -23,8 +22,8 @@ import useGET from '../../hooks/use-get.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { searchValueInColumn } from '../../utils/commonFunc';
 import { exportToExcel } from '../../utils/exportToExcel';
+import AccPageTitle from '../../components/common/AccPageTitle';
 
 const { CONFIG_TITLE_TXT, SUB_GL_TXT, SUB_GL_LIST_TXT, SUB_GL_CREATE_TXT } =
   BREADCRUMB_TEXT.glModule;
@@ -39,7 +38,6 @@ function SubsidiaryGL({ isPrivate = false }) {
 
   // const [includeHeadOffice, setIncludeHeadOffice] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [searchLayout, setSearchLayout] = useState(false);
   const [addBtn, setAddBtn] = useState(false);
   // const [page, setPage] = useState(1);
   // const [size, setSize] = useState(10);
@@ -67,53 +65,66 @@ function SubsidiaryGL({ isPrivate = false }) {
     hasViewPermission
   );
 
-  const filterByColumn = useCallback((row, _columnId, filterValue) => {
-    return searchValueInColumn(row?.original, _columnId, filterValue);
-  }, []);
-
   const commonColumns = [
+    // {
+    //   header: '',
+    //   accessorKey: 'accNameNav',
+    //   size: 50,
+    //   enableSorting: false,
+    //   enableGlobalFilter: false,
+    //   enableColumnFilter: false,
+    //   rowBg: (original) =>
+    //     original?.isReconGL ? 'var(--table-row-muted-bg)' : ''
+    // },
     {
-      header: '',
-      accessorKey: 'accNameNav'
-    },
-    {
-      header: 'GL Name',
+      header: 'Name',
       accessorKey: 'accName',
+      size: 250,
       enableColumnFilter: true,
-      filterFn: filterByColumn
+      filterFn: 'customFilter',
+      rowBg: (original) =>
+        original?.isReconGL ? 'var(--table-row-muted-bg)' : ''
     },
     {
-      header: 'GL Code',
+      header: 'Code',
       accessorKey: 'accountNo',
-      filterFn: filterByColumn
+      enableColumnFilter: true,
+      filterFn: 'customFilter'
     },
     {
-      header: 'GL Type',
+      header: 'Type',
       accessorKey: 'accTypeName',
       enableColumnFilter: true,
-      filterFn: filterByColumn
+      filterFn: 'customFilter',
+      size: 100
     },
     {
       header: 'Branch',
       accessorKey: 'branchName',
       enableColumnFilter: true,
-      filterFn: filterByColumn
+      filterFn: 'customFilter'
     },
     {
       header: 'Currency',
       accessorKey: 'currencyCode',
       enableColumnFilter: true,
-      filterFn: filterByColumn
+      filterFn: 'customFilter',
+      meta: { align: 'center' },
+      size: 100
     },
     {
-      header: 'Parent GL Code',
+      size: 100,
+      header: 'Parent GL',
       accessorKey: 'accParent',
-      filterFn: filterByColumn
+      enableColumnFilter: true,
+      filterFn: 'customFilter'
     },
     {
-      header: 'Is Recon GL',
+      size: 100,
+      header: 'Is Recon',
       accessorKey: 'isReconGL',
       enableColumnFilter: true,
+      enableGlobalFilter: false,
       cell: (info) => {
         let value = info.getValue();
         if (value) {
@@ -122,18 +133,31 @@ function SubsidiaryGL({ isPrivate = false }) {
           return 'No';
         }
       },
-      filterFn: filterByColumn
+      filterFn: 'selectorFilter',
+      meta: {
+        align: 'center',
+        filterType: 'select',
+        filterOptions: [
+          { value: '', label: '-- Select --' },
+          { value: true, label: 'Yes' },
+          { value: false, label: 'No' }
+        ]
+      }
     },
     {
-      header: 'Recon GL For',
+      size: 100,
+      header: 'Recon For',
       accessorKey: 'reconGlForName',
       enableColumnFilter: true,
-      filterFn: filterByColumn
+      filterFn: 'customFilter',
+      meta: { align: 'center' }
     },
     {
+      size: 100,
       accessorKey: 'accStatus',
       enableColumnFilter: true,
-      filterFn: filterByColumn,
+      enableGlobalFilter: false,
+      filterFn: 'selectorFilter',
       header: 'Status',
       cell: (info) => {
         let value = info.getValue();
@@ -142,18 +166,16 @@ function SubsidiaryGL({ isPrivate = false }) {
         } else {
           return '🔴 In Active';
         }
+      },
+      meta: {
+        align: 'center',
+        filterType: 'select',
+        filterOptions: [
+          { value: '', label: '-- Select --' },
+          { value: true, label: 'Active' },
+          { value: false, label: 'In Active' }
+        ]
       }
-    },
-    {
-      header: 'Action',
-      cell: ({ row }) => (
-        <TreeTableActions
-          // showAction={row?.original?.isParent === 'C'}
-          disabled={!row?.original?.accParent}
-          actionIcons={actionIcons}
-          data={row?.original}
-        />
-      )
     }
   ];
 
@@ -269,41 +291,45 @@ function SubsidiaryGL({ isPrivate = false }) {
     {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-warning',
       tooltip: 'Edit',
-      componentCode: AccountingComponentCode.Update
+      componentCode: AccountingComponentCode.Update,
+      isShow: () => true
     },
     {
       icon: <MdDelete color="white" size={16} />,
       handler: handleDelete,
       bgColor: 'btn-danger',
       tooltip: 'Delete',
-      componentCode: AccountingComponentCode.Delete
+      componentCode: AccountingComponentCode.Delete,
+      isShow: () => true
     }
   ];
 
+  const Create_TXT = isPrivate
+    ? `Private ${SUB_GL_CREATE_TXT}`
+    : SUB_GL_CREATE_TXT;
+  const List_TXT = isPrivate ? `Private ${SUB_GL_LIST_TXT}` : SUB_GL_LIST_TXT;
+
   return (
     <Fragment>
-      <PageTitle
-        activeMenu={SUB_GL_TXT}
-        motherMenu={CONFIG_TITLE_TXT}
-        pageContent={SUB_GL_TXT}
+      <AccPageTitle
+        activeMenu={isPrivate ? 'Private General Ledger' : SUB_GL_TXT}
+        motherMenu={isPrivate ? 'Audit' : CONFIG_TITLE_TXT}
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={addBtn ? SUB_GL_CREATE_TXT : SUB_GL_LIST_TXT}
+              title={addBtn ? `${Create_TXT}` : `${List_TXT}`}
               addbtn={addBtn}
-              setSearchLayout={setSearchLayout}
-              searchlayout={searchLayout}
               handleAdd={handleAddBtn}
+              disabledAdd={!hasAddPermission}
               handleClose={handleCloseBtn}
+              disabledFilter
               handleExport={handleExport}
               excelIsLoading={isLoading}
-              disabledAdd={!hasAddPermission}
-              disabledFilter={!hasViewPermission}
               enableExport={hasDownloadPermission}
             />
             {/*-------------------- only create --------------------*/}
@@ -333,13 +359,29 @@ function SubsidiaryGL({ isPrivate = false }) {
                       Include Head Office
                     </label>
                   </div> */}
-                  <CustomTreeTable
+
+                  <DataTable
                     columns={columns}
-                    data={tableData}
-                    showColumnFilters={searchLayout}
+                    data={tableData ?? []}
                     isTree={false}
+                    actionIcons={actionIcons}
                     isLoading={subLoading}
                     onFilteredDataChange={handleFilteredDataChange}
+                    canPaginate={false}
+                    showColFilter={hasViewPermission}
+                    showColVisibilitySetting
+                    isHeaderSticky
+                    isRowVirtualized
+                    isColumnVirtualized
+                    autoFillWidth
+                    allColMinSize={20}
+                    rowClassName={(original) => {
+                      const c = [];
+                      if (original?.isReconGL) c.push('fst-italic');
+                      // if (original?.isParent?.toLowerCase() === 'p')
+                      //   c.push('fw-bold');
+                      return c.join(' ');
+                    }}
                   />
                 </>
               ) : (

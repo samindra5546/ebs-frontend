@@ -842,7 +842,7 @@ export default function RequisitionCreateOrUpdate({
                 {(hasAddPermission || hasUpdatePermission) && (
                   <button
                     type="submit"
-                    className="btn btn-primary mt-2"
+                    className="btn btn-success mt-2"
                     disabled={isCreateLoading}
                     onClick={() => setIsSendForApproval(false)}>
                     {isEditing ? 'Update' : 'Save'}
@@ -852,7 +852,7 @@ export default function RequisitionCreateOrUpdate({
                 {hasSendForApprovalPermission && (
                   <button
                     type="submit"
-                    className="btn btn-primary mt-2"
+                    className="btn btn-success mt-2"
                     disabled={isCreateLoading}
                     onClick={() => setIsSendForApproval(true)}>
                     {'Send For Approval'}

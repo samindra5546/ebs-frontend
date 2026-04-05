@@ -90,7 +90,7 @@ const BookingSearchForm = ({
             <div className="form-group d-flex gap-2 mb-3 align-items-end">
               <button
                 type="submit"
-                className="btn btn-primary"
+                className="btn btn-success"
                 disabled={disableActions}>
                 Search
               </button>

@@ -92,7 +92,7 @@ const BlogsTable = ({
             <button
               title="Click to copy"
               onClick={() => copyToClipboard(value)}
-              className="btn btn-primary shadow btn-xs sharp me-1">
+              className="btn btn-success shadow btn-xs sharp me-1">
               <i className="fa-solid fa-copy"></i>
             </button>
           </div>
@@ -132,7 +132,7 @@ const BlogsTable = ({
             <button
               onClick={() => setId(row?.id)}
               disabled={blogId === row?.id}
-              className="btn btn-primary shadow btn-xs sharp me-1">
+              className="btn btn-success shadow btn-xs sharp me-1">
               <i className="fas fa-edit"></i>
             </button>
           </PermissionWrapper>

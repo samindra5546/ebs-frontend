@@ -478,7 +478,7 @@ const RefundInvoiceV2 = ({
         </div>
         <div className="my-4 d-flex justify-content-end">
           <button
-            className="btn btn-primary me-2"
+            className="btn btn-success me-2"
             type="submit"
             disabled={invoiceAddUpdateLoading}>
             {invoiceId ? 'Update' : 'Save'}

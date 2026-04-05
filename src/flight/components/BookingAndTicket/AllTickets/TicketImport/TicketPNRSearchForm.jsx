@@ -104,7 +104,7 @@ const TicketPNRSearchForm = ({ onSearch, isDisabled }) => {
         <div className="d-flex gap-2 justify-content-end">
           <button
             type="submit"
-            className="btn btn-primary w-100"
+            className="btn btn-success w-100"
             disabled={isDisabled}>
             {isDisabled ? 'Searching' : 'Search'}
           </button>

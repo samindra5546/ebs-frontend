@@ -26,7 +26,7 @@ const PageTitle = ({
   return (
     <>
       <Helmet>
-        <title>{headerTitle} - US-Bangla Airlines - Admin</title>
+        <title>{headerTitle} - US-Bangla Airlines</title>
       </Helmet>
       <div className="row page-titles mx-0">
         <div className="d-flex justify-content-between align-items-center">

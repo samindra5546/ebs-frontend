@@ -47,7 +47,7 @@ function CodeShareBlockTable({
             <PermissionWrapper componentCode={FlightComponentCode?.Update}>
               <button
                 onClick={() => setCodeShareBlockIdFromParent(row?.id)}
-                className="btn btn-primary shadow btn-xs sharp me-1"
+                className="btn btn-success shadow btn-xs sharp me-1"
                 disabled={codeShareBlockIdFromParent === row?.id}>
                 <i className="fas fa-edit"></i>
               </button>

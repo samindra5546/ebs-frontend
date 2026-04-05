@@ -173,12 +173,12 @@ const PaymentMethodType = () => {
                           {!paymentMethodTypeId ? (
                             <button
                               type="submit"
-                              className="btn btn-primary"
+                              className="btn btn-success"
                               disabled={paymentLoading}>
                               {paymentLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
-                            <button type="submit" className="btn btn-primary">
+                            <button type="submit" className="btn btn-success">
                               Update
                             </button>
                           )}

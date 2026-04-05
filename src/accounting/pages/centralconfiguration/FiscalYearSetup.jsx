@@ -4,11 +4,10 @@ import { BiSolidFoodMenu } from 'react-icons/bi';
 import { MdModeEditOutline } from 'react-icons/md';
 
 import { API } from '../../api/endpoints';
-import { CreateorUpdateFiscal } from '../../components/centralconfiguration/fiscal/create-or-update-fiscal.component';
+import { CreateOrUpdateFiscal } from '../../components/centralconfiguration/fiscal/create-or-update-fiscal.component';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonTable from '../../components/common/CommonTable';
 import useGET from '../../hooks/use-get.hook';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 
 import RetainedList from '../../components/centralconfiguration/fiscal/RetainedList';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
@@ -22,6 +21,7 @@ import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import formatDate from '../../utils/formatDate';
 import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
+import AccPageTitle from '../../components/common/AccPageTitle';
 
 const { CONFIG_TITLE_TXT, FISCAL_TXT, FISCAL_LIST_TXT, FISCAL_CREATE_TXT } =
   BREADCRUMB_TEXT.config;
@@ -168,14 +168,14 @@ const FiscalYearSetup = () => {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       tooltip: 'Edit',
       handler: handleEdit,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-warning',
       componentCode: AccountingComponentCode.Update
     },
     {
       icon: <BiSolidFoodMenu color="white" size={16} />, // Delete icon
       tooltip: 'List',
       handler: handleRetainedList,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-success',
       componentCode: AccountingComponentCode.RetainedGL
     }
     // {
@@ -228,7 +228,7 @@ const FiscalYearSetup = () => {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={FISCAL_TXT}
         motherMenu={CONFIG_TITLE_TXT}
         pageContent={FISCAL_TXT}
@@ -253,10 +253,10 @@ const FiscalYearSetup = () => {
             />
 
             {addBtn && (hasAddPermission || hasUpdatePermission) && (
-              <CreateorUpdateFiscal
+              <CreateOrUpdateFiscal
                 id={isUpdateMode}
                 data={fiscalData}
-                closebtn={handleCloseForm}
+                closeBtn={handleCloseForm}
                 refetch={refetch}
               />
             )}

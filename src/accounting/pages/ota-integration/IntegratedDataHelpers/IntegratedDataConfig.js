@@ -16,9 +16,9 @@ export const VoucherTypesColumn = [
   { name: 'Voucher ID', accessor: 'id' },
   { name: 'Voucher Name', accessor: 'voucherName' },
   { name: 'Code', accessor: 'code' },
-  { name: 'Document Type', objectKey: 'voucherCategory', accessor: 'id' },
+  { name: 'Voucher Type', objectKey: 'voucherCategory', accessor: 'id' },
   {
-    name: 'Document Type Name',
+    name: 'Voucher Type Name',
     objectKey: 'voucherCategory',
     accessor: 'name'
   },

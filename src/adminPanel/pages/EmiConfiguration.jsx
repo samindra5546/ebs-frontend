@@ -360,14 +360,14 @@ export default function EmiConfigurationPage() {
                             {!configId ? (
                               <button
                                 type="submit"
-                                className="btn btn-primary"
+                                className="btn btn-success"
                                 disabled={emiConfigCreateLoading}>
                                 {emiConfigCreateLoading ? `Saving...` : 'Save'}
                               </button>
                             ) : (
                               <button
                                 type="submit"
-                                className="btn btn-primary"
+                                className="btn btn-success"
                                 disabled={updateEmiConfigLoading}>
                                 {updateEmiConfigLoading
                                   ? 'Updating...'

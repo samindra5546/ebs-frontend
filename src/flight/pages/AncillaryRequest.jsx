@@ -91,7 +91,7 @@ const AncillaryRequest = () => {
       id: 1,
       title: ' Search',
       name: 'view',
-      className: 'btn btn-primary px-3',
+      className: 'btn btn-success px-3',
       permissionCode: FlightComponentCode.View
     }
   ];
@@ -184,7 +184,7 @@ const AncillaryRequest = () => {
         <div className="d-flex gap-1 justify-content-center">
           <PermissionWrapper componentCode={FlightComponentCode?.Update}>
             <button
-              className="btn btn-primary shadow btn-xs sharp me-1"
+              className="btn btn-success shadow btn-xs sharp me-1"
               title="Retry request"
               disabled={row?.isSuccess}
               onClick={() => ancillaryRequestRetryHandler(row?.id)}>

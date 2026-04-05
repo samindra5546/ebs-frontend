@@ -274,7 +274,7 @@ const PaymentMethodBankInformation = () => {
                           {!bankInfoId ? (
                             <button
                               type="submit"
-                              className="btn btn-primary"
+                              className="btn btn-success"
                               disabled={paymentMethodBankInfoCreateLoading}>
                               {paymentMethodBankInfoCreateLoading
                                 ? `Saving...`
@@ -283,7 +283,7 @@ const PaymentMethodBankInformation = () => {
                           ) : (
                             <button
                               type="submit"
-                              className="btn btn-primary"
+                              className="btn btn-success"
                               disabled={updatePaymentMethodBankInfoLoading}>
                               {updatePaymentMethodBankInfoLoading
                                 ? 'Updating...'

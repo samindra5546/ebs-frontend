@@ -11,7 +11,7 @@ table,
 tr,
 .tr {
   width: fit-content;
-  height: 30px;
+  min-height: 30px;
 }
 
 th,
@@ -28,12 +28,12 @@ th,
   position: relative;
   font-weight: bold;
   text-align: center;
-  height: 30px;
+  min-height: 30px;
 }
 
 td,
 .td {
-  height: 30px;
+  min-height: 30px;
 }
 
 .resizer {
@@ -74,8 +74,6 @@ td,
   word-wrap: break-word;
   word-break: break-word;
   white-space: normal !important;
-  overflow: hidden;
-  text-overflow: ellipsis;
   line-height: 1.2;
 }
 
@@ -88,13 +86,14 @@ td,
   top: 110%;
   left: 0;
   z-index: 100;
-  background-color: #fff;
-  border: 1px solid #ddd;
+  background-color: var(--card-bg);
+  border: 1px solid var(--rgba-primary-2);
   border-radius: 0.75rem;
   padding: 0.5rem;
   min-width: 150px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   display: none;
+  color: var(--table-body-text);
 }
 
 .column-toggle-panel.show {
@@ -108,6 +107,37 @@ td,
   border: 0.5px solid #ddd;
 }
 
+/* Arrow border: ::before = outer #ddd border, ::after = inner fill matching tooltip bg */
+.custom-tooltip-style[data-popper-placement^='top'] .tooltip-arrow::before {
+  border-top-color: #ddd !important;
+}
+.custom-tooltip-style[data-popper-placement^='top'] .tooltip-arrow::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-style: solid;
+  border-color: transparent;
+  border-width: 0.3rem 0.3rem 0;
+  border-top-color: var(--primary);
+}
+
+.custom-tooltip-style[data-popper-placement^='bottom'] .tooltip-arrow::before {
+  border-bottom-color: #ddd !important;
+}
+.custom-tooltip-style[data-popper-placement^='bottom'] .tooltip-arrow::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-style: solid;
+  border-color: transparent;
+  border-width: 0 0.3rem 0.3rem;
+  border-bottom-color: var(--primary);
+}
+
 .custom-overlay-style .tooltip-inner {
   background-color: rgb(93, 109, 126);
   /* background-color: var(--primary); */
@@ -118,14 +148,6 @@ td,
   font-weight: 600;
 }
 
-/* .custom-tooltip-style .tooltip-arrow::before {
-  border-top-color: var(--primary) !important;
-} */
-
-/* .custom-tooltip-style .tooltip-arrow::before,
-.bs-tooltip-auto[data-popper-placement^='top'] .tooltip-arrow::before {
-  border-top-color: #0062a2 !important;
-} */
 
 .highlight-row {
   animation: pulseHighlight 2s infinite;
@@ -148,5 +170,20 @@ td,
     outline: 1px solid #fff !important;
     outline-offset: -0.5px;
   }
+}
+
+/* Dark theme overrides for DataTable inputs */
+[data-theme-version='dark'] .column-toggle-panel {
+  border-color: var(--focus-highlight);
+}
+
+[data-theme-version='dark'] thead .form-control,
+[data-theme-version='dark'] thead .form-select {
+  background-color: var(--card-bg);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+[data-theme-version='dark'] thead .form-control::placeholder {
+  color: rgba(255, 255, 255, 0.5);
 }
 

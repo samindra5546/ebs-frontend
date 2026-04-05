@@ -195,7 +195,7 @@ const MenuActionModal = ({
                 {renderForm}
                 <div className="form-group mb-3 row gap-2">
                   <div className="col-lg-7 ms-auto d-flex gap-1">
-                    <button type="submit" className="btn btn-primary">
+                    <button type="submit" className="btn btn-success">
                       {addMenuLoading ? 'Adding...' : 'Add Menu'}
                     </button>
                     <button
@@ -223,7 +223,7 @@ const MenuActionModal = ({
                 {renderForm}
                 <div className="form-group mb-3 row gap-2">
                   <div className="col-lg-8 ms-auto d-flex gap-1">
-                    <button type="submit" className="btn btn-primary">
+                    <button type="submit" className="btn btn-success">
                       {updateMenuLoading ? 'Editing Menu...' : 'Edit Menu'}
                     </button>
                     <button
@@ -253,7 +253,7 @@ const MenuActionModal = ({
             </p>
             <div className="d-flex gap-2 justify-content-end">
               <button
-                className="btn btn-primary"
+                className="btn btn-success"
                 onClick={() => deleteMenuMutation(nodeId)}>
                 {deleteMenuLoading ? 'Deleting Menu...' : 'Delete Menu'}
               </button>

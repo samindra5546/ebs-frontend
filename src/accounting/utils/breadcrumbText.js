@@ -6,6 +6,12 @@ export const BREADCRUMB_TEXT = {
     BRANCH_TXT: 'Branch',
     BRANCH_LIST_TXT: 'Branches List',
 
+    AIRPORT_TXT: 'Airport',
+    AIRPORT_LIST_TXT: 'Airport List',
+
+    POS_TXT: 'POS',
+    POS_LIST_TXT: 'Available POS',
+
     CASHFLOW_TXT: 'Cash Flow Caption',
     CASHFLOW_LIST_TXT: 'Cash Flow Caption List',
     CASHFLOW_CREATE_TXT: 'Cash Flow Caption / Create',
@@ -98,7 +104,7 @@ export const BREADCRUMB_TEXT = {
 
   // ota integration
   otaIntegration: {
-    INTEGRATION_TITLE_TXT: 'OTA Integration',
+    INTEGRATION_TITLE_TXT: 'ACC Integration',
 
     ACC_CODE_SET_UP: 'Account Code Setup',
 
@@ -172,7 +178,11 @@ export const BREADCRUMB_TEXT = {
     BAL_SHEET_TXT: 'Balance Sheet',
     SUPPLIER_BAL_TXT: 'Supplier Activity Report',
     CUSTOMER_BAL_TXT: 'Customer Activity Report',
-    BUDGET_REPORT_TXT: 'Budget Report'
+    BUDGET_REPORT_TXT: 'Budget Report',
+
+    PR_REPORT: 'Payment Receipt Report',
+    PR_REPORT_FILTER_TXT: 'Payment Receipt Report Filters',
+    PR_REPORT_PREVIEW_TXT: 'Payment Receipt Report Preview'
   },
 
   //GL Module

@@ -3,12 +3,24 @@ import { postingKeyTypes } from '../../../utils/constants';
 
 export const singleVoucherValidation = yup
   .object({
+    toUSD: yup
+      .number()
+      .typeError('USD rate must be a number')
+      .moreThan(0, 'USD rate must be greater than 0')
+      .required('USD rate is required'),
+
+    toBDT: yup
+      .number()
+      .typeError('BDT rate must be a number')
+      .moreThan(0, 'BDT rate must be greater than 0')
+      .required('BDT rate is required'),
+
     transDate: yup
       .date()
       .transform((value) => (isNaN(value) ? undefined : value))
-      .required('Document Date is required'),
+      .required('Voucher Date is required'),
 
-    voucherCategoryId: yup.string().required('Document type is required'),
+    voucherCategoryId: yup.string().required('Voucher type is required'),
 
     profitCenterId: yup.string().nullable(),
     financialCenterId: yup.string().nullable(),
@@ -88,6 +100,9 @@ export const singleVoucherValidation = yup
       yup
         .object()
         .shape({
+          // airportId: yup.string().required('Required Field'),
+          // posId: yup.string().required('Required Field'),
+
           accountNo: yup.string().required('Required Field'),
           chartofAccountId: yup
             .string()

@@ -197,7 +197,7 @@ const PeriodForm = ({ closeBtn, currentItem, title, refetch, options }) => {
 
               <button
                 type="submit"
-                className="btn btn-primary mt-2"
+                className="btn btn-success mt-2"
                 disabled={!isDirty}>
                 {title === CRUD_ACTION_TYPE.UPDATE
                   ? FORM_TEXTS.UPDATE
@@ -332,7 +332,7 @@ const CreateOrUpdatePeriod = () => {
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-warning',
       tooltip: 'Edit',
       componentCode: AccountingComponentCode.Update
     },

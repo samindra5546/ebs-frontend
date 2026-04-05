@@ -24,7 +24,10 @@ import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toast
 import useGET from '../../../hooks/use-get.hook';
 // import usePut from '../../../hooks/use-put.hook';
 import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
-import { allowOnlyIntegerNumber } from '../../../utils/commonFunc';
+import {
+  allowOnlyIntegerNumber,
+  allowOnlyIntegerNumberWithPasting
+} from '../../../utils/commonFunc';
 import { FORM_TEXTS } from '../../../utils/formText';
 import SubParentGlValidationSchema from '../validation/sub-parent-gl-validation-schema';
 
@@ -97,7 +100,7 @@ const CreateOrUpdateSubsidiaryGL = ({
       actualAccountNo: '',
       allowManualTransaction: true,
       allowAutoTransaction: true,
-      branchConsolidation: 'consolidate',
+      branchConsolidation: 'all',
       currencyInformationId: '',
       chartOfParentAccountId: '',
       description: '',
@@ -133,12 +136,15 @@ const CreateOrUpdateSubsidiaryGL = ({
     }
   }, [parentGlCode]);
 
+  //change this
   const getItemFromParentGlTable = (obj) => {
     setValue('statementType', setAccountType(obj?.accTypeId), {
       shouldDirty: true
     });
-    obj?.accountNo &&
+    if (obj?.accountNo) {
       setValue('accParent', obj?.accountNo, { shouldDirty: true });
+      setValue('accParent_', obj?.accountNo, { shouldDirty: true });
+    }
 
     setValue('accTypeId', obj?.accTypeId, { shouldDirty: true });
     setValue('accCurrCode', obj?.currencyCode, { shouldDirty: true });
@@ -166,6 +172,9 @@ const CreateOrUpdateSubsidiaryGL = ({
   const isReconAccount = watch('isReconGL');
 
   const { data: ReconGLForDD } = useGET(API.RECON_GL_FOR_DD);
+  const { data: { data: subTypes = [] } = {} } = useGET(
+    API.GetDropdownForAccountSubTypes
+  );
 
   useEffect(() => {
     if (isReconAccount) {
@@ -183,7 +192,8 @@ const CreateOrUpdateSubsidiaryGL = ({
     const formData = {
       ...data,
       reconGLFor: parseInt(data?.reconGLFor) ?? 0,
-      statementType: parseInt(data?.statementType) ?? 0
+      statementType: parseInt(data?.statementType) ?? 0,
+      accountSubType: parseInt(data?.accountSubType) ?? null
     };
     // console.log(formData);
     mutate(formData);
@@ -204,6 +214,7 @@ const CreateOrUpdateSubsidiaryGL = ({
   };
 
   const getSelectedValueParentGlName = (obj) => {
+    setValue('accParent', obj?.accountNo, { shouldDirty: true });
     setValue('statementType', setAccountType(obj?.accTypeId), {
       shouldDirty: true
     });
@@ -223,6 +234,7 @@ const CreateOrUpdateSubsidiaryGL = ({
   const getSelectedValueCurrency = (obj) => {
     setValue('currencyInformationId', obj?.id, { shouldDirty: true });
   };
+
   const accParentWatch = watch('accParent');
   const accNoWatch = watch('accNo');
 
@@ -267,7 +279,7 @@ const CreateOrUpdateSubsidiaryGL = ({
   const fields = [
     {
       label: 'Parent GL Code',
-      name: 'accParent',
+      name: 'accParent_',
       type: 'autocomplete',
       inputDisable: true,
       dataLabel: 'accountNo',
@@ -352,16 +364,9 @@ const CreateOrUpdateSubsidiaryGL = ({
       name: 'reconGLFor',
       type: 'dropdown',
       placeholder: 'Recon For',
-      // required: true,
-      // asyncOptionsUrl: API.RECON_GL_FOR_DD,
       dataLabel: 'name',
       dataValue: 'id',
       options: ReconGLForDD?.data
-      // options: [
-      //   { name: 'Vendor', value: 'Vendor' },
-      //   { name: 'Customer', value: 'Customer' },
-      //   { name: 'Bank', value: 'Bank' }
-      // ]
     },
     {
       label: 'Auto Transaction',
@@ -369,28 +374,12 @@ const CreateOrUpdateSubsidiaryGL = ({
       required: true,
       type: 'booleanRadio'
     },
-    // {
-    //   label: 'Opening Balance',
-    //   name: 'openingBalance',
-    //   type: 'number',
-    //   placeholder: 'Enter Opening Balance Amount'
-    //   // disabled: true,
-    //   // required: true
-    // },
     {
       label: 'Open Item',
       name: 'isOpenItem',
       // required: true,
       type: 'booleanRadio'
     },
-    // {
-    //   label: 'Opening Date',
-    //   name: 'openingDate',
-    //   type: 'datePicker',
-    //   // placeholder: 'Enter TXN Date',
-    //   // disabled: true,
-    //   // required: true
-    // },
     {
       label: 'Status',
       name: 'accStatus',
@@ -413,15 +402,16 @@ const CreateOrUpdateSubsidiaryGL = ({
       ]
     },
     {
-      label: 'Branch Consolidation',
+      label: 'Account For',
       name: 'branchConsolidation',
       type: 'dropdown',
-      disabled: true,
+      disabled: false,
       placeholder: 'Select Consolidation',
       required: true,
       options: [
-        { label: 'Consolidate', value: 'consolidate' },
-        { label: 'Only Head Office', value: 'branch' }
+        { label: 'All Branch', value: 'all' },
+        { label: 'Consolidate Branch', value: 'consolidate' },
+        { label: 'virtual Branch', value: 'virtual' }
       ],
       dataLabel: 'label',
       dataValue: 'value'
@@ -433,6 +423,17 @@ const CreateOrUpdateSubsidiaryGL = ({
       // disabled: true,
       placeholder: 'Enter Description'
       // required: false
+    },
+    {
+      label: 'Account Sub Type',
+      name: 'accountSubType',
+      type: 'dropdown',
+      disabled: false,
+      placeholder: 'Select one',
+      required: false,
+      options: subTypes,
+      dataLabel: 'name',
+      dataValue: 'id'
     },
     ...(isPrivate
       ? [
@@ -471,13 +472,15 @@ const CreateOrUpdateSubsidiaryGL = ({
                           </InputGroup.Text>
                           <Form.Control
                             value={value}
-                            type="number"
-                            onKeyPress={allowOnlyIntegerNumber}
+                            type="text"
+                            inputMode="numeric"
+                            onKeyDown={allowOnlyIntegerNumber}
+                            onPaste={allowOnlyIntegerNumberWithPasting}
                             onChange={(e) => {
-                              if (e.target.value.length > 6) {
-                                e.preventDefault();
-                                return;
-                              }
+                              const input = e.target.value
+                                .replace(/[^0-9]/g, '')
+                                .slice(0, 6);
+                              e.target.value = input;
                               onChange(e);
                               control.setError(field?.name, null);
                             }}
@@ -533,7 +536,7 @@ const CreateOrUpdateSubsidiaryGL = ({
                               ? {
                                   getSelectedValue: getSelectedValueAccountId
                                 }
-                              : field?.name === 'accParent'
+                              : field?.name === 'accParent_'
                                 ? {
                                     asyncOptionsUrl:
                                       API.ChartOfParentAccountGetByGLCodeAndTypeId +
@@ -544,10 +547,10 @@ const CreateOrUpdateSubsidiaryGL = ({
                                 : null)}
                       />
 
-                      {field?.name === 'accParent' && (
+                      {field?.name === 'accParent_' && (
                         <Button
                           className="position-absolute top-0 p-2"
-                          variant="outline-primary"
+                          variant="outline-success"
                           style={{ right: 0 }}>
                           <BiSearch
                             size={25}
@@ -564,20 +567,16 @@ const CreateOrUpdateSubsidiaryGL = ({
             )}
           </Row>
 
-          <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-            <button
+          <div className="d-flex align-items-center justify-content-center gap-3">
+            <Button
               type="reset"
               disabled={!isDirty}
-              className="btn btn-danger mt-2"
+              variant="danger"
               onClick={() => reset()}>
               {CLEAR}
-            </button>
+            </Button>
 
-            <Button
-              type="submit"
-              variant="primary"
-              className="mt-2"
-              disabled={!isDirty}>
+            <Button type="submit" variant="success" disabled={!isDirty}>
               {SUBMIT}
             </Button>
           </div>

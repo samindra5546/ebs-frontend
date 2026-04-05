@@ -9,7 +9,7 @@ import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import CommonInputFields from '../common/CommonInputFields';
 import { API } from '../../api/endpoints';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '../../utils/customToast';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 

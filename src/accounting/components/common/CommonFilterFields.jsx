@@ -182,9 +182,8 @@ const CommonFilterFields = ({
           </Row>
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-            <button
-              type="button"
-              className="btn btn-danger mt-2"
+            <Button
+              variant="danger"
               onClick={() => {
                 getSearchFieldsValue({});
                 refetch();
@@ -198,9 +197,9 @@ const CommonFilterFields = ({
                 reset(emptyObject);
               }}>
               Clear
-            </button>
+            </Button>
 
-            <Button type="submit" variant="primary" className="mt-2">
+            <Button type="submit" variant="success">
               {'Search'}
             </Button>
           </div>
@@ -219,6 +218,21 @@ const CommonFilterFields = ({
   );
 };
 
+// Strip field-config-only keys so they never reach a DOM element
+function sanitizeField(field) {
+  const {
+    isRequired,
+    handler,
+    isSearchable,
+    col,
+    defaultAllSelect,
+    floatingLabel,
+    noBottomMargin,
+    ...rest
+  } = field || {};
+  return rest;
+}
+
 function FilterCommonInput({
   type = '',
   isSearchable = false,
@@ -226,8 +240,8 @@ function FilterCommonInput({
   label = '',
   control = {},
   options = [],
-  dataLabel = '',
-  dataValue = '',
+  dataLabel = 'name',
+  dataValue = 'id',
   field,
   errors,
   placeholder,
@@ -237,13 +251,14 @@ function FilterCommonInput({
   optionMaxWidth = '400px',
   isClearable = true
 }) {
+  const safeField = sanitizeField(field);
   if (isSearchable) {
     return (
       <Col xs={12} sm={6} key={name}>
         <div className="position-relative">
           <div className="mb-3 form-group row">
             <label
-              className="col-lg-4 col-form-label text-lg-end"
+              className="col-lg-4 fs-5 text-lg-end"
               htmlFor={`val-${name}`}>
               {label}
               {/* <span className="text-danger">&nbsp;*</span> */}
@@ -261,7 +276,6 @@ function FilterCommonInput({
                 optionMaxWidth={optionMaxWidth}
                 isClearable={isClearable}
                 onChangeHandler={(data) => handleSelectedData(name, data)}
-                {...field}
               />
             </div>
           </div>
@@ -295,34 +309,6 @@ function FilterCommonInput({
         </div>
       </Col>
     );
-  } else if (type === 'reactInputDropDown') {
-    // alert("fired");
-    return (
-      <Col key={name} {...(field.col || { xs: 12, sm: 6 })}>
-        <div className="form-group mb-3 row">
-          <label
-            className="col-lg-4 col-form-label text-lg-end"
-            htmlFor={`val-${name}`}
-            style={{
-              whiteSpace: 'normal',
-              wordBreak: 'break-word',
-              paddingRight: '7px' // optional, for slight spacing
-            }}>
-            {label}
-          </label>
-          <div className="col-lg-8">
-            <AccReactSelectInputController
-              control={control}
-              options={options}
-              name={name}
-              placeholder={placeholder}
-              isClearable
-              {...field}
-            />
-          </div>
-        </div>
-      </Col>
-    );
   } else if (type === 'autocomplete') {
     return (
       <Col xs={12} sm={6} key={field?.name}>
@@ -344,7 +330,7 @@ function FilterCommonInput({
 
           <Button
             className="position-absolute top-0 p-2"
-            variant="outline-primary"
+            variant="outline-success"
             style={{ right: 0 }}>
             <BiSearch
               size={25}
@@ -377,9 +363,9 @@ function FilterCommonInput({
               labelKey="name"
               valueKey="code"
               placeholder={placeholder}
-              isClearable={true}
+              // isClearable={true}
               options={options?.length > 0 ? options : booleanOptions(true)}
-              {...field}
+              {...safeField}
             />
           </div>
         </div>
@@ -395,7 +381,7 @@ function FilterCommonInput({
             type={field?.type}
             name={field?.name}
             control={control}
-            {...field}
+            {...safeField}
             {...(field?.name === 'accParent' && {
               asyncOptionsUrl:
                 API.ChartOfParentAccountGetByGLCodeAndTypeId +
@@ -405,7 +391,7 @@ function FilterCommonInput({
           {field?.name === 'accParent' && (
             <Button
               className="position-absolute top-0 "
-              variant="outline-primary"
+              variant="outline-success"
               style={{ padding: 6, left: '77%' }}>
               <BiSearch
                 size={25}

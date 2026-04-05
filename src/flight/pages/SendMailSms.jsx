@@ -468,7 +468,7 @@ const SendMailSms = () => {
                     <div className="form-group mb-3 row gap-2">
                       <div className="col-lg-10 ms-auto d-flex gap-1">
                         <button
-                          className="btn btn-primary"
+                          className="btn btn-success"
                           type="submit"
                           disabled={
                             userDataLoading |

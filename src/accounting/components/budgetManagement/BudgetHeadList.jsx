@@ -7,8 +7,6 @@ import {
   MdVisibility
 } from 'react-icons/md';
 
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
@@ -26,6 +24,8 @@ import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
 import GLListModal from './GLListModal';
+import { notifySuccess } from '../../utils/customToast';
+import AccPageTitle from '../common/AccPageTitle';
 
 const { BUDGET_HEAD_TXT, BUDGET_HEAD_LIST_TXT, BUDGET_HEAD_CREATE_TXT } =
   BREADCRUMB_TEXT.config;
@@ -168,7 +168,7 @@ const BudgetHeadList = () => {
     {
       icon: <MdVisibility color="white" size={16} />,
       handler: handleView,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-success',
       tooltip: 'View',
       componentCode: AccountingComponentCode.Delete
     },
@@ -275,7 +275,7 @@ const BudgetHeadList = () => {
   // ===== Render =====
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={BUDGET_HEAD_LIST_TXT}
         motherMenu={BUDGET_HEAD_TXT}
         pageContent={BUDGET_HEAD_TXT}

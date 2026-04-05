@@ -171,7 +171,7 @@ export class AccountingComponentCode extends CommonComponentCode {
   //CC-> fiscal year
   static RetainedGL = '1000';
 
-  //OTA Integration
+  //ACC Integration
   static CRUD_Operation = '6001';
   static CRUD_VoucherType = '6002';
   static CRUD_VoucherType_Particular = '6003';

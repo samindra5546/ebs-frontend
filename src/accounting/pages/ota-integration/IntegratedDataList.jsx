@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Select from 'react-select';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
@@ -41,21 +42,33 @@ const IntegratedDataList = () => {
             />
 
             <div className="card-body">
-              <div style={{ width: '160px' }} className="mb-3">
-                <div style={{ minWidth: '150px' }}>
-                  <CommonTooltip text="Mode">
-                    <select
-                      value={viewMode}
-                      className="form-select px-3 p-1"
-                      onChange={(e) => setViewMode(e.target.value)}>
-                      {allPathDecorations.map((item, index) => (
-                        <option value={item.value} key={index}>
-                          {item.name}
-                        </option>
-                      ))}
-                    </select>
-                  </CommonTooltip>
-                </div>
+              <div style={{ minWidth: '10rem', width: '10rem' }} className="mb-3">
+                <CommonTooltip text="Mode">
+                  <Select
+                    classNamePrefix="select"
+                    isSearchable={false}
+                    menuPlacement="auto"
+                    options={allPathDecorations.map((item) => ({
+                      value: item.value,
+                      label: item.name
+                    }))}
+                    value={{
+                      value: viewMode,
+                      label: allPathDecorations.find((item) => item.value === viewMode)?.name
+                    }}
+                    onChange={(option) => setViewMode(option.value)}
+                    styles={{
+                      control: (base, state) => ({
+                        ...base,
+                        boxShadow: state.isFocused ? 'none' : base.boxShadow,
+                        borderColor: state.isFocused
+                          ? 'var(--focus-highlight)'
+                          : base.borderColor
+                      }),
+                      menu: (base) => ({ ...base, zIndex: 9999 })
+                    }}
+                  />
+                </CommonTooltip>
               </div>
 
               {hasViewPermission ? (

@@ -46,26 +46,28 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
     dataSourceOptions?.map((item) => ({ name: item?.name, id: item?.id })) ||
     [];
 
-  const { data: profitCenterList } = useGET(API.GetDropdownForProfitCenters);
-  const { data: financialCenterList } = useGET(
-    API.GetDropdownForFinancialSetups
-  );
-  const { data: businessCenterList } = useGET(
-    API.GetDropdownForBusinessCenters
-  );
+  // const { data: profitCenterList } = useGET(API.GetDropdownForProfitCenters);
+  // const { data: financialCenterList } = useGET(
+  //   API.GetDropdownForFinancialSetups
+  // );
+  // const { data: businessCenterList } = useGET(
+  //   API.GetDropdownForBusinessCenters
+  // );
   const { data: departmentList } = useGET(API.GetDropdownForDepartmentSetup);
+  const { data: airportList } = useGET(`${API.DropdownForAirport}`);
+  const { data: posList } = useGET(`${API.DropdownForPOS}`);
 
   const baseFields = [
     {
       type: 'text',
       name: 'transactionNo',
-      label: 'Document No.',
-      placeholder: 'Enter Document No.'
+      label: 'Voucher No.',
+      placeholder: 'Enter Voucher No.'
     },
     {
       type: 'searchableMultiselectDropdown',
       name: 'voucherCategoryIds',
-      label: 'Document Type',
+      label: 'Voucher Type',
       options: voucherTypeDropDown
     },
     {
@@ -81,54 +83,62 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
   ];
 
   const centerSetupFields = [
-    {
-      label: 'SBU',
-      name: 'businessCenterId',
-      type: 'searchableDropdown',
-      options: businessCenterList?.data,
-      dataLabel: 'name',
-      dataValue: 'id',
-      required: false,
-      disabled: true,
-      floatingLabel: true,
-      isClearable: true
-    },
-    {
-      label: 'Service Line',
-      name: 'profitCenterId',
-      type: 'searchableDropdown',
-      options: profitCenterList?.data,
-      dataLabel: 'name',
-      dataValue: 'id',
-      required: false,
-      disabled: true,
-      floatingLabel: true,
-      isClearable: true
-    },
+    // {
+    //   label: 'SBU',
+    //   name: 'businessCenterId',
+    //   type: 'searchableDropdown',
+    //   options: businessCenterList?.data,
+    //   dataLabel: 'name',
+    //   disabled: true,
+    //   floatingLabel: true,
+    //   isClearable: true
+    // },
+    // {
+    //   label: 'Service Line',
+    //   name: 'profitCenterId',
+    //   type: 'searchableDropdown',
+    //   options: profitCenterList?.data,
+    //   required: false,
+    //   disabled: true,
+    //   floatingLabel: true,
+    //   isClearable: true
+    // },
     {
       label: 'Department',
       name: 'departmentSetupId',
       type: 'searchableDropdown',
       options: departmentList?.data,
-      dataLabel: 'name',
-      dataValue: 'id',
       required: false,
       disabled: true,
       floatingLabel: true,
       isClearable: true
     },
     {
-      label: 'Financial Center',
-      name: 'financialCenterId',
+      label: 'Airport',
+      name: 'airportId',
       type: 'searchableDropdown',
-      options: financialCenterList?.data,
-      dataLabel: 'name',
-      dataValue: 'id',
-      required: false,
-      disabled: true,
+      options: airportList?.data,
+      floatingLabel: true,
+      isClearable: true
+    },
+    {
+      label: 'POS',
+      name: 'posId',
+      type: 'searchableDropdown',
+      options: posList?.data,
       floatingLabel: true,
       isClearable: true
     }
+    // {
+    //   label: 'Financial Center',
+    //   name: 'financialCenterId',
+    //   type: 'searchableDropdown',
+    //   options: financialCenterList?.data,,
+    //   required: false,
+    //   disabled: true,
+    //   floatingLabel: true,
+    //   isClearable: true
+    // }
   ];
 
   const extraFields = [
@@ -236,7 +246,9 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
       ...data,
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate),
-      voucherCategoryIds: data?.voucherCategoryIds?.map((item) => item.value)
+      voucherCategoryIds: data?.voucherCategoryIds
+        ?.map((item) => item.value)
+        .join(',')
     };
 
     getSearchValues(buildQueryString(formData));
@@ -333,6 +345,14 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
             setValue(key, values[0]);
           }
         });
+
+        // Populate searchValues in parent so posted tab uses restored
+        // filter dates instead of defaulting to today
+        searchParams.delete('pageNumber');
+        searchParams.delete('pageSize');
+        searchParams.delete('isPosted');
+        searchParams.delete('ignoreYearClose');
+        getSearchValues(searchParams.toString());
 
         return;
       } else setValue('voucherCategoryIds', voucherTypeDropDown);
@@ -469,7 +489,7 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
               {CLEAR}
             </button>
 
-            <button type="submit" className="btn btn-primary px-3">
+            <button type="submit" className="btn btn-success px-3">
               {SUBMIT}
             </button>
           </div>

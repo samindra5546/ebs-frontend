@@ -108,7 +108,7 @@ const InsuranceRequest = () => {
       id: 1,
       title: ' View',
       name: 'view',
-      className: 'btn btn-primary px-3',
+      className: 'btn btn-success px-3',
       icon: <FaEye style={{ fontSize: '17px', marginTop: -3 }} />,
       permissionCode: FlightComponentCode.View
     },

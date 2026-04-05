@@ -391,7 +391,7 @@ const Customer = () => {
     {
       icon: <FaEye color="white" size={16} />,
       handler: handleView,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-success',
       tooltip: 'View',
       componentCode: AccountingComponentCode.View,
       isShow: () => true
@@ -575,9 +575,8 @@ const Customer = () => {
     {
       label: 'Group',
       name: 'customerGroupId',
-      type: 'reactInputDropDown',
-      dataLabel: 'name',
-      dataCode: 'id',
+      isSearchable: true,
+      type: 'searchableDropdown',
       options: customerGroupOptions?.data || [],
       placeholder: 'Select Group'
     },
@@ -688,7 +687,6 @@ const Customer = () => {
                                   lg={field?.type === 'checkboxGroup' ? 12 : 6}
                                   key={fieldIndex}>
                                   <div
-                                    //   style={{ border: '1px solid red' }}
                                     className={`${field?.type === 'autocomplete' ? 'position-relative' : ''}`}>
                                     <CommonInputFields
                                       type={field?.type}
@@ -758,7 +756,7 @@ const Customer = () => {
                                     {field?.type === 'autocomplete' && (
                                       <Button
                                         className="position-absolute top-0 p-2"
-                                        variant="outline-primary"
+                                        variant="outline-success"
                                         style={{ right: 0 }}
                                         onClick={() => {
                                           setShowModal(true);
@@ -774,20 +772,19 @@ const Customer = () => {
                         ))}
                       </div>
                       <div className="d-flex align-items-center justify-content-center mt-3 gap-3">
-                        <button
+                        <Button
                           type="reset"
-                          className="btn btn-danger mt-2"
+                          variant="danger"
                           onClick={resetFormHandler}
                           disabled={
                             addInProgress || isCustomerUpdating || !isDirty
                           }>
                           {FORM_TEXTS.CLEAR}
-                        </button>
+                        </Button>
 
                         <Button
                           type="submit"
-                          variant="primary"
-                          className="mt-2"
+                          variant="success"
                           disabled={
                             addInProgress || isCustomerUpdating || !isDirty
                           }>

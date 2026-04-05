@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
@@ -17,7 +17,7 @@ import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
 import formatTransaction from '../../pages/reports/transactionHelper';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
-import { allowOnlyNumber } from '../../utils/commonFunc';
+import { allowOnlyNumber, handleDecimalInputs } from '../../utils/commonFunc';
 import formatDate from '../../utils/formatDate';
 import toWords from '../../utils/numberToWordsBD';
 import CommonInputFields, { Label } from '../common/CommonInputFields';
@@ -30,6 +30,7 @@ import {
 } from '../../utils/other-text';
 import useLoadingSwal from '../../utils/useLoadingSwal';
 import useLoadingToast from '../../utils/useLoadingToast';
+import copyToClipboard from '../../utilities/AccCopyToClipBoard';
 import { singleVoucherValidation } from './Helpers365/SingleVoucherValidation';
 import OverlayInput from './Helpers365/OverlayInput';
 import {
@@ -53,8 +54,8 @@ import {
   journalDetailSingleRow
 } from './Helpers365/initialConfiguration';
 
-import styles from './Journals.module.css';
 import { getActiveBranch } from '../../../utilities/localStorage';
+import styles from './Journals.module.css';
 
 const Journals = ({
   invoiceDataRefetch = () => {},
@@ -63,6 +64,8 @@ const Journals = ({
   getMenuName = () => {},
   resetInvoiceEditData = async () => {}
 }) => {
+  const branch = getActiveBranch();
+
   const [deletedIds, setDeletedIds] = useState(['']);
   const [reqID, setReqID] = useState('');
   const [reqAttachments, setReqAttachments] = useState([]);
@@ -182,6 +185,7 @@ const Journals = ({
                   : null,
               accParticular: item?.accountParticular || null
             })),
+          transDate: formatDate(invoiceEditData?.transDate),
           requisitionId: invoiceEditData?.requisitionNo || null,
           bankId: invoiceEditData?.bankCheque?.bankId || null,
           bankBranchId: invoiceEditData?.bankCheque?.bankBranchId || null,
@@ -192,16 +196,16 @@ const Journals = ({
           chequeNo: invoiceEditData?.bankCheque?.chequeNo || null,
           chequeType: invoiceEditData?.bankCheque?.chequeType || null,
           passDate: invoiceEditData?.bankCheque?.passDate || null,
-          expireDate: invoiceEditData?.bankCheque?.expireDate || null
+          expireDate: invoiceEditData?.bankCheque?.expireDate || null,
+          toBDT:
+            invoiceEditData?.moduleWiseTransactionDetails?.[0]
+              ?.bdtConversionRate || null,
+          toUSD:
+            invoiceEditData?.moduleWiseTransactionDetails?.[0]
+              ?.usdConversionRate || null
         }
       : initialValues
   });
-
-  const { data: periodData } = useGET(
-    `${API.GetPeriodID}?transactionDate=${formatDate(watch('transDate'))}`,
-    null,
-    !!formatDate(watch('transDate'))
-  );
 
   useEffect(() => {
     if (!scbDropdown) return;
@@ -228,6 +232,20 @@ const Journals = ({
     fetchAccountDetails(invoiceEditData);
   }, [hasInvoiceId, invoiceEditData, shouldResetForm]);
 
+  // Update initialRatesRef when invoiceEditData changes
+  useEffect(() => {
+    if (hasInvoiceId && invoiceEditData) {
+      initialRatesRef.current = {
+        toUSD:
+          invoiceEditData?.moduleWiseTransactionDetails?.[0]
+            ?.usdConversionRate || null,
+        toBDT:
+          invoiceEditData?.moduleWiseTransactionDetails?.[0]
+            ?.bdtConversionRate || null
+      };
+    }
+  }, [hasInvoiceId, invoiceEditData]);
+
   const {
     fields: transactionRow,
     append,
@@ -242,8 +260,6 @@ const Journals = ({
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
   const selectedDocumentType = watch('voucherCategoryCode');
 
-  const branch = getActiveBranch();
-
   // -------------------- All Dropdowns --------------------
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
     useGET(`${API.GlCode}?getAll=true&isActive=true&isReconGL=`) ?? {};
@@ -256,18 +272,25 @@ const Journals = ({
   const isBankPath =
     selectedDocumentType === postingKeyTypesMap.get(3) && includeChequeInfo;
 
-  const { data: currencyList } = useGET(`${API.DropdownForCurrency}`);
-  const { data: profitCenterList } = useGET(
-    `${API.GetDropdownForProfitCenters}`
-  );
-  const { data: financialCenterList } = useGET(
-    `${API.GetDropdownForFinancialSetups}`
-  );
-  const { data: businessCenterList } = useGET(
-    `${API.GetDropdownForBusinessCenters}`
-  );
+  // not need in airlines
+  // const { data: profitCenterList } = useGET(
+  //   `${API.GetDropdownForProfitCenters}`
+  // );
+  // const { data: financialCenterList } = useGET(
+  //   `${API.GetDropdownForFinancialSetups}`
+  // );
+  // const { data: businessCenterList } = useGET(
+  //   `${API.GetDropdownForBusinessCenters}`
+  // );
+
   const { data: departmentList } = useGET(
     `${API.GetDropdownForDepartmentSetup}`
+  );
+  const { data: airportList } = useGET(
+    `${API.DropdownForAirport}?isActive=true&branchId=${branch?.branchId}`
+  );
+  const { data: posList } = useGET(
+    `${API.DropdownForPOS}?isActive=true&branchId=${branch?.branchId}`
   );
 
   //bank dropdown
@@ -284,22 +307,44 @@ const Journals = ({
     isBankPath && !!watch('bankId')
   );
 
+  const formTransDate = watch('transDate');
+  const prevTransDateRef = useRef(formTransDate);
+  const isResettingRef = useRef(false);
+
+  const initialRatesRef = useRef({
+    toUSD:
+      invoiceEditData?.moduleWiseTransactionDetails?.[0]?.usdConversionRate ||
+      null,
+    toBDT:
+      invoiceEditData?.moduleWiseTransactionDetails?.[0]?.bdtConversionRate ||
+      null
+  });
+
   const { data: { data: conversionRate } = {} } = useGET(
-    `${API.GetConversionRate}?ConversionDate=${formatDate(watch('transDate'))}&BranchId=${branch?.branchId}&IsBranchFiltered=true`,
+    `${API.GetConversionRate}?ConversionDate=${formatDate(formTransDate)}&BranchId=${branch?.branchId}&IsBranchFiltered=true`,
     null,
-    !!watch('transDate') && !!branch?.branchId,
+    !!formTransDate && !!branch?.branchId,
     true
   );
 
   useEffect(() => {
     if (!conversionRate?.length) return;
 
-    const { currencyCode, toUSD, toBDT } = conversionRate[0];
+    if (isResettingRef.current) {
+      isResettingRef.current = false;
+      prevTransDateRef.current = formTransDate;
+      return;
+    }
 
-    setValue('currencyCode', currencyCode, { shouldDirty: true });
-    setValue('toUSD', toUSD, { shouldDirty: true });
-    setValue('toBDT', toBDT, { shouldDirty: true });
-  }, [conversionRate, setValue]);
+    const prevTransDate = prevTransDateRef.current;
+    if (hasInvoiceId && prevTransDate === formTransDate) return;
+
+    const { currencyCode, toUSD, toBDT } = conversionRate[0];
+    setValue('toUSD', toUSD ?? 0, { shouldDirty: true });
+    setValue('toBDT', toBDT ?? 0, { shouldDirty: true });
+
+    prevTransDateRef.current = formTransDate;
+  }, [conversionRate, setValue, formTransDate, hasInvoiceId]);
 
   //template
   const { data: templateDropOptions, refetch: refetchTemplateDD } = useGET(
@@ -329,89 +374,113 @@ const Journals = ({
   // #region
   const files = useWatch({ control, name: 'files' });
 
-  const resetForm = () => {
+  const resetForm = async () => {
+    const goAhead = await checkForConfirmation({
+      msg: 'You are going to clear all your entries, the form will be empty.',
+      isWarning: true
+    });
+    if (!goAhead) return;
+
+    setActiveOverlay(null);
     // setTemplateId(null);
     setReqAttachments([]);
     setTempName('');
+
+    isResettingRef.current = true;
+
     if (hasInvoiceId) {
       reset();
-      setValue('periodId', periodData?.data?.id);
-      setValue('periodIdName', periodData?.data?.name);
+      // Restore initial saved rates after reset to prevent API overwrite
+      if (initialRatesRef.current) {
+        setValue('toUSD', initialRatesRef.current.toUSD, {
+          shouldDirty: false
+        });
+        setValue('toBDT', initialRatesRef.current.toBDT, {
+          shouldDirty: false
+        });
+      }
       setShouldResetForm((prev) => !prev);
     } else {
       reset({
         ...initialValues
       });
-      setValue('periodId', periodData?.data?.id);
-      setValue('periodIdName', periodData?.data?.name);
     }
   };
 
   const cleanForm = async (isEdit = false) => {
     await resetInvoiceEditData(isEdit);
-
     // setTemplateId(null);
     setReqAttachments([]);
     setTempName('');
     reset({ ...initialValues });
-    setValue('periodId', periodData?.data?.id);
-    setValue('periodIdName', periodData?.data?.name);
   };
 
-  const totalDrCrAmount = () => {
+  const totalAmounts = () => {
     let totalDrAmount = 0;
     let totalCrAmount = 0;
 
+    let exTotalDrAmount = 0;
+    let exTotalCrAmount = 0;
+
     transactionDetailsGlobalsList?.forEach((item) => {
-      const drAmount = parseFloat(item?.drAmount);
-      const crAmount = parseFloat(item?.crAmount);
+      const drAmount = parseFloat(item?.drAmount) || 0;
+      const crAmount = parseFloat(item?.crAmount) || 0;
 
-      if (!isNaN(drAmount)) {
-        totalDrAmount += drAmount;
-      }
+      // Total amounts (all rows)
+      if (!isNaN(drAmount)) totalDrAmount += drAmount;
+      if (!isNaN(crAmount)) totalCrAmount += crAmount;
 
-      if (!isNaN(crAmount)) {
-        totalCrAmount += crAmount;
+      // Excluded totals (excluding rows where isIgnore === true)
+      if (item?.isIgnore) {
+        if (!isNaN(drAmount)) exTotalDrAmount += drAmount;
+        if (!isNaN(crAmount)) exTotalCrAmount += crAmount;
       }
     });
 
-    totalDrAmount = totalDrAmount.toFixed(2);
-    totalCrAmount = totalCrAmount.toFixed(2);
-
     return {
-      totalDrAmount,
-      totalCrAmount
+      totalDrAmount: parseFloat(totalDrAmount.toFixed(2)),
+      totalCrAmount: parseFloat(totalCrAmount.toFixed(2)),
+
+      exTotalDrAmount: parseFloat(exTotalDrAmount.toFixed(2)),
+      exTotalCrAmount: parseFloat(exTotalCrAmount.toFixed(2))
     };
   };
 
-  const remainingCrDrAmount = () => {
-    const remainingCrDrAmount =
-      totalDrCrAmount()?.totalDrAmount - totalDrCrAmount()?.totalCrAmount;
+  // Helper for remaining amount calculation
+  const calculateRemainingAmounts = (drAmount, crAmount) => {
+    const diff = drAmount - crAmount;
 
-    if (remainingCrDrAmount === 0) {
-      return {
-        remainingCrAmount: '0.00',
-        remainingDrAmount: '0.00'
-      };
-    } else if (remainingCrDrAmount > 0) {
-      return {
-        remainingCrAmount: remainingCrDrAmount.toFixed(2),
-        remainingDrAmount: '0.00'
-      };
+    if (diff === 0) {
+      return { remainingCrAmount: '0.00', remainingDrAmount: '0.00' };
+    } else if (diff > 0) {
+      return { remainingCrAmount: diff.toFixed(2), remainingDrAmount: '0.00' };
     } else {
       return {
         remainingCrAmount: '0.00',
-        remainingDrAmount: Math.abs(remainingCrDrAmount).toFixed(2)
+        remainingDrAmount: Math.abs(diff).toFixed(2)
       };
     }
   };
 
-  const totalDrCrAmountInWords = () => {
-    const { totalDrAmount, totalCrAmount } = totalDrCrAmount();
+  const remainingAmounts = () =>
+    calculateRemainingAmounts(
+      totalAmounts().totalDrAmount,
+      totalAmounts().totalCrAmount
+    );
 
-    if (totalDrAmount === totalCrAmount) {
+  const exRemainingAmounts = () =>
+    calculateRemainingAmounts(
+      totalAmounts().exTotalDrAmount,
+      totalAmounts().exTotalCrAmount
+    );
+
+  const amountInWords = () => {
+    const totals = totalAmounts();
+    if (totals.totalDrAmount === totals.totalCrAmount) {
       return toWords.convert(
-        totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount
+        totals.totalDrAmount > totals.totalCrAmount
+          ? totals.totalDrAmount
+          : totals.totalCrAmount
       );
     }
     return '';
@@ -567,11 +636,19 @@ const Journals = ({
           shouldDirty: true
         });
 
+        const docNo = res?.documentNumber ?? '-0-';
         setTimeout(() => {
           Swal.fire({
             title: msg,
-            text: `Document No: ${res?.documentNumber ?? '-0-'}`,
-            icon: 'success'
+            html: `<p>Voucher No: ${docNo} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
+            icon: 'success',
+            didOpen: () => {
+              document
+                .getElementById('swal-copy-btn')
+                ?.addEventListener('click', () => {
+                  copyToClipboard(String(docNo));
+                });
+            }
           });
         }, 100);
 
@@ -599,11 +676,19 @@ const Journals = ({
           shouldDirty: true
         });
 
+        const docNo = res?.documentNumber ?? '-0-';
         setTimeout(() => {
           Swal.fire({
             title: msg,
-            text: `Document No: ${res?.documentNumber ?? '-0-'}`,
-            icon: 'success'
+            html: `<p>Voucher No: ${docNo} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
+            icon: 'success',
+            didOpen: () => {
+              document
+                .getElementById('swal-copy-btn')
+                ?.addEventListener('click', () => {
+                  copyToClipboard(String(docNo));
+                });
+            }
           });
         }, 100);
 
@@ -650,10 +735,32 @@ const Journals = ({
     return true;
   };
 
+  const onInvalidSubmit = (formErrors) => {
+    if (!getValues('voucherCategoryId')) return;
+
+    const txErrors = formErrors?.transactionDetailsGlobals;
+    if (!Array.isArray(txErrors)) return;
+
+    // Find the first transaction row with airportId or posId errors
+    const firstErrorIndex = txErrors.findIndex(
+      (row) => row?.airportId || row?.posId
+    );
+
+    if (firstErrorIndex >= 0) {
+      setActiveOverlay({
+        rowIndex: firstErrorIndex,
+        colIndex: firstErrorIndex,
+        voucherIndex: firstErrorIndex
+      });
+    }
+  };
+
   const submitJournal = async (data) => {
     function submitHandler(data) {
       if (!checkAccountNames(data)) return;
-      const total = totalDrCrAmount();
+      const total = totalAmounts();
+
+      //over-all amount
       if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
         toast.error('Total of Dr. or Cr. amount must be greater than zero');
         return;
@@ -663,24 +770,32 @@ const Journals = ({
         return;
       }
 
+      //excluded amount
+      if (total?.exTotalDrAmount !== total?.exTotalCrAmount) {
+        toast.error('Error! Excluded Dr and Cr amount must be equal.');
+        return;
+      }
+
       const payload = {
         id: invoiceEditData?.id,
         transDate: formatDate(data?.transDate),
-        // clearingDate: formatDate(data?.valueDate),
+        isIgnore: data?.isIgnore ?? false,
+
         genParticular: data?.genParticular,
         purchaseOrderNumber: data?.purchaseOrderNumber,
         voucherCategoryId: toPositiveIntOrNull(data?.voucherCategoryId),
-        currencyInformationId: 1,
-        periodId: toPositiveIntOrNull(data?.periodId),
+
         requisitionNo: data?.requisitionId ? data?.requisitionId : null,
         paymentMode: data?.paymentMode || null,
         referenceCode: data?.referenceCode || null,
         bdtConversionRate: parseFloat(data?.toBDT),
         usdConversionRate: parseFloat(data?.toUSD),
+
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
           (details) => {
             return {
               serialNo: details?.serialNo,
+              isIgnore: details?.isIgnore,
               chartofAccountId: !details.isReconGL
                 ? toPositiveIntOrNull(details.chartofAccountId)
                 : null,
@@ -696,30 +811,33 @@ const Journals = ({
                 details.reconGlFor === reconGlTypes.Bank
                   ? toPositiveIntOrNull(details.scbId)
                   : null,
-              // reconGlId: null,
+
               reconGlId: toPositiveIntOrNull(details?.reconGlId),
-              // cpc: details?.cpc,
+
               drCrAmount: checkCrDrAmount({
                 drAmount: details?.drAmount,
                 crAmount: details?.crAmount
               }),
               accountParticular: details?.accParticular,
-              conversionRate: 0,
-              businessCenterId:
-                toPositiveIntOrNull(details.businessCenterId) || null,
+
+              // businessCenterId:
+              //   toPositiveIntOrNull(details.businessCenterId) || null,
+              // financialCenterId:
+              //   toPositiveIntOrNull(details?.financialCenterId) || null,
+              // profitCenterId:
+              //   toPositiveIntOrNull(details?.profitCenterId) || null
+
               departmentSetupId:
                 toPositiveIntOrNull(details?.departmentSetupId) || null,
-              financialCenterId:
-                toPositiveIntOrNull(details?.financialCenterId) || null,
-              profitCenterId:
-                toPositiveIntOrNull(details?.profitCenterId) || null
+              airportId: toPositiveIntOrNull(details?.airportId) || null,
+              posId: toPositiveIntOrNull(details?.posId) || null
             };
           }
         ),
         bankCheque: isBankPath
           ? {
               ...bankInfoPayload,
-              chequeAmount: parseFloat(totalDrCrAmount()?.totalCrAmount) || 0
+              chequeAmount: parseFloat(totalAmounts().totalCrAmount) || 0
             }
           : null
       };
@@ -729,6 +847,8 @@ const Journals = ({
       includeChequeInfo
         ? (formattedPayload = payload)
         : (formattedPayload = rest);
+
+      // console.log(formattedPayload);
 
       if (hasInvoiceId) return journalUpdateMutation(formattedPayload);
       else return journalSubmitMutation(formattedPayload);
@@ -793,7 +913,7 @@ const Journals = ({
       showLegend: true,
       fields: [
         {
-          label: 'Document Type',
+          label: 'Voucher Type',
           name: 'voucherCategoryId',
           type: 'searchableDropdown',
           options: documentTypeList?.data,
@@ -802,33 +922,22 @@ const Journals = ({
           dataValue: 'id',
           floatingLabel: true
         },
+        // {
+        //   label: 'Voucher Number',
+        //   name: 'documentNumber',
+        //   type: 'text',
+        //   placeholder: 'Auto Generated',
+        //   disabled: true,
+        //   floatingLabel: true
+        // },
         {
-          label: 'Document Number',
-          name: 'documentNumber',
-          type: 'text',
-          placeholder: 'Auto Generated',
-          disabled: true,
-          floatingLabel: true
-        },
-        {
-          label: 'Document Date',
+          label: 'Voucher Date',
           name: 'transDate',
           type: 'datePicker',
           disabled: false,
           required: true,
           floatingLabel: true
         },
-
-        {
-          label: 'Period',
-          name: 'periodIdName',
-          type: 'text',
-          required: true,
-          placeholder: 'Auto Fill',
-          disabled: true,
-          floatingLabel: true
-        },
-
         {
           label: 'PO Number',
           name: 'purchaseOrderNumber',
@@ -863,30 +972,19 @@ const Journals = ({
           floatingLabel: true
         },
         {
-          label: `1 ${getValues('currencyCode')} = USD`,
+          label: `1 ${branch?.currencyCode || '[Branch Currency]'} = USD`,
           name: 'toUSD',
           type: 'text',
           placeholder: 'Auto Fill',
-          disabled: true,
+          disabled: false,
           floatingLabel: true
         },
         {
-          label: `1 ${getValues('currencyCode')} = BDT`,
+          label: `1 ${branch?.currencyCode || '[Branch Currency]'} = BDT`,
           name: 'toBDT',
           type: 'text',
           placeholder: 'Auto Fill',
-          disabled: true,
-          floatingLabel: true
-        },
-        {
-          label: 'Currency',
-          name: 'currencyInformationId',
-          type: 'dropdown',
-          options: currencyList?.data,
-          dataLabel: 'code',
-          dataValue: 'id',
-          required: true,
-          disabled: true,
+          disabled: false,
           floatingLabel: true
         }
       ]
@@ -908,26 +1006,26 @@ const Journals = ({
       title: 'Center Setup',
       showLegend: true,
       fields: [
-        {
-          label: 'SBU',
-          displayFieldNameKey: 'businessCenterName',
-          name: 'businessCenterId',
-          type: 'searchableDropdown',
-          options: businessCenterList?.data,
-          floatingLabel: true,
-          isClearable: true,
-          handler: searchableDropdownHandler
-        },
-        {
-          label: 'Service Line',
-          displayFieldNameKey: 'profitCenterName',
-          name: 'profitCenterId',
-          type: 'searchableDropdown',
-          options: profitCenterList?.data,
-          floatingLabel: true,
-          isClearable: true,
-          handler: searchableDropdownHandler
-        },
+        // {
+        //   label: 'SBU',
+        //   displayFieldNameKey: 'businessCenterName',
+        //   name: 'businessCenterId',
+        //   type: 'searchableDropdown',
+        //   options: businessCenterList?.data,
+        //   floatingLabel: true,
+        //   isClearable: true,
+        //   handler: searchableDropdownHandler
+        // },
+        // {
+        //   label: 'Service Line',
+        //   displayFieldNameKey: 'profitCenterName',
+        //   name: 'profitCenterId',
+        //   type: 'searchableDropdown',
+        //   options: profitCenterList?.data,
+        //   floatingLabel: true,
+        //   isClearable: true,
+        //   handler: searchableDropdownHandler
+        // },
         {
           label: 'Department',
           displayFieldNameKey: 'departmentSetupName',
@@ -938,15 +1036,37 @@ const Journals = ({
           isClearable: true,
           handler: searchableDropdownHandler
         },
+        // {
+        //   label: 'Financial Center',
+        //   displayFieldNameKey: 'financialCenterName',
+        //   name: 'financialCenterId',
+        //   type: 'searchableDropdown',
+        //   options: financialCenterList?.data,
+        //   floatingLabel: true,
+        //   isClearable: true,
+        //   handler: searchableDropdownHandler
+        // }
         {
-          label: 'Financial Center',
-          displayFieldNameKey: 'financialCenterName',
-          name: 'financialCenterId',
+          label: 'Airport',
+          displayFieldNameKey: 'airportName',
+          name: 'airportId',
           type: 'searchableDropdown',
-          options: financialCenterList?.data,
+          options: airportList?.data,
           floatingLabel: true,
           isClearable: true,
-          handler: searchableDropdownHandler
+          handler: searchableDropdownHandler,
+          required: false
+        },
+        {
+          label: 'POS',
+          displayFieldNameKey: 'posName',
+          name: 'posId',
+          type: 'searchableDropdown',
+          options: posList?.data,
+          floatingLabel: true,
+          isClearable: true,
+          handler: searchableDropdownHandler,
+          required: false
         }
       ]
     }
@@ -1108,16 +1228,6 @@ const Journals = ({
     }
   }, [watch('requisitionId')]);
 
-  useEffect(() => {
-    if (!!periodData?.data?.id) {
-      setValue('periodId', periodData?.data?.id);
-      setValue('periodIdName', periodData?.data?.name);
-    } else {
-      setValue('periodId', '');
-      setValue('periodIdName', '');
-    }
-  }, [periodData?.data, hasInvoiceId]);
-
   const passDate = watch('passDate');
   const expireDate = watch('expireDate');
 
@@ -1138,7 +1248,7 @@ const Journals = ({
     if (backdateTransAllowed) {
       return new Date(activeYearFromDate);
     } else if (activeYearFromDate) {
-      return new Date(getValues('transDate'));
+      return new Date(activeYearFromDate);
     } else {
       return new Date();
     }
@@ -1293,10 +1403,10 @@ const Journals = ({
           scbDropdown: [],
           postingKeyId: item?.postingKeyId,
           reconGlId: item?.reconGlId,
-          cpc: item?.cpc,
+
           accParticular: item?.accParticular,
           currentAccTypeId: item?.currentAccTypeId,
-          isSPGL: item?.isSPGL,
+
           isDebit: item?.isDebit,
           drAmount: amount > 0 ? amount : '',
           crAmount: amount < 0 ? Math.abs(amount) : ''
@@ -1313,7 +1423,7 @@ const Journals = ({
 
       // Set top-level fields
       setValue('templateId', id, { shouldDirty: true });
-      setValue('currencyInformationId', 1, { shouldDirty: true });
+      // setValue('currencyInformationId', 1, { shouldDirty: true });
       setValue('genParticular', savedTemplateData?.genParticular || '', {
         shouldDirty: true
       });
@@ -1383,10 +1493,6 @@ const Journals = ({
     // setTempName('');
     setValue('templateId', respData?.id, { shouldDirty: true });
     refetchTemplateDD();
-
-    // reset({accParent: ''});
-    // refetch();
-    // closebtn();
   };
 
   const { mutate: saveTemplate, isLoading: templateLoading } = usePost(
@@ -1425,8 +1531,7 @@ const Journals = ({
         serialNo,
         accParticular,
         drAmount,
-        crAmount,
-        cpc
+        crAmount
       }) => ({
         chartofAccountId: chartofAccountId ? parseInt(chartofAccountId) : null,
         postingKeyId: postingKeyId ? parseInt(postingKeyId) : null,
@@ -1436,7 +1541,6 @@ const Journals = ({
         bankAccountId: bankAccountId ? parseInt(bankAccountId) : null,
         serialNo,
         accParticular,
-        cpc,
         drCrAmount:
           parseFloat(drAmount) > 0
             ? parseFloat(drAmount)
@@ -1445,11 +1549,11 @@ const Journals = ({
               : null
       })
     );
+
     const formData = {
       templateName,
       genParticular,
       voucherCategoryId: voucherCategoryId ? parseInt(voucherCategoryId) : null,
-      currencyInformationId: 1,
       accountingTemplateDetails: detailsArr
     };
     saveTemplate(formData);
@@ -1486,7 +1590,7 @@ const Journals = ({
         bankAccountId,
         serialNo,
         accParticular,
-        cpc,
+
         drAmount,
         crAmount
       }) => ({
@@ -1498,7 +1602,6 @@ const Journals = ({
         bankAccountId: bankAccountId ? parseInt(bankAccountId) : null,
         serialNo,
         accParticular,
-        cpc,
         drCrAmount: checkCrDrAmount({ drAmount, crAmount })
       })
     );
@@ -1508,7 +1611,6 @@ const Journals = ({
       genParticular,
       id: id ? parseInt(id) : null,
       voucherCategoryId: voucherCategoryId ? parseInt(voucherCategoryId) : null,
-      currencyInformationId: 1,
       accountingTemplateDetails: detailsArr
     };
 
@@ -1519,11 +1621,36 @@ const Journals = ({
     setIncludeChequeInfo(ev?.target?.checked);
   };
 
+  const handleIsIgnore = (ev) => {
+    const isChecked = ev?.target?.checked;
+
+    // Set the voucher-level checkbox
+    setValue('isIgnore', isChecked, { shouldDirty: true });
+
+    // Batch update all transaction rows to match
+    if (transactionDetailsGlobalsList?.length > 0) {
+      transactionDetailsGlobalsList.forEach((_, index) => {
+        setValue(`transactionDetailsGlobals.${index}.isIgnore`, isChecked, {
+          shouldDirty: true
+        });
+      });
+    }
+  };
+
+  const rowExcludedFromTax = (data) => {
+    // Check if ANY row has isIgnore = true
+    const hasAnyChecked = transactionDetailsGlobalsList.some(
+      (row) => row?.isIgnore === true
+    );
+
+    setValue('isIgnore', hasAnyChecked, { shouldDirty: true });
+  };
+
   //#endregion
 
   return (
     <div className="p-3">
-      <form onSubmit={handleSubmit(submitJournal)}>
+      <form onSubmit={handleSubmit(submitJournal, onInvalidSubmit)}>
         {commonSections
           ?.filter((field) => {
             if (selectedDocumentType === postingKeyTypesMap.get(3)) {
@@ -1539,12 +1666,6 @@ const Journals = ({
                 padding: '0.25rem',
                 marginBottom: '0.25rem'
               }}>
-              {/*{section?.showLegend && (
-                <legend className="float-none w-auto fs-4 fw-bold">
-                  {section?.title}
-                </legend>
-              )}*/}
-
               {section?.name === 'generalInfo' && (
                 <div
                   className="grid gap-3"
@@ -1552,16 +1673,12 @@ const Journals = ({
                     display: 'grid',
                     gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))'
                   }}>
-                  {/* <Row> */}
                   {section?.fields
                     ?.filter((field) => {
-                      if (field.name === 'periodIdName') return false;
-                      if (field.name === 'currencyInformationId') return false;
                       if (selectedDocumentType === postingKeyTypesMap.get(3)) {
                         // Show paymentMode, referenceCode, and common fields for KZ
                         return (
                           field?.name === 'paymentMode' ||
-                          // field?.name === 'referenceCode' ||
                           !['purchaseOrderNumber'].includes(field?.name)
                         );
                       } else if (
@@ -1571,30 +1688,17 @@ const Journals = ({
                         // Show purchaseOrderNumber and common fields for KA or KR
                         return (
                           field?.name === 'purchaseOrderNumber' ||
-                          !['paymentMode'].includes(
-                            // !['paymentMode', 'referenceCode'].includes(
-                            field?.name
-                          )
+                          !['paymentMode'].includes(field?.name)
                         );
                       } else {
                         // Show only common fields for other document types
-                        return ![
-                          'paymentMode',
-                          // 'referenceCode',
-                          'purchaseOrderNumber'
-                        ].includes(field?.name);
+                        return !['paymentMode', 'purchaseOrderNumber'].includes(
+                          field?.name
+                        );
                       }
                     })
                     ?.map((field) => (
                       <div key={field?.name}>
-                        {/* <Col
-                              key={field?.name}
-                              xs={12}
-                              sm={6}
-                              lg={4}
-                              xl={3}
-                              xxl={2}
-                              > */}
                         <CommonInputFields
                           errors={errors}
                           control={control}
@@ -1603,6 +1707,11 @@ const Journals = ({
                           label={field?.label}
                           placeholder={field?.placeholder}
                           disabled={field?.disabled}
+                          {...((field?.name === 'toUSD' ||
+                            field?.name === 'toBDT') && {
+                            onKeyPress: (e) => allowOnlyNumber(e),
+                            onChangeCustom: (e) => handleDecimalInputs(e)
+                          })}
                           {...(field?.name === 'transDate' && {
                             weekEnds: !yearInfo?.data?.weekendTransAllowed
                               ? yearInfo?.data?.weekends
@@ -1612,7 +1721,13 @@ const Journals = ({
                               ? yearInfo?.data?.holidays
                               : '',
                             min: fnMinValueDate(yearInfo?.data),
-                            max: new Date()
+                            max: !isNaN(
+                              new Date(
+                                yearInfo?.data?.activeYearToDate
+                              ).getTime()
+                            )
+                              ? new Date(yearInfo?.data?.activeYearToDate)
+                              : new Date()
                           })}
                           required={field?.required}
                           floatingLabel={field?.floatingLabel}
@@ -1659,17 +1774,8 @@ const Journals = ({
                     display: 'grid',
                     gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))'
                   }}>
-                  {/* <Row> */}
                   {section?.fields?.map((field) => (
                     <div key={field?.name}>
-                      {/* <Col
-                              key={field?.name}
-                              xs={12}
-                              sm={6}
-                              lg={4}
-                              xl={3}
-                              xxl={2}
-                              > */}
                       <CommonInputFields
                         errors={errors}
                         control={control}
@@ -1678,26 +1784,9 @@ const Journals = ({
                         label={field?.label}
                         placeholder={field?.placeholder}
                         disabled={field?.disabled}
-                        // {...(field?.name === 'transDate' && {
-                        //   weekEnds: !yearInfo?.data?.weekendTransAllowed
-                        //     ? yearInfo?.data?.weekends
-                        //     : '',
-                        //   canEdit: true,
-                        //   holidays: !yearInfo?.data?.holidayTransAllowed
-                        //     ? yearInfo?.data?.holidays
-                        //     : '',
-                        //   min: fnMinValueDate(yearInfo?.data),
-                        //   max: new Date()
-                        // })}
                         required={field?.required}
                         floatingLabel={field?.floatingLabel}
                         noBottomMargin={true}
-                        // noBottomMargin={field?.noBottomMargin}
-                        // {...(field?.type === 'dropdown' && {
-                        //   dataLabel: field?.dataLabel,
-                        //   dataValue: field?.dataValue,
-                        //   options: field?.options
-                        // })}
                         {...(field?.type === 'searchableDropdown' && {
                           labelKey: field?.dataLabel,
                           valueKey: field?.dataValue,
@@ -1706,20 +1795,6 @@ const Journals = ({
                           onChangeHandler: (data) =>
                             handleVoucherCategoryChange(data, field)
                         })}
-                        // {...(field?.type === 'creatableSearchableDropdown' && {
-                        //   options: refOptions,
-                        //   // onChangeHandler: (data) => {
-                        //   //   return;
-                        //   // },
-                        //   onCreateOption: (data) => {
-                        //     const newOption = {
-                        //       value: data,
-                        //       label: data
-                        //     };
-                        //     setRefOptions((prev) => [...prev, newOption]);
-                        //     setValue(field?.name, data);
-                        //   }
-                        // })}
                       />
                     </div>
                   ))}
@@ -1796,6 +1871,7 @@ const Journals = ({
                         <th className="text-center">Cr. Amount</th>
                         <th className="text-center">Other Info</th>
                         <th className="text-center">Remarks / Note</th>
+                        <th className="text-center">Ex. Tax</th>
                         <th className="text-center"></th>
                       </tr>
                     </thead>
@@ -1835,7 +1911,7 @@ const Journals = ({
                                   />
                                   <Button
                                     className="position-absolute top-0 p-2"
-                                    variant="outline-primary"
+                                    variant="outline-success"
                                     style={{ right: 0 }}>
                                     <BiSearch
                                       size={25}
@@ -2054,6 +2130,24 @@ const Journals = ({
                               </div>
                             </td>
 
+                            {/*------------- tax checkbox -------------*/}
+                            <td>
+                              <div
+                                className="text-center mt-2"
+                                // style={{
+                                //   minWidth: '2rem'
+                                // }}
+                              >
+                                <CommonInputFields
+                                  errors={errors}
+                                  type={'checkbox'}
+                                  name={`transactionDetailsGlobals.${index}.isIgnore`}
+                                  control={control}
+                                  onChange={rowExcludedFromTax}
+                                />
+                              </div>
+                            </td>
+
                             {/*------------- Action Button -------------*/}
                             <td>
                               <div
@@ -2085,7 +2179,7 @@ const Journals = ({
 
                       <tr>
                         {/*------------- Narration -------------*/}
-                        <td colSpan={3} rowSpan={3} className="p-1">
+                        <td colSpan={3} rowSpan={4} className="p-1">
                           <CommonInputFields
                             label={'Narration'}
                             floatingLabel
@@ -2099,6 +2193,7 @@ const Journals = ({
                             rows={4}
                           />
                         </td>
+
                         {/*------------- total amount -------------*/}
                         <td>
                           <div className="text-end fs-4 fw-bold">
@@ -2112,7 +2207,7 @@ const Journals = ({
                             name={`totalDrAmount`}
                             control={control}
                             disabled={true}
-                            value={totalDrCrAmount()?.totalDrAmount}
+                            value={totalAmounts().totalDrAmount}
                             noBottomMargin
                           />
                         </td>
@@ -2123,10 +2218,11 @@ const Journals = ({
                             name={`totalCrAmount`}
                             control={control}
                             disabled={true}
-                            value={totalDrCrAmount()?.totalCrAmount}
+                            value={totalAmounts().totalCrAmount}
                             noBottomMargin
                           />
                         </td>
+                        <td></td>
                         <td></td>
                         <td></td>
                         <td></td>
@@ -2136,7 +2232,7 @@ const Journals = ({
                       <tr>
                         <td>
                           <div className="text-end fs-4 fw-bold">
-                            Remaining Amount:
+                            Remaining Amt:
                           </div>
                         </td>
                         <td className="p-1">
@@ -2146,7 +2242,7 @@ const Journals = ({
                             name={`remainingDrAmount`}
                             control={control}
                             disabled={true}
-                            value={remainingCrDrAmount()?.remainingDrAmount}
+                            value={remainingAmounts().remainingDrAmount}
                             noBottomMargin
                           />
                         </td>
@@ -2158,11 +2254,12 @@ const Journals = ({
                             name={`remainingCrAmount`}
                             control={control}
                             disabled={true}
-                            value={remainingCrDrAmount()?.remainingCrAmount}
+                            value={remainingAmounts().remainingCrAmount}
                             noBottomMargin
                           />
                         </td>
 
+                        <td></td>
                         <td colSpan={2}></td>
                         <td>
                           <Button
@@ -2191,6 +2288,39 @@ const Journals = ({
                         </td>
                       </tr>
 
+                      {/*------------- excluded remaining amount -------------*/}
+                      <tr>
+                        <td>
+                          <div className="text-end fs-4 fw-bold">
+                            Ex. Remaining Amt:
+                          </div>
+                        </td>
+                        <td className="p-1">
+                          <CommonInputFields
+                            errors={errors}
+                            type={'number'}
+                            name={`exRemainingDrAmount`}
+                            control={control}
+                            disabled={true}
+                            value={exRemainingAmounts().remainingDrAmount}
+                            noBottomMargin
+                          />
+                        </td>
+
+                        <td className="p-1">
+                          <CommonInputFields
+                            errors={errors}
+                            type={'number'}
+                            name={`exRemainingCrAmount`}
+                            control={control}
+                            disabled={true}
+                            value={exRemainingAmounts().remainingCrAmount}
+                            noBottomMargin
+                          />
+                        </td>
+                        <td colSpan={4}></td>
+                      </tr>
+
                       {/*------------- amount in words -------------*/}
                       <tr>
                         <td>
@@ -2198,7 +2328,7 @@ const Journals = ({
                             Amount In Words:
                           </div>
                         </td>
-                        <td colSpan={4}>
+                        <td colSpan={6}>
                           <div
                             style={{
                               overflow: 'hidden'
@@ -2210,12 +2340,11 @@ const Journals = ({
                               control={control}
                               disabled={true}
                               placeholder={'Amount in Words'}
-                              value={totalDrCrAmountInWords()}
+                              value={amountInWords()}
                               noBottomMargin
                             />
                           </div>
                         </td>
-                        <td></td>
                       </tr>
                     </tbody>
                   </Table>
@@ -2291,21 +2420,24 @@ const Journals = ({
 
               {section?.name === 'chequeInfo' && (
                 <>
-                  <div className="d-flex pe-3 align-items-center justify-content-end">
-                    <input
-                      type="checkbox"
-                      className="form-check-input"
-                      id="val-includeChequeInfo"
-                      name="val-includeChequeInfo"
-                      checked={includeChequeInfo}
-                      onChange={handleChequeBox}
-                    />
-                    <label
-                      className="col-form-label ps-3"
-                      htmlFor="val-includeChequeInfo">
-                      Include Cheque Information
-                    </label>
+                  <div className="d-flex justify-content-end mb-3">
+                    <div className="d-flex align-items-center justify-content-end">
+                      <input
+                        type="checkbox"
+                        className="form-check-input"
+                        id="val-includeChequeInfo"
+                        name="val-includeChequeInfo"
+                        checked={includeChequeInfo}
+                        onChange={handleChequeBox}
+                      />
+                      <label
+                        className="col-form-label ps-3"
+                        htmlFor="val-includeChequeInfo">
+                        Include Cheque Information
+                      </label>
+                    </div>
                   </div>
+
                   {includeChequeInfo && (
                     <Row>
                       {section?.fields?.map((field) => (
@@ -2367,11 +2499,27 @@ const Journals = ({
             </fieldset>
           ))}
 
+        <div className="d-flex align-items-center justify-content-end tiles-card multi-voucher-buttons">
+          <input
+            type="checkbox"
+            className="form-check-input"
+            id="val-isIgnore"
+            name="val-isIgnore"
+            checked={watch('isIgnore')}
+            onChange={handleIsIgnore}
+          />
+          <label
+            className="col-form-label px-3 fw-bold text-primary"
+            htmlFor="val-isIgnore">
+            Exclude From Tax Accounting
+          </label>
+        </div>
+
         <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
           {watch('templateId') && (
-            <button
+            <Button
               type="button"
-              className="btn btn-secondary mt-2"
+              variant="warning"
               onClick={handleUpdateTemplate}
               disabled={
                 templateUpdateInProgress ||
@@ -2379,13 +2527,13 @@ const Journals = ({
                 attachmentLoading
               }>
               Update Template
-            </button>
+            </Button>
           )}
 
           {!watch('templateId') && (
-            <button
+            <Button
               type="button"
-              className="btn btn-secondary mt-2"
+              variant="warning"
               onClick={handleTemplateValidation}
               disabled={
                 templateUpdateInProgress ||
@@ -2396,13 +2544,13 @@ const Journals = ({
                 !isDirty
               }>
               Save Template
-            </button>
+            </Button>
           )}
 
           {
-            <button
-              type="reset"
-              className="btn btn-danger mt-2"
+            <Button
+              type="button"
+              variant="danger"
               onClick={resetForm}
               disabled={
                 templateUpdateInProgress ||
@@ -2413,13 +2561,12 @@ const Journals = ({
                 !isDirty
               }>
               {hasInvoiceId ? 'Reset' : 'Clear'}
-            </button>
+            </Button>
           }
 
           <Button
             type="submit"
-            variant="primary"
-            className="mt-2"
+            variant="success"
             disabled={
               templateUpdateInProgress ||
               journalSubmitLoading ||

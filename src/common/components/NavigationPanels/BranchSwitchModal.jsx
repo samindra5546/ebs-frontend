@@ -20,7 +20,7 @@ const BranchSwitchModal = ({ show, onSelect, setShow }) => {
         <div className="mb-3 d-flex justify-content-between">
           <div>
             <div className="d-flex gap-1 align-items-center">
-              <i className="material-icons fs-1 text-primary">corporate_fare</i>
+              <i className="material-icons fs-1 text-success">corporate_fare</i>
               <span className="mt-2 mb-0 fw-bold fs-4">Select Branch</span>
             </div>
             <small className="text-muted">
@@ -62,7 +62,7 @@ const BranchSwitchModal = ({ show, onSelect, setShow }) => {
               </div>
 
               {b.isDefault && (
-                <i className="material-icons fs-1 text-primary">
+                <i className="material-icons fs-1 text-success">
                   assured_workload
                 </i>
               )}

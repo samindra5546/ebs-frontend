@@ -1,7 +1,15 @@
 import React from 'react';
 import { Modal } from 'react-bootstrap';
 
-const CommonModal = ({ show, children, size, onClose, style, className, fullscreen = false }) => {
+const CommonModal = ({
+  show,
+  children,
+  size,
+  onClose,
+  style,
+  className,
+  fullscreen = false
+}) => {
   return (
     <Modal
       className={className}
@@ -20,3 +28,4 @@ const CommonModal = ({ show, children, size, onClose, style, className, fullscre
 };
 
 export default CommonModal;
+

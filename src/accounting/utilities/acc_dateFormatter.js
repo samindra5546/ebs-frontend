@@ -34,3 +34,8 @@ export function formatDateTimeWithUTC(dateString, subtractDays = 0) {
     .format('YYYY-MM-DDTHH:mm:ss.SSS');
 }
 
+export const parseLocalDate = (dateStr) => {
+  if (!dateStr) return '';
+  const [datePart] = dateStr.split('T');
+  return new Date(datePart); // safe local date
+};

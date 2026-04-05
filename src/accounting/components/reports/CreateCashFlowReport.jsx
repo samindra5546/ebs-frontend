@@ -455,21 +455,21 @@ const CreateCashFlowReport = () => {
 
                       {/* action button  */}
                       <div className="col-xl-12 form-group mb-3">
-                        <div className="d-flex align-items-center flex-wrap gap-2 justify-content-center mt-3">
-                          <button
+                        <div className="d-flex align-items-center gap-3 justify-content-center ">
+                          <Button
                             type="reset"
-                            className="btn btn-danger px-3"
+                            variant="danger"
                             onClick={handleReset}
                             disabled={!isDirty}>
                             {CLEAR}
-                          </button>
+                          </Button>
 
-                          <button
+                          <Button
                             type="submit"
-                            className="btn btn-primary px-3"
+                            variant="success"
                             disabled={!isDirty}>
                             {GEN_REP}
-                          </button>
+                          </Button>
                         </div>
                       </div>
                     </form>
@@ -502,7 +502,7 @@ const CreateCashFlowReport = () => {
                     <CommonTooltip text={'PDF'}>
                       <button
                         onClick={() => printPDF(`Cash Flow Statement`)}
-                        className={`btn btn-primary shadow sharp me-1`}
+                        className={`btn btn-success shadow sharp me-1`}
                         disabled={!data?.data?.length > 0}>
                         <BsFiletypePdf className="fs-3" />
                       </button>
@@ -538,7 +538,7 @@ const CreateCashFlowReport = () => {
                           variant={
                             index + 1 <= activeIndex
                               ? 'primary'
-                              : 'outline-primary'
+                              : 'outline-success'
                           }
                           onClick={() => handleClick(index + 1)}
                           className="m-1">

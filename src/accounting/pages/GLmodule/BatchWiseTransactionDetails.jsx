@@ -19,11 +19,13 @@ import usePost from '../../hooks/use-post.hook';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import errorMessageHandler from '../../hooks/errorMessageHandler';
 import { accountNameNumberMapOnView } from '../../utils/constants';
+import { getActiveBranch } from '../../../utilities/localStorage';
 
 import '../../components/GLmodule/Helpers365/__common_styles_365.css';
 
 const BatchWiseTransactionDetails = () => {
   const { pathname, state } = useLocation();
+  const activeBranch = getActiveBranch();
 
   const navigate = useNavigate();
   const selectedBatch = pathname.split('/').filter(Boolean)[1] || '';
@@ -33,7 +35,7 @@ const BatchWiseTransactionDetails = () => {
     isLoading: transactionDataLoading,
     refetch
   } = useGET(
-    `${API.GetTransactionReport}?batchCode=${selectedBatch}`,
+    `${API.GetTransactionReport}?batchCode=${selectedBatch}&branchIds=${activeBranch?.branchId}&currencyCode=${activeBranch?.currencyCode}`,
     { ignoreYearClose: false },
     !!selectedBatch
   );
@@ -62,20 +64,19 @@ const BatchWiseTransactionDetails = () => {
       crAmount: details?.drCrAmount < 0 ? Math.abs(details?.drCrAmount) : 0
     }));
 
+    const voucherInfo = {
+      ...voucher,
+      transNo: voucher?.documentNumber,
+      totalDrCrAmount: voucher?.total,
+      entryUser: voucher?.entryBy,
+      postingUser: voucher?.postingBy,
+      postingDate: voucher?.postedDate,
+      genParticularValue: voucher?.genParticular
+    };
+
     const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
       voucherDetails,
-      totalDrCrAmount: voucher?.total,
-      transNo: voucher?.documentNumber,
-      transDate: voucher?.transDate,
-      genParticular: voucher?.genParticular,
-      entryUser: voucher?.entryBy,
-      entryDate: voucher?.entryDate,
-      postingBy: voucher?.postingBy,
-      postingDate: voucher?.postedDate,
-      // prePostingTransactionId: prePostingTrnsactionId,
-      // transactionMasterId,
-      postingStatus: voucher?.postingStatus,
-      voucherCategory: voucher?.voucherCategoryName
+      voucherInfo
     });
 
     isPrint ? printPDFprint(docDef) : printPDF(docDef, 'Transaction Details');
@@ -182,7 +183,7 @@ const BatchWiseTransactionDetails = () => {
                     <button
                       type="button"
                       onClick={() => handleExport(item, true)}
-                      className={`btn btn-primary shadow sharp`}
+                      className={`btn btn-success shadow sharp`}
                       disabled={postingOnGoing || deleteOnGoing}>
                       <BsPrinter className="fs-3" />
                     </button>
@@ -201,21 +202,28 @@ const BatchWiseTransactionDetails = () => {
 
                 <InvoiceCommonDetails
                   isReport={true}
-                  transNo={item?.documentNumber}
-                  transDate={item?.transDate}
                   cModuleWiseTransactionDetails={
                     item?.moduleWiseTransactionResponseDetailsDto
                   }
-                  postingStatus={item?.postingStatus}
-                  totalDrCrAmount={item?.total}
-                  entryUser={item?.entryBy}
-                  entryDate={item?.entryDate}
-                  postingUser={item?.postingBy}
-                  postingDate={item?.postedDate}
-                  genParticularValue={item?.genParticular}
-                  voucherCategoryName={item?.voucherCategoryName}
-                  // prePostingTransactionId={prePostingTrnsactionId}
-                  // transactionMasterId={transactionMasterId}
+                  voucherInfo={{
+                    ...item,
+                    transNo: item?.documentNumber,
+                    totalDrCrAmount: item?.total,
+                    entryUser: item?.entryBy,
+                    postingUser: item?.postingBy,
+                    postingDate: item?.postedDate,
+                    genParticularValue: item?.genParticular,
+                    moduleWiseTransactionDetails: [
+                      {
+                        usdConversionRate:
+                          item?.moduleWiseTransactionResponseDetailsDto?.[0]
+                            ?.usdConversionRate,
+                        bdtConversionRate:
+                          item?.moduleWiseTransactionResponseDetailsDto?.[0]
+                            ?.bdtConversionRate
+                      }
+                    ]
+                  }}
                 />
 
                 {/* {transactionReportDetailsData?.voucherAttachments?.length > 0 && (
@@ -236,7 +244,7 @@ const BatchWiseTransactionDetails = () => {
                     </Button>
                     <Button
                       type="button"
-                      variant="primary"
+                      variant="success"
                       onClick={() =>
                         handlePostTransaction(item?.documentNumber)
                       }

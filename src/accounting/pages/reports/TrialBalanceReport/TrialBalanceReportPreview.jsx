@@ -3,25 +3,26 @@ import { Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 
-import { dateFormatter } from '../../utilities/acc_dateFormatter';
-import { API } from '../../api/endpoints';
-import CommonTooltip from '../../components/common/CommonTooltip';
-import useGET from '../../hooks/use-get.hook';
+import { dateFormatter } from '../../../utilities/acc_dateFormatter';
+import { API } from '../../../api/endpoints';
+import CommonTooltip from '../../../components/common/CommonTooltip';
+import useGET from '../../../hooks/use-get.hook';
 
-import amountFormatter from '../../utils/other-text';
-import formatTransaction from './transactionHelper';
+import amountFormatter from '../../../utils/other-text';
+import formatTransaction from '../transactionHelper';
 
-import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../../utilities/vfs_fonts';
-import { createDocDef } from '../../utilities/pdfBaseConfiguration';
-import { getFormattedFileName } from '../../utils/commonFunc';
+import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
+import { getFormattedFileName } from '../../../utils/commonFunc';
 import { FaList, FaRegListAlt } from 'react-icons/fa';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { gl_summary_report_path } from '../../utilities/pathName';
-import formatDate from '../../utils/formatDate';
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
-import DataTable from '../../components/common/DataTable/DataTable';
-import { exportStyledXL } from '../../utils/exportXL';
+import { gl_summary_report_path } from '../../../utilities/pathName';
+import formatDate from '../../../utils/formatDate';
+import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
+import DataTable from '../../../components/common/DataTable/DataTable';
+import { exportStyledXL } from '../../../utils/exportXL';
+
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from '../../../utilities/vfs_fonts';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -44,7 +45,6 @@ const TrialBalanceReportPreview = ({ params }) => {
   const goBackRoute = locationState.current?.goBackRoute ?? [];
   const comeBackIdentity =
     allFilters?.trialBalanceReportPageFilter?.rowIdentity;
-  // console.log(locationState);
 
   // const reportRef = useRef();
 
@@ -67,8 +67,8 @@ const TrialBalanceReportPreview = ({ params }) => {
   const totalDr = data?.data?.drAmount || null;
 
   const detailDataArr = data?.data?.trialBalanceDetailsTree || [];
-  const gtDrAmount = data?.data?.totalDrAmount || null;
-  const gtCrAmount = data?.data?.totalCrAmount || null;
+  const gtDrAmount = data?.data?.gtDrAmount || null;
+  const gtCrAmount = data?.data?.gtCrAmount || null;
 
   // const gtClosingBalance = data?.data?.gtClosingBalance || null;
   // const gtOpeningBalance = data?.data?.gtOpeningBalance || null;
@@ -279,7 +279,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#14A5AB',
+      fillColor: '#144BAB',
       border: [false, false, false, false]
     },
     {
@@ -287,7 +287,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#14A5AB',
+      fillColor: '#144BAB',
       border: [false, false, false, false]
     },
     {
@@ -295,7 +295,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#14A5AB',
+      fillColor: '#144BAB',
       border: [false, false, false, false]
     }
   ];
@@ -306,7 +306,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#14A5AB',
+      fillColor: '#144BAB',
       border: [false, false, false, false]
     },
     {
@@ -314,7 +314,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#14A5AB',
+      fillColor: '#144BAB',
       border: [false, false, false, false]
     },
     {
@@ -322,7 +322,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#14A5AB',
+      fillColor: '#144BAB',
       border: [false, false, false, false]
     },
     {
@@ -330,7 +330,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#14A5AB',
+      fillColor: '#144BAB',
       border: [false, false, false, false]
     },
     {
@@ -338,7 +338,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       bold: true,
       alignment: 'center',
       color: '#fff',
-      fillColor: '#14A5AB',
+      fillColor: '#144BAB',
       border: [false, false, false, false]
     }
   ];
@@ -867,10 +867,12 @@ const TrialBalanceReportPreview = ({ params }) => {
                 chartOfAccountId: item?.accountId,
                 fromDate: queryParams?.fromDate,
                 toDate: queryParams?.toDate,
-                profitCenterId: queryParams?.profitCenterId,
-                financialCenterId: queryParams?.financialCenterId,
-                businessCenterId: queryParams?.businessCenterId,
-                departmentSetupId: queryParams?.departmentSetupId
+                // profitCenterId: queryParams?.profitCenterId,
+                // financialCenterId: queryParams?.financialCenterId,
+                // businessCenterId: queryParams?.businessCenterId,
+                departmentSetupId: queryParams?.departmentSetupId,
+                currencyCode: queryParams?.currencyCode,
+                branchIds: queryParams?.branchIds
               },
               trialBalanceReportPageFilter: {
                 ...queryParams,
@@ -883,7 +885,7 @@ const TrialBalanceReportPreview = ({ params }) => {
         });
       },
       isShow: (row) => row?.original?.isParent?.toLowerCase() === 'c',
-      bgColor: 'btn-primary',
+      bgColor: 'btn-success',
       tooltip: 'GL Sum'
     },
     {
@@ -891,7 +893,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       handler: handleSummaryNavigation,
       canRightClick: true,
       rightClickHandler: handleRightClick,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-success',
       tooltip: 'Summary',
       isShow: (row) => {
         const allowedTypes = [1, 2, 3];
@@ -909,15 +911,15 @@ const TrialBalanceReportPreview = ({ params }) => {
   return (
     <div>
       {Object.values(queryParams).length > 0 ? (
-        <div className="bg-white rounded ">
-          <div className="d-flex justify-content-end gap-2 mb-2 me-3">
+        <div className="rounded">
+          <div className="d-flex justify-content-end gap-2 mb-3">
             <CommonTooltip text={'Print'}>
               <button
                 onClick={() =>
                   // exportPdfAndSaveAsync(reportRef, 'Trial Balance Preview')
                   printPDFprint(docDef)
                 }
-                className={`btn btn-primary shadow sharp me-1`}
+                className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || trialBalanceDataLoading}>
                 <BsPrinter className="fs-3" />
               </button>
@@ -932,7 +934,7 @@ const TrialBalanceReportPreview = ({ params }) => {
                     reportType === 'details' ? detailsTitleText : titleText
                   )
                 }
-                className={`btn btn-primary shadow sharp me-1`}
+                className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || trialBalanceDataLoading}>
                 <BsFiletypePdf className="fs-3" />
               </button>
@@ -1004,6 +1006,7 @@ const TrialBalanceReportPreview = ({ params }) => {
               actionIcons={actionIcons}
               isHeaderSticky={true}
               isFooterSticky={true}
+              isExpanded
               canPaginate={false}
               {...(comeBackIdentity
                 ? {

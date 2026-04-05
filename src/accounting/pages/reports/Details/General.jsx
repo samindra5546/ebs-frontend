@@ -15,28 +15,20 @@ const General = ({ show, handleClose, id }) => {
   const reportRef = useRef();
 
   const { data: { data: transactionReportDetailsData = {} } = {}, isLoading } =
-    useGET(`${API.GetModuleWiseTransaction}/${id}`, null, !!id);
+    useGET(`${API.GetModuleWiseTransactionById}/${id}`, null, !!id);
 
-  let {
-    documentNumber,
-    // clearingDate,
-    // transactionMasterId,
-    // prePostingTrnsactionId,
-    genParticular,
-    moduleWiseTransactionDetails,
-    transDate,
-    // branchCode,
-    // branchName,
-    // transactionDetails,
-    // genAdditionalInfo,
-    postingStatus,
-    entryBy,
-    postingBy,
-    entryDate,
-    postedDate,
-    voucherCategoryName,
-    total
-  } = transactionReportDetailsData ?? {};
+  let { documentNumber, moduleWiseTransactionDetails } =
+    transactionReportDetailsData ?? {};
+
+  const voucherInfo = {
+    ...transactionReportDetailsData,
+    transNo: transactionReportDetailsData?.documentNumber,
+    totalDrCrAmount: transactionReportDetailsData?.total,
+    entryUser: transactionReportDetailsData?.entryBy,
+    postingUser: transactionReportDetailsData?.postingBy,
+    postingDate: transactionReportDetailsData?.postedDate,
+    genParticularValue: transactionReportDetailsData?.genParticular
+  };
 
   const sortedTransactionTableData = orderTransactionDataWithSorting(
     moduleWiseTransactionDetails
@@ -59,18 +51,7 @@ const General = ({ show, handleClose, id }) => {
 
   const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
     voucherDetails,
-    totalDrCrAmount: total,
-    transNo: documentNumber,
-    transDate,
-    genParticular,
-    entryUser: entryBy,
-    entryDate,
-    postingBy,
-    postingDate: postedDate,
-    // prePostingTransactionId: prePostingTrnsactionId,
-    // transactionMasterId,
-    postingStatus,
-    voucherCategory: voucherCategoryName
+    voucherInfo
   });
 
   return (
@@ -99,7 +80,7 @@ const General = ({ show, handleClose, id }) => {
               <button
                 type="button"
                 onClick={() => printPDFprint(docDef)}
-                className={`btn btn-primary shadow sharp me-1`}
+                className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading}>
                 <BsPrinter className="fs-3" />
               </button>
@@ -109,7 +90,7 @@ const General = ({ show, handleClose, id }) => {
               <button
                 type="button"
                 onClick={() => printPDF(docDef, 'Transaction Details')}
-                className={`btn btn-primary shadow sharp me-1`}
+                className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading}>
                 <BsFiletypePdf className="fs-3" />
               </button>
@@ -119,19 +100,8 @@ const General = ({ show, handleClose, id }) => {
           <Modal.Body className="pt-0" ref={reportRef}>
             <InvoiceCommonDetails
               isReport={true}
-              transNo={documentNumber}
-              transDate={transDate}
-              // prePostingTransactionId={prePostingTrnsactionId}
-              // transactionMasterId={transactionMasterId}
               cModuleWiseTransactionDetails={sortedTransactionTableData}
-              postingStatus={postingStatus}
-              totalDrCrAmount={total}
-              entryUser={entryBy}
-              entryDate={entryDate}
-              postingUser={postingBy}
-              postingDate={postedDate}
-              genParticularValue={genParticular}
-              voucherCategoryName={voucherCategoryName}
+              voucherInfo={voucherInfo}
             />
 
             {transactionReportDetailsData?.voucherAttachments?.length > 0 && (

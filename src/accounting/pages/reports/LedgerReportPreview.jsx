@@ -112,7 +112,7 @@ const LedgerReportPreview = ({ params = {} }) => {
 
   const headingsLedgerReports = [
     {
-      label: 'Document Date',
+      label: 'Voucher Date',
       className: 'w-auto',
       key: 'transactionDate',
       render: (value) => dateFormatter(value)
@@ -124,7 +124,7 @@ const LedgerReportPreview = ({ params = {} }) => {
     //   render: (value) => dateFormatter(value)
     // },
     {
-      label: 'Document No',
+      label: 'Voucher No',
       className: 'w-auto',
       key: 'transNo'
     },
@@ -135,7 +135,7 @@ const LedgerReportPreview = ({ params = {} }) => {
     // },
     // { label: 'Account Name', className: 'w-auto', key: 'accName' },
     {
-      label: 'Document Type',
+      label: 'Voucher Type',
       className: 'w-auto',
       key: 'docTypeName'
     },
@@ -197,14 +197,14 @@ const LedgerReportPreview = ({ params = {} }) => {
         obj?.runningBalance
       );
       return {
-        'Document Date': dateFormatter(obj?.transactionDate)
+        'Voucher Date': dateFormatter(obj?.transactionDate)
           ? dateFormatter(obj?.transactionDate)
           : '',
         // 'Clearing Date': dateFormatter(obj?.valueDate)
         //   ? dateFormatter(obj?.valueDate)
         //   : '',
-        'Document No.': obj?.transNo,
-        'Document Type': obj?.docTypeName,
+        'Voucher No.': obj?.transNo,
+        'Voucher Type': obj?.docTypeName,
         // 'Account No.': obj?.accountNo,
         // 'Account Name': obj?.accName,
         'Dr. Amount':
@@ -226,10 +226,10 @@ const LedgerReportPreview = ({ params = {} }) => {
     };
 
     const grandTotal = {
-      'Document Date': '',
+      'Voucher Date': '',
       // 'Clearing Date': '',
-      'Document No.': '',
-      'Document Type': 'Total',
+      'Voucher No.': '',
+      'Voucher Type': 'Total',
       // 'Account No.': '',
       // 'Account Name': 'Total',
       'Dr. Amount': amountFormatter(Math.abs(totalDr)),
@@ -250,7 +250,7 @@ const LedgerReportPreview = ({ params = {} }) => {
 
   const tableColumns = [
     {
-      text: 'Document Date',
+      text: 'Voucher Date',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -266,7 +266,7 @@ const LedgerReportPreview = ({ params = {} }) => {
     //   border: [false, false, false, false]
     // },
     {
-      text: 'Document No',
+      text: 'Voucher No',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -274,7 +274,7 @@ const LedgerReportPreview = ({ params = {} }) => {
       border: [false, false, false, false]
     },
     {
-      text: 'Document Type',
+      text: 'Voucher Type',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -636,7 +636,7 @@ const LedgerReportPreview = ({ params = {} }) => {
                   // exportPdfAndSaveAsync(reportRef, 'Trial Balance Preview')
                   printPDFprint(docDef, LEDGER_TXT)
                 }
-                className={`btn btn-primary shadow sharp me-1`}
+                className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
                 <BsPrinter className="fs-3" />
               </button>
@@ -648,7 +648,7 @@ const LedgerReportPreview = ({ params = {} }) => {
                   // exportPdfAndSaveAsync(reportRef, LEDGER_TXT)
                   printPDF(docDef, LEDGER_TXT)
                 }
-                className={`btn btn-primary shadow sharp me-1`}
+                className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
                 <BsFiletypePdf className="fs-3" />
               </button>

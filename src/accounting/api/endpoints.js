@@ -73,16 +73,16 @@ export const API = {
   GetBranchesByGLId: `${ApiPrefix}/Branch/GetUnmappedBranches`, // get
   GetValidTransactionDate: `${ApiPrefix}/ValidTransactionDate/GetValidTransactionDate`,
   GetByGLCodeForGLMapping: `${ApiPrefix}/ChartofAccount/GetByGLCodeForGLMapping`, // get
-
+  GetBranchesForConsolidateAccount: `${ApiPrefix}/Branch/GetBranchesForConsolidateAccount`, // get
   AddGlCodeMapping: `${ApiPrefix}/ChartofAccount/GLCodeMappingAdd`,
 
   //policy add api
-  AddPolicy: `${ApiPrefix}/PolicyRule/Add`,
+  // AddPolicy: `${ApiPrefix}/PolicyRule/Add`,
   GetAllBranchWisePolicy: `${ApiPrefix}/PolicyRule/GetAll?`,
-  getPolicyId: `${ApiPrefix}/PolicyRule/Get`, //update
-  getDeletePolicy: `${ApiPrefix}/PolicyRule/Delete`, //delete
-  BranchByCompany: `${ApiPrefix}/Branch/DropdownForBranch`, // get
-  UpdatePolicy: `${ApiPrefix}/PolicyRule/Update`, //update
+  getPolicyId: `${ApiPrefix}/PolicyRule/Get`,
+  getDeletePolicy: `${ApiPrefix}/PolicyRule/Delete`,
+  DropdownForBranch: `${ApiPrefix}/Branch/DropdownForBranch`,
+  UpdatePolicy: `${ApiPrefix}/PolicyRule/Update`,
   policyDropdown: `${ApiPrefix}/PolicyRule/DropdownForPolicyRule`,
 
   //chart of accounting tree list
@@ -119,6 +119,7 @@ export const API = {
   GetTransactionLog: `${ApiPrefix}/Transaction/GetAuditTransactionLogs`,
   GetAllReviewTransaction: `${ApiPrefix}/Transaction/GetAllReviewList?`,
   PostTransaction: `${ApiPrefix}/Transaction/VoucherPosting`,
+  ToggleIgnore: `${ApiPrefix}/Transaction/ToggleIgnore`,
   BulkDelete: `${ApiPrefix}/Transaction/BulkDeleteUnpostedTransactions`,
   UpdatePostedTransaction: `${ApiPrefix}/Transaction/UpdatePostedVoucher`,
   FinancialDateTransaction: `${ApiPrefix}/FinancialYear/GetFinancialYearInfo`,
@@ -141,7 +142,7 @@ export const API = {
   AddVoucherReview: `${ApiPrefix}/Transaction/ReviewVoucher`,
   GetPostedTransactionById: `${ApiPrefix}/Transaction/GetPostedTransaction`,
   DeleteUnPostedVoucherById: `${ApiPrefix}/Transaction/DeleteUnPostedVoucher`,
-  GetModuleWiseTransaction: `${ApiPrefix}/Transaction/GetModuleWiseTransactionById`,
+  GetModuleWiseTransactionById: `${ApiPrefix}/Transaction/GetModuleWiseTransactionById`,
   ModuleWiseTransactionUpdate: `${ApiPrefix}/Transaction/ModuleWiseTransactionUpdate`,
   ModuleWiseTransactionReport: `${ApiPrefix}/Transaction/GetModuleWiseTransaction`,
   // All Export API - POST
@@ -150,9 +151,9 @@ export const API = {
 
   BranchExport: `${ApiPrefix}/Branch/ExportExcel`,
   CurrencyExport: `${ApiPrefix}/CurrencyInformation/ExportExcel`,
-  
+
   FinancialExport: `${ApiPrefix}/FinancialYear/ExportExcel`,
-  TransactionReport: `${ApiPrefix}/Transaction/ModuleWiseTransactionWithDetailsExportExcel`,
+  ExportExcelForTransactionReport: `${ApiPrefix}/Transaction/ModuleWiseTransactionWithDetailsExportExcel`,
   AllTransactionExport: `${ApiPrefix}/Transaction/ModuleWiseTransactionExportExcel`,
   AllReviewExport: `${ApiPrefix}/Transaction/GetAllReviewExportExcel`,
   PostedVoucherExport: `${ApiPrefix}/Transaction/PostedVoucherExportExcel`,
@@ -188,6 +189,7 @@ export const API = {
   GetIncomeStatementReport: `${ApiPrefix}/Report/IncomeStatement`,
   GetBalanceSheetReport: `${ApiPrefix}/Report/BalanceSheet`,
   GetTransactionReport: `${ApiPrefix}/Transaction/GetModuleWiseTransactionDetails`,
+  GetPaymentReceipt: `${ApiPrefix}/Report/PaymentReceipt`,
 
   // ledger
   GetLedgerReports: `${ApiPrefix}/Report/Ledger`,
@@ -305,7 +307,7 @@ export const API = {
   CHEQUE_LIST: `${ApiPrefix}/ChequeManagement/GetAll`,
   DROPDOWN_CHEQUE_STATUS: `${ApiPrefix}/ChequeManagement/DropdownForChequeStatus`,
 
-  //-------------------------------- OTA integration --------------------------------
+  //-------------------------------- ACC integration --------------------------------
 
   //operation
   ADD_OPERATION: `${ApiPrefix}/Operation/Add`,
@@ -353,6 +355,22 @@ export const API = {
   UpdateBranch: `${ApiPrefix}/Branch/Update`,
   DeleteBranch: `${ApiPrefix}/Branch/Delete`,
   GetAllBranches: `${ApiPrefix}/Branch/GetAll`,
+
+  // Airport Setup
+  CreateAirport: `${ApiPrefix}/Airport/Add`,
+  UpdateAirport: `${ApiPrefix}/Airport/Update`,
+  DeleteAirport: `${ApiPrefix}/Airport/Delete`,
+  GetAllAirport: `${ApiPrefix}/Airport/GetAll`,
+  ExportExcelAirport: `${ApiPrefix}/Airport/ExportExcel`,
+  DropdownForAirport: `${ApiPrefix}/Airport/DropdownForAirport`,
+
+  // POS Setup
+  CreatePOS: `${ApiPrefix}/POS/Add`,
+  UpdatePOS: `${ApiPrefix}/POS/Update`,
+  DeletePOS: `${ApiPrefix}/POS/Delete`,
+  GetAllPOS: `${ApiPrefix}/POS/GetAll`,
+  ExportExcelPOS: `${ApiPrefix}/POS/ExportExcel`,
+  DropdownForPOS: `${ApiPrefix}/POS/DropdownForPOS`,
 
   //User Branch
   ADD_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Add`,
@@ -453,6 +471,9 @@ export const API = {
   PURPOSE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPurpose`,
   REF_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForVoucherReferenceNumber`,
   Country_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForCountry`,
+  GetDropdownForBranchTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForBranchTypes`,
+  GetDropdownForPosTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForPosTypes`,
+  GetDropdownForAccountSubTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForAccountSubTypes`,
 
   //-------------------------------- Generic Entry --------------------------------
   TAB_DD: `${ApiPrefix}/GenericEntity/GetDropdownForEntities`,

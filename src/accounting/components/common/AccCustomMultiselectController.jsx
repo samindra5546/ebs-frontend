@@ -180,7 +180,16 @@ export const AccCustomMultiselectController = forwardRef(
       //   render={({ field }) => (
       <div style={{ position: 'relative' }} ref={optionsRef}>
         <div
+          key="field"
           className="form-control p-0 ps-2 pe-3 d-flex justify-content-between align-items-center"
+          style={
+            isOpen
+              ? {
+                  borderColor: 'var(--focus-highlight)',
+                  boxShadow: '0 0 0 0.15rem var(--focus-highlight-ring)'
+                }
+              : undefined
+          }
           onClick={() => {
             if (isLoading) return;
             setIsOpen((prev) => !prev);
@@ -208,29 +217,34 @@ export const AccCustomMultiselectController = forwardRef(
 
         {isOpen && (
           <div
+            key="options"
             style={{
               position: 'absolute',
-              top: '2.5rem',
+              top: '2.9rem',
               left: 0,
               width: '100%',
-              background: '#fff',
-              zIndex: 100
+              background: 'var(--card-bg)',
+              zIndex: 100,
+              borderRadius: '0.625rem',
+              boxShadow:
+                document.body.getAttribute('data-theme-version') === 'dark'
+                  ? '0 0 0 0.15rem var(--focus-highlight-ring)'
+                  : '0 0 0 1px rgba(0,0,0,0.1), 0 4px 11px rgba(0,0,0,0.1)',
+              ...(document.body.getAttribute('data-theme-version') ===
+                'dark' && {
+                border: '1px solid var(--focus-highlight)'
+              })
             }}>
             {/* ------------ search ------------ */}
             <div
               className="d-flex align-items-center justify-content-between ps-2 pe-3"
               style={{
-                // width: '100%',
                 borderTopRightRadius: '0.6rem',
                 borderTopLeftRadius: '0.6rem',
-                borderTop: '1px solid rgb(213, 212, 212)',
-                borderLeft: '1px solid rgb(213, 212, 212)',
-                borderRight: '1px solid rgb(213, 212, 212)',
+                border: '1px solid var(--rgba-primary-2)',
                 borderBottom: '1px solid var(--primary)',
-                // lineHeight: 2.4,
-                // paddingLeft: '6px',
-                background: '#f1f3f5',
-                marginTop: '5px'
+                background: 'var(--rgba-primary-1)'
+                // marginTop: '5px'
               }}>
               <input
                 type="text"
@@ -238,10 +252,11 @@ export const AccCustomMultiselectController = forwardRef(
                 value={inputValue}
                 style={{
                   lineHeight: 2.4,
-                  // paddingLeft: '6px',
                   background: 'transparent',
                   borderColor: 'transparent',
-                  width: '90%'
+                  width: '90%',
+                  color: 'inherit',
+                  outline: 'none'
                 }}
                 onChange={(e) => {
                   const value = e.target.value;
@@ -265,8 +280,7 @@ export const AccCustomMultiselectController = forwardRef(
                 style={{
                   height: 200,
                   overflow: 'auto',
-                  // border: '1px solid var(--primary)',
-                  border: '1px solid rgb(213, 212, 212)',
+                  border: '1px solid var(--rgba-primary-2)',
                   borderBottomRightRadius: '0.6rem',
                   borderBottomLeftRadius: '0.6rem',
                   position: 'relative'
@@ -277,7 +291,7 @@ export const AccCustomMultiselectController = forwardRef(
                   style={{
                     background:
                       filteredOptions?.length === selectedItems?.length
-                        ? '#e9ecef'
+                        ? 'var(--rgba-primary-1)'
                         : 'transparent',
                     height: '35px',
                     cursor: 'pointer'
@@ -335,7 +349,9 @@ export const AccCustomMultiselectController = forwardRef(
                           // cursor: 'pointer',
                           cursor: isDisabled ? 'not-allowed' : 'pointer',
                           opacity: isDisabled ? 0.5 : 1,
-                          background: isChecked ? '#e9ecef' : 'transparent'
+                          background: isChecked
+                            ? 'var(--rgba-primary-1)'
+                            : 'transparent'
                         }}
                         onClick={() => {
                           // console.log(field.value);
@@ -376,12 +392,11 @@ export const AccCustomMultiselectController = forwardRef(
                 style={{
                   height: 40,
                   overflow: 'auto',
-                  // border: '1px solid var(--primary)',
-                  border: '1px solid rgb(213, 212, 212)',
+                  border: '1px solid var(--rgba-primary-2)',
                   borderBottomRightRadius: '0.6rem',
                   borderBottomLeftRadius: '0.6rem',
                   position: 'relative',
-                  color: '#aaa'
+                  color: 'var(--table-body-text)'
                 }}>
                 No options
               </div>

@@ -109,7 +109,7 @@ export const UpdateOperationForm = ({
         <div className="d-flex justify-content-end">
           <button
             type="submit"
-            className="btn btn-primary"
+            className="btn btn-success"
             disabled={loadingState}>
             {btn}
           </button>
@@ -177,7 +177,7 @@ export const UpdateVoucherTypeForm = ({
                 <label
                   className="col-form-label fs-5"
                   htmlFor={`input-operationId`}>
-                  Document Type:
+                  Voucher Type:
                 </label>
               </div>
               <div className="col-8">
@@ -219,7 +219,7 @@ export const UpdateVoucherTypeForm = ({
         <div className="d-flex justify-content-end">
           <button
             type="submit"
-            className="btn btn-primary"
+            className="btn btn-success"
             disabled={loadingState}>
             {btn}
           </button>
@@ -588,7 +588,7 @@ export const UpdateVoucherTypeParticularForm = ({
         <div className="d-flex justify-content-end">
           <button
             type="submit"
-            className="btn btn-primary"
+            className="btn btn-success"
             disabled={loadingState}>
             {btn}
           </button>
@@ -697,7 +697,7 @@ export const UpdateCOAParticularForm = ({
 
                 <Button
                   className="position-absolute"
-                  variant="outline-primary"
+                  variant="outline-success"
                   style={{ right: 15, top: 0, padding: 10 }}>
                   <BiSearch
                     size={20}
@@ -748,7 +748,7 @@ export const UpdateCOAParticularForm = ({
 
                 <Button
                   className="position-absolute"
-                  variant="outline-primary"
+                  variant="outline-success"
                   style={{ right: 15, top: 0, padding: 10 }}>
                   <BiSearch
                     size={20}
@@ -796,7 +796,7 @@ export const UpdateCOAParticularForm = ({
         <div className="d-flex justify-content-end">
           <button
             type="submit"
-            className="btn btn-primary"
+            className="btn btn-success"
             disabled={loadingState}>
             {btn}
           </button>

@@ -133,7 +133,7 @@ const CreateDayOpenClose = ({ refetch }) => {
                     {BREADCRUMB_TEXT.process.DAY_OC_TXT}
                   </legend>
 
-                  <div className="row pt-3">
+                  <div className="row pt-3 pe-3">
                     <div className="col-xl-4">
                       <CommonInputFields
                         label="Branch "
@@ -144,9 +144,7 @@ const CreateDayOpenClose = ({ refetch }) => {
                         name="branchId"
                         fnCustomLabel={fnCustomLabel}
                         control={control}
-                        asyncOptionsUrl={
-                          API.BranchByCompany + '?isActive=true'
-                        }
+                        asyncOptionsUrl={API.DropdownForBranch}
                         dataLabel="name"
                         dataValue="id"
                         getSelectedValue={getSelectedValue}
@@ -183,23 +181,19 @@ const CreateDayOpenClose = ({ refetch }) => {
                 </fieldset>
               </Col>
             </Row>
-            <div className="d-flex align-items-center  pt-1 gap-3">
-              <button
+            <div className="d-flex align-items-center justify-content-center gap-3">
+              <Button
                 type="reset"
-                className="btn btn-danger mt-2"
+                variant="danger"
                 onClick={() => {
                   reset();
                   setId(null);
                 }}
                 disabled={!isDirty}>
                 {FORM_TEXTS.CLEAR}
-              </button>
+              </Button>
 
-              <Button
-                type="submit"
-                variant="primary"
-                className="mt-2"
-                disabled={!isDirty}>
+              <Button type="submit" variant="success" disabled={!isDirty}>
                 {FORM_TEXTS.CONFIRM}
               </Button>
             </div>

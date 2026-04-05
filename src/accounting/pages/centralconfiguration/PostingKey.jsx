@@ -24,12 +24,8 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 import CommonInputFields from '../../components/common/CommonInputFields';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import {
-  booleanOptions,
-  postingKeyTypes,
-  postingKeyTypesMap
-} from '../../utils/constants';
-// import styles from './common.module.css';
+import { booleanOptions, postingKeyTypesMap } from '../../utils/constants';
+import { Button } from 'react-bootstrap';
 
 const PostingKey = () => {
   const { CONFIG_TITLE_TXT } = BREADCRUMB_TEXT.config;
@@ -46,7 +42,7 @@ const PostingKey = () => {
   const postingKeyTypeOptions =
     ReconGLForDD?.data?.map((pk) => ({
       name: pk?.name,
-      code: pk?.id
+      id: pk?.id
     })) || [];
 
   const {
@@ -95,48 +91,6 @@ const PostingKey = () => {
     setIsUpdating(false);
     setEditableItem({});
   };
-
-  const searchFields = [
-    {
-      label: 'Posting Key Code',
-      name: 'code',
-      type: 'text',
-      placeholder: 'Enter Posting Key Code'
-    },
-    {
-      label: 'Posting Key Name',
-      name: 'name',
-      type: 'text',
-      placeholder: 'Enter Posting Key Name'
-    },
-    {
-      label: 'Is SPGL',
-      name: 'isSPGL',
-      type: 'dropdown',
-      options: booleanOptions(),
-      dataLabel: 'name',
-      dataValue: 'code',
-      placeholder: 'Select your value'
-    },
-    {
-      label: 'Is Debit',
-      name: 'isDebit',
-      type: 'dropdown',
-      options: booleanOptions(),
-      dataLabel: 'name',
-      dataValue: 'code',
-      placeholder: 'Select your value'
-    },
-    {
-      label: 'Posting Key Type',
-      name: 'type',
-      type: 'dropdown',
-      options: postingKeyTypeOptions,
-      dataLabel: 'name',
-      dataValue: 'code',
-      placeholder: 'Select Posting Key Type'
-    }
-  ];
 
   const {
     handleSubmit,
@@ -187,20 +141,6 @@ const PostingKey = () => {
             type: 1
           }
   });
-
-  // get selected values
-  const getSelectedValuesForIsSPGL = (obj) => {
-    if (!obj) return;
-    setValue('isSPGL', obj?.code, { shouldDirty: true });
-  };
-  const getSelectedValuesForIsDebit = (obj) => {
-    if (!obj) return;
-    setValue('isDebit', obj?.code, { shouldDirty: true });
-  };
-  const getSelectedValuesForPostingKeyType = (obj) => {
-    if (!obj) return;
-    setValue('type', obj?.code, { shouldDirty: true });
-  };
 
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -274,7 +214,7 @@ const PostingKey = () => {
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-warning',
       tooltip: 'Edit',
       componentCode: AccountingComponentCode.Update
     },
@@ -302,6 +242,56 @@ const PostingKey = () => {
     hasViewPermission
   );
 
+  const fields = [
+    {
+      label: 'Post Key Name',
+      name: 'name',
+      type: 'text',
+      isRequired: true
+    },
+    {
+      label: 'Post Key Code',
+      name: 'code',
+      type: 'text',
+      isRequired: true
+    },
+    {
+      label: 'Is SPGL',
+      name: 'isSPGL',
+      type: 'searchableDropdown',
+      options: booleanOptions(),
+      required: true,
+      dataLabel: 'name',
+      dataValue: 'code',
+      isSearchable: true
+    },
+    {
+      label: 'Is Debit',
+      name: 'isDebit',
+      type: 'searchableDropdown',
+      options: booleanOptions(),
+      required: true,
+      dataLabel: 'name',
+      dataValue: 'code',
+      isSearchable: true
+    },
+    {
+      label: 'Posting Key Type',
+      name: 'type',
+      type: 'searchableDropdown',
+      options: postingKeyTypeOptions,
+      required: true,
+      isSearchable: true
+    }
+  ];
+
+  const isMutationLoading =
+    isCreatePostingKeyLoading ||
+    isUpdatePostingKeyLoading ||
+    isDeletePostingKeyLoading;
+
+  const shouldDisableActions = isMutationLoading || !isDirty;
+
   return (
     <>
       <PageTitle motherMenu={CONFIG_TITLE_TXT} activeMenu={'Posting Key'} />
@@ -327,173 +317,50 @@ const PostingKey = () => {
                 <div>
                   <div className="d-flex justify-content-between">
                     <h3>{isUpdating ? 'Update' : 'Add'} Posting Key Info</h3>
-                    <div
-                      onClick={modalClose}
-                      // className={styles.hoverEffectPointer}
-                    >
+                    <div onClick={modalClose}>
                       <MdClose size={16} />
                     </div>
                   </div>
 
                   <form onSubmit={handleSubmit(onSubmit)}>
-                    <>
-                      {/* Post-key Name */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-name">
-                          Post Key Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <CommonInputFields
-                            control={control}
-                            name={'name'}
-                            type={'text'}
-                            placeholder={'Enter posting key name'}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.name?.message}
-                            </p>
-                          )}
-                        </div>
+                    {fields?.map((field) => (
+                      <div key={field?.name}>
+                        <CommonInputFields
+                          errors={errors}
+                          control={control}
+                          type={field?.type}
+                          name={field?.name}
+                          label={field?.label}
+                          placeholder={field?.placeholder}
+                          required={field?.isRequired}
+                          {...(field?.type === 'searchableDropdown' && {
+                            placeholder: 'Select a value',
+                            labelKey: field?.dataLabel,
+                            valueKey: field?.dataValue,
+                            options: field?.options,
+                            isClearable: true
+                            // onChangeHandler: (data) => field?.handler(data)
+                          })}
+                        />
                       </div>
+                    ))}
 
-                      {/* Post-key Code */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-code">
-                          Post Key Code
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <CommonInputFields
-                            control={control}
-                            name={'code'}
-                            type={'text'}
-                            placeholder={'Enter posting key code'}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.code?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
+                    <div className="d-flex justify-content-end gap-3 mt-4">
+                      <Button
+                        type="button"
+                        variant="danger"
+                        onClick={fnClear}
+                        disabled={shouldDisableActions}>
+                        Reset
+                      </Button>
 
-                      {/* Is SPGL */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="isSPGL">
-                          Is SPGL
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <CommonInputFields
-                            control={control}
-                            name={'isSPGL'}
-                            type={'dropdown'}
-                            options={booleanOptions()}
-                            dataValue="code"
-                            dataLabel="name"
-                            placeholder={'Select a value'}
-                            getSelectedValue={getSelectedValuesForIsSPGL}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.isSPGL?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Is Debit */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="isDebit">
-                          Is Debit
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <CommonInputFields
-                            control={control}
-                            name={'isDebit'}
-                            type={'dropdown'}
-                            options={booleanOptions()}
-                            dataValue="code"
-                            dataLabel="name"
-                            placeholder={'Select a value'}
-                            shouldDirty={true}
-                            getSelectedValue={getSelectedValuesForIsDebit}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.isDebit?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Post-key Type */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="type">
-                          Key For
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <CommonInputFields
-                            control={control}
-                            name={'type'}
-                            type={'dropdown'}
-                            options={postingKeyTypeOptions}
-                            dataValue="code"
-                            dataLabel="name"
-                            placeholder={'Select a value'}
-                            getSelectedValue={
-                              getSelectedValuesForPostingKeyType
-                            }
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.type?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="d-flex justify-content-end gap-3 mt-4">
-                        <button
-                          type="button"
-                          className="btn btn-danger"
-                          onClick={fnClear}
-                          disabled={
-                            isCreatePostingKeyLoading ||
-                            isUpdatePostingKeyLoading ||
-                            isDeletePostingKeyLoading ||
-                            !isDirty
-                          }>
-                          Reset
-                        </button>
-
-                        <button
-                          type="submit"
-                          className="btn btn-primary"
-                          disabled={
-                            isCreatePostingKeyLoading ||
-                            isUpdatePostingKeyLoading ||
-                            isDeletePostingKeyLoading ||
-                            !isDirty
-                          }>
-                          {isUpdating ? 'Update' : 'Save'}
-                        </button>
-                      </div>
-                    </>{' '}
+                      <Button
+                        type="submit"
+                        variant="success"
+                        disabled={shouldDisableActions}>
+                        {isUpdating ? 'Update' : 'Save'}
+                      </Button>
+                    </div>
                   </form>
                 </div>
               </CommonModal>
@@ -502,7 +369,7 @@ const PostingKey = () => {
             {/*...................... Filter Component  ......................*/}
             {searchLayout && hasViewPermission && (
               <CommonFilterFields
-                fields={searchFields}
+                fields={fields}
                 getSearchFieldsValue={setSearchValues}
                 searchValues={searchValues}
                 refetch={allPostingKeyRefetch}

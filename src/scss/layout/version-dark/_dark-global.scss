@@ -5,15 +5,15 @@
   }
   .dropdown-menu {
     background-color: $dark-card;
-    box-shadow: 0rem 0rem 0rem 0.0625rem rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--focus-highlight);
     .dropdown-item {
-      color: #777777;
+      color: var(--table-body-text);
       &.selected,
       &.selected.active,
       &.active,
       &:hover,
       &:focus {
-        background-color: $dark-card;
+        background-color: rgba(255, 255, 255, 0.08);
         color: $white;
       }
     }
@@ -29,15 +29,41 @@
   .btn-light:hover {
     color: #000;
   }
+  legend {
+    color: $white;
+  }
+  h1, h2, h3, h4, h5, h6,
+  .h1, .h2, .h3, .h4, .h5, .h6 {
+    color: $white;
+  }
+  fieldset.border,
+  .border {
+    border-color: var(--table-body-text) !important;
+  }
+
   .form-control {
     background-color: $d-bg;
     border-color: $d-border;
     color: $white;
+    &::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+    &:disabled,
+    &[readonly] {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+      color: var(--table-body-text);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
   }
   .form-select {
     background-color: $d-bg;
     border-color: $d-border;
     color: $white;
+    &:disabled {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+      color: var(--table-body-text);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
   }
 
   .toggle-switch.form-check .form-check-input {
@@ -49,10 +75,15 @@
   }
   .modal-content {
     background: $dark-card;
+    color: $white;
+    border-color: var(--focus-highlight);
   }
   .modal-footer,
   .modal-header {
     border-color: $d-border;
+  }
+  .modal-title {
+    color: $white;
   }
   .close {
     font-weight: 400;
@@ -89,9 +120,18 @@
     background: $d-bg;
   }
   .nav-tabs {
-    border-color: var(--primary);
+    border-color: var(--success);
     .nav-link {
-      color: $white;
+      color: var(--table-body-text);
+      &:hover {
+        border-color: transparent;
+        color: $white;
+      }
+      &.active {
+        background-color: $dark-card;
+        color: $white;
+        border-color: var(--success) var(--success) $dark-card;
+      }
     }
   }
   .mail-list .list-group-item.active i {
@@ -144,13 +184,19 @@
       color: $white;
     }
   }
+  .list-group-item {
+    background-color: var(--card-bg);
+    color: $white;
+    border-color: $d-border;
+  }
   .list-group-item-action {
-    color: $body-color;
+    color: $white;
   }
   .list-group-item-action:hover,
   .list-group-item-action:focus {
     background-color: $d-bg;
     border-color: $d-bg;
+    color: $white;
   }
   .list-group-item.active {
     color: $white;
@@ -164,6 +210,60 @@
   }
   .swal2-popup {
     background: $dark-card;
+    border: 1px solid var(--focus-highlight);
+    color: $white;
+
+    .swal2-title {
+      color: $white;
+    }
+
+    .swal2-html-container,
+    .swal2-content {
+      color: var(--table-body-text);
+    }
+
+    .swal2-icon {
+      &.swal2-success {
+        border-color: var(--success);
+        color: var(--success);
+
+        .swal2-success-ring {
+          border-color: var(--success);
+        }
+
+        [class^='swal2-success-line'] {
+          background-color: var(--success);
+        }
+      }
+
+      &.swal2-error {
+        border-color: var(--danger);
+        color: var(--danger);
+
+        .swal2-x-mark-line-left,
+        .swal2-x-mark-line-right {
+          background-color: var(--danger);
+        }
+      }
+
+      &.swal2-warning {
+        border-color: var(--warning);
+        color: var(--warning);
+      }
+
+      &.swal2-info {
+        border-color: var(--info);
+        color: var(--info);
+      }
+    }
+
+    .swal2-confirm {
+      background-color: var(--success) !important;
+    }
+
+    .swal2-cancel {
+      background-color: var(--danger) !important;
+    }
   }
   .form-head .btn-outline-primary {
     border-color: $d-border;
@@ -206,6 +306,15 @@
   }
   .dataTablesCard {
     background-color: $dark-card;
+  }
+  .dropzone {
+    background: repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.06),
+      rgba(255, 255, 255, 0.06) 10px,
+      transparent 10px,
+      transparent 20px
+    ), #110e15;
   }
   .compose-content .dropzone {
     background: $d-bg !important;
@@ -266,15 +375,13 @@
   }
   .swal2-popup .swal2-styled:focus {
     outline: 0;
-    box-shadow:
-      0 0 0 0.125rem $d-border,
-      0 0 0 0.25rem var(--rgba-primary-1);
+    box-shadow: 0 0 0 0.15rem var(--focus-highlight-ring);
   }
   .dd-handle {
     border-color: $d-border;
   }
   .menu-toggle .deznav .metismenu li > ul {
-    background: $dark-card !important;
+    background: var(--sidebar-bg) !important;
   }
   .header-right .notification_dropdown .nav-link {
     border-color: $d-border;
@@ -543,7 +650,8 @@
       stroke: $d-border;
     }
   }
-  .form-label {
+  .form-label,
+  .col-form-label {
     color: $white;
   }
   .datepicker-switch {
@@ -1069,5 +1177,8 @@
         color: $white;
       }
     }
+  }
+  .view-voucher-details {
+    background-color: $d-bg;
   }
 }

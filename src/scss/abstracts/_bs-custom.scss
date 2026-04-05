@@ -117,6 +117,8 @@ $info-tint: #eef4fa;
   --secondary: #{$secondary};
   --success: #{$success};
   --danger: #{$danger};
+  --warning: #{$warning};
+  --info: #{$info};
   --light: #{$light};
   --secondary-dark: #{color.adjust($secondary, $lightness: -10%)};
   --primary-hover: #{color.adjust($primary, $lightness: -10%)};

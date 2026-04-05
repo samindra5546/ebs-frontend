@@ -95,7 +95,7 @@ const BankLedgerReportPreview = ({ params }) => {
       render: (value) => dateFormatter(value)
     },
     {
-      label: 'Document No',
+      label: 'Voucher No',
       className: 'w-auto',
       key: 'documentNumber'
     },
@@ -105,7 +105,7 @@ const BankLedgerReportPreview = ({ params }) => {
       key: 'spgl'
     },
     {
-      label: 'Document Type',
+      label: 'Voucher Type',
       className: 'w-auto',
       key: 'docTypeName'
     },
@@ -156,9 +156,9 @@ const BankLedgerReportPreview = ({ params }) => {
 
       return {
         'Doc. Date': obj?.valueDate ? dateFormatter(obj?.valueDate) : '',
-        'Document No': obj?.documentNumber ?? '',
+        'Voucher No': obj?.documentNumber ?? '',
         SPGL: obj?.spgl ?? '',
-        'Document Type': obj?.docTypeName ?? '',
+        'Voucher Type': obj?.docTypeName ?? '',
         'Dr. Amount':
           obj?.transactionAmount > 0
             ? amountFormatter(obj?.transactionAmount)
@@ -179,9 +179,9 @@ const BankLedgerReportPreview = ({ params }) => {
 
     const grandTotal = {
       'Doc. Date': '',
-      'Document No': '',
+      'Voucher No': '',
       SPGL: '',
-      'Document Type': 'Total',
+      'Voucher Type': 'Total',
       'Dr. Amount': amountFormatter(Math.abs(totalDr)),
       'Cr. Amount': amountFormatter(Math.abs(totalCr))
     };
@@ -206,7 +206,7 @@ const BankLedgerReportPreview = ({ params }) => {
       border: [false, false, false, false]
     },
     {
-      text: 'Document No',
+      text: 'Voucher No',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -222,7 +222,7 @@ const BankLedgerReportPreview = ({ params }) => {
       border: [false, false, false, false]
     },
     {
-      text: 'Document Type',
+      text: 'Voucher Type',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -510,7 +510,7 @@ const BankLedgerReportPreview = ({ params }) => {
             <CommonTooltip text={'Print'}>
               <button
                 onClick={() => printPDFprint(docDef, BANK_LEDGER_TXT)}
-                className={`btn btn-primary shadow sharp me-1`}
+                className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
                 <BsPrinter className="fs-3" />
               </button>
@@ -522,7 +522,7 @@ const BankLedgerReportPreview = ({ params }) => {
                   // exportPdfAndSaveAsync(reportRef, BANK_LEDGER_TXT)
                   printPDF(docDef, BANK_LEDGER_TXT)
                 }
-                className={`btn btn-primary shadow sharp me-1`}
+                className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
                 <BsFiletypePdf className="fs-3" />
               </button>

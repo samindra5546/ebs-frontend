@@ -2,8 +2,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect } from 'react';
 
 import { useForm } from 'react-hook-form';
-
-import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import usePost from '../../../hooks/use-post.hook';
@@ -13,6 +11,7 @@ import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
 import { FORM_TEXTS } from '../../../utils/formText';
 import CommonInputFields from '../../common/CommonInputFields';
 import CashFlowValidationSchema from '../validation/cashFlow-validation-schema';
+import { notifySuccess } from '../../../utils/customToast';
 
 export const CreateOrUpdateCashFlow = ({
   title,
@@ -234,7 +233,7 @@ export const CreateOrUpdateCashFlow = ({
 
               <button
                 type="submit"
-                className="btn btn-primary mt-2"
+                className="btn btn-success mt-2"
                 disabled={!isDirty}>
                 {title === CRUD_ACTION_TYPE.UPDATE ? UPDATE : SUBMIT}
               </button>

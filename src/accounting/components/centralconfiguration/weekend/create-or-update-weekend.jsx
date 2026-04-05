@@ -13,6 +13,7 @@ import { API } from '../../../api/endpoints';
 import usePost from '../../../hooks/use-post.hook';
 import usePut from '../../../hooks/use-put.hook';
 import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
+import { Button } from 'react-bootstrap';
 
 const schema = yup.object().shape({
   date: yup.number().required('Fiscal Year is required'),
@@ -45,7 +46,7 @@ export const CreateorUpdateWeekend = ({
       day: (edititem && edititem?.map((day) => day?.weekEndDay)) || [],
       date: edititem
         ? edititem?.[0]?.financialYearId
-        : (data?.data?.[0]?.id || '')
+        : data?.data?.[0]?.id || ''
     }
   });
 
@@ -140,8 +141,7 @@ export const CreateorUpdateWeekend = ({
                       style={{
                         cursor: fnIsEditing() ? 'not-allowed' : 'default'
                       }}
-                      disabled={fnIsEditing()}
-                    >
+                      disabled={fnIsEditing()}>
                       {data?.data?.map((item, index) => (
                         <option value={item?.id} key={index}>
                           {item?.name}
@@ -190,26 +190,24 @@ export const CreateorUpdateWeekend = ({
             </div>
           </fieldset>
 
-          <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-            <button
+          <div className="d-flex align-items-center justify-content-center gap-3">
+            <Button
               type="reset"
-              className="btn btn-danger mt-2"
+              variant="danger"
               onClick={fnClear}
               disabled={!isDirty}>
               Clear
-            </button>
+            </Button>
 
-            <button
-              type="submit"
-              className="btn btn-primary mt-2"
-              disabled={!isDirty}>
+            <Button type="submit" variant="success" disabled={!isDirty}>
               {title === CRUD_ACTION_TYPE.UPDATE && edititem?.length > 0
                 ? 'Update'
                 : 'Submit'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>
     </div>
   );
 };
+

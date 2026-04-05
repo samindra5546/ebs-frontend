@@ -85,7 +85,7 @@ export const CheapestFlightTable = ({
         <div className="d-flex gap-1 justify-content-center">
           <button
             onClick={() => cheapestFlightsUpdateHandler(row)}
-            className="btn btn-primary shadow btn-xs sharp me-1">
+            className="btn btn-success shadow btn-xs sharp me-1">
             <i className="fas fa-edit"></i>
           </button>
           {deleteLoading && cheapestFlightId === row?.id ? (

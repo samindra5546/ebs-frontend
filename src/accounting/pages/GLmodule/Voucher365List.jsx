@@ -30,9 +30,9 @@ import { useUserContext } from '../../../context/UserProvider';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { isEmptyObject } from '../../utils/commonFunc';
 import { getLastWeekDate } from '../../../utilities/dateFormatter';
+import useLoadingToast from '../../utils/useLoadingToast';
 
 import '../../components/GLmodule/Helpers365/__common_styles_365.css';
-import useLoadingToast from '../../utils/useLoadingToast';
 
 const Voucher365List = () => {
   const initialValue = {
@@ -182,12 +182,12 @@ const Voucher365List = () => {
       name: 'createdUserId',
       label: 'User',
       options: usersData?.length > 0 ? usersData : []
-      // placeholder: 'Enter Document No.'
+      // placeholder: 'Enter Voucher No.'
     },
     // {
     //   type: 'searchableMultiselectDropdown',
     //   name: 'voucherCategoryIds',
-    //   label: 'Document Type',
+    //   label: 'Voucher Type',
     //   options: voucherTypeDropDown
     // },
     {
@@ -469,7 +469,7 @@ const Voucher365List = () => {
     {
       icon: <BsEye color="white" size={16} />,
       handler: (item) => handleView(item),
-      bgColor: 'btn-primary',
+      bgColor: 'btn-success',
       tooltip: 'View',
       isShow: () => true
     },
@@ -601,7 +601,7 @@ const Voucher365List = () => {
                       {CLEAR}
                     </button>
 
-                    <button type="submit" className="btn btn-primary px-3">
+                    <button type="submit" className="btn btn-success px-3">
                       {SUBMIT}
                     </button>
                   </div>

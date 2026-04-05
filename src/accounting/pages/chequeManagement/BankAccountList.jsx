@@ -55,7 +55,9 @@ const BankAccountList = () => {
 
   // Get all bank branch dropdown list
   const { data: bankBranchDropdown } = useGET(
-    selectedBankId ? `${API.DROPDOWN_BANK_BRANCH}?bankId=${selectedBankId}` : null,
+    selectedBankId
+      ? `${API.DROPDOWN_BANK_BRANCH}?bankId=${selectedBankId}`
+      : null,
     {},
     !!selectedBankId
   );
@@ -166,7 +168,7 @@ const BankAccountList = () => {
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-warning',
       tooltip: 'Edit',
       componentCode: AccountingComponentCode.Update
     },
@@ -247,7 +249,12 @@ const BankAccountList = () => {
         activeMenu={BANK_ACC}
         isBack={!!callbackRoute}
         isBackCallback={
-          !!callbackRoute ? () => navigate(`/${callbackRoute}`) : null
+          !!callbackRoute
+            ? () =>
+                navigate(`/${callbackRoute}`, {
+                  state: { filtering: externalFilter }
+                })
+            : null
         }
       />
 
