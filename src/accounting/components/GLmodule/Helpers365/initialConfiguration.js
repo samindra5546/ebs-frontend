@@ -254,8 +254,8 @@ export const initialValues = {
   // toBDT: null,
   // toUSD: null,
 
-  usdToBdt: null,
-  usdToTarget: null,
+  usdToBDTRate: null,
+  usdToTargetRate: null,
   rateType: null,
   isRateModified: false,
 

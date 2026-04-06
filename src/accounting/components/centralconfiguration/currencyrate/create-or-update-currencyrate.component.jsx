@@ -24,7 +24,6 @@ import {
   handleDecimalInputs
 } from '../../../utils/commonFunc';
 import { useNavigate } from 'react-router-dom';
-import { toPositiveIntOrNull } from '../../../utils/other-text';
 
 const { CONFIG_TITLE_TXT, CURRENCY_RATE_CREATE_TXT } = BREADCRUMB_TEXT.config;
 
@@ -113,16 +112,16 @@ const CreateOrUpdateCurrencyRate = () => {
       data?.rates?.length > 0
         ? data?.rates
             ?.filter(({ usdToTargetRateBank, usdToTargetRateIATA }) => {
-              const bank = toPositiveIntOrNull(usdToTargetRateBank);
-              const iata = toPositiveIntOrNull(usdToTargetRateIATA);
-              return bank !== null || iata !== null;
+              const bank = parseFloat(usdToTargetRateBank);
+              const iata = parseFloat(usdToTargetRateIATA);
+              return bank > 0 && iata > 0;
             })
             ?.map(
               ({ currencyId, usdToTargetRateBank, usdToTargetRateIATA }) => ({
                 conversionDate: formatDate(data?.conversionDate),
                 currencyId,
-                usdToTargetRateBank: toPositiveIntOrNull(usdToTargetRateBank),
-                usdToTargetRateIATA: toPositiveIntOrNull(usdToTargetRateIATA)
+                usdToTargetRateBank: parseFloat(usdToTargetRateBank),
+                usdToTargetRateIATA: parseFloat(usdToTargetRateIATA)
               })
             )
         : [];

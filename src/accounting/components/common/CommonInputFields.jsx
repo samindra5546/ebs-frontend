@@ -1159,7 +1159,7 @@ export const CustomFieldLayout = ({
             <Col xs={12}>
               <div style={{ width: '100%' }}>{children}</div>
               {helpingText && (
-                <Form.Text className="text-muted">{helpingText}</Form.Text>
+                <Form.Text className="text-danger">{helpingText}</Form.Text>
               )}
               {nestedData
                 ? errors &&

@@ -3,13 +3,13 @@ import { postingKeyTypes } from '../../../utils/constants';
 
 export const singleVoucherValidation = yup
   .object({
-    usdToBdt: yup
+    usdToBDTRate: yup
       .number()
       .typeError('Rate must be a number')
       .moreThan(0, 'Rate must be greater than 0')
       .required('Rate is required'),
 
-    usdToTarget: yup
+    usdToTargetRate: yup
       .number()
       .typeError('Rate must be a number')
       .moreThan(0, 'Rate must be greater than 0')
