@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
-import { BiSearch } from 'react-icons/bi';
+import { BiSearch, BiInfoCircle } from 'react-icons/bi';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -60,6 +60,7 @@ import {
   fnMaxValueDate,
   fnMinValueDate
 } from './Helpers365/VoucherCommonFunction';
+import { ActionButton } from '../common/DataTable/TableHelpers';
 
 const Journals = ({
   invoiceDataRefetch = () => {},
@@ -68,7 +69,7 @@ const Journals = ({
   getMenuName = () => {},
   resetInvoiceEditData = async () => {}
 }) => {
-  const branch = getActiveBranch();
+  const activeBranch = getActiveBranch();
 
   const [deletedIds, setDeletedIds] = useState(['']);
   const [reqID, setReqID] = useState('');
@@ -201,6 +202,8 @@ const Journals = ({
           chequeType: invoiceEditData?.bankCheque?.chequeType || null,
           passDate: invoiceEditData?.bankCheque?.passDate || null,
           expireDate: invoiceEditData?.bankCheque?.expireDate || null,
+
+          // need to change during edit
           toBDT:
             invoiceEditData?.moduleWiseTransactionDetails?.[0]
               ?.bdtConversionRate || null,
@@ -287,14 +290,17 @@ const Journals = ({
   //   `${API.GetDropdownForBusinessCenters}`
   // );
 
+  const { data: { data: rateTypeOptions = [] } = {} } = useGET(
+    `${API.GetDropdownForRateTypes}`
+  );
   const { data: departmentList } = useGET(
     `${API.GetDropdownForDepartmentSetup}`
   );
   const { data: airportList } = useGET(
-    `${API.DropdownForAirport}?isActive=true&branchId=${branch?.branchId}`
+    `${API.DropdownForAirport}?isActive=true&branchId=${activeBranch?.branchId}`
   );
   const { data: posList } = useGET(
-    `${API.DropdownForPOS}?isActive=true&branchId=${branch?.branchId}`
+    `${API.DropdownForPOS}?isActive=true&branchId=${activeBranch?.branchId}`
   );
 
   //bank dropdown
@@ -311,8 +317,8 @@ const Journals = ({
     isBankPath && !!watch('bankId')
   );
 
-  const formTransDate = watch('transDate');
-  const prevTransDateRef = useRef(formTransDate);
+  const selectedTransactionDate = watch('transDate');
+  // const prevTransDateRef = useRef(selectedTransactionDate);
   const isResettingRef = useRef(false);
 
   const initialRatesRef = useRef({
@@ -325,30 +331,33 @@ const Journals = ({
   });
 
   const { data: { data: conversionRate } = {} } = useGET(
-    `${API.GetConversionRate}?ConversionDate=${formatDate(formTransDate)}&BranchId=${branch?.branchId}&IsBranchFiltered=true`,
+    `${API.GetConversionRate}?ConversionDate=${formatDate(selectedTransactionDate)}&CurrencyId=${activeBranch?.currencyId}`,
     null,
-    !!formTransDate && !!branch?.branchId,
+    !!selectedTransactionDate && !!activeBranch?.branchId,
     true
   );
 
-  useEffect(() => {
-    if (!conversionRate?.length) return;
+  const isRateLoaded = !!conversionRate?.length > 0;
+  const isRateTypeSelected = watch('rateType');
 
-    if (isResettingRef.current) {
-      isResettingRef.current = false;
-      prevTransDateRef.current = formTransDate;
-      return;
-    }
+  // useEffect(() => {
+  //   if (!isRateLoaded) return;
 
-    const prevTransDate = prevTransDateRef.current;
-    if (hasInvoiceId && prevTransDate === formTransDate) return;
+  //   if (isResettingRef.current) {
+  //     isResettingRef.current = false;
+  //     prevTransDateRef.current = selectedTransactionDate;
+  //     return;
+  //   }
 
-    const { currencyCode, toUSD, toBDT } = conversionRate[0];
-    setValue('toUSD', toUSD ?? 0, { shouldDirty: true });
-    setValue('toBDT', toBDT ?? 0, { shouldDirty: true });
+  //   const prevTransDate = prevTransDateRef.current;
+  //   if (hasInvoiceId && prevTransDate === selectedTransactionDate) return;
 
-    prevTransDateRef.current = formTransDate;
-  }, [conversionRate, setValue, formTransDate, hasInvoiceId]);
+  //   // const { currencyCode, toUSD, toBDT } = conversionRate[0];
+  //   // setValue('toUSD', toUSD ?? 0, { shouldDirty: true });
+  //   // setValue('toBDT', toBDT ?? 0, { shouldDirty: true });
+
+  //   prevTransDateRef.current = selectedTransactionDate;
+  // }, [conversionRate, setValue, selectedTransactionDate, hasInvoiceId]);
 
   //template
   const { data: templateDropOptions, refetch: refetchTemplateDD } = useGET(
@@ -792,8 +801,14 @@ const Journals = ({
         requisitionNo: data?.requisitionId ? data?.requisitionId : null,
         paymentMode: data?.paymentMode || null,
         referenceCode: data?.referenceCode || null,
-        bdtConversionRate: parseFloat(data?.toBDT),
-        usdConversionRate: parseFloat(data?.toUSD),
+
+        // bdtConversionRate: parseFloat(data?.toBDT),
+        // usdConversionRate: parseFloat(data?.toUSD),
+
+        usdToBDTRate: parseFloat(data?.usdToBdt),
+        usdToTargetRate: parseFloat(data?.usdToTarget),
+        rateType: toPositiveIntOrNull(data?.rateType),
+        isRateModified: !!data?.isRateModified,
 
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
           (details) => {
@@ -966,34 +981,111 @@ const Journals = ({
           // required: true,
           disabled: false,
           floatingLabel: true
+        }
+      ]
+    }
+  ];
+
+  const currencyRateSection = [
+    {
+      id: 2,
+      name: 'currencyInfo',
+      title: 'Rate Information',
+      showLegend: true,
+      fields: [
+        {
+          label: 'Rate Type',
+          name: 'rateType',
+          type: 'searchableDropdown',
+          options: rateTypeOptions,
+          floatingLabel: true,
+          disabled: !isRateLoaded
         },
         {
-          label: 'Base Currency',
-          name: 'currencyCode',
+          label: `1 USD = ${activeBranch?.currencyCode || '[Branch Currency]'}`,
+          name: 'usdToTarget',
+          type: 'text',
+          placeholder: 'Auto Fill',
+          floatingLabel: true,
+          disabled: !isRateTypeSelected
+        },
+        {
+          label: `1 USD = BDT`,
+          name: 'usdToBdt',
+          type: 'text',
+          placeholder: 'Auto Fill',
+          disabled: !isRateTypeSelected,
+          floatingLabel: true
+        },
+        {
+          label: `1 ${activeBranch?.currencyCode || '[Branch Currency]'} = BDT`,
+          name: 'targetToBdt',
           type: 'text',
           placeholder: 'Auto Fill',
           disabled: true,
-          floatingLabel: true
-        },
-        {
-          label: `1 ${branch?.currencyCode || '[Branch Currency]'} = USD`,
-          name: 'toUSD',
-          type: 'text',
-          placeholder: 'Auto Fill',
-          disabled: false,
-          floatingLabel: true
-        },
-        {
-          label: `1 ${branch?.currencyCode || '[Branch Currency]'} = BDT`,
-          name: 'toBDT',
-          type: 'text',
-          placeholder: 'Auto Fill',
-          disabled: false,
           floatingLabel: true
         }
       ]
     }
   ];
+
+  const targetRate = useWatch({ control, name: 'usdToTarget' });
+  const bdtRate = useWatch({ control, name: 'usdToBdt' });
+
+  //setting targetToBdt
+  useEffect(() => {
+    if (bdtRate > 0 && targetRate > 0) {
+      const calculated = (bdtRate / targetRate).toFixed(4);
+      setValue('targetToBdt', calculated);
+    } else setValue('targetToBdt', null);
+  }, [targetRate, bdtRate, setValue]);
+
+  const resetCurrencyFields = () => {
+    setValue('rateType', null);
+    setValue('usdToTarget', null);
+    setValue('usdToBdt', null);
+    setValue('targetToBdt', null);
+    setValue('isRateModified', false);
+  };
+
+  //resetting all currency field on selectedTransactionDate change
+  useEffect(() => {
+    resetCurrencyFields();
+  }, [selectedTransactionDate]);
+
+  const handleCurrencyCategory = (selected) => {
+    if (!isRateLoaded) return;
+
+    const isBank = selected?.name?.toLowerCase() === 'bank';
+    const targetKey = isBank ? 'usdToTargetRateBank' : 'usdToTargetRateIATA';
+
+    const branchCurrency = activeBranch?.currencyCode?.toLowerCase();
+
+    let usdToBdtRate;
+    let usdToTargetRate;
+
+    for (const rate of conversionRate || []) {
+      const code = rate?.currencyCode?.toLowerCase();
+
+      if (code === 'bdt') {
+        usdToBdtRate = rate?.[targetKey];
+      }
+
+      if (code === branchCurrency) {
+        usdToTargetRate = rate?.[targetKey];
+      }
+
+      if (usdToBdtRate && usdToTargetRate) break;
+    }
+
+    setValue('usdToBdt', usdToBdtRate);
+    setValue('usdToTarget', usdToTargetRate);
+
+    const bdt = parseFloat(usdToBdtRate);
+    const target = parseFloat(usdToTargetRate);
+
+    setValue('targetToBdt', bdt && target > 0 ? (bdt / target).toFixed(4) : '');
+  };
 
   const searchableDropdownHandler = (selectedItem, formField) => {
     const { id = null, name = '' } = selectedItem ?? {};
@@ -1177,7 +1269,7 @@ const Journals = ({
 
   const commonSections = [
     ...generalSection,
-    // ...centerSetupSection,
+    ...currencyRateSection,
     {
       id: 3,
       name: 'templateSelection',
@@ -1699,11 +1791,6 @@ const Journals = ({
                           label={field?.label}
                           placeholder={field?.placeholder}
                           disabled={field?.disabled}
-                          {...((field?.name === 'toUSD' ||
-                            field?.name === 'toBDT') && {
-                            onKeyPress: (e) => allowOnlyNumber(e),
-                            onChangeCustom: (e) => handleDecimalInputs(e)
-                          })}
                           {...(field?.name === 'transDate' && {
                             weekEnds: !yearInfo?.data?.weekendTransAllowed
                               ? yearInfo?.data?.weekends
@@ -1731,6 +1818,7 @@ const Journals = ({
                             valueKey: field?.dataValue,
                             options: field?.options,
                             isClearable: field.isClearable,
+                            readOnly: field?.disabled,
                             onChangeHandler: (data) =>
                               handleVoucherCategoryChange(data, field)
                           })}
@@ -1755,7 +1843,7 @@ const Journals = ({
                 </div>
               )}
 
-              {section?.name === 'centerSetup' && (
+              {section?.name === 'currencyInfo' && (
                 <div
                   className="grid gap-3"
                   style={{
@@ -1775,17 +1863,39 @@ const Journals = ({
                         required={field?.required}
                         floatingLabel={field?.floatingLabel}
                         noBottomMargin={true}
+                        {...((field?.name === 'usdToBdt' ||
+                          field?.name === 'usdToTarget') && {
+                          onKeyPress: (e) => allowOnlyNumber(e),
+                          onChangeCustom: (e) => {
+                            if (field?.name) setValue('isRateModified', true);
+                            handleDecimalInputs(e);
+                          }
+                        })}
                         {...(field?.type === 'searchableDropdown' && {
                           labelKey: field?.dataLabel,
                           valueKey: field?.dataValue,
                           options: field?.options,
                           isClearable: field.isClearable,
-                          onChangeHandler: (data) =>
-                            handleVoucherCategoryChange(data, field)
+                          readOnly: field?.disabled,
+                          onChangeHandler: handleCurrencyCategory
                         })}
                       />
                     </div>
                   ))}
+                  {!!watch('isRateModified') && (
+                    <div
+                      style={{ width: '30px' }}
+                      className="d-flex align-items-center mt-2">
+                      <ActionButton
+                        key={'is-modified'}
+                        action={{
+                          icon: <BiInfoCircle color="red" size={16} />,
+                          tooltip: 'Currency Rate Modified'
+                        }}
+                        index={0}
+                      />
+                    </div>
+                  )}
                 </div>
               )}
 

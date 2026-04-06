@@ -251,8 +251,13 @@ export const initialValues = {
   templateId: null,
   voucherCategoryId: null,
 
-  toBDT: null,
-  toUSD: null,
+  // toBDT: null,
+  // toUSD: null,
+
+  usdToBdt: null,
+  usdToTarget: null,
+  rateType: null,
+  isRateModified: false,
 
   transDate: '',
   currencyCode: branch?.currencyCode,
