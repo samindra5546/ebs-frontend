@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useState , useRef, useEffect } from "react";
 
 const HomePage = () => {
+  const messagesEndRef = useRef(null);
   const [messages, setMessages] = useState([
     {
       role: "bot",
@@ -12,6 +13,10 @@ const HomePage = () => {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
 
   const sendMessage = async (customText) => {
     const messageText = customText || input;
@@ -118,6 +123,7 @@ const HomePage = () => {
               ))}
 
               {loading && <div style={styles.time}>Typing...</div>}
+              <div ref={messagesEndRef} />
             </div>
 
             {/* Quick Actions */}
