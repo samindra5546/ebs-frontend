@@ -62,7 +62,6 @@ import {
   fnMaxValueDate,
   fnMinValueDate
 } from './Helpers365/VoucherCommonFunction';
-import { ActionButton } from '../common/DataTable/TableHelpers';
 import { dateFormatter } from '../../utilities/acc_dateFormatter';
 
 const Journals = ({
@@ -73,6 +72,8 @@ const Journals = ({
   resetInvoiceEditData = async () => {}
 }) => {
   const activeBranch = getActiveBranch();
+  const isActiveBranchCurrencyBDT =
+    activeBranch?.currencyCode?.toLowerCase() === 'bdt';
 
   const [deletedIds, setDeletedIds] = useState(['']);
   const [reqID, setReqID] = useState('');
@@ -787,7 +788,9 @@ const Journals = ({
         paymentMode: data?.paymentMode || null,
         referenceCode: data?.referenceCode || null,
 
-        usdToBDTRate: parseFloat(data?.usdToBDTRate),
+        usdToBDTRate: isActiveBranchCurrencyBDT
+          ? parseFloat(data?.usdToTargetRate)
+          : parseFloat(data?.usdToBDTRate),
         usdToTargetRate: parseFloat(data?.usdToTargetRate),
         rateType: toPositiveIntOrNull(data?.rateType),
         isRateModified: !!data?.isRateModified,
@@ -993,7 +996,7 @@ const Journals = ({
           placeholder: 'Auto Fill',
           disabled: !isRateTypeSelected,
           floatingLabel: true,
-          stopRender: activeBranch?.currencyCode?.toLowerCase() === 'bdt',
+          stopRender: isActiveBranchCurrencyBDT,
           highLightKey: 'toBDThighlightText'
         },
         {
@@ -1003,7 +1006,7 @@ const Journals = ({
           placeholder: 'Auto Fill',
           disabled: true,
           floatingLabel: true,
-          stopRender: activeBranch?.currencyCode?.toLowerCase() === 'bdt'
+          stopRender: isActiveBranchCurrencyBDT
         }
       ]
     }
@@ -1030,6 +1033,11 @@ const Journals = ({
 
   //resetting all currency field on selectedTransactionDate change
   useEffect(() => {
+    if (
+      hasInvoiceId &&
+      formatDate(invoiceEditData?.transDate) === selectedTransactionDate
+    )
+      return;
     resetCurrencyFields();
   }, [selectedTransactionDate]);
 
