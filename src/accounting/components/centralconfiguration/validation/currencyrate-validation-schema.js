@@ -7,10 +7,15 @@ const CurrencyRateValidationSchema = yup.object().shape({
       'at-least-one-positive-rate',
       'At least one Currency, with both rate (Bank or IATA) must be set',
       (rows = []) => {
-        return rows.some((row) => {
+        return rows.every((row) => {
           const bank = parseFloat(row?.usdToTargetRateBank);
           const iata = parseFloat(row?.usdToTargetRateIATA);
 
+          const bankEmpty = isEmpty(row?.usdToTargetRateBank);
+          const iataEmpty = isEmpty(row?.usdToTargetRateIATA);
+
+          if (bankEmpty && iataEmpty) return true;
+          
           return (
             typeof bank === 'number' &&
             bank > 0 &&
@@ -22,5 +27,11 @@ const CurrencyRateValidationSchema = yup.object().shape({
     )
 });
 
+const isEmpty = (v) => v === '' || v === null || v === undefined;
+
 export default CurrencyRateValidationSchema;
+
+
+
+
 
