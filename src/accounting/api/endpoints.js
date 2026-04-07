@@ -476,6 +476,9 @@ export const API = {
   GetDropdownForAccountSubTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForAccountSubTypes`,
   GetDropdownForRateTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForRateTypes`,
 
+  //-------------------------------- Audit Status --------------------------------
+  GET_ALL_SCH_LOGS: `${ApiPrefix}/SchedulerLogs/GetAll`,
+
   //-------------------------------- Generic Entry --------------------------------
   TAB_DD: `${ApiPrefix}/GenericEntity/GetDropdownForEntities`,
   GET_TAB: `${ApiPrefix}/GenericEntity/GetAll`,
@@ -547,4 +550,5 @@ export const API = {
   GET_BUDGET_ALLOCATION_REPORT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetAllocationReport`,
   GET_BUDGET_VARIANCE_REPORT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetVarianceDetailsReport`
 };
+
 

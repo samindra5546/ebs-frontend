@@ -42,6 +42,16 @@ Always convert imports to lazy imports
 
 **/
 
+//--------------------  AUDIT --------------------
+//#region
+const AuditStatus = lazy(() => import('./pages/audit/AuditStatus'));
+const GenericEntry = lazy(() => import('./pages/audit/GenericEntry'));
+const GenericFunction = lazy(() => import('./pages/audit/GenericFunction'));
+const AccTransactionLogs = lazy(
+  () => import('./pages/audit/AccTransactionLogs')
+);
+//#endregion
+
 //--------------------  central configuration --------------------
 
 //#region
@@ -130,16 +140,7 @@ const GroupWiseSupplierCodeRange = lazy(
 const CreateOrUpdatePeriod = lazy(
   () => import('./components/centralconfiguration/periods/createOrUpdatePeriod')
 );
-const GenericEntry = lazy(
-  () => import('./pages/centralconfiguration/GenericEntry')
-);
-const GenericFunction = lazy(
-  () => import('./pages/centralconfiguration/GenericFunction')
-);
 
-const AccTransactionLogs = lazy(
-  () => import('./pages/centralconfiguration/AccTransactionLogs')
-);
 //#endregion
 
 //--------------------  ota integration --------------------
@@ -344,6 +345,28 @@ const AccountingRoutes = [
   /**
    * -------------------- central configurations --------------------
    * **/
+  //#region
+  {
+    path: 'audit-status',
+    element: <AuditStatus />
+  },
+  {
+    path: 'generic-entry',
+    element: <GenericEntry />
+  },
+  {
+    path: 'generic-function',
+    element: <GenericFunction />
+  },
+  {
+    path: 'acc-transaction-logs',
+    element: <AccTransactionLogs />
+  },
+  //#endregion
+
+  /**
+   * -------------------- central configurations --------------------
+   * **/
 
   //#region
   {
@@ -503,18 +526,7 @@ const AccountingRoutes = [
     path: 'consumer-user-map',
     element: <ConsumerUserMap />
   },
-  {
-    path: 'generic-entry',
-    element: <GenericEntry />
-  },
-  {
-    path: 'generic-function',
-    element: <GenericFunction />
-  },
-  {
-    path: 'acc-transaction-logs',
-    element: <AccTransactionLogs />
-  },
+
   //#endregion
 
   /**

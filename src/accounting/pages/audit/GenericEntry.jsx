@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../components/common/AccPageTitle';
 import { Button, Col, Row } from 'react-bootstrap';
 import CommonInputFields from '../../components/common/CommonInputFields';
 // import CommonTable from '../../components/common/CommonTable';
@@ -39,9 +39,9 @@ const GenericEntry = () => {
 
   const [enableCreateForm, setEnableCreateForm] = useState(false);
   const [enableUpdateForm, setEnableUpdateForm] = useState(false);
-  const [selectedFunction, setSelectedFunction] = useState({});
+  // const [selectedFunction, setSelectedFunction] = useState({});
 
-  const { GEN_MENU, CONFIG_TITLE_TXT, GEN_MENU_LIST } = BREADCRUMB_TEXT.config;
+  const { GEN_MENU, CONFIG_TITLE_TXT, GEN_MENU_LIST } = BREADCRUMB_TEXT.audit;
 
   const { data: TableDropDown } = useGET(API.TAB_DD);
 
@@ -213,7 +213,7 @@ const GenericEntry = () => {
 
   return (
     <>
-      <PageTitle motherMenu={CONFIG_TITLE_TXT} activeMenu={GEN_MENU} />
+      <AccPageTitle motherMenu={CONFIG_TITLE_TXT} activeMenu={GEN_MENU} />
 
       <div className="row">
         <div className="col-lg-12">

@@ -67,7 +67,7 @@ const PolicySetup = () => {
     hasViewPermission
   );
 
-  // const handleAddBtn = () => setAddBtn(true);
+  const handleAddBtn = () => setAddBtn(true);
 
   const handleCloseBtn = () => {
     setAddBtn(false);
@@ -143,8 +143,8 @@ const PolicySetup = () => {
           <div className="card">
             <CommonCardHeader
               title={addBtn ? POLICY_CREATE_TXT : POLICY_LIST_TXT}
-              disabledAdd
-              // handleAdd={handleAddBtn}
+              // disabledAdd
+              handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}

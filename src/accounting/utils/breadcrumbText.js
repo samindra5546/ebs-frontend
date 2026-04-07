@@ -1,4 +1,18 @@
 export const BREADCRUMB_TEXT = {
+  //audit pages
+  audit: {
+    CONFIG_TITLE_TXT: 'Audit',
+
+    AUD_MENU: 'Audit Status',
+    AUD_LIST: 'Transaction List',
+
+    GEN_MENU: 'Generic Entry',
+    GEN_MENU_LIST: 'Table List',
+
+    GEN_FUNC_MENU: 'Generic Function',
+    GEN_MENU_FUNC_LIST: 'Function List'
+  },
+  
   // configuration pages
   config: {
     CONFIG_TITLE_TXT: 'Central Configuration',
@@ -62,12 +76,6 @@ export const BREADCRUMB_TEXT = {
 
     CONSUMER_USER_MENU: 'API Consumer - User',
     CONSUMER_USER_LIST: 'Consumer With User List',
-
-    GEN_MENU: 'Generic Entry',
-    GEN_MENU_LIST: 'Table List',
-
-    GEN_FUNC_MENU: 'Generic Function',
-    GEN_MENU_FUNC_LIST: 'Function List',
 
     PROFIT_CENTER_TXT: 'SBU',
     PROFIT_CENTER_LIST_TXT: 'SBU List',
