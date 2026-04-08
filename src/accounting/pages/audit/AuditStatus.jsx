@@ -89,9 +89,10 @@ const AuditStatus = () => {
     {
       label: 'Request',
       key: 'requestPayload',
+      className: 'w-25',
       render: (value) => (
         <div className="d-flex gap-2 align-items-center">
-          <span>{value ? value?.slice(0, 30) + '...' : 'N/A'}</span>
+          <span>{value ? value?.slice(0, 50) + '...' : 'N/A'}</span>
           <JsonViewerForRequestAndResponseBody
             onClick={() => {
               handleOpenModal();
@@ -104,9 +105,10 @@ const AuditStatus = () => {
     {
       label: 'Response',
       key: 'responsePayload',
+      className: 'w-25',
       render: (value) => (
         <div className="d-flex gap-2 align-items-center">
-          <span>{value ? value?.slice(0, 45) + '...' : 'N/A'}</span>
+          <span>{value ? value?.slice(0, 50) + '...' : 'N/A'}</span>
           <JsonViewerForRequestAndResponseBody
             onClick={() => {
               handleOpenModal();
@@ -147,14 +149,30 @@ const AuditStatus = () => {
     );
   }
 
-  function getJsonToXMLValue(value) {
+  const getJsonToXMLValue = (value) => {
+    if (!value) return {};
+
     try {
       return JSON.parse(decodeURI(value));
-    } catch (_) {
-      return {};
-    }
-  }
+    } catch (e) {
+      try {
+        const matches = value.match(/\{.*\}/g);
 
+        if (matches && matches.length > 0) {
+          return matches.map((m) => {
+            try {
+              return JSON.parse(m);
+            } catch {
+              return m;
+            }
+          });
+        }
+        return { raw: value };
+      } catch {
+        return { raw: value };
+      }
+    }
+  };
   const handleRetry = (data) => handleRetryTransaction(data);
 
   const { handleSubmit, control, setValue, watch } = useForm({});
