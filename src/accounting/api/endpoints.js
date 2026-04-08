@@ -478,6 +478,7 @@ export const API = {
 
   //-------------------------------- Audit Status --------------------------------
   GET_ALL_SCH_LOGS: `${ApiPrefix}/SchedulerLogs/GetAll`,
+  ExecuteTransaction: `${ApiPrefix}/SchedulerLogs/ExecuteTransaction`,
 
   //-------------------------------- Generic Entry --------------------------------
   TAB_DD: `${ApiPrefix}/GenericEntity/GetDropdownForEntities`,
@@ -550,5 +551,7 @@ export const API = {
   GET_BUDGET_ALLOCATION_REPORT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetAllocationReport`,
   GET_BUDGET_VARIANCE_REPORT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetVarianceDetailsReport`
 };
+
+
 
 

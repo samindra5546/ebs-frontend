@@ -11,26 +11,33 @@ import CommonTable from '../../components/common/CommonTable';
 import CommonModal from '../../components/common/CommonModal';
 import styles from '../../components/invoice/PreviewFiles.module.css';
 import { JsonView } from 'react-json-view-lite';
+import { FaUndo } from 'react-icons/fa';
+import usePost from '../../hooks/use-post.hook';
+import { notifySuccess } from '../../utils/customToast';
+import CommonInputFields from '../../components/common/CommonInputFields';
+import { Button } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
 
 const AuditStatus = () => {
   const { AUD_MENU, CONFIG_TITLE_TXT, AUD_LIST } = BREADCRUMB_TEXT.audit;
 
   const [isOpenModal, setIsOpenModal] = useState(false);
+  const [isRetryModal, setIsRetryModal] = useState(false);
   const [transactionLogData, setTransactionLogData] = useState();
 
   const [searchLayout, setSearchLayout] = useState(false);
-  const [searchValues, setSearchValues] = useState({
-    isProcessed: true,
-    postingStatus: true
-  });
+  const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
 
   const handleOpenModal = () => setIsOpenModal(true);
-  const handleCloseModal = () => setIsOpenModal(false);
+  const handleCloseModal = () => {
+    setIsOpenModal(false);
+    setIsRetryModal(false);
+  };
 
   const { data, refetch, isLoading } = useGET(
-    `${API.GET_ALL_SCH_LOGS}`,
+    `${API.GET_ALL_SCH_LOGS}?postingStatus=true`,
     searchValues
   );
 
@@ -42,37 +49,23 @@ const AuditStatus = () => {
       placeholder: 'Enter number'
     },
     {
-      label: 'Is Processed',
+      label: 'Process Status',
       name: 'isProcessed',
-      type: 'checkbox',
-      placeholder: 'Select Status'
-    },
-    {
-      label: 'Posting Status',
-      name: 'postingStatus',
-      type: 'status',
-      options: booleanOptions(true),
-      placeholder: 'Select Status'
+      isSearchable: true,
+      type: 'searchableDropdown',
+      options: [
+        { id: true, name: 'Processed' },
+        { id: false, name: 'Not Processed' }
+      ]
     }
   ];
 
   const headings = [
-    { label: 'Voucher Number', key: 'documentNumber' },
     {
-      label: 'Posting Status',
-      className: 'text-center',
-      key: 'isProcessed',
-      render: (value) => (
-        <div className="d-flex align-items-center">
-          <i
-            className={`fa fa-circle ${
-              value ? 'text-success' : 'text-warning'
-            } me-1`}
-          />
-          {value ? 'Processed' : 'Not Processed'}
-        </div>
-      )
+      label: 'Voucher Number',
+      key: 'documentNumber'
     },
+
     {
       label: 'Status',
       className: 'text-center',
@@ -122,6 +115,21 @@ const AuditStatus = () => {
           />
         </div>
       )
+    },
+    {
+      label: 'Audit Status',
+      className: 'text-center',
+      key: 'isProcessed',
+      render: (value) => (
+        <div className="d-flex align-items-center justify-content-center">
+          <i
+            className={`fa fa-circle ${
+              value ? 'text-success' : 'text-warning'
+            } me-1`}
+          />
+          {value ? 'Processed' : 'Not Processed'}
+        </div>
+      )
     }
   ];
 
@@ -146,6 +154,44 @@ const AuditStatus = () => {
       return {};
     }
   }
+
+  const handleRetry = (data) => handleRetryTransaction(data);
+
+  const { handleSubmit, control, setValue, watch } = useForm({});
+
+  const actionIcons = [
+    {
+      icon: <FaUndo color="white" size={16} />,
+      handler: handleRetry,
+      bgColor: 'btn-warning',
+      tooltip: 'Retry',
+      isShow: (item) => !item?.isProcessed
+    }
+  ];
+
+  const onSuccess = (message) => {
+    notifySuccess(message);
+    refetch();
+    handleCloseModal();
+    setTransactionLogData();
+  };
+
+  const { mutate } = usePost(API.ExecuteTransaction, onSuccess);
+
+  const handleRetryTransaction = (data) => {
+    setIsRetryModal(true);
+    setValue('documentNumber', data?.documentNumber);
+    setValue('accessToken', data?.accessToken);
+  };
+
+  const onSubmit = (data) => {
+    const payload = {
+      documentNumber: data?.documentNumber ?? null,
+      accessToken: data?.accessToken ?? null
+    };
+
+    mutate(payload);
+  };
 
   return (
     <>
@@ -178,13 +224,14 @@ const AuditStatus = () => {
                 headings={headings}
                 data={data?.data}
                 isLoading={isLoading}
-                actionIcons={[]}
+                actionIcons={actionIcons}
                 isActionSticky
                 page={page}
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
                 refetch={refetch}
+                checkPermission={true}
               />
             </div>
           </div>
@@ -201,9 +248,51 @@ const AuditStatus = () => {
             X
           </button>
 
-          <div className="modal-body">
-            <JsonView data={getJsonToXMLValue(transactionLogData)} />
-          </div>
+          <JsonView data={getJsonToXMLValue(transactionLogData)} />
+        </div>
+      </CommonModal>
+
+      {/* ----- retry form ---- */}
+      <CommonModal onClose={handleCloseModal} show={isRetryModal}>
+        <div className={styles['modal-view']}>
+          <button
+            type="button"
+            className={styles['close-btn']}
+            onClick={handleCloseModal}>
+            X
+          </button>
+          <h4>
+            Please Submit with valid <strong>accessToken</strong>
+          </h4>
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <div>
+              <CommonInputFields
+                label={'Voucher Number'}
+                name={'documentNumber'}
+                required
+                disabled
+                type={'text'}
+                control={control}
+              />
+              <CommonInputFields
+                label={'Access Token'}
+                name={'accessToken'}
+                required
+                type={'htmlTextarea'}
+                control={control}
+                rows={10}
+              />
+
+              <div className="d-flex justify-content-center">
+                <Button
+                  type="submit"
+                  variant="success"
+                  disabled={!watch('accessToken')}>
+                  Retry
+                </Button>
+              </div>
+            </div>
+          </form>
         </div>
       </CommonModal>
     </>
