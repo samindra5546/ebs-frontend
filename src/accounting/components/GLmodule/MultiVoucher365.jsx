@@ -5,7 +5,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { multiVoucherValidation } from './Helpers365/multiVoucherValidation';
 import usePost from '../../hooks/use-post.hook';
 import { API } from '../../api/endpoints';
-import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
+import amountFormatter, { checkForConfirmation, toPositiveIntOrNull } from '../../utils/other-text';
 import CommonInputFields from '../common/CommonInputFields';
 import { Button, Col, Row } from 'react-bootstrap';
 import { MdAddCircle } from 'react-icons/md';
