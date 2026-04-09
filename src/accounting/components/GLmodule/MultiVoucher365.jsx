@@ -26,10 +26,15 @@ import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster'
 import useLoadingToast from '../../utils/useLoadingToast';
 import useLoadingSwal from '../../utils/useLoadingSwal';
 import copyToClipboard from '../../utilities/AccCopyToClipBoard';
+import { getActiveBranch } from '../../../utilities/localStorage';
 
 import './Helpers365/__common_styles_365.css';
 
 const MultiVoucher365 = () => {
+  const activeBranch = getActiveBranch();
+  const isActiveBranchCurrencyBDT =
+    activeBranch?.currencyCode?.toLowerCase() === 'bdt';
+
   const [activeOverlay, setActiveOverlay] = useState(null);
 
   const {
@@ -164,8 +169,13 @@ const MultiVoucher365 = () => {
             paymentMode: item?.paymentMode || '',
             voucherId: voucherIndex + 1, // used to track attachment-voucher relation from frontend
             attachment: item?.attachment,
-            bdtConversionRate: parseFloat(item?.toBDT),
-            usdConversionRate: parseFloat(item?.toUSD),
+
+            usdToBDTRate: isActiveBranchCurrencyBDT
+              ? parseFloat(data?.usdToTargetRate)
+              : parseFloat(data?.usdToBDTRate),
+            usdToTargetRate: parseFloat(data?.usdToTargetRate),
+            rateType: toPositiveIntOrNull(data?.rateType),
+            isRateModified: !!data?.isRateModified,
 
             // profitCenterId: item?.profitCenterId || null,
             // financialCenterId: item?.financialCenterId || null,

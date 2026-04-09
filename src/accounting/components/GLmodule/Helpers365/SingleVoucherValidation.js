@@ -105,6 +105,7 @@ export const singleVoucherValidation = yup
           // posId: yup.string().required('Required Field'),
 
           accountNo: yup.string().required('Required Field'),
+          accName: yup.string().required('Valid Account Required'),
           chartofAccountId: yup
             .string()
             .nullable()
@@ -149,6 +150,4 @@ export const singleVoucherValidation = yup
     )
   })
   .required();
-
-
 

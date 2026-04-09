@@ -977,7 +977,8 @@ const Journals = ({
           options: rateTypeOptions,
           floatingLabel: true,
           disabled: !isRateLoaded,
-          stopRender: false
+          stopRender: false,
+          required: true
         },
         {
           label: `1 USD = ${activeBranch?.currencyCode || '[Branch Currency]'}`,
@@ -987,7 +988,8 @@ const Journals = ({
           floatingLabel: true,
           disabled: !isRateTypeSelected,
           stopRender: false,
-          highLightKey: 'toTargetHighlightText'
+          highLightKey: 'toTargetHighlightText',
+          required: true
         },
         {
           label: `1 USD = BDT`,
@@ -997,7 +999,8 @@ const Journals = ({
           disabled: !isRateTypeSelected,
           floatingLabel: true,
           stopRender: isActiveBranchCurrencyBDT,
-          highLightKey: 'toBDThighlightText'
+          highLightKey: 'toBDThighlightText',
+          required: true
         },
         {
           label: `1 ${activeBranch?.currencyCode || '[Branch Currency]'} = BDT`,
@@ -1006,7 +1009,8 @@ const Journals = ({
           placeholder: 'Auto Fill',
           disabled: true,
           floatingLabel: true,
-          stopRender: isActiveBranchCurrencyBDT
+          stopRender: isActiveBranchCurrencyBDT,
+          required: true
         }
       ]
     }

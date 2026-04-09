@@ -41,6 +41,11 @@ export const newVoucher = [
     requisitionNo: null,
     currencyCode: branch?.currencyCode,
 
+    usdToBDTRate: null,
+    usdToTargetRate: null,
+    rateType: null,
+    isRateModified: false,
+
     // baseCurrency: null,
     // periodId: null,
     // bookingCode: null,
@@ -251,9 +256,6 @@ export const initialValues = {
   templateId: null,
   voucherCategoryId: null,
 
-  // toBDT: null,
-  // toUSD: null,
-
   usdToBDTRate: null,
   usdToTargetRate: null,
   rateType: null,
@@ -263,4 +265,5 @@ export const initialValues = {
   currencyCode: branch?.currencyCode,
   isIgnore: false
 };
+
 
