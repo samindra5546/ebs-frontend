@@ -232,6 +232,7 @@ function ChartOfAccounting() {
           title={CHART_OF_ACC_TXT}
           enableExport
           disabledAdd
+          disabledFilter
           handleExport={handleExport}
           excelIsLoading={isLoading}
         />
@@ -273,4 +274,5 @@ function ChartOfAccounting() {
 }
 
 export default ChartOfAccounting;
+
 
