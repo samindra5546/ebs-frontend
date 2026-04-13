@@ -397,30 +397,10 @@ function Voucher365({
       //   displayOrder: 2,
       //   displayFieldNameKey: 'code'
       // },
-      // {
-      //   label: 'SBU',
-      //   name: 'businessCenterId',
-      //   asyncOptionsUrl: `${API.GetDropdownForBusinessCenters}`,
-      //   type: 'searchableDropdown',
-      //   handler: searchableDropdownHandler,
-      //   required: false,
-      //   displayFieldNameKey: 'profitCenterName',
-      //   displayOrder: 3
-      // },
-      // {
-      //   label: 'Service Line',
-      //   name: 'profitCenterId',
-      //   asyncOptionsUrl: `${API.GetDropdownForProfitCenters}`,
-      //   type: 'searchableDropdown',
-      //   handler: searchableDropdownHandler,
-      //   required: false,
-      //   displayFieldNameKey: 'businessCenterName',
-      //   displayOrder: 4
-      // },
       {
         label: 'Department',
         name: 'departmentSetupId',
-        asyncOptionsUrl: `${API.GetDropdownForDepartmentSetup}`,
+        asyncOptionsUrl: `${API.GetDropdownForDepartmentSetup}?isActive=true`,
         type: 'searchableDropdown',
         handler: searchableDropdownHandler,
         required: false,
@@ -447,16 +427,6 @@ function Voucher365({
         displayFieldNameKey: 'posName',
         displayOrder: 8
       }
-      // {
-      //   label: 'Financial Center',
-      //   name: 'financialCenterId',
-      //   asyncOptionsUrl: `${API.GetDropdownForFinancialSetups}`,
-      //   type: 'searchableDropdown',
-      //   handler: searchableDropdownHandler,
-      //   required: false,
-      //   displayFieldNameKey: 'financialCenterName',
-      //   displayOrder: 6
-      // }
     ],
     [reconGLdropDownURL, allGLs, isSuccess]
   );
@@ -465,7 +435,7 @@ function Voucher365({
     // {
     //   label: 'Profit Center',
     //   name: 'profitCenterId',
-    //   asyncOptionsUrl: `${API.GetDropdownForProfitCenters}`,
+    //   asyncOptionsUrl: `${API.GetDropdownForProfitCenters}?isActive=true`,
     //   type: 'searchableDropdown',
     //   displayFieldNameKey: 'profitCenterName',
     //   handler: searchableDropdownHandler,
@@ -474,7 +444,7 @@ function Voucher365({
     // {
     //   label: 'Financial Center',
     //   name: 'financialCenterId',
-    //   asyncOptionsUrl: `${API.GetDropdownForFinancialSetups}`,
+    //   asyncOptionsUrl: `${API.GetDropdownForFinancialSetups}?isActive=true`,
     //   type: 'searchableDropdown',
     //   displayFieldNameKey: 'financialCenterName',
     //   handler: searchableDropdownHandler,
@@ -483,7 +453,7 @@ function Voucher365({
     // {
     //   label: 'Business Center',
     //   name: 'businessCenterId',
-    //   asyncOptionsUrl: `${API.GetDropdownForBusinessCenters}`,
+    //   asyncOptionsUrl: `${API.GetDropdownForBusinessCenters}?isActive=true`,
     //   type: 'searchableDropdown',
     //   displayFieldNameKey: 'businessCenterName',
     //   handler: searchableDropdownHandler,
@@ -492,7 +462,7 @@ function Voucher365({
     // {
     //   label: 'Department',
     //   name: 'departmentSetupId',
-    //   asyncOptionsUrl: `${API.GetDropdownForDepartmentSetup}`,
+    //   asyncOptionsUrl: `${API.GetDropdownForDepartmentSetup}?isActive=true`,
     //   type: 'searchableDropdown',
     //   displayFieldNameKey: 'departmentName',
     //   handler: searchableDropdownHandler,

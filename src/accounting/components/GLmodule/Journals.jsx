@@ -271,7 +271,7 @@ const Journals = ({
     `${API.GetDropdownForRateTypes}`
   );
   const { data: departmentList } = useGET(
-    `${API.GetDropdownForDepartmentSetup}`
+    `${API.GetDropdownForDepartmentSetup}?isActive=true`
   );
   const { data: airportList } = useGET(
     `${API.DropdownForAirport}?isActive=true&branchId=${activeBranch?.branchId}`
@@ -2735,4 +2735,5 @@ const Journals = ({
 };
 
 export default Journals;
+
 
