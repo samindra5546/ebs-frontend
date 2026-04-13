@@ -63,6 +63,8 @@ import {
   fnMinValueDate
 } from './Helpers365/VoucherCommonFunction';
 import { dateFormatter } from '../../utilities/acc_dateFormatter';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 
 const Journals = ({
   invoiceDataRefetch = () => {},
@@ -88,6 +90,9 @@ const Journals = ({
   const [activeOverlay, setActiveOverlay] = useState(null);
 
   const [isResponsive, setIsResponsive] = useState(window.innerWidth <= 1980);
+
+  const { hasPermission: hasSingleVoucherExcludePermission } =
+    useAccessPermission(AccountingComponentCode.TaxPermission);
 
   useEffect(() => {
     const handleResize = () => {
@@ -1965,7 +1970,11 @@ const Journals = ({
                         <th className="text-center">Cr. Amount</th>
                         <th className="text-center">Other Info</th>
                         <th className="text-center">Remarks / Note</th>
-                        <th className="text-center">Ex. Tax</th>
+
+                        {hasSingleVoucherExcludePermission && (
+                          <th className="text-center">Ex. Tax</th>
+                        )}
+
                         <th className="text-center"></th>
                       </tr>
                     </thead>
@@ -2225,22 +2234,24 @@ const Journals = ({
                             </td>
 
                             {/*------------- tax checkbox -------------*/}
-                            <td>
-                              <div
-                                className="text-center mt-2"
-                                // style={{
-                                //   minWidth: '2rem'
-                                // }}
-                              >
-                                <CommonInputFields
-                                  errors={errors}
-                                  type={'checkbox'}
-                                  name={`transactionDetailsGlobals.${index}.isIgnore`}
-                                  control={control}
-                                  onChange={rowExcludedFromTax}
-                                />
-                              </div>
-                            </td>
+                            {hasSingleVoucherExcludePermission && (
+                              <td>
+                                <div
+                                  className="text-center mt-2"
+                                  // style={{
+                                  //   minWidth: '2rem'
+                                  // }}
+                                >
+                                  <CommonInputFields
+                                    errors={errors}
+                                    type={'checkbox'}
+                                    name={`transactionDetailsGlobals.${index}.isIgnore`}
+                                    control={control}
+                                    onChange={rowExcludedFromTax}
+                                  />
+                                </div>
+                              </td>
+                            )}
 
                             {/*------------- Action Button -------------*/}
                             <td>
@@ -2273,7 +2284,10 @@ const Journals = ({
 
                       <tr>
                         {/*------------- Narration -------------*/}
-                        <td colSpan={3} rowSpan={4} className="p-1">
+                        <td
+                          colSpan={3}
+                          rowSpan={hasSingleVoucherExcludePermission ? 4 : 3}
+                          className="p-1">
                           <CommonInputFields
                             label={'Narration'}
                             floatingLabel
@@ -2284,7 +2298,7 @@ const Journals = ({
                             placeholder="Narration"
                             noBottomMargin
                             required
-                            rows={4}
+                            rows={hasSingleVoucherExcludePermission ? 4 : 3}
                           />
                         </td>
 
@@ -2319,7 +2333,7 @@ const Journals = ({
                         <td></td>
                         <td></td>
                         <td></td>
-                        <td></td>
+                        {hasSingleVoucherExcludePermission && <td></td>}
                       </tr>
 
                       {/*------------- remaining amount -------------*/}
@@ -2353,7 +2367,8 @@ const Journals = ({
                           />
                         </td>
 
-                        <td></td>
+                        {hasSingleVoucherExcludePermission && <td></td>}
+
                         <td colSpan={2}></td>
                         <td>
                           <Button
@@ -2383,37 +2398,39 @@ const Journals = ({
                       </tr>
 
                       {/*------------- excluded remaining amount -------------*/}
-                      <tr>
-                        <td>
-                          <div className="text-end fs-4 fw-bold">
-                            Ex. Remaining Amt:
-                          </div>
-                        </td>
-                        <td className="p-1">
-                          <CommonInputFields
-                            errors={errors}
-                            type={'number'}
-                            name={`exRemainingDrAmount`}
-                            control={control}
-                            disabled={true}
-                            value={exRemainingAmounts().remainingDrAmount}
-                            noBottomMargin
-                          />
-                        </td>
+                      {hasSingleVoucherExcludePermission && (
+                        <tr>
+                          <td>
+                            <div className="text-end fs-4 fw-bold">
+                              Ex. Remaining Amt:
+                            </div>
+                          </td>
+                          <td className="p-1">
+                            <CommonInputFields
+                              errors={errors}
+                              type={'number'}
+                              name={`exRemainingDrAmount`}
+                              control={control}
+                              disabled={true}
+                              value={exRemainingAmounts().remainingDrAmount}
+                              noBottomMargin
+                            />
+                          </td>
 
-                        <td className="p-1">
-                          <CommonInputFields
-                            errors={errors}
-                            type={'number'}
-                            name={`exRemainingCrAmount`}
-                            control={control}
-                            disabled={true}
-                            value={exRemainingAmounts().remainingCrAmount}
-                            noBottomMargin
-                          />
-                        </td>
-                        <td colSpan={4}></td>
-                      </tr>
+                          <td className="p-1">
+                            <CommonInputFields
+                              errors={errors}
+                              type={'number'}
+                              name={`exRemainingCrAmount`}
+                              control={control}
+                              disabled={true}
+                              value={exRemainingAmounts().remainingCrAmount}
+                              noBottomMargin
+                            />
+                          </td>
+                          <td colSpan={4}></td>
+                        </tr>
+                      )}
 
                       {/*------------- amount in words -------------*/}
                       <tr>
@@ -2422,7 +2439,7 @@ const Journals = ({
                             Amount In Words:
                           </div>
                         </td>
-                        <td colSpan={6}>
+                        <td colSpan={hasSingleVoucherExcludePermission ? 6 : 5}>
                           <div
                             style={{
                               overflow: 'hidden'
@@ -2593,21 +2610,23 @@ const Journals = ({
             </fieldset>
           ))}
 
-        <div className="d-flex align-items-center justify-content-end tiles-card multi-voucher-buttons">
-          <input
-            type="checkbox"
-            className="form-check-input"
-            id="val-isIgnore"
-            name="val-isIgnore"
-            checked={watch('isIgnore')}
-            onChange={handleIsIgnore}
-          />
-          <label
-            className="col-form-label px-3 fw-bold text-primary"
-            htmlFor="val-isIgnore">
-            Exclude From Tax Accounting
-          </label>
-        </div>
+        {hasSingleVoucherExcludePermission && (
+          <div className="d-flex align-items-center justify-content-end tiles-card multi-voucher-buttons">
+            <input
+              type="checkbox"
+              className="form-check-input"
+              id="val-isIgnore"
+              name="val-isIgnore"
+              checked={watch('isIgnore')}
+              onChange={handleIsIgnore}
+            />
+            <label
+              className="col-form-label px-3 fw-bold text-primary"
+              htmlFor="val-isIgnore">
+              Exclude From Tax Accounting
+            </label>
+          </div>
+        )}
 
         <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
           {watch('templateId') && (
@@ -2735,5 +2754,4 @@ const Journals = ({
 };
 
 export default Journals;
-
 

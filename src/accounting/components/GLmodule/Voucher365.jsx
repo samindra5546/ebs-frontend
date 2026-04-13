@@ -19,6 +19,8 @@ import { toast } from 'react-toastify';
 
 import './Helpers365/__common_styles_365.css';
 import { getActiveBranch } from '../../../utilities/localStorage';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 
 function Voucher365({
   control,
@@ -552,6 +554,9 @@ function Voucher365({
     }
   };
 
+  const { hasPermission: hasMultiVoucherExcludePermission } =
+    useAccessPermission(AccountingComponentCode.TaxPermission);
+
   return (
     <div className="custom-table-wrapper">
       <Table responsive={true} bordered={true} className="mb-0">
@@ -565,7 +570,9 @@ function Voucher365({
             <th className="text-center">Cr. Amount</th>
             <th className="text-center">Account Details</th>
             <th className="text-center">Remarks</th>
-            <th className="text-center">Ex. Tax</th>
+            {hasMultiVoucherExcludePermission && (
+              <th className="text-center">Ex. Tax</th>
+            )}
             <th className="text-center">Action</th>
           </tr>
         </thead>
@@ -787,23 +794,26 @@ function Voucher365({
                     </div>
                   </td>
 
-                  <td>
-                    <div
-                      className="text-center mt-2"
-                      // style={{
-                      //   minWidth: '2rem'
-                      // }}
-                    >
-                      <CommonInputFields
-                        errors={errors}
-                        type={'checkbox'}
-                        name={`${accessor(index)}.isIgnore`}
-                        control={control}
-                        onChange={rowExcludedFromTax}
-                        noBottomMargin
-                      />
-                    </div>
-                  </td>
+                  {/*------------- tax checkbox -------------*/}
+                  {hasMultiVoucherExcludePermission && (
+                    <td>
+                      <div
+                        className="text-center mt-2"
+                        // style={{
+                        //   minWidth: '2rem'
+                        // }}
+                      >
+                        <CommonInputFields
+                          errors={errors}
+                          type={'checkbox'}
+                          name={`${accessor(index)}.isIgnore`}
+                          control={control}
+                          onChange={rowExcludedFromTax}
+                          noBottomMargin
+                        />
+                      </div>
+                    </td>
+                  )}
 
                   {/*------------- Action Button -------------*/}
                   <td className="p-1">
@@ -836,7 +846,10 @@ function Voucher365({
 
           <tr>
             {/*------------- attachments -------------*/}
-            <td colSpan={3} rowSpan={4} className="p-1">
+            <td
+              colSpan={3}
+              rowSpan={hasMultiVoucherExcludePermission ? 4 : 3}
+              className="p-1">
               <label
                 className="fs-5 fw-bold"
                 htmlFor={`${rowIndexKey}.attachment`}>
@@ -845,6 +858,11 @@ function Voucher365({
               <MultiVoucherAttachment
                 control={control}
                 name={`${rowIndexKey}.attachment`}
+                customStyle={{
+                  minHeight: hasMultiVoucherExcludePermission
+                    ? '120px'
+                    : '100px'
+                }}
               />
             </td>
 
@@ -880,7 +898,9 @@ function Voucher365({
             </td>
 
             {/*------------- Narration -------------*/}
-            <td rowSpan={3} className="p-1">
+            <td
+              rowSpan={hasMultiVoucherExcludePermission ? 3 : 2}
+              className="p-1">
               <label
                 className="fs-5 fw-bold"
                 htmlFor={`${rowIndexKey}.genParticular`}>
@@ -899,12 +919,15 @@ function Voucher365({
             </td>
 
             {/*------------- other Info -------------*/}
-            <td rowSpan={3} colSpan={2} className="p-1">
+            <td
+              rowSpan={hasMultiVoucherExcludePermission ? 3 : 2}
+              colSpan={hasMultiVoucherExcludePermission ? 2 : 1}
+              className="p-1">
               <label className="fs-5 fw-bold" htmlFor={rowIndexKey}>
                 Other Info
               </label>
               <OverlayInput
-                rowHeight={5}
+                rowHeight={hasMultiVoucherExcludePermission ? 5 : 4}
                 control={control}
                 errors={errors}
                 getValues={getValues}
@@ -977,35 +1000,37 @@ function Voucher365({
           </tr>
 
           {/*------------- excluded remaining amount -------------*/}
-          <tr>
-            <td className="p-1">
-              <div className="text-end fs-5 fw-bold">Ex. Remaining Amt:</div>
-            </td>
+          {hasMultiVoucherExcludePermission && (
+            <tr>
+              <td className="p-1">
+                <div className="text-end fs-5 fw-bold">Ex. Remaining Amt:</div>
+              </td>
 
-            <td className="p-1">
-              <CommonInputFields
-                errors={errors}
-                type={'number'}
-                name={`${rowIndexKey}.exRemainingDrAmount`}
-                control={control}
-                disabled={true}
-                value={exRemainingAmounts()?.remainingDrAmount}
-                noBottomMargin
-              />
-            </td>
+              <td className="p-1">
+                <CommonInputFields
+                  errors={errors}
+                  type={'number'}
+                  name={`${rowIndexKey}.exRemainingDrAmount`}
+                  control={control}
+                  disabled={true}
+                  value={exRemainingAmounts()?.remainingDrAmount}
+                  noBottomMargin
+                />
+              </td>
 
-            <td className="p-1">
-              <CommonInputFields
-                errors={errors}
-                type={'number'}
-                name={`${rowIndexKey}.exRemainingCrAmount`}
-                control={control}
-                disabled={true}
-                value={exRemainingAmounts()?.remainingCrAmount}
-                noBottomMargin
-              />
-            </td>
-          </tr>
+              <td className="p-1">
+                <CommonInputFields
+                  errors={errors}
+                  type={'number'}
+                  name={`${rowIndexKey}.exRemainingCrAmount`}
+                  control={control}
+                  disabled={true}
+                  value={exRemainingAmounts()?.remainingCrAmount}
+                  noBottomMargin
+                />
+              </td>
+            </tr>
+          )}
 
           {/*------------- amount in words -------------*/}
           <tr>
@@ -1013,7 +1038,9 @@ function Voucher365({
               <div className="text-end fs-5 fw-bold">Amount In Words:</div>
             </td>
 
-            <td className="p-1" colSpan={5}>
+            <td
+              className="p-1"
+              colSpan={hasMultiVoucherExcludePermission ? 5 : 4}>
               <CommonInputFields
                 errors={errors}
                 type={'htmlTextarea'}
@@ -1037,7 +1064,7 @@ function Voucher365({
                   {totalMisMatchError}
                 </small>
               </td>
-              <td colSpan={4}></td>
+              <td colSpan={hasMultiVoucherExcludePermission ? 4 : 3}></td>
             </tr>
           )}
         </tbody>

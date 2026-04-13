@@ -16,6 +16,8 @@ import {
 import { fnMaxValueDate, fnMinValueDate } from './VoucherCommonFunction';
 import { BiInfoCircle } from 'react-icons/bi';
 import { dateFormatter } from '../../../utilities/acc_dateFormatter';
+import useAccessPermission from '../../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
 
 const VoucherAccordionItem = ({
   voucherForms,
@@ -153,6 +155,9 @@ const VoucherAccordionItem = ({
       ? `Available rate from ${dateFormatter(foundObj?.conversionDate)}`
       : null;
   };
+
+  const { hasPermission: hasMultiVoucherExcludePermission } =
+    useAccessPermission(AccountingComponentCode.TaxPermission);
 
   return (
     <div className="tiles-card p-1">
@@ -404,21 +409,23 @@ const VoucherAccordionItem = ({
               setActiveOverlay={setActiveOverlay}
             />
 
-            <div className="d-flex align-items-center justify-content-end my-2">
-              <input
-                type="checkbox"
-                className="form-check-input"
-                id="val-isIgnore"
-                name="val-isIgnore"
-                checked={watch(`${rowIndexKey}.isIgnore`)}
-                onChange={handleIsIgnore}
-              />
-              <label
-                className="col-form-label px-3 fw-bold"
-                htmlFor="val-isIgnore">
-                Exclude From Tax Accounting
-              </label>
-            </div>
+            {hasMultiVoucherExcludePermission && (
+              <div className="d-flex align-items-center justify-content-end my-2">
+                <input
+                  type="checkbox"
+                  className="form-check-input"
+                  id="val-isIgnore"
+                  name="val-isIgnore"
+                  checked={watch(`${rowIndexKey}.isIgnore`)}
+                  onChange={handleIsIgnore}
+                />
+                <label
+                  className="col-form-label px-3 fw-bold"
+                  htmlFor="val-isIgnore">
+                  Exclude From Tax Accounting
+                </label>
+              </div>
+            )}
           </Accordion.Body>
         </Accordion.Item>
       </Accordion>

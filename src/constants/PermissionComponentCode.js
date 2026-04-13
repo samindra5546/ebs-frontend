@@ -190,6 +190,9 @@ export class AccountingComponentCode extends CommonComponentCode {
 
   static ExportAllTransactions = '5100';
   static ExportPostedTransactions = '5200';
+
+  //Tax Exclude Permission
+  static TaxPermission = '5555';
 }
 
 export class RequisitionComponentCode extends CommonComponentCode {

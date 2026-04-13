@@ -45,7 +45,8 @@ const MultiVoucherAttachment = ({
   control,
   name,
   isMultipleFileUploadAllowed = true,
-  disableClearAddBtn = false
+  disableClearAddBtn = false,
+  customStyle = {}
 }) => {
   const [duplicateError, setDuplicateError] = useState('');
   const [sizeError, setSizeError] = useState('');
@@ -110,7 +111,10 @@ const MultiVoucherAttachment = ({
             {({ getRootProps, getInputProps, open }) => (
               <div
                 {...getRootProps({
-                  className: 'dropzone dropzone-custom-class'
+                  className: 'dropzone dropzone-custom-class',
+                  style: {
+                    ...customStyle
+                  }
                 })}>
                 <input {...getInputProps()} />
 
