@@ -279,6 +279,55 @@ export default function DataUpload() {
     reader.readAsArrayBuffer(file);
   }
 
+  //-------------------- Web Socket Implementation--------------------
+  //upload and store job id during onSubmit
+  // const [jobId, setJobId] = useState(null);
+
+  // const handleUpload = async (file) => {
+  //   const formData = new FormData();
+  //   formData.append('file', file);
+
+  //   const res = await fetch('/api/upload', {
+  //     method: 'POST',
+  //     body: formData
+  //   });
+
+  //   const data = await res.json();
+  //   setJobId(data.jobId);
+  // };
+
+  //native websocket
+  // useEffect(() => {
+  //   if (!jobId) return;
+
+  //   const ws = new WebSocket(`wss://your-api/ws?jobId=${jobId}`);
+
+  //   ws.onmessage = (event) => {
+  //     const data = JSON.parse(event.data);
+
+  //     if (data.jobId === jobId) {
+  //       setProgress(data.progress);
+  //       setStatus(data.status);
+  //     }
+  //   };
+
+  //   ws.onclose = () => {
+  //     console.log('WebSocket closed');
+  //   };
+
+  //   return () => ws.close();
+  // }, [jobId]);
+  // UI
+  // {
+  /* <div>
+  <p>Status: {status}</p>
+  <progress value={progress} max="100" />
+  <p>{progress}%</p>
+</div>; */
+  // }
+  //---------------> hook
+  // const { progress, status } = useSocket(jobId);
+
   //--------------------2nd solution--------------------
   // async function onSubmit(data) {
   //   const file = data?.files?.[0];
