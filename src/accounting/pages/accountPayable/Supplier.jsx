@@ -134,8 +134,8 @@ const Supplier = () => {
   );
 
   const SPGLdataList = SPGLdata?.data.map((item) => ({
-    label: item.name,
-    value: item.id
+    label: `(${item?.code}) ${item?.name}`,
+    value: item?.id
   }));
 
   const initialValues = {
@@ -1251,4 +1251,5 @@ const Supplier = () => {
 };
 
 export default Supplier;
+
 

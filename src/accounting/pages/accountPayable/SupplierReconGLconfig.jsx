@@ -178,7 +178,7 @@ const SupplierReconGLconfig = () => {
 
   const SPGLdataList = SPGLdata?.data?.map((data) => ({
     ...data,
-    name: `${data?.name}`,
+    name: `(${data?.code}) ${data?.name}`,
     code: data?.id
   }));
 
@@ -359,7 +359,8 @@ const SupplierReconGLconfig = () => {
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue,
                                         options: field?.options,
-                                        onChangeHandler: handleDropdownChange
+                                        onChangeHandler: handleDropdownChange,
+                                        optionMaxWidth: '400px'
                                       })}
                                     />
                                   </div>
@@ -465,4 +466,6 @@ const SupplierReconGLconfig = () => {
 };
 
 export default SupplierReconGLconfig;
+
+
 

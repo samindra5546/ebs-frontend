@@ -126,8 +126,8 @@ const Customer = () => {
   );
 
   const SPGLdataList = SPGLdata?.data.map((item) => ({
-    label: item.name,
-    value: item.id
+    label: `(${item?.code}) ${item?.name}`,
+    value: item?.id
   }));
 
   const handleView = (data) => {
