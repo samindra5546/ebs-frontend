@@ -1220,25 +1220,26 @@ const Supplier = () => {
 
             <div className="card-body">
               {hasViewPermission ? (
-                <Tabs
-                  defaultActiveKey={operatingSuppliers}
-                  id="uncontrolled-tab-example"
-                  className="mb-3"
-                  style={{ fontWeight: 'bold', fontSize: '15px' }}
-                  onSelect={(selectedTab) => {
-                    selectedTab === operatingSuppliers
-                      ? setIsOperatingSupplier(true)
-                      : setIsOperatingSupplier(false);
-                    setPage(1);
-                    setSize(20);
-                  }}>
-                  <Tab eventKey={operatingSuppliers} title={operatingSuppliers}>
-                    {myTable}
-                  </Tab>
-                  <Tab eventKey={otherSuppliers} title={otherSuppliers}>
-                    {myTable}
-                  </Tab>
-                </Tabs>
+                // <Tabs
+                //   defaultActiveKey={operatingSuppliers}
+                //   id="uncontrolled-tab-example"
+                //   className="mb-3"
+                //   style={{ fontWeight: 'bold', fontSize: '15px' }}
+                //   onSelect={(selectedTab) => {
+                //     selectedTab === operatingSuppliers
+                //       ? setIsOperatingSupplier(true)
+                //       : setIsOperatingSupplier(false);
+                //     setPage(1);
+                //     setSize(20);
+                //   }}>
+                //   <Tab eventKey={operatingSuppliers} title={operatingSuppliers}>
+                //     {myTable}
+                //   </Tab>
+                //   <Tab eventKey={otherSuppliers} title={otherSuppliers}>
+                //     {myTable}
+                //   </Tab>
+                // </Tabs>
+                <>{myTable}</>
               ) : (
                 <UnauthorizedError />
               )}
@@ -1251,5 +1252,4 @@ const Supplier = () => {
 };
 
 export default Supplier;
-
 
