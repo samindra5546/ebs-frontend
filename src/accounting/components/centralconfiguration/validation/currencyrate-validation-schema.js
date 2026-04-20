@@ -4,34 +4,48 @@ const CurrencyRateValidationSchema = yup.object().shape({
   rates: yup
     .array()
     .test(
-      'at-least-one-positive-rate',
-      'At least one Currency, with both rate (Bank or IATA) must be set',
+      'valid-currency-rates',
+      'At least one Currency must have both valid Bank and IATA rates, and partial entries are not allowed',
       (rows = []) => {
-        return rows.every((row) => {
-          const bank = parseFloat(row?.usdToTargetRateBank);
-          const iata = parseFloat(row?.usdToTargetRateIATA);
+        let hasAtLeastOneValidRow = false;
 
-          const bankEmpty = isEmpty(row?.usdToTargetRateBank);
-          const iataEmpty = isEmpty(row?.usdToTargetRateIATA);
+        const isEmptyValue = (v) => {
+          if (v === '' || v === null || v === undefined) return true;
+          const num = parseFloat(v);
+          return isNaN(num) || num === 0;
+        };
 
+        const isValid = rows.every((row) => {
+          const rawBank = row?.usdToTargetRateBank;
+          const rawIata = row?.usdToTargetRateIATA;
+
+          const bank = parseFloat(rawBank);
+          const iata = parseFloat(rawIata);
+
+          const bankEmpty = isEmptyValue(rawBank);
+          const iataEmpty = isEmptyValue(rawIata);
+
+          // Case 1: both empty → allowed, but doesn't count as valid row
           if (bankEmpty && iataEmpty) return true;
-          
-          return (
-            typeof bank === 'number' &&
-            bank > 0 &&
-            typeof iata === 'number' &&
-            iata > 0
-          );
+
+          // Case 2: one empty → invalid
+          if (bankEmpty !== iataEmpty) return false;
+
+          // Case 3: both filled → must be > 0
+          const rowValid = bank > 0 && iata > 0;
+
+          if (rowValid) {
+            hasAtLeastOneValidRow = true;
+          }
+
+          return rowValid;
         });
+
+        // Final decision: all rows valid AND at least one meaningful row exists
+        return isValid && hasAtLeastOneValidRow;
       }
     )
 });
 
-const isEmpty = (v) => v === '' || v === null || v === undefined;
-
 export default CurrencyRateValidationSchema;
-
-
-
-
 

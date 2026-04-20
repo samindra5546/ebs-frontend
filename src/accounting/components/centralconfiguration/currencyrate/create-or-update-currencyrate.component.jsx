@@ -126,7 +126,6 @@ const CreateOrUpdateCurrencyRate = () => {
             )
         : [];
 
-    // console.log(formData);
     if (formData?.length > 0) mutate(formData);
   };
 
