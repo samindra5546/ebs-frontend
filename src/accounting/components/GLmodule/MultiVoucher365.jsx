@@ -35,8 +35,6 @@ import './Helpers365/__common_styles_365.css';
 
 const MultiVoucher365 = () => {
   const activeBranch = getActiveBranch();
-  const isActiveBranchCurrencyBDT =
-    activeBranch?.currencyCode?.toLowerCase() === 'bdt';
 
   const [activeOverlay, setActiveOverlay] = useState(null);
 
@@ -173,9 +171,7 @@ const MultiVoucher365 = () => {
             voucherId: voucherIndex + 1, // used to track attachment-voucher relation from frontend
             attachment: item?.attachment,
 
-            usdToBDTRate: isActiveBranchCurrencyBDT
-              ? parseFloat(item?.usdToTargetRate)
-              : parseFloat(item?.usdToBDTRate),
+            usdToBDTRate: parseFloat(item?.usdToBDTRate),
             usdToTargetRate: parseFloat(item?.usdToTargetRate),
             rateType: toPositiveIntOrNull(item?.rateType),
             isRateModified: !!item?.isRateModified,

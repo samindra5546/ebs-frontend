@@ -793,9 +793,7 @@ const Journals = ({
         paymentMode: data?.paymentMode || null,
         referenceCode: data?.referenceCode || null,
 
-        usdToBDTRate: isActiveBranchCurrencyBDT
-          ? parseFloat(data?.usdToTargetRate)
-          : parseFloat(data?.usdToBDTRate),
+        usdToBDTRate: parseFloat(data?.usdToBDTRate),
         usdToTargetRate: parseFloat(data?.usdToTargetRate),
         rateType: toPositiveIntOrNull(data?.rateType),
         isRateModified: !!data?.isRateModified,
@@ -1023,6 +1021,13 @@ const Journals = ({
 
   const targetRate = useWatch({ control, name: 'usdToTargetRate' });
   const bdtRate = useWatch({ control, name: 'usdToBDTRate' });
+
+  //setting usdToBDTRate
+  useEffect(() => {
+    if (isActiveBranchCurrencyBDT && targetRate > 0) {
+      setValue('usdToBDTRate', targetRate);
+    }
+  }, [targetRate, isActiveBranchCurrencyBDT, setValue]);
 
   //setting targetToBdt
   useEffect(() => {

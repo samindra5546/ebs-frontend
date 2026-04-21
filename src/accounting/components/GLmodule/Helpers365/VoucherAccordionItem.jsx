@@ -18,6 +18,7 @@ import { BiInfoCircle } from 'react-icons/bi';
 import { dateFormatter } from '../../../utilities/acc_dateFormatter';
 import useAccessPermission from '../../../hooks/useAccessPermission';
 import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
+import { useWatch } from 'react-hook-form';
 
 const VoucherAccordionItem = ({
   voucherForms,
@@ -127,6 +128,27 @@ const VoucherAccordionItem = ({
   useEffect(() => {
     resetCurrencyFields();
   }, [selectedTransactionDate]);
+
+  const targetRate = useWatch({
+    control,
+    name: `${rowIndexKey}.usdToTargetRate`
+  });
+  const bdtRate = useWatch({ control, name: `${rowIndexKey}.usdToBDTRate` });
+
+  //setting usdToBDTRate
+  useEffect(() => {
+    if (isActiveBranchCurrencyBDT && targetRate > 0) {
+      setValue(`${rowIndexKey}.usdToBDTRate`, targetRate);
+    }
+  }, [targetRate, isActiveBranchCurrencyBDT]);
+
+  //setting targetToBdt
+  useEffect(() => {
+    if (bdtRate > 0 && targetRate > 0) {
+      const calculated = (bdtRate / targetRate).toFixed(4);
+      setValue(`${rowIndexKey}.targetToBdt`, calculated);
+    } else setValue(`${rowIndexKey}.targetToBdt`, null);
+  }, [targetRate, bdtRate]);
 
   const getHelpingText = (field) => {
     if (!isRateLoaded) return;
