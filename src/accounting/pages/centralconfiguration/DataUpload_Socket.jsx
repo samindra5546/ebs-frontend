@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Fragment, useContext, useMemo, useState } from 'react';
+import { Fragment, useContext, useEffect, useMemo, useState } from 'react';
 import { ProgressBar, Button, Table } from 'react-bootstrap';
 import { useForm, useWatch } from 'react-hook-form';
 import { BsFileEarmarkExcel } from 'react-icons/bs';
@@ -102,19 +102,15 @@ export default function DataUpload() {
     setFileError(null);
   };
 
-  const onSuccess = (message) => {
-    console.log(message);
-    Swal.fire({
-      text: 'File upload successful!',
-      icon: 'success'
-    });
-    handleReset();
-    setShowErrTable(false);
-  };
+  const successCallback = (data) => console.log(data);
 
   const sessionId = useMemo(() => `session-${Date.now()}`, []);
   const fileUploadUrl = `api/DataUpload/UploadExcelFile?fieldType=${parseInt(selectedExcelTypeId) === 99999 ? 8 : selectedExcelTypeId}&sessionId=${sessionId}`;
-  const { mutateAsync: fileUploadMutation } = usePost(fileUploadUrl, onSuccess);
+  // here the call back will always be success the real error will be inside the socket response
+  const { mutate: fileUploadMutation } = usePost(
+    fileUploadUrl,
+    successCallback
+  );
 
   const [fileError, setFileError] = useState(null);
   const [startConnection, setStartConnection] = useState(false);
@@ -123,6 +119,29 @@ export default function DataUpload() {
   const { progress, status, isCompleted, isFailed, errorLogId } =
     useUploadSocket(sessionId, accessToken, startConnection);
   const progressPercentage = toPositiveIntOrNull(progress);
+
+  useEffect(() => {
+    if (isFailed) return;
+    if (isCompleted && !errorLogId) {
+      Swal.fire({
+        text: 'File upload successful!',
+        icon: 'success'
+      });
+      handleReset();
+      setShowErrTable(false);
+    }
+  }, [isCompleted, errorLogId, isFailed]);
+
+  useEffect(() => {
+    if (!isFailed) return;
+
+    setShowErrTable(true);
+    errorLogId
+      ? setFileError(`File Content Error: Upload failed`)
+      : setFileError(
+          `Unexpected error! Please check your network or contact administrator`
+        );
+  }, [isFailed, errorLogId]);
 
   const { selectedTheme } = useContext(ThemeContext);
   const isDark = selectedTheme === 'dark';
@@ -160,13 +179,8 @@ export default function DataUpload() {
         const formData = new FormData();
         formData.append('file', file);
 
-        try {
-          setStartConnection(true);
-          await fileUploadMutation(formData);
-        } catch (error) {
-          setShowErrTable(true);
-          setFileError(`${file?.name ?? ''} Upload failed`);
-        }
+        setStartConnection(true);
+        fileUploadMutation(formData);
       } else {
         setFileError(
           'Invalid column structure. please check your local file column header with provided one.'
@@ -408,117 +422,5 @@ export default function DataUpload() {
   );
 }
 
-const errorData2 = {
-  totalRecords: 2,
-  currentPageNumber: 1,
-  pageSize: 1,
-  totalPages: 2,
-  hasNextPage: true,
-  hasPreviousPage: false,
-  data: [
-    {
-      id: 0,
-      rowNumber: 2,
-      errorMessage: [
-        'Row 2: 11102011:  Account already exists for branch Kolkata'
-      ],
-      rowValue: {
-        RowNumber: 2,
-        AccountNo: '11102011',
-        AccName: 'BRAC Bank PLC-1528205127721000',
-        AccParent: '11102',
-        AccTypeId: '1',
-        IsReconGL: '',
-        ReconGLFor: ''
-      }
-    },
-    {
-      id: 0,
-      rowNumber: 3,
-      errorMessage: [
-        'Row 3: 11102012:  Account already exists for branch Khulna'
-      ],
-      rowValue: {
-        RowNumber: 3,
-        AccountNo: '11102012',
-        AccName: 'BRAC Bank PLC-1528205127721000',
-        AccParent: '11102',
-        AccTypeId: '1',
-        IsReconGL: '',
-        ReconGLFor: ''
-      }
-    },
-    {
-      id: 0,
-      rowNumber: 8,
-      errorMessage: [
-        'Row 8: 11102017 Account already exists for consolidate branch Consolidate!',
-        '11102017:  Account already exists for branch Delhi'
-      ],
-      rowValue: {
-        RowNumber: 8,
-        AccountNo: '11102017',
-        AccName: 'BRAC Bank PLC-1528205127721000',
-        AccParent: '11102',
-        AccTypeId: '1',
-        IsReconGL: '',
-        ReconGLFor: ''
-      }
-    },
 
-    {
-      id: 0,
-      rowNumber: 21,
-      errorMessage: [
-        'Row 21: 11102030 Account already exists for consolidate branch Consolidate!',
-        '11102030:  Account already exists for branch Delhi'
-      ],
-      rowValue: {
-        RowNumber: 21,
-        AccountNo: '11102030',
-        AccName: 'BRAC Bank PLC-1528205127721000',
-        AccParent: '11102',
-        AccTypeId: '1',
-        IsReconGL: '',
-        ReconGLFor: ''
-      }
-    },
-
-    {
-      id: 0,
-      rowNumber: 1282,
-      errorMessage: [
-        'Row 1282: 11103294 Account already exists for consolidate branch Consolidate!',
-        '11103294:  Account already exists for branch Delhi'
-      ],
-      rowValue: {
-        RowNumber: 1282,
-        AccountNo: '11103294',
-        AccName: 'Cash at MFS 294',
-        AccParent: '11103',
-        AccTypeId: '1',
-        IsReconGL: '',
-        ReconGLFor: ''
-      }
-    },
-
-    {
-      id: 0,
-      rowNumber: 1829,
-      errorMessage: [
-        'Row 1829: 11103841 Account already exists for consolidate branch Consolidate!',
-        '11103841:  Account already exists for branch Delhi'
-      ],
-      rowValue: {
-        RowNumber: 1829,
-        AccountNo: '11103841',
-        AccName: 'Cash at MFS 841',
-        AccParent: '11103',
-        AccTypeId: '1',
-        IsReconGL: '',
-        ReconGLFor: ''
-      }
-    }
-  ]
-};
 
