@@ -198,12 +198,7 @@ export default function DataUpload() {
     }
   ];
 
-  const shouldDisable = () => {
-    if (!progressPercentage) return false;
-    if (progressPercentage < 100) return true;
-    return !isFailed;
-  };
-
+  const isDisabled = progressPercentage > 0 && progressPercentage < 100;
   return (
     <Fragment>
       <AccPageTitle
@@ -236,6 +231,7 @@ export default function DataUpload() {
                           floatingLabel
                           required
                           isClearable
+                          readOnly={isDisabled}
                         />
 
                         <div className="col-12 mt-3">
@@ -290,7 +286,11 @@ export default function DataUpload() {
                           animated
                           variant="primary"
                           now={progressPercentage}
-                          label={`${status} ${progressPercentage}%`}
+                          label={
+                            progressPercentage > 15
+                              ? `${status} ${progressPercentage}%`
+                              : `${progressPercentage}%`
+                          }
                           style={{
                             fontSize: '1rem',
                             padding: '2px',
@@ -321,17 +321,15 @@ export default function DataUpload() {
                           type="button"
                           variant="danger"
                           onClick={handleReset}
-                          disabled={shouldDisable()}>
+                          disabled={isDisabled}>
                           Clear
                         </Button>
 
                         <Button
                           type="submit"
                           variant="success"
-                          disabled={shouldDisable()}>
-                          {progressPercentage > 0 && progressPercentage < 100
-                            ? 'Uploading...'
-                            : 'Upload'}
+                          disabled={isDisabled}>
+                          {isDisabled ? 'Uploading...' : 'Upload'}
                         </Button>
                       </div>
                     </div>
@@ -421,6 +419,4 @@ export default function DataUpload() {
     </Fragment>
   );
 }
-
-
 
