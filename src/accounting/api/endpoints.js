@@ -70,11 +70,15 @@ export const API = {
   GetConversionRate: `${ApiPrefix}/CurrencyRateInformation/GetConversionRate`,
 
   //GL setup API
-  GetBranchesByGLId: `${ApiPrefix}/Branch/GetUnmappedBranches`, // get
+  GetBranchesByGLId: `${ApiPrefix}/Branch/GetUnmappedBranches`,
   GetValidTransactionDate: `${ApiPrefix}/ValidTransactionDate/GetValidTransactionDate`,
-  GetByGLCodeForGLMapping: `${ApiPrefix}/ChartofAccount/GetByGLCodeForGLMapping`, // get
-  GetBranchesForConsolidateAccount: `${ApiPrefix}/Branch/GetBranchesForConsolidateAccount`, // get
+  GetByGLCodeForGLMapping: `${ApiPrefix}/ChartofAccount/GetByGLCodeForGLMapping`,
+
+  //Branch GL Map
+  GetBranchesForConsolidateAccount: `${ApiPrefix}/Branch/GetBranchesForConsolidateAccount`,
+  GetGLListForBranch: `${ApiPrefix}/Branch/GetGLListForBranch`,
   AddGlCodeMapping: `${ApiPrefix}/ChartofAccount/GLCodeMappingAdd`,
+  MultiGLCodeMappingByBranch: `${ApiPrefix}/ChartofAccount/MultiGLCodeMappingByBranch`,
 
   //policy add api
   // AddPolicy: `${ApiPrefix}/PolicyRule/Add`,
@@ -551,7 +555,6 @@ export const API = {
   GET_BUDGET_ALLOCATION_REPORT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetAllocationReport`,
   GET_BUDGET_VARIANCE_REPORT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetVarianceDetailsReport`
 };
-
 
 
 
