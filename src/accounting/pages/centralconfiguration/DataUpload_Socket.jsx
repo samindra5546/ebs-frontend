@@ -133,6 +133,7 @@ export default function DataUpload() {
   }, [isCompleted, errorLogId, isFailed]);
 
   useEffect(() => {
+    if (!isCompleted) return;
     if (!isFailed) return;
 
     setShowErrTable(true);
@@ -141,7 +142,7 @@ export default function DataUpload() {
       : setFileError(
           `Unexpected error! Please check your network or contact administrator`
         );
-  }, [isFailed, errorLogId]);
+  }, [isFailed, errorLogId, isCompleted]);
 
   const { selectedTheme } = useContext(ThemeContext);
   const isDark = selectedTheme === 'dark';
