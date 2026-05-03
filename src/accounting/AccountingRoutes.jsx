@@ -100,9 +100,7 @@ const PolicySetup = lazy(
 const GlCodeMapping = lazy(
   () => import('./pages/centralconfiguration/GlCodeMapping')
 );
-const GLcodeMappingV2 = lazy(
-  () => import('./pages/centralconfiguration/GLcodeMappingV2')
-);
+
 const CashFlowStatement = lazy(
   () => import('./pages/centralconfiguration/CashFlowStatement')
 );
@@ -116,8 +114,13 @@ const ConsumerUserMap = lazy(
   () => import('./pages/centralconfiguration/ConsumerUserMap')
 );
 const DataUpload = lazy(
-  () => import('./pages/centralconfiguration/DataUpload_backUp')
+  () => import('./pages/centralconfiguration/DataUpload_Socket')
 );
+
+// const DataUpload = lazy(
+//   () => import('./pages/centralconfiguration/DataUpload_backUp')
+// );
+
 const CFScoaMap = lazy(() => import('./pages/centralconfiguration/CFScoaMap'));
 const PostingKey = lazy(
   () => import('./pages/centralconfiguration/PostingKey')
@@ -249,6 +252,7 @@ const ChartOfAccounting = lazy(
   () => import('./pages/centralconfiguration/ChartOfAccounting')
 );
 const JVentry = lazy(() => import('./pages/GLmodule/JVentry'));
+const BranchGLCodeMap = lazy(() => import('./pages/GLmodule/BranchGLCodeMap'));
 const InvoiceList = lazy(() => import('./pages/shared/InvoiceList'));
 const MultiVoucher365 = lazy(
   () => import('./components/GLmodule/MultiVoucher365')
@@ -467,7 +471,7 @@ const AccountingRoutes = [
   },
   {
     path: 'branch-wise-gl-code-mapping',
-    element: <GLcodeMappingV2 />
+    element: <BranchGLCodeMap />
     // element: <GlCodeMapping />
   },
   {

@@ -12,7 +12,7 @@ export const BREADCRUMB_TEXT = {
     GEN_FUNC_MENU: 'Generic Function',
     GEN_MENU_FUNC_LIST: 'Function List'
   },
-  
+
   // configuration pages
   config: {
     CONFIG_TITLE_TXT: 'Central Configuration',
@@ -51,8 +51,6 @@ export const BREADCRUMB_TEXT = {
     HOLIDAY_TXT: 'Holiday',
     HOLIDAY_LIST_TXT: 'Holiday List',
     HOLIDAY_CREATE_TXT: 'Holiday / Create',
-
-    MAPPING_TXT: 'Branch Wise GL Code Mapping',
 
     PARENT_TXT: 'Parent GL',
     PARENT_LIST_TXT: 'Parent GL List',
@@ -205,7 +203,8 @@ export const BREADCRUMB_TEXT = {
     SUB_GL_LIST_TXT: 'General Ledger List',
     SUB_GL_CREATE_TXT: 'General Ledger / Create',
 
-    JV_ENTRY: 'JV Entry'
+    JV_ENTRY: 'JV Entry',
+    MAPPING_TXT: 'Branch Wise GL Code Mapping'
   },
 
   // account payable
@@ -264,4 +263,5 @@ export const BREADCRUMB_TEXT = {
     PAYMENT_GATEWAY_LIST: 'Payment Gateway List'
   }
 };
+
 

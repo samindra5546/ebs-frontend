@@ -1,23 +1,72 @@
-const useSocket = (jobId) => {
+import { useEffect, useState } from 'react';
+
+function useUploadSocket(sessionId, accessToken, startConnection) {
   const [progress, setProgress] = useState(0);
-  const [status, setStatus] = useState('idle');
+  const [status, setStatus] = useState('');
+  const [isCompleted, setIsCompleted] = useState(false);
+  const [isFailed, setIsFailed] = useState(false);
+  const [errorLogId, setErrorLogId] = useState(null);
 
   useEffect(() => {
-    if (!jobId) return;
+    if (!startConnection) return;
+    if (!sessionId) return;
 
-    const ws = new WebSocket(`wss://your-api/ws?jobId=${jobId}`);
+    const ws = new WebSocket(
+      `ws://10.70.57.91:4001/hubs/import?access_token=${accessToken}`
+    );
 
-    ws.onmessage = (event) => {
-      const data = JSON.parse(event.data);
+    ws.onopen = () => {
+      console.log('Connected');
 
-      if (data.jobId === jobId) {
-        setProgress(data.progress);
-        setStatus(data.status);
-      }
+      // handshaking
+      ws.send(
+        JSON.stringify({
+          protocol: 'json',
+          version: 1
+        }) + '\x1E'
+      );
+
+      // Join group
+      ws.send(
+        JSON.stringify({
+          type: 1,
+          target: 'joinGroup',
+          arguments: [sessionId]
+        }) + '\x1E'
+      );
     };
 
-    return () => ws.close();
-  }, [jobId]);
+    ws.onmessage = (event) => {
+      const messages = event.data.split('\x1E').filter(Boolean);
 
-  return { progress, status };
-};
+      messages.forEach((msg) => {
+        const data = JSON.parse(msg);
+
+        if (data.target === 'ReceiveProgress') {
+          const payload = data.arguments[0];
+
+          if (payload?.sessionId !== sessionId) return;
+
+          setProgress(payload?.progress);
+          setStatus(payload?.step);
+
+          if (payload?.isCompleted) setIsCompleted(true);
+
+          if (payload?.isFailed) {
+            setIsFailed(true);
+            setErrorLogId(payload?.errorLogId);
+          }
+        }
+      });
+    };
+
+    ws.onclose = () => console.log('Disconnected');
+
+    return () => ws.close();
+  }, [sessionId, accessToken, startConnection]);
+
+  return { progress, status, isCompleted, isFailed, errorLogId };
+}
+
+export default useUploadSocket;
+
