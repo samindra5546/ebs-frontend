@@ -97,9 +97,7 @@ const Header = () => {
                   options={moduleData}
                   isLoading={moduleLoading}
                   onChange={handleModuleChange}
-                  value={
-                    !isNaN(selectedModuleId) ? Number(selectedModuleId) : null
-                  }
+                  value={selectedModuleId}
                 />
 
                 {/* service selector */}
@@ -108,11 +106,7 @@ const Header = () => {
                   options={submoduleData}
                   isLoading={submoduleLoading}
                   onChange={handleSubmoduleChange}
-                  value={
-                    !isNaN(selectedSubmoduleId)
-                      ? Number(selectedSubmoduleId)
-                      : null
-                  }
+                  value={selectedSubmoduleId}
                 />
 
                 {/* action buttons */}

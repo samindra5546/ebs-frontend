@@ -1,6 +1,5 @@
 import React, { useCallback, useMemo } from 'react';
-import TableLoaderSkeleton from '../../common/DataTable/TableHelpers';
-import { Button, Table } from 'react-bootstrap';
+import { Button } from 'react-bootstrap';
 import CommonInputFields from '../../common/CommonInputFields';
 import { useForm, useWatch } from 'react-hook-form';
 import { notifySuccess } from '../../../utils/customToast';
@@ -8,6 +7,8 @@ import useGET from '../../../hooks/use-get.hook';
 import usePost from '../../../hooks/use-post.hook';
 import { API } from '../../../api/endpoints';
 import { FORM_TEXTS } from '../../../utils/formText';
+import DataTable from '../../common/DataTable/DataTable';
+
 
 function GLwiseBranchMap() {
   const { CLEAR, SAVE } = FORM_TEXTS;
@@ -40,7 +41,6 @@ function GLwiseBranchMap() {
 
   const onSuccess = (message) => {
     notifySuccess(message);
-    // reset();
     setValue('branchIds', []);
     refetch();
   };
@@ -69,8 +69,6 @@ function GLwiseBranchMap() {
       unmappedBranches: unmapped
     };
   }, [branches]);
-
-  const maxLength = Math.max(mappedBranches.length, unmappedBranches.length);
 
   const fields = useMemo(
     () => [
@@ -108,6 +106,50 @@ function GLwiseBranchMap() {
     setValue('branchIds', updated);
   };
 
+  const mappedColumns = useMemo(
+    () => [
+      {
+        header: 'Branch Name',
+        accessorKey: 'name',
+        size: 500,
+        cell: ({ getValue }) => (
+          <label className="d-flex align-items-center gap-2 mb-0">
+            <input
+              type="checkbox"
+              className="form-check-input mt-0"
+              checked
+              disabled
+            />
+            {getValue()}
+          </label>
+        )
+      }
+    ],
+    []
+  );
+
+  const unmappedColumns = useMemo(
+    () => [
+      {
+        header: 'Branch Name',
+        accessorKey: 'name',
+        size: 500,
+        cell: ({ row }) => (
+          <label className="d-flex align-items-center gap-2 mb-0">
+            <input
+              type="checkbox"
+              className="form-check-input mt-0"
+              checked={selectedBranchIds.includes(row.original.id)}
+              onChange={() => handleBranchToggle(row.original.id)}
+            />
+            {row.original.name}
+          </label>
+        )
+      }
+    ],
+    [selectedBranchIds]
+  );
+
   return (
     <form
       className="form-valid"
@@ -136,73 +178,55 @@ function GLwiseBranchMap() {
                 onPasteAutoFill: true,
                 inputDisable: false
               })}
-              //   {...(item?.type === 'searchableDropdown' && {
-              //     options: availableBranches,
-              //     onChangeHandler: getSelectedValue,
-              //     isClearable: true
-              //   })}
             />
           </div>
         ))}
       </div>
 
-      <Table responsive className="primary-table-bordered table-bordered">
-        <thead className="thead-primary">
-          <tr>
-            <th>Mapped branch</th>
-            <th>Un-Mapped branch</th>
-          </tr>
-        </thead>
-
-        {loadingBranches && !!glId ? (
-          <TableLoaderSkeleton rowCount={5} />
-        ) : maxLength > 0 ? (
-          <tbody>
-            {Array.from({ length: maxLength }).map((_, index) => (
-              <tr key={index}>
-                <td>
-                  {mappedBranches[index] && (
-                    <label className="d-flex align-items-center gap-2 mb-0">
-                      <input
-                        type="checkbox"
-                        className="form-check-input mt-0"
-                        checked
-                        disabled
-                      />
-                      {mappedBranches[index].name}
-                    </label>
-                  )}
-                </td>
-                <td>
-                  {unmappedBranches[index] && (
-                    <label className="d-flex align-items-center gap-2 mb-0">
-                      <input
-                        type="checkbox"
-                        className="form-check-input mt-0"
-                        checked={selectedBranchIds.includes(
-                          unmappedBranches[index].id
-                        )}
-                        onChange={() =>
-                          handleBranchToggle(unmappedBranches[index].id)
-                        }
-                      />
-                      {unmappedBranches[index].name}
-                    </label>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        ) : (
-          <tbody>
-            <tr>
-              <td colSpan="2" className="text-center text-danger">
-                No data found.
-              </td>
-            </tr>
-          </tbody>
-        )}
-      </Table>
+      <div className="row">
+        <div className="col-md-6 mb-3">
+          <div className="card">
+            <div className="card-header">
+              <h5 className="card-title mb-0">Mapped Branches</h5>
+            </div>
+            <div className="card-body">
+              <DataTable
+                columns={mappedColumns}
+                data={mappedBranches}
+                isLoading={loadingBranches && !!glId}
+                isTree={false}
+                canPaginate={false}
+                isRowVirtualized
+                autoFillWidth
+                allColMinSize={20}
+                showColVisibilitySetting={false}
+                showTableTools={false}
+              />
+            </div>
+          </div>
+        </div>
+        <div className="col-md-6 mb-3">
+          <div className="card">
+            <div className="card-header">
+              <h5 className="card-title mb-0">Unmapped Branches</h5>
+            </div>
+            <div className="card-body">
+              <DataTable
+                columns={unmappedColumns}
+                data={unmappedBranches}
+                isLoading={loadingBranches && !!glId}
+                isTree={false}
+                canPaginate={false}
+                isRowVirtualized
+                autoFillWidth
+                allColMinSize={20}
+                showColVisibilitySetting={false}
+                showTableTools={false}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div className="d-flex align-items-center justify-content-center mt-4 gap-3">
         <Button
@@ -226,4 +250,3 @@ function GLwiseBranchMap() {
 }
 
 export default GLwiseBranchMap;
-

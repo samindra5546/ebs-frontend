@@ -366,14 +366,14 @@ const DataTable = ({
     // debugColumns: true
   });
 
-  useEffect(() => {
-    if (onFilteredDataChange) {
-      const filteredData = table
-        .getFilteredRowModel()
-        .rows.map((row) => row.original);
-      onFilteredDataChange(filteredData, columnFilters);
-    }
-  }, [table.getFilteredRowModel().rows, onFilteredDataChange]);
+  // useEffect(() => {
+  //   if (onFilteredDataChange) {
+  //     const filteredData = table
+  //       .getFilteredRowModel()
+  //       .rows.map((row) => row.original);
+  //     onFilteredDataChange(filteredData, columnFilters);
+  //   }
+  // }, [table.getFilteredRowModel().rows, onFilteredDataChange]);
 
   const getColumnLabel = (column) => {
     const header = column?.columnDef?.header ?? column?.header;
@@ -846,7 +846,8 @@ const DataTable = ({
                     colSpan={header.colSpan}
                     style={{
                       width: header.getSize(),
-                      minWidth: header.column.columnDef.minSize ?? 40
+                      minWidth: header.column.columnDef.minSize ?? 40,
+                      ...(useFlexRows ? { flex: '0 0 auto' } : {})
                     }}
                     className="table-cell-wrap">
                     {header.isPlaceholder ? null : (
@@ -1021,6 +1022,7 @@ const DataTable = ({
                                         minWidth:
                                           cell.column.columnDef.minSize ??
                                           allColMinSize,
+                                        ...(useFlexRows ? { flex: '0 0 auto' } : {}),
                                         fontStyle:
                                           cell.column.columnDef.meta
                                             ?.fontStyle ?? '',
@@ -1067,6 +1069,7 @@ const DataTable = ({
                                     minWidth:
                                       cell.column.columnDef.minSize ??
                                       allColMinSize,
+                                    ...(useFlexRows ? { flex: '0 0 auto' } : {}),
                                     fontStyle:
                                       cell.column.columnDef.meta?.fontStyle ??
                                       '',
@@ -1178,6 +1181,7 @@ const DataTable = ({
                                         minWidth:
                                           cell.column.columnDef.minSize ??
                                           allColMinSize,
+                                        ...(useFlexRows ? { flex: '0 0 auto' } : {}),
                                         fontStyle:
                                           cell.column.columnDef.meta
                                             ?.fontStyle ?? '',
@@ -1224,6 +1228,7 @@ const DataTable = ({
                                     minWidth:
                                       cell.column.columnDef.minSize ??
                                       allColMinSize,
+                                    ...(useFlexRows ? { flex: '0 0 auto' } : {}),
                                     fontStyle:
                                       cell.column.columnDef.meta?.fontStyle ??
                                       '',
