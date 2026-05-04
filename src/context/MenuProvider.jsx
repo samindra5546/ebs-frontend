@@ -30,15 +30,9 @@ const MenuProvider = ({ children }) => {
   const [selectedRootMenuId, setSelectedRootMenuId] =
     useState(getLocalActiveMenu());
 
-  const parsedModuleId = !isNaN(selectedModuleId)
-    ? Number(selectedModuleId)
-    : null;
-  const parsedSubmoduleId = !isNaN(selectedSubmoduleId)
-    ? Number(selectedSubmoduleId)
-    : null;
-  const parsedRootMenuId = !isNaN(selectedRootMenuId)
-    ? Number(selectedRootMenuId)
-    : null;
+  const parsedModuleId = selectedModuleId;
+  const parsedSubmoduleId = selectedSubmoduleId;
+  const parsedRootMenuId = selectedRootMenuId;
 
   const { pathname } = useLocation();
   const { getAuthorizedMenuByPath } = useUserContext();

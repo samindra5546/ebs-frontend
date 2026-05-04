@@ -1,6 +1,5 @@
 import React, { useCallback, useMemo } from 'react';
-import TableLoaderSkeleton from '../../common/DataTable/TableHelpers';
-import { Button, Table } from 'react-bootstrap';
+import { Button, Form } from 'react-bootstrap';
 import CommonInputFields from '../../common/CommonInputFields';
 import { useForm, useWatch } from 'react-hook-form';
 import { notifySuccess } from '../../../utils/customToast';
@@ -8,6 +7,7 @@ import useGET from '../../../hooks/use-get.hook';
 import usePost from '../../../hooks/use-post.hook';
 import { API } from '../../../api/endpoints';
 import { FORM_TEXTS } from '../../../utils/formText';
+import DataTable from '../../common/DataTable/DataTable';
 
 const BranchWiseGLMap = () => {
   const { CLEAR, SAVE } = FORM_TEXTS;
@@ -47,7 +47,6 @@ const BranchWiseGLMap = () => {
 
   const onSuccess = (message) => {
     notifySuccess(message);
-    // reset();
     setValue('consolidateChartofAccIds', []);
     refetch();
   };
@@ -79,8 +78,6 @@ const BranchWiseGLMap = () => {
       unmappedGLs: unmapped
     };
   }, [mappedUnmappedGLs]);
-
-  const maxLength = Math.max(mappedGLs.length, unmappedGLs.length);
 
   const areAllSelected =
     unmappedGLs.length > 0 &&
@@ -128,6 +125,50 @@ const BranchWiseGLMap = () => {
     setValue('consolidateChartofAccIds', updated);
   };
 
+  const mappedColumns = useMemo(
+    () => [
+      {
+        header: 'GL Name',
+        accessorKey: 'name',
+        // size: 500,
+        cell: ({ getValue }) => (
+          <label className="d-flex align-items-center gap-2 mb-0">
+            <input
+              type="checkbox"
+              className="form-check-input mt-0"
+              checked
+              disabled
+            />
+            {getValue()}
+          </label>
+        )
+      }
+    ],
+    []
+  );
+
+  const unmappedColumns = useMemo(
+    () => [
+      {
+        header: 'GL Name',
+        accessorKey: 'name',
+        // size: 500,
+        cell: ({ row }) => (
+          <label className="d-flex align-items-center gap-2 mb-0">
+            <input
+              type="checkbox"
+              className="form-check-input mt-0"
+              checked={selectedGLIds.includes(row.original.id)}
+              onChange={() => handleGLToggle(row.original.id)}
+            />
+            {row.original.name}
+          </label>
+        )
+      }
+    ],
+    [selectedGLIds]
+  );
+
   return (
     <form
       className="form-valid"
@@ -156,77 +197,59 @@ const BranchWiseGLMap = () => {
         ))}
       </div>
 
-      <Table responsive className="primary-table-bordered table-bordered">
-        <thead className="thead-primary">
-          <tr>
-            <th>Mapped GLs</th>
-            <th>Un-Mapped GLs</th>
-          </tr>
-        </thead>
-
-        {loadingBranches && !!branchId ? (
-          <TableLoaderSkeleton rowCount={5} />
-        ) : maxLength > 0 ? (
-          <tbody>
-            {/* Select All row */}
-            {unmappedGLs.length > 0 && (
-              <tr>
-                <td></td>
-                <td>
-                  <label className="d-flex align-items-center gap-2 mb-0">
-                    <input
-                      type="checkbox"
-                      className="form-check-input mt-0"
-                      checked={areAllSelected}
-                      onChange={handleSelectAll}
-                    />
-                    Select All ({selectedGLIds?.length || 0}/
-                    {unmappedGLs.length})
-                  </label>
-                </td>
-              </tr>
-            )}
-            {Array.from({ length: maxLength }).map((_, index) => (
-              <tr key={index}>
-                <td>
-                  {mappedGLs[index] && (
-                    <label className="d-flex align-items-center gap-2 mb-0">
-                      <input
-                        type="checkbox"
-                        className="form-check-input mt-0"
-                        checked
-                        disabled
-                      />
-                      {mappedGLs[index].name}
-                    </label>
-                  )}
-                </td>
-                <td>
-                  {unmappedGLs[index] && (
-                    <label className="d-flex align-items-center gap-2 mb-0">
-                      <input
-                        type="checkbox"
-                        className="form-check-input mt-0"
-                        checked={selectedGLIds.includes(unmappedGLs[index].id)}
-                        onChange={() => handleGLToggle(unmappedGLs[index].id)}
-                      />
-                      {unmappedGLs[index].name}
-                    </label>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        ) : (
-          <tbody>
-            <tr>
-              <td colSpan="2" className="text-center text-danger">
-                No data found.
-              </td>
-            </tr>
-          </tbody>
-        )}
-      </Table>
+      <div className="row">
+        <div className="col-md-6 mb-3">
+          <div className="card">
+            <div className="card-header">
+              <h5 className="card-title mb-0">Mapped GLs</h5>
+            </div>
+            <div className="card-body">
+              <DataTable
+                columns={mappedColumns}
+                data={mappedGLs}
+                isLoading={loadingBranches && !!branchId}
+                canPaginate={false}
+                isRowVirtualized
+                autoFillWidth={true}
+                showColVisibilitySetting={false}
+                showTableTools={false}
+                isHeaderSticky
+              />
+            </div>
+          </div>
+        </div>
+        <div className="col-md-6 mb-3">
+          <div className="card">
+            <div className="card-header d-flex align-items-center justify-content-between">
+              <h5 className="card-title mb-0">Unmapped GLs</h5>
+            </div>
+            <div className="card-body">
+              {unmappedGLs.length > 0 && (
+                <div className="mb-3">
+                  <Form.Check
+                    type="checkbox"
+                    id="select-all-gl"
+                    label={`Select All (${selectedGLIds?.length || 0}/${unmappedGLs.length})`}
+                    checked={areAllSelected}
+                    onChange={handleSelectAll}
+                  />
+                </div>
+              )}
+              <DataTable
+                columns={unmappedColumns}
+                data={unmappedGLs}
+                isLoading={loadingBranches && !!branchId}
+                canPaginate={false}
+                isRowVirtualized
+                autoFillWidth={true}
+                showColVisibilitySetting={false}
+                showTableTools={false}
+                isHeaderSticky
+              />
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div className="d-flex align-items-center justify-content-center mt-4 gap-3">
         <Button
