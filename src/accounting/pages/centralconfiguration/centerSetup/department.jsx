@@ -1,9 +1,7 @@
 import React, { Fragment, useState } from 'react';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
-
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../../components/common/AccPageTitle';
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
-
 import UnauthorizedError from '../../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
 import { deleteConfirmation } from '../../../../flight/helpers/swalConfirmations';
@@ -154,71 +152,67 @@ const Department = () => {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={DEPARTMENT_TXT}
         motherMenu={CONFIG_TITLE_TXT}
         pageContent={DEPARTMENT_TXT}
       />
 
-      <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <CommonCardHeader
-              title={
-                addBtn
-                  ? editItem
-                    ? DEPARTMENT_UPDATE_TXT
-                    : DEPARTMENT_CREATE_TXT
-                  : DEPARTMENT_LIST_TXT
-              }
-              handleAdd={handleAddBtn}
-              handleClose={handleCloseBtn}
-              setSearchLayout={setSearchLayout}
-              searchlayout={searchLayout}
-              disabledFilter={!hasViewPermission}
-              addbtn={addBtn}
-              disabledAdd={!hasAddPermission}
-              handleExport={handleExport}
-              enableExport={hasDownloadPermission}
-              excelIsLoading={excelLoading}
+      <div className="card">
+        <CommonCardHeader
+          title={
+            addBtn
+              ? editItem
+                ? DEPARTMENT_UPDATE_TXT
+                : DEPARTMENT_CREATE_TXT
+              : DEPARTMENT_LIST_TXT
+          }
+          handleAdd={handleAddBtn}
+          handleClose={handleCloseBtn}
+          setSearchLayout={setSearchLayout}
+          searchlayout={searchLayout}
+          disabledFilter={!hasViewPermission}
+          addbtn={addBtn}
+          disabledAdd={!hasAddPermission}
+          handleExport={handleExport}
+          enableExport={hasDownloadPermission}
+          excelIsLoading={excelLoading}
+        />
+
+        {addBtn && (hasAddPermission || hasUpdatePermission) && (
+          <CreateorUpdateDepartment
+            closebtn={handleCloseForm}
+            edititem={editItem}
+            title={title}
+            refetch={refetch}
+          />
+        )}
+
+        {searchLayout && hasViewPermission && (
+          <CommonFilterFields
+            fields={searchFields}
+            getSearchFieldsValue={setSearchValues}
+            searchValues={searchValues}
+            refetch={refetch}
+          />
+        )}
+
+        <div className="card-body">
+          {hasViewPermission ? (
+            <CommonTable
+              headings={headings}
+              data={data?.data}
+              isLoading={isLoading}
+              actionIcons={actionIcons}
+              page={page}
+              setPage={setPage}
+              size={size}
+              setSize={setSize}
+              refetch={refetch}
             />
-
-            {addBtn && (hasAddPermission || hasUpdatePermission) && (
-              <CreateorUpdateDepartment
-                closebtn={handleCloseForm}
-                edititem={editItem}
-                title={title}
-                refetch={refetch}
-              />
-            )}
-
-            {searchLayout && hasViewPermission && (
-              <CommonFilterFields
-                fields={searchFields}
-                getSearchFieldsValue={setSearchValues}
-                searchValues={searchValues}
-                refetch={refetch}
-              />
-            )}
-
-            <div className="card-body">
-              {hasViewPermission ? (
-                <CommonTable
-                  headings={headings}
-                  data={data?.data}
-                  isLoading={isLoading}
-                  actionIcons={actionIcons}
-                  page={page}
-                  setPage={setPage}
-                  size={size}
-                  setSize={setSize}
-                  refetch={refetch}
-                />
-              ) : (
-                <UnauthorizedError />
-              )}
-            </div>
-          </div>
+          ) : (
+            <UnauthorizedError />
+          )}
         </div>
       </div>
     </Fragment>
@@ -226,3 +220,4 @@ const Department = () => {
 };
 
 export default Department;
+

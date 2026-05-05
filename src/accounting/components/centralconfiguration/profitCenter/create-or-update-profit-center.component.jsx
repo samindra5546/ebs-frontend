@@ -12,6 +12,7 @@ import CommonInputFields, {
   CustomCheckbox
 } from '../../common/CommonInputFields';
 import ProfitCenterValidationSchema from '../validation/ProfitCenterValidationSchema';
+import { Button } from 'react-bootstrap';
 
 export const CreateorUpdateProfitCenter = ({
   closebtn,
@@ -70,13 +71,12 @@ export const CreateorUpdateProfitCenter = ({
   };
 
   return (
-    <div>
-      <div className="card-body pb-0">
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="row">
+    <div className="card-body">
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <div className="row">
           {title === CRUD_ACTION_TYPE.UPDATE && (
-           <div className="col-6 mb-3">
-          <CommonInputFields
+            <div className="col-6 mb-3">
+              <CommonInputFields
                 label="Profit Center Code"
                 name="code"
                 placeholder="Enter Profit Center Code"
@@ -85,21 +85,20 @@ export const CreateorUpdateProfitCenter = ({
                 control={control}
                 errors={errors}
                 disabled
-                />
+              />
             </div>
-            )}
+          )}
 
-            {fields
+          {fields
             .filter((f) => f.name !== 'code') // remove code from loop
             .map((item) => (
-                <div
+              <div
                 className={`col-6 mb-3 ${
-                    item.name === 'isActive' ? 'd-flex align-items-end' : ''
+                  item.name === 'isActive' ? 'd-flex align-items-end' : ''
                 }`}
-                key={item.name}
-                >
+                key={item.name}>
                 {item?.name !== 'isActive' && (
-                    <CommonInputFields
+                  <CommonInputFields
                     label={item?.label}
                     name={item?.name}
                     placeholder={item?.placeholder}
@@ -107,37 +106,33 @@ export const CreateorUpdateProfitCenter = ({
                     type={item?.type}
                     control={control}
                     errors={errors}
-                    />
+                  />
                 )}
-                </div>
+              </div>
             ))}
 
+          <div className="d-flex align-items-center justify-content-center pt-0 gap-3" style={{}}>
+            <Button
+              type="reset"
+              variant="danger"
+              onClick={handleReset}
+              disabled={!isDirty || isLoading || Isloading}>
+              {FORM_TEXTS.CLEAR}
+            </Button>
 
-            <div className="d-flex align-items-center justify-content-center pt-0 gap-3">
-              <button
-                type="reset"
-                className="btn btn-danger mt-2"
-                onClick={handleReset}
-                disabled={!isDirty || isLoading || Isloading}
-              >
-                {FORM_TEXTS.CLEAR}
-              </button>
-
-              <button
-                type="submit"
-                className="btn btn-success mt-2"
-                disabled={!isDirty || isLoading || Isloading}
-              >
-                {(isLoading || Isloading)
-                  ? 'Processing...'
-                  : title === CRUD_ACTION_TYPE.UPDATE
+            <Button
+              type="submit"
+              variant="success"
+              disabled={!isDirty || isLoading || Isloading}>
+              {isLoading || Isloading
+                ? 'Processing...'
+                : title === CRUD_ACTION_TYPE.UPDATE
                   ? FORM_TEXTS.UPDATE
                   : FORM_TEXTS.SUBMIT}
-              </button>
-            </div>
+            </Button>
           </div>
-        </form>
-      </div>
+        </div>
+      </form>
     </div>
   );
 };
@@ -170,3 +165,4 @@ const fields = [
     type: 'status'
   }
 ];
+

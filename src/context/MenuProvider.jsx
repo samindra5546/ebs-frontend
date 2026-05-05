@@ -58,7 +58,7 @@ const MenuProvider = ({ children }) => {
   const { data: moduleResponse, isLoading: moduleLoading } = useQuery(
     ['/api/Module/DropdownForUserWiseModules'],
     {
-      enabled: parseInt(branch?.branchId) > 0,
+      enabled: !!branch?.branchId,
       cacheTime: 0,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
@@ -82,7 +82,7 @@ const MenuProvider = ({ children }) => {
   const { data: submoduleResponse, isLoading: submoduleLoading } = useQuery(
     [`/api/Submodule/DropdownForSubmodulesByUserAndModuleId/${parsedModuleId}`],
     {
-      enabled: Boolean(parsedModuleId) && parseInt(branch?.branchId) > 0,
+      enabled: !!parsedModuleId,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false
     }
@@ -107,7 +107,7 @@ const MenuProvider = ({ children }) => {
   const { data: menuResponse } = useQuery(
     [`/api/Menu/GetUserWiseMenu?SubmoduleId=${parsedSubmoduleId}`],
     {
-      enabled: Boolean(parsedSubmoduleId) && parseInt(branch?.branchId) > 0,
+      enabled: !!parsedSubmoduleId && !!branch?.branchId,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false
     }
