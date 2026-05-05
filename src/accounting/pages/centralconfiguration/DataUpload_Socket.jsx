@@ -16,6 +16,7 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import AccPageTitle from '../../components/common/AccPageTitle';
 import { getAccessToken } from '../../../utilities/localStorage';
 import useUploadSocket from '../../hooks/useSocket';
+import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import { toPositiveIntOrNull } from '../../utils/other-text';
 import Swal from 'sweetalert2';
@@ -27,6 +28,8 @@ import { ThemeContext } from '../../../context/ThemeContext';
 import Select from 'react-select';
 import TableLoaderSkeleton from '../../../shared/components/table/TableLoaderSkeleton';
 import TableNoDataFound from '../../components/common/TableNoDataFound';
+import LoadingButton from '../../components/common/LoadingButton';
+import { MdDelete, MdDownload } from 'react-icons/md';
 
 export default function DataUpload() {
   const {
@@ -200,6 +203,45 @@ export default function DataUpload() {
   ];
 
   const isDisabled = progressPercentage > 0 && progressPercentage < 100;
+
+  //Error Download
+  const [isDownloadingError, setIsDownloadingError] = useState(false);
+
+  const handleExport = async () => {
+    if (!errorLogId) return;
+
+    setIsDownloadingError(true);
+    try {
+      const response = await accountingAxiosInstance.get(
+        `api/ErrorLog/${errorLogId}/Download`,
+        { responseType: 'blob' }
+      );
+
+      const excelBlob = new Blob([response.data], {
+        type: response.headers['content-type']
+      });
+
+      const url = window.URL.createObjectURL(excelBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName
+        ? `${fileName}-error-log-${errorLogId}.xlsx`
+        : `error-log-${errorLogId}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (err) {
+      console.error('Download failed:', err);
+      Swal.fire({
+        text: 'Failed to download error log file',
+        icon: 'error'
+      });
+    } finally {
+      setIsDownloadingError(false);
+    }
+  };
+
   return (
     <Fragment>
       <AccPageTitle
@@ -343,16 +385,35 @@ export default function DataUpload() {
             {errorLogId && showErrTable && (
               <div className="card">
                 <div className="card-header">
-                  <h4 className="card-title">Error Log</h4>
-                  <button
-                    className="btn btn-danger shadow btn-xs sharp"
+                  <div className="d-flex gap-3">
+                    <h4 className="card-title">Error Log</h4>
+
+                    {errorLogId && (
+                      <LoadingButton
+                        text="Download"
+                        onClick={handleExport}
+                        isLoading={isDownloadingError}>
+                        <MdDownload
+                          className="p-0 font-bold fs-3"
+                          size={24}
+                          color="white"
+                        />
+                      </LoadingButton>
+                    )}
+                  </div>
+
+                  <Button
+                    variant="outline-danger"
                     onClick={() => {
                       setShowErrTable(false);
                       handleReset();
-                    }}>
-                    <i className="fa fa-trash"></i>
-                  </button>
+                    }}
+                    // isLoading={excelIsLoading}
+                  >
+                    <MdDelete size={16} />
+                  </Button>
                 </div>
+
                 <div className="card-body">
                   <Table {...(isDark && { borderless: true })} responsive hover>
                     <thead className="thead-primary">
