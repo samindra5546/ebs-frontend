@@ -1,9 +1,7 @@
 import React, { Fragment, useState } from 'react';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
-
 import UnauthorizedError from '../../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
 import { deleteConfirmation } from '../../../../flight/helpers/swalConfirmations';
@@ -20,6 +18,7 @@ import useAccessPermission from '../../../hooks/useAccessPermission';
 import useIsSearching from '../../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
+import AccPageTitle from '../../../components/common/AccPageTitle';
 
 const {
   CONFIG_TITLE_TXT,
@@ -156,7 +155,7 @@ const ProfitCenter = () => {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={BUSINESS_CENTER_TXT}
         motherMenu={CONFIG_TITLE_TXT}
         pageContent={BUSINESS_CENTER_TXT}

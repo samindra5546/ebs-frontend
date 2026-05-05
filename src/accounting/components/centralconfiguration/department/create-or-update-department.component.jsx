@@ -46,14 +46,10 @@ export const CreateorUpdateDepartment = ({
     handleReset();
   };
 
-  // Add API
-  const departmentApiEndpoint = API.AddDepartment;
-  const { mutate, isLoading } = usePost(departmentApiEndpoint, onSuccess);
+  const { mutate, isLoading } = usePost(API.AddDepartment, onSuccess);
 
-  // Update API
-  const DepartmentUpdateEndpoint = API.UpdateDepartment;
   const { mutate: DepartmentUpdate, isLoading: Isloading } = usePut(
-    DepartmentUpdateEndpoint,
+    API.UpdateDepartment,
     onSuccess
   );
 
@@ -67,69 +63,62 @@ export const CreateorUpdateDepartment = ({
   };
 
   return (
-    <div>
-      <div className="card-body pb-0">
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="row">
-            {title === CRUD_ACTION_TYPE.UPDATE && (
-              <div className="col-6 mb-3">
+    <div className="card-body pb-0">
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <div className="row">
+          {title === CRUD_ACTION_TYPE.UPDATE && (
+            <div className="col-6 mb-3">
+              <CommonInputFields
+                label="Department Code"
+                name="code"
+                placeholder="Enter Department Code"
+                required
+                type="text"
+                control={control}
+                errors={errors}
+                disabled
+              />
+            </div>
+          )}
+
+          {fields
+            .filter((f) => f.name !== 'code') // remove code if update
+            .map((item) => (
+              <div className="col-6 mb-3" key={item.name}>
                 <CommonInputFields
-                  label="Department Code"
-                  name="code"
-                  placeholder="Enter Department Code"
-                  required
-                  type="text"
+                  label={item?.label}
+                  name={item?.name}
+                  placeholder={item?.placeholder}
+                  required={item?.isRequired}
+                  type={item?.type}
                   control={control}
                   errors={errors}
-                  disabled
                 />
               </div>
-            )}
+            ))}
 
-            {fields
-              .filter((f) => f.name !== 'code') // remove code if update
-              .map((item) => (
-                <div
-                  className="col-6 mb-3"
-                  key={item.name}
-                >
-                  <CommonInputFields
-                    label={item?.label}
-                    name={item?.name}
-                    placeholder={item?.placeholder}
-                    required={item?.isRequired}
-                    type={item?.type}
-                    control={control}
-                    errors={errors}
-                  />
-                </div>
-              ))}
+          <div className="d-flex align-items-center justify-content-center pt-0 gap-3">
+            <button
+              type="reset"
+              className="btn btn-danger mt-2"
+              onClick={handleReset}
+              disabled={!isDirty || isLoading || Isloading}>
+              {FORM_TEXTS.CLEAR}
+            </button>
 
-            <div className="d-flex align-items-center justify-content-center pt-0 gap-3">
-              <button
-                type="reset"
-                className="btn btn-danger mt-2"
-                onClick={handleReset}
-                disabled={!isDirty || isLoading || Isloading}
-              >
-                {FORM_TEXTS.CLEAR}
-              </button>
-
-              <button
-                type="submit"
-                className="btn btn-success mt-2"
-                disabled={!isDirty || isLoading || Isloading}
-              >
-                {(isLoading || Isloading)
-                  ? 'Processing...'
-                  : title === CRUD_ACTION_TYPE.UPDATE
+            <button
+              type="submit"
+              className="btn btn-success mt-2"
+              disabled={!isDirty || isLoading || Isloading}>
+              {isLoading || Isloading
+                ? 'Processing...'
+                : title === CRUD_ACTION_TYPE.UPDATE
                   ? FORM_TEXTS.UPDATE
                   : FORM_TEXTS.SUBMIT}
-              </button>
-            </div>
+            </button>
           </div>
-        </form>
-      </div>
+        </div>
+      </form>
     </div>
   );
 };
@@ -155,3 +144,4 @@ const fields = [
     type: 'status'
   }
 ];
+

@@ -1,8 +1,6 @@
-//Internal Imports ....
 import { API } from '../../../api/endpoints';
 import usePut from '../../../hooks/use-put.hook';
 
-// External imports ...
 import { yupResolver } from '@hookform/resolvers/yup';
 import { differenceInDays } from 'date-fns';
 import React, { useState } from 'react';

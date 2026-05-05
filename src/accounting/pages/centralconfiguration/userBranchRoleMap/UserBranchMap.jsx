@@ -66,7 +66,7 @@ const UserBranchMap = () => {
     getValues,
     clearErrors
   } = useForm({
-    resolver: yupResolver(userBranchRoleSchema),
+    // resolver: yupResolver(userBranchRoleSchema),
     defaultValues: {
       ...initialValues,
       deletable: []
@@ -107,10 +107,10 @@ const UserBranchMap = () => {
     rawData.userRow.forEach((userRow) => {
       userRow.userMap.forEach((map) => {
         addOrUpdate.push({
-          userBranchId: toPositiveIntOrNull(map?.userBranchId) || 0, // or existing ID if editing
-          userId: toPositiveIntOrNull(userRow.userId),
-          roleId: toPositiveIntOrNull(map.roleId),
-          branchId: toPositiveIntOrNull(map.branchId),
+          userBranchId: map?.userBranchId || null, // or existing ID if editing
+          userId: userRow.userId,
+          roleId: map.roleId,
+          branchId: map.branchId,
           isDefault: !!map.isDefault
         });
       });

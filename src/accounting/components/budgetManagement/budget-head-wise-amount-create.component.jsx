@@ -39,7 +39,7 @@ const BudgetHeadWiseAmountCreate = () => {
 
   // Fetch dropdown lists
   const { data: { data: financialYears = [] } = {}, loading: loadingFY } =
-    useGET(API.DROPDOWN_FOR_FINANCIAL_YEAR);
+    useGET(API.FiscalYearDropdown);
 
   const { data: { data: categories = [] } = {}, loading: loadingCat } = useGET(
     API.DROPDOWN_FOR_BUDGET_CATEGORY

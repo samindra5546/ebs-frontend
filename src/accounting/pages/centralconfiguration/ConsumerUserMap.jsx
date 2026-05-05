@@ -5,7 +5,6 @@ import React, {
   useRef
 } from 'react';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
@@ -15,13 +14,9 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm } from 'react-hook-form';
-// import Select from 'react-select';
-import * as yup from 'yup';
-// import { useUserContext } from '../../../context/UserProvider';
-import CommonModal from '../../components/common/CommonModal';
 
-//Requisition
-// import RequisitionUseGet from '../../../requisition/hooks/useGet';
+import * as yup from 'yup';
+import CommonModal from '../../components/common/CommonModal';
 
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
@@ -37,6 +32,7 @@ import useAccessPermission from '../../hooks/useAccessPermission';
 import styles from '../chequeManagement/common.module.css';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import { Button } from 'react-bootstrap';
+import AccPageTitle from '../../components/common/AccPageTitle';
 
 const UserApiConsumerModal = forwardRef(
   (
@@ -112,17 +108,12 @@ const UserApiConsumerModal = forwardRef(
               <Button
                 type="button"
                 variant="danger"
-                className="mt-2"
                 onClick={() => reset()}
                 disabled={!isDirty}>
                 {isUpdating ? `Reset` : `Clear`}
               </Button>
 
-              <Button
-                type="submit"
-                variant="primary"
-                className="mt-2"
-                disabled={!isDirty}>
+              <Button type="submit" variant="primary" disabled={!isDirty}>
                 Submit
               </Button>
             </div>
@@ -144,14 +135,13 @@ const ConsumerUserMap = () => {
   const { CONSUMER_USER_MENU, CONSUMER_USER_LIST, CONFIG_TITLE_TXT } =
     BREADCRUMB_TEXT.config;
 
-  // const { userData } = useUserContext();
-
   const [isAdd, setIsAdd] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
 
   const [editableItem, setEditableItem] = useState({});
   const [searchLayout, setSearchLayout] = useState(false);
   const [searchValues, setSearchValues] = useState({});
+
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
 
@@ -176,7 +166,6 @@ const ConsumerUserMap = () => {
     setIsUpdating(true);
   };
 
-  //Delete Map
   const mapDeleteEndpoint = API.DEL_CONSUMER_USER;
   const { mutate: DeleteConsumerUserMap } = useDelete(
     mapDeleteEndpoint,
@@ -205,10 +194,8 @@ const ConsumerUserMap = () => {
     }
   };
 
-  // check if searching mode is on or not
   const isSearching = useIsSearching(searchValues);
 
-  // Get map list
   const { data, isLoading, refetch } = useGET(
     API.CONSUMER_USER_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
@@ -216,11 +203,9 @@ const ConsumerUserMap = () => {
     hasViewPermission
   );
 
-  // Get all consumer dropdown list
   const { data: consumerDropdown } = useGET(`${API.API_CONSUMER_DD}`);
   const apiConsumers = consumerDropdown?.data;
 
-  // Get all user dropdown list
   const { data: userDropdown } = useGET(`${API.GetDropdownForUsers}`);
 
   const users = userDropdown?.data?.map((user) => ({
@@ -229,30 +214,29 @@ const ConsumerUserMap = () => {
     value: user?.id
   }));
   // ?.filter((item) => item?.value !== userData?.id);
-  const {data: {data: consumerTypes=[]}={}} = useGET(`${API.API_CONSUMER_TYPE_DD}`);
-  //Create Map
-  const addEndPint = API.ADD_CONSUMER_USER;
+  const { data: { data: consumerTypes = [] } = {} } = useGET(
+    `${API.API_CONSUMER_TYPE_DD}`
+  );
+
   const { mutate: CreateMap, isLoading: mapCreationInProgress } = usePost(
-    addEndPint,
+    API.ADD_CONSUMER_USER,
     onSuccess
   );
 
-  //Update Map
-  const mapUpdateEndpoint = API.UPDATE_CONSUMER_USER;
   const { mutate: UpdateMap, isLoading: updateMapInProgress } = usePut(
-    mapUpdateEndpoint,
+    API.UPDATE_CONSUMER_USER,
     onSuccess
   );
 
   const onSubmit = (data) => {
     let formData = {
-      userId: parseInt(data?.userId),
-      apiConsumerId: parseInt(data?.apiConsumerId),
+      userId: data?.userId,
+      apiConsumerId: data?.apiConsumerId,
       consumerType: parseInt(data.consumerType)
     };
 
     if (isUpdating) {
-      formData.id = parseInt(editableItem?.id);
+      formData.id = editableItem?.id;
       UpdateMap(formData);
     } else {
       CreateMap(formData);
@@ -263,19 +247,19 @@ const ConsumerUserMap = () => {
     { label: 'User Name', className: '', key: 'userName' },
     { label: 'Email', className: '', key: 'email' },
     { label: 'API Consumer Name', className: '', key: 'apiConsumerName' },
-    { label: "Consumer Type", className: "", key: "consumerTypeName"},
+    { label: 'Consumer Type', className: '', key: 'consumerTypeName' }
   ];
 
   const actionIcons = [
     {
-      icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
+      icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
       bgColor: 'btn-warning',
       tooltip: 'Edit',
       componentCode: AccountingComponentCode.Update
     },
     {
-      icon: <MdDelete color="white" size={16} />, // Delete icon
+      icon: <MdDelete color="white" size={16} />,
       handler: handleDelete,
       bgColor: 'btn-danger',
       tooltip: 'Delete',
@@ -319,12 +303,12 @@ const ConsumerUserMap = () => {
       isRequired: true,
       isClearable: true,
       isSearchable: false
-    },
+    }
   ];
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         motherMenu={CONFIG_TITLE_TXT}
         activeMenu={CONSUMER_USER_MENU}
       />
@@ -356,6 +340,7 @@ const ConsumerUserMap = () => {
                 ref={modalRef}
               />
             )}
+
             {isUpdating && hasUpdatePermission && (
               <UserApiConsumerModal
                 modalClose={modalClose}

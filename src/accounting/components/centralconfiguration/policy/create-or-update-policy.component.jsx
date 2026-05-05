@@ -39,7 +39,6 @@ export const CreateOrUpdatePolicy = ({ closeBtn, editItem = {}, refetch }) => {
     }
   });
 
-  // policy create mutation
   const onSuccess = (message) => {
     notifySuccess(message);
     refetch();
@@ -51,8 +50,8 @@ export const CreateOrUpdatePolicy = ({ closeBtn, editItem = {}, refetch }) => {
 
   const onSubmit = (data) => {
     let payload = {
-      branchId: data?.branchId?.map((i) => parseInt(i.value)),
-      policyRuleId: parseInt(data?.policyRuleId)
+      branchId: data?.branchId?.map((i) => i.value),
+      policyRuleId: data?.policyRuleId
     };
 
     // console.log(payload);
@@ -78,41 +77,39 @@ export const CreateOrUpdatePolicy = ({ closeBtn, editItem = {}, refetch }) => {
 
   return (
     <div className="card-body">
-      <div className="form-validation">
-        <form
-          className="form-valid"
-          action="#"
-          method="post"
-          onSubmit={handleSubmit(onSubmit)}>
-          <Row>
-            {fields?.map((field, fKey) => (
-              <Col key={fKey} lg={6}>
-                <CommonInputFields
-                  label={field?.label}
-                  name={field?.name}
-                  type={field?.type}
-                  control={control}
-                  errors={errors}
-                  required={true}
-                  {...(field?.type === 'searchableDropdown' && {
-                    isClearable: true
-                  })}
-                  options={field?.options}
-                />
-              </Col>
-            ))}
-          </Row>
+      <form
+        className="form-valid"
+        action="#"
+        method="post"
+        onSubmit={handleSubmit(onSubmit)}>
+        <Row>
+          {fields?.map((field, fKey) => (
+            <Col key={fKey} lg={6}>
+              <CommonInputFields
+                label={field?.label}
+                name={field?.name}
+                type={field?.type}
+                control={control}
+                errors={errors}
+                required={true}
+                {...(field?.type === 'searchableDropdown' && {
+                  isClearable: true
+                })}
+                options={field?.options}
+              />
+            </Col>
+          ))}
+        </Row>
 
-          <div className="d-flex align-items-center justify-content-center mt-2 gap-3">
-            {/* <Button type="button" variant="danger" onClick={fnClear}>
+        <div className="d-flex align-items-center justify-content-center mt-2 gap-3">
+          {/* <Button type="button" variant="danger" onClick={fnClear}>
               {CLEAR}
             </Button> */}
-            <Button type="submit" variant="success">
-              {UPDATE}
-            </Button>
-          </div>
-        </form>
-      </div>
+          <Button type="submit" variant="success">
+            {UPDATE}
+          </Button>
+        </div>
+      </form>
     </div>
   );
 };

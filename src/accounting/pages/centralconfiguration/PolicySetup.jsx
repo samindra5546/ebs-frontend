@@ -1,6 +1,6 @@
 import React, { Fragment, useState } from 'react';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../components/common/AccPageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { API } from '../../api/endpoints';
@@ -84,8 +84,7 @@ const PolicySetup = () => {
     refetch();
   };
 
-  const updatePolicy = API.UpdatePolicy;
-  const { mutate: PolicyUpdate } = usePut(updatePolicy, onSuccess);
+  const { mutate: PolicyUpdate } = usePut(API.UpdatePolicy, onSuccess);
 
   const handleDelete = (item) => {
     let payload = {
@@ -101,7 +100,6 @@ const PolicySetup = () => {
     }
   };
 
-  // All Functionality
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
   const handleExport = () => {
@@ -132,7 +130,7 @@ const PolicySetup = () => {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={POLICY_TXT}
         motherMenu={CONFIG_TITLE_TXT}
         pageContent={POLICY_TXT}

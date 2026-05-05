@@ -8,17 +8,13 @@ import { Button, Col, Row } from 'react-bootstrap';
 import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
 import UnauthorizedError from '../../../../common/pages/Error/UnauthorizedError';
 
-import {
-  checkForConfirmation,
-  toPositiveIntOrNull
-} from '../../../utils/other-text';
+import { checkForConfirmation } from '../../../utils/other-text';
 import { isEmptyObject } from '../../../utils/commonFunc';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import { FORM_TEXTS } from '../../../utils/formText';
 import { notifySuccess } from '../../../utils/customToast';
 
 import { API } from '../../../api/endpoints';
-
 import useGET from '../../../hooks/use-get.hook';
 import usePost from '../../../hooks/use-post.hook';
 import usePut from '../../../hooks/use-put.hook';
@@ -199,8 +195,8 @@ const AirportSetup = () => {
   const onSubmit = (data) => {
     const formData = {
       ...data,
-      countryId: toPositiveIntOrNull(data?.countryId),
-      branchId: toPositiveIntOrNull(data?.branchId)
+      countryId: data?.countryId,
+      branchId: data?.branchId
     };
     isUpdating
       ? airportUpdate({ ...formData, id: editableItem?.id })
@@ -312,115 +308,105 @@ const AirportSetup = () => {
         pageContent={AIRPORT_TXT}
       />
 
-      <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <CommonCardHeader
-              title={AIRPORT_LIST_TXT}
-              setSearchLayout={setSearchLayout}
-              searchlayout={searchLayout}
-              addbtn={isAdd}
-              handleAdd={handleAdd}
-              disabledAdd={!hasAddPermission}
-              handleExport={handleExport}
-              excelIsLoading={excelLoading}
-              disabledFilter={!hasViewPermission}
-              enableExport={hasDownloadPermission}
+      <div className="card">
+        <CommonCardHeader
+          title={AIRPORT_LIST_TXT}
+          setSearchLayout={setSearchLayout}
+          searchlayout={searchLayout}
+          addbtn={isAdd}
+          handleAdd={handleAdd}
+          disabledAdd={!hasAddPermission}
+          handleExport={handleExport}
+          excelIsLoading={excelLoading}
+          disabledFilter={!hasViewPermission}
+          enableExport={hasDownloadPermission}
+        />
+
+        {searchLayout && hasViewPermission && (
+          <CommonFilterFields
+            fields={fields}
+            getSearchFieldsValue={setSearchValues}
+            refetch={refetch}
+          />
+        )}
+
+        <div className="card-body">
+          {hasViewPermission ? (
+            <CommonTable
+              headings={headings}
+              data={allBranches?.data}
+              isLoading={isLoading}
+              actionIcons={actionIcons}
+              isActionSticky
+              page={page}
+              setPage={setPage}
+              size={size}
+              setSize={setSize}
+              refetch={refetch}
             />
-
-            {searchLayout && hasViewPermission && (
-              <CommonFilterFields
-                fields={fields}
-                getSearchFieldsValue={setSearchValues}
-                refetch={refetch}
-              />
-            )}
-
-            <div className="card-body">
-              {hasViewPermission ? (
-                <CommonTable
-                  headings={headings}
-                  data={allBranches?.data}
-                  isLoading={isLoading}
-                  actionIcons={actionIcons}
-                  isActionSticky
-                  page={page}
-                  setPage={setPage}
-                  size={size}
-                  setSize={setSize}
-                  refetch={refetch}
-                />
-              ) : (
-                <UnauthorizedError />
-              )}
-            </div>
-
-            {(isAdd || isUpdating) &&
-              (hasAddPermission || hasUpdatePermission) && (
-                <CommonModal show={true} size={'xl'}>
-                  <CommonFormLayout
-                    title={`${isUpdating ? 'Update' : 'Add'} Airport`}
-                    closeBtn={modalClose}>
-                    <div className="form-validation">
-                      <form onSubmit={handleSubmit(onSubmit)}>
-                        <Row>
-                          {fields?.map((field) => (
-                            <Col
-                              xs={12}
-                              sm={12}
-                              md={12}
-                              lg={6}
-                              key={field?.name}>
-                              <div>
-                                <CommonInputFields
-                                  type={field?.type}
-                                  name={field?.name}
-                                  label={field?.label}
-                                  placeholder={field?.placeholder}
-                                  disabled={field?.disabled}
-                                  required={field?.isRequired}
-                                  control={control}
-                                  errors={errors}
-                                  maxLength={field?.maxLength}
-                                  {...(field?.type === 'searchableDropdown' && {
-                                    options:
-                                      field?.options?.length > 0
-                                        ? field?.options
-                                        : [],
-                                    isClearable: true
-                                  })}
-                                  {...(field?.type === 'htmlTextarea' && {
-                                    rows: 2,
-                                    style: { resize: 'vertical' }
-                                  })}
-                                />
-                              </div>
-                            </Col>
-                          ))}
-                        </Row>
-
-                        <div className="d-flex align-items-center justify-content-center mt-3 gap-3">
-                          <Button
-                            variant="danger"
-                            onClick={handleReset}
-                            disabled={addInProgress || updateInProgress}>
-                            {isUpdating ? FORM_TEXTS.RESET : FORM_TEXTS.CLEAR}
-                          </Button>
-
-                          <Button
-                            type="submit"
-                            variant="success"
-                            disabled={addInProgress || updateInProgress}>
-                            {FORM_TEXTS.SUBMIT}
-                          </Button>
-                        </div>
-                      </form>
-                    </div>
-                  </CommonFormLayout>
-                </CommonModal>
-              )}
-          </div>
+          ) : (
+            <UnauthorizedError />
+          )}
         </div>
+
+        {(isAdd || isUpdating) && (hasAddPermission || hasUpdatePermission) && (
+          <CommonModal show={true} size={'xl'}>
+            <CommonFormLayout
+              title={`${isUpdating ? 'Update' : 'Add'} Airport`}
+              closeBtn={modalClose}>
+              <div className="form-validation">
+                <form onSubmit={handleSubmit(onSubmit)}>
+                  <Row>
+                    {fields?.map((field) => (
+                      <Col xs={12} sm={12} md={12} lg={6} key={field?.name}>
+                        <div>
+                          <CommonInputFields
+                            type={field?.type}
+                            name={field?.name}
+                            label={field?.label}
+                            placeholder={field?.placeholder}
+                            disabled={field?.disabled}
+                            required={field?.isRequired}
+                            control={control}
+                            errors={errors}
+                            maxLength={field?.maxLength}
+                            {...(field?.type === 'searchableDropdown' && {
+                              options:
+                                field?.options?.length > 0
+                                  ? field?.options
+                                  : [],
+                              isClearable: true
+                            })}
+                            {...(field?.type === 'htmlTextarea' && {
+                              rows: 2,
+                              style: { resize: 'vertical' }
+                            })}
+                          />
+                        </div>
+                      </Col>
+                    ))}
+                  </Row>
+
+                  <div className="d-flex align-items-center justify-content-center mt-3 gap-3">
+                    <Button
+                      variant="danger"
+                      onClick={handleReset}
+                      disabled={addInProgress || updateInProgress}>
+                      {isUpdating ? FORM_TEXTS.RESET : FORM_TEXTS.CLEAR}
+                    </Button>
+
+                    <Button
+                      type="submit"
+                      variant="success"
+                      disabled={addInProgress || updateInProgress}>
+                      {FORM_TEXTS.SUBMIT}
+                    </Button>
+                  </div>
+                </form>
+              </div>
+            </CommonFormLayout>
+          </CommonModal>
+        )}
       </div>
     </Fragment>
   );

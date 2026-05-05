@@ -27,7 +27,6 @@ export const CreateHoliday = ({ closeBtn, refetch }) => {
   const [fiscalYearId, setFiscalId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  // For Form Data ....
   const initialFormData = {
     holidayName: '',
     holidayStartDate: null,
@@ -40,7 +39,6 @@ export const CreateHoliday = ({ closeBtn, refetch }) => {
 
   const [formData, setFormData] = useState([initialFormData]);
 
-  // Holiday Data Calling FUnction
   const fetchExistingHolidayData = async (fid) => {
     setIsLoading(true);
 
@@ -79,12 +77,10 @@ export const CreateHoliday = ({ closeBtn, refetch }) => {
     }
   }, [fiscalYearId]);
 
-  // For Financial Dropdown .....
   const handleSelectChange = (obj) => {
     setFiscalId(obj?.id);
   };
 
-  // For Branch DropDown and Multi Select API
   const { data: branchData } = useGET(API.DropdownForBranch);
 
   let optionBranch = branchData?.data?.map((item) => ({
@@ -92,12 +88,10 @@ export const CreateHoliday = ({ closeBtn, refetch }) => {
     value: item?.id
   }));
 
-  // Get fetch dropdown for Financial Year.....
   const { data: fiscalData, isLoading: fiscalLoading } = useGET(
     API.FiscalYearDropdown + '?isActive=true'
   );
 
-  // For handle Add Row...
   const handleAddRow = () => {
     append(initialFormData);
   };
@@ -107,10 +101,6 @@ export const CreateHoliday = ({ closeBtn, refetch }) => {
     control,
     formState: { errors },
     setValue,
-    // register,
-    // getValues,
-    // setError,
-    // clearErrors,
     reset,
     watch
   } = useForm({
@@ -137,8 +127,8 @@ export const CreateHoliday = ({ closeBtn, refetch }) => {
 
   const _handleSubmit = async (data) => {
     const __formData = data?.holidayList?.map((holiday) => ({
-      id: holiday?.id ?? 0,
-      financialYearId: holiday?.financialYearId ?? 0,
+      id: holiday?.id ?? null,
+      financialYearId: holiday?.financialYearId ?? null,
       branchId: holiday?.branchId ?? [],
       holidayStartDate: formatDate(holiday?.holidayStartDate) ?? '',
       holidayEndDate: formatDate(holiday?.holidayEndDate) ?? '',
@@ -158,7 +148,6 @@ export const CreateHoliday = ({ closeBtn, refetch }) => {
     }
   }
 
-  // Watch all start and end dates for the holiday list
   const startDates = watch(
     fields.map((_, index) => `holidayList.${index}.holidayStartDate`)
   );
@@ -203,7 +192,9 @@ export const CreateHoliday = ({ closeBtn, refetch }) => {
                 required={true}
                 dataLabel="name"
                 dataValue="id"
-                options={fiscalData && fiscalData?.data}
+                options={
+                  Array.isArray(fiscalData?.data) ? fiscalData?.data : []
+                }
                 type={'dropdown'}
                 control={control}
                 errors={errors}

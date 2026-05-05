@@ -1,5 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState
+} from 'react';
 import { getActiveBranch, setActiveBranch } from '../utilities/localStorage';
 
 const UserContext = createContext();
@@ -19,7 +26,9 @@ const UserProvider = ({ children }) => {
 
   useEffect(() => {
     if (userData?.userBranches?.length) {
-      const branchFromData = userData.userBranches.find((b) => b?.isDefault) ?? userData.userBranches[0];
+      const branchFromData =
+        userData.userBranches.find((b) => b?.isDefault) ??
+        userData.userBranches[0];
       if (branchFromData && !activeBranch?.branchId) {
         setActiveBranch(branchFromData);
         setActiveBranchState(branchFromData);
@@ -33,7 +42,7 @@ const UserProvider = ({ children }) => {
   } = useQuery(
     ['/api/RoleWiseMenu/GetRoleWiseMenuPermission', activeBranch?.roleId],
     {
-      enabled: Boolean(activeBranch?.roleId) && parseInt(activeBranch?.branchId) > 0,
+      enabled: !!activeBranch?.roleId && !!activeBranch?.branchId,
       retry: false,
       refetchOnWindowFocus: false,
       cacheTime: 0
@@ -82,7 +91,8 @@ const UserProvider = ({ children }) => {
     () => ({
       userData,
       userLoading:
-        userLoading || (Boolean(activeBranch?.roleId) && authorizedMenusLoading),
+        userLoading ||
+        (Boolean(activeBranch?.roleId) && authorizedMenusLoading),
       userFound: !userLoading && Boolean(userData?.id),
       requireUserPasswordUpdate:
         !userLoading && Boolean(userData?.requireUserPasswordUpdate),

@@ -25,7 +25,7 @@ const {
 
 const BudgetHeadWiseAmount = () => {
   const { data: { data: financialYears = [] } = {} } = useGET(
-    API.DROPDOWN_FOR_FINANCIAL_YEAR
+    API.FiscalYearDropdown
   );
 
   const { data: { data: categories = [] } = {} } = useGET(

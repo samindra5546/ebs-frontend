@@ -341,6 +341,7 @@ const VoucherCategory = () => {
                             name={'code'}
                             type={'text'}
                             placeholder={'Enter Voucher Type Code'}
+                            maxLength={2}
                           />
                           {errors && (
                             <p className="text-danger m-0">
