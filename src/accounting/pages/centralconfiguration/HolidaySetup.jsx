@@ -41,19 +41,8 @@ const HolidaySetup = () => {
   const [showModal, setShowModal] = useState(false);
   const [holidayEditItem, setHolidayEditItem] = useState();
 
-  // const handleToggleModal = () => {
-  //   setShowModal(!showModal);
-  // };
-
-  // const onSuccess = (message) => {
-  //   notifySuccess(message);
-  //   refetch();
-  // };
-
-  // check is in searching mode or not
   const isSearching = useIsSearching(searchValues);
 
-  // Get All Holiday Year Function
   const { data, isLoading, refetch } = useGET(
     API.GetAllHolidayYear +
       `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
@@ -103,11 +92,8 @@ const HolidaySetup = () => {
     { label: 'Branch', className: 'w-25', key: 'branchName' }
   ];
 
-  // download Excel file
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
   const holidayExport = API.HolidayExport;
-
-  // All Functionality
 
   const handleExport = () => {
     const fileName = 'HolidayData';
@@ -162,8 +148,6 @@ const HolidaySetup = () => {
       name: 'FinancialYearId',
       type: 'searchableDropdown',
       asyncOptionsUrl: API.FiscalYearDropdown,
-      // dataLabel: 'name',
-      // dataValue: 'id',
       placeholder: 'Enter Financial Year Name'
     },
     {

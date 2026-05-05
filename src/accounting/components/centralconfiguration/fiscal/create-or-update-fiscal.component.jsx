@@ -82,12 +82,7 @@ export const CreateOrUpdateFiscal = ({ data, id, closeBtn, refetch }) => {
     values: formInitialValues
   });
 
-  const {
-    data: lastYearData,
-    // isLoading: lastYearLoading,
-    // isError: lastYearError,
-    refetch: GetLastYearRefetch
-  } = useGET(
+  const { data: lastYearData, refetch: GetLastYearRefetch } = useGET(
     API.GetLastYear,
     null,
     hasUpdatePermission || hasAddPermission ? true : false
@@ -227,149 +222,145 @@ export const CreateOrUpdateFiscal = ({ data, id, closeBtn, refetch }) => {
 
   return (
     <div className="card-body">
-      <div className="form-validation">
-        <form onSubmit={handleSubmit(_handleSubmit)}>
-          <Row>
-            {fields?.map((field) => (
-              <Col key={field?.name} xs={12} sm={6} lg={4} xl={4} xxl={3}>
-                <CommonInputFields
-                  errors={errors}
-                  control={control}
-                  type={field?.type}
-                  name={field?.name}
-                  label={field?.label}
-                  placeholder={field?.placeholder}
-                  disabled={field?.disabled}
-                  required={field?.required}
-                  floatingLabel={field?.floatingLabel}
-                  noBottomMargin={field?.noBottomMargin}
-                  {...(field?.type === 'datePicker' && {
-                    readOnly: field?.disabled,
-                    canEdit: true
-                    // onDateSelect: (data) => handleEndDateChange(data)
-                  })}
-                  {...(field?.name === 'fromDate' && {
-                    onDateSelect: (data) => handleFromDateChange(data)
-                  })}
-                  {...(field?.name === 'toDate' && {
-                    onDateSelect: (data) => handleEndDateChange(data)
-                  })}
-                />
-              </Col>
-            ))}
-          </Row>
+      <form onSubmit={handleSubmit(_handleSubmit)}>
+        <Row>
+          {fields?.map((field) => (
+            <Col key={field?.name} xs={12} sm={6} lg={4} xl={4} xxl={3}>
+              <CommonInputFields
+                errors={errors}
+                control={control}
+                type={field?.type}
+                name={field?.name}
+                label={field?.label}
+                placeholder={field?.placeholder}
+                disabled={field?.disabled}
+                required={field?.required}
+                floatingLabel={field?.floatingLabel}
+                noBottomMargin={field?.noBottomMargin}
+                {...(field?.type === 'datePicker' && {
+                  readOnly: field?.disabled,
+                  canEdit: true
+                  // onDateSelect: (data) => handleEndDateChange(data)
+                })}
+                {...(field?.name === 'fromDate' && {
+                  onDateSelect: (data) => handleFromDateChange(data)
+                })}
+                {...(field?.name === 'toDate' && {
+                  onDateSelect: (data) => handleEndDateChange(data)
+                })}
+              />
+            </Col>
+          ))}
+        </Row>
 
-          <div className="border p-3 mt-4">
-            <h6 className="mb-0">GL Code Mapping For Retail Earning</h6>
-            <hr className="my-4" />
-            <div className="row ">
-              <div className="col-xl-6">
-                <div className="form-group  row">
-                  <label
-                    className="col-lg-4 col-form-label"
-                    htmlFor="fiscalyear">
-                    GL Code
-                  </label>
-                  <div className="col-lg-6">
-                    {/* Pass updated queryParams based on user input */}
-                    <div className="position-relative">
-                      <AutoComplete
-                        name="retainedEarningGlCode"
-                        type="autocomplete"
-                        label="GL Code"
-                        placeholder="Enter GL Code"
-                        control={control}
-                        asyncOptionsUrl={
-                          API.GetByGLCodeForGLMapping + '?isActive=true&glCode='
-                        }
-                        dataLabel="accountNo"
-                        dataValue="accountNo"
-                        required={true}
-                        getSelectedValue={handleAutoCompleteChange}
-                        inputDisable={true}
-                      />
+        <div className="border p-3" style={{ borderRadius: '0.625rem' }}>
+          <h6 className="mb-0">GL Code Mapping For Retail Earning</h6>
+          <hr className="my-4" />
+          <Row className="gy-3">
+            <Col xl={6}>
+              <div className="form-group row">
+                <label className="col-lg-4 col-form-label" htmlFor="fiscalyear">
+                  GL Code
+                </label>
+                <div className="col-lg-6">
+                  {/* Pass updated queryParams based on user input */}
+                  <div className="position-relative">
+                    <AutoComplete
+                      name="retainedEarningGlCode"
+                      type="autocomplete"
+                      label="GL Code"
+                      placeholder="Enter GL Code"
+                      control={control}
+                      asyncOptionsUrl={
+                        API.GetByGLCodeForGLMapping + '?isActive=true&glCode='
+                      }
+                      dataLabel="accountNo"
+                      dataValue="accountNo"
+                      required={true}
+                      getSelectedValue={handleAutoCompleteChange}
+                      inputDisable={true}
+                    />
 
-                      <Button
-                        className="position-absolute top-0 p-2"
-                        variant="outline-success"
-                        style={{
-                          right: 0,
-                          visibility: 'visible'
-                        }}
+                    <Button
+                      className="position-absolute top-0 p-2"
+                      variant="outline-success"
+                      style={{
+                        right: 0,
+                        visibility: 'visible'
+                      }}
+                      onClick={() => {
+                        setShowModal(true);
+                      }}>
+                      <BiSearch
+                        size={25}
                         onClick={() => {
                           setShowModal(true);
-                        }}>
-                        <BiSearch
-                          size={25}
-                          onClick={() => {
-                            setShowModal(true);
-                          }}
-                        />
-                      </Button>
-                    </div>
+                        }}
+                      />
+                    </Button>
+                  </div>
 
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.retainedEarningGlCode?.message}
-                      </p>
+                  {errors && (
+                    <p className="text-danger m-0">
+                      {errors.retainedEarningGlCode?.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </Col>
+            <Col xl={6}>
+              <div className="form-group row">
+                <label
+                  className="col-lg-4 col-form-label"
+                  htmlFor="retainedEarningGlName">
+                  GL Name
+                </label>
+                <div className="col-lg-6">
+                  <Controller
+                    name="retainedEarningGlName"
+                    control={control}
+                    disabled
+                    render={({ field }) => (
+                      <input
+                        type="text"
+                        className="form-control"
+                        id="retainedEarningGlName"
+                        placeholder="text"
+                        {...field}
+                        readOnly={true}
+                      />
                     )}
-                  </div>
+                  />
                 </div>
               </div>
-              <div className="col-xl-6">
-                <div className="form-group mb-3 row">
-                  <label
-                    className="col-lg-4 col-form-label"
-                    htmlFor="retainedEarningGlName">
-                    GL Name
-                  </label>
-                  <div className="col-lg-6">
-                    <Controller
-                      name="retainedEarningGlName"
-                      control={control}
-                      disabled
-                      render={({ field }) => (
-                        <input
-                          type="text"
-                          className="form-control"
-                          id="retainedEarningGlName"
-                          placeholder="text"
-                          {...field}
-                          readOnly={true}
-                        />
-                      )}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+            </Col>
+          </Row>
+        </div>
 
-          <div className="d-flex justify-content-center pt-5 gap-3">
-            <Button
-              type="button"
-              variant="danger"
-              onClick={() => handleClear()}
-              disabled={financialLoading}>
-              Clear
-            </Button>
+        <div className="d-flex justify-content-center gap-3 mt-3 mb-0">
+          <Button
+            type="button"
+            variant="danger"
+            onClick={() => handleClear()}
+            disabled={financialLoading}>
+            Clear
+          </Button>
 
-            <Button type="submit" variant="success" disabled={financialLoading}>
-              {id ? 'Update' : 'Submit'}
-            </Button>
-          </div>
-        </form>
+          <Button type="submit" variant="success" disabled={financialLoading}>
+            {id ? 'Update' : 'Submit'}
+          </Button>
+        </div>
+      </form>
 
-        <SearchModal
-          show={showModal}
-          onClose={handleCloseModal}
-          size={'lg'}
-          criteria={'c'}
-          showHeadOffice={true}
-          status={true}
-          getItemFromParentGlTable={getItemFromParentGlTable}
-        />
-      </div>
+      <SearchModal
+        show={showModal}
+        onClose={handleCloseModal}
+        size={'lg'}
+        criteria={'c'}
+        showHeadOffice={true}
+        status={true}
+        getItemFromParentGlTable={getItemFromParentGlTable}
+      />
     </div>
   );
 };
@@ -387,10 +378,8 @@ const fields = [
     label: 'To Date',
     name: 'toDate',
     type: 'datePicker',
-    // disabled: true,
     required: true,
     floatingLabel: true
-    // noBottomMargin: true
   },
   {
     label: 'Fiscal Year Name',

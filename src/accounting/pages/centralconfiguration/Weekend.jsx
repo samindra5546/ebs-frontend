@@ -1,10 +1,7 @@
 import React, { Fragment, useState } from 'react';
-
-// Inner Import
 import CommonTable from '../../components/common/CommonTable';
-
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../components/common/AccPageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { API } from '../../api/endpoints';
@@ -50,6 +47,7 @@ const Weekend = () => {
   const [searchLayout, setSearchLayout] = useState(false);
   const [addBtn, setAddBtn] = useState(false);
   const [searchValues, setSearchValues] = useState({});
+
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
 
@@ -83,10 +81,8 @@ const Weekend = () => {
     }
   };
 
-  // check is searching or not
   const isSearching = useIsSearching(searchValues);
 
-  // Get fetch all weekend
   const {
     data: allWeekends,
     isLoading: IsLoading,
@@ -98,13 +94,11 @@ const Weekend = () => {
     hasViewPermission
   );
 
-  //heading
   const headings = [
     { label: 'Fiscal Year', className: 'w-30 ', key: 'financialYearName' },
     { label: ' Weekend Per Week', className: 'w-30', key: 'weekEndDay' }
   ];
 
-  // All Functionality
   const handleCloseForm = () => {
     setAddBtn(false);
   };
@@ -118,9 +112,7 @@ const Weekend = () => {
 
   const onSuccess = (message) => {
     notifySuccess(message);
-    // reset();
     Refetch();
-    // closebtn()
   };
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
@@ -130,10 +122,8 @@ const Weekend = () => {
     downloadExcel(WeekendExport, searchValues, fileName);
   };
 
-  //delete api call
-  const weekendDeleteApiEndpoint = API.getupDeleteWeekend;
   const { mutate, isLoading: Loading } = useDelete(
-    weekendDeleteApiEndpoint,
+    API.getupDeleteWeekend,
     onSuccess
   );
 
@@ -167,7 +157,7 @@ const Weekend = () => {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={WEEKEND_TXT}
         motherMenu={CONFIG_TITLE_TXT}
         pageContent={WEEKEND_TXT}

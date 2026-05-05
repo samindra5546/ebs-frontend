@@ -1,7 +1,7 @@
 import React, { Fragment, useState } from 'react';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../components/common/AccPageTitle'
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
 // import { RiCheckboxCircleLine, RiCloseCircleFill } from 'react-icons/ri';
@@ -89,10 +89,7 @@ const CurrencySetup = () => {
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
   const currencyExport = API.CurrencyExport;
 
-  // All Functionality
   const handleExport = () => {
-    // searchValues.baseCurrency = searchValues.baseCurrency === 'true';
-
     const fileName = 'Currency';
     downloadExcel(currencyExport, searchValues, fileName);
   };
@@ -113,10 +110,8 @@ const CurrencySetup = () => {
     setAddBtn(false);
   };
 
-  // check is in searching mode or not
   const isSearching = useIsSearching(searchValues);
 
-  // Get fetch all
   const { data, isLoading, isError, error, refetch } = useGET(
     API.getallCurrency +
       `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
@@ -126,12 +121,9 @@ const CurrencySetup = () => {
 
   const onSuccess = (message) => {
     notifySuccess(message);
-    // reset();
     refetch();
-    // closebtn()
   };
 
-  // edit currency
   const handleEdit = (item) => {
     setSearchLayout(false);
 
@@ -146,14 +138,11 @@ const CurrencySetup = () => {
     }
   };
 
-  //delete api call
-  const CurrencyDeleteApiEndpoint = API.getDeleteCurrency;
   const { mutate, isLoading: Loading } = useDelete(
-    CurrencyDeleteApiEndpoint,
+    API.getDeleteCurrency,
     onSuccess
   );
 
-  // delete currency
   const handleDelete = (item) => {
     if (item?.baseCurrYn === true) {
       let id = null;
@@ -169,17 +158,17 @@ const CurrencySetup = () => {
     }
   };
 
-  //actions
+
   const actionIcons = [
     {
-      icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
+      icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
       bgColor: 'btn-warning',
       tooltip: 'Edit',
       componentCode: AccountingComponentCode.Update
     },
     {
-      icon: <MdDelete color="white" size={16} />, // Delete icon
+      icon: <MdDelete color="white" size={16} />,
       handler: handleDelete,
       bgColor: 'btn-danger',
       tooltip: 'Delete',
@@ -215,7 +204,7 @@ const CurrencySetup = () => {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={CURRENCY_TXT}
         motherMenu={CONFIG_TITLE_TXT}
         pageContent={CURRENCY_TXT}

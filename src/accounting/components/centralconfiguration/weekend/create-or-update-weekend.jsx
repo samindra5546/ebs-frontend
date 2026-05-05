@@ -50,7 +50,6 @@ export const CreateorUpdateWeekend = ({
     }
   });
 
-  // weekend create mutation
   const onSuccess = (message) => {
     notifySuccess(message);
     reset();
@@ -58,18 +57,10 @@ export const CreateorUpdateWeekend = ({
     closebtn();
   };
 
-  //post weekend
-  const apiEndpoint = API.AddWeekend;
-  const { mutate } = usePost(apiEndpoint, onSuccess);
+  const { mutate } = usePost(API.AddWeekend, onSuccess);
 
-  //update weekend
-  const weekendapiEndpoint = API.UpdateWeekend;
-  const { mutate: wekkendUpdate, isLoading: Isloading } = usePut(
-    weekendapiEndpoint,
-    onSuccess
-  );
+  const { mutate: weekendUpdate } = usePut(API.UpdateWeekend, onSuccess);
 
-  // reset data
   const fnClear = () => {
     if (title === CRUD_ACTION_TYPE.UPDATE) {
       setValue(
@@ -83,7 +74,6 @@ export const CreateorUpdateWeekend = ({
     }
   };
 
-  // check updating financial year id
   const fnIsEditing = () => {
     if (title === CRUD_ACTION_TYPE.UPDATE) {
       return true;
@@ -102,111 +92,112 @@ export const CreateorUpdateWeekend = ({
     if (title !== CRUD_ACTION_TYPE.UPDATE || edititem.length < 1) {
       mutate(payload);
     } else {
-      wekkendUpdate(payload);
+      weekendUpdate(payload);
     }
   };
 
   return (
     <div className="card-body">
-      <div className="form-validation">
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="row p-0 m-0">
-            <div className="col-xl-6">
-              <div className="form-group mb-3 row">
-                <label className="col-lg-4 col-form-label" htmlFor="fiscalyear">
-                  Fiscal Year
-                  <span className="text-danger">&nbsp;*</span>
-                </label>
-                <div className="col-lg-8 row " style={{ display: 'flex' }}>
-                  <div style={{ position: 'relative' }}>
-                    <BsChevronDown
-                      style={{
-                        position: 'absolute',
-                        right: '25px',
-                        top: '50%',
-                        transform: 'translateY(-50%)'
-                      }}
-                    />
-                    <select
-                      {...register('date', {
-                        onChange: (e) => {
-                          const selectedName = e.target.value;
-                          if (title === CRUD_ACTION_TYPE.UPDATE) {
-                            handleEdit(selectedName);
-                          }
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <div className="row p-0 m-0">
+          <div className="col-xl-6">
+            {/* --- dropdown controller --- */}
+            <div className="form-group mb-3 row">
+              <label className="col-lg-4 col-form-label" htmlFor="fiscalyear">
+                Fiscal Year
+                <span className="text-danger">&nbsp;*</span>
+              </label>
+              <div className="col-lg-8 row " style={{ display: 'flex' }}>
+                <div style={{ position: 'relative' }}>
+                  <BsChevronDown
+                    style={{
+                      position: 'absolute',
+                      right: '25px',
+                      top: '50%',
+                      transform: 'translateY(-50%)'
+                    }}
+                  />
+                  <select
+                    {...register('date', {
+                      onChange: (e) => {
+                        const selectedName = e.target.value;
+                        if (title === CRUD_ACTION_TYPE.UPDATE) {
+                          handleEdit(selectedName);
                         }
-                      })}
-                      className="form-control pt-0"
-                      name="date"
-                      style={{
-                        cursor: fnIsEditing() ? 'not-allowed' : 'default'
-                      }}
-                      disabled={fnIsEditing()}>
-                      {data?.data?.map((item, index) => (
-                        <option value={item?.id} key={index}>
-                          {item?.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                      }
+                    })}
+                    className="form-control pt-0"
+                    name="date"
+                    style={{
+                      cursor: fnIsEditing() ? 'not-allowed' : 'default'
+                    }}
+                    disabled={fnIsEditing()}>
+                    {data?.data?.map((item, index) => (
+                      <option value={item?.id} key={index}>
+                        {item?.name}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-
-                {errors.date && (
-                  <p className="text-danger m-0">Please Select FiscalYear</p>
-                )}
-              </div>
-            </div>
-          </div>
-          <fieldset
-            className="border rounded"
-            style={{ marginBottom: '2%', paddingLeft: '2%' }}>
-            <legend className="float-none w-auto fs-4 fw-bold">
-              {'Weekend Info'}
-            </legend>
-            <div className="row pb-2">
-              <div className="col-lg-2 ">
-                <label className="col-form-label" htmlFor="weekend">
-                  Select Day
-                  <span className="text-danger">&nbsp;*</span>
-                </label>
               </div>
 
-              <div className="d-inline-flex gap-4 col-lg-10 mt-2">
-                {dayList.map((item, i) => (
-                  <div className="border-0 " key={i}>
-                    <input
-                      key={i}
-                      type="checkbox"
-                      {...register('day')}
-                      value={item}
-                    />
-                    <label style={{ paddingLeft: '2px' }}>{item}</label>
-                  </div>
-                ))}
-              </div>
-              {errors.day && (
-                <span className="text-danger m-0">Please Select Day</span>
+              {errors.date && (
+                <p className="text-danger m-0">Please Select FiscalYear</p>
               )}
             </div>
-          </fieldset>
-
-          <div className="d-flex align-items-center justify-content-center gap-3">
-            <Button
-              type="reset"
-              variant="danger"
-              onClick={fnClear}
-              disabled={!isDirty}>
-              Clear
-            </Button>
-
-            <Button type="submit" variant="success" disabled={!isDirty}>
-              {title === CRUD_ACTION_TYPE.UPDATE && edititem?.length > 0
-                ? 'Update'
-                : 'Submit'}
-            </Button>
           </div>
-        </form>
-      </div>
+        </div>
+
+        <fieldset
+          className="border rounded"
+          style={{ marginBottom: '2%', paddingLeft: '2%' }}>
+          <legend className="float-none w-auto fs-4 fw-bold">
+            {'Weekend Info'}
+          </legend>
+          <div className="row pb-2">
+            <div className="col-lg-2 ">
+              <label className="col-form-label" htmlFor="weekend">
+                Select Day
+                <span className="text-danger">&nbsp;*</span>
+              </label>
+            </div>
+
+            <div className="d-inline-flex gap-4 col-lg-10 mt-2">
+              {dayList.map((item, i) => (
+                <div className="border-0 " key={i}>
+                  <input
+                    key={i}
+                    type="checkbox"
+                    {...register('day')}
+                    value={item}
+                  />
+                  <label style={{ paddingLeft: '2px' }}>{item}</label>
+                </div>
+              ))}
+            </div>
+
+            {errors.day && (
+              <span className="text-danger m-0">Please Select Day</span>
+            )}
+          </div>
+        </fieldset>
+
+        <div className="d-flex align-items-center justify-content-center gap-3">
+          <Button
+            type="reset"
+            variant="danger"
+            onClick={fnClear}
+            disabled={!isDirty}>
+            Clear
+          </Button>
+
+          <Button type="submit" variant="success" disabled={!isDirty}>
+            {title === CRUD_ACTION_TYPE.UPDATE && edititem?.length > 0
+              ? 'Update'
+              : 'Submit'}
+          </Button>
+        </div>
+      </form>
     </div>
   );
 };

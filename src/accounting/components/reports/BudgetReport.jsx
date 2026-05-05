@@ -56,7 +56,7 @@ function BudgetReport() {
   const [activeTableAccordion, setActiveTableAccordion] = React.useState(null);
 
   // Dropdowns
-  const { data: { data: financialYears = [] } = {} } = useGET(API.DROPDOWN_FOR_FINANCIAL_YEAR);
+  const { data: { data: financialYears = [] } = {} } = useGET(API.FiscalYearDropdown);
   const { data: { data: categories = [] } = {} } = useGET(API.DROPDOWN_FOR_BUDGET_CATEGORY);
   const { data: { data: budgetHeads = [] } = {} } = useGET(API.DROPDOWN_FOR_BUDGET_HEAD);
 

@@ -24,7 +24,6 @@ const CurrencyRate = () => {
   const navigate = useNavigate();
 
   const { data: currencyDropdown } = useGET(API.DropdownForCurrency);
-  // const { data: branchDropdown } = useGET(`${API.DropdownForBranch}`);
 
   const searchFields = [
     {
@@ -58,7 +57,6 @@ const CurrencyRate = () => {
   const [searchValues, setSearchValues] = useState({});
 
   const headings = [
-    // { label: 'Branch Name', key: 'branchName', className: 'w-25' },
     { label: 'Currency Code', key: 'currencyCode', className: 'text-center' },
     {
       label: 'Conversion Date',
@@ -86,10 +84,8 @@ const CurrencyRate = () => {
     navigate('set-up');
   };
 
-  // check is searching or not
   const isSearching = useIsSearching(searchValues);
 
-  // Get fetch all Currency RATE
   const { data, isLoading, refetch } = useGET(
     API.GetallCurrencyRate +
       `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
