@@ -31,10 +31,12 @@ const Department = () => {
   const [searchLayout, setSearchLayout] = useState(false);
   const [addBtn, setAddBtn] = useState();
   const [searchValues, setSearchValues] = useState({});
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(20);
+
   const [editItem, setEditItem] = useState();
   const [title, setTitle] = useState();
+
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
 
   const {
     hasViewPermission,

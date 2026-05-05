@@ -23,11 +23,11 @@ export function BranchWelcomeAnimation({ branchName, isOpen, onComplete }) {
       return;
     }
     const enterTimer = setTimeout(() => setPhase('display'), 500);
-    const exitTimer = setTimeout(() => setPhase('exit'), 6000);
+    const exitTimer = setTimeout(() => setPhase('exit'), 3000);
 
     const completeTimer = setTimeout(() => {
       onComplete();
-    }, 7000);
+    }, 4000);
 
     return () => {
       clearTimeout(enterTimer);

@@ -50,14 +50,10 @@ export const CreateorUpdateProfitCenter = ({
     handleReset();
   };
 
-  // Add API
-  const profitCenterApiEndpoint = API.AddProfitCenter;
-  const { mutate, isLoading } = usePost(profitCenterApiEndpoint, onSuccess);
+  const { mutate, isLoading } = usePost(API.AddProfitCenter, onSuccess);
 
-  // Update API
-  const ProfitCenterUpdateEndpoint = API.UpdateProfitCenter;
   const { mutate: ProfitCenterUpdate, isLoading: Isloading } = usePut(
-    ProfitCenterUpdateEndpoint,
+    API.UpdateProfitCenter,
     onSuccess
   );
 
@@ -111,7 +107,9 @@ export const CreateorUpdateProfitCenter = ({
               </div>
             ))}
 
-          <div className="d-flex align-items-center justify-content-center pt-0 gap-3" style={{}}>
+          <div
+            className="d-flex align-items-center justify-content-center pt-0 gap-3"
+            style={{}}>
             <Button
               type="reset"
               variant="danger"

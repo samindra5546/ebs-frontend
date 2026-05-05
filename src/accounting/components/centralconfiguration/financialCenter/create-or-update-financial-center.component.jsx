@@ -11,6 +11,7 @@ import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
 import { FORM_TEXTS } from '../../../utils/formText';
 import CommonInputFields from '../../common/CommonInputFields';
 import FinancialCenterValidationSchema from '../validation/FinancialCenterValidationSchema';
+import { Button } from 'react-bootstrap';
 
 export const CreateorUpdateFinancialCenter = ({
   closebtn,
@@ -46,14 +47,10 @@ export const CreateorUpdateFinancialCenter = ({
     handleReset();
   };
 
-  // Add API
-  const financialCenterApiEndpoint = API.AddFinancialCenter;
-  const { mutate, isLoading } = usePost(financialCenterApiEndpoint, onSuccess);
+  const { mutate, isLoading } = usePost(API.AddFinancialCenter, onSuccess);
 
-  // Update API
-  const FinancialCenterUpdateEndpoint = API.UpdateFinancialCenter;
   const { mutate: FinancialCenterUpdate, isLoading: Isloading } = usePut(
-    FinancialCenterUpdateEndpoint,
+    API.UpdateFinancialCenter,
     onSuccess
   );
 
@@ -67,69 +64,62 @@ export const CreateorUpdateFinancialCenter = ({
   };
 
   return (
-    <div>
-      <div className="card-body pb-0">
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="row">
-            {title === CRUD_ACTION_TYPE.UPDATE && (
-              <div className="col-6 mb-3">
+    <div className="card-body pb-0">
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <div className="row">
+          {title === CRUD_ACTION_TYPE.UPDATE && (
+            <div className="col-6 mb-3">
+              <CommonInputFields
+                label="Financial Center Code"
+                name="code"
+                placeholder="Enter Financial Center Code"
+                required
+                type="text"
+                control={control}
+                errors={errors}
+                disabled
+              />
+            </div>
+          )}
+
+          {fields
+            .filter((f) => f.name !== 'code')
+            .map((item) => (
+              <div className="col-6 mb-3" key={item.name}>
                 <CommonInputFields
-                  label="Financial Center Code"
-                  name="code"
-                  placeholder="Enter Financial Center Code"
-                  required
-                  type="text"
+                  label={item?.label}
+                  name={item?.name}
+                  placeholder={item?.placeholder}
+                  required={item?.isRequired}
+                  type={item?.type}
                   control={control}
                   errors={errors}
-                  disabled
                 />
               </div>
-            )}
+            ))}
 
-            {fields
-              .filter((f) => f.name !== 'code') // remove code from loop if update
-              .map((item) => (
-                <div
-                  className="col-6 mb-3"
-                  key={item.name}
-                >
-                  <CommonInputFields
-                    label={item?.label}
-                    name={item?.name}
-                    placeholder={item?.placeholder}
-                    required={item?.isRequired}
-                    type={item?.type}
-                    control={control}
-                    errors={errors}
-                  />
-                </div>
-              ))}
+          <div className="d-flex align-items-center justify-content-center pt-0 gap-3">
+            <Button
+              type="reset"
+              variant="danger"
+              onClick={handleReset}
+              disabled={!isDirty || isLoading || Isloading}>
+              {FORM_TEXTS.CLEAR}
+            </Button>
 
-            <div className="d-flex align-items-center justify-content-center pt-0 gap-3">
-              <button
-                type="reset"
-                className="btn btn-danger mt-2"
-                onClick={handleReset}
-                disabled={!isDirty || isLoading || Isloading}
-              >
-                {FORM_TEXTS.CLEAR}
-              </button>
-
-              <button
-                type="submit"
-                className="btn btn-success mt-2"
-                disabled={!isDirty || isLoading || Isloading}
-              >
-                {(isLoading || Isloading)
-                  ? 'Processing...'
-                  : title === CRUD_ACTION_TYPE.UPDATE
+            <Button
+              type="submit"
+              variant="success"
+              disabled={!isDirty || isLoading || Isloading}>
+              {isLoading || Isloading
+                ? 'Processing...'
+                : title === CRUD_ACTION_TYPE.UPDATE
                   ? FORM_TEXTS.UPDATE
                   : FORM_TEXTS.SUBMIT}
-              </button>
-            </div>
+            </Button>
           </div>
-        </form>
-      </div>
+        </div>
+      </form>
     </div>
   );
 };
@@ -155,3 +145,4 @@ const fields = [
     type: 'status'
   }
 ];
+
