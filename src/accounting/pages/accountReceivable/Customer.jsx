@@ -125,7 +125,7 @@ const Customer = () => {
     isAdd || searchLayout ? true : false
   );
 
-  const SPGLdataList = SPGLdata?.data.map((item) => ({
+  const SPGLdataList = SPGLdata?.data?.map((item) => ({
     label: `(${item?.code}) ${item?.name}`,
     value: item?.id
   }));
@@ -294,18 +294,12 @@ const Customer = () => {
     const formData = {
       reconGlIds: data?.reconGlIds.map((i) => i.value),
       customerName: data?.customerName ?? '',
-      reconGlId:
-        parseInt(data?.chartOfParentAccountId) > 0
-          ? parseInt(data?.chartOfParentAccountId)
-          : null,
+      reconGlId: data?.chartOfParentAccountId ?? null,
       paymentTermId:
         parseInt(data?.paymentTermId) > 0
           ? parseInt(data?.paymentTermId)
           : null,
-      currencyInformationId:
-        parseInt(data?.currencyInformationId) > 0
-          ? parseInt(data?.currencyInformationId)
-          : null,
+      currencyInformationId: data?.currencyInformationId ?? null,
       customerGroupId:
         parseInt(data?.customerGroupId) > 0
           ? parseInt(data?.customerGroupId)

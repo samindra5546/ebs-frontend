@@ -61,7 +61,7 @@ const UserBranchMap = () => {
     getValues,
     clearErrors
   } = useForm({
-    // resolver: yupResolver(userBranchRoleSchema),
+    resolver: yupResolver(userBranchRoleSchema),
     defaultValues: {
       ...initialValues,
       deletable: []
