@@ -5,33 +5,26 @@ import { Controller, useForm } from 'react-hook-form';
 import usePost from '../../../hooks/use-post.hook';
 import usePut from '../../../hooks/use-put.hook';
 
-//schema
 import {
   ParentGlValidationSchemaAdd,
   ParentGlValidationSchemaEdit
 } from '../validation/parent-gl-validation-schema';
 
-//components
 import { Button, Col, Form, InputGroup, Row } from 'react-bootstrap';
 import CommonInputFields, {
   CustomFieldLayout
 } from '../../common/CommonInputFields';
 
-// APIs
 import { API } from '../../../api/endpoints';
-
-//notification toast
-// import { format } from 'date-fns';
 import { BiSearch } from 'react-icons/bi';
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
 import { allowOnlyIntegerNumber } from '../../../utils/commonFunc';
 import { FORM_TEXTS } from '../../../utils/formText';
 import SearchModal from '../../common/SearchModal';
 
-const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
+const CreateOrUpdateParentGL = ({ closeBtn, editItem, refetch, setEditFn }) => {
   const [showModal, setShowModal] = useState(false);
 
-  // All Function
   const {
     handleSubmit,
     control,
@@ -47,7 +40,7 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
     defaultValues: {
       accParent: '',
       accParentName: '',
-      accParentId: '',
+      accParentId: null,
       accountNo: '',
       accName: '',
       accTypeId: '',
@@ -64,17 +57,13 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
     notifySuccess(message);
     reset({ accParent: '', accountNo: '' });
     refetch();
-    closebtn();
+    closeBtn();
   };
 
-  // add parent gl
   const { mutate, isLoading } = usePost(API.AddChartOfParentAccount, onSuccess);
-
-  // update parent gl
-  //update weekend
   const updateParentGlEndPoint = API.UpdateChartOfParentAccount;
 
-  const { mutate: parentGlUpdatedData, isLoading: isloadingUpdate } = usePut(
+  const { mutate: parentGlUpdatedData } = usePut(
     updateParentGlEndPoint,
     onSuccess
   );
@@ -88,12 +77,10 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
         });
   };
 
-  // Close Modal ...
   const handleCloseModal = () => {
     setShowModal(false);
   };
 
-  // set values for common input fields
   function setCommonInputFieldValues(obj) {
     setValue('accParent', obj?.accountNo, { shouldDirty: true });
     setValue('accParentName', obj?.accName, { shouldDirty: true });
@@ -103,7 +90,6 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
     });
   }
 
-  // autocomplete value from select
   const getSelectedValueAutoCom = (obj) => {
     obj &&
       Object.entries(obj).map(([key, value]) => {
@@ -123,7 +109,6 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
     });
   };
 
-  // autocomplete value from modal-search
   const getItemFromParentGlTable = (obj) => {
     if (!obj) return;
 
@@ -139,7 +124,6 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
     setValue('accountNo', '', { shouldDirty: true });
   };
 
-  // form clear action
   const fnClear = () => {
     if (editItem?.id) {
       setValue('accountNo', editItem?.accountNo, { shouldDirty: true });
@@ -157,10 +141,8 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
     }
   };
 
-  // form-text
   const { CLEAR, UPDATE, SUBMIT } = FORM_TEXTS;
 
-  // side-effects
   useEffect(() => {
     editItem?.id && setError('accountNo', null);
   }, [editItem?.id]);
@@ -213,7 +195,9 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
                       type={field?.type}
                       name={field?.name}
                       control={control}
-                      {...(field?.type === 'autocomplete' && { onUseMemo: false })}
+                      {...(field?.type === 'autocomplete' && {
+                        onUseMemo: false
+                      })}
                       {...field}
                       {...(field?.name === 'accountNo'
                         ? {

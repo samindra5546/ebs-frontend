@@ -154,13 +154,11 @@ function ParentGL() {
     refetch();
   };
 
-  // delete api call
   const { mutate: deleteChartOfParentAccount, isLoading: Loading } = useDelete(
     API.DeleteChartOfParentAccount,
     onSuccess
   );
 
-  // All Functionality
   const handleCloseForm = () => {
     setAddBtn(false);
     setEditData(null);
@@ -285,7 +283,7 @@ function ParentGL() {
 
             {addBtn && (hasAddPermission || hasUpdatePermission) && (
               <CreateOrUpdateParentGL
-                closebtn={handleCloseForm}
+                closeBtn={handleCloseForm}
                 editItem={editData}
                 setEditFn={setEditData}
                 refetch={refetch}

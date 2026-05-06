@@ -247,14 +247,14 @@ function ChartOfAccounting() {
                     data={tableData ?? []}
                     isTree={true}
                     childKey="chartOfAccountTrees"
-                    isLoading={ChartDataLoading}
-                    onFilteredDataChange={handleFilteredDataChange}
-                    canPaginate={false}
                     showColFilter={true}
                     showColVisibilitySetting
                     isRowVirtualized
                     autoFillWidth
                     isHeaderSticky
+                    isLoading={ChartDataLoading}
+                    onFilteredDataChange={handleFilteredDataChange}
+                    canPaginate={false}
                     rowClassName={(original) => {
                       const c = [];
                       if (original?.isReconGL) c.push('fst-italic');
@@ -274,5 +274,4 @@ function ChartOfAccounting() {
 }
 
 export default ChartOfAccounting;
-
 

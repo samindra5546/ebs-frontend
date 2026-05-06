@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo } from 'react';
-import { Button } from 'react-bootstrap';
+import { Button, Col, Form, Row } from 'react-bootstrap';
 import CommonInputFields from '../../common/CommonInputFields';
 import { useForm, useWatch } from 'react-hook-form';
 import { notifySuccess } from '../../../utils/customToast';
@@ -8,7 +8,6 @@ import usePost from '../../../hooks/use-post.hook';
 import { API } from '../../../api/endpoints';
 import { FORM_TEXTS } from '../../../utils/formText';
 import DataTable from '../../common/DataTable/DataTable';
-
 
 function GLwiseBranchMap() {
   const { CLEAR, SAVE } = FORM_TEXTS;
@@ -70,6 +69,21 @@ function GLwiseBranchMap() {
     };
   }, [branches]);
 
+  const areAllSelected =
+    unmappedBranches.length > 0 &&
+    unmappedBranches.every((branch) => selectedBranchIds?.includes(branch?.id));
+
+  const handleSelectAll = (e) => {
+    if (e.target.checked) {
+      const allIds = unmappedBranches
+        .map((branch) => branch?.id)
+        .filter(Boolean);
+      setValue('branchIds', allIds);
+    } else {
+      setValue('branchIds', []);
+    }
+  };
+
   const fields = useMemo(
     () => [
       {
@@ -111,7 +125,7 @@ function GLwiseBranchMap() {
       {
         header: 'Branch Name',
         accessorKey: 'name',
-        size: 500,
+        size: 400,
         cell: ({ getValue }) => (
           <label className="d-flex align-items-center gap-2 mb-0">
             <input
@@ -133,7 +147,7 @@ function GLwiseBranchMap() {
       {
         header: 'Branch Name',
         accessorKey: 'name',
-        size: 500,
+        size: 400,
         cell: ({ row }) => (
           <label className="d-flex align-items-center gap-2 mb-0">
             <input
@@ -183,13 +197,10 @@ function GLwiseBranchMap() {
         ))}
       </div>
 
-      <div className="row">
-        <div className="col-md-6 mb-3">
-          <div className="card">
-            <div className="card-header">
-              <h5 className="card-title mb-0">Mapped Branches</h5>
-            </div>
-            <div className="card-body">
+      {glId && (
+        <>
+          <Row>
+            <Col>
               <DataTable
                 columns={mappedColumns}
                 data={mappedBranches}
@@ -202,15 +213,19 @@ function GLwiseBranchMap() {
                 showColVisibilitySetting={false}
                 showTableTools={false}
               />
-            </div>
-          </div>
-        </div>
-        <div className="col-md-6 mb-3">
-          <div className="card">
-            <div className="card-header">
-              <h5 className="card-title mb-0">Unmapped Branches</h5>
-            </div>
-            <div className="card-body">
+            </Col>
+            <Col>
+              {unmappedBranches.length > 0 && (
+                <div className="mb-3">
+                  <Form.Check
+                    type="checkbox"
+                    id="select-all-branches"
+                    label={`Select All (${selectedBranchIds?.length || 0}/${unmappedBranches.length})`}
+                    checked={areAllSelected}
+                    onChange={handleSelectAll}
+                  />
+                </div>
+              )}
               <DataTable
                 columns={unmappedColumns}
                 data={unmappedBranches}
@@ -223,30 +238,31 @@ function GLwiseBranchMap() {
                 showColVisibilitySetting={false}
                 showTableTools={false}
               />
-            </div>
+            </Col>
+          </Row>
+
+          <div className="d-flex align-items-center justify-content-center mt-4 gap-3">
+            <Button
+              type="reset"
+              variant="danger"
+              onClick={() => {
+                reset();
+              }}>
+              {CLEAR}
+            </Button>
+
+            <Button
+              type="submit"
+              variant="success"
+              disabled={!selectedBranchIds.length}>
+              {SAVE}
+            </Button>
           </div>
-        </div>
-      </div>
-
-      <div className="d-flex align-items-center justify-content-center mt-4 gap-3">
-        <Button
-          type="reset"
-          variant="danger"
-          onClick={() => {
-            reset();
-          }}>
-          {CLEAR}
-        </Button>
-
-        <Button
-          type="submit"
-          variant="success"
-          disabled={!selectedBranchIds.length}>
-          {SAVE}
-        </Button>
-      </div>
+        </>
+      )}
     </form>
   );
 }
 
 export default GLwiseBranchMap;
+

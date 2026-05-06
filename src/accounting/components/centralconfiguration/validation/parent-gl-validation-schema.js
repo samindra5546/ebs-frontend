@@ -15,7 +15,7 @@ export const ParentGlValidationSchemaAdd = yup
       .matches(/^[0-9]*$/, 'only number allowed')
       .max(5, 'Enter exact 5 numbers')
       .min(5, 'Enter exact 5 numbers'),
-    accParentId: yup.number(),
+    // accParentId: yup.number(),
     accTypeId: yup.number(),
     currencyCode: yup.string()
   })
@@ -37,7 +37,7 @@ export const ParentGlValidationSchemaEdit = yup
       .matches(/^[0-9]*$/, 'only number allowed')
       .max(5, 'Enter exact 5 numbers')
       .min(5, 'Enter exact 5 numbers'),
-    accParentId: yup.number(),
+    // accParentId: yup.number(),
     accTypeId: yup.number(),
     currencyCode: yup.string()
   })
