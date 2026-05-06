@@ -215,7 +215,7 @@ const Customer = () => {
     agencyCode: '',
     chartOfParentAccountId: '',
     city: '',
-    currencyInformationId: '',
+    currencyInformationId: null,
     customerGroupId: '',
     customerName: '',
     customerNumber: '',
@@ -243,8 +243,7 @@ const Customer = () => {
       ? initialValues
       : {
           paymentTermId: editableItem?.paymentTermId?.toString() ?? '',
-          currencyInformationId:
-            editableItem?.currencyInformationId?.toString() || '',
+          currencyInformationId: editableItem?.currencyInformationId || null,
           customerGroupId: editableItem?.customerGroupId?.toString() || '',
           zoneCode: editableItem?.zoneCode ?? '',
           zoneName: editableItem?.zoneName ?? '',

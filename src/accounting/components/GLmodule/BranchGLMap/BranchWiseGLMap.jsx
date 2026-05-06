@@ -128,7 +128,7 @@ const BranchWiseGLMap = () => {
   const mappedColumns = useMemo(
     () => [
       {
-        header: 'General Ledger & Code',
+        header: 'Mapped General Ledger & Code',
         accessorKey: 'name',
         size: 400,
         cell: ({ getValue }) => (
@@ -150,7 +150,7 @@ const BranchWiseGLMap = () => {
   const unmappedColumns = useMemo(
     () => [
       {
-        header: 'General Ledger & Code',
+        header: 'Un-Mapped General Ledger & Code',
         accessorKey: 'name',
         size: 400,
         cell: ({ row }) => (
@@ -245,14 +245,15 @@ const BranchWiseGLMap = () => {
               variant="danger"
               onClick={() => {
                 reset();
-              }}>
+              }}
+              disabled={!selectedGLIds.length || isLoading}>
               {CLEAR}
             </Button>
 
             <Button
               type="submit"
               variant="success"
-              disabled={!selectedGLIds.length}>
+              disabled={!selectedGLIds.length || isLoading}>
               {SAVE}
             </Button>
           </div>
