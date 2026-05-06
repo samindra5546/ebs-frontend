@@ -95,7 +95,8 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
       ...data,
       reconGLFor: parseInt(data?.reconGLFor) ?? 0,
       statementType: parseInt(data?.statementType) ?? 0,
-      accountSubType: parseInt(data?.accountSubType) ?? null
+      accountSubType: parseInt(data?.accountSubType) ?? null,
+      accTypeId: parseInt(data?.accTypeId) ?? null
     };
     mutate(formData);
   };
@@ -268,7 +269,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
           <form onSubmit={handleSubmit(_handleSubmit)}>
             <Row>
               {fields?.map((field) => (
-                <Col xs={12} sm={6} key={field?.name}>
+                <Col lg={6} key={field?.name}>
                   {field?.name === 'reconGLFor' ? (
                     <CommonInputFields
                       label={field?.label}

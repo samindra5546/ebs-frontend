@@ -31,11 +31,7 @@ import {
 import { FORM_TEXTS } from '../../../utils/formText';
 import SubParentGlValidationSchema from '../validation/sub-parent-gl-validation-schema';
 
-const CreateOrUpdateSubsidiaryGL = ({
-  closeBtn,
-  refetch,
-  isPrivate = false
-}) => {
+const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
   const [showModal, setShowModal] = useState(false);
   const [showReconFor, setShowReconFor] = useState(false);
   const [fetchedId, setFetchedId] = useState('');
@@ -159,7 +155,6 @@ const CreateOrUpdateSubsidiaryGL = ({
       setValue('accLevel', parseInt(obj?.accLevel) + 1, { shouldDirty: true });
   };
 
-  // add sub gl
   const { mutate, isLoading } = usePost(API.AddChartOfAccount, onSuccess);
 
   // update sub gl
@@ -193,7 +188,8 @@ const CreateOrUpdateSubsidiaryGL = ({
       ...data,
       reconGLFor: parseInt(data?.reconGLFor) ?? 0,
       statementType: parseInt(data?.statementType) ?? 0,
-      accountSubType: parseInt(data?.accountSubType) ?? null
+      accountSubType: parseInt(data?.accountSubType) ?? null,
+      accTypeId: parseInt(data?.accTypeId) ?? null
     };
     // console.log(formData);
     mutate(formData);
@@ -594,5 +590,5 @@ const CreateOrUpdateSubsidiaryGL = ({
   );
 };
 
-export default CreateOrUpdateSubsidiaryGL;
+export default CreateSubsidiaryGL;
 

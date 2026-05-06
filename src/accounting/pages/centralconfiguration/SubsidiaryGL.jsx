@@ -2,7 +2,6 @@ import { Fragment, useCallback, useState } from 'react';
 
 //import components
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
-import CreateOrUpdateSubsidiaryGL from '../../components/centralconfiguration/subsidiary-gl/CreateOrUpdateSubsidiaryGL';
 import UpdateByModalSubGl from '../../components/centralconfiguration/subsidiary-gl/UpdateByModalSubGl';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonModal from '../../components/common/CommonModal';
@@ -24,6 +23,7 @@ import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
 import AccPageTitle from '../../components/common/AccPageTitle';
+import CreateSubsidiaryGL from '../../components/centralconfiguration/subsidiary-gl/CreateSubsidiaryGL';
 
 const { CONFIG_TITLE_TXT, SUB_GL_TXT, SUB_GL_LIST_TXT, SUB_GL_CREATE_TXT } =
   BREADCRUMB_TEXT.glModule;
@@ -334,7 +334,7 @@ function SubsidiaryGL({ isPrivate = false }) {
             />
             {/*-------------------- only create --------------------*/}
             {addBtn && hasAddPermission && (
-              <CreateOrUpdateSubsidiaryGL
+              <CreateSubsidiaryGL
                 isPrivate={isPrivate}
                 closeBtn={handleCloseBtn}
                 refetch={refetch}

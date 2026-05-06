@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo } from 'react';
-import { Button, Form } from 'react-bootstrap';
+import { Button, Col, Form, Row } from 'react-bootstrap';
 import CommonInputFields from '../../common/CommonInputFields';
 import { useForm, useWatch } from 'react-hook-form';
 import { notifySuccess } from '../../../utils/customToast';
@@ -128,9 +128,9 @@ const BranchWiseGLMap = () => {
   const mappedColumns = useMemo(
     () => [
       {
-        header: 'GL Name',
+        header: 'General Ledger & Code',
         accessorKey: 'name',
-        // size: 500,
+        size: 400,
         cell: ({ getValue }) => (
           <label className="d-flex align-items-center gap-2 mb-0">
             <input
@@ -150,9 +150,9 @@ const BranchWiseGLMap = () => {
   const unmappedColumns = useMemo(
     () => [
       {
-        header: 'GL Name',
+        header: 'General Ledger & Code',
         accessorKey: 'name',
-        // size: 500,
+        size: 400,
         cell: ({ row }) => (
           <label className="d-flex align-items-center gap-2 mb-0">
             <input
@@ -197,13 +197,10 @@ const BranchWiseGLMap = () => {
         ))}
       </div>
 
-      <div className="row">
-        <div className="col-md-6 mb-3">
-          <div className="card">
-            <div className="card-header">
-              <h5 className="card-title mb-0">Mapped GLs</h5>
-            </div>
-            <div className="card-body">
+      {branchId && (
+        <>
+          <Row>
+            <Col>
               <DataTable
                 columns={mappedColumns}
                 data={mappedGLs}
@@ -215,15 +212,8 @@ const BranchWiseGLMap = () => {
                 showTableTools={false}
                 isHeaderSticky
               />
-            </div>
-          </div>
-        </div>
-        <div className="col-md-6 mb-3">
-          <div className="card">
-            <div className="card-header d-flex align-items-center justify-content-between">
-              <h5 className="card-title mb-0">Unmapped GLs</h5>
-            </div>
-            <div className="card-body">
+            </Col>
+            <Col>
               {unmappedGLs.length > 0 && (
                 <div className="mb-3">
                   <Form.Check
@@ -246,28 +236,28 @@ const BranchWiseGLMap = () => {
                 showTableTools={false}
                 isHeaderSticky
               />
-            </div>
+            </Col>
+          </Row>
+
+          <div className="d-flex align-items-center justify-content-center mt-4 gap-3">
+            <Button
+              type="reset"
+              variant="danger"
+              onClick={() => {
+                reset();
+              }}>
+              {CLEAR}
+            </Button>
+
+            <Button
+              type="submit"
+              variant="success"
+              disabled={!selectedGLIds.length}>
+              {SAVE}
+            </Button>
           </div>
-        </div>
-      </div>
-
-      <div className="d-flex align-items-center justify-content-center mt-4 gap-3">
-        <Button
-          type="reset"
-          variant="danger"
-          onClick={() => {
-            reset();
-          }}>
-          {CLEAR}
-        </Button>
-
-        <Button
-          type="submit"
-          variant="success"
-          disabled={!selectedGLIds.length}>
-          {SAVE}
-        </Button>
-      </div>
+        </>
+      )}
     </form>
   );
 };
