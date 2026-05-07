@@ -30,6 +30,7 @@ import { booleanOptions, postingKeyTypes } from '../../utils/constants';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
 import DataTable from '../../components/common/DataTable/DataTable';
+import { getActiveBranch } from '../../../utilities/localStorage';
 
 const Customer = () => {
   const {
@@ -53,6 +54,7 @@ const Customer = () => {
   const [isView, setIsView] = useState(false);
 
   const isSearching = useIsSearching(searchValues);
+  const activeBranch = getActiveBranch();
 
   const columns = [
     {
@@ -117,15 +119,16 @@ const Customer = () => {
     hasViewPermission
   );
 
-  const { data: SPGLdata } = useGET(
+  const { data: reconGLList } = useGET(
     `${API.SP_CODE_DD}`,
     {
-      reconGLFor: 2
+      reconGLFor: 2,
+      branchIds: activeBranch?.branchId ?? null
     },
     isAdd || searchLayout ? true : false
   );
 
-  const SPGLdataList = SPGLdata?.data?.map((item) => ({
+  const sanitizedReconList = reconGLList?.data?.map((item) => ({
     label: `(${item?.code}) ${item?.name}`,
     value: item?.id
   }));
@@ -476,7 +479,7 @@ const Customer = () => {
           name: 'reconGlIds',
           dataLabel: 'name',
           dataValue: 'id',
-          options: SPGLdataList
+          options: sanitizedReconList
         }
         // {
         //   label: 'Recon GL Code',
