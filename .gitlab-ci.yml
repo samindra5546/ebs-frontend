@@ -30,6 +30,12 @@ include:
     rules:
       - if: '$CI_COMMIT_BRANCH == "deployment-UAT"'
 
+# deployment-pre-prod for all OTA
+  - <<: *default_include
+    file: "/deployment-client-dev/.gitlab-ci-client-dev.yml"
+    rules:
+      - if: '$CI_COMMIT_BRANCH == "for-client"'
+
 
 
 
@@ -40,4 +46,5 @@ include:
       - if: '$CI_COMMIT_BRANCH != "deployment-dev" &&
               $CI_COMMIT_BRANCH != "deployment-stage" &&
               $CI_COMMIT_BRANCH != "deployment-audit" &&
+              $CI_COMMIT_BRANCH != "for-client" &&
               $CI_COMMIT_BRANCH != "deployment-UAT"'
