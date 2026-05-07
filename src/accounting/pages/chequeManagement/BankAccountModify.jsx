@@ -4,13 +4,13 @@ import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
 import { useLocation, useNavigate } from 'react-router-dom';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import chequeMgmtBankAccountAddSchema from '../../components/centralconfiguration/validation/chequeMgmtBankAccountAddSchema';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import SearchModal from '../../components/common/SearchModal';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { allowOnlyIntegerNumberWithPasting } from '../../utils/commonFunc';
+import AccPageTitle from '../../components/common/AccPageTitle';
 
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
@@ -19,6 +19,7 @@ import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
 import detectFormChange from '../../utils/detectFormChange';
 import { FORM_TEXTS } from '../../utils/formText';
+import { reconGlTypes } from '../../utils/constants';
 
 const BankAccountModify = () => {
   const [showModal, setShowModal] = useState(false);
@@ -36,7 +37,7 @@ const BankAccountModify = () => {
     BankDropDown = [],
     AccountForDropDown = [],
     AccountDropDown = []
-  } = ACCOUNT_INFO;
+  } = ACCOUNT_INFO || {};
 
   const {
     handleSubmit,
@@ -80,10 +81,10 @@ const BankAccountModify = () => {
     } = data;
 
     const formData = {
-      bankId: parseInt(bankId),
-      bankBranchId: parseInt(bankBranchId),
-      chartofAccountId: parseInt(chartofAccountId),
-      bankAccountTypeId: parseInt(bankAccountTypeId),
+      bankId: bankId,
+      bankBranchId: bankBranchId,
+      chartofAccountId: chartofAccountId,
+      bankAccountTypeId: bankAccountTypeId,
       accountFor: parseInt(accountFor),
       bankAccountNo,
       bankAccountName
@@ -169,7 +170,6 @@ const BankAccountModify = () => {
     }
   };
 
-  //Create Bank Branch
   const addBankBranchEndPint = API.ADD_BANK_ACCOUNT;
   const { mutate: AddAccount, isLoading: addAccountInProgress } = usePost(
     addBankBranchEndPint,
@@ -274,7 +274,7 @@ const BankAccountModify = () => {
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         motherMenu={`${MOTHER_MENU}`}
         activeMenu={BANK_ACC}
         isBack
@@ -339,7 +339,7 @@ const BankAccountModify = () => {
                             placeholder: field?.placeholder,
                             asyncOptionsUrl:
                               API.GlCode +
-                              '?isReconGL=true&reconGLFor=bank&glCode=',
+                              `?isReconGL=true&reconGLFor=${reconGlTypes.Bank}&glCode=`,
                             getSelectedValue: (obj) => {
                               if (!obj) {
                                 setValue('chartofAccountId', '');
@@ -389,7 +389,7 @@ const BankAccountModify = () => {
                         clearErrors('chartofAccountId');
                       }}
                       status={true}
-                      customQuery="&isReconGL=true&reconGLFor=bank"
+                      customQuery={`&isReconGL=true&reconGLFor=${reconGlTypes.Bank}`}
                     />
 
                     <div className="d-flex align-items-center justify-content-center gap-3 mt-3">

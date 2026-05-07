@@ -171,10 +171,7 @@ function Voucher365({
     };
 
     Object.entries(fieldMap).forEach(([key, targetField]) => {
-      setValue(
-        `${formIndex}${targetField}`,
-        key === String(type) ? parseInt(id) : null
-      );
+      setValue(`${formIndex}${targetField}`, key === String(type) ? id : null);
     });
 
     setValue(`${formIndex}code`, code || '');
@@ -200,7 +197,7 @@ function Voucher365({
   const setDropdownURL = (reconGLType, reconGlId) => {
     const type = parseInt(reconGLType) || null;
 
-    if (!!type && parseInt(reconGlId) > 0) {
+    if (!!type && reconGlId) {
       if (type === reconGlTypes.Vendor)
         setReconGLdropDownURL({
           url: `${API.SUPPLIER_DD}?reconGlId=${reconGlId}&hasReconGL=true&active=true`,
@@ -234,7 +231,7 @@ function Voucher365({
       const coaSet =
         coaRows?.map((row, rowIndex) => ({
           formIndex: rowIndex,
-          coaId: Number(row?.chartofAccountId) || null
+          coaId: row?.chartofAccountId || null
         })) || [];
 
       const budgets = await getBudget(
@@ -242,7 +239,7 @@ function Voucher365({
       );
 
       const budgetMap = new Map(
-        budgets?.map((b) => [Number(b.chartOfAccountId), b.amount])
+        budgets?.map((b) => [b.chartOfAccountId, b.amount])
       );
 
       coaSet.forEach(({ formIndex, coaId }) => {
@@ -294,12 +291,12 @@ function Voucher365({
     const reconGLType = selectedItem?.reconGLFor;
     const formIndex = `${field?.name?.split('accNumber')[0]}`;
     const isOffsetAcc = field?.name?.includes('offset_');
-    const coaId = Number(selectedItem?.id) || null;
+    const coaId = selectedItem?.id || null;
 
     if (!isOffsetAcc && coaId > 0) {
       const budgets = await getBudget([coaId]);
       const matchedBudget = budgets.find(
-        (item) => Number(item?.chartOfAccountId) === coaId
+        (item) => item?.chartOfAccountId === coaId
       );
 
       setValue(`${formIndex}budgetAmount`, matchedBudget?.amount ?? '0.00');
@@ -323,12 +320,12 @@ function Voucher365({
     const reconGLType = selectedItem?.reconGLFor;
     const formIndex = `${field?.name?.split('accNumber')[0]}`;
     const isOffsetAcc = field?.name?.includes('offset_');
-    const coaId = Number(selectedItem?.id) || null;
+    const coaId = selectedItem?.id || null;
 
     if (!isOffsetAcc && coaId > 0) {
       const budgets = await getBudget([coaId]);
       const matchedBudget = budgets.find(
-        (item) => Number(item?.chartOfAccountId) === coaId
+        (item) => item?.chartOfAccountId === coaId
       );
 
       setValue(`${formIndex}budgetAmount`, matchedBudget?.amount ?? '0.00');

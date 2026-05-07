@@ -8,7 +8,6 @@ import { useUserContext } from '../../../context/UserProvider';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import useGET from '../../hooks/use-get.hook';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import ViewPostedUnPostedInvoiceDetails from '../../components/invoice/ViewPostedUnPostedInvoiceDetails';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
@@ -16,6 +15,7 @@ import { accountNameNumberMapOnView } from '../../utils/constants';
 import { ErrorResponseHandler } from '../../utils/error-handler';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { normalizeDate } from '../../utils/commonFunc';
+import AccPageTitle from '../../components/common/AccPageTitle';
 
 // api endpoints
 const {
@@ -48,8 +48,8 @@ function FiscalYearReopen() {
   const [isOpenVoucher, setIsOpenVoucher] = useState(false);
   const [apiResponse, setApiResponse] = useState({});
   const [voucherDetails, setVoucherDetails] = useState([]);
-  const [fiscalYearId, setFiscalYearId] = useState(0);
-  const [transactionID, setTransactionID] = useState(0);
+  const [fiscalYearId, setFiscalYearId] = useState(null);
+  const [transactionID, setTransactionID] = useState(null);
   const [fiscalYearInfo, setFiscalYearInfo] = useState({});
 
   const [disableFiscalYearBtn, setDisableFiscalYearBtn] = useState(true);
@@ -153,9 +153,9 @@ function FiscalYearReopen() {
 
         const _transactionId =
           prePostingYearClosingResponse?.data?.data?.moduleWiseTransactionId ??
-          0;
+          null;
 
-        if (_transactionId > 0) {
+        if (_transactionId) {
           await fetchPrePostingTransaction(_transactionId);
           setTransactionID(_transactionId);
           setYearClosingMessage(
@@ -282,7 +282,7 @@ function FiscalYearReopen() {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={FISCAL_TXT_REOPEN}
         motherMenu={PROCESS_TITLE_TXT}
       />

@@ -56,8 +56,8 @@ const ChequeQueueUpdate = ({ data: formData, modalClose, refresh }) => {
   const submitForm = (data) => {
     const payload = {
       ...data,
-      bankBranchId: parseInt(data?.bankBranchId),
-      bankId: parseInt(data?.bankId),
+      bankBranchId: data?.bankBranchId,
+      bankId: data?.bankId,
       chequeType: parseInt(data?.chequeType)
     };
 
@@ -428,3 +428,4 @@ const ChequeQueueUpdate = ({ data: formData, modalClose, refresh }) => {
 };
 
 export default ChequeQueueUpdate;
+

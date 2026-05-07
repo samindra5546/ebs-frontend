@@ -11,21 +11,7 @@ import CommonInputFields from '../common/CommonInputFields';
 import { API } from '../../api/endpoints';
 import { notifySuccess } from '../../utils/customToast';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-
-/*
-  Summary of behavior:
-  - edit mode (budgetHeadId param present): load backend data into `rows` with
-    `isExisting:true` on row and on each mapping item that has an `id`.
-  - Existing mappings (map.isExisting === true or map.id) -> inputs disabled/readOnly
-  - New mappings (no id) -> editable, removable.
-  - Removing existing mapping adds an entry in deletedItems (with original remarks).
-  - Submit payload:
-      {
-        addedItems: [{ budgetHeadId, chartOfAccountId, remarks }, ...],
-        deletedItems: [{ id, budgetHeadId, chartOfAccountId, remarks }, ...]
-      }
-*/
+import AccPageTitle from '../common/AccPageTitle';
 
 const schema = Yup.object().shape({
   rows: Yup.array().of(
@@ -275,10 +261,8 @@ export default function BudgetGLMappingForm() {
       const deletedEntry = {
         id: item.id,
         budgetHeadId:
-          Number(currentRows[rowIndex].budgetHeadId) ||
-          Number(budgetHeadId) ||
-          null,
-        chartOfAccountId: Number(item.chartOfAccountId),
+          currentRows[rowIndex].budgetHeadId || budgetHeadId || null,
+        chartOfAccountId: item.chartOfAccountId,
         remarks: (item.remark ?? item.remarks ?? '') || ''
       };
       setValue('deletedItems', [...prevDeleted, deletedEntry], {
@@ -309,8 +293,8 @@ export default function BudgetGLMappingForm() {
       (row.mappings || [])
         .filter((m) => !m?.id && m?.chartOfAccountId) // new mapping with selected coa
         .map((m) => ({
-          budgetHeadId: Number(row.budgetHeadId) || Number(budgetHeadId) || 0,
-          chartOfAccountId: Number(m.chartOfAccountId),
+          budgetHeadId: row?.budgetHeadId || budgetHeadId || null,
+          chartOfAccountId: m?.chartOfAccountId,
           remarks: (m.remark ?? m.remarks ?? '') || ''
         }))
     );
@@ -318,8 +302,8 @@ export default function BudgetGLMappingForm() {
     // deletedItems: collected earlier
     const deleted = (data.deletedItems || []).map((d) => ({
       id: d.id,
-      budgetHeadId: Number(d.budgetHeadId),
-      chartOfAccountId: Number(d.chartOfAccountId),
+      budgetHeadId: d.budgetHeadId,
+      chartOfAccountId: d.chartOfAccountId,
       remarks: d.remarks || d.remark || ''
     }));
 
@@ -333,7 +317,7 @@ export default function BudgetGLMappingForm() {
   // ------------- Render -------------
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={
           budgetHeadId
             ? `${BUDGET_HEAD_GL_MAPPINGS} Update`

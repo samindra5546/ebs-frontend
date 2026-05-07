@@ -2,7 +2,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import chequeMgmtBankBranchAddSchema from '../../components/centralconfiguration/validation/chequeMgmtBankBranchAddSchema';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
@@ -17,11 +16,11 @@ import errorMessageHandler from '../../hooks/errorMessageHandler';
 import {
   allowOnlyFaxNumber,
   allowOnlyIntegerNumber,
-  // allowOnlyIntegerNumber,
   allowOnlyPhoneNumber
 } from '../../utils/commonFunc';
 import detectFormChange from '../../utils/detectFormChange';
 import { Button } from 'react-bootstrap';
+import AccPageTitle from '../../components/common/AccPageTitle';
 
 const BankBranchModify = () => {
   const { MOTHER_MENU, BANK_BRANCH, BANK_MODIFY_CREATE, BANK_MODIFY_UPDATE } =
@@ -39,24 +38,8 @@ const BankBranchModify = () => {
     navigate(-1);
   };
 
-  const fnClear = () => {
-    // if (MODE === 'update') {
-    //   setValue('branchName', BRANCH_INFO?.branchName);
-    //   setValue('email', BRANCH_INFO?.email);
-    //   setValue('fax', BRANCH_INFO?.fax);
-    //   setValue('landPhoneNo', BRANCH_INFO?.landPhoneNo);
-    //   setValue('mobileNo', BRANCH_INFO?.mobileNo);
-    //   setValue('postalCode', BRANCH_INFO?.postalCode);
-    //   setValue('routingNumber', BRANCH_INFO?.routingNumber);
-    //   setValue('website', BRANCH_INFO?.website);
-    //   setValue('bankId', BRANCH_INFO?.bankId);
-    //   setValue('address', BRANCH_INFO?.address);
-    // } else {
-    reset();
-    // }
-  };
+  const fnClear = () => reset();
 
-  //Create Bank Branch
   const addBankBranchEndPint = API.ADD_BANK_BRANCH;
   const { mutate: AddBranch, isLoading: addBranchInProgress } = usePost(
     addBankBranchEndPint,
@@ -197,7 +180,7 @@ const BankBranchModify = () => {
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         motherMenu={`${MOTHER_MENU}`}
         activeMenu={BANK_BRANCH}
         isBack

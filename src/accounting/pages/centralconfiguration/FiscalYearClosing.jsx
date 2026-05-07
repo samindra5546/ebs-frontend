@@ -22,6 +22,7 @@ import ViewPostedUnPostedInvoiceDetails from '../../components/invoice/ViewPoste
 import { useUserContext } from '../../../context/UserProvider';
 import { postingKeyTypes } from '../../utils/constants';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import AccPageTitle from '../../components/common/AccPageTitle';
 // import amountFormatter from '../../utils/other-text';
 // import CommonTooltip from '../../components/common/CommonTooltip';
 
@@ -64,7 +65,6 @@ function FiscalYearClosing() {
     voucherCategory: ''
   });
 
-  // get first active fiscal year
   const {
     data: fiscalYearData,
     isLoading,
@@ -154,8 +154,8 @@ function FiscalYearClosing() {
           });
         const _transactionId =
           prePostingYearClosingResponse?.data?.data?.moduleWiseTransactionId ??
-          0;
-        if (_transactionId > 0) {
+          null;
+        if (_transactionId) {
           await fetchPrePostingTransaction(_transactionId);
           setTransactionID(_transactionId);
           setYearClosingMessage(
@@ -306,7 +306,7 @@ function FiscalYearClosing() {
 
   return (
     <Fragment>
-      <PageTitle activeMenu={FISCAL_TXT} motherMenu={PROCESS_TITLE_TXT} />
+      <AccPageTitle activeMenu={FISCAL_TXT} motherMenu={PROCESS_TITLE_TXT} />
 
       <div className="row">
         <div className="col-lg-12">

@@ -107,7 +107,7 @@ const CreateDayOpenClose = ({ refetch }) => {
   const _handleSubmit = (data) => {
     const payload = {
       dateToBeClosed: formatDate(data?.closeDate) || null,
-      branchId: parseToIntOrNull(data?.branchId)
+      branchId: data?.branchId
     };
 
     submitDayOpenClose(payload);
