@@ -1,3 +1,5 @@
+import { PROD_AI_ACCOUNTING_BASE_URL } from "./prodVariables";
+
 // COMPILE-TIME envs
 export const ON_PRODUCTION = import.meta.env.PROD ?? false;
 export const ENCRYPTION_SECRET_KEY =
@@ -19,3 +21,6 @@ export const DEV_ASSET_MGMT_BASE_URL = import.meta.env.VITE_ASSET_MGMT_BASE_URL;
 
 export const DEV_REQUISITION_BASE_URL = import.meta.env
   .VITE_REQUISITION_BASE_URL;
+
+export const DEV_AI_ACCOUNTING_BASE_URL = import.meta.env
+  .VITE_AI_ACCOUNTING_BASE_URL || PROD_AI_ACCOUNTING_BASE_URL;
