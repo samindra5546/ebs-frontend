@@ -123,7 +123,7 @@ function GLwiseBranchMap() {
   const mappedColumns = useMemo(
     () => [
       {
-        header: 'Branch Name',
+        header: 'Mapped Branch Name',
         accessorKey: 'name',
         size: 400,
         cell: ({ getValue }) => (
@@ -145,7 +145,7 @@ function GLwiseBranchMap() {
   const unmappedColumns = useMemo(
     () => [
       {
-        header: 'Branch Name',
+        header: 'Un-Mapped Branch Name',
         accessorKey: 'name',
         size: 400,
         cell: ({ row }) => (
@@ -247,15 +247,16 @@ function GLwiseBranchMap() {
               variant="danger"
               onClick={() => {
                 reset();
-              }}>
+              }}
+              disabled={!selectedBranchIds.length || isLoading}>
               {CLEAR}
             </Button>
 
             <Button
               type="submit"
               variant="success"
-              disabled={!selectedBranchIds.length}>
-              {SAVE}
+              disabled={!selectedBranchIds.length || isLoading}>
+              {isLoading ? 'Saving...' : SAVE}
             </Button>
           </div>
         </>

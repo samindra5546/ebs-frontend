@@ -339,7 +339,7 @@ const ActivityReportFilter = ({
                           // console.log(data);
                           setValue('accountIds', data);
                         },
-                        asyncUrl: `${API.CUSTOMER_DD}`, //`${API.SP_CODE_DD}?reconGlFor=2`,
+                        asyncUrl: `${API.CUSTOMER_DD}`,
 
                         ...(!isEmptyObject(filteringParams)
                           ? {

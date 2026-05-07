@@ -24,6 +24,7 @@ import { SiMicrosoftexcel } from 'react-icons/si';
 import DataTable from '../../../components/common/DataTable/DataTable';
 import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
 import { exportStyledXL } from '../../../utils/exportXL';
+import { getActiveBranch } from '../../../../utilities/localStorage';
 
 const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   const navigate = useNavigate();
@@ -218,19 +219,24 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     );
   }, [GeneralTypeListRawData]);
 
-  const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?reconGlFor=${postingKeyType}`
+  const activeBranch = getActiveBranch();
+
+  const { data: reconGLList } = useGET(
+    `${API.SP_CODE_DD}?reconGlFor=${postingKeyType}&branchIds=${activeBranch?.branchId}`,
+    null,
+    !!activeBranch?.branchId
   );
+
   const TransactionTypeDropDown = useMemo(() => {
     return (
-      spglDropDown?.data?.map((item) => ({
+      reconGLList?.data?.map((item) => ({
         ...item,
         label: `${item?.name} (${item?.code})`,
         value: item?.id,
         statementType: item?.statementType
       })) ?? []
     );
-  }, [spglDropDown]);
+  }, [reconGLList]);
 
   const filterSection = [
     {

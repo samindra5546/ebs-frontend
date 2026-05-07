@@ -27,6 +27,7 @@ import { SiMicrosoftexcel } from 'react-icons/si';
 import DataTable from '../../components/common/DataTable/DataTable';
 import { exportStyledXL } from '../../utils/exportXL';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
+import { getActiveBranch } from '../../../utilities/localStorage';
 
 const SupplierWiseBalance = () => {
   const navigate = useNavigate();
@@ -104,16 +105,23 @@ const SupplierWiseBalance = () => {
     setIsAccordion1Open(!isAccordion1Open);
   };
 
-  const { data: spglDropDown } = useGET(`${API.SP_CODE_DD}?reconGlFor=1`);
+  const activeBranch = getActiveBranch();
+
+  const { data: reconGLList } = useGET(
+    `${API.SP_CODE_DD}?reconGlFor=1&branchIds=${activeBranch?.branchId}`,
+    null,
+    !!activeBranch?.branchId
+  );
+
   const TransactionTypeDropDown = useMemo(() => {
     return (
-      spglDropDown?.data?.map((item) => ({
+      reconGLList?.data?.map((item) => ({
         label: `${item?.name} (${item?.code})`,
         value: item?.id,
         code: item?.code
       })) ?? []
     );
-  }, [spglDropDown]);
+  }, [reconGLList]);
 
   const handleAmountButtonClick = (item, reconGlName) => {
     let reconGlId = [];
@@ -187,7 +195,7 @@ const SupplierWiseBalance = () => {
   };
 
   const getKeyForIndicator = (item) =>
-    item?.reconGlId > 0
+    item?.reconGlId
       ? `${item?.reconGlName}Balance`
       : item?.reconGlName?.substring(0, 7);
 
@@ -207,12 +215,11 @@ const SupplierWiseBalance = () => {
 
     const createColumn = (item) => {
       return {
-        header:
-          item?.reconGlId > 0
-            ? getLabelByCode(item?.reconGlNo)
-            : item?.reconGlName?.substring(0, 7) === 'TotalCr'
-              ? 'Total Cr'
-              : 'Total Dr',
+        header: item?.reconGlId
+          ? getLabelByCode(item?.reconGlNo)
+          : item?.reconGlName?.substring(0, 7) === 'TotalCr'
+            ? 'Total Cr'
+            : 'Total Dr',
         accessorKey: getKeyForIndicator(item),
         value: item?.balance,
         glID: item?.reconGlId,
@@ -223,8 +230,7 @@ const SupplierWiseBalance = () => {
         cell: ({ getValue, row }) => {
           const isBS =
             row?.original?.reconGlWiseBalances?.filter(
-              (rowItem) =>
-                parseInt(rowItem?.reconGlId) === parseInt(item?.reconGlId)
+              (rowItem) => rowItem?.reconGlId === item?.reconGlId
             )[0]?.statementType === 'BS';
 
           return (
@@ -295,10 +301,9 @@ const SupplierWiseBalance = () => {
 
         if (item?.reconGlWiseBalances?.length > 0) {
           item?.reconGlWiseBalances?.forEach((itemBalance) => {
-            const balanceValue =
-              itemBalance?.reconGlId > 0
-                ? displayAmount(itemBalance?.balance)
-                : amountFormatter(Math.abs(itemBalance?.balance));
+            const balanceValue = itemBalance?.reconGlId
+              ? displayAmount(itemBalance?.balance)
+              : amountFormatter(Math.abs(itemBalance?.balance));
             temp[getKeyForIndicator(itemBalance)] = balanceValue;
           });
         }
