@@ -129,11 +129,8 @@ const HomePage = () => {
             {/* Quick Actions */}
             <div style={styles.quickActions}>
               {[
-                "Check invoices",
                 "Cash flow",
-                "Alerts",
                 "VAT summary",
-                "Trends",
               ].map((item) => (
                 <button
                   key={item}
