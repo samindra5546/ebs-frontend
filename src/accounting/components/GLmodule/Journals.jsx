@@ -535,7 +535,7 @@ const Journals = ({
     const data = formData;
     const detailsArr = data?.transactionDetailsGlobals?.map((row) => {
       if (row?.isReconGL) {
-        const scbID = row.scbId;
+        const scbID = row?.scbId;
         const updatedRow = { ...row, chartofAccountId: null };
 
         const fieldMap = {
@@ -787,9 +787,9 @@ const Journals = ({
 
         genParticular: data?.genParticular,
         purchaseOrderNumber: data?.purchaseOrderNumber,
-        voucherCategoryId: toPositiveIntOrNull(data?.voucherCategoryId),
+        voucherCategoryId: data?.voucherCategoryId,
 
-        requisitionNo: data?.requisitionId ? data?.requisitionId : null,
+        requisitionNo: data?.requisitionId || null,
         paymentMode: data?.paymentMode || null,
         referenceCode: data?.referenceCode || null,
 
@@ -804,22 +804,20 @@ const Journals = ({
               serialNo: details?.serialNo,
               isIgnore: details?.isIgnore,
               chartofAccountId: !details.isReconGL
-                ? toPositiveIntOrNull(details.chartofAccountId)
+                ? details.chartofAccountId
                 : null,
               customerId:
                 details.reconGlFor === reconGlTypes.Customer
-                  ? toPositiveIntOrNull(details.scbId)
+                  ? details.scbId
                   : null,
               supplierId:
                 details.reconGlFor === reconGlTypes.Vendor
-                  ? toPositiveIntOrNull(details.scbId)
+                  ? details.scbId
                   : null,
               bankAccountId:
-                details.reconGlFor === reconGlTypes.Bank
-                  ? toPositiveIntOrNull(details.scbId)
-                  : null,
+                details.reconGlFor === reconGlTypes.Bank ? details.scbId : null,
 
-              reconGlId: toPositiveIntOrNull(details?.reconGlId),
+              reconGlId: details?.reconGlId || null,
 
               drCrAmount: checkCrDrAmount({
                 drAmount: details?.drAmount,
@@ -827,17 +825,13 @@ const Journals = ({
               }),
               accountParticular: details?.accParticular,
 
-              // businessCenterId:
-              //   toPositiveIntOrNull(details.businessCenterId) || null,
-              // financialCenterId:
-              //   toPositiveIntOrNull(details?.financialCenterId) || null,
-              // profitCenterId:
-              //   toPositiveIntOrNull(details?.profitCenterId) || null
+              // businessCenterId: details.businessCenterId || null,
+              // financialCenterId: details?.financialCenterId || null,
+              // profitCenterId: details?.profitCenterId || null,
 
-              departmentSetupId:
-                toPositiveIntOrNull(details?.departmentSetupId) || null,
-              airportId: toPositiveIntOrNull(details?.airportId) || null,
-              posId: toPositiveIntOrNull(details?.posId) || null
+              departmentSetupId: details?.departmentSetupId || null,
+              airportId: details?.airportId || null,
+              posId: details?.posId || null
             };
           }
         ),
@@ -1594,12 +1588,12 @@ const Journals = ({
         drAmount,
         crAmount
       }) => ({
-        chartofAccountId: chartofAccountId ? parseInt(chartofAccountId) : null,
-        postingKeyId: postingKeyId ? parseInt(postingKeyId) : null,
-        reconGlId: reconGlId ? parseInt(reconGlId) : null,
-        customerId: customerId ? parseInt(customerId) : null,
-        supplierId: supplierId ? parseInt(supplierId) : null,
-        bankAccountId: bankAccountId ? parseInt(bankAccountId) : null,
+        chartofAccountId: chartofAccountId || null,
+        postingKeyId: postingKeyId || null,
+        reconGlId: reconGlId || null,
+        customerId: customerId || null,
+        supplierId: supplierId || null,
+        bankAccountId: bankAccountId || null,
         serialNo,
         accParticular,
         drCrAmount:
@@ -1614,7 +1608,7 @@ const Journals = ({
     const formData = {
       templateName,
       genParticular,
-      voucherCategoryId: voucherCategoryId ? parseInt(voucherCategoryId) : null,
+      voucherCategoryId: voucherCategoryId || null,
       accountingTemplateDetails: detailsArr
     };
     saveTemplate(formData);
@@ -1655,12 +1649,12 @@ const Journals = ({
         drAmount,
         crAmount
       }) => ({
-        chartofAccountId: chartofAccountId ? parseInt(chartofAccountId) : null,
-        postingKeyId: postingKeyId ? parseInt(postingKeyId) : null,
-        reconGlId: reconGlId ? parseInt(reconGlId) : null,
-        customerId: customerId ? parseInt(customerId) : null,
-        supplierId: supplierId ? parseInt(supplierId) : null,
-        bankAccountId: bankAccountId ? parseInt(bankAccountId) : null,
+        chartofAccountId: chartofAccountId || null,
+        postingKeyId: postingKeyId || null,
+        reconGlId: reconGlId || null,
+        customerId: customerId || null,
+        supplierId: supplierId || null,
+        bankAccountId: bankAccountId || null,
         serialNo,
         accParticular,
         drCrAmount: checkCrDrAmount({ drAmount, crAmount })
@@ -1670,8 +1664,8 @@ const Journals = ({
     const formData = {
       templateName,
       genParticular,
-      id: id ? parseInt(id) : null,
-      voucherCategoryId: voucherCategoryId ? parseInt(voucherCategoryId) : null,
+      id: id || null,
+      voucherCategoryId: voucherCategoryId || null,
       accountingTemplateDetails: detailsArr
     };
 

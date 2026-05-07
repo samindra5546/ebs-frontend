@@ -247,7 +247,7 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate),
       voucherCategoryIds: data?.voucherCategoryIds
-        ?.map((item) => item.value)
+        ?.map((item) => item?.value)
         .join(',')
     };
 
@@ -267,9 +267,7 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
       if (key === 'voucherCategoryIds') {
         selectedDocumentTypes =
           values?.map((v) =>
-            voucherTypeDropDown?.find(
-              (opt) => parseInt(opt?.value) === parseInt(v?.value)
-            )
+            voucherTypeDropDown?.find((opt) => opt?.value === v?.value)
           ) ||
           []?.filter(Boolean) ||
           [];
@@ -324,7 +322,7 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
       hasInitialized.current = true;
 
       if (state?.filterState) {
-        const searchParams = new URLSearchParams(state.filterState);
+        const searchParams = new URLSearchParams(state?.filterState);
 
         const filterObject = {};
         for (const [key, value] of searchParams.entries()) {
@@ -335,9 +333,7 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
         Object.entries(filterObject).forEach(([key, values]) => {
           if (key === 'voucherCategoryIds') {
             const mapped = values
-              ?.map((v) =>
-                voucherTypeDropDown?.find((opt) => opt.value === parseInt(v))
-              )
+              ?.map((v) => voucherTypeDropDown?.find((opt) => opt?.value === v))
               ?.filter(Boolean);
 
             setValue(key, mapped);
