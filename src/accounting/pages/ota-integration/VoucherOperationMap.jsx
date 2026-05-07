@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import { useLocation, useNavigate } from 'react-router-dom';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
@@ -22,6 +22,7 @@ import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
+import AccPageTitle from '../../components/common/AccPageTitle';
 
 const VoucherOperationMap = () => {
   const {
@@ -31,8 +32,11 @@ const VoucherOperationMap = () => {
     hasUpdatePermission
   } = useAccessPermission();
 
-  const { VOUCHER_TYPE_OPERATION_MAP, INTEGRATION_TITLE_TXT, VOUCHER_TYPE_OPERATION_MAP_LIST } =
-    BREADCRUMB_TEXT.otaIntegration;
+  const {
+    VOUCHER_TYPE_OPERATION_MAP,
+    INTEGRATION_TITLE_TXT,
+    VOUCHER_TYPE_OPERATION_MAP_LIST
+  } = BREADCRUMB_TEXT.otaIntegration;
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
@@ -54,7 +58,9 @@ const VoucherOperationMap = () => {
 
   // Get all bank branch dropdown list
   const { data: bankBranchDropdown } = useGET(
-    selectedBankId ? `${API.DROPDOWN_BANK_BRANCH}?bankId=${selectedBankId}` : null,
+    selectedBankId
+      ? `${API.DROPDOWN_BANK_BRANCH}?bankId=${selectedBankId}`
+      : null,
     {},
     !!selectedBankId
   );
@@ -133,9 +139,8 @@ const VoucherOperationMap = () => {
 
   const headings = [
     { label: 'Voucher Type Name', className: '', key: 'voucherTypeName' },
-    { label: 'Operation Name', className: '', key: 'operationName' },
+    { label: 'Operation Name', className: '', key: 'operationName' }
   ];
-
 
   const searchFields = [
     {
@@ -164,7 +169,7 @@ const VoucherOperationMap = () => {
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         motherMenu={INTEGRATION_TITLE_TXT}
         activeMenu={VOUCHER_TYPE_OPERATION_MAP}
         isBack={!!callbackRoute}

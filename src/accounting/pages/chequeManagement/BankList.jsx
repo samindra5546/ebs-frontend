@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { FaList } from 'react-icons/fa';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../components/common/AccPageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import chequeMgmtBankAddSchema from '../../components/centralconfiguration/validation/chequeMgmtBankAdd';
@@ -95,7 +95,7 @@ const BankList = () => {
     values: {
       bankName: editableItem?.bankName,
       bankShortName: editableItem?.bankShortName,
-      swiftCode: editableItem?.swiftCode,
+      swiftCode: editableItem?.swiftCode
     }
   });
 
@@ -219,7 +219,7 @@ const BankList = () => {
 
   return (
     <>
-      <PageTitle motherMenu={MOTHER_MENU} activeMenu={BANK_INFO} />
+      <AccPageTitle motherMenu={MOTHER_MENU} activeMenu={BANK_INFO} />
 
       <div className="row">
         <div className="col-lg-12">

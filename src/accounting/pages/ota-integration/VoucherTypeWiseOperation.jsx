@@ -1,42 +1,45 @@
-import React, { useMemo } from "react";
-import useGET from "../../hooks/use-get.hook";
-import { API } from "../../api/endpoints";
-import CommonInputFields from "../../components/common/CommonInputFields";
-import * as yup from "yup";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import usePost from "../../hooks/use-post.hook";
-import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
-import { useEffect } from "react";
+import React, { useMemo } from 'react';
+import useGET from '../../hooks/use-get.hook';
+import { API } from '../../api/endpoints';
+import CommonInputFields from '../../components/common/CommonInputFields';
+import * as yup from 'yup';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import usePost from '../../hooks/use-post.hook';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { useEffect } from 'react';
 
 const VoucherTypeWiseOperation = () => {
-  const { data: voucherTypeDropdownList } = useGET(`${API.DROPDOWN_VOUCHER_TYPE}`);
+  const { data: voucherTypeDropdownList } = useGET(
+    `${API.DROPDOWN_VOUCHER_TYPE}`
+  );
   const onSuccess = (message) => {
     notifySuccess(message);
-    // closebtn();
     refetch();
-    // handleReset();
   };
-  const { mutate: voucherOperationMapAddMutate, isLoadingd} = usePost(
-    `${API.OPERATION_VOUCHER_TYPE_MAP_ADD}`, onSuccess)
+
+  const { mutate: voucherOperationMapAddMutate } = usePost(
+    `${API.OPERATION_VOUCHER_TYPE_MAP_ADD}`,
+    onSuccess
+  );
 
   const VoucherTypeOptions =
     voucherTypeDropdownList?.data?.map((item) => ({
       id: item.id,
-      name: `${item.name} - (${item?.code})`,
+      name: `${item.name} - (${item?.code})`
     })) ?? [];
 
   const fieldsOutsideTable = [
     {
-      label: "Select Voucher Type",
-      name: "voucherTypeId",
-      options: VoucherTypeOptions,
-    },
+      label: 'Select Voucher Type',
+      name: 'voucherTypeId',
+      options: VoucherTypeOptions
+    }
   ];
 
   const voucherTypeSchema = yup
     .object({
-      voucherTypeId: yup.string().trim().required("Select a voucher type"),
+      voucherTypeId: yup.string().trim().required('Select a voucher type')
     })
     .required();
 
@@ -45,12 +48,12 @@ const VoucherTypeWiseOperation = () => {
     handleSubmit,
     watch,
     reset,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    resolver: yupResolver(voucherTypeSchema),
+    resolver: yupResolver(voucherTypeSchema)
   });
 
-  const selectedVoucherTypeId = watch("voucherTypeId");
+  const selectedVoucherTypeId = watch('voucherTypeId');
 
   // Fetch operations for the selected voucher type
   const { data: VoucherTypeWiseOperationList, refetch } = useGET(
@@ -72,15 +75,13 @@ const VoucherTypeWiseOperation = () => {
   );
 
   const onSubmit = (values) => {
-
-    console.log("values: -->", values);
-    const voucherTypeId = Number(values.voucherTypeId);
+    const voucherTypeId = values.voucherTypeId;
 
     // Current form checkbox states
     const currentOps = Object.keys(values)
-      .filter((key) => key.startsWith("operation_"))
+      .filter((key) => key.startsWith('operation_'))
       .reduce((acc, key) => {
-        const id = key.replace("operation_", "");
+        const id = key.replace('operation_', '');
         acc[id] = values[key];
         return acc;
       }, {});
@@ -90,28 +91,26 @@ const VoucherTypeWiseOperation = () => {
 
     // Compare previous (API) vs current (form)
     Object.keys(initialMapped).forEach((id) => {
-      const prev = initialMapped[id]; // from API
-      const now = currentOps[id] ?? false; // from form
+      const prev = initialMapped[id];
+      const now = currentOps[id] ?? false;
 
-      // Newly checked → addItems
       if (!prev && now) {
         addItems.push({
-          operationId: Number(id),
-          voucherTypeId,
+          operationId: id,
+          voucherTypeId
         });
       }
 
-      // Newly unchecked → deletedItems
       if (prev && !now) {
         deletedItems.push({
-          operationId: Number(id),
-          voucherTypeId,
+          operationId: id,
+          voucherTypeId
         });
       }
     });
 
     const payload = { addItems, deletedItems };
-    console.log("✅ Final Submit Payload:", payload);
+
     voucherOperationMapAddMutate(payload);
   };
 
@@ -125,12 +124,10 @@ const VoucherTypeWiseOperation = () => {
 
       reset((prev) => ({
         ...prev,
-        ...defaults,
+        ...defaults
       }));
     }
   }, [operations, reset]);
-
-
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
@@ -144,40 +141,38 @@ const VoucherTypeWiseOperation = () => {
               options={field?.options}
               errors={errors}
               control={control}
-              type={"searchableDropdown"}
-              labelKey={"name"}
-              valueKey={"id"}
+              type={'searchableDropdown'}
+              labelKey={'name'}
+              valueKey={'id'}
               floatingLabel={false}
               required={true}
               isClearable={true}
-              optionMaxWidth={"400px"}
+              optionMaxWidth={'400px'}
             />
           </div>
         ))}
 
         {/* Operations */}
         {selectedVoucherTypeId && operations.length > 0 && (
-            <div className="col-12 mt-3">
-                <h6 className="fw-bold mb-2 text-center">Operations</h6>
-                <div className="row">
-                    {operations.map((op) => (
-                    <div
-                        key={op.operationId}
-                        className="col-12 col-md-6 mb-2 d-flex align-items-center justify-content-center row"
-                    >
-                    <CommonInputFields
-                        type="checkbox"
-                        name={`operation_${op.operationId}`}
-                        label={op.name}
-                        control={control}
-                        defaultValue={op.isMapped}
-                        isWiderLabel= {true}
-                        />
-                    </div>
-                    ))}
+          <div className="col-12 mt-3">
+            <h6 className="fw-bold mb-2 text-center">Operations</h6>
+            <div className="row">
+              {operations.map((op) => (
+                <div
+                  key={op.operationId}
+                  className="col-12 col-md-6 mb-2 d-flex align-items-center justify-content-center row">
+                  <CommonInputFields
+                    type="checkbox"
+                    name={`operation_${op.operationId}`}
+                    label={op.name}
+                    control={control}
+                    defaultValue={op.isMapped}
+                    isWiderLabel={true}
+                  />
                 </div>
-                </div>
-
+              ))}
+            </div>
+          </div>
         )}
 
         {/* Save Button */}
@@ -192,3 +187,4 @@ const VoucherTypeWiseOperation = () => {
 };
 
 export default VoucherTypeWiseOperation;
+

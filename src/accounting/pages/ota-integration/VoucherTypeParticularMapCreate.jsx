@@ -9,7 +9,7 @@ import {
 } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { MdAddCircle, MdRemoveCircle, MdDelete } from 'react-icons/md';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -37,6 +37,7 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 import useAccessPermission from '../../hooks/useAccessPermission';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { getActiveBranch } from '../../../utilities/localStorage';
+import AccPageTitle from '../../components/common/AccPageTitle';
 
 const VoucherTypeParticularMapCreate = () => {
   const branch = getActiveBranch();
@@ -645,7 +646,7 @@ const VoucherTypeParticularMapCreate = () => {
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         motherMenu={`${INTEGRATION_TITLE_TXT}`}
         activeMenu={VOUCHER_TYPE_PARTICULAR}
       />

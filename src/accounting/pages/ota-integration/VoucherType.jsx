@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonModal from '../../components/common/CommonModal';
@@ -28,6 +28,7 @@ import ReactSelectInputController from '../../components/common/FormController/R
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { isEmptyObject, onChangeSelectInput } from '../../utils/commonFunc';
 import styles from '../chequeManagement/common.module.css';
+import AccPageTitle from '../../components/common/AccPageTitle';
 
 const VoucherType = () => {
   const {
@@ -224,7 +225,10 @@ const VoucherType = () => {
 
   return (
     <>
-      <PageTitle motherMenu={INTEGRATION_TITLE_TXT} activeMenu={VOUCHER_TYPE} />
+      <AccPageTitle
+        motherMenu={INTEGRATION_TITLE_TXT}
+        activeMenu={VOUCHER_TYPE}
+      />
 
       <div className="row">
         <div className="col-lg-12">

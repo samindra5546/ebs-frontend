@@ -30,7 +30,7 @@ export const CreateOrUpdateFiscal = ({ data, id, closeBtn, refetch }) => {
 
   const [showModal, setShowModal] = useState(false);
   const [isEffective, setIsEffective] = useState(true);
-  const [chartOfId, setChartOfId] = useState(data?.chartofAccountId);
+  const [chartOfId, setChartOfId] = useState(data?.chartofAccountId ?? null);
 
   useEffect(() => {
     setIsEffective(true);
@@ -66,7 +66,7 @@ export const CreateOrUpdateFiscal = ({ data, id, closeBtn, refetch }) => {
     fromDate: data?.fromDate ? parseLocalDate(data?.fromDate) : '',
     toDate: data?.toDate ? parseLocalDate(data?.toDate) : '',
     retainedEarningGlName: data ? data?.retainedEarningGlName : '',
-    chartofAccountId: data?.setChartOfIdchartofAccountId || ''
+    chartofAccountId: data?.setChartOfIdchartofAccountId || null
   };
 
   const {

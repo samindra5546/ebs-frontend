@@ -15,7 +15,7 @@ const chequeMgmtBankBranchAddSchema = (bankData) => {
         // .oneOf(selections ?? [], 'Choose a Bank')
         .string()
         .min(1, 'Choose a Bank')
-        .required(),
+        .required('This is a required field'),
       email: yup.string().trim().email('Invalid email format').nullable(),
       mobileNo: yup
         .string()
@@ -60,3 +60,4 @@ const chequeMgmtBankBranchAddSchema = (bankData) => {
 };
 
 export default chequeMgmtBankBranchAddSchema;
+

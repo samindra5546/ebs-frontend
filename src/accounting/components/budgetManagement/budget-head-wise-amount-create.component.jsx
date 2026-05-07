@@ -96,8 +96,8 @@ const BudgetHeadWiseAmountCreate = () => {
 
   const onSubmit = (formData) => {
     const payload = formData.rows.map((row) => ({
-      financialYearId: Number(formData.fiscalYearId),
-      budgetHeadId: Number(row.budgetHeadId),
+      financialYearId: formData.fiscalYearId || null,
+      budgetHeadId: row.budgetHeadId || null,
       // declaredDate: formData.declaredDate,
       amount: Number(row.amount || 0),
       remarks: row.remarks || ''
@@ -163,8 +163,7 @@ const BudgetHeadWiseAmountCreate = () => {
                     {fields.map((item, index) => {
                       const head =
                         budgetHeadsResp?.data?.find(
-                          (h) =>
-                            Number(h.budgetHeadId) === Number(item.budgetHeadId)
+                          (h) => h?.budgetHeadId === item?.budgetHeadId
                         ) || {};
 
                       return (
@@ -202,6 +201,7 @@ const BudgetHeadWiseAmountCreate = () => {
                   </tbody>
                 </Table>
               </div>
+
               <div className="d-flex justify-content-center pt-4">
                 <Button
                   type="button"
