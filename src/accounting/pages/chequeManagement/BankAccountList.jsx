@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import { useLocation, useNavigate } from 'react-router-dom';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
@@ -12,6 +11,7 @@ import {
   CHEQUE_MODIFY_UPDATE
 } from '../../utilities/pathName';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import AccPageTitle from '../../components/common/AccPageTitle';
 
 //CRUD HOOKS
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
@@ -244,7 +244,7 @@ const BankAccountList = () => {
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         motherMenu={MOTHER_MENU}
         activeMenu={BANK_ACC}
         isBack={!!callbackRoute}

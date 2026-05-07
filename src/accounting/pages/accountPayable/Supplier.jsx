@@ -145,7 +145,7 @@ const Supplier = () => {
     supplierNumber: '',
     supplierCode: '',
     chequeName: '',
-    chartOfParentAccountId: '',
+    chartOfParentAccountId: null,
     accName: '',
     accountNo: '',
     address: '',
@@ -155,13 +155,13 @@ const Supplier = () => {
     reconGlIds: [],
     tinNumber: '',
     routingNumber: '',
-    bankId: '',
-    branchId: '',
-    bankAccountId: '',
+    bankId: null,
+    branchId: null,
+    bankAccountId: null,
     bankAccountName: '',
     withHoldingTaxType: '',
     withHoldingTaxCode: '',
-    currencyInformationId: '',
+    currencyInformationId: null,
     binNumber: '',
     department: '',
     designation: '',
@@ -200,9 +200,9 @@ const Supplier = () => {
           tinNumber: editableItem?.tinNumber ?? '',
 
           routingNumber: editableItem?.routingNumber ?? '',
-          bankId: editableItem?.bankId?.toString() ?? '',
-          branchId: editableItem?.bankBranchId?.toString() ?? '',
-          bankAccountId: editableItem?.bankAccountId?.toString() ?? '',
+          bankId: editableItem?.bankId ?? null,
+          branchId: editableItem?.bankBranchId ?? null,
+          bankAccountId: editableItem?.bankAccountId ?? null,
           bankAccountName: editableItem?.bankAccountName ?? '',
 
           reconGlIds: editableItem.supplierMaps.map((i) => ({
@@ -214,8 +214,7 @@ const Supplier = () => {
             editableItem?.withHoldingTaxType?.toString() ?? '',
           withHoldingTaxCode:
             editableItem?.withHoldingTaxCode?.toString() ?? '',
-          currencyInformationId:
-            editableItem?.currencyInformationId?.toString() ?? '',
+          currencyInformationId: editableItem?.currencyInformationId ?? null,
           binNumber: editableItem?.binNumber ?? '',
           ...(isUpdating && editableItem?.hasReverseEntry
             ? {}
@@ -520,7 +519,6 @@ const Supplier = () => {
   };
 
   const handleDelete = (item) => {
-    // console.log(item);
     let id = item?.id;
     if (id) {
       deleteConfirmation().then((result) => {
@@ -901,7 +899,6 @@ const Supplier = () => {
                 <CommonModal show={true} size={'xl'}>
                   <div className="form-validation">
                     <form
-                      className="form-valide"
                       action="#"
                       method="post"
                       onSubmit={handleSubmit(onSubmit)}>

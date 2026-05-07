@@ -1,12 +1,12 @@
-import React, { useMemo, useEffect } from "react";
-import useGET from "../../hooks/use-get.hook";
-import { API } from "../../api/endpoints";
-import CommonInputFields from "../../components/common/CommonInputFields";
-import * as yup from "yup";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import usePost from "../../hooks/use-post.hook";
-import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
+import React, { useMemo, useEffect } from 'react';
+import useGET from '../../hooks/use-get.hook';
+import { API } from '../../api/endpoints';
+import CommonInputFields from '../../components/common/CommonInputFields';
+import * as yup from 'yup';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import usePost from '../../hooks/use-post.hook';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
 const OperationWiseVoucherType = () => {
   // Fetch operations dropdown
@@ -15,7 +15,7 @@ const OperationWiseVoucherType = () => {
   const OperationOptions =
     operationDropdownList?.data?.map((item) => ({
       id: item.id,
-      name: `${item.name} - (${item?.code})`,
+      name: `${item.name} - (${item?.code})`
     })) ?? [];
 
   // Success handler
@@ -33,18 +33,18 @@ const OperationWiseVoucherType = () => {
   // Dropdown field definition
   const fieldsOutsideTable = [
     {
-      label: "Select Operation",
-      name: "operationId",
+      label: 'Select Operation',
+      name: 'operationId',
       options: OperationOptions,
-      dataLabel: "name",
-      dataValue: "id"
-    },
+      dataLabel: 'name',
+      dataValue: 'id'
+    }
   ];
 
   // Validation schema
   const operationSchema = yup
     .object({
-      operationId: yup.string().trim().required("Select an operation"),
+      operationId: yup.string().trim().required('Select an operation')
     })
     .required();
 
@@ -54,13 +54,13 @@ const OperationWiseVoucherType = () => {
     handleSubmit,
     watch,
     reset,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    resolver: yupResolver(operationSchema),
+    resolver: yupResolver(operationSchema)
   });
 
   // Watch selected operation
-  const selectedOperationId = watch("operationId");
+  const selectedOperationId = watch('operationId');
 
   // Fetch Voucher Types for selected operation
   const { data: OperationWiseVoucherTypeList, refetch } = useGET(
@@ -91,20 +91,20 @@ const OperationWiseVoucherType = () => {
 
       reset((prev) => ({
         ...prev,
-        ...defaults,
+        ...defaults
       }));
     }
   }, [voucherTypes, reset]);
 
   // Handle form submission
   const onSubmit = (values) => {
-    const operationId = Number(values.operationId);
+    const operationId = values?.operationId;
 
     // Collect checkbox values
     const currentVouchers = Object.keys(values)
-      .filter((key) => key.startsWith("voucherType_"))
+      .filter((key) => key.startsWith('voucherType_'))
       .reduce((acc, key) => {
-        const id = key.replace("voucherType_", "");
+        const id = key.replace('voucherType_', '');
         acc[id] = values[key];
         return acc;
       }, {});
@@ -120,22 +120,21 @@ const OperationWiseVoucherType = () => {
       // Newly checked → addItems
       if (!prev && now) {
         addItems.push({
-          voucherTypeId: Number(id),
-          operationId,
+          voucherTypeId: id,
+          operationId
         });
       }
 
       // Newly unchecked → deletedItems
       if (prev && !now) {
         deletedItems.push({
-          voucherTypeId: Number(id),
-          operationId,
+          voucherTypeId: id,
+          operationId
         });
       }
     });
 
     const payload = { addItems, deletedItems };
-    console.log("✅ Final Submit Payload:", payload);
 
     operationVoucherTypeMapAddMutate(payload);
   };
@@ -152,39 +151,38 @@ const OperationWiseVoucherType = () => {
               options={field?.options}
               errors={errors}
               control={control}
-              type={"searchableDropdown"}
-              labelKey={"name"}
-              valueKey={"id"}
+              type={'searchableDropdown'}
+              labelKey={'name'}
+              valueKey={'id'}
               floatingLabel={false}
               required={true}
               isClearable={true}
-              optionMaxWidth={"400px"}
+              optionMaxWidth={'400px'}
             />
           </div>
         ))}
 
         {/* Voucher Types List */}
         {selectedOperationId && voucherTypes.length > 0 && (
-            <div className="col-12 mt-3">
+          <div className="col-12 mt-3">
             <h6 className="fw-bold mb-2 text-center">Voucher Types</h6>
             <div className="row">
-                {voucherTypes.map((vt) => (
+              {voucherTypes.map((vt) => (
                 <div
-                    key={vt.voucherTypeId}
-                    className="col-12 col-md-6 mb-2 d-flex align-items-center row"
-                >
-                    <CommonInputFields
+                  key={vt.voucherTypeId}
+                  className="col-12 col-md-6 mb-2 d-flex align-items-center row">
+                  <CommonInputFields
                     type="checkbox"
                     name={`voucherType_${vt.voucherTypeId}`}
                     label={vt.name}
                     control={control}
                     defaultValue={vt.isMapped}
-                    isWiderLabel= {true}
-                    />
+                    isWiderLabel={true}
+                  />
                 </div>
-                ))}
+              ))}
             </div>
-            </div>
+          </div>
         )}
 
         {/* Save Button */}
@@ -192,9 +190,8 @@ const OperationWiseVoucherType = () => {
           <button
             type="submit"
             className="btn btn-success"
-            disabled={isLoading}
-          >
-            {isLoading ? "Saving..." : "Save"}
+            disabled={isLoading}>
+            {isLoading ? 'Saving...' : 'Save'}
           </button>
         </div>
       </div>
@@ -203,3 +200,4 @@ const OperationWiseVoucherType = () => {
 };
 
 export default OperationWiseVoucherType;
+

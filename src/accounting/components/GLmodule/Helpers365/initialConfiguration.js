@@ -69,6 +69,7 @@ export const multiFormInitialValue = {
 export const mapTransactionsForApi = (formData = []) => {
   const safeNum = (val) =>
     val !== undefined && val !== null && val !== '' ? Number(val) : null;
+
   const safeStr = (val) =>
     val !== undefined && val !== null ? String(val) : '';
 
@@ -113,14 +114,14 @@ export const mapTransactionsForApi = (formData = []) => {
     } = item;
 
     const getAccountFields = (reconId, coaId, supId, custId, bankId) => {
-      const hasRecon = safeNum(reconId) > 0;
+      const hasRecon = !!reconId;
 
       return {
-        reconGlId: hasRecon ? safeNum(reconId) : null,
-        chartofAccountId: hasRecon ? null : safeNum(coaId),
-        supplierId: hasRecon ? safeNum(supId) : null,
-        customerId: hasRecon ? safeNum(custId) : null,
-        bankAccountId: hasRecon ? safeNum(bankId) : null
+        reconGlId: hasRecon ? reconId : null,
+        chartofAccountId: hasRecon ? null : coaId,
+        supplierId: hasRecon ? supId : null,
+        customerId: hasRecon ? custId : null,
+        bankAccountId: hasRecon ? bankId : null
       };
     };
 
@@ -143,13 +144,13 @@ export const mapTransactionsForApi = (formData = []) => {
         drCrAmount: safeNum(drAmount), // positive
         accountParticular: safeStr(accountParticular),
 
-        // profitCenterId: safeNum(profitCenterId),
-        // financialCenterId: safeNum(financialCenterId),
-        // businessCenterId: safeNum(businessCenterId),
+        // profitCenterId: profitCenterId,
+        // financialCenterId: financialCenterId,
+        // businessCenterId: businessCenterId,
 
-        departmentSetupId: safeNum(departmentSetupId),
-        airportId: safeNum(airportId),
-        posId: safeNum(posId),
+        departmentSetupId: departmentSetupId || null,
+        airportId: airportId || null,
+        posId: posId || null,
         isIgnore
       });
     }
@@ -173,13 +174,13 @@ export const mapTransactionsForApi = (formData = []) => {
         drCrAmount: -Math.abs(safeNum(crAmount)), // negative
         accountParticular: safeStr(offset_accountParticular ?? ''),
 
-        // profitCenterId: safeNum(offset_profitCenterId),
-        // financialCenterId: safeNum(offset_financialCenterId),
-        // businessCenterId: safeNum(offset_businessCenterId),
+        // profitCenterId: offset_profitCenterId,
+        // financialCenterId: offset_financialCenterId,
+        // businessCenterId: offset_businessCenterId,
 
-        departmentSetupId: safeNum(offset_departmentSetupId),
-        airportId: safeNum(offset_airportId),
-        posId: safeNum(offset_posId),
+        departmentSetupId: offset_departmentSetupId || null,
+        airportId: offset_airportId || null,
+        posId: offset_posId || null,
         isIgnore
       });
     }
@@ -191,12 +192,12 @@ export const mapTransactionsForApi = (formData = []) => {
 //------------------- SINGLE VOUCHER SETUP -------------------
 
 export const journalDetailSingleRow = {
-  reconGlId: '',
+  reconGlId: null,
   cpc: '',
   drAmount: '',
   crAmount: '',
   accParticular: '',
-  scbId: '',
+  scbId: null,
 
   currentBalance: '',
   remainingCrAmount: 0,
@@ -209,17 +210,17 @@ export const journalDetailSingleRow = {
 
   customerNumber: '',
   customerName: '',
-  customerId: '',
+  customerId: null,
   isReconGL: false,
   reconGlFor: '',
 
   supplierCode: '',
   supplierName: '',
-  supplierId: '',
+  supplierId: null,
 
   bankAccountCode: '',
   bankAccountName: '',
-  bankAccountId: '',
+  bankAccountId: null,
 
   // businessCenterId: null,
   // financialCenterId: null,
@@ -265,5 +266,4 @@ export const initialValues = {
   currencyCode: branch?.currencyCode,
   isIgnore: false
 };
-
 

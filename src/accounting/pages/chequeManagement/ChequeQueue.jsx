@@ -3,7 +3,6 @@ import React, { useState } from 'react';
 import { Col, Row, Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { MdBackHand, MdClose, MdModeEditOutline } from 'react-icons/md';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
 import chequeMgmtChequeAddSchema from '../../components/centralconfiguration/validation/chequeMgmtChequeAddSchema';
@@ -28,6 +27,7 @@ import useAccessPermission from '../../hooks/useAccessPermission';
 import formatDate from '../../utils/formatDate';
 import ChequeQueueUpdate from './ChequeQueueUpdate';
 import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
+import AccPageTitle from '../../components/common/AccPageTitle';
 
 const ChequeQueue = () => {
   const { hasViewPermission } = useAccessPermission();
@@ -154,7 +154,6 @@ const ChequeQueue = () => {
     // }
   };
 
-  // clear form data
   const fnClear = () => {
     if (isAction) {
       setValueForAction('status', editableItem?.status);
@@ -264,24 +263,23 @@ const ChequeQueue = () => {
     }
   ];
 
-  //actions
   const actionIcons = [
     {
-      icon: <BsEye color="white" size={16} />, // Edit icon
+      icon: <BsEye color="white" size={16} />,
       handler: handleView,
       bgColor: 'btn-success',
       tooltip: 'View',
       componentCode: AccountingComponentCode.View
     },
     {
-      icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
+      icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleUpdate,
       bgColor: 'btn-warning',
       tooltip: 'Edit',
       componentCode: AccountingComponentCode.Update
     },
     {
-      icon: <MdBackHand color="white" size={16} />, // Action icon
+      icon: <MdBackHand color="white" size={16} />,
       handler: handleAction,
       bgColor: 'btn-danger',
       tooltip: 'Action',
@@ -387,7 +385,7 @@ const ChequeQueue = () => {
 
   return (
     <>
-      <PageTitle motherMenu={MOTHER_MENU} activeMenu={CHEQUE} />
+      <AccPageTitle motherMenu={MOTHER_MENU} activeMenu={CHEQUE} />
 
       <div className="row">
         <div className="col-lg-12">
