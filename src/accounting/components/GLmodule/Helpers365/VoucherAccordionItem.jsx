@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Accordion, Button } from 'react-bootstrap';
+import { Accordion, Button, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { MdClose, MdDelete } from 'react-icons/md';
 import { FaTag } from 'react-icons/fa';
 import CommonTooltip from '../../common/CommonTooltip';
@@ -13,6 +13,12 @@ import {
   allowOnlyNumber,
   handleDecimalInputs
 } from '../../../utils/commonFunc';
+import { fnMaxValueDate, fnMinValueDate } from './VoucherCommonFunction';
+import { BiInfoCircle } from 'react-icons/bi';
+import { dateFormatter } from '../../../utilities/acc_dateFormatter';
+import useAccessPermission from '../../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
+import { useWatch } from 'react-hook-form';
 
 const VoucherAccordionItem = ({
   voucherForms,
@@ -32,7 +38,9 @@ const VoucherAccordionItem = ({
   activeOverlay,
   setActiveOverlay
 }) => {
-  const branch = getActiveBranch();
+  const activeBranch = getActiveBranch();
+  const isActiveBranchCurrencyBDT =
+    activeBranch?.currencyCode?.toLowerCase() === 'bdt';
 
   const [badgeText, setBadgeText] = useState('');
   const [badgeColor, setBadgeColor] = useState('#ee3232');
@@ -42,43 +50,18 @@ const VoucherAccordionItem = ({
 
   const { data: yearInfo } = useGET(API.FinancialDateTransaction);
 
-  const fnMinValueDate = (transactionData = {}) => {
-    const { backdateTransAllowed, activeYearFromDate } = transactionData;
-
-    if (backdateTransAllowed) {
-      return new Date(activeYearFromDate);
-    } else if (activeYearFromDate) {
-      return new Date(activeYearFromDate);
-    } else {
-      return new Date();
-    }
-  };
-
-  const conversionRate = formatDate(getValues(rowIndexKey)['transDate']);
-  const { data: currencyRateData, isLoading: IsLoading } = useGET(
-    `${API.GetConversionRate}?ConversionDate=${conversionRate}&branchId=${branch?.branchId}&IsBranchFiltered=true`,
-    null,
-    !!conversionRate && !!branch?.branchId
+  const selectedTransactionDate = formatDate(
+    getValues(rowIndexKey)['transDate']
   );
-  const currentBranchRate = currencyRateData?.data[0];
 
-  const handleDocumentDate = (date) => {
-    if (!date) {
-      // setValue(`${rowIndexKey}.currencyCode`, '');
-      setValue(`${rowIndexKey}.toUSD`, '');
-      setValue(`${rowIndexKey}.toBDT`, '');
-    }
-    clearErrors([`${rowIndexKey}.toUSD`, `${rowIndexKey}.toBDT`]);
-  };
+  const { data: { data: currencyRateData = [] } = {} } = useGET(
+    `${API.GetConversionRate}?ConversionDate=${selectedTransactionDate}&currencyId=${activeBranch?.currencyId}`,
+    null,
+    !!selectedTransactionDate && !!activeBranch?.branchId
+  );
 
-  useEffect(() => {
-    if (currentBranchRate?.currencyCode) {
-      // setValue(`${rowIndexKey}.currencyCode`, currentBranchRate?.currencyCode);
-      setValue(`${rowIndexKey}.toUSD`, currentBranchRate?.toUSD);
-      setValue(`${rowIndexKey}.toBDT`, currentBranchRate?.toBDT);
-      clearErrors([`${rowIndexKey}.toUSD`, `${rowIndexKey}.toBDT`]);
-    }
-  }, [currentBranchRate]);
+  const isRateLoaded = !!currencyRateData?.length > 0;
+  const isRateTypeSelected = watch(`${rowIndexKey}.rateType`);
 
   const handleIsIgnore = (ev) => {
     const isChecked = ev?.target?.checked;
@@ -95,6 +78,108 @@ const VoucherAccordionItem = ({
       });
     }
   };
+
+  const handleCurrencyCategory = (selected) => {
+    if (!isRateLoaded) return;
+
+    const isBank = selected?.name?.toLowerCase() === 'bank';
+    const targetKey = isBank ? 'usdToTargetRateBank' : 'usdToTargetRateIATA';
+
+    const branchCurrency = activeBranch?.currencyCode?.toLowerCase();
+
+    let usdToBdtRate;
+    let usdToTargetRate;
+
+    for (const rate of currencyRateData || []) {
+      const code = rate?.currencyCode?.toLowerCase();
+
+      if (code === 'bdt') {
+        usdToBdtRate = rate?.[targetKey];
+      }
+
+      if (code === branchCurrency) {
+        usdToTargetRate = rate?.[targetKey];
+      }
+
+      if (usdToBdtRate && usdToTargetRate) break;
+    }
+
+    setValue(`${rowIndexKey}.usdToBDTRate`, usdToBdtRate);
+    setValue(`${rowIndexKey}.usdToTargetRate`, usdToTargetRate);
+
+    const bdt = parseFloat(usdToBdtRate);
+    const target = parseFloat(usdToTargetRate);
+
+    setValue(
+      `${rowIndexKey}.targetToBdt`,
+      bdt > 0 && target > 0 ? (bdt / target).toFixed(4) : ''
+    );
+  };
+
+  const resetCurrencyFields = () => {
+    setValue(`${rowIndexKey}.rateType`, null);
+    setValue(`${rowIndexKey}.usdToTargetRate`, null);
+    setValue(`${rowIndexKey}.usdToBDTRate`, null);
+    setValue(`${rowIndexKey}.targetToBdt`, null);
+    setValue(`${rowIndexKey}.isRateModified`, false);
+  };
+
+  //resetting all currency field on selectedTransactionDate change
+  useEffect(() => {
+    resetCurrencyFields();
+  }, [selectedTransactionDate]);
+
+  const targetRate = useWatch({
+    control,
+    name: `${rowIndexKey}.usdToTargetRate`
+  });
+  const bdtRate = useWatch({ control, name: `${rowIndexKey}.usdToBDTRate` });
+
+  //setting usdToBDTRate
+  useEffect(() => {
+    if (isActiveBranchCurrencyBDT && targetRate > 0) {
+      setValue(`${rowIndexKey}.usdToBDTRate`, targetRate);
+    }
+  }, [targetRate, isActiveBranchCurrencyBDT]);
+
+  //setting targetToBdt
+  useEffect(() => {
+    if (bdtRate > 0 && targetRate > 0) {
+      const calculated = (bdtRate / targetRate).toFixed(4);
+      setValue(`${rowIndexKey}.targetToBdt`, calculated);
+    } else setValue(`${rowIndexKey}.targetToBdt`, null);
+  }, [targetRate, bdtRate]);
+
+  const getHelpingText = (field) => {
+    if (!isRateLoaded) return;
+
+    const isBDTField = field === 'usdToBDTRate';
+
+    let foundObj;
+
+    if (isBDTField) {
+      foundObj = currencyRateData?.find(
+        (item) => item?.currencyCode?.toLowerCase() === 'bdt'
+      );
+    } else {
+      foundObj = currencyRateData?.find(
+        (item) => item?.currencyCode?.toLowerCase() !== 'bdt'
+      );
+
+      if (!foundObj) {
+        foundObj = currencyRateData?.find(
+          (item) => item?.currencyCode?.toLowerCase() === 'bdt'
+        );
+      }
+    }
+
+    return foundObj?.isFallbackRate
+      ? `Available rate from ${dateFormatter(foundObj?.conversionDate)}`
+      : null;
+  };
+
+  const { hasPermission: hasMultiVoucherExcludePermission } =
+    useAccessPermission(AccountingComponentCode.TaxPermission);
 
   return (
     <div className="tiles-card p-1">
@@ -170,8 +255,8 @@ const VoucherAccordionItem = ({
                       : ''
                   }
                   min={fnMinValueDate(yearInfo?.data)}
-                  max={new Date()}
-                  onDateSelect={handleDocumentDate}
+                  max={fnMaxValueDate(yearInfo?.data?.activeYearToDate)}
+                  // onDateSelect={handleDocumentDate}
                   required
                 />
 
@@ -190,51 +275,96 @@ const VoucherAccordionItem = ({
                   required
                 />
 
-                {/*------------- Base Currency -------------*/}
+                {/*------------- Rate type -------------*/}
                 <CommonInputFields
-                  label={`Branch Currency`}
+                  label={`Rate Type`}
                   floatingLabel
                   noBottomMargin
                   errors={errors}
                   control={control}
-                  type={'text'}
-                  placeholder={'Auto-filled'}
-                  name={`${rowIndexKey}.currencyCode`}
-                  disabled
-                  required
-                />
-
-                {/*------------- 1 Base Currency = USD -------------*/}
-                <CommonInputFields
-                  label={`1 ${branch?.currencyCode} = USD`}
-                  floatingLabel
-                  noBottomMargin
-                  errors={errors}
-                  control={control}
-                  type={'text'}
-                  placeholder={'Auto-filled'}
-                  name={`${rowIndexKey}.toUSD`}
-                  onKeyPress={allowOnlyNumber}
-                  onChangeCustom={handleDecimalInputs}
+                  type={'searchableDropdown'}
+                  name={`${rowIndexKey}.rateType`}
+                  asyncOptionsUrl={`${API.GetDropdownForRateTypes}`}
+                  isClearable
                   nestedData
                   required
+                  readOnly={!isRateLoaded || !selectedTransactionDate}
+                  onChangeHandler={handleCurrencyCategory}
                 />
 
-                {/*------------- 1 Base Currency = BDT -------------*/}
+                {/*------------- 1 USD = Target -------------*/}
                 <CommonInputFields
-                  label={`1 ${branch?.currencyCode} = BDT`}
+                  label={`1 USD = ${activeBranch?.currencyCode}`}
                   floatingLabel
                   noBottomMargin
                   errors={errors}
                   control={control}
                   type={'text'}
                   placeholder={'Auto-filled'}
-                  name={`${rowIndexKey}.toBDT`}
+                  name={`${rowIndexKey}.usdToTargetRate`}
                   onKeyPress={allowOnlyNumber}
-                  onChangeCustom={handleDecimalInputs}
+                  onChangeCustom={(e) => {
+                    setValue(`${rowIndexKey}.isRateModified`, true);
+                    handleDecimalInputs(e);
+                  }}
                   nestedData
                   required
+                  disabled={!isRateTypeSelected}
+                  helpingText={getHelpingText('usdToTargetRate')}
                 />
+
+                {/*------------- 1 USD = BDT -------------*/}
+                {!isActiveBranchCurrencyBDT && (
+                  <CommonInputFields
+                    label={`1 USD = BDT`}
+                    floatingLabel
+                    noBottomMargin
+                    errors={errors}
+                    control={control}
+                    type={'text'}
+                    placeholder={'Auto-filled'}
+                    name={`${rowIndexKey}.usdToBDTRate`}
+                    onKeyPress={allowOnlyNumber}
+                    onChangeCustom={(e) => {
+                      setValue(`${rowIndexKey}.isRateModified`, true);
+                      handleDecimalInputs(e);
+                    }}
+                    nestedData
+                    required
+                    disabled={!isRateTypeSelected}
+                    helpingText={getHelpingText('usdToBDTRate')}
+                  />
+                )}
+
+                {/*------------- 1 Target = BDT -------------*/}
+                {!isActiveBranchCurrencyBDT && (
+                  <CommonInputFields
+                    label={`1 ${activeBranch?.currencyCode} = BDT`}
+                    floatingLabel
+                    noBottomMargin
+                    errors={errors}
+                    control={control}
+                    type={'text'}
+                    placeholder={'Auto-filled'}
+                    name={`${rowIndexKey}.targetToBdt`}
+                    nestedData
+                    required
+                    disabled
+                  />
+                )}
+
+                {!!watch(`${rowIndexKey}.isRateModified`) && (
+                  <div className="d-flex align-items-center mt-2">
+                    <OverlayTrigger
+                      overlay={
+                        <Tooltip className="custom-tooltip-style">
+                          Currency rate modified
+                        </Tooltip>
+                      }>
+                      <BiInfoCircle color="red" size={26} />
+                    </OverlayTrigger>
+                  </div>
+                )}
               </div>
 
               <div
@@ -301,21 +431,23 @@ const VoucherAccordionItem = ({
               setActiveOverlay={setActiveOverlay}
             />
 
-            <div className="d-flex align-items-center justify-content-end my-2">
-              <input
-                type="checkbox"
-                className="form-check-input"
-                id="val-isIgnore"
-                name="val-isIgnore"
-                checked={watch(`${rowIndexKey}.isIgnore`)}
-                onChange={handleIsIgnore}
-              />
-              <label
-                className="col-form-label px-3 fw-bold"
-                htmlFor="val-isIgnore">
-                Exclude From Tax Accounting
-              </label>
-            </div>
+            {hasMultiVoucherExcludePermission && (
+              <div className="d-flex align-items-center justify-content-end my-2">
+                <input
+                  type="checkbox"
+                  className="form-check-input"
+                  id="val-isIgnore"
+                  name="val-isIgnore"
+                  checked={watch(`${rowIndexKey}.isIgnore`)}
+                  onChange={handleIsIgnore}
+                />
+                <label
+                  className="col-form-label px-3 fw-bold"
+                  htmlFor="val-isIgnore">
+                  Exclude From Tax Accounting
+                </label>
+              </div>
+            )}
           </Accordion.Body>
         </Accordion.Item>
       </Accordion>

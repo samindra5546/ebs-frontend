@@ -63,7 +63,6 @@ const BranchSetup = () => {
   const [searchLayout, setSearchLayout] = useState(false);
   const [searchValues, setSearchValues] = useState({});
 
-  //dropdown options
   const { data: CountryDropdown } = useGET(API.Country_DD);
   const { data: CurrencyDropdown } = useGET(API.DropdownForCurrency);
   const { data: BranchTypeDropdown } = useGET(API.GetDropdownForBranchTypes);
@@ -260,23 +259,23 @@ const BranchSetup = () => {
           name: editableItem?.name ?? '',
           branchCode: editableItem?.branchCode ?? '',
           address: editableItem?.address ?? '',
-          countryId: editableItem?.countryId ?? '',
-          currencyId: editableItem?.currencyId ?? '',
           location: editableItem?.location ?? '',
           mobileNo: editableItem?.mobileNo ?? '',
           remarks: editableItem?.remarks ?? '',
           vatRegNo: editableItem?.vatRegNo ?? '',
           tinNo: editableItem?.tinNo ?? '',
           isActive: !!editableItem?.isActive,
-          branchTypeId: editableItem?.branchTypeId
+          branchTypeId: editableItem?.branchTypeId,
+          countryId: editableItem?.countryId ?? '',
+          currencyId: editableItem?.currencyId ?? ''
         }
   });
 
   const onSubmit = (data) => {
     const formData = {
       ...data,
-      countryId: toPositiveIntOrNull(data?.countryId),
-      currencyId: toPositiveIntOrNull(data?.currencyId),
+      countryId: data?.countryId,
+      currencyId: data?.currencyId,
       branchTypeId: toPositiveIntOrNull(data?.branchTypeId)
     };
     isUpdating
@@ -313,7 +312,6 @@ const BranchSetup = () => {
     reset();
   };
 
-  //add
   const { mutate: CreateBranch, isLoading: addInProgress } = usePost(
     API.CreateBranch,
     onSuccess
@@ -324,7 +322,6 @@ const BranchSetup = () => {
     setIsUpdating(false);
   };
 
-  //update
   const { mutate: BranchUpdate, isLoading: updateInProgress } = usePut(
     API.UpdateBranch,
     onSuccess,
@@ -344,7 +341,6 @@ const BranchSetup = () => {
     setIsAdd(false);
   };
 
-  // delete
   const { mutate: DeleteAccount } = useDelete(API.DeleteBranch, onSuccess);
 
   const handleDelete = async (item) => {
@@ -357,7 +353,6 @@ const BranchSetup = () => {
     if (id && confirmation) DeleteAccount(id);
   };
 
-  //actions
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />,
@@ -375,11 +370,9 @@ const BranchSetup = () => {
     }
   ];
 
-  //export excel
-  const branchExport = API.BranchExport;
   const handleExport = () => {
     const fileName = 'Branch List';
-    downloadExcel(branchExport, searchValues, fileName);
+    downloadExcel(API.BranchExport, searchValues, fileName);
   };
 
   return (

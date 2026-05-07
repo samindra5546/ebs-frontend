@@ -8,6 +8,8 @@ import TableNoDataFound from '../common/TableNoDataFound';
 import { orderTransactionDataWithSorting } from '../../pages/ota-integration/VoucherTypeParticularMapCreate';
 import { dateFormatter } from '../../utilities/acc_dateFormatter';
 import renderUnicode from '../../utilities/unicodeRenderer';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 
 const InvoiceCommonDetails = ({
   isReport = false,
@@ -85,6 +87,10 @@ const InvoiceCommonDetails = ({
     return '';
   }
 
+  const { hasPermission: shouldShowTaxColumn } = useAccessPermission(
+    AccountingComponentCode.TaxPermission
+  );
+
   return (
     <Fragment>
       <Table className={`table-responsive table-bordered`}>
@@ -141,9 +147,11 @@ const InvoiceCommonDetails = ({
             <th scope="col" className="fs-6 fw-normal py-1">
               Remarks / Note
             </th>
-            <th scope="col" className="fs-6 fw-normal py-1">
-              Tax Status
-            </th>
+            {shouldShowTaxColumn && (
+              <th scope="col" className="fs-6 fw-normal py-1">
+                Tax Status
+              </th>
+            )}
           </tr>
         </thead>
 
@@ -251,27 +259,29 @@ const InvoiceCommonDetails = ({
                       {item?.accountParticular ?? ''}
                     </td>
 
-                    <td>
-                      {item?.isIgnore ? (
-                        <span
-                          style={{
-                            color: 'var(--danger)',
-                            textAlign: 'center',
-                            display: 'block'
-                          }}>
-                          Excluded
-                        </span>
-                      ) : (
-                        <span
-                          style={{
-                            color: 'var(--primary)',
-                            textAlign: 'center',
-                            display: 'block'
-                          }}>
-                          Included
-                        </span>
-                      )}
-                    </td>
+                    {shouldShowTaxColumn && (
+                      <td>
+                        {item?.isIgnore ? (
+                          <span
+                            style={{
+                              color: 'var(--danger)',
+                              textAlign: 'center',
+                              display: 'block'
+                            }}>
+                            Excluded
+                          </span>
+                        ) : (
+                          <span
+                            style={{
+                              color: 'var(--primary)',
+                              textAlign: 'center',
+                              display: 'block'
+                            }}>
+                            Included
+                          </span>
+                        )}
+                      </td>
+                    )}
                   </tr>
                 </Fragment>
               );

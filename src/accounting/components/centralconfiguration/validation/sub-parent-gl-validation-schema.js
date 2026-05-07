@@ -4,9 +4,9 @@ const SubParentGlValidationSchema = yup
     actualAccountNo: yup
       .string()
       .required('Actual GL code is required')
-      .matches(/^[0-9]*$/, 'only number allowed')
-      .max(12, 'Maximum 12 digits allowed')
-      .min(8, 'Minimum 8 digits required'),
+      .matches(/^[0-9]*$/, 'only number allowed'),
+    // .max(12, 'Maximum 12 digits allowed')
+    // .min(8, 'Minimum 8 digits required'),
     accNo: yup
       .string()
       .required('GL code is required')
@@ -29,7 +29,7 @@ const SubParentGlValidationSchema = yup
       .matches(/^[0-9]*$/, 'only number allowed')
       .max(5, 'Enter exact 5 numbers')
       .min(5, 'Enter exact 5 numbers'),
-    accParentId: yup.number(),
+    // accParentId: yup.number(),
     allowManualTransaction: yup.boolean().required('This field is mandatory'),
     allowAutoTransaction: yup.boolean().required('This field is mandatory'),
     isReconGL: yup.boolean().required('This field is mandatory'),

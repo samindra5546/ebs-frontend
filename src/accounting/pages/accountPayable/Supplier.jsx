@@ -33,6 +33,7 @@ import { allowOnlyPhoneNumber, isEmptyObject } from '../../utils/commonFunc';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
 import DataTable from '../../components/common/DataTable/DataTable';
+import { getActiveBranch } from '../../../utilities/localStorage';
 
 const Supplier = () => {
   const {
@@ -57,6 +58,7 @@ const Supplier = () => {
   const [isView, setIsView] = useState(false);
 
   const isSearching = useIsSearching(searchValues);
+  const activeBranch = getActiveBranch();
 
   const columns = [
     {
@@ -123,19 +125,18 @@ const Supplier = () => {
     reset();
   };
 
-  const { data: SPGLdata } = useGET(
+  const { data: reconGLList } = useGET(
     `${API.SP_CODE_DD}`,
     {
-      //spglTypeId: postingKeyTypes?.Vendor,
-      //withRegular: isAdd || searchLayout ? true : false
-      reconGLFor: 1
+      reconGLFor: 1,
+      branchIds: activeBranch?.branchId ?? null
     },
     isAdd || searchLayout ? true : false
   );
 
-  const SPGLdataList = SPGLdata?.data.map((item) => ({
-    label: item.name,
-    value: item.id
+  const sanitizedReconList = reconGLList?.data.map((item) => ({
+    label: `(${item?.code}) ${item?.name}`,
+    value: item?.id
   }));
 
   const initialValues = {
@@ -250,7 +251,7 @@ const Supplier = () => {
   const { mutate: SupplierDelete } = useDelete(deleteSupplier, onSuccess);
 
   const onSubmit = (data) => {
-    if (parseInt(data?.bankId) > 0 && !parseInt(data?.bankAccountId) > 0) {
+    if (data?.bankId && !data?.bankAccountId) {
       notifyError('Bank Account Information is required');
       return;
     }
@@ -260,14 +261,8 @@ const Supplier = () => {
       name: data?.name ?? '',
       chequeName: data?.chequeName ?? '',
       groupId: parseInt(data?.groupId) > 0 ? parseInt(data?.groupId) : null,
-      reconGlId:
-        parseInt(data?.chartOfParentAccountId) > 0
-          ? parseInt(data?.chartOfParentAccountId)
-          : null,
-      bankAccountId:
-        parseInt(data?.bankAccountId) > 0
-          ? parseInt(data?.bankAccountId)
-          : null,
+      reconGlId: data?.chartOfParentAccountId ?? null,
+      bankAccountId: data?.bankAccountId ?? null,
       address: data?.address ?? '',
       mobileNumber: data?.mobileNumber ?? '',
       emailAddress: data?.emailAddress ?? '',
@@ -281,10 +276,7 @@ const Supplier = () => {
         parseInt(data?.withHoldingTaxCode) > 0
           ? parseInt(data?.withHoldingTaxCode)
           : null,
-      currencyInformationId:
-        parseInt(data?.currencyInformationId) > 0
-          ? parseInt(data?.currencyInformationId)
-          : null,
+      currencyInformationId: data?.currencyInformationId ?? null,
       paymentTerms:
         parseInt(data?.paymentTerms) > 0 ? parseInt(data?.paymentTerms) : null,
       binNumber: data?.binNumber ?? '',
@@ -648,7 +640,7 @@ const Supplier = () => {
           name: 'reconGlIds',
           dataLabel: 'name',
           dataValue: 'id',
-          options: SPGLdataList
+          options: sanitizedReconList
         }
         // {
         //   label: 'Recon GL Code',
@@ -1220,25 +1212,26 @@ const Supplier = () => {
 
             <div className="card-body">
               {hasViewPermission ? (
-                <Tabs
-                  defaultActiveKey={operatingSuppliers}
-                  id="uncontrolled-tab-example"
-                  className="mb-3"
-                  style={{ fontWeight: 'bold', fontSize: '15px' }}
-                  onSelect={(selectedTab) => {
-                    selectedTab === operatingSuppliers
-                      ? setIsOperatingSupplier(true)
-                      : setIsOperatingSupplier(false);
-                    setPage(1);
-                    setSize(20);
-                  }}>
-                  <Tab eventKey={operatingSuppliers} title={operatingSuppliers}>
-                    {myTable}
-                  </Tab>
-                  <Tab eventKey={otherSuppliers} title={otherSuppliers}>
-                    {myTable}
-                  </Tab>
-                </Tabs>
+                // <Tabs
+                //   defaultActiveKey={operatingSuppliers}
+                //   id="uncontrolled-tab-example"
+                //   className="mb-3"
+                //   style={{ fontWeight: 'bold', fontSize: '15px' }}
+                //   onSelect={(selectedTab) => {
+                //     selectedTab === operatingSuppliers
+                //       ? setIsOperatingSupplier(true)
+                //       : setIsOperatingSupplier(false);
+                //     setPage(1);
+                //     setSize(20);
+                //   }}>
+                //   <Tab eventKey={operatingSuppliers} title={operatingSuppliers}>
+                //     {myTable}
+                //   </Tab>
+                //   <Tab eventKey={otherSuppliers} title={otherSuppliers}>
+                //     {myTable}
+                //   </Tab>
+                // </Tabs>
+                <>{myTable}</>
               ) : (
                 <UnauthorizedError />
               )}

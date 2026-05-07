@@ -1,7 +1,7 @@
 import React, { Fragment, useState } from 'react';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../../components/common/AccPageTitle';
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
 
 import UnauthorizedError from '../../../../common/pages/Error/UnauthorizedError';
@@ -33,10 +33,12 @@ const FinancialCenter = () => {
   const [searchLayout, setSearchLayout] = useState(false);
   const [addBtn, setAddBtn] = useState();
   const [searchValues, setSearchValues] = useState({});
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(20);
+
   const [editItem, setEditItem] = useState();
   const [title, setTitle] = useState();
+
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
 
   const {
     hasViewPermission,
@@ -140,22 +142,22 @@ const FinancialCenter = () => {
 
   const searchFields = [
     {
-        label: 'Search Text',
-        name: 'SearchText',
-        type: 'text',
-        placeholder: 'Search by name'
+      label: 'Search Text',
+      name: 'SearchText',
+      type: 'text',
+      placeholder: 'Search by name'
     },
     {
-        label: 'Status',
-        name: 'status',
-        type: 'status',
-        isClearable: true
+      label: 'Status',
+      name: 'status',
+      type: 'status',
+      isClearable: true
     }
-    ];
+  ];
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={FINANCIAL_CENTER_TXT}
         motherMenu={CONFIG_TITLE_TXT}
         pageContent={FINANCIAL_CENTER_TXT}
@@ -227,3 +229,4 @@ const FinancialCenter = () => {
 };
 
 export default FinancialCenter;
+

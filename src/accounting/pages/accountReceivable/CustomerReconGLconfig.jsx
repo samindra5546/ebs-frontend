@@ -22,7 +22,7 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
 import DataTable from '../../components/common/DataTable/DataTable';
-import { toPositiveIntOrNull } from '../../utils/other-text';
+import { getActiveBranch } from '../../../utilities/localStorage';
 
 const CustomerReconGLconfig = () => {
   const { hasViewPermission, hasAddPermission, hasUpdatePermission } =
@@ -40,6 +40,7 @@ const CustomerReconGLconfig = () => {
   const [size, setSize] = useState(20);
 
   const isSearching = useIsSearching(searchValues);
+  const activeBranch = getActiveBranch();
 
   const columns = [
     {
@@ -149,7 +150,7 @@ const CustomerReconGLconfig = () => {
     const formData = prepareFinalData(
       initialSelectedItems,
       selected,
-      toPositiveIntOrNull(data?.reconGlId)
+      data?.reconGlId
     );
 
     // console.log(formData)
@@ -169,16 +170,16 @@ const CustomerReconGLconfig = () => {
     hasViewPermission
   );
 
-  // Get all SPGL info
-  const { data: SPGLdata } = useGET(
+  const { data: reconGLList } = useGET(
     `${API.SP_CODE_DD}`,
     {
-      reconGLFor: 2
+      reconGLFor: 2,
+      branchIds: activeBranch?.branchId ?? null
     },
     isAdd || searchLayout ? true : false
   );
 
-  const SPGLdataList = SPGLdata?.data?.map((data) => ({
+  const sanitizedReconList = reconGLList?.data?.map((data) => ({
     ...data,
     name: `(${data?.code}) ${data?.name}`
   }));
@@ -210,7 +211,7 @@ const CustomerReconGLconfig = () => {
         label: 'Recon GL',
         name: 'reconGlId',
         type: 'searchableDropdown',
-        options: SPGLdataList
+        options: sanitizedReconList
       },
       {
         label: 'Customer',
@@ -219,7 +220,7 @@ const CustomerReconGLconfig = () => {
         options: customerGLlist
       }
     ],
-    [SPGLdataList, customerGLlist]
+    [sanitizedReconList, customerGLlist]
   );
 
   const [selected, setSelected] = useState([]);

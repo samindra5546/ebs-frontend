@@ -245,18 +245,6 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
                                   // }
                                   dateOnly
                                   canEdit
-                                  // weekEnds={
-                                  //   !transectiondate?.data?.weekendTransAllowed
-                                  //     ? transectiondate?.data?.weekends
-                                  //     : ''
-                                  // }
-                                  // min={fnMinValueDate(transectiondate?.data)}
-                                  // max={fnMaxValueDate()}
-                                  // min={
-                                  //   field.name === 'toDate'
-                                  //     ? new Date(fromDate)
-                                  //     : ''
-                                  // }
                                 />
                               </div>
                             </div>

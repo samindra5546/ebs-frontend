@@ -19,6 +19,8 @@ import { toast } from 'react-toastify';
 
 import './Helpers365/__common_styles_365.css';
 import { getActiveBranch } from '../../../utilities/localStorage';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 
 function Voucher365({
   control,
@@ -397,30 +399,10 @@ function Voucher365({
       //   displayOrder: 2,
       //   displayFieldNameKey: 'code'
       // },
-      // {
-      //   label: 'SBU',
-      //   name: 'businessCenterId',
-      //   asyncOptionsUrl: `${API.GetDropdownForBusinessCenters}`,
-      //   type: 'searchableDropdown',
-      //   handler: searchableDropdownHandler,
-      //   required: false,
-      //   displayFieldNameKey: 'profitCenterName',
-      //   displayOrder: 3
-      // },
-      // {
-      //   label: 'Service Line',
-      //   name: 'profitCenterId',
-      //   asyncOptionsUrl: `${API.GetDropdownForProfitCenters}`,
-      //   type: 'searchableDropdown',
-      //   handler: searchableDropdownHandler,
-      //   required: false,
-      //   displayFieldNameKey: 'businessCenterName',
-      //   displayOrder: 4
-      // },
       {
         label: 'Department',
         name: 'departmentSetupId',
-        asyncOptionsUrl: `${API.GetDropdownForDepartmentSetup}`,
+        asyncOptionsUrl: `${API.GetDropdownForDepartmentSetup}?isActive=true`,
         type: 'searchableDropdown',
         handler: searchableDropdownHandler,
         required: false,
@@ -447,16 +429,6 @@ function Voucher365({
         displayFieldNameKey: 'posName',
         displayOrder: 8
       }
-      // {
-      //   label: 'Financial Center',
-      //   name: 'financialCenterId',
-      //   asyncOptionsUrl: `${API.GetDropdownForFinancialSetups}`,
-      //   type: 'searchableDropdown',
-      //   handler: searchableDropdownHandler,
-      //   required: false,
-      //   displayFieldNameKey: 'financialCenterName',
-      //   displayOrder: 6
-      // }
     ],
     [reconGLdropDownURL, allGLs, isSuccess]
   );
@@ -465,7 +437,7 @@ function Voucher365({
     // {
     //   label: 'Profit Center',
     //   name: 'profitCenterId',
-    //   asyncOptionsUrl: `${API.GetDropdownForProfitCenters}`,
+    //   asyncOptionsUrl: `${API.GetDropdownForProfitCenters}?isActive=true`,
     //   type: 'searchableDropdown',
     //   displayFieldNameKey: 'profitCenterName',
     //   handler: searchableDropdownHandler,
@@ -474,7 +446,7 @@ function Voucher365({
     // {
     //   label: 'Financial Center',
     //   name: 'financialCenterId',
-    //   asyncOptionsUrl: `${API.GetDropdownForFinancialSetups}`,
+    //   asyncOptionsUrl: `${API.GetDropdownForFinancialSetups}?isActive=true`,
     //   type: 'searchableDropdown',
     //   displayFieldNameKey: 'financialCenterName',
     //   handler: searchableDropdownHandler,
@@ -483,7 +455,7 @@ function Voucher365({
     // {
     //   label: 'Business Center',
     //   name: 'businessCenterId',
-    //   asyncOptionsUrl: `${API.GetDropdownForBusinessCenters}`,
+    //   asyncOptionsUrl: `${API.GetDropdownForBusinessCenters}?isActive=true`,
     //   type: 'searchableDropdown',
     //   displayFieldNameKey: 'businessCenterName',
     //   handler: searchableDropdownHandler,
@@ -492,7 +464,7 @@ function Voucher365({
     // {
     //   label: 'Department',
     //   name: 'departmentSetupId',
-    //   asyncOptionsUrl: `${API.GetDropdownForDepartmentSetup}`,
+    //   asyncOptionsUrl: `${API.GetDropdownForDepartmentSetup}?isActive=true`,
     //   type: 'searchableDropdown',
     //   displayFieldNameKey: 'departmentName',
     //   handler: searchableDropdownHandler,
@@ -582,6 +554,9 @@ function Voucher365({
     }
   };
 
+  const { hasPermission: hasMultiVoucherExcludePermission } =
+    useAccessPermission(AccountingComponentCode.TaxPermission);
+
   return (
     <div className="custom-table-wrapper">
       <Table responsive={true} bordered={true} className="mb-0">
@@ -595,7 +570,9 @@ function Voucher365({
             <th className="text-center">Cr. Amount</th>
             <th className="text-center">Account Details</th>
             <th className="text-center">Remarks</th>
-            <th className="text-center">Ex. Tax</th>
+            {hasMultiVoucherExcludePermission && (
+              <th className="text-center">Ex. Tax</th>
+            )}
             <th className="text-center">Action</th>
           </tr>
         </thead>
@@ -817,23 +794,26 @@ function Voucher365({
                     </div>
                   </td>
 
-                  <td>
-                    <div
-                      className="text-center mt-2"
-                      // style={{
-                      //   minWidth: '2rem'
-                      // }}
-                    >
-                      <CommonInputFields
-                        errors={errors}
-                        type={'checkbox'}
-                        name={`${accessor(index)}.isIgnore`}
-                        control={control}
-                        onChange={rowExcludedFromTax}
-                        noBottomMargin
-                      />
-                    </div>
-                  </td>
+                  {/*------------- tax checkbox -------------*/}
+                  {hasMultiVoucherExcludePermission && (
+                    <td>
+                      <div
+                        className="text-center mt-2"
+                        // style={{
+                        //   minWidth: '2rem'
+                        // }}
+                      >
+                        <CommonInputFields
+                          errors={errors}
+                          type={'checkbox'}
+                          name={`${accessor(index)}.isIgnore`}
+                          control={control}
+                          onChange={rowExcludedFromTax}
+                          noBottomMargin
+                        />
+                      </div>
+                    </td>
+                  )}
 
                   {/*------------- Action Button -------------*/}
                   <td className="p-1">
@@ -866,7 +846,10 @@ function Voucher365({
 
           <tr>
             {/*------------- attachments -------------*/}
-            <td colSpan={3} rowSpan={4} className="p-1">
+            <td
+              colSpan={3}
+              rowSpan={hasMultiVoucherExcludePermission ? 4 : 3}
+              className="p-1">
               <label
                 className="fs-5 fw-bold"
                 htmlFor={`${rowIndexKey}.attachment`}>
@@ -875,6 +858,11 @@ function Voucher365({
               <MultiVoucherAttachment
                 control={control}
                 name={`${rowIndexKey}.attachment`}
+                customStyle={{
+                  minHeight: hasMultiVoucherExcludePermission
+                    ? '120px'
+                    : '100px'
+                }}
               />
             </td>
 
@@ -910,7 +898,9 @@ function Voucher365({
             </td>
 
             {/*------------- Narration -------------*/}
-            <td rowSpan={3} className="p-1">
+            <td
+              rowSpan={hasMultiVoucherExcludePermission ? 3 : 2}
+              className="p-1">
               <label
                 className="fs-5 fw-bold"
                 htmlFor={`${rowIndexKey}.genParticular`}>
@@ -929,12 +919,15 @@ function Voucher365({
             </td>
 
             {/*------------- other Info -------------*/}
-            <td rowSpan={3} colSpan={2} className="p-1">
+            <td
+              rowSpan={hasMultiVoucherExcludePermission ? 3 : 2}
+              colSpan={hasMultiVoucherExcludePermission ? 2 : 1}
+              className="p-1">
               <label className="fs-5 fw-bold" htmlFor={rowIndexKey}>
                 Other Info
               </label>
               <OverlayInput
-                rowHeight={5}
+                rowHeight={hasMultiVoucherExcludePermission ? 5 : 4}
                 control={control}
                 errors={errors}
                 getValues={getValues}
@@ -1007,35 +1000,37 @@ function Voucher365({
           </tr>
 
           {/*------------- excluded remaining amount -------------*/}
-          <tr>
-            <td className="p-1">
-              <div className="text-end fs-5 fw-bold">Ex. Remaining Amt:</div>
-            </td>
+          {hasMultiVoucherExcludePermission && (
+            <tr>
+              <td className="p-1">
+                <div className="text-end fs-5 fw-bold">Ex. Remaining Amt:</div>
+              </td>
 
-            <td className="p-1">
-              <CommonInputFields
-                errors={errors}
-                type={'number'}
-                name={`${rowIndexKey}.exRemainingDrAmount`}
-                control={control}
-                disabled={true}
-                value={exRemainingAmounts()?.remainingDrAmount}
-                noBottomMargin
-              />
-            </td>
+              <td className="p-1">
+                <CommonInputFields
+                  errors={errors}
+                  type={'number'}
+                  name={`${rowIndexKey}.exRemainingDrAmount`}
+                  control={control}
+                  disabled={true}
+                  value={exRemainingAmounts()?.remainingDrAmount}
+                  noBottomMargin
+                />
+              </td>
 
-            <td className="p-1">
-              <CommonInputFields
-                errors={errors}
-                type={'number'}
-                name={`${rowIndexKey}.exRemainingCrAmount`}
-                control={control}
-                disabled={true}
-                value={exRemainingAmounts()?.remainingCrAmount}
-                noBottomMargin
-              />
-            </td>
-          </tr>
+              <td className="p-1">
+                <CommonInputFields
+                  errors={errors}
+                  type={'number'}
+                  name={`${rowIndexKey}.exRemainingCrAmount`}
+                  control={control}
+                  disabled={true}
+                  value={exRemainingAmounts()?.remainingCrAmount}
+                  noBottomMargin
+                />
+              </td>
+            </tr>
+          )}
 
           {/*------------- amount in words -------------*/}
           <tr>
@@ -1043,7 +1038,9 @@ function Voucher365({
               <div className="text-end fs-5 fw-bold">Amount In Words:</div>
             </td>
 
-            <td className="p-1" colSpan={5}>
+            <td
+              className="p-1"
+              colSpan={hasMultiVoucherExcludePermission ? 5 : 4}>
               <CommonInputFields
                 errors={errors}
                 type={'htmlTextarea'}
@@ -1067,7 +1064,7 @@ function Voucher365({
                   {totalMisMatchError}
                 </small>
               </td>
-              <td colSpan={4}></td>
+              <td colSpan={hasMultiVoucherExcludePermission ? 4 : 3}></td>
             </tr>
           )}
         </tbody>

@@ -30,6 +30,7 @@ import { booleanOptions, postingKeyTypes } from '../../utils/constants';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
 import DataTable from '../../components/common/DataTable/DataTable';
+import { getActiveBranch } from '../../../utilities/localStorage';
 
 const Customer = () => {
   const {
@@ -53,6 +54,7 @@ const Customer = () => {
   const [isView, setIsView] = useState(false);
 
   const isSearching = useIsSearching(searchValues);
+  const activeBranch = getActiveBranch();
 
   const columns = [
     {
@@ -117,17 +119,18 @@ const Customer = () => {
     hasViewPermission
   );
 
-  const { data: SPGLdata } = useGET(
+  const { data: reconGLList } = useGET(
     `${API.SP_CODE_DD}`,
     {
-      reconGLFor: 2
+      reconGLFor: 2,
+      branchIds: activeBranch?.branchId ?? null
     },
     isAdd || searchLayout ? true : false
   );
 
-  const SPGLdataList = SPGLdata?.data.map((item) => ({
-    label: item.name,
-    value: item.id
+  const sanitizedReconList = reconGLList?.data?.map((item) => ({
+    label: `(${item?.code}) ${item?.name}`,
+    value: item?.id
   }));
 
   const handleView = (data) => {
@@ -215,7 +218,7 @@ const Customer = () => {
     agencyCode: '',
     chartOfParentAccountId: '',
     city: '',
-    currencyInformationId: '',
+    currencyInformationId: null,
     customerGroupId: '',
     customerName: '',
     customerNumber: '',
@@ -243,8 +246,7 @@ const Customer = () => {
       ? initialValues
       : {
           paymentTermId: editableItem?.paymentTermId?.toString() ?? '',
-          currencyInformationId:
-            editableItem?.currencyInformationId?.toString() || '',
+          currencyInformationId: editableItem?.currencyInformationId || null,
           customerGroupId: editableItem?.customerGroupId?.toString() || '',
           zoneCode: editableItem?.zoneCode ?? '',
           zoneName: editableItem?.zoneName ?? '',
@@ -294,18 +296,12 @@ const Customer = () => {
     const formData = {
       reconGlIds: data?.reconGlIds.map((i) => i.value),
       customerName: data?.customerName ?? '',
-      reconGlId:
-        parseInt(data?.chartOfParentAccountId) > 0
-          ? parseInt(data?.chartOfParentAccountId)
-          : null,
+      reconGlId: data?.chartOfParentAccountId ?? null,
       paymentTermId:
         parseInt(data?.paymentTermId) > 0
           ? parseInt(data?.paymentTermId)
           : null,
-      currencyInformationId:
-        parseInt(data?.currencyInformationId) > 0
-          ? parseInt(data?.currencyInformationId)
-          : null,
+      currencyInformationId: data?.currencyInformationId ?? null,
       customerGroupId:
         parseInt(data?.customerGroupId) > 0
           ? parseInt(data?.customerGroupId)
@@ -483,7 +479,7 @@ const Customer = () => {
           name: 'reconGlIds',
           dataLabel: 'name',
           dataValue: 'id',
-          options: SPGLdataList
+          options: sanitizedReconList
         }
         // {
         //   label: 'Recon GL Code',

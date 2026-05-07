@@ -1,11 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { createContext, useCallback, useContext, useMemo } from 'react';
-import accountingAxiosInstance from '../accounting/utils/accountingAxiosInstance';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState
+} from 'react';
 import { getActiveBranch, setActiveBranch } from '../utilities/localStorage';
 
 const UserContext = createContext();
 
 const UserProvider = ({ children }) => {
+  const [activeBranch, setActiveBranchState] = useState(getActiveBranch());
+
   const {
     data: { data: userData = {} } = {},
     isLoading: userLoading = true,
@@ -16,29 +24,25 @@ const UserProvider = ({ children }) => {
     cacheTime: 0
   });
 
-  const userBranchEndPoint = `/api/UserBranch/DropdownForUserBranch`;
-  const branch = getActiveBranch();
-
-  const { data: branchResponse } = useQuery([userBranchEndPoint], {
-    enabled: Boolean(userData?.id),
-    queryFn: () =>
-      accountingAxiosInstance.get(
-        `${userBranchEndPoint}?userId=${userData?.id}`
-      ),
-    onSuccess: ({ data }) => {
-      const branches = data?.data ?? [];
-      const activeBranch = branches?.find((b) => b?.isDefault) ?? branches[0];
-      if (activeBranch && !branch?.branchId) setActiveBranch(activeBranch);
+  useEffect(() => {
+    if (userData?.userBranches?.length) {
+      const branchFromData =
+        userData.userBranches.find((b) => b?.isDefault) ??
+        userData.userBranches[0];
+      if (branchFromData && !activeBranch?.branchId) {
+        setActiveBranch(branchFromData);
+        setActiveBranchState(branchFromData);
+      }
     }
-  });
+  }, [userData?.userBranches, activeBranch?.branchId]);
 
   const {
     data: { data: authorizedMenus = [] } = {},
     isLoading: authorizedMenusLoading
   } = useQuery(
-    ['/api/RoleWiseMenu/GetRoleWiseMenuPermission', branch?.roleId],
+    ['/api/RoleWiseMenu/GetRoleWiseMenuPermission', activeBranch?.roleId],
     {
-      enabled: Boolean(branch?.roleId) && parseInt(branch?.branchId) > 0,
+      enabled: !!activeBranch?.roleId && !!activeBranch?.branchId,
       retry: false,
       refetchOnWindowFocus: false,
       cacheTime: 0
@@ -87,7 +91,8 @@ const UserProvider = ({ children }) => {
     () => ({
       userData,
       userLoading:
-        userLoading || (Boolean(branch?.roleId) && authorizedMenusLoading),
+        userLoading ||
+        (Boolean(activeBranch?.roleId) && authorizedMenusLoading),
       userFound: !userLoading && Boolean(userData?.id),
       requireUserPasswordUpdate:
         !userLoading && Boolean(userData?.requireUserPasswordUpdate),

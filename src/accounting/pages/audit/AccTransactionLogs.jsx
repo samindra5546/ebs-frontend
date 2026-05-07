@@ -4,8 +4,8 @@ import PermissionWrapper from '../../../common/components/AuthorizationComponent
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../../constants/PermissionComponentCode';
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
-import DatabaseAuditLogSearch from './AccountTransactionLogs/DatabaseAuditLogSearch'
-import DatabaseAuditLogViewer from './AccountTransactionLogs/DatabaseAuditLogViewer';
+import DatabaseAuditLogSearch from '../centralconfiguration/AccountTransactionLogs/DatabaseAuditLogSearch'
+import DatabaseAuditLogViewer from '../centralconfiguration/AccountTransactionLogs/DatabaseAuditLogViewer';
 import { FiChevronsDown, FiChevronsUp } from 'react-icons/fi';
 
 const AccTransactionLogs = () => {

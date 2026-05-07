@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../components/common/AccPageTitle';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonTable from '../../components/common/CommonTable';
 import CommonModal from '../../components/common/CommonModal';
@@ -11,13 +11,13 @@ import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { API } from '../../api/endpoints';
 import styles from '../../pages/chequeManagement/common.module.css';
-import useAccessPermission from '../../hooks/useAccessPermission';
+// import useAccessPermission from '../../hooks/useAccessPermission';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
-import useIsSearching from '../../hooks/useIsSearching';
+// import useIsSearching from '../../hooks/useIsSearching';
 import CommonTooltip from '../../components/common/CommonTooltip';
 
 function GenericFunction() {
-  const { hasViewPermission } = useAccessPermission();
+  // const { hasViewPermission } = useAccessPermission();
 
   const [selectedTheme, setSelectedTheme] = useState('dracula');
   const [selectedFunction, setSelectedFunction] = useState({});
@@ -27,7 +27,7 @@ function GenericFunction() {
   const [size, setSize] = useState(20);
 
   const { GEN_FUNC_MENU, CONFIG_TITLE_TXT, GEN_MENU_FUNC_LIST } =
-    BREADCRUMB_TEXT.config;
+    BREADCRUMB_TEXT.audit;
 
   //   const isSearching = useIsSearching(searchValues);
 
@@ -113,7 +113,7 @@ function GenericFunction() {
 
   return (
     <>
-      <PageTitle motherMenu={CONFIG_TITLE_TXT} activeMenu={GEN_FUNC_MENU} />
+      <AccPageTitle motherMenu={CONFIG_TITLE_TXT} activeMenu={GEN_FUNC_MENU} />
 
       <div className="row">
         <div className="col-lg-12">

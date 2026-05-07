@@ -1,5 +1,4 @@
 import { getActiveBranch } from '../../../../utilities/localStorage';
-import formatDate from '../../../utils/formatDate';
 
 const branch = getActiveBranch();
 
@@ -41,6 +40,11 @@ export const newVoucher = [
     currencyInformationId: 1,
     requisitionNo: null,
     currencyCode: branch?.currencyCode,
+
+    usdToBDTRate: null,
+    usdToTargetRate: null,
+    rateType: null,
+    isRateModified: false,
 
     // baseCurrency: null,
     // periodId: null,
@@ -252,11 +256,14 @@ export const initialValues = {
   templateId: null,
   voucherCategoryId: null,
 
-  toBDT: null,
-  toUSD: null,
+  usdToBDTRate: null,
+  usdToTargetRate: null,
+  rateType: null,
+  isRateModified: false,
 
-  transDate: formatDate(new Date()),
+  transDate: '',
   currencyCode: branch?.currencyCode,
   isIgnore: false
 };
+
 

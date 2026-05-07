@@ -1,7 +1,6 @@
 import React, { Fragment, useCallback, useEffect, useState } from 'react';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import CommonCardHeader from '../../common/CommonCardHeader';
 import CommonFilterFields from '../../common/CommonFilterFields';
@@ -25,6 +24,7 @@ import usePut from '../../../hooks/use-put.hook';
 import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
 import formatDate from '../../../utils/formatDate';
 import { formatDateWithMonth } from '../../../utilities/acc_dateFormatter';
+import AccPageTitle from '../../common/AccPageTitle';
 
 const { CONFIG_TITLE_TXT, PERIOD_TXT, PERIOD_LIST_TXT, PERIOD_CREATE_TXT } =
   BREADCRUMB_TEXT.config;
@@ -117,16 +117,14 @@ const PeriodForm = ({ closeBtn, currentItem, title, refetch, options }) => {
     handleReset();
   };
 
-  //Create Period
   const { mutate } = usePost(API.AddPeriod, onSuccess);
 
-  //Update Period
   const { mutate: PeriodUpdate } = usePut(API.updatePeriod, onSuccess);
 
   const onSubmit = (data) => {
     const formData = {
       ...data,
-      financialYearId: parseInt(data?.financialYearId),
+      financialYearId: data?.financialYearId,
       fromDate: formatDate(data.fromDate),
       toDate: formatDate(data.toDate)
     };
@@ -158,55 +156,53 @@ const PeriodForm = ({ closeBtn, currentItem, title, refetch, options }) => {
 
   return (
     <div className="card-body">
-      <div className="form-validation">
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="row px-5 pt-3">
-            {fields.map((item) => (
-              <div className="col-6" key={item?.name}>
-                <CommonInputFields
-                  label={item?.label}
-                  name={item?.name}
-                  placeholder={item?.placeholder}
-                  required={item?.isRequired}
-                  type={item?.type}
-                  control={control}
-                  errors={errors}
-                  {...(item?.type === 'searchableDropdown' && {
-                    dataLabel: item?.dataLabel,
-                    dataValue: item?.dataValue,
-                    options: item?.options
-                    // getSelectedValue: getSelectedValue
-                  })}
-                  {...(item?.type === 'datePicker' && {
-                    canEdit: true,
-                    min: item?.name === 'toDate' ? new Date(fromDate) : '',
-                    onDateSelect: (e) => handleDatePickerChange(e, item?.name)
-                  })}
-                />
-              </div>
-            ))}
-
-            <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
-              <button
-                type="reset"
-                className="btn btn-danger mt-2"
-                onClick={handleReset}
-                disabled={!isDirty}>
-                {FORM_TEXTS.CLEAR}
-              </button>
-
-              <button
-                type="submit"
-                className="btn btn-success mt-2"
-                disabled={!isDirty}>
-                {title === CRUD_ACTION_TYPE.UPDATE
-                  ? FORM_TEXTS.UPDATE
-                  : FORM_TEXTS.SUBMIT}
-              </button>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <div className="row px-5 pt-3">
+          {fields.map((item) => (
+            <div className="col-6" key={item?.name}>
+              <CommonInputFields
+                label={item?.label}
+                name={item?.name}
+                placeholder={item?.placeholder}
+                required={item?.isRequired}
+                type={item?.type}
+                control={control}
+                errors={errors}
+                {...(item?.type === 'searchableDropdown' && {
+                  dataLabel: item?.dataLabel,
+                  dataValue: item?.dataValue,
+                  options: item?.options
+                  // getSelectedValue: getSelectedValue
+                })}
+                {...(item?.type === 'datePicker' && {
+                  canEdit: true,
+                  min: item?.name === 'toDate' ? new Date(fromDate) : '',
+                  onDateSelect: (e) => handleDatePickerChange(e, item?.name)
+                })}
+              />
             </div>
+          ))}
+
+          <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
+            <button
+              type="reset"
+              className="btn btn-danger mt-2"
+              onClick={handleReset}
+              disabled={!isDirty}>
+              {FORM_TEXTS.CLEAR}
+            </button>
+
+            <button
+              type="submit"
+              className="btn btn-success mt-2"
+              disabled={!isDirty}>
+              {title === CRUD_ACTION_TYPE.UPDATE
+                ? FORM_TEXTS.UPDATE
+                : FORM_TEXTS.SUBMIT}
+            </button>
           </div>
-        </form>
-      </div>
+        </div>
+      </form>
     </div>
   );
 };
@@ -378,70 +374,64 @@ const CreateOrUpdatePeriod = () => {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={PERIOD_TXT}
         motherMenu={CONFIG_TITLE_TXT}
         pageContent={PERIOD_TXT}
       />
 
-      <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <CommonCardHeader
-              title={addBtn ? PERIOD_CREATE_TXT : PERIOD_LIST_TXT}
-              handleAdd={handleAddBtn}
-              handleClose={handleCloseBtn}
-              setSearchLayout={setSearchLayout}
-              searchlayout={searchLayout}
-              disabledFilter={!hasViewPermission}
-              addbtn={addBtn}
-              disabledAdd={!hasAddPermission}
-              //   handleExport={handleExport}
-              //   enableExport={hasDownloadPermission}
-              //   excelIsLoading={excelLoading}
+      <div className="card">
+        <CommonCardHeader
+          title={addBtn ? PERIOD_CREATE_TXT : PERIOD_LIST_TXT}
+          handleAdd={handleAddBtn}
+          handleClose={handleCloseBtn}
+          setSearchLayout={setSearchLayout}
+          searchlayout={searchLayout}
+          disabledFilter={!hasViewPermission}
+          addbtn={addBtn}
+          disabledAdd={!hasAddPermission}
+          //   handleExport={handleExport}
+          //   enableExport={hasDownloadPermission}
+          //   excelIsLoading={excelLoading}
+        />
+
+        {addBtn && hasAddPermission && (
+          <PeriodForm
+            closeBtn={handleCloseForm}
+            currentItem={editItem}
+            title={title}
+            refetch={refetch}
+            options={
+              financialYearData?.data?.length > 0 ? financialYearData?.data : []
+            }
+          />
+        )}
+
+        {searchLayout && hasViewPermission && (
+          <CommonFilterFields
+            fields={searchFields}
+            getSearchFieldsValue={setSearchValues}
+            searchValues={searchValues}
+            refetch={refetch}
+          />
+        )}
+
+        <div className="card-body">
+          {hasViewPermission ? (
+            <CommonTable
+              headings={headings}
+              data={data?.data}
+              isLoading={isLoading}
+              // actionIcons={actionIcons}
+              page={page}
+              setPage={setPage}
+              size={size}
+              setSize={setSize}
+              refetch={refetch}
             />
-
-            {addBtn && hasAddPermission && (
-              <PeriodForm
-                closeBtn={handleCloseForm}
-                currentItem={editItem}
-                title={title}
-                refetch={refetch}
-                options={
-                  financialYearData?.data?.length > 0
-                    ? financialYearData?.data
-                    : []
-                }
-              />
-            )}
-
-            {searchLayout && hasViewPermission && (
-              <CommonFilterFields
-                fields={searchFields}
-                getSearchFieldsValue={setSearchValues}
-                searchValues={searchValues}
-                refetch={refetch}
-              />
-            )}
-
-            <div className="card-body">
-              {hasViewPermission ? (
-                <CommonTable
-                  headings={headings}
-                  data={data?.data}
-                  isLoading={isLoading}
-                  // actionIcons={actionIcons}
-                  page={page}
-                  setPage={setPage}
-                  size={size}
-                  setSize={setSize}
-                  refetch={refetch}
-                />
-              ) : (
-                <UnauthorizedError />
-              )}
-            </div>
-          </div>
+          ) : (
+            <UnauthorizedError />
+          )}
         </div>
       </div>
     </Fragment>

@@ -1,10 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React from 'react';
-
 import { useForm } from 'react-hook-form';
-
-// Internal Import
-
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
 import { API } from '../../../api/endpoints';
 import usePost from '../../../hooks/use-post.hook';
@@ -70,16 +66,10 @@ export const CreateorUpdateCurrency = ({
     handleReset();
   };
 
-  //post weekend
   const currencyApiEndpoint = API.AddCurrency;
   const { mutate, isLoading } = usePost(currencyApiEndpoint, onSuccess);
 
-  //update weekend
-  const CurrencyUpdateEndpoint = API.UpdateCurrency;
-  const { mutate: CurrencyUpdate, isLoading: Isloading } = usePut(
-    CurrencyUpdateEndpoint,
-    onSuccess
-  );
+  const { mutate: CurrencyUpdate } = usePut(API.UpdateCurrency, onSuccess);
 
   const toUnicodeEscape = (str = '') =>
     [...str]

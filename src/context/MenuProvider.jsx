@@ -30,15 +30,9 @@ const MenuProvider = ({ children }) => {
   const [selectedRootMenuId, setSelectedRootMenuId] =
     useState(getLocalActiveMenu());
 
-  const parsedModuleId = !isNaN(selectedModuleId)
-    ? Number(selectedModuleId)
-    : null;
-  const parsedSubmoduleId = !isNaN(selectedSubmoduleId)
-    ? Number(selectedSubmoduleId)
-    : null;
-  const parsedRootMenuId = !isNaN(selectedRootMenuId)
-    ? Number(selectedRootMenuId)
-    : null;
+  const parsedModuleId = selectedModuleId;
+  const parsedSubmoduleId = selectedSubmoduleId;
+  const parsedRootMenuId = selectedRootMenuId;
 
   const { pathname } = useLocation();
   const { getAuthorizedMenuByPath } = useUserContext();
@@ -64,7 +58,7 @@ const MenuProvider = ({ children }) => {
   const { data: moduleResponse, isLoading: moduleLoading } = useQuery(
     ['/api/Module/DropdownForUserWiseModules'],
     {
-      enabled: parseInt(branch?.branchId) > 0,
+      enabled: !!branch?.branchId,
       cacheTime: 0,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
@@ -88,7 +82,7 @@ const MenuProvider = ({ children }) => {
   const { data: submoduleResponse, isLoading: submoduleLoading } = useQuery(
     [`/api/Submodule/DropdownForSubmodulesByUserAndModuleId/${parsedModuleId}`],
     {
-      enabled: Boolean(parsedModuleId) && parseInt(branch?.branchId) > 0,
+      enabled: !!parsedModuleId,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false
     }
@@ -113,7 +107,7 @@ const MenuProvider = ({ children }) => {
   const { data: menuResponse } = useQuery(
     [`/api/Menu/GetUserWiseMenu?SubmoduleId=${parsedSubmoduleId}`],
     {
-      enabled: Boolean(parsedSubmoduleId) && parseInt(branch?.branchId) > 0,
+      enabled: !!parsedSubmoduleId && !!branch?.branchId,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false
     }

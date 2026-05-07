@@ -31,6 +31,23 @@ import { MultiSelect } from 'react-multi-select-component';
 import { AccCustomMultiselectController } from './AccCustomMultiselectController';
 import './__input_field_adjust.css';
 
+// Custom debounce hook
+const useDebounce = (value, delay) => {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [value, delay]);
+
+  return debouncedValue;
+};
+
 const CommonInputFields = forwardRef(
   (
     {
@@ -863,6 +880,7 @@ export const AutoComplete = ({
 }) => {
   const elementRef = useRef(null);
   const [onFocus, setOnFocus] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
   const inputRef = useRef('');
   const handleClickOutside = () => {
     setOnFocus(false);
@@ -875,10 +893,20 @@ export const AutoComplete = ({
       name={name}
       control={control}
       render={({ field: { value, onChange, ...rest } }) => {
+        // Sync searchTerm with form value when it changes externally
+        useEffect(() => {
+          if (searchTerm !== value) {
+            setSearchTerm(value || '');
+          }
+        }, [value]);
+
+        // Debounce the search term for API calls
+        const debouncedSearchTerm = useDebounce(searchTerm, 800);
+
         const { data, isLoading } = useGET(
-          asyncOptionsUrl + inputRef?.current?.value,
+          asyncOptionsUrl + debouncedSearchTerm,
           null,
-          options ? false : Boolean(inputRef?.current?.value)
+          options ? false : Boolean(debouncedSearchTerm)
         );
         const optionList = options
           ? options?.filter(
@@ -887,13 +915,13 @@ export const AutoComplete = ({
                   ?.toString()
                   ?.toLowerCase()
                   .includes(
-                    inputRef?.current?.value?.toString()?.toLowerCase() ?? ''
+                    debouncedSearchTerm?.toString()?.toLowerCase() ?? ''
                   ) ||
                 option['accName']
                   ?.toString()
                   ?.toLowerCase()
                   .includes(
-                    inputRef?.current?.value?.toString()?.toLowerCase() ?? ''
+                    debouncedSearchTerm?.toString()?.toLowerCase() ?? ''
                   )
             )
           : data?.data?.filter(
@@ -902,13 +930,13 @@ export const AutoComplete = ({
                   ?.toString()
                   ?.toLowerCase()
                   .includes(
-                    inputRef?.current?.value?.toString()?.toLowerCase() ?? ''
+                    debouncedSearchTerm?.toString()?.toLowerCase() ?? ''
                   ) ||
                 option['accName']
                   ?.toString()
                   ?.toLowerCase()
                   .includes(
-                    inputRef?.current?.value?.toString()?.toLowerCase() ?? ''
+                    debouncedSearchTerm?.toString()?.toLowerCase() ?? ''
                   )
             );
 
@@ -927,6 +955,7 @@ export const AutoComplete = ({
 
         const handleOnChange = (selected) => {
           onChange(selected?.value); // Update the form field value with the selected option
+          setSearchTerm(selected?.value || ''); // Update the input display value
 
           if (inputDisable) {
             // Check if the selected value is in the available options
@@ -951,14 +980,14 @@ export const AutoComplete = ({
 
         const _handleInputChange = (e) => {
           const selectedValue = e.target.value;
-          onChange(selectedValue);
+          setSearchTerm(selectedValue);
+          // Only update form value when selecting an option, not on typing
+          // This prevents the form value from changing with each keystroke
         };
 
         useEffect(() => {
           if (onPasteAutoFill) {
-            const selectedValue = inputRef?.current?.value
-              ?.toString()
-              ?.toLowerCase();
+            const selectedValue = debouncedSearchTerm?.toString()?.toLowerCase();
 
             if (inputDisable && selectedValue) {
               // Check if the selected value is in the available options
@@ -970,6 +999,7 @@ export const AutoComplete = ({
               ) {
                 // If not, reset the field value
                 onChange('');
+                setSearchTerm('');
                 return;
               }
             }
@@ -985,9 +1015,7 @@ export const AutoComplete = ({
 
         useEffect(() => {
           if (onPasteAutoFill) {
-            const selectedValue = inputRef?.current?.value
-              ?.toString()
-              ?.toLowerCase();
+            const selectedValue = debouncedSearchTerm?.toString()?.toLowerCase();
 
             if (inputDisable && selectedValue) {
               // Check if the selected value is in the available options
@@ -999,6 +1027,7 @@ export const AutoComplete = ({
               ) {
                 // If not, reset the field value
                 onChange('');
+                setSearchTerm('');
                 return;
               }
             }
@@ -1011,9 +1040,7 @@ export const AutoComplete = ({
             }
           }
         }, [
-          onPasteAutoFill && options?.length > 0
-            ? inputRef?.current?.value
-            : null
+          onPasteAutoFill && options?.length > 0 ? debouncedSearchTerm : null
         ]);
 
         return (
@@ -1023,7 +1050,7 @@ export const AutoComplete = ({
               autoComplete="off"
               as="input"
               type="text"
-              value={value || ''}
+              value={searchTerm || ''}
               onChange={_handleInputChange}
               name={name}
               onFocus={() => setOnFocus(true)}
@@ -1159,7 +1186,7 @@ export const CustomFieldLayout = ({
             <Col xs={12}>
               <div style={{ width: '100%' }}>{children}</div>
               {helpingText && (
-                <Form.Text className="text-muted">{helpingText}</Form.Text>
+                <Form.Text className="text-danger">{helpingText}</Form.Text>
               )}
               {nestedData
                 ? errors &&

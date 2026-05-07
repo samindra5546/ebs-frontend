@@ -11,17 +11,17 @@ export const multiVoucherValidation = yup.object({
     .of(
       yup
         .object({
-          toUSD: yup
+          usdToTargetRate: yup
             .number()
-            .typeError('USD rate must be a number')
-            .moreThan(0, 'USD rate must be greater than 0')
-            .required('USD rate is required'),
+            .typeError('Rate must be a number')
+            .moreThan(0, 'Rate must be greater than 0')
+            .required('Rate is required'),
 
-          toBDT: yup
+          usdToBDTRate: yup
             .number()
-            .typeError('BDT rate must be a number')
-            .moreThan(0, 'BDT rate must be greater than 0')
-            .required('BDT rate is required'),
+            .typeError('Rate must be a number')
+            .moreThan(0, 'Rate must be greater than 0')
+            .required('Rate is required'),
 
           genParticular: yup.string().trim().required('Narration is required'),
 
@@ -31,6 +31,7 @@ export const multiVoucherValidation = yup.object({
             .required('Voucher Date is required'),
 
           voucherCategoryId: yup.mixed().required('Voucher Type is required'),
+          rateType: yup.mixed().required('Rate type is required'),
 
           // totalDrAmount: yup
           //   .number()
@@ -237,4 +238,7 @@ export const multiVoucherValidation = yup.object({
     )
     .required('At least one voucher is required')
 });
+
+
+
 

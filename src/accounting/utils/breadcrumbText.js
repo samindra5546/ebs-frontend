@@ -1,4 +1,18 @@
 export const BREADCRUMB_TEXT = {
+  //audit pages
+  audit: {
+    CONFIG_TITLE_TXT: 'Audit',
+
+    AUD_MENU: 'Audit Status',
+    AUD_LIST: 'Transaction List',
+
+    GEN_MENU: 'Generic Entry',
+    GEN_MENU_LIST: 'Table List',
+
+    GEN_FUNC_MENU: 'Generic Function',
+    GEN_MENU_FUNC_LIST: 'Function List'
+  },
+
   // configuration pages
   config: {
     CONFIG_TITLE_TXT: 'Central Configuration',
@@ -38,8 +52,6 @@ export const BREADCRUMB_TEXT = {
     HOLIDAY_LIST_TXT: 'Holiday List',
     HOLIDAY_CREATE_TXT: 'Holiday / Create',
 
-    MAPPING_TXT: 'Branch Wise GL Code Mapping',
-
     PARENT_TXT: 'Parent GL',
     PARENT_LIST_TXT: 'Parent GL List',
     PARENT_CREATE_TXT: `Parent GL / Create`,
@@ -62,12 +74,6 @@ export const BREADCRUMB_TEXT = {
 
     CONSUMER_USER_MENU: 'API Consumer - User',
     CONSUMER_USER_LIST: 'Consumer With User List',
-
-    GEN_MENU: 'Generic Entry',
-    GEN_MENU_LIST: 'Table List',
-
-    GEN_FUNC_MENU: 'Generic Function',
-    GEN_MENU_FUNC_LIST: 'Function List',
 
     PROFIT_CENTER_TXT: 'SBU',
     PROFIT_CENTER_LIST_TXT: 'SBU List',
@@ -197,7 +203,8 @@ export const BREADCRUMB_TEXT = {
     SUB_GL_LIST_TXT: 'General Ledger List',
     SUB_GL_CREATE_TXT: 'General Ledger / Create',
 
-    JV_ENTRY: 'JV Entry'
+    JV_ENTRY: 'JV Entry',
+    MAPPING_TXT: 'Branch Wise GL Code Mapping'
   },
 
   // account payable
@@ -256,4 +263,5 @@ export const BREADCRUMB_TEXT = {
     PAYMENT_GATEWAY_LIST: 'Payment Gateway List'
   }
 };
+
 

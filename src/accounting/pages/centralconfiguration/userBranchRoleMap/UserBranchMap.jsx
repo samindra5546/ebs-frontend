@@ -6,10 +6,7 @@ import { Button, Table } from 'react-bootstrap';
 import CommonTooltip from '../../../components/common/CommonTooltip';
 import { MdAddCircle } from 'react-icons/md';
 import UserBranchRoleMap, { initialMapping } from './UserBranchRoleMap';
-import {
-  checkForConfirmation,
-  toPositiveIntOrNull
-} from '../../../utils/other-text';
+import { checkForConfirmation } from '../../../utils/other-text';
 import { notifyError, notifySuccess } from '../../../utils/customToast';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { userBranchRoleSchema } from './userBranchRoleValidation';
@@ -23,9 +20,7 @@ const UserBranchMap = () => {
 
   const navigate = useNavigate();
   const { pathname, state } = useLocation();
-  const selectedId = toPositiveIntOrNull(
-    pathname.split('/').filter(Boolean)[1]
-  );
+  const selectedId = pathname.split('/').filter(Boolean)[1];
 
   const editData = useMemo(() => {
     if (isEmptyObject(state)) return null;
@@ -38,10 +33,10 @@ const UserBranchMap = () => {
           userMap:
             state?.user?.userBranches?.length > 0
               ? state.user.userBranches.map((br) => ({
-                  branchId: toPositiveIntOrNull(br?.branchId),
+                  branchId: br?.branchId,
                   isDefault: !!br?.isDefault,
-                  roleId: toPositiveIntOrNull(br?.roleId),
-                  userBranchId: toPositiveIntOrNull(br?.id)
+                  roleId: br?.roleId,
+                  userBranchId: br?.id
                 }))
               : []
         }
@@ -107,10 +102,10 @@ const UserBranchMap = () => {
     rawData.userRow.forEach((userRow) => {
       userRow.userMap.forEach((map) => {
         addOrUpdate.push({
-          userBranchId: toPositiveIntOrNull(map?.userBranchId) || 0, // or existing ID if editing
-          userId: toPositiveIntOrNull(userRow.userId),
-          roleId: toPositiveIntOrNull(map.roleId),
-          branchId: toPositiveIntOrNull(map.branchId),
+          userBranchId: map?.userBranchId || null, // or existing ID if editing
+          userId: userRow.userId,
+          roleId: map.roleId,
+          branchId: map.branchId,
           isDefault: !!map.isDefault
         });
       });

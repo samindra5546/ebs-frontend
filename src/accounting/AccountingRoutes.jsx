@@ -42,6 +42,16 @@ Always convert imports to lazy imports
 
 **/
 
+//--------------------  AUDIT --------------------
+//#region
+const AuditStatus = lazy(() => import('./pages/audit/AuditStatus'));
+const GenericEntry = lazy(() => import('./pages/audit/GenericEntry'));
+const GenericFunction = lazy(() => import('./pages/audit/GenericFunction'));
+const AccTransactionLogs = lazy(
+  () => import('./pages/audit/AccTransactionLogs')
+);
+//#endregion
+
 //--------------------  central configuration --------------------
 
 //#region
@@ -90,9 +100,7 @@ const PolicySetup = lazy(
 const GlCodeMapping = lazy(
   () => import('./pages/centralconfiguration/GlCodeMapping')
 );
-const GLcodeMappingV2 = lazy(
-  () => import('./pages/centralconfiguration/GLcodeMappingV2')
-);
+
 const CashFlowStatement = lazy(
   () => import('./pages/centralconfiguration/CashFlowStatement')
 );
@@ -106,8 +114,13 @@ const ConsumerUserMap = lazy(
   () => import('./pages/centralconfiguration/ConsumerUserMap')
 );
 const DataUpload = lazy(
-  () => import('./pages/centralconfiguration/DataUpload_backUp')
+  () => import('./pages/centralconfiguration/DataUpload_Socket')
 );
+
+// const DataUpload = lazy(
+//   () => import('./pages/centralconfiguration/DataUpload_backUp')
+// );
+
 const CFScoaMap = lazy(() => import('./pages/centralconfiguration/CFScoaMap'));
 const PostingKey = lazy(
   () => import('./pages/centralconfiguration/PostingKey')
@@ -130,16 +143,7 @@ const GroupWiseSupplierCodeRange = lazy(
 const CreateOrUpdatePeriod = lazy(
   () => import('./components/centralconfiguration/periods/createOrUpdatePeriod')
 );
-const GenericEntry = lazy(
-  () => import('./pages/centralconfiguration/GenericEntry')
-);
-const GenericFunction = lazy(
-  () => import('./pages/centralconfiguration/GenericFunction')
-);
 
-const AccTransactionLogs = lazy(
-  () => import('./pages/centralconfiguration/AccTransactionLogs')
-);
 //#endregion
 
 //--------------------  ota integration --------------------
@@ -248,6 +252,7 @@ const ChartOfAccounting = lazy(
   () => import('./pages/centralconfiguration/ChartOfAccounting')
 );
 const JVentry = lazy(() => import('./pages/GLmodule/JVentry'));
+const BranchGLCodeMap = lazy(() => import('./pages/GLmodule/BranchGLCodeMap'));
 const InvoiceList = lazy(() => import('./pages/shared/InvoiceList'));
 const MultiVoucher365 = lazy(
   () => import('./components/GLmodule/MultiVoucher365')
@@ -341,6 +346,28 @@ const BudgetReport = lazy(() => import('./components/reports/BudgetReport'));
 //#endregion
 
 const AccountingRoutes = [
+  /**
+   * -------------------- central configurations --------------------
+   * **/
+  //#region
+  {
+    path: 'audit-status',
+    element: <AuditStatus />
+  },
+  {
+    path: 'generic-entry',
+    element: <GenericEntry />
+  },
+  {
+    path: 'generic-function',
+    element: <GenericFunction />
+  },
+  {
+    path: 'acc-transaction-logs',
+    element: <AccTransactionLogs />
+  },
+  //#endregion
+
   /**
    * -------------------- central configurations --------------------
    * **/
@@ -444,7 +471,7 @@ const AccountingRoutes = [
   },
   {
     path: 'branch-wise-gl-code-mapping',
-    element: <GLcodeMappingV2 />
+    element: <BranchGLCodeMap />
     // element: <GlCodeMapping />
   },
   {
@@ -503,18 +530,7 @@ const AccountingRoutes = [
     path: 'consumer-user-map',
     element: <ConsumerUserMap />
   },
-  {
-    path: 'generic-entry',
-    element: <GenericEntry />
-  },
-  {
-    path: 'generic-function',
-    element: <GenericFunction />
-  },
-  {
-    path: 'acc-transaction-logs',
-    element: <AccTransactionLogs />
-  },
+
   //#endregion
 
   /**

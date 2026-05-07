@@ -1,16 +1,8 @@
 import * as yup from 'yup';
 
 const userMapSchema = yup.object().shape({
-  branchId: yup
-    .number()
-    .typeError('Branch is required')
-    .required('Branch is required'),
-
-  roleId: yup
-    .number()
-    .typeError('Role is required')
-    .required('Role is required'),
-
+  branchId: yup.string().required('Branch is required'),
+  roleId: yup.string().required('Role is required'),
   isDefault: yup.boolean().required()
 });
 
@@ -19,10 +11,7 @@ export const userBranchRoleSchema = yup.object().shape({
     .array()
     .of(
       yup.object().shape({
-        userId: yup
-          .number()
-          .typeError('User is required')
-          .required('User is required'),
+        userId: yup.string().required('User is required'),
 
         emailId: yup
           .string()
@@ -48,3 +37,4 @@ export const userBranchRoleSchema = yup.object().shape({
     )
     .min(1, 'At least one user is required')
 });
+

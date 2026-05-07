@@ -345,7 +345,7 @@ const Voucher365List = () => {
       enableColumnFilter: false
     },
     { header: 'Batch Number', accessorKey: 'batchCode', size: 200 },
-    { header: 'Additional Notes', accessorKey: 'additionalNotes' },
+    // { header: 'Additional Notes', accessorKey: 'additionalNotes' },
     {
       header: 'Total Amount',
       accessorKey: 'batchAmount',
@@ -666,7 +666,7 @@ const Voucher365List = () => {
                     isHeaderSticky={true}
                     footerRows={[
                       {
-                        additionalNotes: 'Grand Total: ',
+                        batchCode: 'Grand Total: ',
                         batchAmount: amountFormatter(
                           batchList?.data?.reduce(
                             (sum, item) =>

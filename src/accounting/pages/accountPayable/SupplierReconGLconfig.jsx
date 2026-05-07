@@ -22,6 +22,7 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
 import DataTable from '../../components/common/DataTable/DataTable';
+import { getActiveBranch } from '../../../utilities/localStorage';
 
 const SupplierReconGLconfig = () => {
   const {
@@ -143,7 +144,7 @@ const SupplierReconGLconfig = () => {
     const formData = prepareFinalData(
       initialSelectedItems,
       selected,
-      parseInt(data?.reconGlId)
+      data?.reconGlId
     );
 
     if (
@@ -159,7 +160,6 @@ const SupplierReconGLconfig = () => {
     setValue('reconGlId', val.id);
   };
 
-  // Get all supplier recon GL list
   const { data, isLoading, refetch } = useGET(
     API.SUPPLIER_RECON_GL_MAP_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
@@ -167,18 +167,20 @@ const SupplierReconGLconfig = () => {
     hasViewPermission
   );
 
-  // Get all SPGL info
-  const { data: SPGLdata } = useGET(
+  const activeBranch = getActiveBranch();
+
+  const { data: reconGLList } = useGET(
     `${API.SP_CODE_DD}`,
     {
-      reconGLFor: 1
+      reconGLFor: 1,
+      branchIds: activeBranch?.branchId ?? null
     },
     isAdd || searchLayout ? true : false
   );
 
-  const SPGLdataList = SPGLdata?.data?.map((data) => ({
+  const sanitizedReconList = reconGLList?.data?.map((data) => ({
     ...data,
-    name: `${data?.name}`,
+    name: `(${data?.code}) ${data?.name}`,
     code: data?.id
   }));
 
@@ -238,7 +240,7 @@ const SupplierReconGLconfig = () => {
           label: 'Recon GL',
           name: 'reconGlId',
           type: 'searchableDropdown',
-          options: SPGLdataList
+          options: sanitizedReconList
         }
       ]
     }
@@ -359,7 +361,8 @@ const SupplierReconGLconfig = () => {
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue,
                                         options: field?.options,
-                                        onChangeHandler: handleDropdownChange
+                                        onChangeHandler: handleDropdownChange,
+                                        optionMaxWidth: '400px'
                                       })}
                                     />
                                   </div>

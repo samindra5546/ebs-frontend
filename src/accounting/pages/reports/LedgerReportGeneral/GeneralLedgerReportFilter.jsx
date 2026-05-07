@@ -7,6 +7,7 @@ import { API } from '../../../api/endpoints';
 import { isEmptyObject } from '../../../utils/commonFunc';
 import useBranches from '../useBranches';
 import { getPreselectedBranchArrOptions } from '../transactionHelper';
+import { getActiveBranch } from '../../../../utilities/localStorage';
 
 const GeneralLedgerReportFilter = ({
   setFields = () => null,
@@ -35,8 +36,10 @@ const GeneralLedgerReportFilter = ({
       : [];
 
   // ---------- Recon GLs ----------
+  const activeBranch = getActiveBranch();
+
   const { data: reconGlDropDown } = useGET(
-    `${API.SP_CODE_DD}?reconGlFor=${currentType}`,
+    `${API.SP_CODE_DD}?reconGlFor=${currentType}&branchIds=${activeBranch?.branchId}`,
     {},
     currentType >= 1 && currentType <= 3
   );
@@ -136,13 +139,9 @@ const GeneralLedgerReportFilter = ({
       // financialCenterId: parseInt(initialFiltering?.financialCenterId) ?? null,
       // businessCenterId: parseInt(initialFiltering?.businessCenterId) ?? null,
 
-      airportId: initialFiltering?.airportId
-        ? parseInt(initialFiltering?.airportId)
-        : null,
-      posId: initialFiltering?.posId ? parseInt(initialFiltering?.posId) : null,
-      departmentSetupId: initialFiltering?.departmentSetupId
-        ? parseInt(initialFiltering?.departmentSetupId)
-        : null,
+      airportId: initialFiltering?.airportId ?? null,
+      posId: initialFiltering?.posId ?? null,
+      departmentSetupId: initialFiltering?.departmentSetupId ?? null,
 
       currencyCode: initialFiltering?.currencyCode ?? 'bdt',
       branchIds: getPreselectedBranchArrOptions(

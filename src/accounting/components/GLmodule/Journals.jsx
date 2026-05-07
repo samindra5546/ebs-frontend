@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
-import { BiSearch } from 'react-icons/bi';
+import { BiSearch, BiInfoCircle } from 'react-icons/bi';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -40,8 +40,10 @@ import {
   AccordionItem,
   Button,
   Col,
+  OverlayTrigger,
   Row,
-  Table
+  Table,
+  Tooltip
 } from 'react-bootstrap';
 import {
   ChartOfAccounts,
@@ -56,6 +58,13 @@ import {
 
 import { getActiveBranch } from '../../../utilities/localStorage';
 import styles from './Journals.module.css';
+import {
+  fnMaxValueDate,
+  fnMinValueDate
+} from './Helpers365/VoucherCommonFunction';
+import { dateFormatter } from '../../utilities/acc_dateFormatter';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 
 const Journals = ({
   invoiceDataRefetch = () => {},
@@ -64,7 +73,9 @@ const Journals = ({
   getMenuName = () => {},
   resetInvoiceEditData = async () => {}
 }) => {
-  const branch = getActiveBranch();
+  const activeBranch = getActiveBranch();
+  const isActiveBranchCurrencyBDT =
+    activeBranch?.currencyCode?.toLowerCase() === 'bdt';
 
   const [deletedIds, setDeletedIds] = useState(['']);
   const [reqID, setReqID] = useState('');
@@ -79,6 +90,9 @@ const Journals = ({
   const [activeOverlay, setActiveOverlay] = useState(null);
 
   const [isResponsive, setIsResponsive] = useState(window.innerWidth <= 1980);
+
+  const { hasPermission: hasSingleVoucherExcludePermission } =
+    useAccessPermission(AccountingComponentCode.TaxPermission);
 
   useEffect(() => {
     const handleResize = () => {
@@ -197,12 +211,12 @@ const Journals = ({
           chequeType: invoiceEditData?.bankCheque?.chequeType || null,
           passDate: invoiceEditData?.bankCheque?.passDate || null,
           expireDate: invoiceEditData?.bankCheque?.expireDate || null,
-          toBDT:
-            invoiceEditData?.moduleWiseTransactionDetails?.[0]
-              ?.bdtConversionRate || null,
-          toUSD:
-            invoiceEditData?.moduleWiseTransactionDetails?.[0]
-              ?.usdConversionRate || null
+
+          rateType: invoiceEditData?.rateInformation?.rateType,
+          isRateModified: !!invoiceEditData?.rateInformation?.isRateModified,
+          usdToTargetRate:
+            invoiceEditData?.rateInformation?.usdToTargetRate || null,
+          usdToBDTRate: invoiceEditData?.rateInformation?.usdToBDTRate || null
         }
       : initialValues
   });
@@ -232,20 +246,6 @@ const Journals = ({
     fetchAccountDetails(invoiceEditData);
   }, [hasInvoiceId, invoiceEditData, shouldResetForm]);
 
-  // Update initialRatesRef when invoiceEditData changes
-  useEffect(() => {
-    if (hasInvoiceId && invoiceEditData) {
-      initialRatesRef.current = {
-        toUSD:
-          invoiceEditData?.moduleWiseTransactionDetails?.[0]
-            ?.usdConversionRate || null,
-        toBDT:
-          invoiceEditData?.moduleWiseTransactionDetails?.[0]
-            ?.bdtConversionRate || null
-      };
-    }
-  }, [hasInvoiceId, invoiceEditData]);
-
   const {
     fields: transactionRow,
     append,
@@ -272,25 +272,17 @@ const Journals = ({
   const isBankPath =
     selectedDocumentType === postingKeyTypesMap.get(3) && includeChequeInfo;
 
-  // not need in airlines
-  // const { data: profitCenterList } = useGET(
-  //   `${API.GetDropdownForProfitCenters}`
-  // );
-  // const { data: financialCenterList } = useGET(
-  //   `${API.GetDropdownForFinancialSetups}`
-  // );
-  // const { data: businessCenterList } = useGET(
-  //   `${API.GetDropdownForBusinessCenters}`
-  // );
-
+  const { data: { data: rateTypeOptions = [] } = {} } = useGET(
+    `${API.GetDropdownForRateTypes}`
+  );
   const { data: departmentList } = useGET(
-    `${API.GetDropdownForDepartmentSetup}`
+    `${API.GetDropdownForDepartmentSetup}?isActive=true`
   );
   const { data: airportList } = useGET(
-    `${API.DropdownForAirport}?isActive=true&branchId=${branch?.branchId}`
+    `${API.DropdownForAirport}?isActive=true&branchId=${activeBranch?.branchId}`
   );
   const { data: posList } = useGET(
-    `${API.DropdownForPOS}?isActive=true&branchId=${branch?.branchId}`
+    `${API.DropdownForPOS}?isActive=true&branchId=${activeBranch?.branchId}`
   );
 
   //bank dropdown
@@ -307,44 +299,58 @@ const Journals = ({
     isBankPath && !!watch('bankId')
   );
 
-  const formTransDate = watch('transDate');
-  const prevTransDateRef = useRef(formTransDate);
+  const selectedTransactionDate = watch('transDate');
+  // const prevTransDateRef = useRef(selectedTransactionDate);
   const isResettingRef = useRef(false);
 
   const initialRatesRef = useRef({
-    toUSD:
-      invoiceEditData?.moduleWiseTransactionDetails?.[0]?.usdConversionRate ||
-      null,
-    toBDT:
-      invoiceEditData?.moduleWiseTransactionDetails?.[0]?.bdtConversionRate ||
-      null
+    rateType: invoiceEditData?.rateInformation?.rateType || null,
+    isRateModified: !!invoiceEditData?.rateInformation?.isRateModified,
+    usdToTargetRate: invoiceEditData?.rateInformation?.usdToTargetRate || null,
+    usdToBDTRate: invoiceEditData?.rateInformation?.usdToBDTRate || null
   });
 
   const { data: { data: conversionRate } = {} } = useGET(
-    `${API.GetConversionRate}?ConversionDate=${formatDate(formTransDate)}&BranchId=${branch?.branchId}&IsBranchFiltered=true`,
+    `${API.GetConversionRate}?ConversionDate=${formatDate(selectedTransactionDate)}&CurrencyId=${activeBranch?.currencyId}`,
     null,
-    !!formTransDate && !!branch?.branchId,
+    !!selectedTransactionDate && !!activeBranch?.currencyId,
     true
   );
 
+  const isRateLoaded = !!conversionRate?.length > 0;
+  const isRateTypeSelected = watch('rateType');
+
+  // Update initialRatesRef when invoiceEditData changes
   useEffect(() => {
-    if (!conversionRate?.length) return;
-
-    if (isResettingRef.current) {
-      isResettingRef.current = false;
-      prevTransDateRef.current = formTransDate;
-      return;
+    if (hasInvoiceId && invoiceEditData && isRateLoaded) {
+      initialRatesRef.current = {
+        rateType: invoiceEditData?.rateInformation?.rateType || null,
+        isRateModified: !!invoiceEditData?.rateInformation?.isRateModified,
+        usdToTargetRate:
+          invoiceEditData?.rateInformation?.usdToTargetRate || null,
+        usdToBDTRate: invoiceEditData?.rateInformation?.usdToBDTRate || null
+      };
     }
+  }, [hasInvoiceId, invoiceEditData, isRateLoaded]);
 
-    const prevTransDate = prevTransDateRef.current;
-    if (hasInvoiceId && prevTransDate === formTransDate) return;
+  // useEffect(() => {
+  //   if (!isRateLoaded) return;
 
-    const { currencyCode, toUSD, toBDT } = conversionRate[0];
-    setValue('toUSD', toUSD ?? 0, { shouldDirty: true });
-    setValue('toBDT', toBDT ?? 0, { shouldDirty: true });
+  //   if (isResettingRef.current) {
+  //     isResettingRef.current = false;
+  //     prevTransDateRef.current = selectedTransactionDate;
+  //     return;
+  //   }
 
-    prevTransDateRef.current = formTransDate;
-  }, [conversionRate, setValue, formTransDate, hasInvoiceId]);
+  //   const prevTransDate = prevTransDateRef.current;
+  //   if (hasInvoiceId && prevTransDate === selectedTransactionDate) return;
+
+  //   // const { currencyCode, toUSD, toBDT } = conversionRate[0];
+  //   // setValue('toUSD', toUSD ?? 0, { shouldDirty: true });
+  //   // setValue('toBDT', toBDT ?? 0, { shouldDirty: true });
+
+  //   prevTransDateRef.current = selectedTransactionDate;
+  // }, [conversionRate, setValue, selectedTransactionDate, hasInvoiceId]);
 
   //template
   const { data: templateDropOptions, refetch: refetchTemplateDD } = useGET(
@@ -392,12 +398,10 @@ const Journals = ({
       reset();
       // Restore initial saved rates after reset to prevent API overwrite
       if (initialRatesRef.current) {
-        setValue('toUSD', initialRatesRef.current.toUSD, {
-          shouldDirty: false
-        });
-        setValue('toBDT', initialRatesRef.current.toBDT, {
-          shouldDirty: false
-        });
+        setValue('rateType', initialRatesRef.current.rateType);
+        setValue('isRateModified', initialRatesRef.current.isRateModified);
+        setValue('usdToTargetRate', initialRatesRef.current.usdToTargetRate);
+        setValue('usdToBDTRate', initialRatesRef.current.usdToBDTRate);
       }
       setShouldResetForm((prev) => !prev);
     } else {
@@ -788,8 +792,11 @@ const Journals = ({
         requisitionNo: data?.requisitionId ? data?.requisitionId : null,
         paymentMode: data?.paymentMode || null,
         referenceCode: data?.referenceCode || null,
-        bdtConversionRate: parseFloat(data?.toBDT),
-        usdConversionRate: parseFloat(data?.toUSD),
+
+        usdToBDTRate: parseFloat(data?.usdToBDTRate),
+        usdToTargetRate: parseFloat(data?.usdToTargetRate),
+        rateType: toPositiveIntOrNull(data?.rateType),
+        isRateModified: !!data?.isRateModified,
 
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
           (details) => {
@@ -922,14 +929,6 @@ const Journals = ({
           dataValue: 'id',
           floatingLabel: true
         },
-        // {
-        //   label: 'Voucher Number',
-        //   name: 'documentNumber',
-        //   type: 'text',
-        //   placeholder: 'Auto Generated',
-        //   disabled: true,
-        //   floatingLabel: true
-        // },
         {
           label: 'Voucher Date',
           name: 'transDate',
@@ -959,37 +958,141 @@ const Journals = ({
           name: 'paymentMode',
           type: 'text',
           placeholder: 'Enter Payment Mode',
-          // required: true,
-          disabled: false,
-          floatingLabel: true
-        },
-        {
-          label: 'Base Currency',
-          name: 'currencyCode',
-          type: 'text',
-          placeholder: 'Auto Fill',
-          disabled: true,
-          floatingLabel: true
-        },
-        {
-          label: `1 ${branch?.currencyCode || '[Branch Currency]'} = USD`,
-          name: 'toUSD',
-          type: 'text',
-          placeholder: 'Auto Fill',
-          disabled: false,
-          floatingLabel: true
-        },
-        {
-          label: `1 ${branch?.currencyCode || '[Branch Currency]'} = BDT`,
-          name: 'toBDT',
-          type: 'text',
-          placeholder: 'Auto Fill',
+          required: false,
           disabled: false,
           floatingLabel: true
         }
       ]
     }
   ];
+
+  const currencyRateSection = [
+    {
+      id: 2,
+      name: 'currencyInfo',
+      title: 'Rate Information',
+      showLegend: true,
+      fields: [
+        {
+          label: 'Rate Type',
+          name: 'rateType',
+          type: 'searchableDropdown',
+          options: rateTypeOptions,
+          floatingLabel: true,
+          disabled: !isRateLoaded,
+          stopRender: false,
+          required: true
+        },
+        {
+          label: `1 USD = ${activeBranch?.currencyCode || '[Branch Currency]'}`,
+          name: 'usdToTargetRate',
+          type: 'text',
+          placeholder: 'Auto Fill',
+          floatingLabel: true,
+          disabled: !isRateTypeSelected,
+          stopRender: false,
+          highLightKey: 'toTargetHighlightText',
+          required: true
+        },
+        {
+          label: `1 USD = BDT`,
+          name: 'usdToBDTRate',
+          type: 'text',
+          placeholder: 'Auto Fill',
+          disabled: !isRateTypeSelected,
+          floatingLabel: true,
+          stopRender: isActiveBranchCurrencyBDT,
+          highLightKey: 'toBDThighlightText',
+          required: true
+        },
+        {
+          label: `1 ${activeBranch?.currencyCode || '[Branch Currency]'} = BDT`,
+          name: 'targetToBdt',
+          type: 'text',
+          placeholder: 'Auto Fill',
+          disabled: true,
+          floatingLabel: true,
+          stopRender: isActiveBranchCurrencyBDT,
+          required: true
+        }
+      ]
+    }
+  ];
+
+  const targetRate = useWatch({ control, name: 'usdToTargetRate' });
+  const bdtRate = useWatch({ control, name: 'usdToBDTRate' });
+
+  //setting usdToBDTRate
+  useEffect(() => {
+    if (isActiveBranchCurrencyBDT && targetRate > 0) {
+      setValue('usdToBDTRate', targetRate);
+    }
+  }, [targetRate, isActiveBranchCurrencyBDT, setValue]);
+
+  //setting targetToBdt
+  useEffect(() => {
+    if (bdtRate > 0 && targetRate > 0) {
+      const calculated = (bdtRate / targetRate).toFixed(4);
+      setValue('targetToBdt', calculated);
+    } else setValue('targetToBdt', null);
+  }, [targetRate, bdtRate, setValue]);
+
+  const resetCurrencyFields = () => {
+    setValue('rateType', null);
+    setValue('usdToTargetRate', null);
+    setValue('usdToBDTRate', null);
+    setValue('targetToBdt', null);
+    setValue('isRateModified', false);
+  };
+
+  //resetting all currency field on selectedTransactionDate change
+  useEffect(() => {
+    if (
+      hasInvoiceId &&
+      formatDate(invoiceEditData?.transDate) === selectedTransactionDate
+    )
+      return;
+    resetCurrencyFields();
+  }, [selectedTransactionDate]);
+
+  // const [conversionRateState, setConversionRateState] = useState([]);
+
+  const handleCurrencyCategory = (selected) => {
+    if (!isRateLoaded) return;
+
+    const isBank = selected?.name?.toLowerCase() === 'bank';
+    const targetKey = isBank ? 'usdToTargetRateBank' : 'usdToTargetRateIATA';
+
+    const branchCurrency = activeBranch?.currencyCode?.toLowerCase();
+
+    let usdToBdtRate;
+    let usdToTargetRate;
+
+    for (const rate of conversionRate || []) {
+      const code = rate?.currencyCode?.toLowerCase();
+
+      if (code === 'bdt') {
+        usdToBdtRate = rate?.[targetKey];
+      }
+
+      if (code === branchCurrency) {
+        usdToTargetRate = rate?.[targetKey];
+      }
+
+      if (usdToBdtRate && usdToTargetRate) break;
+    }
+
+    setValue('usdToBDTRate', usdToBdtRate);
+    setValue('usdToTargetRate', usdToTargetRate);
+
+    const bdt = parseFloat(usdToBdtRate);
+    const target = parseFloat(usdToTargetRate);
+
+    setValue(
+      'targetToBdt',
+      bdt > 0 && target > 0 ? (bdt / target).toFixed(4) : ''
+    );
+  };
 
   const searchableDropdownHandler = (selectedItem, formField) => {
     const { id = null, name = '' } = selectedItem ?? {};
@@ -1006,26 +1109,6 @@ const Journals = ({
       title: 'Center Setup',
       showLegend: true,
       fields: [
-        // {
-        //   label: 'SBU',
-        //   displayFieldNameKey: 'businessCenterName',
-        //   name: 'businessCenterId',
-        //   type: 'searchableDropdown',
-        //   options: businessCenterList?.data,
-        //   floatingLabel: true,
-        //   isClearable: true,
-        //   handler: searchableDropdownHandler
-        // },
-        // {
-        //   label: 'Service Line',
-        //   displayFieldNameKey: 'profitCenterName',
-        //   name: 'profitCenterId',
-        //   type: 'searchableDropdown',
-        //   options: profitCenterList?.data,
-        //   floatingLabel: true,
-        //   isClearable: true,
-        //   handler: searchableDropdownHandler
-        // },
         {
           label: 'Department',
           displayFieldNameKey: 'departmentSetupName',
@@ -1036,16 +1119,6 @@ const Journals = ({
           isClearable: true,
           handler: searchableDropdownHandler
         },
-        // {
-        //   label: 'Financial Center',
-        //   displayFieldNameKey: 'financialCenterName',
-        //   name: 'financialCenterId',
-        //   type: 'searchableDropdown',
-        //   options: financialCenterList?.data,
-        //   floatingLabel: true,
-        //   isClearable: true,
-        //   handler: searchableDropdownHandler
-        // }
         {
           label: 'Airport',
           displayFieldNameKey: 'airportName',
@@ -1173,7 +1246,7 @@ const Journals = ({
 
   const commonSections = [
     ...generalSection,
-    // ...centerSetupSection,
+    ...currencyRateSection,
     {
       id: 3,
       name: 'templateSelection',
@@ -1241,18 +1314,6 @@ const Journals = ({
   useEffect(() => {
     handleDateChange();
   }, [passDate, handleDateChange]);
-
-  const fnMinValueDate = (transactionData) => {
-    const { backdateTransAllowed, activeYearFromDate } = transactionData ?? {};
-
-    if (backdateTransAllowed) {
-      return new Date(activeYearFromDate);
-    } else if (activeYearFromDate) {
-      return new Date(activeYearFromDate);
-    } else {
-      return new Date();
-    }
-  };
 
   const getSelectedValueGlName = (obj, index) => {
     if (!obj) {
@@ -1648,6 +1709,34 @@ const Journals = ({
 
   //#endregion
 
+  const getHelpingText = (field) => {
+    if (!isRateLoaded) return;
+
+    const isBDTField = field?.name === 'usdToBDTRate';
+
+    let foundObj;
+
+    if (isBDTField) {
+      foundObj = conversionRate?.find(
+        (item) => item?.currencyCode?.toLowerCase() === 'bdt'
+      );
+    } else {
+      foundObj = conversionRate?.find(
+        (item) => item?.currencyCode?.toLowerCase() !== 'bdt'
+      );
+
+      if (!foundObj) {
+        foundObj = conversionRate?.find(
+          (item) => item?.currencyCode?.toLowerCase() === 'bdt'
+        );
+      }
+    }
+
+    return foundObj?.isFallbackRate
+      ? `Available rate from ${dateFormatter(foundObj?.conversionDate)}`
+      : null;
+  };
+
   return (
     <div className="p-3">
       <form onSubmit={handleSubmit(submitJournal, onInvalidSubmit)}>
@@ -1707,11 +1796,6 @@ const Journals = ({
                           label={field?.label}
                           placeholder={field?.placeholder}
                           disabled={field?.disabled}
-                          {...((field?.name === 'toUSD' ||
-                            field?.name === 'toBDT') && {
-                            onKeyPress: (e) => allowOnlyNumber(e),
-                            onChangeCustom: (e) => handleDecimalInputs(e)
-                          })}
                           {...(field?.name === 'transDate' && {
                             weekEnds: !yearInfo?.data?.weekendTransAllowed
                               ? yearInfo?.data?.weekends
@@ -1721,13 +1805,9 @@ const Journals = ({
                               ? yearInfo?.data?.holidays
                               : '',
                             min: fnMinValueDate(yearInfo?.data),
-                            max: !isNaN(
-                              new Date(
-                                yearInfo?.data?.activeYearToDate
-                              ).getTime()
+                            max: fnMaxValueDate(
+                              yearInfo?.data?.activeYearToDate
                             )
-                              ? new Date(yearInfo?.data?.activeYearToDate)
-                              : new Date()
                           })}
                           required={field?.required}
                           floatingLabel={field?.floatingLabel}
@@ -1743,6 +1823,7 @@ const Journals = ({
                             valueKey: field?.dataValue,
                             options: field?.options,
                             isClearable: field.isClearable,
+                            readOnly: field?.disabled,
                             onChangeHandler: (data) =>
                               handleVoucherCategoryChange(data, field)
                           })}
@@ -1767,37 +1848,60 @@ const Journals = ({
                 </div>
               )}
 
-              {section?.name === 'centerSetup' && (
+              {section?.name === 'currencyInfo' && (
                 <div
                   className="grid gap-3"
                   style={{
                     display: 'grid',
                     gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))'
                   }}>
-                  {section?.fields?.map((field) => (
-                    <div key={field?.name}>
-                      <CommonInputFields
-                        errors={errors}
-                        control={control}
-                        type={field?.type}
-                        name={field?.name}
-                        label={field?.label}
-                        placeholder={field?.placeholder}
-                        disabled={field?.disabled}
-                        required={field?.required}
-                        floatingLabel={field?.floatingLabel}
-                        noBottomMargin={true}
-                        {...(field?.type === 'searchableDropdown' && {
-                          labelKey: field?.dataLabel,
-                          valueKey: field?.dataValue,
-                          options: field?.options,
-                          isClearable: field.isClearable,
-                          onChangeHandler: (data) =>
-                            handleVoucherCategoryChange(data, field)
-                        })}
-                      />
+                  {section?.fields
+                    ?.filter((field) => !field?.stopRender)
+                    ?.map((field) => (
+                      <div key={field?.name}>
+                        <CommonInputFields
+                          errors={errors}
+                          control={control}
+                          type={field?.type}
+                          name={field?.name}
+                          label={field?.label}
+                          placeholder={field?.placeholder}
+                          disabled={field?.disabled}
+                          required={field?.required}
+                          floatingLabel={field?.floatingLabel}
+                          noBottomMargin={true}
+                          {...((field?.name === 'usdToBDTRate' ||
+                            field?.name === 'usdToTargetRate') && {
+                            helpingText: getHelpingText(field),
+                            onKeyPress: (e) => allowOnlyNumber(e),
+                            onChangeCustom: (e) => {
+                              if (field?.name) setValue('isRateModified', true);
+                              handleDecimalInputs(e);
+                            }
+                          })}
+                          {...(field?.type === 'searchableDropdown' && {
+                            labelKey: field?.dataLabel,
+                            valueKey: field?.dataValue,
+                            options: field?.options,
+                            isClearable: field.isClearable,
+                            readOnly: field?.disabled,
+                            onChangeHandler: handleCurrencyCategory
+                          })}
+                        />
+                      </div>
+                    ))}
+                  {!!watch('isRateModified') && (
+                    <div className="d-flex align-items-center mt-4">
+                      <OverlayTrigger
+                        overlay={
+                          <Tooltip className="custom-tooltip-style">
+                            Currency rate modified
+                          </Tooltip>
+                        }>
+                        <BiInfoCircle color="red" size={26} />
+                      </OverlayTrigger>
                     </div>
-                  ))}
+                  )}
                 </div>
               )}
 
@@ -1871,7 +1975,11 @@ const Journals = ({
                         <th className="text-center">Cr. Amount</th>
                         <th className="text-center">Other Info</th>
                         <th className="text-center">Remarks / Note</th>
-                        <th className="text-center">Ex. Tax</th>
+
+                        {hasSingleVoucherExcludePermission && (
+                          <th className="text-center">Ex. Tax</th>
+                        )}
+
                         <th className="text-center"></th>
                       </tr>
                     </thead>
@@ -2131,22 +2239,24 @@ const Journals = ({
                             </td>
 
                             {/*------------- tax checkbox -------------*/}
-                            <td>
-                              <div
-                                className="text-center mt-2"
-                                // style={{
-                                //   minWidth: '2rem'
-                                // }}
-                              >
-                                <CommonInputFields
-                                  errors={errors}
-                                  type={'checkbox'}
-                                  name={`transactionDetailsGlobals.${index}.isIgnore`}
-                                  control={control}
-                                  onChange={rowExcludedFromTax}
-                                />
-                              </div>
-                            </td>
+                            {hasSingleVoucherExcludePermission && (
+                              <td>
+                                <div
+                                  className="text-center mt-2"
+                                  // style={{
+                                  //   minWidth: '2rem'
+                                  // }}
+                                >
+                                  <CommonInputFields
+                                    errors={errors}
+                                    type={'checkbox'}
+                                    name={`transactionDetailsGlobals.${index}.isIgnore`}
+                                    control={control}
+                                    onChange={rowExcludedFromTax}
+                                  />
+                                </div>
+                              </td>
+                            )}
 
                             {/*------------- Action Button -------------*/}
                             <td>
@@ -2179,7 +2289,10 @@ const Journals = ({
 
                       <tr>
                         {/*------------- Narration -------------*/}
-                        <td colSpan={3} rowSpan={4} className="p-1">
+                        <td
+                          colSpan={3}
+                          rowSpan={hasSingleVoucherExcludePermission ? 4 : 3}
+                          className="p-1">
                           <CommonInputFields
                             label={'Narration'}
                             floatingLabel
@@ -2190,7 +2303,7 @@ const Journals = ({
                             placeholder="Narration"
                             noBottomMargin
                             required
-                            rows={4}
+                            rows={hasSingleVoucherExcludePermission ? 4 : 3}
                           />
                         </td>
 
@@ -2225,7 +2338,7 @@ const Journals = ({
                         <td></td>
                         <td></td>
                         <td></td>
-                        <td></td>
+                        {hasSingleVoucherExcludePermission && <td></td>}
                       </tr>
 
                       {/*------------- remaining amount -------------*/}
@@ -2259,7 +2372,8 @@ const Journals = ({
                           />
                         </td>
 
-                        <td></td>
+                        {hasSingleVoucherExcludePermission && <td></td>}
+
                         <td colSpan={2}></td>
                         <td>
                           <Button
@@ -2289,37 +2403,39 @@ const Journals = ({
                       </tr>
 
                       {/*------------- excluded remaining amount -------------*/}
-                      <tr>
-                        <td>
-                          <div className="text-end fs-4 fw-bold">
-                            Ex. Remaining Amt:
-                          </div>
-                        </td>
-                        <td className="p-1">
-                          <CommonInputFields
-                            errors={errors}
-                            type={'number'}
-                            name={`exRemainingDrAmount`}
-                            control={control}
-                            disabled={true}
-                            value={exRemainingAmounts().remainingDrAmount}
-                            noBottomMargin
-                          />
-                        </td>
+                      {hasSingleVoucherExcludePermission && (
+                        <tr>
+                          <td>
+                            <div className="text-end fs-4 fw-bold">
+                              Ex. Remaining Amt:
+                            </div>
+                          </td>
+                          <td className="p-1">
+                            <CommonInputFields
+                              errors={errors}
+                              type={'number'}
+                              name={`exRemainingDrAmount`}
+                              control={control}
+                              disabled={true}
+                              value={exRemainingAmounts().remainingDrAmount}
+                              noBottomMargin
+                            />
+                          </td>
 
-                        <td className="p-1">
-                          <CommonInputFields
-                            errors={errors}
-                            type={'number'}
-                            name={`exRemainingCrAmount`}
-                            control={control}
-                            disabled={true}
-                            value={exRemainingAmounts().remainingCrAmount}
-                            noBottomMargin
-                          />
-                        </td>
-                        <td colSpan={4}></td>
-                      </tr>
+                          <td className="p-1">
+                            <CommonInputFields
+                              errors={errors}
+                              type={'number'}
+                              name={`exRemainingCrAmount`}
+                              control={control}
+                              disabled={true}
+                              value={exRemainingAmounts().remainingCrAmount}
+                              noBottomMargin
+                            />
+                          </td>
+                          <td colSpan={4}></td>
+                        </tr>
+                      )}
 
                       {/*------------- amount in words -------------*/}
                       <tr>
@@ -2328,7 +2444,7 @@ const Journals = ({
                             Amount In Words:
                           </div>
                         </td>
-                        <td colSpan={6}>
+                        <td colSpan={hasSingleVoucherExcludePermission ? 6 : 5}>
                           <div
                             style={{
                               overflow: 'hidden'
@@ -2499,21 +2615,23 @@ const Journals = ({
             </fieldset>
           ))}
 
-        <div className="d-flex align-items-center justify-content-end tiles-card multi-voucher-buttons">
-          <input
-            type="checkbox"
-            className="form-check-input"
-            id="val-isIgnore"
-            name="val-isIgnore"
-            checked={watch('isIgnore')}
-            onChange={handleIsIgnore}
-          />
-          <label
-            className="col-form-label px-3 fw-bold text-primary"
-            htmlFor="val-isIgnore">
-            Exclude From Tax Accounting
-          </label>
-        </div>
+        {hasSingleVoucherExcludePermission && (
+          <div className="d-flex align-items-center justify-content-end tiles-card multi-voucher-buttons">
+            <input
+              type="checkbox"
+              className="form-check-input"
+              id="val-isIgnore"
+              name="val-isIgnore"
+              checked={watch('isIgnore')}
+              onChange={handleIsIgnore}
+            />
+            <label
+              className="col-form-label px-3 fw-bold text-primary"
+              htmlFor="val-isIgnore">
+              Exclude From Tax Accounting
+            </label>
+          </div>
+        )}
 
         <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
           {watch('templateId') && (

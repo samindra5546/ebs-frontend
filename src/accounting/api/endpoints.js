@@ -70,11 +70,15 @@ export const API = {
   GetConversionRate: `${ApiPrefix}/CurrencyRateInformation/GetConversionRate`,
 
   //GL setup API
-  GetBranchesByGLId: `${ApiPrefix}/Branch/GetUnmappedBranches`, // get
+  GetBranchesByGLId: `${ApiPrefix}/Branch/GetUnmappedBranches`,
   GetValidTransactionDate: `${ApiPrefix}/ValidTransactionDate/GetValidTransactionDate`,
-  GetByGLCodeForGLMapping: `${ApiPrefix}/ChartofAccount/GetByGLCodeForGLMapping`, // get
-  GetBranchesForConsolidateAccount: `${ApiPrefix}/Branch/GetBranchesForConsolidateAccount`, // get
+  GetByGLCodeForGLMapping: `${ApiPrefix}/ChartofAccount/GetByGLCodeForGLMapping`,
+
+  //Branch GL Map
+  GetBranchesForConsolidateAccount: `${ApiPrefix}/Branch/GetBranchesForConsolidateAccount`,
+  GetGLListForBranch: `${ApiPrefix}/Branch/GetGLListForBranch`,
   AddGlCodeMapping: `${ApiPrefix}/ChartofAccount/GLCodeMappingAdd`,
+  MultiGLCodeMappingByBranch: `${ApiPrefix}/ChartofAccount/MultiGLCodeMappingByBranch`,
 
   //policy add api
   // AddPolicy: `${ApiPrefix}/PolicyRule/Add`,
@@ -474,6 +478,11 @@ export const API = {
   GetDropdownForBranchTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForBranchTypes`,
   GetDropdownForPosTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForPosTypes`,
   GetDropdownForAccountSubTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForAccountSubTypes`,
+  GetDropdownForRateTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForRateTypes`,
+
+  //-------------------------------- Audit Status --------------------------------
+  GET_ALL_SCH_LOGS: `${ApiPrefix}/SchedulerLogs/GetAll`,
+  ExecuteTransaction: `${ApiPrefix}/SchedulerLogs/ExecuteTransaction`,
 
   //-------------------------------- Generic Entry --------------------------------
   TAB_DD: `${ApiPrefix}/GenericEntity/GetDropdownForEntities`,
@@ -539,7 +548,6 @@ export const API = {
   FETCH_BUDGET_AMT: `${ApiPrefix}/BudgetHeadWiseAmount/GetTotalBudgetAmount`,
 
   /// financial year dropdown
-  DROPDOWN_FOR_FINANCIAL_YEAR: `${ApiPrefix}/FinancialYear/DropdownForFinancialYears`,
   DROPDOWN_FOR_BUDGET_HEAD: `${ApiPrefix}/BudgetHead/DropdownForBudgetHead`,
 
   // budget report

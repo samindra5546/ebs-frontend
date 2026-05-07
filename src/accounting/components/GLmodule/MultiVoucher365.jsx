@@ -5,7 +5,10 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { multiVoucherValidation } from './Helpers365/multiVoucherValidation';
 import usePost from '../../hooks/use-post.hook';
 import { API } from '../../api/endpoints';
-import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
+import amountFormatter, {
+  checkForConfirmation,
+  toPositiveIntOrNull
+} from '../../utils/other-text';
 import CommonInputFields from '../common/CommonInputFields';
 import { Button, Col, Row } from 'react-bootstrap';
 import { MdAddCircle } from 'react-icons/md';
@@ -26,10 +29,13 @@ import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster'
 import useLoadingToast from '../../utils/useLoadingToast';
 import useLoadingSwal from '../../utils/useLoadingSwal';
 import copyToClipboard from '../../utilities/AccCopyToClipBoard';
+import { getActiveBranch } from '../../../utilities/localStorage';
 
 import './Helpers365/__common_styles_365.css';
 
 const MultiVoucher365 = () => {
+  const activeBranch = getActiveBranch();
+
   const [activeOverlay, setActiveOverlay] = useState(null);
 
   const {
@@ -164,8 +170,11 @@ const MultiVoucher365 = () => {
             paymentMode: item?.paymentMode || '',
             voucherId: voucherIndex + 1, // used to track attachment-voucher relation from frontend
             attachment: item?.attachment,
-            bdtConversionRate: parseFloat(item?.toBDT),
-            usdConversionRate: parseFloat(item?.toUSD),
+
+            usdToBDTRate: parseFloat(item?.usdToBDTRate),
+            usdToTargetRate: parseFloat(item?.usdToTargetRate),
+            rateType: toPositiveIntOrNull(item?.rateType),
+            isRateModified: !!item?.isRateModified,
 
             // profitCenterId: item?.profitCenterId || null,
             // financialCenterId: item?.financialCenterId || null,

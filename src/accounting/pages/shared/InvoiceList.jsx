@@ -150,8 +150,13 @@ export default function InvoiceList() {
   const { hasPermission: hasAllExportPermission } = useAccessPermission(
     AccountingComponentCode.ExportAllTransactions
   );
+
   const { hasPermission: hasPostedExportPermission } = useAccessPermission(
     AccountingComponentCode.ExportPostedTransactions
+  );
+
+  const { hasPermission: shouldShowTaxColumn } = useAccessPermission(
+    AccountingComponentCode.TaxPermission
   );
 
   const [isAllChecked, setIsAllChecked] = useState(false);
@@ -254,8 +259,7 @@ export default function InvoiceList() {
     setUpdateURL(`${updateBaseUrl}`);
   };
 
-  const unPostedColumns = [
-    ...postedColumns,
+  const taxColumn = [
     {
       header: 'Tax Status',
       accessorKey: 'isIgnore',
@@ -285,7 +289,12 @@ export default function InvoiceList() {
         align: 'center',
         hideInToggler: true
       }
-    },
+    }
+  ];
+
+  const unPostedColumns = [
+    ...postedColumns,
+    ...(shouldShowTaxColumn ? taxColumn : []),
     {
       header: () => (
         <label className="d-flex align-items-center justify-content-center gap-2">

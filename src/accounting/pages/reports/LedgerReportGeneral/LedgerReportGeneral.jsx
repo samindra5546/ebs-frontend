@@ -17,6 +17,7 @@ import GeneralLedgerReportFilter from './GeneralLedgerReportFilter';
 import AccPageTitle from '../../../components/common/AccPageTitle';
 import useBranches from '../useBranches';
 import { getPreselectedBranchArrOptions } from '../transactionHelper';
+import { getActiveBranch } from '../../../../utilities/localStorage';
 
 const LedgerReportGeneral = () => {
   const {
@@ -54,8 +55,10 @@ const LedgerReportGeneral = () => {
         }))
       : [];
 
+  const activeBranch = getActiveBranch();
+
   const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?reconGlFor=${selectedAccountType}`,
+    `${API.SP_CODE_DD}?reconGlFor=${selectedAccountType}&branchIds=${activeBranch?.branchId}`,
     {},
     !!selectedAccountType
   );
