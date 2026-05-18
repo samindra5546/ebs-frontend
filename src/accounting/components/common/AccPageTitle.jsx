@@ -29,7 +29,7 @@ const AccPageTitle = ({
   return (
     <>
       <Helmet>
-        <title>{headerTitle} - US-Bangla Airlines</title>
+        <title>{headerTitle} - USB-Fintech</title>
       </Helmet>
       <div className="row page-titles mx-0">
         <div className="d-flex justify-content-between align-items-center">

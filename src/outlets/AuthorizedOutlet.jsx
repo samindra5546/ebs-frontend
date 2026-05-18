@@ -37,7 +37,7 @@ const AuthorizedOutlet = () => {
   return (
     <div id="main-wrapper" className={` ${menuToggle ? 'menu-toggle' : ''} `}>
       <Helmet>
-        <title>US-Bangla Airlines - Admin</title>
+        <title>USB-Fintech - Admin</title>
       </Helmet>
       <NavigationPanels />
       <div className="content-body">

@@ -154,7 +154,7 @@ export function BranchWelcomeAnimation({ branchName, isOpen, onComplete }) {
             transitionDelay: '0.5s',
             opacity: phase === 'display' ? 1 : 0
           }}>
-          US-Bangla Airlines ERP System
+          USB-Fintech Systems
         </p> */}
 
         {/* Loading indicator */}
