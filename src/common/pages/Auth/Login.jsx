@@ -230,7 +230,7 @@ const Login = () => {
               <span>
                 © Copyright by{' '}
                 <strong className="text-primary">
-                  US-Bangla Airlines {new Date().getFullYear()}.
+                  USB-Fintech {new Date().getFullYear()}
                 </strong>{' '}
                 All rights reserved.
               </span>
@@ -245,4 +245,3 @@ const Login = () => {
 };
 
 export default Login;
-
