@@ -6,11 +6,7 @@ const Footer = () => {
     <div className="footer out-footer">
       <div className="copyright">
         <p>
-          Copyright © Designed &amp; Developed by{' '}
-          <a href="https://technonext.com/" target="_blank" rel="noreferrer">
-            TechnoNext
-          </a>{' '}
-          {d.getFullYear()}
+          Copyright © Designed &amp; Developed by USB-Fintech {d.getFullYear()}
         </p>
       </div>
     </div>

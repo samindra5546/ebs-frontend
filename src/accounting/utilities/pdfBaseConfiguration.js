@@ -17,8 +17,8 @@ export const defaultDocDef = {
     author: 'Samindra Saha',
     subject: '',
     keywords: '',
-    creator: 'TechnoNext',
-    producer: 'TechnoNext'
+    creator: 'USB-Fintech',
+    producer: 'USB-Fintech'
   },
   styles: {
     header: {
