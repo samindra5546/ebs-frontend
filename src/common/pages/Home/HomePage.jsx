@@ -75,18 +75,15 @@ const HomePage = () => {
         </div>
       </div>
 
-      {/* Floating Chat Button */}
-      {!isOpen && (
+      {/* {!isOpen && (
         <div className={styles.chatButton} onClick={() => setIsOpen(!isOpen)}>
           💬
         </div>
       )}
 
-      {/* Chat Box (conditionally rendered) */}
       {isOpen && (
         <div className={styles.container}>
           <div className={styles.chatCard}>
-            {/* Header */}
             <div className={styles.header}>
               ✨ AI Accountant
               <span
@@ -100,7 +97,6 @@ const HomePage = () => {
               </span>
             </div>
 
-            {/* Messages */}
             <div className={styles.messages}>
               {messages.map((msg, i) => (
                 <div
@@ -117,8 +113,7 @@ const HomePage = () => {
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Quick Actions */}
-            {/* <div style={styles.quickActions}>
+            <div style={styles.quickActions}>
               {[
                 'Check invoices',
                 'Cash flow',
@@ -133,9 +128,8 @@ const HomePage = () => {
                   {item}
                 </button>
               ))}
-            </div> */}
+            </div>
 
-            {/* Input */}
             <div className={styles.inputBox}>
               <input
                 className={styles.input}
@@ -150,10 +144,9 @@ const HomePage = () => {
             </div>
           </div>
         </div>
-      )}
+      )} */}
     </>
   );
 };
 
 export default HomePage;
-
