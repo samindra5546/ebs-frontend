@@ -127,7 +127,7 @@ export const CreateHoliday = ({ closeBtn, refetch }) => {
 
   const _handleSubmit = async (data) => {
     const __formData = data?.holidayList?.map((holiday) => ({
-      id: holiday?.id ?? null,
+      // id: holiday?.id ?? null,
       financialYearId: holiday?.financialYearId ?? null,
       branchId: holiday?.branchId ?? [],
       holidayStartDate: formatDate(holiday?.holidayStartDate) ?? '',
