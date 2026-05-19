@@ -141,7 +141,7 @@ function FiscalYearClosing() {
         const prePostingYearClosingResponse =
           await accountingAxiosInstance.post(CALC_YEAR_CLOSE, {
             financialYearId: fiscalYearInfo?.financialYearId,
-            transactionIds: fiscalYearInfo?.transactionIds
+            // transactionIds: fiscalYearInfo?.transactionIds
           });
 
         const _transactionIds =
