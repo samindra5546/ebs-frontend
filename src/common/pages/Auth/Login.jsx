@@ -94,7 +94,7 @@ const Login = () => {
     }
   );
 
-  // testubg email
+  // test email
   const { mutate: otpLoginMutation, isLoading: otpLoginLoading } = useMutation(
     (payload) =>
       mutationToaster(
@@ -137,15 +137,11 @@ const Login = () => {
             <div className="login-form style-2">
               <div className="card-body">
                 <div className="logo-header">
-                  <img
-                    src={logo}
-                    alt="brand-logo"
-                    className="width-230 mCS_img_loaded"
-                  />
+                  <img src={logo} alt="brand-logo" className='w-80'/>
                 </div>
                 {!otpSecret ? (
                   <form
-                    className=" dz-form pb-3"
+                    className="dz-form pb-3"
                     onSubmit={handleSubmit(loginMutation)}>
                     <h3 className="form-title m-t0">Login Information</h3>
                     <p>Enter your e-mail address and password.</p>

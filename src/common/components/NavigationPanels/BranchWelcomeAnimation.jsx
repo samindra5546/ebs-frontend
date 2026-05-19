@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import logo from '../../../images/logo/logo.svg';
+import logo from '../../../images/logo/logo-new-white.svg';
 import { FaPlane } from 'react-icons/fa';
 import { createPortal } from 'react-dom';
 
@@ -47,7 +47,11 @@ export function BranchWelcomeAnimation({ branchName, isOpen, onComplete }) {
         className={`position-absolute w-100 h-100`}
         style={{
           background:
-            'linear-gradient(83deg,rgba(13, 110, 253, 1) 0%, rgba(20, 165, 171, 1) 50%, rgba(167, 220, 207, 1) 100%)',
+            // 'linear-gradient(83deg,rgba(13, 110, 253, 1) 0%, rgba(20, 165, 171, 1) 50%, rgba(167, 220, 207, 1) 100%)',
+            // 'linear-gradient(120deg, #0f2027 0%, #203a43 50%, #2c5364 100%)',
+            // 'linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #cbd5e1 100%)',
+            // 'linear-gradient(135deg, #0b2447 0%, #19376d 50%, #576cbc 100%)',
+            'linear-gradient(135deg, #0f172a 0%, #111827 45%, #1e293b 100%)',
           transition: 'opacity 0.5s',
           opacity: phase === 'enter' ? 0 : phase === 'exit' ? 0 : 1
         }}

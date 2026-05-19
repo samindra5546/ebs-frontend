@@ -86,11 +86,7 @@ const ChangeDefaultPassword = () => {
             <div className="login-form style-2">
               <div className="card-body">
                 <div className="logo-header">
-                  <img
-                    src={logo}
-                    alt="brand-logo"
-                    className="width-230 mCS_img_loaded"
-                  />
+                  <img src={logo} alt="brand-logo" className="w-80" />
                 </div>
                 <form
                   className=" dz-form pb-3"
