@@ -147,6 +147,7 @@ export const API = {
   GetPostedTransactionById: `${ApiPrefix}/Transaction/GetPostedTransaction`,
   DeleteUnPostedVoucherById: `${ApiPrefix}/Transaction/DeleteUnPostedVoucher`,
   GetModuleWiseTransactionById: `${ApiPrefix}/Transaction/GetModuleWiseTransactionById`,
+  GetModuleWiseTransactionByIds: `${ApiPrefix}/Transaction/GetModuleWiseTransactionByIds`,
   ModuleWiseTransactionUpdate: `${ApiPrefix}/Transaction/ModuleWiseTransactionUpdate`,
   ModuleWiseTransactionReport: `${ApiPrefix}/Transaction/GetModuleWiseTransaction`,
   // All Export API - POST
@@ -554,4 +555,3 @@ export const API = {
   GET_BUDGET_ALLOCATION_REPORT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetAllocationReport`,
   GET_BUDGET_VARIANCE_REPORT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetVarianceDetailsReport`
 };
-
