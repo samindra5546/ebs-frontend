@@ -175,7 +175,7 @@ const DayOpenClose = lazy(
   () => import('./pages/periodicalprocess/DayOpenClose')
 );
 const FiscalYearClosing = lazy(
-  () => import('./pages/centralconfiguration/FiscalYearClosing')
+  () => import('./pages/periodicalprocess/FiscalYearClosing')
 );
 const FiscalYearReopen = lazy(
   () => import('./pages/periodicalprocess/FiscalYearReopen')
@@ -884,4 +884,3 @@ const AccountingRoutes = [
 ];
 
 export default AccountingRoutes;
-
