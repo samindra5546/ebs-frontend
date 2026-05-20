@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useState } from 'react';
+import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import Swal from 'sweetalert2';
 import { toast } from 'react-toastify';
@@ -16,19 +16,36 @@ import { ErrorResponseHandler } from '../../utils/error-handler';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { normalizeDate } from '../../utils/commonFunc';
 import AccPageTitle from '../../components/common/AccPageTitle';
+import {
+  Accordion,
+  AccordionBody,
+  AccordionHeader,
+  AccordionItem
+} from 'react-bootstrap';
 
 // api endpoints
 const {
-  GetReopenFinancialYear,
+  FinancialYearForReopen,
   // GetSingleFiscalYear,
   CALC_YEAR_REOPEN,
-  GetModuleWiseTransactionById,
+  GetModuleWiseTransactionByIds,
   CONF_YEAR_REOPEN,
   DELETE_TNX_REV_ENTRY
   // ModuleWiseTransactionReport
 } = API;
 
 const { PROCESS_TITLE_TXT, FISCAL_TXT_REOPEN } = BREADCRUMB_TEXT.process;
+
+function decodeUnicodeEscape(str) {
+  if (!str) return '';
+  try {
+    return str.replace(/\\u([0-9a-fA-F]{4})/g, (_m, grp) =>
+      String.fromCharCode(parseInt(grp, 16))
+    );
+  } catch (e) {
+    return str;
+  }
+}
 
 function FiscalYearReopen() {
   const { userData } = useUserContext();
@@ -43,32 +60,20 @@ function FiscalYearReopen() {
     data: fiscalYearData,
     isLoading,
     refetch: fiscalYearRefetch
-  } = useGET(GetReopenFinancialYear);
+  } = useGET(FinancialYearForReopen);
 
   const [isOpenVoucher, setIsOpenVoucher] = useState(false);
   const [apiResponse, setApiResponse] = useState({});
-  const [voucherDetails, setVoucherDetails] = useState([]);
+
+  const fetchInProgressRef = useRef(false);
+  const lastFetchedTransactionIdsRef = useRef(null);
+
   const [fiscalYearId, setFiscalYearId] = useState(null);
-  const [transactionID, setTransactionID] = useState(null);
+  const [transactionIDs, setTransactionIDs] = useState([]);
   const [fiscalYearInfo, setFiscalYearInfo] = useState({});
 
   const [disableFiscalYearBtn, setDisableFiscalYearBtn] = useState(true);
   const [yearClosingMessage, setYearClosingMessage] = useState('');
-  const [voucherInfo, setVoucherInfo] = useState({
-    transNo: '',
-    transDate: '',
-    clearingDate: '',
-    prePostingTransactionId: '',
-    voucherCategory: ''
-  });
-
-  // get first active fiscal year
-
-  useEffect(() => {
-    if (fiscalYearData?.data?.moduleWiseTransactionId) {
-      setTransactionID(fiscalYearData.data.moduleWiseTransactionId);
-    }
-  }, [fiscalYearData]);
 
   const checkForConfirmation = async ({
     title = 'Are you sure!',
@@ -90,74 +95,54 @@ function FiscalYearReopen() {
   };
 
   // to get voucher info posting data
-  const fetchPrePostingTransaction = async (transactionId) => {
+  const fetchPrePostingTransaction = async (transactionIds) => {
+    if (!transactionIds || transactionIds?.length === 0) return;
+
+    const transactionIdsKey = JSON.stringify(transactionIds);
+    if (fetchInProgressRef.current) return;
+
+    if (lastFetchedTransactionIdsRef.current === transactionIdsKey) return;
+
+    fetchInProgressRef.current = true;
+
     try {
-      const txnResponse = await accountingAxiosInstance.get(
-        `${GetModuleWiseTransactionById}/` + transactionId
+      const txnResponse = await accountingAxiosInstance.post(
+        GetModuleWiseTransactionByIds,
+        transactionIds
       );
-      // console.log('all data', txnResponse?.data?.data);
 
       setApiResponse(txnResponse?.data?.data);
-      const _voucherInfoDetails =
-        txnResponse?.data?.data?.moduleWiseTransactionDetails?.map((item) => ({
-          ...item,
-          accNo:
-            item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accNo],
-          accName:
-            item[
-              accountNameNumberMapOnView?.get(item?.postingKeyType)?.accName
-            ],
-          drAmount: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
-          crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0
-        }));
+      lastFetchedTransactionIdsRef.current = transactionIdsKey;
 
-      const _voucherInfo = {
-        ...txnResponse?.data?.data,
-        entryUser: txnResponse?.data?.data?.entryBy,
-        postingUser: txnResponse?.data?.data?.postingBy,
-        postingDate: txnResponse?.data?.data?.postedDate,
-        voucherType: txnResponse?.data?.data?.voucherCategory,
-        transNo: txnResponse?.data?.data?.documentNumber,
-        voucherCategory: txnResponse?.data?.data?.voucherCategoryName,
-        totalDrCrAmount: txnResponse?.data?.data?.total
-
-        // prePostingTransactionId:
-        //   txnResponse?.data?.data?.prePostingTrnsactionId,
-        // transactionMasterId: txnResponse?.data?.data?.transactionMasterId,
-      };
-
-      setVoucherInfo(_voucherInfo);
-      setVoucherDetails(_voucherInfoDetails);
-      // setTransactionNumbers(_transactionNumber);
-
-      if (Object.keys(txnResponse?.data?.data).length > 0) {
+      if (Object.keys(txnResponse?.data?.data).length > 0)
         setIsOpenVoucher(true);
-      } else {
-        setIsOpenVoucher(false);
-      }
+      else setIsOpenVoucher(false);
     } catch (error) {
       toast.error(ErrorResponseHandler(error));
       setIsOpenVoucher(false);
+    } finally {
+      fetchInProgressRef.current = false;
     }
   };
 
-  const handleYearOpen = async () => {
+  const handlePrePostingCalculations = async () => {
     const confirmation = await checkForConfirmation();
     if (confirmation) {
       try {
+        setDisableFiscalYearBtn(true);
+
         const prePostingYearClosingResponse =
           await accountingAxiosInstance.post(CALC_YEAR_REOPEN, {
-            financialYearId: fiscalYearData?.data?.id,
-            transactionId: fiscalYearData?.data?.moduleWiseTransactionId
+            financialYearId: fiscalYearData?.data?.id
           });
 
-        const _transactionId =
-          prePostingYearClosingResponse?.data?.data?.moduleWiseTransactionId ??
+        const _transactionIds =
+          prePostingYearClosingResponse?.data?.data?.moduleWiseTransactionIds ??
           null;
 
-        if (_transactionId) {
-          await fetchPrePostingTransaction(_transactionId);
-          setTransactionID(_transactionId);
+        if (_transactionIds && _transactionIds?.length > 0) {
+          await fetchPrePostingTransaction(_transactionIds);
+          setTransactionIDs(_transactionIds);
           setYearClosingMessage(
             prePostingYearClosingResponse?.data?.message ?? ''
           );
@@ -181,6 +166,7 @@ function FiscalYearReopen() {
           }
         }
       } catch (error) {
+        setDisableFiscalYearBtn(false);
         Swal.fire({
           text: ErrorResponseHandler(error),
           icon: 'error'
@@ -192,7 +178,7 @@ function FiscalYearReopen() {
   const resetFiscalYearState = () => {
     setIsOpenVoucher(false);
     setYearClosingMessage('');
-    setTransactionID(0);
+    setTransactionIDs([]);
     setDisableFiscalYearBtn(
       !fiscalYearData?.data || fiscalYearData?.data?.isProcessCompleted
     );
@@ -207,17 +193,19 @@ function FiscalYearReopen() {
       try {
         const resp = await accountingAxiosInstance.post(CONF_YEAR_REOPEN, {
           financialYearId: fiscalYearId,
-          transactionId: transactionID
+          transactionIds: transactionIDs
         });
+
         Swal.fire({
           title: 'Successful!',
           text: `Financial Year : ${fiscalYearInfo?.name} re-opened successfully.`,
           icon: 'success'
         });
+
         fiscalYearRefetch();
         setIsOpenVoucher(false);
         setYearClosingMessage('');
-        setTransactionID(0);
+        setTransactionIDs([]);
         return resp;
       } catch (error) {
         Swal.fire({
@@ -239,7 +227,7 @@ function FiscalYearReopen() {
     try {
       await accountingAxiosInstance.post(DELETE_TNX_REV_ENTRY, {
         financialYearId: fiscalYearId,
-        transactionId: transactionID,
+        transactionIds: transactionIDs,
         priodicalProcessType: PeriodicalProcess.Reopen
       });
 
@@ -247,7 +235,7 @@ function FiscalYearReopen() {
       fiscalYearRefetch();
       setIsOpenVoucher(false);
       setYearClosingMessage('');
-      setTransactionID(0);
+      setTransactionIDs([]);
     } catch (error) {
       Swal.fire({
         text: ErrorResponseHandler(error),
@@ -261,7 +249,12 @@ function FiscalYearReopen() {
     setDisableFiscalYearBtn(
       !fiscalYearData?.data || fiscalYearData?.data?.isProcessCompleted
     );
+
     setFiscalYearId(fiscalYearData?.data?.id);
+
+    const moduleWiseTransactionIds =
+      fiscalYearData?.data?.moduleWiseTransactionIds ?? null;
+
     setFiscalYearInfo({
       id: fiscalYearData?.data?.id,
       name: fiscalYearData?.data?.name,
@@ -275,9 +268,13 @@ function FiscalYearReopen() {
     setValue('financialYearName', fiscalYearData?.data?.name);
     setValue('fromDate', normalizeDate(fiscalYearData?.data?.fromDate));
     setValue('toDate', normalizeDate(fiscalYearData?.data?.toDate));
+    setTransactionIDs(moduleWiseTransactionIds);
 
-    if (fiscalYearData?.data?.isProcessCompleted)
-      fetchPrePostingTransaction(fiscalYearData?.data?.moduleWiseTransactionId);
+    if (
+      fiscalYearData?.data?.isProcessCompleted &&
+      moduleWiseTransactionIds?.length > 0
+    )
+      fetchPrePostingTransaction(moduleWiseTransactionIds);
   }, [fiscalYearData]);
 
   return (
@@ -335,7 +332,7 @@ function FiscalYearReopen() {
                     <button
                       disabled={disableFiscalYearBtn}
                       className="btn btn-secondary"
-                      onClick={handleYearOpen}>
+                      onClick={handlePrePostingCalculations}>
                       Calculate Year Reopen Balance
                     </button>
                   </div>
@@ -361,19 +358,86 @@ function FiscalYearReopen() {
                 {isOpenVoucher && (
                   <Fragment>
                     <div className="col-12 mt-4">
-                      <ViewPostedUnPostedInvoiceDetails
-                        cModuleWiseTransactionDetails={
-                          apiResponse?.moduleWiseTransactionDetails
-                        }
-                        voucherInfo={voucherInfo}
-                        voucherDetails={voucherDetails}
-                        refetch={() => null}
-                        tabKey={null}
-                        createById={apiResponse?.createdBy}
-                        userData={userData}
-                        attachmentFiles={apiResponse?.voucherAttachments}
-                        closebtn={() => null}
-                      />
+                      {apiResponse?.length > 0 &&
+                        apiResponse?.map((voucher) => (
+                          <Accordion
+                            className="mb-3"
+                            key={voucher?.documentNumber}
+                            defaultActiveKey={
+                              apiResponse?.length === 1 ? '0' : null
+                            }>
+                            <AccordionItem
+                              eventKey="0"
+                              style={{
+                                marginBottom: 0,
+                                paddingBottom: 0
+                              }}>
+                              <AccordionHeader
+                                style={{
+                                  lineHeight: '0.8'
+                                }}>
+                                <span className="fw-bold">
+                                  {`${voucher?.currencyInformationCode ?? ''} - ${voucher?.documentNumber ?? ''} -  ${decodeUnicodeEscape(
+                                    voucher?.currencyInformationSymbol ?? ''
+                                  )}`}
+                                </span>
+                              </AccordionHeader>
+                              <AccordionBody>
+                                <ViewPostedUnPostedInvoiceDetails
+                                  cModuleWiseTransactionDetails={
+                                    voucher?.moduleWiseTransactionDetails
+                                  }
+                                  voucherInfo={{
+                                    ...voucher,
+                                    entryUser: voucher?.entryBy,
+                                    postingUser: voucher?.postingBy,
+                                    postingDate: voucher?.postedDate,
+                                    voucherType: voucher?.voucherCategory,
+                                    transNo: voucher?.documentNumber,
+                                    voucherCategory:
+                                      voucher?.voucherCategoryName,
+                                    totalDrCrAmount: voucher?.total
+                                  }}
+                                  voucherDetails={
+                                    voucher?.moduleWiseTransactionDetails?.map(
+                                      (item) => ({
+                                        ...item,
+                                        accNo:
+                                          item[
+                                            accountNameNumberMapOnView?.get(
+                                              item?.postingKeyType
+                                            )?.accNo
+                                          ],
+                                        accName:
+                                          item[
+                                            accountNameNumberMapOnView?.get(
+                                              item?.postingKeyType
+                                            )?.accName
+                                          ],
+                                        drAmount:
+                                          item?.drCrAmount > 0
+                                            ? item?.drCrAmount
+                                            : 0,
+                                        crAmount:
+                                          item?.drCrAmount < 0
+                                            ? Math.abs(item?.drCrAmount)
+                                            : 0
+                                      })
+                                    ) ?? []
+                                  }
+                                  refetch={() => null}
+                                  tabKey={null}
+                                  createById={apiResponse?.createdBy}
+                                  userData={userData}
+                                  attachmentFiles={
+                                    apiResponse?.voucherAttachments
+                                  }
+                                  closebtn={() => null}
+                                />
+                              </AccordionBody>
+                            </AccordionItem>
+                          </Accordion>
+                        ))}
                     </div>
 
                     <div className="d-flex gap-3 col-12 text-center mt-4 pt-0 justify-content-end">
@@ -408,4 +472,3 @@ const PeriodicalProcess = {
 };
 
 export default FiscalYearReopen;
-

@@ -23,7 +23,12 @@ import { useUserContext } from '../../../context/UserProvider';
 import { postingKeyTypes } from '../../utils/constants';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import AccPageTitle from '../../components/common/AccPageTitle';
-import { Accordion, AccordionHeader, AccordionItem } from 'react-bootstrap';
+import {
+  Accordion,
+  AccordionBody,
+  AccordionHeader,
+  AccordionItem
+} from 'react-bootstrap';
 // import amountFormatter from '../../utils/other-text';
 // import CommonTooltip from '../../components/common/CommonTooltip';
 
@@ -118,11 +123,9 @@ function FiscalYearClosing() {
       setApiResponse(txnResponse?.data?.data);
       lastFetchedTransactionIdsRef.current = transactionIdsKey;
 
-      if (Object.keys(txnResponse?.data?.data).length > 0) {
+      if (Object.keys(txnResponse?.data?.data).length > 0)
         setIsOpenVoucher(true);
-      } else {
-        setIsOpenVoucher(false);
-      }
+      else setIsOpenVoucher(false);
     } catch (error) {
       toast.error(ErrorResponseHandler(error));
       setIsOpenVoucher(false);
@@ -141,7 +144,7 @@ function FiscalYearClosing() {
         const prePostingYearClosingResponse =
           await accountingAxiosInstance.post(CALC_YEAR_CLOSE, {
             financialYearId: fiscalYearInfo?.financialYearId,
-            // transactionIds: fiscalYearInfo?.transactionIds
+            transactionIds: fiscalYearInfo?.transactionIds
           });
 
         const _transactionIds =
@@ -196,11 +199,13 @@ function FiscalYearClosing() {
           financialYearId: fiscalYearId,
           transactionIds: transactionIDs
         });
+
         Swal.fire({
           title: 'Successful!',
           text: `Financial Year : ${fiscalYearInfo?.name} closed successfully.`,
           icon: 'success'
         });
+
         fiscalYearRefetch();
         setIsOpenVoucher(false);
         setYearClosingMessage('');
@@ -409,7 +414,7 @@ function FiscalYearClosing() {
                                   )}`}
                                 </span>
                               </AccordionHeader>
-                              <Accordion.Body>
+                              <AccordionBody>
                                 <ViewPostedUnPostedInvoiceDetails
                                   cModuleWiseTransactionDetails={
                                     voucher?.moduleWiseTransactionDetails
@@ -459,7 +464,7 @@ function FiscalYearClosing() {
                                   attachmentFiles={voucher?.voucherAttachments}
                                   closebtn={() => null}
                                 />
-                              </Accordion.Body>
+                              </AccordionBody>
                             </AccordionItem>
                           </Accordion>
                         ))}
