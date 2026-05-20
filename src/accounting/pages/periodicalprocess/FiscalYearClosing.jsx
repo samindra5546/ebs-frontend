@@ -4,15 +4,15 @@ import { useForm } from 'react-hook-form';
 import { normalizeDate } from '../../utils/commonFunc';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import CommonInputFields from '../../components/common/CommonInputFields';
-import { API } from './../../api/endpoints';
+import { API } from '../../api/endpoints';
 // import CommonTable from './../../components/common/CommonTable';
-import useGET from './../../hooks/use-get.hook';
+import useGET from '../../hooks/use-get.hook';
 // import { BsEye } from 'react-icons/bs';
 import { toast } from 'react-toastify';
-import accountingAxiosInstance from '../../../accounting/utils/accountingAxiosInstance';
+import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 // import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 // import CreateVoucherReviewPost from './../../components/voucher/voucherReview/CreateVoucherReviewPost';
-import { ErrorResponseHandler } from './../../utils/error-handler';
+import { ErrorResponseHandler } from '../../utils/error-handler';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import Swal from 'sweetalert2';
 import useAccessPermission from '../../hooks/useAccessPermission';
@@ -217,9 +217,10 @@ function FiscalYearClosing() {
           icon: 'error'
         });
       }
-    } else {
-      resetFiscalYearState();
     }
+    // else {
+    //   resetFiscalYearState();
+    // }
   };
 
   const resetFiscalYearState = () => {

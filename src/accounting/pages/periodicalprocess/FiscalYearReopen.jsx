@@ -213,9 +213,11 @@ function FiscalYearReopen() {
           icon: 'error'
         });
       }
-    } else {
-      resetFiscalYearState();
-    }
+    } 
+    
+    // else {
+    //   resetFiscalYearState();
+    // }
   };
 
   const handleCancelCalculation = async () => {
