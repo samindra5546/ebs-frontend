@@ -19,6 +19,9 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import formatDate from '../../utils/formatDate';
 import { postingKeyTypes } from '../../utils/constants';
 import useBranches from '../reports/useBranches';
+import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
+import GLListModal from '../../components/budgetManagement/GLListModal';
+import { Modal, Button, Table } from 'react-bootstrap';
 
 function ChartOfAccounting() {
   const {
@@ -29,6 +32,10 @@ function ChartOfAccounting() {
   const [isLoading, setIsLoading] = useState(false);
   const [filteredData, setFilteredData] = useState([]);
   const [filters, setFilters] = useState(null);
+
+  const [showGLModal, setShowGLModal] = useState(false);
+  const [glList, setGlList] = useState([]);
+  const [tableHeader, setTableHeader] = useState('');
 
   const { data, isLoading: ChartDataLoading } = useGET(
     API.GetChartOfAccountTree
@@ -264,8 +271,36 @@ function ChartOfAccounting() {
     });
   };
 
-  const handleReconGLMapList = (row) => {
-    console.log(row);
+  const handleReconGLMapList = async (row) => {
+    if (row?.reconGlForName?.toLowerCase() === 'customer') {
+      const customerRecon = await accountingAxiosInstance.get(
+        `${API.CUSTOMER_RECON_GL_MAP_LIST}?reconGlId=${row?.id}`
+      );
+
+      const glList = customerRecon?.data?.data?.data?.map((item) => ({
+        code: item?.customerCode,
+        name: item?.customerName
+      }));
+
+      setTableHeader(`Customer List - (${row?.accountNo}) ${row?.accName}`);
+      setGlList(glList);
+      setShowGLModal(true);
+    }
+
+    if (row?.reconGlForName?.toLowerCase() === 'vendor') {
+      const vendorRecon = await accountingAxiosInstance.get(
+        `${API.SUPPLIER_RECON_GL_MAP_LIST}?reconGlId=${row?.id}`
+      );
+
+      const glList = vendorRecon?.data?.data?.data?.map((item) => ({
+        code: item?.supplierCode,
+        name: item?.supplierName
+      }));
+
+      setTableHeader(`Supplier List - (${row?.accountNo}) ${row?.accName}`);
+      setGlList(glList);
+      setShowGLModal(true);
+    }
   };
 
   const actionIcons = [
@@ -283,7 +318,9 @@ function ChartOfAccounting() {
       bgColor: 'btn-secondary',
       tooltip: 'Recon List',
       // componentCode: AccountingComponentCode.Update,
-      isShow: ({ original: item = {} }) => item?.isReconGL
+      isShow: ({ original: item = {} }) =>
+        item?.reconGlForName?.toLowerCase() === 'vendor' ||
+        item?.reconGlForName?.toLowerCase() === 'customer'
     }
   ];
 
@@ -343,6 +380,59 @@ function ChartOfAccounting() {
             </div>
           </div>
         </div>
+
+        <Modal
+          show={showGLModal}
+          onHide={() => setShowGLModal(false)}
+          size="lg"
+          centered
+          backdrop="static">
+          {tableHeader && (
+            <Modal.Header closeButton>
+              <Modal.Title>{tableHeader}</Modal.Title>
+            </Modal.Header>
+          )}
+
+          <Modal.Body>
+            <Table
+              bordered
+              hover
+              size="sm"
+              className="primary-table-bordered table-bordered table-hover">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Code</th>
+                  <th>Name</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {glList?.length > 0 ? (
+                  glList.map((item, index) => (
+                    <tr key={index}>
+                      <td>{index + 1}</td>
+                      <td>{item?.code}</td>
+                      <td>{item?.name}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan="3" className="text-center">
+                      No data found.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </Table>
+          </Modal.Body>
+
+          {/* <Modal.Footer>
+            <Button variant="primary" onClick={() => setShowGLModal(false)}>
+              Close
+            </Button>
+          </Modal.Footer> */}
+        </Modal>
       </div>
     </Fragment>
   );

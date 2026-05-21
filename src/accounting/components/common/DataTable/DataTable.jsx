@@ -550,33 +550,78 @@ const DataTable = ({
     return () => clearTimeout(timeout);
   }, []);
 
+  const rows = table.getRowModel().rows;
+
+  const rowVirtualizer = useVirtualizer({
+    count: rows.length,
+    estimateSize: () => 30,
+    getScrollElement: () => containerRef.current,
+    measureElement:
+      typeof window !== 'undefined' &&
+      navigator.userAgent.indexOf('Firefox') === -1
+        ? (element) => element?.getBoundingClientRect().height
+        : undefined,
+    overscan: 5,
+    enabled: isRowVirtualized
+  });
+
   useEffect(() => {
     if (!highlightValue) return;
     if (highlightRef.current) return;
 
     const timeout = setTimeout(() => {
-      const targetRow = table
-        .getRowModel()
-        .rows.find((row) => row.original?.[highlightKey] === highlightValue);
-      if (!targetRow) return; // row not loaded/visible yet
+      const rows = table.getRowModel().rows;
 
-      const el = document.getElementById(
-        `row-${targetRow.original?.[highlightKey]}`
+      const targetIndex = rows.findIndex(
+        (row) => row.original?.[highlightKey] === highlightValue
       );
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      if (targetIndex === -1) return;
+
+      const highlightRow = () => {
+        const targetRow = rows[targetIndex];
+
+        const el = document.getElementById(
+          `row-${targetRow.original?.[highlightKey]}`
+        );
+
+        if (!el) return;
+
+        el.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center'
+        });
+
         el.classList.add('highlight-row');
-        highlightRef.current = true;
-        const timeout = setTimeout(() => {
+
+        highlightRef.current = highlightValue;
+
+        const removeTimeout = setTimeout(() => {
           el.classList.remove('highlight-row');
         }, 5500);
 
-        return () => clearTimeout(timeout);
+        return () => clearTimeout(removeTimeout);
+      };
+
+      // Virtualized table
+      if (isRowVirtualized) {
+        rowVirtualizer.scrollToIndex(targetIndex, {
+          align: 'center'
+        });
+
+        requestAnimationFrame(() => {
+          highlightRow();
+        });
       }
-    }, 800);
+
+      // Normal table
+      else {
+        highlightRow();
+      }
+    }, 300);
 
     return () => clearTimeout(timeout);
-  }, [highlightValue, table.getRowModel().rows.length]);
+  }, [highlightValue, table.getRowModel().rows.length, rowVirtualizer]);
 
   //***** Table dynamic height for sticky behavior *****
   const containerRef = useRef(null);
@@ -622,21 +667,6 @@ const DataTable = ({
     setDynamicHeight(newHeight);
   }, [dataList, size, maxHeight, isLoading]);
   //***** Table dynamic height for sticky behavior *****
-
-  const rows = table.getRowModel().rows;
-
-  const rowVirtualizer = useVirtualizer({
-    count: rows.length,
-    estimateSize: () => 30,
-    getScrollElement: () => containerRef.current,
-    measureElement:
-      typeof window !== 'undefined' &&
-      navigator.userAgent.indexOf('Firefox') === -1
-        ? (element) => element?.getBoundingClientRect().height
-        : undefined,
-    overscan: 5,
-    enabled: isRowVirtualized
-  });
 
   const visibleColumns = table.getVisibleLeafColumns();
 
