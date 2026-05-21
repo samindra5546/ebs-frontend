@@ -254,15 +254,23 @@ function ChartOfAccounting() {
       fromDate: formatDate(firstDayOfMonth),
       filteringAccountType: postingKeyTypes.GL,
       toDate: formatDate(today),
-      branchIds: activeBranch?.branchId
+      branchIds: activeBranch?.branchId,
+
+      chartOfAccountName: row?.accName,
+      chartOfAccountNumber: row?.accountNo,
+
+      supplierName: row?.accName,
+      customerName: row?.accName,
+      accountNumber: row?.accountNo,
+
+      accName: row?.accName,
+      accNumber: row?.accountNo,
+      filteringAccountType: postingKeyTypes.GL
     };
 
     navigate('/general-ledger-report', {
       state: {
         allFilters: {
-          // ...allFilters,
-          // customerLedgerFilter: formData,
-          // customerWiseBalanceFilter: { ...params, rowIdentity: item?.accountId }
           generalLedgerReportFilter: formData
         },
         stepCounter: 1,
