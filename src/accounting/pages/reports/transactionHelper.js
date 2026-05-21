@@ -76,10 +76,9 @@ export const getPreselectedBranchArrOptions = (
 ) => {
   const preSelectedBranches = availableBranches
     ?.filter((b) => stringBranchIds?.split(',')?.includes(b?.value?.toString()))
-    ?.map((b) => ({ label: b?.label, value: parseInt(b?.value) }));
+    ?.map((b) => ({ label: b?.label, value: b?.value }));
 
   return preSelectedBranches;
 };
 
 export default formatTransaction;
-

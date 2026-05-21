@@ -3,6 +3,7 @@ import React, {
   Suspense,
   useCallback,
   useMemo,
+  useRef,
   useState
 } from 'react';
 import { API } from '../../api/endpoints';
@@ -12,6 +13,12 @@ import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
 import AccPageTitle from '../../components/common/AccPageTitle';
+import { MdArrowOutward, MdFilterNone } from 'react-icons/md';
+import { ro } from 'date-fns/locale';
+import { useLocation, useNavigate } from 'react-router-dom';
+import formatDate from '../../utils/formatDate';
+import { postingKeyTypes } from '../../utils/constants';
+import useBranches from '../reports/useBranches';
 
 function ChartOfAccounting() {
   const {
@@ -55,7 +62,6 @@ function ChartOfAccounting() {
     );
   };
 
-  // tanstack table columns
   const columns = [
     {
       header: '',
@@ -220,6 +226,67 @@ function ChartOfAccounting() {
       .map((node) => filterNode(node, filters))
       .filter((node) => node !== null);
   }
+
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const locationState = useRef(location.state ?? {});
+  const comeBackIdentity =
+    locationState.current?.allFilters?.generalLedgerReportFilter
+      ?.chartOfAccountId;
+
+  const today = new Date();
+  const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+
+  const { activeBranch } = useBranches();
+
+  const handleLedgerNavigation = (row) => {
+    const formData = {
+      chartOfAccountId: row?.id,
+      currencyCode: row?.currencyCode,
+      fromDate: formatDate(firstDayOfMonth),
+      filteringAccountType: postingKeyTypes.GL,
+      toDate: formatDate(today),
+      branchIds: activeBranch?.branchId
+    };
+
+    navigate('/general-ledger-report', {
+      state: {
+        allFilters: {
+          // ...allFilters,
+          // customerLedgerFilter: formData,
+          // customerWiseBalanceFilter: { ...params, rowIdentity: item?.accountId }
+          generalLedgerReportFilter: formData
+        },
+        stepCounter: 1,
+        goBackRoute: [location.pathname]
+      }
+    });
+  };
+
+  const handleReconGLMapList = (row) => {
+    console.log(row);
+  };
+
+  const actionIcons = [
+    {
+      icon: <MdArrowOutward color="white" size={16} />,
+      handler: handleLedgerNavigation,
+      bgColor: 'btn-success',
+      tooltip: 'Ledger',
+      // componentCode: AccountingComponentCode.Update,
+      isShow: ({ original: item = {} }) => item?.isParent?.toUpperCase() === 'C'
+    },
+    {
+      icon: <MdFilterNone color="white" size={16} />,
+      handler: handleReconGLMapList,
+      bgColor: 'btn-secondary',
+      tooltip: 'Recon List',
+      // componentCode: AccountingComponentCode.Update,
+      isShow: ({ original: item = {} }) => item?.isReconGL
+    }
+  ];
+
   return (
     <Fragment>
       <AccPageTitle
@@ -262,6 +329,14 @@ function ChartOfAccounting() {
                         c.push('fw-bold');
                       return c.join(' ');
                     }}
+                    actionIcons={actionIcons}
+                    {...(comeBackIdentity
+                      ? {
+                          highlightValue: comeBackIdentity,
+                          highlightKey: 'id'
+                        }
+                      : null)}
+                    // not working as the rows are virtualized
                   />
                 </Suspense>
               </div>
@@ -274,4 +349,3 @@ function ChartOfAccounting() {
 }
 
 export default ChartOfAccounting;
-

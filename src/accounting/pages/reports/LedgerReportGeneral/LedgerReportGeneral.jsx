@@ -93,13 +93,14 @@ const LedgerReportGeneral = () => {
           operationalBranchesOnly
         )
       };
+
       setParams(transformedFilteringParams);
       // setSelectedAccountType(transformedFilteringParams?.filteringAccountType);
     }
   }, [generalLedgerReportFilter, transactionTypeList?.length > 0]);
 
   return (
-    <div>
+    <>
       <AccPageTitle
         activeMenu={LEDGER_TXT}
         motherMenu={REPORT_TITLE_TXT}
@@ -153,9 +154,8 @@ const LedgerReportGeneral = () => {
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 
 export default LedgerReportGeneral;
-

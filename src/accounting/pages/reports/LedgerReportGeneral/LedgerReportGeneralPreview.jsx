@@ -976,4 +976,3 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 };
 
 export default LedgerReportGeneralPreview;
-

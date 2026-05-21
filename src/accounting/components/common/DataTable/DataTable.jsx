@@ -557,10 +557,7 @@ const DataTable = ({
     const timeout = setTimeout(() => {
       const targetRow = table
         .getRowModel()
-        .rows.find(
-          (row) =>
-            parseInt(row.original?.[highlightKey]) === parseInt(highlightValue)
-        );
+        .rows.find((row) => row.original?.[highlightKey] === highlightValue);
       if (!targetRow) return; // row not loaded/visible yet
 
       const el = document.getElementById(
@@ -1450,4 +1447,3 @@ const DataTable = ({
 };
 
 export default DataTable;
-
