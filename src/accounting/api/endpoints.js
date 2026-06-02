@@ -553,5 +553,8 @@ export const API = {
 
   // budget report
   GET_BUDGET_ALLOCATION_REPORT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetAllocationReport`,
-  GET_BUDGET_VARIANCE_REPORT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetVarianceDetailsReport`
+  GET_BUDGET_VARIANCE_REPORT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetVarianceDetailsReport`,
+
+  //-------------------------------- Voucher type wise Gl mapping --------------------------------
+  GetVoucherTypeWiseGlMap: `${ApiPrefix}/VoucherTypeWiseGlMap/GetAll`
 };

@@ -205,7 +205,9 @@ export const BREADCRUMB_TEXT = {
     SUB_GL_CREATE_TXT: 'General Ledger / Create',
 
     JV_ENTRY: 'JV Entry',
-    MAPPING_TXT: 'Branch Wise GL Code Mapping'
+    MAPPING_TXT: 'Branch Wise GL Code Mapping',
+
+    VOUCHER_TYPE_WISE_GL_MAPPING: 'Voucher Type Wise GL Mapping',
   },
 
   // account payable

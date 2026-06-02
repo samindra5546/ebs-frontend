@@ -264,6 +264,9 @@ const Voucher365List = lazy(() => import('./pages/GLmodule/Voucher365List'));
 const BatchWiseTransactionDetails = lazy(
   () => import('./pages/GLmodule/BatchWiseTransactionDetails')
 );
+const VoucherTypeWiseGLMapping = lazy(
+  () => import('./pages/GLmodule/VoucherTypeWiseGLMapping')
+);
 //#endregion
 
 //--------------------  account payable --------------------
@@ -725,6 +728,10 @@ const AccountingRoutes = [
   {
     path: 'parent-gl-config',
     element: <ParentGL />
+  },
+  {
+    path: 'voucher-type-wise-gl-mapping',
+    element: <VoucherTypeWiseGLMapping />
   },
   {
     path: 'general-ledger-config',
