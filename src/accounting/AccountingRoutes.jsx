@@ -55,6 +55,9 @@ const AccTransactionLogs = lazy(
 //--------------------  central configuration --------------------
 
 //#region
+const DimensionSetup = lazy(
+  () => import('./pages/centralconfiguration/DimensionSetup')
+);
 const FiscalYearSetup = lazy(
   () => import('./pages/centralconfiguration/FiscalYearSetup')
 );
@@ -373,6 +376,10 @@ const AccountingRoutes = [
    * **/
 
   //#region
+  {
+    path: 'dimension-setup',
+    element: <DimensionSetup />
+  },
   {
     path: 'private-general-ledger',
     element: <SubsidiaryGL isPrivate={true} />

@@ -16,6 +16,7 @@ export const BREADCRUMB_TEXT = {
   // configuration pages
   config: {
     CONFIG_TITLE_TXT: 'Central Configuration',
+    DIM_TXT: 'Dimension Setup',
 
     BRANCH_TXT: 'Branch',
     BRANCH_LIST_TXT: 'Branches List',

@@ -50,7 +50,8 @@ const MenuActionModal = ({
 }) => {
   const queryClient = useQueryClient();
   const nodeHistory = menuAction?.key?.split('-');
-  const nodeId = nodeHistory[nodeHistory.length - 1];
+  // const nodeId = nodeHistory[nodeHistory.length - 1];
+  const nodeId = nodeHistory?.slice(-5).join('-');
 
   // Menu submit form
   const {

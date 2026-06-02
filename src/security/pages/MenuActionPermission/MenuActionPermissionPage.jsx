@@ -55,18 +55,18 @@ const MenuActionPermissionPage = () => {
   const menuActionPermissionSchema = yup.object().shape({
     permissionList: yup.array().of(
       yup.object().shape({
-        menuId: yup.number().notRequired(),
-        roleId: yup.number().notRequired(),
-        subModuleId: yup.number().notRequired(),
+        menuId: yup.string().uuid().notRequired(),
+        roleId: yup.string().uuid().notRequired(),
+        subModuleId: yup.string().uuid().notRequired(),
         menuName: yup.string().notRequired(),
         menuActionPermissions: yup.array().of(
           yup.object().shape({
-            rolewiseMenuActionPermissionId: yup.number().notRequired(),
+            rolewiseMenuActionPermissionId: yup.string().uuid().notRequired(),
             hasPermission: yup.boolean().required(),
-            createdBy: yup.number().notRequired(),
+            createdBy: yup.string().uuid().notRequired(),
             createdDate: yup.date().notRequired(),
-            id: yup.number().notRequired(),
-            menuId: yup.number().notRequired(),
+            id: yup.string().uuid().notRequired(),
+            menuId: yup.string().uuid().notRequired(),
             name: yup.string().notRequired(),
             apiRoute: yup.string().notRequired()
           })
