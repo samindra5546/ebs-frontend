@@ -10,10 +10,22 @@ import {
   MdDelete,
   MdModeEditOutline
 } from 'react-icons/md';
-import { notifyError } from '../../utils/customToast';
+import { notifyError, notifySuccess } from '../../utils/customToast';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import useGET from '../../hooks/use-get.hook';
+import { API } from '../../api/endpoints';
+import usePost from '../../hooks/use-post.hook';
+import usePut from '../../hooks/use-put.hook';
+import useDelete from '../../hooks/use-delete';
 
 const DimensionSetup = () => {
+  const {
+    GetCompanyDimensions,
+    AddCompanyDimensions,
+    UpdateCompanyDimensions,
+    DeleteCompanyDimensions
+  } = API;
+
   const { CONFIG_TITLE_TXT, DIM_TXT } = BREADCRUMB_TEXT.config;
 
   const flattenTree = (nodes, parentSerial = '') => {
@@ -42,9 +54,16 @@ const DimensionSetup = () => {
 
   const [rows, setRows] = useState([]);
 
+  const { data, refetch } = useGET(GetCompanyDimensions);
+
+  const onSuccess = (message) => {
+    notifySuccess(message);
+    refetch();
+  };
+
   useEffect(() => {
-    setRows(flattenTree(sampleAPIResponse?.data || []));
-  }, [sampleAPIResponse]);
+    setRows(flattenTree(data?.data || []));
+  }, [data]);
 
   const updateRow = (id, field, value) => {
     setRows((prev) =>
@@ -156,6 +175,11 @@ const DimensionSetup = () => {
     setRows(newRows);
   };
 
+  const { mutate: updateDimension, isLoading: updateInProgress } = usePut(
+    UpdateCompanyDimensions,
+    onSuccess
+  );
+
   const handleEdit = (item) => {
     if (hasPendingOperation) {
       notifyError('Please save or cancel the current operation first.');
@@ -176,6 +200,11 @@ const DimensionSetup = () => {
     );
   };
 
+  const { mutate: deleteDimension } = useDelete(
+    DeleteCompanyDimensions,
+    onSuccess
+  );
+
   const handleDelete = (row) => {
     if (hasPendingOperation) {
       notifyError('Please save or cancel the current operation first.');
@@ -191,12 +220,16 @@ const DimensionSetup = () => {
 
     deleteConfirmation().then((result) => {
       if (result.isConfirmed) {
-        // API call to delete the row
-        // after delete get the latest data
-        setRows((prev) => prev.filter((item) => item.id !== row.id));
+        deleteDimension(row?.id);
+        // setRows((prev) => prev.filter((item) => item.id !== row.id));
       }
     });
   };
+
+  const { mutate: addDimension, isLoading: addInProgress } = usePost(
+    AddCompanyDimensions,
+    onSuccess
+  );
 
   const saveRow = (row) => {
     const payload = {
@@ -204,8 +237,14 @@ const DimensionSetup = () => {
       code: row?.code,
       parentId: row?.parentId
     };
-    // after delete get the latest data
-    console.log('Saving row:', payload);
+
+    // console.log('Saving row:', payload);
+
+    if (row?.isNew) {
+      addDimension(payload);
+    } else {
+      updateDimension({ id: row.id, ...payload });
+    }
   };
 
   const actionIcons = [
@@ -363,73 +402,6 @@ const DimensionSetup = () => {
       </div>
     </>
   );
-};
-
-const sampleAPIResponse = {
-  data: [
-    {
-      code: 'code-1',
-      name: 'SBU',
-      sequenceNo: 1,
-      parentId: null,
-      id: '9f826c6d-23b8-44e3-8aea-cc9c9d82e50e',
-      isDeleted: false,
-      createdBy: 'd6e7f8a9-b0c1-4d2e-3f4a-5b6c7d8e9f0a',
-      createdDate: '2026-05-21T15:26:10.514818',
-      modifiedBy: 'd6e7f8a9-b0c1-4d2e-3f4a-5b6c7d8e9f0a',
-      modifiedDate: '2026-05-21T15:26:10.514852',
-      createdByUser: null,
-      updatedByUser: null,
-      children: [
-        {
-          code: 'code-2',
-          name: 'Department',
-          sequenceNo: 2,
-          parentId: '9f826c6d-23b8-44e3-8aea-cc9c9d82e50e',
-          id: 'de17e081-6d52-4871-b576-290b2120a397',
-          isDeleted: false,
-          createdBy: 'd6e7f8a9-b0c1-4d2e-3f4a-5b6c7d8e9f0a',
-          createdDate: '2026-05-21T15:26:52.576326',
-          modifiedBy: 'd6e7f8a9-b0c1-4d2e-3f4a-5b6c7d8e9f0a',
-          modifiedDate: '2026-05-21T15:26:52.576852',
-          createdByUser: null,
-          updatedByUser: null,
-          children: [
-            {
-              code: 'code-3',
-              name: 'City',
-              sequenceNo: 3,
-              parentId: 'de17e081-6d52-4871-b576-290b2120a397',
-              id: '2978386c-7899-4652-8af5-f3e4680cdf9d',
-              isDeleted: false,
-              createdBy: 'd6e7f8a9-b0c1-4d2e-3f4a-5b6c7d8e9f0a',
-              createdDate: '2026-05-21T15:27:30.210132',
-              modifiedBy: 'd6e7f8a9-b0c1-4d2e-3f4a-5b6c7d8e9f0a',
-              modifiedDate: '2026-05-21T15:27:30.210522',
-              createdByUser: null,
-              updatedByUser: null,
-              children: []
-            }
-          ]
-        }
-      ]
-    },
-    {
-      code: 'code-22',
-      name: 'Project',
-      sequenceNo: 1,
-      parentId: null,
-      id: '9f826c6d-23b8-44e3-8aea-cc9c9d82k90e',
-      isDeleted: false,
-      createdBy: 'd6e7f8a9-b0c1-4d2e-3f4a-5b6c7d8e9f0a',
-      createdDate: '2026-05-21T15:26:10.514818',
-      modifiedBy: 'd6e7f8a9-b0c1-4d2e-3f4a-5b6c7d8e9f0a',
-      modifiedDate: '2026-05-21T15:26:10.514852',
-      createdByUser: null,
-      updatedByUser: null,
-      children: []
-    }
-  ]
 };
 
 export default DimensionSetup;

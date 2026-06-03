@@ -560,4 +560,10 @@ export const API = {
   GetVoucherTypeWiseGlMapDelete: `${ApiPrefix}/VoucherTypeWiseGlMap/Delete`,
   GetVoucherTypeWiseGlMapAdd: `${ApiPrefix}/VoucherTypeWiseGlMap/Add`,
   GetVoucherTypeWiseGlMapUpdate: `${ApiPrefix}/VoucherTypeWiseGlMap/Update`,
+
+  //-------------------------------- Dimension Setup --------------------------------
+  GetCompanyDimensions: `${ApiPrefix}/CompanyDimensions/GetAll`,
+  AddCompanyDimensions: `${ApiPrefix}/CompanyDimensions/Add`,
+  UpdateCompanyDimensions: `${ApiPrefix}/CompanyDimensions/Update`,
+  DeleteCompanyDimensions: `${ApiPrefix}/CompanyDimensions/Delete`
 };
