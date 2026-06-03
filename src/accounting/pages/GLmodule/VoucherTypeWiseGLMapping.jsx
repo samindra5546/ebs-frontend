@@ -12,10 +12,33 @@ import authAxiosInstance from '../../utils/authAxiosInstance';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import CommonTable from '../../components/common/CommonTable';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import useDelete from '../../hooks/use-delete';
+import useIsSearching from '../../hooks/useIsSearching';
+import { notifySuccess } from '../../utils/customToast';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import * as yup from 'yup';
+import { yupResolver } from '@hookform/resolvers/yup';
+import usePost from '../../hooks/use-post.hook';
+import usePut from '../../hooks/use-put.hook';
+import CommonModal from '../../components/common/CommonModal';
 
 const VoucherTypeWiseGLMapping = () => {
   const { CONFIG_TITLE_TXT, VOUCHER_TYPE_WISE_GL_MAPPING } =
     BREADCRUMB_TEXT.glModule;
+
+  const {
+    GlCode,
+    DOCUMENT_TYPES_DD,
+    GetDropdownForUsers,
+    GetVoucherTypeWiseGlMap,
+    GetVoucherTypeWiseGlMapDelete,
+    GetVoucherTypeWiseGlMapAdd,
+    GetVoucherTypeWiseGlMapUpdate
+  } = API;
 
   const {
     hasViewPermission,
@@ -26,31 +49,65 @@ const VoucherTypeWiseGLMapping = () => {
 
   const multiSelectClearAllRef = useRef(null);
 
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [showModal, setShowModal] = useState(false);
   const [addBtn, setAddBtn] = useState();
+  const [searchValues, setSearchValues] = useState({});
+  const [editableItem, setEditableItem] = useState({});
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
   const [availableRoles, setAvailableRoles] = useState([]);
 
-  const handleAddBtn = () => {
-    setAddBtn(true);
+  const initialFormValues = {
+    voucherCategoryId: null,
+    chartofAccountId: [],
+    roleId: null,
+    userId: null
   };
 
-  const handleCloseBtn = () => {
-    setAddBtn(false);
-  };
+  const validationSchema = yup
+    .object()
+    .shape({
+      voucherCategoryId: yup.string().required('Voucher Type is required'),
+      chartofAccountId: yup.array().min(1, 'At Least A GL is required'),
+      roleId: yup.string().nullable(),
+      userId: yup.string().nullable()
+    })
+    .required();
 
-  const handleCloseForm = () => {
-    setAddBtn(false);
-  };
+  const updateValidationSchema = yup
+    .object({
+      voucherCategoryId: yup.string().required('Voucher Type is required'),
+      chartofAccountId: yup.string().required('GL is required'),
+      roleId: yup.string().nullable(),
+      userId: yup.string().nullable()
+    })
+    .required();
 
   const {
     handleSubmit,
     reset,
     control,
     setValue,
-    clearErrors,
-    formState: { errors, isDirty }
+    formState: { errors }
   } = useForm({
-    // resolver: yupResolver(CurrencyValidationSchema),
-    defaultValues: {}
+    resolver: yupResolver(validationSchema),
+    defaultValues: initialFormValues
+  });
+
+  const {
+    handleSubmit: handleUpdateMap,
+    reset: updateFormReset,
+    control: updateFormControl,
+    setValue: setUpdateFormValue,
+    formState: { errors: updateFormErrors }
+  } = useForm({
+    resolver: yupResolver(updateValidationSchema),
+    values: {
+      ...editableItem,
+      glCode: editableItem?.accountCode || '',
+      glName: editableItem?.accountName || ''
+    }
   });
 
   const handleReset = () => {
@@ -58,12 +115,18 @@ const VoucherTypeWiseGLMapping = () => {
     multiSelectClearAllRef.current?.clearAll();
   };
 
-  const onSubmit = (data) => {
-    console.log('Form Data:', data);
+  const handleAddBtn = () => {
+    setAddBtn(true);
   };
 
-  const { data: { data: allGls = [] } = {} } = useGET(
-    `${API.GlCode}?&getAll=true&isActive=true`
+  const handleCloseBtn = () => {
+    setAddBtn(false);
+    setShowModal(false);
+  };
+
+  //#region all dropdown
+  const { data: { data: allGls = [] } = {}, isLoading: allGlsLoading } = useGET(
+    `${GlCode}?&getAll=true&isActive=true`
   );
 
   const GLDropDown =
@@ -72,13 +135,9 @@ const VoucherTypeWiseGLMapping = () => {
       id: item?.id?.toString()
     })) || [];
 
-  const { data: { data: voucherTypes = [] } = {} } = useGET(
-    API.DOCUMENT_TYPES_DD
-  );
+  const { data: { data: voucherTypes = [] } = {} } = useGET(DOCUMENT_TYPES_DD);
 
-  const { data: { data: usersData = [] } = {} } = useGET(
-    API.GetDropdownForUsers
-  );
+  const { data: { data: usersData = [] } = {} } = useGET(GetDropdownForUsers);
 
   const userDropDown =
     usersData?.map((item) => ({
@@ -101,9 +160,13 @@ const VoucherTypeWiseGLMapping = () => {
   useEffect(() => {
     fetchExistingRoles();
   }, []);
+  //#endregion
 
-  const getSelectedValue = (selectedOption) => {
-    console.log('Selected Option:', selectedOption); // for multiselect  will have array of selected options
+  const getSelectedValue = (selectedOption, fieldName) => {
+    if (fieldName === 'chartofAccountId') {
+      const selectedGLIds = selectedOption?.map((option) => option.id) || [];
+      setValue(fieldName, selectedGLIds);
+    }
   };
 
   const fields = [
@@ -112,7 +175,8 @@ const VoucherTypeWiseGLMapping = () => {
       name: 'voucherCategoryId',
       type: 'searchableDropdown',
       options: voucherTypes,
-      isRequired: true
+      isRequired: true,
+      isClearable: true
     },
     {
       label: 'Select GL Account',
@@ -126,14 +190,144 @@ const VoucherTypeWiseGLMapping = () => {
       name: 'roleId',
       type: 'searchableDropdown',
       options: availableRoles,
-      isRequired: false
+      isRequired: false,
+      isClearable: true
     },
     {
       label: 'User',
       name: 'userId',
       type: 'searchableDropdown',
       options: userDropDown,
-      isRequired: false
+      isRequired: false,
+      isClearable: true
+    }
+  ];
+
+  const updateFormFields = [
+    {
+      label: 'GL Code',
+      name: 'glCode',
+      type: 'text',
+      disabled: true,
+      isRequired: true
+    },
+    {
+      label: 'GL Name',
+      name: 'glName',
+      type: 'text',
+      disabled: true,
+      isRequired: true
+    },
+    fields[0],
+    fields[2],
+    fields[3]
+  ];
+
+  const isSearching = useIsSearching(searchValues);
+  const { data, isLoading, isError, error, refetch } = useGET(
+    GetVoucherTypeWiseGlMap +
+      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    searchValues,
+    hasViewPermission
+  );
+
+  const onSuccess = (message) => {
+    notifySuccess(message);
+    handleReset();
+    updateFormReset();
+    refetch();
+    setAddBtn(false);
+    setShowModal(false);
+  };
+
+  const headings = [
+    { label: 'GL Code', className: '', key: 'accountCode' },
+    { label: 'GL Name', className: '', key: 'accountName' },
+    {
+      label: 'Voucher Type',
+      className: '',
+      key: 'voucherCategoryName'
+    },
+    { label: 'User Role', className: 'text-center', key: 'roleName' },
+    { label: 'User', className: 'text-center', key: 'userName' },
+    // {
+    //   label: 'Status',
+    //   className: 'text-center ',
+    //   key: 'isActive',
+    //   render: (value) =>
+    //     value ? <span>🟢 Active</span> : <span>🔴 Inactive</span>
+    // }
+  ];
+
+  const { mutate: addMap, isLoading: addInProgress } = usePost(
+    GetVoucherTypeWiseGlMapAdd,
+    onSuccess
+  );
+
+  const onSubmit = (data) => {
+    const payload = data?.chartofAccountId?.map((glId) => ({
+      voucherCategoryId: data?.voucherCategoryId,
+      chartofAccountId: glId,
+      roleId: data?.roleId,
+      userId: data?.userId
+    }));
+
+    addMap(payload);
+  };
+
+  const { mutate: updateMap, isLoading: updateInProgress } = usePut(
+    GetVoucherTypeWiseGlMapUpdate,
+    onSuccess
+  );
+
+  const handleEdit = (item) => {
+    setEditableItem(item);
+    setShowModal(true);
+  };
+
+  const onUpdateFormSubmit = (data) => {
+    const payload = {
+      id: editableItem?.id,
+      voucherCategoryId: data?.voucherCategoryId,
+      chartofAccountId: data?.chartofAccountId,
+      roleId: data?.roleId,
+      userId: data?.userId,
+      isActive: true
+    };
+
+    updateMap(payload);
+  };
+
+  const { mutate: deleteMap, isLoading: Loading } = useDelete(
+    GetVoucherTypeWiseGlMapDelete,
+    onSuccess
+  );
+
+  const handleDelete = (item) => {
+    let id = item?.id;
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          deleteMap(id);
+        }
+      });
+    }
+  };
+
+  const actionIcons = [
+    {
+      icon: <MdModeEditOutline color="white" size={16} />,
+      handler: handleEdit,
+      bgColor: 'btn-warning',
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
+    },
+    {
+      icon: <MdDelete color="white" size={16} />,
+      handler: handleDelete,
+      bgColor: 'btn-danger',
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -149,9 +343,9 @@ const VoucherTypeWiseGLMapping = () => {
           title={'Add Mapping'}
           handleAdd={handleAddBtn}
           handleClose={handleCloseBtn}
-          //   setSearchLayout={setSearchLayout}
-          //   searchlayout={searchLayout}
-          disabledFilter
+          setSearchLayout={setSearchLayout}
+          searchlayout={searchLayout}
+          disabledFilter={false}
           addbtn={addBtn}
           disabledAdd={!hasAddPermission}
           //   handleExport={handleExport}
@@ -160,21 +354,21 @@ const VoucherTypeWiseGLMapping = () => {
         />
 
         {addBtn && (hasAddPermission || hasUpdatePermission) && (
-          <div className="mt-3 p-3">
+          <div className="p-5">
             <form onSubmit={handleSubmit(onSubmit)}>
               <Row>
                 {fields.map((item) => (
-                  <Col lg={4} md={6} sm={12} key={item?.name}>
+                  <Col md={6} sm={12} key={item?.name}>
                     <CommonInputFields
                       label={item?.label}
                       name={item?.name}
                       placeholder={item?.placeholder}
                       required={item?.isRequired}
-                      disabled={item?.isDisabled}
+                      // disabled={item?.disabled}
                       type={item?.type}
                       control={control}
                       errors={errors}
-                      floatingLabel
+                      // floatingLabel
                       {...(item?.type === 'searchableDropdown' && {
                         options: item?.options,
                         onChangeHandler: getSelectedValue,
@@ -188,8 +382,9 @@ const VoucherTypeWiseGLMapping = () => {
                         ref: multiSelectClearAllRef,
                         dataValue: 'id',
                         dataLabel: 'name',
-                        // isLoading: !!selectedReconGlId && customerGlLoading,
-                        onChangeCustom: getSelectedValue
+                        isLoading: allGlsLoading,
+                        onChangeCustom: (data) =>
+                          getSelectedValue(data, item?.name)
                         // preselectedIds:
                         //   customerGLlist
                         //     ?.filter((item) => !!item?.mapId)
@@ -205,18 +400,14 @@ const VoucherTypeWiseGLMapping = () => {
                   <Button
                     variant="danger"
                     onClick={handleReset}
-                    // disabled={!isDirty}
-                  >
-                    {CRUD_ACTION_TYPE.UPDATE
-                      ? FORM_TEXTS.RESET
-                      : FORM_TEXTS.CLEAR}
+                    disabled={addInProgress}>
+                    {FORM_TEXTS.CLEAR}
                   </Button>
 
                   <Button
                     type="submit"
                     variant="success"
-                    //   disabled={!isDirty}
-                  >
+                    disabled={addInProgress}>
                     {FORM_TEXTS.SUBMIT}
                   </Button>
                 </div>
@@ -225,7 +416,90 @@ const VoucherTypeWiseGLMapping = () => {
           </div>
         )}
 
-        {/* <div className="card-body">
+        {/* Update Modal */}
+        <CommonModal
+          show={showModal}
+          title="Update Map"
+          onClose={handleCloseBtn}>
+          <form onSubmit={handleUpdateMap(onUpdateFormSubmit)}>
+            {updateFormFields.map((item) => (
+              <CommonInputFields
+                key={item?.name}
+                label={item?.label}
+                name={item?.name}
+                placeholder={item?.placeholder}
+                required={item?.isRequired}
+                disabled={item?.disabled}
+                type={item?.type}
+                control={updateFormControl}
+                errors={updateFormErrors}
+                floatingLabel
+                {...(item?.type === 'searchableDropdown' && {
+                  options: item?.options,
+                  // onChangeHandler: getSelectedValue,
+                  // optionMaxWidth: '500px',
+                  isClearable: true
+                })}
+              />
+            ))}
+
+            <div className="d-flex align-items-center justify-content-center gap-3">
+              <Button
+                variant="danger"
+                onClick={() => updateFormReset()}
+                disabled={updateInProgress}>
+                {FORM_TEXTS.RESET}
+              </Button>
+
+              <Button
+                type="submit"
+                variant="success"
+                disabled={updateInProgress}>
+                {FORM_TEXTS.UPDATE}
+              </Button>
+            </div>
+          </form>
+        </CommonModal>
+
+        {/* Filter Fields */}
+        {searchLayout && hasViewPermission && (
+          <CommonFilterFields
+            fields={[
+              fields[0],
+              fields[2],
+              fields[3],
+              {
+                label: 'GL Number',
+                name: 'selectedGLcode',
+                placeholder: 'Enter Account Number',
+                type: 'autocomplete',
+                inputDisable: true,
+                dataLabel: 'accountNo',
+                dataValue: 'accountNo',
+                onPasteAutoFill: true,
+                asyncOptionsUrl: `${API.GlCode}?isActive=true&glCode=`
+              }
+            ]}
+            getSearchFieldsValue={({
+              voucherCategoryId = null,
+              reconGlId = null,
+              roleId = null,
+              userId = null
+            } = data) => {
+              setSearchValues({
+                voucherCategoryId,
+                roleId,
+                userId,
+                chartofAccountId: reconGlId
+              });
+            }}
+            searchValues={searchValues}
+            refetch={refetch}
+          />
+        )}
+
+        {/* Display table */}
+        <div className="card-body">
           {hasViewPermission ? (
             <CommonTable
               headings={headings}
@@ -241,7 +515,7 @@ const VoucherTypeWiseGLMapping = () => {
           ) : (
             <UnauthorizedError />
           )}
-        </div> */}
+        </div>
       </div>
     </>
   );

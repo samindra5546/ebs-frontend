@@ -556,5 +556,8 @@ export const API = {
   GET_BUDGET_VARIANCE_REPORT: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetVarianceDetailsReport`,
 
   //-------------------------------- Voucher type wise Gl mapping --------------------------------
-  GetVoucherTypeWiseGlMap: `${ApiPrefix}/VoucherTypeWiseGlMap/GetAll`
+  GetVoucherTypeWiseGlMap: `${ApiPrefix}/VoucherTypeWiseGlMap/GetAll`,
+  GetVoucherTypeWiseGlMapDelete: `${ApiPrefix}/VoucherTypeWiseGlMap/Delete`,
+  GetVoucherTypeWiseGlMapAdd: `${ApiPrefix}/VoucherTypeWiseGlMap/Add`,
+  GetVoucherTypeWiseGlMapUpdate: `${ApiPrefix}/VoucherTypeWiseGlMap/Update`,
 };
