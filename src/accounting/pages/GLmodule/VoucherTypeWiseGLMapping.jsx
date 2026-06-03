@@ -249,7 +249,7 @@ const VoucherTypeWiseGLMapping = () => {
       key: 'voucherCategoryName'
     },
     { label: 'User Role', className: 'text-center', key: 'roleName' },
-    { label: 'User', className: 'text-center', key: 'userName' },
+    { label: 'User', className: 'text-center', key: 'userName' }
     // {
     //   label: 'Status',
     //   className: 'text-center ',
@@ -340,7 +340,7 @@ const VoucherTypeWiseGLMapping = () => {
 
       <div className="card">
         <CommonCardHeader
-          title={'Add Mapping'}
+          title={'All Mapping'}
           handleAdd={handleAddBtn}
           handleClose={handleCloseBtn}
           setSearchLayout={setSearchLayout}
@@ -353,6 +353,7 @@ const VoucherTypeWiseGLMapping = () => {
           //   excelIsLoading={excelLoading}
         />
 
+        {/* Add form */}
         {addBtn && (hasAddPermission || hasUpdatePermission) && (
           <div className="p-5">
             <form onSubmit={handleSubmit(onSubmit)}>
@@ -416,7 +417,7 @@ const VoucherTypeWiseGLMapping = () => {
           </div>
         )}
 
-        {/* Update Modal */}
+        {/* Update form */}
         <CommonModal
           show={showModal}
           title="Update Map"
