@@ -141,7 +141,7 @@ const DimensionSetup = () => {
     // Root node
     if (!parentRow) {
       const tempRow = {
-        id: crypto.randomUUID(),
+        id: `temp-${Date.now()}-${Math.random()}`,
         parentId: null,
         level: 1,
         serial: `${rows?.filter((r) => r?.sequenceNo === 1).length + 1}`,
@@ -159,7 +159,7 @@ const DimensionSetup = () => {
     const insertIndex = findLastDescendantIndex(rows, parentRow.serial);
 
     const tempRow = {
-      id: crypto.randomUUID(),
+      id: `temp-${Date.now()}-${Math.random()}`,
       parentId: parentRow.id,
       level: parentRow.level + 1,
       serial: getNextChildSerial(rows, parentRow.serial),
