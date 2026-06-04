@@ -265,7 +265,6 @@ function ChartOfAccounting() {
 
       accName: row?.accName,
       accNumber: row?.accountNo,
-      filteringAccountType: postingKeyTypes.GL
     };
 
     navigate('/general-ledger-report', {
