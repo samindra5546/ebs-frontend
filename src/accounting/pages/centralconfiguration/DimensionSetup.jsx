@@ -17,6 +17,10 @@ import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
 import useDelete from '../../hooks/use-delete';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const DimensionSetup = () => {
   const {
@@ -25,6 +29,8 @@ const DimensionSetup = () => {
     UpdateCompanyDimensions,
     DeleteCompanyDimensions
   } = API;
+
+  const { hasViewPermission, hasAddPermission } = useAccessPermission();
 
   const { CONFIG_TITLE_TXT, DIM_TXT } = BREADCRUMB_TEXT.config;
 
@@ -68,7 +74,7 @@ const DimensionSetup = () => {
   const updateRow = (id, field, value) => {
     setRows((prev) =>
       prev.map((row) =>
-        row.id === id
+        row?.id === id
           ? {
               ...row,
               [field]: value
@@ -99,12 +105,12 @@ const DimensionSetup = () => {
   };
 
   const hasPendingOperation = useMemo(
-    () => rows.some((row) => row?.isNew || row?.isEditing),
+    () => rows?.some((row) => row?.isNew || row?.isEditing),
     [rows]
   );
 
   const findLastDescendantIndex = (rows, serial) => {
-    const parentIndex = rows.findIndex((x) => x?.serial === serial);
+    const parentIndex = rows?.findIndex((x) => x?.serial === serial);
 
     let lastIndex = parentIndex;
 
@@ -120,11 +126,11 @@ const DimensionSetup = () => {
   };
 
   const getNextChildSerial = (rows, parentSerial) => {
-    const children = rows.filter((row) => {
-      const parts = row.serial.split('.');
+    const children = rows?.filter((row) => {
+      const parts = row?.serial?.split('.');
 
       return (
-        row.serial.startsWith(parentSerial + '.') &&
+        row?.serial.startsWith(parentSerial + '.') &&
         parts.length === parentSerial.split('.').length + 1
       );
     });
@@ -156,7 +162,7 @@ const DimensionSetup = () => {
     }
 
     // Child node
-    const insertIndex = findLastDescendantIndex(rows, parentRow.serial);
+    const insertIndex = findLastDescendantIndex(rows, parentRow?.serial);
 
     const tempRow = {
       id: `temp-${Date.now()}-${Math.random()}`,
@@ -252,19 +258,22 @@ const DimensionSetup = () => {
       icon: <MdAdd size={20} />,
       handler: handleAdd,
       bgColor: 'success',
-      disableHandler: () => hasPendingOperation
+      disableHandler: () => hasPendingOperation,
+      componentCode: AccountingComponentCode.Add
     },
     {
       icon: <MdModeEditOutline size={16} />,
       handler: handleEdit,
       bgColor: 'warning',
-      disableHandler: () => hasPendingOperation
+      disableHandler: () => hasPendingOperation,
+      componentCode: AccountingComponentCode.Update
     },
     {
       icon: <MdDelete size={16} />,
       handler: handleDelete,
       bgColor: 'danger',
-      disableHandler: () => hasPendingOperation
+      disableHandler: () => hasPendingOperation,
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -283,122 +292,131 @@ const DimensionSetup = () => {
 
   return (
     <>
-      <AccPageTitle
-        activeMenu={DIM_TXT}
-        motherMenu={CONFIG_TITLE_TXT}
-        pageContent={DIM_TXT}
-      />
+      <AccPageTitle activeMenu={DIM_TXT} motherMenu={CONFIG_TITLE_TXT} />
 
       <div className="card p-3">
-        <div className="d-flex justify-content-between align-items-center mb-2">
-          <p>Dimension Types (use + on a row to add a child dimension)</p>
-          <button
-            type="button"
-            onClick={() => handleAdd(null)}
-            className="btn btn-success btn-sm">
-            + Root
-          </button>
-        </div>
+        {hasViewPermission ? (
+          <>
+            <div className="d-flex justify-content-between align-items-center mb-2">
+              <p>Dimension Types (use + on a row to add a child dimension)</p>
+              <button
+                type="button"
+                onClick={() => handleAdd(null)}
+                disabled={!hasAddPermission}
+                className="btn btn-success btn-sm">
+                + Root
+              </button>
+            </div>
 
-        <table className="table table-responsive table-borderless">
-          <thead className="text-center thead-primary">
-            <tr>
-              <th style={{ width: '5%' }}>SL</th>
-              <th style={{ width: '50%' }}>Dimension Name</th>
-              <th style={{ width: '30%' }}>Code</th>
-              <th style={{ width: '15%' }}>Action</th>
-            </tr>
-          </thead>
+            <table className="table table-responsive table-borderless">
+              <thead className="text-center thead-primary">
+                <tr>
+                  <th style={{ width: '5%' }}>SL</th>
+                  <th style={{ width: '50%' }}>Dimension Name</th>
+                  <th style={{ width: '30%' }}>Code</th>
+                  <th style={{ width: '15%' }}>Action</th>
+                </tr>
+              </thead>
 
-          <tbody>
-            {rows.map((row, index) => (
-              <tr key={row?.id}>
-                <td>{row?.serial}</td>
+              <tbody>
+                {rows.map((row, index) => (
+                  <tr key={row?.id}>
+                    <td>{row?.serial}</td>
 
-                <td>
-                  <div
-                    style={{
-                      marginLeft: `${(row?.sequenceNo - 1) * 24}px`
-                    }}>
-                    {row?.isNew || row?.isEditing ? (
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder={`Enter dimension under ${row?.parentId ? rows.find((r) => r.id === row.parentId)?.name : 'root'}`}
-                        value={row?.name}
-                        onChange={(e) =>
-                          updateRow(row?.id, 'name', e.target.value)
-                        }
-                      />
-                    ) : (
-                      row?.name
-                    )}
-                  </div>
-                </td>
+                    <td>
+                      <div
+                        style={{
+                          marginLeft: `${(row?.sequenceNo - 1) * 24}px`
+                        }}>
+                        {row?.isNew || row?.isEditing ? (
+                          <input
+                            type="text"
+                            className="form-control"
+                            placeholder={`Enter dimension under ${row?.parentId ? rows.find((r) => r.id === row.parentId)?.name : 'root'}`}
+                            value={row?.name}
+                            onChange={(e) =>
+                              updateRow(row?.id, 'name', e.target.value)
+                            }
+                          />
+                        ) : (
+                          row?.name
+                        )}
+                      </div>
+                    </td>
 
-                <td>
-                  {row?.isNew || row?.isEditing ? (
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder={`Enter code under ${row?.parentId ? rows.find((r) => r.id === row.parentId)?.name : 'root'}`}
-                      value={row?.code}
-                      onChange={(e) =>
-                        updateRow(row?.id, 'code', e.target.value)
-                      }
-                    />
-                  ) : (
-                    row?.code
-                  )}
-                </td>
+                    <td>
+                      {row?.isNew || row?.isEditing ? (
+                        <input
+                          type="text"
+                          className="form-control"
+                          placeholder={`Enter code under ${row?.parentId ? rows.find((r) => r.id === row.parentId)?.name : 'root'}`}
+                          value={row?.code}
+                          onChange={(e) =>
+                            updateRow(row?.id, 'code', e.target.value)
+                          }
+                        />
+                      ) : (
+                        row?.code
+                      )}
+                    </td>
 
-                <td className="text-center">
-                  {row?.isNew || row?.isEditing ? (
-                    <>
-                      {formActionIcons?.map((action, idx) => (
-                        <button
-                          key={idx}
-                          onClick={() => {
-                            action?.handler(row);
-                          }}
-                          type="button"
-                          className={`btn btn-xs sharp me-1 btn-outline-${action?.bgColor} p-0`}
-                          disabled={
-                            action?.disableHandler &&
-                            action?.disableHandler(row)
-                          }>
-                          {typeof action?.icon === 'function'
-                            ? action.icon(row)
-                            : action?.icon}
-                        </button>
-                      ))}
-                    </>
-                  ) : (
-                    <>
-                      {actionIcons?.map((action, idx) => (
-                        <button
-                          key={idx}
-                          onClick={() => {
-                            action?.handler(row);
-                          }}
-                          type="button"
-                          className={`btn btn-xs sharp me-1 btn-outline-${action?.bgColor} p-0`}
-                          disabled={
-                            action?.disableHandler &&
-                            action?.disableHandler(row)
-                          }>
-                          {typeof action?.icon === 'function'
-                            ? action.icon(row)
-                            : action?.icon}
-                        </button>
-                      ))}
-                    </>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                    <td className="text-center">
+                      {row?.isNew || row?.isEditing ? (
+                        <>
+                          {formActionIcons?.map((action, idx) => (
+                            <PermissionWrapper
+                              componentCode={action?.componentCode}>
+                              <button
+                                key={idx}
+                                onClick={() => {
+                                  action?.handler(row);
+                                }}
+                                type="button"
+                                className={`btn btn-xs sharp me-1 btn-outline-${action?.bgColor} p-0`}
+                                disabled={
+                                  action?.disableHandler &&
+                                  action?.disableHandler(row)
+                                }>
+                                {typeof action?.icon === 'function'
+                                  ? action.icon(row)
+                                  : action?.icon}
+                              </button>
+                            </PermissionWrapper>
+                          ))}
+                        </>
+                      ) : (
+                        <>
+                          {actionIcons?.map((action, idx) => (
+                            <PermissionWrapper
+                              componentCode={action?.componentCode}>
+                              <button
+                                key={idx}
+                                onClick={() => {
+                                  action?.handler(row);
+                                }}
+                                type="button"
+                                className={`btn btn-xs sharp me-1 btn-outline-${action?.bgColor} p-0`}
+                                disabled={
+                                  action?.disableHandler &&
+                                  action?.disableHandler(row)
+                                }>
+                                {typeof action?.icon === 'function'
+                                  ? action.icon(row)
+                                  : action?.icon}
+                              </button>
+                            </PermissionWrapper>
+                          ))}
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        ) : (
+          <UnauthorizedError />
+        )}
       </div>
     </>
   );

@@ -58,6 +58,9 @@ const AccTransactionLogs = lazy(
 const DimensionSetup = lazy(
   () => import('./pages/centralconfiguration/DimensionSetup')
 );
+const PartyTypeSetup = lazy(
+  () => import('./pages/centralconfiguration/PartyTypeSetup')
+);
 const FiscalYearSetup = lazy(
   () => import('./pages/centralconfiguration/FiscalYearSetup')
 );
@@ -353,7 +356,7 @@ const BudgetReport = lazy(() => import('./components/reports/BudgetReport'));
 
 const AccountingRoutes = [
   /**
-   * -------------------- central configurations --------------------
+   * -------------------- audit --------------------
    * **/
   //#region
   {
@@ -382,6 +385,10 @@ const AccountingRoutes = [
   {
     path: 'dimension-setup',
     element: <DimensionSetup />
+  },
+  {
+    path: 'party-type-setup',
+    element: <PartyTypeSetup />
   },
   {
     path: 'private-general-ledger',

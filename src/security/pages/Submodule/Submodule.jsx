@@ -56,8 +56,7 @@ const Submodule = () => {
         .required('Submodule name is required')
         .max(200, 'Submodule name should be less than 200 characters'),
       moduleId: yup
-        .number()
-        .typeError('Please choose module')
+        .string()
         .required('Please choose module')
     })
     .required();

@@ -421,7 +421,8 @@ const VoucherTypeWiseGLMapping = () => {
         <CommonModal
           show={showModal}
           title="Update Map"
-          onClose={handleCloseBtn}>
+          onClose={handleCloseBtn}
+          showCloseButton>
           <form onSubmit={handleUpdateMap(onUpdateFormSubmit)}>
             {updateFormFields.map((item) => (
               <CommonInputFields

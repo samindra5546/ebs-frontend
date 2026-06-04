@@ -10,7 +10,7 @@ const CommonModal = ({
   className,
   fullscreen = false,
   title = '',
-  showCloseButton = true
+  showCloseButton = false
 }) => {
   return (
     <Modal
@@ -24,9 +24,11 @@ const CommonModal = ({
       backdrop="static"
       style={style}
       fullscreen={fullscreen}>
-      <Modal.Header closeButton={showCloseButton}>
-        {title && <Modal.Title>{title}</Modal.Title>}
-      </Modal.Header>
+      {showCloseButton && (
+        <Modal.Header closeButton={showCloseButton}>
+          {title && <Modal.Title>{title}</Modal.Title>}
+        </Modal.Header>
+      )}
       <Modal.Body>{children}</Modal.Body>
     </Modal>
   );
