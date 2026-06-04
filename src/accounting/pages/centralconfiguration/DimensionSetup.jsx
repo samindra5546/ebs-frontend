@@ -365,9 +365,9 @@ const DimensionSetup = () => {
                         <>
                           {formActionIcons?.map((action, idx) => (
                             <PermissionWrapper
-                              componentCode={action?.componentCode}>
+                              componentCode={action?.componentCode}
+                              key={idx}>
                               <button
-                                key={idx}
                                 onClick={() => {
                                   action?.handler(row);
                                 }}
@@ -388,9 +388,9 @@ const DimensionSetup = () => {
                         <>
                           {actionIcons?.map((action, idx) => (
                             <PermissionWrapper
-                              componentCode={action?.componentCode}>
+                              componentCode={action?.componentCode}
+                              key={idx}>
                               <button
-                                key={idx}
                                 onClick={() => {
                                   action?.handler(row);
                                 }}

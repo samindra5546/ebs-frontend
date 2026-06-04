@@ -336,7 +336,7 @@ const SupplierReconGLconfig = () => {
                             </legend>
 
                             <Row>
-                              {item?.fields?.map((field, filedIndex) => (
+                              {item?.fields?.map((field) => (
                                 <Col key={field?.name}>
                                   <div
                                     //   style={{ border: '1px solid red' }}
@@ -468,4 +468,3 @@ const SupplierReconGLconfig = () => {
 };
 
 export default SupplierReconGLconfig;
-

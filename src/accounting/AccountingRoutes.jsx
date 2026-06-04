@@ -55,6 +55,9 @@ const AccTransactionLogs = lazy(
 //--------------------  central configuration --------------------
 
 //#region
+const OtherConfig = lazy(
+  () => import('./pages/centralconfiguration/OtherConfig')
+);
 const DimensionSetup = lazy(
   () => import('./pages/centralconfiguration/DimensionSetup')
 );
@@ -382,6 +385,10 @@ const AccountingRoutes = [
    * **/
 
   //#region
+  {
+    path: 'other-config',
+    element: <OtherConfig />
+  },
   {
     path: 'dimension-setup',
     element: <DimensionSetup />
