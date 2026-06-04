@@ -32,7 +32,7 @@ const PartyTypeSetup = () => {
   const { RECON_GL_FOR_DD } = API;
 
   const { data, isLoading, refetch } = useGET(
-    API.SUPPLIER_RECON_GL_MAP_LIST +
+    API.SUPPLIER_RECON_GL_MAP_LIST + // will be changed
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
     hasViewPermission
@@ -97,7 +97,7 @@ const PartyTypeSetup = () => {
 
   const fields = [
     {
-      label: 'Party Type Name',
+      label: 'Party Type',
       name: 'voucherCategoryId',
       type: 'searchableDropdown',
       options: [],

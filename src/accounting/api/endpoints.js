@@ -565,5 +565,13 @@ export const API = {
   GetCompanyDimensions: `${ApiPrefix}/CompanyDimensions/GetAll`,
   AddCompanyDimensions: `${ApiPrefix}/CompanyDimensions/Add`,
   UpdateCompanyDimensions: `${ApiPrefix}/CompanyDimensions/Update`,
-  DeleteCompanyDimensions: `${ApiPrefix}/CompanyDimensions/Delete`
+  DeleteCompanyDimensions: `${ApiPrefix}/CompanyDimensions/Delete`,
+  CompanyDimensions_DD: `${ApiPrefix}/CompanyDimensions/DropdownForDimensions`,
+
+  //-------------------------------- Dimension Item --------------------------------
+  GetCompanyDimensionsItems: `${ApiPrefix}/CompanyDimensionItems/GetAll`,
+  AddCompanyDimensionsItems: `${ApiPrefix}/CompanyDimensionItems/Add`,
+  UpdateCompanyDimensionsItems: `${ApiPrefix}/CompanyDimensionItems/Update`,
+  DeleteCompanyDimensionsItems: `${ApiPrefix}/CompanyDimensionItems/Delete`,
+  CompanyDimensionsItems_DD: `${ApiPrefix}/CompanyDimensionItems/DropdownForDimensionItems`
 };

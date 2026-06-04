@@ -1,8 +1,6 @@
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import AccPageTitle from '../../components/common/AccPageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { Row, Col, Button } from 'react-bootstrap';
-import { useFieldArray, useForm } from 'react-hook-form';
 import {
   MdAdd,
   MdCheck,
@@ -12,8 +10,8 @@ import {
 } from 'react-icons/md';
 import { notifyError, notifySuccess } from '../../utils/customToast';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
+import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
 import useDelete from '../../hooks/use-delete';
@@ -181,7 +179,7 @@ const DimensionSetup = () => {
     setRows(newRows);
   };
 
-  const { mutate: updateDimension, isLoading: updateInProgress } = usePut(
+  const { mutate: updateDimension } = usePut(
     UpdateCompanyDimensions,
     onSuccess
   );
@@ -232,10 +230,7 @@ const DimensionSetup = () => {
     });
   };
 
-  const { mutate: addDimension, isLoading: addInProgress } = usePost(
-    AddCompanyDimensions,
-    onSuccess
-  );
+  const { mutate: addDimension } = usePost(AddCompanyDimensions, onSuccess);
 
   const saveRow = (row) => {
     const payload = {
