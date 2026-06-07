@@ -1,10 +1,8 @@
 import React, { Suspense, useMemo, useState } from 'react';
 import AccPageTitle from '../../components/common/AccPageTitle';
-import useAccessPermission from '../../hooks/useAccessPermission';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import DataTable from '../../components/common/DataTable/DataTable';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
-import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import { Button } from 'react-bootstrap';
@@ -12,11 +10,16 @@ import { FORM_TEXTS } from '../../utils/formText';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import CommonModal from '../../components/common/CommonModal';
 import { useForm, useWatch } from 'react-hook-form';
-import { notifySuccess } from '../../utils/customToast';
+import { notifyError, notifySuccess } from '../../utils/customToast';
 import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
+import useGET from '../../hooks/use-get.hook';
+import useAccessPermission from '../../hooks/useAccessPermission';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
+import useDelete from '../../hooks/use-delete';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 
 const OtherConfig = () => {
   const { CONFIG_TITLE_TXT, OTHER_CONFIG } = BREADCRUMB_TEXT.config;
@@ -50,6 +53,16 @@ const OtherConfig = () => {
   } = API;
 
   const [isAdd, setIsAdd] = useState(false);
+  const [isEditingFlag, setIsEditingFlag] = useState(false);
+  const [editableItem, setEditableItem] = useState({
+    dimensionId: null,
+    parentId: null,
+    name: '',
+    code: '',
+    address: '',
+    contactInfo: '',
+    parentDimensionId: null
+  });
 
   const {
     handleSubmit,
@@ -61,15 +74,7 @@ const OtherConfig = () => {
     formState: { errors }
   } = useForm({
     resolver: yupResolver(validationSchema),
-    defaultValues: {
-      dimensionId: null,
-      parentId: null,
-      name: '',
-      code: '',
-      address: '',
-      contactInfo: '',
-      parentDimensionId: null
-    }
+    values: editableItem
   });
 
   const hasParentId = useWatch({ control, name: 'parentDimensionId' });
@@ -101,12 +106,13 @@ const OtherConfig = () => {
 
   const resetFormHandler = () => {
     reset();
-    // setSelected([]);
   };
 
   const modalClose = () => {
-    setIsAdd(false);
+    setEditableItem({});
     resetFormHandler();
+    setIsAdd(false);
+    setIsEditingFlag(false);
   };
 
   const { mutate: updateDimensionItem, isLoading: updateInProgress } = usePut(
@@ -122,7 +128,29 @@ const OtherConfig = () => {
   const onSubmit = (data = {}) => {
     const { parentDimensionId, ...rest } = data;
     const payload = { ...rest, parentId: data?.parentId || null };
-    addDimensionItem(payload);
+
+    if (isEditingFlag)
+      updateDimensionItem({ id: editableItem?.id, ...payload });
+    else addDimensionItem(payload);
+  };
+
+  const { mutate: deleteDimensionItem, isLoading: Loading } = useDelete(
+    DeleteCompanyDimensionsItems,
+    onSuccess
+  );
+
+  const handleDelete = (item) => {
+    if (item?.children?.length > 0) {
+      notifyError('Delete child dimensions first!');
+      return;
+    }
+
+    let id = item?.id;
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) deleteDimensionItem(id);
+      });
+    }
   };
 
   const columns = [
@@ -192,7 +220,6 @@ const OtherConfig = () => {
   ];
 
   const handleDropdownChange = (selectedItem, fieldName) => {
-    // setting the parent type to fetch their value
     if (fieldName === 'dimensionId' && !!selectedItem?.parentId)
       setValue('parentDimensionId', selectedItem?.parentId);
 
@@ -205,63 +232,78 @@ const OtherConfig = () => {
       name: 'dimensionId',
       type: 'searchableDropdown',
       options: availableDimensions,
-      isRequired: true
+      isRequired: true,
+      isDisabled: !!isEditingFlag
     },
     {
       label: 'Select Parent',
       name: 'parentId',
       type: 'searchableDropdown',
       options: availableDimensionItems,
-      isRequired: !!hasParentId
+      isRequired: !!hasParentId,
+      isDisabled: !!isEditingFlag
     },
     {
       label: 'Name',
       name: 'name',
       type: 'text',
       placeholder: 'Enter name',
-      isRequired: true,
-      isDisabled: true
+      isRequired: true
     },
     {
       label: 'Code',
       name: 'code',
       type: 'text',
       placeholder: 'Enter code',
-      isRequired: true,
-      isDisabled: true
+      isRequired: true
     },
     {
       label: 'Contact Info',
       name: 'contactInfo',
       type: 'text',
-      placeholder: 'Enter contact',
-      isDisabled: true
+      placeholder: 'Enter contact'
     },
     {
       label: 'Address',
       name: 'address',
       type: 'htmlTextarea',
-      placeholder: 'Enter address',
-      isDisabled: true
+      placeholder: 'Enter address'
     }
   ];
+
+  const handleEdit = (item) => {
+    const formItem = {
+      id: item?.id,
+      dimensionId: item?.dimensionId,
+      parentId: item?.parent?.id,
+      name: item?.name,
+      code: item?.code,
+      address: item?.address,
+      contactInfo: item?.contactInfo,
+      parentDimensionId: item?.parent?.dimensionId
+    };
+
+    setEditableItem(formItem);
+    setIsEditingFlag(true);
+    setIsAdd(true);
+  };
 
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />,
-      handler: (data) => console.log(data),
+      handler: handleEdit,
       bgColor: 'btn-success',
       tooltip: 'Edit',
-      // componentCode: AccountingComponentCode.Update,
+      componentCode: AccountingComponentCode.Update,
       //   isShow: ({ original: item = {} }) => item?.isParent?.toUpperCase() === 'C'
       isShow: () => true
     },
     {
       icon: <MdDelete color="white" size={16} />,
-      handler: (data) => console.log(data),
+      handler: handleDelete,
       bgColor: 'btn-danger',
       tooltip: 'Delete',
-      // componentCode: AccountingComponentCode.Update,
+      componentCode: AccountingComponentCode.Delete,
       isShow: () => true
 
       //   ({ original: item = {} }) =>
@@ -294,11 +336,12 @@ const OtherConfig = () => {
               isTree={true}
               childKey="children"
               showColFilter={true}
-              showColVisibilitySetting
-              //   isRowVirtualized
+              showColVisibilitySetting={false}
               autoFillWidth
               isHeaderSticky
               isLoading={ChartDataLoading}
+              isExpanded
+              //   isRowVirtualized
               //   onFilteredDataChange={handleFilteredDataChange}
               canPaginate={false}
               rowClassName={(original) => {
@@ -318,7 +361,7 @@ const OtherConfig = () => {
           <CommonModal
             show={true}
             showCloseButton
-            title="Add New Center"
+            title={`${isEditingFlag ? 'Update' : 'Add New'} Center`}
             onClose={modalClose}
             size={'lg'}>
             <form action="#" method="post" onSubmit={handleSubmit(onSubmit)}>
@@ -329,14 +372,15 @@ const OtherConfig = () => {
                     name={field?.name}
                     label={field?.label}
                     placeholder={field?.placeholder}
-                    // disabled={field?.disabled}
                     required={field?.isRequired}
                     errors={errors}
                     control={control}
+                    disabled={field?.isDisabled}
                     {...(field?.type === 'searchableDropdown' && {
                       dataLabel: field?.dataLabel,
                       dataValue: field?.dataValue,
                       options: field?.options,
+                      readOnly: field?.isDisabled,
                       onChangeHandler: (data) =>
                         handleDropdownChange(data, field?.name),
                       optionMaxWidth: '400px',
@@ -352,14 +396,14 @@ const OtherConfig = () => {
                   variant="danger"
                   onClick={resetFormHandler}
                   disabled={addInProgress || updateInProgress}>
-                  {FORM_TEXTS.CLEAR}
+                  {isEditingFlag ? FORM_TEXTS.RESET : FORM_TEXTS.CLEAR}
                 </Button>
 
                 <Button
                   type="submit"
                   variant="success"
                   disabled={addInProgress || updateInProgress}>
-                  {FORM_TEXTS.SUBMIT}
+                  {isEditingFlag ? FORM_TEXTS.UPDATE : FORM_TEXTS.SUBMIT}
                 </Button>
               </div>
             </form>
