@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import styles from './chatbot.module.css';
-import { DEV_AI_ACCOUNTING_BASE_URL } from '../../../constants/envVariables';
+import { AI_ACCOUNTING_BASE_URL } from '../../../constants/ServerEndpoints';
 
 const HomePage = () => {
   const messagesEndRef = useRef(null);
@@ -36,7 +36,7 @@ const HomePage = () => {
     setLoading(true);
 
     try {
-      const res = await fetch(`${DEV_AI_ACCOUNTING_BASE_URL}/ai/accounting`, {
+      const res = await fetch(`${AI_ACCOUNTING_BASE_URL}/ai/accounting`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

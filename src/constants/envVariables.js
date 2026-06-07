@@ -1,4 +1,4 @@
-import { PROD_AI_ACCOUNTING_BASE_URL } from "./prodVariables";
+import { PROD_AI_ACCOUNTING_BASE_URL } from './prodVariables';
 
 // COMPILE-TIME envs
 export const ON_PRODUCTION = import.meta.env.PROD ?? false;
@@ -23,4 +23,7 @@ export const DEV_REQUISITION_BASE_URL = import.meta.env
   .VITE_REQUISITION_BASE_URL;
 
 export const DEV_AI_ACCOUNTING_BASE_URL = import.meta.env
-  .VITE_AI_ACCOUNTING_BASE_URL || PROD_AI_ACCOUNTING_BASE_URL;
+  .VITE_AI_ACCOUNTING_BASE_URL;
+
+export const DEV_SOCKET_ACCOUNTING_BASE_URL = import.meta.env
+  .VITE_SOCKET_ACCOUNTING_BASE_URL;

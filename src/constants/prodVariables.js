@@ -28,3 +28,5 @@ export const PROD_REQUISITION_BASE_URL = 'http://10.70.57.91:4003';
 export const PROD_ASSET_MGMT_BASE_URL = 'http://192.168.61.26:5302';
 
 export const PROD_AI_ACCOUNTING_BASE_URL = 'http://10.70.62.2:8000';
+
+export const PROD_SOCKET_ACCOUNTING_BASE_URL = 'ws://10.70.57.91:4001';

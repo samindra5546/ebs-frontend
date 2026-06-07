@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { SOCKET_ACCOUNTING_BASE_URL } from '../../constants/ServerEndpoints';
 
 function useUploadSocket(sessionId, accessToken, startConnection) {
   const [progress, setProgress] = useState(0);
@@ -12,7 +13,7 @@ function useUploadSocket(sessionId, accessToken, startConnection) {
     if (!sessionId) return;
 
     const ws = new WebSocket(
-      `ws://10.70.57.91:4001/hubs/import?access_token=${accessToken}`
+      `${SOCKET_ACCOUNTING_BASE_URL}/hubs/import?access_token=${accessToken}`
     );
 
     ws.onopen = () => {
@@ -69,4 +70,3 @@ function useUploadSocket(sessionId, accessToken, startConnection) {
 }
 
 export default useUploadSocket;
-
