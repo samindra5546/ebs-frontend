@@ -30,6 +30,7 @@ import TableLoaderSkeleton from '../../../shared/components/table/TableLoaderSke
 import TableNoDataFound from '../../components/common/TableNoDataFound';
 import LoadingButton from '../../components/common/LoadingButton';
 import { MdDelete, MdDownload } from 'react-icons/md';
+import useUploadSocket_ from '../../hooks/useSocket_plainWS';
 
 export default function DataUpload() {
   const {
@@ -119,8 +120,12 @@ export default function DataUpload() {
   const [startConnection, setStartConnection] = useState(false);
   const accessToken = getAccessToken();
 
+  // const { progress, status, isCompleted, isFailed, errorLogId } =
+  //   useUploadSocket(sessionId, accessToken, startConnection);
+
   const { progress, status, isCompleted, isFailed, errorLogId } =
-    useUploadSocket(sessionId, accessToken, startConnection);
+    useUploadSocket_(sessionId, accessToken, startConnection);
+
   const progressPercentage = toPositiveIntOrNull(progress);
 
   useEffect(() => {
@@ -481,4 +486,3 @@ export default function DataUpload() {
     </Fragment>
   );
 }
-

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import * as signalR from '@microsoft/signalr';
 import { SOCKET_ACCOUNTING_BASE_URL } from '../../constants/ServerEndpoints';
 
 function useUploadSocket(sessionId, accessToken, startConnection) {
@@ -12,61 +13,57 @@ function useUploadSocket(sessionId, accessToken, startConnection) {
     if (!startConnection) return;
     if (!sessionId) return;
 
-    const ws = new WebSocket(
-      `${SOCKET_ACCOUNTING_BASE_URL}/hubs/import?access_token=${accessToken}`
-    );
+    let connection;
 
-    ws.onopen = () => {
-      console.log('Connected');
+    const connect = async () => {
+      connection = new signalR.HubConnectionBuilder()
+        .withUrl(`${SOCKET_ACCOUNTING_BASE_URL}/hubs/import`, {
+          accessTokenFactory: () => accessToken
+        })
+        .withAutomaticReconnect()
+        .build();
 
-      // handshaking
-      ws.send(
-        JSON.stringify({
-          protocol: 'json',
-          version: 1
-        }) + '\x1E'
-      );
+      connection.on('ReceiveProgress', (payload) => {
+        if (payload?.sessionId !== sessionId) return;
 
-      // Join group
-      ws.send(
-        JSON.stringify({
-          type: 1,
-          target: 'joinGroup',
-          arguments: [sessionId]
-        }) + '\x1E'
-      );
-    };
+        console.log(payload);
 
-    ws.onmessage = (event) => {
-      const messages = event.data.split('\x1E').filter(Boolean);
+        setProgress(payload?.progress ?? 0);
+        setStatus(payload?.step ?? '');
 
-      messages.forEach((msg) => {
-        const data = JSON.parse(msg);
+        if (payload?.isCompleted) {
+          setIsCompleted(true);
+        }
 
-        if (data.target === 'ReceiveProgress') {
-          const payload = data.arguments[0];
-
-          if (payload?.sessionId !== sessionId) return;
-
-          setProgress(payload?.progress);
-          setStatus(payload?.step);
-
-          if (payload?.isCompleted) setIsCompleted(true);
-
-          if (payload?.isFailed) {
-            setIsFailed(true);
-            setErrorLogId(payload?.errorLogId);
-          }
+        if (payload?.isFailed) {
+          setIsFailed(true);
+          setErrorLogId(payload?.errorLogId);
         }
       });
+
+      await connection.start();
+
+      //   console.log('SignalR Connected');
+
+      await connection.invoke('JoinGroup', sessionId);
     };
 
-    ws.onclose = () => console.log('Disconnected');
+    connect().catch(console.error);
 
-    return () => ws.close();
+    return () => {
+      if (connection) {
+        connection.stop();
+      }
+    };
   }, [sessionId, accessToken, startConnection]);
 
-  return { progress, status, isCompleted, isFailed, errorLogId };
+  return {
+    progress,
+    status,
+    isCompleted,
+    isFailed,
+    errorLogId
+  };
 }
 
 export default useUploadSocket;
