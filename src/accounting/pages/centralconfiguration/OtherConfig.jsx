@@ -191,18 +191,12 @@ const OtherConfig = () => {
     // }
   ];
 
-  const tableData = useMemo(() => data?.data, [data?.data]);
-
   const handleDropdownChange = (selectedItem, fieldName) => {
-    console.log(selectedItem);
-    console.log(fieldName);
-
-    if (fieldName === 'dimensionId' && !!selectedItem?.parentId) {
+    // setting the parent type to fetch their value
+    if (fieldName === 'dimensionId' && !!selectedItem?.parentId)
       setValue('parentDimensionId', selectedItem?.parentId);
-    } else {
-      setValue('parentDimensionId', null);
-      clearErrors('parentId');
-    }
+
+    if (fieldName === 'parentId') clearErrors('parentId');
   };
 
   const fields = [
@@ -296,7 +290,7 @@ const OtherConfig = () => {
           <Suspense fallback>
             <DataTable
               columns={columns}
-              data={tableData ?? []}
+              data={data?.data ?? []}
               isTree={true}
               childKey="children"
               showColFilter={true}
