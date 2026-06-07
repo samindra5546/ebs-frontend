@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import AccPageTitle from '../../components/common/AccPageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import useAccessPermission from '../../hooks/useAccessPermission';
@@ -14,6 +14,11 @@ import { API } from '../../api/endpoints';
 import { useForm } from 'react-hook-form';
 import useGET from '../../hooks/use-get.hook';
 import CommonInputFields from '../../components/common/CommonInputFields';
+import usePut from '../../hooks/use-put.hook';
+// import { notifyError } from '../../utils/customToast';
+import * as yup from 'yup';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { notifySuccess } from '../../utils/customToast';
 
 const PartyTypeSetup = () => {
   const { CONFIG_TITLE_TXT, PARTY_TYPE_SETUP } = BREADCRUMB_TEXT.config;
@@ -29,14 +34,22 @@ const PartyTypeSetup = () => {
 
   const isSearching = useIsSearching(searchValues);
 
-  const { RECON_GL_FOR_DD } = API;
+  const { RECON_GL_FOR_DD, Control_Acc_DD, PartyTypewiseReconGLMapping } = API;
 
   const { data, isLoading, refetch } = useGET(
-    API.SUPPLIER_RECON_GL_MAP_LIST + // will be changed
+    API.SUPPLIER_RECON_GL_MAP_LIST + // will be changed backend dependency
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
     hasViewPermission
   );
+
+  const validationSchema = yup
+    .object()
+    .shape({
+      reconGLFor: yup.string().required('Type is required'),
+      controlAccounts: yup.array().min(1, 'At Least A GL is required')
+    })
+    .required();
 
   const {
     handleSubmit,
@@ -45,7 +58,9 @@ const PartyTypeSetup = () => {
     control,
     setValue,
     formState: { errors }
-  } = useForm({});
+  } = useForm({
+    resolver: yupResolver(validationSchema)
+  });
 
   const onSuccess = (message) => {
     modalClose();
@@ -64,7 +79,7 @@ const PartyTypeSetup = () => {
 
   const resetFormHandler = () => {
     reset();
-    // setSelected([]);
+    multiSelectClearAllRef.current?.clearAll();
   };
 
   const columns = [
@@ -93,59 +108,61 @@ const PartyTypeSetup = () => {
     }
   ];
 
-  const { data: ReconGLForDD } = useGET(RECON_GL_FOR_DD);
+  const { data: { data: ReconGLForDD = [] } = {} } = useGET(RECON_GL_FOR_DD);
+  const { data: { data: ControlAccDD = [] } = {}, isLoading: allGlsLoading } =
+    useGET(Control_Acc_DD);
+
+  const GLDropDown =
+    ControlAccDD?.map((item) => ({
+      name: `${item?.name} (${item?.code})`,
+      id: item?.id?.toString()
+    })) || [];
+
+  const multiSelectClearAllRef = useRef(null);
 
   const fields = [
     {
       label: 'Party Type',
-      name: 'voucherCategoryId',
+      name: 'reconGLFor',
       type: 'searchableDropdown',
-      options: [],
+      options: ReconGLForDD,
       isRequired: true,
       isClearable: true
     },
     {
       label: 'Control Account (GL)',
-      name: 'chartofAccountId',
+      name: 'controlAccounts',
       type: 'accCustomSearchableMultiselectDropdown',
-      options: [],
+      options: GLDropDown?.length > 0 ? GLDropDown : [],
       isRequired: true
     }
   ];
 
   const searchFields = [
     {
-      label: 'Supplier Name',
-      name: 'supplierName',
-      type: 'text',
-      placeholder: 'Enter Name'
-    },
-    {
-      label: 'Recon-GL Number',
-      name: 'rId',
-      placeholder: 'Enter Account Number',
-      type: 'autocomplete',
-      inputDisable: true,
-      dataLabel: 'accountNo',
-      dataValue: 'accountNo',
-      required: true,
-      onPasteAutoFill: true,
-      asyncOptionsUrl: `${API.GlCode}?isActive=true&isReconGL=true&reconGLFor=vendor&glCode=`
-    },
-    {
-      label: 'Recon-GL Name',
-      name: 'reconGlName',
-      type: 'text',
-      disabled: true
+      label: 'Party Type',
+      name: 'reconGLFor',
+      type: 'searchableDropdown',
+      options: ReconGLForDD,
+      isRequired: true,
+      isClearable: true
     }
   ];
 
+  const { mutate: updateMap, isLoading: updateInProgress } = usePut(
+    PartyTypewiseReconGLMapping,
+    onSuccess
+  );
+
   const onSubmit = (data) => {
-    console.log(data);
+    updateMap({ ...data, reconGLFor: parseInt(data?.reconGLFor) });
   };
 
-  const handleDropdownChange = (data) => {
-    console.log(data);
+  const getSelectedValue = (selectedOption, fieldName) => {
+    if (fieldName === 'controlAccounts') {
+      const selectedGLIds = selectedOption?.map((option) => option.id) || [];
+      setValue(fieldName, selectedGLIds);
+    }
   };
 
   return (
@@ -191,8 +208,23 @@ const PartyTypeSetup = () => {
                       dataLabel: field?.dataLabel,
                       dataValue: field?.dataValue,
                       options: field?.options,
-                      onChangeHandler: handleDropdownChange,
+                      // onChangeHandler: handleDropdownChange,
                       optionMaxWidth: '400px'
+                    })}
+                    {...(field?.type ===
+                      'accCustomSearchableMultiselectDropdown' && {
+                      propOptions:
+                        field?.options?.length > 0 ? field?.options : [],
+                      ref: multiSelectClearAllRef,
+                      isLoading: allGlsLoading,
+                      onChangeCustom: (data) =>
+                        getSelectedValue(data, field?.name)
+                      // preselectedIds:
+                      //   customerGLlist
+                      //     ?.filter((field) => !!field?.mapId)
+                      //     ?.map((field) => field?.value) || [],
+                      // isAllPreselected: false,
+                      // showDisabledCount: true
                     })}
                   />
                 </div>
