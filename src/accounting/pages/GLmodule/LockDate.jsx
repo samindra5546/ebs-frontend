@@ -23,6 +23,8 @@ import { FORM_TEXTS } from '../../utils/formText';
 import formatDate from '../../utils/formatDate';
 import usePost from '../../hooks/use-post.hook';
 import { notifySuccess } from '../../utils/customToast';
+import CommonModal from '../../components/common/CommonModal';
+import usePut from '../../hooks/use-put.hook';
 
 const LockDate = () => {
   const { CONFIG_TITLE_TXT, LOCK_DATE } = BREADCRUMB_TEXT.glModule;
@@ -47,7 +49,8 @@ const LockDate = () => {
 
   const [searchLayout, setSearchLayout] = useState(false);
   const [showModal, setShowModal] = useState(false);
-  const [addBtn, setAddBtn] = useState();
+  const [addBtn, setAddBtn] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
   const [searchValues, setSearchValues] = useState({});
   const [editableItem, setEditableItem] = useState({});
   const [page, setPage] = useState(1);
@@ -59,11 +62,17 @@ const LockDate = () => {
     lockDate: null
   };
 
-  const validationSchema = yup
+  const addValidationSchema = yup
     .object()
     .shape({
       fiscalYearId: yup.string().required('Required field'),
       periodId: yup.string().required('Required field'),
+      lockDate: yup.string().required('Required field')
+    })
+    .required();
+
+  const updateValidationSchema = yup
+    .object({
       lockDate: yup.string().required('Required field')
     })
     .required();
@@ -75,8 +84,11 @@ const LockDate = () => {
     setValue,
     formState: { errors }
   } = useForm({
-    resolver: yupResolver(validationSchema),
-    defaultValues: initialFormValues
+    resolver: yupResolver(
+      isUpdating ? updateValidationSchema : addValidationSchema
+    ),
+    defaultValues: isUpdating ? { lockDate: '' } : initialFormValues,
+    values: { lockDate: editableItem?.lockDate ?? '' }
   });
 
   const handleReset = () => {
@@ -88,8 +100,7 @@ const LockDate = () => {
     handleReset();
     // updateFormReset();
     refetch();
-    setAddBtn(false);
-    setShowModal(false);
+    handleCloseBtn();
   };
 
   const handleAddBtn = () => {
@@ -99,6 +110,8 @@ const LockDate = () => {
   const handleCloseBtn = () => {
     setAddBtn(false);
     setShowModal(false);
+    setIsUpdating(false);
+    setEditableItem({});
   };
 
   const isSearching = useIsSearching(searchValues);
@@ -132,7 +145,9 @@ const LockDate = () => {
   };
 
   const handleReopenAction = (data) => {
-    console.log(data);
+    handleCloseBtn();
+    setEditableItem(data);
+    setIsUpdating(true);
   };
 
   const handleHistoryDisplay = (data) => {
@@ -211,10 +226,17 @@ const LockDate = () => {
     onSuccess
   );
 
+  const { mutate: updateLockDate, isLoading: updateInProgress } = usePut(
+    UpdateMonthWiseGLLock,
+    onSuccess
+  );
+
   const onSubmit = (data) => {
     const payload = { ...data, lockDate: formatDate(data?.lockDate) };
-    console.log(data);
-    addLockDate(payload);
+
+    if (isUpdating) {
+      updateLockDate({ ...payload, id: editableItem?.id });
+    } else addLockDate(payload);
   };
 
   return (
@@ -237,7 +259,7 @@ const LockDate = () => {
         />
 
         {/* Add form */}
-        {addBtn && (hasAddPermission || hasUpdatePermission) && (
+        {addBtn && hasAddPermission && (
           <div className="p-5">
             <form onSubmit={handleSubmit(onSubmit)}>
               <Row>
@@ -282,6 +304,61 @@ const LockDate = () => {
               </Row>
             </form>
           </div>
+        )}
+
+        {/* Update form */}
+        {hasUpdatePermission && (
+          <CommonModal
+            show={isUpdating}
+            title="Reopen GL — Change Lock Date"
+            onClose={handleCloseBtn}
+            showCloseButton>
+            <div>
+              GL: {`${editableItem?.glCode} - ${editableItem?.glName}`}
+              <br />
+              Current Lock Date: {`${editableItem?.lockDate}`}
+            </div>
+
+            <form onSubmit={handleSubmit(onSubmit)}>
+              {[fields[2]].map((item) => (
+                <CommonInputFields
+                  key={item?.name}
+                  label={item?.label}
+                  name={item?.name}
+                  placeholder={item?.placeholder}
+                  required={item?.isRequired}
+                  disabled={item?.disabled}
+                  type={item?.type}
+                  control={control}
+                  errors={errors}
+                  floatingLabel
+                />
+              ))}
+
+              <div className="d-flex align-items-center justify-content-center gap-3">
+                <small>
+                  Lock date can only be changed once via reopen. After this, you
+                  must request via mail.
+                </small>
+
+                <Button
+                  variant="danger"
+                  onClick={handleReset}
+                  //   disabled={updateInProgress}
+                >
+                  {FORM_TEXTS.RESET}
+                </Button>
+
+                <Button
+                  type="submit"
+                  variant="success"
+                  //   disabled={updateInProgress}
+                >
+                  {FORM_TEXTS.UPDATE}
+                </Button>
+              </div>
+            </form>
+          </CommonModal>
         )}
 
         {/* Display table */}
