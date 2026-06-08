@@ -40,28 +40,29 @@ export const API = {
   GetActualSubGLCode: `${ApiPrefix}/ChartofAccount/GetActualSubGLCode/`,
   AddChartOfAccount: `${ApiPrefix}/ChartofAccount/Add`,
   DeleteChartOfAccount: `${ApiPrefix}/ChartofAccount/Delete`,
-  GetChartOfAccountById: `${ApiPrefix}/ChartofAccount/Get`, // get
+  GetChartOfAccountById: `${ApiPrefix}/ChartofAccount/Get`,
   UpdateChartOfAccount: `${ApiPrefix}/ChartofAccount/Update`,
 
   // Holiday Setup API
-  GetAllHolidayYear: `${ApiPrefix}/YearlyHoliday/GetAll?`, // get
-  GetSingleHolidayYear: `${ApiPrefix}/YearlyHoliday/Get/`, // get by id
-  UpdateHolidayYear: `${ApiPrefix}/YearlyHoliday/Update`, // put
-  AddHolidayYear: `${ApiPrefix}/YearlyHoliday/Add`, // put
-  DeleteHolidayYear: `${ApiPrefix}/YearlyHoliday/Delete`, // delete
-  GetHolidayYearById: `${ApiPrefix}/YearlyHoliday/GetByFinancialYearId/`, // get by id
+  GetAllHolidayYear: `${ApiPrefix}/YearlyHoliday/GetAll?`,
+  GetSingleHolidayYear: `${ApiPrefix}/YearlyHoliday/Get/`,
+  UpdateHolidayYear: `${ApiPrefix}/YearlyHoliday/Update`,
+  AddHolidayYear: `${ApiPrefix}/YearlyHoliday/Add`,
+  DeleteHolidayYear: `${ApiPrefix}/YearlyHoliday/Delete`,
+  GetHolidayYearById: `${ApiPrefix}/YearlyHoliday/GetByFinancialYearId/`,
 
   //Period Api
   AddPeriod: `${ApiPrefix}/Period/Add`,
   getAllPeriod: `${ApiPrefix}/Period/GetAll?`,
-  updatePeriod: `${ApiPrefix}/Period/Update`, //update
+  updatePeriod: `${ApiPrefix}/Period/Update`,
   deletePeriod: `${ApiPrefix}/Period/Delete`,
+  GetByFinancialYearId: `${ApiPrefix}/Period/GetByFinancialYearId`,
 
   //Currency setup Api
   AddCurrency: `${ApiPrefix}/CurrencyInformation/Add`,
   getallCurrency: `${ApiPrefix}/CurrencyInformation/GetAll?`,
-  UpdateCurrency: `${ApiPrefix}/CurrencyInformation/Update`, //update
-  getDeleteCurrency: `${ApiPrefix}/CurrencyInformation/Delete`, //delete
+  UpdateCurrency: `${ApiPrefix}/CurrencyInformation/Update`,
+  getDeleteCurrency: `${ApiPrefix}/CurrencyInformation/Delete`,
 
   //Currency Rate Api
   AddCurrencyRate: `${ApiPrefix}/CurrencyRateInformation/Add`,
@@ -579,4 +580,11 @@ export const API = {
   Control_Acc_DD: `${ApiPrefix}/ChartofAccount/DropdownForControlAccount`,
   PartyTypewiseReconGLMapping: `${ApiPrefix}/ChartofAccount/PartyTypewiseReconGLMapping`,
 
+  //-------------------------------- Lock Date --------------------------------
+  GetMonthWiseGLLock: `${ApiPrefix}/MonthWiseGLLock/GetAll`,
+  AddMonthWiseGLLock: `${ApiPrefix}/MonthWiseGLLock/BulkAdd`,
+  UpdateMonthWiseGLLock: `${ApiPrefix}/MonthWiseGLLock/UpdateLockDate`,
+  SendEmail: `${ApiPrefix}/MonthWiseGLLock/SendEmail`,
+  HistoryById: `${ApiPrefix}/MonthWiseGLLock/HistoryById`,
+  UpdateMailApproved: `${ApiPrefix}/MonthWiseGLLock/UpdateMailApproved`
 };

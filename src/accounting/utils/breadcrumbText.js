@@ -211,6 +211,7 @@ export const BREADCRUMB_TEXT = {
     MAPPING_TXT: 'Branch Wise GL Code Mapping',
 
     VOUCHER_TYPE_WISE_GL_MAPPING: 'Voucher Type Wise GL Mapping',
+    LOCK_DATE: 'Lock Date'
   },
 
   // account payable
@@ -269,5 +270,3 @@ export const BREADCRUMB_TEXT = {
     PAYMENT_GATEWAY_LIST: 'Payment Gateway List'
   }
 };
-
-

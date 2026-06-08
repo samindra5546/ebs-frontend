@@ -340,7 +340,7 @@ const VoucherTypeWiseGLMapping = () => {
 
       <div className="card">
         <CommonCardHeader
-          title={'All Mapping'}
+          title={'Mapping with User & Role'}
           handleAdd={handleAddBtn}
           handleClose={handleCloseBtn}
           setSearchLayout={setSearchLayout}

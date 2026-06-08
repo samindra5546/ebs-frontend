@@ -273,6 +273,7 @@ const BatchWiseTransactionDetails = lazy(
 const VoucherTypeWiseGLMapping = lazy(
   () => import('./pages/GLmodule/VoucherTypeWiseGLMapping')
 );
+const LockDate = lazy(() => import('./pages/GLmodule/LockDate'));
 //#endregion
 
 //--------------------  account payable --------------------
@@ -746,6 +747,10 @@ const AccountingRoutes = [
   {
     path: 'voucher-type-wise-gl-mapping',
     element: <VoucherTypeWiseGLMapping />
+  },
+  {
+    path: 'lock-date',
+    element: <LockDate />
   },
   {
     path: 'general-ledger-config',
