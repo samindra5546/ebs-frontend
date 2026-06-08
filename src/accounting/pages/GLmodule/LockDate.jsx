@@ -25,6 +25,8 @@ import usePost from '../../hooks/use-post.hook';
 import { notifySuccess } from '../../utils/customToast';
 import CommonModal from '../../components/common/CommonModal';
 import usePut from '../../hooks/use-put.hook';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
 
 const LockDate = () => {
   const { CONFIG_TITLE_TXT, LOCK_DATE } = BREADCRUMB_TEXT.glModule;
@@ -49,6 +51,7 @@ const LockDate = () => {
 
   const [searchLayout, setSearchLayout] = useState(false);
   const [showModal, setShowModal] = useState(false);
+  const [showEmailModal, setShowEmailModal] = useState(false);
   const [addBtn, setAddBtn] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [searchValues, setSearchValues] = useState({});
@@ -77,11 +80,48 @@ const LockDate = () => {
     })
     .required();
 
+  const validateEmailList = (value) => {
+    if (!value) return false;
+    const emails = value.split(',').map((email) => email.trim());
+
+    if (emails.some((email) => !email)) {
+      return false;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emails.every((email) => emailRegex.test(email));
+  };
+
+  const emailValidationSchema = yup.object({
+    to: yup
+      .string()
+      .required('Required field')
+      .test(
+        'valid-email-list',
+        'Please enter valid comma-separated email addresses',
+        validateEmailList
+      ),
+
+    cc: yup
+      .string()
+      .nullable()
+      .test(
+        'valid-cc-email-list',
+        'Please enter valid comma-separated email addresses',
+        (value) => {
+          if (!value?.trim()) return true; // optional field
+          return validateEmailList(value);
+        }
+      ),
+
+    reason: yup.string().required('Required field')
+  });
+
+  // add - update form
   const {
     handleSubmit,
     reset,
     control,
-    setValue,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(
@@ -91,16 +131,32 @@ const LockDate = () => {
     values: { lockDate: editableItem?.lockDate ?? '' }
   });
 
+  // e-mail form
+  const {
+    handleSubmit: handleEmailSubmit,
+    reset: emailReset,
+    control: emailFormControl,
+    formState: { errors: emailFormErrors }
+  } = useForm({
+    resolver: yupResolver(emailValidationSchema),
+    defaultValues: {
+      monthWiseGlLockId: null,
+      to: '',
+      cc: '',
+      reason: ''
+    }
+  });
+
   const handleReset = () => {
     reset();
   };
 
   const onSuccess = (message) => {
-    notifySuccess(message);
     handleReset();
-    // updateFormReset();
-    refetch();
+    emailReset();
     handleCloseBtn();
+    refetch();
+    notifySuccess(message);
   };
 
   const handleAddBtn = () => {
@@ -111,7 +167,9 @@ const LockDate = () => {
     setAddBtn(false);
     setShowModal(false);
     setIsUpdating(false);
+    setShowEmailModal(false);
     setEditableItem({});
+    setSearchLayout(false);
   };
 
   const isSearching = useIsSearching(searchValues);
@@ -130,7 +188,12 @@ const LockDate = () => {
       className: '',
       key: 'glType'
     },
-    { label: 'Lock Date', className: 'text-center', key: 'lockDate' },
+    {
+      label: 'Lock Date',
+      className: 'text-center',
+      key: 'lockDate',
+      render: (value) => formatDateWithMonth(value)
+    },
     {
       label: 'Status',
       className: 'text-center ',
@@ -140,8 +203,24 @@ const LockDate = () => {
     }
   ];
 
+  const { mutate: emailMutation, isLoading: emailInProgress } = usePut(
+    SendEmail,
+    onSuccess
+  );
+
   const handleEmailAction = (data) => {
-    console.log(data);
+    handleCloseBtn();
+    setEditableItem(data);
+    setShowEmailModal(true);
+  };
+
+  const onEmailFormSubmit = (data) => {
+    const payload = {
+      ...data,
+      monthWiseGlLockId: editableItem?.id
+    };
+
+    emailMutation(payload);
   };
 
   const handleReopenAction = (data) => {
@@ -221,6 +300,30 @@ const LockDate = () => {
     }
   ];
 
+  const emailFields = [
+    {
+      label: 'To',
+      name: 'to',
+      type: 'text',
+      placeholder: 'email1@mail.com, email2@mail.com',
+      isRequired: true
+    },
+    {
+      label: 'Cc',
+      name: 'cc',
+      type: 'text',
+      placeholder: 'email1@mail.com, email2@mail.com',
+      isRequired: false
+    },
+    {
+      label: 'Reason',
+      name: 'reason',
+      type: 'htmlTextarea',
+      placeholder: 'Specify reason for re-open',
+      isRequired: true
+    }
+  ];
+
   const { mutate: addLockDate, isLoading: addInProgress } = usePost(
     AddMonthWiseGLLock,
     onSuccess
@@ -237,6 +340,16 @@ const LockDate = () => {
     if (isUpdating) {
       updateLockDate({ ...payload, id: editableItem?.id });
     } else addLockDate(payload);
+  };
+
+  const SelectedAccountInfo = () => {
+    return (
+      <div className="mb-3">
+        GL: {`${editableItem?.glCode} - ${editableItem?.glName}`}
+        <br />
+        Current Lock Date: {formatDateWithMonth(`${editableItem?.lockDate}`)}
+      </div>
+    );
   };
 
   return (
@@ -313,11 +426,7 @@ const LockDate = () => {
             title="Reopen GL — Change Lock Date"
             onClose={handleCloseBtn}
             showCloseButton>
-            <div>
-              GL: {`${editableItem?.glCode} - ${editableItem?.glName}`}
-              <br />
-              Current Lock Date: {`${editableItem?.lockDate}`}
-            </div>
+            <SelectedAccountInfo />
 
             <form onSubmit={handleSubmit(onSubmit)}>
               {[fields[2]].map((item) => (
@@ -344,21 +453,94 @@ const LockDate = () => {
                 <Button
                   variant="danger"
                   onClick={handleReset}
-                  //   disabled={updateInProgress}
-                >
+                  disabled={updateInProgress}>
                   {FORM_TEXTS.RESET}
                 </Button>
 
                 <Button
                   type="submit"
                   variant="success"
-                  //   disabled={updateInProgress}
-                >
+                  disabled={updateInProgress}>
                   {FORM_TEXTS.UPDATE}
                 </Button>
               </div>
             </form>
           </CommonModal>
+        )}
+
+        {/* Email form */}
+        {hasUpdatePermission && (
+          <CommonModal
+            size={'lg'}
+            show={showEmailModal}
+            title="Request Reopen - Mail to Higher Authority"
+            onClose={handleCloseBtn}
+            showCloseButton>
+            <SelectedAccountInfo />
+
+            <form onSubmit={handleEmailSubmit(onEmailFormSubmit)}>
+              {emailFields.map((item) => (
+                <CommonInputFields
+                  key={item?.name}
+                  label={item?.label}
+                  name={item?.name}
+                  placeholder={item?.placeholder}
+                  required={item?.isRequired}
+                  disabled={item?.disabled}
+                  type={item?.type}
+                  control={emailFormControl}
+                  errors={emailFormErrors}
+                  floatingLabel
+                  {...(item?.type === 'htmlTextarea' && {
+                    rows: 5
+                  })}
+                />
+              ))}
+
+              <div className="d-flex align-items-center justify-content-center gap-3">
+                <Button
+                  variant="danger"
+                  onClick={() => emailReset()}
+                  disabled={emailInProgress}>
+                  {FORM_TEXTS.CLEAR}
+                </Button>
+
+                <Button
+                  type="submit"
+                  variant="success"
+                  disabled={emailInProgress}>
+                  Send Email
+                </Button>
+              </div>
+            </form>
+          </CommonModal>
+        )}
+
+        {/* Filter Fields */}
+        {searchLayout && hasViewPermission && (
+          <CommonFilterFields
+            fields={[fields[0], fields[1]]}
+            getSearchFieldsValue={(
+              //         {
+              //   voucherCategoryId = null,
+              //   reconGlId = null,
+              //   roleId = null,
+              //   userId = null
+              // } =
+
+              data
+            ) => {
+              //   setSearchValues({
+              //     voucherCategoryId,
+              //     roleId,
+              //     userId,
+              //     chartofAccountId: reconGlId
+              //   });
+              console.log(data);
+            }}
+            searchValues={searchValues}
+            refetch={refetch}
+          />
         )}
 
         {/* Display table */}

@@ -283,6 +283,7 @@ const VoucherTypeWiseGLMapping = () => {
   const handleEdit = (item) => {
     setEditableItem(item);
     setShowModal(true);
+    setSearchLayout(false);
   };
 
   const onUpdateFormSubmit = (data) => {
