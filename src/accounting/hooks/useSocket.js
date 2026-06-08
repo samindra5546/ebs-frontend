@@ -24,9 +24,9 @@ function useUploadSocket(sessionId, accessToken, startConnection) {
         .build();
 
       connection.on('ReceiveProgress', (payload) => {
+        console.log(payload);
         if (payload?.sessionId !== sessionId) return;
 
-        console.log(payload);
 
         setProgress(payload?.progress ?? 0);
         setStatus(payload?.step ?? '');
@@ -43,9 +43,9 @@ function useUploadSocket(sessionId, accessToken, startConnection) {
 
       await connection.start();
 
-      //   console.log('SignalR Connected');
+      console.log('SignalR Connected');
 
-      await connection.invoke('JoinGroup', sessionId);
+      await connection.invoke('joinGroup', sessionId);
     };
 
     connect().catch(console.error);
