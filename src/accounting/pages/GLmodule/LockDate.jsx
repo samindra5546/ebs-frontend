@@ -18,7 +18,7 @@ import {
   MdRestore
 } from 'react-icons/md';
 import CommonInputFields from '../../components/common/CommonInputFields';
-import { Button, Col, Row } from 'react-bootstrap';
+import { Button, Col, ProgressBar, Row } from 'react-bootstrap';
 import { FORM_TEXTS } from '../../utils/formText';
 import formatDate from '../../utils/formatDate';
 import usePost from '../../hooks/use-post.hook';
@@ -26,7 +26,12 @@ import { notifySuccess } from '../../utils/customToast';
 import CommonModal from '../../components/common/CommonModal';
 import usePut from '../../hooks/use-put.hook';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
-import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
+import {
+  formatDateWithLocalTime12H,
+  formatDateWithMonth
+} from '../../utilities/acc_dateFormatter';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { checkForConfirmation } from '../../utils/other-text';
 
 const LockDate = () => {
   const { CONFIG_TITLE_TXT, LOCK_DATE } = BREADCRUMB_TEXT.glModule;
@@ -54,8 +59,10 @@ const LockDate = () => {
   const [showEmailModal, setShowEmailModal] = useState(false);
   const [addBtn, setAddBtn] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
+
   const [searchValues, setSearchValues] = useState({});
   const [editableItem, setEditableItem] = useState({});
+  const [selectedId, setSelectedId] = useState(null);
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
 
@@ -170,6 +177,7 @@ const LockDate = () => {
     setShowEmailModal(false);
     setEditableItem({});
     setSearchLayout(false);
+    setSelectedId(null);
   };
 
   const isSearching = useIsSearching(searchValues);
@@ -229,12 +237,20 @@ const LockDate = () => {
     setIsUpdating(true);
   };
 
+  const { data: { data: historyData = [] } = {}, isLoading: historyLoading } =
+    useGET(`${HistoryById}/${selectedId}`, null, !!selectedId);
+
   const handleHistoryDisplay = (data) => {
-    console.log(data);
+    setSelectedId(data?.id);
+    setEditableItem(data);
   };
 
-  const handleEmailRead = (data) => {
-    console.log(data);
+  const { mutate: approveEmail } = usePut(UpdateMailApproved, onSuccess);
+
+  const handleEmailApprove = async (data) => {
+    const confirmation = await checkForConfirmation();
+
+    if (confirmation) approveEmail({ id: data?.id, isApproved: true });
   };
 
   const actionIcons = [
@@ -242,29 +258,33 @@ const LockDate = () => {
       icon: <MdOutlineEmail color="white" size={16} />,
       handler: handleEmailAction,
       bgColor: 'btn-warning',
-      tooltip: 'Edit',
-      componentCode: AccountingComponentCode.Update
+      tooltip: 'Request',
+      componentCode: AccountingComponentCode.Update,
+      isShow: (data) => !!data?.changeCount > 0
     },
     {
       icon: <MdLockOutline color="white" size={16} />,
       handler: handleReopenAction,
       bgColor: 'btn-danger',
-      tooltip: 'Re-open',
-      componentCode: AccountingComponentCode.Update
+      tooltip: 'Update',
+      componentCode: AccountingComponentCode.Update,
+      isShow: (data) => parseInt(data?.changeCount) === 0
     },
     {
       icon: <MdRestore color="white" size={16} />,
       handler: handleHistoryDisplay,
       bgColor: 'btn-secondary',
       tooltip: 'History',
-      componentCode: AccountingComponentCode.View
+      componentCode: AccountingComponentCode.View,
+      isShow: (data) => true
     },
     {
       icon: <MdMarkEmailRead color="white" size={16} />,
-      handler: handleEmailRead,
+      handler: handleEmailApprove,
       bgColor: 'btn-success',
-      tooltip: 'Sent',
-      componentCode: AccountingComponentCode.View
+      tooltip: 'Approve',
+      componentCode: AccountingComponentCode.EmailApproval,
+      isShow: (data) => data?.status === 'Mail Sent'
     }
   ];
 
@@ -363,7 +383,7 @@ const LockDate = () => {
           handleClose={handleCloseBtn}
           setSearchLayout={setSearchLayout}
           searchlayout={searchLayout}
-          disabledFilter={false}
+          disabledFilter={!hasViewPermission}
           addbtn={addBtn}
           disabledAdd={!hasAddPermission}
           //   handleExport={handleExport}
@@ -377,7 +397,7 @@ const LockDate = () => {
             <form onSubmit={handleSubmit(onSubmit)}>
               <Row>
                 {fields.map((item) => (
-                  <Col md={4} sm={6} key={item?.name}>
+                  <Col md={4} sm={12} key={item?.name}>
                     <CommonInputFields
                       label={item?.label}
                       name={item?.name}
@@ -425,7 +445,7 @@ const LockDate = () => {
             show={isUpdating}
             title="Reopen GL — Change Lock Date"
             onClose={handleCloseBtn}
-            showCloseButton>
+            showCloseButton={!updateInProgress}>
             <SelectedAccountInfo />
 
             <form onSubmit={handleSubmit(onSubmit)}>
@@ -475,44 +495,102 @@ const LockDate = () => {
             show={showEmailModal}
             title="Request Reopen - Mail to Higher Authority"
             onClose={handleCloseBtn}
-            showCloseButton>
+            showCloseButton={!emailInProgress}>
             <SelectedAccountInfo />
 
-            <form onSubmit={handleEmailSubmit(onEmailFormSubmit)}>
-              {emailFields.map((item) => (
-                <CommonInputFields
-                  key={item?.name}
-                  label={item?.label}
-                  name={item?.name}
-                  placeholder={item?.placeholder}
-                  required={item?.isRequired}
-                  disabled={item?.disabled}
-                  type={item?.type}
-                  control={emailFormControl}
-                  errors={emailFormErrors}
-                  floatingLabel
-                  {...(item?.type === 'htmlTextarea' && {
-                    rows: 5
-                  })}
-                />
-              ))}
+            {emailInProgress ? (
+              <ProgressBar
+                striped
+                animated
+                variant="primary"
+                now={100}
+                label={`Sending E-mail - In Progress`}
+                style={{
+                  fontSize: '1rem',
+                  padding: '2px',
+                  height: '1.75rem'
+                }}
+              />
+            ) : (
+              <form onSubmit={handleEmailSubmit(onEmailFormSubmit)}>
+                {emailFields.map((item) => (
+                  <CommonInputFields
+                    key={item?.name}
+                    label={item?.label}
+                    name={item?.name}
+                    placeholder={item?.placeholder}
+                    required={item?.isRequired}
+                    disabled={item?.disabled}
+                    type={item?.type}
+                    control={emailFormControl}
+                    errors={emailFormErrors}
+                    floatingLabel
+                    {...(item?.type === 'htmlTextarea' && {
+                      rows: 5
+                    })}
+                  />
+                ))}
 
-              <div className="d-flex align-items-center justify-content-center gap-3">
-                <Button
-                  variant="danger"
-                  onClick={() => emailReset()}
-                  disabled={emailInProgress}>
-                  {FORM_TEXTS.CLEAR}
-                </Button>
+                <div className="d-flex align-items-center justify-content-center gap-3">
+                  <Button
+                    variant="danger"
+                    onClick={() => emailReset()}
+                    disabled={emailInProgress}>
+                    {FORM_TEXTS.CLEAR}
+                  </Button>
 
-                <Button
-                  type="submit"
-                  variant="success"
-                  disabled={emailInProgress}>
-                  Send Email
-                </Button>
-              </div>
-            </form>
+                  <Button
+                    type="submit"
+                    variant="success"
+                    disabled={emailInProgress}>
+                    Send Email
+                  </Button>
+                </div>
+              </form>
+            )}
+          </CommonModal>
+        )}
+
+        {/* history modal */}
+        {hasViewPermission && (
+          <CommonModal
+            size={'xl'}
+            show={selectedId}
+            title={`Change Log - ${editableItem?.glCode} - ${editableItem?.glName}`}
+            onClose={handleCloseBtn}
+            showCloseButton>
+            <CommonTable
+              headings={[
+                {
+                  label: 'User',
+                  className: '',
+                  key: 'actionBy'
+                },
+                {
+                  label: 'Action',
+                  className: '',
+                  key: 'action'
+                },
+                {
+                  label: 'Action Time',
+                  className: 'text-center',
+                  key: 'lockDate',
+                  render: (value) => formatDateWithLocalTime12H(value)
+                },
+                {
+                  label: 'Details',
+                  className: '',
+                  key: 'actionDetails'
+                }
+              ]}
+              data={historyData?.data}
+              isLoading={historyLoading}
+              page={1}
+              setPage={() => null}
+              size={1}
+              setSize={() => null}
+              disablePagination
+            />
           </CommonModal>
         )}
 
@@ -556,6 +634,8 @@ const LockDate = () => {
               size={size}
               setSize={setSize}
               refetch={refetch}
+              checkPermission={true}
+              hasScrollAnimation={false}
             />
           ) : (
             <UnauthorizedError />

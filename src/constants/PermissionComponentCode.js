@@ -193,6 +193,9 @@ export class AccountingComponentCode extends CommonComponentCode {
 
   //Tax Exclude Permission
   static TaxPermission = '5555';
+
+  //Lock Date
+  static EmailApproval = '6000';
 }
 
 export class RequisitionComponentCode extends CommonComponentCode {
