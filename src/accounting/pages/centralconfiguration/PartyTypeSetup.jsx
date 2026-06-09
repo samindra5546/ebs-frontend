@@ -34,11 +34,15 @@ const PartyTypeSetup = () => {
 
   const isSearching = useIsSearching(searchValues);
 
-  const { RECON_GL_FOR_DD, Control_Acc_DD, PartyTypewiseReconGLMapping } = API;
+  const {
+    RECON_GL_FOR_DD,
+    Control_Acc_DD,
+    PartyTypewiseReconGLMapping,
+    PartyTypewiseChartOfAccounts
+  } = API;
 
   const { data, isLoading, refetch } = useGET(
-    API.SUPPLIER_RECON_GL_MAP_LIST + // will be changed backend dependency
-      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    PartyTypewiseChartOfAccounts,
     searchValues,
     hasViewPermission
   );

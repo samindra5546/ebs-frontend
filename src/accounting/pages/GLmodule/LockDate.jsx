@@ -127,6 +127,7 @@ const LockDate = () => {
   // add - update form
   const {
     handleSubmit,
+    setValue,
     reset,
     control,
     formState: { errors }
@@ -167,6 +168,7 @@ const LockDate = () => {
   };
 
   const handleAddBtn = () => {
+    handleReset();
     setAddBtn(true);
   };
 
@@ -301,7 +303,8 @@ const LockDate = () => {
       type: 'searchableDropdown',
       options: fiscalYears,
       isRequired: true,
-      isClearable: true
+      isClearable: true,
+      isSearchable: true
     },
     {
       label: 'Month',
@@ -310,7 +313,8 @@ const LockDate = () => {
       options: periodDD,
       isRequired: true,
       isClearable: true,
-      isLoading: selectedYearId ? loadingPeriods : false
+      isLoading: selectedYearId ? loadingPeriods : false,
+      isSearchable: true
     },
     {
       label: 'Lock Date',
@@ -381,7 +385,10 @@ const LockDate = () => {
           title={'Lock Date Setup'}
           handleAdd={handleAddBtn}
           handleClose={handleCloseBtn}
-          setSearchLayout={setSearchLayout}
+          setSearchLayout={(status) => {
+            handleReset();
+            setSearchLayout(status);
+          }}
           searchlayout={searchLayout}
           disabledFilter={!hasViewPermission}
           addbtn={addBtn}
@@ -598,23 +605,14 @@ const LockDate = () => {
         {searchLayout && hasViewPermission && (
           <CommonFilterFields
             fields={[fields[0], fields[1]]}
-            getSearchFieldsValue={(
-              //         {
-              //   voucherCategoryId = null,
-              //   reconGlId = null,
-              //   roleId = null,
-              //   userId = null
-              // } =
-
-              data
-            ) => {
-              //   setSearchValues({
-              //     voucherCategoryId,
-              //     roleId,
-              //     userId,
-              //     chartofAccountId: reconGlId
-              //   });
-              console.log(data);
+            getSearchFieldsValue={({ periodId = null } = data) => {
+              setSearchValues({
+                periodId
+              });
+            }}
+            handleSelectedData={(fieldName, selectedData) => {
+              if (fieldName === 'fiscalYearId')
+                setValue('fiscalYearId', selectedData?.id);
             }}
             searchValues={searchValues}
             refetch={refetch}

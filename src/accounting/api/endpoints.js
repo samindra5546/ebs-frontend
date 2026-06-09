@@ -579,6 +579,7 @@ export const API = {
   //-------------------------------- Party Setup --------------------------------
   Control_Acc_DD: `${ApiPrefix}/ChartofAccount/DropdownForControlAccount`,
   PartyTypewiseReconGLMapping: `${ApiPrefix}/ChartofAccount/PartyTypewiseReconGLMapping`,
+  PartyTypewiseChartOfAccounts: `${ApiPrefix}/ChartofAccount/PartyTypewiseChartOfAccounts`,
 
   //-------------------------------- Lock Date --------------------------------
   GetMonthWiseGLLock: `${ApiPrefix}/MonthWiseGLLock/GetAll`,
