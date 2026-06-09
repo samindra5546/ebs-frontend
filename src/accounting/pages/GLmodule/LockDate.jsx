@@ -576,18 +576,36 @@ const LockDate = () => {
                 {
                   label: 'Action',
                   className: '',
-                  key: 'action'
+                  key: 'action',
+                  style: {
+                    maxWidth: '100px',
+                    wordWrap: 'break-word',
+                    overflowWrap: 'break-word',
+                    whiteSpace: 'normal'
+                  }
                 },
                 {
                   label: 'Action Time',
                   className: 'text-center',
                   key: 'lockDate',
-                  render: (value) => formatDateWithLocalTime12H(value)
+                  render: (value) => formatDateWithLocalTime12H(value),
+                  style: {
+                    maxWidth: '100px',
+                    wordWrap: 'break-word',
+                    overflowWrap: 'break-word',
+                    whiteSpace: 'normal'
+                  }
                 },
                 {
                   label: 'Details',
                   className: '',
-                  key: 'actionDetails'
+                  key: 'actionDetails',
+                  style: {
+                    maxWidth: '200px',
+                    wordWrap: 'break-word',
+                    overflowWrap: 'break-word',
+                    whiteSpace: 'normal'
+                  }
                 }
               ]}
               data={historyData?.data}
