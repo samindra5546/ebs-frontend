@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import AccPageTitle from '../../components/common/AccPageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import useAccessPermission from '../../hooks/useAccessPermission';
@@ -9,16 +9,16 @@ import { Button, Col, Row } from 'react-bootstrap';
 import CommonModal from '../../components/common/CommonModal';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import { FORM_TEXTS } from '../../utils/formText';
-import useIsSearching from '../../hooks/useIsSearching';
 import { API } from '../../api/endpoints';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import useGET from '../../hooks/use-get.hook';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import usePut from '../../hooks/use-put.hook';
+// import useIsSearching from '../../hooks/useIsSearching';
 // import { notifyError } from '../../utils/customToast';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { notifySuccess } from '../../utils/customToast';
+import { notifySuccess, notifyWarning } from '../../utils/customToast';
 
 const PartyTypeSetup = () => {
   const { CONFIG_TITLE_TXT, PARTY_TYPE_SETUP } = BREADCRUMB_TEXT.config;
@@ -27,12 +27,13 @@ const PartyTypeSetup = () => {
     useAccessPermission();
 
   const [isAdd, setIsAdd] = useState(false);
-  const [searchLayout, setSearchLayout] = useState(false);
-  const [searchValues, setSearchValues] = useState({});
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(20);
 
-  const isSearching = useIsSearching(searchValues);
+  // const [searchLayout, setSearchLayout] = useState(false);
+  // const [searchValues, setSearchValues] = useState({});
+  // const [page, setPage] = useState(1);
+  // const [size, setSize] = useState(20);
+
+  // const isSearching = useIsSearching(searchValues);
 
   const {
     RECON_GL_FOR_DD,
@@ -43,9 +44,33 @@ const PartyTypeSetup = () => {
 
   const { data, isLoading, refetch } = useGET(
     PartyTypewiseChartOfAccounts,
-    searchValues,
+    // searchValues,
+    null,
     hasViewPermission
   );
+
+  // console.log(data?.data)
+
+  const tableData = useMemo(() => {
+    return [
+      {
+        partyType: 'Vendor',
+        accounts: data?.data?.Vendor
+      },
+      {
+        partyType: 'Customer',
+        accounts: data?.data?.Customer
+      },
+      {
+        partyType: 'GL',
+        accounts: data?.data?.GL
+      },
+      {
+        partyType: 'Bank',
+        accounts: data?.data?.Bank
+      }
+    ];
+  }, [data]);
 
   const validationSchema = yup
     .object()
@@ -88,38 +113,58 @@ const PartyTypeSetup = () => {
 
   const columns = [
     {
-      id: 'sl',
-      header: 'SL',
+      header: 'Party Type',
+      accessorKey: 'partyType',
       size: 50,
       enableSorting: false,
       enableGlobalFilter: false,
-      cell: ({ row }) => row.index + 1 + size * (page - 1)
+      enableColumnFilter: false
     },
     {
-      header: 'Supplier Name',
-      accessorKey: 'supplierName',
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Recon GL Number',
-      accessorKey: 'reconGlNo',
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Recon GL Name',
-      accessorKey: 'reconGlName',
-      filterFn: 'customFilter'
+      header: 'Mapped Accounts',
+      accessorKey: 'accounts',
+      size: 500,
+      enableSorting: false,
+      enableGlobalFilter: false,
+      enableColumnFilter: false,
+      cell: ({ getValue }) => {
+        const accounts = getValue() || [];
+
+        return (
+          <div className="d-flex flex-wrap gap-1">
+            {accounts?.map((acc) => (
+              <span
+                key={acc?.accountCode}
+                className="badge rounded-pill border-2"
+                style={{
+                  background: '#f5f5f5',
+                  color: '#000'
+                }}>
+                {acc?.accName} ({acc?.accountCode})
+              </span>
+            ))}
+          </div>
+        );
+      }
     }
   ];
 
   const { data: { data: ReconGLForDD = [] } = {} } = useGET(RECON_GL_FOR_DD);
+
+  const selectedReconGlFor = useWatch({ control, name: 'reconGLFor' });
   const { data: { data: ControlAccDD = [] } = {}, isLoading: allGlsLoading } =
-    useGET(Control_Acc_DD);
+    useGET(
+      `${Control_Acc_DD}?reconGlId=${selectedReconGlFor}`,
+      null,
+      !!selectedReconGlFor
+    );
 
   const GLDropDown =
     ControlAccDD?.map((item) => ({
       name: `${item?.name} (${item?.code})`,
-      id: item?.id?.toString()
+      id: item?.id?.toString(),
+      isDisabled: !item?.isEditable,
+      isReconGL: item?.isReconGL
     })) || [];
 
   const multiSelectClearAllRef = useRef(null);
@@ -158,14 +203,64 @@ const PartyTypeSetup = () => {
     onSuccess
   );
 
-  const onSubmit = (data) => {
-    updateMap({ ...data, reconGLFor: parseInt(data?.reconGLFor) });
+  const prepareFinalData = (initialArr = [], finalArr = []) => {
+    const filterSelectable = (arr = []) =>
+      arr.filter((item) => !item?.isDisabled);
+
+    const cleanInitial = filterSelectable(initialArr);
+    const cleanFinal = filterSelectable(finalArr);
+
+    const initialMap = new Map(cleanInitial.map((item) => [item?.id, item]));
+    const finalMap = new Map(cleanFinal.map((item) => [item?.id, item]));
+
+    const addedItems = Array.from(finalMap.values())
+      .filter((item) => !initialMap.has(item?.id))
+      .map((item) => ({
+        id: null,
+        reconGlId: item?.id,
+        reconGLFor: selectedReconGlFor
+      }));
+
+    const deletedItems = Array.from(initialMap.values())
+      .filter((item) => !finalMap.has(item?.id))
+      .map((item) => ({
+        id: item?.id,
+        reconGlId: item?.id,
+        reconGLFor: selectedReconGlFor
+      }));
+
+    return {
+      addedItems,
+      deletedItems
+    };
   };
 
-  const getSelectedValue = (selectedOption, fieldName) => {
+  const onSubmit = (data) => {
+    // console.log(data);
+
+    const initiallySelectedItems =
+      GLDropDown?.filter((item) => !!item?.isReconGL) || [];
+
+    const formData = prepareFinalData(
+      initiallySelectedItems,
+      data?.controlAccounts,
+      data?.reconGlId
+    );
+
+    // console.log(formData);
+
+    if (
+      formData?.addedItems?.length === 0 &&
+      formData?.deletedItems?.length === 0
+    ) {
+      notifyWarning('No changes to submit!');
+    } else updateMap(formData);
+  };
+
+  const getSelectedValue = (selectedOptions, fieldName) => {
     if (fieldName === 'controlAccounts') {
-      const selectedGLIds = selectedOption?.map((option) => option.id) || [];
-      setValue(fieldName, selectedGLIds);
+      // const selectedGLIds = selectedOption?.map((option) => option.id) || [];
+      setValue(fieldName, selectedOptions);
     }
   };
 
@@ -181,10 +276,10 @@ const PartyTypeSetup = () => {
           title={'Party Management'}
           handleAdd={handleAddBtn}
           handleClose={modalClose}
-          setSearchLayout={setSearchLayout}
-          searchlayout={searchLayout}
+          // setSearchLayout={setSearchLayout}
+          // searchlayout={searchLayout}
           refetch={refetch}
-          disabledFilter={!hasViewPermission}
+          disabledFilter={true}
           disabledAdd={!hasAddPermission}
         />
 
@@ -220,15 +315,15 @@ const PartyTypeSetup = () => {
                       propOptions:
                         field?.options?.length > 0 ? field?.options : [],
                       ref: multiSelectClearAllRef,
-                      isLoading: allGlsLoading,
+                      isLoading: selectedReconGlFor ? allGlsLoading : false,
                       onChangeCustom: (data) =>
-                        getSelectedValue(data, field?.name)
-                      // preselectedIds:
-                      //   customerGLlist
-                      //     ?.filter((field) => !!field?.mapId)
-                      //     ?.map((field) => field?.value) || [],
-                      // isAllPreselected: false,
-                      // showDisabledCount: true
+                        getSelectedValue(data, field?.name),
+                      preselectedIds:
+                        GLDropDown?.filter((field) => !!field?.isReconGL)?.map(
+                          (field) => field?.id
+                        ) || [],
+                      isAllPreselected: false,
+                      showDisabledCount: true
                     })}
                   />
                 </div>
@@ -257,7 +352,7 @@ const PartyTypeSetup = () => {
         )}
 
         {/*...................... Filter Component  ......................*/}
-        {searchLayout && hasViewPermission && (
+        {/* {searchLayout && hasViewPermission && (
           <CommonFilterFields
             fields={searchFields}
             getSearchFieldsValue={setSearchValues}
@@ -265,21 +360,23 @@ const PartyTypeSetup = () => {
             refetch={refetch}
             customQuery="&isReconGL=true&reconGLFor=vendor"
           />
-        )}
+        )} */}
 
         <div className="card-body">
           {hasViewPermission ? (
             <DataTable
               columns={columns}
-              data={data?.data?.data ?? []}
-              page={page}
-              size={size}
-              setPage={setPage}
-              setSize={setSize}
+              data={tableData}
+              // page={page}
+              // size={size}
+              // setPage={setPage}
+              // setSize={setSize}
+              // totalPages={data?.data?.totalPages}
+              // totalRecords={data?.data?.totalRecords}
+              canPaginate={false}
               isLoading={isLoading}
-              totalPages={data?.data?.totalPages}
-              totalRecords={data?.data?.totalRecords}
               isHeaderSticky={true}
+              showTableTools={false}
             />
           ) : (
             <UnauthorizedError />
