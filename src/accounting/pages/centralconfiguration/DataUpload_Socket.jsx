@@ -118,14 +118,15 @@ export default function DataUpload() {
   );
 
   const [fileError, setFileError] = useState(null);
-  const [startConnection, setStartConnection] = useState(false);
+  // const [startConnection, setStartConnection] = useState(false);
   const accessToken = getAccessToken();
 
-  // const { progress, status, isCompleted, isFailed, errorLogId } =
-  //   useUploadSocket(sessionId, accessToken, startConnection);
-
   const { progress, status, isCompleted, isFailed, errorLogId } =
-    useUploadSocket_(sessionId, accessToken, startConnection);
+    useUploadSocket(sessionId, accessToken, true);
+
+  // const { progress, status, isCompleted, isFailed, errorLogId } =
+  //   useUploadSocket_(sessionId, accessToken, true);
+  // useUploadSocket_(sessionId, accessToken, startConnection);
 
   const progressPercentage = toPositiveIntOrNull(progress);
 
@@ -189,7 +190,7 @@ export default function DataUpload() {
         const formData = new FormData();
         formData.append('file', file);
 
-        setStartConnection(true);
+        // setStartConnection(true);
         fileUploadMutation(formData);
       } else {
         setFileError(
