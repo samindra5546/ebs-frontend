@@ -33,6 +33,11 @@ function Voucher365({
   setActiveOverlay
 }) {
   const branch = getActiveBranch();
+  const rowIndexKey = `moduleWiseTransactions.${currentIndex}`;
+
+  const accessor = (transactionIndex) => {
+    return `moduleWiseTransactions.${currentIndex}.moduleWiseTransactionDetails.${transactionIndex}`;
+  };
 
   const { data: { data: allGLs } = {}, isSuccess: coaLoaded } =
     useGET(`${API.GlCode}?getAll=true&isActive=true&isReconGL=`) ?? {};
@@ -177,16 +182,24 @@ function Voucher365({
     setValue(`${formIndex}code`, code || '');
   };
 
+  const [currentField, setCurrentField] = useState('');
+
   const searchableDropdownHandler = (
     selectedItem = { id: null, name: '', code: null },
     formField = {}
   ) => {
+    // console.log(selectedItem);
+    // console.log(formField);
+    // console.log(getValues());
+
     const { id = null, name = '', code = null } = selectedItem ?? {};
     const {
       displayFieldNameKey = null,
       name: fieldName,
       label
     } = formField ?? {};
+
+    setCurrentField(fieldName);
 
     if (displayFieldNameKey) setValue(displayFieldNameKey, name);
     // setValue(fieldName, parseInt(id) || null);
@@ -354,42 +367,89 @@ function Voucher365({
     isLoading: dimensionLoading
   } = useGET(API.CompanyDimensions_DD);
 
-  const {
-    data: { data: availableDimensionItems = [] } = {},
-    isLoading: dimensionItemsLoading
-  } = useGET(
-    `${API.CompanyDimensionsItems_DD}?dimensionId=9354516e-7b16-40df-ae86-310b866f9f1c&parentId=725e7c41-d08f-4a22-a82d-21db3ae67b90`
-  );
+  // const {
+  //   data: { data: availableDimensionItems = [] } = {},
+  //   isLoading: dimensionItemsLoading
+  // } = useGET(
+  //   `${API.CompanyDimensionsItems_DD}?dimensionId=9354516e-7b16-40df-ae86-310b866f9f1c&parentId=725e7c41-d08f-4a22-a82d-21db3ae67b90`
+  // );
 
-  const dimensionsMap = useMemo(() => {
-    return availableDimensions.reduce((acc, item) => {
-      acc[item.id] = item;
-      return acc;
-    }, {});
+  // const rootDimensions = useMemo(
+  //   () => availableDimensions.filter((x) => !x?.parentId),
+  //   [availableDimensions]
+  // );
+
+  const orderedDimensions = useMemo(() => {
+    const map = {};
+
+    availableDimensions.forEach((item) => {
+      map[item.id] = {
+        ...item,
+        children: []
+      };
+    });
+
+    let root = null;
+
+    availableDimensions.forEach((item) => {
+      if (!item.parentId) {
+        root = map[item.id];
+      } else {
+        map[item.parentId]?.children?.push(map[item.id]);
+      }
+    });
+
+    const result = [];
+
+    const traverse = (node, level = 1) => {
+      result.push({
+        ...node,
+        level
+      });
+
+      node?.children?.forEach((child) => traverse(child, level + 1));
+    };
+
+    traverse(root);
+
+    return result;
   }, [availableDimensions]);
-
-  const rootDimensions = useMemo(
-    () => availableDimensions.filter((x) => !x.parentId),
-    [availableDimensions]
-  );
 
   const dimensionFields = useMemo(() => {
-    return availableDimensions.map((dimension, index) => ({
-      label: dimension.name,
-      name: `dimension_${dimension.id}`,
-      dimensionId: dimension.id,
-      parentDimensionId: dimension.parentId,
-      type: 'searchableDropdown',
-      handler: searchableDropdownHandler,
-      required: false,
-      displayFieldNameKey: 'name',
-      displayOrder: 100 + index
-    }));
-  }, [availableDimensions]);
+    return orderedDimensions.map((dimension, index) => {
+      const selectedParent = dimension?.parentId ? watch(currentField) : null;
 
-  // console.log(availableDimensions);
-  // console.log(availableDimensionItems);
-  console.log(dimensionFields);
+      console.log(selectedParent);
+
+      const baseURL = `${API.CompanyDimensionsItems_DD}?dimensionId=${dimension?.id}`;
+
+      let asyncOptionsUrl = !selectedParent
+        ? `${API.CompanyDimensionsItems_DD}?dimensionId=${dimension?.id}`
+        : '';
+
+      if (selectedParent) {
+        asyncOptionsUrl = `${baseURL}&parentId=${selectedParent}`;
+      }
+      console.log(asyncOptionsUrl);
+
+      return {
+        label: dimension?.name,
+        name: dimension?.id,
+        type: 'searchableDropdown',
+        asyncOptionsUrl,
+        parentDimensionId: dimension?.parentId,
+        displayOrder: 100 + index,
+        required: false,
+        handler: searchableDropdownHandler
+      };
+    });
+  }, [
+    orderedDimensions,
+    currentField
+    // watchedValues
+  ]);
+
+  // console.log(dimensionFields);
 
   const accountSubFields = useMemo(
     () => [
@@ -473,42 +533,6 @@ function Voucher365({
   );
 
   const descriptionFields = [
-    // {
-    //   label: 'Profit Center',
-    //   name: 'profitCenterId',
-    //   asyncOptionsUrl: `${API.GetDropdownForProfitCenters}?isActive=true`,
-    //   type: 'searchableDropdown',
-    //   displayFieldNameKey: 'profitCenterName',
-    //   handler: searchableDropdownHandler,
-    //   required: false
-    // },
-    // {
-    //   label: 'Financial Center',
-    //   name: 'financialCenterId',
-    //   asyncOptionsUrl: `${API.GetDropdownForFinancialSetups}?isActive=true`,
-    //   type: 'searchableDropdown',
-    //   displayFieldNameKey: 'financialCenterName',
-    //   handler: searchableDropdownHandler,
-    //   required: false
-    // },
-    // {
-    //   label: 'Business Center',
-    //   name: 'businessCenterId',
-    //   asyncOptionsUrl: `${API.GetDropdownForBusinessCenters}?isActive=true`,
-    //   type: 'searchableDropdown',
-    //   displayFieldNameKey: 'businessCenterName',
-    //   handler: searchableDropdownHandler,
-    //   required: false
-    // },
-    // {
-    //   label: 'Department',
-    //   name: 'departmentSetupId',
-    //   asyncOptionsUrl: `${API.GetDropdownForDepartmentSetup}?isActive=true`,
-    //   type: 'searchableDropdown',
-    //   displayFieldNameKey: 'departmentName',
-    //   handler: searchableDropdownHandler,
-    //   required: false
-    // },
     {
       label: 'Reference Code',
       name: 'referenceCode',
@@ -552,16 +576,6 @@ function Voucher365({
     //   required: false
     // },
   ];
-
-  // const accessor = (rowIndex) => {
-  //   return `moduleWiseTransactions.${currentIndex}`;
-  // };
-
-  const rowIndexKey = `moduleWiseTransactions.${currentIndex}`;
-
-  const accessor = (transactionIndex) => {
-    return `moduleWiseTransactions.${currentIndex}.moduleWiseTransactionDetails.${transactionIndex}`;
-  };
 
   const handleNewRow = () => {
     append({ ...singleTransaction });
@@ -660,12 +674,16 @@ function Voucher365({
                         voucherIndex={currentIndex}
                         activeOverlay={activeOverlay}
                         setActiveOverlay={setActiveOverlay}
-                        subFields={accountSubFields?.map((subField) => ({
+                        subFields={[
+                          ...accountSubFields,
+                          ...dimensionFields
+                        ]?.map((subField) => ({
                           ...subField,
                           displayFieldNameKey:
                             `${accessor(index)}.${subField?.displayFieldNameKey}` ||
                             '',
                           name: `${accessor(index)}.${subField?.name}`
+
                           // ...(subField?.type === 'autocomplete' && {
                           //   idField: `${accessor(index)}.${subField?.idField}`
                           // })
@@ -798,7 +816,10 @@ function Voucher365({
                         voucherIndex={currentIndex}
                         activeOverlay={activeOverlay}
                         setActiveOverlay={setActiveOverlay}
-                        subFields={accountSubFields?.map((subField) => ({
+                        subFields={[
+                          ...accountSubFields,
+                          ...dimensionFields
+                        ]?.map((subField) => ({
                           ...subField,
                           displayFieldNameKey:
                             `${accessor(index)}.offset_${subField?.displayFieldNameKey}` ||
