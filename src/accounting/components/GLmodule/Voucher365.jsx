@@ -349,6 +349,48 @@ function Voucher365({
     }
   };
 
+  const {
+    data: { data: availableDimensions = [] } = {},
+    isLoading: dimensionLoading
+  } = useGET(API.CompanyDimensions_DD);
+
+  const {
+    data: { data: availableDimensionItems = [] } = {},
+    isLoading: dimensionItemsLoading
+  } = useGET(
+    `${API.CompanyDimensionsItems_DD}?dimensionId=9354516e-7b16-40df-ae86-310b866f9f1c&parentId=725e7c41-d08f-4a22-a82d-21db3ae67b90`
+  );
+
+  const dimensionsMap = useMemo(() => {
+    return availableDimensions.reduce((acc, item) => {
+      acc[item.id] = item;
+      return acc;
+    }, {});
+  }, [availableDimensions]);
+
+  const rootDimensions = useMemo(
+    () => availableDimensions.filter((x) => !x.parentId),
+    [availableDimensions]
+  );
+
+  const dimensionFields = useMemo(() => {
+    return availableDimensions.map((dimension, index) => ({
+      label: dimension.name,
+      name: `dimension_${dimension.id}`,
+      dimensionId: dimension.id,
+      parentDimensionId: dimension.parentId,
+      type: 'searchableDropdown',
+      handler: searchableDropdownHandler,
+      required: false,
+      displayFieldNameKey: 'name',
+      displayOrder: 100 + index
+    }));
+  }, [availableDimensions]);
+
+  // console.log(availableDimensions);
+  // console.log(availableDimensionItems);
+  console.log(dimensionFields);
+
   const accountSubFields = useMemo(
     () => [
       {
@@ -385,7 +427,7 @@ function Voucher365({
         required: reconGLdropDownURL?.url,
         displayFieldNameKey: 'reconAccountName',
         displayOrder: 1
-      },
+      }
       // {
       //   label: 'Code',
       //   name: 'code',
@@ -396,36 +438,36 @@ function Voucher365({
       //   displayOrder: 2,
       //   displayFieldNameKey: 'code'
       // },
-      {
-        label: 'Department',
-        name: 'departmentSetupId',
-        asyncOptionsUrl: `${API.GetDropdownForDepartmentSetup}?isActive=true`,
-        type: 'searchableDropdown',
-        handler: searchableDropdownHandler,
-        required: false,
-        displayFieldNameKey: 'departmentName',
-        displayOrder: 5
-      },
-      {
-        label: 'Airport',
-        name: 'airportId',
-        asyncOptionsUrl: `${API.DropdownForAirport}?isActive=true&branchId=${branch?.branchId}`,
-        type: 'searchableDropdown',
-        handler: searchableDropdownHandler,
-        required: false,
-        displayFieldNameKey: 'airportName',
-        displayOrder: 7
-      },
-      {
-        label: 'POS',
-        name: 'posId',
-        asyncOptionsUrl: `${API.DropdownForPOS}?isActive=true&branchId=${branch?.branchId}`,
-        type: 'searchableDropdown',
-        handler: searchableDropdownHandler,
-        required: false,
-        displayFieldNameKey: 'posName',
-        displayOrder: 8
-      }
+      // {
+      //   label: 'Department',
+      //   name: 'departmentSetupId',
+      //   asyncOptionsUrl: `${API.GetDropdownForDepartmentSetup}?isActive=true`,
+      //   type: 'searchableDropdown',
+      //   handler: searchableDropdownHandler,
+      //   required: false,
+      //   displayFieldNameKey: 'departmentName',
+      //   displayOrder: 5
+      // },
+      // {
+      //   label: 'Airport',
+      //   name: 'airportId',
+      //   asyncOptionsUrl: `${API.DropdownForAirport}?isActive=true&branchId=${branch?.branchId}`,
+      //   type: 'searchableDropdown',
+      //   handler: searchableDropdownHandler,
+      //   required: false,
+      //   displayFieldNameKey: 'airportName',
+      //   displayOrder: 7
+      // },
+      // {
+      //   label: 'POS',
+      //   name: 'posId',
+      //   asyncOptionsUrl: `${API.DropdownForPOS}?isActive=true&branchId=${branch?.branchId}`,
+      //   type: 'searchableDropdown',
+      //   handler: searchableDropdownHandler,
+      //   required: false,
+      //   displayFieldNameKey: 'posName',
+      //   displayOrder: 8
+      // }
     ],
     [reconGLdropDownURL, allGLs, isSuccess]
   );
@@ -1071,4 +1113,3 @@ function Voucher365({
 }
 
 export default Voucher365;
-
