@@ -383,7 +383,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       fromDate: formatDate(fromDate),
       toDate: formatDate(toDate),
       accountIds: accountIds?.map((item) => item.value),
-      reconGlId: Number(reconGlId),
+      reconGlId: reconGlId,
       pageSize: 20,
       pageNumber: 1,
       reconGLFor: postingKeyType,
@@ -587,7 +587,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
 
   const subTitleReconGL = `Recon GL: ${
     TransactionTypeDropDown?.find(
-      (item) => Number(item?.value) === Number(params?.['reconGlId'])
+      (item) => item?.value === params?.['reconGlId']
     )?.label || ''
   }`;
 
@@ -945,4 +945,3 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
 };
 
 export default GeneralReportDetails;
-
