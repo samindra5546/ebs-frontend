@@ -134,13 +134,13 @@ const PartyTypeSetup = () => {
           <div className="d-flex flex-wrap gap-1">
             {accounts?.map((acc) => (
               <span
-                key={acc?.accountCode}
+                key={acc?.code}
                 className="badge rounded-pill border-2"
                 style={{
-                  background: '#f5f5f5',
+                  background: acc?.isEditable ? '#dbdd79' : '#f5f5f5',
                   color: '#000'
                 }}>
-                {acc?.accName} ({acc?.accountCode})
+                {acc?.name} ({acc?.code})
               </span>
             ))}
           </div>
