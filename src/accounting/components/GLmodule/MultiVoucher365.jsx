@@ -32,6 +32,7 @@ import copyToClipboard from '../../utilities/AccCopyToClipBoard';
 import { getActiveBranch } from '../../../utilities/localStorage';
 
 import './Helpers365/__common_styles_365.css';
+import DimensionHierarchyFields from '../DynamicDimensions/DimensionHierarchyFields';
 
 const MultiVoucher365 = () => {
   const activeBranch = getActiveBranch();
@@ -406,6 +407,8 @@ const MultiVoucher365 = () => {
       <AccPageTitle activeMenu={'Batch Voucher'} motherMenu={'Voucher'} />
 
       <div className="multi-voucher-container">
+        <DimensionHierarchyFields />
+
         <form onSubmit={handleSubmit(submitJournal, onError)}>
           <div className="tiles-card pt-3 px-3">
             <Row>
@@ -464,7 +467,7 @@ const MultiVoucher365 = () => {
             </Row>
           </div>
 
-          {voucherForms?.map((voucher, voucherIndex) => {
+          {/* {voucherForms?.map((voucher, voucherIndex) => {
             return (
               <VoucherAccordionItem
                 key={voucher.id || voucherIndex}
@@ -486,7 +489,7 @@ const MultiVoucher365 = () => {
                 setActiveOverlay={setActiveOverlay}
               />
             );
-          })}
+          })} */}
 
           <div className="tiles-card multi-voucher-buttons">
             <div
@@ -563,4 +566,3 @@ const batchFields = [
   }
 ];
 export default MultiVoucher365;
-
