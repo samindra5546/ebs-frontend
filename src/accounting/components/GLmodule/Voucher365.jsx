@@ -419,18 +419,15 @@ function Voucher365({
     return orderedDimensions.map((dimension, index) => {
       const selectedParent = dimension?.parentId ? watch(currentField) : null;
 
-      console.log(selectedParent);
-
       const baseURL = `${API.CompanyDimensionsItems_DD}?dimensionId=${dimension?.id}`;
 
-      let asyncOptionsUrl = !selectedParent
-        ? `${API.CompanyDimensionsItems_DD}?dimensionId=${dimension?.id}`
-        : '';
+      let asyncOptionsUrl = dimension?.level === 1 ? baseURL : null;
 
-      if (selectedParent) {
-        asyncOptionsUrl = `${baseURL}&parentId=${selectedParent}`;
+      if (dimension?.level > 1) {
+        asyncOptionsUrl = selectedParent
+          ? `${baseURL}&parentId=${selectedParent}`
+          : null;
       }
-      console.log(asyncOptionsUrl);
 
       return {
         label: dimension?.name,
@@ -487,7 +484,8 @@ function Voucher365({
         required: reconGLdropDownURL?.url,
         displayFieldNameKey: 'reconAccountName',
         displayOrder: 1
-      }
+      },
+      ...dimensionFields
       // {
       //   label: 'Code',
       //   name: 'code',
@@ -529,7 +527,7 @@ function Voucher365({
       //   displayOrder: 8
       // }
     ],
-    [reconGLdropDownURL, allGLs, isSuccess]
+    [reconGLdropDownURL, allGLs, isSuccess, dimensionFields]
   );
 
   const descriptionFields = [
@@ -674,10 +672,7 @@ function Voucher365({
                         voucherIndex={currentIndex}
                         activeOverlay={activeOverlay}
                         setActiveOverlay={setActiveOverlay}
-                        subFields={[
-                          ...accountSubFields,
-                          ...dimensionFields
-                        ]?.map((subField) => ({
+                        subFields={accountSubFields?.map((subField) => ({
                           ...subField,
                           displayFieldNameKey:
                             `${accessor(index)}.${subField?.displayFieldNameKey}` ||
@@ -816,10 +811,7 @@ function Voucher365({
                         voucherIndex={currentIndex}
                         activeOverlay={activeOverlay}
                         setActiveOverlay={setActiveOverlay}
-                        subFields={[
-                          ...accountSubFields,
-                          ...dimensionFields
-                        ]?.map((subField) => ({
+                        subFields={accountSubFields?.map((subField) => ({
                           ...subField,
                           displayFieldNameKey:
                             `${accessor(index)}.offset_${subField?.displayFieldNameKey}` ||
