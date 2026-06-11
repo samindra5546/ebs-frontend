@@ -441,7 +441,8 @@ const CreateFinancialReport = ({
                                 text: field?.text
                               })}
                               {...(field?.type === 'searchableDropdown' && {
-                                isClearable: true
+                                isClearable: true,
+                                options: field?.options,
                               })}
                               {...(field?.type === 'radioGroup' && {
                                 options: isCurrencyOptions,
