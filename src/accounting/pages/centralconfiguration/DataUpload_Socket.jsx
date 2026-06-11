@@ -31,7 +31,7 @@ import LoadingButton from '../../components/common/LoadingButton';
 import { MdDelete, MdDownload } from 'react-icons/md';
 
 import useUploadSocket from '../../hooks/useSocket';
-import useUploadSocket_ from '../../hooks/useSocket_plainWS';
+// import useUploadSocket_ from '../../hooks/useSocket_plainWS';
 
 export default function DataUpload() {
   const {
@@ -107,10 +107,11 @@ export default function DataUpload() {
     setFileError(null);
   };
 
-  const successCallback = (data) => console.log(data);
+  const successCallback = (data) => console.log(`Response: ${data}`);
 
   const sessionId = useMemo(() => `session-${Date.now()}`, []);
   const fileUploadUrl = `api/DataUpload/UploadExcelFile?fieldType=${parseInt(selectedExcelTypeId) === 99999 ? 8 : selectedExcelTypeId}&sessionId=${sessionId}`;
+
   // here the call back will always be success the real error will be inside the socket response
   const { mutate: fileUploadMutation } = usePost(
     fileUploadUrl,
@@ -118,10 +119,11 @@ export default function DataUpload() {
   );
 
   const [fileError, setFileError] = useState(null);
+
   // const [startConnection, setStartConnection] = useState(false);
   const accessToken = getAccessToken();
 
-  const { progress, status, isCompleted, isFailed, errorLogId } =
+  const { progress, status, isCompleted, isFailed, errorLogId, socketMessage } =
     useUploadSocket(sessionId, accessToken, true);
 
   // const { progress, status, isCompleted, isFailed, errorLogId } =
@@ -132,27 +134,23 @@ export default function DataUpload() {
 
   useEffect(() => {
     if (isFailed) return;
+
     if (isCompleted && !errorLogId) {
       Swal.fire({
-        text: 'File upload successful!',
+        text: `${socketMessage}`,
         icon: 'success'
       });
       handleReset();
       setShowErrTable(false);
     }
-  }, [isCompleted, errorLogId, isFailed]);
+  }, [isCompleted, errorLogId, isFailed, socketMessage]);
 
   useEffect(() => {
-    if (!isCompleted) return;
-    if (!isFailed) return;
-
-    setShowErrTable(true);
-    errorLogId
-      ? setFileError(`File Content Error: Upload failed`)
-      : setFileError(
-          `Unexpected error! Please check your network or contact administrator`
-        );
-  }, [isFailed, errorLogId, isCompleted]);
+    if (isFailed) {
+      setShowErrTable(true);
+      setFileError(`${socketMessage}`);
+    }
+  }, [isFailed, socketMessage]);
 
   const { selectedTheme } = useContext(ThemeContext);
   const isDark = selectedTheme === 'dark';
@@ -191,6 +189,7 @@ export default function DataUpload() {
         formData.append('file', file);
 
         // setStartConnection(true);
+
         fileUploadMutation(formData);
       } else {
         setFileError(
