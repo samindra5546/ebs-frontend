@@ -200,10 +200,23 @@ function Voucher365({
       label
     } = formField ?? {};
 
-    if (displayFieldNameKey)
+    if (displayFieldNameKey) {
       setValue(`${fieldKey}${displayFieldNameKey}`, name);
+      clearChildren(formField?.id, fieldKey);
+    }
 
     if (label === 'S / C / B') reconTypeHandler(fieldName, id, code);
+  };
+
+  const clearChildren = (parentId, fieldKey) => {
+    const children = dimensionFields?.filter((d) => d?.parentId === parentId);
+
+    children?.forEach((child) => {
+      setValue(`${fieldKey}dimension_${child?.id}`, null);
+      setValue(`${fieldKey}dimension_${child?.id}_name`, null);
+
+      clearChildren(child?.id, fieldKey);
+    });
   };
 
   const handleDimensionChange = async (dimension, value) => {
