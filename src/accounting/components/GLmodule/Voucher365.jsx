@@ -31,8 +31,13 @@ function Voucher365({
   setValue,
   currentIndex = null,
   activeOverlay,
-  setActiveOverlay
+  setActiveOverlay,
+  dimensionFields = []
 }) {
+  const { getOptions, ensureOptions, optionsMap } = useDimensionOptions({
+    dimensions: dimensionFields
+  });
+
   const branch = getActiveBranch();
   const rowIndexKey = `moduleWiseTransactions.${currentIndex}`;
 
@@ -183,16 +188,11 @@ function Voucher365({
     setValue(`${formIndex}code`, code || '');
   };
 
-  const [currentField, setCurrentField] = useState('');
-
   const searchableDropdownHandler = (
+    formField = {},
     selectedItem = { id: null, name: '', code: null },
-    formField = {}
+    fieldKey
   ) => {
-    // console.log(selectedItem);
-    // console.log(formField);
-    // console.log(getValues());
-
     const { id = null, name = '', code = null } = selectedItem ?? {};
     const {
       displayFieldNameKey = null,
@@ -200,12 +200,22 @@ function Voucher365({
       label
     } = formField ?? {};
 
-    setCurrentField(fieldName);
-
-    if (displayFieldNameKey) setValue(displayFieldNameKey, name);
-    // setValue(fieldName, parseInt(id) || null);
+    if (displayFieldNameKey)
+      setValue(`${fieldKey}${displayFieldNameKey}`, name);
 
     if (label === 'S / C / B') reconTypeHandler(fieldName, id, code);
+  };
+
+  const handleDimensionChange = async (dimension, value) => {
+    if (!value?.id) return;
+
+    const children = dimensionFields?.filter(
+      (d) => d?.parentId === dimension?.id
+    );
+
+    await Promise.all(
+      children?.map((child) => ensureOptions(child?.id, value?.id))
+    );
   };
 
   const setDropdownURL = (reconGLType, reconGlId) => {
@@ -363,90 +373,6 @@ function Voucher365({
     }
   };
 
-  const {
-    data: { data: availableDimensions = [] } = {},
-    isLoading: dimensionLoading
-  } = useGET(API.CompanyDimensions_DD);
-
-  // const {
-  //   data: { data: availableDimensionItems = [] } = {},
-  //   isLoading: dimensionItemsLoading
-  // } = useGET(
-  //   `${API.CompanyDimensionsItems_DD}?dimensionId=9354516e-7b16-40df-ae86-310b866f9f1c&parentId=725e7c41-d08f-4a22-a82d-21db3ae67b90`
-  // );
-
-  // const rootDimensions = useMemo(
-  //   () => availableDimensions.filter((x) => !x?.parentId),
-  //   [availableDimensions]
-  // );
-
-  const { getOptions, clearChildren } = useDimensionOptions({
-    dimensions: availableDimensions,
-    watch,
-    setValue
-  });
-
-  const orderedDimensions = useMemo(() => {
-    const map = {};
-
-    availableDimensions.forEach((item) => {
-      map[item.id] = {
-        ...item,
-        children: []
-      };
-    });
-
-    let root = null;
-
-    availableDimensions.forEach((item) => {
-      if (!item.parentId) {
-        root = map[item.id];
-      } else {
-        map[item.parentId]?.children?.push(map[item.id]);
-      }
-    });
-
-    const result = [];
-
-    const traverse = (node, level = 1) => {
-      result.push({
-        ...node,
-        level
-      });
-
-      node?.children?.forEach((child) => traverse(child, level + 1));
-    };
-
-    traverse(root);
-
-    return result;
-  }, [availableDimensions]);
-
-  const dimensionFields = useMemo(() => {
-    return orderedDimensions.map((dimension, index) => {
-      return {
-        label: dimension?.name,
-        name: `dimension_${dimension?.id}`,
-
-        id: dimension?.id,
-        parentId: dimension?.parentId,
-
-        // asyncOptionsUrl,
-        // options: getOptions(dimension),
-        
-        type: 'searchableDropdown',
-        handler: searchableDropdownHandler,
-        // parentDimensionId: dimension?.parentId,
-        required: false,
-        displayFieldNameKey: '',
-        displayOrder: 100 + index,
-        isDynamic: true
-      };
-    });
-  }, [orderedDimensions]);
-
-  // console.log(dimensionFields);
-
   const accountSubFields = useMemo(
     () => [
       {
@@ -485,46 +411,6 @@ function Voucher365({
         displayOrder: 1
       },
       ...dimensionFields
-      // {
-      //   label: 'Code',
-      //   name: 'code',
-      //   type: 'text',
-      //   placeholder: 'Auto-filled',
-      //   disabled: true,
-      //   required: reconGLdropDownURL?.url,
-      //   displayOrder: 2,
-      //   displayFieldNameKey: 'code'
-      // },
-      // {
-      //   label: 'Department',
-      //   name: 'departmentSetupId',
-      //   asyncOptionsUrl: `${API.GetDropdownForDepartmentSetup}?isActive=true`,
-      //   type: 'searchableDropdown',
-      //   handler: searchableDropdownHandler,
-      //   required: false,
-      //   displayFieldNameKey: 'departmentName',
-      //   displayOrder: 5
-      // },
-      // {
-      //   label: 'Airport',
-      //   name: 'airportId',
-      //   asyncOptionsUrl: `${API.DropdownForAirport}?isActive=true&branchId=${branch?.branchId}`,
-      //   type: 'searchableDropdown',
-      //   handler: searchableDropdownHandler,
-      //   required: false,
-      //   displayFieldNameKey: 'airportName',
-      //   displayOrder: 7
-      // },
-      // {
-      //   label: 'POS',
-      //   name: 'posId',
-      //   asyncOptionsUrl: `${API.DropdownForPOS}?isActive=true&branchId=${branch?.branchId}`,
-      //   type: 'searchableDropdown',
-      //   handler: searchableDropdownHandler,
-      //   required: false,
-      //   displayFieldNameKey: 'posName',
-      //   displayOrder: 8
-      // }
     ],
     [reconGLdropDownURL, allGLs, isSuccess]
   );
@@ -664,6 +550,7 @@ function Voucher365({
                         ]}
                         getValues={getValues}
                         resetField={setValue}
+                        watch={watch}
                         clearReset={true}
                         label={`Voucher ${currentIndex + 1} > Acc info > Details > Row: ${index + 1}`}
                         rowIndex={index}
@@ -681,8 +568,22 @@ function Voucher365({
                           // ...(subField?.type === 'autocomplete' && {
                           //   idField: `${accessor(index)}.${subField?.idField}`
                           // })
+
                           ...(subField?.isDynamic && {
-                            options: getOptions(subField)
+                            options: getOptions(
+                              subField?.id,
+                              watch(
+                                `${accessor(index)}.dimension_${subField?.parentId}`
+                              )
+                            ),
+                            handler: (data) => {
+                              handleDimensionChange(subField, data);
+                              searchableDropdownHandler(
+                                subField,
+                                data,
+                                `${accessor(index)}.`
+                              );
+                            }
                           })
                         }))}
                         autoCompleteSearchModalHandler={
@@ -807,6 +708,7 @@ function Voucher365({
                         clearReset={true}
                         getValues={getValues}
                         resetField={setValue}
+                        watch={watch}
                         label={`Voucher ${currentIndex + 1} > Acc info > Details > Row: ${index + 1}`}
                         rowIndex={index}
                         colIndex={2}
@@ -818,10 +720,27 @@ function Voucher365({
                           displayFieldNameKey:
                             `${accessor(index)}.offset_${subField?.displayFieldNameKey}` ||
                             '',
-                          name: `${accessor(index)}.offset_${subField?.name}`
+                          name: `${accessor(index)}.offset_${subField?.name}`,
                           // ...(subField?.type === 'autocomplete' && {
                           //   idField: `${accessor(index)}.offset_${subField?.idField}`
                           // })
+
+                          ...(subField?.isDynamic && {
+                            options: getOptions(
+                              subField?.id,
+                              watch(
+                                `${accessor(index)}.offset_dimension_${subField?.parentId}`
+                              )
+                            ),
+                            handler: (data) => {
+                              handleDimensionChange(subField, data);
+                              searchableDropdownHandler(
+                                subField,
+                                data,
+                                `${accessor(index)}.offset_`
+                              );
+                            }
+                          })
                         }))}
                         autoCompleteSearchModalHandler={
                           handleCOAfromSearchModal

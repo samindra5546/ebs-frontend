@@ -1,78 +1,80 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { API } from '../../api/endpoints';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 
-const useDimensionOptions = ({ dimensions, watch, setValue }) => {
-  const values = watch();
-
+const useDimensionOptions = ({ dimensions }) => {
   const [optionsMap, setOptionsMap] = useState({});
+  const loadingRef = useRef({});
 
-  const getCacheKey = (dimensionId, parentValue) =>
-    `${dimensionId}_${parentValue || 'root'}`;
+  const getCacheKey = useCallback(
+    (dimensionId, parentId) => `${dimensionId}_${parentId || 'root'}`,
+    []
+  );
 
-  useEffect(() => {
-    dimensions.forEach(async (dimension) => {
-      if (!dimension?.id) return;
+  const ensureOptions = useCallback(
+    async (dimensionId, parentId = null) => {
+      if (!dimensionId) return;
 
-      const parentFieldName = dimension?.parentId
-        ? `dimension_${dimension?.parentId}`
-        : null;
+      const cacheKey = getCacheKey(dimensionId, parentId);
 
-      const parentId = parentFieldName && values[parentFieldName];
-
-      // Child dimension but parent not selected yet
-      if (dimension?.parentId && !parentId) {
-        return;
-      }
-
-      const cacheKey = getCacheKey(dimension?.id, parentId);
-
+      // already cached
       if (optionsMap[cacheKey]) {
+        return optionsMap[cacheKey];
+      }
+
+      // already loading
+      if (loadingRef.current[cacheKey]) {
         return;
       }
+
+      loadingRef.current[cacheKey] = true;
 
       try {
-        const url = dimension?.parentId
-          ? `${API.CompanyDimensionsItems_DD}?dimensionId=${dimension?.id}&parentId=${parentId}`
-          : `${API.CompanyDimensionsItems_DD}?dimensionId=${dimension?.id}`;
+        const url = parentId
+          ? `${API.CompanyDimensionsItems_DD}?dimensionId=${dimensionId}&parentId=${parentId}`
+          : `${API.CompanyDimensionsItems_DD}?dimensionId=${dimensionId}`;
 
         const response = await accountingAxiosInstance.get(url);
 
+        const options = response?.data?.data || [];
+
         setOptionsMap((prev) => ({
           ...prev,
-          [cacheKey]: response?.data?.data || []
+          [cacheKey]: options
         }));
+
+        return options;
       } catch (error) {
         console.error(error);
+      } finally {
+        delete loadingRef.current[cacheKey];
       }
-    });
-  }, [dimensions, values]);
+    },
+    [getCacheKey, optionsMap]
+  );
 
-  const getOptions = (dimension) => {
-    const parentFieldName = dimension?.parentId
-      ? `dimension_${dimension?.parentId}`
-      : null;
+  const getOptions = useCallback(
+    (dimensionId, parentId = null) => {
+      const cacheKey = getCacheKey(dimensionId, parentId);
 
-    const parentId = parentFieldName && values[parentFieldName];
-    const cacheKey = getCacheKey(dimension?.id, parentId);
+      return optionsMap[cacheKey] || [];
+    },
+    [optionsMap, getCacheKey]
+  );
 
-    console.log(optionsMap[cacheKey]);
-    return optionsMap[cacheKey] || [];
-  };
-
-  const clearChildren = (parentId) => {
-    const children = dimensions?.filter((d) => d?.parentId === parentId);
-
-    children.forEach((child) => {
-      // to set value as object need to change here
-      setValue(`dimension_${child.id}`, null);
-      clearChildren(child.id);
-    });
-  };
+  // preload root dimensions once
+  useEffect(() => {
+    dimensions
+      ?.filter((d) => !d?.parentId)
+      ?.forEach((d) => {
+        ensureOptions(d.id);
+      });
+  }, [dimensions, ensureOptions]);
 
   return {
     getOptions,
-    clearChildren
+    ensureOptions,
+    optionsMap
   };
 };
 

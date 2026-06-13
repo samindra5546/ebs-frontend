@@ -36,7 +36,8 @@ const VoucherAccordionItem = ({
   setValue,
   clearErrors,
   activeOverlay,
-  setActiveOverlay
+  setActiveOverlay,
+  ...rest
 }) => {
   const activeBranch = getActiveBranch();
   const isActiveBranchCurrencyBDT =
@@ -429,6 +430,7 @@ const VoucherAccordionItem = ({
               currentIndex={voucherIndex}
               activeOverlay={activeOverlay}
               setActiveOverlay={setActiveOverlay}
+              {...rest}
             />
 
             {hasMultiVoucherExcludePermission && (
@@ -456,4 +458,3 @@ const VoucherAccordionItem = ({
 };
 
 export default VoucherAccordionItem;
-

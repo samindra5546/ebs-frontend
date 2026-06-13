@@ -174,7 +174,6 @@ const OverlayInput = ({
       {isActive && (
         <OverlayContainer
           targetRef={overlayInputFieldRef}
-          index={rowIndex}
           onClose={() => {
             setOverlayFieldValue(displayValue());
             setActiveOverlay(null);
@@ -190,4 +189,3 @@ const OverlayInput = ({
 };
 
 export default OverlayInput;
-

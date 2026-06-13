@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import AccPageTitle from '../common/AccPageTitle';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -31,13 +31,72 @@ import useLoadingSwal from '../../utils/useLoadingSwal';
 import copyToClipboard from '../../utilities/AccCopyToClipBoard';
 import { getActiveBranch } from '../../../utilities/localStorage';
 
+import useGET from '../../hooks/use-get.hook';
+import useDimensionOptions from '../DynamicDimensions/useDimensionOptions';
+
 import './Helpers365/__common_styles_365.css';
-import DimensionHierarchyFields from '../DynamicDimensions/DimensionHierarchyFields';
 
 const MultiVoucher365 = () => {
   const activeBranch = getActiveBranch();
 
   const [activeOverlay, setActiveOverlay] = useState(null);
+
+  const {
+    data: { data: availableDimensions = [] } = {},
+    isLoading: dimensionLoading
+  } = useGET(API.CompanyDimensions_DD);
+
+  const orderedDimensions = useMemo(() => {
+    const map = {};
+
+    availableDimensions.forEach((item) => {
+      map[item.id] = {
+        ...item,
+        children: []
+      };
+    });
+
+    let root = null;
+
+    availableDimensions.forEach((item) => {
+      if (!item.parentId) {
+        root = map[item.id];
+      } else {
+        map[item.parentId]?.children?.push(map[item.id]);
+      }
+    });
+
+    const result = [];
+
+    const traverse = (node, level = 1) => {
+      result.push({
+        ...node,
+        level
+      });
+
+      node?.children?.forEach((child) => traverse(child, level + 1));
+    };
+
+    traverse(root);
+
+    return result;
+  }, [availableDimensions]);
+
+  const dimensionFields = useMemo(() => {
+    return orderedDimensions.map((dimension, index) => {
+      return {
+        label: dimension?.name,
+        name: `dimension_${dimension?.id}`,
+        id: dimension?.id,
+        parentId: dimension?.parentId,
+        isDynamic: true,
+        type: 'searchableDropdown',
+        required: false,
+        displayFieldNameKey: `dimension_${dimension?.id}_name`,
+        displayOrder: 100 + index
+      };
+    });
+  }, [orderedDimensions]);
 
   const {
     handleSubmit,
@@ -410,8 +469,6 @@ const MultiVoucher365 = () => {
       <AccPageTitle activeMenu={'Batch Voucher'} motherMenu={'Voucher'} />
 
       <div className="multi-voucher-container">
-        {/* <DimensionHierarchyFields /> */}
-
         <form onSubmit={handleSubmit(submitJournal, onError)}>
           <div className="tiles-card pt-3 px-3">
             <Row>
@@ -490,6 +547,7 @@ const MultiVoucher365 = () => {
                 clearErrors={clearErrors}
                 activeOverlay={activeOverlay}
                 setActiveOverlay={setActiveOverlay}
+                dimensionFields={dimensionFields}
               />
             );
           })}
