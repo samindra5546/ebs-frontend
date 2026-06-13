@@ -206,75 +206,72 @@ const MultiVoucher365 = () => {
   useLoadingToast(attachmentLoading, 'Uploading Attachments...');
 
   const submitJournal = async (data) => {
-    console.log('Raw Data ---->');
-    console.log(data);
+    const confirmation = await checkForConfirmation({
+      msg: 'Do you really want to submit all entries?',
+      isWarning: false
+    });
 
-    // const confirmation = await checkForConfirmation({
-    //   msg: 'Do you really want to submit all entries?',
-    //   isWarning: false
-    // });
+    if (confirmation) {
+      const formattedPayload = {
+        ...data,
+        batchDate: formatDate(data?.batchDate),
 
-    // if (confirmation) {
-    //   const formattedPayload = {
-    //     ...data,
-    //     batchDate: formatDate(data?.batchDate),
+        moduleWiseTransactions: data?.moduleWiseTransactions?.map(
+          (item = {}, voucherIndex) => ({
+            transDate: formatDate(item?.transDate),
+            isIgnore: item?.isIgnore ?? false,
 
-    //     moduleWiseTransactions: data?.moduleWiseTransactions?.map(
-    //       (item = {}, voucherIndex) => ({
-    //         transDate: formatDate(item?.transDate),
-    //         isIgnore: item?.isIgnore ?? false,
+            genParticular: item?.genParticular || '',
+            purchaseOrderNumber: item?.purchaseOrderNumber || '',
+            voucherCategoryId: item?.voucherCategoryId || null,
+            requisitionNo: null,
+            voucherCode: item?.voucherCode || '', //auto-generated
+            referenceCode: item?.referenceCode || '',
+            paymentMode: item?.paymentMode || '',
+            voucherId: voucherIndex + 1, // used to track attachment-voucher relation from frontend
+            attachment: item?.attachment,
 
-    //         genParticular: item?.genParticular || '',
-    //         purchaseOrderNumber: item?.purchaseOrderNumber || '',
-    //         voucherCategoryId: item?.voucherCategoryId || null,
-    //         requisitionNo: null,
-    //         voucherCode: item?.voucherCode || '', //auto-generated
-    //         referenceCode: item?.referenceCode || '',
-    //         paymentMode: item?.paymentMode || '',
-    //         voucherId: voucherIndex + 1, // used to track attachment-voucher relation from frontend
-    //         attachment: item?.attachment,
+            usdToBDTRate: parseFloat(item?.usdToBDTRate),
+            usdToTargetRate: parseFloat(item?.usdToTargetRate),
+            rateType: toPositiveIntOrNull(item?.rateType),
+            isRateModified: !!item?.isRateModified,
 
-    //         usdToBDTRate: parseFloat(item?.usdToBDTRate),
-    //         usdToTargetRate: parseFloat(item?.usdToTargetRate),
-    //         rateType: toPositiveIntOrNull(item?.rateType),
-    //         isRateModified: !!item?.isRateModified,
+            // profitCenterId: item?.profitCenterId || null,
+            // financialCenterId: item?.financialCenterId || null,
+            // businessCenterId: item?.businessCenterId || null,
+            // departmentSetupId: item?.departmentSetupId || null,
 
-    //         // profitCenterId: item?.profitCenterId || null,
-    //         // financialCenterId: item?.financialCenterId || null,
-    //         // businessCenterId: item?.businessCenterId || null,
-    //         // departmentSetupId: item?.departmentSetupId || null,
+            // currencyInformationId: 1,
+            // periodId: null,
+            // bookingCode: null,
+            // paymentGatewayTrackingId: null,
+            // isAutoPosted: false,
 
-    //         // currencyInformationId: 1,
-    //         // periodId: null,
-    //         // bookingCode: null,
-    //         // paymentGatewayTrackingId: null,
-    //         // isAutoPosted: false,
+            moduleWiseTransactionDetails: mapTransactionsForApi(
+              item?.moduleWiseTransactionDetails
+            )
+          })
+        )
+      };
 
-    //         moduleWiseTransactionDetails: mapTransactionsForApi(
-    //           item?.moduleWiseTransactionDetails
-    //         )
-    //       })
-    //     )
-    //   };
+      const singleLevelFiles = formattedPayload.moduleWiseTransactions?.flatMap(
+        ({ voucherId, attachment = [] }) =>
+          (attachment || [])?.map((file) => ({ voucherId, file: file?.file }))
+      );
 
-    //   const singleLevelFiles = formattedPayload.moduleWiseTransactions?.flatMap(
-    //     ({ voucherId, attachment = [] }) =>
-    //       (attachment || [])?.map((file) => ({ voucherId, file: file?.file }))
-    //   );
+      setAllAttachments(singleLevelFiles?.length > 0 ? singleLevelFiles : []);
 
-    //   setAllAttachments(singleLevelFiles?.length > 0 ? singleLevelFiles : []);
+      const payloadWithoutAttachments = {
+        ...formattedPayload,
+        moduleWiseTransactions: formattedPayload.moduleWiseTransactions.map(
+          ({ attachment, ...rest }) => rest
+        )
+      };
 
-    //   const payloadWithoutAttachments = {
-    //     ...formattedPayload,
-    //     moduleWiseTransactions: formattedPayload.moduleWiseTransactions.map(
-    //       ({ attachment, ...rest }) => rest
-    //     )
-    //   };
+      // console.log(payloadWithoutAttachments);
 
-    //   // console.log(payloadWithoutAttachments);
-
-    //   journalSubmitMutation(payloadWithoutAttachments);
-    // }
+      journalSubmitMutation(payloadWithoutAttachments);
+    }
   };
 
   const deleteVoucher = async (id = null) => {

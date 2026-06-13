@@ -66,6 +66,32 @@ export const multiFormInitialValue = {
   moduleWiseTransactions: [...newVoucher]
 };
 
+const buildMetaData = (item, prefix = '') => {
+  const metaData = {};
+
+  Object.keys(item).forEach((key) => {
+    const dimensionPrefix = `${prefix}dimension_`;
+
+    // skip non-dimensions and _name fields
+    if (!key.startsWith(dimensionPrefix) || key.endsWith('_name')) {
+      return;
+    }
+
+    const value = item[key];
+
+    if (!value) return;
+
+    const dimensionId = key.replace(dimensionPrefix, '');
+
+    metaData[dimensionId] = {
+      id: value,
+      name: item[`${key}_name`] || ''
+    };
+  });
+
+  return [metaData];
+};
+
 export const mapTransactionsForApi = (formData = []) => {
   const safeNum = (val) =>
     val !== undefined && val !== null && val !== '' ? Number(val) : null;
@@ -151,6 +177,8 @@ export const mapTransactionsForApi = (formData = []) => {
         departmentSetupId: departmentSetupId || null,
         airportId: airportId || null,
         posId: posId || null,
+
+        metaData: buildMetaData(item),
         isIgnore
       });
     }
@@ -181,6 +209,8 @@ export const mapTransactionsForApi = (formData = []) => {
         departmentSetupId: offset_departmentSetupId || null,
         airportId: offset_airportId || null,
         posId: offset_posId || null,
+
+        metaData: buildMetaData(item, 'offset_'),
         isIgnore
       });
     }
@@ -266,4 +296,3 @@ export const initialValues = {
   currencyCode: branch?.currencyCode,
   isIgnore: false
 };
-
