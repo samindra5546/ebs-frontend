@@ -14,6 +14,8 @@ import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions.
 import { useLocation } from 'react-router-dom';
 import { getPreselectedBranchArrOptions } from '../transactionHelper.js';
 import useBranches from '../useBranches.js';
+import useDimensionOptions from '../../../components/DynamicDimensions/useDimensionOptions.js';
+import { dimensionResolver } from '../../../components/GLmodule/Helpers365/initialConfiguration.js';
 
 const { GEN_REP, CLEAR } = FORM_TEXTS;
 
@@ -21,7 +23,8 @@ const LedgerSummaryReportFilter = ({
   fields,
   setFields,
   filtering,
-  setSpecialParams
+  setSpecialParams,
+  dimensionFields = []
 }) => {
   const [showModal, setShowModal] = useState(false);
   const handleCloseModal = () => {
@@ -52,11 +55,8 @@ const LedgerSummaryReportFilter = ({
   const glSummaryReportPageFilterBranchIds =
     locationState.current?.allFilters?.glSummaryReportPageFilter?.branchIds;
 
-  const {
-    isActiveBranchConsolidated,
-    activeBranch,
-    operationalBranchesOnly
-  } = useBranches();
+  const { isActiveBranchConsolidated, activeBranch, operationalBranchesOnly } =
+    useBranches();
 
   const preSelectedBranches = getPreselectedBranchArrOptions(
     glSummaryReportPageFilterBranchIds,
@@ -157,9 +157,39 @@ const LedgerSummaryReportFilter = ({
     setValue
   });
 
+  const { getOptions, ensureOptions, optionsMap } = useDimensionOptions({
+    dimensions: dimensionFields
+  });
+
+  const clearChildren = (parentId) => {
+    const children = dimensionFields?.filter((d) => d?.parentId === parentId);
+
+    children?.forEach((child) => {
+      setValue(`dimension_${child?.id}`, null);
+      clearChildren(child?.id);
+    });
+  };
+
+  const searchableDropdownHandler = async (dimension, value) => {
+    clearChildren(dimension?.id);
+
+    if (!value?.id) return;
+
+    const children = dimensionFields?.filter(
+      (d) => d?.parentId === dimension?.id
+    );
+
+    await Promise.all(
+      children?.map((child) => ensureOptions(child?.id, value?.id))
+    );
+  };
+
   const _handleSubmit = (data) => {
+    const dimensionData = dimensionResolver(data)?.[0];
+
     const filterFields = {
       ...data,
+      ...dimensionData,
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate),
       departmentSetupId: data.departmentSetupId ?? null,
@@ -167,6 +197,8 @@ const LedgerSummaryReportFilter = ({
       airportId: data.airportId ?? null,
       branchIds: data?.branchIds?.map((b) => b?.value)?.join(',')
     };
+
+    console.log(dimensionData);
 
     setFields(filterFields);
   };
@@ -300,8 +332,18 @@ const LedgerSummaryReportFilter = ({
                                 valueKey: field?.dataValue,
                                 options: field?.options,
                                 isClearable: true,
-                                optionMaxWidth: '400px'
+                                optionMaxWidth: '400px',
                                 // floatingLabel: false
+
+                                ...(field?.isDynamic && {
+                                  options: getOptions(
+                                    field?.id,
+                                    watch(`dimension_${field?.parentId}`)
+                                  ),
+                                  onChangeHandler: (data) => {
+                                    searchableDropdownHandler(field, data);
+                                  }
+                                })
                               })}
                               {...(field?.type === 'datePicker' && {
                                 canEdit: true
@@ -363,4 +405,3 @@ const LedgerSummaryReportFilter = ({
 };
 
 export default LedgerSummaryReportFilter;
-

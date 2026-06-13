@@ -92,6 +92,29 @@ const buildMetaData = (item, prefix = '') => {
   return [metaData];
 };
 
+export const dimensionResolver = (item, prefix = '') => {
+  const metaData = {};
+
+  Object.keys(item).forEach((key) => {
+    const dimensionPrefix = `${prefix}dimension_`;
+
+    // skip non-dimensions and _name fields
+    if (!key.startsWith(dimensionPrefix)) {
+      return;
+    }
+
+    const value = item[key];
+
+    if (!value) return;
+
+    const dimensionId = key.replace(dimensionPrefix, '');
+
+    metaData[dimensionId] = value;
+  });
+
+  return [metaData];
+};
+
 export const mapTransactionsForApi = (formData = []) => {
   const safeNum = (val) =>
     val !== undefined && val !== null && val !== '' ? Number(val) : null;

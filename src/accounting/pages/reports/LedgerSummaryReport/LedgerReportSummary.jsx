@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import useGET from '../../../hooks/use-get.hook';
 import { API } from '../../../api/endpoints';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
@@ -28,6 +28,63 @@ const LedgerReportSummary = () => {
   const { data: posList } = useGET(`${API.DropdownForPOS}`);
 
   const { operationalBranchesOnly } = useBranches();
+
+  const {
+    data: { data: availableDimensions = [] } = {},
+    isLoading: dimensionLoading
+  } = useGET(API.CompanyDimensions_DD);
+
+  const orderedDimensions = useMemo(() => {
+    const map = {};
+
+    availableDimensions.forEach((item) => {
+      map[item.id] = {
+        ...item,
+        children: []
+      };
+    });
+
+    let root = null;
+
+    availableDimensions.forEach((item) => {
+      if (!item.parentId) {
+        root = map[item.id];
+      } else {
+        map[item.parentId]?.children?.push(map[item.id]);
+      }
+    });
+
+    const result = [];
+
+    const traverse = (node, level = 1) => {
+      result.push({
+        ...node,
+        level
+      });
+
+      node?.children?.forEach((child) => traverse(child, level + 1));
+    };
+
+    traverse(root);
+
+    return result;
+  }, [availableDimensions]);
+
+  const dimensionFields = useMemo(() => {
+    return orderedDimensions.map((dimension, index) => {
+      return {
+        label: dimension?.name,
+        name: `dimension_${dimension?.id}`,
+        id: dimension?.id,
+        parentId: dimension?.parentId,
+        isDynamic: true,
+        type: 'searchableDropdown'
+        // required: false,
+        // displayFieldNameKey: `dimension_${dimension?.id}_name`,
+        // displayOrder: 100 + index
+      };
+    });
+  }, [orderedDimensions]);
 
   const fields = [
     {
@@ -93,24 +150,24 @@ const LedgerReportSummary = () => {
         //   options: profitCenterList?.data,
         //   required: false
         // },
-        {
-          label: 'Department',
-          name: 'departmentSetupId',
-          type: 'searchableDropdown',
-          options: departmentList?.data
-        },
-        {
-          label: 'Airport',
-          name: 'airportId',
-          type: 'searchableDropdown',
-          options: airportList?.data
-        },
-        {
-          label: 'POS',
-          name: 'posId',
-          type: 'searchableDropdown',
-          options: posList?.data
-        },
+        // {
+        //   label: 'Department',
+        //   name: 'departmentSetupId',
+        //   type: 'searchableDropdown',
+        //   options: departmentList?.data
+        // },
+        // {
+        //   label: 'Airport',
+        //   name: 'airportId',
+        //   type: 'searchableDropdown',
+        //   options: airportList?.data
+        // },
+        // {
+        //   label: 'POS',
+        //   name: 'posId',
+        //   type: 'searchableDropdown',
+        //   options: posList?.data
+        // },
         // {
         //   label: 'Financial Center',
         //   name: 'financialCenterId',
@@ -118,6 +175,7 @@ const LedgerReportSummary = () => {
         //   options: financialCenterList?.data,
         //   required: false
         // }
+        ...dimensionFields,
         {
           type: 'searchableMultiselectDropdown',
           name: 'branchIds',
@@ -208,6 +266,7 @@ const LedgerReportSummary = () => {
                     setFields={setParams}
                     filtering={glSummaryReportPageFilter}
                     setSpecialParams={setSpecialParams}
+                    dimensionFields={dimensionFields}
                   />
                 </AccordionBody>
               </AccordionItem>
@@ -240,4 +299,3 @@ const LedgerReportSummary = () => {
 };
 
 export default LedgerReportSummary;
-

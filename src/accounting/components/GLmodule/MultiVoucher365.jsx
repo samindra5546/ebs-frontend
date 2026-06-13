@@ -111,7 +111,7 @@ const MultiVoucher365 = () => {
     // resetField,
     // trigger
   } = useForm({
-    // resolver: yupResolver(multiVoucherValidation),
+    resolver: yupResolver(multiVoucherValidation),
     defaultValues: multiFormInitialValue
   });
 
