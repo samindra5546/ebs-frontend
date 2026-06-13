@@ -21,6 +21,7 @@ import './Helpers365/__common_styles_365.css';
 import { getActiveBranch } from '../../../utilities/localStorage';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import useDimensionOptions from '../DynamicDimensions/useDimensionOptions';
 
 function Voucher365({
   control,
@@ -379,6 +380,12 @@ function Voucher365({
   //   [availableDimensions]
   // );
 
+  const { getOptions, clearChildren } = useDimensionOptions({
+    dimensions: availableDimensions,
+    watch,
+    setValue
+  });
+
   const orderedDimensions = useMemo(() => {
     const map = {};
 
@@ -417,34 +424,26 @@ function Voucher365({
 
   const dimensionFields = useMemo(() => {
     return orderedDimensions.map((dimension, index) => {
-      const selectedParent = dimension?.parentId ? watch(currentField) : null;
-
-      const baseURL = `${API.CompanyDimensionsItems_DD}?dimensionId=${dimension?.id}`;
-
-      let asyncOptionsUrl = dimension?.level === 1 ? baseURL : null;
-
-      if (dimension?.level > 1) {
-        asyncOptionsUrl = selectedParent
-          ? `${baseURL}&parentId=${selectedParent}`
-          : null;
-      }
-
       return {
         label: dimension?.name,
-        name: dimension?.id,
+        name: `dimension_${dimension?.id}`,
+
+        id: dimension?.id,
+        parentId: dimension?.parentId,
+
+        // asyncOptionsUrl,
+        // options: getOptions(dimension),
+        
         type: 'searchableDropdown',
-        asyncOptionsUrl,
-        parentDimensionId: dimension?.parentId,
-        displayOrder: 100 + index,
+        handler: searchableDropdownHandler,
+        // parentDimensionId: dimension?.parentId,
         required: false,
-        handler: searchableDropdownHandler
+        displayFieldNameKey: '',
+        displayOrder: 100 + index,
+        isDynamic: true
       };
     });
-  }, [
-    orderedDimensions,
-    currentField
-    // watchedValues
-  ]);
+  }, [orderedDimensions]);
 
   // console.log(dimensionFields);
 
@@ -527,7 +526,7 @@ function Voucher365({
       //   displayOrder: 8
       // }
     ],
-    [reconGLdropDownURL, allGLs, isSuccess, dimensionFields]
+    [reconGLdropDownURL, allGLs, isSuccess]
   );
 
   const descriptionFields = [
@@ -677,11 +676,14 @@ function Voucher365({
                           displayFieldNameKey:
                             `${accessor(index)}.${subField?.displayFieldNameKey}` ||
                             '',
-                          name: `${accessor(index)}.${subField?.name}`
+                          name: `${accessor(index)}.${subField?.name}`,
 
                           // ...(subField?.type === 'autocomplete' && {
                           //   idField: `${accessor(index)}.${subField?.idField}`
                           // })
+                          ...(subField?.isDynamic && {
+                            options: getOptions(subField)
+                          })
                         }))}
                         autoCompleteSearchModalHandler={
                           handleCOAfromSearchModal

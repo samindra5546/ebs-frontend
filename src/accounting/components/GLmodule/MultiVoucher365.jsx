@@ -52,7 +52,7 @@ const MultiVoucher365 = () => {
     // resetField,
     // trigger
   } = useForm({
-    resolver: yupResolver(multiVoucherValidation),
+    // resolver: yupResolver(multiVoucherValidation),
     defaultValues: multiFormInitialValue
   });
 
@@ -147,72 +147,75 @@ const MultiVoucher365 = () => {
   useLoadingToast(attachmentLoading, 'Uploading Attachments...');
 
   const submitJournal = async (data) => {
-    const confirmation = await checkForConfirmation({
-      msg: 'Do you really want to submit all entries?',
-      isWarning: false
-    });
+    console.log('Raw Data ---->');
+    console.log(data);
 
-    if (confirmation) {
-      const formattedPayload = {
-        ...data,
-        batchDate: formatDate(data?.batchDate),
+    // const confirmation = await checkForConfirmation({
+    //   msg: 'Do you really want to submit all entries?',
+    //   isWarning: false
+    // });
 
-        moduleWiseTransactions: data?.moduleWiseTransactions?.map(
-          (item = {}, voucherIndex) => ({
-            transDate: formatDate(item?.transDate),
-            isIgnore: item?.isIgnore ?? false,
+    // if (confirmation) {
+    //   const formattedPayload = {
+    //     ...data,
+    //     batchDate: formatDate(data?.batchDate),
 
-            genParticular: item?.genParticular || '',
-            purchaseOrderNumber: item?.purchaseOrderNumber || '',
-            voucherCategoryId: item?.voucherCategoryId || null,
-            requisitionNo: null,
-            voucherCode: item?.voucherCode || '', //auto-generated
-            referenceCode: item?.referenceCode || '',
-            paymentMode: item?.paymentMode || '',
-            voucherId: voucherIndex + 1, // used to track attachment-voucher relation from frontend
-            attachment: item?.attachment,
+    //     moduleWiseTransactions: data?.moduleWiseTransactions?.map(
+    //       (item = {}, voucherIndex) => ({
+    //         transDate: formatDate(item?.transDate),
+    //         isIgnore: item?.isIgnore ?? false,
 
-            usdToBDTRate: parseFloat(item?.usdToBDTRate),
-            usdToTargetRate: parseFloat(item?.usdToTargetRate),
-            rateType: toPositiveIntOrNull(item?.rateType),
-            isRateModified: !!item?.isRateModified,
+    //         genParticular: item?.genParticular || '',
+    //         purchaseOrderNumber: item?.purchaseOrderNumber || '',
+    //         voucherCategoryId: item?.voucherCategoryId || null,
+    //         requisitionNo: null,
+    //         voucherCode: item?.voucherCode || '', //auto-generated
+    //         referenceCode: item?.referenceCode || '',
+    //         paymentMode: item?.paymentMode || '',
+    //         voucherId: voucherIndex + 1, // used to track attachment-voucher relation from frontend
+    //         attachment: item?.attachment,
 
-            // profitCenterId: item?.profitCenterId || null,
-            // financialCenterId: item?.financialCenterId || null,
-            // businessCenterId: item?.businessCenterId || null,
-            // departmentSetupId: item?.departmentSetupId || null,
+    //         usdToBDTRate: parseFloat(item?.usdToBDTRate),
+    //         usdToTargetRate: parseFloat(item?.usdToTargetRate),
+    //         rateType: toPositiveIntOrNull(item?.rateType),
+    //         isRateModified: !!item?.isRateModified,
 
-            // currencyInformationId: 1,
-            // periodId: null,
-            // bookingCode: null,
-            // paymentGatewayTrackingId: null,
-            // isAutoPosted: false,
+    //         // profitCenterId: item?.profitCenterId || null,
+    //         // financialCenterId: item?.financialCenterId || null,
+    //         // businessCenterId: item?.businessCenterId || null,
+    //         // departmentSetupId: item?.departmentSetupId || null,
 
-            moduleWiseTransactionDetails: mapTransactionsForApi(
-              item?.moduleWiseTransactionDetails
-            )
-          })
-        )
-      };
+    //         // currencyInformationId: 1,
+    //         // periodId: null,
+    //         // bookingCode: null,
+    //         // paymentGatewayTrackingId: null,
+    //         // isAutoPosted: false,
 
-      const singleLevelFiles = formattedPayload.moduleWiseTransactions?.flatMap(
-        ({ voucherId, attachment = [] }) =>
-          (attachment || [])?.map((file) => ({ voucherId, file: file?.file }))
-      );
+    //         moduleWiseTransactionDetails: mapTransactionsForApi(
+    //           item?.moduleWiseTransactionDetails
+    //         )
+    //       })
+    //     )
+    //   };
 
-      setAllAttachments(singleLevelFiles?.length > 0 ? singleLevelFiles : []);
+    //   const singleLevelFiles = formattedPayload.moduleWiseTransactions?.flatMap(
+    //     ({ voucherId, attachment = [] }) =>
+    //       (attachment || [])?.map((file) => ({ voucherId, file: file?.file }))
+    //   );
 
-      const payloadWithoutAttachments = {
-        ...formattedPayload,
-        moduleWiseTransactions: formattedPayload.moduleWiseTransactions.map(
-          ({ attachment, ...rest }) => rest
-        )
-      };
+    //   setAllAttachments(singleLevelFiles?.length > 0 ? singleLevelFiles : []);
 
-      // console.log(payloadWithoutAttachments);
+    //   const payloadWithoutAttachments = {
+    //     ...formattedPayload,
+    //     moduleWiseTransactions: formattedPayload.moduleWiseTransactions.map(
+    //       ({ attachment, ...rest }) => rest
+    //     )
+    //   };
 
-      journalSubmitMutation(payloadWithoutAttachments);
-    }
+    //   // console.log(payloadWithoutAttachments);
+
+    //   journalSubmitMutation(payloadWithoutAttachments);
+    // }
   };
 
   const deleteVoucher = async (id = null) => {
@@ -407,7 +410,7 @@ const MultiVoucher365 = () => {
       <AccPageTitle activeMenu={'Batch Voucher'} motherMenu={'Voucher'} />
 
       <div className="multi-voucher-container">
-        <DimensionHierarchyFields />
+        {/* <DimensionHierarchyFields /> */}
 
         <form onSubmit={handleSubmit(submitJournal, onError)}>
           <div className="tiles-card pt-3 px-3">
@@ -467,7 +470,7 @@ const MultiVoucher365 = () => {
             </Row>
           </div>
 
-          {/* {voucherForms?.map((voucher, voucherIndex) => {
+          {voucherForms?.map((voucher, voucherIndex) => {
             return (
               <VoucherAccordionItem
                 key={voucher.id || voucherIndex}
@@ -489,7 +492,7 @@ const MultiVoucher365 = () => {
                 setActiveOverlay={setActiveOverlay}
               />
             );
-          })} */}
+          })}
 
           <div className="tiles-card multi-voucher-buttons">
             <div

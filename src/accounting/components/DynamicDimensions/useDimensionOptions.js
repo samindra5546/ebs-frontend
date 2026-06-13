@@ -38,7 +38,6 @@ const useDimensionOptions = ({ dimensions, watch, setValue }) => {
 
         const response = await accountingAxiosInstance.get(url);
 
-        console.log(cacheKey);
         setOptionsMap((prev) => ({
           ...prev,
           [cacheKey]: response?.data?.data || []
@@ -57,6 +56,7 @@ const useDimensionOptions = ({ dimensions, watch, setValue }) => {
     const parentId = parentFieldName && values[parentFieldName];
     const cacheKey = getCacheKey(dimension?.id, parentId);
 
+    console.log(optionsMap[cacheKey]);
     return optionsMap[cacheKey] || [];
   };
 
