@@ -64,6 +64,7 @@ const useDimensionOptions = ({ dimensions, watch, setValue }) => {
     const children = dimensions?.filter((d) => d?.parentId === parentId);
 
     children.forEach((child) => {
+      // to set value as object need to change here
       setValue(`dimension_${child.id}`, null);
       clearChildren(child.id);
     });

@@ -61,8 +61,8 @@ const DimensionHierarchyFields = () => {
 
   // build the fields
   const dimensionFields = useMemo(() => {
-    return availableDimensions.map((dimension, index) => {
-    // return orderedDimensions.map((dimension, index) => {
+    // return availableDimensions.map((dimension, index) => {
+    return orderedDimensions.map((dimension, index) => {
       return {
         id: dimension?.id,
         parentId: dimension?.parentId,
@@ -84,10 +84,12 @@ const DimensionHierarchyFields = () => {
   };
 
   const onSubmit = (data) => {
+    console.log(data);
+
     const payload = {};
     Object.entries(data).forEach(([fieldName, value]) => {
       const dimensionId = fieldName?.replace('dimension_', '');
-      payload[dimensionId] = value?.id;
+      payload[dimensionId] = value ?? null;
     });
 
     console.log(payload);
@@ -119,6 +121,18 @@ const DimensionHierarchyFields = () => {
             </Col>
           ))}
         </Row>
+        <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
+          <button
+            type="reset"
+            className="btn btn-danger mt-2"
+            onClick={() => reset()}>
+            CLS
+          </button>
+
+          <button type="submit" className="btn btn-success mt-2">
+            Done
+          </button>
+        </div>
       </form>
     </div>
   );
