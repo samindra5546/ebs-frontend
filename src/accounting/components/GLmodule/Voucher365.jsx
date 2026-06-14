@@ -1,5 +1,5 @@
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import CommonInputFields from '../common/CommonInputFields';
 import { Button, Table } from 'react-bootstrap';
 
@@ -17,11 +17,13 @@ import usePost from '../../hooks/use-post.hook';
 import formatDate from '../../utils/formatDate';
 import { toast } from 'react-toastify';
 
-import './Helpers365/__common_styles_365.css';
 import { getActiveBranch } from '../../../utilities/localStorage';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import useDimensionOptions from '../DynamicDimensions/useDimensionOptions';
+
+import './Helpers365/__common_styles_365.css';
+import styles from './Journals.module.css';
 
 function Voucher365({
   control,
@@ -34,6 +36,8 @@ function Voucher365({
   setActiveOverlay,
   dimensionFields = []
 }) {
+  // console.log(dimensionFields);
+
   const { getOptions, ensureOptions, optionsMap } = useDimensionOptions({
     dimensions: dimensionFields
   });
@@ -41,12 +45,25 @@ function Voucher365({
   const branch = getActiveBranch();
   const rowIndexKey = `moduleWiseTransactions.${currentIndex}`;
 
+  const [selectedVoucherDate, selectedVoucherType] = useWatch({
+    name: [`${rowIndexKey}.transDate`, `${rowIndexKey}.voucherCategoryId`],
+    control
+  });
+
+  const canShow = !!selectedVoucherDate && !!selectedVoucherType;
+
   const accessor = (transactionIndex) => {
     return `moduleWiseTransactions.${currentIndex}.moduleWiseTransactionDetails.${transactionIndex}`;
   };
 
+  // change later
   const { data: { data: allGLs } = {}, isSuccess: coaLoaded } =
-    useGET(`${API.GlCode}?getAll=true&isActive=true&isReconGL=`) ?? {};
+    useGET(
+      `${API.GlCode}?getAll=true&isActive=true&isReconGL=`,
+      // `${API.GetGlForVoucherEntry}?transDate=${formatDate(selectedVoucherDate)}&voucherTypeId=${selectedVoucherType}`,
+      null,
+      canShow
+    ) ?? {};
 
   const [reconGLdropDownURL, setReconGLdropDownURL] = useState(null);
 
@@ -507,7 +524,8 @@ function Voucher365({
     useAccessPermission(AccountingComponentCode.TaxPermission);
 
   return (
-    <div className="custom-table-wrapper">
+    <div
+      className={`custom-table-wrapper ${styles['table-container']} ${!canShow ? styles['blur'] : ''}`}>
       <Table responsive={true} bordered={true} className="mb-0">
         <thead className="thead-primary">
           <tr>
@@ -834,7 +852,7 @@ function Voucher365({
             {/*------------- attachments -------------*/}
             <td
               colSpan={3}
-              rowSpan={hasMultiVoucherExcludePermission ? 4 : 3}
+              rowSpan={hasMultiVoucherExcludePermission ? 2 : 1}
               className="p-1">
               <label
                 className="fs-5 fw-bold"
@@ -885,7 +903,7 @@ function Voucher365({
 
             {/*------------- Narration -------------*/}
             <td
-              rowSpan={hasMultiVoucherExcludePermission ? 3 : 2}
+              // rowSpan={hasMultiVoucherExcludePermission ? 3 : 2}
               className="p-1">
               <label
                 className="fs-5 fw-bold"
@@ -898,7 +916,7 @@ function Voucher365({
                 name={`${rowIndexKey}.genParticular`}
                 control={control}
                 noBottomMargin
-                rows={2}
+                rows={1}
                 placeholder="Enter Narration"
                 nestedData
               />
@@ -906,14 +924,14 @@ function Voucher365({
 
             {/*------------- other Info -------------*/}
             <td
-              rowSpan={hasMultiVoucherExcludePermission ? 3 : 2}
+              // rowSpan={hasMultiVoucherExcludePermission ? 3 : 2}
               colSpan={hasMultiVoucherExcludePermission ? 2 : 1}
               className="p-1">
               <label className="fs-5 fw-bold" htmlFor={rowIndexKey}>
                 Other Info
               </label>
               <OverlayInput
-                rowHeight={hasMultiVoucherExcludePermission ? 5 : 4}
+                rowHeight={hasMultiVoucherExcludePermission ? 3 : 2}
                 control={control}
                 errors={errors}
                 getValues={getValues}
@@ -955,7 +973,7 @@ function Voucher365({
           </tr>
 
           {/*------------- remaining amount -------------*/}
-          <tr>
+          {/* <tr>
             <td className="p-1">
               <div className="text-end fs-5 fw-bold">Remaining Amt:</div>
             </td>
@@ -983,10 +1001,10 @@ function Voucher365({
                 noBottomMargin
               />
             </td>
-          </tr>
+          </tr> */}
 
           {/*------------- excluded remaining amount -------------*/}
-          {hasMultiVoucherExcludePermission && (
+          {/* {hasMultiVoucherExcludePermission && (
             <tr>
               <td className="p-1">
                 <div className="text-end fs-5 fw-bold">Ex. Remaining Amt:</div>
@@ -1016,7 +1034,7 @@ function Voucher365({
                 />
               </td>
             </tr>
-          )}
+          )} */}
 
           {/*------------- amount in words -------------*/}
           <tr>

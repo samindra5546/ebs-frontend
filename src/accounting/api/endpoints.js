@@ -14,6 +14,7 @@ export const API = {
   DeleteFiscalYear: `${ApiPrefix}/FinancialYear/Delete`, // delete
   IsActive: `${ApiPrefix}/FinancialYear/CanActiveFinancialYear`,
   GlCode: `${ApiPrefix}/ChartofAccount/GetByGLCode`,
+  GetGlForVoucherEntry: `${ApiPrefix}/ChartofAccount/GetGlForVoucherEntry`,
   GetLastYear: `${ApiPrefix}/FinancialYear/GetLastFinancialYear`,
   GetAllRetainedGL: `${ApiPrefix}/FinancialYear/GetAllRetainedGL`,
   FinancialYearForReopen: `${ApiPrefix}/FinancialYear/FinancialYearForReopen`,
