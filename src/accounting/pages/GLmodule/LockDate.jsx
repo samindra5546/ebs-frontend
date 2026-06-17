@@ -183,11 +183,16 @@ const LockDate = () => {
   };
 
   const isSearching = useIsSearching(searchValues);
+
+  const shouldFetch =
+    hasViewPermission &&
+    Boolean(!searchValues?.fiscalYearId || searchValues?.periodId);
+
   const { data, isLoading, isError, error, refetch } = useGET(
     GetMonthWiseGLLock +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues,
-    hasViewPermission
+    { periodId: searchValues?.periodId },
+    shouldFetch
   );
 
   const headings = [
@@ -197,6 +202,11 @@ const LockDate = () => {
       label: 'GL Type',
       className: '',
       key: 'glType'
+    },
+    {
+      label: 'For',
+      className: '',
+      key: 'periodName'
     },
     {
       label: 'Lock Date',
@@ -622,15 +632,18 @@ const LockDate = () => {
         {/* Filter Fields */}
         {searchLayout && hasViewPermission && (
           <CommonFilterFields
-            fields={[fields[0], fields[1]]}
-            getSearchFieldsValue={({ periodId = null } = data) => {
-              setSearchValues({
-                periodId
-              });
-            }}
+            fields={[
+              {
+                ...fields[0],
+                clearOnChange: ['periodId'],
+                disableSearchUntil: ['periodId']
+              },
+              fields[1]
+            ]}
+            getSearchFieldsValue={setSearchValues}
             handleSelectedData={(fieldName, selectedData) => {
               if (fieldName === 'fiscalYearId')
-                setValue('fiscalYearId', selectedData?.id);
+                setValue('fiscalYearId', selectedData?.id ?? null);
             }}
             searchValues={searchValues}
             refetch={refetch}
