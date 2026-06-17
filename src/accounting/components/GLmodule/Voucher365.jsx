@@ -217,7 +217,7 @@ function Voucher365({
       label
     } = formField ?? {};
 
-    if (displayFieldNameKey) {
+    if (displayFieldNameKey && label !== 'S / C / B') {
       setValue(`${fieldKey}${displayFieldNameKey}`, name);
       clearChildren(formField?.id, fieldKey);
     }
@@ -345,9 +345,9 @@ function Voucher365({
     const reconGLType = selectedItem?.reconGLFor;
     const formIndex = `${field?.name?.split('accNumber')[0]}`;
     const isOffsetAcc = field?.name?.includes('offset_');
-    const coaId = selectedItem?.id || null;
+    const coaId = selectedItem?.chartOfAccountId || null;
 
-    if (!isOffsetAcc && coaId > 0) {
+    if (!isOffsetAcc && !!coaId) {
       const budgets = await getBudget([coaId]);
       const matchedBudget = budgets.find(
         (item) => item?.chartOfAccountId === coaId
@@ -376,7 +376,7 @@ function Voucher365({
     const isOffsetAcc = field?.name?.includes('offset_');
     const coaId = selectedItem?.id || null;
 
-    if (!isOffsetAcc && coaId > 0) {
+    if (!isOffsetAcc && !!coaId) {
       const budgets = await getBudget([coaId]);
       const matchedBudget = budgets.find(
         (item) => item?.chartOfAccountId === coaId

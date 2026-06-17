@@ -185,11 +185,8 @@ const LedgerSummaryReportFilter = ({
   };
 
   const _handleSubmit = (data) => {
-    const dimensionData = dimensionResolver(data)?.[0];
-
     const filterFields = {
       ...data,
-      ...dimensionData,
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate),
       departmentSetupId: data.departmentSetupId ?? null,
@@ -197,10 +194,19 @@ const LedgerSummaryReportFilter = ({
       airportId: data.airportId ?? null,
       branchIds: data?.branchIds?.map((b) => b?.value)?.join(',')
     };
+    const dimensionData = dimensionResolver(data)?.[0];
 
-    console.log(dimensionData);
+    const filteredData = Object.fromEntries(
+      Object?.entries(filterFields)?.filter(
+        ([key]) => !key?.startsWith('dimension')
+      )
+    );
 
-    setFields(filterFields);
+    const payload = { ...filteredData, metaData: { ...dimensionData } };
+
+    // console.log(payload);
+
+    setFields(payload);
   };
 
   // const fromDate = watch('fromDate');
@@ -218,7 +224,13 @@ const LedgerSummaryReportFilter = ({
   // }, [fromDate, handleDateChange]);
 
   const getSelectedValueParentGlName = (obj) => {
-    if (isEmptyObject(obj)) return;
+    if (isEmptyObject(obj)) {
+      setValue('accountName', '');
+      setValue('accTypeId', null);
+      setValue('chartOfAccountId', null);
+      return;
+    }
+
     setValue('accountName', obj?.accName || '', { shouldDirty: true });
     setValue('accTypeId', obj?.accTypeId || '', { shouldDirty: true });
     setValue('chartOfAccountId', obj?.id || '', { shouldDirty: true });

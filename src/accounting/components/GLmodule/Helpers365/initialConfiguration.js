@@ -109,7 +109,7 @@ export const dimensionResolver = (item, prefix = '') => {
 
     const dimensionId = key.replace(dimensionPrefix, '');
 
-    metaData[dimensionId] = value;
+    metaData[dimensionId] = { id: value };
   });
 
   return [metaData];
