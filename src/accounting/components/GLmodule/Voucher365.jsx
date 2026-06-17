@@ -59,8 +59,8 @@ function Voucher365({
   // change later
   const { data: { data: allGLs } = {}, isSuccess: coaLoaded } =
     useGET(
-      `${API.GlCode}?getAll=true&isActive=true&isReconGL=`,
-      // `${API.GetGlForVoucherEntry}?transDate=${formatDate(selectedVoucherDate)}&voucherTypeId=${selectedVoucherType}`,
+      // `${API.GlCode}?getAll=true&isActive=true&isReconGL=`,
+      `${API.GetGlForVoucherEntry}?transDate=${formatDate(selectedVoucherDate)}&voucherTypeId=${selectedVoucherType}`,
       null,
       canShow
     ) ?? {};

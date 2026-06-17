@@ -122,7 +122,7 @@ const OverlayContainer = ({
                       // max: new Date()
                     })}
                   />
-                  {f?.type === 'autocomplete' && (
+                  {/* {f?.type === 'autocomplete' && (
                     <Button
                       className="position-absolute p-2 custom-btn-bg"
                       variant="outline-success"
@@ -135,7 +135,7 @@ const OverlayContainer = ({
                         }}
                       />
                     </Button>
-                  )}
+                  )} */}
                 </div>
               }
             </div>

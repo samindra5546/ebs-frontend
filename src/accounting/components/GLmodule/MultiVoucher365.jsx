@@ -268,9 +268,9 @@ const MultiVoucher365 = () => {
         )
       };
 
-      // console.log(payloadWithoutAttachments);
+      console.log(payloadWithoutAttachments);
 
-      journalSubmitMutation(payloadWithoutAttachments);
+      // journalSubmitMutation(payloadWithoutAttachments);
     }
   };
 
