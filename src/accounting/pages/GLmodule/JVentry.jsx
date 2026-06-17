@@ -32,7 +32,10 @@ const JVentry = () => {
     ['/voucher-entry', VOUCHER_TITLE_TXT]
   ]);
 
-  const whatIsMyPath = (pathname) => pathname.replace(/\/\d+$/, '');
+  const whatIsMyPath = (pathname) => {
+    const index = pathname.lastIndexOf('/');
+    return index > 0 ? pathname.substring(0, index) : pathname;
+  };
 
   const getMenuName = ({ pathname, MapToCheck }) => {
     const basePath = whatIsMyPath(pathname);
@@ -97,4 +100,3 @@ const JVentry = () => {
 };
 
 export default JVentry;
-

@@ -5,6 +5,7 @@ import { SOCKET_ACCOUNTING_BASE_URL } from '../../constants/ServerEndpoints';
 function useUploadSocket(sessionId, accessToken, startConnection) {
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState('');
+  const [socketMessage, setSocketMessage] = useState('');
   const [isCompleted, setIsCompleted] = useState(false);
   const [isFailed, setIsFailed] = useState(false);
   const [errorLogId, setErrorLogId] = useState(null);
@@ -23,12 +24,24 @@ function useUploadSocket(sessionId, accessToken, startConnection) {
         .withAutomaticReconnect()
         .build();
 
+      connection.onclose((err) => {
+        console.log('SignalR closed', err);
+      });
+
+      connection.onreconnecting((err) => {
+        console.log('SignalR reconnecting', err);
+      });
+
+      connection.onreconnected((connectionId) => {
+        console.log('SignalR reconnected', connectionId);
+      });
+
       connection.on('ReceiveProgress', (payload) => {
-        // console.log(payload);
         if (payload?.sessionId !== sessionId) return;
 
         setProgress(payload?.progress ?? 0);
         setStatus(payload?.step ?? '');
+        setSocketMessage(payload?.message ?? '');
 
         if (payload?.isCompleted) {
           setIsCompleted(true);
@@ -59,6 +72,7 @@ function useUploadSocket(sessionId, accessToken, startConnection) {
   return {
     progress,
     status,
+    socketMessage,
     isCompleted,
     isFailed,
     errorLogId

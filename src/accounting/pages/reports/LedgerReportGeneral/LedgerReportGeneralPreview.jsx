@@ -878,7 +878,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       bgColor: 'btn-primary',
       tooltip: 'Details',
       isShow: ({ original: item = {} }) => {
-        if (Number(item?.moduleWiseTransactionId)) {
+        if (item?.moduleWiseTransactionId) {
           return true;
         }
         return false;

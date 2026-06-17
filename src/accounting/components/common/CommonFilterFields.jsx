@@ -1,5 +1,5 @@
 //hook
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import React from 'react';
 
@@ -48,6 +48,17 @@ const CommonFilterFields = ({
     formState: { errors }
   } = useForm({
     defaultValues: nonEmptySearchValues ? nonEmptySearchValues : null
+  });
+
+  // dependency
+  fields?.forEach((field) => {
+    const value = watch(field?.name);
+
+    useEffect(() => {
+      field?.clearOnChange?.forEach((name) => {
+        setValue(name, null);
+      });
+    }, [value]);
   });
 
   React.useEffect(() => {
@@ -408,4 +419,3 @@ function FilterCommonInput({
 }
 
 export default CommonFilterFields;
-
