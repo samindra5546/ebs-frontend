@@ -75,6 +75,7 @@ function Voucher365({
 
   const availableReconGLs =
     reconGLoptionsList?.data?.map((gl) => ({
+      ...gl,
       id: gl?.id,
       name: `${gl?.name} (${gl?.code})`
     })) || [];
@@ -206,8 +207,8 @@ function Voucher365({
   };
 
   const searchableDropdownHandler = (
-    formField = {},
     selectedItem = { id: null, name: '', code: null },
+    formField = {},
     fieldKey
   ) => {
     const { id = null, name = '', code = null } = selectedItem ?? {};
@@ -217,12 +218,15 @@ function Voucher365({
       label
     } = formField ?? {};
 
-    if (displayFieldNameKey && label !== 'S / C / B') {
+    if (label !== 'S / C / B') {
       setValue(`${fieldKey}${displayFieldNameKey}`, name);
       clearChildren(formField?.id, fieldKey);
     }
 
-    if (label === 'S / C / B') reconTypeHandler(fieldName, id, code);
+    if (label === 'S / C / B') {
+      setValue(`${displayFieldNameKey}`, name);
+      reconTypeHandler(fieldName, id, code);
+    }
   };
 
   const clearChildren = (parentId, fieldKey) => {
@@ -610,8 +614,8 @@ function Voucher365({
                             handler: (data) => {
                               handleDimensionChange(subField, data);
                               searchableDropdownHandler(
-                                subField,
                                 data,
+                                subField,
                                 `${accessor(index)}.`
                               );
                             }
@@ -766,8 +770,8 @@ function Voucher365({
                             handler: (data) => {
                               handleDimensionChange(subField, data);
                               searchableDropdownHandler(
-                                subField,
                                 data,
+                                subField,
                                 `${accessor(index)}.offset_`
                               );
                             }

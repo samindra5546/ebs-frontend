@@ -111,7 +111,7 @@ const MultiVoucher365 = () => {
     // resetField,
     // trigger
   } = useForm({
-    // resolver: yupResolver(multiVoucherValidation),
+    resolver: yupResolver(multiVoucherValidation),
     defaultValues: multiFormInitialValue
   });
 
@@ -206,7 +206,6 @@ const MultiVoucher365 = () => {
   useLoadingToast(attachmentLoading, 'Uploading Attachments...');
 
   const submitJournal = async (data) => {
-    console.log(data)
     const confirmation = await checkForConfirmation({
       msg: 'Do you really want to submit all entries?',
       isWarning: false
@@ -269,9 +268,9 @@ const MultiVoucher365 = () => {
         )
       };
 
-      console.log(payloadWithoutAttachments);
+      // console.log(payloadWithoutAttachments);
 
-      // journalSubmitMutation(payloadWithoutAttachments);
+      journalSubmitMutation(payloadWithoutAttachments);
     }
   };
 

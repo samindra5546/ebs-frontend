@@ -202,9 +202,12 @@ const LedgerSummaryReportFilter = ({
       )
     );
 
-    const payload = { ...filteredData, metaData: { ...dimensionData } };
+    const payload = {
+      ...filteredData,
+      metaData: JSON.stringify({ ...dimensionData })
+    };
 
-    // console.log(payload);
+    console.log(payload);
 
     setFields(payload);
   };
