@@ -89,7 +89,7 @@ const buildMetaData = (item, prefix = '') => {
     };
   });
 
-  return [metaData];
+  return metaData;
 };
 
 export const dimensionResolver = (item, prefix = '') => {

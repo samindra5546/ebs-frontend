@@ -207,7 +207,7 @@ const LedgerSummaryReportFilter = ({
       metaData: JSON.stringify({ ...dimensionData })
     };
 
-    console.log(payload);
+    // console.log(payload);
 
     setFields(payload);
   };
