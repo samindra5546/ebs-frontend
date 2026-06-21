@@ -122,7 +122,7 @@
             box-shadow: 0rem 0rem 2.5rem 0rem rgba(82, 63, 105, 0.1);
             border-radius: 0.375rem;
             margin-left: 0;
-            border: 0;
+            border: 1px solid var(--sidebar-popup-border);
             background: var(--sidebar-bg);
 
             @at-root [direction='rtl']#{&} {
@@ -163,8 +163,9 @@
           &.mm-active > a {
             background: var(--sidebar-menu-hover-bg);
             border-radius: $radius;
+            color: var(--sidebar-menu-hover-text);
             i {
-              color: $white;
+              color: var(--sidebar-menu-hover-text);
               padding: 0;
             }
           }
@@ -178,13 +179,13 @@
             & > a {
               border-radius: $radius;
               background: var(--sidebar-menu-hover-bg);
-              color: $white;
+              color: var(--sidebar-menu-hover-text);
               i {
-                color: $white;
+                color: var(--sidebar-menu-hover-text);
               }
               svg {
                 path {
-                  fill: $white;
+                  fill: var(--sidebar-menu-hover-text);
                 }
               }
             }

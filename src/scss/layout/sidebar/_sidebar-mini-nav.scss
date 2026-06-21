@@ -100,7 +100,7 @@
             box-shadow: 0rem 0rem 2.5rem 0rem rgba(82, 63, 105, 0.1);
             height: auto !important;
             border-radius: $radius;
-            background: #fff;
+            background: var(--sidebar-bg);
 
             @at-root [direction='rtl']:not([data-layout='horizontal'])#{&} {
               left: auto;
@@ -258,7 +258,7 @@
             & > ul {
               height: auto !important;
               overflow: visible;
-              border: 0;
+              border: 1px solid var(--sidebar-popup-border);
               margin-left: 0;
               left: 6.25rem;
               width: 13rem;

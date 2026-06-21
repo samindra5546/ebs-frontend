@@ -129,7 +129,7 @@ const SideBar = ({ toggle }) => {
               }}
               style={{
                 cursor: 'pointer',
-                color: 'rgba(255, 255, 255, 0.85)',
+                color: 'var(--sidebar-search-icon)',
                 transition: 'color 0.3s'
               }}
             />
@@ -142,6 +142,7 @@ const SideBar = ({ toggle }) => {
                   transform: 'translateY(-50%)',
                   backgroundColor: 'var(--sidebar-bg)',
                   boxShadow: '0rem 0rem 2.5rem 0rem rgba(82, 63, 105, 0.1)',
+                  border: '1px solid var(--sidebar-popup-border)',
                   ...(isRoot && {
                     backgroundColor: 'rgba(0, 0, 0, 0.25)',
                     backdropFilter: 'blur(6px)'
