@@ -18,8 +18,11 @@ const NavigationPanels = () => {
       setToggle(true);
     } else if (windowWidth <= 768) {
       setToggle(false);
+    } else {
+      // Full mode restored: reset React state and remove any stale .menu-toggle class
+      setToggle(false);
+      document.querySelector('#main-wrapper')?.classList.remove('menu-toggle');
     }
-    // above 1024: preserve the user's manual hamburger choice
   }, [windowWidth]);
 
   return (
