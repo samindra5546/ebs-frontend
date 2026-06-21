@@ -10,10 +10,17 @@ import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions'
 import TrialBalanceReportSchema from './trialBalanceValidationSchema';
 import useBranches from '../useBranches';
 import { getPreselectedBranchArrOptions } from '../transactionHelper';
+import useDimensionOptions from '../../../components/DynamicDimensions/useDimensionOptions';
+import { dimensionResolver } from '../../../components/GLmodule/Helpers365/initialConfiguration';
 
 const { GEN_REP, CLEAR } = FORM_TEXTS;
 
-const TrialBalanceReportFilter = ({ fields, setFields, filtering = {} }) => {
+const TrialBalanceReportFilter = ({
+  fields,
+  setFields,
+  filtering = {},
+  dimensionFields = []
+}) => {
   const { operationalBranchesOnly, activeBranch, isActiveBranchConsolidated } =
     useBranches();
 
@@ -33,19 +40,12 @@ const TrialBalanceReportFilter = ({ fields, setFields, filtering = {} }) => {
       isIgnoreClosingYear: false,
       fromDate: '',
       toDate: '',
-      departmentSetupId: null,
-      posId: null,
-      airportId: null,
       currencyCode: isActiveBranchConsolidated
         ? 'bdt'
         : activeBranch?.currencyCode?.toLowerCase(),
       branchIds: isActiveBranchConsolidated
         ? operationalBranchesOnly
         : [{ label: activeBranch?.branchName, value: activeBranch?.branchId }]
-
-      // profitCenterId: null,
-      // financialCenterId: null,
-      // businessCenterId: null,
     }
   });
 
@@ -53,6 +53,29 @@ const TrialBalanceReportFilter = ({ fields, setFields, filtering = {} }) => {
     watch,
     setValue
   });
+
+  const { getOptions, ensureOptions } = useDimensionOptions({
+    dimensions: dimensionFields
+  });
+
+  const clearChildren = (parentId) => {
+    const children = dimensionFields?.filter((d) => d?.parentId === parentId);
+    children?.forEach((child) => {
+      setValue(`dimension_${child?.id}`, null);
+      clearChildren(child?.id);
+    });
+  };
+
+  const searchableDropdownHandler = async (dimension, value) => {
+    clearChildren(dimension?.id);
+    if (!value?.id) return;
+    const children = dimensionFields?.filter(
+      (d) => d?.parentId === dimension?.id
+    );
+    await Promise.all(
+      children?.map((child) => ensureOptions(child?.id, value?.id))
+    );
+  };
 
   useEffect(() => {
     !isEmptyObject(filtering) &&
@@ -71,19 +94,25 @@ const TrialBalanceReportFilter = ({ fields, setFields, filtering = {} }) => {
   const _handleSubmit = (data) => {
     const filterFields = {
       ...data,
-      // profitCenterId: data.profitCenterId ?? null,
-      // financialCenterId: data.financialCenterId ?? null,
-      // businessCenterId: data.businessCenterId ?? null,
-
-      departmentSetupId: data.departmentSetupId ?? null,
-      posId: data.posId ?? null,
-      airportId: data.airportId ?? null,
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate),
       branchIds: data?.branchIds?.map((b) => b?.value)?.join(',')
     };
+    const dimensionData = dimensionResolver(data)?.[0];
 
-    setFields(filterFields);
+    const filteredData = Object.fromEntries(
+      Object.entries(filterFields).filter(
+        ([key]) => !key.startsWith('dimension')
+      )
+    );
+
+    const payload = {
+      ...filteredData,
+      metaData: JSON.stringify({ ...dimensionData })
+    };
+
+    // console.log(payload)
+    setFields(payload);
   };
 
   return (
@@ -149,10 +178,19 @@ const TrialBalanceReportFilter = ({ fields, setFields, filtering = {} }) => {
                           //     console.log(data)
                         })}
                         {...(field?.type === 'searchableDropdown' && {
-                          options: field?.options,
                           isClearable: true,
-                          optionMaxWidth: '300px'
-                          // getSelectedValue: getSelectedValue
+                          optionMaxWidth: '300px',
+                          ...(field?.isDynamic
+                            ? {
+                                options: getOptions(
+                                  field?.id,
+                                  watch(`dimension_${field?.parentId}`)
+                                ),
+                                onChangeHandler: (data) => {
+                                  searchableDropdownHandler(field, data);
+                                }
+                              }
+                            : { options: field?.options })
                         })}
                       />
                     </Col>
@@ -181,4 +219,3 @@ const TrialBalanceReportFilter = ({ fields, setFields, filtering = {} }) => {
 };
 
 export default TrialBalanceReportFilter;
-

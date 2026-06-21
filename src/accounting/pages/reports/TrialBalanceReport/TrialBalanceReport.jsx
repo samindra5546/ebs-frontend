@@ -13,6 +13,7 @@ import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import TrialBalanceReportPreview from './TrialBalanceReportPreview';
 import TrialBalanceReportFilter from './TrialBalanceReportFilter';
 import useBranches from '../useBranches';
+import useCompanyDimensions from '../../../components/DynamicDimensions/useCompanyDimensions';
 
 const { REPORT_TITLE_TXT, TRIAL_BALANCE_TXT } = BREADCRUMB_TEXT.report;
 
@@ -45,6 +46,7 @@ const TrialBalanceReport = () => {
   const { data: posList } = useGET(`${API.DropdownForPOS}`);
 
   const { operationalBranchesOnly } = useBranches();
+  const { dimensionFields } = useCompanyDimensions();
 
   const fields = [
     {
@@ -120,30 +122,31 @@ const TrialBalanceReport = () => {
         //   type: 'searchableDropdown',
         //   options: profitCenterList?.data
         // },
-        {
-          label: 'Department',
-          name: 'departmentSetupId',
-          type: 'searchableDropdown',
-          options: departmentList?.data
-        },
-        {
-          label: 'Airport',
-          name: 'airportId',
-          type: 'searchableDropdown',
-          options: airportList?.data
-        },
-        {
-          label: 'POS',
-          name: 'posId',
-          type: 'searchableDropdown',
-          options: posList?.data
-        }
+        // {
+        //   label: 'Department',
+        //   name: 'departmentSetupId',
+        //   type: 'searchableDropdown',
+        //   options: departmentList?.data
+        // },
+        // {
+        //   label: 'Airport',
+        //   name: 'airportId',
+        //   type: 'searchableDropdown',
+        //   options: airportList?.data
+        // },
+        // {
+        //   label: 'POS',
+        //   name: 'posId',
+        //   type: 'searchableDropdown',
+        //   options: posList?.data
+        // },
         // {
         //   label: 'Financial Center',
         //   name: 'financialCenterId',
         //   type: 'searchableDropdown',
         //   options: financialCenterList?.data
-        // }
+        // },
+        ...dimensionFields
       ]
     },
     {
@@ -231,6 +234,7 @@ const TrialBalanceReport = () => {
                     fields={fields}
                     setFields={setParams}
                     filtering={trialBalanceReportPageFilter}
+                    dimensionFields={dimensionFields}
                   />
                 </AccordionBody>
               </AccordionItem>

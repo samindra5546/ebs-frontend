@@ -75,7 +75,6 @@ const LedgerSummaryReportFilter = ({
       setValue('chartOfAccountId', filtering?.chartOfAccountId || '', {
         shouldDirty: true
       });
-
       setValue('fromDate', filtering?.fromDate || '', { shouldDirty: true });
       setValue('toDate', filtering?.toDate || '', { shouldDirty: true });
       setValue('isIgnoreClosingYear', filtering?.isIgnoreClosingYear || false, {
@@ -84,31 +83,6 @@ const LedgerSummaryReportFilter = ({
       setValue('isIgnoreZero', filtering?.isIgnoreZero || false, {
         shouldDirty: true
       });
-      setValue('profitCenterId', parseInt(filtering?.profitCenterId) || null, {
-        shouldDirty: true
-      });
-      setValue(
-        'financialCenterId',
-        parseInt(filtering?.financialCenterId) || null,
-        {
-          shouldDirty: true
-        }
-      );
-      setValue(
-        'businessCenterId',
-        parseInt(filtering?.businessCenterId) || null,
-        {
-          shouldDirty: true
-        }
-      );
-      setValue(
-        'departmentSetupId',
-        parseInt(filtering?.departmentSetupId) || null,
-        {
-          shouldDirty: true
-        }
-      );
-
       setValue('currencyCode', filtering?.currencyCode || '', {
         shouldDirty: true
       });
@@ -137,12 +111,6 @@ const LedgerSummaryReportFilter = ({
       isIgnoreClosingYear: false,
       fromDate: '',
       toDate: '',
-      // businessCenterId: null,
-      // profitCenterId: null,
-      // financialCenterId: null,
-      posId: null,
-      airportId: null,
-      departmentSetupId: null,
       currencyCode: isActiveBranchConsolidated
         ? 'bdt'
         : activeBranch?.currencyCode?.toLowerCase(),
@@ -189,9 +157,6 @@ const LedgerSummaryReportFilter = ({
       ...data,
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate),
-      departmentSetupId: data.departmentSetupId ?? null,
-      posId: data.posId ?? null,
-      airportId: data.airportId ?? null,
       branchIds: data?.branchIds?.map((b) => b?.value)?.join(',')
     };
     const dimensionData = dimensionResolver(data)?.[0];
@@ -208,7 +173,6 @@ const LedgerSummaryReportFilter = ({
     };
 
     // console.log(payload);
-
     setFields(payload);
   };
 

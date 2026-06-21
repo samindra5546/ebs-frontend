@@ -62,9 +62,16 @@ const TrialBalanceReportPreview = ({ params }) => {
     Boolean(Object.values(queryParams).length)
   );
 
-  const dataArr = data?.data?.chartofAccountTree || [];
-  const totalCr = data?.data?.crAmount || null;
-  const totalDr = data?.data?.drAmount || null;
+  const dataArr = data?.data?.trialBalanceDetailsTree || [];
+  const totalCr = data?.data?.gtDrAmount || null;
+  const totalDr = data?.data?.gtCrAmount || null;
+
+  console.log(totalCr);
+  console.log(totalDr);
+
+  // const dataArr = data?.data?.chartofAccountTree || [];
+  // const totalCr = data?.data?.crAmount || null;
+  // const totalDr = data?.data?.drAmount || null;
 
   const detailDataArr = data?.data?.trialBalanceDetailsTree || [];
   const gtDrAmount = data?.data?.gtDrAmount || null;
@@ -980,7 +987,8 @@ const TrialBalanceReportPreview = ({ params }) => {
             <DataTable
               isLoading={trialBalanceDataLoading}
               showColFilter={false}
-              columns={reportType === 'details' ? detailColumns : columns}
+              columns={detailColumns}
+              // columns={reportType === 'details' ? detailColumns : columns}
               data={reportType === 'details' ? detailTableData : tableData}
               footerRows={
                 reportType === 'details'
@@ -996,10 +1004,20 @@ const TrialBalanceReportPreview = ({ params }) => {
                   : [
                       {
                         accountName: 'Grand Total: ',
-                        drBalance: amountFormatter(totalDr),
-                        crBalance: amountFormatter(totalCr)
+                        openingBalance: '',
+                        totalDrAmount: amountFormatter(Math.abs(gtDrAmount)),
+                        totalCrAmount: amountFormatter(Math.abs(gtCrAmount)),
+                        closingBalance: ''
                       }
                     ]
+
+                // [
+                //     {
+                //       accountName: 'Grand Total: ',
+                //       drBalance: amountFormatter(Math.abs(totalDr)),
+                //       crBalance: amountFormatter(Math.abs(totalCr))
+                //     }
+                //   ]
               }
               isTree={accType === 'c' ? false : true}
               childKey="subTrees"
@@ -1029,4 +1047,3 @@ const TrialBalanceReportPreview = ({ params }) => {
 };
 
 export default TrialBalanceReportPreview;
-
