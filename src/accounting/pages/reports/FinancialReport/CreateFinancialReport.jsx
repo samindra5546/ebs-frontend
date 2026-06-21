@@ -8,6 +8,8 @@ import CommonInputFields from '../../../components/common/CommonInputFields';
 import { getActiveBranch } from '../../../../utilities/localStorage';
 import { useUserContext } from '../../../../context/UserProvider';
 import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions';
+import useDimensionOptions from '../../../components/DynamicDimensions/useDimensionOptions';
+import { dimensionResolver } from '../../../components/GLmodule/Helpers365/initialConfiguration';
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import { BSvalidationSchema, ISvalidationSchema } from './Validation';
@@ -20,7 +22,8 @@ const CreateFinancialReport = ({
   currentForm = '',
   setCurrentForm,
   setFields,
-  filtering
+  filtering,
+  dimensionFields = []
 }) => {
   const { userData } = useUserContext();
   const availableBranches =
@@ -116,10 +119,6 @@ const CreateFinancialReport = ({
 
       reportType: 'IS',
 
-      departmentSetupId: null,
-      airportId: null,
-      posId: null,
-
       currencyCode: isActiveBranchConsolidated
         ? 'bdt'
         : activeBranch?.currencyCode?.toLowerCase(),
@@ -134,6 +133,30 @@ const CreateFinancialReport = ({
     setValue: setValueIS
   });
 
+  //dynamic dimensions for the Income Statement "Others" section
+  const { getOptions, ensureOptions } = useDimensionOptions({
+    dimensions: dimensionFields
+  });
+
+  const clearChildren = (parentId) => {
+    const children = dimensionFields?.filter((d) => d?.parentId === parentId);
+    children?.forEach((child) => {
+      setValueIS(`dimension_${child?.id}`, null);
+      clearChildren(child?.id);
+    });
+  };
+
+  const searchableDropdownHandler = async (dimension, value) => {
+    clearChildren(dimension?.id);
+    if (!value?.id) return;
+    const children = dimensionFields?.filter(
+      (d) => d?.parentId === dimension?.id
+    );
+    await Promise.all(
+      children?.map((child) => ensureOptions(child?.id, value?.id))
+    );
+  };
+
   const setISinitialValue = () => {
     setValueIS('currentToDate', '');
     setValueIS('currentFromDate', '');
@@ -145,9 +168,6 @@ const CreateFinancialReport = ({
 
     setValueIS('reportType', 'IS');
 
-    setValueIS('departmentSetupId', null);
-    setValueIS('airportId', null);
-    setValueIS('posId', null);
     setValueIS(
       'currencyCode',
       isActiveBranchConsolidated
@@ -165,6 +185,8 @@ const CreateFinancialReport = ({
 
   const prepareParams = (data) => {
     if (data?.reportType === 'IS') {
+      const dimensionData = dimensionResolver(data)?.[0];
+
       return {
         currentToDate: formatDate(data?.currentToDate) ?? '',
         currentFromDate: formatDate(data?.currentFromDate) ?? '',
@@ -174,9 +196,7 @@ const CreateFinancialReport = ({
         isIgnoreClosingYear: data?.isIgnoreClosingYear,
         isIgnoreZero: data?.isIgnoreZero,
 
-        departmentSetupId: data?.departmentSetupId ?? null,
-        airportId: data?.airportId ?? null,
-        posId: data?.posId ?? null,
+        metaData: JSON.stringify({ ...dimensionData }),
 
         currencyCode: data?.currencyCode,
         branchIds: data?.branchIds?.map((b) => b?.value)?.join(',')
@@ -442,7 +462,17 @@ const CreateFinancialReport = ({
                               })}
                               {...(field?.type === 'searchableDropdown' && {
                                 isClearable: true,
+                                labelKey: field?.dataLabel,
+                                valueKey: field?.dataValue,
                                 options: field?.options,
+                                ...(field?.isDynamic && {
+                                  options: getOptions(
+                                    field?.id,
+                                    watchIS(`dimension_${field?.parentId}`)
+                                  ),
+                                  onChangeHandler: (data) =>
+                                    searchableDropdownHandler(field, data)
+                                })
                               })}
                               {...(field?.type === 'radioGroup' && {
                                 options: isCurrencyOptions,
