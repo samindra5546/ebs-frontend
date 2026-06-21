@@ -18,6 +18,8 @@ import formatDate from '../../../utils/formatDate';
 import { getActiveBranch } from '../../../../utilities/localStorage';
 import { useUserContext } from '../../../../context/UserProvider';
 import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions';
+import useDimensionOptions from '../../../components/DynamicDimensions/useDimensionOptions';
+import { dimensionResolver } from '../../../components/GLmodule/Helpers365/initialConfiguration';
 // import { isEmptyObject } from '../../../utils/commonFunc';
 
 const Forms = ({
@@ -25,7 +27,8 @@ const Forms = ({
   setFields = () => null,
   currentType = null,
   initialFormValue = {},
-  accountTypeList = []
+  accountTypeList = [],
+  dimensionFields = []
 }) => {
   const generateValidationSchema = (sections) => {
     const schemaFields = {};
@@ -121,6 +124,30 @@ const Forms = ({
     watch,
     setValue
   });
+
+  //dynamic dimensions (Other Information)
+  const { getOptions, ensureOptions } = useDimensionOptions({
+    dimensions: dimensionFields
+  });
+
+  const clearChildren = (parentId) => {
+    const children = dimensionFields?.filter((d) => d?.parentId === parentId);
+    children?.forEach((child) => {
+      setValue(`dimension_${child?.id}`, null);
+      clearChildren(child?.id);
+    });
+  };
+
+  const searchableDropdownHandler = async (dimension, value) => {
+    clearChildren(dimension?.id);
+    if (!value?.id) return;
+    const children = dimensionFields?.filter(
+      (d) => d?.parentId === dimension?.id
+    );
+    await Promise.all(
+      children?.map((child) => ensureOptions(child?.id, value?.id))
+    );
+  };
 
   const endpointMap = {
     Vendor: `${API.SUPPLIER_DD}?hasReconGL=true&active=true`,
@@ -237,7 +264,7 @@ const Forms = ({
   };
 
   const submitForm = (data) => {
-    const filterFields = {
+    const mergedFormValues = {
       ...initialFormValue,
       ...data,
       referenceCode: data?.referenceCode || '',
@@ -252,7 +279,19 @@ const Forms = ({
         data?.oppositeAccountId?.value ?? data?.oppositeAccountId,
       filteringAccountType: currentType
     };
-    setFields(filterFields);
+
+    const dimensionData = dimensionResolver(data)?.[0];
+
+    const filterFields = Object.fromEntries(
+      Object.entries(mergedFormValues).filter(
+        ([key]) => !key.startsWith('dimension')
+      )
+    );
+
+    setFields({
+      ...filterFields,
+      metaData: JSON.stringify({ ...dimensionData })
+    });
   };
 
   const handleSearchableDropdown = (data, field) => {
@@ -357,9 +396,20 @@ const Forms = ({
                       valueKey: field?.dataValue,
                       optionMaxWidth: '400px',
                       isLoading: field?.isLoading,
-                      options: field?.options,
-                      onChangeHandler: (data) =>
-                        handleSearchableDropdown(data, field)
+                      ...(field?.isDynamic
+                        ? {
+                            options: getOptions(
+                              field?.id,
+                              watch(`dimension_${field?.parentId}`)
+                            ),
+                            onChangeHandler: (data) =>
+                              searchableDropdownHandler(field, data)
+                          }
+                        : {
+                            options: field?.options,
+                            onChangeHandler: (data) =>
+                              handleSearchableDropdown(data, field)
+                          })
                     })}
                     {...(field?.type === 'searchableMultiselectDropdown' && {
                       options: field?.options?.length > 0 ? field?.options : [],
