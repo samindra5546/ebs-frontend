@@ -79,6 +79,22 @@ src/
 - Working branch: `samindra`
 - Main branch: `master`
 
+### Root Font Size (`src/scss/base/_reset.scss`)
+All layout spacing uses `rem`, so the root font size controls the density of the entire UI:
+```scss
+:root {
+  font-size: 14px;          /* > 1600px screens (1080p/4K at 100% zoom) */
+}
+@include custommq($max: 100rem) {
+  :root {
+    font-size: 13px;        /* ≤ 1600px screens (laptops) */
+  }
+}
+```
+- The original template only set `14px` for ≤ 1600px, leaving 16px (browser default) on wider screens — making the UI appear too spacious at 100% zoom on 1080p+
+- To make UI denser: lower the `14px` value (e.g. `13px`); to make it larger: raise it
+- Do **not** wrap the outer rule in a media query — it must apply globally as the fallback
+
 ## Known Patterns
 - PerfectScrollbar needs `updateScroll()` after animated content changes (use 400ms delay)
 - Use `suppressScrollX: true` to avoid unwanted horizontal scrollbar

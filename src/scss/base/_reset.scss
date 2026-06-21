@@ -24,9 +24,13 @@
   background: var(--primary);
 }
 
+:root {
+  font-size: 14px;
+}
+
 @include custommq($max: 100rem) {
   :root {
-    font-size: 14px;
+    font-size: 13px;
   }
 }
 
