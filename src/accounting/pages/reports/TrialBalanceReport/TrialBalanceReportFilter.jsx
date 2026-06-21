@@ -108,7 +108,7 @@ const TrialBalanceReportFilter = ({
 
     const payload = {
       ...filteredData,
-      metaData: JSON.stringify({ ...dimensionData })
+      metaData: Object.keys(dimensionData ?? {}).length ? JSON.stringify({ ...dimensionData }) : null
     };
 
     // console.log(payload)

@@ -53,7 +53,11 @@ const TrialBalanceReportPreview = ({ params }) => {
   //   queryParams[key] = value;
   // }
 
-  const queryParams = params || {};
+  const queryParams =
+    Object.fromEntries(
+      Object.entries(params || {})?.filter(([_, value]) => value !== '')
+    ) || {};
+
   const { reportType = '', accType = '' } = params || {};
 
   const { data, isLoading: trialBalanceDataLoading } = useGET(
@@ -353,7 +357,7 @@ const TrialBalanceReportPreview = ({ params }) => {
         bold: true
       },
       {
-        text: `${amountFormatter(Math.abs(totalDr)) || ''}`,
+        text: `${amountFormatter(Math.abs(totalCr)) || ''}`,
         alignment: 'right',
         bold: true
       },
@@ -365,6 +369,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       }
     ]
   ];
+
   //#endregion
 
   //#region details pdf
