@@ -29,16 +29,6 @@ const TrialBalanceReport = () => {
 
   // console.log(trialBalanceReportPageFilter)
 
-  // const { data: profitCenterList } = useGET(
-  //   `${API.GetDropdownForProfitCenters}`
-  // );
-  // const { data: financialCenterList } = useGET(
-  //   `${API.GetDropdownForFinancialSetups}`
-  // );
-  // const { data: businessCenterList } = useGET(
-  //   `${API.GetDropdownForBusinessCenters}`
-  // );
-
   const { data: departmentList } = useGET(
     `${API.GetDropdownForDepartmentSetup}`
   );
@@ -110,49 +100,14 @@ const TrialBalanceReport = () => {
           name: 'isIgnoreClosingYear',
           text: 'Ignore Year Closing'
         },
-        // {
-        //   label: 'SBU',
-        //   name: 'businessCenterId',
-        //   type: 'searchableDropdown',
-        //   options: businessCenterList?.data
-        // },
-        // {
-        //   label: ' Service Line',
-        //   name: 'profitCenterId',
-        //   type: 'searchableDropdown',
-        //   options: profitCenterList?.data
-        // },
-        // {
-        //   label: 'Department',
-        //   name: 'departmentSetupId',
-        //   type: 'searchableDropdown',
-        //   options: departmentList?.data
-        // },
-        // {
-        //   label: 'Airport',
-        //   name: 'airportId',
-        //   type: 'searchableDropdown',
-        //   options: airportList?.data
-        // },
-        // {
-        //   label: 'POS',
-        //   name: 'posId',
-        //   type: 'searchableDropdown',
-        //   options: posList?.data
-        // },
-        // {
-        //   label: 'Financial Center',
-        //   name: 'financialCenterId',
-        //   type: 'searchableDropdown',
-        //   options: financialCenterList?.data
-        // },
+
         ...dimensionFields
       ]
     },
     {
       id: 4,
-      name: 'dateRange',
-      title: 'Date Range',
+      name: 'general',
+      title: 'General Selection',
       options: [
         {
           label: 'From Date',
@@ -165,14 +120,7 @@ const TrialBalanceReport = () => {
           name: 'toDate',
           type: 'datePicker',
           required: true
-        }
-      ]
-    },
-    {
-      id: 5,
-      name: 'general',
-      title: 'General Selection',
-      options: [
+        },
         {
           type: 'searchableMultiselectDropdown',
           name: 'branchIds',
@@ -264,4 +212,3 @@ const TrialBalanceReport = () => {
 };
 
 export default TrialBalanceReport;
-
