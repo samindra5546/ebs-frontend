@@ -88,27 +88,6 @@ const TrialBalanceReportPreview = ({ params }) => {
 
   // download excel file
   const handleExportExcel = () => {
-    const topHeaders = [
-      [
-        {
-          title: reportType === 'details' ? detailsTitleText : titleText,
-          colspan: reportType === 'details' ? 9 : 9, // need to change this
-          align: 'center',
-          fontSize: 12,
-          bold: true
-        }
-      ],
-      [
-        {
-          title: subTitleDateRange,
-          colspan: reportType === 'details' ? 9 : 9, // need to change this
-          align: 'center',
-          fontSize: 10
-        }
-      ],
-      []
-    ];
-
     const summaryDecoration = [
       {
         key: 'accountNo',
@@ -209,28 +188,134 @@ const TrialBalanceReportPreview = ({ params }) => {
       }
     ];
 
-    if (reportType === 'details')
-      // exportStyledXL({
-      //   topHeaders: topHeaders,
-      //   treeData: dataArr,
-      //   filename: getFormattedFileName(titleText),
-      //   decorationStyle: decoration,
-      //   showSequence: accType !== 'c',
-      //   extraRow: grandTotalRow,
-      //   setIsLoading
-      // });
+    // +1 when sequence column is prepended by exportStyledXL (showSequence: accType !== 'c')
+    const summaryColCount = summaryDecoration.length + (accType !== 'c' ? 1 : 0);
+    const topHeaders = [
+      [{ title: titleText, colspan: summaryColCount, align: 'center', fontSize: 12, bold: true }],
+      [{ title: subTitleDateRange, colspan: summaryColCount, align: 'center', fontSize: 10 }],
+      []
+    ];
 
-      return; //need to change this
-    else
+    if (reportType === 'details') {
+      // 1. Discover dimension column names in tree-traversal order
+      const seenDims = new Map();
+      const walkDims = (nodes) => {
+        if (!Array.isArray(nodes)) return;
+        for (const node of nodes) {
+          const dim = node.dimensionName;
+          if (dim && !seenDims.has(dim)) seenDims.set(dim, seenDims.size);
+          walkDims(node.children);
+        }
+      };
+
+      for (const root of detailDataArr) walkDims(root.children);
+      const dimCols = [...seenDims.keys()];
+
+      // 2. Pre-flatten nested tree into flat rows
+      //    exportStyledXL internally uses flattenTree which only recurses into 'subTrees',
+      //    so we flatten first and pass the result as a plain list.
+      const flatDetailRows = [];
+
+      const flattenDetail = (nodes, depth) => {
+        if (!Array.isArray(nodes)) return;
+        for (const node of nodes) {
+          const isRoot = depth === 0;
+          const row = {
+            accountName: isRoot ? (node.accountName ?? node.name ?? '') : ''
+          };
+          dimCols.forEach((dim) => {
+            row[dim] =
+              !isRoot && node.dimensionName === dim ? (node.name ?? '') : '';
+          });
+          row.openingBalance = Math.abs(parseFloat(node.openingBalance) || 0);
+          row.totalDrAmount = Math.abs(parseFloat(node.totalDrAmount) || 0);
+          row.totalCrAmount = Math.abs(parseFloat(node.totalCrAmount) || 0);
+          row.closingBalance = Math.abs(parseFloat(node.closingBalance) || 0);
+          flatDetailRows.push(row);
+          if (Array.isArray(node.children) && node.children.length > 0) {
+            flattenDetail(node.children, depth + 1);
+          }
+        }
+      };
+      
+      flattenDetail(detailDataArr, 0);
+
+      // 3. Shared style helpers — root rows (accountName present) get bold + grey bg
+      const isRootRow = (row) => !!row.accountName;
+      const amountColStyle = {
+        format: '#,##0.00',
+        width: 18,
+        bold: isRootRow,
+        fontSize: (row) => (isRootRow(row) ? 10 : 9),
+        bgColor: (row) => (isRootRow(row) ? 'E1E1E3' : '')
+      };
+
+      // 4. Build decoration dynamically — accountName + one col per dim + amount cols
+      const detailDecoration = [
+        {
+          key: 'accountName',
+          label: 'Account Name',
+          width: 35,
+          bold: isRootRow,
+          fontSize: (row) => (isRootRow(row) ? 10 : 9),
+          bgColor: (row) => (isRootRow(row) ? 'E1E1E3' : '')
+        },
+        ...dimCols.map((dim) => ({ key: dim, label: dim, width: 22, fontSize: 9 })),
+        { key: 'openingBalance', label: 'Opening Balance', ...amountColStyle },
+        {
+          key: 'totalDrAmount',
+          label: accType === 'c' ? 'Total Dr.' : 'Dr. Amount',
+          ...amountColStyle
+        },
+        {
+          key: 'totalCrAmount',
+          label: accType === 'c' ? 'Total Cr.' : 'Cr. Amount',
+          ...amountColStyle
+        },
+        { key: 'closingBalance', label: 'Closing Balance', ...amountColStyle }
+      ];
+
+      const detailColCount = detailDecoration.length;
+      
       exportStyledXL({
-        topHeaders: topHeaders,
-        treeData: dataArr,
-        filename: getFormattedFileName(titleText),
-        decorationStyle: summaryDecoration,
-        showSequence: accType !== 'c',
-        extraRow: summaryGrantTotalRow,
+        topHeaders: [
+          [
+            {
+              title: detailsTitleText,
+              colspan: detailColCount,
+              align: 'center',
+              fontSize: 12,
+              bold: true
+            }
+          ],
+          [
+            {
+              title: subTitleDateRange,
+              colspan: detailColCount,
+              align: 'center',
+              fontSize: 10
+            }
+          ],
+          []
+        ],
+        treeData: flatDetailRows,
+        filename: getFormattedFileName(detailsTitleText),
+        decorationStyle: detailDecoration,
+        showSequence: false,
         setIsLoading
       });
+      return;
+    }
+
+    exportStyledXL({
+      topHeaders: topHeaders,
+      treeData: dataArr,
+      filename: getFormattedFileName(titleText),
+      decorationStyle: summaryDecoration,
+      showSequence: accType !== 'c',
+      extraRow: summaryGrantTotalRow,
+      setIsLoading
+    });
   };
 
   const formatOpeningClosingBalance = (type, amt) => {
