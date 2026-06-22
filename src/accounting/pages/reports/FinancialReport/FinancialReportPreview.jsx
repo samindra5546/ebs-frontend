@@ -43,7 +43,10 @@ const FinancialReportPreview = ({ params = {} }) => {
 
   // console.log(locationState);
 
-  const queryParams = params;
+  const queryParams =
+    Object.fromEntries(
+      Object.entries(params || {})?.filter(([_, value]) => value !== '')
+    ) || {};
 
   const { data, isLoading: financialDataLoading } = useGET(
     queryParams?.reportType === 'BS'
@@ -716,4 +719,3 @@ const FinancialReportPreview = ({ params = {} }) => {
 };
 
 export default FinancialReportPreview;
-

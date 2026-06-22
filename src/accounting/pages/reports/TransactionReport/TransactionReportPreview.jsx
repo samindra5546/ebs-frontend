@@ -70,14 +70,14 @@ const TransactionReportPreview = ({
         accessorKey: 'accName',
         filterFn: 'customFilter'
       },
-      {
-        header: 'Booking Code',
-        accessorKey: 'bookingCode'
-      },
-      {
-        header: 'Reference Code',
-        accessorKey: 'referenceCode'
-      },
+      // {
+      //   header: 'Booking Code',
+      //   accessorKey: 'bookingCode'
+      // },
+      // {
+      //   header: 'Reference Code',
+      //   accessorKey: 'referenceCode'
+      // },
       {
         header: 'Entry Date',
         accessorKey: 'entryDate',

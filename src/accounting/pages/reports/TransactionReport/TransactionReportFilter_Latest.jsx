@@ -105,7 +105,6 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       options: voucherTypeDropDown,
       isRequired: true
     },
-    ...dimensionFields,
     {
       type: 'searchableDropdown',
       name: 'isPosted',
@@ -139,24 +138,25 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       label: 'Data Source',
       options: dataSourceDropdown
     },
-    {
-      type: 'text',
-      name: 'bookingCode',
-      label: 'Booking Code',
-      placeholder: 'Enter Booking Code'
-    },
-    {
-      type: 'text',
-      name: 'paymentGatewayTrackingId',
-      label: 'Gateway Tracking ID',
-      placeholder: 'Enter ID'
-    },
+    // {
+    //   type: 'text',
+    //   name: 'bookingCode',
+    //   label: 'Booking Code',
+    //   placeholder: 'Enter Booking Code'
+    // },
+    // {
+    //   type: 'text',
+    //   name: 'paymentGatewayTrackingId',
+    //   label: 'Gateway Tracking ID',
+    //   placeholder: 'Enter ID'
+    // },
     {
       type: 'text',
       name: 'batchCode',
       label: 'Batch Number',
       placeholder: 'Enter Code'
-    }
+    },
+    ...dimensionFields
   ];
 
   const initialValues = {
@@ -281,15 +281,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
                 errors={errors}
                 {...(field?.type === 'searchableDropdown' && {
                   options: field?.options,
-                  isClearable: true,
-                  ...(field?.isDynamic && {
-                    options: getOptions(
-                      field?.id,
-                      watch(`dimension_${field?.parentId}`)
-                    ),
-                    onChangeHandler: (data) =>
-                      searchableDropdownHandler(field, data)
-                  })
+                  isClearable: true
                 })}
                 {...(field?.type === 'searchableMultiselectDropdown' && {
                   options: field?.options
@@ -324,7 +316,15 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
                       errors={errors}
                       {...(field?.type === 'searchableDropdown' && {
                         options: field?.options,
-                        isClearable: true
+                        isClearable: true,
+                        ...(field?.isDynamic && {
+                          options: getOptions(
+                            field?.id,
+                            watch(`dimension_${field?.parentId}`)
+                          ),
+                          onChangeHandler: (data) =>
+                            searchableDropdownHandler(field, data)
+                        })
                       })}
                     />
                   </Col>
@@ -387,4 +387,3 @@ const ValidationSchema = yup
     '"From Date" is greater than "To Date"',
     (values) => !(new Date(values.fromDate) > new Date(values.toDate))
   );
-

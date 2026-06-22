@@ -116,7 +116,6 @@ const CreateFinancialReport = ({
 
       isIgnoreClosingYear: false,
       isIgnoreZero: true,
-
       reportType: 'IS',
 
       currencyCode: isActiveBranchConsolidated
@@ -253,27 +252,9 @@ const CreateFinancialReport = ({
         setValueIS('isIgnoreZero', !!filtering?.isIgnoreZero, {
           shouldDirty: true
         });
-        setValueIS('profitCenterId', filtering?.profitCenterId || null, {
-          shouldDirty: true
-        });
-        setValueIS('financialCenterId', filtering?.financialCenterId || null, {
-          shouldDirty: true
-        });
-        setValueIS('businessCenterId', filtering?.businessCenterId || null, {
-          shouldDirty: true
-        });
-        setValueIS('departmentSetupId', filtering?.departmentSetupId || null, {
-          shouldDirty: true
-        });
 
         break;
       case 'BS':
-        // setValueBS('branchId', filtering?.branchId || 2, {
-        //   shouldDirty: true
-        // });
-        // setValueBS('accType', filtering?.accType || '', { shouldDirty: true });
-        // setValueBS('dateFilter', 'vd', { shouldDirty: true });
-
         setValueBS('currentToDate', filtering?.currentToDate || '', {
           shouldDirty: true
         });
@@ -447,6 +428,10 @@ const CreateFinancialReport = ({
                             xl={field?.type === 'checkbox' ? 3 : 6}
                             {...(field?.type === 'checkbox' && {
                               lg: 6
+                            })}
+                            {...(field?.type === 'searchableDropdown' && {
+                              xl: 4,
+                              md: 6
                             })}>
                             <CommonInputFields
                               name={field?.name}
@@ -526,4 +511,3 @@ const CreateFinancialReport = ({
 };
 
 export default CreateFinancialReport;
-
