@@ -126,8 +126,6 @@ function FinancialReport() {
       name: 'Others',
       title: 'Others',
       options: [
-        ...branchCurrencyFields,
-
         // {
         //   label: 'SBU',
         //   name: 'businessCenterId',
@@ -147,6 +145,7 @@ function FinancialReport() {
         //   type: 'searchableDropdown',
         //   options: financialCenterList?.data
         // }
+        ...branchCurrencyFields,
         {
           type: 'checkbox',
           name: 'isIgnoreZero',
