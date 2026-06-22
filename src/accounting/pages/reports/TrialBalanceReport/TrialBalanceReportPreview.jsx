@@ -19,7 +19,11 @@ import { gl_summary_report_path } from '../../../utilities/pathName';
 import formatDate from '../../../utils/formatDate';
 import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
 import DataTable from '../../../components/common/DataTable/DataTable';
+import DimensionBreakdownTable from '../../../components/common/DimensionBreakdownTable';
 import { exportStyledXL } from '../../../utils/exportXL';
+
+// TODO: remove after real API is integrated
+import sampleDetailData from './response.json';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
@@ -71,9 +75,9 @@ const TrialBalanceReportPreview = ({ params }) => {
   const totalCr = data?.data?.gtDrAmount || null;
   const totalDr = data?.data?.gtCrAmount || null;
 
-  // for details with dimension
-  const detailDataArr = data?.data || [];
-  console.log(detailDataArr);
+  // for details with dimension — fall back to sample data while API is not ready
+  const detailDataArr = sampleDetailData;
+  // const detailDataArr = data?.data?.length ? data.data : sampleDetailData;
 
   // const gtClosingBalance = data?.data?.gtClosingBalance || null;
   // const gtOpeningBalance = data?.data?.gtOpeningBalance || null;
@@ -900,39 +904,64 @@ const TrialBalanceReportPreview = ({ params }) => {
               </thead>
             </Table>
 
-            <DataTable
-              isLoading={trialBalanceDataLoading}
-              showColFilter={false}
-              columns={summaryColumns}
-              // columns={reportType === 'details' ? detailColumns : columns}
-              data={reportType === 'details' ? detailTableData : tableData}
-              footerRows={
-                reportType === 'details'
-                  ? []
-                  : [
-                      {
-                        accountName: 'Grand Total: ',
-                        openingBalance: '',
-                        totalDrAmount: amountFormatter(Math.abs(totalDr)),
-                        totalCrAmount: amountFormatter(Math.abs(totalCr)),
-                        closingBalance: ''
-                      }
-                    ]
-              }
-              isTree={accType === 'c' ? false : true}
-              childKey="subTrees"
-              actionIcons={actionIcons}
-              isHeaderSticky={true}
-              isFooterSticky={true}
-              isExpanded
-              canPaginate={false}
-              {...(comeBackIdentity
-                ? {
-                    highlightValue: comeBackIdentity,
-                    highlightKey: 'accountId'
+            {reportType === 'details' ? (
+              <DimensionBreakdownTable
+                data={detailTableData}
+                isLoading={trialBalanceDataLoading}
+                rootColumnHeader="Account Name"
+                columns={[
+                  {
+                    key: 'openingBalance',
+                    header: 'Opening Balance',
+                    render: (val) => amountFormatter(Math.abs(val ?? 0))
+                  },
+                  {
+                    key: 'totalDrAmount',
+                    header: accType === 'c' ? 'Total Dr.' : 'Dr. Amount',
+                    render: (val) => amountFormatter(Math.abs(val ?? 0))
+                  },
+                  {
+                    key: 'totalCrAmount',
+                    header: accType === 'c' ? 'Total Cr.' : 'Cr. Amount',
+                    render: (val) => amountFormatter(Math.abs(val ?? 0))
+                  },
+                  {
+                    key: 'closingBalance',
+                    header: 'Closing Balance',
+                    render: (val) => amountFormatter(Math.abs(val ?? 0))
                   }
-                : null)}
-            />
+                ]}
+              />
+            ) : (
+              <DataTable
+                isLoading={trialBalanceDataLoading}
+                showColFilter={false}
+                columns={summaryColumns}
+                data={tableData}
+                footerRows={[
+                  {
+                    accountName: 'Grand Total: ',
+                    openingBalance: '',
+                    totalDrAmount: amountFormatter(Math.abs(totalDr)),
+                    totalCrAmount: amountFormatter(Math.abs(totalCr)),
+                    closingBalance: ''
+                  }
+                ]}
+                isTree={accType === 'c' ? false : true}
+                childKey="subTrees"
+                actionIcons={actionIcons}
+                isHeaderSticky={true}
+                isFooterSticky={true}
+                isExpanded
+                canPaginate={false}
+                {...(comeBackIdentity
+                  ? {
+                      highlightValue: comeBackIdentity,
+                      highlightKey: 'accountId'
+                    }
+                  : null)}
+              />
+            )}
           </div>
         </div>
       ) : (

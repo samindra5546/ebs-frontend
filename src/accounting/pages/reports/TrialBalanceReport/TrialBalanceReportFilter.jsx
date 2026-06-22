@@ -108,7 +108,9 @@ const TrialBalanceReportFilter = ({
 
     const payload = {
       ...filteredData,
-      metaData: Object.keys(dimensionData ?? {}).length ? JSON.stringify({ ...dimensionData }) : null
+      metaData: Object.keys(dimensionData ?? {}).length
+        ? JSON.stringify({ ...dimensionData })
+        : null
     };
 
     // console.log(payload)
@@ -119,12 +121,7 @@ const TrialBalanceReportFilter = ({
     <form onSubmit={handleSubmit(_handleSubmit)}>
       <Row>
         {fields.map((item, index) => (
-          <Col
-            key={index}
-            xl={
-              item?.name === 'accType' || item?.name === 'reportType' ? 6 : 12
-            }
-            xxl={item?.name === 'others' ? 12 : 6}>
+          <Col key={index} md={12} xl={item?.colExpand}>
             <fieldset
               key={item?.index}
               className="border border-2 rounded"
@@ -147,6 +144,7 @@ const TrialBalanceReportFilter = ({
                   ?.map((field, index) => (
                     <Col
                       key={index}
+                      lg={6}
                       xl={field?.type === 'searchableDropdown' ? 4 : 6}>
                       <CommonInputFields
                         name={field?.name}
