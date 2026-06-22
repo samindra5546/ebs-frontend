@@ -22,7 +22,6 @@ function FinancialReport() {
   const locationState = useRef(location.state ?? {});
   const allFilters = locationState.current?.allFilters;
   const financialReportPageFilter = allFilters?.financialReportPageFilter;
-  // console.log(financialReportPageFilter)
 
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
@@ -30,16 +29,6 @@ function FinancialReport() {
   const [currentForm, setCurrentForm] = useState(
     financialReportPageFilter?.reportType
   );
-
-  // const { data: profitCenterList } = useGET(
-  //   `${API.GetDropdownForProfitCenters}`
-  // );
-  // const { data: financialCenterList } = useGET(
-  //   `${API.GetDropdownForFinancialSetups}`
-  // );
-  // const { data: businessCenterList } = useGET(
-  //   `${API.GetDropdownForBusinessCenters}`
-  // );
 
   const { dimensionFields } = useCompanyDimensions();
 
@@ -68,14 +57,6 @@ function FinancialReport() {
       label: 'Currency',
       dataLabel: 'label',
       dataValue: 'value',
-      // options: [
-      //   {
-      //     value: activeBranch?.currencyCode,
-      //     label: `${activeBranch?.currencyCode}`
-      //   },
-      //   { value: 'bdt', label: 'BDT' },
-      //   { value: 'usd', label: 'USD' }
-      // ],
       isRequired: true
     }
   ];
@@ -126,25 +107,7 @@ function FinancialReport() {
       name: 'Others',
       title: 'Others',
       options: [
-        // {
-        //   label: 'SBU',
-        //   name: 'businessCenterId',
-        //   type: 'searchableDropdown',
-        //   options: businessCenterList?.data
-        // },
-        // {
-        //   label: 'Service Line',
-        //   name: 'profitCenterId',
-        //   type: 'searchableDropdown',
-        //   options: profitCenterList?.data
-        // },
         ...dimensionFields,
-        // {
-        //   label: 'Financial Center',
-        //   name: 'financialCenterId',
-        //   type: 'searchableDropdown',
-        //   options: financialCenterList?.data
-        // }
         ...branchCurrencyFields,
         {
           type: 'checkbox',
@@ -169,7 +132,6 @@ function FinancialReport() {
 
   useEffect(() => {
     if (financialReportPageFilter) {
-      // setCurrentForm(financialReportPageFilter?.reportType);
       setParams(financialReportPageFilter);
     }
   }, [financialReportPageFilter]);

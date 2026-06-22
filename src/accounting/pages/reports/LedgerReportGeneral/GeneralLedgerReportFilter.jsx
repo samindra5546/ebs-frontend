@@ -25,7 +25,6 @@ const GeneralLedgerReportFilter = ({
   // ---------- Voucher Types ----------
   const { data: documentTypes } = useGET(
     `${API.DOCUMENT_TYPES_DD}`,
-    // `${API.DOCUMENT_TYPES_DD}?typeId=${currentType}`,
     null,
     parseInt(currentType) > 0
   );
@@ -100,22 +99,6 @@ const GeneralLedgerReportFilter = ({
           number: item?.code
         }))
       : [];
-
-  // ---------- bank accounts ----------
-  // const { data: allBankAccounts } = useGET(
-  //   API.DROPDOWN_ACCOUNT,
-  //   {},
-  //   currentType === postingKeyTypes.Bank
-  // );
-  // const allBankAccountList =
-  //   allBankAccounts?.data?.length > 0
-  //     ? allBankAccounts?.data?.map((acc) => ({
-  //         code: `${acc.code} (${acc.name})`,
-  //         id: acc.id,
-  //         bankAccountName: acc.name,
-  //         number: acc.code
-  //       }))
-  //     : [];
 
   const baseModel = useMemo(
     () => ({
@@ -201,14 +184,6 @@ const GeneralLedgerReportFilter = ({
     ]
   ]);
 
-  // const { data: profitCenterList } = useGET(API.GetDropdownForProfitCenters);
-  // const { data: financialCenterList } = useGET(
-  //   API.GetDropdownForFinancialSetups
-  // );
-  // const { data: businessCenterList } = useGET(
-  //   API.GetDropdownForBusinessCenters
-  // );
-
   const dateRangeSection = {
     name: 'dateRange',
     title: 'Date Range & Reference',
@@ -272,7 +247,6 @@ const GeneralLedgerReportFilter = ({
           options: accountTypeList,
           dataValue: 'code',
           dataLabel: 'name',
-          // required: true,
           floatingLabel: true,
           isLoading: accTypeLoading
         },
@@ -280,10 +254,7 @@ const GeneralLedgerReportFilter = ({
           label: 'Opposite GL / Sub GL',
           name: 'oppositeAccountIds',
           type: 'searchableMultiselectDropdown',
-          // options: oppositeAccountOptions,
-          // required: true,
           floatingLabel: true
-          // isLoading: oppositeAccLoading
         }
       );
     }
@@ -333,17 +304,7 @@ const GeneralLedgerReportFilter = ({
         dataValue: 'id',
         floatingLabel: true,
         isLoading: allGLloading
-        // noBottomMargin: true,
       },
-      // {
-      //   label: 'Account Name',
-      //   name: 'chartOfAccountName',
-      //   type: 'text',
-      //   placeholder: 'Select GL to autofill',
-      //   required: true,
-      //   floatingLabel: true
-      //   // noBottomMargin: true
-      // }
       ...documentTypeSection.fields
     ]
   };
@@ -363,7 +324,6 @@ const GeneralLedgerReportFilter = ({
         dataLabel: 'code',
         dataValue: 'id',
         floatingLabel: true,
-        // noBottomMargin: true,
         isLoading: suppliersLoading
       },
       {
@@ -393,7 +353,6 @@ const GeneralLedgerReportFilter = ({
         dataLabel: 'code',
         dataValue: 'id',
         floatingLabel: true,
-        // noBottomMargin: true,
         isLoading: customerLoading
       },
       {
@@ -408,80 +367,11 @@ const GeneralLedgerReportFilter = ({
     ]
   };
 
-  // const bankAccountSection = {
-  //   name: 'bankAccountDetails',
-  //   title: 'Bank Account Details',
-  //   showLegend: true,
-  //   fields: [
-  //     {
-  //       label: 'Account Number',
-  //       name: 'bankAccountId',
-  //       type: 'searchableDropdown',
-  //       options: allBankAccountList,
-  //       required: true,
-  //       dataLabel: 'code',
-  //       dataValue: 'id',
-  //       floatingLabel: true,
-  //       // noBottomMargin: true,
-  //       isClearable: true
-  //     },
-  //     {
-  //       label: 'Account Name',
-  //       name: 'accName',
-  //       type: 'text',
-  //       placeholder: 'Select account to autofill',
-  //       required: true,
-  //       floatingLabel: true
-  //       // noBottomMargin: true
-  //     },
-  //     {
-  //       label: 'Recon GL',
-  //       name: 'reconGlIds',
-  //       type: 'searchableMultiselectDropdown',
-  //       options: reconGLList,
-  //       required: true,
-  //       floatingLabel: true
-  //       // placeholder: 'All',
-  //       // dataLabel: 'name',
-  //       // dataValue: 'id',
-  //     }
-  //   ]
-  // };
-
   const otherInformationSection = {
     name: 'otherInformation',
     title: 'Other Information',
     showLegend: true,
-    fields: [
-      // {
-      //   label: 'SBU',
-      //   name: 'businessCenterId',
-      //   type: 'searchableDropdown',
-      //   options: businessCenterList?.data,
-      //   required: false,
-      //   floatingLabel: true,
-      //   isLoading:
-      // },
-      // {
-      //   label: 'Service Line',
-      //   name: 'profitCenterId',
-      //   type: 'searchableDropdown',
-      //   options: profitCenterList?.data,
-      //   required: false,
-      //   floatingLabel: true,
-      //   isLoading:
-      // },
-      ...dimensionFields
-      // {
-      //   label: 'Financial Center',
-      //   name: 'financialCenterId',
-      //   type: 'searchableDropdown',
-      //   options: financialCenterList?.data,
-      //   required: false,
-      //   floatingLabel: true,
-      //   isLoading:
-      // }
-    ]
+    fields: [...dimensionFields]
   };
 
   const documentListAvailable = documentTypesList?.length > 0;

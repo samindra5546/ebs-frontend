@@ -16,10 +16,6 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import formatDate from '../../../utils/formatDate';
-// import {
-//   getCurrentDate,
-//   getLastWeekDate
-// } from '../../../../utilities/dateFormatter';
 import { buildQueryString } from '../../../utils/commonFunc';
 import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions';
 import { useUserContext } from '../../../../context/UserProvider';
@@ -48,16 +44,6 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   const { data: { data: dataSourceDropdown = [] } = {} } = useGET(
     API.DATA_SOURCES_DD
   );
-
-  // const { data: profitCenterList } = useGET(
-  //   `${API.GetDropdownForProfitCenters}`
-  // );
-  // const { data: financialCenterList } = useGET(
-  //   `${API.GetDropdownForFinancialSetups}`
-  // );
-  // const { data: businessCenterList } = useGET(
-  //   `${API.GetDropdownForBusinessCenters}`
-  // );
 
   const { dimensionFields } = useCompanyDimensions();
 
@@ -116,30 +102,10 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       type: 'searchableMultiselectDropdown',
       name: 'voucherCategoryIds',
       label: 'Voucher Type',
-      //   dataLabel: 'name',
-      //   dataValue: 'id',
       options: voucherTypeDropDown,
       isRequired: true
     },
-    // {
-    //   label: 'SBU',
-    //   name: 'businessCenterId',
-    //   type: 'searchableDropdown',
-    //   options: businessCenterList?.data
-    // },
-    // {
-    //   label: 'Service Line',
-    //   name: 'profitCenterId',
-    //   type: 'searchableDropdown',
-    //   options: profitCenterList?.data
-    // },
     ...dimensionFields,
-    // {
-    //   label: 'Financial Center',
-    //   name: 'financialCenterId',
-    //   type: 'searchableDropdown',
-    //   options: financialCenterList?.data
-    // },
     {
       type: 'searchableDropdown',
       name: 'isPosted',
@@ -213,10 +179,6 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     branchIds: isActiveBranchConsolidated
       ? availableBranches
       : [{ label: activeBranch?.branchName, value: activeBranch?.branchId }]
-
-    // profitCenterId: null,
-    // financialCenterId: null,
-    // businessCenterId: null,
   };
 
   const {
@@ -295,8 +257,6 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     if (voucherTypeDropDown?.length > 0 && !hasInitialized.current) {
       hasInitialized.current = true;
       setValue('voucherCategoryIds', voucherTypeDropDown);
-      // setValue('fromDate', getCurrentDate());
-      // setValue('toDate', getCurrentDate());
     }
   }, [voucherTypeDropDown]);
 
@@ -316,18 +276,10 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
                 label={field?.label}
                 placeholder={field?.placeholder}
                 required={field?.isRequired}
-                // disabled={field?.disabled}
-                // floatingLabel={field?.floatingLabel}
-                // noBottomMargin={field?.noBottomMargin}
-
                 errors={errors}
                 {...(field?.type === 'searchableDropdown' && {
-                  // labelKey: field?.dataLabel,
-                  // valueKey: field?.dataValue,
                   options: field?.options,
                   isClearable: true,
-                  //   onChangeHandler: (data) =>
-                  //     handleSearchableDropdown(data, field)
                   ...(field?.isDynamic && {
                     options: getOptions(
                       field?.id,
@@ -342,8 +294,6 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
                 })}
                 {...(field?.type === 'datePicker' && {
                   canEdit: true
-                  // min: field?.name === 'toDate' ? new Date(fromDate) : '',
-                  //   onDateSelect: (e) => handleDatePickerChange(e, field?.name)
                 })}
                 {...(field?.type === 'radioGroup' && {
                   options: currencyOptions,
