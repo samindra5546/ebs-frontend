@@ -290,7 +290,9 @@ const Forms = ({
 
     setFields({
       ...filterFields,
-      metaData: JSON.stringify({ ...dimensionData })
+      metaData: Object.keys(dimensionData ?? {}).length
+        ? JSON.stringify({ ...dimensionData })
+        : null
     });
   };
 

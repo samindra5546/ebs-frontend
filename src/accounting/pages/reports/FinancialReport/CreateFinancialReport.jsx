@@ -196,7 +196,9 @@ const CreateFinancialReport = ({
         isIgnoreClosingYear: data?.isIgnoreClosingYear,
         isIgnoreZero: data?.isIgnoreZero,
 
-        metaData: JSON.stringify({ ...dimensionData }),
+        metaData: Object.keys(dimensionData ?? {}).length
+          ? JSON.stringify({ ...dimensionData })
+          : null,
 
         currencyCode: data?.currencyCode,
         branchIds: data?.branchIds?.map((b) => b?.value)?.join(',')

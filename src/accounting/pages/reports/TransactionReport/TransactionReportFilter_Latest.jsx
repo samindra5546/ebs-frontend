@@ -242,7 +242,9 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     getSearchValues(
       buildQueryString({
         ...filteredData,
-        metaData: JSON.stringify({ ...dimensionData })
+        metaData: Object.keys(dimensionData ?? {}).length
+          ? JSON.stringify({ ...dimensionData })
+          : null
       })
     );
   };
