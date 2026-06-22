@@ -16,14 +16,13 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import formatDate from '../../../utils/formatDate';
-// import {
-//   getCurrentDate,
-//   getLastWeekDate
-// } from '../../../../utilities/dateFormatter';
 import { buildQueryString } from '../../../utils/commonFunc';
 import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions';
 import { useUserContext } from '../../../../context/UserProvider';
 import { getActiveBranch } from '../../../../utilities/localStorage';
+import useCompanyDimensions from '../../../components/DynamicDimensions/useCompanyDimensions';
+import useDimensionOptions from '../../../components/DynamicDimensions/useDimensionOptions';
+import { dimensionResolver } from '../../../components/GLmodule/Helpers365/initialConfiguration';
 
 const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   const { GEN_REP, CLEAR } = FORM_TEXTS;
@@ -46,21 +45,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     API.DATA_SOURCES_DD
   );
 
-  // const { data: profitCenterList } = useGET(
-  //   `${API.GetDropdownForProfitCenters}`
-  // );
-  // const { data: financialCenterList } = useGET(
-  //   `${API.GetDropdownForFinancialSetups}`
-  // );
-  // const { data: businessCenterList } = useGET(
-  //   `${API.GetDropdownForBusinessCenters}`
-  // );
-
-  const { data: departmentList } = useGET(
-    `${API.GetDropdownForDepartmentSetup}`
-  );
-  const { data: airportList } = useGET(`${API.DropdownForAirport}`);
-  const { data: posList } = useGET(`${API.DropdownForPOS}`);
+  const { dimensionFields } = useCompanyDimensions();
 
   const { userData } = useUserContext();
 
@@ -117,47 +102,10 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       type: 'searchableMultiselectDropdown',
       name: 'voucherCategoryIds',
       label: 'Voucher Type',
-      //   dataLabel: 'name',
-      //   dataValue: 'id',
       options: voucherTypeDropDown,
       isRequired: true
     },
-    // {
-    //   label: 'SBU',
-    //   name: 'businessCenterId',
-    //   type: 'searchableDropdown',
-    //   options: businessCenterList?.data
-    // },
-    // {
-    //   label: 'Service Line',
-    //   name: 'profitCenterId',
-    //   type: 'searchableDropdown',
-    //   options: profitCenterList?.data
-    // },
-    {
-      label: 'Department',
-      name: 'departmentSetupId',
-      type: 'searchableDropdown',
-      options: departmentList?.data
-    },
-    {
-      label: 'Airport',
-      name: 'airportId',
-      type: 'searchableDropdown',
-      options: airportList?.data
-    },
-    {
-      label: 'POS',
-      name: 'posId',
-      type: 'searchableDropdown',
-      options: posList?.data
-    },
-    // {
-    //   label: 'Financial Center',
-    //   name: 'financialCenterId',
-    //   type: 'searchableDropdown',
-    //   options: financialCenterList?.data
-    // },
+    ...dimensionFields,
     {
       type: 'searchableDropdown',
       name: 'isPosted',
@@ -225,19 +173,12 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     referenceCode: null,
     dataSource: null,
     paymentGatewayTrackingId: null,
-    departmentSetupId: null,
-    posId: null,
-    airportId: null,
     currencyCode: isActiveBranchConsolidated
       ? 'bdt'
       : activeBranch?.currencyCode?.toLowerCase(),
     branchIds: isActiveBranchConsolidated
       ? availableBranches
       : [{ label: activeBranch?.branchName, value: activeBranch?.branchId }]
-
-    // profitCenterId: null,
-    // financialCenterId: null,
-    // businessCenterId: null,
   };
 
   const {
@@ -257,7 +198,33 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     setValue
   });
 
+  //dynamic dimensions (replaces the static Department/Airport/POS fields)
+  const { getOptions, ensureOptions } = useDimensionOptions({
+    dimensions: dimensionFields
+  });
+
+  const clearChildren = (parentId) => {
+    const children = dimensionFields?.filter((d) => d?.parentId === parentId);
+    children?.forEach((child) => {
+      setValue(`dimension_${child?.id}`, null);
+      clearChildren(child?.id);
+    });
+  };
+
+  const searchableDropdownHandler = async (dimension, value) => {
+    clearChildren(dimension?.id);
+    if (!value?.id) return;
+    const children = dimensionFields?.filter(
+      (d) => d?.parentId === dimension?.id
+    );
+    await Promise.all(
+      children?.map((child) => ensureOptions(child?.id, value?.id))
+    );
+  };
+
   const onSubmit = (data) => {
+    const dimensionData = dimensionResolver(data)?.[0];
+
     const formData = {
       ...data,
       fromDate: formatDate(data?.fromDate),
@@ -268,7 +235,18 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       branchIds: data?.branchIds?.map((b) => b?.value)?.join(',')
     };
 
-    getSearchValues(buildQueryString(formData));
+    const filteredData = Object.fromEntries(
+      Object.entries(formData).filter(([key]) => !key.startsWith('dimension'))
+    );
+
+    getSearchValues(
+      buildQueryString({
+        ...filteredData,
+        metaData: Object.keys(dimensionData ?? {}).length
+          ? JSON.stringify({ ...dimensionData })
+          : null
+      })
+    );
   };
 
   const handleReset = () => {
@@ -281,8 +259,6 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     if (voucherTypeDropDown?.length > 0 && !hasInitialized.current) {
       hasInitialized.current = true;
       setValue('voucherCategoryIds', voucherTypeDropDown);
-      // setValue('fromDate', getCurrentDate());
-      // setValue('toDate', getCurrentDate());
     }
   }, [voucherTypeDropDown]);
 
@@ -302,26 +278,24 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
                 label={field?.label}
                 placeholder={field?.placeholder}
                 required={field?.isRequired}
-                // disabled={field?.disabled}
-                // floatingLabel={field?.floatingLabel}
-                // noBottomMargin={field?.noBottomMargin}
-
                 errors={errors}
                 {...(field?.type === 'searchableDropdown' && {
-                  // labelKey: field?.dataLabel,
-                  // valueKey: field?.dataValue,
                   options: field?.options,
-                  isClearable: true
-                  //   onChangeHandler: (data) =>
-                  //     handleSearchableDropdown(data, field)
+                  isClearable: true,
+                  ...(field?.isDynamic && {
+                    options: getOptions(
+                      field?.id,
+                      watch(`dimension_${field?.parentId}`)
+                    ),
+                    onChangeHandler: (data) =>
+                      searchableDropdownHandler(field, data)
+                  })
                 })}
                 {...(field?.type === 'searchableMultiselectDropdown' && {
                   options: field?.options
                 })}
                 {...(field?.type === 'datePicker' && {
                   canEdit: true
-                  // min: field?.name === 'toDate' ? new Date(fromDate) : '',
-                  //   onDateSelect: (e) => handleDatePickerChange(e, field?.name)
                 })}
                 {...(field?.type === 'radioGroup' && {
                   options: currencyOptions,

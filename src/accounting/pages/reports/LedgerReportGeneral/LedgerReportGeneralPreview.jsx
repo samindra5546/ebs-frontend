@@ -165,12 +165,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           fromDate: '',
           toDate: '',
           remarks: '',
-          // profitCenterId: null,
-          // financialCenterId: null,
-          // businessCenterId: null,
-          departmentSetupId: null,
-          airportId: null,
-          posId: null
+          metaData: ''
         },
         accountNameKey: 'accName',
         accountNumberKey: 'accNumber'
@@ -192,12 +187,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           fromDate: '',
           toDate: '',
           narration: '',
-          // profitCenterId: null,
-          // financialCenterId: null,
-          // businessCenterId: null,
-          departmentSetupId: null,
-          airportId: null,
-          posId: null
+          metaData: ''
         },
         accountNameKey: 'customerName',
         accountNumberKey: 'accountNumber'
@@ -220,12 +210,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           oppositeAccountIds: null,
           accountType: null,
           narration: '',
-          // profitCenterId: null,
-          // financialCenterId: null,
-          // businessCenterId: null,
-          departmentSetupId: null,
-          airportId: null,
-          posId: null
+          metaData: ''
         },
         accountNameKey: 'chartOfAccountName',
         accountNumberKey: 'chartOfAccountNumber'
@@ -247,12 +232,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           fromDate: '',
           toDate: '',
           narration: '',
-          // profitCenterId: null,
-          // financialCenterId: null,
-          // businessCenterId: null,
-          departmentSetupId: null,
-          airportId: null,
-          posId: null
+          metaData: ''
         },
         accountNameKey: 'supplierName',
         accountNumberKey: 'accountNumber'

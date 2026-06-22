@@ -8,6 +8,7 @@ import { isEmptyObject } from '../../../utils/commonFunc';
 import useBranches from '../useBranches';
 import { getPreselectedBranchArrOptions } from '../transactionHelper';
 import { getActiveBranch } from '../../../../utilities/localStorage';
+import useCompanyDimensions from '../../../components/DynamicDimensions/useCompanyDimensions';
 
 const GeneralLedgerReportFilter = ({
   setFields = () => null,
@@ -19,11 +20,11 @@ const GeneralLedgerReportFilter = ({
   );
 
   const { operationalBranchesOnly } = useBranches();
+  const { dimensionFields } = useCompanyDimensions();
 
   // ---------- Voucher Types ----------
   const { data: documentTypes } = useGET(
     `${API.DOCUMENT_TYPES_DD}`,
-    // `${API.DOCUMENT_TYPES_DD}?typeId=${currentType}`,
     null,
     parseInt(currentType) > 0
   );
@@ -99,22 +100,6 @@ const GeneralLedgerReportFilter = ({
         }))
       : [];
 
-  // ---------- bank accounts ----------
-  // const { data: allBankAccounts } = useGET(
-  //   API.DROPDOWN_ACCOUNT,
-  //   {},
-  //   currentType === postingKeyTypes.Bank
-  // );
-  // const allBankAccountList =
-  //   allBankAccounts?.data?.length > 0
-  //     ? allBankAccounts?.data?.map((acc) => ({
-  //         code: `${acc.code} (${acc.name})`,
-  //         id: acc.id,
-  //         bankAccountName: acc.name,
-  //         number: acc.code
-  //       }))
-  //     : [];
-
   const baseModel = useMemo(
     () => ({
       pageNumber: 1,
@@ -134,14 +119,6 @@ const GeneralLedgerReportFilter = ({
       fromDate: initialFiltering?.fromDate ?? '',
       toDate: initialFiltering?.toDate ?? '',
       incomingType,
-
-      // profitCenterId: parseInt(initialFiltering?.profitCenterId) ?? null,
-      // financialCenterId: parseInt(initialFiltering?.financialCenterId) ?? null,
-      // businessCenterId: parseInt(initialFiltering?.businessCenterId) ?? null,
-
-      airportId: initialFiltering?.airportId ?? null,
-      posId: initialFiltering?.posId ?? null,
-      departmentSetupId: initialFiltering?.departmentSetupId ?? null,
 
       currencyCode: initialFiltering?.currencyCode ?? 'bdt',
       branchIds: getPreselectedBranchArrOptions(
@@ -207,23 +184,6 @@ const GeneralLedgerReportFilter = ({
     ]
   ]);
 
-  // const { data: profitCenterList } = useGET(API.GetDropdownForProfitCenters);
-  // const { data: financialCenterList } = useGET(
-  //   API.GetDropdownForFinancialSetups
-  // );
-  // const { data: businessCenterList } = useGET(
-  //   API.GetDropdownForBusinessCenters
-  // );
-  const { data: departmentList, isLoading: departmentLoading } = useGET(
-    API.GetDropdownForDepartmentSetup
-  );
-  const { data: airportList, isLoading: airportLoading } = useGET(
-    `${API.DropdownForAirport}`
-  );
-  const { data: posList, isLoading: posLoading } = useGET(
-    `${API.DropdownForPOS}`
-  );
-
   const dateRangeSection = {
     name: 'dateRange',
     title: 'Date Range & Reference',
@@ -287,7 +247,6 @@ const GeneralLedgerReportFilter = ({
           options: accountTypeList,
           dataValue: 'code',
           dataLabel: 'name',
-          // required: true,
           floatingLabel: true,
           isLoading: accTypeLoading
         },
@@ -295,10 +254,7 @@ const GeneralLedgerReportFilter = ({
           label: 'Opposite GL / Sub GL',
           name: 'oppositeAccountIds',
           type: 'searchableMultiselectDropdown',
-          // options: oppositeAccountOptions,
-          // required: true,
           floatingLabel: true
-          // isLoading: oppositeAccLoading
         }
       );
     }
@@ -348,17 +304,7 @@ const GeneralLedgerReportFilter = ({
         dataValue: 'id',
         floatingLabel: true,
         isLoading: allGLloading
-        // noBottomMargin: true,
       },
-      // {
-      //   label: 'Account Name',
-      //   name: 'chartOfAccountName',
-      //   type: 'text',
-      //   placeholder: 'Select GL to autofill',
-      //   required: true,
-      //   floatingLabel: true
-      //   // noBottomMargin: true
-      // }
       ...documentTypeSection.fields
     ]
   };
@@ -378,7 +324,6 @@ const GeneralLedgerReportFilter = ({
         dataLabel: 'code',
         dataValue: 'id',
         floatingLabel: true,
-        // noBottomMargin: true,
         isLoading: suppliersLoading
       },
       {
@@ -408,7 +353,6 @@ const GeneralLedgerReportFilter = ({
         dataLabel: 'code',
         dataValue: 'id',
         floatingLabel: true,
-        // noBottomMargin: true,
         isLoading: customerLoading
       },
       {
@@ -423,106 +367,11 @@ const GeneralLedgerReportFilter = ({
     ]
   };
 
-  // const bankAccountSection = {
-  //   name: 'bankAccountDetails',
-  //   title: 'Bank Account Details',
-  //   showLegend: true,
-  //   fields: [
-  //     {
-  //       label: 'Account Number',
-  //       name: 'bankAccountId',
-  //       type: 'searchableDropdown',
-  //       options: allBankAccountList,
-  //       required: true,
-  //       dataLabel: 'code',
-  //       dataValue: 'id',
-  //       floatingLabel: true,
-  //       // noBottomMargin: true,
-  //       isClearable: true
-  //     },
-  //     {
-  //       label: 'Account Name',
-  //       name: 'accName',
-  //       type: 'text',
-  //       placeholder: 'Select account to autofill',
-  //       required: true,
-  //       floatingLabel: true
-  //       // noBottomMargin: true
-  //     },
-  //     {
-  //       label: 'Recon GL',
-  //       name: 'reconGlIds',
-  //       type: 'searchableMultiselectDropdown',
-  //       options: reconGLList,
-  //       required: true,
-  //       floatingLabel: true
-  //       // placeholder: 'All',
-  //       // dataLabel: 'name',
-  //       // dataValue: 'id',
-  //     }
-  //   ]
-  // };
-
   const otherInformationSection = {
     name: 'otherInformation',
     title: 'Other Information',
     showLegend: true,
-    fields: [
-      // {
-      //   label: 'SBU',
-      //   name: 'businessCenterId',
-      //   type: 'searchableDropdown',
-      //   options: businessCenterList?.data,
-      //   required: false,
-      //   floatingLabel: true,
-      //   isLoading:
-      // },
-      // {
-      //   label: 'Service Line',
-      //   name: 'profitCenterId',
-      //   type: 'searchableDropdown',
-      //   options: profitCenterList?.data,
-      //   required: false,
-      //   floatingLabel: true,
-      //   isLoading:
-      // },
-      {
-        label: 'Department',
-        name: 'departmentSetupId',
-        type: 'searchableDropdown',
-        options: departmentList?.data,
-        required: false,
-        floatingLabel: false,
-        isLoading: departmentLoading
-      },
-      {
-        label: 'Airport',
-        name: 'airportId',
-        type: 'searchableDropdown',
-        options: airportList?.data,
-        required: false,
-        floatingLabel: false,
-        isLoading: airportLoading
-      },
-      {
-        label: 'POS',
-        name: 'posId',
-        type: 'searchableDropdown',
-        options: posList?.data,
-        required: false,
-        floatingLabel: false,
-        isLoading: posLoading
-      }
-      // {
-      //   label: 'Financial Center',
-      //   name: 'financialCenterId',
-      //   type: 'searchableDropdown',
-      //   options: financialCenterList?.data,
-      //   required: false,
-      //   floatingLabel: true,
-      //   isLoading:
-      // }
-    ]
+    fields: [...dimensionFields]
   };
 
   const documentListAvailable = documentTypesList?.length > 0;
@@ -533,6 +382,7 @@ const GeneralLedgerReportFilter = ({
     <div className="mt-1">
       <Tabs
         activeKey={currentType}
+        mountOnEnter
         style={{ fontSize: '15px', padding: '0' }}
         className="mb-3"
         onSelect={(selectedTab) => {
@@ -548,6 +398,7 @@ const GeneralLedgerReportFilter = ({
             setFields={setFields}
             currentType={currentType}
             accountTypeList={accountTypeList}
+            dimensionFields={dimensionFields}
             initialFormValue={
               accountTypeMap?.get(postingKeyTypes?.GL)?.reqModel
             }
@@ -565,6 +416,7 @@ const GeneralLedgerReportFilter = ({
             ]}
             setFields={setFields}
             currentType={currentType}
+            dimensionFields={dimensionFields}
             initialFormValue={
               canRender
                 ? accountTypeMap?.get(postingKeyTypes?.Vendor)?.reqModel
@@ -584,6 +436,7 @@ const GeneralLedgerReportFilter = ({
             ]}
             setFields={setFields}
             currentType={currentType}
+            dimensionFields={dimensionFields}
             initialFormValue={
               canRender
                 ? accountTypeMap?.get(postingKeyTypes?.Customer)?.reqModel

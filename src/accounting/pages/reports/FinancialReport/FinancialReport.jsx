@@ -9,11 +9,10 @@ import {
 } from 'react-bootstrap';
 import FinancialReportPreview from './FinancialReportPreview';
 import { useLocation } from 'react-router-dom';
-import useGET from '../../../hooks/use-get.hook';
-import { API } from '../../../api/endpoints';
 import { useUserContext } from '../../../../context/UserProvider';
 import { getActiveBranch } from '../../../../utilities/localStorage';
 import AccPageTitle from '../../../components/common/AccPageTitle';
+import useCompanyDimensions from '../../../components/DynamicDimensions/useCompanyDimensions';
 
 // Breadcrumb text
 const { REPORT_TITLE_TXT, FINANCE_TXT } = BREADCRUMB_TEXT.report;
@@ -23,7 +22,6 @@ function FinancialReport() {
   const locationState = useRef(location.state ?? {});
   const allFilters = locationState.current?.allFilters;
   const financialReportPageFilter = allFilters?.financialReportPageFilter;
-  // console.log(financialReportPageFilter)
 
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
@@ -32,21 +30,7 @@ function FinancialReport() {
     financialReportPageFilter?.reportType
   );
 
-  // const { data: profitCenterList } = useGET(
-  //   `${API.GetDropdownForProfitCenters}`
-  // );
-  // const { data: financialCenterList } = useGET(
-  //   `${API.GetDropdownForFinancialSetups}`
-  // );
-  // const { data: businessCenterList } = useGET(
-  //   `${API.GetDropdownForBusinessCenters}`
-  // );
-
-  const { data: departmentList } = useGET(
-    `${API.GetDropdownForDepartmentSetup}`
-  );
-  const { data: airportList } = useGET(`${API.DropdownForAirport}`);
-  const { data: posList } = useGET(`${API.DropdownForPOS}`);
+  const { dimensionFields } = useCompanyDimensions();
 
   const { userData } = useUserContext();
   const activeBranch = getActiveBranch();
@@ -73,14 +57,6 @@ function FinancialReport() {
       label: 'Currency',
       dataLabel: 'label',
       dataValue: 'value',
-      // options: [
-      //   {
-      //     value: activeBranch?.currencyCode,
-      //     label: `${activeBranch?.currencyCode}`
-      //   },
-      //   { value: 'bdt', label: 'BDT' },
-      //   { value: 'usd', label: 'USD' }
-      // ],
       isRequired: true
     }
   ];
@@ -131,44 +107,8 @@ function FinancialReport() {
       name: 'Others',
       title: 'Others',
       options: [
+        ...dimensionFields,
         ...branchCurrencyFields,
-
-        // {
-        //   label: 'SBU',
-        //   name: 'businessCenterId',
-        //   type: 'searchableDropdown',
-        //   options: businessCenterList?.data
-        // },
-        // {
-        //   label: 'Service Line',
-        //   name: 'profitCenterId',
-        //   type: 'searchableDropdown',
-        //   options: profitCenterList?.data
-        // },
-        {
-          label: 'Department',
-          name: 'departmentSetupId',
-          type: 'searchableDropdown',
-          options: departmentList?.data
-        },
-        // {
-        //   label: 'Financial Center',
-        //   name: 'financialCenterId',
-        //   type: 'searchableDropdown',
-        //   options: financialCenterList?.data
-        // }
-        {
-          label: 'Airport',
-          name: 'airportId',
-          type: 'searchableDropdown',
-          options: airportList?.data
-        },
-        {
-          label: 'POS',
-          name: 'posId',
-          type: 'searchableDropdown',
-          options: posList?.data
-        },
         {
           type: 'checkbox',
           name: 'isIgnoreZero',
@@ -192,7 +132,6 @@ function FinancialReport() {
 
   useEffect(() => {
     if (financialReportPageFilter) {
-      // setCurrentForm(financialReportPageFilter?.reportType);
       setParams(financialReportPageFilter);
     }
   }, [financialReportPageFilter]);
@@ -263,6 +202,7 @@ function FinancialReport() {
                     setCurrentForm={setCurrentForm}
                     setFields={setParams}
                     filtering={financialReportPageFilter}
+                    dimensionFields={dimensionFields}
                   />
                 </AccordionBody>
               </AccordionItem>
