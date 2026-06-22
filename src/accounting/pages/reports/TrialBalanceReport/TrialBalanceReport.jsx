@@ -43,6 +43,7 @@ const TrialBalanceReport = () => {
       id: 1,
       name: 'accType',
       title: 'Account Type Details',
+      colExpand: 6,
       options: [
         {
           type: 'radioGroup',
@@ -68,6 +69,7 @@ const TrialBalanceReport = () => {
       id: 2,
       name: 'reportType',
       title: 'Report Type',
+      colExpand: 6,
       options: [
         {
           type: 'radioGroup',
@@ -89,6 +91,7 @@ const TrialBalanceReport = () => {
       id: 3,
       name: 'others',
       title: 'Other Information',
+      colExpand: 12,
       options: [
         {
           type: 'checkbox',
@@ -108,6 +111,7 @@ const TrialBalanceReport = () => {
       id: 4,
       name: 'general',
       title: 'General Selection',
+      colExpand: 12,
       options: [
         {
           label: 'From Date',

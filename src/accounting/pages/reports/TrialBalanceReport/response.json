@@ -1,0 +1,119 @@
+[
+  {
+    "accountName": "Trade Receivable(00011301001)",
+    "accountNo": "00011301001",
+    "openingBalance": "0.00",
+    "totalDrAmount": "180.00",
+    "totalCrAmount": "0.00",
+    "closingBalance": "180.00",
+    "children": [
+      {
+        "name": "Foodie Mart",
+        "openingBalance": "0.00",
+        "totalDrAmount": "100.00",
+        "totalCrAmount": "0.00",
+        "closingBalance": "100.00",
+        "dimensionName": "SBU",
+        "children": [
+          {
+            "name": "Dhaka",
+            "openingBalance": "0.00",
+            "totalDrAmount": "100.00",
+            "totalCrAmount": "0.00",
+            "closingBalance": "100.00",
+            "dimensionName": "City",
+            "children": [
+              {
+                "name": "North Zone",
+                "openingBalance": "0.00",
+                "totalDrAmount": "100.00",
+                "totalCrAmount": "0.00",
+                "closingBalance": "100.00",
+                "dimensionName": "Zone",
+                "children": [
+                  {
+                    "name": "Gudaraghat ",
+                    "openingBalance": "0.00",
+                    "totalDrAmount": "100.00",
+                    "totalCrAmount": "0.00",
+                    "closingBalance": "100.00",
+                    "dimensionName": "Hub",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Foodie Pharma",
+        "openingBalance": "0.00",
+        "totalDrAmount": "80.00",
+        "totalCrAmount": "0.00",
+        "closingBalance": "80.00",
+        "dimensionName": "SBU",
+        "children": [
+          {
+            "name": "Khulna",
+            "openingBalance": "0.00",
+            "totalDrAmount": "80.00",
+            "totalCrAmount": "0.00",
+            "closingBalance": "80.00",
+            "dimensionName": "City",
+            "children": [
+              {
+                "name": "Sonadanga",
+                "openingBalance": "0.00",
+                "totalDrAmount": "80.00",
+                "totalCrAmount": "0.00",
+                "closingBalance": "80.00",
+                "dimensionName": "Zone",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "accountName": "Accounts Payables(00021102001)",
+    "accountNo": "00021102001",
+    "openingBalance": "0.00",
+    "totalDrAmount": "0.00",
+    "totalCrAmount": "-100.00",
+    "closingBalance": "-100.00",
+    "children": [
+      {
+        "name": "Foodie Pharma",
+        "openingBalance": "0.00",
+        "totalDrAmount": "0.00",
+        "totalCrAmount": "-100.00",
+        "closingBalance": "-100.00",
+        "dimensionName": "SBU",
+        "children": [
+          {
+            "name": "Khulna",
+            "openingBalance": "0.00",
+            "totalDrAmount": "0.00",
+            "totalCrAmount": "-100.00",
+            "closingBalance": "-100.00",
+            "dimensionName": "City",
+            "children": [
+              {
+                "name": "Sonadanga",
+                "openingBalance": "0.00",
+                "totalDrAmount": "0.00",
+                "totalCrAmount": "-100.00",
+                "closingBalance": "-100.00",
+                "dimensionName": "Zone",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]
