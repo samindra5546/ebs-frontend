@@ -20,8 +20,9 @@ import { BsChevronRight, BsChevronDown } from 'react-icons/bs';
  * rootColumnHeader  string    Header text for the root column (default: 'Account Name')
  * columns           array     Fixed right columns: [{ key, header, align? }]
  *                             e.g. [{ key:'totalDrAmount', header:'Total Dr' }]
- * footerRow         object    Optional total row rendered as <tfoot>
- *                             e.g. { label:'Grand Total', totalDrAmount:'260.00', … }
+ * footerRows        array     Optional total rows rendered as <tfoot>
+ *                             e.g. [{ label:'Grand Total', alignment:'right', totalDrAmount:'260.00', … }]
+ *                             alignment defaults to 'right'; controls the label cell only
  * defaultAllExpanded bool     Start with all rows expanded (default: false)
  * emptyMessage      string    Shown when data is empty
  */
@@ -31,12 +32,12 @@ const DimensionBreakdownTable = ({
   isLoading = false,
   childrenKey = 'children',
   dimensionKey = 'dimensionName',
-  getLabel = (row) => row.accountName ?? row.name,
+  getLabel = (row) => row?.accountName ?? row?.name,
   rootColumnHeader = 'Account Name',
   columns = [],
-  footerRow = null,
+  footerRows = [],
   defaultAllExpanded = false,
-  emptyMessage = 'No data available',
+  emptyMessage = 'No data available'
 }) => {
   // ── 1. Derive ordered dimension column names from the tree ────────────────
   const dimensionColumns = useMemo(() => {
@@ -44,12 +45,12 @@ const DimensionBreakdownTable = ({
     const walk = (nodes) => {
       if (!Array.isArray(nodes)) return;
       for (const node of nodes) {
-        const dim = node[dimensionKey];
+        const dim = node?.[dimensionKey];
         if (dim && !seen.has(dim)) seen.set(dim, seen.size);
-        walk(node[childrenKey]);
+        walk(node?.[childrenKey]);
       }
     };
-    for (const root of data) walk(root[childrenKey]);
+    for (const root of data) walk(root?.[childrenKey]);
     return [...seen.keys()];
   }, [data, childrenKey, dimensionKey]);
 
@@ -60,7 +61,7 @@ const DimensionBreakdownTable = ({
       if (!Array.isArray(nodes)) return;
       nodes.forEach((node, i) => {
         const id = `${prefix}${i}`;
-        const children = node[childrenKey];
+        const children = node?.[childrenKey];
         if (Array.isArray(children) && children.length > 0) {
           ids.push(id);
           walk(children, `${id}-`);
@@ -97,10 +98,10 @@ const DimensionBreakdownTable = ({
 
     return nodes.map((node, idx) => {
       const rowId = `${idPrefix}${idx}`;
-      const children = node[childrenKey];
+      const children = node?.[childrenKey];
       const hasChildren = Array.isArray(children) && children.length > 0;
       const isOpen = expanded.has(rowId);
-      const dimName = node[dimensionKey];
+      const dimName = node?.[dimensionKey];
       const isRoot = depth === 0;
       const label = getLabel(node);
 
@@ -115,7 +116,10 @@ const DimensionBreakdownTable = ({
           <ExpandIcon size={10} />
         </button>
       ) : (
-        <span className="flex-shrink-0" style={{ display: 'inline-block', width: '1.125rem' }} />
+        <span
+          className="flex-shrink-0"
+          style={{ display: 'inline-block', width: '1.125rem' }}
+        />
       );
 
       const indentPx = depth * 16;
@@ -130,7 +134,11 @@ const DimensionBreakdownTable = ({
                   className="d-flex align-items-center"
                   style={{ paddingLeft: `${indentPx}px` }}>
                   {expander}
-                  <span style={{ fontWeight: hasChildren ? 600 : 400, color: 'var(--table-body-text)' }}>
+                  <span
+                    style={{
+                      fontWeight: hasChildren ? 600 : 400,
+                      color: 'var(--table-body-text)'
+                    }}>
                     {label}
                   </span>
                 </span>
@@ -145,7 +153,9 @@ const DimensionBreakdownTable = ({
                     className="d-flex align-items-center"
                     style={{ paddingLeft: `${indentPx}px` }}>
                     {expander}
-                    <span style={{ color: 'var(--table-body-text)' }}>{label}</span>
+                    <span style={{ color: 'var(--table-body-text)' }}>
+                      {label}
+                    </span>
                   </span>
                 )}
               </td>
@@ -157,12 +167,16 @@ const DimensionBreakdownTable = ({
                 key={col.key}
                 className={col.align === 'left' ? 'text-start' : 'text-end'}
                 style={{ color: 'var(--table-body-text)', minWidth: '8rem' }}>
-                {col.render ? col.render(node[col.key], node) : (node[col.key] ?? '')}
+                {col.render
+                  ? col.render(node?.[col.key], node)
+                  : (node?.[col.key] ?? '')}
               </td>
             ))}
           </tr>
 
-          {hasChildren && isOpen && renderRows(children, depth + 1, `${rowId}-`)}
+          {hasChildren &&
+            isOpen &&
+            renderRows(children, depth + 1, `${rowId}-`)}
         </Fragment>
       );
     });
@@ -172,7 +186,10 @@ const DimensionBreakdownTable = ({
   if (isLoading) {
     return (
       <div className="d-flex justify-content-center align-items-center py-5">
-        <div className="spinner-border spinner-border-sm text-primary" role="status" />
+        <div
+          className="spinner-border spinner-border-sm text-primary"
+          role="status"
+        />
         <span className="ms-2 text-muted">Loading...</span>
       </div>
     );
@@ -180,11 +197,13 @@ const DimensionBreakdownTable = ({
 
   if (!data.length) {
     return (
-      <div className="text-center text-muted py-5 fst-italic">{emptyMessage}</div>
+      <div className="text-center text-muted py-5 fst-italic">
+        {emptyMessage}
+      </div>
     );
   }
 
-  const hasFooter = footerRow != null;
+  const hasFooter = Array.isArray(footerRows) && footerRows.length > 0;
 
   return (
     <div>
@@ -193,7 +212,9 @@ const DimensionBreakdownTable = ({
         <button className="btn btn-sm btn-outline-primary" onClick={expandAll}>
           Expand All
         </button>
-        <button className="btn btn-sm btn-outline-secondary" onClick={collapseAll}>
+        <button
+          className="btn btn-sm btn-outline-secondary"
+          onClick={collapseAll}>
           Collapse All
         </button>
       </div>
@@ -222,16 +243,29 @@ const DimensionBreakdownTable = ({
 
           {hasFooter && (
             <tfoot>
-              <tr className="fw-bold">
-                <td colSpan={1 + dimensionColumns.length}>{footerRow.label ?? 'Total'}</td>
-                {columns.map((col) => (
+              {footerRows.map((row, i) => (
+                <tr key={i}>
                   <td
-                    key={col.key}
-                    className={col.align === 'left' ? 'text-start' : 'text-end'}>
-                    {footerRow[col.key] ?? ''}
+                    colSpan={1 + dimensionColumns.length}
+                    style={{
+                      textAlign: row?.alignment ?? 'right',
+                      fontWeight: 'bold',
+                      color: 'var(--table-body-text)'
+                    }}>
+                    {row?.label ?? 'Total'}
                   </td>
-                ))}
-              </tr>
+                  {columns.map((col) => (
+                    <td
+                      key={col.key}
+                      className={col.align === 'left' ? 'text-start' : 'text-end'}
+                      style={{ fontWeight: 'bold', color: 'var(--table-body-text)' }}>
+                      {col.render
+                        ? col.render(row?.[col.key], row)
+                        : (row?.[col.key] ?? '')}
+                    </td>
+                  ))}
+                </tr>
+              ))}
             </tfoot>
           )}
         </table>
@@ -241,3 +275,4 @@ const DimensionBreakdownTable = ({
 };
 
 export default DimensionBreakdownTable;
+

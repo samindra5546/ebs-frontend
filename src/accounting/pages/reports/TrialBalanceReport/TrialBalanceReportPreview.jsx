@@ -70,14 +70,9 @@ const TrialBalanceReportPreview = ({ params }) => {
     Boolean(Object.values(queryParams).length)
   );
 
-  //for summary
   const dataArr = data?.data?.trialBalanceDetailsTree || [];
-  const totalCr = data?.data?.gtDrAmount || null;
-  const totalDr = data?.data?.gtCrAmount || null;
-
-  // for details with dimension — fall back to sample data while API is not ready
-  const detailDataArr = sampleDetailData;
-  // const detailDataArr = data?.data?.length ? data.data : sampleDetailData;
+  const totalDr = data?.data?.gtDrAmount || null;
+  const totalCr = data?.data?.gtCrAmount || null;
 
   // const gtClosingBalance = data?.data?.gtClosingBalance || null;
   // const gtOpeningBalance = data?.data?.gtOpeningBalance || null;
@@ -189,10 +184,27 @@ const TrialBalanceReportPreview = ({ params }) => {
     ];
 
     // +1 when sequence column is prepended by exportStyledXL (showSequence: accType !== 'c')
-    const summaryColCount = summaryDecoration.length + (accType !== 'c' ? 1 : 0);
+    const summaryColCount =
+      summaryDecoration.length + (accType !== 'c' ? 1 : 0);
+
     const topHeaders = [
-      [{ title: titleText, colspan: summaryColCount, align: 'center', fontSize: 12, bold: true }],
-      [{ title: subTitleDateRange, colspan: summaryColCount, align: 'center', fontSize: 10 }],
+      [
+        {
+          title: titleText,
+          colspan: summaryColCount,
+          align: 'center',
+          fontSize: 12,
+          bold: true
+        }
+      ],
+      [
+        {
+          title: subTitleDateRange,
+          colspan: summaryColCount,
+          align: 'center',
+          fontSize: 10
+        }
+      ],
       []
     ];
 
@@ -202,13 +214,13 @@ const TrialBalanceReportPreview = ({ params }) => {
       const walkDims = (nodes) => {
         if (!Array.isArray(nodes)) return;
         for (const node of nodes) {
-          const dim = node.dimensionName;
-          if (dim && !seenDims.has(dim)) seenDims.set(dim, seenDims.size);
-          walkDims(node.children);
+          const dim = node?.dimensionName;
+          if (dim && !seenDims?.has(dim)) seenDims?.set(dim, seenDims?.size);
+          walkDims(node?.children);
         }
       };
 
-      for (const root of detailDataArr) walkDims(root.children);
+      for (const root of dataArr) walkDims(root?.children);
       const dimCols = [...seenDims.keys()];
 
       // 2. Pre-flatten nested tree into flat rows
@@ -221,24 +233,24 @@ const TrialBalanceReportPreview = ({ params }) => {
         for (const node of nodes) {
           const isRoot = depth === 0;
           const row = {
-            accountName: isRoot ? (node.accountName ?? node.name ?? '') : ''
+            accountName: isRoot ? (node?.accountName ?? node?.name ?? '') : ''
           };
           dimCols.forEach((dim) => {
             row[dim] =
-              !isRoot && node.dimensionName === dim ? (node.name ?? '') : '';
+              !isRoot && node?.dimensionName === dim ? (node?.name ?? '') : '';
           });
-          row.openingBalance = Math.abs(parseFloat(node.openingBalance) || 0);
-          row.totalDrAmount = Math.abs(parseFloat(node.totalDrAmount) || 0);
-          row.totalCrAmount = Math.abs(parseFloat(node.totalCrAmount) || 0);
-          row.closingBalance = Math.abs(parseFloat(node.closingBalance) || 0);
+          row.openingBalance = Math.abs(parseFloat(node?.openingBalance) || 0);
+          row.totalDrAmount = Math.abs(parseFloat(node?.totalDrAmount) || 0);
+          row.totalCrAmount = Math.abs(parseFloat(node?.totalCrAmount) || 0);
+          row.closingBalance = Math.abs(parseFloat(node?.closingBalance) || 0);
           flatDetailRows.push(row);
-          if (Array.isArray(node.children) && node.children.length > 0) {
+          if (Array.isArray(node?.children) && node.children.length > 0) {
             flattenDetail(node.children, depth + 1);
           }
         }
       };
-      
-      flattenDetail(detailDataArr, 0);
+
+      flattenDetail(dataArr, 0);
 
       // 3. Shared style helpers — root rows (accountName present) get bold + grey bg
       const isRootRow = (row) => !!row.accountName;
@@ -258,9 +270,15 @@ const TrialBalanceReportPreview = ({ params }) => {
           width: 35,
           bold: isRootRow,
           fontSize: (row) => (isRootRow(row) ? 10 : 9),
-          bgColor: (row) => (isRootRow(row) ? 'E1E1E3' : '')
+          bgColor: (row) => (isRootRow(row) ? 'E1E1E3' : ''),
+          extra: { bold: true, fontSize: 10, align: 'right' }
         },
-        ...dimCols.map((dim) => ({ key: dim, label: dim, width: 22, fontSize: 9 })),
+        ...dimCols.map((dim) => ({
+          key: dim,
+          label: dim,
+          width: 22,
+          fontSize: 9
+        })),
         { key: 'openingBalance', label: 'Opening Balance', ...amountColStyle },
         {
           key: 'totalDrAmount',
@@ -276,7 +294,16 @@ const TrialBalanceReportPreview = ({ params }) => {
       ];
 
       const detailColCount = detailDecoration.length;
-      
+
+      const detailGrandTotalRow = {
+        accountName: 'Grand Total',
+        openingBalance: '',
+        totalDrAmount: Math.abs(parseFloat(totalDr) || 0),
+        totalCrAmount: Math.abs(parseFloat(totalCr) || 0),
+        closingBalance: '',
+        ...Object.fromEntries(dimCols.map((dim) => [dim, '']))
+      };
+
       exportStyledXL({
         topHeaders: [
           [
@@ -302,6 +329,7 @@ const TrialBalanceReportPreview = ({ params }) => {
         filename: getFormattedFileName(detailsTitleText),
         decorationStyle: detailDecoration,
         showSequence: false,
+        extraRow: [detailGrandTotalRow],
         setIsLoading
       });
       return;
@@ -462,90 +490,125 @@ const TrialBalanceReportPreview = ({ params }) => {
   //#endregion
 
   //#region details pdf
+
+  // Discover ordered dimension column names from the detail data
+  const detailDimColumns = useMemo(() => {
+    const seen = new Map();
+    const walk = (nodes) => {
+      if (!Array.isArray(nodes)) return;
+      for (const node of nodes) {
+        const dim = node?.dimensionName;
+        if (dim && !seen.has(dim)) seen.set(dim, seen.size);
+        walk(node?.children);
+      }
+    };
+    for (const root of dataArr) walk(root?.children);
+    return [...seen.keys()];
+  }, [dataArr]);
+
+  const pdfHeaderCell = (text) => ({
+    text,
+    bold: true,
+    alignment: 'center',
+    color: '#fff',
+    fillColor: '#144BAB',
+    border: [false, false, false, false]
+  });
+
+  const pdfAmountCell = (value, isRoot) => ({
+    text: amountFormatter(Math.abs(parseFloat(value) || 0)),
+    alignment: 'right',
+    bold: isRoot,
+    fillColor: isRoot ? '#e1e1e3' : ''
+  });
+
   const detailTableColumns = [
-    // {
-    //   text: 'Account Information',
-    //   bold: true,
-    //   alignment: 'center',
-    //   color: '#fff',
-    //   fillColor: '#144BAB',
-    //   border: [false, false, false, false]
-    // },
-    // {
-    //   text: 'Dr Amount',
-    //   bold: true,
-    //   alignment: 'center',
-    //   color: '#fff',
-    //   fillColor: '#144BAB',
-    //   border: [false, false, false, false]
-    // },
-    // {
-    //   text: 'Cr Amount',
-    //   bold: true,
-    //   alignment: 'center',
-    //   color: '#fff',
-    //   fillColor: '#144BAB',
-    //   border: [false, false, false, false]
-    // }
+    pdfHeaderCell('Account Name'),
+    ...detailDimColumns.map(pdfHeaderCell),
+    pdfHeaderCell('Opening Balance'),
+    pdfHeaderCell(accType === 'c' ? 'Total Dr.' : 'Dr. Amount'),
+    pdfHeaderCell(accType === 'c' ? 'Total Cr.' : 'Cr. Amount'),
+    pdfHeaderCell('Closing Balance')
   ];
 
-  // const pdfTableDetailDataRows = (items = [], level) => {
-  //   if (!Array.isArray(items)) {
-  //     console.error('Expected an array for items');
-  //     return [];
-  //   }
+  const pdfDetailRows = (nodes, depth) => {
+    if (!Array.isArray(nodes)) return [];
+    const rows = [];
+    for (const node of nodes) {
+      const isRoot = depth === 0;
+      const label = node?.accountName ?? node?.name ?? '';
+      const indent = depth * 8;
 
-  //   const dataRow = items?.map(
-  //     ({ accountName, drBalance, crBalance, isParent, subTrees }) => {
-  //       const currentRow = [
-  //         {
-  //           text: accountName ? `${accountName}` : '',
-  //           bold: isParent.toUpperCase() === 'P' ? true : false,
-  //           alignment: '',
-  //           fillColor: level === 0 ? '#e1e1e3' : '',
-  //           margin: [level * 7 + (level === 0 ? 0 : level * 5), 0, 0, 0]
-  //         },
-  //         {
-  //           text: amountFormatter(Math.abs(drBalance)) || 0,
-  //           bold: isParent.toUpperCase() === 'P' ? true : false,
-  //           alignment: 'right',
-  //           fillColor: level === 0 ? '#e1e1e3' : ''
-  //         },
-  //         {
-  //           text: amountFormatter(Math.abs(crBalance)) || 0,
-  //           bold: isParent.toUpperCase() === 'P' ? true : false,
-  //           alignment: 'right',
-  //           fillColor: level === 0 ? '#e1e1e3' : ''
-  //         }
-  //       ];
-  //       // Recursive call if subTrees are present
-  //       const subRows =
-  //         subTrees?.length > 0 ? pdfTableDataRows(subTrees, level + 1) : [];
-  //       // Combine the current row with the results of the recursive call
-  //       return [currentRow, ...subRows];
-  //     }
-  //   );
-  //   // Flatten the array of arrays
-  //   return dataRow.flat();
-  // };
+      rows.push([
+        // Account Name column — filled only for root rows
+        {
+          text: isRoot ? label : '',
+          bold: isRoot,
+          fillColor: isRoot ? '#e1e1e3' : '',
+          margin: [0, 0, 0, 0]
+        },
+        // One cell per dimension — filled only at the matching depth
+        ...detailDimColumns.map((dim) => ({
+          text: !isRoot && node?.dimensionName === dim ? label : '',
+          fillColor: '',
+          margin: [!isRoot && node?.dimensionName === dim ? indent : 0, 0, 0, 0]
+        })),
+        // Amount columns
+        pdfAmountCell(node?.openingBalance, isRoot),
+        pdfAmountCell(node?.totalDrAmount, isRoot),
+        pdfAmountCell(node?.totalCrAmount, isRoot),
+        pdfAmountCell(node?.closingBalance, isRoot)
+      ]);
+
+      if (Array.isArray(node?.children) && node.children.length > 0) {
+        rows.push(...pdfDetailRows(node.children, depth + 1));
+      }
+    }
+    return rows;
+  };
+
+  const totalLabelColSpan = 1 + detailDimColumns.length;
+  const pdfGrandTotalRow = [
+    {
+      text: 'Grand Total',
+      bold: true,
+      colSpan: totalLabelColSpan,
+      alignment: 'right',
+      fillColor: '#D9D9D9'
+    },
+    ...Array(totalLabelColSpan - 1).fill({}),
+    { text: '', alignment: 'right', bold: true, fillColor: '#D9D9D9' },
+    {
+      text: amountFormatter(Math.abs(parseFloat(totalDr) || 0)),
+      alignment: 'right',
+      bold: true,
+      fillColor: '#D9D9D9'
+    },
+    {
+      text: amountFormatter(Math.abs(parseFloat(totalCr) || 0)),
+      alignment: 'right',
+      bold: true,
+      fillColor: '#D9D9D9'
+    },
+    { text: '', alignment: 'right', bold: true, fillColor: '#D9D9D9' }
+  ];
 
   const detailTableBody = [
-    // detailTableColumns,
-    // // ...pdfTableDetailDataRows(detailDataArr, 0),
-    // [
-    //   { text: `Grand Total: `, alignment: 'right', bold: true },
-    //   {
-    //     text: `${amountFormatter(Math.abs(totalDr)) || ''}`,
-    //     alignment: 'right',
-    //     bold: true
-    //   },
-    //   {
-    //     text: `${amountFormatter(Math.abs(totalCr)) || ''}`,
-    //     alignment: 'right',
-    //     bold: true
-    //   }
-    // ]
+    detailTableColumns,
+    ...pdfDetailRows(dataArr, 0),
+    pdfGrandTotalRow
   ];
+
+  // widths: accountName fills remaining space, dim cols auto-size, amount cols fixed
+  const detailColWidths = [
+    '*',
+    ...detailDimColumns.map(() => 'auto'),
+    62,
+    62,
+    62,
+    62
+  ];
+
   //#endregion
 
   //#region PDF Base and related functions
@@ -597,7 +660,9 @@ const TrialBalanceReportPreview = ({ params }) => {
           table: {
             headerRows: 1,
             widths:
-              reportType === 'details' ? ['*', 85, 85] : ['*', 85, 85, 85, 85], // need to change for details with meta report
+              reportType === 'details'
+                ? detailColWidths
+                : ['*', 85, 85, 85, 85],
             body: reportType === 'details' ? detailTableBody : tableBody
           },
           layout: {
@@ -727,66 +792,6 @@ const TrialBalanceReportPreview = ({ params }) => {
     }
   ];
 
-  // const generalColumns = [
-  //   {
-  //     header: 'Account Information',
-  //     accessorKey: 'accountName',
-  //     cell: ({ getValue, row }) => {
-  //       const { isParent } = row.original;
-  //       return (
-  //         <span
-  //           style={
-  //             isParent?.toLowerCase() === 'p' ? { fontWeight: '600' } : {}
-  //           }>
-  //           {getValue()}
-  //         </span>
-  //       );
-  //     }
-  //   },
-  //   {
-  //     accessorKey: 'drBalance',
-  //     header: 'Dr. Amount',
-  //     cell: (info) => {
-  //       const { isParent } = info.row.original;
-  //       return (
-  //         <span
-  //           style={
-  //             isParent?.toLowerCase() === 'p' ? { fontWeight: '600' } : {}
-  //           }>
-  //           {amountFormatter(Math.abs(info.getValue()))}
-  //         </span>
-  //       );
-  //     },
-  //     meta: {
-  //       align: 'right'
-  //     }
-  //   },
-  //   {
-  //     accessorKey: 'crBalance',
-  //     header: 'Cr. Amount',
-  //     cell: (info) => {
-  //       const { isParent } = info.row.original;
-  //       return (
-  //         <span
-  //           style={
-  //             isParent?.toLowerCase() === 'p' ? { fontWeight: '600' } : {}
-  //           }>
-  //           {amountFormatter(Math.abs(info.getValue()))}
-  //         </span>
-  //       );
-  //     },
-  //     meta: {
-  //       align: 'right'
-  //     }
-  //   }
-  // ];
-
-  // const columns = useMemo(() => {
-  //   if (accType === 'c') {
-  //     return generalColumns;
-  //   } else return [...expandableColumn, ...generalColumns];
-  // }, [accType]);
-
   const summaryColumns = useMemo(() => {
     if (accType === 'c') {
       return summaryGeneralColumns;
@@ -794,8 +799,6 @@ const TrialBalanceReportPreview = ({ params }) => {
   }, [accType]);
 
   const tableData = useMemo(() => dataArr, [dataArr]);
-
-  const detailTableData = useMemo(() => detailDataArr, [detailDataArr]);
 
   const pathMap = new Map([
     [
@@ -991,29 +994,41 @@ const TrialBalanceReportPreview = ({ params }) => {
 
             {reportType === 'details' ? (
               <DimensionBreakdownTable
-                data={detailTableData}
+                data={dataArr}
                 isLoading={trialBalanceDataLoading}
                 rootColumnHeader="Account Name"
                 columns={[
                   {
                     key: 'openingBalance',
                     header: 'Opening Balance',
-                    render: (val) => amountFormatter(Math.abs(val ?? 0))
+                    render: (val) =>
+                      val != null ? amountFormatter(Math.abs(val)) : ''
                   },
                   {
                     key: 'totalDrAmount',
                     header: accType === 'c' ? 'Total Dr.' : 'Dr. Amount',
-                    render: (val) => amountFormatter(Math.abs(val ?? 0))
+                    render: (val) =>
+                      val != null ? amountFormatter(Math.abs(val)) : ''
                   },
                   {
                     key: 'totalCrAmount',
                     header: accType === 'c' ? 'Total Cr.' : 'Cr. Amount',
-                    render: (val) => amountFormatter(Math.abs(val ?? 0))
+                    render: (val) =>
+                      val != null ? amountFormatter(Math.abs(val)) : ''
                   },
                   {
                     key: 'closingBalance',
                     header: 'Closing Balance',
-                    render: (val) => amountFormatter(Math.abs(val ?? 0))
+                    render: (val) =>
+                      val != null ? amountFormatter(Math.abs(val)) : ''
+                  }
+                ]}
+                footerRows={[
+                  {
+                    label: 'Grand Total',
+                    alignment: 'right',
+                    totalDrAmount: totalDr,
+                    totalCrAmount: totalCr
                   }
                 ]}
               />
