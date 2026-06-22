@@ -6,7 +6,6 @@ import {
   AccordionItem
 } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
-import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import AccPageTitle from '../../../components/common/AccPageTitle';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
@@ -28,12 +27,6 @@ const TrialBalanceReport = () => {
   const trialBalanceReportPageFilter = allFilters?.trialBalanceReportPageFilter;
 
   // console.log(trialBalanceReportPageFilter)
-
-  const { data: departmentList } = useGET(
-    `${API.GetDropdownForDepartmentSetup}`
-  );
-  const { data: airportList } = useGET(`${API.DropdownForAirport}`);
-  const { data: posList } = useGET(`${API.DropdownForPOS}`);
 
   const { operationalBranchesOnly } = useBranches();
   const { dimensionFields } = useCompanyDimensions();

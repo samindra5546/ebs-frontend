@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import useGET from '../../../hooks/use-get.hook';
-import { API } from '../../../api/endpoints';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import {
   Accordion,
@@ -16,10 +15,6 @@ import useBranches from '../useBranches';
 import useCompanyDimensions from '../../../components/DynamicDimensions/useCompanyDimensions';
 
 const LedgerReportSummary = () => {
-  const { data: departmentList } = useGET(API.GetDropdownForDepartmentSetup);
-  const { data: airportList } = useGET(`${API.DropdownForAirport}`);
-  const { data: posList } = useGET(`${API.DropdownForPOS}`);
-
   const { operationalBranchesOnly } = useBranches();
   const { dimensionFields } = useCompanyDimensions();
 
