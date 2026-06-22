@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import { BsChevronRight, BsChevronDown } from 'react-icons/bs';
 
 /**
@@ -121,7 +121,7 @@ const DimensionBreakdownTable = ({
       const indentPx = depth * 16;
 
       return (
-        <React.Fragment key={rowId}>
+        <Fragment key={rowId}>
           <tr>
             {/* Root column — only root-level rows fill this */}
             <td style={{ minWidth: '12rem' }}>
@@ -163,7 +163,7 @@ const DimensionBreakdownTable = ({
           </tr>
 
           {hasChildren && isOpen && renderRows(children, depth + 1, `${rowId}-`)}
-        </React.Fragment>
+        </Fragment>
       );
     });
   };
@@ -202,7 +202,7 @@ const DimensionBreakdownTable = ({
         <table
           className="table table-bordered table-hover table-sm mb-0"
           style={{ fontSize: '0.85rem' }}>
-          <thead style={{ backgroundColor: 'var(--primary)', color: '#fff' }}>
+          <thead className="thead-primary">
             <tr>
               <th>{rootColumnHeader}</th>
               {dimensionColumns.map((dim) => (
