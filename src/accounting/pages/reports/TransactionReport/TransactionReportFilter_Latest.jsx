@@ -24,6 +24,9 @@ import { buildQueryString } from '../../../utils/commonFunc';
 import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions';
 import { useUserContext } from '../../../../context/UserProvider';
 import { getActiveBranch } from '../../../../utilities/localStorage';
+import useCompanyDimensions from '../../../components/DynamicDimensions/useCompanyDimensions';
+import useDimensionOptions from '../../../components/DynamicDimensions/useDimensionOptions';
+import { dimensionResolver } from '../../../components/GLmodule/Helpers365/initialConfiguration';
 
 const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   const { GEN_REP, CLEAR } = FORM_TEXTS;
@@ -56,11 +59,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   //   `${API.GetDropdownForBusinessCenters}`
   // );
 
-  const { data: departmentList } = useGET(
-    `${API.GetDropdownForDepartmentSetup}`
-  );
-  const { data: airportList } = useGET(`${API.DropdownForAirport}`);
-  const { data: posList } = useGET(`${API.DropdownForPOS}`);
+  const { dimensionFields } = useCompanyDimensions();
 
   const { userData } = useUserContext();
 
@@ -134,24 +133,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     //   type: 'searchableDropdown',
     //   options: profitCenterList?.data
     // },
-    {
-      label: 'Department',
-      name: 'departmentSetupId',
-      type: 'searchableDropdown',
-      options: departmentList?.data
-    },
-    {
-      label: 'Airport',
-      name: 'airportId',
-      type: 'searchableDropdown',
-      options: airportList?.data
-    },
-    {
-      label: 'POS',
-      name: 'posId',
-      type: 'searchableDropdown',
-      options: posList?.data
-    },
+    ...dimensionFields,
     // {
     //   label: 'Financial Center',
     //   name: 'financialCenterId',
@@ -225,9 +207,6 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     referenceCode: null,
     dataSource: null,
     paymentGatewayTrackingId: null,
-    departmentSetupId: null,
-    posId: null,
-    airportId: null,
     currencyCode: isActiveBranchConsolidated
       ? 'bdt'
       : activeBranch?.currencyCode?.toLowerCase(),
@@ -257,7 +236,33 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     setValue
   });
 
+  //dynamic dimensions (replaces the static Department/Airport/POS fields)
+  const { getOptions, ensureOptions } = useDimensionOptions({
+    dimensions: dimensionFields
+  });
+
+  const clearChildren = (parentId) => {
+    const children = dimensionFields?.filter((d) => d?.parentId === parentId);
+    children?.forEach((child) => {
+      setValue(`dimension_${child?.id}`, null);
+      clearChildren(child?.id);
+    });
+  };
+
+  const searchableDropdownHandler = async (dimension, value) => {
+    clearChildren(dimension?.id);
+    if (!value?.id) return;
+    const children = dimensionFields?.filter(
+      (d) => d?.parentId === dimension?.id
+    );
+    await Promise.all(
+      children?.map((child) => ensureOptions(child?.id, value?.id))
+    );
+  };
+
   const onSubmit = (data) => {
+    const dimensionData = dimensionResolver(data)?.[0];
+
     const formData = {
       ...data,
       fromDate: formatDate(data?.fromDate),
@@ -268,7 +273,16 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       branchIds: data?.branchIds?.map((b) => b?.value)?.join(',')
     };
 
-    getSearchValues(buildQueryString(formData));
+    const filteredData = Object.fromEntries(
+      Object.entries(formData).filter(([key]) => !key.startsWith('dimension'))
+    );
+
+    getSearchValues(
+      buildQueryString({
+        ...filteredData,
+        metaData: JSON.stringify({ ...dimensionData })
+      })
+    );
   };
 
   const handleReset = () => {
@@ -311,9 +325,17 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
                   // labelKey: field?.dataLabel,
                   // valueKey: field?.dataValue,
                   options: field?.options,
-                  isClearable: true
+                  isClearable: true,
                   //   onChangeHandler: (data) =>
                   //     handleSearchableDropdown(data, field)
+                  ...(field?.isDynamic && {
+                    options: getOptions(
+                      field?.id,
+                      watch(`dimension_${field?.parentId}`)
+                    ),
+                    onChangeHandler: (data) =>
+                      searchableDropdownHandler(field, data)
+                  })
                 })}
                 {...(field?.type === 'searchableMultiselectDropdown' && {
                   options: field?.options

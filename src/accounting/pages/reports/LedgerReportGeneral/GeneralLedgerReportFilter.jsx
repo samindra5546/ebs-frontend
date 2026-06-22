@@ -201,6 +201,14 @@ const GeneralLedgerReportFilter = ({
     ]
   ]);
 
+  // const { data: profitCenterList } = useGET(API.GetDropdownForProfitCenters);
+  // const { data: financialCenterList } = useGET(
+  //   API.GetDropdownForFinancialSetups
+  // );
+  // const { data: businessCenterList } = useGET(
+  //   API.GetDropdownForBusinessCenters
+  // );
+
   const dateRangeSection = {
     name: 'dateRange',
     title: 'Date Range & Reference',
@@ -444,7 +452,36 @@ const GeneralLedgerReportFilter = ({
     name: 'otherInformation',
     title: 'Other Information',
     showLegend: true,
-    fields: [...dimensionFields]
+    fields: [
+      // {
+      //   label: 'SBU',
+      //   name: 'businessCenterId',
+      //   type: 'searchableDropdown',
+      //   options: businessCenterList?.data,
+      //   required: false,
+      //   floatingLabel: true,
+      //   isLoading:
+      // },
+      // {
+      //   label: 'Service Line',
+      //   name: 'profitCenterId',
+      //   type: 'searchableDropdown',
+      //   options: profitCenterList?.data,
+      //   required: false,
+      //   floatingLabel: true,
+      //   isLoading:
+      // },
+      ...dimensionFields
+      // {
+      //   label: 'Financial Center',
+      //   name: 'financialCenterId',
+      //   type: 'searchableDropdown',
+      //   options: financialCenterList?.data,
+      //   required: false,
+      //   floatingLabel: true,
+      //   isLoading:
+      // }
+    ]
   };
 
   const documentListAvailable = documentTypesList?.length > 0;
