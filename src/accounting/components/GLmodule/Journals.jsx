@@ -15,7 +15,7 @@ import errorMessageHandler from '../../hooks/errorMessageHandler';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
-import formatTransaction from '../../pages/reports/transactionHelper';
+// import formatTransaction from '../../pages/reports/transactionHelper'; // used only by the disabled C.B. display
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { allowOnlyNumber, handleDecimalInputs } from '../../utils/commonFunc';
 import formatDate from '../../utils/formatDate';
@@ -46,7 +46,7 @@ import {
   Tooltip
 } from 'react-bootstrap';
 import {
-  ChartOfAccounts,
+  // ChartOfAccounts, // used only by the disabled C.B. display
   postingKeyTypesMap,
   reconGlTypes
 } from '../../utils/constants';
@@ -261,8 +261,20 @@ const Journals = ({
   const selectedDocumentType = watch('voucherCategoryCode');
 
   // -------------------- All Dropdowns --------------------
+  // GL list for the account dropdown — uses the lean GetGlForVoucherEntry API
+  // (same as the Batch Voucher page). It requires transDate + voucherTypeId and
+  // returns accounts filtered for that date & voucher type, so it is only called
+  // once BOTH are selected. Until then the account table stays blurred.
+  const canFetchGL = !!watch('transDate') && !!watch('voucherCategoryId');
+
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
-    useGET(`${API.GlCode}?getAll=true&isActive=true&isReconGL=`) ?? {};
+    useGET(
+      `${API.GetGlForVoucherEntry}?transDate=${formatDate(
+        watch('transDate')
+      )}&voucherTypeId=${watch('voucherCategoryId')}`,
+      null,
+      canFetchGL
+    ) ?? {};
 
   useEffect(() => {
     const temp = allGL?.map((item) => ({ ...item }));
@@ -490,46 +502,46 @@ const Journals = ({
     return '';
   };
 
-  const getCurrentBalance = (index) => {
-    const currentDrAmount =
-      transactionDetailsGlobalsList?.[index]?.drAmount ?? 0;
-    const currentCrAmount =
-      transactionDetailsGlobalsList?.[index]?.crAmount ?? 0;
-    const currentBalance =
-      transactionDetailsGlobalsList?.[index]?.currentBalance ?? 0;
-    const currAccTypeId = parseInt(
-      transactionDetailsGlobalsList?.[index]?.currentAccTypeId
-    );
-
-    const _currentBalance =
-      parseFloat(currentBalance || 0) +
-      (parseFloat(currentDrAmount || 0) - parseFloat(currentCrAmount || 0));
-
-    const { amount, transactionType } = formatTransaction(
-      currAccTypeId,
-      _currentBalance
-    );
-    if (
-      ((currAccTypeId === ChartOfAccounts.Asset ||
-        currAccTypeId === ChartOfAccounts.Expense) &&
-        transactionType === 'Cr.') ||
-      ((currAccTypeId === ChartOfAccounts.Liability ||
-        currAccTypeId === ChartOfAccounts.Equity ||
-        currAccTypeId === ChartOfAccounts.Income) &&
-        transactionType === 'Dr.')
-    )
-      return (
-        <span className="text-danger">
-          C.B. : {amount ?? 0} {transactionType}
-        </span>
-      );
-    return (
-      <span>
-        C.B. : {amount ?? 0}
-        {transactionType}
-      </span>
-    );
-  };
+  // const getCurrentBalance = (index) => {
+  //   const currentDrAmount =
+  //     transactionDetailsGlobalsList?.[index]?.drAmount ?? 0;
+  //   const currentCrAmount =
+  //     transactionDetailsGlobalsList?.[index]?.crAmount ?? 0;
+  //   const currentBalance =
+  //     transactionDetailsGlobalsList?.[index]?.currentBalance ?? 0;
+  //   const currAccTypeId = parseInt(
+  //     transactionDetailsGlobalsList?.[index]?.currentAccTypeId
+  //   );
+  //
+  //   const _currentBalance =
+  //     parseFloat(currentBalance || 0) +
+  //     (parseFloat(currentDrAmount || 0) - parseFloat(currentCrAmount || 0));
+  //
+  //   const { amount, transactionType } = formatTransaction(
+  //     currAccTypeId,
+  //     _currentBalance
+  //   );
+  //   if (
+  //     ((currAccTypeId === ChartOfAccounts.Asset ||
+  //       currAccTypeId === ChartOfAccounts.Expense) &&
+  //       transactionType === 'Cr.') ||
+  //     ((currAccTypeId === ChartOfAccounts.Liability ||
+  //       currAccTypeId === ChartOfAccounts.Equity ||
+  //       currAccTypeId === ChartOfAccounts.Income) &&
+  //       transactionType === 'Dr.')
+  //   )
+  //     return (
+  //       <span className="text-danger">
+  //         C.B. : {amount ?? 0} {transactionType}
+  //       </span>
+  //     );
+  //   return (
+  //     <span>
+  //       C.B. : {amount ?? 0}
+  //       {transactionType}
+  //     </span>
+  //   );
+  // };
 
   const prepareData = (formData) => {
     const data = formData;
@@ -1323,24 +1335,30 @@ const Journals = ({
 
     setValue(`${index}.accountNo`, obj?.accountNo || '', { shouldDirty: true });
     setValue(`${index}.accName`, obj?.accName || '', { shouldDirty: true });
-    setValue(`${index}.chartofAccountId`, obj?.id || '', { shouldDirty: true });
-    setValue(`${index}.currentBalance`, obj?.currentBalance || '', {
+    // GetGlForVoucherEntry returns the account id as `chartOfAccountId` (not `id`)
+    setValue(`${index}.chartofAccountId`, obj?.chartOfAccountId || '', {
       shouldDirty: true
     });
-    setValue(`${index}.currentAccTypeId`, obj?.accTypeId || '', {
-      shouldDirty: true
-    });
+
+    // setValue(`${index}.currentBalance`, obj?.currentBalance || '', {
+    //   shouldDirty: true
+    // });
+    // setValue(`${index}.currentAccTypeId`, obj?.accTypeId || '', {
+    //   shouldDirty: true
+    // });
     if (obj.isReconGL) {
-      setValue(`${index}.reconGlId`, obj?.id || '', { shouldDirty: true });
+      setValue(`${index}.reconGlId`, obj?.chartOfAccountId || '', {
+        shouldDirty: true
+      });
       setValue(`${index}.isReconGL`, true, { shouldDirty: true });
       setValue(`${index}.reconGlFor`, obj?.reconGLFor, { shouldDirty: true });
       let url = null;
       if (obj.reconGLFor === reconGlTypes.Vendor) {
-        url = `${API.SUPPLIER_DD}?reconGlId=${obj.id}&hasReconGL=true&active=true`;
+        url = `${API.SUPPLIER_DD}?reconGlId=${obj.chartOfAccountId}&hasReconGL=true&active=true`;
       } else if (obj.reconGLFor === reconGlTypes.Customer) {
-        url = `${API.CUSTOMER_DD}?reconGlId=${obj.id}&hasReconGL=true&active=true`;
+        url = `${API.CUSTOMER_DD}?reconGlId=${obj.chartOfAccountId}&hasReconGL=true&active=true`;
       } else if (obj.reconGLFor === reconGlTypes.Bank) {
-        url = `${API.DROPDOWN_ACCOUNT}?reconGlId=${obj.id}`;
+        url = `${API.DROPDOWN_ACCOUNT}?reconGlId=${obj.chartOfAccountId}`;
       }
       setReqUrl(url);
     } else {
@@ -1355,13 +1373,19 @@ const Journals = ({
     );
 
     if (!accountExists) {
-      const keys = Object.keys(allGlFiltered[0]);
-      const newAccountConsistent = keys.reduce((acc, key) => {
-        acc[key] = item[key] !== undefined ? item[key] : '';
-        return acc;
-      }, {});
+      // The GL list is now gated on voucher date + type, so allGlFiltered can be
+      // empty when the search modal is used first — guard against keys-of-undefined.
+      if (allGlFiltered?.length > 0) {
+        const keys = Object.keys(allGlFiltered[0]);
+        const newAccountConsistent = keys.reduce((acc, key) => {
+          acc[key] = item[key] !== undefined ? item[key] : '';
+          return acc;
+        }, {});
 
-      setAllGlFiltered([...allGlFiltered, newAccountConsistent]);
+        setAllGlFiltered([...allGlFiltered, newAccountConsistent]);
+      } else {
+        setAllGlFiltered([item]);
+      }
     }
 
     setValue(`${modalName}.accountNo`, item?.accountNo || '', {
@@ -1955,7 +1979,9 @@ const Journals = ({
               {section?.name === 'journalDetails' && (
                 <div
                   className={`${styles['table-container']} ${
-                    watch('voucherCategoryId') ? '' : styles['blur']
+                    watch('voucherCategoryId') && watch('transDate')
+                      ? ''
+                      : styles['blur']
                   }`}>
                   <Table responsive={isResponsive}>
                     <thead className="thead-primary">
@@ -2028,14 +2054,17 @@ const Journals = ({
                                 </div>
 
                                 {/*----- current balance information -----*/}
+                                {/* Disabled: GetGlForVoucherEntry does not return
+                                    currentBalance / accTypeId, which this display
+                                    depends on. Restore if the API provides them. */}
                                 <div
                                   style={{
                                     fontSize: '0.65rem',
                                     paddingLeft: '0.875rem'
                                   }}>
-                                  {transactionDetailsGlobalsList?.[index]
+                                  {/* {transactionDetailsGlobalsList?.[index]
                                     ?.currentAccTypeId &&
-                                    getCurrentBalance(index)}
+                                    getCurrentBalance(index)} */}
                                 </div>
                               </div>
                             </td>
