@@ -12,6 +12,7 @@ import useBranches from '../useBranches';
 import { getPreselectedBranchArrOptions } from '../transactionHelper';
 import useDimensionOptions from '../../../components/DynamicDimensions/useDimensionOptions';
 import { dimensionResolver } from '../../../components/GLmodule/Helpers365/initialConfiguration';
+import InputLoaderSkeleton from '../../../components/common/InputLoaderSkeleton';
 
 const { GEN_REP, CLEAR } = FORM_TEXTS;
 
@@ -19,7 +20,8 @@ const TrialBalanceReportFilter = ({
   fields,
   setFields,
   filtering = {},
-  dimensionFields = []
+  dimensionFields = [],
+  dimensionLoading = false
 }) => {
   const { operationalBranchesOnly, activeBranch, isActiveBranchConsolidated } =
     useBranches();
@@ -135,11 +137,14 @@ const TrialBalanceReportFilter = ({
               </legend>
 
               <Row>
+                {/* Static fields — always render immediately */}
                 {item?.options
                   ?.filter((field) =>
-                    field?.name === 'branchIds'
-                      ? isActiveBranchConsolidated
-                      : true
+                    field?.isDynamic
+                      ? false
+                      : field?.name === 'branchIds'
+                        ? isActiveBranchConsolidated
+                        : true
                   )
                   ?.map((field, index) => (
                     <Col
@@ -172,26 +177,49 @@ const TrialBalanceReportFilter = ({
                           'searchableMultiselectDropdown' && {
                           options: field?.options,
                           disabled: !isActiveBranchConsolidated
-                          // onChangeCustom: (data) =>
-                          //     console.log(data)
                         })}
                         {...(field?.type === 'searchableDropdown' && {
                           isClearable: true,
                           optionMaxWidth: '300px',
-                          ...(field?.isDynamic
-                            ? {
-                                options: getOptions(
-                                  field?.id,
-                                  watch(`dimension_${field?.parentId}`)
-                                ),
-                                onChangeHandler: (data) => {
-                                  searchableDropdownHandler(field, data);
-                                }
-                              }
-                            : { options: field?.options })
+                          options: field?.options
                         })}
                       />
                     </Col>
+                  ))}
+
+                {/* Dynamic dimension fields — skeleton while loading */}
+                {item?.containsDimensions &&
+                  (dimensionLoading ? (
+                    <InputLoaderSkeleton
+                      count={dimensionFields?.length || 4}
+                      lg={6}
+                      xl={4}
+                    />
+                  ) : (
+                    item?.options
+                      ?.filter((f) => f?.isDynamic)
+                      ?.map((field, index) => (
+                        <Col key={index} lg={6} xl={4}>
+                          <CommonInputFields
+                            name={field?.name}
+                            label={field?.label}
+                            type={field?.type}
+                            errors={errors}
+                            control={control}
+                            placeholder={field?.placeholder}
+                            required={field?.required}
+                            isClearable
+                            optionMaxWidth="300px"
+                            options={getOptions(
+                              field?.id,
+                              watch(`dimension_${field?.parentId}`)
+                            )}
+                            onChangeHandler={(data) =>
+                              searchableDropdownHandler(field, data)
+                            }
+                          />
+                        </Col>
+                      ))
                   ))}
               </Row>
             </fieldset>

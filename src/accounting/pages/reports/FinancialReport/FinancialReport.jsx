@@ -30,7 +30,7 @@ function FinancialReport() {
     financialReportPageFilter?.reportType
   );
 
-  const { dimensionFields } = useCompanyDimensions();
+  const { dimensionFields, dimensionLoading } = useCompanyDimensions();
 
   const { userData } = useUserContext();
   const activeBranch = getActiveBranch();
@@ -106,6 +106,7 @@ function FinancialReport() {
       id: 4,
       name: 'Others',
       title: 'Others',
+      containsDimensions: true,
       options: [
         ...dimensionFields,
         ...branchCurrencyFields,
@@ -203,6 +204,7 @@ function FinancialReport() {
                     setFields={setParams}
                     filtering={financialReportPageFilter}
                     dimensionFields={dimensionFields}
+                    dimensionLoading={dimensionLoading}
                   />
                 </AccordionBody>
               </AccordionItem>

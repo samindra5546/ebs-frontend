@@ -16,7 +16,7 @@ import useCompanyDimensions from '../../../components/DynamicDimensions/useCompa
 
 const LedgerReportSummary = () => {
   const { operationalBranchesOnly } = useBranches();
-  const { dimensionFields } = useCompanyDimensions();
+  const { dimensionFields, dimensionLoading } = useCompanyDimensions();
 
   const fields = [
     {
@@ -67,6 +67,7 @@ const LedgerReportSummary = () => {
       id: 3,
       name: 'center',
       title: 'Other Information',
+      containsDimensions: true,
       options: [
         ...dimensionFields,
         {
@@ -160,6 +161,7 @@ const LedgerReportSummary = () => {
                     filtering={glSummaryReportPageFilter}
                     setSpecialParams={setSpecialParams}
                     dimensionFields={dimensionFields}
+                    dimensionLoading={dimensionLoading}
                   />
                 </AccordionBody>
               </AccordionItem>

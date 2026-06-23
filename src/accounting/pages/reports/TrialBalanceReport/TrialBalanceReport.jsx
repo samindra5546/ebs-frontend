@@ -29,7 +29,7 @@ const TrialBalanceReport = () => {
   // console.log(trialBalanceReportPageFilter)
 
   const { operationalBranchesOnly } = useBranches();
-  const { dimensionFields } = useCompanyDimensions();
+  const { dimensionFields, dimensionLoading } = useCompanyDimensions();
 
   const fields = [
     {
@@ -85,6 +85,7 @@ const TrialBalanceReport = () => {
       name: 'others',
       title: 'Other Information',
       colExpand: 12,
+      containsDimensions: true,
       options: [
         {
           type: 'checkbox',
@@ -180,6 +181,7 @@ const TrialBalanceReport = () => {
                     setFields={setParams}
                     filtering={trialBalanceReportPageFilter}
                     dimensionFields={dimensionFields}
+                    dimensionLoading={dimensionLoading}
                   />
                 </AccordionBody>
               </AccordionItem>
