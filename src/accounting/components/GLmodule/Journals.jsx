@@ -144,8 +144,6 @@ const Journals = ({
     typeId: currentPostingKeyCategoryId
   });
 
-  // dynamic company dimensions — replace the static Department/Airport/POS
-  // fields in the per-row "Other Info" cell (same pattern as Batch Voucher)
   const { dimensionFields } = useCompanyDimensions();
   const { getOptions, ensureOptions } = useDimensionOptions({
     dimensions: dimensionFields
@@ -173,8 +171,6 @@ const Journals = ({
           transactionDetailsGlobals:
             invoiceEditData?.moduleWiseTransactionDetails?.map((item) => ({
               ...item,
-              // flatten saved metaData back to dimension_<id>/_name form keys
-              // so the dynamic dimension dropdowns repopulate on edit
               ...reverseMetaData(item?.metaData),
               accountNo:
                 item?.chartOfAccountNo ||
