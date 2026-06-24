@@ -1326,6 +1326,7 @@ const Journals = ({
 
   const getSelectedValueGlName = (obj, index) => {
     if (!obj) {
+      if (getValues(`${index}.accountNo`)) return;
       setValue(`${index}.accName`, '', { shouldDirty: true });
       setValue(`${index}.chartofAccountId`, '', { shouldDirty: true });
       setValue(`${index}.currentBalance`, '', { shouldDirty: true });
