@@ -74,6 +74,7 @@ const {
   chequeManagement: { MOTHER_MENU },
   voucher: { VOUCHER_TITLE_TXT, VOUCHER_LIST }
 } = BREADCRUMB_TEXT;
+
 const JOURNAL = 'Journal';
 const INVOICE_LIST = 'Invoice List';
 
@@ -119,10 +120,65 @@ const postingKeyConfig = {
 };
 
 export default function InvoiceList() {
+  const {
+    TransactionsBulkDelete,
+    TransactionsBulkPost,
+    ExportAllTransactions,
+    ExportPostedTransactions,
+    TaxPermission,
+    Update,
+    Delete
+  } = AccountingComponentCode;
+
+  const {
+    ToggleIgnore,
+    DOCUMENT_TYPES_DD,
+    ModuleWiseTransactionReport,
+    GetModuleWiseTransactionById,
+    PostTransaction,
+    BulkDelete
+  } = API;
+
   const activeBranch = getActiveBranch();
 
   const location = useLocation();
   const { pathname, state = {} } = location || {};
+
+  const navigate = useNavigate();
+  const { userData } = useUserContext();
+  // const isInitialized = useRef(false);
+
+  //#region STATES
+
+  const [key, setKey] = useState(null);
+  const [isDownloadable, setIsDownloadable] = useState(false);
+  const [excelLoading, setExcelLoading] = useState(false);
+  const [searchValues, setSearchValues] = useState('');
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [postData, setPostData] = useState([]);
+  const [voucherDetails, setVoucherDetails] = useState([]);
+  const [cModuleWiseTransactionDetails, setCModuleWiseTransactionDetails] =
+    useState([]);
+  const [voucherInfo, setVoucherInfo] = useState({});
+
+  const [createdById, setCreatedById] = useState('');
+  const [attachmentFiles, setAttachmentFiles] = useState([]);
+  const [isPosted, setIsPosted] = useState(false);
+
+  const [show, setShow] = useState(false);
+  const [postalEditModal, setPostedEditModal] = useState(false);
+
+  const baseURL = `${ModuleWiseTransactionReport}?branchIds=${activeBranch?.branchId}&currencyCode=${activeBranch?.currencyCode}`;
+  const [searchURL, setSearchURL] = useState('');
+
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
+
+  const [updateURL, setUpdateURL] = useState(ToggleIgnore);
+  const [showTaxConfirmModal, setShowTaxConfirmModal] = useState(false);
+  const [selectedVoucher, setSelectedVoucher] = useState({});
+
+  //#endregion
 
   const handleBackNavigation = () => {
     navigate('/batch-voucher-list', { state: { ...state } });
@@ -140,24 +196,22 @@ export default function InvoiceList() {
   const { hasViewPermission, hasAddPermission } = useAccessPermission();
 
   const { hasPermission: hasBulkDeletePermission } = useAccessPermission(
-    AccountingComponentCode.TransactionsBulkDelete
+    TransactionsBulkDelete
   );
 
-  const { hasPermission: hasBulkPostingPermission } = useAccessPermission(
-    AccountingComponentCode.TransactionsBulkPost
-  );
+  const { hasPermission: hasBulkPostingPermission } =
+    useAccessPermission(TransactionsBulkPost);
 
   const { hasPermission: hasAllExportPermission } = useAccessPermission(
-    AccountingComponentCode.ExportAllTransactions
+    ExportAllTransactions
   );
 
   const { hasPermission: hasPostedExportPermission } = useAccessPermission(
-    AccountingComponentCode.ExportPostedTransactions
+    ExportPostedTransactions
   );
 
-  const { hasPermission: shouldShowTaxColumn } = useAccessPermission(
-    AccountingComponentCode.TaxPermission
-  );
+  const { hasPermission: shouldShowTaxColumn } =
+    useAccessPermission(TaxPermission);
 
   const [isAllChecked, setIsAllChecked] = useState(false);
 
@@ -180,14 +234,6 @@ export default function InvoiceList() {
     setIsAllChecked(false);
     setPostData([]);
   };
-
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(20);
-
-  const updateBaseUrl = API.ToggleIgnore;
-  const [updateURL, setUpdateURL] = useState(updateBaseUrl);
-  const [showTaxConfirmModal, setShowTaxConfirmModal] = useState(false);
-  const [selectedVoucher, setSelectedVoucher] = useState({});
 
   const postedColumns = [
     {
@@ -231,7 +277,7 @@ export default function InvoiceList() {
     // setPostData([]);
     uncheckCheckbox();
     refetch();
-    setUpdateURL(`${updateBaseUrl}`);
+    setUpdateURL(`${ToggleIgnore}`);
   };
 
   const { mutate: updateTaxStatus, isLoading: isUpdating } = usePut(
@@ -242,7 +288,7 @@ export default function InvoiceList() {
   const handleTaxStatusToggle = (voucher) => {
     if (!voucher?.id || isUpdating) return;
     setSelectedVoucher(voucher);
-    setUpdateURL(`${updateBaseUrl}/${voucher?.id}`);
+    setUpdateURL(`${ToggleIgnore}/${voucher?.id}`);
     setShowTaxConfirmModal(true);
   };
 
@@ -256,7 +302,7 @@ export default function InvoiceList() {
   const handleCancelTaxStatusChange = () => {
     setShowTaxConfirmModal(false);
     setSelectedVoucher({});
-    setUpdateURL(`${updateBaseUrl}`);
+    setUpdateURL(`${ToggleIgnore}`);
   };
 
   const taxColumn = [
@@ -350,35 +396,10 @@ export default function InvoiceList() {
     }
   ];
 
-  // const isInitialized = useRef(false);
-
-  const [key, setKey] = useState(null);
-  const [isDownloadable, setIsDownloadable] = useState(false);
-  const [excelLoading, setExcelLoading] = useState(false);
-  const [searchValues, setSearchValues] = useState('');
-  const [searchLayout, setSearchLayout] = useState(false);
-  const [postData, setPostData] = useState([]);
-  const [voucherDetails, setVoucherDetails] = useState([]);
-  const [cModuleWiseTransactionDetails, setCModuleWiseTransactionDetails] =
-    useState([]);
-  const [voucherInfo, setVoucherInfo] = useState({});
-
-  const [createdById, setCreatedById] = useState('');
-  const [attachmentFiles, setAttachmentFiles] = useState([]);
-  const [isPosted, setIsPosted] = useState(false);
-
-  const baseURL = `${API.ModuleWiseTransactionReport}?branchIds=${activeBranch?.branchId}&currencyCode=${activeBranch?.currencyCode}`;
-  const [searchURL, setSearchURL] = useState('');
-
-  const navigate = useNavigate();
-  const { userData } = useUserContext();
-  const [show, setShow] = useState(false);
-  const [postalEditModal, setPostedEditModal] = useState(false);
-
   const handleClose = () => setShow(false);
   const handlePostalEditModalClose = () => setPostedEditModal(false);
 
-  const { data: voucherIdsData } = useGET(API.DOCUMENT_TYPES_DD, {
+  const { data: voucherIdsData } = useGET(DOCUMENT_TYPES_DD, {
     typeId: currentPostingKeyCategoryId
   });
 
@@ -593,7 +614,7 @@ export default function InvoiceList() {
       });
     } else {
       setPostedEditModal(true);
-      const path2 = `${API.GetModuleWiseTransactionById}/${item?.id}`;
+      const path2 = `${GetModuleWiseTransactionById}/${item?.id}`;
       fetchShowInfo(path2);
     }
   }
@@ -613,7 +634,7 @@ export default function InvoiceList() {
 
   const handleView = (id) => {
     setShow(true);
-    fetchShowInfo(`${API.GetModuleWiseTransactionById}/${id}`);
+    fetchShowInfo(`${GetModuleWiseTransactionById}/${id}`);
   };
 
   const actionIcons = [
@@ -635,7 +656,7 @@ export default function InvoiceList() {
         }
         return false;
       },
-      componentCode: AccountingComponentCode.Update
+      componentCode: Update
     },
     {
       icon: <MdDelete color="white" size={16} />,
@@ -648,19 +669,19 @@ export default function InvoiceList() {
         }
         return false;
       },
-      componentCode: AccountingComponentCode.Delete
+      componentCode: Delete
     }
   ];
 
   const { mutate: invoicePostMutate, isLoading: invoicePostLoading } = usePost(
-    API.PostTransaction,
+    PostTransaction,
     onSuccess,
     errorMessageHandler
   );
 
   // bulk delete
   const { mutate: handleBulkDelete, isLoading: bulkDeleteLoading } = usePost(
-    API.BulkDelete,
+    BulkDelete,
     onSuccess,
     errorMessageHandler
   );
