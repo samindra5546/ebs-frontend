@@ -20,7 +20,7 @@ const GeneralLedgerReportFilter = ({
   );
 
   const { operationalBranchesOnly } = useBranches();
-  const { dimensionFields } = useCompanyDimensions();
+  const { dimensionFields, dimensionLoading } = useCompanyDimensions();
 
   // ---------- Voucher Types ----------
   const { data: documentTypes } = useGET(
@@ -371,6 +371,7 @@ const GeneralLedgerReportFilter = ({
     name: 'otherInformation',
     title: 'Other Information',
     showLegend: true,
+    containsDimensions: true,
     fields: [...dimensionFields]
   };
 
@@ -399,6 +400,7 @@ const GeneralLedgerReportFilter = ({
             currentType={currentType}
             accountTypeList={accountTypeList}
             dimensionFields={dimensionFields}
+            dimensionLoading={dimensionLoading}
             initialFormValue={
               accountTypeMap?.get(postingKeyTypes?.GL)?.reqModel
             }
@@ -417,6 +419,7 @@ const GeneralLedgerReportFilter = ({
             setFields={setFields}
             currentType={currentType}
             dimensionFields={dimensionFields}
+            dimensionLoading={dimensionLoading}
             initialFormValue={
               canRender
                 ? accountTypeMap?.get(postingKeyTypes?.Vendor)?.reqModel
@@ -437,6 +440,7 @@ const GeneralLedgerReportFilter = ({
             setFields={setFields}
             currentType={currentType}
             dimensionFields={dimensionFields}
+            dimensionLoading={dimensionLoading}
             initialFormValue={
               canRender
                 ? accountTypeMap?.get(postingKeyTypes?.Customer)?.reqModel

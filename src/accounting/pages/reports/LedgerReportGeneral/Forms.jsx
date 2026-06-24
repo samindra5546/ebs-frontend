@@ -20,6 +20,7 @@ import { useUserContext } from '../../../../context/UserProvider';
 import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions';
 import useDimensionOptions from '../../../components/DynamicDimensions/useDimensionOptions';
 import { dimensionResolver } from '../../../components/GLmodule/Helpers365/initialConfiguration';
+import InputLoaderSkeleton from '../../../components/common/InputLoaderSkeleton';
 // import { isEmptyObject } from '../../../utils/commonFunc';
 
 const Forms = ({
@@ -28,7 +29,8 @@ const Forms = ({
   currentType = null,
   initialFormValue = {},
   accountTypeList = [],
-  dimensionFields = []
+  dimensionFields = [],
+  dimensionLoading = false
 }) => {
   const generateValidationSchema = (sections) => {
     const schemaFields = {};
@@ -424,23 +426,21 @@ const Forms = ({
             </div>
           );
 
+          const sectionContent = section?.containsDimensions
+            ? dimensionLoading
+              ? <InputLoaderSkeleton count={dimensionFields?.length || 4} lg={6} xl={4} />
+              : dynamicInputFields
+            : dynamicInputFields;
+
           return (
-            <div
-              key={section?.name}
-              // className="flex-grow-1"
-              // style={{
-              //   flexBasis: '400px',
-              //   minWidth: '250px',
-              //   maxWidth: '100%'
-              // }}
-            >
+            <div key={section?.name}>
               {section?.isAccordion ? (
                 <Accordion defaultActiveKey={['0']}>
                   <AccordionItem eventKey="0">
                     <AccordionHeader>
                       <span className="fs-5 fw-bold">{section?.title}</span>
                     </AccordionHeader>
-                    <AccordionBody>{dynamicInputFields}</AccordionBody>
+                    <AccordionBody>{sectionContent}</AccordionBody>
                   </AccordionItem>
                 </Accordion>
               ) : (
@@ -450,9 +450,7 @@ const Forms = ({
                   }
                   style={
                     section?.showLegend
-                      ? {
-                          padding: '0 0.5rem 0.5rem 0.825rem'
-                        }
+                      ? { padding: '0 0.5rem 0.5rem 0.825rem' }
                       : undefined
                   }>
                   {section?.showLegend && (
@@ -460,7 +458,7 @@ const Forms = ({
                       {section?.title}
                     </legend>
                   )}
-                  {dynamicInputFields}
+                  {sectionContent}
                 </fieldset>
               )}
             </div>

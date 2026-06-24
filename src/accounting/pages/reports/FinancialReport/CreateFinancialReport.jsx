@@ -10,6 +10,7 @@ import { useUserContext } from '../../../../context/UserProvider';
 import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions';
 import useDimensionOptions from '../../../components/DynamicDimensions/useDimensionOptions';
 import { dimensionResolver } from '../../../components/GLmodule/Helpers365/initialConfiguration';
+import InputLoaderSkeleton from '../../../components/common/InputLoaderSkeleton';
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import { BSvalidationSchema, ISvalidationSchema } from './Validation';
@@ -23,7 +24,8 @@ const CreateFinancialReport = ({
   setCurrentForm,
   setFields,
   filtering,
-  dimensionFields = []
+  dimensionFields = [],
+  dimensionLoading = false
 }) => {
   const { userData } = useUserContext();
   const availableBranches =
@@ -416,19 +418,20 @@ const CreateFinancialReport = ({
                     </legend>
 
                     <Row>
+                      {/* Static fields */}
                       {item?.options
                         ?.filter((field) =>
-                          field?.name === 'branchIds'
-                            ? isActiveBranchConsolidated
-                            : true
+                          field?.isDynamic
+                            ? false
+                            : field?.name === 'branchIds'
+                              ? isActiveBranchConsolidated
+                              : true
                         )
                         ?.map((field, index) => (
                           <Col
                             key={index}
                             xl={field?.type === 'checkbox' ? 3 : 6}
-                            {...(field?.type === 'checkbox' && {
-                              lg: 6
-                            })}
+                            {...(field?.type === 'checkbox' && { lg: 6 })}
                             {...(field?.type === 'searchableDropdown' && {
                               xl: 4,
                               md: 6
@@ -447,20 +450,6 @@ const CreateFinancialReport = ({
                               {...(field?.type === 'checkbox' && {
                                 text: field?.text
                               })}
-                              {...(field?.type === 'searchableDropdown' && {
-                                isClearable: true,
-                                labelKey: field?.dataLabel,
-                                valueKey: field?.dataValue,
-                                options: field?.options,
-                                ...(field?.isDynamic && {
-                                  options: getOptions(
-                                    field?.id,
-                                    watchIS(`dimension_${field?.parentId}`)
-                                  ),
-                                  onChangeHandler: (data) =>
-                                    searchableDropdownHandler(field, data)
-                                })
-                              })}
                               {...(field?.type === 'radioGroup' && {
                                 options: isCurrencyOptions,
                                 dataLabel: field?.dataLabel,
@@ -470,11 +459,39 @@ const CreateFinancialReport = ({
                                 'searchableMultiselectDropdown' && {
                                 options: field?.options,
                                 disabled: !isActiveBranchConsolidated
-                                // onChangeCustom: (data) =>
-                                //     console.log(data)
                               })}
                             />
                           </Col>
+                        ))}
+
+                      {/* Dynamic dimension fields — skeleton while loading */}
+                      {item?.containsDimensions &&
+                        (dimensionLoading ? (
+                          <InputLoaderSkeleton
+                            count={dimensionFields?.length || 4}
+                            xl={4}
+                            lg={6}
+                          />
+                        ) : (
+                          dimensionFields?.map((field, index) => (
+                            <Col key={index} xl={4} md={6}>
+                              <CommonInputFields
+                                name={field?.name}
+                                label={field?.label}
+                                type={field?.type}
+                                errors={errorsIS}
+                                control={controlIS}
+                                isClearable
+                                options={getOptions(
+                                  field?.id,
+                                  watchIS(`dimension_${field?.parentId}`)
+                                )}
+                                onChangeHandler={(data) =>
+                                  searchableDropdownHandler(field, data)
+                                }
+                              />
+                            </Col>
+                          ))
                         ))}
                     </Row>
                   </fieldset>

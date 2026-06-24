@@ -16,6 +16,7 @@ import { getPreselectedBranchArrOptions } from '../transactionHelper.js';
 import useBranches from '../useBranches.js';
 import useDimensionOptions from '../../../components/DynamicDimensions/useDimensionOptions.js';
 import { dimensionResolver } from '../../../components/GLmodule/Helpers365/initialConfiguration.js';
+import InputLoaderSkeleton from '../../../components/common/InputLoaderSkeleton.jsx';
 
 const { GEN_REP, CLEAR } = FORM_TEXTS;
 
@@ -24,7 +25,8 @@ const LedgerSummaryReportFilter = ({
   setFields,
   filtering,
   setSpecialParams,
-  dimensionFields = []
+  dimensionFields = [],
+  dimensionLoading = false
 }) => {
   const [showModal, setShowModal] = useState(false);
   const handleCloseModal = () => {
@@ -241,6 +243,7 @@ const LedgerSummaryReportFilter = ({
                   {item?.title}
                 </legend>
 
+                {/* Static fields — CSS grid, always ready */}
                 <div
                   className="grid gap-3"
                   style={{
@@ -249,105 +252,130 @@ const LedgerSummaryReportFilter = ({
                   }}>
                   {item?.options
                     ?.filter((field) =>
-                      field?.name === 'branchIds'
-                        ? isActiveBranchConsolidated
-                        : true
+                      field?.isDynamic
+                        ? false
+                        : field?.name === 'branchIds'
+                          ? isActiveBranchConsolidated
+                          : true
                     )
                     ?.map((field) => (
                       <div key={field.name}>
-                        <>
-                          {field?.name === 'accountNumber' ? (
-                            <div className="position-relative">
-                              <CommonInputFields
-                                label={field?.label}
-                                errors={errors}
-                                type={field?.type}
-                                name={field?.name}
-                                control={control}
-                                getSelectedValue={getSelectedValueParentGlName}
-                                asyncOptionsUrl={
-                                  GLType === 'p'
-                                    ? `${API.ChartOfParentAccountGetByGLCodeAndTypeId}?isActive=true&glCode=`
-                                    : `${API.GlCode}?glCode=`
-                                }
-                                dataLabel="accountNo"
-                                dataValue="accountNo"
-                                placeholder={field?.placeholder}
-                                onPasteAutoFill
-                                required={field?.required}
-                                floatingLabel={true}
-                                noBottomMargin={true}
-                              />
-
-                              <Button
-                                className="position-absolute p-2"
-                                variant="outline-success"
-                                style={{
-                                  right: 0,
-                                  bottom: errors?.accountNumber ? '18px' : 0
-                                }}>
-                                <BiSearch
-                                  size={25}
-                                  onClick={() => {
-                                    setShowModal(true);
-                                  }}
-                                />
-                              </Button>
-                            </div>
-                          ) : (
+                        {field?.name === 'accountNumber' ? (
+                          <div className="position-relative">
                             <CommonInputFields
                               label={field?.label}
                               errors={errors}
                               type={field?.type}
                               name={field?.name}
                               control={control}
-                              floatingLabel={true}
-                              required={field?.required}
+                              getSelectedValue={getSelectedValueParentGlName}
+                              asyncOptionsUrl={
+                                GLType === 'p'
+                                  ? `${API.ChartOfParentAccountGetByGLCodeAndTypeId}?isActive=true&glCode=`
+                                  : `${API.GlCode}?glCode=`
+                              }
+                              dataLabel="accountNo"
+                              dataValue="accountNo"
                               placeholder={field?.placeholder}
-                              disabled={field?.disabled}
+                              onPasteAutoFill
+                              required={field?.required}
+                              floatingLabel={true}
                               noBottomMargin={true}
-                              {...(field?.type === 'searchableDropdown' && {
-                                labelKey: field?.dataLabel,
-                                valueKey: field?.dataValue,
-                                options: field?.options,
-                                isClearable: true,
-                                optionMaxWidth: '400px',
-                                // floatingLabel: false
-
-                                ...(field?.isDynamic && {
-                                  options: getOptions(
-                                    field?.id,
-                                    watch(`dimension_${field?.parentId}`)
-                                  ),
-                                  onChangeHandler: (data) => {
-                                    searchableDropdownHandler(field, data);
-                                  }
-                                })
-                              })}
-                              {...(field?.type === 'datePicker' && {
-                                canEdit: true
-                              })}
-                              {...(field?.type === 'radioGroup' && {
-                                options:
-                                  field?.name === 'currencyCode'
-                                    ? currencyOptions
-                                    : field?.options,
-                                dataLabel: 'label',
-                                dataValue: 'value'
-                              })}
-                              {...(field?.type ===
-                                'searchableMultiselectDropdown' && {
-                                options: field?.options,
-                                disabled: !isActiveBranchConsolidated
-                                // onChangeCustom: (data) =>
-                                //     console.log(data)
-                              })}
                             />
-                          )}
-                        </>
+                            <Button
+                              className="position-absolute p-2"
+                              variant="outline-success"
+                              style={{
+                                right: 0,
+                                bottom: errors?.accountNumber ? '18px' : 0
+                              }}>
+                              <BiSearch
+                                size={25}
+                                onClick={() => setShowModal(true)}
+                              />
+                            </Button>
+                          </div>
+                        ) : (
+                          <CommonInputFields
+                            label={field?.label}
+                            errors={errors}
+                            type={field?.type}
+                            name={field?.name}
+                            control={control}
+                            floatingLabel={true}
+                            required={field?.required}
+                            placeholder={field?.placeholder}
+                            disabled={field?.disabled}
+                            noBottomMargin={true}
+                            {...(field?.type === 'searchableDropdown' && {
+                              labelKey: field?.dataLabel,
+                              valueKey: field?.dataValue,
+                              options: field?.options,
+                              isClearable: true,
+                              optionMaxWidth: '400px'
+                            })}
+                            {...(field?.type === 'datePicker' && {
+                              canEdit: true
+                            })}
+                            {...(field?.type === 'radioGroup' && {
+                              options:
+                                field?.name === 'currencyCode'
+                                  ? currencyOptions
+                                  : field?.options,
+                              dataLabel: 'label',
+                              dataValue: 'value'
+                            })}
+                            {...(field?.type ===
+                              'searchableMultiselectDropdown' && {
+                              options: field?.options,
+                              disabled: !isActiveBranchConsolidated
+                            })}
+                          />
+                        )}
                       </div>
                     ))}
                 </div>
+
+                {/* Dynamic dimension fields — skeleton while loading */}
+                {item?.containsDimensions && (
+                  dimensionLoading ? (
+                    <InputLoaderSkeleton
+                      count={dimensionFields?.length || 4}
+                      lg={6}
+                      xl={4}
+                    />
+                  ) : (
+                    <div
+                      className="grid gap-3 mt-2"
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))'
+                      }}>
+                      {dimensionFields?.map((field) => (
+                        <div key={field?.name}>
+                          <CommonInputFields
+                            label={field?.label}
+                            errors={errors}
+                            type={field?.type}
+                            name={field?.name}
+                            control={control}
+                            floatingLabel={true}
+                            noBottomMargin={true}
+                            isClearable
+                            optionMaxWidth="400px"
+                            options={getOptions(
+                              field?.id,
+                              watch(`dimension_${field?.parentId}`)
+                            )}
+                            onChangeHandler={(data) =>
+                              searchableDropdownHandler(field, data)
+                            }
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  )
+                )}
               </fieldset>
             </Col>
           ))}

@@ -22,6 +22,7 @@ import { useUserContext } from '../../../../context/UserProvider';
 import { getActiveBranch } from '../../../../utilities/localStorage';
 import useCompanyDimensions from '../../../components/DynamicDimensions/useCompanyDimensions';
 import useDimensionOptions from '../../../components/DynamicDimensions/useDimensionOptions';
+import InputLoaderSkeleton from '../../../components/common/InputLoaderSkeleton';
 import { dimensionResolver } from '../../../components/GLmodule/Helpers365/initialConfiguration';
 
 const TransactionReportFilter_Latest = ({ getSearchValues }) => {
@@ -45,7 +46,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     API.DATA_SOURCES_DD
   );
 
-  const { dimensionFields } = useCompanyDimensions();
+  const { dimensionFields, dimensionLoading } = useCompanyDimensions();
 
   const { userData } = useUserContext();
 
@@ -131,7 +132,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     }
   ];
 
-  const accordionFields = [
+  const staticAccordionFields = [
     {
       type: 'searchableDropdown',
       name: 'dataSource',
@@ -155,8 +156,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       name: 'batchCode',
       label: 'Batch Number',
       placeholder: 'Enter Code'
-    },
-    ...dimensionFields
+    }
   ];
 
   const initialValues = {
@@ -305,7 +305,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
             </AccordionHeader>
             <AccordionBody>
               <Row>
-                {accordionFields?.map((field) => (
+                {staticAccordionFields?.map((field) => (
                   <Col key={field?.name} lg={6} xl={4} xxl={3}>
                     <CommonInputFields
                       control={control}
@@ -316,20 +316,44 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
                       errors={errors}
                       {...(field?.type === 'searchableDropdown' && {
                         options: field?.options,
-                        isClearable: true,
-                        ...(field?.isDynamic && {
-                          options: getOptions(
-                            field?.id,
-                            watch(`dimension_${field?.parentId}`)
-                          ),
-                          onChangeHandler: (data) =>
-                            searchableDropdownHandler(field, data)
-                        })
+                        isClearable: true
                       })}
                     />
                   </Col>
                 ))}
               </Row>
+
+              {dimensionLoading ? (
+                <InputLoaderSkeleton count={4} lg={6} xl={4} xxl={3} />
+              ) : (
+                <Row>
+                  {dimensionFields?.map((field) => (
+                    <Col key={field?.name} lg={6} xl={4} xxl={3}>
+                      <CommonInputFields
+                        control={control}
+                        type={field?.type}
+                        name={field?.name}
+                        label={field?.label}
+                        placeholder={field?.placeholder}
+                        errors={errors}
+                        {...(field?.type === 'searchableDropdown' && {
+                          isClearable: true,
+                          ...(field?.isDynamic
+                            ? {
+                                options: getOptions(
+                                  field?.id,
+                                  watch(`dimension_${field?.parentId}`)
+                                ),
+                                onChangeHandler: (data) =>
+                                  searchableDropdownHandler(field, data)
+                              }
+                            : { options: field?.options })
+                        })}
+                      />
+                    </Col>
+                  ))}
+                </Row>
+              )}
             </AccordionBody>
           </AccordionItem>
         </Accordion>

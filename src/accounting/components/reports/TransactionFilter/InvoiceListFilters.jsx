@@ -14,8 +14,14 @@ import {
 import formatDate from '../../../utils/formatDate';
 import { buildQueryString, isEmptyObject } from '../../../utils/commonFunc';
 import { useLocation } from 'react-router-dom';
+import useCompanyDimensions from '../../DynamicDimensions/useCompanyDimensions';
+import useDimensionOptions from '../../DynamicDimensions/useDimensionOptions';
+import InputLoaderSkeleton from '../../common/InputLoaderSkeleton';
+import { dimensionResolver } from '../../GLmodule/Helpers365/initialConfiguration';
 
 function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
+  const { DOCUMENT_TYPES_DD, GetDropdownForUsers, DATA_SOURCES_DD } = API;
+
   const location = useLocation();
   const { state = {} } = location || {};
 
@@ -23,39 +29,29 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
   const { SUBMIT, CLEAR } = FORM_TEXTS;
 
   // fetch dropdowns
-  const { data: { data: voucherTypesData = [] } = {} } = useGET(
-    API.DOCUMENT_TYPES_DD
-  );
+  const { data: { data: voucherTypesData = [] } = {} } =
+    useGET(DOCUMENT_TYPES_DD);
   const voucherTypeDropDown =
     voucherTypesData?.map((item) => ({ label: item?.name, value: item?.id })) ||
     [];
 
-  const { data: { data: usersData = [] } = {} } = useGET(
-    API.GetDropdownForUsers
-  );
+  const { data: { data: usersData = [] } = {} } = useGET(GetDropdownForUsers);
   const userDropDown =
     usersData?.map((item) => ({
       name: item?.name,
       id: item?.id?.toString()
     })) || [];
 
-  const { data: { data: dataSourceOptions = [] } = {} } = useGET(
-    API.DATA_SOURCES_DD
-  );
+  const { data: { data: dataSourceOptions = [] } = {} } =
+    useGET(DATA_SOURCES_DD);
   const dataSourceDropdown =
     dataSourceOptions?.map((item) => ({ name: item?.name, id: item?.id })) ||
     [];
 
-  // const { data: profitCenterList } = useGET(API.GetDropdownForProfitCenters);
-  // const { data: financialCenterList } = useGET(
-  //   API.GetDropdownForFinancialSetups
-  // );
-  // const { data: businessCenterList } = useGET(
-  //   API.GetDropdownForBusinessCenters
-  // );
-  const { data: departmentList } = useGET(API.GetDropdownForDepartmentSetup);
-  const { data: airportList } = useGET(`${API.DropdownForAirport}`);
-  const { data: posList } = useGET(`${API.DropdownForPOS}`);
+  const { dimensionFields, dimensionLoading } = useCompanyDimensions();
+  const { getOptions, ensureOptions } = useDimensionOptions({
+    dimensions: dimensionFields
+  });
 
   const baseFields = [
     {
@@ -82,64 +78,24 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
     }
   ];
 
-  const centerSetupFields = [
-    // {
-    //   label: 'SBU',
-    //   name: 'businessCenterId',
-    //   type: 'searchableDropdown',
-    //   options: businessCenterList?.data,
-    //   dataLabel: 'name',
-    //   disabled: true,
-    //   floatingLabel: true,
-    //   isClearable: true
-    // },
-    // {
-    //   label: 'Service Line',
-    //   name: 'profitCenterId',
-    //   type: 'searchableDropdown',
-    //   options: profitCenterList?.data,
-    //   required: false,
-    //   disabled: true,
-    //   floatingLabel: true,
-    //   isClearable: true
-    // },
-    {
-      label: 'Department',
-      name: 'departmentSetupId',
-      type: 'searchableDropdown',
-      options: departmentList?.data,
-      required: false,
-      disabled: true,
-      floatingLabel: true,
-      isClearable: true
-    },
-    {
-      label: 'Airport',
-      name: 'airportId',
-      type: 'searchableDropdown',
-      options: airportList?.data,
-      floatingLabel: true,
-      isClearable: true
-    },
-    {
-      label: 'POS',
-      name: 'posId',
-      type: 'searchableDropdown',
-      options: posList?.data,
-      floatingLabel: true,
-      isClearable: true
-    }
-    // {
-    //   label: 'Financial Center',
-    //   name: 'financialCenterId',
-    //   type: 'searchableDropdown',
-    //   options: financialCenterList?.data,,
-    //   required: false,
-    //   disabled: true,
-    //   floatingLabel: true,
-    //   isClearable: true
-    // }
-  ];
+  const clearChildren = (parentId) => {
+    const children = dimensionFields?.filter((d) => d?.parentId === parentId);
+    children?.forEach((child) => {
+      setValue(`dimension_${child?.id}`, null);
+      clearChildren(child?.id);
+    });
+  };
+
+  const searchableDropdownHandler = async (dimension, value) => {
+    clearChildren(dimension?.id);
+    if (!value?.id) return;
+    const children = dimensionFields?.filter(
+      (d) => d?.parentId === dimension?.id
+    );
+    await Promise.all(
+      children?.map((child) => ensureOptions(child?.id, value?.id))
+    );
+  };
 
   const extraFields = [
     {
@@ -210,6 +166,7 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
     getValues,
     reset,
     control,
+    watch,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(
@@ -242,6 +199,8 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
   });
 
   const onSubmit = (data) => {
+    const dimensionData = dimensionResolver(data)?.[0];
+
     const formData = {
       ...data,
       fromDate: formatDate(data?.fromDate),
@@ -251,7 +210,18 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
         .join(',')
     };
 
-    getSearchValues(buildQueryString(formData));
+    const filteredData = Object.fromEntries(
+      Object.entries(formData).filter(([key]) => !key.startsWith('dimension'))
+    );
+
+    getSearchValues(
+      buildQueryString({
+        ...filteredData,
+        metaData: Object.keys(dimensionData ?? {}).length
+          ? JSON.stringify({ ...dimensionData })
+          : null
+      })
+    );
   };
 
   const handleReset = () => reset(initialValues);
@@ -396,30 +366,38 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
             </Col>
           ))}
         </Row>
-        <Row className="g-2">
-          {centerSetupFields?.map((field) => (
-            <Col key={field?.name} xs={12} sm={12} lg={6} xl={3} xxl={3}>
-              <CommonInputFields
-                control={control}
-                type={field?.type}
-                name={field?.name}
-                label={field?.label}
-                placeholder={field?.placeholder}
-                errors={errors}
-                {...(field?.type === 'searchableDropdown' && {
-                  labelKey: field?.dataLabel,
-                  valueKey: field?.dataValue,
-                  options: field?.options,
-                  isClearable: true
-                })}
-                {...(field?.type === 'searchableMultiselectDropdown' && {
-                  options: field?.options
-                })}
-                {...(field?.type === 'datePicker' && { canEdit: true })}
-              />
-            </Col>
-          ))}
-        </Row>
+
+        {dimensionLoading ? (
+          <InputLoaderSkeleton count={4} xs={12} sm={12} lg={6} xl={3} xxl={3} />
+        ) : (
+          <Row className="g-2">
+            {dimensionFields?.map((field) => (
+              <Col key={field?.name} xs={12} sm={12} lg={6} xl={3} xxl={3}>
+                <CommonInputFields
+                  control={control}
+                  type={field?.type}
+                  name={field?.name}
+                  label={field?.label}
+                  placeholder={field?.placeholder}
+                  errors={errors}
+                  {...(field?.type === 'searchableDropdown' && {
+                    isClearable: true,
+                    ...(field?.isDynamic
+                      ? {
+                          options: getOptions(
+                            field?.id,
+                            watch(`dimension_${field?.parentId}`)
+                          ),
+                          onChangeHandler: (data) =>
+                            searchableDropdownHandler(field, data)
+                        }
+                      : { options: field?.options })
+                  })}
+                />
+              </Col>
+            ))}
+          </Row>
+        )}
 
         {/* --- Collapsible Accordion Section --- */}
         <div className="mt-3">

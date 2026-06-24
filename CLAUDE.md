@@ -83,6 +83,36 @@ src/
 - Working branch: `samindra`
 - Main branch: `master`
 
+### WSL + Windows Memory Sync
+Claude Code hashes the project path into the memory directory name, so Windows VS Code and WSL VS Code write to **different** directories by default. Fix with a one-time symlink in WSL so both share the same memory.
+
+**Paths:**
+- Windows memory: `C:\Users\User\.claude\projects\d--usb-accounting-frontend\memory\`
+- WSL memory dir:  `/home/tn-99341/.claude/projects/-mnt-c-Users-User-Work-usb-accounting-frontend/`
+- Windows memory (WSL-accessible): `/mnt/c/Users/User/.claude/projects/d--usb-accounting-frontend/memory/`
+
+**One-time setup (run in WSL terminal):**
+```bash
+# 1. Back up any existing WSL memory (skip if directory is empty/new)
+mv /home/tn-99341/.claude/projects/-mnt-c-Users-User-Work-usb-accounting-frontend/memory \
+   /home/tn-99341/.claude/projects/-mnt-c-Users-User-Work-usb-accounting-frontend/memory.bak 2>/dev/null
+
+# 2. Create symlink pointing to the Windows memory directory
+ln -s /mnt/c/Users/User/.claude/projects/d--usb-accounting-frontend/memory \
+      /home/tn-99341/.claude/projects/-mnt-c-Users-User-Work-usb-accounting-frontend/memory
+
+# 3. Verify the link
+ls -la /home/tn-99341/.claude/projects/-mnt-c-Users-User-Work-usb-accounting-frontend/
+```
+
+**Verify it's working:**
+```bash
+ls /home/tn-99341/.claude/projects/-mnt-c-Users-User-Work-usb-accounting-frontend/memory/
+# Should list: MEMORY.md, user-profile.md, theme-system.md, etc.
+```
+
+If the symlink breaks (e.g. after a WSL reset), re-run step 2 above.
+
 ### Root Font Size (`src/scss/base/_reset.scss`)
 All layout spacing uses `rem`, so the root font size controls the density of the entire UI:
 ```scss
