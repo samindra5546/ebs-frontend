@@ -256,8 +256,6 @@ const Journals = ({
     fetchAccountDetails(invoiceEditData);
   }, [hasInvoiceId, invoiceEditData, shouldResetForm]);
 
-  // on edit, preload child dimension options for any saved parent values so the
-  // dynamic dropdowns show their full option lists when the overlay is opened
   useEffect(() => {
     if (!hasInvoiceId || !dimensionFields?.length) return;
 
@@ -286,10 +284,6 @@ const Journals = ({
   const selectedDocumentType = watch('voucherCategoryCode');
 
   // -------------------- All Dropdowns --------------------
-  // GL list for the account dropdown — uses the lean GetGlForVoucherEntry API
-  // (same as the Batch Voucher page). It requires transDate + voucherTypeId and
-  // returns accounts filtered for that date & voucher type, so it is only called
-  // once BOTH are selected. Until then the account table stays blurred.
   const canFetchGL = !!watch('transDate') && !!watch('voucherCategoryId');
 
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
@@ -1382,8 +1376,6 @@ const Journals = ({
     );
 
     if (!accountExists) {
-      // The GL list is now gated on voucher date + type, so allGlFiltered can be
-      // empty when the search modal is used first — guard against keys-of-undefined.
       if (allGlFiltered?.length > 0) {
         const keys = Object.keys(allGlFiltered[0]);
         const newAccountConsistent = keys.reduce((acc, key) => {
