@@ -799,6 +799,7 @@ export default function InvoiceList() {
               <InvoiceListFilters
                 currentTab={key}
                 getSearchValues={getSearchValues}
+                voucherTypesData={voucherIdsData?.data ?? []}
               />
             </div>
 

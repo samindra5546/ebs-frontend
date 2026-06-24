@@ -1,3 +1,13 @@
+export const ActionTypeNames = {
+  Created: 1,
+  Modified: 2,
+  Deleted: 3,
+  Pending: 4,
+  Approved: 5,
+  Rejected: 6,
+  Posted: 7
+};
+
 export const postingKeyTypes = {
   Vendor: 1,
   Customer: 2,

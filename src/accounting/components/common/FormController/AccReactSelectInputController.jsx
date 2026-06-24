@@ -106,7 +106,7 @@ const AccReactSelectInputController = ({
                   ? placeholder
                   : isMulti
                     ? 'Select one or more'
-                    : '--- Select ---'
+                    : '- Select -'
               }
               onChange={handleSelectChange}
               value={value == null || value === '' ? null : selectedOption}

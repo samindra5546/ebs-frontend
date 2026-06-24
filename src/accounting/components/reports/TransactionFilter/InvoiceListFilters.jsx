@@ -19,8 +19,12 @@ import useDimensionOptions from '../../DynamicDimensions/useDimensionOptions';
 import InputLoaderSkeleton from '../../common/InputLoaderSkeleton';
 import { dimensionResolver } from '../../GLmodule/Helpers365/initialConfiguration';
 
-function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
-  const { DOCUMENT_TYPES_DD, GetDropdownForUsers, DATA_SOURCES_DD } = API;
+function InvoiceListFilters({
+  currentTab,
+  getSearchValues = () => null,
+  voucherTypesData = []
+}) {
+  const { GetDropdownForUsers, DATA_SOURCES_DD } = API;
 
   const location = useLocation();
   const { state = {} } = location || {};
@@ -28,9 +32,6 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
   const postedTab = 'postedTab';
   const { SUBMIT, CLEAR } = FORM_TEXTS;
 
-  // fetch dropdowns
-  const { data: { data: voucherTypesData = [] } = {} } =
-    useGET(DOCUMENT_TYPES_DD);
   const voucherTypeDropDown =
     voucherTypesData?.map((item) => ({ label: item?.name, value: item?.id })) ||
     [];
@@ -126,18 +127,18 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
       label: 'Narration',
       placeholder: 'Enter Narration'
     },
-    {
-      type: 'text',
-      name: 'bookingCode',
-      label: 'Booking Code',
-      placeholder: 'Enter Booking Code'
-    },
-    {
-      type: 'text',
-      name: 'paymentGatewayTrackingId',
-      label: 'Gateway Tracking ID',
-      placeholder: 'Enter ID'
-    },
+    // {
+    //   type: 'text',
+    //   name: 'bookingCode',
+    //   label: 'Booking Code',
+    //   placeholder: 'Enter Booking Code'
+    // },
+    // {
+    //   type: 'text',
+    //   name: 'paymentGatewayTrackingId',
+    //   label: 'Gateway Tracking ID',
+    //   placeholder: 'Enter ID'
+    // },
     {
       type: 'text',
       name: 'batchCode',
@@ -368,7 +369,14 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
         </Row>
 
         {dimensionLoading ? (
-          <InputLoaderSkeleton count={4} xs={12} sm={12} lg={6} xl={3} xxl={3} />
+          <InputLoaderSkeleton
+            count={4}
+            xs={12}
+            sm={12}
+            lg={6}
+            xl={3}
+            xxl={3}
+          />
         ) : (
           <Row className="g-2">
             {dimensionFields?.map((field) => (
