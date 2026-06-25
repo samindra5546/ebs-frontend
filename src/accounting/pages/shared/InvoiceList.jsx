@@ -1082,8 +1082,7 @@ export default function InvoiceList() {
               approveMutate({ transactionNos: [voucherInfo.documentNumber] });
             }}
             onReject={() => {
-              handleClose();
-              setActionModal({ type: 'reject', item: voucherInfo });
+              setActionModal({ type: 'reject', item: voucherInfo, fromViewModal: true });
             }}
             closebtn={handleClose}
             showActivityLog
@@ -1135,6 +1134,7 @@ export default function InvoiceList() {
             } else {
               approveMutate({ transactionNos });
             }
+            if (actionModal.fromViewModal) handleClose();
             setActionModal(null);
           }}
           title={
