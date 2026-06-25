@@ -3,7 +3,8 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { Fragment } from 'react';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '../../utils/customToast';
+import { ActionTypeNames } from '../../utils/constants';
 import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
 import CommonTooltip from '../common/CommonTooltip';
@@ -24,8 +25,13 @@ export default function ViewPostedUnPostedInvoiceDetails({
   disabledNarration = true,
   showPostBtn = false,
   setPostedEditModal = () => {},
-  showActivityLog = false
+  showActivityLog = false,
+  isChecker = false,
+  onApprove,
+  onReject
 }) {
+  const { Pending, Approved, Rejected } = ActionTypeNames;
+  const voucherStatus = voucherInfo?.status;
   const transNo = voucherInfo?.documentNumber;
 
   // add transaction success function
@@ -118,13 +124,30 @@ export default function ViewPostedUnPostedInvoiceDetails({
           files={attachmentFiles}
         />
 
-        <div className="text-center mt-2">
+        <div className="d-flex justify-content-center gap-2 mt-2">
+          {/* Maker: Post only when Approved */}
           {tabKey !== 'postedTab' && showPostBtn && (
             <form onSubmit={handleSubmit(_handlePostTransaction)}>
-              <Button type="submit" variant="primary" className="mt-2">
+              <Button type="submit" variant="primary">
                 Post
               </Button>
             </form>
+          )}
+
+          {/* Checker: Approve / Reject based on current status */}
+          {tabKey !== 'postedTab' && isChecker && (
+            <>
+              {(voucherStatus === Pending || voucherStatus === Rejected) && onApprove && (
+                <Button variant="success" onClick={onApprove}>
+                  Approve
+                </Button>
+              )}
+              {(voucherStatus === Pending || voucherStatus === Approved) && onReject && (
+                <Button variant="danger" onClick={onReject}>
+                  Reject
+                </Button>
+              )}
+            </>
           )}
         </div>
 

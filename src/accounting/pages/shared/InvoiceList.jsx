@@ -603,7 +603,7 @@ export default function InvoiceList() {
   }
 
   // get and show view info
-  async function fetchShowInfo(apiEndpoint) {
+  async function fetchShowInfo(apiEndpoint, rowStatus) {
     try {
       const response = await accountingAxiosInstance.get(apiEndpoint);
 
@@ -637,7 +637,8 @@ export default function InvoiceList() {
         transNo: response?.data?.data?.documentNumber,
         voucherCategory: response?.data?.data?.voucherCategoryName,
         totalDrCrAmount: response?.data?.data?.total,
-        postedVoucherId: response?.data?.data?.id
+        postedVoucherId: response?.data?.data?.id,
+        status: response?.data?.data?.status ?? rowStatus
       });
 
       setCreatedById(response?.data?.data?.createdBy);
@@ -677,15 +678,15 @@ export default function InvoiceList() {
     if (confirmed) handleBulkDelete([id]);
   };
 
-  const handleView = (id) => {
+  const handleView = (id, rowStatus) => {
     setShow(true);
-    fetchShowInfo(`${GetModuleWiseTransactionById}/${id}`);
+    fetchShowInfo(`${GetModuleWiseTransactionById}/${id}`, rowStatus);
   };
 
   const actionIcons = useMemo(() => {
     const viewIcon = {
       icon: <BsEye color="white" size={16} />,
-      handler: ({ id }) => handleView(id),
+      handler: ({ id, status }) => handleView(id, status),
       bgColor: 'btn-success',
       tooltip: 'View',
       isShow: () => true
@@ -1070,7 +1071,20 @@ export default function InvoiceList() {
             createById={createdById}
             userData={userData}
             attachmentFiles={attachmentFiles}
-            showPostBtn={key === unPostedTab}
+            showPostBtn={
+              key === unPostedTab &&
+              !isChecker &&
+              voucherInfo?.status === ActionTypeNames.Approved
+            }
+            isChecker={isChecker && key === unPostedTab}
+            onApprove={() => {
+              handleClose();
+              approveMutate({ transactionNos: [voucherInfo.documentNumber] });
+            }}
+            onReject={() => {
+              handleClose();
+              setActionModal({ type: 'reject', item: voucherInfo });
+            }}
             closebtn={handleClose}
             showActivityLog
           />
