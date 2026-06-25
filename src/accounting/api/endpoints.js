@@ -125,6 +125,8 @@ export const API = {
   GetTransactionLog: `${ApiPrefix}/Transaction/GetAuditTransactionLogs`,
   GetAllReviewTransaction: `${ApiPrefix}/Transaction/GetAllReviewList?`,
   PostTransaction: `${ApiPrefix}/Transaction/VoucherPosting`,
+  RejectVoucher: `${ApiPrefix}/Transaction/RejectVoucher`,
+  ApproveVoucher: `${ApiPrefix}/Transaction/ApproveVoucher`,
   ToggleIgnore: `${ApiPrefix}/Transaction/ToggleIgnore`,
   BulkDelete: `${ApiPrefix}/Transaction/BulkDeleteUnpostedTransactions`,
   UpdatePostedTransaction: `${ApiPrefix}/Transaction/UpdatePostedVoucher`,
@@ -592,3 +594,4 @@ export const API = {
   HistoryById: `${ApiPrefix}/MonthWiseGLLock/HistoryById`,
   UpdateMailApproved: `${ApiPrefix}/MonthWiseGLLock/UpdateMailApproved`
 };
+

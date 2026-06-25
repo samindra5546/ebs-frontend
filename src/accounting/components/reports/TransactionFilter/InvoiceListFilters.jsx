@@ -200,6 +200,8 @@ function InvoiceListFilters({
   });
 
   const onSubmit = (data) => {
+    userHasSetDatesRef.current = !!(data.fromDate && data.toDate);
+
     const dimensionData = dimensionResolver(data)?.[0];
 
     const formData = {
@@ -225,10 +227,14 @@ function InvoiceListFilters({
     );
   };
 
-  const handleReset = () => reset(initialValues);
+  const handleReset = () => {
+    userHasSetDatesRef.current = false;
+    reset(initialValues);
+  };
 
   const hasInitialized = useRef(false);
   const hasMounted = useRef({ prev: null, curr: null });
+  const userHasSetDatesRef = useRef(false);
 
   useEffect(() => {
     if (!voucherTypeDropDown?.length > 0) return;
@@ -259,8 +265,8 @@ function InvoiceListFilters({
       reset({
         ...rest,
         voucherCategoryIds: selectedDocumentTypes,
-        fromDate: !!fromDate ? fromDate : '',
-        toDate: !!toDate ? toDate : ''
+        fromDate: userHasSetDatesRef.current && !!fromDate ? fromDate : '',
+        toDate: userHasSetDatesRef.current && !!toDate ? toDate : ''
       });
     } else {
       // postedTab
@@ -274,16 +280,18 @@ function InvoiceListFilters({
       reset({
         ...rest,
         voucherCategoryIds: selectedDocumentTypes,
-        fromDate: !!fromDate
-          ? fromDate
-          : state?.batchFilters?.batchCode
-            ? ''
-            : getCurrentDate(),
-        toDate: !!toDate
-          ? toDate
-          : state?.batchFilters?.batchCode
-            ? ''
-            : getCurrentDate()
+        fromDate:
+          userHasSetDatesRef.current && !!fromDate
+            ? fromDate
+            : state?.batchFilters?.batchCode
+              ? ''
+              : getCurrentDate(),
+        toDate:
+          userHasSetDatesRef.current && !!toDate
+            ? toDate
+            : state?.batchFilters?.batchCode
+              ? ''
+              : getCurrentDate()
       });
     }
   }, [currentTab]);
@@ -319,6 +327,9 @@ function InvoiceListFilters({
         searchParams.delete('pageSize');
         searchParams.delete('isPosted');
         searchParams.delete('ignoreYearClose');
+        if (searchParams.has('fromDate') && searchParams.has('toDate')) {
+          userHasSetDatesRef.current = true;
+        }
         getSearchValues(searchParams.toString());
 
         return;

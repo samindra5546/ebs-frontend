@@ -75,13 +75,12 @@ import { exportStyledXL } from '../../utils/exportXL';
 import AccPageTitle from '../../components/common/AccPageTitle';
 import useLoadingToast from '../../utils/useLoadingToast';
 import { getActiveBranch } from '../../../utilities/localStorage';
-import TaxStatusToggler from './TaxStatusToggler';
-
+import ConfirmActionModal from './ConfirmActionModal';
 import {
   notifyError,
   notifyInfo,
   notifySuccess
-} from '../../../flight/components/SharedLayouts/Toaster';
+} from '../../utils/customToast';
 
 const unPostedTab = 'unPostedTab';
 const postedTab = 'postedTab';
@@ -155,7 +154,9 @@ export default function InvoiceList() {
     ModuleWiseTransactionReport,
     GetModuleWiseTransactionById,
     PostTransaction,
-    BulkDelete
+    BulkDelete,
+    RejectVoucher,
+    ApproveVoucher
   } = API;
 
   const activeBranch = getActiveBranch();
@@ -200,6 +201,7 @@ export default function InvoiceList() {
 
   const [isChecker, setIsChecker] = useState(false);
   const [status, setStatus] = useState(ActionTypeNames.Pending);
+  const [actionModal, setActionModal] = useState(null);
 
   //#endregion
 
@@ -267,7 +269,7 @@ export default function InvoiceList() {
       enableColumnFilter: false,
       meta: { hideInToggler: true }
     },
-    { header: 'Voucher Number', accessorKey: 'documentNumber' },
+    { header: 'Voucher Number', accessorKey: 'documentNumber', size: 120 },
     {
       header: 'Voucher Date',
       accessorKey: 'transDate',
@@ -290,7 +292,7 @@ export default function InvoiceList() {
       }
     },
     { header: 'Entry User', accessorKey: 'entryBy' },
-    { header: 'Data Source', accessorKey: 'dataSourceName' }
+    { header: 'Data Source', accessorKey: 'dataSourceName', size: 100 }
   ];
 
   const onSuccess = (msg) => {
@@ -739,6 +741,18 @@ export default function InvoiceList() {
     errorMessageHandler
   );
 
+  const { mutate: approveMutate, isLoading: approveLoading } = usePost(
+    ApproveVoucher,
+    onSuccess,
+    errorMessageHandler
+  );
+
+  const { mutate: rejectMutate, isLoading: rejectLoading } = usePost(
+    RejectVoucher,
+    onSuccess,
+    errorMessageHandler
+  );
+
   // bulk delete
   const { mutate: handleBulkDelete, isLoading: bulkDeleteLoading } = usePost(
     BulkDelete,
@@ -768,31 +782,31 @@ export default function InvoiceList() {
   function isUserAllowedToDelete() {
     const params = new URLSearchParams(searchValues);
     const userId = params.get('userId');
-    return userData?.id === Number(userId);
+    return userData?.id === userId;
   }
 
-  const handleBulkApprove = async () => {
+  const handleBulkApprove = () => {
     if (!postData?.length) {
       notifyError('At least one transaction must be selected!');
       return;
     }
-    console.log('Bulk Approve IDs:', postData);
+    setActionModal({ type: 'bulkApprove' });
   };
 
-  const handleBulkReject = async () => {
+  const handleBulkReject = () => {
     if (!postData?.length) {
       notifyError('At least one transaction must be selected!');
       return;
     }
-    console.log('Bulk Reject IDs:', postData);
+    setActionModal({ type: 'bulkReject' });
   };
 
   const handleRowApprove = (item) => {
-    console.log('Row Approve ID:', item?.id);
+    approveMutate({ transactionNos: [item.documentNumber] });
   };
 
   const handleRowReject = (item) => {
-    console.log('Row Reject ID:', item?.id);
+    setActionModal({ type: 'reject', item });
   };
 
   const handleBulkPosting = async () => {
@@ -853,7 +867,7 @@ export default function InvoiceList() {
 
   const tabContent = (
     <>
-      {/* Status pills + bulk actions — unposted tab only */}
+      {/* Status pills + bulk actions — un-posted tab only */}
       {!isPosted && (
         <div className="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
           <div className="d-flex gap-2">
@@ -951,10 +965,20 @@ export default function InvoiceList() {
         </div>
 
         <div className="col-lg-12">
-          <div className="card p-3">
+          <div
+            className="card p-3"
+            style={
+              isChecker
+                ? {
+                    boxShadow:
+                      'inset 0 0 18px 4px color-mix(in srgb, var(--danger) 40%, transparent)',
+                    transition: 'box-shadow 0.3s ease'
+                  }
+                : { transition: 'box-shadow 0.3s ease' }
+            }>
             {hasViewPermission ? (
               <>
-                <div className="d-flex justify-content-center">
+                <div className="d-flex justify-content-center mt-3">
                   <ButtonGroup>
                     <Button
                       variant={!isChecker ? 'primary' : 'outline-secondary'}
@@ -967,7 +991,14 @@ export default function InvoiceList() {
                     </Button>
                     <Button
                       variant={isChecker ? 'warning' : 'outline-secondary'}
-                      onClick={() => {
+                      onClick={async () => {
+                        if (isChecker) return;
+                        const confirmed = await checkForConfirmation({
+                          title: 'Switch to Checker Mode?',
+                          msg: 'You are about to enter <strong>Checker Mode</strong>. In this mode you can approve or reject vouchers submitted by makers.',
+                          confirmButtonText: 'Yes, switch'
+                        });
+                        if (!confirmed) return;
                         setIsChecker(true);
                         setStatus(ActionTypeNames.Pending);
                         uncheckCheckbox();
@@ -1073,8 +1104,71 @@ export default function InvoiceList() {
         </Modal.Body>
       </CommonModal>
 
+      {/* Approve / Reject Action Modal */}
+      {actionModal && (
+        <ConfirmActionModal
+          show
+          onClose={() => setActionModal(null)}
+          cancelCallBack={() => setActionModal(null)}
+          confirmCallBack={(reason) => {
+            const isReject =
+              actionModal.type === 'reject' || actionModal.type === 'bulkReject';
+            const transactionNos = actionModal.item
+              ? [actionModal.item.documentNumber]
+              : postData.map((p) => p.transNo);
+            if (isReject) {
+              rejectMutate({ transactionNos, reviewComment: reason });
+            } else {
+              approveMutate({ transactionNos });
+            }
+            setActionModal(null);
+          }}
+          title={
+            actionModal.type === 'reject'
+              ? 'Reject Voucher'
+              : actionModal.type === 'bulkReject'
+                ? `Reject ${postData.length} Voucher(s)`
+                : `Approve ${postData.length} Voucher(s)?`
+          }
+          description={
+            actionModal.type === 'reject' ? (
+              <>
+                Voucher <strong>{actionModal.item?.documentNumber}</strong> will
+                be sent back to the initiator (
+                <strong>{actionModal.item?.entryBy}</strong>) for correction.
+              </>
+            ) : actionModal.type === 'bulkReject' ? (
+              <>
+                <strong>{postData.length}</strong> selected voucher(s) will be
+                sent back to their initiators for correction.
+              </>
+            ) : (
+              <>
+                Are you sure you want to approve{' '}
+                <strong>{postData.length}</strong> selected voucher(s)? Once
+                approved, the initiators will be able to post them.
+              </>
+            )
+          }
+          bulletPoints={[]}
+          requiresReason={
+            actionModal.type === 'reject' || actionModal.type === 'bulkReject'
+          }
+          confirmLabel={
+            actionModal.type === 'reject' || actionModal.type === 'bulkReject'
+              ? 'Reject & Send Back'
+              : 'Approve'
+          }
+          confirmVariant={
+            actionModal.type === 'reject' || actionModal.type === 'bulkReject'
+              ? 'danger'
+              : 'success'
+          }
+        />
+      )}
+
       {/* Tax Status Confirmation Modal */}
-      <TaxStatusToggler
+      <ConfirmActionModal
         show={showTaxConfirmModal}
         onClose={handleCancelTaxStatusChange}
         voucher={selectedVoucher}
