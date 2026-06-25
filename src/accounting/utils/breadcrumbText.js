@@ -40,7 +40,7 @@ export const BREADCRUMB_TEXT = {
     CURRENCY_LIST_TXT: 'Currency List',
     CURRENCY_CREATE_TXT: 'Currency / Create',
 
-    COMPANY_TXT: 'Company',
+    COMPANY_TXT: 'Company Setup',
 
     PERIOD_TXT: 'Period',
     PERIOD_LIST_TXT: 'Period List',
