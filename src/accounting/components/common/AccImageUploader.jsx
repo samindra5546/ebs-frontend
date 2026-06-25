@@ -76,7 +76,14 @@ export const AccImageUploader = ({
           : typeof value === 'string' && value
             ? value
             : null;
-        const rejectionMsg = fileRejections?.[0]?.errors?.[0]?.message;
+        const rejectionError = fileRejections?.[0]?.errors?.[0];
+        const rejectionMsg = rejectionError
+          ? rejectionError.code === 'file-too-large'
+            ? `File is too large. Maximum allowed size is ${maxSizeInMb} MB.`
+            : rejectionError.code === 'file-invalid-type'
+              ? `Invalid file type. Allowed formats: ${formatsLabel}.`
+              : rejectionError.message
+          : null;
 
         return (
           <div>
@@ -100,7 +107,7 @@ export const AccImageUploader = ({
                       : 'var(--rgba-primary-3, rgba(128,128,128,0.4))'
                   }`,
                   cursor: disabled ? 'not-allowed' : 'pointer',
-                  minHeight: '8rem',
+                  minHeight: '4rem',
                   background: 'var(--rgba-primary-1, rgba(128,128,128,0.04))'
                 }}>
                 <input {...getInputProps()} />
@@ -112,9 +119,7 @@ export const AccImageUploader = ({
                   {formatsLabel} only · Max {maxSizeInMb} MB
                 </span>
                 {recommendedSize && (
-                  <span
-                    className="text-muted"
-                    style={{ fontSize: '0.72rem' }}>
+                  <span className="text-muted" style={{ fontSize: '0.72rem' }}>
                     Recommended: {recommendedSize}
                   </span>
                 )}
@@ -124,7 +129,7 @@ export const AccImageUploader = ({
                 className="position-relative rounded overflow-hidden"
                 style={{
                   border: '1px solid rgba(128,128,128,0.25)',
-                  height: '8rem'
+                  height: '6rem'
                 }}>
                 {/* Image fills the tile; click to replace */}
                 <div
@@ -193,7 +198,8 @@ export const AccImageUploader = ({
                       boxShadow: '0 1px 4px rgba(0, 0, 0, 0.35)'
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.background = 'var(--danger, #dc3545)';
+                      e.currentTarget.style.background =
+                        'var(--danger, #dc3545)';
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.background = 'rgba(0, 0, 0, 0.55)';
@@ -227,3 +233,4 @@ export const AccImageUploader = ({
 };
 
 export default AccImageUploader;
+

@@ -28,7 +28,6 @@ export const CompanySetup = () => {
   const title = company ? CRUD_ACTION_TYPE.UPDATE : '';
 
   const [viewMode, setViewMode] = useState(true);
-  // No record yet -> always editable (create); otherwise honour the toggle.
   const effectiveViewMode = company ? viewMode : false;
 
   const handleEditClick = () => {

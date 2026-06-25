@@ -1,10 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Button, Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
 import { API } from '../../../api/endpoints';
+import useGET from '../../../hooks/use-get.hook';
 import usePost from '../../../hooks/use-post.hook';
 import usePut from '../../../hooks/use-put.hook';
 import { getAttachmentUrl } from '../../../utils/attachmentUrl';
@@ -16,7 +17,6 @@ import CommonInputFields, {
   Label
 } from '../../common/CommonInputFields';
 import companyValidationSchema from '../validation/company-validation-schema';
-import { CURRENCY_ENUM } from './currency.enum';
 import ReportingCurrencyRepeater from './ReportingCurrencyRepeater';
 
 const FIELD_COL = 'col-12 col-sm-6 col-lg-4 col-xl-3';
@@ -82,19 +82,31 @@ export const CreateOrUpdateCompany = ({
 
   const schema = useMemo(() => companyValidationSchema(isEdit), [isEdit]);
 
+  const baseMappedRef = useRef(false);
+
+  const { data: currencyRes, isLoading: currencyLoading } = useGET(
+    API.GetDropdownForGlobalCurrencies
+  );
+
   const currencyOptions = useMemo(
     () =>
-      CURRENCY_ENUM.map((c) => ({
-        ...c,
-        displayLabel: `${c.currencyName} (${c.code})`
-      })),
-    []
+      (currencyRes?.data ?? []).map((c) => {
+        const code = c?.code ?? c?.currencyCode ?? c?.isoCode ?? '';
+        const cName = c?.currencyName ?? c?.name ?? c?.title ?? '';
+        return {
+          ...c,
+          code,
+          displayLabel: cName ? `${cName} (${code})` : code
+        };
+      }),
+    [currencyRes]
   );
 
   const {
     handleSubmit,
     reset,
     control,
+    setValue,
     formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(schema),
@@ -130,6 +142,30 @@ export const CreateOrUpdateCompany = ({
       });
     }
   }, [isEdit, edititem?.id, reset]);
+
+  // Reset the one-time mapping guard whenever the record changes.
+  useEffect(() => {
+    baseMappedRef.current = false;
+  }, [edititem?.id]);
+
+  // The API stores baseCurrencyId (GUID); map it back to the ISO code once the
+  // currency dropdown has loaded so Base Currency shows the saved value on edit.
+  useEffect(() => {
+    if (
+      isEdit &&
+      !baseMappedRef.current &&
+      currencyOptions.length &&
+      edititem?.baseCurrencyId
+    ) {
+      const match = currencyOptions.find(
+        (o) => o.id === edititem.baseCurrencyId
+      );
+      if (match) {
+        setValue('baseCurrencyCode', match.code);
+        baseMappedRef.current = true;
+      }
+    }
+  }, [isEdit, currencyOptions, edititem?.baseCurrencyId, setValue]);
 
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -201,254 +237,257 @@ export const CreateOrUpdateCompany = ({
             disabled={viewMode}
             className="border-0 p-0 m-0"
             style={{ minInlineSize: 'auto' }}>
-          {/* ===== Identity ===== */}
-          <section className="mb-4">
-            <SectionTitle>Company Identity</SectionTitle>
-            <div className="row g-3">
-              <div className={FIELD_COL}>
-                <CommonInputFields
-                  label="Company Name"
-                  name="name"
-                  type="text"
-                  placeholder="Enter company name"
-                  required
-                  control={control}
-                  errors={errors}
-                  floatingLabel
-                />
+            {/* ===== Identity ===== */}
+            <section className="mb-3">
+              <SectionTitle>Company Identity</SectionTitle>
+              <div className="row g-3">
+                <div className={FIELD_COL}>
+                  <CommonInputFields
+                    label="Company Name"
+                    name="name"
+                    type="text"
+                    placeholder="Enter company name"
+                    required
+                    control={control}
+                    errors={errors}
+                    floatingLabel
+                  />
+                </div>
+                <div className={FIELD_COL}>
+                  <CommonInputFields
+                    label="Company Short Code"
+                    name="code"
+                    type="text"
+                    placeholder="Enter short code"
+                    required
+                    control={control}
+                    errors={errors}
+                    floatingLabel
+                  />
+                </div>
+                <div className={FIELD_COL}>
+                  <AccImageUploader
+                    control={control}
+                    name="logo"
+                    label="Logo"
+                    required={!isEdit}
+                    formats={['png', 'svg']}
+                    maxSizeInMb={5}
+                    recommendedSize="240 × 80 px"
+                    disabled={viewMode}
+                  />
+                </div>
+                <div className={FIELD_COL}>
+                  <AccImageUploader
+                    control={control}
+                    name="favicon"
+                    label="Favicon"
+                    required={!isEdit}
+                    formats={['png', 'svg', 'ico']}
+                    maxSizeInMb={1}
+                    recommendedSize="32 × 32 px"
+                    disabled={viewMode}
+                  />
+                </div>
               </div>
-              <div className={FIELD_COL}>
-                <CommonInputFields
-                  label="Company Short Code"
-                  name="code"
-                  type="text"
-                  placeholder="Enter short code"
-                  required
-                  control={control}
-                  errors={errors}
-                  floatingLabel
-                />
-              </div>
-              <div className={FIELD_COL}>
-                <AccImageUploader
-                  control={control}
-                  name="logo"
-                  label="Logo"
-                  required={!isEdit}
-                  formats={['png', 'svg']}
-                  maxSizeInMb={5}
-                  recommendedSize="240 × 80 px"
-                  disabled={viewMode}
-                />
-              </div>
-              <div className={FIELD_COL}>
-                <AccImageUploader
-                  control={control}
-                  name="favicon"
-                  label="Favicon"
-                  required={!isEdit}
-                  formats={['png', 'svg', 'ico']}
-                  maxSizeInMb={1}
-                  recommendedSize="32 × 32 px"
-                  disabled={viewMode}
-                />
-              </div>
-            </div>
-          </section>
+            </section>
           </fieldset>
 
           {/* ===== Tabs ===== */}
-          <Tabs defaultActiveKey="general" className="mb-4">
+          <Tabs defaultActiveKey="general" className="mb-2">
             <Tab eventKey="general" title="General Information">
               <fieldset
                 disabled={viewMode}
                 className="border-0 p-0 m-0"
                 style={{ minInlineSize: 'auto' }}>
-                <div className="pt-4">
-                {/* --- Address --- */}
-                <section className="mb-4">
-                  <SectionTitle>Address Information</SectionTitle>
-                  <div className="row g-3">
-                    <div className="col-12">
-                      <CommonInputFields
-                        label="Address"
-                        name="address"
-                        type="textarea"
-                        placeholder="Enter address"
-                        control={control}
-                        errors={errors}
-                        floatingLabel
-                      />
-                    </div>
-                    <div className={FIELD_COL}>
-                      <CommonInputFields
-                        label="District"
-                        name="district"
-                        type="text"
-                        placeholder="District"
-                        control={control}
-                        errors={errors}
-                        floatingLabel
-                      />
-                    </div>
-                    <div className={FIELD_COL}>
-                      <CommonInputFields
-                        label="Division"
-                        name="division"
-                        type="text"
-                        placeholder="Division"
-                        control={control}
-                        errors={errors}
-                        floatingLabel
-                      />
-                    </div>
-                    <div className={FIELD_COL}>
-                      <CommonInputFields
-                        label="Country"
-                        name="country"
-                        type="text"
-                        placeholder="Country"
-                        control={control}
-                        errors={errors}
-                        floatingLabel
-                      />
-                    </div>
-                  </div>
-                </section>
-
-                {/* --- Contact --- */}
-                <section className="mb-4">
-                  <SectionTitle>Contact Information</SectionTitle>
-                  <div className="row g-3">
-                    <div className={FIELD_COL}>
-                      <CommonInputFields
-                        label="Phone"
-                        name="phone"
-                        type="text"
-                        placeholder="Enter phone"
-                        control={control}
-                        errors={errors}
-                        floatingLabel
-                      />
-                    </div>
-                    <div className={FIELD_COL}>
-                      <CommonInputFields
-                        label="Mobile"
-                        name="mobile"
-                        type="text"
-                        placeholder="Enter mobile"
-                        control={control}
-                        errors={errors}
-                        floatingLabel
-                      />
-                    </div>
-                    <div className={FIELD_COL}>
-                      <CommonInputFields
-                        label="Email"
-                        name="email"
-                        type="text"
-                        placeholder="Enter email"
-                        control={control}
-                        errors={errors}
-                        floatingLabel
-                      />
-                    </div>
-                    <div className={FIELD_COL}>
-                      <CommonInputFields
-                        label="Website"
-                        name="website"
-                        type="text"
-                        placeholder="https://www.example.com"
-                        control={control}
-                        errors={errors}
-                        floatingLabel
-                      />
-                    </div>
-                    <div className={FIELD_COL}>
-                      <CommonInputFields
-                        label="TAX ID"
-                        name="taxId"
-                        type="text"
-                        placeholder="Enter TAX ID"
-                        control={control}
-                        errors={errors}
-                        floatingLabel
-                      />
-                    </div>
-                    <div className={FIELD_COL}>
-                      <CommonInputFields
-                        label="VAT Registration No"
-                        name="vatRegistrationNo"
-                        type="text"
-                        placeholder="Enter VAT registration no"
-                        control={control}
-                        errors={errors}
-                        floatingLabel
-                      />
-                    </div>
-                  </div>
-                </section>
-
-                {/* --- Currency & Branch --- */}
-                <section>
-                  <SectionTitle>Currency &amp; Branch Settings</SectionTitle>
-                  <div className="row g-3 mb-1">
-                    <div className={FIELD_COL}>
-                      <div
-                        className="border rounded d-flex align-items-center px-3"
-                        style={{ minHeight: '2.7rem' }}>
-                        <CustomCheckbox
-                          name="isMultiCurrency"
+                <div className="pt-3">
+                  {/* --- Address --- */}
+                  <section className="mb-3">
+                    <SectionTitle>Address Information</SectionTitle>
+                    <div className="row g-3">
+                      <div className="col-12">
+                        <CommonInputFields
+                          label="Address"
+                          name="address"
+                          type="textarea"
+                          placeholder="Enter address"
                           control={control}
-                          text="Multi Currency"
-                          type="switch"
+                          errors={errors}
+                          floatingLabel
+                          rows={1}
+                          style={{ minHeight: '2.7rem', height: 'auto' }}
+                        />
+                      </div>
+                      <div className={FIELD_COL}>
+                        <CommonInputFields
+                          label="District"
+                          name="district"
+                          type="text"
+                          placeholder="District"
+                          control={control}
+                          errors={errors}
+                          floatingLabel
+                        />
+                      </div>
+                      <div className={FIELD_COL}>
+                        <CommonInputFields
+                          label="Division"
+                          name="division"
+                          type="text"
+                          placeholder="Division"
+                          control={control}
+                          errors={errors}
+                          floatingLabel
+                        />
+                      </div>
+                      <div className={FIELD_COL}>
+                        <CommonInputFields
+                          label="Country"
+                          name="country"
+                          type="text"
+                          placeholder="Country"
+                          control={control}
+                          errors={errors}
+                          floatingLabel
                         />
                       </div>
                     </div>
-                    <div className={FIELD_COL}>
-                      <div
-                        className="border rounded d-flex align-items-center px-3"
-                        style={{ minHeight: '2.7rem' }}>
-                        <CustomCheckbox
-                          name="isMultiBranch"
+                  </section>
+
+                  {/* --- Contact --- */}
+                  <section className="mb-3">
+                    <SectionTitle>Contact Information</SectionTitle>
+                    <div className="row g-3">
+                      <div className={FIELD_COL}>
+                        <CommonInputFields
+                          label="Phone"
+                          name="phone"
+                          type="text"
+                          placeholder="Enter phone"
                           control={control}
-                          text="Multi Branch"
-                          type="switch"
+                          errors={errors}
+                          floatingLabel
+                        />
+                      </div>
+                      <div className={FIELD_COL}>
+                        <CommonInputFields
+                          label="Mobile"
+                          name="mobile"
+                          type="text"
+                          placeholder="Enter mobile"
+                          control={control}
+                          errors={errors}
+                          floatingLabel
+                        />
+                      </div>
+                      <div className={FIELD_COL}>
+                        <CommonInputFields
+                          label="Email"
+                          name="email"
+                          type="text"
+                          placeholder="Enter email"
+                          control={control}
+                          errors={errors}
+                          floatingLabel
+                        />
+                      </div>
+                      <div className={FIELD_COL}>
+                        <CommonInputFields
+                          label="Website"
+                          name="website"
+                          type="text"
+                          placeholder="https://www.example.com"
+                          control={control}
+                          errors={errors}
+                          floatingLabel
+                        />
+                      </div>
+                      <div className={FIELD_COL}>
+                        <CommonInputFields
+                          label="TAX ID"
+                          name="taxId"
+                          type="text"
+                          placeholder="Enter TAX ID"
+                          control={control}
+                          errors={errors}
+                          floatingLabel
+                        />
+                      </div>
+                      <div className={FIELD_COL}>
+                        <CommonInputFields
+                          label="VAT Registration No"
+                          name="vatRegistrationNo"
+                          type="text"
+                          placeholder="Enter VAT registration no"
+                          control={control}
+                          errors={errors}
+                          floatingLabel
                         />
                       </div>
                     </div>
-                  </div>
+                  </section>
 
-                  <div className="row g-3">
-                    <div className={FIELD_COL}>
-                      <CommonInputFields
-                        label="Base Currency"
-                        name="baseCurrencyCode"
-                        type="searchableDropdown"
-                        placeholder="Select base currency"
-                        control={control}
-                        errors={errors}
-                        floatingLabel
-                        options={currencyOptions}
-                        labelKey="displayLabel"
-                        valueKey="code"
-                        isClearable
-                        optionMaxWidth="300px"
-                        readOnly={viewMode}
-                      />
+                  {/* --- Currency & Branch --- */}
+                  <section>
+                    <SectionTitle>Currency &amp; Branch Settings</SectionTitle>
+                    <div className="row g-3 mb-1">
+                      <div className={FIELD_COL}>
+                        <div
+                          className="border rounded d-flex align-items-center px-3"
+                          style={{ minHeight: '2.7rem' }}>
+                          <CustomCheckbox
+                            name="isMultiCurrency"
+                            control={control}
+                            text="Multi Currency"
+                            type="switch"
+                          />
+                        </div>
+                      </div>
+                      <div className={FIELD_COL}>
+                        <div
+                          className="border rounded d-flex align-items-center px-3"
+                          style={{ minHeight: '2.7rem' }}>
+                          <CustomCheckbox
+                            name="isMultiBranch"
+                            control={control}
+                            text="Multi Branch"
+                            type="switch"
+                          />
+                        </div>
+                      </div>
                     </div>
-                    <div className="col-12 col-xl-9">
-                      <Label label="Reporting Currency" />
-                      <ReportingCurrencyRepeater
-                        control={control}
-                        name="reportingCurrencies"
-                        currencyOptions={currencyOptions}
-                        errors={errors}
-                        disabled={viewMode}
-                      />
+
+                    <div className="row g-3">
+                      <div className={FIELD_COL}>
+                        <CommonInputFields
+                          label="Base Currency"
+                          name="baseCurrencyCode"
+                          type="searchableDropdown"
+                          placeholder="Select base currency"
+                          control={control}
+                          errors={errors}
+                          floatingLabel
+                          options={currencyOptions}
+                          labelKey="displayLabel"
+                          valueKey="code"
+                          isClearable
+                          optionMaxWidth="300px"
+                          isLoading={currencyLoading}
+                          readOnly={viewMode}
+                        />
+                      </div>
+                      <div className="col-12 col-xl-9">
+                        <Label label="Reporting Currency" />
+                        <ReportingCurrencyRepeater
+                          control={control}
+                          name="reportingCurrencies"
+                          currencyOptions={currencyOptions}
+                          errors={errors}
+                          disabled={viewMode}
+                        />
+                      </div>
                     </div>
-                  </div>
-                </section>
+                  </section>
                 </div>
               </fieldset>
             </Tab>

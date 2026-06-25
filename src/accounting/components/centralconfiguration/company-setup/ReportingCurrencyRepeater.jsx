@@ -71,9 +71,13 @@ export const ReportingCurrencyRepeater = ({
 
             <Button
               type="button"
-              variant="outline-danger"
+              variant={disabled ? 'outline-secondary' : 'outline-danger'}
               className="d-inline-flex align-items-center justify-content-center flex-shrink-0 p-0"
-              style={{ width: '2.7rem', height: '2.7rem' }}
+              style={{
+                width: '2.7rem',
+                height: '2.7rem',
+                cursor: disabled ? 'not-allowed' : 'pointer'
+              }}
               title="Remove"
               disabled={disabled}
               onClick={() => remove(index)}>
@@ -85,9 +89,10 @@ export const ReportingCurrencyRepeater = ({
 
       <Button
         type="button"
-        variant="outline-primary"
+        variant={disabled ? 'outline-secondary' : 'outline-primary'}
         size="sm"
         className="d-inline-flex align-items-center gap-1 mt-1"
+        style={{ cursor: disabled ? 'not-allowed' : 'pointer' }}
         disabled={disabled}
         onClick={() => append({ code: '', initialRate: '' })}>
         <MdAdd size={18} /> Add Currency
