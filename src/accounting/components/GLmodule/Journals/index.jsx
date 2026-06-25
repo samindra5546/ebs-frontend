@@ -1,23 +1,18 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import { useCallback, useEffect, useState } from 'react';
-import { useFieldArray, useForm } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import { API as ReqAPI } from '../../../../requisition/api/endpoints';
 import RequisitionUseGet from '../../../../requisition/hooks/useGet';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
-import { Accordion, Button, Col, Row } from 'react-bootstrap';
 import { postingKeyTypesMap } from '../../../utils/constants';
-import formatDate from '../../../utils/formatDate';
-import CommonInputFields from '../../common/CommonInputFields';
-import CommonModal from '../../common/CommonModal';
 import SearchModal from '../../common/SearchModal';
-import { singleVoucherValidation } from '../Helpers365/SingleVoucherValidation';
 import EntryTable from './components/EntryTable/EntryTable';
 import VoucherHeaderForm from './components/VoucherHeaderForm';
 import CurrencyRateSection from './components/CurrencyRateSection';
 import BankChequeSection from './components/BankChequeSection';
 import AttachmentsSection from './components/AttachmentsSection';
+import TemplateSelect from './components/TemplateSelect';
+import FormActions from './components/FormActions';
 
 import useDimensionsField from './hooks/useDimensionsField';
 import useCurrencyRates from './hooks/useCurrencyRates';
@@ -25,11 +20,9 @@ import useReconDropdown from './hooks/useReconDropdown';
 import useVoucherAccounts from './hooks/useVoucherAccounts';
 import useVoucherTemplates from './hooks/useVoucherTemplates';
 import useVoucherSubmit from './hooks/useVoucherSubmit';
-import {
-  initialValues,
-  journalDetailSingleRow,
-  reverseMetaData
-} from '../Helpers365/initialConfiguration';
+import useJournalForm from './hooks/useJournalForm';
+import { buildVoucherSections } from './config/voucherSections';
+import { journalDetailSingleRow } from '../Helpers365/initialConfiguration';
 
 import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
 import { getActiveBranch } from '../../../../utilities/localStorage';
@@ -93,6 +86,11 @@ const Journals = ({
     typeId: currentPostingKeyCategoryId
   });
 
+  const { form, transactionRow, append, remove, replace } = useJournalForm({
+    hasInvoiceId,
+    invoiceEditData,
+    documentTypeList
+  });
   const {
     handleSubmit,
     control,
@@ -101,79 +99,9 @@ const Journals = ({
     setValue,
     getValues,
     clearErrors,
-    formState: { errors, isDirty, dirtyFields },
+    formState: { errors, isDirty },
     trigger
-  } = useForm({
-    resolver: yupResolver(singleVoucherValidation),
-    defaultValues: initialValues,
-    values: hasInvoiceId
-      ? {
-          ...invoiceEditData,
-          voucherCategoryCode: documentTypeList?.data?.find(
-            (item) => item?.id === invoiceEditData?.voucherCategoryId
-          )?.code,
-          transactionDetailsGlobals:
-            invoiceEditData?.moduleWiseTransactionDetails?.map((item) => ({
-              ...item,
-              ...reverseMetaData(item?.metaData),
-              accountNo:
-                item?.chartOfAccountNo ||
-                item?.customerCode ||
-                item?.supplierCode ||
-                item?.bankAccountNo ||
-                item?.reconGlNo,
-              accName:
-                item?.chartofAccountName ||
-                item?.customerName ||
-                item?.supplierName ||
-                item?.bankAccountName,
-              type: item?.postingKeyType || null,
-              reconGlId: item?.reconGlId || null,
-              scbId:
-                item?.customerId ||
-                item?.supplierId ||
-                item?.bankAccountId ||
-                null,
-              isReconGl: !!(item?.reconGlId && item?.reconGlName),
-              // isDebit: postingKeyList?.data?.find(
-              //   (p) => p?.id === parseInt(item?.postingKeyId)
-              // )?.isDebit,
-              chartofAccountId:
-                item?.customerId ||
-                item?.supplierId ||
-                item?.bankAccountId ||
-                null,
-              drAmount:
-                parseFloat(item?.drCrAmount) > 0
-                  ? parseFloat(item?.drCrAmount)
-                  : null,
-              crAmount:
-                parseFloat(item?.drCrAmount) < 0
-                  ? parseFloat(Math.abs(item?.drCrAmount))
-                  : null,
-              accParticular: item?.accountParticular || null
-            })),
-          transDate: formatDate(invoiceEditData?.transDate),
-          requisitionId: invoiceEditData?.requisitionNo || null,
-          bankId: invoiceEditData?.bankCheque?.bankId || null,
-          bankBranchId: invoiceEditData?.bankCheque?.bankBranchId || null,
-          bankAccountNo: invoiceEditData?.bankCheque?.bankAccountNo || null,
-          paymentMode: invoiceEditData?.paymentMode || null,
-          referenceCode: invoiceEditData?.referenceCode || null,
-          party: invoiceEditData?.bankCheque?.party || null,
-          chequeNo: invoiceEditData?.bankCheque?.chequeNo || null,
-          chequeType: invoiceEditData?.bankCheque?.chequeType || null,
-          passDate: invoiceEditData?.bankCheque?.passDate || null,
-          expireDate: invoiceEditData?.bankCheque?.expireDate || null,
-
-          rateType: invoiceEditData?.rateInformation?.rateType,
-          isRateModified: !!invoiceEditData?.rateInformation?.isRateModified,
-          usdToTargetRate:
-            invoiceEditData?.rateInformation?.usdToTargetRate || null,
-          usdToBDTRate: invoiceEditData?.rateInformation?.usdToBDTRate || null
-        }
-      : initialValues
-  });
+  } = form;
 
   // -------------------- Recon (S/C/B) dropdown --------------------
   const { setReqUrl, setCurrentIndex, fetchAccountDetails } = useReconDropdown({
@@ -193,17 +121,6 @@ const Journals = ({
     }
     fetchAccountDetails(invoiceEditData);
   }, [hasInvoiceId, invoiceEditData, shouldResetForm]);
-
-  const {
-    fields: transactionRow,
-    append,
-    remove,
-    replace
-    //resetField
-  } = useFieldArray({
-    control,
-    name: 'transactionDetailsGlobals'
-  });
 
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
   const selectedDocumentType = watch('voucherCategoryCode');
@@ -407,261 +324,18 @@ const Journals = ({
 
   const [refOptions, setRefOptions] = useState(allRefOptions);
 
-  const generalSection = [
-    {
-      id: 1,
-      name: 'generalInfo',
-      title: 'General Information',
-      showLegend: true,
-      fields: [
-        {
-          label: 'Voucher Type',
-          name: 'voucherCategoryId',
-          type: 'searchableDropdown',
-          options: documentTypeList?.data,
-          required: true,
-          dataLabel: 'name',
-          dataValue: 'id',
-          floatingLabel: true
-        },
-        {
-          label: 'Voucher Date',
-          name: 'transDate',
-          type: 'datePicker',
-          disabled: false,
-          required: true,
-          floatingLabel: true
-        },
-        {
-          label: 'PO Number',
-          name: 'purchaseOrderNumber',
-          type: 'text',
-          placeholder: 'Enter Purchase Order',
-          required: false,
-          disabled: false,
-          floatingLabel: true
-        },
-        {
-          label: 'Reference Number',
-          name: 'referenceCode',
-          type: 'creatableSearchableDropdown',
-          required: false,
-          floatingLabel: true
-        },
-        {
-          label: 'Payment Mode',
-          name: 'paymentMode',
-          type: 'text',
-          placeholder: 'Enter Payment Mode',
-          required: false,
-          disabled: false,
-          floatingLabel: true
-        }
-      ]
-    }
-  ];
-
-  const currencyRateSection = [
-    {
-      id: 2,
-      name: 'currencyInfo',
-      title: 'Rate Information',
-      showLegend: true,
-      fields: [
-        {
-          label: 'Rate Type',
-          name: 'rateType',
-          type: 'searchableDropdown',
-          options: rateTypeOptions,
-          floatingLabel: true,
-          disabled: !isRateLoaded,
-          stopRender: false,
-          required: true
-        },
-        {
-          label: `1 USD = ${activeBranch?.currencyCode || '[Branch Currency]'}`,
-          name: 'usdToTargetRate',
-          type: 'text',
-          placeholder: 'Auto Fill',
-          floatingLabel: true,
-          disabled: !isRateTypeSelected,
-          stopRender: false,
-          highLightKey: 'toTargetHighlightText',
-          required: true
-        },
-        {
-          label: `1 USD = BDT`,
-          name: 'usdToBDTRate',
-          type: 'text',
-          placeholder: 'Auto Fill',
-          disabled: !isRateTypeSelected,
-          floatingLabel: true,
-          stopRender: isActiveBranchCurrencyBDT,
-          highLightKey: 'toBDThighlightText',
-          required: true
-        },
-        {
-          label: `1 ${activeBranch?.currencyCode || '[Branch Currency]'} = BDT`,
-          name: 'targetToBdt',
-          type: 'text',
-          placeholder: 'Auto Fill',
-          disabled: true,
-          floatingLabel: true,
-          stopRender: isActiveBranchCurrencyBDT,
-          required: true
-        }
-      ]
-    }
-  ];
-
-  const centerSetupSection = [
-    {
-      id: 2,
-      name: 'centerSetup',
-      title: 'Center Setup',
-      showLegend: true,
-      fields: [...dimensionFields]
-    }
-  ];
-
-  const chequeSection = [
-    {
-      id: 5,
-      name: 'chequeInfo',
-      title: 'Cheque Info',
-      showLegend: true,
-      fields: [
-        {
-          label: 'Select Bank',
-          name: 'bankId',
-          type: 'searchableDropdown',
-          options: bankDropOptions?.data,
-          dataLabel: 'name',
-          dataValue: 'id',
-          floatingLabel: true,
-          required: true,
-          isClearable: true
-          // noBottomMargin: true
-        },
-        {
-          label: 'Select Branch',
-          name: 'bankBranchId',
-          type: 'searchableDropdown',
-          options: branchDropOptions?.data,
-          dataLabel: 'name',
-          dataValue: 'id',
-          floatingLabel: true,
-          required: true,
-          isClearable: true
-          // noBottomMargin: true
-        },
-        {
-          label: 'Account Number',
-          name: 'bankAccountNo',
-          type: 'text',
-          placeholder: 'Enter Account Number',
-          // options: accountDropOptions?.data,
-          // dataLabel: 'name',
-          // dataValue: 'id',
-          floatingLabel: true,
-          required: true
-          // noBottomMargin: true
-        },
-        {
-          label: 'Party',
-          name: 'party',
-          type: 'text',
-          placeholder: 'Enter Party Name',
-          required: true,
-          floatingLabel: true
-          // noBottomMargin: true
-        },
-        {
-          label: 'Cheque Number',
-          name: 'chequeNo',
-          type: 'text',
-          placeholder: 'Enter Cheque Number',
-          required: true,
-          floatingLabel: true
-          // noBottomMargin: true
-        },
-        {
-          label: 'Cheque Type',
-          name: 'chequeType',
-          type: 'dropdown',
-          placeholder: 'Select One',
-          options: [
-            { label: 'Receive', value: 1 },
-            { label: 'Payment', value: 2 }
-          ],
-          dataLabel: 'label',
-          dataValue: 'value',
-          required: true,
-          floatingLabel: true
-          // disabled: true
-          // noBottomMargin: true
-        },
-        {
-          label: 'Cheque Pass Date',
-          name: 'passDate',
-          type: 'datePicker',
-          disabled: false,
-          required: true,
-          floatingLabel: true
-          // noBottomMargin: true
-        },
-        {
-          label: 'Cheque Expired Date',
-          name: 'expireDate',
-          type: 'datePicker',
-          disabled: false,
-          required: true,
-          floatingLabel: true,
-          noBottomMargin: true
-        }
-      ]
-    }
-  ];
-
-  const commonSections = [
-    ...generalSection,
-    ...currencyRateSection,
-    {
-      id: 3,
-      name: 'templateSelection',
-      title: 'Template Selection',
-      showLegend: true,
-      fields: [
-        {
-          label: 'Select Template',
-          name: 'templateId',
-          type: 'searchableDropdown',
-          options: templateDropOptions?.data,
-          dataLabel: 'name',
-          dataValue: 'id',
-          required: false,
-          disabled: false,
-          floatingLabel: false,
-          noBottomMargin: true
-        }
-      ]
-    },
-    {
-      id: 3,
-      name: 'journalDetails',
-      title: 'Details',
-      showLegend: true,
-      fields: []
-    },
-    {
-      id: 4,
-      name: 'attachmentInfo',
-      title: 'Attachments',
-      showLegend: true,
-      fields: []
-    },
-    ...chequeSection
-  ];
+  const { commonSections, centerSetupSection } = buildVoucherSections({
+    documentTypeList,
+    rateTypeOptions,
+    isRateLoaded,
+    isRateTypeSelected,
+    activeBranch,
+    isActiveBranchCurrencyBDT,
+    bankDropOptions,
+    branchDropOptions,
+    dimensionFields,
+    templateDropOptions
+  });
 
   //#endregion
 
@@ -809,56 +483,12 @@ const Journals = ({
               )}
 
               {section?.name === 'templateSelection' && (
-                <Accordion>
-                  <Accordion.Item
-                    eventKey="0"
-                    style={{
-                      marginBottom: 0,
-                      paddingBottom: 0
-                    }}>
-                    <Accordion.Header
-                      style={{
-                        lineHeight: '0.8'
-                      }}>
-                      <span className="fw-bold">Template Selection</span>
-                    </Accordion.Header>
-                    <Accordion.Body>
-                      <Row
-                      // className='gy-2 gx-3'
-                      >
-                        {section?.fields?.map((field) => (
-                          <Col
-                            key={field?.name}
-                            // xs={12}
-                            // sm={12}
-                            // lg={12}
-                            xl={6}
-                            xxl={4}>
-                            <CommonInputFields
-                              control={control}
-                              type={field?.type}
-                              name={field?.name}
-                              label={field?.label}
-                              placeholder={field?.placeholder}
-                              disabled={field?.disabled}
-                              required={field?.required}
-                              floatingLabel={field?.floatingLabel}
-                              noBottomMargin={true}
-                              errors={errors}
-                              {...(field?.type === 'searchableDropdown' && {
-                                labelKey: field?.dataLabel,
-                                valueKey: field?.dataValue,
-                                options: field?.options,
-                                onChangeHandler: (data) =>
-                                  handleTemplateChange(data)
-                              })}
-                            />
-                          </Col>
-                        ))}
-                      </Row>
-                    </Accordion.Body>
-                  </Accordion.Item>
-                </Accordion>
+                <TemplateSelect
+                  section={section}
+                  control={control}
+                  errors={errors}
+                  handleTemplateChange={handleTemplateChange}
+                />
               )}
 
               {section?.name === 'journalDetails' && (
@@ -918,87 +548,28 @@ const Journals = ({
             </fieldset>
           ))}
 
-        {hasSingleVoucherExcludePermission && (
-          <div className="d-flex align-items-center justify-content-end tiles-card multi-voucher-buttons">
-            <input
-              type="checkbox"
-              className="form-check-input"
-              id="val-isIgnore"
-              name="val-isIgnore"
-              checked={watch('isIgnore')}
-              onChange={handleIsIgnore}
-            />
-            <label
-              className="col-form-label px-3 fw-bold text-primary"
-              htmlFor="val-isIgnore">
-              Exclude From Tax Accounting
-            </label>
-          </div>
-        )}
-
-        <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
-          {watch('templateId') && (
-            <Button
-              type="button"
-              variant="warning"
-              onClick={handleUpdateTemplate}
-              disabled={
-                templateUpdateInProgress ||
-                journalSubmitLoading ||
-                attachmentLoading
-              }>
-              Update Template
-            </Button>
-          )}
-
-          {!watch('templateId') && (
-            <Button
-              type="button"
-              variant="warning"
-              onClick={handleTemplateValidation}
-              disabled={
-                templateUpdateInProgress ||
-                journalSubmitLoading ||
-                attachmentLoading ||
-                attachmentUpdateLoading ||
-                journalUpdateLoading ||
-                !isDirty
-              }>
-              Save Template
-            </Button>
-          )}
-
-          {
-            <Button
-              type="button"
-              variant="danger"
-              onClick={resetForm}
-              disabled={
-                templateUpdateInProgress ||
-                journalSubmitLoading ||
-                attachmentLoading ||
-                attachmentUpdateLoading ||
-                journalUpdateLoading ||
-                !isDirty
-              }>
-              {hasInvoiceId ? 'Reset' : 'Clear'}
-            </Button>
-          }
-
-          <Button
-            type="submit"
-            variant="success"
-            disabled={
-              templateUpdateInProgress ||
-              journalSubmitLoading ||
-              attachmentLoading ||
-              attachmentUpdateLoading ||
-              journalUpdateLoading ||
-              !isDirty
-            }>
-            {hasInvoiceId ? 'Update' : 'Submit'}
-          </Button>
-        </div>
+        <FormActions
+          hasExcludePermission={hasSingleVoucherExcludePermission}
+          watch={watch}
+          handleIsIgnore={handleIsIgnore}
+          hasInvoiceId={hasInvoiceId}
+          isDirty={isDirty}
+          resetForm={resetForm}
+          handleUpdateTemplate={handleUpdateTemplate}
+          handleTemplateValidation={handleTemplateValidation}
+          templateUpdateInProgress={templateUpdateInProgress}
+          journalSubmitLoading={journalSubmitLoading}
+          attachmentLoading={attachmentLoading}
+          attachmentUpdateLoading={attachmentUpdateLoading}
+          journalUpdateLoading={journalUpdateLoading}
+          saveTempModal={saveTempModal}
+          setSaveTempModal={setSaveTempModal}
+          tempName={tempName}
+          setTempName={setTempName}
+          templateLoading={templateLoading}
+          handleTemplateUpdate={handleTemplateUpdate}
+          handleTemplateAdd={handleTemplateAdd}
+        />
       </form>
 
       <SearchModal
@@ -1011,52 +582,6 @@ const Journals = ({
         hasScrollAnimation={false}
         customQuery="&isReconGL="
       />
-
-      <CommonModal
-        show={saveTempModal}
-        // onClose={() => setSaveTempModal(false)}
-      >
-        <label className="col-4 col-form-label" htmlFor="val-templateName">
-          Template Name
-          <span className="text-danger">&nbsp;*</span>
-        </label>
-        <div className="col-12">
-          <input
-            type="text"
-            className="form-control"
-            id="val-templateName"
-            name="val-templateName"
-            placeholder="Enter Template Name"
-            value={tempName}
-            onChange={(e) => setTempName(e.target.value)}
-          />
-        </div>
-        <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
-          <button
-            type="button"
-            className="btn btn-danger mt-2"
-            onClick={() => {
-              if (!watch(`templateId`)) setTempName('');
-              setSaveTempModal(false);
-            }}
-            disabled={templateLoading}>
-            Cancel
-          </button>
-
-          <Button
-            type="button"
-            variant="primary"
-            className="mt-2"
-            onClick={() => {
-              watch('templateId')
-                ? handleTemplateUpdate()
-                : handleTemplateAdd();
-            }}
-            disabled={templateLoading || !tempName}>
-            Save
-          </Button>
-        </div>
-      </CommonModal>
     </div>
   );
 };
