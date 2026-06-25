@@ -4,7 +4,6 @@ import {
   bank_payment_create__path,
   bank_payment_list__path,
   CASH_FLOW_REPORT_PATH,
-  CASH_FLOW_REPORT_PREVIEW_PATH,
   CHEQUE_BANK_ACCOUNT,
   CHEQUE_BANK_BRANCH,
   CHEQUE_BANK_LIST,
@@ -15,6 +14,8 @@ import {
   customer_journal_create__path,
   CUSTOMER_MASTER,
   CUSTOMER_RECON_CONFIG,
+  general_entry_path,
+  general_list_path,
   gl_journal_create__path,
   group_wise_customer_code_range_route__path,
   group_wise_supplier_code_range_route__path,
@@ -29,11 +30,8 @@ import {
   SUPPLIER_MASTER,
   SUPPLIER_RECON_CONFIG,
   voucher_category_route__path,
-  VOUCHER_PARTICULAR,
   VOUCHER_TYPE,
-  VOUCHER_TYPE_PARTICULAR,
-  general_entry_path,
-  general_list_path
+  VOUCHER_TYPE_PARTICULAR
 } from '../accounting/utilities/pathName';
 
 /**
@@ -55,6 +53,9 @@ const AccTransactionLogs = lazy(
 //--------------------  central configuration --------------------
 
 //#region
+const CompanySetup = lazy(
+  () => import('./pages/centralconfiguration/CompanySetup')
+);
 const OtherConfig = lazy(
   () => import('./pages/centralconfiguration/OtherConfig')
 );
@@ -386,6 +387,10 @@ const AccountingRoutes = [
    * **/
 
   //#region
+  {
+    path: 'company-setup',
+    element: <CompanySetup />
+  },
   {
     path: 'other-config',
     element: <OtherConfig />
@@ -917,3 +922,4 @@ const AccountingRoutes = [
 ];
 
 export default AccountingRoutes;
+

@@ -65,6 +65,12 @@ export const API = {
   UpdateCurrency: `${ApiPrefix}/CurrencyInformation/Update`,
   getDeleteCurrency: `${ApiPrefix}/CurrencyInformation/Delete`,
 
+  //Company setup Api
+  GetDropdownForGlobalCurrencies: `${ApiPrefix}/CurrencyInformation/GetDropdownForGlobalCurrencies`,
+  AddCompany: `${ApiPrefix}/CompanyInformation/Add`,
+  getallCompany: `${ApiPrefix}/CompanyInformation/GetAll`,
+  UpdateCompany: `${ApiPrefix}/CompanyInformation/Update`,
+
   //Currency Rate Api
   AddCurrencyRate: `${ApiPrefix}/CurrencyRateInformation/Add`,
   DropdownForCurrency: `${ApiPrefix}/CurrencyInformation/GetDropdownForCurrency`,
