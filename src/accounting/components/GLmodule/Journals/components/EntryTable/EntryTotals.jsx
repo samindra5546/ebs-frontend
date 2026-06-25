@@ -1,0 +1,185 @@
+import { Button } from 'react-bootstrap';
+import { MdAddCircle } from 'react-icons/md';
+import CommonInputFields from '../../../../common/CommonInputFields';
+
+/**
+ * The footer rows of the entry table: Narration, Total, Remaining, (excluded
+ * Remaining), Amount-in-words, and the add-row button.
+ * Amount-in-words is only non-empty when Dr === Cr (handled by amountInWords()).
+ */
+export default function EntryTotals({
+  control,
+  errors,
+  hasExcludePermission,
+  totalAmounts,
+  remainingAmounts,
+  exRemainingAmounts,
+  amountInWords,
+  append,
+  rowCount,
+  journalDetailSingleRow
+}) {
+  return (
+    <>
+      <tr>
+        {/*------------- Narration -------------*/}
+        <td
+          colSpan={3}
+          rowSpan={hasExcludePermission ? 4 : 3}
+          className="p-1">
+          <CommonInputFields
+            label={'Narration'}
+            floatingLabel
+            errors={errors}
+            type="htmlTextarea"
+            name="genParticular"
+            control={control}
+            placeholder="Narration"
+            noBottomMargin
+            required
+            rows={hasExcludePermission ? 4 : 3}
+          />
+        </td>
+
+        {/*------------- total amount -------------*/}
+        <td>
+          <div className="text-end fs-4 fw-bold">Total Amount:</div>
+        </td>
+        <td className="p-1">
+          <CommonInputFields
+            errors={errors}
+            type={'number'}
+            name={`totalDrAmount`}
+            control={control}
+            disabled={true}
+            value={totalAmounts().totalDrAmount}
+            noBottomMargin
+          />
+        </td>
+        <td className="p-1">
+          <CommonInputFields
+            errors={errors}
+            type={'number'}
+            name={`totalCrAmount`}
+            control={control}
+            disabled={true}
+            value={totalAmounts().totalCrAmount}
+            noBottomMargin
+          />
+        </td>
+        <td></td>
+        <td></td>
+        <td></td>
+        {hasExcludePermission && <td></td>}
+      </tr>
+
+      {/*------------- remaining amount -------------*/}
+      <tr>
+        <td>
+          <div className="text-end fs-4 fw-bold">Remaining Amt:</div>
+        </td>
+        <td className="p-1">
+          <CommonInputFields
+            errors={errors}
+            type={'number'}
+            name={`remainingDrAmount`}
+            control={control}
+            disabled={true}
+            value={remainingAmounts().remainingDrAmount}
+            noBottomMargin
+          />
+        </td>
+
+        <td className="p-1">
+          <CommonInputFields
+            errors={errors}
+            type={'number'}
+            name={`remainingCrAmount`}
+            control={control}
+            disabled={true}
+            value={remainingAmounts().remainingCrAmount}
+            noBottomMargin
+          />
+        </td>
+
+        {hasExcludePermission && <td></td>}
+
+        <td colSpan={2}></td>
+        <td>
+          <Button
+            type="button"
+            className="p-0 m-0"
+            style={{
+              justifyContent: 'center',
+              alignItems: 'center',
+              display: 'flex'
+            }}
+            variant="none"
+            onClick={() => {
+              append({
+                ...journalDetailSingleRow,
+                serialNo: rowCount + 1
+              });
+            }}>
+            <MdAddCircle
+              style={{ width: '30px', height: '30px', color: 'green' }}
+            />
+          </Button>
+        </td>
+      </tr>
+
+      {/*------------- excluded remaining amount -------------*/}
+      {hasExcludePermission && (
+        <tr>
+          <td>
+            <div className="text-end fs-4 fw-bold">Ex. Remaining Amt:</div>
+          </td>
+          <td className="p-1">
+            <CommonInputFields
+              errors={errors}
+              type={'number'}
+              name={`exRemainingDrAmount`}
+              control={control}
+              disabled={true}
+              value={exRemainingAmounts().remainingDrAmount}
+              noBottomMargin
+            />
+          </td>
+
+          <td className="p-1">
+            <CommonInputFields
+              errors={errors}
+              type={'number'}
+              name={`exRemainingCrAmount`}
+              control={control}
+              disabled={true}
+              value={exRemainingAmounts().remainingCrAmount}
+              noBottomMargin
+            />
+          </td>
+          <td colSpan={4}></td>
+        </tr>
+      )}
+
+      {/*------------- amount in words -------------*/}
+      <tr>
+        <td>
+          <div className="text-end fs-4 fw-bold">Amount In Words:</div>
+        </td>
+        <td colSpan={hasExcludePermission ? 6 : 5}>
+          <div style={{ overflow: 'hidden' }}>
+            <CommonInputFields
+              type={'htmlTextarea'}
+              name={`amountInWords`}
+              control={control}
+              disabled={true}
+              placeholder={'Amount in Words'}
+              value={amountInWords()}
+              noBottomMargin
+            />
+          </div>
+        </td>
+      </tr>
+    </>
+  );
+}
