@@ -26,7 +26,7 @@ const TaxStatusToggler = ({
           </div>
 
           <div
-            class="card-text fs-5 mt-3 p-3"
+            className="card-text fs-5 mt-3 p-3"
             style={{
               borderRadius: '0.625rem',
               backgroundColor: voucher?.isIgnore

@@ -1,19 +1,32 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Form, Tab, Tabs } from 'react-bootstrap';
+import {
+  Accordion,
+  AccordionBody,
+  AccordionHeader,
+  AccordionItem,
+  Badge,
+  Button,
+  ButtonGroup,
+  Form,
+  Tab,
+  Tabs
+} from 'react-bootstrap';
 import { MdDelete, MdLocalPostOffice, MdModeEditOutline } from 'react-icons/md';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 
 import Modal from 'react-bootstrap/Modal';
-import { BsEye, BsShieldCheck, BsShieldSlash } from 'react-icons/bs';
+import {
+  BsCheckAll,
+  BsEye,
+  BsShieldCheck,
+  BsShieldSlash,
+  BsBan
+} from 'react-icons/bs';
 import { useLocation, useNavigate } from 'react-router-dom';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import { useUserContext } from '../../../context/UserProvider';
-import {
-  notifyError,
-  notifySuccess
-} from '../../../flight/components/SharedLayouts/Toaster';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+
 import {
   formatDateWithMonth,
   getCurrentDate
@@ -43,8 +56,10 @@ import {
 } from '../../utilities/pathName';
 import {
   accountNameNumberMapOnView,
+  ActionTypeNames,
   postingKeyTypes
 } from '../../utils/constants';
+import BulkActionBar from '../../components/invoice/BulkActionBar';
 import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
 
@@ -60,9 +75,13 @@ import { exportStyledXL } from '../../utils/exportXL';
 import AccPageTitle from '../../components/common/AccPageTitle';
 import useLoadingToast from '../../utils/useLoadingToast';
 import { getActiveBranch } from '../../../utilities/localStorage';
-
-import 'react-toastify/dist/ReactToastify.css';
 import TaxStatusToggler from './TaxStatusToggler';
+
+import {
+  notifyError,
+  notifyInfo,
+  notifySuccess
+} from '../../../flight/components/SharedLayouts/Toaster';
 
 const unPostedTab = 'unPostedTab';
 const postedTab = 'postedTab';
@@ -164,6 +183,7 @@ export default function InvoiceList() {
   const [createdById, setCreatedById] = useState('');
   const [attachmentFiles, setAttachmentFiles] = useState([]);
   const [isPosted, setIsPosted] = useState(false);
+  const [isAllChecked, setIsAllChecked] = useState(false);
 
   const [show, setShow] = useState(false);
   const [postalEditModal, setPostedEditModal] = useState(false);
@@ -177,6 +197,9 @@ export default function InvoiceList() {
   const [updateURL, setUpdateURL] = useState(ToggleIgnore);
   const [showTaxConfirmModal, setShowTaxConfirmModal] = useState(false);
   const [selectedVoucher, setSelectedVoucher] = useState({});
+
+  const [isChecker, setIsChecker] = useState(false);
+  const [status, setStatus] = useState(ActionTypeNames.Pending);
 
   //#endregion
 
@@ -212,8 +235,6 @@ export default function InvoiceList() {
 
   const { hasPermission: shouldShowTaxColumn } =
     useAccessPermission(TaxPermission);
-
-  const [isAllChecked, setIsAllChecked] = useState(false);
 
   const handleCheckboxChange = (e) => {
     const isChecked = e.target.checked;
@@ -338,62 +359,84 @@ export default function InvoiceList() {
     }
   ];
 
+  const statusBadgeConfig = {
+    [ActionTypeNames.Pending]: { label: 'Pending', variant: 'warning' },
+    [ActionTypeNames.Approved]: { label: 'Approved', variant: 'success' },
+    [ActionTypeNames.Rejected]: { label: 'Rejected', variant: 'danger' }
+  };
+
+  const statusColumn = {
+    header: 'Status',
+    accessorKey: 'status',
+    enableSorting: false,
+    enableGlobalFilter: false,
+    enableColumnFilter: false,
+    size: 110,
+    meta: { align: 'center', hideInToggler: true },
+    cell: ({ getValue }) => {
+      const cfg = statusBadgeConfig[getValue()];
+      if (!cfg) return null;
+      return <Badge bg={cfg.variant}>{cfg.label}</Badge>;
+    }
+  };
+
+  const selectAllColumn = {
+    header: () => (
+      <label className="d-flex align-items-center justify-content-center gap-2">
+        <input
+          type="checkbox"
+          className="form-check-input"
+          checked={isAllChecked}
+          onChange={handleCheckboxChange}
+        />
+        All
+      </label>
+    ),
+    accessorKey: 'id',
+    cell: ({ row }) => (
+      <Form.Check
+        checked={postData?.some(
+          (post) => post?.transNo === row?.original?.documentNumber?.trim()
+        )}
+        onChange={(e) => {
+          if (e.target.checked) {
+            if (
+              !postData?.some(
+                (post) => post?.transNo === row?.original?.documentNumber
+              )
+            ) {
+              setPostData((prev) => [
+                ...prev,
+                { transNo: row?.original?.documentNumber?.trim() }
+              ]);
+            }
+          } else {
+            setPostData((prev) =>
+              prev.filter(
+                (post) =>
+                  post?.transNo !== row?.original?.documentNumber?.trim()
+              )
+            );
+          }
+        }}
+      />
+    ),
+    enableSorting: false,
+    enableGlobalFilter: false,
+    enableColumnFilter: false,
+    size: 80,
+    meta: { align: 'center', hideInToggler: true }
+  };
+
+  const hasBulkActions =
+    !isPosted &&
+    ((!isChecker && status !== ActionTypeNames.Rejected) || isChecker);
+
   const unPostedColumns = [
     ...postedColumns,
+    statusColumn,
     ...(shouldShowTaxColumn ? taxColumn : []),
-    {
-      header: () => (
-        <label className="d-flex align-items-center justify-content-center gap-2">
-          <input
-            type="checkbox"
-            className="form-check-input"
-            checked={isAllChecked}
-            onChange={handleCheckboxChange}
-          />
-          All
-        </label>
-      ),
-      accessorKey: 'id',
-      cell: ({ row }) => {
-        return (
-          <Form.Check
-            checked={postData?.some(
-              (post) => post?.transNo === row?.original?.documentNumber?.trim()
-            )}
-            onChange={(e) => {
-              if (e.target.checked) {
-                if (
-                  !postData?.some(
-                    (post) => post?.transNo === row?.original?.documentNumber
-                  )
-                ) {
-                  setPostData((postData) => [
-                    ...postData,
-                    { transNo: row?.original?.documentNumber?.trim() }
-                  ]);
-                }
-              } else {
-                setPostData((postData) => {
-                  const newPostData = [...postData];
-                  return newPostData?.filter(
-                    (post) =>
-                      post?.transNo !== row?.original?.documentNumber?.trim()
-                  );
-                });
-              }
-            }}
-          />
-        );
-      },
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false,
-      size: 80,
-      meta: {
-        align: 'center',
-        hideInToggler: true
-      }
-    }
+    ...(hasBulkActions ? [selectAllColumn] : [])
   ];
 
   const handleClose = () => setShow(false);
@@ -403,7 +446,11 @@ export default function InvoiceList() {
     typeId: currentPostingKeyCategoryId
   });
 
-  const voucherIdList = voucherIdsData?.data?.map((item) => item?.id);
+  const voucherIdList = useMemo(
+    () => voucherIdsData?.data?.map((item) => item?.id),
+    [voucherIdsData?.data]
+  );
+
   const allVoucherIDs = convertArrayToQueryString(
     'voucherCategoryIds',
     voucherIdList
@@ -437,17 +484,13 @@ export default function InvoiceList() {
   }, [dataFromAPI]);
 
   useEffect(() => {
+    if (!key) return;
     if (!voucherIdList?.length) return;
 
-    // if (!isInitialized.current) {
-    //   // const initialReqURL = `${baseURL}`;
-    //   // setSearchURL(`${initialReqURL}?${allVoucherIDs}`);
-    //   isInitialized.current = true;
-    //   return;
-    // }
-
     let url = '';
-    const addParams = `&pageNumber=${page}&pageSize=${size}&isPosted=${isPosted}&ignoreYearClose=true`;
+    const checkerParam = `&isChecker=${isChecker}`;
+    const statusParam = key === unPostedTab ? `&status=${status}` : '';
+    const addParams = `&pageNumber=${page}&pageSize=${size}&isPosted=${isPosted}&ignoreYearClose=true${checkerParam}${statusParam}`;
 
     if (searchValues) {
       if (key === postedTab) {
@@ -477,16 +520,19 @@ export default function InvoiceList() {
           url = `${baseURL}&${navigationQueryString}`;
         } else {
           url = `${baseURL}&fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
+          notifyInfo(
+            "Showing today's transactions. Use filters to change the date range."
+          );
         }
 
         url += `&${allVoucherIDs}${addParams}`;
       } else {
         const filterParam = state?.filterState;
 
-        // priority to Current page filter
         if (filterParam) {
-          // url = `${baseURL}?${filterParam}`;
-          setSearchURL(`${baseURL}&${filterParam}`);
+          setSearchURL(
+            `${baseURL}&${filterParam}${checkerParam}${statusParam}`
+          );
           return;
         }
 
@@ -498,10 +544,9 @@ export default function InvoiceList() {
     }
 
     if (url) {
-      // url += addParams;
       setSearchURL(url);
     }
-  }, [key, voucherIdList, page, size, isPosted]);
+  }, [key, voucherIdList, page, size, isPosted, isChecker, status]);
 
   const handleExport = () => {
     const dataArr = data?.data?.data || [];
@@ -619,17 +664,15 @@ export default function InvoiceList() {
     }
   }
 
-  const handleDelete = (item) => {
-    let id = item?.id;
-    if (id) {
-      deleteConfirmation({
-        text: 'You want to permanently delete this voucher? This action cannot be undone'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          handleBulkDelete([id]);
-        }
-      });
-    }
+  const handleDelete = async (item) => {
+    const id = item?.id;
+    if (!id) return;
+    const confirmed = await checkForConfirmation({
+      msg: 'You want to permanently delete this voucher? This action cannot be undone',
+      isWarning: true,
+      confirmButtonText: 'Yes, delete'
+    });
+    if (confirmed) handleBulkDelete([id]);
   };
 
   const handleView = (id) => {
@@ -637,41 +680,58 @@ export default function InvoiceList() {
     fetchShowInfo(`${GetModuleWiseTransactionById}/${id}`);
   };
 
-  const actionIcons = [
-    {
+  const actionIcons = useMemo(() => {
+    const viewIcon = {
       icon: <BsEye color="white" size={16} />,
       handler: ({ id }) => handleView(id),
       bgColor: 'btn-success',
       tooltip: 'View',
       isShow: () => true
-    },
-    {
-      icon: <MdModeEditOutline color="white" size={16} />,
-      handler: (item) => editHandler(item),
-      bgColor: 'btn-warning',
-      tooltip: 'Edit',
-      isShow: ({ original: item }) => {
-        if (userData?.id === item?.createdBy) {
-          return true;
-        }
-        return false;
-      },
-      componentCode: Update
-    },
-    {
-      icon: <MdDelete color="white" size={16} />,
-      handler: (item) => handleDelete(item),
-      bgColor: 'btn-danger',
-      tooltip: 'Delete',
-      isShow: ({ original: item }) => {
-        if (key === unPostedTab && userData?.id === item?.createdBy) {
-          return true;
-        }
-        return false;
-      },
-      componentCode: Delete
+    };
+
+    if (isChecker && key === unPostedTab) {
+      const approveIcon = {
+        icon: <BsCheckAll color="white" size={16} />,
+        handler: (item) => handleRowApprove(item),
+        bgColor: 'btn-warning',
+        tooltip: 'Approve',
+        isShow: () =>
+          status === ActionTypeNames.Pending ||
+          status === ActionTypeNames.Rejected
+      };
+      const rejectIcon = {
+        icon: <BsBan color="white" size={16} />,
+        handler: (item) => handleRowReject(item),
+        bgColor: 'btn-danger',
+        tooltip: 'Reject',
+        isShow: () =>
+          status === ActionTypeNames.Pending ||
+          status === ActionTypeNames.Approved
+      };
+      return [viewIcon, approveIcon, rejectIcon];
     }
-  ];
+
+    return [
+      viewIcon,
+      {
+        icon: <MdModeEditOutline color="white" size={16} />,
+        handler: (item) => editHandler(item),
+        bgColor: 'btn-warning',
+        tooltip: 'Edit',
+        isShow: ({ original: item }) => userData?.id === item?.createdBy,
+        componentCode: Update
+      },
+      {
+        icon: <MdDelete color="white" size={16} />,
+        handler: (item) => handleDelete(item),
+        bgColor: 'btn-danger',
+        tooltip: 'Delete',
+        isShow: ({ original: item }) =>
+          key === unPostedTab && userData?.id === item?.createdBy,
+        componentCode: Delete
+      }
+    ];
+  }, [isChecker, key, status, userData?.id]);
 
   const { mutate: invoicePostMutate, isLoading: invoicePostLoading } = usePost(
     PostTransaction,
@@ -711,6 +771,30 @@ export default function InvoiceList() {
     return userData?.id === Number(userId);
   }
 
+  const handleBulkApprove = async () => {
+    if (!postData?.length) {
+      notifyError('At least one transaction must be selected!');
+      return;
+    }
+    console.log('Bulk Approve IDs:', postData);
+  };
+
+  const handleBulkReject = async () => {
+    if (!postData?.length) {
+      notifyError('At least one transaction must be selected!');
+      return;
+    }
+    console.log('Bulk Reject IDs:', postData);
+  };
+
+  const handleRowApprove = (item) => {
+    console.log('Row Approve ID:', item?.id);
+  };
+
+  const handleRowReject = (item) => {
+    console.log('Row Reject ID:', item?.id);
+  };
+
   const handleBulkPosting = async () => {
     if (!postData?.length) {
       notifyError('At least one transaction must be selected!');
@@ -726,8 +810,14 @@ export default function InvoiceList() {
   };
 
   const getSearchValues = (queryString) => {
+    const checkerParam = `&isChecker=${isChecker}`;
+    const statusParam = key === unPostedTab ? `&status=${status}` : '';
+    const paginationParams = `&pageNumber=${page}&pageSize=${size}&isPosted=${isPosted}&ignoreYearClose=true`;
     setSearchValues(queryString);
-    setSearchURL(`${baseURL}&${queryString}`);
+    setSearchURL(
+      `${baseURL}&${queryString}${paginationParams}${checkerParam}${statusParam}`
+    );
+    setSearchLayout(false);
   };
 
   const downloadPermissionResolver = () => {
@@ -748,22 +838,69 @@ export default function InvoiceList() {
     } else setKey(unPostedTab);
   }, [state?.batchFilters]);
 
+  const handleStatusChange = (newStatus) => {
+    setStatus(newStatus);
+    uncheckCheckbox();
+  };
+
   useLoadingToast(invoicePostLoading, 'Posting in progress...');
 
-  const myTable = (
-    <DataTable
-      columns={isPosted ? postedColumns : unPostedColumns}
-      data={data?.data?.data ?? []}
-      page={page}
-      size={size}
-      setPage={setPage}
-      setSize={setSize}
-      isLoading={isLoading}
-      totalPages={data?.data?.totalPages}
-      totalRecords={data?.data?.totalRecords}
-      actionIcons={actionIcons}
-      isHeaderSticky={true}
-    />
+  const statusPills = [
+    { label: 'Pending', value: ActionTypeNames.Pending, variant: 'warning' },
+    { label: 'Approved', value: ActionTypeNames.Approved, variant: 'success' },
+    { label: 'Rejected', value: ActionTypeNames.Rejected, variant: 'danger' }
+  ];
+
+  const tabContent = (
+    <>
+      {/* Status pills + bulk actions — unposted tab only */}
+      {!isPosted && (
+        <div className="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+          <div className="d-flex gap-2">
+            {statusPills.map(({ label, value, variant }) => (
+              <Button
+                key={value}
+                size="sm"
+                variant={status === value ? variant : `outline-${variant}`}
+                className="rounded-pill px-3"
+                onClick={() => handleStatusChange(value)}>
+                {label}
+              </Button>
+            ))}
+          </div>
+          <div className="d-flex gap-2">
+            <BulkActionBar
+              isChecker={isChecker}
+              status={status}
+              isPosted={isPosted}
+              postData={postData}
+              isUserAllowedToDelete={isUserAllowedToDelete()}
+              hasBulkDeletePermission={hasBulkDeletePermission}
+              hasBulkPostingPermission={hasBulkPostingPermission}
+              invoicePostLoading={invoicePostLoading}
+              onDelete={handleBulkDeleteTransaction}
+              onPost={handleBulkPosting}
+              onApprove={handleBulkApprove}
+              onReject={handleBulkReject}
+            />
+          </div>
+        </div>
+      )}
+
+      <DataTable
+        columns={isPosted ? postedColumns : unPostedColumns}
+        data={data?.data?.data ?? []}
+        page={page}
+        size={size}
+        setPage={setPage}
+        setSize={setSize}
+        isLoading={isLoading}
+        totalPages={data?.data?.totalPages}
+        totalRecords={data?.data?.totalRecords}
+        actionIcons={actionIcons}
+        isHeaderSticky={true}
+      />
+    </>
   );
 
   return (
@@ -778,7 +915,7 @@ export default function InvoiceList() {
 
       <div className="row">
         <div className="col-lg-12">
-          <div className="card">
+          <div className="card p-2 mb-3">
             <CommonCardHeader
               title={postingKeyConfig[pathname]?.activeMenu}
               setSearchLayout={setSearchLayout}
@@ -791,165 +928,159 @@ export default function InvoiceList() {
               disabledAdd={!hasAddPermission}
             />
 
-            <div
-              className="px-4 pt-3"
-              style={{
-                display: searchLayout && hasViewPermission ? 'block' : 'none'
-              }}>
-              <InvoiceListFilters
-                currentTab={key}
-                getSearchValues={getSearchValues}
-                voucherTypesData={voucherIdsData?.data ?? []}
-              />
-            </div>
+            <Accordion
+              activeKey={searchLayout && hasViewPermission ? '0' : null}
+              className="mt-3">
+              <AccordionItem eventKey="0">
+                <AccordionHeader
+                  onClick={() => setSearchLayout((prev) => !prev)}>
+                  <span className="fs-5 fw-bold">
+                    {postingKeyConfig[pathname]?.activeMenu} Filters
+                  </span>
+                </AccordionHeader>
+                <AccordionBody>
+                  <InvoiceListFilters
+                    currentTab={key}
+                    getSearchValues={getSearchValues}
+                    voucherTypesData={voucherIdsData?.data ?? []}
+                  />
+                </AccordionBody>
+              </AccordionItem>
+            </Accordion>
+          </div>
+        </div>
 
-            <div className="p-3">
-              {hasViewPermission ? (
-                <>
-                  <div
-                    className="d-flex justify-content-end"
-                    style={{
-                      gap: '5rem',
-                      marginBottom: '-12px',
-                      minHeight: '2.5rem'
-                    }}>
-                    {key === unPostedTab && hasBulkDeletePermission && (
-                      <Button
-                        disabled={!isUserAllowedToDelete()}
-                        size="lg"
-                        variant="danger"
-                        className="d-flex align-items-center justify-content-center gap-1"
-                        onClick={handleBulkDeleteTransaction}>
-                        <strong>Delete</strong>
-                        <MdDelete color="white" />
-                        <strong style={{ fontSize: '0.825rem' }}>
-                          {postData?.length > 0 ? `[${postData?.length}]` : ''}
-                        </strong>
-                      </Button>
-                    )}
+        <div className="col-lg-12">
+          <div className="card p-3">
+            {hasViewPermission ? (
+              <>
+                <div className="d-flex justify-content-center">
+                  <ButtonGroup>
+                    <Button
+                      variant={!isChecker ? 'primary' : 'outline-secondary'}
+                      onClick={() => {
+                        setIsChecker(false);
+                        setStatus(ActionTypeNames.Pending);
+                        uncheckCheckbox();
+                      }}>
+                      Maker Mode
+                    </Button>
+                    <Button
+                      variant={isChecker ? 'warning' : 'outline-secondary'}
+                      onClick={() => {
+                        setIsChecker(true);
+                        setStatus(ActionTypeNames.Pending);
+                        uncheckCheckbox();
+                      }}>
+                      Checker Mode
+                    </Button>
+                  </ButtonGroup>
+                </div>
 
-                    {key === unPostedTab && hasBulkPostingPermission && (
-                      <Button
-                        disabled={invoicePostLoading}
-                        size="lg"
-                        variant="primary"
-                        className={
-                          'd-flex align-items-center justify-content-center gap-1'
-                        }
-                        onClick={handleBulkPosting}>
-                        <strong>Post</strong>
-                        <MdLocalPostOffice color="white" />
-                        <strong style={{ fontSize: '0.825rem' }}>
-                          {postData?.length > 0 ? `[${postData?.length}]` : ''}
-                        </strong>
-                      </Button>
-                    )}
-                  </div>
+                <Tabs
+                  // defaultActiveKey={key}
+                  activeKey={key}
+                  id="uncontrolled-tab-example"
+                  className="mb-3"
+                  style={{ fontWeight: 'bold', fontSize: '15px' }}
+                  onSelect={(k) => {
+                    if (!isEmptyObject(state?.batchFilters)) return;
 
-                  <Tabs
-                    // defaultActiveKey={key}
-                    activeKey={key}
-                    id="uncontrolled-tab-example"
-                    className="mb-3"
-                    style={{ fontWeight: 'bold', fontSize: '15px' }}
-                    onSelect={(k) => {
-                      if (!isEmptyObject(state?.batchFilters)) return;
-
-                      setKey(k);
-                      setIsPosted(k !== unPostedTab);
-                      setVoucherInfo({});
-                      setVoucherDetails([]);
-                      setPostData([]);
-                      setPage(1);
-                      setSize(20);
-                    }}>
-                    <Tab
-                      eventKey={unPostedTab}
-                      title="Unposted List"
-                      disabled={!isEmptyObject(state?.batchFilters)}>
-                      {myTable}
-                    </Tab>
-                    <Tab
-                      eventKey={postedTab}
-                      title="Posted List"
-                      disabled={!isEmptyObject(state?.batchFilters)}>
-                      {myTable}
-                    </Tab>
-                  </Tabs>
-                </>
-              ) : (
-                <UnauthorizedError />
-              )}
-            </div>
-
-            {/* --- un-posted details modal --- */}
-            <CommonModal
-              onClose={handleClose}
-              size={'xl'}
-              show={show}
-              className={'modal-width-2xl'}>
-              <Modal.Header closeButton>
-                <Modal.Title>
-                  {stringListRemover(postingKeyConfig[pathname]?.activeMenu)}{' '}
-                  Details
-                </Modal.Title>
-              </Modal.Header>
-
-              <Modal.Body className="p-0">
-                <ViewPostedUnPostedInvoiceDetails
-                  cModuleWiseTransactionDetails={cModuleWiseTransactionDetails}
-                  voucherInfo={voucherInfo}
-                  voucherDetails={voucherDetails}
-                  refetch={refetch}
-                  tabKey={key}
-                  createById={createdById}
-                  userData={userData}
-                  attachmentFiles={attachmentFiles}
-                  showPostBtn={key === unPostedTab}
-                  closebtn={handleClose}
-                  showActivityLog
-                />
-              </Modal.Body>
-            </CommonModal>
-
-            {/* --- posted details modal --- */}
-            <CommonModal
-              onClose={handlePostalEditModalClose}
-              show={postalEditModal}
-              size={'xl'}
-              className={'modal-width-2xl'}>
-              <Modal.Header closeButton>
-                <Modal.Title>Posted Voucher Details</Modal.Title>
-              </Modal.Header>
-
-              <Modal.Body className="p-0">
-                <ViewPostedUnPostedInvoiceDetails
-                  voucherInfo={voucherInfo}
-                  cModuleWiseTransactionDetails={cModuleWiseTransactionDetails}
-                  voucherDetails={voucherDetails}
-                  refetch={refetch}
-                  tabKey={key}
-                  createById={createdById}
-                  userData={userData}
-                  attachmentFiles={attachmentFiles}
-                  disabledNarration={false}
-                  setPostedEditModal={setPostedEditModal}
-                  showActivityLog
-                />
-              </Modal.Body>
-            </CommonModal>
-
-            {/* Tax Status Confirmation Modal */}
-            <TaxStatusToggler
-              show={showTaxConfirmModal}
-              onClose={handleCancelTaxStatusChange}
-              voucher={selectedVoucher}
-              cancelCallBack={handleCancelTaxStatusChange}
-              confirmCallBack={handleConfirmTaxStatusChange}
-            />
+                    setKey(k);
+                    setIsPosted(k !== unPostedTab);
+                    setStatus(ActionTypeNames.Pending);
+                    setVoucherInfo({});
+                    setVoucherDetails([]);
+                    setPostData([]);
+                    setIsAllChecked(false);
+                    setPage(1);
+                    setSize(20);
+                  }}>
+                  <Tab
+                    eventKey={unPostedTab}
+                    title="Unposted List"
+                    disabled={!isEmptyObject(state?.batchFilters)}>
+                    {tabContent}
+                  </Tab>
+                  <Tab
+                    eventKey={postedTab}
+                    title="Posted List"
+                    disabled={!isEmptyObject(state?.batchFilters)}>
+                    {tabContent}
+                  </Tab>
+                </Tabs>
+              </>
+            ) : (
+              <UnauthorizedError />
+            )}
           </div>
         </div>
       </div>
+
+      {/* --- un-posted details modal --- */}
+      <CommonModal
+        onClose={handleClose}
+        size={'xl'}
+        show={show}
+        className={'modal-width-2xl'}>
+        <Modal.Header closeButton>
+          <Modal.Title>
+            {stringListRemover(postingKeyConfig[pathname]?.activeMenu)} Details
+          </Modal.Title>
+        </Modal.Header>
+
+        <Modal.Body className="p-0">
+          <ViewPostedUnPostedInvoiceDetails
+            cModuleWiseTransactionDetails={cModuleWiseTransactionDetails}
+            voucherInfo={voucherInfo}
+            voucherDetails={voucherDetails}
+            refetch={refetch}
+            tabKey={key}
+            createById={createdById}
+            userData={userData}
+            attachmentFiles={attachmentFiles}
+            showPostBtn={key === unPostedTab}
+            closebtn={handleClose}
+            showActivityLog
+          />
+        </Modal.Body>
+      </CommonModal>
+
+      {/* --- posted details modal --- */}
+      <CommonModal
+        onClose={handlePostalEditModalClose}
+        show={postalEditModal}
+        size={'xl'}
+        className={'modal-width-2xl'}>
+        <Modal.Header closeButton>
+          <Modal.Title>Posted Voucher Details</Modal.Title>
+        </Modal.Header>
+
+        <Modal.Body className="p-0">
+          <ViewPostedUnPostedInvoiceDetails
+            voucherInfo={voucherInfo}
+            cModuleWiseTransactionDetails={cModuleWiseTransactionDetails}
+            voucherDetails={voucherDetails}
+            refetch={refetch}
+            tabKey={key}
+            createById={createdById}
+            userData={userData}
+            attachmentFiles={attachmentFiles}
+            disabledNarration={false}
+            setPostedEditModal={setPostedEditModal}
+            showActivityLog
+          />
+        </Modal.Body>
+      </CommonModal>
+
+      {/* Tax Status Confirmation Modal */}
+      <TaxStatusToggler
+        show={showTaxConfirmModal}
+        onClose={handleCancelTaxStatusChange}
+        voucher={selectedVoucher}
+        cancelCallBack={handleCancelTaxStatusChange}
+        confirmCallBack={handleConfirmTaxStatusChange}
+      />
     </Fragment>
   );
 }
