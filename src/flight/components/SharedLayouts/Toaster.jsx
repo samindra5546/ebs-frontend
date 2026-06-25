@@ -34,6 +34,7 @@ export const notifyInfo = (info) => {
     progress: undefined
   });
 };
+
 export const notifyWarning = (warning) => {
   toast.warn(warning, {
     position: 'top-right',

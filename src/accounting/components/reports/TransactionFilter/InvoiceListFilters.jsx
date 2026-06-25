@@ -19,8 +19,12 @@ import useDimensionOptions from '../../DynamicDimensions/useDimensionOptions';
 import InputLoaderSkeleton from '../../common/InputLoaderSkeleton';
 import { dimensionResolver } from '../../GLmodule/Helpers365/initialConfiguration';
 
-function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
-  const { DOCUMENT_TYPES_DD, GetDropdownForUsers, DATA_SOURCES_DD } = API;
+function InvoiceListFilters({
+  currentTab,
+  getSearchValues = () => null,
+  voucherTypesData = []
+}) {
+  const { GetDropdownForUsers, DATA_SOURCES_DD } = API;
 
   const location = useLocation();
   const { state = {} } = location || {};
@@ -28,9 +32,6 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
   const postedTab = 'postedTab';
   const { SUBMIT, CLEAR } = FORM_TEXTS;
 
-  // fetch dropdowns
-  const { data: { data: voucherTypesData = [] } = {} } =
-    useGET(DOCUMENT_TYPES_DD);
   const voucherTypeDropDown =
     voucherTypesData?.map((item) => ({ label: item?.name, value: item?.id })) ||
     [];
@@ -126,18 +127,18 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
       label: 'Narration',
       placeholder: 'Enter Narration'
     },
-    {
-      type: 'text',
-      name: 'bookingCode',
-      label: 'Booking Code',
-      placeholder: 'Enter Booking Code'
-    },
-    {
-      type: 'text',
-      name: 'paymentGatewayTrackingId',
-      label: 'Gateway Tracking ID',
-      placeholder: 'Enter ID'
-    },
+    // {
+    //   type: 'text',
+    //   name: 'bookingCode',
+    //   label: 'Booking Code',
+    //   placeholder: 'Enter Booking Code'
+    // },
+    // {
+    //   type: 'text',
+    //   name: 'paymentGatewayTrackingId',
+    //   label: 'Gateway Tracking ID',
+    //   placeholder: 'Enter ID'
+    // },
     {
       type: 'text',
       name: 'batchCode',
@@ -199,6 +200,8 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
   });
 
   const onSubmit = (data) => {
+    userHasSetDatesRef.current = !!(data.fromDate && data.toDate);
+
     const dimensionData = dimensionResolver(data)?.[0];
 
     const formData = {
@@ -224,10 +227,14 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
     );
   };
 
-  const handleReset = () => reset(initialValues);
+  const handleReset = () => {
+    userHasSetDatesRef.current = false;
+    reset(initialValues);
+  };
 
   const hasInitialized = useRef(false);
   const hasMounted = useRef({ prev: null, curr: null });
+  const userHasSetDatesRef = useRef(false);
 
   useEffect(() => {
     if (!voucherTypeDropDown?.length > 0) return;
@@ -258,8 +265,8 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
       reset({
         ...rest,
         voucherCategoryIds: selectedDocumentTypes,
-        fromDate: !!fromDate ? fromDate : '',
-        toDate: !!toDate ? toDate : ''
+        fromDate: userHasSetDatesRef.current && !!fromDate ? fromDate : '',
+        toDate: userHasSetDatesRef.current && !!toDate ? toDate : ''
       });
     } else {
       // postedTab
@@ -273,16 +280,18 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
       reset({
         ...rest,
         voucherCategoryIds: selectedDocumentTypes,
-        fromDate: !!fromDate
-          ? fromDate
-          : state?.batchFilters?.batchCode
-            ? ''
-            : getCurrentDate(),
-        toDate: !!toDate
-          ? toDate
-          : state?.batchFilters?.batchCode
-            ? ''
-            : getCurrentDate()
+        fromDate:
+          userHasSetDatesRef.current && !!fromDate
+            ? fromDate
+            : state?.batchFilters?.batchCode
+              ? ''
+              : getCurrentDate(),
+        toDate:
+          userHasSetDatesRef.current && !!toDate
+            ? toDate
+            : state?.batchFilters?.batchCode
+              ? ''
+              : getCurrentDate()
       });
     }
   }, [currentTab]);
@@ -318,6 +327,9 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
         searchParams.delete('pageSize');
         searchParams.delete('isPosted');
         searchParams.delete('ignoreYearClose');
+        if (searchParams.has('fromDate') && searchParams.has('toDate')) {
+          userHasSetDatesRef.current = true;
+        }
         getSearchValues(searchParams.toString());
 
         return;
@@ -368,7 +380,14 @@ function InvoiceListFilters({ currentTab, getSearchValues = () => null }) {
         </Row>
 
         {dimensionLoading ? (
-          <InputLoaderSkeleton count={4} xs={12} sm={12} lg={6} xl={3} xxl={3} />
+          <InputLoaderSkeleton
+            count={4}
+            xs={12}
+            sm={12}
+            lg={6}
+            xl={3}
+            xxl={3}
+          />
         ) : (
           <Row className="g-2">
             {dimensionFields?.map((field) => (
