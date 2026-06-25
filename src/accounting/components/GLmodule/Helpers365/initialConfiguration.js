@@ -66,7 +66,7 @@ export const multiFormInitialValue = {
   moduleWiseTransactions: [...newVoucher]
 };
 
-const buildMetaData = (item, prefix = '') => {
+export const buildMetaData = (item, prefix = '') => {
   const metaData = {};
 
   Object.keys(item).forEach((key) => {
@@ -90,6 +90,29 @@ const buildMetaData = (item, prefix = '') => {
   });
 
   return metaData;
+};
+
+export const reverseMetaData = (metaData, prefix = '') => {
+  if (!metaData) return {};
+
+  let parsed = metaData;
+  if (typeof metaData === 'string') {
+    try {
+      parsed = JSON.parse(metaData);
+    } catch {
+      return {};
+    }
+  }
+
+  const result = {};
+
+  Object.keys(parsed ?? {}).forEach((dimensionId) => {
+    const entry = parsed[dimensionId] ?? {};
+    result[`${prefix}dimension_${dimensionId}`] = entry?.id ?? null;
+    result[`${prefix}dimension_${dimensionId}_name`] = entry?.name ?? '';
+  });
+
+  return result;
 };
 
 export const dimensionResolver = (item, prefix = '') => {

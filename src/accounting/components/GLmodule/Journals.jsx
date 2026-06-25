@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
-import { BiSearch, BiInfoCircle } from 'react-icons/bi';
+import { BiInfoCircle } from 'react-icons/bi';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -15,24 +15,7 @@ import errorMessageHandler from '../../hooks/errorMessageHandler';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
-import formatTransaction from '../../pages/reports/transactionHelper';
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
-import { allowOnlyNumber, handleDecimalInputs } from '../../utils/commonFunc';
-import formatDate from '../../utils/formatDate';
-import toWords from '../../utils/numberToWordsBD';
-import CommonInputFields, { Label } from '../common/CommonInputFields';
-import CommonModal from '../common/CommonModal';
-import SearchModal from '../common/SearchModal';
-import PreviewInvoiceAttachments from '../invoice/PreviewInvoiceAttachments';
-import {
-  checkForConfirmation,
-  toPositiveIntOrNull
-} from '../../utils/other-text';
-import useLoadingSwal from '../../utils/useLoadingSwal';
-import useLoadingToast from '../../utils/useLoadingToast';
-import copyToClipboard from '../../utilities/AccCopyToClipBoard';
-import { singleVoucherValidation } from './Helpers365/SingleVoucherValidation';
-import OverlayInput from './Helpers365/OverlayInput';
+// import formatTransaction from '../../pages/reports/transactionHelper'; // used only by the disabled C.B. display
 import {
   Accordion,
   AccordionBody,
@@ -45,26 +28,47 @@ import {
   Table,
   Tooltip
 } from 'react-bootstrap';
+import copyToClipboard from '../../utilities/AccCopyToClipBoard';
+import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
+import { allowOnlyNumber, handleDecimalInputs } from '../../utils/commonFunc';
 import {
-  ChartOfAccounts,
+  // ChartOfAccounts, // used only by the disabled C.B. display
   postingKeyTypesMap,
   reconGlTypes
 } from '../../utils/constants';
-
+import formatDate from '../../utils/formatDate';
+import toWords from '../../utils/numberToWordsBD';
 import {
+  checkForConfirmation,
+  toPositiveIntOrNull
+} from '../../utils/other-text';
+import useLoadingSwal from '../../utils/useLoadingSwal';
+import useLoadingToast from '../../utils/useLoadingToast';
+import CommonInputFields, { Label } from '../common/CommonInputFields';
+import CommonModal from '../common/CommonModal';
+import SearchModal from '../common/SearchModal';
+import PreviewInvoiceAttachments from '../invoice/PreviewInvoiceAttachments';
+import OverlayInput from './Helpers365/OverlayInput';
+import { singleVoucherValidation } from './Helpers365/SingleVoucherValidation';
+
+import useCompanyDimensions from '../DynamicDimensions/useCompanyDimensions';
+import useDimensionOptions from '../DynamicDimensions/useDimensionOptions';
+import {
+  buildMetaData,
   initialValues,
-  journalDetailSingleRow
+  journalDetailSingleRow,
+  reverseMetaData
 } from './Helpers365/initialConfiguration';
 
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import { getActiveBranch } from '../../../utilities/localStorage';
-import styles from './Journals.module.css';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { dateFormatter } from '../../utilities/acc_dateFormatter';
 import {
   fnMaxValueDate,
   fnMinValueDate
 } from './Helpers365/VoucherCommonFunction';
-import { dateFormatter } from '../../utilities/acc_dateFormatter';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import styles from './Journals.module.css';
 
 const Journals = ({
   invoiceDataRefetch = () => {},
@@ -140,6 +144,11 @@ const Journals = ({
     typeId: currentPostingKeyCategoryId
   });
 
+  const { dimensionFields } = useCompanyDimensions();
+  const { getOptions, ensureOptions } = useDimensionOptions({
+    dimensions: dimensionFields
+  });
+
   const {
     handleSubmit,
     control,
@@ -162,6 +171,7 @@ const Journals = ({
           transactionDetailsGlobals:
             invoiceEditData?.moduleWiseTransactionDetails?.map((item) => ({
               ...item,
+              ...reverseMetaData(item?.metaData),
               accountNo:
                 item?.chartOfAccountNo ||
                 item?.customerCode ||
@@ -246,6 +256,19 @@ const Journals = ({
     fetchAccountDetails(invoiceEditData);
   }, [hasInvoiceId, invoiceEditData, shouldResetForm]);
 
+  useEffect(() => {
+    if (!hasInvoiceId || !dimensionFields?.length) return;
+
+    const rows = getValues('transactionDetailsGlobals') || [];
+    rows.forEach((row) => {
+      dimensionFields.forEach((dim) => {
+        if (!dim?.parentId) return;
+        const parentValue = row?.[`dimension_${dim?.parentId}`];
+        if (parentValue) ensureOptions(dim?.id, parentValue);
+      });
+    });
+  }, [hasInvoiceId, invoiceEditData, dimensionFields]);
+
   const {
     fields: transactionRow,
     append,
@@ -261,8 +284,16 @@ const Journals = ({
   const selectedDocumentType = watch('voucherCategoryCode');
 
   // -------------------- All Dropdowns --------------------
+  const canFetchGL = !!watch('transDate') && !!watch('voucherCategoryId');
+
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
-    useGET(`${API.GlCode}?getAll=true&isActive=true&isReconGL=`) ?? {};
+    useGET(
+      `${API.GetGlForVoucherEntry}?transDate=${formatDate(
+        watch('transDate')
+      )}&voucherTypeId=${watch('voucherCategoryId')}`,
+      null,
+      canFetchGL
+    ) ?? {};
 
   useEffect(() => {
     const temp = allGL?.map((item) => ({ ...item }));
@@ -274,15 +305,6 @@ const Journals = ({
 
   const { data: { data: rateTypeOptions = [] } = {} } = useGET(
     `${API.GetDropdownForRateTypes}`
-  );
-  const { data: departmentList } = useGET(
-    `${API.GetDropdownForDepartmentSetup}?isActive=true`
-  );
-  const { data: airportList } = useGET(
-    `${API.DropdownForAirport}?isActive=true&branchId=${activeBranch?.branchId}`
-  );
-  const { data: posList } = useGET(
-    `${API.DropdownForPOS}?isActive=true&branchId=${activeBranch?.branchId}`
   );
 
   //bank dropdown
@@ -490,46 +512,46 @@ const Journals = ({
     return '';
   };
 
-  const getCurrentBalance = (index) => {
-    const currentDrAmount =
-      transactionDetailsGlobalsList?.[index]?.drAmount ?? 0;
-    const currentCrAmount =
-      transactionDetailsGlobalsList?.[index]?.crAmount ?? 0;
-    const currentBalance =
-      transactionDetailsGlobalsList?.[index]?.currentBalance ?? 0;
-    const currAccTypeId = parseInt(
-      transactionDetailsGlobalsList?.[index]?.currentAccTypeId
-    );
-
-    const _currentBalance =
-      parseFloat(currentBalance || 0) +
-      (parseFloat(currentDrAmount || 0) - parseFloat(currentCrAmount || 0));
-
-    const { amount, transactionType } = formatTransaction(
-      currAccTypeId,
-      _currentBalance
-    );
-    if (
-      ((currAccTypeId === ChartOfAccounts.Asset ||
-        currAccTypeId === ChartOfAccounts.Expense) &&
-        transactionType === 'Cr.') ||
-      ((currAccTypeId === ChartOfAccounts.Liability ||
-        currAccTypeId === ChartOfAccounts.Equity ||
-        currAccTypeId === ChartOfAccounts.Income) &&
-        transactionType === 'Dr.')
-    )
-      return (
-        <span className="text-danger">
-          C.B. : {amount ?? 0} {transactionType}
-        </span>
-      );
-    return (
-      <span>
-        C.B. : {amount ?? 0}
-        {transactionType}
-      </span>
-    );
-  };
+  // const getCurrentBalance = (index) => {
+  //   const currentDrAmount =
+  //     transactionDetailsGlobalsList?.[index]?.drAmount ?? 0;
+  //   const currentCrAmount =
+  //     transactionDetailsGlobalsList?.[index]?.crAmount ?? 0;
+  //   const currentBalance =
+  //     transactionDetailsGlobalsList?.[index]?.currentBalance ?? 0;
+  //   const currAccTypeId = parseInt(
+  //     transactionDetailsGlobalsList?.[index]?.currentAccTypeId
+  //   );
+  //
+  //   const _currentBalance =
+  //     parseFloat(currentBalance || 0) +
+  //     (parseFloat(currentDrAmount || 0) - parseFloat(currentCrAmount || 0));
+  //
+  //   const { amount, transactionType } = formatTransaction(
+  //     currAccTypeId,
+  //     _currentBalance
+  //   );
+  //   if (
+  //     ((currAccTypeId === ChartOfAccounts.Asset ||
+  //       currAccTypeId === ChartOfAccounts.Expense) &&
+  //       transactionType === 'Cr.') ||
+  //     ((currAccTypeId === ChartOfAccounts.Liability ||
+  //       currAccTypeId === ChartOfAccounts.Equity ||
+  //       currAccTypeId === ChartOfAccounts.Income) &&
+  //       transactionType === 'Dr.')
+  //   )
+  //     return (
+  //       <span className="text-danger">
+  //         C.B. : {amount ?? 0} {transactionType}
+  //       </span>
+  //     );
+  //   return (
+  //     <span>
+  //       C.B. : {amount ?? 0}
+  //       {transactionType}
+  //     </span>
+  //   );
+  // };
 
   const prepareData = (formData) => {
     const data = formData;
@@ -829,9 +851,11 @@ const Journals = ({
               // financialCenterId: details?.financialCenterId || null,
               // profitCenterId: details?.profitCenterId || null,
 
-              departmentSetupId: details?.departmentSetupId || null,
-              airportId: details?.airportId || null,
-              posId: details?.posId || null
+              departmentSetupId: null,
+              airportId: null,
+              posId: null,
+
+              metaData: buildMetaData(details)
             };
           }
         ),
@@ -1088,12 +1112,36 @@ const Journals = ({
     );
   };
 
-  const searchableDropdownHandler = (selectedItem, formField) => {
-    const { id = null, name = '' } = selectedItem ?? {};
-    const { displayFieldNameKey = null, name: fieldName } = formField ?? {};
+  const clearDimensionChildren = (parentId, fieldKey) => {
+    const children = dimensionFields?.filter((d) => d?.parentId === parentId);
 
-    if (hasInvoiceId) setValue(fieldName, id);
-    if (displayFieldNameKey) setValue(displayFieldNameKey, name);
+    children?.forEach((child) => {
+      setValue(`${fieldKey}dimension_${child?.id}`, null);
+      setValue(`${fieldKey}dimension_${child?.id}_name`, null);
+
+      clearDimensionChildren(child?.id, fieldKey);
+    });
+  };
+
+  const dimensionDropdownHandler = (selectedItem, formField, fieldKey) => {
+    const { name = '' } = selectedItem ?? {};
+    const { displayFieldNameKey = null } = formField ?? {};
+
+    if (displayFieldNameKey)
+      setValue(`${fieldKey}${displayFieldNameKey}`, name);
+    clearDimensionChildren(formField?.id, fieldKey);
+  };
+
+  const handleDimensionChange = async (dimension, value) => {
+    if (!value?.id) return;
+
+    const children = dimensionFields?.filter(
+      (d) => d?.parentId === dimension?.id
+    );
+
+    await Promise.all(
+      children?.map((child) => ensureOptions(child?.id, value?.id))
+    );
   };
 
   const centerSetupSection = [
@@ -1102,40 +1150,7 @@ const Journals = ({
       name: 'centerSetup',
       title: 'Center Setup',
       showLegend: true,
-      fields: [
-        {
-          label: 'Department',
-          displayFieldNameKey: 'departmentSetupName',
-          name: 'departmentSetupId',
-          type: 'searchableDropdown',
-          options: departmentList?.data,
-          floatingLabel: true,
-          isClearable: true,
-          handler: searchableDropdownHandler
-        },
-        {
-          label: 'Airport',
-          displayFieldNameKey: 'airportName',
-          name: 'airportId',
-          type: 'searchableDropdown',
-          options: airportList?.data,
-          floatingLabel: true,
-          isClearable: true,
-          handler: searchableDropdownHandler,
-          required: false
-        },
-        {
-          label: 'POS',
-          displayFieldNameKey: 'posName',
-          name: 'posId',
-          type: 'searchableDropdown',
-          options: posList?.data,
-          floatingLabel: true,
-          isClearable: true,
-          handler: searchableDropdownHandler,
-          required: false
-        }
-      ]
+      fields: [...dimensionFields]
     }
   ];
 
@@ -1311,6 +1326,7 @@ const Journals = ({
 
   const getSelectedValueGlName = (obj, index) => {
     if (!obj) {
+      if (getValues(`${index}.accountNo`)) return;
       setValue(`${index}.accName`, '', { shouldDirty: true });
       setValue(`${index}.chartofAccountId`, '', { shouldDirty: true });
       setValue(`${index}.currentBalance`, '', { shouldDirty: true });
@@ -1323,24 +1339,30 @@ const Journals = ({
 
     setValue(`${index}.accountNo`, obj?.accountNo || '', { shouldDirty: true });
     setValue(`${index}.accName`, obj?.accName || '', { shouldDirty: true });
-    setValue(`${index}.chartofAccountId`, obj?.id || '', { shouldDirty: true });
-    setValue(`${index}.currentBalance`, obj?.currentBalance || '', {
+    // GetGlForVoucherEntry returns the account id as `chartOfAccountId` (not `id`)
+    setValue(`${index}.chartofAccountId`, obj?.chartOfAccountId || '', {
       shouldDirty: true
     });
-    setValue(`${index}.currentAccTypeId`, obj?.accTypeId || '', {
-      shouldDirty: true
-    });
+
+    // setValue(`${index}.currentBalance`, obj?.currentBalance || '', {
+    //   shouldDirty: true
+    // });
+    // setValue(`${index}.currentAccTypeId`, obj?.accTypeId || '', {
+    //   shouldDirty: true
+    // });
     if (obj.isReconGL) {
-      setValue(`${index}.reconGlId`, obj?.id || '', { shouldDirty: true });
+      setValue(`${index}.reconGlId`, obj?.chartOfAccountId || '', {
+        shouldDirty: true
+      });
       setValue(`${index}.isReconGL`, true, { shouldDirty: true });
       setValue(`${index}.reconGlFor`, obj?.reconGLFor, { shouldDirty: true });
       let url = null;
       if (obj.reconGLFor === reconGlTypes.Vendor) {
-        url = `${API.SUPPLIER_DD}?reconGlId=${obj.id}&hasReconGL=true&active=true`;
+        url = `${API.SUPPLIER_DD}?reconGlId=${obj.chartOfAccountId}&hasReconGL=true&active=true`;
       } else if (obj.reconGLFor === reconGlTypes.Customer) {
-        url = `${API.CUSTOMER_DD}?reconGlId=${obj.id}&hasReconGL=true&active=true`;
+        url = `${API.CUSTOMER_DD}?reconGlId=${obj.chartOfAccountId}&hasReconGL=true&active=true`;
       } else if (obj.reconGLFor === reconGlTypes.Bank) {
-        url = `${API.DROPDOWN_ACCOUNT}?reconGlId=${obj.id}`;
+        url = `${API.DROPDOWN_ACCOUNT}?reconGlId=${obj.chartOfAccountId}`;
       }
       setReqUrl(url);
     } else {
@@ -1355,13 +1377,17 @@ const Journals = ({
     );
 
     if (!accountExists) {
-      const keys = Object.keys(allGlFiltered[0]);
-      const newAccountConsistent = keys.reduce((acc, key) => {
-        acc[key] = item[key] !== undefined ? item[key] : '';
-        return acc;
-      }, {});
+      if (allGlFiltered?.length > 0) {
+        const keys = Object.keys(allGlFiltered[0]);
+        const newAccountConsistent = keys.reduce((acc, key) => {
+          acc[key] = item[key] !== undefined ? item[key] : '';
+          return acc;
+        }, {});
 
-      setAllGlFiltered([...allGlFiltered, newAccountConsistent]);
+        setAllGlFiltered([...allGlFiltered, newAccountConsistent]);
+      } else {
+        setAllGlFiltered([item]);
+      }
     }
 
     setValue(`${modalName}.accountNo`, item?.accountNo || '', {
@@ -1955,7 +1981,9 @@ const Journals = ({
               {section?.name === 'journalDetails' && (
                 <div
                   className={`${styles['table-container']} ${
-                    watch('voucherCategoryId') ? '' : styles['blur']
+                    watch('voucherCategoryId') && watch('transDate')
+                      ? ''
+                      : styles['blur']
                   }`}>
                   <Table responsive={isResponsive}>
                     <thead className="thead-primary">
@@ -2011,7 +2039,7 @@ const Journals = ({
                                     nestedData
                                     optionMaxHeight={'200px'}
                                   />
-                                  <Button
+                                  {/* <Button
                                     className="position-absolute top-0 p-2"
                                     variant="outline-success"
                                     style={{ right: 0 }}>
@@ -2024,18 +2052,17 @@ const Journals = ({
                                         );
                                       }}
                                     />
-                                  </Button>
+                                  </Button> */}
                                 </div>
 
-                                {/*----- current balance information -----*/}
                                 <div
                                   style={{
                                     fontSize: '0.65rem',
                                     paddingLeft: '0.875rem'
                                   }}>
-                                  {transactionDetailsGlobalsList?.[index]
+                                  {/* {transactionDetailsGlobalsList?.[index]
                                     ?.currentAccTypeId &&
-                                    getCurrentBalance(index)}
+                                    getCurrentBalance(index)} */}
                                 </div>
                               </div>
                             </td>
@@ -2200,7 +2227,26 @@ const Journals = ({
                                     (descField) => ({
                                       ...descField,
                                       displayFieldNameKey: `transactionDetailsGlobals.${index}.${descField?.displayFieldNameKey}`,
-                                      name: `transactionDetailsGlobals.${index}.${descField?.name}`
+                                      name: `transactionDetailsGlobals.${index}.${descField?.name}`,
+                                      ...(descField?.isDynamic && {
+                                        options: getOptions(
+                                          descField?.id,
+                                          watch(
+                                            `transactionDetailsGlobals.${index}.dimension_${descField?.parentId}`
+                                          )
+                                        ),
+                                        handler: (data) => {
+                                          handleDimensionChange(
+                                            descField,
+                                            data
+                                          );
+                                          dimensionDropdownHandler(
+                                            data,
+                                            descField,
+                                            `transactionDetailsGlobals.${index}.`
+                                          );
+                                        }
+                                      })
                                     })
                                   )}
                                 />
