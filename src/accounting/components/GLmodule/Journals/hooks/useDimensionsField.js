@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import useCompanyDimensions from '../../../DynamicDimensions/useCompanyDimensions';
-import useDimensionOptions from '../../../DynamicDimensions/useDimensionOptions';
+import useCompanyDimensions from '@/accounting/components/DynamicDimensions/useCompanyDimensions';
+import useDimensionOptions from '@/accounting/components/DynamicDimensions/useDimensionOptions';
 
 /**
  * Owns the dynamic (company) dimensions for the entry rows.

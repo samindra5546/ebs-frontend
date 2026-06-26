@@ -1,4 +1,4 @@
-import toWords from '../../../../utils/numberToWordsBD';
+import toWords from '@/accounting/utils/numberToWordsBD';
 
 /**
  * Derived totals for the single voucher entry table.

@@ -1,4 +1,4 @@
-import { reconGlTypes } from '../../../../utils/constants';
+import { reconGlTypes } from '@/accounting/utils/constants';
 
 /**
  * Normalises the form data for template save/update.

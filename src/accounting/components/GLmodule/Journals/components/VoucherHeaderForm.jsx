@@ -1,9 +1,9 @@
-import CommonInputFields from '../../../common/CommonInputFields';
-import { postingKeyTypesMap } from '../../../../utils/constants';
+import CommonInputFields from '@/accounting/components/common/CommonInputFields';
+import { postingKeyTypesMap } from '@/accounting/utils/constants';
 import {
   fnMaxValueDate,
   fnMinValueDate
-} from '../../Helpers365/VoucherCommonFunction';
+} from '@/accounting/components/GLmodule/Helpers365/VoucherCommonFunction';
 
 /**
  * General information header: voucher type, date, PO number, reference, payment mode.

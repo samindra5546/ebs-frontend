@@ -6,9 +6,9 @@ import {
   Col,
   Row
 } from 'react-bootstrap';
-import CustomAttachment from '../../../../../requisition/components/custom/CustomAttachment';
-import CommonInputFields, { Label } from '../../../common/CommonInputFields';
-import PreviewInvoiceAttachments from '../../../invoice/PreviewInvoiceAttachments';
+import CustomAttachment from '@/requisition/components/custom/CustomAttachment';
+import CommonInputFields, { Label } from '@/accounting/components/common/CommonInputFields';
+import PreviewInvoiceAttachments from '@/accounting/components/invoice/PreviewInvoiceAttachments';
 
 /**
  * File uploads + requisition link. Previews existing voucher attachments and any

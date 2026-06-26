@@ -1,11 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useFieldArray, useForm } from 'react-hook-form';
-import formatDate from '../../../../utils/formatDate';
-import { singleVoucherValidation } from '../../Helpers365/SingleVoucherValidation';
+import formatDate from '@/accounting/utils/formatDate';
+import { singleVoucherValidation } from '@/accounting/components/GLmodule/Helpers365/SingleVoucherValidation';
 import {
   initialValues,
   reverseMetaData
-} from '../../Helpers365/initialConfiguration';
+} from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
 
 /**
  * Owns the react-hook-form instance for single voucher entry.

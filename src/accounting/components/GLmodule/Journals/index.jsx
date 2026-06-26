@@ -1,32 +1,32 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { API as ReqAPI } from '../../../../requisition/api/endpoints';
-import RequisitionUseGet from '../../../../requisition/hooks/useGet';
-import { API } from '../../../api/endpoints';
-import useGET from '../../../hooks/use-get.hook';
-import { postingKeyTypesMap } from '../../../utils/constants';
-import SearchModal from '../../common/SearchModal';
-import EntryTable from './components/EntryTable/EntryTable';
-import VoucherHeaderForm from './components/VoucherHeaderForm';
-import CurrencyRateSection from './components/CurrencyRateSection';
-import BankChequeSection from './components/BankChequeSection';
+import { API as ReqAPI } from '@/requisition/api/endpoints';
+import RequisitionUseGet from '@/requisition/hooks/useGet';
+import { API } from '@/accounting/api/endpoints';
+import useGET from '@/accounting/hooks/use-get.hook';
+import { postingKeyTypesMap } from '@/accounting/utils/constants';
+import SearchModal from '@/accounting/components/common/SearchModal';
 import AttachmentsSection from './components/AttachmentsSection';
-import TemplateSelect from './components/TemplateSelect';
+import BankChequeSection from './components/BankChequeSection';
+import CurrencyRateSection from './components/CurrencyRateSection';
+import EntryTable from './components/EntryTable/EntryTable';
 import FormActions from './components/FormActions';
+import TemplateSelect from './components/TemplateSelect';
+import VoucherHeaderForm from './components/VoucherHeaderForm';
 
-import useDimensionsField from './hooks/useDimensionsField';
+import { journalDetailSingleRow } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
+import { buildVoucherSections } from './config/voucherSections';
 import useCurrencyRates from './hooks/useCurrencyRates';
+import useDimensionsField from './hooks/useDimensionsField';
+import useJournalForm from './hooks/useJournalForm';
 import useReconDropdown from './hooks/useReconDropdown';
 import useVoucherAccounts from './hooks/useVoucherAccounts';
-import useVoucherTemplates from './hooks/useVoucherTemplates';
 import useVoucherSubmit from './hooks/useVoucherSubmit';
-import useJournalForm from './hooks/useJournalForm';
-import { buildVoucherSections } from './config/voucherSections';
-import { journalDetailSingleRow } from '../Helpers365/initialConfiguration';
+import useVoucherTemplates from './hooks/useVoucherTemplates';
 
-import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
-import { getActiveBranch } from '../../../../utilities/localStorage';
-import useAccessPermission from '../../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { getActiveBranch } from '@/utilities/localStorage';
+import useAccessPermission from '@/accounting/hooks/useAccessPermission';
 import useVoucherTotals from './hooks/useVoucherTotals';
 
 const Journals = ({
@@ -139,18 +139,15 @@ const Journals = ({
   });
 
   // -------------------- Chart of accounts (GL) --------------------
-  const {
-    allGlFiltered,
-    getSelectedValueGlName,
-    getItemFromParentGlTable
-  } = useVoucherAccounts({
-    watch,
-    setValue,
-    getValues,
-    clearErrors,
-    setReqUrl,
-    setCurrentIndex
-  });
+  const { allGlFiltered, getSelectedValueGlName, getItemFromParentGlTable } =
+    useVoucherAccounts({
+      watch,
+      setValue,
+      getValues,
+      clearErrors,
+      setReqUrl,
+      setCurrentIndex
+    });
 
   // -------------------- All Dropdowns --------------------
   const isBankPath =
@@ -304,7 +301,6 @@ const Journals = ({
   //     </span>
   //   );
   // };
-
 
   const handleCloseModal = () => {
     setShowModal(false);

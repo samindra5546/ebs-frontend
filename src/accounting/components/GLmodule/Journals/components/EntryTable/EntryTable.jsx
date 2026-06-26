@@ -1,5 +1,5 @@
 import { Table } from 'react-bootstrap';
-import styles from '../../../Journals.module.css';
+import styles from '@/accounting/components/GLmodule/Journals.module.css';
 import EntryRow from './EntryRow';
 import EntryTotals from './EntryTotals';
 

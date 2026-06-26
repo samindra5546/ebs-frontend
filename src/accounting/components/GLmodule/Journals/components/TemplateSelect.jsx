@@ -1,5 +1,5 @@
 import { Accordion, Col, Row } from 'react-bootstrap';
-import CommonInputFields from '../../../common/CommonInputFields';
+import CommonInputFields from '@/accounting/components/common/CommonInputFields';
 
 /**
  * Template loader — collapsible dropdown that loads a saved template into the form.

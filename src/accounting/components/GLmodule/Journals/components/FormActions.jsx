@@ -1,5 +1,5 @@
 import { Button } from 'react-bootstrap';
-import CommonModal from '../../../common/CommonModal';
+import CommonModal from '@/accounting/components/common/CommonModal';
 
 /**
  * Form footer: the "Exclude From Tax Accounting" toggle, the action buttons

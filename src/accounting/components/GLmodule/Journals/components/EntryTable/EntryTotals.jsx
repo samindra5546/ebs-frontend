@@ -1,6 +1,6 @@
 import { Button } from 'react-bootstrap';
 import { MdAddCircle } from 'react-icons/md';
-import CommonInputFields from '../../../../common/CommonInputFields';
+import CommonInputFields from '@/accounting/components/common/CommonInputFields';
 
 /**
  * The footer rows of the entry table: Narration, Total, Remaining, (excluded

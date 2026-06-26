@@ -1,8 +1,8 @@
 import { Button } from 'react-bootstrap';
 import { MdRemoveCircle } from 'react-icons/md';
-import CommonInputFields from '../../../../common/CommonInputFields';
-import OverlayInput from '../../../Helpers365/OverlayInput';
-import { allowOnlyNumber } from '../../../../../utils/commonFunc';
+import CommonInputFields from '@/accounting/components/common/CommonInputFields';
+import OverlayInput from '@/accounting/components/GLmodule/Helpers365/OverlayInput';
+import { allowOnlyNumber } from '@/accounting/utils/commonFunc';
 
 // limit amount inputs to 13 integer + 2 decimal digits (one decimal point)
 const formatAmountInput = (e) => {

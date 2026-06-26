@@ -1,7 +1,7 @@
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { BiInfoCircle } from 'react-icons/bi';
-import CommonInputFields from '../../../common/CommonInputFields';
-import { allowOnlyNumber, handleDecimalInputs } from '../../../../utils/commonFunc';
+import CommonInputFields from '@/accounting/components/common/CommonInputFields';
+import { allowOnlyNumber, handleDecimalInputs } from '@/accounting/utils/commonFunc';
 
 /**
  * Rate information: rate type + USD→target / USD→BDT / derived target→BDT.

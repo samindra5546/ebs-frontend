@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { API } from '../../../../api/endpoints';
-import useGET from '../../../../hooks/use-get.hook';
-import accountingAxiosInstance from '../../../../utils/accountingAxiosInstance';
+import { API } from '@/accounting/api/endpoints';
+import useGET from '@/accounting/hooks/use-get.hook';
+import accountingAxiosInstance from '@/accounting/utils/accountingAxiosInstance';
 
 /**
  * Owns the Supplier/Customer/Bank (S/C/B) counterparty dropdown for recon GL rows.

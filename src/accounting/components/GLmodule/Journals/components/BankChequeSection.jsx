@@ -1,5 +1,5 @@
 import { Col, Row } from 'react-bootstrap';
-import CommonInputFields from '../../../common/CommonInputFields';
+import CommonInputFields from '@/accounting/components/common/CommonInputFields';
 
 /**
  * Cheque information (bank-payment path). Toggled by the "Include Cheque

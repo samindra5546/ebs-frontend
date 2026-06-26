@@ -1,10 +1,10 @@
-import { notifySuccess } from '../../../../../flight/components/SharedLayouts/Toaster';
-import { API } from '../../../../api/endpoints';
-import useGET from '../../../../hooks/use-get.hook';
-import usePost from '../../../../hooks/use-post.hook';
-import usePut from '../../../../hooks/use-put.hook';
-import accountingAxiosInstance from '../../../../utils/accountingAxiosInstance';
-import { journalDetailSingleRow } from '../../Helpers365/initialConfiguration';
+import { notifySuccess } from '@/flight/components/SharedLayouts/Toaster';
+import { API } from '@/accounting/api/endpoints';
+import useGET from '@/accounting/hooks/use-get.hook';
+import usePost from '@/accounting/hooks/use-post.hook';
+import usePut from '@/accounting/hooks/use-put.hook';
+import accountingAxiosInstance from '@/accounting/utils/accountingAxiosInstance';
+import { journalDetailSingleRow } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
 import { checkCrDrAmount } from '../logic/checkCrDrAmount';
 import { prepareData } from '../logic/prepareData';
 

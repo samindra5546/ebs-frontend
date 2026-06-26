@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { API } from '../../../../api/endpoints';
-import useGET from '../../../../hooks/use-get.hook';
-import formatDate from '../../../../utils/formatDate';
-import { reconGlTypes } from '../../../../utils/constants';
+import { API } from '@/accounting/api/endpoints';
+import useGET from '@/accounting/hooks/use-get.hook';
+import formatDate from '@/accounting/utils/formatDate';
+import { reconGlTypes } from '@/accounting/utils/constants';
 
 /**
  * Owns the chart-of-accounts (GL) list for voucher entry.
