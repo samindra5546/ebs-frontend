@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Button, Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 
@@ -82,8 +82,6 @@ export const CreateOrUpdateCompany = ({
 
   const schema = useMemo(() => companyValidationSchema(isEdit), [isEdit]);
 
-  const baseMappedRef = useRef(false);
-
   const { data: currencyRes, isLoading: currencyLoading } = useGET(
     API.GetDropdownForGlobalCurrencies
   );
@@ -106,7 +104,6 @@ export const CreateOrUpdateCompany = ({
     handleSubmit,
     reset,
     control,
-    setValue,
     watch,
     formState: { errors, isDirty }
   } = useForm({
@@ -143,7 +140,7 @@ export const CreateOrUpdateCompany = ({
         website: edititem?.website || '',
         isMultiCurrency: edititem?.isMultiCurrency ?? false,
         isMultiBranch: edititem?.isMultiBranch ?? false,
-        baseCurrencyCode: '',
+        baseCurrencyCode: edititem?.baseCurrencyCode || '',
         reportingCurrencies: (edititem?.reportingCurrencyIds || []).map(
           (r) => ({
             code: r?.Code ?? '',
@@ -153,27 +150,6 @@ export const CreateOrUpdateCompany = ({
       });
     }
   }, [isEdit, edititem?.id, reset]);
-
-  useEffect(() => {
-    baseMappedRef.current = false;
-  }, [edititem?.id]);
-
-  useEffect(() => {
-    if (
-      isEdit &&
-      !baseMappedRef.current &&
-      currencyOptions.length &&
-      edititem?.baseCurrencyId
-    ) {
-      const match = currencyOptions.find(
-        (o) => o.id === edititem.baseCurrencyId
-      );
-      if (match) {
-        setValue('baseCurrencyCode', match.code);
-        baseMappedRef.current = true;
-      }
-    }
-  }, [isEdit, currencyOptions, edititem?.baseCurrencyId, setValue]);
 
   const onSuccess = (message) => {
     notifySuccess(message);
