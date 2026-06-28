@@ -19,7 +19,8 @@ import CommonInputFields, {
 import companyValidationSchema from '../validation/company-validation-schema';
 import ReportingCurrencyRepeater from './ReportingCurrencyRepeater';
 
-const FIELD_COL = 'col-12 col-sm-6 col-lg-4 col-xl-3';
+const HALF_COL = 'col-12 col-lg-6';
+const FIELD_COL = 'col-12 col-sm-6';
 
 const SectionTitle = ({ children }) => (
   <h6
@@ -34,7 +35,6 @@ const SectionTitle = ({ children }) => (
   </h6>
 );
 
-// form field name -> FormData (PascalCase) key for the plain text fields
 const TEXT_FIELD_MAP = {
   Name: 'name',
   Code: 'code',
@@ -114,7 +114,6 @@ export const CreateOrUpdateCompany = ({
     defaultValues: DEFAULT_VALUES
   });
 
-  // Disable the chosen base currency in the reporting currency dropdowns.
   const selectedBaseCode = watch('baseCurrencyCode');
   const reportingCurrencyOptions = useMemo(
     () =>
@@ -155,13 +154,10 @@ export const CreateOrUpdateCompany = ({
     }
   }, [isEdit, edititem?.id, reset]);
 
-  // Reset the one-time mapping guard whenever the record changes.
   useEffect(() => {
     baseMappedRef.current = false;
   }, [edititem?.id]);
 
-  // The API stores baseCurrencyId (GUID); map it back to the ISO code once the
-  // currency dropdown has loaded so Base Currency shows the saved value on edit.
   useEffect(() => {
     if (
       isEdit &&
@@ -249,72 +245,139 @@ export const CreateOrUpdateCompany = ({
             disabled={viewMode}
             className="border-0 p-0 m-0"
             style={{ minInlineSize: 'auto' }}>
-            {/* ===== Identity ===== */}
-            <section className="mb-3">
-              <SectionTitle>Company Identity</SectionTitle>
-              <div className="row g-3">
-                <div className={FIELD_COL}>
-                  <CommonInputFields
-                    label="Company Name"
-                    name="name"
-                    type="text"
-                    placeholder="Enter company name"
-                    required
-                    control={control}
-                    errors={errors}
-                    floatingLabel
-                  />
+            <div className="row g-4">
+              {/* --- Company Identity --- */}
+              <section className={`${HALF_COL} d-flex flex-column`}>
+                <SectionTitle>Company Identity</SectionTitle>
+                <div className="row g-3">
+                  <div className={FIELD_COL}>
+                    <CommonInputFields
+                      label="Company Name"
+                      name="name"
+                      type="text"
+                      placeholder="Enter company name"
+                      required
+                      control={control}
+                      errors={errors}
+                      floatingLabel
+                    />
+                  </div>
+                  <div className={FIELD_COL}>
+                    <CommonInputFields
+                      label="Company Short Code"
+                      name="code"
+                      type="text"
+                      placeholder="Enter short code"
+                      required
+                      control={control}
+                      errors={errors}
+                      floatingLabel
+                    />
+                  </div>
                 </div>
-                <div className={FIELD_COL}>
-                  <CommonInputFields
-                    label="Company Short Code"
-                    name="code"
-                    type="text"
-                    placeholder="Enter short code"
-                    required
-                    control={control}
-                    errors={errors}
-                    floatingLabel
-                  />
+
+                {/* Uploaders grow to fill the remaining height so this column
+                    matches the Currency & Branch column on desktop. */}
+                <div className="row g-3 mt-1 flex-grow-1">
+                  <div className="col-12 col-sm-6 d-flex flex-column">
+                    <AccImageUploader
+                      control={control}
+                      name="logo"
+                      label="Logo"
+                      required={!isEdit}
+                      formats={['png', 'svg']}
+                      maxSizeInMb={5}
+                      recommendedSize="240 × 80 px"
+                      disabled={viewMode}
+                    />
+                  </div>
+                  <div className="col-12 col-sm-6 d-flex flex-column">
+                    <AccImageUploader
+                      control={control}
+                      name="favicon"
+                      label="Favicon"
+                      required={!isEdit}
+                      formats={['png', 'svg', 'ico']}
+                      maxSizeInMb={1}
+                      recommendedSize="32 × 32 px"
+                      disabled={viewMode}
+                    />
+                  </div>
                 </div>
-                <div className={FIELD_COL}>
-                  <AccImageUploader
-                    control={control}
-                    name="logo"
-                    label="Logo"
-                    required={!isEdit}
-                    formats={['png', 'svg']}
-                    maxSizeInMb={5}
-                    recommendedSize="240 × 80 px"
-                    disabled={viewMode}
-                  />
+              </section>
+
+              {/* --- Currency & Branch --- */}
+              <section className={HALF_COL}>
+                <SectionTitle>Currency &amp; Branch Settings</SectionTitle>
+                <div className="row g-3">
+                  <div className={FIELD_COL}>
+                    <div
+                      className="border rounded d-flex align-items-center px-3"
+                      style={{ minHeight: '2.7rem' }}>
+                      <CustomCheckbox
+                        name="isMultiCurrency"
+                        control={control}
+                        text="Multi Currency"
+                        type="switch"
+                      />
+                    </div>
+                  </div>
+                  <div className={FIELD_COL}>
+                    <div
+                      className="border rounded d-flex align-items-center px-3"
+                      style={{ minHeight: '2.7rem' }}>
+                      <CustomCheckbox
+                        name="isMultiBranch"
+                        control={control}
+                        text="Multi Branch"
+                        type="switch"
+                      />
+                    </div>
+                  </div>
+                  <div className={FIELD_COL}>
+                    <CommonInputFields
+                      label="Base Currency"
+                      name="baseCurrencyCode"
+                      type="searchableDropdown"
+                      placeholder="Select base currency"
+                      control={control}
+                      errors={errors}
+                      floatingLabel
+                      options={currencyOptions}
+                      labelKey="displayLabel"
+                      valueKey="code"
+                      isClearable
+                      optionMaxWidth="300px"
+                      isLoading={currencyLoading}
+                      readOnly={viewMode}
+                      noBottomMargin
+                    />
+                  </div>
+                  <div className="col-12">
+                    <Label label="Reporting Currency" />
+                    <ReportingCurrencyRepeater
+                      control={control}
+                      name="reportingCurrencies"
+                      currencyOptions={reportingCurrencyOptions}
+                      errors={errors}
+                      disabled={viewMode}
+                    />
+                  </div>
                 </div>
-                <div className={FIELD_COL}>
-                  <AccImageUploader
-                    control={control}
-                    name="favicon"
-                    label="Favicon"
-                    required={!isEdit}
-                    formats={['png', 'svg', 'ico']}
-                    maxSizeInMb={1}
-                    recommendedSize="32 × 32 px"
-                    disabled={viewMode}
-                  />
-                </div>
-              </div>
-            </section>
+              </section>
+            </div>
           </fieldset>
 
           {/* ===== Tabs ===== */}
-          <Tabs defaultActiveKey="general" className="mb-2">
+          <Tabs defaultActiveKey="general" className="mb-2 mt-3">
             <Tab eventKey="general" title="General Information">
               <fieldset
                 disabled={viewMode}
                 className="border-0 p-0 m-0"
                 style={{ minInlineSize: 'auto' }}>
-                <div className="pt-3">
-                  {/* --- Address --- */}
-                  <section className="mb-3">
+                <div className="row g-4 pt-3">
+                  {/* --- Address (50%) --- */}
+                  <section className={HALF_COL}>
                     <SectionTitle>Address Information</SectionTitle>
                     <div className="row g-3">
                       <div className="col-12">
@@ -326,8 +389,9 @@ export const CreateOrUpdateCompany = ({
                           control={control}
                           errors={errors}
                           floatingLabel
-                          rows={1}
+                          rows={2}
                           style={{ minHeight: '2.7rem', height: 'auto' }}
+                          noBottomMargin
                         />
                       </div>
                       <div className={FIELD_COL}>
@@ -339,6 +403,7 @@ export const CreateOrUpdateCompany = ({
                           control={control}
                           errors={errors}
                           floatingLabel
+                          noBottomMargin
                         />
                       </div>
                       <div className={FIELD_COL}>
@@ -350,6 +415,7 @@ export const CreateOrUpdateCompany = ({
                           control={control}
                           errors={errors}
                           floatingLabel
+                          noBottomMargin
                         />
                       </div>
                       <div className={FIELD_COL}>
@@ -366,8 +432,8 @@ export const CreateOrUpdateCompany = ({
                     </div>
                   </section>
 
-                  {/* --- Contact --- */}
-                  <section className="mb-3">
+                  {/* --- Contact (50%) --- */}
+                  <section className={HALF_COL}>
                     <SectionTitle>Contact Information</SectionTitle>
                     <div className="row g-3">
                       <div className={FIELD_COL}>
@@ -379,6 +445,7 @@ export const CreateOrUpdateCompany = ({
                           control={control}
                           errors={errors}
                           floatingLabel
+                          noBottomMargin
                         />
                       </div>
                       <div className={FIELD_COL}>
@@ -390,6 +457,7 @@ export const CreateOrUpdateCompany = ({
                           control={control}
                           errors={errors}
                           floatingLabel
+                          noBottomMargin
                         />
                       </div>
                       <div className={FIELD_COL}>
@@ -401,6 +469,7 @@ export const CreateOrUpdateCompany = ({
                           control={control}
                           errors={errors}
                           floatingLabel
+                          noBottomMargin
                         />
                       </div>
                       <div className={FIELD_COL}>
@@ -412,6 +481,7 @@ export const CreateOrUpdateCompany = ({
                           control={control}
                           errors={errors}
                           floatingLabel
+                          noBottomMargin
                         />
                       </div>
                       <div className={FIELD_COL}>
@@ -423,6 +493,7 @@ export const CreateOrUpdateCompany = ({
                           control={control}
                           errors={errors}
                           floatingLabel
+                          noBottomMargin
                         />
                       </div>
                       <div className={FIELD_COL}>
@@ -434,68 +505,7 @@ export const CreateOrUpdateCompany = ({
                           control={control}
                           errors={errors}
                           floatingLabel
-                        />
-                      </div>
-                    </div>
-                  </section>
-
-                  {/* --- Currency & Branch --- */}
-                  <section>
-                    <SectionTitle>Currency &amp; Branch Settings</SectionTitle>
-                    <div className="row g-3 mb-1">
-                      <div className={FIELD_COL}>
-                        <div
-                          className="border rounded d-flex align-items-center px-3"
-                          style={{ minHeight: '2.7rem' }}>
-                          <CustomCheckbox
-                            name="isMultiCurrency"
-                            control={control}
-                            text="Multi Currency"
-                            type="switch"
-                          />
-                        </div>
-                      </div>
-                      <div className={FIELD_COL}>
-                        <div
-                          className="border rounded d-flex align-items-center px-3"
-                          style={{ minHeight: '2.7rem' }}>
-                          <CustomCheckbox
-                            name="isMultiBranch"
-                            control={control}
-                            text="Multi Branch"
-                            type="switch"
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="row g-3">
-                      <div className={FIELD_COL}>
-                        <CommonInputFields
-                          label="Base Currency"
-                          name="baseCurrencyCode"
-                          type="searchableDropdown"
-                          placeholder="Select base currency"
-                          control={control}
-                          errors={errors}
-                          floatingLabel
-                          options={currencyOptions}
-                          labelKey="displayLabel"
-                          valueKey="code"
-                          isClearable
-                          optionMaxWidth="300px"
-                          isLoading={currencyLoading}
-                          readOnly={viewMode}
-                        />
-                      </div>
-                      <div className="col-12 col-xl-9">
-                        <Label label="Reporting Currency" />
-                        <ReportingCurrencyRepeater
-                          control={control}
-                          name="reportingCurrencies"
-                          currencyOptions={reportingCurrencyOptions}
-                          errors={errors}
-                          disabled={viewMode}
+                          noBottomMargin
                         />
                       </div>
                     </div>
@@ -505,7 +515,6 @@ export const CreateOrUpdateCompany = ({
             </Tab>
           </Tabs>
 
-          {/* ===== Actions (hidden in read-only view mode) ===== */}
           {!viewMode && (
             <div className="d-flex align-items-center justify-content-end gap-3 pt-3 border-top">
               <Button
