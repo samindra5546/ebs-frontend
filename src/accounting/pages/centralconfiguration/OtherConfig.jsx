@@ -174,19 +174,19 @@ const OtherConfig = () => {
       cell: (info) => info.getValue() ?? 'N/A'
     },
     {
-      accessorKey: 'Code',
+      header: 'Code',
       accessorKey: 'code',
       enableColumnFilter: true,
       filterFn: 'customFilter'
     },
     {
-      accessorKey: 'Address',
+      header: 'Address',
       accessorKey: 'address',
       enableColumnFilter: true,
       filterFn: 'customFilter'
     },
     {
-      accessorKey: 'Contact',
+      header: 'Contact',
       accessorKey: 'contactInfo',
       enableColumnFilter: true,
       filterFn: 'customFilter'
