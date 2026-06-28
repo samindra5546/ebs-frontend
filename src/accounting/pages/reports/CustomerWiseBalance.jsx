@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
@@ -12,7 +12,8 @@ import { API } from '../../api/endpoints';
 import formatDate from '../../utils/formatDate';
 import usePost from '../../hooks/use-post.hook';
 import { getFormattedFileName, isEmptyObject } from '../../utils/commonFunc';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import useReportNavigation from '../../hooks/useReportNavigation';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { dateFormatter } from '../../utilities/acc_dateFormatter';
@@ -32,16 +33,13 @@ import Swal from 'sweetalert2';
 import { getActiveBranch } from '../../../utilities/localStorage';
 
 const CustomerWiseBalance = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  const locationState = useRef(location.state ?? {});
-  const allFilters = locationState.current?.allFilters;
-  const stepCounter = locationState.current?.stepCounter ?? 0;
-  const goBackRoute = locationState.current?.goBackRoute ?? [];
-  const hostFilterParams = allFilters?.customerWiseBalanceFilter;
-  const comeBackIdentity = allFilters?.customerWiseBalanceFilter?.rowIdentity;
-  // console.log(locationState);
+  const {
+    myFilters: hostFilterParams,
+    rowIdentity: comeBackIdentity,
+    isDeepNavigation,
+    navigateTo,
+    goBack
+  } = useReportNavigation('customerWiseBalanceFilter');
 
   const {
     report: { CUSTOMER_BAL_TXT },
@@ -149,18 +147,11 @@ const CustomerWiseBalance = () => {
       filteringAccountType: 2
     };
 
-    navigate('/general-ledger-report', {
-      // navigate('/customer-ledger', {
-      state: {
-        allFilters: {
-          ...allFilters,
-          generalLedgerReportFilter: formData,
-          // customerLedgerFilter: formData,
-          customerWiseBalanceFilter: { ...params, rowIdentity: item?.accountId }
-        },
-        stepCounter: stepCounter + 1,
-        goBackRoute: [...goBackRoute, location.pathname]
-      }
+    navigateTo('/general-ledger-report', {
+      targetFilterKey: 'generalLedgerReportFilter',
+      targetFilters: formData,
+      selfFilters: params,
+      selfRowIdentity: item?.accountId
     });
   };
 
@@ -731,18 +722,7 @@ const CustomerWiseBalance = () => {
         activeMenu={CUSTOMER_BAL_TXT}
         motherMenu={TITLE_TEXT}
         pageContent={CUSTOMER_BAL_TXT}
-        {...(stepCounter > 0
-          ? {
-              isBackCallback: () =>
-                navigate(goBackRoute?.[stepCounter - 1], {
-                  state: {
-                    allFilters,
-                    stepCounter: stepCounter - 1,
-                    goBackRoute: goBackRoute?.slice(0, -1)
-                  }
-                })
-            }
-          : {})}
+        {...(isDeepNavigation ? { isBackCallback: goBack } : {})}
       />
       <div className="row">
         <div className="col-lg-12">

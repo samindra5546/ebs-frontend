@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import useGET from '../../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import {
@@ -9,8 +9,8 @@ import {
 } from 'react-bootstrap';
 import LedgerSummaryReportFilter from './LedgerSummaryReportFilter';
 import LedgerReportSummaryPreview from './LedgerReportSummaryPreview';
-import { useLocation, useNavigate } from 'react-router-dom';
 import AccPageTitle from '../../../components/common/AccPageTitle';
+import useReportNavigation from '../../../hooks/useReportNavigation';
 import useBranches from '../useBranches';
 import useCompanyDimensions from '../../../components/DynamicDimensions/useCompanyDimensions';
 
@@ -89,14 +89,12 @@ const LedgerReportSummary = () => {
 
   const { REPORT_TITLE_TXT, LEDGER_SUM_TXT } = BREADCRUMB_TEXT.report;
 
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  const locationState = useRef(location.state ?? {});
-  const allFilters = locationState.current?.allFilters;
-  const stepCounter = locationState.current?.stepCounter ?? 0;
-  const goBackRoute = locationState.current?.goBackRoute ?? [];
-  const glSummaryReportPageFilter = allFilters?.glSummaryReportPageFilter;
+  const {
+    myFilters: glSummaryReportPageFilter,
+    isDeepNavigation,
+    goBack,
+    resolvedDimensions
+  } = useReportNavigation('glSummaryReportPageFilter');
 
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
@@ -104,9 +102,11 @@ const LedgerReportSummary = () => {
   const [specialParams, setSpecialParams] = useState({});
 
   useEffect(() => {
-    if (glSummaryReportPageFilter) {
+    if (Object.keys(glSummaryReportPageFilter ?? {}).length > 0) {
       setParams(glSummaryReportPageFilter);
-    } else setParams({});
+    } else {
+      setParams({});
+    }
   }, [glSummaryReportPageFilter]);
 
   useEffect(() => {
@@ -130,18 +130,7 @@ const LedgerReportSummary = () => {
         activeMenu={LEDGER_SUM_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={LEDGER_SUM_TXT}
-        {...(stepCounter > 0
-          ? {
-              isBackCallback: () =>
-                navigate(goBackRoute?.[stepCounter - 1], {
-                  state: {
-                    allFilters,
-                    stepCounter: stepCounter - 1,
-                    goBackRoute: goBackRoute?.slice(0, -1)
-                  }
-                })
-            }
-          : {})}
+        {...(isDeepNavigation ? { isBackCallback: goBack } : {})}
       />
 
       <div className="row">
@@ -162,6 +151,7 @@ const LedgerReportSummary = () => {
                     setSpecialParams={setSpecialParams}
                     dimensionFields={dimensionFields}
                     dimensionLoading={dimensionLoading}
+                    resolvedDimensions={resolvedDimensions}
                   />
                 </AccordionBody>
               </AccordionItem>
@@ -194,3 +184,4 @@ const LedgerReportSummary = () => {
 };
 
 export default LedgerReportSummary;
+

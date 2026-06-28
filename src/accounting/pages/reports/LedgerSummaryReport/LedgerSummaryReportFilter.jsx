@@ -26,7 +26,8 @@ const LedgerSummaryReportFilter = ({
   filtering,
   setSpecialParams,
   dimensionFields = [],
-  dimensionLoading = false
+  dimensionLoading = false,
+  resolvedDimensions = {}
 }) => {
   const [showModal, setShowModal] = useState(false);
   const handleCloseModal = () => {
@@ -66,7 +67,7 @@ const LedgerSummaryReportFilter = ({
   );
 
   useEffect(() => {
-    if (filtering) {
+    if (!isEmptyObject(filtering)) {
       setValue('accTypeId', filtering?.accTypeId || '', { shouldDirty: true });
       setValue('accountName', filtering?.accountName || '', {
         shouldDirty: true
@@ -88,11 +89,26 @@ const LedgerSummaryReportFilter = ({
       setValue('currencyCode', filtering?.currencyCode || '', {
         shouldDirty: true
       });
-      setValue('branchIds', preSelectedBranches || [], {
-        shouldDirty: true
-      });
+      setValue('branchIds', preSelectedBranches || [], { shouldDirty: true });
     }
-  }, [filtering]);
+    // Apply dimension option objects resolved from metaData by useReportNavigation
+    Object.entries(resolvedDimensions).forEach(([key, value]) =>
+      setValue(key, value, { shouldDirty: true })
+    );
+  }, [filtering, resolvedDimensions]);
+
+  // Load child dimension options in this component's useDimensionOptions cache when
+  // dimensions are restored from metaData — setValue bypasses the onChangeHandler
+  // that normally triggers cascade loading, so options must be loaded explicitly.
+  useEffect(() => {
+    if (!Object.keys(resolvedDimensions).length) return;
+    dimensionFields.forEach((dim) => {
+      if (!dim.parentId) return;
+      const parentItemId = resolvedDimensions[`dimension_${dim.parentId}`];
+      if (parentItemId) ensureOptions(dim.id, parentItemId);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resolvedDimensions]);
 
   const {
     handleSubmit,
@@ -156,11 +172,15 @@ const LedgerSummaryReportFilter = ({
 
   const _handleSubmit = (data) => {
     const filterFields = {
-      ...data,
+      chartOfAccountId: data?.chartOfAccountId,
+      isIgnoreClosingYear: data?.isIgnoreClosingYear,
+      isIgnoreZero: data?.isIgnoreZero,
+      currencyCode: data?.currencyCode,
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate),
       branchIds: data?.branchIds?.map((b) => b?.value)?.join(',')
     };
+
     const dimensionData = dimensionResolver(data)?.[0];
 
     const filteredData = Object.fromEntries(
@@ -171,26 +191,14 @@ const LedgerSummaryReportFilter = ({
 
     const payload = {
       ...filteredData,
-      metaData: JSON.stringify({ ...dimensionData })
+      metaData: Object.keys(dimensionData ?? {}).length
+        ? JSON.stringify({ ...dimensionData })
+        : null
     };
 
     // console.log(payload);
     setFields(payload);
   };
-
-  // const fromDate = watch('fromDate');
-  // const toDate = watch('toDate');
-
-  // const handleDateChange = useCallback(() => {
-  //   if (new Date(fromDate) > new Date(toDate)) {
-  //     setValue('toDate', fromDate, { shouldDirty: true });
-  //     clearErrors('toDate');
-  //   }
-  // }, [fromDate, toDate, setValue, clearErrors]);
-
-  // useEffect(() => {
-  //   handleDateChange();
-  // }, [fromDate, handleDateChange]);
 
   const getSelectedValueParentGlName = (obj) => {
     if (isEmptyObject(obj)) {
@@ -337,8 +345,8 @@ const LedgerSummaryReportFilter = ({
                 </div>
 
                 {/* Dynamic dimension fields — skeleton while loading */}
-                {item?.containsDimensions && (
-                  dimensionLoading ? (
+                {item?.containsDimensions &&
+                  (dimensionLoading ? (
                     <InputLoaderSkeleton
                       count={dimensionFields?.length || 4}
                       lg={6}
@@ -349,7 +357,8 @@ const LedgerSummaryReportFilter = ({
                       className="grid gap-3 mt-2"
                       style={{
                         display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))'
+                        gridTemplateColumns:
+                          'repeat(auto-fit, minmax(220px, 1fr))'
                       }}>
                       {dimensionFields?.map((field) => (
                         <div key={field?.name}>
@@ -374,8 +383,7 @@ const LedgerSummaryReportFilter = ({
                         </div>
                       ))}
                     </div>
-                  )
-                )}
+                  ))}
               </fieldset>
             </Col>
           ))}
@@ -412,3 +420,4 @@ const LedgerSummaryReportFilter = ({
 };
 
 export default LedgerSummaryReportFilter;
+

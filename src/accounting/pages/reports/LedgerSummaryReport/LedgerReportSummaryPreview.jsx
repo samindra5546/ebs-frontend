@@ -1,10 +1,11 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Table } from 'react-bootstrap';
+
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { FaList, FaRegListAlt } from 'react-icons/fa';
 
-import { useLocation, useNavigate } from 'react-router-dom';
+import useReportNavigation from '../../../hooks/useReportNavigation';
 import { dateFormatter } from '../../../utilities/acc_dateFormatter';
 import amountFormatter from '../../../utils/other-text';
 import { API } from '../../../api/endpoints';
@@ -20,51 +21,25 @@ import { postingKeyTypes } from '../../../utils/constants';
 import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
 import DataTable from '../../../components/common/DataTable/DataTable';
 
-//pdfMake
-//importing pdfmake to generate our PDF file
-// import pdfMake from 'pdfmake/build/pdfmake';
-//importing the fonts whichever present inside vfs_fonts file
-// import pdfFonts from 'pdfmake/build/vfs_fonts';
-//importing custom fonts
-// import { poppinsRegular, poppinsBold } from './customFont';
-
-// pdfMake.vfs = pdfFonts.pdfMake.vfs;
-
-// window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
-// window.pdfMake.vfs['poppinsBold'] = poppinsBold;
-
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
-
-// pdfMake.vfs = vfs_fonts;
-// // eslint-disable-next-line no-import-assign
-// pdfMake.fonts = {
-//   poppins: {
-//     normal: 'poppinsRegular',
-//     bold: 'poppinsBold'
-//   }
-// };
 
 const { LEDGER_SUM_TXT } = BREADCRUMB_TEXT.report;
 
 const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
-  const location = useLocation();
-  const navigate = useNavigate();
+  const { rowIdentity: comeBackIdentity, navigateTo } = useReportNavigation(
+    'glSummaryReportPageFilter'
+  );
+
   const reportRef = useRef();
-
-  const locationState = useRef(location.state ?? {});
-  const allFilters = locationState.current?.allFilters;
-  const stepCounter = locationState.current?.stepCounter ?? 0;
-  const goBackRoute = locationState.current?.goBackRoute ?? [];
-  const comeBackIdentity = allFilters?.glSummaryReportPageFilter?.rowIdentity;
-
-  // console.log(locationState);
-
   const [isLoading, setIsLoading] = useState(false);
   const [totalCr, setTotalCr] = useState(0);
   const [totalDr, setTotalDr] = useState(0);
 
-  const queryParams = params;
+  const queryParams =
+    Object.fromEntries(
+      Object.entries(params || {})?.filter(([_, value]) => value !== '')
+    ) || {};
 
   const { data, isLoading: ledgerDataLoading } = useGET(
     API.GetLedgerReportSummary,
@@ -531,49 +506,30 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       item?.month - 1
     );
     if (item?.monthName !== 'Opening Balance') {
-      navigate('/general-ledger-report', {
-        // navigate('/ledger-report', {
-        state: {
-          allFilters: {
-            // dateFilter: queryParams?.dateFilter,
-            // isIgnoreZero: queryParams?.isIgnoreZero,
-            // isIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
-
-            ...allFilters,
-            generalLedgerReportFilter: {
-              // ledgerReportPageFilter: {
-              accountNumber: queryParams?.accountNumber,
-              accTypeId: queryParams?.accTypeId,
-              accountName: queryParams?.accountName,
-
-              chartOfAccountNumber: queryParams?.accountNumber,
-              chartOfAccountName: queryParams?.accountName,
-              chartOfAccountId: queryParams?.chartOfAccountId,
-
-              fromDate: formatDate(firstDay),
-              toDate: formatDate(lastDay),
-              glType: 'c',
-
-              filteringAccountType: 4,
-              dateFilter: null,
-              voucherCategoryId: null,
-
-              profitCenterId: queryParams?.profitCenterId,
-              financialCenterId: queryParams?.financialCenterId,
-              businessCenterId: queryParams?.businessCenterId,
-              departmentSetupId: queryParams?.departmentSetupId,
-
-              currencyCode: queryParams?.currencyCode,
-              branchIds: queryParams?.branchIds
-            },
-            glSummaryReportPageFilter: {
-              ...queryParams,
-              rowIdentity: item?.month
-            }
-          },
-          stepCounter: stepCounter + 1,
-          goBackRoute: [...goBackRoute, location.pathname]
-        }
+      navigateTo('/general-ledger-report', {
+        targetFilterKey: 'generalLedgerReportFilter',
+        targetFilters: {
+          accountNumber: queryParams?.accountNumber,
+          accTypeId: queryParams?.accTypeId,
+          accountName: queryParams?.accountName,
+          chartOfAccountNumber: queryParams?.accountNumber,
+          chartOfAccountName: queryParams?.accountName,
+          chartOfAccountId: queryParams?.chartOfAccountId,
+          fromDate: formatDate(firstDay),
+          toDate: formatDate(lastDay),
+          glType: 'c',
+          filteringAccountType: 4,
+          dateFilter: null,
+          voucherCategoryId: null,
+          profitCenterId: queryParams?.profitCenterId,
+          financialCenterId: queryParams?.financialCenterId,
+          businessCenterId: queryParams?.businessCenterId,
+          departmentSetupId: queryParams?.departmentSetupId,
+          currencyCode: queryParams?.currencyCode,
+          branchIds: queryParams?.branchIds
+        },
+        selfFilters: queryParams,
+        selfRowIdentity: item?.month
       });
     }
   };
@@ -605,23 +561,11 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       pageSize: 20
     };
 
-    navigate(pathMap.get(whoAmI)?.routePath, {
-      state: {
-        allFilters: {
-          // dateFilter: queryParams?.dateFilter,
-          // isIgnoreZero: queryParams?.isIgnoreZero,
-          // isIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
-
-          ...allFilters,
-          indicatorWiseReportFilter: indicatorWiseReportFilter,
-          glSummaryReportPageFilter: {
-            ...queryParams,
-            rowIdentity: item?.month
-          }
-        },
-        stepCounter: stepCounter + 1,
-        goBackRoute: [...goBackRoute, location.pathname]
-      }
+    navigateTo(pathMap.get(whoAmI)?.routePath, {
+      targetFilterKey: 'indicatorWiseReportFilter',
+      targetFilters: indicatorWiseReportFilter,
+      selfFilters: queryParams,
+      selfRowIdentity: item?.month
     });
   };
 
@@ -703,6 +647,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
           </div>
 
           <div ref={reportRef} className="bg-white rounded px-3 py-4">
+            {/* --- Header Table --- */}
             <Table className=" table-hover table-responsive">
               <thead className="thead-white "></thead>
               <thead>
@@ -727,6 +672,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
               </thead>
             </Table>
 
+            {/* --- Data Table --- */}
             <DataTable
               isLoading={ledgerDataLoading}
               columns={columns}

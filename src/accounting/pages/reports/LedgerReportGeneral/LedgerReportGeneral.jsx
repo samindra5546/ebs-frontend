@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -8,7 +8,7 @@ import {
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import useGET from '../../../hooks/use-get.hook';
 import { API } from '../../../api/endpoints';
-import { useLocation, useNavigate } from 'react-router-dom';
+import useReportNavigation from '../../../hooks/useReportNavigation';
 import { isEmptyObject } from '../../../utils/commonFunc';
 import LedgerReportGeneralPreview from './LedgerReportGeneralPreview';
 import GeneralLedgerReportFilter from './GeneralLedgerReportFilter';
@@ -27,13 +27,8 @@ const LedgerReportGeneral = () => {
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
 
-  const navigate = useNavigate();
-  const location = useLocation();
-  const locationState = useRef(location.state ?? {});
-  const allFilters = locationState.current?.allFilters;
-  const stepCounter = locationState.current?.stepCounter ?? 0;
-  const goBackRoute = locationState.current?.goBackRoute ?? [];
-  const generalLedgerReportFilter = allFilters?.generalLedgerReportFilter;
+  const { myFilters: generalLedgerReportFilter, isDeepNavigation, goBack } =
+    useReportNavigation('generalLedgerReportFilter');
   const selectedAccountType = generalLedgerReportFilter?.filteringAccountType;
 
   const handleAccordion0Toggle = () => {
@@ -103,18 +98,7 @@ const LedgerReportGeneral = () => {
         activeMenu={LEDGER_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={LEDGER_TXT}
-        {...(stepCounter > 0
-          ? {
-              isBackCallback: () =>
-                navigate(goBackRoute?.[stepCounter - 1], {
-                  state: {
-                    allFilters,
-                    stepCounter: stepCounter - 1,
-                    goBackRoute: goBackRoute?.slice(0, -1)
-                  }
-                })
-            }
-          : {})}
+        {...(isDeepNavigation ? { isBackCallback: goBack } : {})}
       />
 
       <div className="row">

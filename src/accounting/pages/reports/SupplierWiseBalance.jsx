@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -13,7 +13,8 @@ import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
 import { getFormattedFileName, isEmptyObject } from '../../utils/commonFunc';
 import formatDate from '../../utils/formatDate';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import useReportNavigation from '../../hooks/useReportNavigation';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
@@ -30,16 +31,13 @@ import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { getActiveBranch } from '../../../utilities/localStorage';
 
 const SupplierWiseBalance = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  const locationState = useRef(location.state ?? {});
-  const allFilters = locationState.current?.allFilters;
-  const stepCounter = locationState.current?.stepCounter ?? 0;
-  const goBackRoute = locationState.current?.goBackRoute ?? [];
-  const hostFilterParams = allFilters?.supplierWiseBalanceFilter;
-  const comeBackIdentity = allFilters?.supplierWiseBalanceFilter?.rowIdentity;
-  // console.log(locationState);
+  const {
+    myFilters: hostFilterParams,
+    rowIdentity: comeBackIdentity,
+    isDeepNavigation,
+    navigateTo,
+    goBack
+  } = useReportNavigation('supplierWiseBalanceFilter');
 
   const {
     report: { SUPPLIER_BAL_TXT },
@@ -147,18 +145,11 @@ const SupplierWiseBalance = () => {
       filteringAccountType: 1
     };
 
-    navigate('/general-ledger-report', {
-      // navigate('/supplier-ledger', {
-      state: {
-        allFilters: {
-          ...allFilters,
-          generalLedgerReportFilter: formData,
-          // supplierLedgerFilter: formData,
-          supplierWiseBalanceFilter: { ...params, rowIdentity: item?.accountId }
-        },
-        stepCounter: stepCounter + 1,
-        goBackRoute: [...goBackRoute, location.pathname]
-      }
+    navigateTo('/general-ledger-report', {
+      targetFilterKey: 'generalLedgerReportFilter',
+      targetFilters: formData,
+      selfFilters: params,
+      selfRowIdentity: item?.accountId
     });
   };
 
@@ -706,18 +697,7 @@ const SupplierWiseBalance = () => {
         activeMenu={SUPPLIER_BAL_TXT}
         motherMenu={TITLE_TEXT}
         pageContent={SUPPLIER_BAL_TXT}
-        {...(stepCounter > 0
-          ? {
-              isBackCallback: () =>
-                navigate(goBackRoute?.[stepCounter - 1], {
-                  state: {
-                    allFilters,
-                    stepCounter: stepCounter - 1,
-                    goBackRoute: goBackRoute?.slice(0, -1)
-                  }
-                })
-            }
-          : {})}
+        {...(isDeepNavigation ? { isBackCallback: goBack } : {})}
       />
       <div className="row">
         <div className="col-lg-12">

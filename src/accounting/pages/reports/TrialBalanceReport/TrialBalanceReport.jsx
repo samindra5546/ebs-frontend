@@ -1,12 +1,12 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Accordion,
   AccordionBody,
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import { useLocation } from 'react-router-dom';
 import useGET from '../../../hooks/use-get.hook';
+import useReportNavigation from '../../../hooks/useReportNavigation';
 import AccPageTitle from '../../../components/common/AccPageTitle';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import TrialBalanceReportPreview from './TrialBalanceReportPreview';
@@ -21,12 +21,9 @@ const TrialBalanceReport = () => {
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
 
-  const location = useLocation();
-  const locationState = useRef(location.state ?? {});
-  const allFilters = locationState.current?.allFilters;
-  const trialBalanceReportPageFilter = allFilters?.trialBalanceReportPageFilter;
-
-  // console.log(trialBalanceReportPageFilter)
+  const { myFilters: trialBalanceReportPageFilter, resolvedDimensions } = useReportNavigation(
+    'trialBalanceReportPageFilter'
+  );
 
   const { operationalBranchesOnly } = useBranches();
   const { dimensionFields, dimensionLoading } = useCompanyDimensions();
@@ -137,7 +134,7 @@ const TrialBalanceReport = () => {
   ];
 
   useEffect(() => {
-    if (trialBalanceReportPageFilter) {
+    if (Object.keys(trialBalanceReportPageFilter ?? {}).length > 0) {
       setParams(trialBalanceReportPageFilter);
     }
   }, [trialBalanceReportPageFilter]);
@@ -158,56 +155,48 @@ const TrialBalanceReport = () => {
   };
 
   return (
-    <div>
+    <>
       <AccPageTitle
         activeMenu={TRIAL_BALANCE_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={TRIAL_BALANCE_TXT}
       />
 
-      <div className="row">
-        <div className="col-lg-12">
-          <div className="card p-2 mb-3">
-            <Accordion activeKey={isAccordion0Open ? '0' : null}>
-              <AccordionItem eventKey="0">
-                <AccordionHeader onClick={handleAccordion0Toggle}>
-                  <span className="fs-5 fw-bold">
-                    Trial Balance Report Filters
-                  </span>
-                </AccordionHeader>
-                <AccordionBody>
-                  <TrialBalanceReportFilter
-                    fields={fields}
-                    setFields={setParams}
-                    filtering={trialBalanceReportPageFilter}
-                    dimensionFields={dimensionFields}
-                    dimensionLoading={dimensionLoading}
-                  />
-                </AccordionBody>
-              </AccordionItem>
-            </Accordion>
-          </div>
-        </div>
-
-        <div className="col-lg-12">
-          <div className="card p-2 mb-3">
-            <Accordion activeKey={isAccordion1Open ? '1' : null}>
-              <AccordionItem eventKey="1">
-                <AccordionHeader onClick={handleAccordion1Toggle}>
-                  <span className="fs-5 fw-bold">
-                    Trial Balance Report Preview
-                  </span>
-                </AccordionHeader>
-                <AccordionBody>
-                  <TrialBalanceReportPreview params={params} />
-                </AccordionBody>
-              </AccordionItem>
-            </Accordion>
-          </div>
-        </div>
+      <div className="card p-2 mb-3">
+        <Accordion activeKey={isAccordion0Open ? '0' : null}>
+          <AccordionItem eventKey="0" style={{ marginBottom: 0 }}>
+            <AccordionHeader onClick={handleAccordion0Toggle}>
+              <span className="fs-5 fw-bold">Trial Balance Report Filters</span>
+            </AccordionHeader>
+            <AccordionBody>
+              <TrialBalanceReportFilter
+                fields={fields}
+                setFields={setParams}
+                filtering={trialBalanceReportPageFilter}
+                dimensionFields={dimensionFields}
+                dimensionLoading={dimensionLoading}
+                resolvedDimensions={resolvedDimensions}
+              />
+            </AccordionBody>
+          </AccordionItem>
+        </Accordion>
       </div>
-    </div>
+
+      <div className="card p-2 mb-3">
+        <Accordion activeKey={isAccordion1Open ? '1' : null}>
+          <AccordionItem eventKey="1" style={{ marginBottom: 0 }}>
+            <AccordionHeader onClick={handleAccordion1Toggle}>
+              <span className="fs-5 fw-bold">Trial Balance Report Preview</span>
+            </AccordionHeader>
+            <AccordionBody>
+              <TrialBalanceReportPreview params={params} />
+            </AccordionBody>
+          </AccordionItem>
+        </Accordion>
+      </div>
+    </>
   );
 };
 
 export default TrialBalanceReport;
+
