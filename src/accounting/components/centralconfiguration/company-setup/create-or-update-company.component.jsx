@@ -107,11 +107,23 @@ export const CreateOrUpdateCompany = ({
     reset,
     control,
     setValue,
+    watch,
     formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(schema),
     defaultValues: DEFAULT_VALUES
   });
+
+  // Disable the chosen base currency in the reporting currency dropdowns.
+  const selectedBaseCode = watch('baseCurrencyCode');
+  const reportingCurrencyOptions = useMemo(
+    () =>
+      currencyOptions.map((o) => ({
+        ...o,
+        disabled: !!selectedBaseCode && o.code === selectedBaseCode
+      })),
+    [currencyOptions, selectedBaseCode]
+  );
 
   useEffect(() => {
     if (isEdit && edititem?.id) {
@@ -481,7 +493,7 @@ export const CreateOrUpdateCompany = ({
                         <ReportingCurrencyRepeater
                           control={control}
                           name="reportingCurrencies"
-                          currencyOptions={currencyOptions}
+                          currencyOptions={reportingCurrencyOptions}
                           errors={errors}
                           disabled={viewMode}
                         />
