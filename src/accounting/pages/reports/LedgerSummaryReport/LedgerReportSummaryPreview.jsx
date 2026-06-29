@@ -17,7 +17,6 @@ import formatTransaction from '../transactionHelper';
 import formatDate from '../../../utils/formatDate';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 import { getFormattedFileName } from '../../../utils/commonFunc';
-import { postingKeyTypes } from '../../../utils/constants';
 import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
 import DataTable from '../../../components/common/DataTable/DataTable';
 
@@ -509,24 +508,15 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       navigateTo('/general-ledger-report', {
         targetFilterKey: 'generalLedgerReportFilter',
         targetFilters: {
-          accountNumber: queryParams?.accountNumber,
-          accTypeId: queryParams?.accTypeId,
-          accountName: queryParams?.accountName,
+          ...queryParams,
           chartOfAccountNumber: queryParams?.accountNumber,
           chartOfAccountName: queryParams?.accountName,
-          chartOfAccountId: queryParams?.chartOfAccountId,
           fromDate: formatDate(firstDay),
           toDate: formatDate(lastDay),
           glType: 'c',
           filteringAccountType: 4,
           dateFilter: null,
-          voucherCategoryId: null,
-          profitCenterId: queryParams?.profitCenterId,
-          financialCenterId: queryParams?.financialCenterId,
-          businessCenterId: queryParams?.businessCenterId,
-          departmentSetupId: queryParams?.departmentSetupId,
-          currencyCode: queryParams?.currencyCode,
-          branchIds: queryParams?.branchIds
+          voucherCategoryId: null
         },
         selfFilters: queryParams,
         selfRowIdentity: item?.month
@@ -535,7 +525,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
   };
 
   const handleSummaryBtnClick = async (item) => {
-    const whoAmI = postingKeyTypes[specialParams?.reconGLFor];
+    const whoAmI = specialParams?.reconGLFor;
 
     const response = await accountingAxiosInstance.get(
       `${pathMap.get(whoAmI)?.dropDownListEndPoint}?reconGlId=${specialParams?.reconGlId}`
@@ -548,6 +538,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     );
 
     const indicatorWiseReportFilter = {
+      ...queryParams,
       isIgnoreZero: true,
       statementType: specialParams?.statementType,
       coaName: queryParams?.accountName,

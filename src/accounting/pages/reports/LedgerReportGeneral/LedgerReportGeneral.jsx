@@ -27,8 +27,11 @@ const LedgerReportGeneral = () => {
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
 
-  const { myFilters: generalLedgerReportFilter, isDeepNavigation, goBack } =
-    useReportNavigation('generalLedgerReportFilter');
+  const {
+    myFilters: generalLedgerReportFilter,
+    isDeepNavigation,
+    goBack
+  } = useReportNavigation('generalLedgerReportFilter');
   const selectedAccountType = generalLedgerReportFilter?.filteringAccountType;
 
   const handleAccordion0Toggle = () => {
@@ -77,9 +80,8 @@ const LedgerReportGeneral = () => {
       const transformedFilteringParams = {
         ...generalLedgerReportFilter,
         documentTypeIds: documentTypesList,
-        reconGlIds: transactionTypeList?.filter(
-          (item) => generalLedgerReportFilter?.reconGlIds?.includes(item?.value)
-          //  item?.value === generalLedgerReportFilter?.indicatorIds[0]
+        reconGlIds: transactionTypeList?.filter((item) =>
+          generalLedgerReportFilter?.reconGlIds?.includes(item?.value)
         ),
         branchIds: getPreselectedBranchArrOptions(
           generalLedgerReportFilter?.branchIds,
@@ -88,7 +90,6 @@ const LedgerReportGeneral = () => {
       };
 
       setParams(transformedFilteringParams);
-      // setSelectedAccountType(transformedFilteringParams?.filteringAccountType);
     }
   }, [generalLedgerReportFilter, transactionTypeList?.length > 0]);
 
@@ -101,43 +102,38 @@ const LedgerReportGeneral = () => {
         {...(isDeepNavigation ? { isBackCallback: goBack } : {})}
       />
 
-      <div className="row">
-        <div className="col-lg-12">
-          <div className="card p-2 mb-3">
-            <Accordion activeKey={isAccordion0Open ? '0' : null}>
-              <AccordionItem eventKey="0">
-                <AccordionHeader onClick={handleAccordion0Toggle}>
-                  <span className="fs-5 fw-bold">{LEDGER_TXT} Filters</span>
-                </AccordionHeader>
-                <AccordionBody>
-                  <GeneralLedgerReportFilter
-                    setFields={setParams}
-                    incomingType={selectedAccountType}
-                    initialFiltering={generalLedgerReportFilter}
-                  />
-                </AccordionBody>
-              </AccordionItem>
-            </Accordion>
-          </div>
-        </div>
+      <div className="card p-2 mb-3">
+        <Accordion activeKey={isAccordion0Open ? '0' : null}>
+          <AccordionItem eventKey="0" style={{ marginBottom: 0 }}>
+            <AccordionHeader onClick={handleAccordion0Toggle}>
+              <span className="fs-5 fw-bold">{LEDGER_TXT} Filters</span>
+            </AccordionHeader>
+            <AccordionBody>
+              <GeneralLedgerReportFilter
+                setFields={setParams}
+                incomingType={selectedAccountType}
+                initialFiltering={generalLedgerReportFilter}
+              />
+            </AccordionBody>
+          </AccordionItem>
+        </Accordion>
+      </div>
 
-        <div className="col-lg-12">
-          <div className="card p-2 mb-3">
-            <Accordion activeKey={isAccordion1Open ? '1' : null}>
-              <AccordionItem eventKey="1">
-                <AccordionHeader onClick={handleAccordion1Toggle}>
-                  <span className="fs-5 fw-bold">{LEDGER_TXT} Preview</span>
-                </AccordionHeader>
-                <AccordionBody>
-                  <LedgerReportGeneralPreview params={params} />
-                </AccordionBody>
-              </AccordionItem>
-            </Accordion>
-          </div>
-        </div>
+      <div className="card p-2 mb-3">
+        <Accordion activeKey={isAccordion1Open ? '1' : null}>
+          <AccordionItem eventKey="1" style={{ marginBottom: 0 }}>
+            <AccordionHeader onClick={handleAccordion1Toggle}>
+              <span className="fs-5 fw-bold">{LEDGER_TXT} Preview</span>
+            </AccordionHeader>
+            <AccordionBody>
+              <LedgerReportGeneralPreview params={params} />
+            </AccordionBody>
+          </AccordionItem>
+        </Accordion>
       </div>
     </>
   );
 };
 
 export default LedgerReportGeneral;
+

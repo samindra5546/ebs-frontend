@@ -133,51 +133,45 @@ const LedgerReportSummary = () => {
         {...(isDeepNavigation ? { isBackCallback: goBack } : {})}
       />
 
-      <div className="row">
-        <div className="col-lg-12">
-          <div className="card p-2 mb-3">
-            <Accordion activeKey={isAccordion0Open ? '0' : null}>
-              <AccordionItem eventKey="0">
-                <AccordionHeader onClick={handleAccordion0Toggle}>
-                  <span className="fs-5 fw-bold">
-                    General Ledger Summary Filters
-                  </span>
-                </AccordionHeader>
-                <AccordionBody>
-                  <LedgerSummaryReportFilter
-                    fields={fields}
-                    setFields={setParams}
-                    filtering={glSummaryReportPageFilter}
-                    setSpecialParams={setSpecialParams}
-                    dimensionFields={dimensionFields}
-                    dimensionLoading={dimensionLoading}
-                    resolvedDimensions={resolvedDimensions}
-                  />
-                </AccordionBody>
-              </AccordionItem>
-            </Accordion>
-          </div>
-        </div>
+      <div className="card p-2 mb-3">
+        <Accordion activeKey={isAccordion0Open ? '0' : null}>
+          <AccordionItem eventKey="0" style={{ marginBottom: 0 }}>
+            <AccordionHeader onClick={handleAccordion0Toggle}>
+              <span className="fs-5 fw-bold">
+                General Ledger Summary Filters
+              </span>
+            </AccordionHeader>
+            <AccordionBody>
+              <LedgerSummaryReportFilter
+                fields={fields}
+                setFields={setParams}
+                filtering={glSummaryReportPageFilter}
+                setSpecialParams={setSpecialParams}
+                dimensionFields={dimensionFields}
+                dimensionLoading={dimensionLoading}
+                resolvedDimensions={resolvedDimensions}
+              />
+            </AccordionBody>
+          </AccordionItem>
+        </Accordion>
+      </div>
 
-        <div className="col-lg-12">
-          <div className="card p-2 mb-3">
-            <Accordion activeKey={isAccordion1Open ? '1' : null}>
-              <AccordionItem eventKey="1">
-                <AccordionHeader onClick={handleAccordion1Toggle}>
-                  <span className="fs-5 fw-bold">
-                    General Ledger Summary Preview
-                  </span>
-                </AccordionHeader>
-                <AccordionBody>
-                  <LedgerReportSummaryPreview
-                    params={params}
-                    specialParams={specialParams}
-                  />
-                </AccordionBody>
-              </AccordionItem>
-            </Accordion>
-          </div>
-        </div>
+      <div className="card p-2 mb-3">
+        <Accordion activeKey={isAccordion1Open ? '1' : null}>
+          <AccordionItem eventKey="1" style={{ marginBottom: 0 }}>
+            <AccordionHeader onClick={handleAccordion1Toggle}>
+              <span className="fs-5 fw-bold">
+                General Ledger Summary Preview
+              </span>
+            </AccordionHeader>
+            <AccordionBody>
+              <LedgerReportSummaryPreview
+                params={params}
+                specialParams={specialParams}
+              />
+            </AccordionBody>
+          </AccordionItem>
+        </Accordion>
       </div>
     </div>
   );

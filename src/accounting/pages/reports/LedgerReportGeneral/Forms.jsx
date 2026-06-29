@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { API } from '../../../api/endpoints';
 import {
   Accordion,
@@ -19,7 +19,7 @@ import { getActiveBranch } from '../../../../utilities/localStorage';
 import { useUserContext } from '../../../../context/UserProvider';
 import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions';
 import useDimensionOptions from '../../../components/DynamicDimensions/useDimensionOptions';
-import { dimensionResolver } from '../../../components/GLmodule/Helpers365/initialConfiguration';
+import { dimensionResolver, reverseMetaData } from '../../../components/GLmodule/Helpers365/initialConfiguration';
 import InputLoaderSkeleton from '../../../components/common/InputLoaderSkeleton';
 // import { isEmptyObject } from '../../../utils/commonFunc';
 
@@ -132,6 +132,24 @@ const Forms = ({
     dimensions: dimensionFields
   });
 
+  const resolvedDimensions = useMemo(() => {
+    if (!initialFormValue?.metaData) return {};
+    try {
+      const parsed =
+        typeof initialFormValue.metaData === 'string'
+          ? JSON.parse(initialFormValue.metaData)
+          : initialFormValue.metaData;
+      return Object.fromEntries(
+        Object.entries(parsed ?? {}).map(([dimId, obj]) => [
+          `dimension_${dimId}`,
+          obj?.id ?? null
+        ])
+      );
+    } catch {
+      return {};
+    }
+  }, [initialFormValue?.metaData]);
+
   const clearChildren = (parentId) => {
     const children = dimensionFields?.filter((d) => d?.parentId === parentId);
     children?.forEach((child) => {
@@ -215,6 +233,7 @@ const Forms = ({
 
       const initialFormValues = {
         ...initialFormValue,
+        ...resolvedDimensions,
         ...(allDocumentTypes?.length > 0
           ? { documentTypeIds: allDocumentTypes }
           : {}),
@@ -241,6 +260,7 @@ const Forms = ({
 
       const initialFormValues = {
         ...initialFormValue,
+        ...resolvedDimensions,
         currencyCode: isActiveBranchConsolidated
           ? 'bdt'
           : activeBranch?.currencyCode?.toLowerCase(),
@@ -260,6 +280,16 @@ const Forms = ({
       reset(initialFormValues);
     }
   }, [initialFormValue]);
+
+  useEffect(() => {
+    if (!Object.keys(resolvedDimensions).length) return;
+    dimensionFields.forEach((field) => {
+      if (!field.parentId) return;
+      const parentValue = resolvedDimensions[`dimension_${field.parentId}`];
+      if (!parentValue) return;
+      ensureOptions(field.id, parentValue);
+    });
+  }, [resolvedDimensions]);
 
   const handleFormReset = () => {
     reset();

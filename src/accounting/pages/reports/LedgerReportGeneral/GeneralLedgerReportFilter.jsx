@@ -124,7 +124,8 @@ const GeneralLedgerReportFilter = ({
       branchIds: getPreselectedBranchArrOptions(
         initialFiltering?.branchIds,
         operationalBranchesOnly
-      )
+      ),
+      metaData: initialFiltering?.metaData ?? null
     }),
     [documentTypesList, reconGLList, initialFiltering, incomingType]
   );
