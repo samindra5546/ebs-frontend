@@ -220,8 +220,15 @@ const OtherConfig = () => {
   ];
 
   const handleDropdownChange = (selectedItem, fieldName) => {
-    if (fieldName === 'dimensionId' && !!selectedItem?.parentId)
-      setValue('parentDimensionId', selectedItem?.parentId);
+    if (fieldName === 'dimensionId') {
+      if (selectedItem?.parentId) {
+        setValue('parentDimensionId', selectedItem.parentId);
+      } else {
+        setValue('parentDimensionId', null);
+        setValue('parentId', null);
+        clearErrors('parentId');
+      }
+    }
 
     if (fieldName === 'parentId') clearErrors('parentId');
   };
