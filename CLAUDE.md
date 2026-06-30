@@ -187,6 +187,12 @@ When restoring dimension selections from navigation (back/forward), two `useEffe
 - Blur/click conflict fix: `onMouseDown={(e) => e.preventDefault()}` on clickable elements near inputs
 - Collapsed sidebar popouts: `position: absolute; left: 100%` with `var(--sidebar-bg)` background
 
+## Accumulated Knowledge (project-level docs)
+@.claude/memory/report-navigation-hook.md
+@.claude/memory/dynamic-dimensions-cross-report.md
+@.claude/memory/voucher-checkbox-isignore.md
+@.claude/memory/api-payload-guards.md
+
 ## Known Limitations
 - Bootstrap utility classes (`.bg-info`, `.badge-danger`, etc.) are compile-time from `$theme-colors` — they don't respond to runtime CSS variable changes from themeMap
 - `.btn-primary/secondary/success/info/warning/danger` and their outline variants are overridden in `_ui-button.scss` to use CSS variables — they DO respond to themeMap
