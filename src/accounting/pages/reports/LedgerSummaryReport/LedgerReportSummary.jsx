@@ -104,6 +104,15 @@ const LedgerReportSummary = () => {
   useEffect(() => {
     if (Object.keys(glSummaryReportPageFilter ?? {}).length > 0) {
       setParams(glSummaryReportPageFilter);
+      if (glSummaryReportPageFilter?.isReconGL !== undefined) {
+        setSpecialParams({
+          isReconGL: glSummaryReportPageFilter.isReconGL,
+          reconGLType: glSummaryReportPageFilter.reconGLType,
+          reconGLFor: glSummaryReportPageFilter.reconGLFor,
+          reconGlId: glSummaryReportPageFilter.reconGlId,
+          statementType: glSummaryReportPageFilter.statementType
+        });
+      }
     } else {
       setParams({});
     }

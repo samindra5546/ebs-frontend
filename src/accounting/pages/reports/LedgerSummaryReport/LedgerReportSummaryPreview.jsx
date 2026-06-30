@@ -518,7 +518,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
           dateFilter: null,
           voucherCategoryId: null
         },
-        selfFilters: queryParams,
+        selfFilters: { ...queryParams, ...specialParams },
         selfRowIdentity: item?.month
       });
     }
@@ -555,7 +555,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     navigateTo(pathMap.get(whoAmI)?.routePath, {
       targetFilterKey: 'indicatorWiseReportFilter',
       targetFilters: indicatorWiseReportFilter,
-      selfFilters: queryParams,
+      selfFilters: { ...queryParams, ...specialParams },
       selfRowIdentity: item?.month
     });
   };
