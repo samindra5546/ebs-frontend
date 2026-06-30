@@ -20,6 +20,7 @@ import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions'
 import formatDate from '../../../utils/formatDate';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
+import useBranches from '../useBranches';
 
 const PaymentReceiptReport = () => {
   const {
@@ -47,8 +48,7 @@ const PaymentReceiptReport = () => {
       })) ?? [];
 
   const activeBranch = getActiveBranch();
-  const isActiveBranchConsolidated =
-    activeBranch?.branchTypeName === 'ConsolidateBranch';
+  const { isActiveBranchConsolidated } = useBranches();
 
   const {
     handleSubmit,
@@ -172,115 +172,109 @@ const PaymentReceiptReport = () => {
         pageContent={PR_REPORT}
       />
 
-      <div className="row">
-        <div className="col-lg-12">
-          <div className="card p-2 mb-3">
-            <Accordion activeKey={isAccordion0Open ? '0' : null}>
-              <AccordionItem eventKey="0">
-                <AccordionHeader onClick={handleAccordion0Toggle}>
-                  <span className="fs-5 fw-bold">{PR_REPORT_FILTER_TXT}</span>
-                </AccordionHeader>
-                <AccordionBody>
-                  <form onSubmit={handleSubmit(formSubmit)}>
-                    <Row>
-                      {filterFields.map((item) => (
-                        <Col key={item?.id} xl={6}>
-                          <fieldset
-                            className="border border-2 rounded"
-                            style={{
-                              marginBottom: '1rem',
-                              paddingLeft: '1rem',
-                              paddingRight: '1rem'
-                            }}>
-                            <legend className="float-none w-auto fs-4 fw-bold">
-                              {item?.title}
-                            </legend>
-
-                            <>
-                              <Row>
-                                {item?.options
-                                  ?.filter((field) =>
-                                    field?.name === 'branchIds'
-                                      ? isActiveBranchConsolidated
-                                      : true
-                                  )
-                                  ?.map((field, index) => (
-                                    <Col key={index} xl={6}>
-                                      <CommonInputFields
-                                        name={field?.name}
-                                        label={field?.label}
-                                        type={field?.type}
-                                        errors={errors}
-                                        control={control}
-                                        placeholder={field?.placeholder}
-                                        required
-                                        {...(field?.type === 'datePicker' && {
-                                          canEdit: true
-                                        })}
-                                        {...(field?.type === 'radioGroup' && {
-                                          options: currencyOptions,
-                                          dataLabel: field?.dataLabel,
-                                          dataValue: field?.dataValue
-                                        })}
-                                        {...(field?.type ===
-                                          'searchableMultiselectDropdown' && {
-                                          options: field?.options,
-                                          disabled: !isActiveBranchConsolidated
-                                          // onChangeCustom: (data) =>
-                                          //     console.log(data)
-                                        })}
-                                      />
-                                    </Col>
-                                  ))}
-                              </Row>
-                            </>
-                          </fieldset>
-                        </Col>
-                      ))}
-                    </Row>
-
-                    {errors?.['']?.message && (
-                      <p className="text-danger m-0 pb-2 text-center">
-                        {errors?.['']?.message}
-                      </p>
-                    )}
-
-                    <div className="d-flex align-items-center justify-content-center gap-3">
-                      <Button
-                        type="reset"
-                        variant="danger"
-                        onClick={() => {
-                          reset();
-                          setInitialValue();
+      <div className="card p-2 mb-3">
+        <Accordion activeKey={isAccordion0Open ? '0' : null}>
+          <AccordionItem eventKey="0" style={{ marginBottom: 0 }}>
+            <AccordionHeader onClick={handleAccordion0Toggle}>
+              <span className="fs-5 fw-bold">{PR_REPORT_FILTER_TXT}</span>
+            </AccordionHeader>
+            <AccordionBody>
+              <form onSubmit={handleSubmit(formSubmit)}>
+                <Row>
+                  {filterFields.map((item) => (
+                    <Col key={item?.id} xl={6}>
+                      <fieldset
+                        className="border border-2 rounded"
+                        style={{
+                          marginBottom: '1rem',
+                          paddingLeft: '1rem',
+                          paddingRight: '1rem'
                         }}>
-                        {CLEAR}
-                      </Button>
+                        <legend className="float-none w-auto fs-4 fw-bold">
+                          {item?.title}
+                        </legend>
 
-                      <Button type="submit" variant="success">
-                        {GEN_REP}
-                      </Button>
-                    </div>
-                  </form>
-                </AccordionBody>
-              </AccordionItem>
-            </Accordion>
-          </div>
-        </div>
+                        <>
+                          <Row>
+                            {item?.options
+                              ?.filter((field) =>
+                                field?.name === 'branchIds'
+                                  ? isActiveBranchConsolidated
+                                  : true
+                              )
+                              ?.map((field, index) => (
+                                <Col key={index} xl={6}>
+                                  <CommonInputFields
+                                    name={field?.name}
+                                    label={field?.label}
+                                    type={field?.type}
+                                    errors={errors}
+                                    control={control}
+                                    placeholder={field?.placeholder}
+                                    required
+                                    {...(field?.type === 'datePicker' && {
+                                      canEdit: true
+                                    })}
+                                    {...(field?.type === 'radioGroup' && {
+                                      options: currencyOptions,
+                                      dataLabel: field?.dataLabel,
+                                      dataValue: field?.dataValue
+                                    })}
+                                    {...(field?.type ===
+                                      'searchableMultiselectDropdown' && {
+                                      options: field?.options,
+                                      disabled: !isActiveBranchConsolidated
+                                      // onChangeCustom: (data) =>
+                                      //     console.log(data)
+                                    })}
+                                  />
+                                </Col>
+                              ))}
+                          </Row>
+                        </>
+                      </fieldset>
+                    </Col>
+                  ))}
+                </Row>
 
-        <div className="col-lg-12">
-          <div className="card p-2 mb-3">
-            <Accordion activeKey={isAccordion1Open ? '1' : null}>
-              <AccordionItem eventKey="1">
-                <AccordionHeader onClick={handleAccordion1Toggle}>
-                  <span className="fs-5 fw-bold">{PR_REPORT_PREVIEW_TXT}</span>
-                </AccordionHeader>
-                <AccordionBody>
-                  <PaymentReceiptReportPreview params={params} />
-                </AccordionBody>
-              </AccordionItem>
-            </Accordion>
-          </div>
-        </div>
+                {errors?.['']?.message && (
+                  <p className="text-danger m-0 pb-2 text-center">
+                    {errors?.['']?.message}
+                  </p>
+                )}
+
+                <div className="d-flex align-items-center justify-content-center gap-3">
+                  <Button
+                    type="reset"
+                    variant="danger"
+                    onClick={() => {
+                      reset();
+                      setInitialValue();
+                    }}>
+                    {CLEAR}
+                  </Button>
+
+                  <Button type="submit" variant="success">
+                    {GEN_REP}
+                  </Button>
+                </div>
+              </form>
+            </AccordionBody>
+          </AccordionItem>
+        </Accordion>
+      </div>
+
+      <div className="card p-2 mb-3">
+        <Accordion activeKey={isAccordion1Open ? '1' : null}>
+          <AccordionItem eventKey="1" style={{ marginBottom: 0 }}>
+            <AccordionHeader onClick={handleAccordion1Toggle}>
+              <span className="fs-5 fw-bold">{PR_REPORT_PREVIEW_TXT}</span>
+            </AccordionHeader>
+            <AccordionBody>
+              <PaymentReceiptReportPreview params={params} />
+            </AccordionBody>
+          </AccordionItem>
+        </Accordion>
       </div>
     </>
   );

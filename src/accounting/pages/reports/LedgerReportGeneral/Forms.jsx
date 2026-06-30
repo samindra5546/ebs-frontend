@@ -13,15 +13,19 @@ import CommonInputFields from '../../../components/common/CommonInputFields';
 import { useForm } from 'react-hook-form';
 import useGET from '../../../hooks/use-get.hook';
 import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
 import formatDate from '../../../utils/formatDate';
 import { getActiveBranch } from '../../../../utilities/localStorage';
 import { useUserContext } from '../../../../context/UserProvider';
 import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions';
 import useDimensionOptions from '../../../components/DynamicDimensions/useDimensionOptions';
-import { dimensionResolver, reverseMetaData } from '../../../components/GLmodule/Helpers365/initialConfiguration';
+import {
+  dimensionResolver,
+  reverseMetaData
+} from '../../../components/GLmodule/Helpers365/initialConfiguration';
 import InputLoaderSkeleton from '../../../components/common/InputLoaderSkeleton';
+import useBranches from '../useBranches';
 // import { isEmptyObject } from '../../../utils/commonFunc';
+import * as yup from 'yup';
 
 const Forms = ({
   sections,
@@ -100,8 +104,7 @@ const Forms = ({
       })) ?? [];
 
   const activeBranch = getActiveBranch();
-  const isActiveBranchConsolidated =
-    activeBranch?.branchTypeName === 'ConsolidateBranch';
+  const { isActiveBranchConsolidated } = useBranches();
 
   //validation
   const validationSchema = generateValidationSchema(sections);
@@ -456,11 +459,19 @@ const Forms = ({
             </div>
           );
 
-          const sectionContent = section?.containsDimensions
-            ? dimensionLoading
-              ? <InputLoaderSkeleton count={dimensionFields?.length || 4} lg={6} xl={4} />
-              : dynamicInputFields
-            : dynamicInputFields;
+          const sectionContent = section?.containsDimensions ? (
+            dimensionLoading ? (
+              <InputLoaderSkeleton
+                count={dimensionFields?.length || 4}
+                lg={6}
+                xl={4}
+              />
+            ) : (
+              dynamicInputFields
+            )
+          ) : (
+            dynamicInputFields
+          );
 
           return (
             <div key={section?.name}>

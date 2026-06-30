@@ -24,6 +24,7 @@ import useCompanyDimensions from '../../../components/DynamicDimensions/useCompa
 import useDimensionOptions from '../../../components/DynamicDimensions/useDimensionOptions';
 import InputLoaderSkeleton from '../../../components/common/InputLoaderSkeleton';
 import { dimensionResolver } from '../../../components/GLmodule/Helpers365/initialConfiguration';
+import useBranches from '../useBranches';
 
 const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   const { GEN_REP, CLEAR } = FORM_TEXTS;
@@ -60,8 +61,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       })) ?? [];
 
   const activeBranch = getActiveBranch();
-  const isActiveBranchConsolidated =
-    activeBranch?.branchTypeName === 'ConsolidateBranch';
+  const { isActiveBranchConsolidated } = useBranches();
 
   //#endregion Dropdown
 
@@ -411,3 +411,4 @@ const ValidationSchema = yup
     '"From Date" is greater than "To Date"',
     (values) => !(new Date(values.fromDate) > new Date(values.toDate))
   );
+
