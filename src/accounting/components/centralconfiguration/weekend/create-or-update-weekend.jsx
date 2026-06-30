@@ -16,7 +16,7 @@ import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
 import { Button } from 'react-bootstrap';
 
 const schema = yup.object().shape({
-  date: yup.number().required('Fiscal Year is required'),
+  date: yup.string().required('Fiscal Year is required'),
   day: yup.array().min(1).of(yup.string().required())
 });
 
