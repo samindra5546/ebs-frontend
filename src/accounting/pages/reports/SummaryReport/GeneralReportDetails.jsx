@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -12,7 +12,8 @@ import useGET from '../../../hooks/use-get.hook';
 import formatDate from '../../../utils/formatDate';
 import CommonTooltip from '../../../components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import useReportNavigation from '../../../hooks/useReportNavigation';
 import usePost from '../../../hooks/use-post.hook';
 import amountFormatter from '../../../utils/other-text';
 import formatTransaction from '../transactionHelper';
@@ -27,15 +28,11 @@ import { exportStyledXL } from '../../../utils/exportXL';
 import { getActiveBranch } from '../../../../utilities/localStorage';
 
 const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  const locationState = useRef(location.state ?? {});
-  const allFilters = locationState.current?.allFilters;
-  const stepCounter = locationState.current?.stepCounter ?? 0;
-  const goBackRoute = locationState.current?.goBackRoute ?? [];
-  const indicatorWiseReportFilter = allFilters?.indicatorWiseReportFilter;
-  const comeBackIdentity = allFilters?.indicatorWiseReportFilter?.rowIdentity;
+  const {
+    myFilters: indicatorWiseReportFilter,
+    rowIdentity: comeBackIdentity,
+    navigateTo
+  } = useReportNavigation('indicatorWiseReportFilter');
 
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isExcelDownloading, setIsExcelDownloading] = useState(false);
@@ -412,11 +409,11 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
 
   const handleLedgerPageNavigation = (item) => {
     const formData = {
+      accountNumber: item?.accountNumber,
+
       supplierId: item?.accountId,
       supplierName: item?.accountName,
       supplierNumber: item?.accountNumber,
-
-      accountNumber: item?.accountNumber,
 
       customerId: item?.accountId,
       customerName: item?.accountName,
@@ -426,22 +423,16 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       reconGlIds: [params?.reconGlId],
       fromDate: params?.fromDate,
       toDate: params?.toDate,
+      metaData: indicatorWiseReportFilter?.metaData,
 
       filteringAccountType: postingKeyType
     };
 
-    navigate('/general-ledger-report', {
-      // navigate(generalType?.[postingKeyType]?.forwardPath, {
-      state: {
-        allFilters: {
-          ...allFilters,
-          generalLedgerReportFilter: formData,
-          // [generalType?.[postingKeyType]?.filterKey]: formData,
-          indicatorWiseReportFilter: { ...params, rowIdentity: item?.accountId }
-        },
-        stepCounter: stepCounter + 1,
-        goBackRoute: [...goBackRoute, location.pathname]
-      }
+    navigateTo('/general-ledger-report', {
+      targetFilterKey: 'generalLedgerReportFilter',
+      targetFilters: formData,
+      selfFilters: { ...params },
+      selfRowIdentity: item?.accountId
     });
   };
 
@@ -467,16 +458,11 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   const handleActivityPageNavigation = (item) => {
     const formData = activityQueryParamsGenerator(item);
 
-    navigate(generalType?.[postingKeyType]?.balancePath, {
-      state: {
-        allFilters: {
-          ...allFilters,
-          [generalType?.[postingKeyType]?.balanceFilterKey]: formData,
-          indicatorWiseReportFilter: { ...params, rowIdentity: item?.accountId }
-        },
-        stepCounter: stepCounter + 1,
-        goBackRoute: [...goBackRoute, location.pathname]
-      }
+    navigateTo(generalType?.[postingKeyType]?.balancePath, {
+      targetFilterKey: generalType?.[postingKeyType]?.balanceFilterKey,
+      targetFilters: formData,
+      selfFilters: { ...params },
+      selfRowIdentity: item?.accountId
     });
   };
 
@@ -844,104 +830,102 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   };
 
   return (
-    <div className="row">
-      <div className="col-lg-12">
-        <div className="card p-2 mb-3">
-          <Accordion activeKey={isAccordion0Open ? '0' : null}>
-            <AccordionItem eventKey="0">
-              <AccordionHeader onClick={handleAccordion0Toggle}>
-                <span className="fs-5 fw-bold">{titleText} Filters</span>
-              </AccordionHeader>
-              <AccordionBody>
-                <GeneralFilters
-                  sections={filterSection}
-                  setFields={setQuery}
-                  {...(!isEmptyObject(indicatorWiseReportFilter) && {
-                    filteringParams: { ...indicatorWiseReportFilter }
-                  })}
-                  {...(!isEmptyObject(params) && {
-                    filteringParams: { ...params }
-                  })}
-                  onFormValueChange={(data) => {
-                    setSelectedGLindicator(data?.value);
-                  }}
-                  resetFormKeys={['accountIds']}
-                />
-              </AccordionBody>
-            </AccordionItem>
-          </Accordion>
-        </div>
+    <>
+      <div className="card p-2 mb-3">
+        <Accordion activeKey={isAccordion0Open ? '0' : null}>
+          <AccordionItem eventKey="0" style={{ marginBottom: 0 }}>
+            <AccordionHeader onClick={handleAccordion0Toggle}>
+              <span className="fs-5 fw-bold">{titleText} Filters</span>
+            </AccordionHeader>
+            <AccordionBody>
+              <GeneralFilters
+                sections={filterSection}
+                setFields={setQuery}
+                {...(!isEmptyObject(indicatorWiseReportFilter) && {
+                  filteringParams: { ...indicatorWiseReportFilter }
+                })}
+                {...(!isEmptyObject(params) && {
+                  filteringParams: { ...params }
+                })}
+                onFormValueChange={(data) => {
+                  setSelectedGLindicator(data?.value);
+                }}
+                resetFormKeys={['accountIds']}
+              />
+            </AccordionBody>
+          </AccordionItem>
+        </Accordion>
       </div>
-      <div className="col-lg-12">
-        <div className="card p-2 mb-3">
-          <Accordion activeKey={isAccordion1Open ? '0' : null}>
-            <AccordionItem eventKey="0">
-              <AccordionHeader onClick={handleAccordion1Toggle}>
-                <span className="fs-5 fw-bold">{titleText}</span>
-              </AccordionHeader>
-              <AccordionBody>
-                <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
-                  {!isEmptyObject(params) && (
-                    <>
-                      <CommonTooltip text={'PDF'}>
-                        <button
-                          onClick={() => {
-                            printPDF(docDef, titleText);
-                          }}
-                          className={`btn btn-success shadow sharp me-1`}
-                          disabled={dataLoading}>
-                          <BsFiletypePdf className="fs-3" />
-                        </button>
-                      </CommonTooltip>
-                      <CommonTooltip text={'Excel'}>
-                        <button
-                          onClick={handleExport}
-                          className={`btn btn-info shadow sharp me-1`}
-                          disabled={dataLoading || isExcelDownloading}>
-                          <SiMicrosoftexcel className="fs-3" />
-                        </button>
-                      </CommonTooltip>
-                    </>
-                  )}
-                </div>
 
-                <div className="d-flex mx-1 my-3 justify-content-between">
-                  <div>{subTitleReconGL}</div>
-                  <div>{subTitleDateRange}</div>
-                </div>
+      <div className="card p-2 mb-3">
+        <Accordion activeKey={isAccordion1Open ? '0' : null}>
+          <AccordionItem eventKey="0" style={{ marginBottom: 0 }}>
+            <AccordionHeader onClick={handleAccordion1Toggle}>
+              <span className="fs-5 fw-bold">{titleText}</span>
+            </AccordionHeader>
+            <AccordionBody>
+              <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
+                {!isEmptyObject(params) && (
+                  <>
+                    <CommonTooltip text={'PDF'}>
+                      <button
+                        onClick={() => {
+                          printPDF(docDef, titleText);
+                        }}
+                        className={`btn btn-success shadow sharp me-1`}
+                        disabled={dataLoading}>
+                        <BsFiletypePdf className="fs-3" />
+                      </button>
+                    </CommonTooltip>
+                    <CommonTooltip text={'Excel'}>
+                      <button
+                        onClick={handleExport}
+                        className={`btn btn-info shadow sharp me-1`}
+                        disabled={dataLoading || isExcelDownloading}>
+                        <SiMicrosoftexcel className="fs-3" />
+                      </button>
+                    </CommonTooltip>
+                  </>
+                )}
+              </div>
 
-                <DataTable
-                  isLoading={dataLoading}
-                  columns={columns}
-                  data={tableRows?.data?.length > 0 ? tableRows?.data : []}
-                  page={page}
-                  size={size}
-                  setPage={handlePageChange}
-                  setSize={handlePageSizeChange}
-                  totalPages={tableRows?.totalPages}
-                  totalRecords={tableRows?.totalRecords}
-                  footerRows={[
-                    buildFooterRow(tableRows.pageWiseBalance, 'Sub Total:'),
-                    buildFooterRow(tableRows.grandTotalBalance, 'Grand Total:')
-                  ]}
-                  showColFilter={false}
-                  actionIcons={actionIcons}
-                  isHeaderSticky={true}
-                  isFooterSticky={true}
-                  {...(comeBackIdentity
-                    ? {
-                        highlightValue: comeBackIdentity,
-                        highlightKey: 'accountId'
-                      }
-                    : null)}
-                />
-              </AccordionBody>
-            </AccordionItem>
-          </Accordion>
-        </div>
+              <div className="d-flex mx-1 my-3 justify-content-between">
+                <div>{subTitleReconGL}</div>
+                <div>{subTitleDateRange}</div>
+              </div>
+
+              <DataTable
+                isLoading={dataLoading}
+                columns={columns}
+                data={tableRows?.data?.length > 0 ? tableRows?.data : []}
+                page={page}
+                size={size}
+                setPage={handlePageChange}
+                setSize={handlePageSizeChange}
+                totalPages={tableRows?.totalPages}
+                totalRecords={tableRows?.totalRecords}
+                footerRows={[
+                  buildFooterRow(tableRows.pageWiseBalance, 'Sub Total:'),
+                  buildFooterRow(tableRows.grandTotalBalance, 'Grand Total:')
+                ]}
+                showColFilter={false}
+                actionIcons={actionIcons}
+                isHeaderSticky={true}
+                isFooterSticky={true}
+                {...(comeBackIdentity
+                  ? {
+                      highlightValue: comeBackIdentity,
+                      highlightKey: 'accountId'
+                    }
+                  : null)}
+              />
+            </AccordionBody>
+          </AccordionItem>
+        </Accordion>
       </div>
-    </div>
+    </>
   );
 };
 
 export default GeneralReportDetails;
+
