@@ -231,12 +231,12 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
       name: 'toDate',
       type: 'datePicker'
     },
-    {
-      type: 'text',
-      name: 'bookingCode',
-      label: 'Booking Code',
-      placeholder: 'Enter Booking Code'
-    },
+    // {
+    //   type: 'text',
+    //   name: 'bookingCode',
+    //   label: 'Booking Code',
+    //   placeholder: 'Enter Booking Code'
+    // },
     {
       type: 'text',
       name: 'referenceCode',
@@ -249,12 +249,12 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
       label: 'Narration',
       placeholder: 'Enter Narration'
     },
-    {
-      type: 'text',
-      name: 'paymentGatewayTrackingId',
-      label: 'Gateway Tracking ID',
-      placeholder: 'Enter Tracking ID'
-    },
+    // {
+    //   type: 'text',
+    //   name: 'paymentGatewayTrackingId',
+    //   label: 'Gateway Tracking ID',
+    //   placeholder: 'Enter Tracking ID'
+    // },
     {
       type: 'searchableDropdown',
       name: 'dataSource',
