@@ -21,7 +21,8 @@ const TrialBalanceReportFilter = ({
   setFields,
   filtering = {},
   dimensionFields = [],
-  dimensionLoading = false
+  dimensionLoading = false,
+  resolvedDimensions = {}
 }) => {
   const { operationalBranchesOnly, activeBranch, isActiveBranchConsolidated } =
     useBranches();
@@ -80,7 +81,7 @@ const TrialBalanceReportFilter = ({
   };
 
   useEffect(() => {
-    !isEmptyObject(filtering) &&
+    if (!isEmptyObject(filtering)) {
       Object.entries(filtering).forEach(([key, value]) => {
         if (key === 'branchIds') {
           setValue(
@@ -89,7 +90,27 @@ const TrialBalanceReportFilter = ({
           );
         } else setValue(key, value);
       });
-  }, [filtering]);
+    }
+    // Apply dimension option objects resolved from metaData by useReportNavigation
+    Object.entries(resolvedDimensions).forEach(([key, value]) =>
+      setValue(key, value)
+    );
+  }, [filtering, resolvedDimensions]);
+
+  // When dimensions are restored from navigation metaData, the filter's own
+  // useDimensionOptions instance needs child options loaded — setValue bypasses
+  // the onChangeHandler that normally triggers cascade loading.
+  useEffect(() => {
+    if (!Object.keys(resolvedDimensions).length) return;
+    // orderedDimensions is parent-before-child, so iterating dimensionFields in order
+    // ensures each parent's itemId is available before its children are loaded.
+    dimensionFields.forEach((dim) => {
+      if (!dim.parentId) return; // roots are preloaded automatically
+      const parentItemId = resolvedDimensions[`dimension_${dim.parentId}`];
+      if (parentItemId) ensureOptions(dim.id, parentItemId);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resolvedDimensions]);
 
   const handleReset = () => reset();
 
@@ -245,3 +266,4 @@ const TrialBalanceReportFilter = ({
 };
 
 export default TrialBalanceReportFilter;
+

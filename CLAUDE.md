@@ -163,6 +163,24 @@ const { dimensionFields, orderedDimensions, availableDimensions, dimensionLoadin
 - `ordered: false`: raw flat array as returned by `API.CompanyDimensions_DD`
 - `dimensionFields` includes full field shape: `id`, `parentId`, `isDynamic`, `type`, `required`, `displayFieldNameKey`, `displayOrder`
 
+### Cross-Report Navigation Hook (`src/accounting/hooks/useReportNavigation.js`)
+Centralises filter carry-forward/back between report pages. State lives in `location.state` only — no sessionStorage. Browser history preserves it on refresh; fresh sidebar click gives `null` → clean state.
+```js
+const { myFilters, resolvedDimensions, rowIdentity, isDeepNavigation, navigateTo, goBack } =
+  useReportNavigation('glSummaryReportPageFilter');
+```
+- `myFilters` — always `{}` minimum, **never** null/undefined. Use `Object.keys(myFilters ?? {}).length > 0`, not `if (myFilters)` — empty object is truthy and will overwrite default form values (e.g. `branchIds`) if not guarded.
+- `resolvedDimensions` — synchronous parse of `myFilters.metaData` → `{ 'dimension_<guid>': selectedItemGuid }`. No API calls in the hook.
+- `navigateTo(route, { targetFilterKey, targetFilters, selfFilters?, selfRowIdentity? })` — pushes forward; spread `...queryParams` into `targetFilters` so `metaData` travels with it.
+- `goBack()` — restores full `allFilters` envelope to previous report.
+
+### Dynamic Dimension Restoration in Filter Components
+When restoring dimension selections from navigation (back/forward), two `useEffect`s are needed in each filter component:
+1. **Apply values** — `useEffect([filtering, resolvedDimensions])`: call `setValue('dimension_<guid>', guidString)` per resolved dimension. Guard with `if (!isEmptyObject(filtering))` (NOT `if (filtering)`).
+2. **Cascade load** — `useEffect([resolvedDimensions])`: call `ensureOptions(childId, parentItemId)` for every child dimension. `setValue` bypasses `onChangeHandler` so child options are never loaded automatically.
+
+`metaData` shape: `{ [dimId: GUID]: { id: selectedItemId: GUID } }` — all GUIDs, root first. Produced by `dimensionResolver(formData)` in `src/accounting/components/GLmodule/Helpers365/initialConfiguration.js`.
+
 ## Known Patterns
 - PerfectScrollbar needs `updateScroll()` after animated content changes (use 400ms delay)
 - Use `suppressScrollX: true` to avoid unwanted horizontal scrollbar

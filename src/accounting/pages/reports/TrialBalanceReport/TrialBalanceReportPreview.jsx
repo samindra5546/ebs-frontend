@@ -1,29 +1,26 @@
-import React, { useMemo, useState, useEffect, useRef } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
+import { FaList, FaRegListAlt } from 'react-icons/fa';
 
 import { dateFormatter } from '../../../utilities/acc_dateFormatter';
-import { API } from '../../../api/endpoints';
 import CommonTooltip from '../../../components/common/CommonTooltip';
 import useGET from '../../../hooks/use-get.hook';
+import { API } from '../../../api/endpoints';
+import { exportStyledXL } from '../../../utils/exportXL';
 
 import amountFormatter from '../../../utils/other-text';
 import formatTransaction from '../transactionHelper';
 
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 import { getFormattedFileName } from '../../../utils/commonFunc';
-import { FaList, FaRegListAlt } from 'react-icons/fa';
-import { useLocation, useNavigate } from 'react-router-dom';
+import useReportNavigation from '../../../hooks/useReportNavigation';
 import { gl_summary_report_path } from '../../../utilities/pathName';
 import formatDate from '../../../utils/formatDate';
 import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
 import DataTable from '../../../components/common/DataTable/DataTable';
 import DimensionBreakdownTable from '../../../components/common/DimensionBreakdownTable';
-import { exportStyledXL } from '../../../utils/exportXL';
-
-// TODO: remove after real API is integrated
-import sampleDetailData from './response.json';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
@@ -40,22 +37,9 @@ import { vfs_fonts } from '../../../utilities/vfs_fonts';
 const TrialBalanceReportPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
 
-  const location = useLocation();
-  const navigate = useNavigate();
-
-  const locationState = useRef(location.state ?? {});
-  const allFilters = locationState.current?.allFilters;
-  const stepCounter = locationState.current?.stepCounter ?? 0;
-  const goBackRoute = locationState.current?.goBackRoute ?? [];
-  const comeBackIdentity =
-    allFilters?.trialBalanceReportPageFilter?.rowIdentity;
-
-  // const reportRef = useRef();
-
-  // const queryParams = {};
-  // for (const [key, value] of searchParams.entries()) {
-  //   queryParams[key] = value;
-  // }
+  const { rowIdentity: comeBackIdentity, navigateTo } = useReportNavigation(
+    'trialBalanceReportPageFilter'
+  );
 
   const queryParams =
     Object.fromEntries(
@@ -852,19 +836,11 @@ const TrialBalanceReportPreview = ({ params }) => {
     const { reconGlWiseReportFilter, reconGLtypeID } =
       await summaryQueryParamGenerator(item);
 
-    navigate(pathMap.get(reconGLtypeID)?.routePath, {
-      state: {
-        allFilters: {
-          ...allFilters,
-          indicatorWiseReportFilter: reconGlWiseReportFilter,
-          trialBalanceReportPageFilter: {
-            ...queryParams,
-            rowIdentity: item?.accountId
-          }
-        },
-        stepCounter: stepCounter + 1,
-        goBackRoute: [...goBackRoute, location.pathname]
-      }
+    navigateTo(pathMap.get(reconGLtypeID)?.routePath, {
+      targetFilterKey: 'indicatorWiseReportFilter',
+      targetFilters: reconGlWiseReportFilter,
+      selfFilters: queryParams,
+      selfRowIdentity: item?.accountId
     });
   };
 
@@ -880,35 +856,17 @@ const TrialBalanceReportPreview = ({ params }) => {
     {
       icon: <FaList color="white" size={14} />,
       handler: (item) => {
-        navigate(gl_summary_report_path, {
-          state: {
-            allFilters: {
-              ...allFilters,
-              glSummaryReportPageFilter: {
-                // dateFilter: queryParams?.dateFilter,
-                isIgnoreZero: queryParams?.isIgnoreZero,
-                IsIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
-                accountNumber: item?.accountNo,
-                accTypeId: item?.accTypeId,
-                accountName: item?.accountName,
-                chartOfAccountId: item?.accountId,
-                fromDate: queryParams?.fromDate,
-                toDate: queryParams?.toDate,
-                // profitCenterId: queryParams?.profitCenterId,
-                // financialCenterId: queryParams?.financialCenterId,
-                // businessCenterId: queryParams?.businessCenterId,
-                departmentSetupId: queryParams?.departmentSetupId,
-                currencyCode: queryParams?.currencyCode,
-                branchIds: queryParams?.branchIds
-              },
-              trialBalanceReportPageFilter: {
-                ...queryParams,
-                rowIdentity: item?.accountId
-              }
-            },
-            stepCounter: stepCounter + 1,
-            goBackRoute: [...goBackRoute, location.pathname]
-          }
+        navigateTo(gl_summary_report_path, {
+          targetFilterKey: 'glSummaryReportPageFilter',
+          targetFilters: {
+            ...queryParams,          // carries metaData (dimensions), branchIds, currencyCode, dates, flags
+            accountNumber: item?.accountNo,
+            accTypeId: item?.accTypeId,
+            accountName: item?.accountName,
+            chartOfAccountId: item?.accountId
+          },
+          selfFilters: queryParams,
+          selfRowIdentity: item?.accountId
         });
       },
       isShow: (row) => row?.original?.isParent?.toLowerCase() === 'c',
@@ -1076,3 +1034,4 @@ const TrialBalanceReportPreview = ({ params }) => {
 };
 
 export default TrialBalanceReportPreview;
+

@@ -14,6 +14,7 @@ import InputLoaderSkeleton from '../../../components/common/InputLoaderSkeleton'
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import { BSvalidationSchema, ISvalidationSchema } from './Validation';
+import useBranches from '../useBranches';
 
 const { CLEAR, GEN_REP } = FORM_TEXTS;
 
@@ -38,8 +39,7 @@ const CreateFinancialReport = ({
       })) ?? [];
 
   const activeBranch = getActiveBranch();
-  const isActiveBranchConsolidated =
-    activeBranch?.branchTypeName === 'ConsolidateBranch';
+  const { isActiveBranchConsolidated } = useBranches();
 
   //#region ----- Balance Sheet Form Setup -----
   const {
@@ -528,3 +528,4 @@ const CreateFinancialReport = ({
 };
 
 export default CreateFinancialReport;
+

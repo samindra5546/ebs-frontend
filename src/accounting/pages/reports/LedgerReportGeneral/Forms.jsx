@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { API } from '../../../api/endpoints';
 import {
   Accordion,
@@ -13,15 +13,19 @@ import CommonInputFields from '../../../components/common/CommonInputFields';
 import { useForm } from 'react-hook-form';
 import useGET from '../../../hooks/use-get.hook';
 import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
 import formatDate from '../../../utils/formatDate';
 import { getActiveBranch } from '../../../../utilities/localStorage';
 import { useUserContext } from '../../../../context/UserProvider';
 import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions';
 import useDimensionOptions from '../../../components/DynamicDimensions/useDimensionOptions';
-import { dimensionResolver } from '../../../components/GLmodule/Helpers365/initialConfiguration';
+import {
+  dimensionResolver,
+  reverseMetaData
+} from '../../../components/GLmodule/Helpers365/initialConfiguration';
 import InputLoaderSkeleton from '../../../components/common/InputLoaderSkeleton';
+import useBranches from '../useBranches';
 // import { isEmptyObject } from '../../../utils/commonFunc';
+import * as yup from 'yup';
 
 const Forms = ({
   sections,
@@ -100,8 +104,7 @@ const Forms = ({
       })) ?? [];
 
   const activeBranch = getActiveBranch();
-  const isActiveBranchConsolidated =
-    activeBranch?.branchTypeName === 'ConsolidateBranch';
+  const { isActiveBranchConsolidated } = useBranches();
 
   //validation
   const validationSchema = generateValidationSchema(sections);
@@ -131,6 +134,24 @@ const Forms = ({
   const { getOptions, ensureOptions } = useDimensionOptions({
     dimensions: dimensionFields
   });
+
+  const resolvedDimensions = useMemo(() => {
+    if (!initialFormValue?.metaData) return {};
+    try {
+      const parsed =
+        typeof initialFormValue.metaData === 'string'
+          ? JSON.parse(initialFormValue.metaData)
+          : initialFormValue.metaData;
+      return Object.fromEntries(
+        Object.entries(parsed ?? {}).map(([dimId, obj]) => [
+          `dimension_${dimId}`,
+          obj?.id ?? null
+        ])
+      );
+    } catch {
+      return {};
+    }
+  }, [initialFormValue?.metaData]);
 
   const clearChildren = (parentId) => {
     const children = dimensionFields?.filter((d) => d?.parentId === parentId);
@@ -215,6 +236,7 @@ const Forms = ({
 
       const initialFormValues = {
         ...initialFormValue,
+        ...resolvedDimensions,
         ...(allDocumentTypes?.length > 0
           ? { documentTypeIds: allDocumentTypes }
           : {}),
@@ -241,6 +263,7 @@ const Forms = ({
 
       const initialFormValues = {
         ...initialFormValue,
+        ...resolvedDimensions,
         currencyCode: isActiveBranchConsolidated
           ? 'bdt'
           : activeBranch?.currencyCode?.toLowerCase(),
@@ -260,6 +283,16 @@ const Forms = ({
       reset(initialFormValues);
     }
   }, [initialFormValue]);
+
+  useEffect(() => {
+    if (!Object.keys(resolvedDimensions).length) return;
+    dimensionFields.forEach((field) => {
+      if (!field.parentId) return;
+      const parentValue = resolvedDimensions[`dimension_${field.parentId}`];
+      if (!parentValue) return;
+      ensureOptions(field.id, parentValue);
+    });
+  }, [resolvedDimensions]);
 
   const handleFormReset = () => {
     reset();
@@ -426,11 +459,19 @@ const Forms = ({
             </div>
           );
 
-          const sectionContent = section?.containsDimensions
-            ? dimensionLoading
-              ? <InputLoaderSkeleton count={dimensionFields?.length || 4} lg={6} xl={4} />
-              : dynamicInputFields
-            : dynamicInputFields;
+          const sectionContent = section?.containsDimensions ? (
+            dimensionLoading ? (
+              <InputLoaderSkeleton
+                count={dimensionFields?.length || 4}
+                lg={6}
+                xl={4}
+              />
+            ) : (
+              dynamicInputFields
+            )
+          ) : (
+            dynamicInputFields
+          );
 
           return (
             <div key={section?.name}>

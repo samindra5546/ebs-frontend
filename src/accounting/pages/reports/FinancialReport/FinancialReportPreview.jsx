@@ -29,6 +29,9 @@ import { gl_summary_report_path } from '../../../utilities/pathName';
 import { formatDateWithMonth } from '../../../utilities/acc_dateFormatter';
 import DataTable from '../../../components/common/DataTable/DataTable';
 import { exportStyledXL } from '../../../utils/exportXL';
+import useBranches from '../useBranches';
+import { getActiveBranch } from '../../../../utilities/localStorage';
+import { useUserContext } from '../../../../context/UserProvider';
 
 const FinancialReportPreview = ({ params = {} }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -569,14 +572,23 @@ const FinancialReportPreview = ({ params = {} }) => {
     }
   ];
 
+  const { userData } = useUserContext();
+  const availableBranches =
+    userData?.userBranches
+      ?.filter((b) => b?.branchTypeName === 'OperationalBranch')
+      ?.map((b) => ({
+        label: b?.branchName,
+        value: b?.branchId,
+        branchCurrency: b?.currencyCode
+      })) ?? [];
+
+  const activeBranch = getActiveBranch();
+  const { isActiveBranchConsolidated } = useBranches();
+
   const actionIcons = [
     {
       icon: <FaList color="white" size={14} />,
       handler: (item) => {
-        // setTransactionId(item?.id);
-        // setStatus(item?.postingStatus ? 'pv' : 'uv');
-        // handleShow();
-        // console.log(item);
         navigate(gl_summary_report_path, {
           state: {
             allFilters: {
@@ -591,10 +603,9 @@ const FinancialReportPreview = ({ params = {} }) => {
                 chartOfAccountId: item?.accountId,
                 fromDate: formatDate(item?.previousStartDate),
                 toDate: formatDate(item?.transactionDate),
-                profitCenterId: queryParams?.profitCenterId,
-                financialCenterId: queryParams?.financialCenterId,
-                businessCenterId: queryParams?.businessCenterId,
-                departmentSetupId: queryParams?.departmentSetupId
+                branchIds: isActiveBranchConsolidated
+                  ? availableBranches?.map((b) => b?.value)?.join(',')
+                  : activeBranch?.branchId?.toString()
               },
               financialReportPageFilter: {
                 ...queryParams,
@@ -719,3 +730,4 @@ const FinancialReportPreview = ({ params = {} }) => {
 };
 
 export default FinancialReportPreview;
+

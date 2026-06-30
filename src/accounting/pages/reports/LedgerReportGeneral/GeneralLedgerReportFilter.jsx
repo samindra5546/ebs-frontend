@@ -124,7 +124,8 @@ const GeneralLedgerReportFilter = ({
       branchIds: getPreselectedBranchArrOptions(
         initialFiltering?.branchIds,
         operationalBranchesOnly
-      )
+      ),
+      metaData: initialFiltering?.metaData ?? null
     }),
     [documentTypesList, reconGLList, initialFiltering, incomingType]
   );
@@ -375,10 +376,6 @@ const GeneralLedgerReportFilter = ({
     fields: [...dimensionFields]
   };
 
-  const documentListAvailable = documentTypesList?.length > 0;
-  const reconListAvailable = reconGLList?.length > 0;
-  const canRender = documentListAvailable && reconListAvailable;
-
   return (
     <div className="mt-1">
       <Tabs
@@ -411,20 +408,12 @@ const GeneralLedgerReportFilter = ({
           title={accountTypeMap?.get(postingKeyTypes?.Vendor)?.tabTitle}>
           <Forms
             key={currentType + '-' + documentTypesList.length}
-            sections={[
-              supplerSection,
-              dateRangeSection,
-              ...(canRender ? [otherInformationSection] : [])
-            ]}
+            sections={[supplerSection, dateRangeSection, otherInformationSection]}
             setFields={setFields}
             currentType={currentType}
             dimensionFields={dimensionFields}
             dimensionLoading={dimensionLoading}
-            initialFormValue={
-              canRender
-                ? accountTypeMap?.get(postingKeyTypes?.Vendor)?.reqModel
-                : {}
-            }
+            initialFormValue={accountTypeMap?.get(postingKeyTypes?.Vendor)?.reqModel}
           />
         </Tab>
         <Tab
@@ -432,20 +421,12 @@ const GeneralLedgerReportFilter = ({
           title={accountTypeMap?.get(postingKeyTypes?.Customer)?.tabTitle}>
           <Forms
             key={currentType + '-' + documentTypesList.length}
-            sections={[
-              customerSection,
-              dateRangeSection,
-              ...(canRender ? [otherInformationSection] : [])
-            ]}
+            sections={[customerSection, dateRangeSection, otherInformationSection]}
             setFields={setFields}
             currentType={currentType}
             dimensionFields={dimensionFields}
             dimensionLoading={dimensionLoading}
-            initialFormValue={
-              canRender
-                ? accountTypeMap?.get(postingKeyTypes?.Customer)?.reqModel
-                : {}
-            }
+            initialFormValue={accountTypeMap?.get(postingKeyTypes?.Customer)?.reqModel}
           />
         </Tab>
 
