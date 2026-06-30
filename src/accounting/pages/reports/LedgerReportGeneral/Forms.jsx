@@ -124,6 +124,8 @@ const Forms = ({
     resolver: yupResolver(validationSchema)
   });
 
+  console.log(errors);
+
   //dynamic currency
   const { currencyOptions } = useDynamicCurrencyOptions({
     watch,

@@ -89,7 +89,9 @@ const LedgerSummaryReportFilter = ({
       setValue('currencyCode', filtering?.currencyCode || '', {
         shouldDirty: true
       });
-      setValue('branchIds', preSelectedBranches || [], { shouldDirty: true });
+      if (preSelectedBranches?.length > 0) {
+        setValue('branchIds', preSelectedBranches, { shouldDirty: true });
+      }
     }
     // Apply dimension option objects resolved from metaData by useReportNavigation
     Object.entries(resolvedDimensions).forEach(([key, value]) =>
