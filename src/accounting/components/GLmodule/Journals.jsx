@@ -1692,13 +1692,11 @@ const Journals = ({
     }
   };
 
-  const rowExcludedFromTax = (data) => {
-    // Check if ANY row has isIgnore = true
-    const hasAnyChecked = transactionDetailsGlobalsList.some(
-      (row) => row?.isIgnore === true
-    );
-
-    setValue('isIgnore', hasAnyChecked, { shouldDirty: true });
+  const rowExcludedFromTax = () => {
+    const currentRows = getValues('transactionDetailsGlobals');
+    const allChecked =
+      currentRows?.every((row) => row?.isIgnore === true) ?? false;
+    setValue('isIgnore', allChecked, { shouldDirty: true });
   };
 
   //#endregion
