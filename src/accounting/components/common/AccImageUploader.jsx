@@ -131,7 +131,6 @@ export const AccImageUploader = ({
                   border: '1px solid rgba(128,128,128,0.25)',
                   height: '6rem'
                 }}>
-                {/* Image fills the tile; click to replace */}
                 <div
                   {...getRootProps()}
                   title={disabled ? undefined : 'Click to replace'}
@@ -160,7 +159,6 @@ export const AccImageUploader = ({
                   )}
                 </div>
 
-                {/* Footer: only for a newly picked file (real name + size) */}
                 {isFile && (
                   <div
                     className="position-absolute bottom-0 start-0 end-0 px-2 py-1 border-top d-flex justify-content-between align-items-center gap-2"
@@ -177,7 +175,6 @@ export const AccImageUploader = ({
                   </div>
                 )}
 
-                {/* Remove */}
                 {!disabled && (
                   <button
                     type="button"

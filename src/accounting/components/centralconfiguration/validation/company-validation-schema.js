@@ -34,9 +34,13 @@ const companyValidationSchema = (isEdit = false) =>
         isEdit ? true : !!value
       ),
     address: yup.string().nullable(),
-    district: yup.string().nullable(),
+    district: yup.string().trim().required('District is required'),
     division: yup.string().nullable(),
-    country: yup.string().nullable(),
+    country: yup
+      .string()
+      .transform(emptyToNull)
+      .nullable()
+      .required('Country is required'),
     taxId: yup.string().nullable(),
     vatRegistrationNo: yup.string().nullable(),
     phone: yup.string().nullable(),
@@ -53,7 +57,11 @@ const companyValidationSchema = (isEdit = false) =>
       .url('Enter a valid URL (e.g. https://www.example.com)'),
     isMultiCurrency: yup.boolean(),
     isMultiBranch: yup.boolean(),
-    baseCurrencyCode: yup.string().nullable(),
+    baseCurrencyCode: yup
+      .string()
+      .transform(emptyToNull)
+      .nullable()
+      .required('Base currency is required'),
     reportingCurrencies: yup.array().of(
       yup.object({
         code: yup.string().required('Select a currency'),

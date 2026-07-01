@@ -24,11 +24,30 @@ export const CompanySetup = () => {
     hasViewPermission
   );
 
+  const { data: currencyRes, isLoading: currencyLoading } = useGET(
+    API.GetDropdownForGlobalCurrencies,
+    {},
+    hasViewPermission
+  );
+
+  const { data: countryRes, isLoading: countryLoading } = useGET(
+    API.Country_DD,
+    {},
+    hasViewPermission
+  );
+
   const company = data?.data?.[0] || null;
   const title = company ? CRUD_ACTION_TYPE.UPDATE : '';
 
   const [viewMode, setViewMode] = useState(true);
   const effectiveViewMode = company ? viewMode : false;
+
+  const [formKey, setFormKey] = useState(0);
+
+  const handleDone = () => {
+    setViewMode(true);
+    setFormKey((k) => k + 1);
+  };
 
   const handleEditClick = () => {
     defaultConfirmation(
@@ -73,12 +92,16 @@ export const CompanySetup = () => {
               </div>
             ) : (
               <CreateOrUpdateCompany
-                key={company?.id || 'new'}
+                key={`${company?.id || 'new'}-${formKey}`}
                 edititem={company || {}}
                 title={title}
                 refetch={refetch}
                 viewMode={effectiveViewMode}
-                onDone={() => setViewMode(true)}
+                onDone={handleDone}
+                currencyRes={currencyRes}
+                currencyLoading={currencyLoading}
+                countryRes={countryRes}
+                countryLoading={countryLoading}
               />
             )}
           </div>
