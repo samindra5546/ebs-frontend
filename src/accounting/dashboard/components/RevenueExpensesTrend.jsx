@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import ReactApexChart from 'react-apexcharts';
 import { Card, Form } from 'react-bootstrap';
+import { ThemeContext } from '../../../context/ThemeContext';
 
 const PERIODS = [
   { label: '3 Months', value: 3 },
@@ -47,18 +48,27 @@ const formatAmount = (val) => {
 
 const RevenueExpensesTrend = ({ data: dataProp }) => {
   const [period, setPeriod] = useState(6);
-  // Read primary color from CSS variables so it respects the active theme
+  const { selectedTheme } = useContext(ThemeContext);
+  const isDark = selectedTheme === 'dark';
+  // Revenue line color: greenish in dark mode, primary brand color in light mode.
+  // isDark in deps so this re-fires every time the theme toggles.
   const [primaryColor, setPrimaryColor] = useState('#5956E9');
 
   useEffect(() => {
-    const computed = getComputedStyle(document.documentElement)
-      .getPropertyValue('--primary')
-      .trim();
-    if (computed) setPrimaryColor(computed);
-  }, []);
+    if (isDark) {
+      setPrimaryColor('#10b981');
+    } else {
+      const computed = getComputedStyle(document.documentElement)
+        .getPropertyValue('--primary')
+        .trim();
+      setPrimaryColor(computed || '#5956E9');
+    }
+  }, [isDark]);
 
   const monthLabels = useMemo(() => buildMonthLabels(period), [period]);
   const chartData = dataProp?.[period] ?? SAMPLE[period];
+
+  const labelColor = isDark ? 'rgba(255,255,255,0.7)' : '#495057';
 
   const options = useMemo(
     () => ({
@@ -80,22 +90,23 @@ const RevenueExpensesTrend = ({ data: dataProp }) => {
       },
       xaxis: {
         categories: monthLabels,
-        axisBorder: { show: true, color: '#dee2e6' },
-        axisTicks: { show: true, color: '#dee2e6' },
-        labels: { style: { fontSize: '12px' } }
+        axisBorder: { show: true, color: isDark ? 'rgba(255,255,255,0.15)' : '#dee2e6' },
+        axisTicks: { show: true, color: isDark ? 'rgba(255,255,255,0.15)' : '#dee2e6' },
+        labels: { style: { fontSize: '12px', colors: labelColor } }
       },
       yaxis: {
         labels: {
           formatter: formatAmount,
-          style: { fontSize: '12px' }
+          style: { fontSize: '12px', colors: labelColor }
         },
-        axisBorder: { show: true, color: '#dee2e6' },
+        axisBorder: { show: true, color: isDark ? 'rgba(255,255,255,0.15)' : '#dee2e6' },
         min: 0
       },
       legend: {
         position: 'bottom',
         horizontalAlign: 'center',
         offsetY: 4,
+        labels: { colors: labelColor },
         markers: { width: 10, height: 10, radius: 2 }
       },
       tooltip: {
@@ -109,7 +120,7 @@ const RevenueExpensesTrend = ({ data: dataProp }) => {
       },
       dataLabels: { enabled: false }
     }),
-    [monthLabels, primaryColor]
+    [monthLabels, primaryColor, isDark, labelColor]
   );
 
   const series = [

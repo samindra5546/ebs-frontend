@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Card, Form } from 'react-bootstrap';
+import { ThemeContext } from '../../../context/ThemeContext';
 import { IoTrendingDown, IoTrendingUp } from 'react-icons/io5';
 
 const FILTERS = [
@@ -64,6 +65,8 @@ const TrendIcon = ({ trend }) =>
 
 const ProfitLossSummary = ({ data: dataProp }) => {
   const [filter, setFilter] = useState('month');
+  const { selectedTheme } = useContext(ThemeContext);
+  const isDark = selectedTheme === 'dark';
   const raw = dataProp?.[filter] ?? SAMPLE[filter];
 
   return (
@@ -90,18 +93,20 @@ const ProfitLossSummary = ({ data: dataProp }) => {
             const entry = raw[item.key];
             return (
               <React.Fragment key={item.key}>
-                {item.separator && <hr className="my-0" style={{ borderColor: '#dee2e6' }} />}
+                {item.separator && <hr className="my-0" style={{ borderColor: isDark ? 'rgba(255,255,255,0.15)' : '#dee2e6' }} />}
                 <div
                   className="d-flex align-items-center justify-content-between py-1"
                   style={{
-                    borderBottom: '1px solid #f1f3f5'
+                    borderBottom: `1px solid ${isDark ? 'rgba(255,255,255,0.07)' : '#f1f3f5'}`
                   }}>
                   {/* Label */}
                   <span
                     style={{
                       fontSize: item.bold ? '0.9rem' : '0.85rem',
                       fontWeight: item.bold ? 700 : 400,
-                      color: item.bold ? '#212529' : '#6c757d'
+                      color: item.bold
+                        ? (isDark ? '#fff' : '#212529')
+                        : (isDark ? 'rgba(255,255,255,0.55)' : '#6c757d')
                     }}>
                     {item.label}
                   </span>
@@ -112,7 +117,9 @@ const ProfitLossSummary = ({ data: dataProp }) => {
                       style={{
                         fontSize: item.bold ? '0.9rem' : '0.85rem',
                         fontWeight: item.bold ? 700 : 400,
-                        color: item.bold ? '#212529' : '#495057'
+                        color: item.bold
+                          ? (isDark ? '#fff' : '#212529')
+                          : (isDark ? 'rgba(255,255,255,0.7)' : '#495057')
                       }}>
                       {formatBDT(entry?.value)}
                     </span>

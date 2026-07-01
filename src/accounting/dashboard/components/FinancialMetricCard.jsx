@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Card } from 'react-bootstrap';
+import { ThemeContext } from '../../../context/ThemeContext';
 import { IoChevronForward } from 'react-icons/io5';
 import { TiArrowSortedDown, TiArrowSortedUp } from 'react-icons/ti';
 
@@ -57,7 +58,10 @@ const FinancialMetricCard = ({
   value,
   subInfo,
   onClick
-}) => (
+}) => {
+  const { selectedTheme } = useContext(ThemeContext);
+  const isDark = selectedTheme === 'dark';
+  return (
   <Card className="h-100" style={{ cursor: onClick ? 'pointer' : 'default' }} onClick={onClick}>
     <Card.Body className="p-3 d-flex flex-column gap-2">
       {/* Top row: icon circle + chevron */}
@@ -84,8 +88,8 @@ const FinancialMetricCard = ({
 
       {/* Label + value */}
       <div>
-        <div style={{ fontSize: '0.78rem', color: '#6c757d', marginBottom: 2 }}>{label}</div>
-        <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#212529', lineHeight: 1.2 }}>
+        <div style={{ fontSize: '0.78rem', color: isDark ? 'rgba(255,255,255,0.55)' : '#6c757d', marginBottom: 2 }}>{label}</div>
+        <div style={{ fontSize: '1.1rem', fontWeight: 700, color: isDark ? '#fff' : '#212529', lineHeight: 1.2 }}>
           {formatBDT(value)}
         </div>
       </div>
@@ -103,6 +107,7 @@ const FinancialMetricCard = ({
       )}
     </Card.Body>
   </Card>
-);
+  );
+};
 
 export default FinancialMetricCard;

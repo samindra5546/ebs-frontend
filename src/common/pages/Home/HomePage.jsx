@@ -1,15 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Col, Row } from 'react-bootstrap';
-import styles from './chatbot.module.css';
 import { AI_ACCOUNTING_BASE_URL } from '../../../constants/ServerEndpoints';
-import GMVTarget from '../../../adminPanel/components/Overview/GMVTarget';
-import SalesConversion from '../../../adminPanel/components/Overview/SalesConversion';
-import GMVWiseRatio from '../../../adminPanel/components/Overview/GMVWiseRatio';
-import BookingWiseRatio from '../../../adminPanel/components/Overview/BookingWiseRatio';
-import TotalNetRevenue from '../../../adminPanel/components/Overview/TotalNetRevenue';
-import TripTypesDonutCharts from '../../../adminPanel/components/Overview/VerticalInsightsTabs/FlightVerticalInsightsComponents/TripTypesDonutCharts';
-import TopRoutesBarChart from '../../../adminPanel/components/Overview/VerticalInsightsTabs/FlightVerticalInsightsComponents/TopRoutesBarChart';
-import TopAirlinesBarChart from '../../../adminPanel/components/Overview/VerticalInsightsTabs/FlightVerticalInsightsComponents/TopAirlinesBarChart';
+
 import RevenueExpensesTrend from '../../../accounting/dashboard/components/RevenueExpensesTrend';
 import ExpenseBreakdown from '../../../accounting/dashboard/components/ExpenseBreakdown';
 import ProfitLossSummary from '../../../accounting/dashboard/components/ProfitLossSummary';
@@ -19,10 +11,13 @@ import {
   MdAttachMoney,
   MdDescription,
   MdSpaceDashboard,
-  MdTrendingUp
+  MdTrendingUp,
+  MdArrowUpward
 } from 'react-icons/md';
-import { TiArrowSortedUp } from 'react-icons/ti';
+
 import SampleCharts from './SampleCharts';
+
+import styles from './chatbot.module.css';
 
 const HomePage = () => {
   const messagesEndRef = useRef(null);
@@ -92,11 +87,11 @@ const HomePage = () => {
 
   return (
     <>
-      <div id="general-homepage">
+      {/* <div id="general-homepage">
         <div id="general-homepage__background">
           <div id="general-homepage__background__content" />
         </div>
-      </div>
+      </div> */}
 
       {/* Financial metric cards */}
       <Row className="g-3 mb-3">
@@ -118,9 +113,9 @@ const HomePage = () => {
         </Col>
         <Col xs={12} sm={6} md={4} xl={2}>
           <FinancialMetricCard
-            icon={<TiArrowSortedUp />}
-            iconBg="#f5f5f5"
-            iconColor="#6c757d"
+            icon={<MdArrowUpward />}
+            iconBg="#f5cece"
+            iconColor="#e84d4d"
             label="Total Expenses"
             value={823_456}
             subInfo={{
