@@ -36,11 +36,19 @@ export const CompanySetup = () => {
     hasViewPermission
   );
 
+  const { refetch: checkTransactionExist } = useGET(
+    API.IsModuleWiseTransactionDetailsExist,
+    {},
+    false
+  );
+
   const company = data?.data?.[0] || null;
   const title = company ? CRUD_ACTION_TYPE.UPDATE : '';
 
   const [viewMode, setViewMode] = useState(true);
   const effectiveViewMode = company ? viewMode : false;
+
+  const [currencyLocked, setCurrencyLocked] = useState(false);
 
   const [formKey, setFormKey] = useState(0);
 
@@ -54,8 +62,13 @@ export const CompanySetup = () => {
       'Do you want to update the company information?',
       'Yes',
       'Cancel'
-    ).then((result) => {
-      if (result.isConfirmed) setViewMode(false);
+    ).then(async (result) => {
+      if (!result.isConfirmed) return;
+
+      const { data: txnExistRes } = await checkTransactionExist();
+      setCurrencyLocked(!!txnExistRes?.data);
+
+      setViewMode(false);
     });
   };
 
@@ -102,6 +115,7 @@ export const CompanySetup = () => {
                 currencyLoading={currencyLoading}
                 countryRes={countryRes}
                 countryLoading={countryLoading}
+                currencyLocked={currencyLocked}
               />
             )}
           </div>

@@ -84,7 +84,8 @@ export const CreateOrUpdateCompany = ({
   currencyRes,
   currencyLoading = false,
   countryRes,
-  countryLoading = false
+  countryLoading = false,
+  currencyLocked = false
 }) => {
   const isEdit = title === CRUD_ACTION_TYPE.UPDATE;
 
@@ -338,7 +339,7 @@ export const CreateOrUpdateCompany = ({
                       isClearable
                       optionMaxWidth="300px"
                       isLoading={currencyLoading}
-                      readOnly={viewMode}
+                      readOnly={viewMode || currencyLocked}
                       noBottomMargin
                     />
                   </div>
@@ -349,8 +350,16 @@ export const CreateOrUpdateCompany = ({
                       name="reportingCurrencies"
                       currencyOptions={reportingCurrencyOptions}
                       errors={errors}
-                      disabled={viewMode}
+                      disabled={viewMode || currencyLocked}
                     />
+                    {!viewMode && currencyLocked && (
+                      <p
+                        className="text-muted m-0 mt-1"
+                        style={{ fontSize: '0.72rem' }}>
+                        Base and reporting currencies are locked because
+                        transaction records already exist.
+                      </p>
+                    )}
                   </div>
                 </div>
               </section>
