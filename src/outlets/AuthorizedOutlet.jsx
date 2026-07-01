@@ -18,7 +18,7 @@ const AuthorizedOutlet = () => {
     isActionValidForUser
   } = useUserContext();
   const { pathname } = useLocation();
-  const companyName = useUserContext()?.userData?.companyName ?? 'FirstTrip';
+  const companyName = useUserContext()?.userData?.companyName ?? 'USB-Matrix';
 
   if (!userFound) {
     return <Navigate to={'/login'} state={{ authSuccessRedirect: pathname }} />;
@@ -37,7 +37,7 @@ const AuthorizedOutlet = () => {
   return (
     <div id="main-wrapper" className={` ${menuToggle ? 'menu-toggle' : ''} `}>
       <Helmet>
-        <title>USB-Fintech - Admin</title>
+        <title>USB-Matrix - Admin</title>
       </Helmet>
       <NavigationPanels />
       <div className="content-body">

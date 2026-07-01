@@ -13,7 +13,7 @@ const PageTitle = ({
 }) => {
   const location = useLocation();
   let headerTitle = `${activeMenu} - ${motherMenu}`;
-  const companyName = useUserContext()?.userData?.companyName ?? 'FirstTrip';
+  const companyName = useUserContext()?.userData?.companyName ?? 'USB-Matrix';
 
   const currentPath = path ?? location?.pathname;
 
@@ -44,7 +44,7 @@ const PageTitle = ({
   return (
     <>
       <Helmet>
-        <title>{headerTitle} - USB-Fintech</title>
+        <title>{headerTitle} - USB-Matrix</title>
       </Helmet>
 
       <div className="row page-titles mx-0">

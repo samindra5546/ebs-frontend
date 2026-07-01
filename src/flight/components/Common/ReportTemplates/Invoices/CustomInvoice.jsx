@@ -39,9 +39,9 @@ const CustomInvoice = ({ ticketData = {} }) => {
           </table>
         </div>
         <div className="col-6 d-flex flex-column justify-content-between align-items-end">
-          <a href="http://www.firsttrip.com" target="_blank" rel="noreferrer">
+          {/* <a href="http://www.firsttrip.com" target="_blank" rel="noreferrer">
             www.firsttrip.com
-          </a>
+          </a> */}
 
           <div className="airline-pnr-container d-flex-col align-items-end">
             <Barcode

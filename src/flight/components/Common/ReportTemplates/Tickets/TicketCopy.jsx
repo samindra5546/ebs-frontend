@@ -30,7 +30,7 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
               <tbody>
                 <tr>
                   <td colSpan={2}>
-                    <p className="fs-5 m-0 text-end">www.firsttrip.com</p>
+                    <p className="fs-5 m-0 text-end">www.company.com</p>
                   </td>
                 </tr>
                 <tr>
@@ -126,7 +126,9 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
 
         {ticketData?.eTicketFlightDetailsReport?.map((flight, idx) => {
           return (
-            <div key={idx + 1} className="mt-3 ticket-card-container break-avoid">
+            <div
+              key={idx + 1}
+              className="mt-3 ticket-card-container break-avoid">
               <table className="custom-ticket-table table table-sm table-borderless">
                 <thead>
                   <tr className="table-auxilary-header">

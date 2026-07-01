@@ -226,7 +226,7 @@ const Login = () => {
               <span>
                 © Copyright by{' '}
                 <strong className="text-primary">
-                  USB-Fintech {new Date().getFullYear()}
+                  USB-Matrix {new Date().getFullYear()}
                 </strong>{' '}
                 All rights reserved.
               </span>

@@ -158,7 +158,7 @@ export function BranchWelcomeAnimation({ branchName, isOpen, onComplete }) {
             transitionDelay: '0.5s',
             opacity: phase === 'display' ? 1 : 0
           }}>
-          USB-Fintech Systems
+          USB-Matrix Systems
         </p> */}
 
         {/* Loading indicator */}

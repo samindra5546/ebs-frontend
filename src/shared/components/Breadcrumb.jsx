@@ -8,7 +8,7 @@ export const Breadcrumb = ({ isBack }) => {
   const { menuData } = useMenuContext() ?? {};
   const location = useLocation();
   const navigate = useNavigate();
-  const companyName = useUserContext()?.userData?.companyName ?? 'FirstTrip';
+  const companyName = useUserContext()?.userData?.companyName ?? 'USB-Matrix';
 
   const findMenuByPathName = () => {
     const currentPath = location.pathname.startsWith('/')
@@ -38,7 +38,7 @@ export const Breadcrumb = ({ isBack }) => {
       <Helmet>
         <title>{`${submenuName ? submenuName + ' - ' : ''}${
           parentMenu ? parentMenu + ' - ' : ''
-        }USB-Fintech`}</title>
+        }USB-Matrix`}</title>
       </Helmet>
       <div className="row page-titles mx-0">
         <div className="d-flex justify-content-between align-items-center">

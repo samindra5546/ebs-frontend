@@ -13,6 +13,6 @@
   <!-- Text Group -->
   <g transform="translate(75, 48)">
     <text font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="36" fill="#FFFFFF">USB</text>
-    <text x="75" y="0" font-family="Arial, Helvetica, sans-serif" font-weight="normal" font-size="24" fill="#FFFFFF" fill-opacity="0.8">-Fintech</text>
+    <text x="75" y="0" font-family="Arial, Helvetica, sans-serif" font-weight="normal" font-size="24" fill="#FFFFFF" fill-opacity="0.8">-Matrix</text>
   </g>
 </svg>

@@ -21,7 +21,7 @@ const DocumentDetails = () => {
             {new Array(1).fill(0).map((_, index) => (
               <tr key={index + 1}>
                 <td>22057429370814</td>
-                <td>firsttrip.com</td>
+                <td>USB-Matrix</td>
                 <td>SAMIN YEASER (ADT)</td>
                 <td>
                   <p>1. LH 757 BOM-FRA 19Jun</p>
@@ -42,3 +42,4 @@ const DocumentDetails = () => {
 };
 
 export default DocumentDetails;
+

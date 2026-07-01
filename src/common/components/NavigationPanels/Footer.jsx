@@ -6,7 +6,7 @@ const Footer = () => {
     <div className="footer out-footer">
       <div className="copyright">
         <p>
-          Copyright © Designed &amp; Developed by USB-Fintech {d.getFullYear()}
+          Copyright © Designed &amp; Developed by USB-Matrix {d.getFullYear()}
         </p>
       </div>
     </div>
