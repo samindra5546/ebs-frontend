@@ -1,8 +1,85 @@
 import React, { useState, useRef, useEffect } from 'react';
-import styles from './chatbot.module.css';
+import { Col, Row } from 'react-bootstrap';
 import { AI_ACCOUNTING_BASE_URL } from '../../../constants/ServerEndpoints';
 
+import RevenueExpensesTrend from '../../../accounting/dashboard/components/RevenueExpensesTrend';
+import ExpenseBreakdown from '../../../accounting/dashboard/components/ExpenseBreakdown';
+import ProfitLossSummary from '../../../accounting/dashboard/components/ProfitLossSummary';
+import FinancialMetricCard from '../../../accounting/dashboard/components/FinancialMetricCard';
+import { MetricCardSkeleton } from '../../../accounting/dashboard/components/DashboardSkeletons';
+import { useDashboardSummary } from '../../../accounting/dashboard/api/useDashboardData';
+import {
+  MdAccountBalanceWallet,
+  MdAttachMoney,
+  MdDescription,
+  MdSpaceDashboard,
+  MdTrendingUp,
+  MdArrowUpward
+} from 'react-icons/md';
+
+import SampleCharts from './SampleCharts';
+
+import styles from './chatbot.module.css';
+
+const METRIC_CONFIG = [
+  {
+    key: 'totalRevenue',
+    icon: <MdAttachMoney />,
+    iconBg: '#e8f5e9',
+    iconColor: '#2ecc71',
+    label: 'Total Revenue',
+    defaultValue: 1_234_567,
+    defaultSubInfo: { type: 'trend', pct: 12.5, direction: 'up', compareLabel: 'vs last month' }
+  },
+  {
+    key: 'totalExpenses',
+    icon: <MdArrowUpward />,
+    iconBg: '#f5cece',
+    iconColor: '#e84d4d',
+    label: 'Total Expenses',
+    defaultValue: 823_456,
+    defaultSubInfo: { type: 'trend', pct: 8.3, direction: 'up', compareLabel: 'vs last month' }
+  },
+  {
+    key: 'netProfit',
+    icon: <MdTrendingUp />,
+    iconBg: '#f5f5f5',
+    iconColor: '#495057',
+    label: 'Net Profit',
+    defaultValue: 411_111,
+    defaultSubInfo: { type: 'trend', pct: 18.7, direction: 'up', compareLabel: 'vs last month' }
+  },
+  {
+    key: 'changeInAsset',
+    icon: <MdSpaceDashboard />,
+    iconBg: '#ede7f6',
+    iconColor: '#7c3aed',
+    label: 'Change in Asset',
+    defaultValue: 5_678_910,
+    defaultSubInfo: { type: 'breakdown', rows: [{ label: 'Current', value: 2_145_320 }, { label: 'Non Current', value: 3_533_590 }] }
+  },
+  {
+    key: 'changeInLiability',
+    icon: <MdDescription />,
+    iconBg: '#fff3e0',
+    iconColor: '#f39c12',
+    label: 'Change in Liability',
+    defaultValue: 2_345_678,
+    defaultSubInfo: { type: 'breakdown', rows: [{ label: 'Current', value: 1_120_450 }, { label: 'Non Current', value: 1_225_228 }] }
+  },
+  {
+    key: 'cashAndCashEquivalent',
+    icon: <MdAccountBalanceWallet />,
+    iconBg: '#e0f7fa',
+    iconColor: '#00acc1',
+    label: 'Cash and Cash Equivalent',
+    defaultValue: 1_234_567,
+    defaultSubInfo: { type: 'breakdown', rows: [{ label: 'Cash', value: 345_200 }, { label: 'Bank', value: 889_367 }] }
+  }
+];
+
 const HomePage = () => {
+  const { summary, isLoading: summaryLoading } = useDashboardSummary();
   const messagesEndRef = useRef(null);
   const [messages, setMessages] = useState([
     {
@@ -70,11 +147,47 @@ const HomePage = () => {
 
   return (
     <>
-      <div id="general-homepage">
+      {/* <div id="general-homepage">
         <div id="general-homepage__background">
           <div id="general-homepage__background__content" />
         </div>
-      </div>
+      </div> */}
+
+      {/* Financial metric cards */}
+      <Row className="g-3 mb-3">
+        {METRIC_CONFIG.map((cfg) => (
+          <Col key={cfg.key} xs={12} sm={6} md={4} xl={2}>
+            {summaryLoading ? (
+              <MetricCardSkeleton />
+            ) : (
+              <FinancialMetricCard
+                icon={cfg.icon}
+                iconBg={cfg.iconBg}
+                iconColor={cfg.iconColor}
+                label={cfg.label}
+                value={summary?.[cfg.key]?.value ?? cfg.defaultValue}
+                subInfo={summary?.[cfg.key]?.subInfo ?? cfg.defaultSubInfo}
+                onClick={() => {}}
+              />
+            )}
+          </Col>
+        ))}
+      </Row>
+
+      {/* Revenue vs Expenses trend | P&L Summary | Expense Breakdown */}
+      <Row className="g-3 mb-3 align-items-stretch">
+        <Col xs={12} lg={6}>
+          <RevenueExpensesTrend />
+        </Col>
+        <Col xs={12} md={6} lg={3}>
+          <ProfitLossSummary />
+        </Col>
+        <Col xs={12} md={6} lg={3}>
+          <ExpenseBreakdown />
+        </Col>
+      </Row>
+
+      {/* <SampleCharts /> */}
 
       {/* {!isOpen && (
         <div className={styles.chatButton} onClick={() => setIsOpen(!isOpen)}>
@@ -151,3 +264,4 @@ const HomePage = () => {
 };
 
 export default HomePage;
+

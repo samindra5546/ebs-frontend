@@ -2,7 +2,6 @@ import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import PerfectScrollbar from 'react-perfect-scrollbar';
 import { useMenuContext } from '../../../context/MenuProvider';
 import { ThemeContext } from '../../../context/ThemeContext';
-import { useLocation } from 'react-router-dom';
 import SideBarMenuItem from './SideBarMenuItem';
 
 import { AiOutlineClose } from 'react-icons/ai';
@@ -11,8 +10,6 @@ import { BsSunFill, BsMoonStarsFill } from 'react-icons/bs';
 // import { useBranchContext } from '../../../accounting/context/BranchProvider';
 
 const SideBar = ({ toggle }) => {
-  const { pathname } = useLocation();
-  const isRoot = pathname === '/';
 
   const { menuData, selectedRootMenuId, setSelectedRootMenuId } =
     useMenuContext() ?? {};
@@ -67,14 +64,7 @@ const SideBar = ({ toggle }) => {
   return (
     <div
       className="deznav border-right rounded-0"
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        ...(isRoot && {
-          backgroundColor: 'rgba(0, 0, 0, 0.25)',
-          backdropFilter: 'blur(6px)'
-        })
-      }}>
+      style={{ display: 'flex', flexDirection: 'column' }}>
       {/* {isMultiBranchModule && ( */}
       <>
         {!toggle ? (
@@ -143,10 +133,6 @@ const SideBar = ({ toggle }) => {
                   backgroundColor: 'var(--sidebar-bg)',
                   boxShadow: '0rem 0rem 2.5rem 0rem rgba(82, 63, 105, 0.1)',
                   border: '1px solid var(--sidebar-popup-border)',
-                  ...(isRoot && {
-                    backgroundColor: 'rgba(0, 0, 0, 0.25)',
-                    backdropFilter: 'blur(6px)'
-                  }),
                   borderRadius: '0.375rem',
                   padding: '8px',
                   zIndex: 999,
@@ -199,12 +185,12 @@ const SideBar = ({ toggle }) => {
         style={{ flex: '1 1 0', minHeight: 0 }}
         options={{ suppressScrollX: true }}>
         <ul className="metismenu" id="menu">
-          {/* Static Homepage menu */}
+          {/* Static Dashboard menu */}
           <SideBarMenuItem
             menu={{
               id: 0,
-              name: 'Homepage',
-              icon: 'home'
+              name: 'Dashboard',
+              icon: 'dashboard'
             }}
           />
 
