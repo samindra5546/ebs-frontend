@@ -5,8 +5,8 @@ import { useForm } from 'react-hook-form';
 
 import { ThemeContext } from '../../../../context/ThemeContext';
 import {
-    notifySuccess,
-    notifyWarning
+  notifySuccess,
+  notifyWarning
 } from '../../../../flight/components/SharedLayouts/Toaster';
 import { API } from '../../../api/endpoints';
 import usePost from '../../../hooks/use-post.hook';
@@ -16,8 +16,8 @@ import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
 import { FORM_TEXTS } from '../../../utils/formText';
 import AccImageUploader from '../../common/AccImageUploader';
 import CommonInputFields, {
-    CustomCheckbox,
-    Label
+  CustomCheckbox,
+  Label
 } from '../../common/CommonInputFields';
 import companyValidationSchema from '../validation/company-validation-schema';
 import ReportingCurrencyRepeater from './ReportingCurrencyRepeater';

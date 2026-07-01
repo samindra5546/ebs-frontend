@@ -105,8 +105,7 @@ export const CompanySetup = () => {
               </div>
             ) : (
               <CreateOrUpdateCompany
-                
-              key={`${company?.id || 'new'}-${formKey}`}
+                key={`${company?.id || 'new'}-${formKey}`}
                 editItem={company || {}}
                 title={title}
                 refetch={refetch}
@@ -116,7 +115,7 @@ export const CompanySetup = () => {
                 currencyLoading={currencyLoading}
                 countryRes={countryRes}
                 countryLoading={countryLoading}
-                currencyLocked={false}
+                currencyLocked={currencyLocked}
               />
             )}
           </div>
