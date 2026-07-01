@@ -1,10 +1,12 @@
-import { useFieldArray } from 'react-hook-form';
-import { Button } from 'react-bootstrap';
-import { MdAdd, MdClose } from 'react-icons/md';
 import get from 'lodash/get';
+import { useContext } from 'react';
+import { Button } from 'react-bootstrap';
+import { useFieldArray } from 'react-hook-form';
+import { MdAdd, MdClose } from 'react-icons/md';
 
-import AccReactSelectInputController from '../../common/FormController/AccReactSelectInputController';
+import { ThemeContext } from '../../../../context/ThemeContext';
 import { CustomInput } from '../../common/CommonInputFields';
+import AccReactSelectInputController from '../../common/FormController/AccReactSelectInputController';
 
 export const ReportingCurrencyRepeater = ({
   control,
@@ -14,6 +16,10 @@ export const ReportingCurrencyRepeater = ({
   disabled = false
 }) => {
   const { fields, append, remove } = useFieldArray({ control, name });
+
+  const { selectedTheme } = useContext(ThemeContext);
+  const isDark = selectedTheme === 'dark';
+  const mutedVariant = isDark ? 'outline-dark' : 'outline-secondary';
 
   return (
     <div className="border rounded p-2 p-sm-3">
@@ -71,7 +77,7 @@ export const ReportingCurrencyRepeater = ({
 
             <Button
               type="button"
-              variant={disabled ? 'outline-secondary' : 'outline-danger'}
+              variant={disabled ? mutedVariant : 'outline-danger'}
               className="d-inline-flex align-items-center justify-content-center flex-shrink-0 p-0"
               style={{
                 width: '2.7rem',
@@ -89,7 +95,7 @@ export const ReportingCurrencyRepeater = ({
 
       <Button
         type="button"
-        variant={disabled ? 'outline-secondary' : 'outline-primary'}
+        variant={disabled ? mutedVariant : 'outline-danger'}
         size="sm"
         className="d-inline-flex align-items-center gap-1 mt-1"
         style={{ cursor: disabled ? 'not-allowed' : 'pointer' }}
@@ -102,3 +108,4 @@ export const ReportingCurrencyRepeater = ({
 };
 
 export default ReportingCurrencyRepeater;
+

@@ -24,19 +24,51 @@ export const CompanySetup = () => {
     hasViewPermission
   );
 
+  const { data: currencyRes, isLoading: currencyLoading } = useGET(
+    API.GetDropdownForGlobalCurrencies,
+    {},
+    hasViewPermission
+  );
+
+  const { data: countryRes, isLoading: countryLoading } = useGET(
+    API.Country_DD,
+    {},
+    hasViewPermission
+  );
+
+  const { refetch: checkTransactionExist } = useGET(
+    API.IsModuleWiseTransactionDetailsExist,
+    {},
+    false
+  );
+
   const company = data?.data?.[0] || null;
   const title = company ? CRUD_ACTION_TYPE.UPDATE : '';
 
   const [viewMode, setViewMode] = useState(true);
   const effectiveViewMode = company ? viewMode : false;
 
+  const [currencyLocked, setCurrencyLocked] = useState(false);
+
+  const [formKey, setFormKey] = useState(0);
+
+  const handleDone = () => {
+    setViewMode(true);
+    setFormKey((k) => k + 1);
+  };
+
   const handleEditClick = () => {
     defaultConfirmation(
       'Do you want to update the company information?',
       'Yes',
       'Cancel'
-    ).then((result) => {
-      if (result.isConfirmed) setViewMode(false);
+    ).then(async (result) => {
+      if (!result.isConfirmed) return;
+
+      const { data: txnExistRes } = await checkTransactionExist();
+      setCurrencyLocked(!!txnExistRes?.data);
+
+      setViewMode(false);
     });
   };
 
@@ -73,12 +105,18 @@ export const CompanySetup = () => {
               </div>
             ) : (
               <CreateOrUpdateCompany
-                key={company?.id || 'new'}
+                
+              key={`${company?.id || 'new'}-${formKey}`}
                 editItem={company || {}}
                 title={title}
                 refetch={refetch}
                 viewMode={effectiveViewMode}
-                onDone={() => setViewMode(true)}
+                onDone={handleDone}
+                currencyRes={currencyRes}
+                currencyLoading={currencyLoading}
+                countryRes={countryRes}
+                countryLoading={countryLoading}
+                currencyLocked={false}
               />
             )}
           </div>

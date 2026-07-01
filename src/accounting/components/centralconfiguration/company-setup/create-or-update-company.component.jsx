@@ -1,11 +1,14 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useEffect, useMemo } from 'react';
+import { useContext, useEffect, useMemo } from 'react';
 import { Button, Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 
-import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import { ThemeContext } from '../../../../context/ThemeContext';
+import {
+    notifySuccess,
+    notifyWarning
+} from '../../../../flight/components/SharedLayouts/Toaster';
 import { API } from '../../../api/endpoints';
-import useGET from '../../../hooks/use-get.hook';
 import usePost from '../../../hooks/use-post.hook';
 import usePut from '../../../hooks/use-put.hook';
 import { getAttachmentUrl } from '../../../utils/attachmentUrl';
@@ -13,14 +16,16 @@ import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
 import { FORM_TEXTS } from '../../../utils/formText';
 import AccImageUploader from '../../common/AccImageUploader';
 import CommonInputFields, {
-  CustomCheckbox,
-  Label
+    CustomCheckbox,
+    Label
 } from '../../common/CommonInputFields';
 import companyValidationSchema from '../validation/company-validation-schema';
 import ReportingCurrencyRepeater from './ReportingCurrencyRepeater';
 
 const HALF_COL = 'col-12 col-lg-6';
 const FIELD_COL = 'col-12 col-sm-6';
+
+const CURRENCY_LOCKED_PREFIX = 'base currency';
 
 const SectionTitle = ({ children }) => (
   <h6
@@ -76,15 +81,21 @@ export const CreateOrUpdateCompany = ({
   title,
   refetch,
   viewMode = false,
-  onDone
+  onDone,
+  currencyRes,
+  currencyLoading = false,
+  countryRes,
+  countryLoading = false,
+  currencyLocked = false
 }) => {
   const isEdit = title === CRUD_ACTION_TYPE.UPDATE;
 
-  const schema = useMemo(() => companyValidationSchema(isEdit), [isEdit]);
+  const { selectedTheme } = useContext(ThemeContext);
+  const isDark = selectedTheme === 'dark';
 
-  const { data: currencyRes, isLoading: currencyLoading } = useGET(
-    API.GetDropdownForGlobalCurrencies
-  );
+  const schema = useMemo(() => companyValidationSchema(), []);
+
+  const countryOptions = countryRes?.data ?? [];
 
   const currencyOptions = useMemo(
     () =>
@@ -141,18 +152,30 @@ export const CreateOrUpdateCompany = ({
         isMultiCurrency: editItem?.isMultiCurrency ?? false,
         isMultiBranch: editItem?.isMultiBranch ?? false,
         baseCurrencyCode: editItem?.baseCurrencyCode || '',
-        reportingCurrencies: (editItem?.reportingCurrencyIds || []).map(
-          (r) => ({
-            code: r?.Code ?? '',
-            initialRate: r?.InitialRate ?? ''
-          })
-        )
+        reportingCurrencies: (
+          editItem?.reportingCurrencies ||
+          editItem?.reportingCurrencyIds ||
+          []
+        ).map((r) => ({
+          code: r?.code ?? r?.Code ?? '',
+          initialRate: r?.initialRate ?? r?.InitialRate ?? ''
+        }))
       });
     }
-  }, [isEdit, editItem?.id, reset]);
+  }, [isEdit, editItem, reset]);
+        
+      
 
   const onSuccess = (message) => {
-    notifySuccess(message);
+    const isWarning = (message || '')
+      .trim()
+      .toLowerCase()
+      .startsWith(CURRENCY_LOCKED_PREFIX);
+    if (isWarning) {
+      notifyWarning(message);
+    } else {
+      notifySuccess(message);
+    }
     refetch();
     onDone?.();
   };
@@ -223,7 +246,6 @@ export const CreateOrUpdateCompany = ({
             className="border-0 p-0 m-0"
             style={{ minInlineSize: 'auto' }}>
             <div className="row g-4">
-              {/* --- Company Identity --- */}
               <section className={`${HALF_COL} d-flex flex-column`}>
                 <SectionTitle>Company Identity</SectionTitle>
                 <div className="row g-3">
@@ -253,15 +275,13 @@ export const CreateOrUpdateCompany = ({
                   </div>
                 </div>
 
-                {/* Uploaders grow to fill the remaining height so this column
-                    matches the Currency & Branch column on desktop. */}
                 <div className="row g-3 mt-1 flex-grow-1">
                   <div className="col-12 col-sm-6 d-flex flex-column">
                     <AccImageUploader
                       control={control}
                       name="logo"
                       label="Logo"
-                      required={!isEdit}
+                      required
                       formats={['png', 'svg']}
                       maxSizeInMb={5}
                       recommendedSize="240 × 80 px"
@@ -273,7 +293,7 @@ export const CreateOrUpdateCompany = ({
                       control={control}
                       name="favicon"
                       label="Favicon"
-                      required={!isEdit}
+                      required
                       formats={['png', 'svg', 'ico']}
                       maxSizeInMb={1}
                       recommendedSize="32 × 32 px"
@@ -283,7 +303,6 @@ export const CreateOrUpdateCompany = ({
                 </div>
               </section>
 
-              {/* --- Currency & Branch --- */}
               <section className={HALF_COL}>
                 <SectionTitle>Currency &amp; Branch Settings</SectionTitle>
                 <div className="row g-3">
@@ -309,6 +328,7 @@ export const CreateOrUpdateCompany = ({
                       name="baseCurrencyCode"
                       type="searchableDropdown"
                       placeholder="Select base currency"
+                      required
                       control={control}
                       errors={errors}
                       floatingLabel
@@ -318,7 +338,7 @@ export const CreateOrUpdateCompany = ({
                       isClearable
                       optionMaxWidth="300px"
                       isLoading={currencyLoading}
-                      readOnly={viewMode}
+                      readOnly={viewMode || currencyLocked}
                       noBottomMargin
                     />
                   </div>
@@ -329,15 +349,22 @@ export const CreateOrUpdateCompany = ({
                       name="reportingCurrencies"
                       currencyOptions={reportingCurrencyOptions}
                       errors={errors}
-                      disabled={viewMode}
+                      disabled={viewMode || currencyLocked}
                     />
+                    {!viewMode && currencyLocked && (
+                      <p
+                        className="text-muted m-0 mt-1"
+                        style={{ fontSize: '0.72rem' }}>
+                        Base and reporting currencies are locked because
+                        transaction records already exist.
+                      </p>
+                    )}
                   </div>
                 </div>
               </section>
             </div>
           </fieldset>
 
-          {/* ===== Tabs ===== */}
           <Tabs defaultActiveKey="general" className="mb-2 mt-3">
             <Tab eventKey="general" title="General Information">
               <fieldset
@@ -345,7 +372,6 @@ export const CreateOrUpdateCompany = ({
                 className="border-0 p-0 m-0"
                 style={{ minInlineSize: 'auto' }}>
                 <div className="row g-4 pt-3">
-                  {/* --- Address (50%) --- */}
                   <section className={HALF_COL}>
                     <SectionTitle>Address Information</SectionTitle>
                     <div className="row g-3">
@@ -369,6 +395,7 @@ export const CreateOrUpdateCompany = ({
                           name="district"
                           type="text"
                           placeholder="District"
+                          required
                           control={control}
                           errors={errors}
                           floatingLabel
@@ -391,17 +418,24 @@ export const CreateOrUpdateCompany = ({
                         <CommonInputFields
                           label="Country"
                           name="country"
-                          type="text"
-                          placeholder="Country"
+                          type="searchableDropdown"
+                          placeholder="Select country"
+                          required
                           control={control}
                           errors={errors}
                           floatingLabel
+                          options={countryOptions}
+                          labelKey="name"
+                          valueKey="id"
+                          isClearable
+                          optionMaxWidth="300px"
+                          isLoading={countryLoading}
+                          readOnly={viewMode}
                         />
                       </div>
                     </div>
                   </section>
 
-                  {/* --- Contact (50%) --- */}
                   <section className={HALF_COL}>
                     <SectionTitle>Contact Information</SectionTitle>
                     <div className="row g-3">
@@ -487,7 +521,7 @@ export const CreateOrUpdateCompany = ({
           {!viewMode && (
             <div className="d-flex align-items-center justify-content-end gap-3 pt-3 border-top">
               <Button
-                variant="outline-secondary"
+                variant={isDark ? 'outline-danger' : 'outline-secondary'}
                 type="button"
                 onClick={isEdit ? handleCancel : () => reset()}
                 disabled={isSaving || (!isEdit && !isDirty)}>

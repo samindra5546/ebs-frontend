@@ -70,6 +70,7 @@ export const API = {
   AddCompany: `${ApiPrefix}/CompanyInformation/Add`,
   getallCompany: `${ApiPrefix}/CompanyInformation/GetAll`,
   UpdateCompany: `${ApiPrefix}/CompanyInformation/Update`,
+  IsModuleWiseTransactionDetailsExist: `${ApiPrefix}/Transaction/IsModuleWiseTransactionDetailsExist`,
 
   //Currency Rate Api
   AddCurrencyRate: `${ApiPrefix}/CurrencyRateInformation/Add`,
