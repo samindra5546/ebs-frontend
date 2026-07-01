@@ -30,17 +30,20 @@ const TOP_AIRLINE_CHART_OPTIONS = {
   }
 };
 
-const TopAirlinesBarChart = ({ filterDateFrom, today }) => {
-  const { data: { data = [] } = {} } = useQuery(
+const TopAirlinesBarChart = ({ filterDateFrom, today, data: dataProp }) => {
+  const { data: { data: fetchedData = [] } = {} } = useQuery(
     [
       `/api/Dashboard/GetDashboardTopAirlineInfo?FromDate=${
         filterDateFrom || today
       }&ToDate=${today}`
     ],
     {
-      onError: (error) => handleOnErrorValidationMessage(error)
+      onError: (error) => handleOnErrorValidationMessage(error),
+      enabled: !dataProp
     }
   );
+
+  const data = dataProp ?? fetchedData;
 
   const domesticTicketData = {
     name: 'Domestic',

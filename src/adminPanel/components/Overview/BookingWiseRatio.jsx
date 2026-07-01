@@ -21,8 +21,8 @@ const BookingWiseRatio = ({ data, isLoading }) => {
         .filter(
           (key) =>
             key !== 'total' &&
-            key !== 'domesticToalTickets' &&
-            key !== 'internationTotalTickets'
+            key !== 'domesticTotalTickets' &&
+            key !== 'internationalTotalTickets'
         )
         .map((key) => {
           return {
@@ -44,14 +44,14 @@ const BookingWiseRatio = ({ data, isLoading }) => {
           <div>
             <span className="d-flex align-items-center">
               <GoDotFill className="fs-3" style={{ color: '#71bfc2' }} />
-              Domestic: {formatNum(data?.domesticToalTickets)?.split('.')[0]}(
+              Domestic: {formatNum(data?.domesticTotalTickets)?.split('.')[0]}(
               {data?.domestic}
               %)
             </span>
             <span className="d-flex align-items-center">
               <GoDotFill className="fs-3" style={{ color: '#d182db' }} />
               International:{' '}
-              {formatNum(data?.internationTotalTickets)?.split('.')[0]}(
+              {formatNum(data?.internationalTotalTickets)?.split('.')[0]}(
               {data?.international}%)
             </span>
           </div>
@@ -77,8 +77,8 @@ const BookingWiseRatio = ({ data, isLoading }) => {
               <Tooltip
                 content={
                   <CustomTooltip
-                    domestic={data?.domesticToalTickets}
-                    international={data?.internationTotalTickets}
+                    domestic={data?.domesticTotalTickets}
+                    international={data?.internationalTotalTickets}
                   />
                 }
               />

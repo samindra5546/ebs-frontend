@@ -21,17 +21,20 @@ const TOP_ROUTES_CHART_OPTIONS = {
   }
 };
 
-const TopRoutesBarChart = ({ filterDateFrom, today }) => {
-  const { data: { data = [] } = {} } = useQuery(
+const TopRoutesBarChart = ({ filterDateFrom, today, data: dataProp }) => {
+  const { data: { data: fetchedData = [] } = {} } = useQuery(
     [
       `/api/Dashboard/GetDashboardTopRouteInfo?FromDate=${
         filterDateFrom || today
       }&ToDate=${today}`
     ],
     {
-      onError: (error) => handleOnErrorValidationMessage(error)
+      onError: (error) => handleOnErrorValidationMessage(error),
+      enabled: !dataProp
     }
   );
+
+  const data = dataProp ?? fetchedData;
 
   return (
     <Card>
