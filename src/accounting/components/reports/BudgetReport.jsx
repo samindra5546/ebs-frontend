@@ -20,8 +20,7 @@ export const budgetReportSchema = yup.object().shape({
     .required("Report Type is required"),
 
   fiscalYearId: yup
-    .number()
-    .typeError("Fiscal Year is required")
+    .string()
     .required("Fiscal Year is required"),
 
   categoryIds: yup
@@ -39,7 +38,7 @@ export const budgetReportSchema = yup.object().shape({
     .of(
       yup.object().shape({
         label: yup.string(),
-        value: yup.number()
+        value: yup.string()
       })
     )
     .nullable()
