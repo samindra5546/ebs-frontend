@@ -1,8 +1,9 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useEffect, useMemo } from 'react';
+import { useContext, useEffect, useMemo } from 'react';
 import { Button, Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 
+import { ThemeContext } from '../../../../context/ThemeContext';
 import {
   notifySuccess,
   notifyWarning
@@ -88,6 +89,9 @@ export const CreateOrUpdateCompany = ({
   currencyLocked = false
 }) => {
   const isEdit = title === CRUD_ACTION_TYPE.UPDATE;
+
+  const { selectedTheme } = useContext(ThemeContext);
+  const isDark = selectedTheme === 'dark';
 
   const schema = useMemo(() => companyValidationSchema(), []);
 
@@ -522,7 +526,7 @@ export const CreateOrUpdateCompany = ({
           {!viewMode && (
             <div className="d-flex align-items-center justify-content-end gap-3 pt-3 border-top">
               <Button
-                variant="outline-secondary"
+                variant={isDark ? 'outline-danger' : 'outline-secondary'}
                 type="button"
                 onClick={isEdit ? handleCancel : () => reset()}
                 disabled={isSaving || (!isEdit && !isDirty)}>

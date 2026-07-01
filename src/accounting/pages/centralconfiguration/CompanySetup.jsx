@@ -115,7 +115,7 @@ export const CompanySetup = () => {
                 currencyLoading={currencyLoading}
                 countryRes={countryRes}
                 countryLoading={countryLoading}
-                currencyLocked={currencyLocked}
+                currencyLocked={false}
               />
             )}
           </div>
