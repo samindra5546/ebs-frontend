@@ -72,7 +72,7 @@ const DEFAULT_VALUES = {
 };
 
 export const CreateOrUpdateCompany = ({
-  edititem,
+  editItem,
   title,
   refetch,
   viewMode = false,
@@ -122,26 +122,26 @@ export const CreateOrUpdateCompany = ({
   );
 
   useEffect(() => {
-    if (isEdit && edititem?.id) {
+    if (isEdit && editItem?.id) {
       reset({
-        name: edititem?.name || '',
-        code: edititem?.code || '',
-        logo: getAttachmentUrl(edititem?.logoUrl) || null,
-        favicon: getAttachmentUrl(edititem?.faviconUrl) || null,
-        address: edititem?.address || '',
-        district: edititem?.district || '',
-        division: edititem?.division || '',
-        country: edititem?.country || '',
-        taxId: edititem?.taxId || '',
-        vatRegistrationNo: edititem?.vatRegistrationNo || '',
-        phone: edititem?.phone || '',
-        mobile: edititem?.mobile || '',
-        email: edititem?.email || '',
-        website: edititem?.website || '',
-        isMultiCurrency: edititem?.isMultiCurrency ?? false,
-        isMultiBranch: edititem?.isMultiBranch ?? false,
-        baseCurrencyCode: edititem?.baseCurrencyCode || '',
-        reportingCurrencies: (edititem?.reportingCurrencyIds || []).map(
+        name: editItem?.name || '',
+        code: editItem?.code || '',
+        logo: getAttachmentUrl(editItem?.logoUrl) || null,
+        favicon: getAttachmentUrl(editItem?.faviconUrl) || null,
+        address: editItem?.address || '',
+        district: editItem?.district || '',
+        division: editItem?.division || '',
+        country: editItem?.country || '',
+        taxId: editItem?.taxId || '',
+        vatRegistrationNo: editItem?.vatRegistrationNo || '',
+        phone: editItem?.phone || '',
+        mobile: editItem?.mobile || '',
+        email: editItem?.email || '',
+        website: editItem?.website || '',
+        isMultiCurrency: editItem?.isMultiCurrency ?? false,
+        isMultiBranch: editItem?.isMultiBranch ?? false,
+        baseCurrencyCode: editItem?.baseCurrencyCode || '',
+        reportingCurrencies: (editItem?.reportingCurrencyIds || []).map(
           (r) => ({
             code: r?.Code ?? '',
             initialRate: r?.InitialRate ?? ''
@@ -149,7 +149,7 @@ export const CreateOrUpdateCompany = ({
         )
       });
     }
-  }, [isEdit, edititem?.id, reset]);
+  }, [isEdit, editItem?.id, reset]);
 
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -168,6 +168,7 @@ export const CreateOrUpdateCompany = ({
     undefined,
     true
   );
+
   const { mutate: updateCompany, isLoading: updateLoading } = usePut(
     API.UpdateCompany,
     onSuccess,
@@ -204,7 +205,7 @@ export const CreateOrUpdateCompany = ({
     const formData = buildFormData(data);
 
     if (isEdit) {
-      formData.append('Id', edititem?.id);
+      formData.append('Id', editItem?.id);
       updateCompany(formData);
     } else {
       addCompany(formData);
@@ -287,28 +288,20 @@ export const CreateOrUpdateCompany = ({
                 <SectionTitle>Currency &amp; Branch Settings</SectionTitle>
                 <div className="row g-3">
                   <div className={FIELD_COL}>
-                    <div
-                      className="border rounded d-flex align-items-center px-3"
-                      style={{ minHeight: '2.7rem' }}>
-                      <CustomCheckbox
-                        name="isMultiCurrency"
-                        control={control}
-                        text="Multi Currency"
-                        type="switch"
-                      />
-                    </div>
+                    <CustomCheckbox
+                      name="isMultiCurrency"
+                      control={control}
+                      text="Multi Currency"
+                      type="switch"
+                    />
                   </div>
                   <div className={FIELD_COL}>
-                    <div
-                      className="border rounded d-flex align-items-center px-3"
-                      style={{ minHeight: '2.7rem' }}>
-                      <CustomCheckbox
-                        name="isMultiBranch"
-                        control={control}
-                        text="Multi Branch"
-                        type="switch"
-                      />
-                    </div>
+                    <CustomCheckbox
+                      name="isMultiBranch"
+                      control={control}
+                      text="Multi Branch"
+                      type="switch"
+                    />
                   </div>
                   <div className={FIELD_COL}>
                     <CommonInputFields
@@ -453,7 +446,7 @@ export const CreateOrUpdateCompany = ({
                           label="Website"
                           name="website"
                           type="text"
-                          placeholder="https://www.example.com"
+                          placeholder="https://www.company.com"
                           control={control}
                           errors={errors}
                           floatingLabel

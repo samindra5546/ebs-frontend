@@ -74,7 +74,7 @@ export const CompanySetup = () => {
             ) : (
               <CreateOrUpdateCompany
                 key={company?.id || 'new'}
-                edititem={company || {}}
+                editItem={company || {}}
                 title={title}
                 refetch={refetch}
                 viewMode={effectiveViewMode}
