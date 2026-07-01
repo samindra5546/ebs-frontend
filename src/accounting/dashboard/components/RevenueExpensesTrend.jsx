@@ -118,8 +118,8 @@ const RevenueExpensesTrend = ({ data: dataProp }) => {
   ];
 
   return (
-    <Card>
-      <Card.Body>
+    <Card className="h-100">
+      <Card.Body className="d-flex flex-column">
         <div className="d-flex align-items-center justify-content-between gap-3 mb-2">
           <h5 className="fw-bold mb-0">Revenue vs Expenses</h5>
           <Form.Select
@@ -133,12 +133,15 @@ const RevenueExpensesTrend = ({ data: dataProp }) => {
             ))}
           </Form.Select>
         </div>
-        <ReactApexChart
-          options={options}
-          series={series}
-          type="line"
-          height={320}
-        />
+        {/* flex: 1 + minHeight: 0 lets ApexCharts fill remaining card height */}
+        <div style={{ flex: 1, minHeight: 0 }}>
+          <ReactApexChart
+            options={options}
+            series={series}
+            type="line"
+            height="100%"
+          />
+        </div>
       </Card.Body>
     </Card>
   );

@@ -12,6 +12,17 @@ import TopRoutesBarChart from '../../../adminPanel/components/Overview/VerticalI
 import TopAirlinesBarChart from '../../../adminPanel/components/Overview/VerticalInsightsTabs/FlightVerticalInsightsComponents/TopAirlinesBarChart';
 import RevenueExpensesTrend from '../../../accounting/dashboard/components/RevenueExpensesTrend';
 import ExpenseBreakdown from '../../../accounting/dashboard/components/ExpenseBreakdown';
+import ProfitLossSummary from '../../../accounting/dashboard/components/ProfitLossSummary';
+import FinancialMetricCard from '../../../accounting/dashboard/components/FinancialMetricCard';
+import {
+  MdAccountBalanceWallet,
+  MdAttachMoney,
+  MdDescription,
+  MdSpaceDashboard,
+  MdTrendingUp
+} from 'react-icons/md';
+import { TiArrowSortedUp } from 'react-icons/ti';
+import SampleCharts from './SampleCharts';
 
 const HomePage = () => {
   const messagesEndRef = useRef(null);
@@ -87,125 +98,123 @@ const HomePage = () => {
         </div>
       </div>
 
-      {/* Revenue vs Expenses trend + Expense Breakdown */}
+      {/* Financial metric cards */}
       <Row className="g-3 mb-3">
-        <Col xs={12} lg={8}>
+        <Col xs={12} sm={6} md={4} xl={2}>
+          <FinancialMetricCard
+            icon={<MdAttachMoney />}
+            iconBg="#e8f5e9"
+            iconColor="#2ecc71"
+            label="Total Revenue"
+            value={1_234_567}
+            subInfo={{
+              type: 'trend',
+              pct: 12.5,
+              direction: 'up',
+              compareLabel: 'vs Mar 2024'
+            }}
+            onClick={() => {}}
+          />
+        </Col>
+        <Col xs={12} sm={6} md={4} xl={2}>
+          <FinancialMetricCard
+            icon={<TiArrowSortedUp />}
+            iconBg="#f5f5f5"
+            iconColor="#6c757d"
+            label="Total Expenses"
+            value={823_456}
+            subInfo={{
+              type: 'trend',
+              pct: 8.3,
+              direction: 'up',
+              compareLabel: 'vs Mar 2024'
+            }}
+            onClick={() => {}}
+          />
+        </Col>
+        <Col xs={12} sm={6} md={4} xl={2}>
+          <FinancialMetricCard
+            icon={<MdTrendingUp />}
+            iconBg="#f5f5f5"
+            iconColor="#495057"
+            label="Net Profit"
+            value={411_111}
+            subInfo={{
+              type: 'trend',
+              pct: 18.7,
+              direction: 'up',
+              compareLabel: 'vs Mar 2024'
+            }}
+            onClick={() => {}}
+          />
+        </Col>
+        <Col xs={12} sm={6} md={4} xl={2}>
+          <FinancialMetricCard
+            icon={<MdSpaceDashboard />}
+            iconBg="#ede7f6"
+            iconColor="#7c3aed"
+            label="Change in Asset"
+            value={5_678_910}
+            subInfo={{
+              type: 'breakdown',
+              rows: [
+                { label: 'Current', value: 2_145_320 },
+                { label: 'Non Current', value: 3_533_590 }
+              ]
+            }}
+            onClick={() => {}}
+          />
+        </Col>
+        <Col xs={12} sm={6} md={4} xl={2}>
+          <FinancialMetricCard
+            icon={<MdDescription />}
+            iconBg="#fff3e0"
+            iconColor="#f39c12"
+            label="Change in Liability"
+            value={2_345_678}
+            subInfo={{
+              type: 'breakdown',
+              rows: [
+                { label: 'Current', value: 1_120_450 },
+                { label: 'Non Current', value: 1_225_228 }
+              ]
+            }}
+            onClick={() => {}}
+          />
+        </Col>
+        <Col xs={12} sm={6} md={4} xl={2}>
+          <FinancialMetricCard
+            icon={<MdAccountBalanceWallet />}
+            iconBg="#e0f7fa"
+            iconColor="#00acc1"
+            label="Cash and Cash Equivalent"
+            value={1_234_567}
+            subInfo={{
+              type: 'breakdown',
+              rows: [
+                { label: 'Cash', value: 345_200 },
+                { label: 'Bank', value: 889_367 }
+              ]
+            }}
+            onClick={() => {}}
+          />
+        </Col>
+      </Row>
+
+      {/* Revenue vs Expenses trend | P&L Summary | Expense Breakdown */}
+      <Row className="g-3 mb-3 align-items-stretch">
+        <Col xs={12} lg={6}>
           <RevenueExpensesTrend />
         </Col>
-        <Col xs={12} lg={4}>
+        <Col xs={12} md={6} lg={3}>
+          <ProfitLossSummary />
+        </Col>
+        <Col xs={12} md={6} lg={3}>
           <ExpenseBreakdown />
         </Col>
       </Row>
 
-      {/* Row 1: Three metric donut cards */}
-      <Row className="g-3 mb-3">
-        <Col xs={12} md={4}>
-          <div style={{ backgroundColor: '#fff' }} className="p-3 h-100">
-            <TotalNetRevenue
-              data={{
-                total: 1850000,
-                domestic: 58,
-                international: 42,
-                domesticNetAmount: 1073000,
-                internationalNetAmount: 777000
-              }}
-            />
-          </div>
-        </Col>
-        
-        <Col xs={12} md={4}>
-          <div style={{ backgroundColor: '#fff' }} className="p-3 h-100">
-            <GMVWiseRatio
-              data={{
-                total: 4250000,
-                domestic: 65,
-                international: 35,
-                domesticNetAmount: 2762500,
-                internationalNetAmount: 1487500
-              }}
-            />
-          </div>
-        </Col>
-        <Col xs={12} md={4}>
-          <div style={{ backgroundColor: '#fff' }} className="p-3 h-100">
-            <BookingWiseRatio
-              data={{
-                total: 3120,
-                domestic: 72,
-                international: 28,
-                domesticTotalTickets: 2246,
-                internationalTotalTickets: 874
-              }}
-            />
-          </div>
-        </Col>
-      </Row>
-
-      {/* Row 2: Gauge + Trip-type donuts */}
-      <Row className="g-3 mb-3">
-        <Col xs={12} md={5}>
-          <div
-            style={{ backgroundColor: '#fff', overflow: 'auto' }}
-            className="p-3 h-100">
-            <GMVTarget />
-          </div>
-        </Col>
-        <Col xs={12} md={7}>
-          <TripTypesDonutCharts
-            insightData={{
-              oneWayTicket: 1840,
-              roundTripTicket: 950,
-              multiCityTicket: 330,
-              oneWayGMV: 2100000,
-              roundTripGMV: 1450000,
-              multiCityGMV: 700000,
-              domesticTicket: 2246,
-              internationalTicket: 874,
-              domesticGMV: 2762500,
-              internationalGMV: 1487500
-            }}
-          />
-        </Col>
-      </Row>
-
-      {/* Row 3: Two bar charts */}
-      <Row className="g-3 mb-3">
-        <Col xs={12} md={6}>
-          <TopRoutesBarChart
-            data={[
-              { routeName: 'DAC-CGP', totalRoute: 420 },
-              { routeName: 'DAC-CXB', totalRoute: 380 },
-              { routeName: 'DAC-ZYL', totalRoute: 310 },
-              { routeName: 'DAC-JSR', totalRoute: 275 },
-              { routeName: 'DAC-RJH', totalRoute: 240 },
-              { routeName: 'DAC-SPD', totalRoute: 195 },
-              { routeName: 'DAC-BZL', totalRoute: 160 }
-            ]}
-          />
-        </Col>
-        <Col xs={12} md={6}>
-          <TopAirlinesBarChart
-            data={[
-              { airlineCode: 'BG', domesticTicket: 580, internationalTicket: 210 },
-              { airlineCode: 'BS', domesticTicket: 420, internationalTicket: 95 },
-              { airlineCode: 'EK', domesticTicket: 0, internationalTicket: 340 },
-              { airlineCode: 'QR', domesticTicket: 0, internationalTicket: 275 },
-              { airlineCode: 'TK', domesticTicket: 0, internationalTicket: 190 },
-              { airlineCode: '6E', domesticTicket: 310, internationalTicket: 60 },
-              { airlineCode: 'AI', domesticTicket: 140, internationalTicket: 115 }
-            ]}
-          />
-        </Col>
-      </Row>
-
-      {/* Row 4: Wide sales conversion area chart */}
-      <Row className="g-3 mb-3">
-        <Col xs={12}>
-          <div style={{ backgroundColor: '#fff' }} className="p-3">
-            <SalesConversion />
-          </div>
-        </Col>
-      </Row>
+      {/* <SampleCharts /> */}
 
       {/* {!isOpen && (
         <div className={styles.chatButton} onClick={() => setIsOpen(!isOpen)}>
