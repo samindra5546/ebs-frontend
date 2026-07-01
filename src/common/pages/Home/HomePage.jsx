@@ -10,6 +10,8 @@ import TotalNetRevenue from '../../../adminPanel/components/Overview/TotalNetRev
 import TripTypesDonutCharts from '../../../adminPanel/components/Overview/VerticalInsightsTabs/FlightVerticalInsightsComponents/TripTypesDonutCharts';
 import TopRoutesBarChart from '../../../adminPanel/components/Overview/VerticalInsightsTabs/FlightVerticalInsightsComponents/TopRoutesBarChart';
 import TopAirlinesBarChart from '../../../adminPanel/components/Overview/VerticalInsightsTabs/FlightVerticalInsightsComponents/TopAirlinesBarChart';
+import RevenueExpensesTrend from '../../../accounting/dashboard/components/RevenueExpensesTrend';
+import ExpenseBreakdown from '../../../accounting/dashboard/components/ExpenseBreakdown';
 
 const HomePage = () => {
   const messagesEndRef = useRef(null);
@@ -85,6 +87,16 @@ const HomePage = () => {
         </div>
       </div>
 
+      {/* Revenue vs Expenses trend + Expense Breakdown */}
+      <Row className="g-3 mb-3">
+        <Col xs={12} lg={8}>
+          <RevenueExpensesTrend />
+        </Col>
+        <Col xs={12} lg={4}>
+          <ExpenseBreakdown />
+        </Col>
+      </Row>
+
       {/* Row 1: Three metric donut cards */}
       <Row className="g-3 mb-3">
         <Col xs={12} md={4}>
@@ -100,6 +112,7 @@ const HomePage = () => {
             />
           </div>
         </Col>
+        
         <Col xs={12} md={4}>
           <div style={{ backgroundColor: '#fff' }} className="p-3 h-100">
             <GMVWiseRatio

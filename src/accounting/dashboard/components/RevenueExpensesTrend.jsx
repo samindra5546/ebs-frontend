@@ -1,0 +1,147 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import ReactApexChart from 'react-apexcharts';
+import { Card, Form } from 'react-bootstrap';
+
+const PERIODS = [
+  { label: '3 Months', value: 3 },
+  { label: '6 Months', value: 6 },
+  { label: '12 Months', value: 12 }
+];
+
+// Month names ordered for Bangladeshi financial year (Jul–Jun)
+const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// Build month labels going back `count` months from today (inclusive)
+const buildMonthLabels = (count) => {
+  const now = new Date();
+  const labels = [];
+  for (let i = count - 1; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    labels.push(`${MONTH_SHORT[d.getMonth()]} '${String(d.getFullYear()).slice(2)}`);
+  }
+  return labels;
+};
+
+// Sample data keyed by period — replace revenue/expenses arrays with API values
+const SAMPLE = {
+  3: {
+    revenue: [4_200_000, 3_850_000, 4_550_000],
+    expenses: [3_100_000, 2_950_000, 3_300_000]
+  },
+  6: {
+    revenue: [3_500_000, 3_800_000, 4_100_000, 4_200_000, 3_850_000, 4_550_000],
+    expenses: [2_700_000, 2_900_000, 3_000_000, 3_100_000, 2_950_000, 3_300_000]
+  },
+  12: {
+    revenue: [3_200_000, 3_400_000, 3_600_000, 3_900_000, 3_500_000, 3_800_000, 4_100_000, 4_200_000, 3_850_000, 4_550_000, 4_800_000, 4_300_000],
+    expenses: [2_500_000, 2_600_000, 2_700_000, 2_900_000, 2_700_000, 2_900_000, 3_000_000, 3_100_000, 2_950_000, 3_300_000, 3_500_000, 3_200_000]
+  }
+};
+
+const formatAmount = (val) => {
+  if (val == null) return '';
+  if (Math.abs(val) >= 1_000_000) return `${(val / 1_000_000).toFixed(1)}M`;
+  if (Math.abs(val) >= 1_000) return `${(val / 1_000).toFixed(0)}K`;
+  return String(val);
+};
+
+const RevenueExpensesTrend = ({ data: dataProp }) => {
+  const [period, setPeriod] = useState(6);
+  // Read primary color from CSS variables so it respects the active theme
+  const [primaryColor, setPrimaryColor] = useState('#5956E9');
+
+  useEffect(() => {
+    const computed = getComputedStyle(document.documentElement)
+      .getPropertyValue('--primary')
+      .trim();
+    if (computed) setPrimaryColor(computed);
+  }, []);
+
+  const monthLabels = useMemo(() => buildMonthLabels(period), [period]);
+  const chartData = dataProp?.[period] ?? SAMPLE[period];
+
+  const options = useMemo(
+    () => ({
+      chart: {
+        type: 'line',
+        toolbar: { show: false },
+        zoom: { enabled: false },
+        fontFamily: 'inherit'
+      },
+      stroke: {
+        // curve: 'smooth',
+        width: [3, 3],
+        curve: 'straight',
+      },
+      colors: [primaryColor, '#e74c3c'],
+      markers: {
+        size: 4,
+        hover: { sizeOffset: 2 }
+      },
+      xaxis: {
+        categories: monthLabels,
+        axisBorder: { show: true, color: '#dee2e6' },
+        axisTicks: { show: true, color: '#dee2e6' },
+        labels: { style: { fontSize: '12px' } }
+      },
+      yaxis: {
+        labels: {
+          formatter: formatAmount,
+          style: { fontSize: '12px' }
+        },
+        axisBorder: { show: true, color: '#dee2e6' },
+        min: 0
+      },
+      legend: {
+        position: 'bottom',
+        horizontalAlign: 'center',
+        offsetY: 4,
+        markers: { width: 10, height: 10, radius: 2 }
+      },
+      tooltip: {
+        y: {
+          formatter: (val) => `৳ ${val?.toLocaleString('en-BD')}`
+        }
+      },
+      grid: {
+        borderColor: '#f1f1f1',
+        strokeDashArray: 4
+      },
+      dataLabels: { enabled: false }
+    }),
+    [monthLabels, primaryColor]
+  );
+
+  const series = [
+    { name: 'Revenue', data: chartData.revenue },
+    { name: 'Expenses', data: chartData.expenses }
+  ];
+
+  return (
+    <Card>
+      <Card.Body>
+        <div className="d-flex align-items-center justify-content-between gap-3 mb-2">
+          <h5 className="fw-bold mb-0">Revenue vs Expenses</h5>
+          <Form.Select
+            size="sm"
+            className="rounded-2"
+            style={{ width: 'auto' }}
+            value={period}
+            onChange={(e) => setPeriod(Number(e.target.value))}>
+            {PERIODS.map(({ label, value }) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </Form.Select>
+        </div>
+        <ReactApexChart
+          options={options}
+          series={series}
+          type="line"
+          height={320}
+        />
+      </Card.Body>
+    </Card>
+  );
+};
+
+export default RevenueExpensesTrend;
