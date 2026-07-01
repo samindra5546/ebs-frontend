@@ -6,6 +6,8 @@ import RevenueExpensesTrend from '../../../accounting/dashboard/components/Reven
 import ExpenseBreakdown from '../../../accounting/dashboard/components/ExpenseBreakdown';
 import ProfitLossSummary from '../../../accounting/dashboard/components/ProfitLossSummary';
 import FinancialMetricCard from '../../../accounting/dashboard/components/FinancialMetricCard';
+import { MetricCardSkeleton } from '../../../accounting/dashboard/components/DashboardSkeletons';
+import { useDashboardSummary } from '../../../accounting/dashboard/api/useDashboardData';
 import {
   MdAccountBalanceWallet,
   MdAttachMoney,
@@ -19,7 +21,65 @@ import SampleCharts from './SampleCharts';
 
 import styles from './chatbot.module.css';
 
+const METRIC_CONFIG = [
+  {
+    key: 'totalRevenue',
+    icon: <MdAttachMoney />,
+    iconBg: '#e8f5e9',
+    iconColor: '#2ecc71',
+    label: 'Total Revenue',
+    defaultValue: 1_234_567,
+    defaultSubInfo: { type: 'trend', pct: 12.5, direction: 'up', compareLabel: 'vs last month' }
+  },
+  {
+    key: 'totalExpenses',
+    icon: <MdArrowUpward />,
+    iconBg: '#f5cece',
+    iconColor: '#e84d4d',
+    label: 'Total Expenses',
+    defaultValue: 823_456,
+    defaultSubInfo: { type: 'trend', pct: 8.3, direction: 'up', compareLabel: 'vs last month' }
+  },
+  {
+    key: 'netProfit',
+    icon: <MdTrendingUp />,
+    iconBg: '#f5f5f5',
+    iconColor: '#495057',
+    label: 'Net Profit',
+    defaultValue: 411_111,
+    defaultSubInfo: { type: 'trend', pct: 18.7, direction: 'up', compareLabel: 'vs last month' }
+  },
+  {
+    key: 'changeInAsset',
+    icon: <MdSpaceDashboard />,
+    iconBg: '#ede7f6',
+    iconColor: '#7c3aed',
+    label: 'Change in Asset',
+    defaultValue: 5_678_910,
+    defaultSubInfo: { type: 'breakdown', rows: [{ label: 'Current', value: 2_145_320 }, { label: 'Non Current', value: 3_533_590 }] }
+  },
+  {
+    key: 'changeInLiability',
+    icon: <MdDescription />,
+    iconBg: '#fff3e0',
+    iconColor: '#f39c12',
+    label: 'Change in Liability',
+    defaultValue: 2_345_678,
+    defaultSubInfo: { type: 'breakdown', rows: [{ label: 'Current', value: 1_120_450 }, { label: 'Non Current', value: 1_225_228 }] }
+  },
+  {
+    key: 'cashAndCashEquivalent',
+    icon: <MdAccountBalanceWallet />,
+    iconBg: '#e0f7fa',
+    iconColor: '#00acc1',
+    label: 'Cash and Cash Equivalent',
+    defaultValue: 1_234_567,
+    defaultSubInfo: { type: 'breakdown', rows: [{ label: 'Cash', value: 345_200 }, { label: 'Bank', value: 889_367 }] }
+  }
+];
+
 const HomePage = () => {
+  const { summary, isLoading: summaryLoading } = useDashboardSummary();
   const messagesEndRef = useRef(null);
   const [messages, setMessages] = useState([
     {
@@ -95,105 +155,23 @@ const HomePage = () => {
 
       {/* Financial metric cards */}
       <Row className="g-3 mb-3">
-        <Col xs={12} sm={6} md={4} xl={2}>
-          <FinancialMetricCard
-            icon={<MdAttachMoney />}
-            iconBg="#e8f5e9"
-            iconColor="#2ecc71"
-            label="Total Revenue"
-            value={1_234_567}
-            subInfo={{
-              type: 'trend',
-              pct: 12.5,
-              direction: 'up',
-              compareLabel: 'vs Mar 2024'
-            }}
-            onClick={() => {}}
-          />
-        </Col>
-        <Col xs={12} sm={6} md={4} xl={2}>
-          <FinancialMetricCard
-            icon={<MdArrowUpward />}
-            iconBg="#f5cece"
-            iconColor="#e84d4d"
-            label="Total Expenses"
-            value={823_456}
-            subInfo={{
-              type: 'trend',
-              pct: 8.3,
-              direction: 'up',
-              compareLabel: 'vs Mar 2024'
-            }}
-            onClick={() => {}}
-          />
-        </Col>
-        <Col xs={12} sm={6} md={4} xl={2}>
-          <FinancialMetricCard
-            icon={<MdTrendingUp />}
-            iconBg="#f5f5f5"
-            iconColor="#495057"
-            label="Net Profit"
-            value={411_111}
-            subInfo={{
-              type: 'trend',
-              pct: 18.7,
-              direction: 'up',
-              compareLabel: 'vs Mar 2024'
-            }}
-            onClick={() => {}}
-          />
-        </Col>
-        <Col xs={12} sm={6} md={4} xl={2}>
-          <FinancialMetricCard
-            icon={<MdSpaceDashboard />}
-            iconBg="#ede7f6"
-            iconColor="#7c3aed"
-            label="Change in Asset"
-            value={5_678_910}
-            subInfo={{
-              type: 'breakdown',
-              rows: [
-                { label: 'Current', value: 2_145_320 },
-                { label: 'Non Current', value: 3_533_590 }
-              ]
-            }}
-            onClick={() => {}}
-          />
-        </Col>
-        <Col xs={12} sm={6} md={4} xl={2}>
-          <FinancialMetricCard
-            icon={<MdDescription />}
-            iconBg="#fff3e0"
-            iconColor="#f39c12"
-            label="Change in Liability"
-            value={2_345_678}
-            subInfo={{
-              type: 'breakdown',
-              rows: [
-                { label: 'Current', value: 1_120_450 },
-                { label: 'Non Current', value: 1_225_228 }
-              ]
-            }}
-            onClick={() => {}}
-          />
-        </Col>
-        <Col xs={12} sm={6} md={4} xl={2}>
-          <FinancialMetricCard
-            icon={<MdAccountBalanceWallet />}
-            iconBg="#e0f7fa"
-            iconColor="#00acc1"
-            label="Cash and Cash Equivalent"
-            value={1_234_567}
-            subInfo={{
-              type: 'breakdown',
-              rows: [
-                { label: 'Cash', value: 345_200 },
-                { label: 'Bank', value: 889_367 }
-              ]
-            }}
-            onClick={() => {}}
-          />
-        </Col>
+        {METRIC_CONFIG.map((cfg) => (
+          <Col key={cfg.key} xs={12} sm={6} md={4} xl={2}>
+            {summaryLoading ? (
+              <MetricCardSkeleton />
+            ) : (
+              <FinancialMetricCard
+                icon={cfg.icon}
+                iconBg={cfg.iconBg}
+                iconColor={cfg.iconColor}
+                label={cfg.label}
+                value={summary?.[cfg.key]?.value ?? cfg.defaultValue}
+                subInfo={summary?.[cfg.key]?.subInfo ?? cfg.defaultSubInfo}
+                onClick={() => {}}
+              />
+            )}
+          </Col>
+        ))}
       </Row>
 
       {/* Revenue vs Expenses trend | P&L Summary | Expense Breakdown */}

@@ -1,12 +1,27 @@
 import React, { useMemo, useState } from 'react';
 import ReactApexChart from 'react-apexcharts';
-import { Card, Form } from 'react-bootstrap';
+import { Card } from 'react-bootstrap';
+import Select from 'react-select';
+import { useExpenseBreakdown } from '../api/useDashboardData';
+import { PieCardSkeleton } from './DashboardSkeletons';
 
 const FILTERS = [
   { label: 'This Month', value: 'month' },
   { label: 'This Quarter', value: 'quarter' },
   { label: 'This Year', value: 'year' }
 ];
+
+const FILTER_SELECT_STYLES = {
+  control: (base, state) => ({
+    ...base,
+    boxShadow: state.isFocused ? 'none' : base.boxShadow,
+    borderColor: state.isFocused ? 'var(--focus-highlight)' : base.borderColor,
+    cursor: 'pointer'
+  }),
+  indicatorSeparator: () => ({ display: 'none' }),
+  container: (base) => ({ ...base, minWidth: 130, flexShrink: 0 }),
+  menu: (base) => ({ ...base, zIndex: 9999 })
+};
 
 const CATEGORIES = [
   { key: 'salaries', label: 'Salaries & Wages', color: '#5956E9' },
@@ -53,10 +68,11 @@ const formatTotal = (val) => {
   return `${val.toLocaleString('en-BD')} BDT`;
 };
 
-const ExpenseBreakdown = ({ data: dataProp }) => {
+const ExpenseBreakdown = () => {
   const [filter, setFilter] = useState('month');
 
-  const raw = dataProp?.[filter] ?? SAMPLE[filter];
+  const { breakdown, isLoading } = useExpenseBreakdown(filter);
+  const raw = breakdown ?? SAMPLE[filter];
 
   const total = useMemo(
     () => CATEGORIES.reduce((sum, c) => sum + (raw[c.key] ?? 0), 0),
@@ -93,22 +109,24 @@ const ExpenseBreakdown = ({ data: dataProp }) => {
 
   const series = rows.map((r) => r.amount);
 
+  if (isLoading && !breakdown) return <PieCardSkeleton />;
+
   return (
     <Card className="h-100">
       <Card.Body>
         {/* Header */}
-        <div className="d-flex align-items-center justify-content-between gap-3 mb-3">
-          <h5 className="fw-bold mb-0">Expense Breakdown</h5>
-          <Form.Select
-            size="sm"
-            className="rounded-2"
-            style={{ width: 'auto' }}
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}>
-            {FILTERS.map(({ label, value }) => (
-              <option key={value} value={value}>{label}</option>
-            ))}
-          </Form.Select>
+        <div className="mb-3">
+          <h5 className="fw-bold mb-2">Expense Breakdown</h5>
+          <Select
+            classNamePrefix="select"
+            styles={FILTER_SELECT_STYLES}
+            options={FILTERS}
+            value={FILTERS.find((f) => f.value === filter) || null}
+            onChange={(opt) => setFilter(opt.value)}
+            isSearchable={false}
+            menuPortalTarget={document.body}
+            menuPosition="fixed"
+          />
         </div>
 
         {/* Pie chart */}

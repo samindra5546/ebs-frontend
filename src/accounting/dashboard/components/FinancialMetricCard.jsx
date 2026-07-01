@@ -42,9 +42,9 @@ const TrendSubInfo = ({ pct, direction, compareLabel }) => {
 const BreakdownSubInfo = ({ rows }) => (
   <div className="d-flex flex-column gap-1">
     {rows.map((row, i) => (
-      <div key={i} className="d-flex justify-content-between" style={{ fontSize: '0.75rem' }}>
-        <span style={{ color: '#6c757d' }}>{row.label}</span>
-        <span style={{ color: '#495057', fontWeight: 500 }}>{formatBDT(row.value)}</span>
+      <div key={i} className="d-flex justify-content-between align-items-center" style={{ fontSize: '0.75rem', gap: '0.5rem' }}>
+        <span style={{ color: '#6c757d', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.label}</span>
+        <span style={{ color: '#495057', fontWeight: 500, flexShrink: 0 }}>{formatBDT(row.value)}</span>
       </div>
     ))}
   </div>

@@ -598,6 +598,12 @@ export const API = {
   UpdateMonthWiseGLLock: `${ApiPrefix}/MonthWiseGLLock/UpdateLockDate`,
   SendEmail: `${ApiPrefix}/MonthWiseGLLock/SendEmail`,
   HistoryById: `${ApiPrefix}/MonthWiseGLLock/HistoryById`,
-  UpdateMailApproved: `${ApiPrefix}/MonthWiseGLLock/UpdateMailApproved`
+  UpdateMailApproved: `${ApiPrefix}/MonthWiseGLLock/UpdateMailApproved`,
+
+  //-------------------------------- Dashboard --------------------------------
+  DashboardSummary:    `${ApiPrefix}/Dashboard/Summary`,
+  DashboardTrend:      `${ApiPrefix}/Dashboard/RevenueExpensesTrend`,
+  DashboardProfitLoss: `${ApiPrefix}/Dashboard/ProfitLossSummary`,
+  DashboardExpense:    `${ApiPrefix}/Dashboard/ExpenseBreakdown`
 };
 

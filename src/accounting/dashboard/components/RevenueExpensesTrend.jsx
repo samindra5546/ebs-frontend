@@ -1,13 +1,28 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import ReactApexChart from 'react-apexcharts';
-import { Card, Form } from 'react-bootstrap';
+import { Card } from 'react-bootstrap';
+import Select from 'react-select';
 import { ThemeContext } from '../../../context/ThemeContext';
+import { useRevenueExpensesTrend } from '../api/useDashboardData';
+import { ChartCardSkeleton } from './DashboardSkeletons';
 
 const PERIODS = [
   { label: '3 Months', value: 3 },
   { label: '6 Months', value: 6 },
   { label: '12 Months', value: 12 }
 ];
+
+const FILTER_SELECT_STYLES = {
+  control: (base, state) => ({
+    ...base,
+    boxShadow: state.isFocused ? 'none' : base.boxShadow,
+    borderColor: state.isFocused ? 'var(--focus-highlight)' : base.borderColor,
+    cursor: 'pointer'
+  }),
+  indicatorSeparator: () => ({ display: 'none' }),
+  container: (base) => ({ ...base, minWidth: 130, flexShrink: 0 }),
+  menu: (base) => ({ ...base, zIndex: 9999 })
+};
 
 // Month names ordered for Bangladeshi financial year (Jul–Jun)
 const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -46,13 +61,15 @@ const formatAmount = (val) => {
   return String(val);
 };
 
-const RevenueExpensesTrend = ({ data: dataProp }) => {
+const RevenueExpensesTrend = () => {
   const [period, setPeriod] = useState(6);
   const { selectedTheme } = useContext(ThemeContext);
   const isDark = selectedTheme === 'dark';
   // Revenue line color: greenish in dark mode, primary brand color in light mode.
   // isDark in deps so this re-fires every time the theme toggles.
   const [primaryColor, setPrimaryColor] = useState('#5956E9');
+
+  const { trend, isLoading } = useRevenueExpensesTrend(period);
 
   useEffect(() => {
     if (isDark) {
@@ -66,7 +83,7 @@ const RevenueExpensesTrend = ({ data: dataProp }) => {
   }, [isDark]);
 
   const monthLabels = useMemo(() => buildMonthLabels(period), [period]);
-  const chartData = dataProp?.[period] ?? SAMPLE[period];
+  const chartData = trend ?? SAMPLE[period];
 
   const labelColor = isDark ? 'rgba(255,255,255,0.7)' : '#495057';
 
@@ -123,6 +140,8 @@ const RevenueExpensesTrend = ({ data: dataProp }) => {
     [monthLabels, primaryColor, isDark, labelColor]
   );
 
+  if (isLoading && !trend) return <ChartCardSkeleton />;
+
   const series = [
     { name: 'Revenue', data: chartData.revenue },
     { name: 'Expenses', data: chartData.expenses }
@@ -132,17 +151,17 @@ const RevenueExpensesTrend = ({ data: dataProp }) => {
     <Card className="h-100">
       <Card.Body className="d-flex flex-column">
         <div className="d-flex align-items-center justify-content-between gap-3 mb-2">
-          <h5 className="fw-bold mb-0">Revenue vs Expenses</h5>
-          <Form.Select
-            size="sm"
-            className="rounded-2"
-            style={{ width: 'auto' }}
-            value={period}
-            onChange={(e) => setPeriod(Number(e.target.value))}>
-            {PERIODS.map(({ label, value }) => (
-              <option key={value} value={value}>{label}</option>
-            ))}
-          </Form.Select>
+          <h5 className="fw-bold mb-0" style={{ flex: 1, minWidth: 0 }}>Revenue vs Expenses</h5>
+          <Select
+            classNamePrefix="select"
+            styles={FILTER_SELECT_STYLES}
+            options={PERIODS}
+            value={PERIODS.find((p) => p.value === period) || null}
+            onChange={(opt) => setPeriod(opt.value)}
+            isSearchable={false}
+            menuPortalTarget={document.body}
+            menuPosition="fixed"
+          />
         </div>
         {/* flex: 1 + minHeight: 0 lets ApexCharts fill remaining card height */}
         <div style={{ flex: 1, minHeight: 0 }}>

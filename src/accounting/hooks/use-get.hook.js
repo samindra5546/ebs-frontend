@@ -25,7 +25,7 @@ const useGET = (apiEndpoint, queryParams, condition, noCache = false) => {
   };
 
   // Use the useQuery hook from React Query to handle the API call and caching
-  const { data, isLoading, isError, error, isSuccess, refetch } = useQuery(
+  const { data, isLoading, isFetching, isError, error, isSuccess, refetch } = useQuery(
     queryKey,
     fetchApiData,
     {
@@ -40,6 +40,7 @@ const useGET = (apiEndpoint, queryParams, condition, noCache = false) => {
     data,
     isSuccess,
     isLoading,
+    isFetching,
     isError,
     error,
     refetch
