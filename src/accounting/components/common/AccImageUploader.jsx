@@ -218,7 +218,7 @@ export const AccImageUploader = ({
             )}
 
             {(error?.message || rejectionMsg) && (
-              <p className="text-danger m-0 fs-6 mt-1">
+              <p className="form-text text-danger m-0 mt-1">
                 {error?.message || rejectionMsg}
               </p>
             )}

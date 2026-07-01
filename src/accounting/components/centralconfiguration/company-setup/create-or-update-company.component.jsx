@@ -89,7 +89,7 @@ export const CreateOrUpdateCompany = ({
 }) => {
   const isEdit = title === CRUD_ACTION_TYPE.UPDATE;
 
-  const schema = useMemo(() => companyValidationSchema(isEdit), [isEdit]);
+  const schema = useMemo(() => companyValidationSchema(), []);
 
   const countryOptions = countryRes?.data ?? [];
 
@@ -274,7 +274,7 @@ export const CreateOrUpdateCompany = ({
                       control={control}
                       name="logo"
                       label="Logo"
-                      required={!isEdit}
+                      required
                       formats={['png', 'svg']}
                       maxSizeInMb={5}
                       recommendedSize="240 × 80 px"
@@ -286,7 +286,7 @@ export const CreateOrUpdateCompany = ({
                       control={control}
                       name="favicon"
                       label="Favicon"
-                      required={!isEdit}
+                      required
                       formats={['png', 'svg', 'ico']}
                       maxSizeInMb={1}
                       recommendedSize="32 × 32 px"
