@@ -30,7 +30,7 @@
   margin-left: 19.563rem;
   min-height: 100vh - 45;
   z-index: 0;
-  transition: all 0.2s ease;
+  transition: all 0.3s ease-in-out;
 
   @include respond('laptop') {
     margin-left: 18rem;
@@ -359,7 +359,7 @@
   padding-top: 1rem;
   z-index: 6;
   background-color: var(--sidebar-bg);
-  transition: all 0.2s ease;
+  transition: all 0.3s ease-in-out;
   box-shadow: 0rem 0.9375rem 1.875rem 0rem rgba(0, 0, 0, 0.02);
 
   @include respond('laptop') {

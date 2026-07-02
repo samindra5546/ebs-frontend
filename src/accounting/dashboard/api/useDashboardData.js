@@ -3,7 +3,7 @@ import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 
 // DEV: set to ms > 0 to preview skeleton loaders; set to 0 once backend is ready
-const SIMULATE_LOADING_MS = 3000;
+const SIMULATE_LOADING_MS = 1000;
 
 const useSimulatedLoading = () => {
   const [active, setActive] = useState(SIMULATE_LOADING_MS > 0);

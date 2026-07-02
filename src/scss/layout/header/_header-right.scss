@@ -159,8 +159,30 @@
   .menu-control {
     min-width: 225px;
 
+    @include respond('laptop') {   // ≤1400px
+      min-width: 180px;
+    }
+
+    @include respond('tab-land') { // ≤1199px — covers 1024px mini-sidebar zone
+      min-width: 145px;
+    }
+
+    @include respond('tab-port') { // ≤991px
+      min-width: 120px;
+    }
+
     .select__control {
       width: 100%;
+    }
+  }
+
+  // Branch currency code: primary in light mode, white in dark mode so it matches
+  // the branch name (.dashboard_bar) instead of the low-contrast primary.
+  .branch-currency-code {
+    color: var(--primary);
+
+    @at-root [data-theme-version='dark'] & {
+      color: $white;
     }
   }
 }

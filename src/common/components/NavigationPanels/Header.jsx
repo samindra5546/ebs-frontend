@@ -56,60 +56,65 @@ const Header = () => {
       <div className="header-content">
         <nav className="navbar navbar-expand">
           <div className="collapse navbar-collapse justify-content-between">
-            <div className="header-left">
-              <div className="dashboard_bar text-capitalize">
+            <div
+              className="header-left"
+              style={{ minWidth: 0, overflow: 'hidden' }}>
+              <div
+                className="dashboard_bar text-capitalize"
+                style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {activeBranch?.branchName || '...'}
               </div>
             </div>
             <div className="navbar-nav header-right">
-              <div className="nav-item d-flex align-items-center gap-3">
+              <div className="nav-item d-flex align-items-center gap-2">
+                {/* Branch currency — hidden on mobile */}
                 {/* {isMultiBranchModule && activeBranch?.branchName && ( */}
                 <div
-                  className="px-4 d-flex align-items-center gap-3"
+                  className="d-none d-md-flex px-2 px-xl-3 align-items-center gap-2"
                   style={{
                     border: '1px solid var(--primary)',
                     borderRadius: '0.625rem',
-                    backgroundColor: '#fff',
-                    height: '2.5rem'
+                    backgroundColor: 'var(--card-bg)',
+                    height: '2.5rem',
+                    flexShrink: 0
                   }}>
                   <span
-                    className="text-start"
-                    style={{
-                      wordWrap: 'break-word',
-                      overflowWrap: 'break-word',
-                      whiteSpace: 'normal',
-                      lineHeight: '1'
-                    }}>
+                    className="d-none d-xl-inline text-start"
+                    style={{ whiteSpace: 'nowrap', lineHeight: '1' }}>
                     Branch Currency:
                   </span>
-                  <span className="fw-bold fs-3 text-primary">
+                  <span className="fw-bold fs-3 branch-currency-code">
                     {activeBranch?.currencyCode ?? 'N/A'}
                   </span>
                 </div>
                 {/* )} */}
 
-                {/* module selector */}
-                <ReactSelectInput
-                  className="menu-control"
-                  options={moduleData}
-                  isLoading={moduleLoading}
-                  onChange={handleModuleChange}
-                  value={selectedModuleId}
-                />
+                {/* Module selector — hidden on mobile */}
+                <div className="d-none d-md-block">
+                  <ReactSelectInput
+                    className="menu-control"
+                    options={moduleData}
+                    isLoading={moduleLoading}
+                    onChange={handleModuleChange}
+                    value={selectedModuleId}
+                  />
+                </div>
 
-                {/* service selector */}
-                <ReactSelectInput
-                  className="menu-control"
-                  options={submoduleData}
-                  isLoading={submoduleLoading}
-                  onChange={handleSubmoduleChange}
-                  value={selectedSubmoduleId}
-                />
+                {/* Submodule selector — hidden on mobile */}
+                <div className="d-none d-md-block">
+                  <ReactSelectInput
+                    className="menu-control"
+                    options={submoduleData}
+                    isLoading={submoduleLoading}
+                    onChange={handleSubmoduleChange}
+                    value={selectedSubmoduleId}
+                  />
+                </div>
 
-                {/* action buttons */}
+                {/* Notification — visible all screen sizes, wired for future use */}
                 {/* <NotificationToggle /> */}
 
-                {/* user profile */}
+                {/* Profile — visible all screen sizes */}
                 <ProfileMenu />
               </div>
             </div>

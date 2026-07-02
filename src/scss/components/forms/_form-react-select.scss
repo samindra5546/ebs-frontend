@@ -116,3 +116,10 @@
     color: rgba(255, 255, 255, 0.5) !important;
   }
 }
+
+// react-select portals its menu to <body> with an inline z-index of 1, which
+// sits behind the sidebar (.deznav, z-index 6). Lift it so dropdowns opened
+// from inside the sidebar (mobile module/submodule switcher) render on top.
+.select__menu-portal {
+  z-index: 9999 !important;
+}

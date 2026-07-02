@@ -11,7 +11,7 @@
           font-size: 1rem;
           padding: 0.75rem 1.5rem;
           margin: 5px 0;
-          @include transitionMedium;
+          transition: all 0.3s ease-in-out;
           border-radius: $radius;
         }
         &.mm-active {
@@ -146,7 +146,7 @@
           }
         }
         & > li {
-          transition: all 0.4s ease-in-out;
+          transition: all 0.3s ease-in-out;
           padding: 0.125rem 1.25rem;
 
           & > a {

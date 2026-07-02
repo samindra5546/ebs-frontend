@@ -1,39 +1,69 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import MenuProvider from '../../../context/MenuProvider';
-import Header from './Header';
-import NavHeader from './NavHeader';
-import SideBar from './SideBar';
+
 import BranchProvider from '../../../accounting/context/BranchProvider';
 import { ThemeContext } from '../../../context/ThemeContext';
 
-const isMini = (w) => w >= 768 && w < 1024;
+import Header from './Header';
+import NavHeader from './NavHeader';
+import SideBar from './SideBar';
 
 const NavigationPanels = () => {
-  const [toggle, setToggle] = useState(() => isMini(window.innerWidth));
+  const [toggle, setToggle] = useState(false);
+  const [isOverlayOpen, setIsOverlayOpen] = useState(false);
   const { windowWidth } = useContext(ThemeContext);
+
+  const closeOverlay = useCallback(() => {
+    document.querySelector('#main-wrapper')?.classList.remove('menu-toggle');
+    document.body.style.overflow = '';
+    setIsOverlayOpen(false);
+  }, []);
 
   useEffect(() => {
     if (windowWidth === 0) return;
-    if (isMini(windowWidth)) {
-      setToggle(true);
-    } else if (windowWidth <= 768) {
-      setToggle(false);
-    } else {
-      // Full mode restored: reset React state and remove any stale .menu-toggle class
-      setToggle(false);
-      document.querySelector('#main-wrapper')?.classList.remove('menu-toggle');
-    }
+    // Both breakpoints start from a clean, closed state: no stale .menu-toggle
+    // class, no scroll lock, no backdrop. (Full: expanded sidebar, no class.
+    // Overlay: hidden tray until the hamburger is tapped.)
+    setToggle(false);
+    document.querySelector('#main-wrapper')?.classList.remove('menu-toggle');
+    document.body.style.overflow = '';
+    setIsOverlayOpen(false);
   }, [windowWidth]);
+
+  // Restore scroll if overlay was open when this component unmounts (e.g. logout)
+  useEffect(
+    () => () => {
+      document.body.style.overflow = '';
+    },
+    []
+  );
 
   return (
     <MenuProvider>
       <BranchProvider>
-        <NavHeader toggle={toggle} setToggle={setToggle} />
+        <NavHeader
+          toggle={toggle}
+          setToggle={setToggle}
+          onOverlayChange={setIsOverlayOpen}
+        />
         <Header />
         <SideBar toggle={toggle} />
+        {isOverlayOpen && (
+          <div
+            onClick={closeOverlay}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              zIndex: 5,
+              backgroundColor: 'rgba(0, 0, 0, 0.4)',
+              cursor: 'pointer'
+            }}
+          />
+        )}
       </BranchProvider>
     </MenuProvider>
   );
 };
 
 export default NavigationPanels;
+

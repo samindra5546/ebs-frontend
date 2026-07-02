@@ -1,7 +1,9 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import PerfectScrollbar from 'react-perfect-scrollbar';
+import { useNavigate } from 'react-router-dom';
 import { useMenuContext } from '../../../context/MenuProvider';
 import { ThemeContext } from '../../../context/ThemeContext';
+import ReactSelectInput from '../CustomInputComponents/ReactSelectInput';
 import SideBarMenuItem from './SideBarMenuItem';
 
 import { AiOutlineClose } from 'react-icons/ai';
@@ -9,11 +11,94 @@ import { BiSearch } from 'react-icons/bi';
 import { BsSunFill, BsMoonStarsFill } from 'react-icons/bs';
 // import { useBranchContext } from '../../../accounting/context/BranchProvider';
 
-const SideBar = ({ toggle }) => {
+const SKELETON_WIDTHS = [58, 72, 44, 66, 50, 78, 62];
 
-  const { menuData, selectedRootMenuId, setSelectedRootMenuId } =
-    useMenuContext() ?? {};
+const SidebarMenuSkeleton = ({ toggle }) => (
+  <>
+    {SKELETON_WIDTHS.map((w, i) =>
+      toggle ? (
+        <li key={i} style={{ listStyle: 'none' }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              padding: '0.7rem 0'
+            }}>
+            <div
+              className="placeholder rounded"
+              style={{
+                width: 22,
+                height: 22,
+                backgroundColor: 'var(--sidebar-menu-icon)',
+                opacity: 0.25
+              }}
+            />
+          </div>
+        </li>
+      ) : (
+        <li key={i} style={{ listStyle: 'none' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.85rem',
+              padding: '0.6rem 1.1rem'
+            }}>
+            <div
+              className="placeholder rounded"
+              style={{
+                width: 22,
+                height: 22,
+                flexShrink: 0,
+                backgroundColor: 'var(--sidebar-menu-icon)',
+                opacity: 0.25
+              }}
+            />
+            <div
+              className="placeholder rounded"
+              style={{
+                height: 11,
+                width: `${w}%`,
+                backgroundColor: 'var(--sidebar-menu-icon)',
+                opacity: 0.18
+              }}
+            />
+          </div>
+        </li>
+      )
+    )}
+  </>
+);
+
+const SideBar = ({ toggle }) => {
+  const navigate = useNavigate();
+  const {
+    menuData,
+    selectedRootMenuId,
+    setSelectedRootMenuId,
+    moduleData,
+    moduleLoading,
+    submoduleData,
+    submoduleLoading,
+    menuLoading,
+    selectedModuleId,
+    selectedSubmoduleId,
+    setSelectedModuleId,
+    setSelectedSubmoduleId
+  } = useMenuContext() ?? {};
+
+  const isMenuLoading = moduleLoading || submoduleLoading || menuLoading;
   const { selectedTheme, toggleTheme } = useContext(ThemeContext);
+
+  // Mobile module/submodule switching (header selectors are hidden < 768px)
+  const handleModuleChange = (id) => {
+    navigate('/');
+    setSelectedModuleId?.(id);
+  };
+  const handleSubmoduleChange = (id) => {
+    navigate('/');
+    setSelectedSubmoduleId?.(id);
+  };
 
   // const { isMultiBranchModule } = useBranchContext();
   const [searchValue, setSearchValue] = useState('');
@@ -64,7 +149,26 @@ const SideBar = ({ toggle }) => {
   return (
     <div
       className="deznav border-right rounded-0"
-      style={{ display: 'flex', flexDirection: 'column' }}>
+      style={{ display: 'flex', flexDirection: 'column' }}
+      onWheel={(e) => e.stopPropagation()}>
+      {/* Mobile-only module/submodule switcher — header selectors are hidden < 768px */}
+      <div className="d-md-none px-2 mb-3 d-flex flex-column gap-2">
+        <ReactSelectInput
+          className="w-100"
+          options={moduleData}
+          isLoading={moduleLoading}
+          onChange={handleModuleChange}
+          value={selectedModuleId}
+        />
+        <ReactSelectInput
+          className="w-100"
+          options={submoduleData}
+          isLoading={submoduleLoading}
+          onChange={handleSubmoduleChange}
+          value={selectedSubmoduleId}
+        />
+      </div>
+
       {/* {isMultiBranchModule && ( */}
       <>
         {!toggle ? (
@@ -184,8 +288,10 @@ const SideBar = ({ toggle }) => {
         className="deznav-scroll"
         style={{ flex: '1 1 0', minHeight: 0 }}
         options={{ suppressScrollX: true }}>
-        <ul className="metismenu" id="menu">
-          {/* Static Dashboard menu */}
+        <ul
+          className={`metismenu${isMenuLoading && !menuData?.length ? ' placeholder-glow' : ''}`}
+          id="menu">
+          {/* Static Dashboard menu — always visible */}
           <SideBarMenuItem
             menu={{
               id: 0,
@@ -194,15 +300,19 @@ const SideBar = ({ toggle }) => {
             }}
           />
 
-          {/* Dynamic Menu */}
-          {filteredMenus?.map((menu) => (
-            <SideBarMenuItem
-              key={menu.frontendRoute + menu.id}
-              menu={menu}
-              expandedMenuId={selectedRootMenuId}
-              setExpandedMenuId={setSelectedRootMenuId}
-            />
-          ))}
+          {/* Dynamic Menu or skeleton */}
+          {isMenuLoading && !menuData?.length ? (
+            <SidebarMenuSkeleton toggle={toggle} />
+          ) : (
+            filteredMenus?.map((menu) => (
+              <SideBarMenuItem
+                key={menu.frontendRoute + menu.id}
+                menu={menu}
+                expandedMenuId={selectedRootMenuId}
+                setExpandedMenuId={setSelectedRootMenuId}
+              />
+            ))
+          )}
         </ul>
       </PerfectScrollbar>
 

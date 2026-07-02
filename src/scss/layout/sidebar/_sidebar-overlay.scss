@@ -36,15 +36,15 @@
           }
         }
         &:hover > a {
-          color: var(--primary);
+          color: var(--sidebar-menu-hover-text);
           i {
-            color: var(--primary);
+            color: var(--sidebar-menu-hover-text);
           }
         }
         &.mm-active > a {
-          color: $white;
+          color: var(--sidebar-menu-hover-text);
           i {
-            color: $white;
+            color: var(--sidebar-menu-hover-text);
           }
         }
         @include respond('phone') {

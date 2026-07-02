@@ -26,7 +26,7 @@
   position: absolute;
   top: 0;
   background-color: var(--nav-headbg);
-  transition: all 0.2s ease;
+  transition: all 0.3s ease-in-out;
   z-index: 5;
 
   .logo-compact {
@@ -93,7 +93,9 @@
       background-position: 0 120%;
     }
   }
-  @include respond('phone-land') {
+  // Overlay range (< 1024px): no logo, so drop the nav-header background and let
+  // the header show through — the hamburger blends into the header bar.
+  @include custommq($max: 63.9375rem) {
     top: 0;
     background: transparent;
   }
@@ -131,8 +133,11 @@
   @include respond('laptop') {
     right: -5.556rem;
   }
-  @include respond('phone-land') {
-    right: -3rem;
+  // Overlay range (< 1024px, tablet + mobile): no logo, so the hamburger sits
+  // at the far left.
+  @include custommq($max: 63.9375rem) {
+    right: auto;
+    left: 0.75rem;
   }
 }
 

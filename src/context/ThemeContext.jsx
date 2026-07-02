@@ -289,9 +289,8 @@ const ThemeContextProvider = (props) => {
       dispatch({ windowWidth: window.innerWidth });
       dispatch({ windowHeight: window.innerHeight });
 
-      if (window.innerWidth >= 768 && window.innerWidth < 1024) {
-        body.setAttribute('data-sidebar-style', 'mini');
-      } else if (window.innerWidth <= 768) {
+      // < 1024px (tablet + mobile) → overlay tray; ≥ 1024px → full sidebar
+      if (window.innerWidth < 1024) {
         body.setAttribute('data-sidebar-style', 'overlay');
       } else {
         body.setAttribute('data-sidebar-style', 'full');
