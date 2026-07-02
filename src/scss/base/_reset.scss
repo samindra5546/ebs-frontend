@@ -292,12 +292,26 @@ h6,
 
 .content-body {
   .container-fluid {
+    // Subtract the SAME offset as .content-body's padding-top (the fixed-header
+    // clearance) at each breakpoint, so total height == 100vh exactly. When these
+    // drift apart (e.g. padding-top 5.5rem vs min-height -5rem at the laptop
+    // breakpoint) the page overflows by the difference → a stray vertical scroll.
     min-height: calc(100vh - 5rem) !important;
     display: flex;
     flex-direction: column;
     padding-top: 1.875rem;
     padding-right: 1.875rem;
     padding-left: 1.875rem;
+
+    @include respond('laptop') {
+      // header/padding-top is 5.5rem here
+      min-height: calc(100vh - 5.5rem) !important;
+    }
+
+    @include respond('tab-land') {
+      // header/padding-top is back to 5rem here
+      min-height: calc(100vh - 5rem) !important;
+    }
 
     @include custommq($max: 47.9375rem) {
       padding-top: 1.25rem;

@@ -1,9 +1,25 @@
 .login-panel {
   background-color: #ffffff;
   height: 100vh;
-  overflow-y: hidden;
+  // Flex items default to min-width: auto and won't shrink below their content's
+  // intrinsic width. The OTP button is a fixed 200px, so on a ~50%-width tablet
+  // column the panel would refuse to shrink and push the row past 100vw (X scroll).
+  // min-width: 0 lets it shrink; overflow-x: hidden clips any remaining spill.
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto; // was `scroll` — only show the scrollbar when content overflows
   display: flex;
   flex-direction: column;
+
+  // Let inputs inside flex rows (password, OTP) shrink instead of forcing width.
+  .form-control {
+    min-width: 0;
+  }
+
+  // The OTP button has an inline width: 200px; cap it so it fits narrow columns.
+  .btn {
+    max-width: 100%;
+  }
 
   .logo-header {
     margin-bottom: 2rem;
@@ -14,8 +30,11 @@
   }
 
   .login-form {
-    min-height: 600px;
+    // flex-grow already fills the available height; a 600px floor only ever ADDS
+    // height beyond the viewport on short (laptop) screens, overflowing the 100vh
+    // panel → the persistent Y scrollbar. min-height: 0 lets it fit any viewport.
     flex-grow: 1;
+    min-height: 0;
     display: flex;
     align-items: center;
   }
@@ -60,6 +79,15 @@
   div#mCSB_1 {
     margin-top: 100px;
   }
+}
+
+// Safety net against horizontal scroll. Use `clip`, NOT `hidden`: per the CSS
+// overflow spec, `overflow-x: hidden` promotes `overflow-y: visible` to `auto`,
+// which turned this wrapper into a vertical scroll container. `clip` guards the
+// X axis without affecting Y (and the panel's min-width: 0 already prevents the
+// overflow, so this is just belt-and-suspenders).
+.login-style3 {
+  overflow-x: clip;
 }
 
 .login-background {

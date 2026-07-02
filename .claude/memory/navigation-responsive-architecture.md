@@ -105,3 +105,28 @@ Any *new* sidebar-style variant must follow this same rule — see also the CLAU
 Branch-currency box hides its "Branch Currency:" label below `xl` (`d-none d-xl-inline`) and switches padding/gap down at each tier. Notification bell + profile menu are always rendered (not hidden on mobile) — they were previously commented out/conditionally hidden; `NotificationToggle`'s own query has `enabled: false` so it doesn't fire network calls until opened.
 
 **Branch currency dark-mode color:** was `text-primary` (low contrast in dark mode). Now a dedicated `.branch-currency-code` class: `var(--primary)` in light, `$white` in dark (`_header-right.scss`) — matches `.dashboard_bar` (branch name) which is already `$white` in dark mode.
+
+## Collapsed full sidebar (≥1024px) — scrollable rail + pinned footer
+
+The desktop `full` sidebar collapses to a 6.5rem icon rail via the `.menu-toggle` class (`_sidebar-full.scss`). Original template forced `.deznav { position: absolute }` + `.deznav-scroll { overflow: visible !important }` (for hover flyouts), which meant it scrolled with the page and overflowing icons rendered under the pinned theme-toggle. Fixes:
+- Collapsed `.deznav` → `position: fixed` (stays pinned to viewport).
+- Removed the `overflow: visible !important` override so the rail scrolls via PerfectScrollbar like the expanded sidebar; theme-toggle stays a pinned flex footer.
+- `.deznav-scroll` got `overscroll-behavior: contain` (base rule) so wheel scroll never chains to the dashboard.
+- Theme-toggle div (`SideBar.jsx`): `flexShrink: 0` + opaque `var(--sidebar-bg)` + `zIndex: 1` so it's an independent footer that never shrinks or shows scrolled content through it.
+
+## Collapsed-rail submenu flyout (`SideBarMenuItem.jsx`, `.mm-collapsed-flyout`)
+
+Making the rail scroll (`overflow: hidden`) clips the hover-flyout submenus — the classic flyout-vs-scroll conflict. Solution (user chose "popup" over "click-to-expand"):
+- Flyout is a `position: fixed` `<ul>` — **fixed escapes an ancestor's `overflow: hidden` clip** (works because no ancestor has `transform`/`filter`; the sidebar itself is already `position: fixed`). NOT a real `document.body` portal — keeping it a DOM child of the `<li>` means the `.metismenu` styles still apply.
+- Only for root items with children **when `isCollapsed`** (`toggle` true = desktop collapsed). Passed as `isCollapsed={toggle}` from `SideBar.jsx`.
+- **Positioning (JS, on hover):** `getBoundingClientRect()` of the `<li>`; flips up/down based on `spaceBelow` vs `spaceAbove` (space above = `rect.bottom - headerBottom - MARGIN`, `headerBottom = 5 * rootFontPx`, so it never covers the fixed header). `maxHeight` capped to the chosen side; popup scrolls internally if taller.
+- **CRITICAL — set BOTH `top` and `bottom` (one `auto`):** the inherited collapsed `& > ul { top: 0 }` rule, combined with only setting `bottom` inline, gave the fixed element both `top: 0` AND `bottom` → the browser **stretches** height to span that range → tall empty popup + overlaps the hamburger. Always set the unused side to `auto`.
+- **Hover intent:** `onMouseLeave` schedules close after 150ms; `onMouseEnter` on the popup cancels it. Popup sits flush at `rect.right` so the cursor crosses seamlessly.
+- **Wheel scroll inside popup:** the flyout is a DOM descendant of the PerfectScrollbar container, whose **native** wheel listener hijacks the wheel and scrolls the rail instead. A React `onWheel` can't stop it (PS's native listener fires during native bubbling, before React's delegated events). Fix: a **native** `wheel` listener on the flyout (`flyoutRef` + `useEffect`, `{ passive: true }`) calling `e.stopPropagation()` — PS never sees it, default scroll on the flyout still runs.
+- `.mm-collapsed-flyout` CSS (`_sidebar-full.scss`) uses `overflow-x: hidden !important; overflow-y: auto !important` to beat the inherited `&:hover > ul { overflow: visible }`.
+
+## Login page responsive fixes (`_login.scss`) — see also [[css-layout-viewport-gotchas]]
+Three separate root causes on the login split-screen:
+1. **X-scroll on tablet:** `.login-panel` is a flex col; flex items default `min-width: auto` and won't shrink below content (OTP button is fixed `200px`). Fixed with `min-width: 0` + `overflow-x: hidden` on the panel.
+2. **Phantom Y-scroll:** a wrapper `overflow-x: hidden` got promoted to `overflow-y: auto` by the spec → switched to `overflow-x: clip`.
+3. **Real Y-scroll:** `.login-form` had `flex-grow: 1` AND `min-height: 600px`; the 600px floor overflowed `100vh` on laptop-height screens → changed to `min-height: 0` (flex-grow already fills).
