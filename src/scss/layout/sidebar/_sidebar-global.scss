@@ -362,14 +362,18 @@
   transition: all 0.3s ease-in-out;
   box-shadow: 0rem 0.9375rem 1.875rem 0rem rgba(0, 0, 0, 0.02);
 
+  // Subtract the SAME rem value as `top` (matching the header height) so the
+  // sidebar bottom aligns with the viewport regardless of root font size. Using
+  // hardcoded px here (70/78) left a gap at 13px root (≤1600px screens) where
+  // 5rem = 65px ≠ 70px — that gap showed as a line at the bottom.
   @include respond('laptop') {
     top: 5.5rem;
-    height: calc(100% - 78px);
+    height: calc(100% - 5.5rem);
   }
 
   @include respond('tab-land') {
     top: 5rem;
-    height: calc(100% - 70px);
+    height: calc(100% - 5rem);
   }
 
   @include respond('phone-land') {
