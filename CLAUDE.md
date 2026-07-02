@@ -133,11 +133,10 @@ All layout spacing uses `rem`, so the root font size controls the density of the
 - To make UI denser: lower the `14px` value (e.g. `13px`); to make it larger: raise it
 - Do **not** wrap the outer rule in a media query — it must apply globally as the fallback
 
-### Responsive Sidebar Collapse (`src/common/components/NavigationPanels/index.jsx`)
-`ThemeContext` auto-changes `data-sidebar-style` on resize (mini at 768–1024px, overlay ≤ 768px) but does not update React state. `index.jsx` syncs the `toggle` state to match:
-- **768–1024px** (`mini` mode): `toggle` forced `true` → search collapses to icon
-- **≤ 768px** (`overlay` mode): `toggle` forced `false` → search stays full-width
-- **> 1024px** (`full` mode): `toggle` follows the user's manual hamburger click
+### Responsive Sidebar Collapse — 2-tier model (see `.claude/memory/navigation-responsive-architecture.md`)
+Breakpoint is **1024px**, two tiers only — `mini` mode was removed (its hover-flyout `overflow: visible` requirement made internal scrolling impossible, so overflowing menu items always went unreachable under the pinned theme toggle):
+- **< 1024px** (`overlay` — tablet + mobile, unified): sidebar hidden by default, hamburger opens a fixed, scrollable, backdrop-covered tray. Module/submodule switcher moves into the tray (header selects are hidden). No logo in the nav-header.
+- **≥ 1024px** (`full`): sidebar always visible; `toggle` expands/collapses width, driving a logo swap (`logo1` full ↔ `logo2` small).
 
 ### Collapsed/Mini Sidebar Hover Colors
 The SCSS for collapsed (`_sidebar-full.scss`) and mini (`_sidebar-mini-nav.scss`) sidebars hardcoded `color: $white` for hover/active icon states. This is invisible in light mode when the sidebar background is light. **Always use `var(--sidebar-menu-hover-text)`** for icon and text color in these hover/active rules — it is correctly valued per theme (`#ffffff` on dark sidebars, primary color on light sidebars).
@@ -193,6 +192,7 @@ When restoring dimension selections from navigation (back/forward), two `useEffe
 @.claude/memory/voucher-checkbox-isignore.md
 @.claude/memory/api-payload-guards.md
 @.claude/memory/dashboard-api-integration.md
+@.claude/memory/navigation-responsive-architecture.md
 
 ## Known Limitations
 - Bootstrap utility classes (`.bg-info`, `.badge-danger`, etc.) are compile-time from `$theme-colors` — they don't respond to runtime CSS variable changes from themeMap

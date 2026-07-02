@@ -21,3 +21,17 @@ apiCall({ ...rest, ...(fieldName ? { fieldName } : {}) });
 ```
 
 **Root cause:** `mapFormToModel` fills missing form values with the `reqModel` defaults (e.g. `metaData: ''`). Those defaults are correct for form initialisation but must be stripped before the network call when the backend rejects empty strings.
+
+## Ongoing int-ID → GUID migration: check yup schemas, not just the API call
+
+Several ID fields across the app (dimension IDs, `fiscalYearId`, `budgetHeadIds`, etc. — see [[dynamic-dimensions-cross-report]]) are being migrated from integer PKs to GUID strings. When a field converts, the yup validation schema must change too, not just the payload mapping:
+```js
+// WRONG — leftover from when the field was an int PK
+fiscalYearId: yup.number().typeError('Fiscal Year is required').required(...)
+budgetHeadIds: yup.array().of(yup.object().shape({ value: yup.number() }))
+
+// CORRECT — GUID is a string; number()/typeError() silently fails validation
+fiscalYearId: yup.string().required('Fiscal Year is required')
+budgetHeadIds: yup.array().of(yup.object().shape({ value: yup.string() }))
+```
+Applied in `src/accounting/components/reports/BudgetReport.jsx`. When touching any report/form filter, check whether the option values it validates are still `number()` while the backend now returns GUIDs — the symptom is usually a validation error that blocks submission even though the visible dropdown value looks correct.
