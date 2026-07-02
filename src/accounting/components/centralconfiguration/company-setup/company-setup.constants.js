@@ -13,6 +13,23 @@ export const ADDRESS_TEXT_FIELDS = [
   { label: 'Division', name: 'division', placeholder: 'Division' }
 ];
 
+export const IMAGE_UPLOAD_FIELDS = [
+  {
+    label: 'Logo',
+    name: 'logo',
+    formats: ['png', 'svg'],
+    maxSizeInMb: 5,
+    recommendedSize: '240 × 80 px'
+  },
+  {
+    label: 'Favicon',
+    name: 'favicon',
+    formats: ['png', 'svg', 'ico'],
+    maxSizeInMb: 1,
+    recommendedSize: '32 × 32 px'
+  }
+];
+
 export const CONTACT_FIELDS = [
   { label: 'Phone', name: 'phone', placeholder: 'Enter phone' },
   { label: 'Mobile', name: 'mobile', placeholder: 'Enter mobile' },

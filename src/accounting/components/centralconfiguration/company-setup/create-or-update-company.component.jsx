@@ -27,6 +27,7 @@ import {
   FIELD_COL,
   HALF_COL,
   IDENTITY_FIELDS,
+  IMAGE_UPLOAD_FIELDS,
   TEXT_FIELD_MAP
 } from './company-setup.constants';
 import companyValidationSchema from '../validation/company-validation-schema';
@@ -235,30 +236,22 @@ export const CreateOrUpdateCompany = ({
                 </div>
 
                 <div className="row g-3 mt-1 flex-grow-1">
-                  <div className="col-12 col-sm-6 d-flex flex-column">
-                    <AccImageUploader
-                      control={control}
-                      name="logo"
-                      label="Logo"
-                      required
-                      formats={['png', 'svg']}
-                      maxSizeInMb={5}
-                      recommendedSize="240 × 80 px"
-                      disabled={viewMode}
-                    />
-                  </div>
-                  <div className="col-12 col-sm-6 d-flex flex-column">
-                    <AccImageUploader
-                      control={control}
-                      name="favicon"
-                      label="Favicon"
-                      required
-                      formats={['png', 'svg', 'ico']}
-                      maxSizeInMb={1}
-                      recommendedSize="32 × 32 px"
-                      disabled={viewMode}
-                    />
-                  </div>
+                  {IMAGE_UPLOAD_FIELDS.map((field) => (
+                    <div
+                      className="col-12 col-sm-6 d-flex flex-column"
+                      key={field.name}>
+                      <AccImageUploader
+                        control={control}
+                        name={field.name}
+                        label={field.label}
+                        required
+                        formats={field.formats}
+                        maxSizeInMb={field.maxSizeInMb}
+                        recommendedSize={field.recommendedSize}
+                        disabled={viewMode}
+                      />
+                    </div>
+                  ))}
                 </div>
               </section>
 
