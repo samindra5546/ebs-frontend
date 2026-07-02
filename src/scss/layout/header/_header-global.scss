@@ -28,8 +28,10 @@
       padding-left: 7rem;
     }
 
-    @include respond('phone-land') {
-      padding-left: 3.75rem;
+    // Overlay range (< 1024px, tablet + mobile): no logo, hamburger pulled to the
+    // far left. Clear the hamburger and leave a gap before the branch name.
+    @include custommq($max: 63.9375rem) {
+      padding-left: 4.5rem;
       padding-right: 0.938rem;
 
       &:after {
@@ -208,9 +210,11 @@ svg.pulse-svg {
       padding-left: 18rem;
     }
 
+    // Overlay range (< 1024px): logo hidden + hamburger pulled to the far left,
+    // so reclaim the whole left gap.
     @include custommq($max: 63.9375rem) {
       width: 100%;
-      padding-left: 5rem;
+      padding-left: 0;
     }
   }
 }

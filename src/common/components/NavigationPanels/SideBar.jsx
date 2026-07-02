@@ -1,7 +1,9 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import PerfectScrollbar from 'react-perfect-scrollbar';
+import { useNavigate } from 'react-router-dom';
 import { useMenuContext } from '../../../context/MenuProvider';
 import { ThemeContext } from '../../../context/ThemeContext';
+import ReactSelectInput from '../CustomInputComponents/ReactSelectInput';
 import SideBarMenuItem from './SideBarMenuItem';
 
 import { AiOutlineClose } from 'react-icons/ai';
@@ -69,17 +71,34 @@ const SidebarMenuSkeleton = ({ toggle }) => (
 );
 
 const SideBar = ({ toggle }) => {
+  const navigate = useNavigate();
   const {
     menuData,
     selectedRootMenuId,
     setSelectedRootMenuId,
+    moduleData,
     moduleLoading,
+    submoduleData,
     submoduleLoading,
-    menuLoading
+    menuLoading,
+    selectedModuleId,
+    selectedSubmoduleId,
+    setSelectedModuleId,
+    setSelectedSubmoduleId
   } = useMenuContext() ?? {};
 
   const isMenuLoading = moduleLoading || submoduleLoading || menuLoading;
   const { selectedTheme, toggleTheme } = useContext(ThemeContext);
+
+  // Mobile module/submodule switching (header selectors are hidden < 768px)
+  const handleModuleChange = (id) => {
+    navigate('/');
+    setSelectedModuleId?.(id);
+  };
+  const handleSubmoduleChange = (id) => {
+    navigate('/');
+    setSelectedSubmoduleId?.(id);
+  };
 
   // const { isMultiBranchModule } = useBranchContext();
   const [searchValue, setSearchValue] = useState('');
@@ -130,7 +149,26 @@ const SideBar = ({ toggle }) => {
   return (
     <div
       className="deznav border-right rounded-0"
-      style={{ display: 'flex', flexDirection: 'column' }}>
+      style={{ display: 'flex', flexDirection: 'column' }}
+      onWheel={(e) => e.stopPropagation()}>
+      {/* Mobile-only module/submodule switcher — header selectors are hidden < 768px */}
+      <div className="d-md-none px-2 mb-3 d-flex flex-column gap-2">
+        <ReactSelectInput
+          className="w-100"
+          options={moduleData}
+          isLoading={moduleLoading}
+          onChange={handleModuleChange}
+          value={selectedModuleId}
+        />
+        <ReactSelectInput
+          className="w-100"
+          options={submoduleData}
+          isLoading={submoduleLoading}
+          onChange={handleSubmoduleChange}
+          value={selectedSubmoduleId}
+        />
+      </div>
+
       {/* {isMultiBranchModule && ( */}
       <>
         {!toggle ? (

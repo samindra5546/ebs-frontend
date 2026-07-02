@@ -230,22 +230,22 @@
           }
           &.mm-active {
             & > a {
-              background: var(--primary);
-              color: $white;
+              background: var(--sidebar-menu-hover-bg);
+              color: var(--sidebar-menu-hover-text);
               border-radius: $radius;
               i {
-                color: $white;
+                color: var(--sidebar-menu-hover-text);
               }
             }
           }
           &:hover {
             & > a {
-              background: var(--primary);
-              color: var(--primary);
+              background: var(--sidebar-menu-hover-bg);
+              color: var(--sidebar-menu-hover-text);
               border-radius: $radius;
               position: unset;
               i {
-                color: $white;
+                color: var(--sidebar-menu-hover-text);
               }
 
               .nav-text {
