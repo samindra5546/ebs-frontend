@@ -19,6 +19,7 @@ import CommonInputFields, {
   CustomCheckbox,
   Label
 } from '../../common/CommonInputFields';
+import companyValidationSchema from '../validation/company-validation-schema';
 import {
   ADDRESS_TEXT_FIELDS,
   CONTACT_FIELDS,
@@ -30,7 +31,6 @@ import {
   IMAGE_UPLOAD_FIELDS,
   TEXT_FIELD_MAP
 } from './company-setup.constants';
-import companyValidationSchema from '../validation/company-validation-schema';
 import ReportingCurrencyRepeater from './ReportingCurrencyRepeater';
 
 const SectionTitle = ({ children }) => (
@@ -133,8 +133,6 @@ export const CreateOrUpdateCompany = ({
       });
     }
   }, [isEdit, editItem, reset]);
-        
-      
 
   const onSuccess = (message) => {
     const isWarning = (message || '')
@@ -304,9 +302,7 @@ export const CreateOrUpdateCompany = ({
                       disabled={viewMode || currencyLocked}
                     />
                     {!viewMode && currencyLocked && (
-                      <p
-                        className="text-muted m-0 mt-1"
-                        style={{ fontSize: '0.72rem' }}>
+                      <p className="text-muted m-0 mt-1">
                         Base and reporting currencies are locked because
                         transaction records already exist.
                       </p>
