@@ -21,6 +21,7 @@ const SideBarMenuItem = ({
     maxHeight: undefined
   });
   const liRef = useRef(null);
+  const flyoutRef = useRef(null);
   const closeTimer = useRef(null);
   const { pathname } = useLocation();
   const pathnameParts = pathname?.split('/')?.filter(Boolean);
@@ -73,6 +74,21 @@ const SideBarMenuItem = ({
 
   useEffect(() => () => clearTimeout(closeTimer.current), []);
 
+  // Keep wheel scrolling inside the flyout. It's a DOM descendant of the
+  // PerfectScrollbar container, whose NATIVE wheel listener would otherwise
+  // hijack the wheel and scroll the parent rail. A React onWheel can't stop that
+  // (PS's listener fires during native bubbling, before React's delegated events),
+  // so attach a native listener here that stops propagation — default scroll on
+  // the flyout still runs.
+  
+  useEffect(() => {
+    const el = flyoutRef.current;
+    if (!flyoutOpen || !el) return undefined;
+    const stopWheel = (e) => e.stopPropagation();
+    el.addEventListener('wheel', stopWheel, { passive: true });
+    return () => el.removeEventListener('wheel', stopWheel);
+  }, [flyoutOpen]);
+
   const handleMenuExpansion = () => {
     // In the collapsed rail the submenu is a hover flyout, so a parent click
     // shouldn't toggle inline expansion.
@@ -122,6 +138,7 @@ const SideBarMenuItem = ({
       {/* Collapsed rail: fixed-positioned hover flyout (escapes the scroll clip) */}
       {useFlyout && flyoutOpen && (
         <ul
+          ref={flyoutRef}
           className="mm-collapsed-flyout"
           style={{
             position: 'fixed',
