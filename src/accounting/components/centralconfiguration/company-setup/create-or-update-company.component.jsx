@@ -20,12 +20,18 @@ import CommonInputFields, {
   Label
 } from '../../common/CommonInputFields';
 import companyValidationSchema from '../validation/company-validation-schema';
+import {
+  ADDRESS_TEXT_FIELDS,
+  CONTACT_FIELDS,
+  CURRENCY_LOCKED_PREFIX,
+  DEFAULT_VALUES,
+  FIELD_COL,
+  HALF_COL,
+  IDENTITY_FIELDS,
+  IMAGE_UPLOAD_FIELDS,
+  TEXT_FIELD_MAP
+} from './company-setup.constants';
 import ReportingCurrencyRepeater from './ReportingCurrencyRepeater';
-
-const HALF_COL = 'col-12 col-lg-6';
-const FIELD_COL = 'col-12 col-sm-6';
-
-const CURRENCY_LOCKED_PREFIX = 'base currency';
 
 const SectionTitle = ({ children }) => (
   <h6
@@ -39,42 +45,6 @@ const SectionTitle = ({ children }) => (
     {children}
   </h6>
 );
-
-const TEXT_FIELD_MAP = {
-  Name: 'name',
-  Code: 'code',
-  Address: 'address',
-  District: 'district',
-  Division: 'division',
-  Country: 'country',
-  TaxId: 'taxId',
-  VatRegistrationNo: 'vatRegistrationNo',
-  Phone: 'phone',
-  Mobile: 'mobile',
-  Email: 'email',
-  Website: 'website'
-};
-
-const DEFAULT_VALUES = {
-  name: '',
-  code: '',
-  logo: null,
-  favicon: null,
-  address: '',
-  district: '',
-  division: '',
-  country: '',
-  taxId: '',
-  vatRegistrationNo: '',
-  phone: '',
-  mobile: '',
-  email: '',
-  website: '',
-  isMultiCurrency: false,
-  isMultiBranch: false,
-  baseCurrencyCode: '',
-  reportingCurrencies: []
-};
 
 export const CreateOrUpdateCompany = ({
   editItem,
@@ -163,8 +133,6 @@ export const CreateOrUpdateCompany = ({
       });
     }
   }, [isEdit, editItem, reset]);
-        
-      
 
   const onSuccess = (message) => {
     const isWarning = (message || '')
@@ -249,57 +217,39 @@ export const CreateOrUpdateCompany = ({
               <section className={`${HALF_COL} d-flex flex-column`}>
                 <SectionTitle>Company Identity</SectionTitle>
                 <div className="row g-3">
-                  <div className={FIELD_COL}>
-                    <CommonInputFields
-                      label="Company Name"
-                      name="name"
-                      type="text"
-                      placeholder="Enter company name"
-                      required
-                      control={control}
-                      errors={errors}
-                      floatingLabel
-                    />
-                  </div>
-                  <div className={FIELD_COL}>
-                    <CommonInputFields
-                      label="Company Short Code"
-                      name="code"
-                      type="text"
-                      placeholder="Enter short code"
-                      required
-                      control={control}
-                      errors={errors}
-                      floatingLabel
-                    />
-                  </div>
+                  {IDENTITY_FIELDS.map((field) => (
+                    <div className={FIELD_COL} key={field.name}>
+                      <CommonInputFields
+                        label={field.label}
+                        name={field.name}
+                        type="text"
+                        placeholder={field.placeholder}
+                        required={field.required}
+                        control={control}
+                        errors={errors}
+                        floatingLabel
+                      />
+                    </div>
+                  ))}
                 </div>
 
                 <div className="row g-3 mt-1 flex-grow-1">
-                  <div className="col-12 col-sm-6 d-flex flex-column">
-                    <AccImageUploader
-                      control={control}
-                      name="logo"
-                      label="Logo"
-                      required
-                      formats={['png', 'svg']}
-                      maxSizeInMb={5}
-                      recommendedSize="240 × 80 px"
-                      disabled={viewMode}
-                    />
-                  </div>
-                  <div className="col-12 col-sm-6 d-flex flex-column">
-                    <AccImageUploader
-                      control={control}
-                      name="favicon"
-                      label="Favicon"
-                      required
-                      formats={['png', 'svg', 'ico']}
-                      maxSizeInMb={1}
-                      recommendedSize="32 × 32 px"
-                      disabled={viewMode}
-                    />
-                  </div>
+                  {IMAGE_UPLOAD_FIELDS.map((field) => (
+                    <div
+                      className="col-12 col-sm-6 d-flex flex-column"
+                      key={field.name}>
+                      <AccImageUploader
+                        control={control}
+                        name={field.name}
+                        label={field.label}
+                        required
+                        formats={field.formats}
+                        maxSizeInMb={field.maxSizeInMb}
+                        recommendedSize={field.recommendedSize}
+                        disabled={viewMode}
+                      />
+                    </div>
+                  ))}
                 </div>
               </section>
 
@@ -352,9 +302,7 @@ export const CreateOrUpdateCompany = ({
                       disabled={viewMode || currencyLocked}
                     />
                     {!viewMode && currencyLocked && (
-                      <p
-                        className="text-muted m-0 mt-1"
-                        style={{ fontSize: '0.72rem' }}>
+                      <p className="text-muted m-0 mt-1">
                         Base and reporting currencies are locked because
                         transaction records already exist.
                       </p>
@@ -389,31 +337,21 @@ export const CreateOrUpdateCompany = ({
                           noBottomMargin
                         />
                       </div>
-                      <div className={FIELD_COL}>
-                        <CommonInputFields
-                          label="District"
-                          name="district"
-                          type="text"
-                          placeholder="District"
-                          required
-                          control={control}
-                          errors={errors}
-                          floatingLabel
-                          noBottomMargin
-                        />
-                      </div>
-                      <div className={FIELD_COL}>
-                        <CommonInputFields
-                          label="Division"
-                          name="division"
-                          type="text"
-                          placeholder="Division"
-                          control={control}
-                          errors={errors}
-                          floatingLabel
-                          noBottomMargin
-                        />
-                      </div>
+                      {ADDRESS_TEXT_FIELDS.map((field) => (
+                        <div className={FIELD_COL} key={field.name}>
+                          <CommonInputFields
+                            label={field.label}
+                            name={field.name}
+                            type="text"
+                            placeholder={field.placeholder}
+                            required={field.required}
+                            control={control}
+                            errors={errors}
+                            floatingLabel
+                            noBottomMargin
+                          />
+                        </div>
+                      ))}
                       <div className={FIELD_COL}>
                         <CommonInputFields
                           label="Country"
@@ -439,78 +377,20 @@ export const CreateOrUpdateCompany = ({
                   <section className={HALF_COL}>
                     <SectionTitle>Contact Information</SectionTitle>
                     <div className="row g-3">
-                      <div className={FIELD_COL}>
-                        <CommonInputFields
-                          label="Phone"
-                          name="phone"
-                          type="text"
-                          placeholder="Enter phone"
-                          control={control}
-                          errors={errors}
-                          floatingLabel
-                          noBottomMargin
-                        />
-                      </div>
-                      <div className={FIELD_COL}>
-                        <CommonInputFields
-                          label="Mobile"
-                          name="mobile"
-                          type="text"
-                          placeholder="Enter mobile"
-                          control={control}
-                          errors={errors}
-                          floatingLabel
-                          noBottomMargin
-                        />
-                      </div>
-                      <div className={FIELD_COL}>
-                        <CommonInputFields
-                          label="Email"
-                          name="email"
-                          type="text"
-                          placeholder="Enter email"
-                          control={control}
-                          errors={errors}
-                          floatingLabel
-                          noBottomMargin
-                        />
-                      </div>
-                      <div className={FIELD_COL}>
-                        <CommonInputFields
-                          label="Website"
-                          name="website"
-                          type="text"
-                          placeholder="https://www.company.com"
-                          control={control}
-                          errors={errors}
-                          floatingLabel
-                          noBottomMargin
-                        />
-                      </div>
-                      <div className={FIELD_COL}>
-                        <CommonInputFields
-                          label="TAX ID"
-                          name="taxId"
-                          type="text"
-                          placeholder="Enter TAX ID"
-                          control={control}
-                          errors={errors}
-                          floatingLabel
-                          noBottomMargin
-                        />
-                      </div>
-                      <div className={FIELD_COL}>
-                        <CommonInputFields
-                          label="VAT Registration No"
-                          name="vatRegistrationNo"
-                          type="text"
-                          placeholder="Enter VAT registration no"
-                          control={control}
-                          errors={errors}
-                          floatingLabel
-                          noBottomMargin
-                        />
-                      </div>
+                      {CONTACT_FIELDS.map((field) => (
+                        <div className={FIELD_COL} key={field.name}>
+                          <CommonInputFields
+                            label={field.label}
+                            name={field.name}
+                            type="text"
+                            placeholder={field.placeholder}
+                            control={control}
+                            errors={errors}
+                            floatingLabel
+                            noBottomMargin
+                          />
+                        </div>
+                      ))}
                     </div>
                   </section>
                 </div>
