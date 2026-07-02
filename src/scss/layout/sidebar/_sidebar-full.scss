@@ -73,14 +73,16 @@
     .deznav {
       width: 6.5rem;
       overflow: visible;
-      position: absolute;
+      // Fixed (not absolute) so the collapsed rail stays pinned to the viewport
+      // and doesn't scroll away with the page.
+      position: fixed;
       .nav-text {
         display: none;
       }
-      .slimScrollDiv,
-      .deznav-scroll {
-        overflow: visible !important;
-      }
+      // Let the icon list scroll in its own block (same PerfectScrollbar setup as
+      // the expanded sidebar) instead of overflowing under the theme-toggle footer.
+      // NOTE: this clips collapsed-mode flyout submenus — acceptable trade-off, the
+      // rail is icon-only and deep nav happens in the expanded sidebar.
       .header-info2 {
         padding: 0;
       }
@@ -239,6 +241,32 @@
   .menu-toggle {
     .color-title {
       display: none !important;
+    }
+  }
+}
+
+// Collapsed-rail hover flyout (SideBarMenuItem, position: fixed so it escapes the
+// scroll container's overflow-hidden clip). Self-contained so it looks like an
+// intentional popup regardless of the expanded-sidebar nested-item indent.
+.mm-collapsed-flyout {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0;
+  background: var(--sidebar-bg);
+  border: 1px solid var(--sidebar-popup-border);
+  border-radius: $radius;
+  box-shadow: 0 0 2.5rem 0 rgba(82, 63, 105, 0.1);
+  // !important beats the inherited `&:hover > ul { overflow: visible }` from the
+  // collapsed rule, so the popup actually scrolls when it hits its max-height.
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+
+  a {
+    padding: 0.5rem 1.25rem !important;
+
+    &::before {
+      content: none !important;
     }
   }
 }

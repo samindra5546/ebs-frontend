@@ -310,20 +310,26 @@ const SideBar = ({ toggle }) => {
                 menu={menu}
                 expandedMenuId={selectedRootMenuId}
                 setExpandedMenuId={setSelectedRootMenuId}
+                isCollapsed={toggle}
               />
             ))
           )}
         </ul>
       </PerfectScrollbar>
 
-      {/* Theme toggle */}
+      {/* Theme toggle — independent footer block, pinned at the bottom above the
+          scrolling menu (never shrinks, opaque so scrolled items don't show through) */}
       <div
         className="d-flex align-items-center justify-content-end px-3 py-2"
         style={{
           borderTop: '1px solid var(--sidebar-menu-icon, #e6e6e6)',
           cursor: 'pointer',
           justifyContent: toggle ? 'center' : 'flex-start',
-          gap: '0.625rem'
+          gap: '0.625rem',
+          flexShrink: 0,
+          position: 'relative',
+          zIndex: 1,
+          backgroundColor: 'var(--sidebar-bg)'
         }}
         onClick={toggleTheme}
         title={

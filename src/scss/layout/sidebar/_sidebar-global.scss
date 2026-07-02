@@ -380,6 +380,9 @@
     position: relative;
     height: 100%;
     overflow-y: scroll;
+    // Keep wheel/touch scrolling inside the sidebar — don't chain to the page
+    // when the menu reaches its top/bottom.
+    overscroll-behavior: contain;
   }
 
   @include respond('laptop') {

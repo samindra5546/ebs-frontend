@@ -1,16 +1,27 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Collapse } from 'react-bootstrap';
 import { NavLink, useLocation } from 'react-router-dom';
 
 const ROOT_MENU_LEVEL = 0;
+const FLYOUT_CLOSE_DELAY = 150; // ms grace period to move cursor into the popup
 
 const SideBarMenuItem = ({
   menu = {},
   level = ROOT_MENU_LEVEL,
   expandedMenuId = null,
-  setExpandedMenuId = () => {}
+  setExpandedMenuId = () => {},
+  isCollapsed = false
 }) => {
   const [internalExpandedMenuId, setInternalExpandedMenuId] = useState(null);
+  const [flyoutOpen, setFlyoutOpen] = useState(false);
+  const [flyoutPos, setFlyoutPos] = useState({
+    left: 0,
+    top: 0,
+    openUp: false,
+    maxHeight: undefined
+  });
+  const liRef = useRef(null);
+  const closeTimer = useRef(null);
   const { pathname } = useLocation();
   const pathnameParts = pathname?.split('/')?.filter(Boolean);
   const activeMenuPath = pathnameParts[0] ?? '';
@@ -20,16 +31,74 @@ const SideBarMenuItem = ({
   const isPathMatched = activeMenuPath === menu?.frontendRoute;
   const hasChildMenus = Boolean(menu?.children?.length);
 
+  // In the collapsed rail, root items with children reveal their submenu as a
+  // fixed-positioned flyout on hover. `position: fixed` escapes the scroll
+  // container's overflow-hidden clip, while keeping the <ul> a DOM child of the
+  // <li> so the existing .metismenu styles still apply to it.
+  const useFlyout = isCollapsed && isRootMenu && hasChildMenus;
+
+  const openFlyout = () => {
+    if (!useFlyout) return;
+    clearTimeout(closeTimer.current);
+    const rect = liRef.current?.getBoundingClientRect();
+    if (rect) {
+      const MARGIN = 8;
+      const vh = window.innerHeight;
+      const rootFont =
+        parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const headerBottom = 5 * rootFont; // fixed header is 5rem tall — don't cover it
+      const spaceBelow = vh - rect.top - MARGIN; // opening downward from icon top
+      const spaceAbove = rect.bottom - headerBottom - MARGIN; // opening upward, stopping at the header
+      const openUp = spaceBelow < spaceAbove;
+      setFlyoutPos({
+        left: rect.right,
+        openUp,
+        top: openUp ? undefined : rect.top,
+        bottom: openUp ? vh - rect.bottom : undefined,
+        // Cap to the available side so it never runs off-screen or over the
+        // header; the popup scrolls internally if the submenu is taller.
+        maxHeight: Math.max(openUp ? spaceAbove : spaceBelow, 120)
+      });
+    }
+    setFlyoutOpen(true);
+  };
+  const scheduleCloseFlyout = () => {
+    if (!useFlyout) return;
+    closeTimer.current = setTimeout(
+      () => setFlyoutOpen(false),
+      FLYOUT_CLOSE_DELAY
+    );
+  };
+  const cancelCloseFlyout = () => clearTimeout(closeTimer.current);
+
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
+
   const handleMenuExpansion = () => {
-    if (hasChildMenus) {
+    // In the collapsed rail the submenu is a hover flyout, so a parent click
+    // shouldn't toggle inline expansion.
+    if (hasChildMenus && !isCollapsed) {
       setExpandedMenuId((prevMenuId) =>
         prevMenuId === menu?.id ? '' : menu?.id
       );
     }
   };
 
+  const childItems = menu?.children?.map((subMenu) => (
+    <SideBarMenuItem
+      key={subMenu.frontendRoute + subMenu.id}
+      menu={subMenu}
+      level={level + 1}
+      expandedMenuId={internalExpandedMenuId}
+      setExpandedMenuId={setInternalExpandedMenuId}
+    />
+  ));
+
   return (
-    <li className={`${isExpanded ? 'mm-active' : ''}`}>
+    <li
+      ref={liRef}
+      className={`${isExpanded ? 'mm-active' : ''}`}
+      onMouseEnter={useFlyout ? openFlyout : undefined}
+      onMouseLeave={useFlyout ? scheduleCloseFlyout : undefined}>
       <NavLink
         to={hasChildMenus ? '#' : menu?.frontendRoute || ''}
         className={`${hasChildMenus ? 'has-arrow' : ''} ${isRootMenu ? 'root-menu' : ''} ${!hasChildMenus && isPathMatched ? 'active-link' : ''}`}
@@ -43,24 +112,36 @@ const SideBarMenuItem = ({
         </span>
       </NavLink>
 
-      {hasChildMenus && (
+      {/* Expanded sidebar / overlay: normal inline collapse */}
+      {hasChildMenus && !isCollapsed && (
         <Collapse className="p-0" in={isExpanded} mountOnEnter unmountOnExit>
-          <ul>
-            {menu?.children?.map((subMenu) => (
-              <SideBarMenuItem
-                key={subMenu.frontendRoute + subMenu.id}
-                menu={subMenu}
-                level={level + 1}
-                expandedMenuId={internalExpandedMenuId}
-                setExpandedMenuId={setInternalExpandedMenuId}
-              />
-            ))}
-          </ul>
+          <ul>{childItems}</ul>
         </Collapse>
+      )}
+
+      {/* Collapsed rail: fixed-positioned hover flyout (escapes the scroll clip) */}
+      {useFlyout && flyoutOpen && (
+        <ul
+          className="mm-collapsed-flyout"
+          style={{
+            position: 'fixed',
+            left: flyoutPos.left,
+            // Set BOTH top and bottom (one to auto) so the inherited `top: 0`
+            // from the collapsed `& > ul` rule can't stretch the popup's height.
+            top: flyoutPos.openUp ? 'auto' : flyoutPos.top,
+            bottom: flyoutPos.openUp ? flyoutPos.bottom : 'auto',
+            maxHeight: flyoutPos.maxHeight,
+            display: 'block',
+            zIndex: 9999,
+            minWidth: '13rem'
+          }}
+          onMouseEnter={cancelCloseFlyout}
+          onMouseLeave={scheduleCloseFlyout}>
+          {childItems}
+        </ul>
       )}
     </li>
   );
 };
 
 export default SideBarMenuItem;
-
