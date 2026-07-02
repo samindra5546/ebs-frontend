@@ -104,7 +104,7 @@ const MenuProvider = ({ children }) => {
   }, [submoduleData, authorizedMenuSubmoduleId]);
 
   // Get menu data by submodule id
-  const { data: menuResponse } = useQuery(
+  const { data: menuResponse, isLoading: menuLoading } = useQuery(
     [`/api/Menu/GetUserWiseMenu?SubmoduleId=${parsedSubmoduleId}`],
     {
       enabled: !!parsedSubmoduleId && !!branch?.branchId,
@@ -132,6 +132,7 @@ const MenuProvider = ({ children }) => {
       submoduleData,
       submoduleLoading,
       menuData,
+      menuLoading,
       selectedModuleId: parsedModuleId,
       selectedSubmoduleId: parsedSubmoduleId,
       selectedRootMenuId: parsedRootMenuId,
@@ -145,6 +146,7 @@ const MenuProvider = ({ children }) => {
       submoduleData,
       submoduleLoading,
       menuData,
+      menuLoading,
       parsedModuleId,
       parsedSubmoduleId,
       parsedRootMenuId
