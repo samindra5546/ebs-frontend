@@ -10,7 +10,7 @@
   padding-left: 19.563rem;
   padding-right: 1.875rem;
   padding-top: 0rem;
-  transition: all 0.2s ease;
+  transition: all 0.3s ease-in-out;
 
   @include respond('phone-land') {
     padding-right: 0px;

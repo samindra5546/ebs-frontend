@@ -1,7 +1,12 @@
 /// React router dom
-import { useContext } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ThemeContext } from '../../../context/ThemeContext';
+
+// Delay before the logo swaps, so it changes only once the tray finishes
+// resizing. NavMenuToggle applies the .menu-toggle class 200ms after the click,
+// and the tray width transition runs 300ms → the tray settles ~500ms after click.
+const LOGO_SWAP_DELAY_MS = 500;
 
 //images
 import logo2 from '../../../images/logo/logo-white-small.svg';
@@ -32,24 +37,46 @@ const NavHeader = ({ toggle, setToggle, onOverlayChange }) => {
   const width =
     windowWidth || (typeof window !== 'undefined' ? window.innerWidth : 0);
 
+  // Cross-fade the logo on toggle: fade it out immediately, swap the src while
+  // it's invisible (once the tray has settled), then fade the new logo back in.
+  // The element stays mounted so the opacity transition actually runs.
+  const [displayToggle, setDisplayToggle] = useState(toggle);
+  const [swapping, setSwapping] = useState(false);
+  const isFirstRender = useRef(true);
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      // Skip on initial mount — the logo should show right away, not fade in.
+      isFirstRender.current = false;
+      return;
+    }
+    setSwapping(true); // fade the logo out while the tray animates
+    const timer = setTimeout(() => {
+      setDisplayToggle(toggle); // swap src while invisible
+      setSwapping(false); // fade the settled logo back in
+    }, LOGO_SWAP_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [toggle]);
+
   // Logo tiers:
   //   ≥ 1024px (full): regular logo, or small when the sidebar is collapsed
   //   < 1024px (tablet + mobile overlay): no logo
-
-  let logoSrc = null;
-  if (width >= 1024) logoSrc = toggle ? logo2 : logo1;
-
-  const isRegularLogo = width >= 1024 && !toggle;
+  const showLogo = width >= 1024;
+  const logoSrc = displayToggle ? logo2 : logo1;
+  const isRegularLogo = width >= 1024 && !displayToggle;
 
   return (
     <div className="nav-header" style={{ borderRadius: '0' }}>
-      {logoSrc && (
+      {showLogo && (
         <Link to="/" className="brand-logo d-flex justify-content-center">
           <img
             src={logoSrc}
             className={isRegularLogo ? `img-fluid mt-2` : `img-fluid mt-3 w-50`}
             alt=""
-            style={{ transitionDuration: '0.8s' }}
+            style={{
+              opacity: swapping ? 0 : 1,
+              transition: 'opacity 0.25s ease-in-out'
+            }}
           />
         </Link>
       )}
