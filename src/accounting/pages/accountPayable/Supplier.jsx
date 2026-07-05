@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { Fragment, useEffect, useState } from 'react';
+import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import { Button, Col, Row, Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
@@ -60,49 +60,60 @@ const Supplier = () => {
   const isSearching = useIsSearching(searchValues);
   const activeBranch = getActiveBranch();
 
-  const columns = [
-    {
-      header: 'SL',
-      accessorKey: 'sl',
-      size: 50,
-      cell: ({ row }) => row.index + 1 + size * (page - 1),
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false
-    },
-    { header: 'Group', accessorKey: 'groupName', filterFn: 'customFilter' },
-    { header: 'Supplier Name', accessorKey: 'name', filterFn: 'customFilter' },
-    {
-      header: 'Supplier Code',
-      accessorKey: 'supplierCode',
-      filterFn: 'customFilter'
-    },
-    { header: 'Mobile', accessorKey: 'mobileNumber', filterFn: 'customFilter' },
-    {
-      header: 'Cheque Name',
-      accessorKey: 'chequeName',
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Status',
-      accessorKey: 'status',
-      cell: ({ getValue }) => {
-        const value = getValue();
-        return value ? <span>🟢 Active</span> : <span>🔴 Inactive</span>;
+  const columns = useMemo(
+    () => [
+      {
+        header: 'SL',
+        accessorKey: 'sl',
+        size: 50,
+        cell: ({ row }) => row.index + 1 + size * (page - 1),
+        enableSorting: false,
+        enableGlobalFilter: false,
+        enableColumnFilter: false
       },
-      meta: {
-        align: 'center',
-        filterType: 'select',
-        filterOptions: [
-          { value: '', label: '-- Select --' },
-          { value: true, label: 'Active' },
-          { value: false, label: 'Inactive' }
-        ]
+      { header: 'Group', accessorKey: 'groupName', filterFn: 'customFilter' },
+      {
+        header: 'Supplier Name',
+        accessorKey: 'name',
+        filterFn: 'customFilter'
       },
-      filterFn: 'selectorFilter',
-      enableGlobalFilter: false
-    }
-  ];
+      {
+        header: 'Supplier Code',
+        accessorKey: 'supplierCode',
+        filterFn: 'customFilter'
+      },
+      {
+        header: 'Mobile',
+        accessorKey: 'mobileNumber',
+        filterFn: 'customFilter'
+      },
+      {
+        header: 'Cheque Name',
+        accessorKey: 'chequeName',
+        filterFn: 'customFilter'
+      },
+      {
+        header: 'Status',
+        accessorKey: 'status',
+        cell: ({ getValue }) => {
+          const value = getValue();
+          return value ? <span>🟢 Active</span> : <span>🔴 Inactive</span>;
+        },
+        meta: {
+          align: 'center',
+          filterType: 'select',
+          filterOptions: [
+            { value: '', label: '-- Select --' },
+            { value: true, label: 'Active' },
+            { value: false, label: 'Inactive' }
+          ]
+        },
+        filterFn: 'selectorFilter',
+        enableGlobalFilter: false
+      }
+    ],
+    [page, size]
+  );
 
   const handleAddBtn = () => {
     setValue('status', true, { shouldDirty: true });

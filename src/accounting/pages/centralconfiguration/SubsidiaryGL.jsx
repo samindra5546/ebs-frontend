@@ -28,6 +28,120 @@ import CreateSubsidiaryGL from '../../components/centralconfiguration/subsidiary
 const { CONFIG_TITLE_TXT, SUB_GL_TXT, SUB_GL_LIST_TXT, SUB_GL_CREATE_TXT } =
   BREADCRUMB_TEXT.glModule;
 
+const commonColumns = [
+  // {
+  //   header: '',
+  //   accessorKey: 'accNameNav',
+  //   size: 50,
+  //   enableSorting: false,
+  //   enableGlobalFilter: false,
+  //   enableColumnFilter: false,
+  //   rowBg: (original) =>
+  //     original?.isReconGL ? 'var(--table-row-muted-bg)' : ''
+  // },
+  {
+    header: 'Name',
+    accessorKey: 'accName',
+    size: 250,
+    enableColumnFilter: true,
+    filterFn: 'customFilter',
+    rowBg: (original) =>
+      original?.isReconGL ? 'var(--table-row-muted-bg)' : ''
+  },
+  {
+    header: 'Code',
+    accessorKey: 'accountNo',
+    enableColumnFilter: true,
+    filterFn: 'customFilter'
+  },
+  {
+    header: 'Type',
+    accessorKey: 'accTypeName',
+    enableColumnFilter: true,
+    filterFn: 'customFilter',
+    size: 100
+  },
+  {
+    header: 'Branch',
+    accessorKey: 'branchName',
+    enableColumnFilter: true,
+    filterFn: 'customFilter'
+  },
+  {
+    header: 'Currency',
+    accessorKey: 'currencyCode',
+    enableColumnFilter: true,
+    filterFn: 'customFilter',
+    meta: { align: 'center' },
+    size: 100
+  },
+  {
+    size: 100,
+    header: 'Parent GL',
+    accessorKey: 'accParent',
+    enableColumnFilter: true,
+    filterFn: 'customFilter'
+  },
+  {
+    size: 100,
+    header: 'Is Recon',
+    accessorKey: 'isReconGL',
+    enableColumnFilter: true,
+    enableGlobalFilter: false,
+    cell: (info) => {
+      let value = info.getValue();
+      if (value) {
+        return 'Yes';
+      } else {
+        return 'No';
+      }
+    },
+    filterFn: 'selectorFilter',
+    meta: {
+      align: 'center',
+      filterType: 'select',
+      filterOptions: [
+        { value: '', label: '-- Select --' },
+        { value: true, label: 'Yes' },
+        { value: false, label: 'No' }
+      ]
+    }
+  },
+  {
+    size: 100,
+    header: 'Recon For',
+    accessorKey: 'reconGlForName',
+    enableColumnFilter: true,
+    filterFn: 'customFilter',
+    meta: { align: 'center' }
+  },
+  {
+    size: 100,
+    accessorKey: 'accStatus',
+    enableColumnFilter: true,
+    enableGlobalFilter: false,
+    filterFn: 'selectorFilter',
+    header: 'Status',
+    cell: (info) => {
+      let value = info.getValue();
+      if (value) {
+        return '🟢 Active';
+      } else {
+        return '🔴 In Active';
+      }
+    },
+    meta: {
+      align: 'center',
+      filterType: 'select',
+      filterOptions: [
+        { value: '', label: '-- Select --' },
+        { value: true, label: 'Active' },
+        { value: false, label: 'In Active' }
+      ]
+    }
+  }
+];
+
 function SubsidiaryGL({ isPrivate = false }) {
   const {
     hasViewPermission,
@@ -64,120 +178,6 @@ function SubsidiaryGL({ isPrivate = false }) {
     null,
     hasViewPermission
   );
-
-  const commonColumns = [
-    // {
-    //   header: '',
-    //   accessorKey: 'accNameNav',
-    //   size: 50,
-    //   enableSorting: false,
-    //   enableGlobalFilter: false,
-    //   enableColumnFilter: false,
-    //   rowBg: (original) =>
-    //     original?.isReconGL ? 'var(--table-row-muted-bg)' : ''
-    // },
-    {
-      header: 'Name',
-      accessorKey: 'accName',
-      size: 250,
-      enableColumnFilter: true,
-      filterFn: 'customFilter',
-      rowBg: (original) =>
-        original?.isReconGL ? 'var(--table-row-muted-bg)' : ''
-    },
-    {
-      header: 'Code',
-      accessorKey: 'accountNo',
-      enableColumnFilter: true,
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Type',
-      accessorKey: 'accTypeName',
-      enableColumnFilter: true,
-      filterFn: 'customFilter',
-      size: 100
-    },
-    {
-      header: 'Branch',
-      accessorKey: 'branchName',
-      enableColumnFilter: true,
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Currency',
-      accessorKey: 'currencyCode',
-      enableColumnFilter: true,
-      filterFn: 'customFilter',
-      meta: { align: 'center' },
-      size: 100
-    },
-    {
-      size: 100,
-      header: 'Parent GL',
-      accessorKey: 'accParent',
-      enableColumnFilter: true,
-      filterFn: 'customFilter'
-    },
-    {
-      size: 100,
-      header: 'Is Recon',
-      accessorKey: 'isReconGL',
-      enableColumnFilter: true,
-      enableGlobalFilter: false,
-      cell: (info) => {
-        let value = info.getValue();
-        if (value) {
-          return 'Yes';
-        } else {
-          return 'No';
-        }
-      },
-      filterFn: 'selectorFilter',
-      meta: {
-        align: 'center',
-        filterType: 'select',
-        filterOptions: [
-          { value: '', label: '-- Select --' },
-          { value: true, label: 'Yes' },
-          { value: false, label: 'No' }
-        ]
-      }
-    },
-    {
-      size: 100,
-      header: 'Recon For',
-      accessorKey: 'reconGlForName',
-      enableColumnFilter: true,
-      filterFn: 'customFilter',
-      meta: { align: 'center' }
-    },
-    {
-      size: 100,
-      accessorKey: 'accStatus',
-      enableColumnFilter: true,
-      enableGlobalFilter: false,
-      filterFn: 'selectorFilter',
-      header: 'Status',
-      cell: (info) => {
-        let value = info.getValue();
-        if (value) {
-          return '🟢 Active';
-        } else {
-          return '🔴 In Active';
-        }
-      },
-      meta: {
-        align: 'center',
-        filterType: 'select',
-        filterOptions: [
-          { value: '', label: '-- Select --' },
-          { value: true, label: 'Active' },
-          { value: false, label: 'In Active' }
-        ]
-      }
-    }
-  ];
 
   // const headOfficeColumn = {
   //   header: 'Branch',

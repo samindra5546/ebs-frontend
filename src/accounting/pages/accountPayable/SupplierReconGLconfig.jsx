@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { MdClose } from 'react-icons/md';
@@ -43,31 +43,34 @@ const SupplierReconGLconfig = () => {
 
   const isSearching = useIsSearching(searchValues);
 
-  const columns = [
-    {
-      id: 'sl',
-      header: 'SL',
-      size: 50,
-      enableSorting: false,
-      enableGlobalFilter: false,
-      cell: ({ row }) => row.index + 1 + size * (page - 1)
-    },
-    {
-      header: 'Supplier Name',
-      accessorKey: 'supplierName',
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Recon GL Number',
-      accessorKey: 'reconGlNo',
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Recon GL Name',
-      accessorKey: 'reconGlName',
-      filterFn: 'customFilter'
-    }
-  ];
+  const columns = useMemo(
+    () => [
+      {
+        id: 'sl',
+        header: 'SL',
+        size: 50,
+        enableSorting: false,
+        enableGlobalFilter: false,
+        cell: ({ row }) => row.index + 1 + size * (page - 1)
+      },
+      {
+        header: 'Supplier Name',
+        accessorKey: 'supplierName',
+        filterFn: 'customFilter'
+      },
+      {
+        header: 'Recon GL Number',
+        accessorKey: 'reconGlNo',
+        filterFn: 'customFilter'
+      },
+      {
+        header: 'Recon GL Name',
+        accessorKey: 'reconGlName',
+        filterFn: 'customFilter'
+      }
+    ],
+    [page, size]
+  );
 
   const handleAddBtn = () => {
     setIsAdd(true);

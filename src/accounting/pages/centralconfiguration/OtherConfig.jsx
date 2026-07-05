@@ -21,6 +21,72 @@ import useDelete from '../../hooks/use-delete';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 
+const columns = [
+  {
+    header: '',
+    accessorKey: 'sl',
+    meta: { hideInToggler: true },
+    //   size: 100,
+    enableSorting: false,
+    enableGlobalFilter: false,
+    enableColumnFilter: false,
+    rowBg: (original) =>
+      original?.isReconGL ? 'var(--table-row-muted-bg)' : ''
+  },
+  {
+    header: 'Dimension',
+    accessorKey: 'name',
+    size: 300,
+    enableColumnFilter: true,
+    filterFn: 'customFilter',
+    cell: (info) => info.getValue() ?? 'N/A'
+  },
+  {
+    header: 'Code',
+    accessorKey: 'code',
+    enableColumnFilter: true,
+    filterFn: 'customFilter'
+  },
+  {
+    header: 'Address',
+    accessorKey: 'address',
+    enableColumnFilter: true,
+    filterFn: 'customFilter'
+  },
+  {
+    header: 'Contact',
+    accessorKey: 'contactInfo',
+    enableColumnFilter: true,
+    filterFn: 'customFilter'
+  }
+  // {
+  //   accessorKey: 'accStatus',
+  //   header: 'Status',
+  //   size: 100,
+  //   enableColumnFilter: true,
+  //   enableGlobalFilter: false,
+  //   enableSorting: false,
+  //   filterFn: 'selectorFilter',
+  //   cell: (info) => {
+  //     let value = info.getValue();
+  //     if (value) {
+  //       return '🟢 Active';
+  //     } else {
+  //       return '🔴 In Active';
+  //     }
+  //   },
+  //   meta: {
+  //     align: 'center',
+  //     filterType: 'select',
+  //     filterOptions: [
+  //       { value: '', label: '-- Select --' },
+  //       { value: true, label: 'Active' },
+  //       { value: false, label: 'In Active' }
+  //     ]
+  //   }
+  // }
+];
+
 const OtherConfig = () => {
   const { CONFIG_TITLE_TXT, OTHER_CONFIG } = BREADCRUMB_TEXT.config;
 
@@ -152,72 +218,6 @@ const OtherConfig = () => {
       });
     }
   };
-
-  const columns = [
-    {
-      header: '',
-      accessorKey: 'sl',
-      meta: { hideInToggler: true },
-      //   size: 100,
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false,
-      rowBg: (original) =>
-        original?.isReconGL ? 'var(--table-row-muted-bg)' : ''
-    },
-    {
-      header: 'Dimension',
-      accessorKey: 'name',
-      size: 300,
-      enableColumnFilter: true,
-      filterFn: 'customFilter',
-      cell: (info) => info.getValue() ?? 'N/A'
-    },
-    {
-      header: 'Code',
-      accessorKey: 'code',
-      enableColumnFilter: true,
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Address',
-      accessorKey: 'address',
-      enableColumnFilter: true,
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Contact',
-      accessorKey: 'contactInfo',
-      enableColumnFilter: true,
-      filterFn: 'customFilter'
-    }
-    // {
-    //   accessorKey: 'accStatus',
-    //   header: 'Status',
-    //   size: 100,
-    //   enableColumnFilter: true,
-    //   enableGlobalFilter: false,
-    //   enableSorting: false,
-    //   filterFn: 'selectorFilter',
-    //   cell: (info) => {
-    //     let value = info.getValue();
-    //     if (value) {
-    //       return '🟢 Active';
-    //     } else {
-    //       return '🔴 In Active';
-    //     }
-    //   },
-    //   meta: {
-    //     align: 'center',
-    //     filterType: 'select',
-    //     filterOptions: [
-    //       { value: '', label: '-- Select --' },
-    //       { value: true, label: 'Active' },
-    //       { value: false, label: 'In Active' }
-    //     ]
-    //   }
-    // }
-  ];
 
   const handleDropdownChange = (selectedItem, fieldName) => {
     if (fieldName === 'dimensionId') {

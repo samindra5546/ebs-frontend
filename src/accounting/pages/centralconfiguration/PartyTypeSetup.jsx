@@ -20,6 +20,44 @@ import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { notifySuccess, notifyWarning } from '../../utils/customToast';
 
+const columns = [
+  {
+    header: 'Party Type',
+    accessorKey: 'partyType',
+    size: 50,
+    enableSorting: false,
+    enableGlobalFilter: false,
+    enableColumnFilter: false
+  },
+  {
+    header: 'Mapped Accounts',
+    accessorKey: 'accounts',
+    size: 500,
+    enableSorting: false,
+    enableGlobalFilter: false,
+    enableColumnFilter: false,
+    cell: ({ getValue }) => {
+      const accounts = getValue() || [];
+
+      return (
+        <div className="d-flex flex-wrap gap-1">
+          {accounts?.map((acc) => (
+            <span
+              key={acc?.code}
+              className="badge rounded-pill border-2"
+              style={{
+                background: acc?.isEditable ? '#dbdd79' : '#f5f5f5',
+                color: '#000'
+              }}>
+              {acc?.name} ({acc?.code})
+            </span>
+          ))}
+        </div>
+      );
+    }
+  }
+];
+
 const PartyTypeSetup = () => {
   const { CONFIG_TITLE_TXT, PARTY_TYPE_SETUP } = BREADCRUMB_TEXT.config;
 
@@ -110,44 +148,6 @@ const PartyTypeSetup = () => {
     reset();
     multiSelectClearAllRef.current?.clearAll();
   };
-
-  const columns = [
-    {
-      header: 'Party Type',
-      accessorKey: 'partyType',
-      size: 50,
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false
-    },
-    {
-      header: 'Mapped Accounts',
-      accessorKey: 'accounts',
-      size: 500,
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false,
-      cell: ({ getValue }) => {
-        const accounts = getValue() || [];
-
-        return (
-          <div className="d-flex flex-wrap gap-1">
-            {accounts?.map((acc) => (
-              <span
-                key={acc?.code}
-                className="badge rounded-pill border-2"
-                style={{
-                  background: acc?.isEditable ? '#dbdd79' : '#f5f5f5',
-                  color: '#000'
-                }}>
-                {acc?.name} ({acc?.code})
-              </span>
-            ))}
-          </div>
-        );
-      }
-    }
-  ];
 
   const { data: { data: ReconGLForDD = [] } = {} } = useGET(RECON_GL_FOR_DD);
 

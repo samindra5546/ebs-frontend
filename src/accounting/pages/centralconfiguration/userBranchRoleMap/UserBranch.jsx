@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../../flight/helpers/swalConfirmations';
@@ -137,35 +137,38 @@ const UserBranch = () => {
     navigate(`${user?.userId}`, { state: { user } });
   };
 
-  const columns = [
-    {
-      header: 'SL',
-      accessorKey: 'sl',
-      size: 50,
-      cell: ({ row }) => row.index + 1 + size * (page - 1),
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false
-    },
-    {
-      header: 'User Name',
-      accessorKey: 'userName',
-      filterFn: 'customFilter',
-      minSize: 300,
-      meta: {
-        fontWeight: 'bold'
+  const columns = useMemo(
+    () => [
+      {
+        header: 'SL',
+        accessorKey: 'sl',
+        size: 50,
+        cell: ({ row }) => row.index + 1 + size * (page - 1),
+        enableSorting: false,
+        enableGlobalFilter: false,
+        enableColumnFilter: false
+      },
+      {
+        header: 'User Name',
+        accessorKey: 'userName',
+        filterFn: 'customFilter',
+        minSize: 300,
+        meta: {
+          fontWeight: 'bold'
+        }
+      },
+      {
+        header: 'User Email',
+        accessorKey: 'userEmail',
+        filterFn: 'customFilter',
+        minSize: 300
+        // meta: {
+        //   fontWeight: 'bold'
+        // }
       }
-    },
-    {
-      header: 'User Email',
-      accessorKey: 'userEmail',
-      filterFn: 'customFilter',
-      minSize: 300
-      // meta: {
-      //   fontWeight: 'bold'
-      // }
-    }
-  ];
+    ],
+    [page, size]
+  );
 
   const actionIcons = [
     {

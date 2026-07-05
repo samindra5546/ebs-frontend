@@ -1,4 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  useMemo,
+  useCallback
+} from 'react';
 import { Table } from 'react-bootstrap';
 
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
@@ -35,10 +41,13 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
   const [totalCr, setTotalCr] = useState(0);
   const [totalDr, setTotalDr] = useState(0);
 
-  const queryParams =
-    Object.fromEntries(
-      Object.entries(params || {})?.filter(([_, value]) => value !== '')
-    ) || {};
+  const queryParams = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(params || {})?.filter(([_, value]) => value !== '')
+      ) || {},
+    [params]
+  );
 
   const { data, isLoading: ledgerDataLoading } = useGET(
     API.GetLedgerReportSummary,
@@ -48,76 +57,83 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
 
   const dataArr = data?.data?.length > 0 ? data?.data : [];
 
-  const getCurrentBalance = (entry) => {
+  const getCurrentBalance = useCallback((entry) => {
     const dr = parseFloat(entry?.totalDrAmount);
     const cr = parseFloat(entry?.totalCrAmount);
 
     return dr - cr;
-  };
+  }, []);
 
-  const columns = [
-    {
-      header: 'SL',
-      accessorKey: 'sl',
-      size: 50,
-      cell: ({ row }) => row.index + 1,
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false
-    },
-    { header: 'Voucher Date', accessorKey: 'monthName', enableSorting: false },
-    {
-      header: 'Dr Amount',
-      accessorKey: 'totalDrAmount',
-      cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
-      meta: {
-        align: 'right'
+  const columns = useMemo(
+    () => [
+      {
+        header: 'SL',
+        accessorKey: 'sl',
+        size: 50,
+        cell: ({ row }) => row.index + 1,
+        enableSorting: false,
+        enableGlobalFilter: false,
+        enableColumnFilter: false
       },
-      enableSorting: false
-    },
-    {
-      header: 'Cr Amount',
-      accessorKey: 'totalCrAmount',
-      cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
-      meta: {
-        align: 'right'
+      {
+        header: 'Voucher Date',
+        accessorKey: 'monthName',
+        enableSorting: false
       },
-      enableSorting: false
-    },
-    {
-      header: 'Current Balance',
-      accessorKey: 'runningBalance',
-      id: 'curBal',
-      cell: ({ row }) => {
-        const balance = getCurrentBalance(row?.original);
-        const { amount, transactionType } = formatTransaction(
-          queryParams?.['accTypeId'],
-          balance
-        );
-        return `${amount} ${transactionType}`;
+      {
+        header: 'Dr Amount',
+        accessorKey: 'totalDrAmount',
+        cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
+        meta: {
+          align: 'right'
+        },
+        enableSorting: false
       },
-      meta: {
-        align: 'right'
+      {
+        header: 'Cr Amount',
+        accessorKey: 'totalCrAmount',
+        cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
+        meta: {
+          align: 'right'
+        },
+        enableSorting: false
       },
-      enableSorting: false
-    },
-    {
-      header: 'Cumulative Balance',
-      accessorKey: 'runningBalance',
-      id: 'cumulativeBal',
-      cell: ({ getValue }) => {
-        const { amount, transactionType } = formatTransaction(
-          queryParams?.['accTypeId'],
-          getValue()
-        );
-        return `${amount} ${transactionType}`;
+      {
+        header: 'Current Balance',
+        accessorKey: 'runningBalance',
+        id: 'curBal',
+        cell: ({ row }) => {
+          const balance = getCurrentBalance(row?.original);
+          const { amount, transactionType } = formatTransaction(
+            queryParams?.['accTypeId'],
+            balance
+          );
+          return `${amount} ${transactionType}`;
+        },
+        meta: {
+          align: 'right'
+        },
+        enableSorting: false
       },
-      meta: {
-        align: 'right'
-      },
-      enableSorting: false
-    }
-  ];
+      {
+        header: 'Cumulative Balance',
+        accessorKey: 'runningBalance',
+        id: 'cumulativeBal',
+        cell: ({ getValue }) => {
+          const { amount, transactionType } = formatTransaction(
+            queryParams?.['accTypeId'],
+            getValue()
+          );
+          return `${amount} ${transactionType}`;
+        },
+        meta: {
+          align: 'right'
+        },
+        enableSorting: false
+      }
+    ],
+    [getCurrentBalance, queryParams]
+  );
 
   const titleText = 'General Ledger Summary Report';
   const subTitleAccNo = `Account No: ${queryParams?.['accountNumber'] || ''}`;

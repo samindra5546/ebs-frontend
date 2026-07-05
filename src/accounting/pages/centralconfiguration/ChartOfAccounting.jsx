@@ -23,6 +23,125 @@ import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import GLListModal from '../../components/budgetManagement/GLListModal';
 import { Modal, Button, Table } from 'react-bootstrap';
 
+const columns = [
+  {
+    header: '',
+    accessorKey: 'sl',
+    meta: { hideInToggler: true },
+    size: 100,
+    enableSorting: false,
+    enableGlobalFilter: false,
+    enableColumnFilter: false,
+    rowBg: (original) =>
+      original?.isReconGL ? 'var(--table-row-muted-bg)' : ''
+  },
+  {
+    header: 'GL Name',
+    accessorKey: 'accName',
+    size: 300,
+    enableColumnFilter: true,
+    filterFn: 'customFilter',
+    cell: (info) => info.getValue() ?? 'N/A'
+  },
+  {
+    accessorKey: 'accountNo',
+    header: () => 'Account',
+    enableColumnFilter: true,
+    filterFn: 'customFilter'
+  },
+  {
+    accessorKey: 'accParent',
+    header: () => <span>Parent</span>,
+    enableColumnFilter: true,
+    enableSorting: false,
+    filterFn: 'customFilter'
+  },
+  {
+    accessorKey: 'accTypeName',
+    header: 'GL Type',
+    cell: (info) => info.getValue() ?? 'N/A',
+    enableColumnFilter: true,
+    filterFn: 'customFilter'
+  },
+  {
+    header: 'Branch',
+    accessorKey: 'branchName',
+    enableColumnFilter: true,
+    enableSorting: false,
+    filterFn: 'customFilter',
+    cell: (info) => info.getValue() ?? 'N/A'
+  },
+  {
+    accessorKey: 'currencyCode',
+    header: 'Currency',
+    cell: (info) => info.getValue() ?? 'N/A',
+    enableColumnFilter: true,
+    enableSorting: false,
+    filterFn: 'customFilter'
+  },
+  {
+    header: 'Is Recon',
+    accessorKey: 'isReconGL',
+    enableColumnFilter: true,
+    enableGlobalFilter: false,
+    cell: ({ row }) => {
+      const value = row?.original?.isReconGL;
+      const isParent = row?.original?.isParent;
+
+      if (isParent?.toUpperCase() === 'C') {
+        if (value) {
+          return 'Yes';
+        } else {
+          return 'No';
+        }
+      } else '';
+    },
+    filterFn: 'selectorFilter',
+    meta: {
+      align: 'center',
+      filterType: 'select',
+      filterOptions: [
+        { value: '', label: '-- Select --' },
+        { value: true, label: 'Yes' },
+        { value: false, label: 'No' }
+      ]
+    }
+  },
+  {
+    header: 'Recon For',
+    accessorKey: 'reconGlForName',
+    enableColumnFilter: true,
+    filterFn: 'customFilter',
+    size: 100
+  },
+  {
+    accessorKey: 'accStatus',
+    header: 'Status',
+    size: 100,
+    enableColumnFilter: true,
+    enableGlobalFilter: false,
+    enableSorting: false,
+    filterFn: 'selectorFilter',
+    cell: (info) => {
+      let value = info.getValue();
+      if (value) {
+        return '🟢 Active';
+      } else {
+        return '🔴 In Active';
+      }
+    },
+    meta: {
+      align: 'center',
+      filterType: 'select',
+      filterOptions: [
+        { value: '', label: '-- Select --' },
+        { value: true, label: 'Active' },
+        { value: false, label: 'In Active' }
+      ]
+    }
+  }
+];
+
 function ChartOfAccounting() {
   const {
     config: { CHART_OF_ACC_TXT },
@@ -68,125 +187,6 @@ function ChartOfAccounting() {
       transformProperties
     );
   };
-
-  const columns = [
-    {
-      header: '',
-      accessorKey: 'sl',
-      meta: { hideInToggler: true },
-      size: 100,
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false,
-      rowBg: (original) =>
-        original?.isReconGL ? 'var(--table-row-muted-bg)' : ''
-    },
-    {
-      header: 'GL Name',
-      accessorKey: 'accName',
-      size: 300,
-      enableColumnFilter: true,
-      filterFn: 'customFilter',
-      cell: (info) => info.getValue() ?? 'N/A'
-    },
-    {
-      accessorKey: 'accountNo',
-      header: () => 'Account',
-      enableColumnFilter: true,
-      filterFn: 'customFilter'
-    },
-    {
-      accessorKey: 'accParent',
-      header: () => <span>Parent</span>,
-      enableColumnFilter: true,
-      enableSorting: false,
-      filterFn: 'customFilter'
-    },
-    {
-      accessorKey: 'accTypeName',
-      header: 'GL Type',
-      cell: (info) => info.getValue() ?? 'N/A',
-      enableColumnFilter: true,
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Branch',
-      accessorKey: 'branchName',
-      enableColumnFilter: true,
-      enableSorting: false,
-      filterFn: 'customFilter',
-      cell: (info) => info.getValue() ?? 'N/A'
-    },
-    {
-      accessorKey: 'currencyCode',
-      header: 'Currency',
-      cell: (info) => info.getValue() ?? 'N/A',
-      enableColumnFilter: true,
-      enableSorting: false,
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Is Recon',
-      accessorKey: 'isReconGL',
-      enableColumnFilter: true,
-      enableGlobalFilter: false,
-      cell: ({ row }) => {
-        const value = row?.original?.isReconGL;
-        const isParent = row?.original?.isParent;
-
-        if (isParent?.toUpperCase() === 'C') {
-          if (value) {
-            return 'Yes';
-          } else {
-            return 'No';
-          }
-        } else '';
-      },
-      filterFn: 'selectorFilter',
-      meta: {
-        align: 'center',
-        filterType: 'select',
-        filterOptions: [
-          { value: '', label: '-- Select --' },
-          { value: true, label: 'Yes' },
-          { value: false, label: 'No' }
-        ]
-      }
-    },
-    {
-      header: 'Recon For',
-      accessorKey: 'reconGlForName',
-      enableColumnFilter: true,
-      filterFn: 'customFilter',
-      size: 100
-    },
-    {
-      accessorKey: 'accStatus',
-      header: 'Status',
-      size: 100,
-      enableColumnFilter: true,
-      enableGlobalFilter: false,
-      enableSorting: false,
-      filterFn: 'selectorFilter',
-      cell: (info) => {
-        let value = info.getValue();
-        if (value) {
-          return '🟢 Active';
-        } else {
-          return '🔴 In Active';
-        }
-      },
-      meta: {
-        align: 'center',
-        filterType: 'select',
-        filterOptions: [
-          { value: '', label: '-- Select --' },
-          { value: true, label: 'Active' },
-          { value: false, label: 'In Active' }
-        ]
-      }
-    }
-  ];
 
   const tableData = useMemo(() => data?.data, [data?.data]);
 

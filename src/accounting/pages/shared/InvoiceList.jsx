@@ -1,4 +1,11 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -138,6 +145,37 @@ const postingKeyConfig = {
   }
 };
 
+const taxStatusConfig = {
+  excluded: { variant: 'danger', label: 'Excluded', icon: <BsShieldSlash /> },
+  partial: {
+    variant: 'secondary',
+    label: 'Partial',
+    icon: <BsShieldExclamation />
+  },
+  included: { variant: 'success', label: 'Included', icon: <BsShieldCheck /> }
+};
+
+const statusBadgeConfig = {
+  [ActionTypeNames.Pending]: { label: 'Pending', variant: 'warning' },
+  [ActionTypeNames.Approved]: { label: 'Approved', variant: 'success' },
+  [ActionTypeNames.Rejected]: { label: 'Rejected', variant: 'danger' }
+};
+
+const statusColumn = {
+  header: 'Status',
+  accessorKey: 'status',
+  enableSorting: false,
+  enableGlobalFilter: false,
+  enableColumnFilter: false,
+  size: 110,
+  meta: { align: 'center', hideInToggler: true },
+  cell: ({ getValue }) => {
+    const cfg = statusBadgeConfig[getValue()];
+    if (!cfg) return null;
+    return <Badge bg={cfg.variant}>{cfg.label}</Badge>;
+  }
+};
+
 export default function InvoiceList() {
   const {
     TransactionsBulkDelete,
@@ -239,62 +277,50 @@ export default function InvoiceList() {
   const { hasPermission: shouldShowTaxColumn } =
     useAccessPermission(TaxPermission);
 
-  const handleCheckboxChange = (e) => {
-    const isChecked = e.target.checked;
-    setIsAllChecked(isChecked);
-
-    if (isChecked) {
-      setPostData(
-        data?.data?.data?.map((item) => ({
-          transNo: item?.documentNumber?.trim()
-        }))
-      );
-    } else {
-      setPostData([]);
-    }
-  };
-
   const uncheckCheckbox = () => {
     setIsAllChecked(false);
     setPostData([]);
   };
 
-  const postedColumns = [
-    {
-      header: 'SL',
-      accessorKey: 'sl',
-      size: 50,
-      cell: ({ row }) => row.index + 1 + size * (page - 1),
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false,
-      meta: { hideInToggler: true }
-    },
-    { header: 'Voucher Number', accessorKey: 'documentNumber', size: 120 },
-    {
-      header: 'Voucher Date',
-      accessorKey: 'transDate',
-      cell: ({ getValue }) => formatDateWithMonth(getValue()),
-      filterFn: 'dateFilter'
-    },
-    { header: 'Reference No', accessorKey: 'referenceCode' },
-    {
-      header: 'Particular',
-      accessorKey: 'accName',
-      filterFn: 'customFilter',
-      size: 300
-    },
-    {
-      header: 'Amount',
-      accessorKey: 'total',
-      cell: ({ getValue }) => amountFormatter(getValue()),
-      meta: {
-        align: 'right'
-      }
-    },
-    { header: 'Entry User', accessorKey: 'entryBy' },
-    { header: 'Data Source', accessorKey: 'dataSourceName', size: 100 }
-  ];
+  const postedColumns = useMemo(
+    () => [
+      {
+        header: 'SL',
+        accessorKey: 'sl',
+        size: 50,
+        cell: ({ row }) => row.index + 1 + size * (page - 1),
+        enableSorting: false,
+        enableGlobalFilter: false,
+        enableColumnFilter: false,
+        meta: { hideInToggler: true }
+      },
+      { header: 'Voucher Number', accessorKey: 'documentNumber', size: 120 },
+      {
+        header: 'Voucher Date',
+        accessorKey: 'transDate',
+        cell: ({ getValue }) => formatDateWithMonth(getValue()),
+        filterFn: 'dateFilter'
+      },
+      { header: 'Reference No', accessorKey: 'referenceCode' },
+      {
+        header: 'Particular',
+        accessorKey: 'accName',
+        filterFn: 'customFilter',
+        size: 300
+      },
+      {
+        header: 'Amount',
+        accessorKey: 'total',
+        cell: ({ getValue }) => amountFormatter(getValue()),
+        meta: {
+          align: 'right'
+        }
+      },
+      { header: 'Entry User', accessorKey: 'entryBy' },
+      { header: 'Data Source', accessorKey: 'dataSourceName', size: 100 }
+    ],
+    [page, size]
+  );
 
   const onSuccess = (msg) => {
     notifySuccess(msg);
@@ -309,12 +335,15 @@ export default function InvoiceList() {
     onSuccess
   );
 
-  const handleTaxStatusToggle = (voucher) => {
-    if (!voucher?.id || isUpdating) return;
-    setSelectedVoucher(voucher);
-    setUpdateURL(`${ToggleIgnore}/${voucher?.id}`);
-    setShowTaxConfirmModal(true);
-  };
+  const handleTaxStatusToggle = useCallback(
+    (voucher) => {
+      if (!voucher?.id || isUpdating) return;
+      setSelectedVoucher(voucher);
+      setUpdateURL(`${ToggleIgnore}/${voucher?.id}`);
+      setShowTaxConfirmModal(true);
+    },
+    [isUpdating, ToggleIgnore]
+  );
 
   const handleConfirmTaxStatusChange = () => {
     if (!selectedVoucher) return;
@@ -329,126 +358,43 @@ export default function InvoiceList() {
     setUpdateURL(`${ToggleIgnore}`);
   };
 
-  const taxStatusConfig = {
-    excluded: { variant: 'danger', label: 'Excluded', icon: <BsShieldSlash /> },
-    partial: {
-      variant: 'secondary',
-      label: 'Partial',
-      icon: <BsShieldExclamation />
-    },
-    included: { variant: 'success', label: 'Included', icon: <BsShieldCheck /> }
-  };
-
-  const taxColumn = [
-    {
-      header: 'Tax Status',
-      accessorKey: 'isIgnore',
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false,
-      cell: ({ row }) => {
-        const { isIgnore, isPartialIgnore, taxStatus } = row?.original ?? {};
-        const cfg = isIgnore
-          ? taxStatusConfig.excluded
-          : isPartialIgnore
-            ? taxStatusConfig.partial
-            : taxStatusConfig.included;
-        return (
-          <Button
-            onClick={() => handleTaxStatusToggle(row?.original)}
-            variant={cfg.variant}
-            title={taxStatus ?? cfg.label}>
-            {cfg.icon} {cfg.label}
-          </Button>
-        );
-      },
-      minSize: 180,
-      meta: {
-        align: 'center',
-        hideInToggler: true
+  const taxColumn = useMemo(
+    () => [
+      {
+        header: 'Tax Status',
+        accessorKey: 'isIgnore',
+        enableSorting: false,
+        enableGlobalFilter: false,
+        enableColumnFilter: false,
+        cell: ({ row }) => {
+          const { isIgnore, isPartialIgnore, taxStatus } = row?.original ?? {};
+          const cfg = isIgnore
+            ? taxStatusConfig.excluded
+            : isPartialIgnore
+              ? taxStatusConfig.partial
+              : taxStatusConfig.included;
+          return (
+            <Button
+              onClick={() => handleTaxStatusToggle(row?.original)}
+              variant={cfg.variant}
+              title={taxStatus ?? cfg.label}>
+              {cfg.icon} {cfg.label}
+            </Button>
+          );
+        },
+        minSize: 180,
+        meta: {
+          align: 'center',
+          hideInToggler: true
+        }
       }
-    }
-  ];
-
-  const statusBadgeConfig = {
-    [ActionTypeNames.Pending]: { label: 'Pending', variant: 'warning' },
-    [ActionTypeNames.Approved]: { label: 'Approved', variant: 'success' },
-    [ActionTypeNames.Rejected]: { label: 'Rejected', variant: 'danger' }
-  };
-
-  const statusColumn = {
-    header: 'Status',
-    accessorKey: 'status',
-    enableSorting: false,
-    enableGlobalFilter: false,
-    enableColumnFilter: false,
-    size: 110,
-    meta: { align: 'center', hideInToggler: true },
-    cell: ({ getValue }) => {
-      const cfg = statusBadgeConfig[getValue()];
-      if (!cfg) return null;
-      return <Badge bg={cfg.variant}>{cfg.label}</Badge>;
-    }
-  };
-
-  const selectAllColumn = {
-    header: () => (
-      <label className="d-flex align-items-center justify-content-center gap-2">
-        <input
-          type="checkbox"
-          className="form-check-input"
-          checked={isAllChecked}
-          onChange={handleCheckboxChange}
-        />
-        All
-      </label>
-    ),
-    accessorKey: 'id',
-    cell: ({ row }) => (
-      <Form.Check
-        checked={postData?.some(
-          (post) => post?.transNo === row?.original?.documentNumber?.trim()
-        )}
-        onChange={(e) => {
-          if (e.target.checked) {
-            if (
-              !postData?.some(
-                (post) => post?.transNo === row?.original?.documentNumber
-              )
-            ) {
-              setPostData((prev) => [
-                ...prev,
-                { transNo: row?.original?.documentNumber?.trim() }
-              ]);
-            }
-          } else {
-            setPostData((prev) =>
-              prev.filter(
-                (post) =>
-                  post?.transNo !== row?.original?.documentNumber?.trim()
-              )
-            );
-          }
-        }}
-      />
-    ),
-    enableSorting: false,
-    enableGlobalFilter: false,
-    enableColumnFilter: false,
-    size: 80,
-    meta: { align: 'center', hideInToggler: true }
-  };
+    ],
+    [handleTaxStatusToggle]
+  );
 
   const hasBulkActions =
     !isPosted &&
     ((!isChecker && status !== ActionTypeNames.Rejected) || isChecker);
-
-  const unPostedColumns = [
-    ...postedColumns,
-    statusColumn,
-    ...(shouldShowTaxColumn ? taxColumn : []),
-    ...(hasBulkActions ? [selectAllColumn] : [])
-  ];
 
   const handleClose = () => setShow(false);
   const handlePostalEditModalClose = () => setPostedEditModal(false);
@@ -493,6 +439,91 @@ export default function InvoiceList() {
       }
     };
   }, [dataFromAPI]);
+
+  const handleCheckboxChange = useCallback(
+    (e) => {
+      const isChecked = e.target.checked;
+      setIsAllChecked(isChecked);
+
+      if (isChecked) {
+        setPostData(
+          data?.data?.data?.map((item) => ({
+            transNo: item?.documentNumber?.trim()
+          }))
+        );
+      } else {
+        setPostData([]);
+      }
+    },
+    [data]
+  );
+
+  const selectAllColumn = useMemo(
+    () => ({
+      header: () => (
+        <label className="d-flex align-items-center justify-content-center gap-2">
+          <input
+            type="checkbox"
+            className="form-check-input"
+            checked={isAllChecked}
+            onChange={handleCheckboxChange}
+          />
+          All
+        </label>
+      ),
+      accessorKey: 'id',
+      cell: ({ row }) => (
+        <Form.Check
+          checked={postData?.some(
+            (post) => post?.transNo === row?.original?.documentNumber?.trim()
+          )}
+          onChange={(e) => {
+            if (e.target.checked) {
+              if (
+                !postData?.some(
+                  (post) => post?.transNo === row?.original?.documentNumber
+                )
+              ) {
+                setPostData((prev) => [
+                  ...prev,
+                  { transNo: row?.original?.documentNumber?.trim() }
+                ]);
+              }
+            } else {
+              setPostData((prev) =>
+                prev.filter(
+                  (post) =>
+                    post?.transNo !== row?.original?.documentNumber?.trim()
+                )
+              );
+            }
+          }}
+        />
+      ),
+      enableSorting: false,
+      enableGlobalFilter: false,
+      enableColumnFilter: false,
+      size: 80,
+      meta: { align: 'center', hideInToggler: true }
+    }),
+    [isAllChecked, postData, handleCheckboxChange]
+  );
+
+  const unPostedColumns = useMemo(
+    () => [
+      ...postedColumns,
+      statusColumn,
+      ...(shouldShowTaxColumn ? taxColumn : []),
+      ...(hasBulkActions ? [selectAllColumn] : [])
+    ],
+    [
+      postedColumns,
+      taxColumn,
+      selectAllColumn,
+      shouldShowTaxColumn,
+      hasBulkActions
+    ]
+  );
 
   useEffect(() => {
     if (!key) return;
