@@ -192,62 +192,25 @@ const UnitOfMeasurementCreateOrModify = () => {
             <div className="card-body">
               <form onSubmit={handleSubmit(onSubmit)}>
                 <div className="row">
-                  {fields?.map((field) =>
-                    field?.name === 'accountNo' && !editItem ? (
-                      <div className="col-xs-12 col-sm-6" key={field?.name}>
-                        <CustomFieldLayout
+                  {fields?.map((field) => (
+                    <div className="col-xs-12 col-sm-6" key={field?.name}>
+                      <div className="position-relative">
+                        <CommonInputFields
                           label={field?.label}
                           errors={errors}
                           type={field?.type}
                           name={field?.name}
-                          required={field?.required}>
-                          <Controller
-                            name={field?.name}
-                            control={control}
-                            render={({
-                              field: { value, onChange, ...rest }
-                            }) => (
-                              <InputGroup className="mb-3">
-                                <InputGroup.Text>
-                                  {watch('accParent')?.split('')[0]}
-                                </InputGroup.Text>
-                                <Form.Control
-                                  value={value}
-                                  onKeyPress={allowOnlyIntegerNumber}
-                                  onChange={(e) => {
-                                    if (e.target.value.length > 4) {
-                                      e.preventDefault();
-                                      return;
-                                    }
-                                    onChange(e);
-                                    control.setError(field?.name, null);
-                                  }}
-                                />
-                              </InputGroup>
-                            )}
-                          />
-                        </CustomFieldLayout>
+                          control={control}
+                          {...field}
+                          {...(field?.name === 'subCategoryId'
+                            ? {
+                                options: subCategoryType
+                              }
+                            : null)}
+                        />
                       </div>
-                    ) : (
-                      <div className="col-xs-12 col-sm-6" key={field?.name}>
-                        <div className="position-relative">
-                          <CommonInputFields
-                            label={field?.label}
-                            errors={errors}
-                            type={field?.type}
-                            name={field?.name}
-                            control={control}
-                            {...field}
-                            {...(field?.name === 'subCategoryId'
-                              ? {
-                                  options: subCategoryType
-                                }
-                              : null)}
-                          />
-                        </div>
-                      </div>
-                    )
-                  )}
+                    </div>
+                  ))}
                 </div>
                 <div className="d-flex justify-content-center gap-3 mt-4">
                   <button

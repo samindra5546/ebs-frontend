@@ -235,6 +235,8 @@ const CommonInputFields = forwardRef(
   }
 );
 
+CommonInputFields.displayName = 'CommonInputFields';
+
 export const CustomInput = ({
   name,
   control,

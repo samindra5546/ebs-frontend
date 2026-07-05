@@ -350,12 +350,6 @@ const SupplierReconGLconfig = () => {
                                       //   required={field?.required}
                                       errors={errors}
                                       control={control}
-                                      {...(field?.type === 'radioGroup' && {
-                                        dataLabel: field?.dataLabel,
-                                        dataValue: field?.dataValue,
-                                        options: field?.options,
-                                        onChangeCallback: handleRadioChange
-                                      })}
                                       {...(field?.type ===
                                         'searchableDropdown' && {
                                         dataLabel: field?.dataLabel,

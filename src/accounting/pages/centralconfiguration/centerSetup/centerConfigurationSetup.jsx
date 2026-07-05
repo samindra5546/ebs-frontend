@@ -145,8 +145,9 @@ import React, {
       );
     }
   );
-  
-  
+
+  CenterConfigurationModal.displayName = 'CenterConfigurationModal';
+
   // ---------------------- Main Component ----------------------
   const CenterConfigurationSetup = () => {
     const {

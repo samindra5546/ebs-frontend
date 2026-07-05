@@ -19,6 +19,7 @@ import amountFormatter from '../../../utils/other-text';
 import formatTransaction from '../transactionHelper';
 import { FaList, FaRegListAlt } from 'react-icons/fa';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
+import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import { dateFormatter } from '../../../utilities/acc_dateFormatter';
 import { SiMicrosoftexcel } from 'react-icons/si';
@@ -561,7 +562,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
 
   const tableBody = [
     pdfTableColumns,
-    ...tablePDFRows?.map((item) =>
+    ...(tablePDFRows ?? []).map((item) =>
       tableColumns.map(({ key }, index) => ({
         text: item[key] ?? '',
         alignment: index < 2 ? '' : 'right'

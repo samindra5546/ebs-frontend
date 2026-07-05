@@ -6,7 +6,7 @@
     "dev": "vite --host",
     "build": "NODE_OPTIONS=--max-old-space-size=4096 vite build",
     "preview": "vite preview --host",
-    "lint": "eslint --ext .js .",
+    "lint": "eslint --ext .js,.jsx .",
     "format": "prettier --ignore-path .eslintignore --write src/**/*.{js,jsx,scss}",
     "docker-build": "docker compose up -d --build"
   },

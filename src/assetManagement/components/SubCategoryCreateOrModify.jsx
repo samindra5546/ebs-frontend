@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { BREADCRUMB_TEXT } from '../Utils/breadcrumbText';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { notifySuccess } from '../../flight/components/SharedLayouts/Toaster';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -15,8 +15,11 @@ import usePut from '../hooks/use-put.hook';
 import useGET from '../hooks/use-get.hook';
 import useGET2 from '../../accounting/hooks/use-get.hook';
 import Swal from 'sweetalert2';
-import { Button, Col } from 'react-bootstrap';
-import CommonInputFields from '../../accounting/components/common/CommonInputFields';
+import { Button, Col, Form, InputGroup } from 'react-bootstrap';
+import CommonInputFields, {
+  CustomFieldLayout
+} from '../../accounting/components/common/CommonInputFields';
+import { allowOnlyIntegerNumber } from '../../accounting/utils/commonFunc';
 import { BiSearch } from 'react-icons/bi';
 import SearchModal from '../../accounting/components/common/SearchModal';
 // import errorMessageHandler from '../hooks/';

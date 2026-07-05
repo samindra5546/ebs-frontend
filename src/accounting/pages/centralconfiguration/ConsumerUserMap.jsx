@@ -124,6 +124,8 @@ const UserApiConsumerModal = forwardRef(
   }
 );
 
+UserApiConsumerModal.displayName = 'UserApiConsumerModal';
+
 const ConsumerUserMap = () => {
   const {
     hasViewPermission,

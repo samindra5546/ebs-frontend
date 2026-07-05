@@ -105,7 +105,7 @@ const VoucherOperationMap = () => {
         data: {
           ...formData,
           BankDropDown: operationDropdown,
-          AccountForDropDown: accountForDropdown,
+          // AccountForDropDown: accountForDropdown,
           AccountDropDown: voucherTypeDropdown
         },
         mode: 'update'

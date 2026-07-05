@@ -77,21 +77,17 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       selectedAccountMapping.get(selectedAccountType)?.reqModel
     );
 
-    try {
-      const response = await accountingAxiosInstance.post(
-        selectedAccountMapping.get(selectedAccountType)?.url,
-        {
-          ...modelMappedData,
-          referenceCode: modelMappedData?.referenceCode?.toString()
-        }
-      );
+    const response = await accountingAxiosInstance.post(
+      selectedAccountMapping.get(selectedAccountType)?.url,
+      {
+        ...modelMappedData,
+        referenceCode: modelMappedData?.referenceCode?.toString()
+      }
+    );
 
-      const data = response?.data?.data;
+    const data = response?.data?.data;
 
-      return { data };
-    } catch (err) {
-      throw err;
-    }
+    return { data };
   };
 
   const footerRows = useMemo(() => {

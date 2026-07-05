@@ -507,7 +507,7 @@ const FinancialReportPreview = ({ params = {} }) => {
       header: 'Account Information',
       accessorKey: 'accountName',
       cell: ({ getValue, row }) => {
-        const { isParent } = row?.original;
+        const { isParent } = row?.original ?? {};
         return (
           <span
             style={
