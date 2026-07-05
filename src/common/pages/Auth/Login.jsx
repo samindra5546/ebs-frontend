@@ -17,6 +17,7 @@ import {
   setRefreshToken
 } from '../../../utilities/localStorage';
 import { validateEmail } from '../../../utilities/validationUtils';
+import CopyrightNotice from '../../components/CopyrightNotice';
 
 //login schema
 const login_schema = yup
@@ -222,15 +223,7 @@ const Login = () => {
                 )}
               </div>
             </div>
-            <div className="col-lg-12 text-center copyright-notice">
-              <span>
-                © Copyright by{' '}
-                <strong className="text-primary">
-                  USB-Matrix {new Date().getFullYear()}
-                </strong>{' '}
-                All rights reserved.
-              </span>
-            </div>
+            <CopyrightNotice />
           </div>
 
           <div className="col-xl-8 col-lg-7 col-md-6 col-sm-12 bg-img-fix overflow-hidden login-background" />

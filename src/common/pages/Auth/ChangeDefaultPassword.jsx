@@ -11,6 +11,7 @@ import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow
 import mutationToaster from '../../../flight/helpers/mutationToaster';
 import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
 import { clearLocalStorage } from '../../../utilities/localStorage';
+import CopyrightNotice from '../../components/CopyrightNotice';
 
 // change password form schema
 const defaultPasswordChangeSchema = yup
@@ -188,15 +189,7 @@ const ChangeDefaultPassword = () => {
                 </form>
               </div>
             </div>
-            <div className="col-lg-12 text-center copyright-notice">
-              <span>
-                © Copyright by&nbsp;{' '}
-                <strong className="text-primary">
-                  USB-Matrix {new Date().getFullYear()}
-                </strong>
-                . All rights reserved.
-              </span>
-            </div>
+            <CopyrightNotice />
           </div>
 
           <div className="col-xl-8 col-lg-7 col-md-6 col-sm-12 bg-img-fix overflow-hidden login-background" />
