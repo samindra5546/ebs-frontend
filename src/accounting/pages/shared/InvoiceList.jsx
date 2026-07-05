@@ -19,6 +19,7 @@ import {
   BsCheckAll,
   BsEye,
   BsShieldCheck,
+  BsShieldExclamation,
   BsShieldSlash,
   BsBan
 } from 'react-icons/bs';
@@ -328,6 +329,16 @@ export default function InvoiceList() {
     setUpdateURL(`${ToggleIgnore}`);
   };
 
+  const taxStatusConfig = {
+    excluded: { variant: 'danger', label: 'Excluded', icon: <BsShieldSlash /> },
+    partial: {
+      variant: 'secondary',
+      label: 'Partial',
+      icon: <BsShieldExclamation />
+    },
+    included: { variant: 'success', label: 'Included', icon: <BsShieldCheck /> }
+  };
+
   const taxColumn = [
     {
       header: 'Tax Status',
@@ -335,21 +346,19 @@ export default function InvoiceList() {
       enableSorting: false,
       enableGlobalFilter: false,
       enableColumnFilter: false,
-      cell: ({ getValue, row }) => {
-        const value = getValue();
+      cell: ({ row }) => {
+        const { isIgnore, isPartialIgnore, taxStatus } = row?.original ?? {};
+        const cfg = isIgnore
+          ? taxStatusConfig.excluded
+          : isPartialIgnore
+            ? taxStatusConfig.partial
+            : taxStatusConfig.included;
         return (
           <Button
             onClick={() => handleTaxStatusToggle(row?.original)}
-            variant={value ? 'danger' : 'success'}>
-            {value ? (
-              <>
-                <BsShieldSlash /> Excluded
-              </>
-            ) : (
-              <>
-                <BsShieldCheck /> Included
-              </>
-            )}
+            variant={cfg.variant}
+            title={taxStatus ?? cfg.label}>
+            {cfg.icon} {cfg.label}
           </Button>
         );
       },

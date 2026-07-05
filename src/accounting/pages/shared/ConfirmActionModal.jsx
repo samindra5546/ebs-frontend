@@ -35,17 +35,27 @@ const ConfirmActionModal = ({
   };
 
   // Backward-compat defaults for existing tax use case
+  const isPartial = !voucher?.isIgnore && voucher?.isPartialIgnore;
+
   const resolvedTitle =
     title ??
     (voucher?.isIgnore
       ? 'Re-include in Tax Accounting?'
-      : 'Exclude from Tax Accounting?');
+      : isPartial
+        ? 'Exclude Entire Voucher from Tax Accounting?'
+        : 'Exclude from Tax Accounting?');
 
   const resolvedDescription = description ?? (
     <>
       Voucher <strong>{voucher?.documentNumber}</strong> is currently{' '}
-      <strong>{voucher?.isIgnore ? 'excluded from' : 'included in'}</strong> Tax
-      Accounting.
+      <strong>
+        {voucher?.isIgnore
+          ? 'excluded from'
+          : isPartial
+            ? 'partially excluded from'
+            : 'included in'}
+      </strong>{' '}
+      Tax Accounting.
     </>
   );
 
@@ -56,17 +66,33 @@ const ConfirmActionModal = ({
           'This voucher will be re-included in Tax Accounting records.',
           'It will appear in both Management and Tax Accounting reports.'
         ]
-      : [
-          'This voucher will be excluded from Tax Accounting.',
-          'It will only appear in Management Accounting.',
-          'You can re-include it before posting from this list.'
-        ]);
+      : isPartial
+        ? [
+            'Only some transaction rows of this voucher are currently excluded from Tax Accounting.',
+            'Confirming will exclude the entire voucher, including the rows that are currently included.',
+            'To change individual rows instead, edit the voucher.'
+          ]
+        : [
+            'This voucher will be excluded from Tax Accounting.',
+            'It will only appear in Management Accounting.',
+            'You can re-include it before posting from this list.'
+          ]);
 
   const resolvedBgColor =
-    bgColor ?? (voucher?.isIgnore ? 'rgb(227, 241, 232)' : 'rgb(247, 229, 229)');
+    bgColor ??
+    (voucher?.isIgnore
+      ? 'rgb(227, 241, 232)'
+      : isPartial
+        ? 'rgb(253, 244, 224)'
+        : 'rgb(247, 229, 229)');
 
   const resolvedConfirmLabel =
-    confirmLabel ?? (voucher?.isIgnore ? 'Re-include in Tax' : 'Exclude from Tax');
+    confirmLabel ??
+    (voucher?.isIgnore
+      ? 'Re-include in Tax'
+      : isPartial
+        ? 'Exclude Entire Voucher'
+        : 'Exclude from Tax');
 
   const resolvedConfirmVariant = confirmVariant ?? 'outline-success';
 
