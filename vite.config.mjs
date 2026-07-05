@@ -11,7 +11,7 @@ export default defineConfig({
   },
   build: {
     outDir: 'build',
-    chunkSizeWarningLimit: 5000
+    chunkSizeWarningLimit: 1500
   },
   resolve: {
     alias: {

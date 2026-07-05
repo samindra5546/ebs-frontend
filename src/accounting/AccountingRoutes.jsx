@@ -127,10 +127,6 @@ const DataUpload = lazy(
   () => import('./pages/centralconfiguration/DataUpload_Socket')
 );
 
-// const DataUpload = lazy(
-//   () => import('./pages/centralconfiguration/DataUpload_backUp')
-// );
-
 const CFScoaMap = lazy(() => import('./pages/centralconfiguration/CFScoaMap'));
 const PostingKey = lazy(
   () => import('./pages/centralconfiguration/PostingKey')

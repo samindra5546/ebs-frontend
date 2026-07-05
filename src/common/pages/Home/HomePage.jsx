@@ -17,8 +17,6 @@ import {
   MdArrowUpward
 } from 'react-icons/md';
 
-import SampleCharts from './SampleCharts';
-
 import styles from './chatbot.module.css';
 
 const METRIC_CONFIG = [
@@ -186,8 +184,6 @@ const HomePage = () => {
           <ExpenseBreakdown />
         </Col>
       </Row>
-
-      {/* <SampleCharts /> */}
 
       {/* {!isOpen && (
         <div className={styles.chatButton} onClick={() => setIsOpen(!isOpen)}>
