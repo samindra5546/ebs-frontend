@@ -1,0 +1,12 @@
+// Shared copyright brand (src/common/components/CopyrightNotice.jsx).
+// Highlights "USB-Matrix" with the theme primary color on hover/focus —
+// signals the 24x7 support popover attached to it.
+.usb-matrix-brand {
+  cursor: help;
+  transition: color 0.2s ease-in-out;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--primary);
+  }
+}

@@ -1,13 +1,11 @@
 import React from 'react';
+import CopyrightNotice from '../CopyrightNotice';
 
 const Footer = () => {
-  let d = new Date();
   return (
     <div className="footer out-footer">
       <div className="copyright">
-        <p>
-          Copyright © Designed &amp; Developed by USB-Matrix {d.getFullYear()}
-        </p>
+        <CopyrightNotice variant="footer" />
       </div>
     </div>
   );
