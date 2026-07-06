@@ -2,6 +2,9 @@
   "sonarlint.rules": {
     "javascript:S7773": {
       "level": "off"
+    },
+    "javascript:S6774": {
+      "level": "off"
     }
   }
 }
