@@ -8,6 +8,7 @@ import useGET from '../../../hooks/use-get.hook';
 import usePost from '../../../hooks/use-post.hook';
 
 import CommonInputFields from '../../common/CommonInputFields';
+import { checkForConfirmation } from '../../../utils/other-text';
 import CurrencyRateValidationSchema from '../validation/currencyrate-validation-schema';
 import AccPageTitle from '../../common/AccPageTitle';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
@@ -53,12 +54,10 @@ const CreateOrUpdateCurrencyRate = () => {
   const selectedDate = useWatch({ control, name: 'conversionDate' });
   const previousDate = useWatch({ control, name: 'sameAsPrevious' });
 
-  // const handleCheckbox = (data) => console.log(data);
-
   const convertedParams = useMemo(() => {
     let url = `?ConversionDate=${formatDate(selectedDate || today)}`;
 
-    if (!!previousDate) {
+    if (previousDate) {
       url = `${url}&IsPreviousRate=true`;
     }
 
@@ -107,24 +106,65 @@ const CreateOrUpdateCurrencyRate = () => {
     onSuccess
   );
 
-  const onSubmit = (data) => {
+  const onSubmit = async (formValues) => {
+    const originalRatesByCurrencyId = new Map(
+      (data?.data ?? []).map((curr) => [curr?.currencyId, curr])
+    );
+
+    const unchangedCurrencyNotices = [];
+
     const formData =
-      data?.rates?.length > 0
-        ? data?.rates
-            ?.filter(({ usdToTargetRateBank, usdToTargetRateIATA }) => {
-              const bank = parseFloat(usdToTargetRateBank);
-              const iata = parseFloat(usdToTargetRateIATA);
-              return bank > 0 && iata > 0;
-            })
-            ?.map(
+      formValues?.rates?.length > 0
+        ? formValues.rates
+            .filter(
+              ({ currencyId, usdToTargetRateBank, usdToTargetRateIATA }) => {
+                const bank = parseFloat(usdToTargetRateBank);
+                const iata = parseFloat(usdToTargetRateIATA);
+                const isValid = bank > 0 && iata > 0;
+
+                if (!isValid) {
+                  const original = originalRatesByCurrencyId.get(currencyId);
+                  const originalBank = parseFloat(
+                    original?.usdToTargetRateBank
+                  );
+                  const originalIata = parseFloat(
+                    original?.usdToTargetRateIATA
+                  );
+
+                  if (originalBank > 0 || originalIata > 0) {
+                    unchangedCurrencyNotices.push(
+                      `<li><strong>${original?.currencyCode}</strong> — Bank: ${originalBank > 0 ? originalBank.toFixed(5) : '0.00000'}, IATA: ${originalIata > 0 ? originalIata.toFixed(5) : '0.00000'}</li>`
+                    );
+                  }
+                }
+
+                return isValid;
+              }
+            )
+            .map(
               ({ currencyId, usdToTargetRateBank, usdToTargetRateIATA }) => ({
-                conversionDate: formatDate(data?.conversionDate),
+                conversionDate: formatDate(formValues?.conversionDate),
                 currencyId,
                 usdToTargetRateBank: parseFloat(usdToTargetRateBank),
                 usdToTargetRateIATA: parseFloat(usdToTargetRateIATA)
               })
             )
         : [];
+
+    if (unchangedCurrencyNotices.length > 0) {
+      const confirmed = await checkForConfirmation({
+        title: 'Some rates will remain unchanged',
+        msg:
+          'The following currencies have a rate set to 0 (or left blank), ' +
+          'so they will <strong>not</strong> be updated and will keep their ' +
+          `current value:<br/><ul style="text-align:left; margin-top:10px;">${unchangedCurrencyNotices.join('')}</ul>` +
+          'Do you want to continue and save the rest?',
+        isWarning: true,
+        confirmButtonText: 'Yes, continue'
+      });
+
+      if (!confirmed) return;
+    }
 
     if (formData?.length > 0) mutate(formData);
   };
@@ -153,8 +193,6 @@ const CreateOrUpdateCurrencyRate = () => {
                       noBottomMargin
                       required
                       max={new Date()}
-                      // dateOnly={false}
-                      // disabledOkBtn={false}
                     />
                   </div>
                   <div className="col-md-12 col-lg-3">
