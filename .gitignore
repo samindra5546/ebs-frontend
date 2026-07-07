@@ -14,9 +14,8 @@ build
 *.local
 
 # Editor directories and files
-.vscode
-# .vscode/*
-# !.vscode/extensions.json
+.vscode/*
+!.vscode/settings.json
 .idea
 .DS_Store
 *.suo
@@ -34,4 +33,3 @@ pnpm-lock.yaml
 *.zip
 *yarn*
 yarn.lock
-sonar-project.properties

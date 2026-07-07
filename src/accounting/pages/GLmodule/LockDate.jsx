@@ -33,6 +33,14 @@ import {
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { checkForConfirmation } from '../../utils/other-text';
 
+const SelectedAccountInfo = ({ editableItem = {} }) => (
+  <div className="mb-3">
+    GL: {`${editableItem?.glCode} - ${editableItem?.glName}`}
+    <br />
+    Current Lock Date: {formatDateWithMonth(`${editableItem?.lockDate}`)}
+  </div>
+);
+
 const LockDate = () => {
   const { CONFIG_TITLE_TXT, LOCK_DATE } = BREADCRUMB_TEXT.glModule;
 
@@ -55,7 +63,6 @@ const LockDate = () => {
   } = useAccessPermission();
 
   const [searchLayout, setSearchLayout] = useState(false);
-  const [showModal, setShowModal] = useState(false);
   const [showEmailModal, setShowEmailModal] = useState(false);
   const [addBtn, setAddBtn] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -174,7 +181,7 @@ const LockDate = () => {
 
   const handleCloseBtn = () => {
     setAddBtn(false);
-    setShowModal(false);
+
     setIsUpdating(false);
     setShowEmailModal(false);
     setEditableItem({});
@@ -188,7 +195,7 @@ const LockDate = () => {
     hasViewPermission &&
     Boolean(!searchValues?.fiscalYearId || searchValues?.periodId);
 
-  const { data, isLoading, isError, error, refetch } = useGET(
+  const { data, isLoading, refetch } = useGET(
     GetMonthWiseGLLock +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     { periodId: searchValues?.periodId },
@@ -376,16 +383,6 @@ const LockDate = () => {
     } else addLockDate(payload);
   };
 
-  const SelectedAccountInfo = () => {
-    return (
-      <div className="mb-3">
-        GL: {`${editableItem?.glCode} - ${editableItem?.glName}`}
-        <br />
-        Current Lock Date: {formatDateWithMonth(`${editableItem?.lockDate}`)}
-      </div>
-    );
-  };
-
   return (
     <>
       <AccPageTitle activeMenu={LOCK_DATE} motherMenu={CONFIG_TITLE_TXT} />
@@ -403,9 +400,6 @@ const LockDate = () => {
           disabledFilter={!hasViewPermission}
           addbtn={addBtn}
           disabledAdd={!hasAddPermission}
-          //   handleExport={handleExport}
-          //   enableExport={hasDownloadPermission}
-          //   excelIsLoading={excelLoading}
         />
 
         {/* Add form */}
@@ -423,7 +417,6 @@ const LockDate = () => {
                       type={item?.type}
                       control={control}
                       errors={errors}
-                      // disabled={item?.disabled}
                       floatingLabel
                       {...(item?.type === 'searchableDropdown' && {
                         isLoading: item?.isLoading,
@@ -463,7 +456,7 @@ const LockDate = () => {
             title="Reopen GL — Change Lock Date"
             onClose={handleCloseBtn}
             showCloseButton={!updateInProgress}>
-            <SelectedAccountInfo />
+            <SelectedAccountInfo editableItem={editableItem} />
 
             <form onSubmit={handleSubmit(onSubmit)}>
               {[fields[2]].map((item) => (
@@ -513,7 +506,7 @@ const LockDate = () => {
             title="Request Reopen - Mail to Higher Authority"
             onClose={handleCloseBtn}
             showCloseButton={!emailInProgress}>
-            <SelectedAccountInfo />
+            <SelectedAccountInfo editableItem={editableItem} />
 
             {emailInProgress ? (
               <ProgressBar
@@ -571,7 +564,7 @@ const LockDate = () => {
         {/* history modal */}
         {hasViewPermission && (
           <CommonModal
-            size={'xl'}
+            size={'lg'}
             show={selectedId}
             title={`Change Log - ${editableItem?.glCode} - ${editableItem?.glName}`}
             onClose={handleCloseBtn}
@@ -618,7 +611,7 @@ const LockDate = () => {
                   }
                 }
               ]}
-              data={historyData?.data}
+              data={historyData ?? []}
               isLoading={historyLoading}
               page={1}
               setPage={() => null}
@@ -676,3 +669,4 @@ const LockDate = () => {
 };
 
 export default LockDate;
+
