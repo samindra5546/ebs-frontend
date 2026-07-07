@@ -54,8 +54,7 @@ export const newVoucher = [
     // budgetAmount: '0.00',
 
     moduleWiseTransactionDetails: [{ ...singleTransaction }],
-    attachment: [],
-    isIgnore: false
+    attachment: []
   }
 ];
 
@@ -342,3 +341,4 @@ export const initialValues = {
   currencyCode: branch?.currencyCode,
   isIgnore: false
 };
+

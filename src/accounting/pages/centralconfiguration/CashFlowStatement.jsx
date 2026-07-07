@@ -106,7 +106,7 @@ function CashFlowStatement() {
   const isSearching = useIsSearching(searchValues);
 
   // fetch all CSF
-  const { data, isLoading, isError, error, refetch } = useGET(
+  const { data, isLoading, refetch } = useGET(
     API.GetAllCaptions +
       `?PageNumber=${isSearching ? searchPage : page}&PageSize=${size}`,
     { ...searchValues },
@@ -294,3 +294,4 @@ function CashFlowStatement() {
 }
 
 export default CashFlowStatement;
+

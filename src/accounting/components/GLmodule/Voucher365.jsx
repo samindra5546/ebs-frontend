@@ -57,13 +57,29 @@ function Voucher365({
   };
 
   // change later
-  const { data: { data: allGLs } = {}, isSuccess: coaLoaded } =
+  const {
+    data: { data: allGLs } = {},
+    isSuccess: coaLoaded,
+    isError: glLoadFailed,
+    error: glLoadError
+  } =
     useGET(
       // `${API.GlCode}?getAll=true&isActive=true&isReconGL=`,
       `${API.GetGlForVoucherEntry}?transDate=${formatDate(selectedVoucherDate)}&voucherTypeId=${selectedVoucherType}`,
       null,
       canShow
     ) ?? {};
+
+  // One toast even when several voucher accordion items mount this component —
+  // the shared toastId suppresses duplicates while it is visible.
+  useEffect(() => {
+    if (glLoadFailed) {
+      toast.error(
+        glLoadError?.message || 'Failed to load GL accounts for voucher entry',
+        { toastId: 'gl-for-voucher-entry-error' }
+      );
+    }
+  }, [glLoadFailed, glLoadError]);
 
   const [reconGLdropDownURL, setReconGLdropDownURL] = useState(null);
 

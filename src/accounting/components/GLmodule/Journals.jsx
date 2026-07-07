@@ -6,7 +6,10 @@ import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import Swal from 'sweetalert2';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import {
+  notifyError,
+  notifySuccess
+} from '../../../flight/components/SharedLayouts/Toaster';
 import { API as ReqAPI } from '../../../requisition/api/endpoints';
 import CustomAttachment from '../../../requisition/components/custom/CustomAttachment';
 import RequisitionUseGet from '../../../requisition/hooks/useGet';
@@ -286,19 +289,31 @@ const Journals = ({
   // -------------------- All Dropdowns --------------------
   const canFetchGL = !!watch('transDate') && !!watch('voucherCategoryId');
 
-  const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
-    useGET(
-      `${API.GetGlForVoucherEntry}?transDate=${formatDate(
-        watch('transDate')
-      )}&voucherTypeId=${watch('voucherCategoryId')}`,
-      null,
-      canFetchGL
-    ) ?? {};
+  const {
+    data: { data: allGL } = {},
+    isSuccess: coaLoaded,
+    isError: glLoadFailed,
+    error: glLoadError
+  } = useGET(
+    `${API.GetGlForVoucherEntry}?transDate=${formatDate(
+      watch('transDate')
+    )}&voucherTypeId=${watch('voucherCategoryId')}`,
+    null,
+    canFetchGL
+  ) ?? {};
 
   useEffect(() => {
     const temp = allGL?.map((item) => ({ ...item }));
     setAllGlFiltered(temp);
   }, [coaLoaded]);
+
+  useEffect(() => {
+    if (glLoadFailed) {
+      notifyError(
+        glLoadError?.message || 'Failed to load GL accounts for voucher entry'
+      );
+    }
+  }, [glLoadFailed, glLoadError]);
 
   const isBankPath =
     selectedDocumentType === postingKeyTypesMap.get(3) && includeChequeInfo;
@@ -1339,7 +1354,6 @@ const Journals = ({
 
     setValue(`${index}.accountNo`, obj?.accountNo || '', { shouldDirty: true });
     setValue(`${index}.accName`, obj?.accName || '', { shouldDirty: true });
-    // GetGlForVoucherEntry returns the account id as `chartOfAccountId` (not `id`)
     setValue(`${index}.chartofAccountId`, obj?.chartOfAccountId || '', {
       shouldDirty: true
     });
