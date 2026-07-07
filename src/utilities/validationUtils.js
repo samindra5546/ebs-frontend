@@ -34,12 +34,16 @@ export const validateAmount = ({
   allowDecimal = true,
   emptyValue = null
 } = {}) => {
+  // Only validated integers may be interpolated into the pattern — anything
+  // else could change the regex semantics or throw a SyntaxError.
+  const min = Number.isInteger(minimumDigit) ? minimumDigit : 1;
+  const max = Number.isInteger(maximumDigit) ? maximumDigit : 10;
   const regex = allowDecimal
-    ? new RegExp(`^\\d{${minimumDigit},${maximumDigit}}(\\.\\d{0,2})?$`)
-    : new RegExp(`^\\d{${minimumDigit},${maximumDigit}}$`);
+    ? new RegExp(String.raw`^\d{${min},${max}}(\.\d{0,2})?$`)
+    : new RegExp(String.raw`^\d{${min},${max}}$`);
   const errorMessage = allowDecimal
-    ? `Must be ${minimumDigit}-${maximumDigit} digits with up to 2 decimals.`
-    : `Must be ${minimumDigit}-${maximumDigit} digits without decimals.`;
+    ? `Must be ${min}-${max} digits with up to 2 decimals.`
+    : `Must be ${min}-${max} digits without decimals.`;
 
   return yup
     .number()
