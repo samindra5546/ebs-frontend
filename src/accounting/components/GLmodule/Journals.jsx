@@ -73,6 +73,44 @@ import {
 } from './Helpers365/VoucherCommonFunction';
 import styles from './Journals.module.css';
 
+// Wires the copy-icon click inside the post-submit Swal success dialog.
+// Extracted to module scope to avoid deep function nesting inside the
+// usePost -> setTimeout -> didOpen chain.
+const attachSwalCopyButtonHandler = (docNo) => {
+  document.getElementById('swal-copy-btn')?.addEventListener('click', () => {
+    copyToClipboard(String(docNo));
+  });
+};
+
+// Recon-GL SCB dropdown depends on which party type the row is linked to.
+const getReconGlDropdownUrl = (item) => {
+  if (item.supplierId) {
+    return `${API.SUPPLIER_DD}?reconGlId=${item.reconGlId}&hasReconGL=true&active=true`;
+  }
+  if (item.customerId) {
+    return `${API.CUSTOMER_DD}?reconGlId=${item.reconGlId}&hasReconGL=true&active=true`;
+  }
+  if (item.bankAccountId) {
+    return `${API.DROPDOWN_ACCOUNT}?reconGlId=${item.reconGlId}`;
+  }
+  return null;
+};
+
+// Shares one fetch per URL across all rows in the same fetchAccountDetails call.
+const fetchCachedSCBDropdown = async (url, cache) => {
+  if (cache.has(url)) return cache.get(url);
+
+  try {
+    const response = await accountingAxiosInstance.get(url);
+    const savedSCBDropdown = response?.data?.data ?? [];
+    cache.set(url, savedSCBDropdown);
+    return savedSCBDropdown;
+  } catch (err) {
+    console.error(`Failed to fetch SCB dropdown for ${url}`, err);
+    return [];
+  }
+};
+
 const Journals = ({
   invoiceDataRefetch = () => {},
   invoiceEditData = {},
@@ -135,11 +173,13 @@ const Journals = ({
     null,
     !!reqUrl
   );
+
   const scbDropdownRawMapped = scbDropdownRaw?.map((i) => ({
-    name: `${i.name}${i.code ? ` (${i.code})` : ''}`,
-    code: i.code,
-    id: i.id
+    name: i?.code ? `${i?.name} (${i?.code})` : i?.name,
+    code: i?.code,
+    id: i?.id
   }));
+
   const scbDropdown = reqUrl ? scbDropdownRawMapped : [];
   const [currentIndex, setCurrentIndex] = useState(null);
 
@@ -160,7 +200,7 @@ const Journals = ({
     setValue,
     getValues,
     clearErrors,
-    formState: { errors, isDirty, dirtyFields },
+    formState: { errors, isDirty },
     trigger
   } = useForm({
     resolver: yupResolver(singleVoucherValidation),
@@ -326,7 +366,7 @@ const Journals = ({
   const { data: bankDropOptions } = useGET(API.DROPDOWN_BANK, null, isBankPath);
 
   //branch dropdown
-  const branchURL = !!watch('bankId')
+  const branchURL = watch('bankId')
     ? `${API.DROPDOWN_BANK_BRANCH}?bankId=${watch('bankId')}`
     : `${API.DROPDOWN_BANK_BRANCH}`;
 
@@ -408,7 +448,7 @@ const Journals = ({
 
   const { data: ReqAttachments } = RequisitionUseGet({
     apiEndpoint: `${ReqAPI.GET_ATTACHMENT_BY_ID}/${reqID}`,
-    isEnable: reqID ? true : false
+    isEnable: Boolean(reqID)
   });
 
   // #endregion
@@ -519,9 +559,7 @@ const Journals = ({
     const totals = totalAmounts();
     if (totals.totalDrAmount === totals.totalCrAmount) {
       return toWords.convert(
-        totals.totalDrAmount > totals.totalCrAmount
-          ? totals.totalDrAmount
-          : totals.totalCrAmount
+        Math.max(totals.totalDrAmount, totals.totalCrAmount)
       );
     }
     return '';
@@ -598,14 +636,14 @@ const Journals = ({
     return { ...data, accountingTemplateDetails: detailsArr };
   };
 
-  function checkCrDrAmount({ drAmount, crAmount }) {
+  const checkCrDrAmount = ({ drAmount, crAmount }) => {
     const _drAmount = parseFloat(drAmount);
     const _crAmount = parseFloat(crAmount);
 
     if (_drAmount > 0) return parseFloat(drAmount);
     else if (_crAmount > 0) return -crAmount;
     else return null;
-  }
+  };
 
   const value = watch([
     'bankId',
@@ -683,13 +721,7 @@ const Journals = ({
             title: msg,
             html: `<p>Voucher No: ${docNo} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
             icon: 'success',
-            didOpen: () => {
-              document
-                .getElementById('swal-copy-btn')
-                ?.addEventListener('click', () => {
-                  copyToClipboard(String(docNo));
-                });
-            }
+            didOpen: () => attachSwalCopyButtonHandler(docNo)
           });
         }, 100);
 
@@ -723,13 +755,7 @@ const Journals = ({
             title: msg,
             html: `<p>Voucher No: ${docNo} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
             icon: 'success',
-            didOpen: () => {
-              document
-                .getElementById('swal-copy-btn')
-                ?.addEventListener('click', () => {
-                  copyToClipboard(String(docNo));
-                });
-            }
+            didOpen: () => attachSwalCopyButtonHandler(docNo)
           });
         }, 100);
 
@@ -883,10 +909,7 @@ const Journals = ({
       };
 
       const { bankCheque, ...rest } = payload;
-      let formattedPayload = null;
-      includeChequeInfo
-        ? (formattedPayload = payload)
-        : (formattedPayload = rest);
+      const formattedPayload = includeChequeInfo ? payload : rest;
 
       // console.log(formattedPayload);
 
@@ -896,10 +919,8 @@ const Journals = ({
 
     // ------------------ checker mechanisms --------------------
     setActiveOverlay(null);
-    const noFilesUploaded = !(files?.length > 0);
-    const noVoucherAttachments = !(
-      invoiceEditData?.voucherAttachments?.length > 0
-    );
+    const noFilesUploaded = !files?.length;
+    const noVoucherAttachments = !invoiceEditData?.voucherAttachments?.length;
     if (
       (!hasInvoiceId && noFilesUploaded) ||
       (hasInvoiceId && noVoucherAttachments && noFilesUploaded)
@@ -1541,39 +1562,19 @@ const Journals = ({
       index,
       item
     ] of invoiceEditData.moduleWiseTransactionDetails.entries()) {
-      if (item?.reconGlId) {
-        let url = null;
+      if (!item?.reconGlId) continue;
 
-        if (item.supplierId) {
-          url = `${API.SUPPLIER_DD}?reconGlId=${item.reconGlId}&hasReconGL=true&active=true`;
-        } else if (item.customerId) {
-          url = `${API.CUSTOMER_DD}?reconGlId=${item.reconGlId}&hasReconGL=true&active=true`;
-        } else if (item.bankAccountId) {
-          url = `${API.DROPDOWN_ACCOUNT}?reconGlId=${item.reconGlId}`;
-        }
+      const url = getReconGlDropdownUrl(item);
+      if (!url) continue;
 
-        if (!url) continue;
+      const savedSCBDropdown = await fetchCachedSCBDropdown(url, cache);
 
-        let savedSCBDropdown = [];
-        if (cache.has(url)) {
-          savedSCBDropdown = cache.get(url);
-        } else {
-          try {
-            const response = await accountingAxiosInstance.get(url);
-            savedSCBDropdown = response?.data?.data ?? [];
-            cache.set(url, savedSCBDropdown);
-          } catch (err) {
-            console.error(`Failed to fetch SCB dropdown for ${url}`, err);
-          }
-        }
-
-        // Set SCB dropdown for the specific row without replacing the whole array
-        setValue(
-          `transactionDetailsGlobals.${index}.scbDropdown`,
-          savedSCBDropdown,
-          { shouldDirty: true }
-        );
-      }
+      // Set SCB dropdown for the specific row without replacing the whole array
+      setValue(
+        `transactionDetailsGlobals.${index}.scbDropdown`,
+        savedSCBDropdown,
+        { shouldDirty: true }
+      );
     }
   };
 
@@ -1636,12 +1637,7 @@ const Journals = ({
         bankAccountId: bankAccountId || null,
         serialNo,
         accParticular,
-        drCrAmount:
-          parseFloat(drAmount) > 0
-            ? parseFloat(drAmount)
-            : parseFloat(crAmount) > 0
-              ? -crAmount
-              : null
+        drCrAmount: checkCrDrAmount({ drAmount, crAmount })
       })
     );
 
@@ -1652,12 +1648,6 @@ const Journals = ({
       accountingTemplateDetails: detailsArr
     };
     saveTemplate(formData);
-  };
-
-  const handleUpdateTemplate = async () => {
-    const isValid = await trigger();
-    if (!isValid) return;
-    setSaveTempModal(true);
   };
 
   const handleTemplateUpdate = async () => {
@@ -2341,10 +2331,7 @@ const Journals = ({
 
                       <tr>
                         {/*------------- Narration -------------*/}
-                        <td
-                          colSpan={3}
-                          rowSpan={hasSingleVoucherExcludePermission ? 4 : 3}
-                          className="p-1">
+                        <td colSpan={3} rowSpan={2} className="p-1">
                           <CommonInputFields
                             label={'Narration'}
                             floatingLabel
@@ -2355,7 +2342,7 @@ const Journals = ({
                             placeholder="Narration"
                             noBottomMargin
                             required
-                            rows={hasSingleVoucherExcludePermission ? 4 : 3}
+                            rows={2}
                           />
                         </td>
 
@@ -2389,11 +2376,36 @@ const Journals = ({
                         </td>
                         <td></td>
                         <td></td>
-                        <td></td>
+                        <td>
+                          <Button
+                            type="button"
+                            className="p-0 m-0"
+                            style={{
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              display: 'flex'
+                            }}
+                            variant="none"
+                            onClick={() => {
+                              append({
+                                ...journalDetailSingleRow,
+                                serialNo: transactionRow?.length + 1
+                              });
+                            }}>
+                            <MdAddCircle
+                              style={{
+                                width: '30px',
+                                height: '30px',
+                                color: 'green'
+                              }}
+                            />
+                          </Button>
+                        </td>
                         {hasSingleVoucherExcludePermission && <td></td>}
                       </tr>
 
                       {/*------------- remaining amount -------------*/}
+                      {/*
                       <tr>
                         <td>
                           <div className="text-end fs-4 fw-bold">
@@ -2453,8 +2465,10 @@ const Journals = ({
                           </Button>
                         </td>
                       </tr>
+                      */}
 
                       {/*------------- excluded remaining amount -------------*/}
+                      {/*
                       {hasSingleVoucherExcludePermission && (
                         <tr>
                           <td>
@@ -2488,6 +2502,7 @@ const Journals = ({
                           <td colSpan={4}></td>
                         </tr>
                       )}
+                      */}
 
                       {/*------------- amount in words -------------*/}
                       <tr>
@@ -2690,7 +2705,7 @@ const Journals = ({
             <Button
               type="button"
               variant="warning"
-              onClick={handleUpdateTemplate}
+              onClick={handleTemplateValidation}
               disabled={
                 templateUpdateInProgress ||
                 journalSubmitLoading ||
