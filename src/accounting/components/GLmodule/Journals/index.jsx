@@ -423,13 +423,13 @@ const Journals = ({
     }
   };
 
-  const rowExcludedFromTax = (data) => {
-    // Check if ANY row has isIgnore = true
-    const hasAnyChecked = transactionDetailsGlobalsList.some(
-      (row) => row?.isIgnore === true
-    );
-
-    setValue('isIgnore', hasAnyChecked, { shouldDirty: true });
+  const rowExcludedFromTax = () => {
+    // Voucher-level isIgnore is true only when EVERY row is checked.
+    // Read via getValues (not the watched snapshot) so the just-toggled row is seen.
+    const currentRows = getValues('transactionDetailsGlobals');
+    const allChecked =
+      currentRows?.every((row) => row?.isIgnore === true) ?? false;
+    setValue('isIgnore', allChecked, { shouldDirty: true });
   };
 
   //#endregion
