@@ -1,15 +1,14 @@
-import React, { useEffect } from 'react';
-import { useForm, useFieldArray } from 'react-hook-form';
-import { Fragment } from 'react';
+import React, { Fragment, useEffect } from 'react';
+import { Button, Table } from 'react-bootstrap';
+import { useFieldArray, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
-import CommonInputFields from '../common/CommonInputFields';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { Table, Button } from 'react-bootstrap';
+import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import AccPageTitle from '../common/AccPageTitle';
+import CommonInputFields from '../common/CommonInputFields';
 
 const { BUDGET_HEAD_TXT, BUDGET_HEAD_WISE_AMOUNT_CREATE } =
   BREADCRUMB_TEXT.config;
@@ -109,7 +108,7 @@ const BudgetHeadWiseAmountCreate = () => {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={BUDGET_HEAD_WISE_AMOUNT_CREATE}
         motherMenu={BUDGET_HEAD_TXT}
         pageContent={BUDGET_HEAD_TXT}

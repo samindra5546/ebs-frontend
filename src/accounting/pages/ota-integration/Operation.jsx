@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
 import * as yup from 'yup';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../components/common/AccPageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
@@ -248,7 +248,7 @@ const Operation = () => {
 
   return (
     <>
-      <PageTitle motherMenu={INTEGRATION_TITLE_TXT} activeMenu={OPERATION} />
+      <AccPageTitle motherMenu={INTEGRATION_TITLE_TXT} activeMenu={OPERATION} />
 
       <div className="row">
         <div className="col-lg-12">

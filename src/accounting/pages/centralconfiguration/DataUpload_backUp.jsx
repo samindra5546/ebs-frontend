@@ -6,7 +6,7 @@ import { BsFileEarmarkExcel } from 'react-icons/bs';
 
 import FormPermissionWrapper from '../../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../components/common/AccPageTitle';
 import CustomAttachment from '../../../requisition/components/custom/CustomAttachment';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
@@ -569,7 +569,7 @@ export default function DataUpload() {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={'Data Upload'}
         motherMenu={BREADCRUMB_TEXT?.config?.CONFIG_TITLE_TXT}
         pageContent={'Data Upload'}

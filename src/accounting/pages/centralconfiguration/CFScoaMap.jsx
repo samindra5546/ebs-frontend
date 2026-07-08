@@ -1,5 +1,5 @@
 import React, { Fragment, useEffect, useState } from 'react';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../components/common/AccPageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import SearchModal from '../../components/common/SearchModal';
 import { useForm } from 'react-hook-form';
@@ -480,7 +480,7 @@ const CFScoaMap = () => {
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         motherMenu={`${INTEGRATION_TITLE_TXT}`}
         activeMenu={CFS_COA_MAP}
         // isBack

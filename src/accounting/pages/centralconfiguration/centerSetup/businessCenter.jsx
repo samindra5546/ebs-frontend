@@ -1,7 +1,7 @@
 import React, { Fragment, useState } from 'react';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../../components/common/AccPageTitle';
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
 
 import UnauthorizedError from '../../../../common/pages/Error/UnauthorizedError';
@@ -154,7 +154,7 @@ const BusinessCenter = () => {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={PROFIT_CENTER_TXT}
         motherMenu={CONFIG_TITLE_TXT}
         pageContent={PROFIT_CENTER_TXT}

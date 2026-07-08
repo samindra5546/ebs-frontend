@@ -1,19 +1,21 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { MdClose } from 'react-icons/md';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
   notifySuccess,
   notifyWarning
 } from '../../../flight/components/SharedLayouts/Toaster';
+import { getActiveBranch } from '../../../utilities/localStorage';
 import { API } from '../../api/endpoints';
+import AccPageTitle from '../../components/common/AccPageTitle';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import CommonModal from '../../components/common/CommonModal';
+import DataTable from '../../components/common/DataTable/DataTable';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
@@ -21,8 +23,6 @@ import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
-import DataTable from '../../components/common/DataTable/DataTable';
-import { getActiveBranch } from '../../../utilities/localStorage';
 
 const CustomerReconGLconfig = () => {
   const { hasViewPermission, hasAddPermission, hasUpdatePermission } =
@@ -276,7 +276,7 @@ const CustomerReconGLconfig = () => {
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         motherMenu={TITLE_TEXT}
         activeMenu={CUSTOMER_RECON_TITLE_TEXT}
       />

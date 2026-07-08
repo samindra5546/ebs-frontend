@@ -5,7 +5,7 @@ import {
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../../components/common/AccPageTitle';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
@@ -180,7 +180,7 @@ const CustomerLedgerReport = () => {
 
   return (
     <div>
-      <PageTitle
+      <AccPageTitle
         activeMenu={CUST_LEDGER_TXT}
         motherMenu={TITLE_TEXT}
         pageContent={CUST_LEDGER_TXT}

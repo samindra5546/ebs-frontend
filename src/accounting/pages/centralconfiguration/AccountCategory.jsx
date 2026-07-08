@@ -1,8 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
@@ -21,6 +20,7 @@ import useIsSearching from '../../hooks/useIsSearching';
 import * as yup from 'yup';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import AccPageTitle from '../../components/common/AccPageTitle';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
@@ -134,20 +134,19 @@ const AccountCategory = () => {
       isRequiredForManualSetup: true,
       accountNoPrefix: ''
     },
-    values:
-      !isEmptyObject(editableItem)
-        ? {
-            categoryName: editableItem?.categoryName,
-            categoryCode: editableItem?.categoryCode,
-            isRequiredForManualSetup: editableItem?.isRequiredForManualSetup,
-            accountNoPrefix: editableItem?.accountNoPrefix
-          }
-        : {
-            categoryName: '',
-            categoryCode: '',
-            accountNoPrefix: '',
-            isRequiredForManualSetup: true
-          }
+    values: !isEmptyObject(editableItem)
+      ? {
+          categoryName: editableItem?.categoryName,
+          categoryCode: editableItem?.categoryCode,
+          isRequiredForManualSetup: editableItem?.isRequiredForManualSetup,
+          accountNoPrefix: editableItem?.accountNoPrefix
+        }
+      : {
+          categoryName: '',
+          categoryCode: '',
+          accountNoPrefix: '',
+          isRequiredForManualSetup: true
+        }
   });
 
   const onSuccess = (message) => {
@@ -233,7 +232,7 @@ const AccountCategory = () => {
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         motherMenu={CONFIG_TITLE_TXT}
         activeMenu={'Account Category'}
       />
@@ -436,3 +435,4 @@ const AccountCategory = () => {
 };
 
 export default AccountCategory;
+

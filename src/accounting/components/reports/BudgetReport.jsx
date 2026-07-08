@@ -1,27 +1,25 @@
-import { useForm } from "react-hook-form";
-import React, { Fragment } from "react";
-import CommonInputFields from "../common/CommonInputFields";
-import { Button, Accordion } from "react-bootstrap";
-import { API } from "../../api/endpoints";
-import useGET from "../../hooks/use-get.hook";
-import useAccessPermission from "../../hooks/useAccessPermission";
-import BudgetAllocationTable from "./BudgetAllocationTable";
-import BudgetVarianceTable from "./BudgetVarianceTable";
-import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
-import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
+import React, { Fragment } from 'react';
+import { Accordion, Button } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { API } from '../../api/endpoints';
+import useGET from '../../hooks/use-get.hook';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import CommonInputFields from '../common/CommonInputFields';
+import BudgetAllocationTable from './BudgetAllocationTable';
+import BudgetVarianceTable from './BudgetVarianceTable';
 
-import * as yup from "yup";
-import { yupResolver } from "@hookform/resolvers/yup";
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as yup from 'yup';
+import AccPageTitle from '../common/AccPageTitle';
 
 export const budgetReportSchema = yup.object().shape({
   reportType: yup
     .string()
-    .oneOf(["allocation", "variance"])
-    .required("Report Type is required"),
+    .oneOf(['allocation', 'variance'])
+    .required('Report Type is required'),
 
-  fiscalYearId: yup
-    .string()
-    .required("Fiscal Year is required"),
+  fiscalYearId: yup.string().required('Fiscal Year is required'),
 
   categoryIds: yup
     .array()
@@ -44,20 +42,26 @@ export const budgetReportSchema = yup.object().shape({
     .nullable()
 });
 
-
 const { BUDGET_REPORT_TXT, REPORT_TITLE_TXT } = BREADCRUMB_TEXT.report;
 
 function BudgetReport() {
   const [isReady, setIsReady] = React.useState(false);
-  const [searchParams, setSearchParams] = React.useState("");
+  const [searchParams, setSearchParams] = React.useState('');
 
-  const [activeFilterAccordion, setActiveFilterAccordion] = React.useState("filter");
+  const [activeFilterAccordion, setActiveFilterAccordion] =
+    React.useState('filter');
   const [activeTableAccordion, setActiveTableAccordion] = React.useState(null);
 
   // Dropdowns
-  const { data: { data: financialYears = [] } = {} } = useGET(API.FiscalYearDropdown);
-  const { data: { data: categories = [] } = {} } = useGET(API.DROPDOWN_FOR_BUDGET_CATEGORY);
-  const { data: { data: budgetHeads = [] } = {} } = useGET(API.DROPDOWN_FOR_BUDGET_HEAD);
+  const { data: { data: financialYears = [] } = {} } = useGET(
+    API.FiscalYearDropdown
+  );
+  const { data: { data: categories = [] } = {} } = useGET(
+    API.DROPDOWN_FOR_BUDGET_CATEGORY
+  );
+  const { data: { data: budgetHeads = [] } = {} } = useGET(
+    API.DROPDOWN_FOR_BUDGET_HEAD
+  );
 
   const { hasViewPermission } = useAccessPermission();
 
@@ -72,26 +76,27 @@ function BudgetReport() {
     formState: { errors }
   } = useForm({
     defaultValues: {
-      reportType: "allocation",
-      fiscalYearId: "",
+      reportType: 'allocation',
+      fiscalYearId: '',
       categoryIds: [],
       budgetHeadIds: []
     },
     resolver: yupResolver(budgetReportSchema)
   });
 
-  const [selectedReportType, setSelectedReportType] = React.useState("allocation");
+  const [selectedReportType, setSelectedReportType] =
+    React.useState('allocation');
 
   // Convert RHF → API Params
   const convertSearchValues = (values) => ({
     fiscalYearId: values.fiscalYearId,
-    categoryIds: values.categoryIds?.map(x => x.value) || [],
-    budgetHeadIds: values.budgetHeadIds?.map(x => x.value) || []
+    categoryIds: values.categoryIds?.map((x) => x.value) || [],
+    budgetHeadIds: values.budgetHeadIds?.map((x) => x.value) || []
   });
 
   // Manual fetching (disabled auto-fetch)
   const { data, refetch, isLoading } = useGET(
-    selectedReportType === "allocation"
+    selectedReportType === 'allocation'
       ? `${API.GET_BUDGET_ALLOCATION_REPORT}?${searchParams}`
       : `${API.GET_BUDGET_VARIANCE_REPORT}?${searchParams}`,
     {},
@@ -100,21 +105,22 @@ function BudgetReport() {
 
   // Preselect defaults
   React.useEffect(() => {
-    if (!financialYears.length || !categories.length || !budgetHeads.length) return;
+    if (!financialYears.length || !categories.length || !budgetHeads.length)
+      return;
 
     // Preselect fiscal year
-    setValue("fiscalYearId", financialYears[0]?.id);
+    setValue('fiscalYearId', financialYears[0]?.id);
 
     // Preselect category multiselect
     setValue(
-      "categoryIds",
-      categories.map(c => ({ label: c.name, value: c.id }))
+      'categoryIds',
+      categories.map((c) => ({ label: c.name, value: c.id }))
     );
 
     // Preselect budget heads multiselect
     setValue(
-      "budgetHeadIds",
-      budgetHeads.map(b => ({ label: b.name, value: b.id }))
+      'budgetHeadIds',
+      budgetHeads.map((b) => ({ label: b.name, value: b.id }))
     );
 
     setIsReady(true);
@@ -124,15 +130,15 @@ function BudgetReport() {
     const params = new URLSearchParams();
 
     if (payload.fiscalYearId) {
-      params.append("fiscalYearId", payload.fiscalYearId);
+      params.append('fiscalYearId', payload.fiscalYearId);
     }
 
-    payload.categoryIds?.forEach(id => {
-      params.append("categoryIds", id);
+    payload.categoryIds?.forEach((id) => {
+      params.append('categoryIds', id);
     });
 
-    payload.budgetHeadIds?.forEach(id => {
-      params.append("budgetHeadIds", id);
+    payload.budgetHeadIds?.forEach((id) => {
+      params.append('budgetHeadIds', id);
     });
 
     return params.toString();
@@ -152,49 +158,48 @@ function BudgetReport() {
 
     setTimeout(() => {
       refetch();
-      setActiveTableAccordion("table");
+      setActiveTableAccordion('table');
     }, 0);
   };
 
   const handleReset = () => {
     reset({
-      reportType: "allocation",
-      fiscalYearId: financialYears[0]?.id || "",
+      reportType: 'allocation',
+      fiscalYearId: financialYears[0]?.id || '',
       categoryIds: categories.map((c) => ({ label: c.name, value: c.id })),
       budgetHeadIds: budgetHeads.map((b) => ({ label: b.name, value: b.id }))
     });
 
-    setSelectedReportType("allocation");
+    setSelectedReportType('allocation');
     setActiveTableAccordion(null);
     setSearchParams({});
   };
-  
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={BUDGET_REPORT_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={BUDGET_REPORT_TXT}
       />
 
       <div className="row">
-
         {/* ====================================================== */}
         {/* CARD 1 — FILTER ACCORDION                            */}
         {/* ====================================================== */}
         <div className="col-lg-12 mb-4">
           <div className="card p-1">
-            <Accordion activeKey={activeFilterAccordion}
-                       onSelect={(k) => setActiveFilterAccordion(k)}>
-
+            <Accordion
+              activeKey={activeFilterAccordion}
+              onSelect={(k) => setActiveFilterAccordion(k)}>
               <Accordion.Item eventKey="filter">
-                <Accordion.Header><span className="fw-bold fs-4">Budget Report Filters</span></Accordion.Header>
+                <Accordion.Header>
+                  <span className="fw-bold fs-4">Budget Report Filters</span>
+                </Accordion.Header>
 
                 <Accordion.Body>
                   <form onSubmit={handleSubmit(onSubmit)}>
                     <div className="row">
-
                       {/* REPORT TYPE */}
                       <div className="col-md-3">
                         <fieldset className="border rounded p-2 h-100">
@@ -208,8 +213,8 @@ function BudgetReport() {
                             control={control}
                             errors={errors}
                             options={[
-                              { id: "allocation", title: "Budget Allocation" },
-                              { id: "variance", title: "Budget Variance" }
+                              { id: 'allocation', title: 'Budget Allocation' },
+                              { id: 'variance', title: 'Budget Variance' }
                             ]}
                             dataLabel="title"
                             dataValue="id"
@@ -225,7 +230,6 @@ function BudgetReport() {
                           </legend>
 
                           <div className="row">
-
                             {/* Fiscal Year */}
                             <div className="col-md-4 mb-1">
                               <CommonInputFields
@@ -248,7 +252,7 @@ function BudgetReport() {
                                 label="Category"
                                 type="searchableMultiselectDropdown"
                                 name="categoryIds"
-                                options={categories.map(c => ({
+                                options={categories.map((c) => ({
                                   label: c.name,
                                   value: c.id
                                 }))}
@@ -263,7 +267,7 @@ function BudgetReport() {
                                 label="Budget Head"
                                 type="searchableMultiselectDropdown"
                                 name="budgetHeadIds"
-                                options={budgetHeads.map(b => ({
+                                options={budgetHeads.map((b) => ({
                                   label: b.name,
                                   value: b.id
                                 }))}
@@ -271,22 +275,23 @@ function BudgetReport() {
                                 errors={errors}
                               />
                             </div>
-
                           </div>
                         </fieldset>
                       </div>
-
                     </div>
 
                     <div className="w-100 d-flex justify-content-center">
-                      <Button type="button" variant="secondary" className="mt-3  me-2" onClick={handleReset}>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        className="mt-3  me-2"
+                        onClick={handleReset}>
                         Reset
                       </Button>
                       <Button type="submit" className="mt-3" variant="success">
                         Generate Report
                       </Button>
                     </div>
-
                   </form>
                 </Accordion.Body>
               </Accordion.Item>
@@ -299,16 +304,18 @@ function BudgetReport() {
         {/* ====================================================== */}
         <div className="col-lg-12">
           <div className="card p-4">
-            <Accordion activeKey={activeTableAccordion}
-                       onSelect={(k) => setActiveTableAccordion(k)}>
-
+            <Accordion
+              activeKey={activeTableAccordion}
+              onSelect={(k) => setActiveTableAccordion(k)}>
               <Accordion.Item eventKey="table">
-                <Accordion.Header><span className="fw-bold fs-4">Budget Report Preview</span></Accordion.Header>
+                <Accordion.Header>
+                  <span className="fw-bold fs-4">Budget Report Preview</span>
+                </Accordion.Header>
 
                 <Accordion.Body>
                   {data?.data?.length > 0 ? (
                     <div className="mt-2">
-                      {selectedReportType === "allocation" ? (
+                      {selectedReportType === 'allocation' ? (
                         <BudgetAllocationTable reportData={data?.data} />
                       ) : (
                         <BudgetVarianceTable reportData={data?.data} />
@@ -318,26 +325,23 @@ function BudgetReport() {
                     <div
                       className="mt-4 text-center p-3"
                       style={{
-                        backgroundColor: "#e7f3ff",
-                        borderRadius: "10px",
-                        color: "#0b5ed7",
-                        fontWeight: "500",
-                      }}
-                    >
+                        backgroundColor: '#e7f3ff',
+                        borderRadius: '10px',
+                        color: '#0b5ed7',
+                        fontWeight: '500'
+                      }}>
                       Sorry, no data found
                     </div>
                   )}
                 </Accordion.Body>
-
               </Accordion.Item>
-
             </Accordion>
           </div>
         </div>
-
       </div>
     </Fragment>
   );
 }
 
 export default BudgetReport;
+

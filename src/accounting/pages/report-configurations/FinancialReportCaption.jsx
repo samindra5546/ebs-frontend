@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../components/common/AccPageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
@@ -237,7 +237,7 @@ function FinancialReportCaption() {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={pageTitle}
         motherMenu={'Report Configuration'}
         pageContent={pageTitle}

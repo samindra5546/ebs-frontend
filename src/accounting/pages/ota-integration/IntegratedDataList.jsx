@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import Select from 'react-select';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../components/common/AccPageTitle';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import IntegratedDataView from './IntegratedDataHelpers/IntegratedDataView';
@@ -27,7 +27,7 @@ const IntegratedDataList = () => {
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         activeMenu={BREADCRUMB_TEXT?.otaIntegration.ALL_IN_ONE}
         motherMenu={BREADCRUMB_TEXT?.otaIntegration.INTEGRATION_TITLE_TXT}
       />
