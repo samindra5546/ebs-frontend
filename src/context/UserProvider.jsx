@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import React, {
+import {
   createContext,
   useCallback,
   useContext,
@@ -7,6 +7,8 @@ import React, {
   useMemo,
   useState
 } from 'react';
+import { API } from '../accounting/api/endpoints';
+import useGET from '../accounting/hooks/use-get.hook';
 import { getActiveBranch, setActiveBranch } from '../utilities/localStorage';
 
 const UserContext = createContext();
@@ -48,6 +50,13 @@ const UserProvider = ({ children }) => {
       cacheTime: 0
     }
   );
+
+  const { data: companyRes, isLoading: companyLoading } = useGET(
+    API.getallCompany,
+    {},
+    !userLoading && Boolean(userData?.id) // enabled only after user resolves
+  );
+  const companyInfo = companyRes?.data?.[0] ?? null;
 
   const authorizedRoutes = useMemo(
     () => new Set(authorizedMenus.map((item) => item.frontendRoute)),
@@ -100,7 +109,9 @@ const UserProvider = ({ children }) => {
         !userLoading && Boolean(userData?.requireAuthenticatorSetup),
       userRefetch,
       isActionValidForUser,
-      getAuthorizedMenuByPath
+      getAuthorizedMenuByPath,
+      companyInfo,
+      companyLoading: Boolean(userData?.id) && companyLoading
     }),
     [
       userData,
@@ -109,7 +120,9 @@ const UserProvider = ({ children }) => {
       authorizedRoutes,
       authorizedRoutesMap,
       isActionValidForUser,
-      getAuthorizedMenuByPath
+      getAuthorizedMenuByPath,
+      companyInfo,
+      companyLoading
     ]
   );
 

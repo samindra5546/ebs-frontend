@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
@@ -29,7 +29,7 @@ import useSecurityUpdate from '../../hooks/useSecurityUpdate';
 
 const Users = () => {
   const [userId, setUserId] = useState('');
-  const { userData, userRefetch } = useUserContext();
+  const { userData, userRefetch, companyInfo } = useUserContext();
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
   //getting all users data
@@ -62,6 +62,8 @@ const Users = () => {
   const filteredRoles =
     userData.roleId !== 1 ? roles.filter((role) => role.id !== 1) : roles;
 
+  const isMultiBranch = Boolean(companyInfo?.isMultiBranch);
+
   const userSchema = yup
     .object()
     .shape({
@@ -72,11 +74,16 @@ const Users = () => {
         .max(200, 'Name should be less than 200 characters'),
       email: validateEmail()
         .required('Email is required')
-        .max(200, 'Email should be less than 200 characters')
-      // roleId: yup
-      //   .number()
-      //   .transform((p, o) => (o === '' ? null : p))
-      //   .required('Role is required')
+        .max(200, 'Email should be less than 200 characters'),
+      roleId: isMultiBranch
+        ? yup
+            .string()
+            .transform((p, o) => (o === '' || o == null ? null : p))
+            .nullable()
+        : yup
+            .string()
+            .transform((p, o) => (o === '' ? null : p))
+            .required('Role is required')
     })
     .required();
 
@@ -124,10 +131,12 @@ const Users = () => {
   });
 
   const onSubmit = (data) => {
+    // When Role is optional (multi-branch) and left unselected, send null.
+    const payload = { ...data, roleId: data.roleId ?? null };
     if (userId) {
-      userUpdateMutate({ ...data, id: userId });
+      userUpdateMutate({ ...payload, id: userId });
     } else {
-      userAddMutate(data);
+      userAddMutate(payload);
     }
   };
 
@@ -147,7 +156,7 @@ const Users = () => {
     {
       label: 'Role',
       name: 'roleId',
-      // required: true,
+      required: !isMultiBranch,
       controller: SelectInputController,
       inputProps: {
         options: filteredRoles
