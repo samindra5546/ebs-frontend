@@ -1,19 +1,19 @@
-import React, { Fragment, useEffect, useRef, useState } from 'react';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import CommonCardHeader from '../common/CommonCardHeader';
+import { Fragment, useRef, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import useGET from '../../hooks/use-get.hook';
-import { API } from '../../api/endpoints';
-import SearchModal from '../common/SearchModal';
-import CommonInputFields from '../common/CommonInputFields';
-import usePost from '../../hooks/use-post.hook';
 import {
   notifySuccess,
   notifyWarning
 } from '../../../flight/components/SharedLayouts/Toaster';
+import { API } from '../../api/endpoints';
+import useGET from '../../hooks/use-get.hook';
+import usePost from '../../hooks/use-post.hook';
 import { ReportType } from '../../utils/constants';
+import CommonCardHeader from '../common/CommonCardHeader';
+import CommonInputFields from '../common/CommonInputFields';
+import SearchModal from '../common/SearchModal';
 
+import AccPageTitle from '../common/AccPageTitle';
 import ReportBuilderTableColForm from './ReportBuilderTableColForm';
 
 const ReportBuilder = () => {
@@ -166,7 +166,7 @@ const ReportBuilder = () => {
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         motherMenu={`Report Configuration`}
         activeMenu={`Report Builder`}
       />

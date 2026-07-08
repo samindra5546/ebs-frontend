@@ -5,7 +5,7 @@ import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
 
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../components/common/AccPageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
@@ -198,7 +198,7 @@ const PaymentGateway = () => {
 
   return (
     <>
-      <PageTitle motherMenu={MOTHER_MENU} activeMenu={PAYMENT_GATEWAY} />
+      <AccPageTitle motherMenu={MOTHER_MENU} activeMenu={PAYMENT_GATEWAY} />
 
       <div className="row">
         <div className="col-lg-12">

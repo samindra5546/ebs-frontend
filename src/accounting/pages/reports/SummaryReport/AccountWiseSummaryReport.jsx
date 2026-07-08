@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { postingKeyTypes } from '../../../utils/constants';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import GeneralReportDetails from './GeneralReportDetails';
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../../components/common/AccPageTitle';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 const AccountWiseSummaryReport = () => {
@@ -21,7 +21,7 @@ const AccountWiseSummaryReport = () => {
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         activeMenu={BANK_ACC_SUM_REP}
         motherMenu={MOTHER_MENU}
         pageContent={BANK_ACC_SUM_REP}

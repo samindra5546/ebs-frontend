@@ -1,7 +1,7 @@
 import { Fragment, useState, useEffect } from 'react';
 
 // import { MdDelete } from 'react-icons/md';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../components/common/AccPageTitle';
 // import { API } from '../../api/endpoints';
 import { CreateorUpdateGlMapping } from '../../components/centralconfiguration/glCodeMapping/create-or-update-glMapping.component';
 // import useGET from '../../hooks/use-get.hook';
@@ -67,7 +67,7 @@ function GlCodeMapping() {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={MAPPING_TXT}
         motherMenu={CONFIG_TITLE_TXT}
         pageContent={MAPPING_TXT}

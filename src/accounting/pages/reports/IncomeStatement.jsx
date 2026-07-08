@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../components/common/AccPageTitle';
 import {
   Accordion,
   AccordionBody,
@@ -469,7 +469,7 @@ const IncomeStatement = () => {
 
   return (
     <>
-      <PageTitle activeMenu={INCOME_STMT_TXT} motherMenu={REPORT_TITLE_TXT} />
+      <AccPageTitle activeMenu={INCOME_STMT_TXT} motherMenu={REPORT_TITLE_TXT} />
 
       <div className="row">
         <div className="col-lg-12">

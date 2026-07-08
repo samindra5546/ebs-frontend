@@ -4,12 +4,12 @@ import { useForm } from 'react-hook-form';
 import { MdClose } from 'react-icons/md';
 import { MultiSelect } from 'react-multi-select-component';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
   notifySuccess,
   notifyWarning
 } from '../../../flight/components/SharedLayouts/Toaster';
 import { API } from '../../api/endpoints';
+import AccPageTitle from '../../components/common/AccPageTitle';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonInputFields from '../../components/common/CommonInputFields';
@@ -280,7 +280,7 @@ const SupplierReconGLconfig = () => {
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         motherMenu={TITLE_TEXT}
         activeMenu={SUPPLIER_RECON_TITLE_TEXT}
       />

@@ -6,7 +6,7 @@ import {
   AccordionItem
 } from 'react-bootstrap';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../components/common/AccPageTitle';
 
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
@@ -693,7 +693,7 @@ const SupplierWiseBalance = () => {
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         activeMenu={SUPPLIER_BAL_TXT}
         motherMenu={TITLE_TEXT}
         pageContent={SUPPLIER_BAL_TXT}
