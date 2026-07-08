@@ -116,14 +116,23 @@ const MenuProvider = ({ children }) => {
   const menuData = menuResponse?.data || [];
 
   useEffect(() => {
-    if (menuData.length) {
-      const menuForLookup = authorizedMenuParentId || getLocalActiveMenu();
-      const foundMenu = menuData.some(
-        ({ id = '' }) => `${id}` === `${menuForLookup}`
-      );
-      setSelectedRootMenuId(foundMenu ? menuForLookup : menuData[0]?.id);
+    if (!menuData.length) return;
+
+    // At the dashboard root, always leave nothing selected — regardless of
+    // any previously stored/authorized menu — so the static Dashboard entry
+    // reads as the active one instead of restoring or force-highlighting a
+    // dynamic menu item.
+    if (pathname === '/') {
+      setSelectedRootMenuId('');
+      return;
     }
-  }, [menuData, authorizedMenuParentId]);
+
+    const menuForLookup = authorizedMenuParentId || getLocalActiveMenu();
+    const foundMenu = menuData.some(
+      ({ id = '' }) => `${id}` === `${menuForLookup}`
+    );
+    setSelectedRootMenuId(foundMenu ? menuForLookup : menuData[0]?.id);
+  }, [menuData, authorizedMenuParentId, pathname]);
 
   const menuContextValues = useMemo(
     () => ({
