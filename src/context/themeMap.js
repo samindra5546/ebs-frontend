@@ -146,6 +146,7 @@ export const themeMap = {
       '--table-highlight-bg': 'rgba(244, 244, 20, 0.4)',
       '--table-row-muted-bg': '#f8f9fa',
       '--card-bg': '#ffffff',
+      '--body-bg': '#f3f3f3',
       '--focus-highlight': '#144bab'
     },
     dark: {
@@ -175,6 +176,7 @@ export const themeMap = {
       '--table-highlight-bg': 'rgba(255, 193, 7, 0.25)',
       '--table-row-muted-bg': 'rgba(255, 255, 255, 0.05)',
       '--card-bg': '#211720',
+      '--body-bg': '#110e15',
       '--focus-highlight': '#F3438F'
     }
   },
