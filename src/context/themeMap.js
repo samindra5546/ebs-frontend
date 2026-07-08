@@ -71,6 +71,14 @@ function adjustLightness(hex, amount) {
   return hslToHex(hsl.h, hsl.s, hsl.l);
 }
 
+// Readable text color to place on top of a solid background color.
+// Mirrors the lightness-threshold check in _bs-custom.scss's --on-primary.
+function getReadableTextColor(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  const { l } = rgbToHsl(r, g, b);
+  return l > 60 ? '#212529' : '#ffffff';
+}
+
 function generateDerivedColors(colors) {
   const { primary, secondary, success, info, warning, danger } = colors;
   const pRgb = hexToRgb(primary);
@@ -99,6 +107,10 @@ function generateDerivedColors(colors) {
   derived['--warning-hover'] = adjustLightness(warning, -10);
   derived['--danger-hover'] = adjustLightness(danger, -10);
 
+  // Readable text/icon color for elements with a solid --primary background
+  // (buttons, badges) — recomputes automatically if primary changes again.
+  derived['--on-primary'] = getReadableTextColor(primary);
+
   return derived;
 }
 
@@ -108,7 +120,7 @@ export const themeMap = {
   default: {
     label: 'Default',
     light: {
-      '--primary': '#144bab',
+      '--primary': '#c2c5cc',
       '--secondary': '#053148',
       '--accent': '#333333',
       '--success': '#144bab',
@@ -116,8 +128,8 @@ export const themeMap = {
       '--warning': '#ffbb33',
       '--danger': '#b2192c',
       '--light': '#f3f3f3',
-      '--nav-headbg': '#053148',
-      '--sidebar-bg': '#053148',
+      '--nav-headbg': '#141414',
+      '--sidebar-bg': '#141414',
       '--headerbg': 'transparent',
       '--sidebar-menu-text': '#ffffff',
       '--sidebar-menu-icon': '#ffffff',
@@ -137,7 +149,7 @@ export const themeMap = {
       '--focus-highlight': '#144bab'
     },
     dark: {
-      '--primary': '#430E18',
+      '--primary': '#c2c5cc',
       '--secondary': '#828690',
       '--accent': '#333333',
       '--success': '#828690',
@@ -145,9 +157,9 @@ export const themeMap = {
       '--warning': 'rgba(255, 193, 7, 0.25)',
       '--danger': '#F3438F',
       '--light': '#f3f3f3',
-      '--nav-headbg': '#211720',
-      '--sidebar-bg': '#211720',
-      '--headerbg': '#211720',
+      '--nav-headbg': '#141414',
+      '--sidebar-bg': '#141414',
+      '--headerbg': '#141414',
       '--sidebar-menu-text': '#ddd',
       '--sidebar-menu-icon': '#828690',
       '--sidebar-info-text': '#ddd',

@@ -96,7 +96,7 @@ $colors: map.merge(
 );
 
 // new
-$primary: #144bab !default;
+$primary: #c2c5cc !default;
 $accent: #333333 !default;
 $secondary: #053148 !default;
 $success: #144bab !default;
@@ -123,6 +123,8 @@ $info-tint: #eef4fa;
   --secondary-dark: #{color.adjust($secondary, $lightness: -10%)};
   --primary-hover: #{color.adjust($primary, $lightness: -10%)};
   --primary-dark: #{color.adjust($primary, $lightness: -30%)};
+  // Readable text/icon color for elements with a solid --primary background.
+  --on-primary: #{if(lightness($primary) > 60%, #212529, #ffffff)};
   --rgba-primary-1: #{rgba($primary, 0.1)};
   --rgba-primary-2: #{rgba($primary, 0.2)};
   --rgba-primary-3: #{rgba($primary, 0.3)};
