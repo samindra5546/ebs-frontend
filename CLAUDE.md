@@ -77,6 +77,8 @@ src/
 - `--table-highlight-bg` — Search/filter highlight background
 - `--table-row-muted-bg` — Muted row distinction background (replaces Bootstrap `bg-light` in tables)
 - `--card-bg` — Card/table container background (use for sticky columns, overlays needing opaque bg)
+- `--body-bg` — Page/main-container background, deliberately distinct from `--card-bg` so cards/tiles visually pop (e.g. light `#f3f3f3` page vs `#ffffff` cards). Do **not** reuse `--rgba-primary-1` for this — it used to double as the page background and silently lost contrast when `--primary` became a light color; `--body-bg` is dedicated and independent of the accent color.
+- `--on-primary` — Auto-derived readable text/icon color for anything with a **solid** `--primary` background (buttons, badges, active table headers). Computed in `themeMap.js`'s `generateDerivedColors()` from `--primary`'s HSL lightness (>60% → dark `#212529`, else white) and mirrored at compile time in `_bs-custom.scss` (`if(lightness($primary) > 60%, ...)`) for Bootstrap-native utility classes. Recomputes automatically if `--primary` changes again — do not hardcode `$white`/`#fff` next to `background: var(--primary)` in new SCSS.
 - `--focus-highlight` — Input focus border/glow color (`#F3438F`); used by `.form-control` and `.form-select` on `:focus`
 
 ### Git Workflow
@@ -147,10 +149,27 @@ The flyout `ul` that appears on hover in collapsed/mini mode:
 - Border: `var(--sidebar-popup-border)` — use this, **not** `var(--sidebar-menu-text)` (text color has poor contrast as a border on light backgrounds) and **not** `var(--rgba-primary-2)` (overridden in themeMap by `--sidebar-popup-border` for each variant)
 - Applies to: `_sidebar-full.scss` (`.menu-toggle` block), `_sidebar-mini-nav.scss` (`&:hover > ul`), and the `SideBar.jsx` search popout div
 
+### Sidebar Default Menu Selection (Dashboard)
+The sidebar's "Dashboard" entry (`SideBar.jsx`) is a **static, hardcoded** item (`id: 0`), not part of the API-driven `menuData` tree — it needs `frontendRoute: ''` explicitly set, or `SideBarMenuItem`'s own path-matching (`activeMenuPath === menu.frontendRoute`, where `activeMenuPath` resolves to `''` at root `/`) can never mark it active.
+
+`MenuProvider.jsx`'s menu-selection effect must check `pathname === '/'` **before** attempting the stored/authorized-menu lookup, not after falling through a `foundMenu` check. A stored `localStorage` value from a previous session will satisfy `foundMenu` and short-circuit past a root-path special-case placed later in the same branch — the dashboard-root check has to be the first thing the effect does, unconditionally clearing `selectedRootMenuId` so no dynamic menu item force-highlights/expands when landing on the dashboard.
+
+`SideBarMenuItem.jsx` previously applied `fw-bold` to *every* root menu item's text whenever `pathname === '/'` (no per-item check at all) — removed; there is no bold-on-selection styling now.
+
 ### Adding a New Theme to themeMap
 When adding a theme variant, include `--sidebar-popup-border` with a value that contrasts against that variant's `--sidebar-bg`:
 - Dark sidebar (e.g. navy, black): use `rgba(255, 255, 255, 0.2–0.3)`
 - Light sidebar (e.g. white): use a primary-tinted value like `rgba(r, g, b, 0.3–0.4)` derived from `--primary`
+
+### Changing `--primary` (or other semantic theme colors)
+Only the `default` theme is reachable — `ACTIVE_THEME` in `themeMap.js` is a fixed constant, not runtime-switchable; `oceanBlue` is dead config. When changing `--primary`:
+1. Update **both** `default.light` and `default.dark` in `themeMap.js` (unless the ask is explicitly mode-specific) — this codebase's convention is brand colors apply mode-independently.
+2. Also update `$primary` in `src/scss/abstracts/_bs-custom.scss` (compile-time). This is a **separate value** from the runtime CSS variable — it feeds Bootstrap's own `$theme-colors` map, so Bootstrap-native generated utilities (`.text-primary`, `.bg-primary`, `color-contrast()`-based text) only pick up the new color if this is kept in sync.
+3. `--on-primary` (see Key CSS Variables) auto-recomputes contrast text for anything using `var(--on-primary)`, but it does **not** retroactively fix existing hardcoded `color: $white` / `color: #fff` sitting next to `background: var(--primary)` in custom SCSS — grep for those and convert manually. Already converted: `_ui-button.scss` (`.btn-primary`, `.tp-btn.btn-primary:hover`, `.light.btn-primary:hover`, `.btn-outline-primary:hover`/active), `_ui-badge.scss` (`.badge-primary`), `DataTable.jsx`/`.css` inline styles, `_table-basic.scss` (`.thead-primary`, `.primary-table-bordered`, `.primary-table-bg-hover`).
+4. `--nav-headbg` / `--sidebar-bg` (and `--headerbg` in dark mode only) are set to the *same* value in every existing theme variant — treat them as coupled when changing sidebar/header colors, or the header will visually clash against the sidebar.
+
+### Dead Template SCSS — verify JSX usage before wide color/style sweeps
+`src/scss` still carries most of the purchased CryptoZone/DezignZone template. Confirmed **not rendered by any live route** (checked: no matching classNames/selectors in real JSX): `_crypto.scss`, `_banking.scss`, `_coin-details.scss`, `_message.scss`, `_homepage.scss` (the template demo, not the real `HomePage.jsx`), `_email.scss`, `_page-auth.scss`, `_activity.scss`, `_dashboard-1.scss`, `_ui-pagination.scss`/`_ui-pagination-frontend.scss` (app has no Bootstrap `.page-item`/`.page-link` usage), `_table-datatable.scss`'s `.dataTables_wrapper`/`.paginate_button` rules (jQuery DataTables plugin classes — this app has no jQuery dependency). A global `var(--primary)`-as-background grep will hit 150+ spots across these files; don't touch them without confirming the class is actually used in JSX first — the real, live table/button/badge styling lives in `_ui-button.scss`, `_ui-badge.scss`, `_table-basic.scss`, and `DataTable.jsx`/`.css`.
 
 ### Dimension Fields Hook (`src/accounting/components/DynamicDimensions/useCompanyDimensions.js`)
 Reusable hook that fetches and structures company dimensions. Replaces duplicated `useMemo` + `useGET` blocks that existed in `LedgerReportSummary`, `TrialBalanceReport`, and `MultiVoucher365`.
@@ -198,7 +217,7 @@ When restoring dimension selections from navigation (back/forward), two `useEffe
 ## Known Limitations
 - Bootstrap utility classes (`.bg-info`, `.badge-danger`, etc.) are compile-time from `$theme-colors` — they don't respond to runtime CSS variable changes from themeMap
 - `.btn-primary/secondary/success/info/warning/danger` and their outline variants are overridden in `_ui-button.scss` to use CSS variables — they DO respond to themeMap
-- Dark structural colors (`$d-bg`, `$dark-card`, `$d-border`) are shared across all themes (SCSS compile-time)
+- Dark structural colors (`$d-bg`, `$dark-card`, `$d-border`) are shared across all themes (SCSS compile-time, `_variable.scss`) — `$dark-card` backs real Bootstrap `.card` in dark mode (separate from the `--card-bg` CSS var); `$d-bg` (`#110e15`) is mirrored into `themeMap.js`'s dark `--body-bg` so the page background and popovers/dropdowns/accordions share the same dark tone
 - `ThemeDemo.js` / `dezThemeSet` is a layout preset system; themeMap supersedes it for colors only
 - SCSS `$primary`/`$danger`/etc. don't respond to runtime theme changes — use `var(--primary)`/`var(--danger)` instead
 - Breadcrumb `motherMenu` (`li.active`) uses `var(--primary)` which is near-invisible in dark themes — dark override in `_ui-breadcrumb.scss` forces white
