@@ -34,7 +34,9 @@ const AccPageTitle = ({
       <div className="row page-titles mx-0">
         <div className="d-flex justify-content-between align-items-center">
           <ol className="breadcrumb">
-            <li className="breadcrumb-item active">
+            <li
+              className="breadcrumb-item active"
+              style={{ color: 'var(--on-secondary)' }}>
               {motherMenu}
               {/* <Link to={`/${path[path.length - 1]}`}>{motherMenu}</Link> */}
             </li>
