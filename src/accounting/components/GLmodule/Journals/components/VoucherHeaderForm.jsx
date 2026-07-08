@@ -1,0 +1,106 @@
+import CommonInputFields from '@/accounting/components/common/CommonInputFields';
+import { postingKeyTypesMap } from '@/accounting/utils/constants';
+import {
+  fnMaxValueDate,
+  fnMinValueDate
+} from '@/accounting/components/GLmodule/Helpers365/VoucherCommonFunction';
+
+/**
+ * General information header: voucher type, date, PO number, reference, payment mode.
+ * Fields shown depend on the document type (KZ shows paymentMode, KA/KR show PO number).
+ */
+export default function VoucherHeaderForm({
+  section,
+  control,
+  errors,
+  yearInfo,
+  selectedDocumentType,
+  handleVoucherCategoryChange,
+  refOptions,
+  setRefOptions,
+  setValue
+}) {
+  return (
+    <div
+      className="grid gap-3"
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))'
+      }}>
+      {section?.fields
+        ?.filter((field) => {
+          if (selectedDocumentType === postingKeyTypesMap.get(3)) {
+            // Show paymentMode, referenceCode, and common fields for KZ
+            return (
+              field?.name === 'paymentMode' ||
+              !['purchaseOrderNumber'].includes(field?.name)
+            );
+          } else if (
+            selectedDocumentType === postingKeyTypesMap.get(2) ||
+            selectedDocumentType === postingKeyTypesMap.get(1)
+          ) {
+            // Show purchaseOrderNumber and common fields for KA or KR
+            return (
+              field?.name === 'purchaseOrderNumber' ||
+              !['paymentMode'].includes(field?.name)
+            );
+          } else {
+            // Show only common fields for other document types
+            return !['paymentMode', 'purchaseOrderNumber'].includes(field?.name);
+          }
+        })
+        ?.map((field) => (
+          <div key={field?.name}>
+            <CommonInputFields
+              errors={errors}
+              control={control}
+              type={field?.type}
+              name={field?.name}
+              label={field?.label}
+              placeholder={field?.placeholder}
+              disabled={field?.disabled}
+              {...(field?.name === 'transDate' && {
+                weekEnds: !yearInfo?.data?.weekendTransAllowed
+                  ? yearInfo?.data?.weekends
+                  : '',
+                canEdit: true, // allow keyboard input
+                holidays: !yearInfo?.data?.holidayTransAllowed
+                  ? yearInfo?.data?.holidays
+                  : '',
+                min: fnMinValueDate(yearInfo?.data),
+                max: fnMaxValueDate(yearInfo?.data?.activeYearToDate)
+              })}
+              required={field?.required}
+              floatingLabel={field?.floatingLabel}
+              noBottomMargin={true}
+              {...(field?.type === 'dropdown' && {
+                dataLabel: field?.dataLabel,
+                dataValue: field?.dataValue,
+                options: field?.options
+              })}
+              {...(field?.type === 'searchableDropdown' && {
+                labelKey: field?.dataLabel,
+                valueKey: field?.dataValue,
+                options: field?.options,
+                isClearable: field.isClearable,
+                readOnly: field?.disabled,
+                onChangeHandler: (data) =>
+                  handleVoucherCategoryChange(data, field)
+              })}
+              {...(field?.type === 'creatableSearchableDropdown' && {
+                options: refOptions,
+                onCreateOption: (data) => {
+                  const newOption = {
+                    value: data,
+                    label: data
+                  };
+                  setRefOptions((prev) => [...prev, newOption]);
+                  setValue(field?.name, data);
+                }
+              })}
+            />
+          </div>
+        ))}
+    </div>
+  );
+}

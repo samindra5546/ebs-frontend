@@ -1,94 +1,55 @@
 import * as yup from 'yup';
 import { postingKeyTypes } from '../../../utils/constants';
+import { VALIDATION_MESSAGES as M } from '../Journals/logic/validationMessages';
+
+const requiredWhenChecked = () =>
+  yup
+    .string()
+    .nullable()
+    .when('checkDetailsForm', {
+      is: (val) => !!val,
+      then: (schema) => schema.required(M.requiredField),
+      otherwise: (schema) => schema.notRequired().nullable()
+    });
 
 export const singleVoucherValidation = yup
   .object({
     usdToBDTRate: yup
       .number()
-      .typeError('Rate must be a number')
-      .moreThan(0, 'Rate must be greater than 0')
-      .required('Rate is required'),
+      .typeError(M.rate.typeError)
+      .moreThan(0, M.rate.moreThanZero)
+      .required(M.rate.required),
 
     usdToTargetRate: yup
       .number()
-      .typeError('Rate must be a number')
-      .moreThan(0, 'Rate must be greater than 0')
-      .required('Rate is required'),
+      .typeError(M.rate.typeError)
+      .moreThan(0, M.rate.moreThanZero)
+      .required(M.rate.required),
 
     transDate: yup
       .date()
       .transform((value) => (isNaN(value) ? undefined : value))
-      .required('Voucher Date is required'),
+      .required(M.transDate),
 
-    rateType: yup.string().required('Rate type is required'),
-    voucherCategoryId: yup.string().required('Voucher type is required'),
+    rateType: yup.string().required(M.rateType),
+    voucherCategoryId: yup.string().required(M.voucherCategory),
 
-    genParticular: yup.string().required('Narration is required'),
+    // genParticular: yup.string().required('Narration is required'),
+    profitCenterId: yup.string().nullable(),
+    financialCenterId: yup.string().nullable(),
+    businessCenterId: yup.string().nullable(),
+    departmentSetupId: yup.string().nullable(),
 
-    bankId: yup
-      .string()
-      .nullable()
-      .when('checkDetailsForm', {
-        is: (val) => !!val,
-        then: (schema) => schema.required('Required Field'),
-        otherwise: (schema) => schema.notRequired().nullable()
-      }),
-    bankBranchId: yup
-      .string()
-      .nullable()
-      .when('checkDetailsForm', {
-        is: (val) => !!val,
-        then: (schema) => schema.required('Required Field'),
-        otherwise: (schema) => schema.notRequired().nullable()
-      }),
-    bankAccountNo: yup
-      .string()
-      .nullable()
-      .when('checkDetailsForm', {
-        is: (val) => !!val,
-        then: (schema) => schema.required('Required Field'),
-        otherwise: (schema) => schema.notRequired().nullable()
-      }),
-    party: yup
-      .string()
-      .nullable()
-      .when('checkDetailsForm', {
-        is: (val) => !!val,
-        then: (schema) => schema.required('Required Field'),
-        otherwise: (schema) => schema.notRequired().nullable()
-      }),
-    chequeNo: yup
-      .string()
-      .nullable()
-      .when('checkDetailsForm', {
-        is: (val) => !!val,
-        then: (schema) => schema.required('Required Field'),
-        otherwise: (schema) => schema.notRequired().nullable()
-      }),
-    chequeType: yup
-      .string()
-      .nullable()
-      .when('checkDetailsForm', {
-        is: (val) => !!val,
-        then: (schema) => schema.required('Required Field'),
-        otherwise: (schema) => schema.notRequired().nullable()
-      }),
-    passDate: yup
-      .string()
-      .nullable()
-      .when('checkDetailsForm', {
-        is: (val) => !!val,
-        then: (schema) => schema.required('Required Field'),
-        otherwise: (schema) => schema.notRequired().nullable()
-      }),
-    expireDate: yup
-      .string()
-      .nullable()
-      .when('checkDetailsForm', {
-        is: (val) => !!val,
-        then: (schema) => schema.required('Required Field'),
-        otherwise: (schema) => schema.notRequired().nullable()
-      }),
+    genParticular: yup.string().required(M.narration),
+
+    bankId: requiredWhenChecked(),
+    bankBranchId: requiredWhenChecked(),
+    bankAccountNo: requiredWhenChecked(),
+    party: requiredWhenChecked(),
+    chequeNo: requiredWhenChecked(),
+    chequeType: requiredWhenChecked(),
+    passDate: requiredWhenChecked(),
+    expireDate: requiredWhenChecked(),
     paymentMode: yup.string().nullable(),
     referenceCode: yup.string().nullable(),
 
@@ -99,14 +60,14 @@ export const singleVoucherValidation = yup
           // airportId: yup.string().required('Required Field'),
           // posId: yup.string().required('Required Field'),
 
-          accountNo: yup.string().required('Required Field'),
-          accName: yup.string().required('Valid Account Required'),
+          accountNo: yup.string().required(M.accountNo),
+          accName: yup.string().required(M.validAccount),
           chartofAccountId: yup
             .string()
             .nullable()
             .when('type', {
               is: (val) => parseInt(val) !== postingKeyTypes?.GL,
-              then: (schema) => schema.required('Required Field'),
+              then: (schema) => schema.required(M.requiredField),
               otherwise: (schema) => schema.notRequired().nullable()
             }),
           scbId: yup
@@ -114,7 +75,7 @@ export const singleVoucherValidation = yup
             .nullable()
             .when('isReconGL', {
               is: (isReconGL) => Boolean(isReconGL),
-              then: (schema) => schema.required('Required field'),
+              then: (schema) => schema.required(M.requiredFieldLower),
               otherwise: (schema) => schema.notRequired().nullable()
             }),
           drAmount: yup.string().nullable(),
@@ -129,11 +90,11 @@ export const singleVoucherValidation = yup
               [
                 this.createError({
                   path: `${this.path}.drAmount`,
-                  message: 'One of Dr or Cr amount is required'
+                  message: M.drOrCrRequired
                 }),
                 this.createError({
                   path: `${this.path}.crAmount`,
-                  message: '\u200B'
+                  message: M.zeroWidth
                 })
               ],
               null,
@@ -145,4 +106,3 @@ export const singleVoucherValidation = yup
     )
   })
   .required();
-

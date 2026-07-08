@@ -1,0 +1,39 @@
+/**
+ * Centralised validation + submit message strings for single voucher entry.
+ *
+ * TODO(validation-messages): the wording here is the EXISTING (not-yet-corrected)
+ * copy, kept identical during the restructure on purpose. The future validation-message
+ * cleanup should happen HERE in one place — do not scatter message strings back into
+ * the schema or the component.
+ */
+
+// Yup schema messages (used by Helpers365/SingleVoucherValidation.js)
+export const VALIDATION_MESSAGES = {
+  rate: {
+    typeError: 'Rate must be a number',
+    moreThanZero: 'Rate must be greater than 0',
+    required: 'Rate is required'
+  },
+  transDate: 'Voucher Date is required',
+  rateType: 'Rate type is required',
+  voucherCategory: 'Voucher type is required',
+  narration: 'Narration is required',
+  requiredField: 'Required Field',
+  // note the casing differs from `requiredField` — preserved as-is for now
+  requiredFieldLower: 'Required field',
+  accountNo: 'Required Field',
+  validAccount: 'Valid Account Required',
+  drOrCrRequired: 'One of Dr or Cr amount is required',
+  // zero-width space used to flag the paired field without showing a message
+  zeroWidth: '​'
+};
+
+// Submit-time toast messages (used by the submit hook)
+export const SUBMIT_MESSAGES = {
+  selectValidAccountAtRows: (rows) =>
+    `Select a valid Account at row(s): ${rows.join(', ')}`,
+  totalMustBePositive: 'Total of Dr. or Cr. amount must be greater than zero',
+  drCrMustBeEqual: 'Error! Dr and Cr amount must be equal.',
+  excludedDrCrMustBeEqual: 'Error! Excluded Dr and Cr amount must be equal.',
+  proceedWithoutAttachment: 'You want to proceed without any attachment?'
+};
