@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
-import { API as ReqAPI } from '@/requisition/api/endpoints';
-import RequisitionUseGet from '@/requisition/hooks/useGet';
 import { API } from '@/accounting/api/endpoints';
+import SearchModal from '@/accounting/components/common/SearchModal';
 import useGET from '@/accounting/hooks/use-get.hook';
 import { postingKeyTypesMap } from '@/accounting/utils/constants';
-import SearchModal from '@/accounting/components/common/SearchModal';
+import { API as ReqAPI } from '@/requisition/api/endpoints';
+import RequisitionUseGet from '@/requisition/hooks/useGet';
+import { useCallback, useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import AttachmentsSection from './components/AttachmentsSection';
 import BankChequeSection from './components/BankChequeSection';
 import CurrencyRateSection from './components/CurrencyRateSection';
@@ -24,9 +24,9 @@ import useVoucherAccounts from './hooks/useVoucherAccounts';
 import useVoucherSubmit from './hooks/useVoucherSubmit';
 import useVoucherTemplates from './hooks/useVoucherTemplates';
 
+import useAccessPermission from '@/accounting/hooks/useAccessPermission';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import { getActiveBranch } from '@/utilities/localStorage';
-import useAccessPermission from '@/accounting/hooks/useAccessPermission';
 import useVoucherTotals from './hooks/useVoucherTotals';
 
 const Journals = ({
@@ -424,8 +424,6 @@ const Journals = ({
   };
 
   const rowExcludedFromTax = () => {
-    // Voucher-level isIgnore is true only when EVERY row is checked.
-    // Read via getValues (not the watched snapshot) so the just-toggled row is seen.
     const currentRows = getValues('transactionDetailsGlobals');
     const allChecked =
       currentRows?.every((row) => row?.isIgnore === true) ?? false;
@@ -583,4 +581,3 @@ const Journals = ({
 };
 
 export default Journals;
-
