@@ -44,16 +44,14 @@ const METRIC_CONFIG = [
     label: 'Net Profit'
   },
   {
-    // Not yet returned by the API — card renders blank until the backend adds it.
-    key: 'changeInAsset',
+    key: 'totalAssets',
     icon: <MdSpaceDashboard />,
     iconBg: '#ede7f6',
     iconColor: '#7c3aed',
     label: 'Change in Asset'
   },
   {
-    // Not yet returned by the API — card renders blank until the backend adds it.
-    key: 'changeInLiability',
+    key: 'totalLiabilities',
     icon: <MdDescription />,
     iconBg: '#fff3e0',
     iconColor: '#f39c12',
