@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { API } from '../../api/endpoints';
-import Journals from '../../components/GLmodule/Journals';
+import Journals from '../../components/GLmodule/Journals/index.jsx';
 import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import AccPageTitle from '../../components/common/AccPageTitle';

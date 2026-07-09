@@ -122,10 +122,7 @@ const SideBarMenuItem = ({
         {isRootMenu && (
           <i className="material-icons">{menu?.icon || 'token'}</i>
         )}
-        <span
-          className={`${isRootMenu ? 'nav-text' : ''} ${pathname === '/' ? 'fw-bold' : ''}`}>
-          {menu?.name}
-        </span>
+        <span className={isRootMenu ? 'nav-text' : ''}>{menu?.name}</span>
       </NavLink>
 
       {/* Expanded sidebar / overlay: normal inline collapse */}

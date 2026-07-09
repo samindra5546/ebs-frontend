@@ -1,4 +1,4 @@
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../../components/common/AccPageTitle';
 import GeneralReportDetails from './GeneralReportDetails';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 import { postingKeyTypes } from '../../../utils/constants';
@@ -14,7 +14,7 @@ const CustomerWiseSummaryReport = () => {
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         activeMenu={CUST_SUM_REP}
         motherMenu={TITLE_TEXT}
         pageContent={CUST_SUM_REP}

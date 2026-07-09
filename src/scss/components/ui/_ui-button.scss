@@ -30,7 +30,6 @@ button {
   &.btn-success,
   &.btn-secondary,
   &.btn-warning,
-  &.btn-primary,
   &.btn-danger,
   &.btn-info {
     color: $white;
@@ -61,11 +60,13 @@ button {
 .btn-primary {
   border-color: var(--primary);
   background-color: var(--primary);
+  color: var(--on-primary);
   &:active,
   &:focus,
   &:hover {
     border-color: var(--primary-hover);
     background-color: var(--primary-hover);
+    color: var(--on-primary);
   }
   &:focus {
     box-shadow: 0 0 0 0.25rem var(--rgba-primary-5);
@@ -310,9 +311,9 @@ button {
     &:hover {
       background-color: var(--primary);
       border-color: var(--primary);
-      color: #fff;
+      color: var(--on-primary);
       g [fill] {
-        fill: $white;
+        fill: var(--on-primary);
       }
     }
   }
@@ -461,13 +462,13 @@ button {
     &:hover {
       background-color: var(--primary);
       border-color: var(--primary);
-      color: #fff;
+      color: var(--on-primary);
       g [fill] {
-        fill: $white;
+        fill: var(--on-primary);
       }
       svg {
         path {
-          fill: $white;
+          fill: var(--on-primary);
         }
       }
     }
@@ -863,7 +864,7 @@ button {
 
 .btn-outline-primary {
   &:hover {
-    color: $white;
+    color: var(--on-primary);
   }
 }
 .btn-outline-warning {
@@ -1181,7 +1182,7 @@ button {
 .btn-outline-primary.dropdown-toggle.show {
   background-color: var(--primary);
   border-color: var(--primary);
-  color: $white;
+  color: var(--on-primary);
 }
 
 .btn-check:checked + .btn-outline-primary:focus,

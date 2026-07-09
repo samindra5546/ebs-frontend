@@ -161,7 +161,7 @@ const Journals = ({
   const { data: bankDropOptions } = useGET(API.DROPDOWN_BANK, null, isBankPath);
 
   //branch dropdown
-  const branchURL = !!watch('bankId')
+  const branchURL = watch('bankId')
     ? `${API.DROPDOWN_BANK_BRANCH}?bankId=${watch('bankId')}`
     : `${API.DROPDOWN_BANK_BRANCH}`;
 
@@ -193,7 +193,6 @@ const Journals = ({
     handleTemplateChange,
     handleTemplateValidation,
     handleTemplateAdd,
-    handleUpdateTemplate,
     handleTemplateUpdate,
     templateLoading,
     templateUpdateInProgress
@@ -220,7 +219,7 @@ const Journals = ({
 
   const { data: ReqAttachments } = RequisitionUseGet({
     apiEndpoint: `${ReqAPI.GET_ATTACHMENT_BY_ID}/${reqID}`,
-    isEnable: reqID ? true : false
+    isEnable: Boolean(reqID)
   });
 
   // #endregion
@@ -549,7 +548,6 @@ const Journals = ({
           hasInvoiceId={hasInvoiceId}
           isDirty={isDirty}
           resetForm={resetForm}
-          handleUpdateTemplate={handleUpdateTemplate}
           handleTemplateValidation={handleTemplateValidation}
           templateUpdateInProgress={templateUpdateInProgress}
           journalSubmitLoading={journalSubmitLoading}

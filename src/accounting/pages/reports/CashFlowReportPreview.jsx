@@ -3,7 +3,7 @@ import { Table } from 'react-bootstrap';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { useLocation } from 'react-router-dom';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../components/common/AccPageTitle';
 import {
   dateFormatter,
   formatDatewithMonth
@@ -326,7 +326,7 @@ const CashFlowReportPreview = () => {
 
   return (
     <div>
-      <PageTitle
+      <AccPageTitle
         activeMenu={CASHFLOW_PREVIEW_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={CASHFLOW_PREVIEW_TXT}

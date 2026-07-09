@@ -35,7 +35,7 @@ import ReportingCurrencyRepeater from './ReportingCurrencyRepeater';
 
 const SectionTitle = ({ children }) => (
   <h6
-    className="text-primary fw-semibold text-uppercase pb-2 mb-3 border-bottom"
+    className="text-secondary fw-semibold text-uppercase pb-2 mb-3 border-bottom"
     style={{
       fontSize: '0.82rem',
       letterSpacing: '0.03em',
@@ -262,6 +262,7 @@ export const CreateOrUpdateCompany = ({
                       control={control}
                       text="Multi Currency"
                       type="switch"
+                      disabled={currencyLocked}
                     />
                   </div>
                   <div className={FIELD_COL}>
@@ -270,6 +271,7 @@ export const CreateOrUpdateCompany = ({
                       control={control}
                       text="Multi Branch"
                       type="switch"
+                      disabled={currencyLocked}
                     />
                   </div>
                   <div className={FIELD_COL}>
@@ -303,7 +305,7 @@ export const CreateOrUpdateCompany = ({
                     />
                     {!viewMode && currencyLocked && (
                       <p className="text-muted m-0 mt-1">
-                        Base and reporting currencies are locked because
+                        Currency and branch settings are locked because
                         transaction records already exist.
                       </p>
                     )}

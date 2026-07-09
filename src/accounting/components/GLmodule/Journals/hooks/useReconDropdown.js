@@ -1,7 +1,22 @@
 import { useEffect, useState } from 'react';
-import { API } from '@/accounting/api/endpoints';
 import useGET from '@/accounting/hooks/use-get.hook';
 import accountingAxiosInstance from '@/accounting/utils/accountingAxiosInstance';
+import { getReconGlDropdownUrl } from '../logic/getReconGlDropdownUrl';
+
+// Shares one fetch per URL across all rows in the same fetchAccountDetails call.
+const fetchCachedSCBDropdown = async (url, cache) => {
+  if (cache.has(url)) return cache.get(url);
+
+  try {
+    const response = await accountingAxiosInstance.get(url);
+    const savedSCBDropdown = response?.data?.data ?? [];
+    cache.set(url, savedSCBDropdown);
+    return savedSCBDropdown;
+  } catch (err) {
+    console.error(`Failed to fetch SCB dropdown for ${url}`, err);
+    return [];
+  }
+};
 
 /**
  * Owns the Supplier/Customer/Bank (S/C/B) counterparty dropdown for recon GL rows.
@@ -19,9 +34,9 @@ export default function useReconDropdown({ setValue, getValues }) {
 
   const { data: { data: scbDropdownRaw } = {} } = useGET(reqUrl, null, !!reqUrl);
   const scbDropdownRawMapped = scbDropdownRaw?.map((i) => ({
-    name: `${i.name}${i.code ? ` (${i.code})` : ''}`,
-    code: i.code,
-    id: i.id
+    name: i?.code ? `${i?.name} (${i?.code})` : i?.name,
+    code: i?.code,
+    id: i?.id
   }));
   const scbDropdown = reqUrl ? scbDropdownRawMapped : [];
 
@@ -45,39 +60,19 @@ export default function useReconDropdown({ setValue, getValues }) {
       index,
       item
     ] of invoiceEditData.moduleWiseTransactionDetails.entries()) {
-      if (item?.reconGlId) {
-        let url = null;
+      if (!item?.reconGlId) continue;
 
-        if (item.supplierId) {
-          url = `${API.SUPPLIER_DD}?reconGlId=${item.reconGlId}&hasReconGL=true&active=true`;
-        } else if (item.customerId) {
-          url = `${API.CUSTOMER_DD}?reconGlId=${item.reconGlId}&hasReconGL=true&active=true`;
-        } else if (item.bankAccountId) {
-          url = `${API.DROPDOWN_ACCOUNT}?reconGlId=${item.reconGlId}`;
-        }
+      const url = getReconGlDropdownUrl(item);
+      if (!url) continue;
 
-        if (!url) continue;
+      const savedSCBDropdown = await fetchCachedSCBDropdown(url, cache);
 
-        let savedSCBDropdown = [];
-        if (cache.has(url)) {
-          savedSCBDropdown = cache.get(url);
-        } else {
-          try {
-            const response = await accountingAxiosInstance.get(url);
-            savedSCBDropdown = response?.data?.data ?? [];
-            cache.set(url, savedSCBDropdown);
-          } catch (err) {
-            console.error(`Failed to fetch SCB dropdown for ${url}`, err);
-          }
-        }
-
-        // Set SCB dropdown for the specific row without replacing the whole array
-        setValue(
-          `transactionDetailsGlobals.${index}.scbDropdown`,
-          savedSCBDropdown,
-          { shouldDirty: true }
-        );
-      }
+      // Set SCB dropdown for the specific row without replacing the whole array
+      setValue(
+        `transactionDetailsGlobals.${index}.scbDropdown`,
+        savedSCBDropdown,
+        { shouldDirty: true }
+      );
     }
   };
 

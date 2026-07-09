@@ -2,7 +2,6 @@ import { Fragment, useEffect, useState, useTransition } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
 // import { RiCheckboxCircleFill, RiCloseCircleFill } from 'react-icons/ri';
@@ -11,6 +10,7 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { API } from '../../api/endpoints';
 import { CreateOrUpdateCashFlow } from '../../components/centralconfiguration/cashFlowStatement/create-or-update-cashFlow.component';
+import AccPageTitle from '../../components/common/AccPageTitle';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonTable from '../../components/common/CommonTable';
@@ -106,7 +106,7 @@ function CashFlowStatement() {
   const isSearching = useIsSearching(searchValues);
 
   // fetch all CSF
-  const { data, isLoading, isError, error, refetch } = useGET(
+  const { data, isLoading, refetch } = useGET(
     API.GetAllCaptions +
       `?PageNumber=${isSearching ? searchPage : page}&PageSize=${size}`,
     { ...searchValues },
@@ -225,7 +225,7 @@ function CashFlowStatement() {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={CASHFLOW_TXT}
         motherMenu={CONFIG_TITLE_TXT}
         pageContent={CASHFLOW_TXT}
@@ -294,3 +294,4 @@ function CashFlowStatement() {
 }
 
 export default CashFlowStatement;
+

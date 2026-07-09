@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../components/common/AccPageTitle';
 import {
   Accordion,
   AccordionBody,
@@ -722,7 +722,7 @@ const CustomerWiseBalance = () => {
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         activeMenu={CUSTOMER_BAL_TXT}
         motherMenu={TITLE_TEXT}
         pageContent={CUSTOMER_BAL_TXT}

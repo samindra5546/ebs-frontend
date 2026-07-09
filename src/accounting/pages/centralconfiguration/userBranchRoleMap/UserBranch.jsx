@@ -21,6 +21,9 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import DataTable from '../../../components/common/DataTable/DataTable';
 import AccPageTitle from '../../../components/common/AccPageTitle';
 
+const renderIsDefaultCell = (v) =>
+  v ? <span>🟢 YES</span> : <span>🔴 NO</span>;
+
 const UserBranch = () => {
   const {
     hasViewPermission,
@@ -281,8 +284,7 @@ const UserBranch = () => {
                           // ----- generally used like -----
                           textAlign: 'center'
                         },
-                        cell: (v) =>
-                          v ? <span>🟢 YES</span> : <span>🔴 NO</span>
+                        cell: renderIsDefaultCell
                       }
                     ],
                     getData: (row) => row.userBranches || [],

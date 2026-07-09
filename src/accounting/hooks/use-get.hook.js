@@ -20,21 +20,21 @@ const useGET = (apiEndpoint, queryParams, condition, noCache = false) => {
       if (error?.response?.status === 403) {
         errorMessageHandler(error);
       }
-      throw new Error('Error fetching data from API');
+      // Preserve the backend's message so consumers can show it to the user
+      throw new Error(
+        error?.response?.data?.message || 'Error fetching data from API'
+      );
     }
   };
 
   // Use the useQuery hook from React Query to handle the API call and caching
-  const { data, isLoading, isFetching, isError, error, isSuccess, refetch } = useQuery(
-    queryKey,
-    fetchApiData,
-    {
+  const { data, isLoading, isFetching, isError, error, isSuccess, refetch } =
+    useQuery(queryKey, fetchApiData, {
       enabled: condition ?? true,
       refetchOnWindowFocus: false,
       cacheTime: noCache ? 0 : undefined,
       staleTime: noCache ? 0 : undefined
-    }
-  );
+    });
 
   return {
     data,

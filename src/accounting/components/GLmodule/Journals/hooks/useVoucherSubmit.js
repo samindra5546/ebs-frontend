@@ -16,6 +16,15 @@ import { buildMetaData, initialValues } from '@/accounting/components/GLmodule/H
 import { checkCrDrAmount } from '../logic/checkCrDrAmount';
 import { SUBMIT_MESSAGES } from '../logic/validationMessages';
 
+// Wires the copy-icon click inside the post-submit Swal success dialog.
+// Extracted to module scope to avoid deep function nesting inside the
+// usePost -> setTimeout -> didOpen chain.
+const attachSwalCopyButtonHandler = (docNo) => {
+  document.getElementById('swal-copy-btn')?.addEventListener('click', () => {
+    copyToClipboard(String(docNo));
+  });
+};
+
 /**
  * Orchestrates submit for single voucher entry.
  *
@@ -162,13 +171,7 @@ export default function useVoucherSubmit({
             title: msg,
             html: `<p>Voucher No: ${docNo} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
             icon: 'success',
-            didOpen: () => {
-              document
-                .getElementById('swal-copy-btn')
-                ?.addEventListener('click', () => {
-                  copyToClipboard(String(docNo));
-                });
-            }
+            didOpen: () => attachSwalCopyButtonHandler(docNo)
           });
         }, 100);
 
@@ -202,13 +205,7 @@ export default function useVoucherSubmit({
             title: msg,
             html: `<p>Voucher No: ${docNo} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
             icon: 'success',
-            didOpen: () => {
-              document
-                .getElementById('swal-copy-btn')
-                ?.addEventListener('click', () => {
-                  copyToClipboard(String(docNo));
-                });
-            }
+            didOpen: () => attachSwalCopyButtonHandler(docNo)
           });
         }, 100);
 
@@ -358,10 +355,7 @@ export default function useVoucherSubmit({
       };
 
       const { bankCheque, ...rest } = payload;
-      let formattedPayload = null;
-      includeChequeInfo
-        ? (formattedPayload = payload)
-        : (formattedPayload = rest);
+      const formattedPayload = includeChequeInfo ? payload : rest;
 
       if (hasInvoiceId) return journalUpdateMutation(formattedPayload);
       else return journalSubmitMutation(formattedPayload);
@@ -369,10 +363,8 @@ export default function useVoucherSubmit({
 
     // ------------------ checker mechanisms --------------------
     setActiveOverlay(null);
-    const noFilesUploaded = !(files?.length > 0);
-    const noVoucherAttachments = !(
-      invoiceEditData?.voucherAttachments?.length > 0
-    );
+    const noFilesUploaded = !files?.length;
+    const noVoucherAttachments = !invoiceEditData?.voucherAttachments?.length;
     if (
       (!hasInvoiceId && noFilesUploaded) ||
       (hasInvoiceId && noVoucherAttachments && noFilesUploaded)

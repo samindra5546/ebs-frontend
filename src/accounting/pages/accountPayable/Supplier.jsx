@@ -1,13 +1,12 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
-import { Button, Col, Row, Tab, Tabs } from 'react-bootstrap';
+import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
 import { FaEye } from 'react-icons/fa';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
   notifyError,
   notifySuccess
@@ -30,10 +29,11 @@ import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { allowOnlyPhoneNumber, isEmptyObject } from '../../utils/commonFunc';
 // import { postingKeyTypes } from '../../utils/constants';
+import { getActiveBranch } from '../../../utilities/localStorage';
+import AccPageTitle from '../../components/common/AccPageTitle';
+import DataTable from '../../components/common/DataTable/DataTable';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
-import DataTable from '../../components/common/DataTable/DataTable';
-import { getActiveBranch } from '../../../utilities/localStorage';
 
 const Supplier = () => {
   const {
@@ -887,7 +887,7 @@ const Supplier = () => {
 
   return (
     <>
-      <PageTitle motherMenu={TITLE_TEXT} activeMenu={SUPPLIER_TITLE_TEXT} />
+      <AccPageTitle motherMenu={TITLE_TEXT} activeMenu={SUPPLIER_TITLE_TEXT} />
 
       <div className="row">
         <div className="col-lg-12">
@@ -1219,30 +1219,7 @@ const Supplier = () => {
             )}
 
             <div className="card-body">
-              {hasViewPermission ? (
-                // <Tabs
-                //   defaultActiveKey={operatingSuppliers}
-                //   id="uncontrolled-tab-example"
-                //   className="mb-3"
-                //   style={{ fontWeight: 'bold', fontSize: '15px' }}
-                //   onSelect={(selectedTab) => {
-                //     selectedTab === operatingSuppliers
-                //       ? setIsOperatingSupplier(true)
-                //       : setIsOperatingSupplier(false);
-                //     setPage(1);
-                //     setSize(20);
-                //   }}>
-                //   <Tab eventKey={operatingSuppliers} title={operatingSuppliers}>
-                //     {myTable}
-                //   </Tab>
-                //   <Tab eventKey={otherSuppliers} title={otherSuppliers}>
-                //     {myTable}
-                //   </Tab>
-                // </Tabs>
-                <>{myTable}</>
-              ) : (
-                <UnauthorizedError />
-              )}
+              {hasViewPermission ? <>{myTable}</> : <UnauthorizedError />}
             </div>
           </div>
         </div>
@@ -1252,4 +1229,3 @@ const Supplier = () => {
 };
 
 export default Supplier;
-

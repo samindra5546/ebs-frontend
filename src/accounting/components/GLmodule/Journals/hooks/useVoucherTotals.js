@@ -75,9 +75,7 @@ export default function useVoucherTotals(transactionDetailsGlobalsList) {
     const totals = totalAmounts();
     if (totals.totalDrAmount === totals.totalCrAmount) {
       return toWords.convert(
-        totals.totalDrAmount > totals.totalCrAmount
-          ? totals.totalDrAmount
-          : totals.totalCrAmount
+        Math.max(totals.totalDrAmount, totals.totalCrAmount)
       );
     }
     return '';

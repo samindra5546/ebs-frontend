@@ -1,6 +1,6 @@
 import React, { Fragment, useState } from 'react';
 import { RiCheckboxCircleFill, RiCloseCircleFill } from 'react-icons/ri';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../components/common/AccPageTitle';
 
 import { API } from '../../api/endpoints';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
@@ -115,7 +115,7 @@ const DayOpenClose = () => {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={DAY_OC_TXT}
         motherMenu={PROCESS_TITLE_TXT}
         pageContent={DAY_OC_TXT}

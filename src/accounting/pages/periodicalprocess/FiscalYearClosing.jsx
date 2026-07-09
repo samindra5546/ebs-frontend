@@ -2,7 +2,7 @@ import React, { Fragment, useEffect, useRef, useState } from 'react';
 // import DatePicker from 'react-datepicker';
 import { useForm } from 'react-hook-form';
 import { normalizeDate } from '../../utils/commonFunc';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../components/common/AccPageTitle';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import { API } from '../../api/endpoints';
 // import CommonTable from './../../components/common/CommonTable';
@@ -22,7 +22,6 @@ import ViewPostedUnPostedInvoiceDetails from '../../components/invoice/ViewPoste
 import { useUserContext } from '../../../context/UserProvider';
 import { postingKeyTypes } from '../../utils/constants';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-import AccPageTitle from '../../components/common/AccPageTitle';
 import {
   Accordion,
   AccordionBody,

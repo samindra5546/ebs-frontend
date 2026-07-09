@@ -296,7 +296,8 @@ const SideBar = ({ toggle }) => {
             menu={{
               id: 0,
               name: 'Dashboard',
-              icon: 'dashboard'
+              icon: 'dashboard',
+              frontendRoute: ''
             }}
           />
 

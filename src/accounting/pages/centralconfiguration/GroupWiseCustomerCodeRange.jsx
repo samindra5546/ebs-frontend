@@ -2,7 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../components/common/AccPageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
@@ -221,7 +221,7 @@ const GroupWiseCustomerCodeRange = () => {
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         motherMenu={CONFIG_TITLE_TXT}
         activeMenu={'Customer Code Range'}
       />

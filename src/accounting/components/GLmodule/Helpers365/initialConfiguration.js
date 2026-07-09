@@ -341,3 +341,4 @@ export const initialValues = {
   currencyCode: branch?.currencyCode,
   isIgnore: false
 };
+

@@ -4,7 +4,7 @@ import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { FaList } from 'react-icons/fa';
 // import { useLocation } from 'react-router-dom';
-// import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+// import AccPageTitle from '../../components/common/AccPageTitle';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 // import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
 import amountFormatter from '../../utils/other-text';
@@ -621,7 +621,7 @@ const LedgerReportPreview = ({ params = {} }) => {
 
   return (
     <div>
-      {/* <PageTitle
+      {/* <AccPageTitle
         activeMenu={LEDGER_PREVIEW_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={LEDGER_PREVIEW_TXT}

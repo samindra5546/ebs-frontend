@@ -8,7 +8,7 @@ import * as XLSX from 'xlsx';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '../../components/common/AccPageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import CustomAttachment from '../../../requisition/components/custom/CustomAttachment';
 import errorMessageHandler from '../../hooks/errorMessageHandler';
@@ -138,7 +138,7 @@ export default function DataUpload() {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu={'Data Upload'}
         motherMenu={BREADCRUMB_TEXT?.config?.CONFIG_TITLE_TXT}
         pageContent={'Data Upload'}

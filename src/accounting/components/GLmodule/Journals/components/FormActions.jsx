@@ -13,7 +13,6 @@ export default function FormActions({
   hasInvoiceId,
   isDirty,
   resetForm,
-  handleUpdateTemplate,
   handleTemplateValidation,
   templateUpdateInProgress,
   journalSubmitLoading,
@@ -60,7 +59,7 @@ export default function FormActions({
           <Button
             type="button"
             variant="warning"
-            onClick={handleUpdateTemplate}
+            onClick={handleTemplateValidation}
             disabled={
               templateUpdateInProgress ||
               journalSubmitLoading ||

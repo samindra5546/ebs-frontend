@@ -23,10 +23,7 @@ export default function EntryTotals({
     <>
       <tr>
         {/*------------- Narration -------------*/}
-        <td
-          colSpan={3}
-          rowSpan={hasExcludePermission ? 4 : 3}
-          className="p-1">
+        <td colSpan={3} rowSpan={2} className="p-1">
           <CommonInputFields
             label={'Narration'}
             floatingLabel
@@ -37,7 +34,7 @@ export default function EntryTotals({
             placeholder="Narration"
             noBottomMargin
             required
-            rows={hasExcludePermission ? 4 : 3}
+            rows={2}
           />
         </td>
 
@@ -69,11 +66,32 @@ export default function EntryTotals({
         </td>
         <td></td>
         <td></td>
-        <td></td>
+        <td>
+          <Button
+            type="button"
+            className="p-0 m-0"
+            style={{
+              justifyContent: 'center',
+              alignItems: 'center',
+              display: 'flex'
+            }}
+            variant="none"
+            onClick={() => {
+              append({
+                ...journalDetailSingleRow,
+                serialNo: rowCount + 1
+              });
+            }}>
+            <MdAddCircle
+              style={{ width: '30px', height: '30px', color: 'green' }}
+            />
+          </Button>
+        </td>
         {hasExcludePermission && <td></td>}
       </tr>
 
       {/*------------- remaining amount -------------*/}
+      {/*
       <tr>
         <td>
           <div className="text-end fs-4 fw-bold">Remaining Amt:</div>
@@ -127,8 +145,10 @@ export default function EntryTotals({
           </Button>
         </td>
       </tr>
+      */}
 
       {/*------------- excluded remaining amount -------------*/}
+      {/*
       {hasExcludePermission && (
         <tr>
           <td>
@@ -160,6 +180,7 @@ export default function EntryTotals({
           <td colSpan={4}></td>
         </tr>
       )}
+      */}
 
       {/*------------- amount in words -------------*/}
       <tr>

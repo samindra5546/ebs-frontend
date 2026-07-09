@@ -162,12 +162,7 @@ export default function useVoucherTemplates({
         bankAccountId: bankAccountId || null,
         serialNo,
         accParticular,
-        drCrAmount:
-          parseFloat(drAmount) > 0
-            ? parseFloat(drAmount)
-            : parseFloat(crAmount) > 0
-              ? -crAmount
-              : null
+        drCrAmount: checkCrDrAmount({ drAmount, crAmount })
       })
     );
 
@@ -178,12 +173,6 @@ export default function useVoucherTemplates({
       accountingTemplateDetails: detailsArr
     };
     saveTemplate(formData);
-  };
-
-  const handleUpdateTemplate = async () => {
-    const isValid = await trigger();
-    if (!isValid) return;
-    setSaveTempModal(true);
   };
 
   const handleTemplateUpdate = async () => {
@@ -244,7 +233,6 @@ export default function useVoucherTemplates({
     handleTemplateChange,
     handleTemplateValidation,
     handleTemplateAdd,
-    handleUpdateTemplate,
     handleTemplateUpdate,
     templateLoading,
     templateUpdateInProgress

@@ -738,7 +738,10 @@ const DataTable = ({
                 <button
                   onClick={() => setShowOptions((prev) => !prev)}
                   className="btn shadow sharp"
-                  style={{ backgroundColor: 'var(--primary)', color: '#fff' }}>
+                  style={{
+                    backgroundColor: 'var(--primary)',
+                    color: 'var(--on-primary)'
+                  }}>
                   <AiOutlineSetting className="fs-3" />
                 </button>
 
@@ -806,7 +809,7 @@ const DataTable = ({
                     className="btn shadow sharp"
                     style={{
                       backgroundColor: 'var(--primary)',
-                      color: '#fff'
+                      color: 'var(--on-primary)'
                     }}>
                     <AiOutlineFilter className="fs-3" />
                   </button>
@@ -977,7 +980,7 @@ const DataTable = ({
                         style={{
                           ...(isActionSticky ? stickyColumn : {}),
                           background: 'var(--primary)',
-                          color: '#FFF',
+                          color: 'var(--on-primary)',
                           width: actionColWidth
                         }}>
                         {columnsList?.length > 0 ? 'Action' : null}
@@ -1407,7 +1410,7 @@ const DataTable = ({
                       background: 'var(--primary)',
                       fontWeight: 'bold',
                       textAlign: 'right',
-                      color: '#FFF'
+                      color: 'var(--on-primary)'
                     }}>
                     {header.isPlaceholder
                       ? null

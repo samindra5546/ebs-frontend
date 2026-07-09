@@ -5,7 +5,7 @@ import React, {
     useRef
   } from 'react';
   import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
-  import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+  import AccPageTitle from '../../../components/common/AccPageTitle';
   import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
   import { deleteConfirmation } from '../../../../flight/helpers/swalConfirmations';
   import CommonCardHeader from '../../../components/common/CommonCardHeader';
@@ -363,7 +363,7 @@ import React, {
   
     return (
       <>
-        <PageTitle motherMenu={INTEGRATION_TITLE_TXT} activeMenu="Center Configuration" />
+        <AccPageTitle motherMenu={INTEGRATION_TITLE_TXT} activeMenu="Center Configuration" />
   
         <div className="row">
           <div className="col-lg-12">
