@@ -1,9 +1,16 @@
 import { useEffect, useState } from 'react';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
+import {
+  getCurrentMonthRange,
+  normalizeSummary
+} from '../utils/dashboardSummary';
 
 // DEV: set to ms > 0 to preview skeleton loaders; set to 0 once backend is ready
-const SIMULATE_LOADING_MS = 1000;
+const SIMULATE_LOADING_MS = 0;
+
+// Cache the financial summary for 10 minutes — no refetch within that window.
+const FINANCIAL_SUMMARY_STALE_MS = 10 * 60 * 1000;
 
 const useSimulatedLoading = () => {
   const [active, setActive] = useState(SIMULATE_LOADING_MS > 0);
@@ -18,13 +25,15 @@ const useSimulatedLoading = () => {
 
 export const useDashboardSummary = () => {
   const { data, isFetching, isError } = useGET(
-    API.DashboardSummary,
-    null,
-    false
+    API.DashboardFinancialSummary,
+    getCurrentMonthRange(),
+    true,
+    false,
+    { staleTime: FINANCIAL_SUMMARY_STALE_MS, cacheTime: FINANCIAL_SUMMARY_STALE_MS }
   );
   const simLoading = useSimulatedLoading();
   return {
-    summary: data?.data ?? null,
+    summary: normalizeSummary(data?.data),
     isLoading: isFetching || simLoading,
     isError
   };

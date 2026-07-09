@@ -27,54 +27,44 @@ const METRIC_CONFIG = [
     icon: <MdAttachMoney />,
     iconBg: '#e8f5e9',
     iconColor: '#2ecc71',
-    label: 'Total Revenue',
-    defaultValue: 1_234_567,
-    defaultSubInfo: { type: 'trend', pct: 12.5, direction: 'up', compareLabel: 'vs last month' }
+    label: 'Total Revenue'
   },
   {
-    key: 'totalExpenses',
+    key: 'totalExpense',
     icon: <MdArrowUpward />,
     iconBg: '#f5cece',
     iconColor: '#e84d4d',
-    label: 'Total Expenses',
-    defaultValue: 823_456,
-    defaultSubInfo: { type: 'trend', pct: 8.3, direction: 'up', compareLabel: 'vs last month' }
+    label: 'Total Expenses'
   },
   {
     key: 'netProfit',
     icon: <MdTrendingUp />,
     iconBg: '#f5f5f5',
     iconColor: '#495057',
-    label: 'Net Profit',
-    defaultValue: 411_111,
-    defaultSubInfo: { type: 'trend', pct: 18.7, direction: 'up', compareLabel: 'vs last month' }
+    label: 'Net Profit'
   },
   {
+    // Not yet returned by the API — card renders blank until the backend adds it.
     key: 'changeInAsset',
     icon: <MdSpaceDashboard />,
     iconBg: '#ede7f6',
     iconColor: '#7c3aed',
-    label: 'Change in Asset',
-    defaultValue: 5_678_910,
-    defaultSubInfo: { type: 'breakdown', rows: [{ label: 'Current', value: 2_145_320 }, { label: 'Non Current', value: 3_533_590 }] }
+    label: 'Change in Asset'
   },
   {
+    // Not yet returned by the API — card renders blank until the backend adds it.
     key: 'changeInLiability',
     icon: <MdDescription />,
     iconBg: '#fff3e0',
     iconColor: '#f39c12',
-    label: 'Change in Liability',
-    defaultValue: 2_345_678,
-    defaultSubInfo: { type: 'breakdown', rows: [{ label: 'Current', value: 1_120_450 }, { label: 'Non Current', value: 1_225_228 }] }
+    label: 'Change in Liability'
   },
   {
-    key: 'cashAndCashEquivalent',
+    key: 'cashBalance',
     icon: <MdAccountBalanceWallet />,
     iconBg: '#e0f7fa',
     iconColor: '#00acc1',
-    label: 'Cash and Cash Equivalent',
-    defaultValue: 1_234_567,
-    defaultSubInfo: { type: 'breakdown', rows: [{ label: 'Cash', value: 345_200 }, { label: 'Bank', value: 889_367 }] }
+    label: 'Cash and Cash Equivalent'
   }
 ];
 
@@ -165,8 +155,8 @@ const HomePage = () => {
                 iconBg={cfg.iconBg}
                 iconColor={cfg.iconColor}
                 label={cfg.label}
-                value={summary?.[cfg.key]?.value ?? cfg.defaultValue}
-                subInfo={summary?.[cfg.key]?.subInfo ?? cfg.defaultSubInfo}
+                value={summary?.[cfg.key]?.value ?? null}
+                subInfo={summary?.[cfg.key]?.subInfo ?? null}
                 onClick={() => {}}
               />
             )}
@@ -264,4 +254,3 @@ const HomePage = () => {
 };
 
 export default HomePage;
-
