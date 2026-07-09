@@ -2,7 +2,13 @@ import { useQuery } from '@tanstack/react-query';
 import accountingAxiosInstance from '../utils/accountingAxiosInstance';
 import errorMessageHandler from './errorMessageHandler';
 
-const useGET = (apiEndpoint, queryParams, condition, noCache = false) => {
+const useGET = (
+  apiEndpoint,
+  queryParams,
+  condition,
+  noCache = false,
+  options = {}
+) => {
   // Define a unique query key based on the endpoint and query parameters
   const queryKey = [apiEndpoint, queryParams];
   const params = queryParams;
@@ -32,8 +38,8 @@ const useGET = (apiEndpoint, queryParams, condition, noCache = false) => {
     useQuery(queryKey, fetchApiData, {
       enabled: condition ?? true,
       refetchOnWindowFocus: false,
-      cacheTime: noCache ? 0 : undefined,
-      staleTime: noCache ? 0 : undefined
+      cacheTime: noCache ? 0 : (options.cacheTime ?? undefined),
+      staleTime: noCache ? 0 : (options.staleTime ?? undefined)
     });
 
   return {

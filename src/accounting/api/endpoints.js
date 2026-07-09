@@ -602,6 +602,7 @@ export const API = {
   UpdateMailApproved: `${ApiPrefix}/MonthWiseGLLock/UpdateMailApproved`,
 
   //-------------------------------- Dashboard --------------------------------
+  DashboardFinancialSummary: `${ApiPrefix}/Dashboard/GetFinancialSummary`,
   DashboardSummary:    `${ApiPrefix}/Dashboard/Summary`,
   DashboardTrend:      `${ApiPrefix}/Dashboard/RevenueExpensesTrend`,
   DashboardProfitLoss: `${ApiPrefix}/Dashboard/ProfitLossSummary`,
