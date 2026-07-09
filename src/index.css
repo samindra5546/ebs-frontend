@@ -138,3 +138,13 @@ input[type='number'] {
   background-color: red;
 }
 
+/* Asset Depreciation Rules list — reserve at least ~10 rows of height for the
+   data region so the table doesn't collapse to a couple of rows with few
+   records. min-height keeps it tall while still growing for more rows;
+   overflow-y: hidden suppresses the app's always-on (phantom) vertical
+   scrollbar without clipping (the region grows instead of scrolling). */
+.dep-rules-table .table-responsive {
+  min-height: 32rem;
+  overflow-y: hidden;
+}
+

@@ -21,7 +21,9 @@ import { ThemeContext } from '../../../context/ThemeContext';
 function CActionButton({ action, index, item, hasScrollAnimation = true }) {
   return (
     <PermissionWrapper componentCode={action?.componentCode}>
-      <CommonTooltip text={action?.tooltip}>
+      <CommonTooltip
+        text={action?.tooltip}
+        placement={action?.tooltipPlacement}>
         <button
           key={index}
           onClick={() => {

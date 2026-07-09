@@ -33,7 +33,29 @@ const AssetManagementList = lazy(
   () => import('./pages/AssetConfiguration/AssetManagementList')
 );
 
+const AssetDepreciationRulesList = lazy(
+  () => import('./pages/AssetDepreciationRules/AssetDepreciationRulesList')
+);
+const DepreciationRuleCreateOrModify = lazy(
+  () => import('./components/DepreciationRuleCreateOrModify')
+);
+const DepreciationRuleDetails = lazy(
+  () => import('./components/DepreciationRuleDetails')
+);
+
 const AssetManagementRoutes = [
+  {
+    path: 'asset-depreciation-rules',
+    element: <AssetDepreciationRulesList />
+  },
+  {
+    path: 'asset-depreciation-rules/create',
+    element: <DepreciationRuleCreateOrModify />
+  },
+  {
+    path: 'asset-depreciation-rules/details',
+    element: <DepreciationRuleDetails />
+  },
   {
     path: 'asset-category',
     element: <CategoryList />
