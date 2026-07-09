@@ -33,7 +33,15 @@ const AssetManagementList = lazy(
   () => import('./pages/AssetConfiguration/AssetManagementList')
 );
 
+const AssetDepreciationRulesList = lazy(
+  () => import('./pages/AssetDepreciationRules/AssetDepreciationRulesList')
+);
+
 const AssetManagementRoutes = [
+  {
+    path: 'asset-depreciation-rules',
+    element: <AssetDepreciationRulesList />
+  },
   {
     path: 'asset-category',
     element: <CategoryList />
