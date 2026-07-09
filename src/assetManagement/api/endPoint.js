@@ -33,6 +33,17 @@ export const API = {
   ADD_UNIT_OF_MEASUREMENT: `${ApiPrefix}/UnitOfMeasurement/Add`,
   DEL_UNIT_OF_MEASUREMENT: `${ApiPrefix}/UnitOfMeasurement/Delete`,
   UPDATE_UNIT_OF_MEASUREMENT: `${ApiPrefix}/UnitOfMeasurement/Update`,
-  SUB_CATEGORY_DROPDOWN_LIST: `${ApiPrefix}/SubCategory/DropdownForSubCategories`
+  SUB_CATEGORY_DROPDOWN_LIST: `${ApiPrefix}/SubCategory/DropdownForSubCategories`,
+
+  //Depreciation Rule CRUD
+  DEPRECIATION_RULE_LIST: `${ApiPrefix}/DepreciationRule/GetAll`,
+  ADD_DEPRECIATION_RULE: `${ApiPrefix}/DepreciationRule/Add`,
+  POSTING_TYPE_DROPDOWN: `${ApiPrefix}/DepreciationRule/PostingTypeDropdown`,
+
+  //Depreciation Rule dropdown sources
+  ASSET_GROUP_DROPDOWN: `${ApiPrefix}/AssetGroup/Dropdown`,
+  ASSET_GROUP_GET: `${ApiPrefix}/AssetGroup/Get`,
+  FINANCIAL_YEAR_DROPDOWN: `${ApiPrefix}/FinancialYear/DropdownForFinancialYears`,
+  DEPRECIATION_METHOD_DROPDOWN: `${ApiPrefix}/DepreciationMethod/DepreciationMethodDropdown`
 };
 

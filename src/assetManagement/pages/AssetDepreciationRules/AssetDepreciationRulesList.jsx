@@ -1,8 +1,12 @@
 import React from 'react';
+import DepreciationRuleManagementInfo from '../../components/DepreciationRuleManagementInfo';
 
 const AssetDepreciationRulesList = () => {
-  return <div>assetDepreciationRulesList</div>;
+  return (
+    <div>
+      <DepreciationRuleManagementInfo />
+    </div>
+  );
 };
 
 export default AssetDepreciationRulesList;
-

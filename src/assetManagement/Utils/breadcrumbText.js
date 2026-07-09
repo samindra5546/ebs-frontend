@@ -38,6 +38,16 @@ export const BREADCRUMB_TEXT = {
 
     UNIT_OF_MEASUREMENT_CREATE: 'Create',
     UNIT_OF_MEASUREMENT_UPDATE: 'Update'
+  },
+  //Asset Depreciation Rules
+  depreciationRuleManagement: {
+    MOTHER_MENU: 'Asset Depreciation Rules',
+
+    DEPRECIATION_RULE_INFO: 'Asset Depreciation Rules',
+    DEPRECIATION_RULE_LIST: 'Asset Depreciation Rules List',
+
+    DEPRECIATION_RULE_CREATE: 'Create',
+    DEPRECIATION_RULE_VIEW: 'Details'
   }
 };
 
