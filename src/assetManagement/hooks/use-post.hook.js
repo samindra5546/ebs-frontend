@@ -7,7 +7,11 @@ const usePost = (apiEndpoint, onSuccessCallback, errorMessageHandler) => {
     (payload) => assetManagementAxiosInstance.post(apiEndpoint, payload),
     {
       onSuccess: (response) => {
-        onSuccessCallback(response?.data?.message, response?.data?.data);
+        onSuccessCallback(
+          response?.data?.message,
+          response?.data?.data,
+          response?.data?.statusCode
+        );
       },
       onError: (errors) => {
         errorMessageHandler
