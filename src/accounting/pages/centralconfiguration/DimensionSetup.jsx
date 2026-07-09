@@ -144,6 +144,11 @@ const DimensionSetup = () => {
 
     // Root node
     if (!parentRow) {
+      if (rows?.some((r) => !r?.parentId)) {
+        notifyError('A root dimension already exists.');
+        return;
+      }
+
       const tempRow = {
         id: `temp-${Date.now()}-${Math.random()}`,
         parentId: null,
@@ -160,6 +165,11 @@ const DimensionSetup = () => {
     }
 
     // Child node
+    if (rows?.some((r) => r?.parentId === parentRow?.id)) {
+      notifyError('This dimension already has a child.');
+      return;
+    }
+
     const insertIndex = findLastDescendantIndex(rows, parentRow?.serial);
 
     const tempRow = {
@@ -253,7 +263,8 @@ const DimensionSetup = () => {
       icon: <MdAdd size={20} />,
       handler: handleAdd,
       bgColor: 'success',
-      disableHandler: () => hasPendingOperation,
+      disableHandler: (row) =>
+        hasPendingOperation || rows?.some((r) => r?.parentId === row?.id),
       componentCode: AccountingComponentCode.Add
     },
     {
@@ -297,7 +308,9 @@ const DimensionSetup = () => {
               <button
                 type="button"
                 onClick={() => handleAdd(null)}
-                disabled={!hasAddPermission}
+                disabled={
+                  !hasAddPermission || rows?.some((r) => !r?.parentId)
+                }
                 className="btn btn-success btn-sm">
                 + Root
               </button>
