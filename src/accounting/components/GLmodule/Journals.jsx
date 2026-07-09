@@ -2693,7 +2693,7 @@ const Journals = ({
               onChange={handleIsIgnore}
             />
             <label
-              className="col-form-label px-3 fw-bold text-primary"
+              className="col-form-label px-3 fw-bold text-secondary"
               htmlFor="val-isIgnore">
               Exclude From Tax Accounting
             </label>
