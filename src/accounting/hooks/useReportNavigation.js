@@ -17,7 +17,9 @@ export function useReportNavigation(myFilterKey) {
 
   // Freeze state at mount — intentionally not reactive to location.state changes.
   // location.state is preserved by the browser on refresh; null on a fresh sidebar click.
-  const locationStateRef = useRef(location.state?.allFilters ? location.state : {});
+  const locationStateRef = useRef(
+    location.state?.allFilters ? location.state : {}
+  );
 
   const rawAllFilters = locationStateRef.current?.allFilters;
   const stepCounter = locationStateRef.current?.stepCounter ?? 0;
@@ -31,7 +33,6 @@ export function useReportNavigation(myFilterKey) {
   const myFilters = useMemo(() => {
     const { rowIdentity: _r, ...rest } = rawMyFilters ?? {};
     return rest;
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rawMyFilters]);
 
   // ----- Dimension resolution ------------------------------------------------
@@ -67,19 +68,28 @@ export function useReportNavigation(myFilterKey) {
    * @param {*}      [opts.selfRowIdentity] Stored as rowIdentity in this report's allFilters
    *                                       entry so the table row is highlighted on return.
    */
-  const navigateTo = (targetRoute, { targetFilterKey, targetFilters, selfFilters, selfRowIdentity }) => {
-    if (process.env.NODE_ENV === 'development' && targetFilterKey === myFilterKey) {
+  const navigateTo = (
+    targetRoute,
+    { targetFilterKey, targetFilters, selfFilters, selfRowIdentity }
+  ) => {
+    if (
+      process.env.NODE_ENV === 'development' &&
+      targetFilterKey === myFilterKey
+    ) {
       console.warn(
         `useReportNavigation: targetFilterKey "${targetFilterKey}" equals myFilterKey — ` +
           'selfRowIdentity merge skipped to avoid overwriting self.'
       );
     }
 
-    const hasSelfUpdate = selfFilters !== undefined || selfRowIdentity !== undefined;
+    const hasSelfUpdate =
+      selfFilters !== undefined || selfRowIdentity !== undefined;
     const updatedSelfFilter = hasSelfUpdate
       ? {
           ...(selfFilters ?? rawMyFilters ?? {}),
-          ...(selfRowIdentity !== undefined ? { rowIdentity: selfRowIdentity } : {})
+          ...(selfRowIdentity !== undefined
+            ? { rowIdentity: selfRowIdentity }
+            : {})
         }
       : undefined;
 
@@ -89,10 +99,10 @@ export function useReportNavigation(myFilterKey) {
         [targetFilterKey]: targetFilters,
         ...(hasSelfUpdate && targetFilterKey !== myFilterKey
           ? { [myFilterKey]: updatedSelfFilter }
-          : {}),
+          : {})
       },
       stepCounter: stepCounter + 1,
-      goBackRoute: [...goBackRoute, location.pathname],
+      goBackRoute: [...goBackRoute, location.pathname]
     };
 
     navigate(targetRoute, { state: newState });
@@ -110,7 +120,7 @@ export function useReportNavigation(myFilterKey) {
     const previousState = {
       allFilters: rawAllFilters,
       stepCounter: stepCounter - 1,
-      goBackRoute: goBackRoute.slice(0, -1),
+      goBackRoute: goBackRoute.slice(0, -1)
     };
 
     navigate(prev, { state: previousState });
@@ -123,8 +133,9 @@ export function useReportNavigation(myFilterKey) {
     allFilters: rawAllFilters,
     isDeepNavigation: stepCounter > 0,
     navigateTo,
-    goBack,
+    goBack
   };
 }
 
 export default useReportNavigation;
+

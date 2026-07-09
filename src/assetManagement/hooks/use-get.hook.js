@@ -26,14 +26,12 @@ const useGET = (apiEndpoint, queryParams, condition) => {
   };
 
   // Use the useQuery hook from React Query to handle the API call and caching
-  const { data, isLoading, isError, error, isSuccess, refetch } = useQuery(
+  const { data, isLoading, isError, error, isSuccess, refetch } = useQuery({
     queryKey,
-    fetchApiData,
-    {
-      enabled: condition ?? true,
-      refetchOnWindowFocus: false
-    }
-  );
+    queryFn: fetchApiData,
+    enabled: condition ?? true,
+    refetchOnWindowFocus: false
+  });
 
   return {
     data,
