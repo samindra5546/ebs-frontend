@@ -43,7 +43,6 @@ const DepreciationRuleDetails = () => {
 
   // The list row already carries fiscalYearName / postingTypeName, so only the
   // method dropdown is fetched — for its formula, which the list does not send.
-  // Fetched silently: a details view must never raise a toast.
   const { data: methodRes } = useGET(
     API.DEPRECIATION_METHOD_DROPDOWN,
     null,
