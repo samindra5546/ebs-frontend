@@ -8,6 +8,7 @@ import ProfitLossSummary from '../../../accounting/dashboard/components/ProfitLo
 import FinancialMetricCard from '../../../accounting/dashboard/components/FinancialMetricCard';
 import { MetricCardSkeleton } from '../../../accounting/dashboard/components/DashboardSkeletons';
 import DashboardFilters from '../../../accounting/dashboard/components/DashboardFilters';
+import UnpostedVoucherAlert from '../../../accounting/dashboard/components/UnpostedVoucherAlert';
 import { useDashboardSummary } from '../../../accounting/dashboard/api/useDashboardData';
 import {
   MdAccountBalanceWallet,
@@ -153,6 +154,9 @@ const HomePage = () => {
         onRefresh={refetchSummary}
         isLoading={summaryLoading}
       />
+
+      {/* Unposted voucher / action-required alert */}
+      <UnpostedVoucherAlert />
 
       {/* Financial metric cards */}
       <Row className="g-3 mb-3">
