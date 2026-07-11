@@ -489,7 +489,7 @@ const Voucher365List = () => {
   ];
 
   const handleSelection = (data) => {
-    setValue('createdUserId', parseInt(data?.id) || null);
+    setValue('createdUserId', data?.id || null);
   };
 
   const handleVoucherListPageNavigation = (item, isPosted) => {
