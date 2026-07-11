@@ -6,10 +6,8 @@ import {
   normalizeSummary
 } from '../utils/dashboardSummary';
 
-// DEV: set to ms > 0 to preview skeleton loaders; set to 0 once backend is ready
 const SIMULATE_LOADING_MS = 0;
 
-// Cache the financial summary for 10 minutes — no refetch within that window.
 const FINANCIAL_SUMMARY_STALE_MS = 10 * 60 * 1000;
 
 const useSimulatedLoading = () => {
@@ -32,7 +30,6 @@ export const useDashboardSummary = (filters) => {
     filters?.FromDate && filters?.ToDate ? filters : getCurrentMonthRange();
   const metaData = filters?.MetaData ?? null;
 
-  // Omit MetaData entirely when empty — the backend 500s on an empty string.
   const params = {
     FromDate: range.FromDate,
     ToDate: range.ToDate,

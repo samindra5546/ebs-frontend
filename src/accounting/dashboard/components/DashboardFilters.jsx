@@ -17,20 +17,6 @@ import {
 } from '../utils/dashboardSummary';
 import './DashboardFilters.scss';
 
-/**
- * Reusable dashboard filter panel.
- *
- * Knows nothing about any specific API — on Apply it computes the date range
- * from the selected time period and builds MetaData from the dynamic company
- * dimensions, then hands { FromDate, ToDate, MetaData } to `onApply`. Any
- * consumer (metric cards, charts) feeds those into its own fetch.
- *
- * Props:
- *   title      string   — heading shown on the left of the bar (default 'Dashboard')
- *   onApply    (filters: { FromDate, ToDate, MetaData }) => void
- *   onRefresh  () => void — force-refresh the current data
- *   isLoading  boolean  — disables Apply/Refresh while a fetch is in flight
- */
 const DashboardFilters = ({
   title = 'Dashboard',
   onApply,
@@ -41,7 +27,7 @@ const DashboardFilters = ({
   const [rangeError, setRangeError] = useState('');
   const [showCustomModal, setShowCustomModal] = useState(false);
   const [modalError, setModalError] = useState('');
-  // Last non-custom period, so we can revert if the custom modal is cancelled.
+
   const prevPeriodRef = useRef(TIME_PERIODS.CURRENT_MONTH);
 
   const { dimensionFields, dimensionLoading } = useCompanyDimensions({
@@ -72,7 +58,6 @@ const DashboardFilters = ({
   const customTo = watch('customTo');
   const isCustom = timePeriod === TIME_PERIODS.CUSTOM;
 
-  // Reset descendant dimension selections when a parent changes.
   const clearChildren = (parentId) => {
     dimensionFields
       ?.filter((d) => d?.parentId === parentId)
@@ -82,7 +67,6 @@ const DashboardFilters = ({
       });
   };
 
-  // On selecting a dimension value, load its children's options (cascade).
   const dimensionChangeHandler = async (dimension, value) => {
     clearChildren(dimension?.id);
     if (!value?.id) return;
@@ -94,7 +78,6 @@ const DashboardFilters = ({
     );
   };
 
-  // Time Period select: open the modal for Custom, otherwise remember it.
   const handlePeriodSelect = (option) => {
     if (option?.value === TIME_PERIODS.CUSTOM) {
       setModalError('');
@@ -129,7 +112,6 @@ const DashboardFilters = ({
     applyFilters(data);
   };
 
-  // Custom modal — confirm the two dates then apply immediately.
   const handleCustomApply = () => {
     const from = getValues('customFrom');
     const to = getValues('customTo');
@@ -150,7 +132,6 @@ const DashboardFilters = ({
   const handleCustomCancel = () => {
     setShowCustomModal(false);
     setModalError('');
-    // Revert to the previous (non-custom) period if the range is incomplete.
     if (!getValues('customFrom') || !getValues('customTo')) {
       setValue('timePeriod', prevPeriodRef.current);
     }

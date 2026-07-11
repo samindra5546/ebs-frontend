@@ -2,19 +2,6 @@ import React from 'react';
 import { MdWarningAmber } from 'react-icons/md';
 import { IoChevronForward } from 'react-icons/io5';
 
-/**
- * Amber "action required" alert listing unposted-voucher counts.
- *
- * Purely presentational — data is passed in via `items` (API-backed later).
- * Renders nothing when there are no items.
- *
- * Props:
- *   title      string  — heading (default 'Unposted Voucher')
- *   badgeText  string  — pill label next to the title (default 'Action Required')
- *   items      Array<{ id?, label, count, onView? }> — one row each
- *   onView     (item) => void — fallback row action when item.onView is absent
- */
-
 const AMBER = {
   bg: '#fff8ec',
   border: '#ffe2a6',

@@ -1,27 +1,23 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Col, Row } from 'react-bootstrap';
 import { AI_ACCOUNTING_BASE_URL } from '../../../constants/ServerEndpoints';
 
-import RevenueExpensesTrend from '../../../accounting/dashboard/components/RevenueExpensesTrend';
-import ExpenseBreakdown from '../../../accounting/dashboard/components/ExpenseBreakdown';
-import ProfitLossSummary from '../../../accounting/dashboard/components/ProfitLossSummary';
-import FinancialMetricCard from '../../../accounting/dashboard/components/FinancialMetricCard';
-import { MetricCardSkeleton } from '../../../accounting/dashboard/components/DashboardSkeletons';
-import DashboardFilters from '../../../accounting/dashboard/components/DashboardFilters';
-import UnpostedVoucherAlert from '../../../accounting/dashboard/components/UnpostedVoucherAlert';
-import { useDashboardSummary } from '../../../accounting/dashboard/api/useDashboardData';
 import {
   MdAccountBalanceWallet,
+  MdArrowUpward,
   MdAttachMoney,
   MdDescription,
   MdSpaceDashboard,
-  MdTrendingUp,
-  MdArrowUpward
+  MdTrendingUp
 } from 'react-icons/md';
-
-import SampleCharts from './SampleCharts';
-
-import styles from './chatbot.module.css';
+import { useDashboardSummary } from '../../../accounting/dashboard/api/useDashboardData';
+import DashboardFilters from '../../../accounting/dashboard/components/DashboardFilters';
+import { MetricCardSkeleton } from '../../../accounting/dashboard/components/DashboardSkeletons';
+import ExpenseBreakdown from '../../../accounting/dashboard/components/ExpenseBreakdown';
+import FinancialMetricCard from '../../../accounting/dashboard/components/FinancialMetricCard';
+import ProfitLossSummary from '../../../accounting/dashboard/components/ProfitLossSummary';
+import RevenueExpensesTrend from '../../../accounting/dashboard/components/RevenueExpensesTrend';
+import UnpostedVoucherAlert from '../../../accounting/dashboard/components/UnpostedVoucherAlert';
 
 const METRIC_CONFIG = [
   {
@@ -269,3 +265,4 @@ const HomePage = () => {
 };
 
 export default HomePage;
+
