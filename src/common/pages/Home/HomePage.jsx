@@ -7,6 +7,7 @@ import ExpenseBreakdown from '../../../accounting/dashboard/components/ExpenseBr
 import ProfitLossSummary from '../../../accounting/dashboard/components/ProfitLossSummary';
 import FinancialMetricCard from '../../../accounting/dashboard/components/FinancialMetricCard';
 import { MetricCardSkeleton } from '../../../accounting/dashboard/components/DashboardSkeletons';
+import DashboardFilters from '../../../accounting/dashboard/components/DashboardFilters';
 import { useDashboardSummary } from '../../../accounting/dashboard/api/useDashboardData';
 import {
   MdAccountBalanceWallet,
@@ -67,7 +68,12 @@ const METRIC_CONFIG = [
 ];
 
 const HomePage = () => {
-  const { summary, isLoading: summaryLoading } = useDashboardSummary();
+  const [filters, setFilters] = useState(null);
+  const {
+    summary,
+    isLoading: summaryLoading,
+    refetch: refetchSummary
+  } = useDashboardSummary(filters);
   const messagesEndRef = useRef(null);
   const [messages, setMessages] = useState([
     {
@@ -140,6 +146,13 @@ const HomePage = () => {
           <div id="general-homepage__background__content" />
         </div>
       </div> */}
+
+      {/* Dashboard header + filters */}
+      <DashboardFilters
+        onApply={setFilters}
+        onRefresh={refetchSummary}
+        isLoading={summaryLoading}
+      />
 
       {/* Financial metric cards */}
       <Row className="g-3 mb-3">
