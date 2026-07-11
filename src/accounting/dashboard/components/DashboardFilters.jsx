@@ -1,14 +1,15 @@
 import { useRef, useState } from 'react';
-import { Button, Col, Collapse, Modal, Row } from 'react-bootstrap';
+import { Button, Col, Collapse, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { MdEdit, MdFilterAlt, MdRefresh } from 'react-icons/md';
 
 import CommonInputFields from '../../components/common/CommonInputFields';
+import CommonModal from '../../components/common/CommonModal';
 import InputLoaderSkeleton from '../../components/common/InputLoaderSkeleton';
-import formatDate from '../../utils/formatDate';
 import useCompanyDimensions from '../../components/DynamicDimensions/useCompanyDimensions';
 import useDimensionOptions from '../../components/DynamicDimensions/useDimensionOptions';
 import { dimensionResolver } from '../../components/GLmodule/Helpers365/initialConfiguration';
+import formatDate from '../../utils/formatDate';
 import {
   TIME_PERIODS,
   TIME_PERIOD_OPTIONS,
@@ -192,8 +193,7 @@ const DashboardFilters = ({
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns:
-                    'repeat(auto-fit, minmax(180px, 1fr))',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
                   gap: '0.75rem',
                   alignItems: 'start'
                 }}>
@@ -270,12 +270,14 @@ const DashboardFilters = ({
                 />
               )}
 
-              {rangeError && <p className="text-danger mb-2 mt-2">{rangeError}</p>}
+              {rangeError && (
+                <p className="text-danger mb-2 mt-2">{rangeError}</p>
+              )}
 
               <div className="d-flex justify-content-end gap-2 mt-2">
                 <Button
                   type="button"
-                  variant="danger"
+                  variant="secondary"
                   size="sm"
                   onClick={handleClear}>
                   Clear
@@ -293,50 +295,50 @@ const DashboardFilters = ({
         </Collapse>
       </div>
 
-      <Modal show={showCustomModal} onHide={handleCustomCancel} centered>
-        <Modal.Header closeButton>
-          <Modal.Title className="fs-5">Custom Date Range</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <Row className="g-3">
-            <Col xs={12} sm={6}>
-              <CommonInputFields
-                type="datePicker"
-                name="customFrom"
-                label="From Date"
-                control={control}
-                errors={errors}
-                floatingLabel
-                noBottomMargin
-                canEdit
-              />
-            </Col>
-            <Col xs={12} sm={6}>
-              <CommonInputFields
-                type="datePicker"
-                name="customTo"
-                label="To Date"
-                control={control}
-                errors={errors}
-                floatingLabel
-                noBottomMargin
-                canEdit
-              />
-            </Col>
-          </Row>
-          {modalError && <p className="text-danger mt-2 mb-0">{modalError}</p>}
-        </Modal.Body>
-        <Modal.Footer>
+      <CommonModal
+        show={showCustomModal}
+        onClose={handleCustomCancel}
+        title="Custom Date Range"
+        showCloseButton>
+        <Row className="g-3">
+          <Col xs={12} sm={6}>
+            <CommonInputFields
+              type="datePicker"
+              name="customFrom"
+              label="From Date"
+              control={control}
+              errors={errors}
+              floatingLabel
+              noBottomMargin
+              canEdit
+            />
+          </Col>
+          <Col xs={12} sm={6}>
+            <CommonInputFields
+              type="datePicker"
+              name="customTo"
+              label="To Date"
+              control={control}
+              errors={errors}
+              floatingLabel
+              noBottomMargin
+              canEdit
+            />
+          </Col>
+        </Row>
+        {modalError && <p className="text-danger mt-2 mb-0">{modalError}</p>}
+        <div className="d-flex justify-content-end gap-2 mt-3">
           <Button variant="secondary" size="sm" onClick={handleCustomCancel}>
             Cancel
           </Button>
           <Button variant="primary" size="sm" onClick={handleCustomApply}>
             Apply
           </Button>
-        </Modal.Footer>
-      </Modal>
+        </div>
+      </CommonModal>
     </div>
   );
 };
 
 export default DashboardFilters;
+
