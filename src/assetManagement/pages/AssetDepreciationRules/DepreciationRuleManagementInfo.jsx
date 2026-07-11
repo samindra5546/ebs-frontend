@@ -2,20 +2,21 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MdRemoveRedEye } from 'react-icons/md';
 
-import AccPageTitle from '../../accounting/components/common/AccPageTitle';
-import CommonTable from '../../accounting/components/common/CommonTable';
-import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
-import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
-import CommonTooltip from '../../accounting/components/common/CommonTooltip';
-import UnauthorizedError from '../../common/pages/Error/UnauthorizedError';
-import useAccessPermission from '../../accounting/hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../constants/PermissionComponentCode';
+import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
+import CommonTable from '../../../accounting/components/common/CommonTable';
+import CommonCardHeader from '../../../accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '../../../accounting/components/common/CommonFilterFields';
+import CommonTooltip from '../../../accounting/components/common/CommonTooltip';
+import useAccessPermission from '../../../accounting/hooks/useAccessPermission';
+
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 
 //CRUD HOOKS
-import { API } from '../api/endPoint';
-import { BREADCRUMB_TEXT } from '../Utils/breadcrumbText';
-import useGET from '../hooks/use-get.hook';
-import useIsSearching from '../hooks/useIsSearching';
+import { API } from '../../api/endPoint';
+import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
+import useGET from '../../hooks/use-get.hook';
+import useIsSearching from '../../hooks/useIsSearching';
 
 const DepreciationRuleManagementInfo = () => {
   const { hasViewPermission, hasAddPermission } = useAccessPermission();
@@ -30,9 +31,6 @@ const DepreciationRuleManagementInfo = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
 
-  // Closing the filter (X button) clears any applied filter so the list
-  // unfilters and the panel reopens empty. The Clear button already resets
-  // via CommonFilterFields.
   useEffect(() => {
     if (!searchLayout) {
       setSearchValues({});
@@ -40,12 +38,12 @@ const DepreciationRuleManagementInfo = () => {
     }
   }, [searchLayout]);
 
-  // Filter dropdown sources. Fetched on the ASSET base URL.
   const { data: assetGroupRes } = useGET(
     API.ASSET_GROUP_DROPDOWN,
     null,
     hasViewPermission
   );
+
   const { data: fiscalYearRes } = useGET(
     API.FINANCIAL_YEAR_DROPDOWN,
     null,
@@ -122,10 +120,8 @@ const DepreciationRuleManagementInfo = () => {
     }
   ];
 
-  // check is in searching mode or not
   const isSearching = useIsSearching(searchValues);
 
-  // Get all Depreciation Rules
   const { data, isLoading, refetch } = useGET(
     API.DEPRECIATION_RULE_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
@@ -190,3 +186,4 @@ const DepreciationRuleManagementInfo = () => {
 };
 
 export default DepreciationRuleManagementInfo;
+
