@@ -2,12 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BsArrowLeft } from 'react-icons/bs';
 
-import AccPageTitle from '../../accounting/components/common/AccPageTitle';
-import { BREADCRUMB_TEXT } from '../Utils/breadcrumbText';
+import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
+import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
 
-import { API } from '../api/endPoint';
-import useGET from '../hooks/use-get.hook';
-import assetManagementAxiosInstance from '../Utils/assetManagementAxiosInstance';
+import { API } from '../../api/endPoint';
+import useGET from '../../hooks/use-get.hook';
+import assetManagementAxiosInstance from '../../Utils/assetManagementAxiosInstance';
 
 const EMPTY_ACCOUNTS = {
   depreciationExpense: '',
@@ -58,12 +58,16 @@ const DepreciationRuleDetails = () => {
     let ignore = false;
     const loadAccounts = async () => {
       if (!INFO?.assetGroupId) return;
+
       try {
         const response = await assetManagementAxiosInstance.get(
           `${API.ASSET_GROUP_GET}/${INFO.assetGroupId}`
         );
+
         if (ignore) return;
+
         const detail = response?.data?.data ?? {};
+
         setAccountInfo({
           depreciationExpense: formatAccount(
             detail?.depreciationExpenseAccName,

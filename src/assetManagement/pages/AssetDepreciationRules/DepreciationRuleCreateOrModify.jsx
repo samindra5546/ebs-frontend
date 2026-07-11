@@ -1,24 +1,25 @@
 import React, { useState } from 'react';
-import { Form } from 'react-bootstrap';
+import { Button, Form } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useNavigate } from 'react-router-dom';
 import { BsArrowLeft } from 'react-icons/bs';
 
-import AccPageTitle from '../../accounting/components/common/AccPageTitle';
-import CommonInputFields from '../../accounting/components/common/CommonInputFields';
-import { BREADCRUMB_TEXT } from '../Utils/breadcrumbText';
-import depreciationRuleManagementAddSchema from './centralConfiguration/depreciationRuleManagementAddSchema';
+import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
+import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
+import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
+import depreciationRuleManagementAddSchema from './depreciationRuleManagementAddSchema';
+
 import {
   notifyError,
   notifySuccess
-} from '../../flight/components/SharedLayouts/Toaster';
+} from '../../../accounting/utils/customToast';
 
 //CRUD HOOKS
-import { API } from '../api/endPoint';
-import useGET from '../hooks/use-get.hook';
-import usePost from '../hooks/use-post.hook';
-import assetManagementAxiosInstance from '../Utils/assetManagementAxiosInstance';
+import { API } from '../../api/endPoint';
+import useGET from '../../hooks/use-get.hook';
+import usePost from '../../hooks/use-post.hook';
+import assetManagementAxiosInstance from '../../Utils/assetManagementAxiosInstance';
 
 const EMPTY_ACCOUNTS = {
   depreciationExpense: '',
@@ -385,19 +386,16 @@ const DepreciationRuleCreateOrModify = () => {
                 </div>
 
                 <div className="d-flex justify-content-center gap-3 mt-4">
-                  <button
+                  <Button
                     type="button"
-                    className="btn btn-danger"
+                    variant="danger"
                     onClick={fnClear}
                     disabled={inProgress}>
                     Reset
-                  </button>
-                  <button
-                    type="submit"
-                    className="btn btn-success"
-                    disabled={inProgress}>
+                  </Button>
+                  <Button type="submit" variant="success" disabled={inProgress}>
                     Submit
-                  </button>
+                  </Button>
                 </div>
               </form>
             </div>
