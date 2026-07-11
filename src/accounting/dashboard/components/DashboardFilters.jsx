@@ -15,6 +15,7 @@ import {
   TIME_PERIOD_OPTIONS,
   getRangeForPeriod
 } from '../utils/dashboardSummary';
+import './DashboardFilters.scss';
 
 /**
  * Reusable dashboard filter panel.
@@ -182,7 +183,10 @@ const DashboardFilters = ({
               onClick={onRefresh}
               disabled={isLoading}
               title="Refresh">
-              <MdRefresh size={16} />
+              <MdRefresh
+                size={16}
+                className={isLoading ? 'dashboard-refresh-spin' : undefined}
+              />
             </Button>
           </div>
         </div>
