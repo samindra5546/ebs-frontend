@@ -19,7 +19,7 @@ const MenuActionAddUpdateModal = ({
   menuId,
   menuActionId
 }) => {
-  const isUpdating = menuActionId > 0;
+  const isUpdating = Boolean(menuActionId);
 
   const menuActionSchema = yup
     .object()
@@ -191,3 +191,4 @@ const MenuActionAddUpdateModal = ({
 };
 
 export default MenuActionAddUpdateModal;
+
