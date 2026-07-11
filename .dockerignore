@@ -31,5 +31,4 @@ build
 pnpm-lock.yaml
 *.zip
 package-lock.json
-yarn.lock
 
