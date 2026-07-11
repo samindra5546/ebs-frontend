@@ -6,10 +6,8 @@ import {
   normalizeSummary
 } from '../utils/dashboardSummary';
 
-// DEV: set to ms > 0 to preview skeleton loaders; set to 0 once backend is ready
 const SIMULATE_LOADING_MS = 0;
 
-// Cache the financial summary for 10 minutes — no refetch within that window.
 const FINANCIAL_SUMMARY_STALE_MS = 10 * 60 * 1000;
 
 const useSimulatedLoading = () => {
@@ -23,10 +21,24 @@ const useSimulatedLoading = () => {
   return active;
 };
 
-export const useDashboardSummary = () => {
-  const { data, isFetching, isError } = useGET(
+/**
+ * @param {{ FromDate?: string, ToDate?: string, MetaData?: string|null }} [filters]
+ *   Date range + dimension MetaData. Defaults to the current month when omitted.
+ */
+export const useDashboardSummary = (filters) => {
+  const range =
+    filters?.FromDate && filters?.ToDate ? filters : getCurrentMonthRange();
+  const metaData = filters?.MetaData ?? null;
+
+  const params = {
+    FromDate: range.FromDate,
+    ToDate: range.ToDate,
+    ...(metaData ? { MetaData: metaData } : {})
+  };
+
+  const { data, isFetching, isError, refetch } = useGET(
     API.DashboardFinancialSummary,
-    getCurrentMonthRange(),
+    params,
     true,
     false,
     { staleTime: FINANCIAL_SUMMARY_STALE_MS, cacheTime: FINANCIAL_SUMMARY_STALE_MS }
@@ -35,7 +47,8 @@ export const useDashboardSummary = () => {
   return {
     summary: normalizeSummary(data?.data),
     isLoading: isFetching || simLoading,
-    isError
+    isError,
+    refetch
   };
 };
 

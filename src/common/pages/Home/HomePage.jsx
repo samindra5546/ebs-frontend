@@ -1,25 +1,23 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Col, Row } from 'react-bootstrap';
 import { AI_ACCOUNTING_BASE_URL } from '../../../constants/ServerEndpoints';
 
-import RevenueExpensesTrend from '../../../accounting/dashboard/components/RevenueExpensesTrend';
-import ExpenseBreakdown from '../../../accounting/dashboard/components/ExpenseBreakdown';
-import ProfitLossSummary from '../../../accounting/dashboard/components/ProfitLossSummary';
-import FinancialMetricCard from '../../../accounting/dashboard/components/FinancialMetricCard';
-import { MetricCardSkeleton } from '../../../accounting/dashboard/components/DashboardSkeletons';
-import { useDashboardSummary } from '../../../accounting/dashboard/api/useDashboardData';
 import {
   MdAccountBalanceWallet,
+  MdArrowUpward,
   MdAttachMoney,
   MdDescription,
   MdSpaceDashboard,
-  MdTrendingUp,
-  MdArrowUpward
+  MdTrendingUp
 } from 'react-icons/md';
-
-import SampleCharts from './SampleCharts';
-
-import styles from './chatbot.module.css';
+import { useDashboardSummary } from '../../../accounting/dashboard/api/useDashboardData';
+import DashboardFilters from '../../../accounting/dashboard/components/DashboardFilters';
+import { MetricCardSkeleton } from '../../../accounting/dashboard/components/DashboardSkeletons';
+import ExpenseBreakdown from '../../../accounting/dashboard/components/ExpenseBreakdown';
+import FinancialMetricCard from '../../../accounting/dashboard/components/FinancialMetricCard';
+import ProfitLossSummary from '../../../accounting/dashboard/components/ProfitLossSummary';
+import RevenueExpensesTrend from '../../../accounting/dashboard/components/RevenueExpensesTrend';
+import UnpostedVoucherAlert from '../../../accounting/dashboard/components/UnpostedVoucherAlert';
 
 const METRIC_CONFIG = [
   {
@@ -67,7 +65,12 @@ const METRIC_CONFIG = [
 ];
 
 const HomePage = () => {
-  const { summary, isLoading: summaryLoading } = useDashboardSummary();
+  const [filters, setFilters] = useState(null);
+  const {
+    summary,
+    isLoading: summaryLoading,
+    refetch: refetchSummary
+  } = useDashboardSummary(filters);
   const messagesEndRef = useRef(null);
   const [messages, setMessages] = useState([
     {
@@ -140,6 +143,16 @@ const HomePage = () => {
           <div id="general-homepage__background__content" />
         </div>
       </div> */}
+
+      {/* Dashboard header + filters */}
+      <DashboardFilters
+        onApply={setFilters}
+        onRefresh={refetchSummary}
+        isLoading={summaryLoading}
+      />
+
+      {/* Unposted voucher / action-required alert */}
+      <UnpostedVoucherAlert />
 
       {/* Financial metric cards */}
       <Row className="g-3 mb-3">
@@ -252,3 +265,4 @@ const HomePage = () => {
 };
 
 export default HomePage;
+
