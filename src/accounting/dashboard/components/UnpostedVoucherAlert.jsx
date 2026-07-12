@@ -1,12 +1,23 @@
-import React from 'react';
-import { MdWarningAmber } from 'react-icons/md';
+import { useContext } from 'react';
 import { IoChevronForward } from 'react-icons/io5';
+import { MdWarningAmber } from 'react-icons/md';
+import { useNavigate } from 'react-router-dom';
+import { ThemeContext } from '../../../context/ThemeContext';
+import { general_list_path } from '../../utilities/pathName';
 
 const AMBER = {
-  bg: '#fff8ec',
-  border: '#ffe2a6',
-  text: '#b7791f',
-  badgeBg: '#ffedcc'
+  light: {
+    bg: '#fff8ec',
+    border: '#ffe2a6',
+    text: '#b7791f',
+    badgeBg: '#ffedcc'
+  },
+  dark: {
+    bg: 'rgba(255, 193, 7, 0.08)',
+    border: 'rgba(255, 193, 7, 0.28)',
+    text: '#f5c451',
+    badgeBg: 'rgba(255, 193, 7, 0.18)'
+  }
 };
 
 const DEFAULT_ITEMS = [
@@ -16,27 +27,33 @@ const DEFAULT_ITEMS = [
 const UnpostedVoucherAlert = ({
   title = 'Unposted Voucher',
   badgeText = 'Action Required',
-  items = DEFAULT_ITEMS,
-  onView
+  items = DEFAULT_ITEMS
 }) => {
+  const navigate = useNavigate();
+  const { selectedTheme } = useContext(ThemeContext);
+  const amber = selectedTheme === 'dark' ? AMBER.dark : AMBER.light;
+
   if (!items?.length) return null;
 
   return (
     <div
       className="mb-3 p-2 p-sm-3 rounded"
-      style={{ backgroundColor: AMBER.bg, border: `1px solid ${AMBER.border}` }}>
+      style={{
+        backgroundColor: amber.bg,
+        border: `1px solid ${amber.border}`
+      }}>
       {/* Header */}
       <div className="d-flex align-items-center gap-2 mb-2 px-1">
         <MdWarningAmber
-          style={{ color: AMBER.text, fontSize: '1.15rem', flexShrink: 0 }}
+          style={{ color: amber.text, fontSize: '1.15rem', flexShrink: 0 }}
         />
         <span className="fw-bold">{title}</span>
         {badgeText && (
           <span
             className="badge rounded-pill"
             style={{
-              backgroundColor: AMBER.badgeBg,
-              color: AMBER.text,
+              backgroundColor: amber.badgeBg,
+              color: amber.text,
               fontWeight: 600
             }}>
             {badgeText}
@@ -52,13 +69,12 @@ const UnpostedVoucherAlert = ({
             className="d-flex align-items-center justify-content-between flex-wrap gap-2 rounded px-3 py-2"
             style={{ backgroundColor: 'var(--card-bg, #ffffff)' }}>
             <span>
-              {item?.label}{' '}
-              <span className="fw-bold">{item?.count}</span>
+              {item?.label} <span className="fw-bold">{item?.count}</span>
             </span>
             <button
               type="button"
-              className="btn btn-link btn-sm p-0 text-decoration-none d-inline-flex align-items-center gap-1"
-              onClick={() => (item?.onView ?? onView)?.(item)}>
+              className="btn btn-warning btn-sm d-inline-flex align-items-center gap-1"
+              onClick={() => navigate(general_list_path)}>
               Click to view <IoChevronForward />
             </button>
           </div>
@@ -69,3 +85,4 @@ const UnpostedVoucherAlert = ({
 };
 
 export default UnpostedVoucherAlert;
+
