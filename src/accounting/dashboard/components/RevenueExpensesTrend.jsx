@@ -4,7 +4,7 @@ import { Card } from 'react-bootstrap';
 import Select from 'react-select';
 import { ThemeContext } from '../../../context/ThemeContext';
 import { useRevenueExpensesTrend } from '../api/useDashboardData';
-import { ChartCardSkeleton } from './DashboardSkeletons';
+import { ChartCardSkeleton } from './DashboardSkeleton';
 
 const PERIODS = [
   { label: '3 Months', value: 3 },

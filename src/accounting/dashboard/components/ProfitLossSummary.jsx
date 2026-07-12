@@ -4,7 +4,7 @@ import Select from 'react-select';
 import { ThemeContext } from '../../../context/ThemeContext';
 import { IoTrendingDown, IoTrendingUp } from 'react-icons/io5';
 import { useProfitLoss } from '../api/useDashboardData';
-import { ListCardSkeleton } from './DashboardSkeletons';
+import { ListCardSkeleton } from './DashboardSkeleton';
 
 const FILTERS = [
   { label: 'This Month', value: 'month' },
