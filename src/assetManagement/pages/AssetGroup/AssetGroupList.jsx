@@ -53,15 +53,22 @@ const AssetGroupList = () => {
     fixedAssetAcc: (item) =>
       nameCode(item?.fixedAssetAccName, item?.fixedAssetAccCode),
     depreciationExpenseAcc: (item) =>
-      nameCode(item?.depreciationExpenseAccName, item?.depreciationExpenseAccCode),
+      nameCode(
+        item?.depreciationExpenseAccName,
+        item?.depreciationExpenseAccCode
+      ),
     accumulatedDepreciationAcc: (item) =>
       nameCode(
         item?.accumulatedDepreciationAccName,
         item?.accumulatedDepreciationAccCode
       ),
-    gainLossAcc: (item) => nameCode(item?.gainLossAccName, item?.gainLossAccCode),
+    gainLossAcc: (item) =>
+      nameCode(item?.gainLossAccName, item?.gainLossAccCode),
     revaluationReserveAcc: (item) =>
-      nameCode(item?.revaluationReserveAccName, item?.revaluationReserveAccCode),
+      nameCode(
+        item?.revaluationReserveAccName,
+        item?.revaluationReserveAccCode
+      ),
     isActive: (item) => item?.isActive
   };
 
@@ -234,7 +241,11 @@ const AssetGroupList = () => {
     Status: item?.isActive ? 'Active' : 'Inactive'
   });
 
-  const exportData = filterAssetGroupTree(tableData, columnFilters, globalFilter);
+  const exportData = filterAssetGroupTree(
+    tableData,
+    columnFilters,
+    globalFilter
+  );
 
   const handleExportExcel = () => {
     exportToExcel(exportData, LIST, setExcelLoading, glExportColumns, true);

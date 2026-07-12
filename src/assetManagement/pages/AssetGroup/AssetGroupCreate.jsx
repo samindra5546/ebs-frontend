@@ -180,8 +180,11 @@ const AssetGroupCreate = () => {
       notifyError('Select at least one account to map');
       return;
     }
-    const payload = checkedRows.map((row) => buildAssetGroupNode(row, formValues));
-    addAssetGroups(payload);
+    const payload = checkedRows.map((row) =>
+      buildAssetGroupNode(row, formValues)
+    );
+    console.log(payload);
+    // addAssetGroups(payload);
   };
 
   const fnClear = async () => {
