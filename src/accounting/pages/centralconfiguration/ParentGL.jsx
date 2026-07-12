@@ -28,8 +28,8 @@ function ParentGL() {
   const [isLoading, setIsLoading] = useState(false);
   const [addBtn, setAddBtn] = useState(false);
   const [editData, setEditData] = useState();
-  const [filteredData, setFilteredData] = useState([]);
-  const [filters, setFilters] = useState(null);
+  const [filters, setFilters] = useState([]);
+  const [globalFilter, setGlobalFilter] = useState('');
 
   const {
     hasViewPermission,
@@ -44,9 +44,9 @@ function ParentGL() {
     refetch
   } = useGET(API.GetChartOfParentAccountTree, null, hasViewPermission);
 
-  const handleFilteredDataChange = useCallback((data, filters) => {
-    setFilteredData(data);
-    setFilters(filters);
+  const handleFilteredDataChange = useCallback((_data, columnFilters, search) => {
+    setFilters(columnFilters ?? []);
+    setGlobalFilter(search ?? '');
   }, []);
 
   const handleExport = () => {
@@ -65,7 +65,7 @@ function ParentGL() {
       };
     };
     exportToExcel(
-      filterTree(filteredData, filters),
+      filterTree(tableData, filters, globalFilter),
       'Parent GL',
       setIsLoading,
       transformProperties
@@ -214,7 +214,19 @@ function ParentGL() {
     }
   ];
 
-  function filterTree(data, filters) {
+  // Same columns as `columns` above with enableGlobalFilter !== false
+  // (excludes 'sl' and 'Status', which both opt out explicitly).
+  const globalSearchableKeys = ['accName', 'accountNo', 'accTypeName', 'accParent'];
+
+  function matchesGlobalFilter(item, search) {
+    if (!search?.trim()) return true;
+    const lowerSearch = search.trim().toLowerCase();
+    return globalSearchableKeys.some((key) =>
+      item?.[key]?.toString().toLowerCase().includes(lowerSearch)
+    );
+  }
+
+  function filterTree(data, filters, search = '') {
     function matchesFilter(item, filters) {
       return filters.every((filter) => {
         const itemValue = item[filter.id];
@@ -240,8 +252,11 @@ function ParentGL() {
         .map((child) => filterNode(child, filters))
         .filter((child) => child !== null);
 
+      const isMatch =
+        matchesFilter(node, filters) && matchesGlobalFilter(node, search);
+
       // If the node itself matches or any of its children match, include it
-      if (matchesFilter(node, filters) || matchedChildren.length > 0) {
+      if (isMatch || matchedChildren.length > 0) {
         return {
           ...node,
           chartOfAccountTrees:
@@ -266,54 +281,50 @@ function ParentGL() {
         pageContent={PARENT_TXT}
       />
 
-      <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <CommonCardHeader
-              title={addBtn ? PARENT_CREATE_TXT : PARENT_LIST_TXT}
-              handleClose={handleCloseBtn}
-              handleAdd={handleAddBtn}
-              addbtn={addBtn}
-              disabledAdd={!hasAddPermission}
-              enableExport={hasDownloadPermission}
-              handleExport={handleExport}
-              excelIsLoading={isLoading}
-              disabledFilter
+      <div className="card">
+        <CommonCardHeader
+          title={addBtn ? PARENT_CREATE_TXT : PARENT_LIST_TXT}
+          handleClose={handleCloseBtn}
+          handleAdd={handleAddBtn}
+          addbtn={addBtn}
+          disabledAdd={!hasAddPermission}
+          enableExport={hasDownloadPermission}
+          handleExport={handleExport}
+          excelIsLoading={isLoading}
+          disabledFilter
+        />
+
+        {addBtn && (hasAddPermission || hasUpdatePermission) && (
+          <CreateOrUpdateParentGL
+            closeBtn={handleCloseForm}
+            editItem={editData}
+            setEditFn={setEditData}
+            refetch={refetch}
+          />
+        )}
+
+        <div className="card-body">
+          {hasViewPermission ? (
+            <DataTable
+              columns={columns}
+              data={tableData ?? []}
+              isTree={true}
+              childKey="chartOfAccountTrees"
+              isLoading={ParentLoading}
+              onFilteredDataChange={handleFilteredDataChange}
+              canPaginate={false}
+              showColFilter={true}
+              showColVisibilitySetting
+              actionIcons={actionIcons}
+              isHeaderSticky
+              rowClassName={(original) => {
+                if (original?.accLevel === 1) return 'fw-bold';
+                if (original?.accLevel === 4) return 'fst-italic';
+              }}
             />
-
-            {addBtn && (hasAddPermission || hasUpdatePermission) && (
-              <CreateOrUpdateParentGL
-                closeBtn={handleCloseForm}
-                editItem={editData}
-                setEditFn={setEditData}
-                refetch={refetch}
-              />
-            )}
-
-            <div className="card-body">
-              {hasViewPermission ? (
-                <DataTable
-                  columns={columns}
-                  data={tableData ?? []}
-                  isTree={true}
-                  childKey="chartOfAccountTrees"
-                  isLoading={ParentLoading}
-                  onFilteredDataChange={handleFilteredDataChange}
-                  canPaginate={false}
-                  showColFilter={true}
-                  showColVisibilitySetting
-                  actionIcons={actionIcons}
-                  isHeaderSticky
-                  rowClassName={(original) => {
-                    if (original?.accLevel === 1) return 'fw-bold';
-                    if (original?.accLevel === 4) return 'fst-italic';
-                  }}
-                />
-              ) : (
-                <UnauthorizedError />
-              )}
-            </div>
-          </div>
+          ) : (
+            <UnauthorizedError />
+          )}
         </div>
       </div>
     </Fragment>

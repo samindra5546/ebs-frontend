@@ -2,12 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BsArrowLeft } from 'react-icons/bs';
 
-import AccPageTitle from '../../accounting/components/common/AccPageTitle';
-import { BREADCRUMB_TEXT } from '../Utils/breadcrumbText';
+import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
+import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
 
-import { API } from '../api/endPoint';
-import useGET from '../hooks/use-get.hook';
-import assetManagementAxiosInstance from '../Utils/assetManagementAxiosInstance';
+import { API } from '../../api/endPoint';
+import useGET from '../../hooks/use-get.hook';
+import assetManagementAxiosInstance from '../../Utils/assetManagementAxiosInstance';
 
 const EMPTY_ACCOUNTS = {
   depreciationExpense: '',
@@ -38,7 +38,7 @@ const DepreciationRuleDetails = () => {
   const navigate = useNavigate();
   const INFO = location.state?.data ?? {};
 
-  const { MOTHER_MENU, DEPRECIATION_RULE_INFO, DEPRECIATION_RULE_VIEW } =
+  const { MOTHER_MENU, ACTIVE_MENU, VIEW } =
     BREADCRUMB_TEXT.depreciationRuleManagement;
 
   // The list row already carries fiscalYearName / postingTypeName, so only the
@@ -58,12 +58,16 @@ const DepreciationRuleDetails = () => {
     let ignore = false;
     const loadAccounts = async () => {
       if (!INFO?.assetGroupId) return;
+
       try {
         const response = await assetManagementAxiosInstance.get(
           `${API.ASSET_GROUP_GET}/${INFO.assetGroupId}`
         );
+
         if (ignore) return;
+
         const detail = response?.data?.data ?? {};
+
         setAccountInfo({
           depreciationExpense: formatAccount(
             detail?.depreciationExpenseAccName,
@@ -114,8 +118,8 @@ const DepreciationRuleDetails = () => {
     <>
       <AccPageTitle
         motherMenu={MOTHER_MENU}
-        activeMenu={DEPRECIATION_RULE_INFO}
-        subMenus={[DEPRECIATION_RULE_VIEW]}
+        activeMenu={ACTIVE_MENU}
+        subMenus={[VIEW]}
       />
 
       <div className="row">
