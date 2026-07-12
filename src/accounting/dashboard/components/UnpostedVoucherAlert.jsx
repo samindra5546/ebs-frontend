@@ -30,9 +30,10 @@ const UnpostedVoucherAlert = ({
   const { selectedTheme } = useContext(ThemeContext);
   const amber = selectedTheme === 'dark' ? AMBER.dark : AMBER.light;
 
-  const items = count > 0
-    ? [{ id: 'management-accounts', label: 'Management Accounts', count }]
-    : [];
+  const items =
+    count > 0
+      ? [{ id: 'management-accounts', label: 'Management Accounts', count }]
+      : [];
 
   if (isError || !items.length) return null;
 
@@ -69,8 +70,19 @@ const UnpostedVoucherAlert = ({
             key={item?.id ?? item?.label}
             className="d-flex align-items-center justify-content-between flex-wrap gap-2 rounded px-3 py-2"
             style={{ backgroundColor: 'var(--card-bg, #ffffff)' }}>
-            <span>
-              {item?.label} <span className="fw-bold">{item?.count}</span>
+            <span className="d-flex align-items-center gap-2">
+              <span className="fw-semibold">{item?.label}</span>
+              <span
+                className="badge rounded-pill"
+                style={{
+                  backgroundColor: amber.text,
+                  color: '#ffffff',
+                  fontSize: '0.85rem',
+                  fontWeight: 700,
+                  padding: '0.3rem 0.65rem'
+                }}>
+                {item?.count}
+              </span>
             </span>
             <button
               type="button"
