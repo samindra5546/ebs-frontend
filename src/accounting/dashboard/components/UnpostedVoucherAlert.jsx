@@ -3,7 +3,6 @@ import { IoChevronForward } from 'react-icons/io5';
 import { MdWarningAmber } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 import { ThemeContext } from '../../../context/ThemeContext';
-import useUnpostedVouchers from '../api/useUnpostedVouchers';
 import { general_list_path } from '../../utilities/pathName';
 
 const AMBER = {
@@ -23,13 +22,13 @@ const AMBER = {
 
 const UnpostedVoucherAlert = ({
   title = 'Unposted Voucher',
-  badgeText = 'Action Required'
+  badgeText = 'Action Required',
+  count = 0,
+  isError = false
 }) => {
   const navigate = useNavigate();
   const { selectedTheme } = useContext(ThemeContext);
   const amber = selectedTheme === 'dark' ? AMBER.dark : AMBER.light;
-
-  const { count, isError } = useUnpostedVouchers();
 
   const items = count > 0
     ? [{ id: 'management-accounts', label: 'Management Accounts', count }]

@@ -3,7 +3,7 @@ import ReactApexChart from 'react-apexcharts';
 import { Card } from 'react-bootstrap';
 import Select from 'react-select';
 import { useExpenseBreakdown } from '../api/useDashboardData';
-import { PieCardSkeleton } from './DashboardSkeletons';
+import { PieCardSkeleton } from './DashboardSkeleton';
 
 const FILTERS = [
   { label: 'This Month', value: 'month' },

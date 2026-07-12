@@ -11,8 +11,12 @@ import {
   MdTrendingUp
 } from 'react-icons/md';
 import { useDashboardSummary } from '../../../accounting/dashboard/api/useDashboardData';
+import useUnpostedVouchers from '../../../accounting/dashboard/api/useUnpostedVouchers';
 import DashboardFilters from '../../../accounting/dashboard/components/DashboardFilters';
-import { MetricCardSkeleton } from '../../../accounting/dashboard/components/DashboardSkeletons';
+import {
+  MetricCardSkeleton,
+  UnpostedVoucherSkeleton
+} from '../../../accounting/dashboard/components/DashboardSkeleton';
 import ExpenseBreakdown from '../../../accounting/dashboard/components/ExpenseBreakdown';
 import FinancialMetricCard from '../../../accounting/dashboard/components/FinancialMetricCard';
 import ProfitLossSummary from '../../../accounting/dashboard/components/ProfitLossSummary';
@@ -71,6 +75,11 @@ const HomePage = () => {
     isLoading: summaryLoading,
     refetch: refetchSummary
   } = useDashboardSummary(filters);
+  const {
+    count: unpostedCount,
+    isLoading: unpostedLoading,
+    isError: unpostedError
+  } = useUnpostedVouchers();
   const messagesEndRef = useRef(null);
   const [messages, setMessages] = useState([
     {
@@ -144,15 +153,17 @@ const HomePage = () => {
         </div>
       </div> */}
 
-      {/* Dashboard header + filters */}
       <DashboardFilters
         onApply={setFilters}
         onRefresh={refetchSummary}
         isLoading={summaryLoading}
       />
 
-      {/* Unposted voucher / action-required alert */}
-      <UnpostedVoucherAlert />
+      {unpostedLoading ? (
+        <UnpostedVoucherSkeleton />
+      ) : (
+        <UnpostedVoucherAlert count={unpostedCount} isError={unpostedError} />
+      )}
 
       {/* Financial metric cards */}
       <Row className="g-3 mb-3">
