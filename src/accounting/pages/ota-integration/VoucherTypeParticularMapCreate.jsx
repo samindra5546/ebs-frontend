@@ -445,9 +445,10 @@ const VoucherTypeParticularMapCreate = () => {
 
   const sanitizeFormData = (formData) => ({
     voucherTypeId: formData?.voucherTypeId,
-    addedItems: (formData?.voucherParticularListDtos || []).map(
-      sanitizeParticularItem
-    ),
+    addedItems: (formData?.voucherParticularListDtos || []).map((item) => {
+      const { id, ...rest } = sanitizeParticularItem(item);
+      return rest;
+    }),
     deletedItems: (formData?.deletedItems || []).map(sanitizeParticularItem)
   });
 
