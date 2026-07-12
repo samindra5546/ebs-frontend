@@ -2,6 +2,9 @@ import React from 'react';
 import { lazy } from '@loadable/component';
 
 const AssetGroupList = lazy(() => import('./pages/AssetGroup/AssetGroupList'));
+const AssetGroupCreate = lazy(
+  () => import('./pages/AssetGroup/AssetGroupCreate')
+);
 
 const AssetDepreciationRulesList = lazy(
   () => import('./pages/AssetDepreciationRules/AssetDepreciationRulesList')
@@ -17,6 +20,10 @@ const AssetManagementRoutes = [
   {
     path: 'asset-group',
     element: <AssetGroupList />
+  },
+  {
+    path: 'asset-group/create',
+    element: <AssetGroupCreate />
   },
   {
     path: 'asset-depreciation-rules',
