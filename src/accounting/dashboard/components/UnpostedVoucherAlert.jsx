@@ -29,13 +29,13 @@ const UnpostedVoucherAlert = ({
   const { selectedTheme } = useContext(ThemeContext);
   const amber = selectedTheme === 'dark' ? AMBER.dark : AMBER.light;
 
-  const { count } = useUnpostedVouchers();
+  const { count, isError } = useUnpostedVouchers();
 
   const items = count > 0
     ? [{ id: 'management-accounts', label: 'Management Accounts', count }]
     : [];
 
-  if (!items.length) return null;
+  if (isError || !items.length) return null;
 
   return (
     <div

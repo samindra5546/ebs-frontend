@@ -1,10 +1,8 @@
 import { useMemo } from 'react';
+import { getActiveBranch } from '../../../utilities/localStorage';
 import { API } from '../../api/endpoints';
 import useGET from '../../hooks/use-get.hook';
 import { ActionTypeNames } from '../../utils/constants';
-import { getActiveBranch } from '../../../utilities/localStorage';
-
-const UNPOSTED_VOUCHER_STALE_MS = 30 * 60 * 1000;
 
 const convertArrayToQueryString = (key, array) => {
   if (Array.isArray(array) && array.length > 0) {
@@ -30,20 +28,21 @@ const useUnpostedVouchers = () => {
   );
 
   const baseURL = `${API.ModuleWiseTransactionReport}?branchIds=${activeBranch?.branchId}&currencyCode=${activeBranch?.currencyCode}`;
-  const addParams = `&pageNumber=1&pageSize=20&isPosted=false&ignoreYearClose=true&isChecker=false&status=${ActionTypeNames.Pending}`;
+  const addParams = `&pageNumber=1&pageSize=1000&isPosted=false&ignoreYearClose=true&isChecker=false&status=${ActionTypeNames.Pending}`;
 
-  const url = allVoucherIDs ? `${baseURL}&${allVoucherIDs}${addParams}` : '';
+  const url =
+    allVoucherIDs && activeBranch?.branchId
+      ? `${baseURL}&${allVoucherIDs}${addParams}`
+      : '';
 
-  const { data, isFetching, isError, refetch } = useGET(url, null, !!url, false, {
-    staleTime: UNPOSTED_VOUCHER_STALE_MS,
-    cacheTime: UNPOSTED_VOUCHER_STALE_MS
-  });
+  const { data, isFetching, isError, refetch } = useGET(url, null, !!url, true);
 
   const vouchers = data?.data?.data ?? [];
+  const count = data?.data?.totalRecords ?? vouchers.length;
 
   return {
     vouchers,
-    count: vouchers.length,
+    count,
     isLoading: isFetching,
     isError,
     refetch
@@ -51,3 +50,4 @@ const useUnpostedVouchers = () => {
 };
 
 export default useUnpostedVouchers;
+
