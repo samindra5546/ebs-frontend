@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Table } from 'react-bootstrap';
 
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
@@ -34,6 +34,28 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [totalCr, setTotalCr] = useState(0);
   const [totalDr, setTotalDr] = useState(0);
+  const [globalFilter, setGlobalFilter] = useState('');
+
+  const handleFilteredDataChange = useCallback((_data, _filters, search) => {
+    setGlobalFilter(search ?? '');
+  }, []);
+
+  // No column defines a filterFn here (showColFilter is also false), so the
+  // only live filter on this page is the global "Search all columns..." box.
+  const globalSearchableKeys = [
+    'monthName',
+    'totalDrAmount',
+    'totalCrAmount',
+    'runningBalance'
+  ];
+
+  const matchesGlobalFilter = (item, search) => {
+    if (!search?.trim()) return true;
+    const lowerSearch = search.trim().toLowerCase();
+    return globalSearchableKeys.some((key) =>
+      item?.[key]?.toString().toLowerCase().includes(lowerSearch)
+    );
+  };
 
   const queryParams =
     Object.fromEntries(
@@ -47,6 +69,9 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
   );
 
   const dataArr = data?.data?.length > 0 ? data?.data : [];
+  const exportData = dataArr.filter((row) =>
+    matchesGlobalFilter(row, globalFilter)
+  );
 
   const getCurrentBalance = (entry) => {
     const dr = parseFloat(entry?.totalDrAmount);
@@ -235,7 +260,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
 
     exportStyledXL({
       topHeaders: topHeaders,
-      treeData: dataArr || [],
+      treeData: exportData || [],
       filename: getFormattedFileName(titleText) || '',
       decorationStyle: decoration,
       extraRow: grandTotalRow,
@@ -286,7 +311,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     }
   ];
 
-  const tableRows = dataArr?.map(
+  const tableRows = exportData?.map(
     ({ monthName, runningBalance, totalCrAmount, totalDrAmount }) => {
       const { transactionType: currentType, amount: currentAmount } =
         formatTransaction(
@@ -686,6 +711,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
               isHeaderSticky={true}
               isFooterSticky={true}
               canPaginate={false}
+              onFilteredDataChange={handleFilteredDataChange}
               showColFilter={false}
               {...(comeBackIdentity
                 ? {

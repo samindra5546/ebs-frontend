@@ -14,14 +14,12 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
 import AccPageTitle from '../../components/common/AccPageTitle';
 import { MdArrowOutward, MdFilterNone } from 'react-icons/md';
-import { ro } from 'date-fns/locale';
 import { useLocation, useNavigate } from 'react-router-dom';
 import formatDate from '../../utils/formatDate';
 import { postingKeyTypes } from '../../utils/constants';
 import useBranches from '../reports/useBranches';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
-import GLListModal from '../../components/budgetManagement/GLListModal';
-import { Modal, Button, Table } from 'react-bootstrap';
+import { Modal, Table } from 'react-bootstrap';
 
 function ChartOfAccounting() {
   const {
@@ -30,8 +28,8 @@ function ChartOfAccounting() {
   } = BREADCRUMB_TEXT;
 
   const [isLoading, setIsLoading] = useState(false);
-  const [filteredData, setFilteredData] = useState([]);
-  const [filters, setFilters] = useState(null);
+  const [filters, setFilters] = useState([]);
+  const [globalFilter, setGlobalFilter] = useState('');
 
   const [showGLModal, setShowGLModal] = useState(false);
   const [glList, setGlList] = useState([]);
@@ -41,9 +39,9 @@ function ChartOfAccounting() {
     API.GetChartOfAccountTree
   );
 
-  const handleFilteredDataChange = useCallback((data, filters) => {
-    setFilteredData(data);
-    setFilters(filters);
+  const handleFilteredDataChange = useCallback((_data, columnFilters, search) => {
+    setFilters(columnFilters ?? []);
+    setGlobalFilter(search ?? '');
   }, []);
 
   const handleExport = () => {
@@ -62,7 +60,7 @@ function ChartOfAccounting() {
       };
     };
     exportToExcel(
-      filterTree(filteredData, filters),
+      filterTree(tableData ?? [], filters, globalFilter),
       'Chart Of Account',
       setIsLoading,
       transformProperties
@@ -190,7 +188,27 @@ function ChartOfAccounting() {
 
   const tableData = useMemo(() => data?.data, [data?.data]);
 
-  function filterTree(data, filters) {
+  // Same columns as `columns` above with enableGlobalFilter !== false
+  // (excludes 'sl', 'isReconGL', and 'accStatus', which opt out explicitly).
+  const globalSearchableKeys = [
+    'accName',
+    'accountNo',
+    'accParent',
+    'accTypeName',
+    'branchName',
+    'currencyCode',
+    'reconGlForName'
+  ];
+
+  function matchesGlobalFilter(item, search) {
+    if (!search?.trim()) return true;
+    const lowerSearch = search.trim().toLowerCase();
+    return globalSearchableKeys.some((key) =>
+      item?.[key]?.toString().toLowerCase().includes(lowerSearch)
+    );
+  }
+
+  function filterTree(data, filters, search = '') {
     function matchesFilter(item, filters) {
       return filters.every((filter) => {
         const itemValue = item[filter.id];
@@ -216,8 +234,11 @@ function ChartOfAccounting() {
         .map((child) => filterNode(child, filters))
         .filter((child) => child !== null);
 
+      const isMatch =
+        matchesFilter(node, filters) && matchesGlobalFilter(node, search);
+
       // If the node itself matches or any of its children match, include it
-      if (matchesFilter(node, filters) || matchedChildren.length > 0) {
+      if (isMatch || matchedChildren.length > 0) {
         return {
           ...node,
           chartOfAccountTrees:

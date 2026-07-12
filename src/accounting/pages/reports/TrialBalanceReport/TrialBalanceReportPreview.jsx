@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useCallback } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
@@ -57,6 +57,53 @@ const TrialBalanceReportPreview = ({ params }) => {
   const dataArr = data?.data?.trialBalanceDetailsTree || [];
   const totalDr = data?.data?.gtDrAmount || null;
   const totalCr = data?.data?.gtCrAmount || null;
+
+  // Only the summary view (reportType !== 'details') renders a DataTable —
+  // the details view uses DimensionBreakdownTable, which has no client-side
+  // filter to be inconsistent with, so this only applies to summary export.
+  const [globalFilter, setGlobalFilter] = useState('');
+
+  const handleFilteredDataChange = useCallback((_data, _filters, search) => {
+    setGlobalFilter(search ?? '');
+  }, []);
+
+  const summaryGlobalSearchableKeys = [
+    'accountName',
+    'openingBalance',
+    'totalDrAmount',
+    'totalCrAmount',
+    'closingBalance'
+  ];
+
+  const matchesGlobalFilter = (item, search) => {
+    if (!search?.trim()) return true;
+    const lowerSearch = search.trim().toLowerCase();
+    return summaryGlobalSearchableKeys.some((key) =>
+      item?.[key]?.toString().toLowerCase().includes(lowerSearch)
+    );
+  };
+
+  // Rebuilds the tree from the raw source instead of trusting the table's
+  // row model output — a matched row's own `.subTrees` still points at its
+  // full, unfiltered subtree, so re-flattening it would leak unrelated rows.
+  // Works for the flat (accType === 'c') case too, since a node with no
+  // subTrees simply contributes no matched children.
+  const filterSummaryTree = (nodes = [], search = '') => {
+    if (!search?.trim()) return nodes;
+
+    return nodes.reduce((acc, node) => {
+      const matchedChildren = filterSummaryTree(node?.subTrees ?? [], search);
+      const isMatch = matchesGlobalFilter(node, search);
+
+      if (isMatch || matchedChildren.length > 0) {
+        acc.push({ ...node, subTrees: matchedChildren });
+      }
+
+      return acc;
+    }, []);
+  };
+
+  const summaryExportData = filterSummaryTree(dataArr, globalFilter);
 
   // const gtClosingBalance = data?.data?.gtClosingBalance || null;
   // const gtOpeningBalance = data?.data?.gtOpeningBalance || null;
@@ -321,7 +368,7 @@ const TrialBalanceReportPreview = ({ params }) => {
 
     exportStyledXL({
       topHeaders: topHeaders,
-      treeData: dataArr,
+      treeData: summaryExportData,
       filename: getFormattedFileName(titleText),
       decorationStyle: summaryDecoration,
       showSequence: accType !== 'c',
@@ -443,7 +490,7 @@ const TrialBalanceReportPreview = ({ params }) => {
 
   const tableBody = [
     tableColumns,
-    ...pdfTableDataRows(dataArr, 0),
+    ...pdfTableDataRows(summaryExportData, 0),
     [
       { text: `Grand Total: `, alignment: 'right', bold: true },
       {
@@ -993,6 +1040,7 @@ const TrialBalanceReportPreview = ({ params }) => {
             ) : (
               <DataTable
                 isLoading={trialBalanceDataLoading}
+                onFilteredDataChange={handleFilteredDataChange}
                 showColFilter={false}
                 columns={summaryColumns}
                 data={tableData}

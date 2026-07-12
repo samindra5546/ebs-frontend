@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import AccPageTitle from '../../components/common/AccPageTitle';
 import {
@@ -31,6 +31,7 @@ import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { exportStyledXL } from '../../utils/exportXL';
 import Swal from 'sweetalert2';
 import { getActiveBranch } from '../../../utilities/localStorage';
+import { notifyError } from '../../utils/customToast';
 
 const CustomerWiseBalance = () => {
   const {
@@ -53,6 +54,39 @@ const CustomerWiseBalance = () => {
   const [size, setSize] = useState(20);
   const [params, setParams] = useState({});
   const [isExcelDownloading, setIsExcelDownloading] = useState(false);
+  const [globalFilter, setGlobalFilter] = useState('');
+
+  const handleFilteredDataChange = useCallback((_data, _filters, search) => {
+    setGlobalFilter(search ?? '');
+  }, []);
+
+  // Columns here are built dynamically from the API response (recon GL
+  // codes vary per company), so rather than hardcode keys, match against
+  // every flat/primitive field on the row — the same set DataTable's own
+  // global search would consider (everything except nested arrays/objects
+  // like reconGlWiseBalances).
+  const matchesGlobalFilter = (item, search) => {
+    if (!search?.trim()) return true;
+    const lowerSearch = search.trim().toLowerCase();
+    return Object.values(item ?? {}).some((value) => {
+      if (value === null || value === undefined || typeof value === 'object')
+        return false;
+      return value.toString().toLowerCase().includes(lowerSearch);
+    });
+  };
+
+  // The full-export refetch (getAllData) returns raw API records
+  // (accountName/code/reconGlWiseBalances), a different shape from the
+  // on-screen transformed rows above, so it needs its own matcher.
+  const matchesRawGlobalFilter = (item, search) => {
+    if (!search?.trim()) return true;
+    const lowerSearch = search.trim().toLowerCase();
+    if (item?.accountName?.toLowerCase()?.includes(lowerSearch)) return true;
+    if (item?.code?.toLowerCase()?.includes(lowerSearch)) return true;
+    return (item?.reconGlWiseBalances ?? []).some((bal) =>
+      bal?.balance?.toString().toLowerCase().includes(lowerSearch)
+    );
+  };
 
   const fixedColumns = [
     {
@@ -487,21 +521,23 @@ const CustomerWiseBalance = () => {
       border: [false, false, false, false]
     }));
 
-    const tempPDFrow = tableRows?.data?.map((row) => {
-      const eachRow = tempPDFcol?.map((col) => ({
-        text: row[col?.key],
-        // alignment: /^.*balance.*$/i.test(col?.key) ? 'right' : 'left'
-        alignment: /balance|total/i.test(col?.key) ? 'right' : 'left'
-      }));
-      return eachRow;
-    });
+    const tempPDFrow = tableRows?.data
+      ?.filter((row) => matchesGlobalFilter(row, globalFilter))
+      ?.map((row) => {
+        const eachRow = tempPDFcol?.map((col) => ({
+          text: row[col?.key],
+          // alignment: /^.*balance.*$/i.test(col?.key) ? 'right' : 'left'
+          alignment: /balance|total/i.test(col?.key) ? 'right' : 'left'
+        }));
+        return eachRow;
+      });
 
     const transformedFooter = getTotalRows(tableColumnWithoutSL, pageTotal);
     setPdfColumn(tempPDFcol);
     setPdfRow(tempPDFrow);
     setPdfTotal(transformedFooter);
     setUiTabFooter(prepareUItableFooter(transformedFooter));
-  }, [tableColumn]);
+  }, [tableColumn, tableRows, globalFilter]);
 
   const prepareUItableFooter = (dataArray) => {
     return dataArray.map((rowArr) => {
@@ -657,25 +693,27 @@ const CustomerWiseBalance = () => {
         }) || [];
 
     const dynamicXLrows =
-      allData?.records?.map((item) => {
-        const temp = {
-          customerName: item?.accountName,
-          agencyCode: item?.code
-        };
+      allData?.records
+        ?.filter((item) => matchesRawGlobalFilter(item, globalFilter))
+        ?.map((item) => {
+          const temp = {
+            customerName: item?.accountName,
+            agencyCode: item?.code
+          };
 
-        if (item?.reconGlWiseBalances?.length > 0) {
-          item?.reconGlWiseBalances?.forEach((itemBalance) => {
-            const balance = parseFloat(itemBalance?.balance);
-            temp[getKeyForIndicator(itemBalance)] = Math.abs(balance);
+          if (item?.reconGlWiseBalances?.length > 0) {
+            item?.reconGlWiseBalances?.forEach((itemBalance) => {
+              const balance = parseFloat(itemBalance?.balance);
+              temp[getKeyForIndicator(itemBalance)] = Math.abs(balance);
 
-            if (!itemBalance?.reconGlId) return;
-            if (balance >= 0)
-              temp[`${getKeyForIndicator(itemBalance)}Type`] = 'Dr.';
-            else temp[`${getKeyForIndicator(itemBalance)}Type`] = 'Cr.';
-          });
-        }
-        return temp;
-      }) || [];
+              if (!itemBalance?.reconGlId) return;
+              if (balance >= 0)
+                temp[`${getKeyForIndicator(itemBalance)}Type`] = 'Dr.';
+              else temp[`${getKeyForIndicator(itemBalance)}Type`] = 'Cr.';
+            });
+          }
+          return temp;
+        }) || [];
 
     const grandTotalObj = dynamicColumnDecoration?.reduce((acc, item) => {
       acc[item?.key] = item?.grandTotal === 0 ? '0.00' : item?.grandTotal || '';
@@ -804,6 +842,7 @@ const CustomerWiseBalance = () => {
                       totalPages={tableRows?.totalPages}
                       totalRecords={tableRows?.totalRecords}
                       footerRows={uiTabFooter?.length > 0 ? uiTabFooter : []}
+                      onFilteredDataChange={handleFilteredDataChange}
                       showColFilter={false}
                       isHeaderSticky={true}
                       isFooterSticky={true}

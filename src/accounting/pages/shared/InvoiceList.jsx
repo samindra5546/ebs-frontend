@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -11,7 +11,7 @@ import {
   Tab,
   Tabs
 } from 'react-bootstrap';
-import { MdDelete, MdLocalPostOffice, MdModeEditOutline } from 'react-icons/md';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 
 import Modal from 'react-bootstrap/Modal';
@@ -29,6 +29,7 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 import { useUserContext } from '../../../context/UserProvider';
 
 import {
+  dateFormatter,
   formatDateWithMonth,
   getCurrentDate
 } from '../../utilities/acc_dateFormatter';
@@ -203,6 +204,8 @@ export default function InvoiceList() {
   const [isChecker, setIsChecker] = useState(false);
   const [status, setStatus] = useState(ActionTypeNames.Pending);
   const [actionModal, setActionModal] = useState(null);
+  const [columnFilters, setColumnFilters] = useState([]);
+  const [globalFilter, setGlobalFilter] = useState('');
 
   //#endregion
 
@@ -559,8 +562,51 @@ export default function InvoiceList() {
     }
   }, [key, voucherIdList, page, size, isPosted, isChecker, status]);
 
+  const handleFilteredDataChange = useCallback((_data, filters, search) => {
+    setColumnFilters(filters ?? []);
+    setGlobalFilter(search ?? '');
+  }, []);
+
+  // Mirrors each filterable/globally-searchable column's own value.
+  const columnValueGetters = {
+    documentNumber: (item) => item?.documentNumber,
+    transDate: (item) => dateFormatter(item?.transDate),
+    referenceCode: (item) => item?.referenceCode,
+    accName: (item) => item?.accName,
+    total: (item) => item?.total,
+    entryBy: (item) => item?.entryBy,
+    dataSourceName: (item) => item?.dataSourceName
+  };
+
+  const matchesColumnFilters = (item, filters) =>
+    filters.every(({ id, value }) => {
+      if (value === '' || value === undefined || value === null) return true;
+      const getValue = columnValueGetters[id];
+      if (!getValue) return true;
+      const itemValue = getValue(item);
+      if (typeof itemValue === 'boolean') return String(itemValue) === String(value);
+      return itemValue
+        ?.toString()
+        .toLowerCase()
+        .includes(String(value).trim().toLowerCase());
+    });
+
+  const globalSearchableGetters = Object.values(columnValueGetters);
+
+  const matchesGlobalFilter = (item, search) => {
+    if (!search?.trim()) return true;
+    const lowerSearch = search.trim().toLowerCase();
+    return globalSearchableGetters.some((getValue) =>
+      getValue(item)?.toString().toLowerCase().includes(lowerSearch)
+    );
+  };
+
+  const matchesExportFilters = (item) =>
+    matchesColumnFilters(item, columnFilters) &&
+    matchesGlobalFilter(item, globalFilter);
+
   const handleExport = () => {
-    const dataArr = data?.data?.data || [];
+    const dataArr = (data?.data?.data || []).filter(matchesExportFilters);
 
     const topHeaders = [
       [
@@ -923,6 +969,7 @@ export default function InvoiceList() {
         totalRecords={data?.data?.totalRecords}
         actionIcons={actionIcons}
         isHeaderSticky={true}
+        onFilteredDataChange={handleFilteredDataChange}
       />
     </>
   );
