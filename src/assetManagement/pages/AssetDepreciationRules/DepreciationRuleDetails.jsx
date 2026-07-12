@@ -38,7 +38,7 @@ const DepreciationRuleDetails = () => {
   const navigate = useNavigate();
   const INFO = location.state?.data ?? {};
 
-  const { MOTHER_MENU, DEPRECIATION_RULE_INFO, DEPRECIATION_RULE_VIEW } =
+  const { MOTHER_MENU, ACTIVE_MENU, VIEW } =
     BREADCRUMB_TEXT.depreciationRuleManagement;
 
   // The list row already carries fiscalYearName / postingTypeName, so only the
@@ -118,8 +118,8 @@ const DepreciationRuleDetails = () => {
     <>
       <AccPageTitle
         motherMenu={MOTHER_MENU}
-        activeMenu={DEPRECIATION_RULE_INFO}
-        subMenus={[DEPRECIATION_RULE_VIEW]}
+        activeMenu={ACTIVE_MENU}
+        subMenus={[VIEW]}
       />
 
       <div className="row">

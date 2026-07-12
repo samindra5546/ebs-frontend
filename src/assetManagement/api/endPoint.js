@@ -2,7 +2,7 @@ const ApiPrefix = 'api';
 
 export const API = {
   //Depreciation Rule CRUD
-  DEPRECIATION_RULE_LIST: `${ApiPrefix}/DepreciationRule/GetAll`,
+  LIST: `${ApiPrefix}/DepreciationRule/GetAll`,
   ADD_DEPRECIATION_RULE: `${ApiPrefix}/DepreciationRule/Add`,
   POSTING_TYPE_DROPDOWN: `${ApiPrefix}/DepreciationRule/PostingTypeDropdown`,
 

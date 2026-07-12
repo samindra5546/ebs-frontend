@@ -50,7 +50,7 @@ const ReadOnlyField = ({ label, value }) => (
 const DepreciationRuleCreateOrModify = () => {
   const navigate = useNavigate();
 
-  const { MOTHER_MENU, DEPRECIATION_RULE_INFO, DEPRECIATION_RULE_CREATE } =
+  const { MOTHER_MENU, ACTIVE_MENU, CREATE } =
     BREADCRUMB_TEXT.depreciationRuleManagement;
 
   // Dropdown sources — all fetched on the ASSET base URL (CommonInputFields'
@@ -292,8 +292,8 @@ const DepreciationRuleCreateOrModify = () => {
     <>
       <AccPageTitle
         motherMenu={MOTHER_MENU}
-        activeMenu={DEPRECIATION_RULE_INFO}
-        subMenus={[DEPRECIATION_RULE_CREATE]}
+        activeMenu={ACTIVE_MENU}
+        subMenus={[CREATE]}
       />
 
       <div className="row">

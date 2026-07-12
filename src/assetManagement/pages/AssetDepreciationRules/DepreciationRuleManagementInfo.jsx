@@ -21,7 +21,7 @@ import useIsSearching from '../../hooks/useIsSearching';
 const DepreciationRuleManagementInfo = () => {
   const { hasViewPermission, hasAddPermission } = useAccessPermission();
 
-  const { MOTHER_MENU, DEPRECIATION_RULE_INFO, DEPRECIATION_RULE_LIST } =
+  const { MOTHER_MENU, ACTIVE_MENU, LIST } =
     BREADCRUMB_TEXT.depreciationRuleManagement;
 
   const navigate = useNavigate();
@@ -123,7 +123,7 @@ const DepreciationRuleManagementInfo = () => {
   const isSearching = useIsSearching(searchValues);
 
   const { data, isLoading, refetch } = useGET(
-    API.DEPRECIATION_RULE_LIST +
+    API.LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
     hasViewPermission
@@ -133,14 +133,14 @@ const DepreciationRuleManagementInfo = () => {
     <>
       <AccPageTitle
         motherMenu={MOTHER_MENU}
-        activeMenu={DEPRECIATION_RULE_INFO}
+        activeMenu={ACTIVE_MENU}
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={DEPRECIATION_RULE_LIST}
+              title={LIST}
               handleAdd={handleAddBtn}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
