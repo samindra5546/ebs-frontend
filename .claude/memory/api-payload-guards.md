@@ -35,3 +35,14 @@ fiscalYearId: yup.string().required('Fiscal Year is required')
 budgetHeadIds: yup.array().of(yup.object().shape({ value: yup.string() }))
 ```
 Applied in `src/accounting/components/reports/BudgetReport.jsx`. When touching any report/form filter, check whether the option values it validates are still `number()` while the backend now returns GUIDs — the symptom is usually a validation error that blocks submission even though the visible dropdown value looks correct.
+
+## Same migration also breaks raw numeric comparisons, not just yup schemas
+`src/security/components/MenuAction/MenuActionAddUpdateModal.jsx` had:
+```js
+const isUpdating = menuActionId > 0;   // WRONG once menuActionId is a GUID
+```
+`guid > 0` coerces the string via `Number(guid)` → `NaN`, and `NaN > 0` is always `false` — no error thrown, it just silently never becomes `true`. The modal stayed stuck in "Add" mode forever (update mutation branch dead, edit-hydration never fired). Fixed with a truthy check instead:
+```js
+const isUpdating = Boolean(menuActionId);
+```
+When a field migrates int→GUID, grep for `> 0`, `< 0`, `=== 0`, `parseInt`/`parseFloat` against it in addition to checking yup schemas — these evaluate to `false`/`NaN` against a GUID string with nothing to flag the mistake.
