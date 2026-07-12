@@ -1,6 +1,9 @@
 const ApiPrefix = 'api';
 
 export const API = {
+  //Asset Gr
+  AssetGroup_Tree: `${ApiPrefix}/AssetGroup/Tree`,
+
   //Depreciation Rule CRUD
   LIST: `${ApiPrefix}/DepreciationRule/GetAll`,
   ADD_DEPRECIATION_RULE: `${ApiPrefix}/DepreciationRule/Add`,

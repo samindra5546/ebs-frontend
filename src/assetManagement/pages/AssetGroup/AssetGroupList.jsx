@@ -1,13 +1,355 @@
-import React, { Fragment } from 'react';
+import React, { Fragment, useCallback, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { BsFiletypePdf } from 'react-icons/bs';
+import { SiMicrosoftexcel } from 'react-icons/si';
+import pdfMake from 'pdfmake/build/pdfmake.js';
 import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
 import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
+import useAccessPermission from '../../../accounting/hooks/useAccessPermission';
+import DataTable from '../../../accounting/components/common/DataTable/DataTable';
+import useGET from '../../hooks/use-get.hook';
+import { API } from '../../api/endPoint';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import CommonCardHeader from '../../../accounting/components/common/CommonCardHeader';
+import CommonTooltip from '../../../accounting/components/common/CommonTooltip';
+import { exportToExcel } from '../../../accounting/utils/exportToExcel';
+import { createDocDef } from '../../../accounting/utilities/pdfBaseConfiguration';
+import { vfs_fonts } from '../../../accounting/utilities/vfs_fonts';
 
 const AssetGroupList = () => {
-  const { MOTHER_MENU, ACTIVE_MENU } = BREADCRUMB_TEXT.assetGroup;
+  const { MOTHER_MENU, ACTIVE_MENU, LIST } = BREADCRUMB_TEXT.assetGroup;
+
+  const navigate = useNavigate();
+
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    hasDownloadPermission,
+    hasUpdatePermission
+  } = useAccessPermission();
+
+  const { data: { data: tableData = [] } = {}, isLoading } = useGET(
+    API.AssetGroup_Tree,
+    null,
+    hasViewPermission
+  );
+
+  const [excelLoading, setExcelLoading] = useState(false);
+  const [columnFilters, setColumnFilters] = useState([]);
+  const [globalFilter, setGlobalFilter] = useState('');
+
+  const handleFilteredDataChange = useCallback((_data, filters, search) => {
+    setColumnFilters(filters ?? []);
+    setGlobalFilter(search ?? '');
+  }, []);
+
+  const nameCode = (name, code) => {
+    if (name && code) return `${name} (${code})`;
+    return name || code || '';
+  };
+
+  const columnValueGetters = {
+    assetGroup: (item) => nameCode(item?.assetGroupName, item?.assetGroupCode),
+    fixedAssetAcc: (item) =>
+      nameCode(item?.fixedAssetAccName, item?.fixedAssetAccCode),
+    depreciationExpenseAcc: (item) =>
+      nameCode(item?.depreciationExpenseAccName, item?.depreciationExpenseAccCode),
+    accumulatedDepreciationAcc: (item) =>
+      nameCode(
+        item?.accumulatedDepreciationAccName,
+        item?.accumulatedDepreciationAccCode
+      ),
+    gainLossAcc: (item) => nameCode(item?.gainLossAccName, item?.gainLossAccCode),
+    revaluationReserveAcc: (item) =>
+      nameCode(item?.revaluationReserveAccName, item?.revaluationReserveAccCode),
+    isActive: (item) => item?.isActive
+  };
+
+  const matchesFilters = (item, filters) =>
+    filters.every(({ id, value }) => {
+      if (value === '' || value === undefined || value === null) return true;
+
+      const getValue = columnValueGetters[id];
+      if (!getValue) return true;
+
+      const itemValue = getValue(item);
+      if (typeof itemValue === 'boolean') {
+        return String(itemValue) === String(value);
+      }
+      return itemValue
+        ?.toString()
+        .toLowerCase()
+        .includes(String(value).trim().toLowerCase());
+    });
+
+  // Status is excluded (matches its own enableGlobalFilter: false on the column).
+  const globalSearchableGetters = Object.entries(columnValueGetters)
+    .filter(([id]) => id !== 'isActive')
+    .map(([, getValue]) => getValue);
+
+  const matchesGlobalFilter = (item, search) => {
+    if (!search?.trim()) return true;
+    const lowerSearch = search.trim().toLowerCase();
+    return globalSearchableGetters.some((getValue) =>
+      getValue(item)?.toString().toLowerCase().includes(lowerSearch)
+    );
+  };
+
+  // Rebuilds the tree from raw filters instead of trusting the table's row
+  // model output — a matched row's `.original.children` still points at its
+  // full, unfiltered subtree, so re-flattening it would leak unrelated rows.
+  const filterAssetGroupTree = (nodes = [], filters = [], search = '') => {
+    if (!filters?.length && !search?.trim()) return nodes;
+
+    return nodes.reduce((acc, node) => {
+      const matchedChildren = filterAssetGroupTree(
+        node?.children ?? [],
+        filters,
+        search
+      );
+      const isMatch =
+        matchesFilters(node, filters) && matchesGlobalFilter(node, search);
+
+      if (isMatch || matchedChildren.length > 0) {
+        acc.push({ ...node, children: matchedChildren });
+      }
+
+      return acc;
+    }, []);
+  };
+
+  const columns = [
+    {
+      header: '',
+      accessorKey: 'sl',
+      size: 50,
+      enableSorting: false,
+      enableGlobalFilter: false,
+      enableColumnFilter: false,
+      meta: { hideInToggler: true }
+    },
+    {
+      header: 'Asset Group',
+      id: 'assetGroup',
+      accessorFn: (row) => nameCode(row?.assetGroupName, row?.assetGroupCode),
+      enableColumnFilter: true,
+      filterFn: 'customFilter',
+      size: 200
+    },
+    {
+      header: 'Fixed Asset GL',
+      id: 'fixedAssetAcc',
+      accessorFn: (row) =>
+        nameCode(row?.fixedAssetAccName, row?.fixedAssetAccCode),
+      enableColumnFilter: true,
+      filterFn: 'customFilter'
+    },
+    {
+      header: 'Depreciation Expense GL',
+      id: 'depreciationExpenseAcc',
+      accessorFn: (row) =>
+        nameCode(
+          row?.depreciationExpenseAccName,
+          row?.depreciationExpenseAccCode
+        ),
+      enableColumnFilter: true,
+      filterFn: 'customFilter',
+      size: 280
+    },
+    {
+      header: 'Accumulated Depreciation GL',
+      id: 'accumulatedDepreciationAcc',
+      accessorFn: (row) =>
+        nameCode(
+          row?.accumulatedDepreciationAccName,
+          row?.accumulatedDepreciationAccCode
+        ),
+      enableColumnFilter: true,
+      filterFn: 'customFilter',
+      size: 280
+    },
+    {
+      header: 'Gain/Loss GL',
+      id: 'gainLossAcc',
+      accessorFn: (row) => nameCode(row?.gainLossAccName, row?.gainLossAccCode),
+      enableColumnFilter: true,
+      filterFn: 'customFilter'
+    },
+    {
+      header: 'Revaluation Reserve GL',
+      id: 'revaluationReserveAcc',
+      accessorFn: (row) =>
+        nameCode(
+          row?.revaluationReserveAccName,
+          row?.revaluationReserveAccCode
+        ),
+      enableColumnFilter: true,
+      filterFn: 'customFilter'
+    },
+    {
+      header: 'Status',
+      accessorKey: 'isActive',
+      enableSorting: false,
+      cell: ({ getValue }) => {
+        const value = getValue();
+        return value ? <span>🟢 Active</span> : <span>🔴 Inactive</span>;
+      },
+      meta: {
+        align: 'center',
+        filterType: 'select',
+        filterOptions: [
+          { value: '', label: '-- Select --' },
+          { value: true, label: 'Active' },
+          { value: false, label: 'Inactive' }
+        ]
+      },
+      filterFn: 'selectorFilter',
+      enableGlobalFilter: false
+    }
+  ];
+
+  const handleAddBtn = () => {
+    navigate('create', { state: { data: {}, mode: 'create' } });
+  };
+
+  const glExportColumns = (item) => ({
+    'Asset Group': nameCode(item?.assetGroupName, item?.assetGroupCode),
+    'Depreciation Expense GL': nameCode(
+      item?.depreciationExpenseAccName,
+      item?.depreciationExpenseAccCode
+    ),
+    'Accumulated Depreciation GL': nameCode(
+      item?.accumulatedDepreciationAccName,
+      item?.accumulatedDepreciationAccCode
+    ),
+    'Gain/Loss GL': nameCode(item?.gainLossAccName, item?.gainLossAccCode),
+    'Revaluation Reserve GL': nameCode(
+      item?.revaluationReserveAccName,
+      item?.revaluationReserveAccCode
+    ),
+    'Fixed Asset GL': nameCode(
+      item?.fixedAssetAccName,
+      item?.fixedAssetAccCode
+    ),
+    Status: item?.isActive ? 'Active' : 'Inactive'
+  });
+
+  const exportData = filterAssetGroupTree(tableData, columnFilters, globalFilter);
+
+  const handleExportExcel = () => {
+    exportToExcel(exportData, LIST, setExcelLoading, glExportColumns, true);
+  };
+
+  const flattenTreeForPdf = (nodes = [], depth = 0) =>
+    nodes.flatMap((node) => [
+      { ...glExportColumns(node), depth },
+      ...flattenTreeForPdf(node?.children ?? [], depth + 1)
+    ]);
+
+  const printPdf = () => {
+    const header = [
+      'Asset Group',
+      'Depreciation Expense GL',
+      'Accumulated Depreciation GL',
+      'Gain/Loss GL',
+      'Revaluation Reserve GL',
+      'Fixed Asset GL',
+      'Status'
+    ].map((text) => ({ text, bold: true, fillColor: '#eeeeee' }));
+
+    const rows = flattenTreeForPdf(exportData).map((row) => [
+      { text: row['Asset Group'], margin: [row.depth * 10, 0, 0, 0] },
+      row['Depreciation Expense GL'],
+      row['Accumulated Depreciation GL'],
+      row['Gain/Loss GL'],
+      row['Revaluation Reserve GL'],
+      row['Fixed Asset GL'],
+      row.Status
+    ]);
+
+    const docDef = createDocDef(
+      {
+        pageOrientation: 'landscape',
+        content: [
+          { text: LIST, style: 'header', alignment: 'center' },
+          {
+            fontSize: 8,
+            table: {
+              headerRows: 1,
+              widths: ['*', '*', '*', '*', '*', '*', 'auto'],
+              body: [header, ...rows]
+            },
+            layout: { hLineColor: 'gray', vLineColor: 'gray' }
+          }
+        ]
+      },
+      LIST
+    );
+
+    pdfMake
+      .createPdf(docDef, undefined, undefined, vfs_fonts)
+      .download(`${LIST}.pdf`);
+  };
 
   return (
     <Fragment>
       <AccPageTitle motherMenu={MOTHER_MENU} activeMenu={ACTIVE_MENU} />
+
+      <div className="card">
+        <CommonCardHeader
+          title={LIST}
+          handleAdd={handleAddBtn}
+          disabledAdd={!hasAddPermission}
+          disabledFilter
+        />
+
+        {hasDownloadPermission && (
+          <div className="d-flex justify-content-end gap-2 mt-3 me-3">
+            <CommonTooltip text={'PDF'}>
+              <button
+                type="button"
+                onClick={printPdf}
+                className="btn btn-success shadow sharp me-1"
+                disabled={isLoading}>
+                <BsFiletypePdf className="fs-3" />
+              </button>
+            </CommonTooltip>
+
+            <CommonTooltip text={'Excel'}>
+              <button
+                type="button"
+                onClick={handleExportExcel}
+                className="btn btn-info shadow sharp me-1"
+                disabled={isLoading || excelLoading}>
+                <SiMicrosoftexcel className="fs-3" />
+              </button>
+            </CommonTooltip>
+          </div>
+        )}
+
+        <div className="card-body">
+          {hasViewPermission ? (
+            <DataTable
+              columns={columns}
+              data={tableData ?? []}
+              isTree={true}
+              childKey="children"
+              isLoading={isLoading}
+              onFilteredDataChange={handleFilteredDataChange}
+              canPaginate={false}
+              showColFilter={true}
+              showColVisibilitySetting
+              isHeaderSticky
+              isExpanded
+              // rowClassName={(original) => {
+              //   if (original?.levelNo === 1) return 'fw-bold';
+              // }}
+            />
+          ) : (
+            <UnauthorizedError />
+          )}
+        </div>
+      </div>
     </Fragment>
   );
 };

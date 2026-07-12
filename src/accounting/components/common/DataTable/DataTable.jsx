@@ -277,6 +277,25 @@ const DataTable = ({
       ?.filter((col) => col?.enableGlobalFilter !== false && col?.accessorKey)
       ?.map((col) => col?.accessorKey);
 
+    // accessorFn-based columns compute a value rather than reading a raw
+    // field, so they can't be matched by key like accessorKey columns above.
+    const searchableAccessorFnColumns = columnsList?.filter(
+      (col) =>
+        col?.enableGlobalFilter !== false && typeof col?.accessorFn === 'function'
+    );
+
+    if (
+      searchableAccessorFnColumns?.some((col) => {
+        const computed = col.accessorFn(obj);
+        return (
+          computed != null &&
+          computed.toString().toLowerCase().includes(lowerValue)
+        );
+      })
+    ) {
+      return true;
+    }
+
     for (const key in obj) {
       if (isTree && key === childKey && Array.isArray(obj[key])) {
         for (const item of obj[key]) {
@@ -366,24 +385,23 @@ const DataTable = ({
     // debugColumns: true
   });
 
-  const prevFilteredDataRef = useRef(null);
-
   useEffect(() => {
     if (!onFilteredDataChange || !dataList || dataList.length === 0) return;
 
+    // Row COUNT is not a reliable signal that the filter changed: for tree
+    // data, a top-level row stays "matched" as long as any descendant does,
+    // so refining a filter within the same branch can leave the top-level
+    // count unchanged while the actual matches differ. Fire on every
+    // columnFilters/dataList/globalFilter change instead (already this
+    // effect's deps) — globalFilter must be included too, otherwise typing
+    // into the "Search all columns" box never notifies consumers at all,
+    // so exports silently ignore it while the on-screen table filters fine.
     const filteredData = table
       .getFilteredRowModel()
       .rows.map((row) => row.original);
 
-    // Only call callback if data actually changed
-    const prevLength = prevFilteredDataRef.current?.length ?? -1;
-    const currentLength = filteredData.length;
-
-    if (currentLength !== prevLength) {
-      prevFilteredDataRef.current = filteredData;
-      onFilteredDataChange(filteredData, columnFilters);
-    }
-  }, [columnFilters, dataList, onFilteredDataChange]);
+    onFilteredDataChange(filteredData, columnFilters, globalFilter);
+  }, [columnFilters, dataList, globalFilter, onFilteredDataChange]);
 
   const getColumnLabel = (column) => {
     const header = column?.columnDef?.header ?? column?.header;
