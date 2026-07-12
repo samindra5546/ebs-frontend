@@ -153,17 +153,17 @@ const HomePage = () => {
         </div>
       </div> */}
 
-      <DashboardFilters
-        onApply={setFilters}
-        onRefresh={refetchSummary}
-        isLoading={summaryLoading}
-      />
-
       {unpostedLoading ? (
         <UnpostedVoucherSkeleton />
       ) : (
         <UnpostedVoucherAlert count={unpostedCount} isError={unpostedError} />
       )}
+
+      <DashboardFilters
+        onApply={setFilters}
+        onRefresh={refetchSummary}
+        isLoading={summaryLoading}
+      />
 
       {/* Financial metric cards */}
       <Row className="g-3 mb-3">
