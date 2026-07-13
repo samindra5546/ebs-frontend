@@ -16,6 +16,7 @@ const OverlayInput = ({
   clearReset = false,
   rowHeight = 1,
   errorCheckingKeys = [],
+  disabled = false,
   ...props
 }) => {
   const [overlayFieldValue, setOverlayFieldValue] = useState('');
@@ -118,19 +119,21 @@ const OverlayInput = ({
           }}
           value={overlayFieldValue}
           placeholder={placeholderText()}
+          disabled={disabled}
           onChange={(e) => {
             return;
             // setOverlayFieldValue(e.target.value);
           }}
-          onFocus={() =>
+          onFocus={() => {
+            if (disabled) return;
             isActive
               ? setActiveOverlay(null)
-              : setActiveOverlay({ rowIndex, colIndex, voucherIndex })
-          }
+              : setActiveOverlay({ rowIndex, colIndex, voucherIndex });
+          }}
         />
 
         {/* ---------- clear button ---------- */}
-        {overlayFieldValue && (
+        {!disabled && overlayFieldValue && (
           <AiOutlineClose
             size={16}
             onClick={() => {
@@ -171,7 +174,7 @@ const OverlayInput = ({
       )}
 
       {/* ---------- form container ---------- */}
-      {isActive && (
+      {!disabled && isActive && (
         <OverlayContainer
           targetRef={overlayInputFieldRef}
           onClose={() => {

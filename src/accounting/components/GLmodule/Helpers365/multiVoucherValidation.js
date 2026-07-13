@@ -146,6 +146,33 @@ export const multiVoucherValidation = yup.object({
                 )
             )
 
+            // Only the first row may carry both Dr and Cr (the "single
+            // voucher" case) - every row after it is Dr-XOR-Cr.
+            .test(
+              'single-row-side-exclusive',
+              'Only Dr or Cr amount is allowed on this row',
+              (rows = []) =>
+                rows.every((row, idx) => {
+                  if (idx === 0) return true;
+                  const dr = parseFloat(row?.drAmount) || 0;
+                  const cr = parseFloat(row?.crAmount) || 0;
+                  return !(dr > 0 && cr > 0);
+                })
+            )
+
+            // If the first row is filled on both sides it is already a
+            // complete, balanced 2-leg voucher - no further rows are needed.
+            .test(
+              'no-extra-rows-when-single-voucher',
+              'Remove the extra rows - the first row already forms a complete voucher',
+              (rows = []) => {
+                const firstDr = parseFloat(rows?.[0]?.drAmount) || 0;
+                const firstCr = parseFloat(rows?.[0]?.crAmount) || 0;
+                if (firstDr > 0 && firstCr > 0) return rows.length === 1;
+                return true;
+              }
+            )
+
             // Voucher-level Dr/Cr total balance check
             .test(
               'balanced-entry',

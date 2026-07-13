@@ -192,6 +192,58 @@ function Voucher365({
     e.target.value = parts.join('.');
   };
 
+  // Fields every row carries regardless of Dr/Cr side - never swept by
+  // clearSideFields.
+  const ROW_SHARED_FIELD_KEYS = new Set([
+    'id',
+    'isIgnore',
+    'budgetAmount',
+    'drAmount',
+    'crAmount'
+  ]);
+
+  // Wipes every field belonging to one side of a row (Dr side = unprefixed
+  // Account Details/Descriptions/recon fields, Cr side = the same fields
+  // under the `offset_` prefix) - covers dimension_* fields too since it
+  // sweeps whatever keys currently exist on the row rather than a fixed list.
+  const clearSideFields = (index, side) => {
+    const rowValues = getValues(accessor(index)) || {};
+    Object.keys(rowValues).forEach((key) => {
+      if (ROW_SHARED_FIELD_KEYS.has(key)) return;
+      const isOffsetKey = key.startsWith('offset_');
+      if (side === 'cr' && !isOffsetKey) return;
+      if (side === 'dr' && isOffsetKey) return;
+      setValue(
+        `${accessor(index)}.${key}`,
+        typeof rowValues[key] === 'string' ? '' : null
+      );
+    });
+  };
+
+  // Row 1 may carry both Dr and Cr only while it's the lone row (the "single
+  // voucher" case). The moment a 2nd row exists, row 1 stops being exempt too
+  // - it already has exactly one side filled at that point, so it just
+  // starts following the same Dr-XOR-Cr rule as every other row. Every row
+  // is Dr-XOR-Cr: once one side has an amount, the other side's amount,
+  // Account Details/Descriptions are disabled (see the `disabled` props
+  // below) and cleared here so stale values can never sit in disabled fields.
+  const handleDrCrInput = (index, side) => (e) => {
+    handleAmountInput(e);
+    if (index === 0 && transactionRow.length === 1) return;
+
+    if (parseFloat(e.target.value) > 0) {
+      const otherSide = side === 'dr' ? 'cr' : 'dr';
+      setValue(`${accessor(index)}.${otherSide}Amount`, '');
+      clearSideFields(index, otherSide);
+    }
+  };
+
+  const firstRowDrAmount = parseFloat(watch(`${accessor(0)}.drAmount`)) || 0;
+  const firstRowCrAmount = parseFloat(watch(`${accessor(0)}.crAmount`)) || 0;
+  // Row 1 filled on both sides is already a complete, balanced 2-leg voucher
+  // - there is nothing left to split across further rows.
+  const isSingleVoucherComplete = firstRowDrAmount > 0 && firstRowCrAmount > 0;
+
   const totalDrCrAmountInWords = () => {
     const { totalDrAmount, totalCrAmount } = totalDrCrAmount();
 
@@ -510,6 +562,7 @@ function Voucher365({
   ];
 
   const handleNewRow = () => {
+    if (isSingleVoucherComplete) return;
     append({ ...singleTransaction });
   };
 
@@ -568,6 +621,17 @@ function Voucher365({
               type: rowErrorType = null
             } = currentError;
 
+            // Row 1 is exempt only while it's the lone row; every row is
+            // Dr-XOR-Cr otherwise - whichever side has no amount also has
+            // its Account Details/Descriptions disabled.
+            const rowExempt = index === 0 && transactionRow.length === 1;
+            const drDisabled =
+              !rowExempt &&
+              parseFloat(watch(`${accessor(index)}.crAmount`)) > 0;
+            const crDisabled =
+              !rowExempt &&
+              parseFloat(watch(`${accessor(index)}.drAmount`)) > 0;
+
             return (
               <Fragment key={item?.id}>
                 <tr>
@@ -584,15 +648,12 @@ function Voucher365({
                         rowHeight={3}
                         control={control}
                         errors={errors}
-                        errorCheckingKeys={[
-                          'chartofAccountId'
-                          // 'airportId',
-                          // 'posId'
-                        ]}
+                        errorCheckingKeys={['chartofAccountId']}
                         getValues={getValues}
                         resetField={setValue}
                         watch={watch}
                         clearReset={true}
+                        disabled={drDisabled}
                         label={`Voucher ${currentIndex + 1} > Acc info > Details > Row: ${index + 1}`}
                         rowIndex={index}
                         colIndex={1}
@@ -605,6 +666,7 @@ function Voucher365({
                             `${accessor(index)}.${subField?.displayFieldNameKey}` ||
                             '',
                           name: `${accessor(index)}.${subField?.name}`,
+                          disabled: drDisabled,
 
                           // ...(subField?.type === 'autocomplete' && {
                           //   idField: `${accessor(index)}.${subField?.idField}`
@@ -648,6 +710,7 @@ function Voucher365({
                         noBottomMargin
                         rows={2}
                         placeholder="Descriptions"
+                        disabled={drDisabled}
                       />
                     </div>
                   </td>
@@ -686,11 +749,9 @@ function Voucher365({
                         name={`${accessor(index)}.drAmount`}
                         placeholder={'0.00'}
                         control={control}
-                        onChangeCustom={handleAmountInput}
+                        onChangeCustom={handleDrCrInput(index, 'dr')}
+                        disabled={drDisabled}
                         // onKeyPress={allowOnlyNumber}
-                        // disabled={watch(
-                        //   `${accessor(index)}.crAmount`
-                        // )}
                       />
 
                       {rowErrorMessage &&
@@ -716,10 +777,8 @@ function Voucher365({
                         name={`${accessor(index)}.crAmount`}
                         placeholder={'0.00'}
                         control={control}
-                        onChangeCustom={handleAmountInput}
-                        // disabled={watch(
-                        //   `${accessor(index)}.drAmount`
-                        // )}
+                        onChangeCustom={handleDrCrInput(index, 'cr')}
+                        disabled={crDisabled}
                         // onKeyPress={allowOnlyNumber}
                       />
 
@@ -750,6 +809,7 @@ function Voucher365({
                         getValues={getValues}
                         resetField={setValue}
                         watch={watch}
+                        disabled={crDisabled}
                         label={`Voucher ${currentIndex + 1} > Acc info > Details > Row: ${index + 1}`}
                         rowIndex={index}
                         colIndex={2}
@@ -762,6 +822,7 @@ function Voucher365({
                             `${accessor(index)}.offset_${subField?.displayFieldNameKey}` ||
                             '',
                           name: `${accessor(index)}.offset_${subField?.name}`,
+                          disabled: crDisabled,
                           // ...(subField?.type === 'autocomplete' && {
                           //   idField: `${accessor(index)}.offset_${subField?.idField}`
                           // })
@@ -804,6 +865,7 @@ function Voucher365({
                         noBottomMargin
                         rows={2}
                         placeholder="Descriptions"
+                        disabled={crDisabled}
                       />
                     </div>
                   </td>
@@ -968,12 +1030,13 @@ function Voucher365({
                     type="button"
                     className="p-0"
                     variant="none"
+                    disabled={isSingleVoucherComplete}
                     onClick={handleNewRow}>
                     <MdAddCircle
                       style={{
                         width: '2rem',
                         height: '2rem',
-                        color: 'green'
+                        color: isSingleVoucherComplete ? 'gray' : 'green'
                       }}
                     />
                   </Button>
@@ -1088,4 +1151,3 @@ function Voucher365({
 }
 
 export default Voucher365;
-
