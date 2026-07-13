@@ -1,18 +1,22 @@
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
-import { useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { useFieldArray, useWatch } from 'react-hook-form';
 import CommonInputFields from '../common/CommonInputFields';
 import { Button, Table } from 'react-bootstrap';
 
-import { MdAddCircle, MdClose, MdRemoveCircle } from 'react-icons/md';
+import {
+  MdAddCircle,
+  MdClose,
+  MdRemoveCircle,
+  MdAttachFile
+} from 'react-icons/md';
 import OverlayInput from './Helpers365/OverlayInput';
-import toWords from '../../utils/numberToWordsBD';
 import CommonTooltip from '../common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import { singleTransaction } from './Helpers365/initialConfiguration';
 import { reconGlTypes } from '../../utils/constants';
 
-import MultiVoucherAttachment from './Helpers365/MultiVoucherAttachment';
+import RowAttachmentModal from './Helpers365/RowAttachmentModal';
 import usePost from '../../hooks/use-post.hook';
 import formatDate from '../../utils/formatDate';
 import { toast } from 'react-toastify';
@@ -81,6 +85,7 @@ function Voucher365({
   }, [glLoadFailed, glLoadError]);
 
   const [reconGLdropDownURL, setReconGLdropDownURL] = useState(null);
+  const [attachmentModalRow, setAttachmentModalRow] = useState(null);
 
   const { data: reconGLoptionsList, isSuccess } = useGET(
     reconGLdropDownURL?.url,
@@ -199,7 +204,9 @@ function Voucher365({
     'isIgnore',
     'budgetAmount',
     'drAmount',
-    'crAmount'
+    'crAmount',
+    'attachment',
+    'reference'
   ]);
 
   // Wipes every field belonging to one side of a row (Dr side = unprefixed
@@ -243,17 +250,6 @@ function Voucher365({
   // Row 1 filled on both sides is already a complete, balanced 2-leg voucher
   // - there is nothing left to split across further rows.
   const isSingleVoucherComplete = firstRowDrAmount > 0 && firstRowCrAmount > 0;
-
-  const totalDrCrAmountInWords = () => {
-    const { totalDrAmount, totalCrAmount } = totalDrCrAmount();
-
-    if (totalDrAmount === totalCrAmount) {
-      return toWords.convert(
-        totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount
-      );
-    }
-    return '';
-  };
 
   const reconTypeHandler = (fieldName, id, code) => {
     const formIndex = fieldName?.split('scbId')[0] ?? '';
@@ -516,50 +512,51 @@ function Voucher365({
     [reconGLdropDownURL, allGLs, isSuccess]
   );
 
-  const descriptionFields = [
-    {
-      label: 'Reference Code',
-      name: 'referenceCode',
-      type: 'text',
-      placeholder: 'Enter Reference',
-      displayFieldNameKey: 'referenceCode',
-      disabled: false,
-      required: false
-    },
-    {
-      label: 'P. O. Number',
-      name: 'purchaseOrderNumber',
-      type: 'text',
-      placeholder: 'Enter number',
-      displayFieldNameKey: 'purchaseOrderNumber',
-      disabled: false,
-      required: false
-    },
-    {
-      label: 'Payment Mode',
-      name: 'paymentMode',
-      type: 'text',
-      placeholder: 'Enter Mode',
-      displayFieldNameKey: 'paymentMode',
-      disabled: false,
-      required: false
-    }
-    // {
-    //   label: 'Narration',
-    //   name: 'genParticular',
-    //   type: 'textarea',
-    //   placeholder: 'Enter Narration',
-    //   disabled: false,
-    //   required: true
-    // },
-    // {
-    //   label: 'Invoice/Payment Date',
-    //   name: 'invoiceDate',
-    //   type: 'datePicker',
-    //   disabled: false,
-    //   required: false
-    // },
-  ];
+  // Only used by the "Other Info" OverlayInput, currently commented out below.
+  // const descriptionFields = [
+  //   {
+  //     label: 'Reference Code',
+  //     name: 'referenceCode',
+  //     type: 'text',
+  //     placeholder: 'Enter Reference',
+  //     displayFieldNameKey: 'referenceCode',
+  //     disabled: false,
+  //     required: false
+  //   },
+  //   {
+  //     label: 'P. O. Number',
+  //     name: 'purchaseOrderNumber',
+  //     type: 'text',
+  //     placeholder: 'Enter number',
+  //     displayFieldNameKey: 'purchaseOrderNumber',
+  //     disabled: false,
+  //     required: false
+  //   },
+  //   {
+  //     label: 'Payment Mode',
+  //     name: 'paymentMode',
+  //     type: 'text',
+  //     placeholder: 'Enter Mode',
+  //     displayFieldNameKey: 'paymentMode',
+  //     disabled: false,
+  //     required: false
+  //   }
+  //   // {
+  //   //   label: 'Narration',
+  //   //   name: 'genParticular',
+  //   //   type: 'textarea',
+  //   //   placeholder: 'Enter Narration',
+  //   //   disabled: false,
+  //   //   required: true
+  //   // },
+  //   // {
+  //   //   label: 'Invoice/Payment Date',
+  //   //   name: 'invoiceDate',
+  //   //   type: 'datePicker',
+  //   //   disabled: false,
+  //   //   required: false
+  //   // },
+  // ];
 
   const handleNewRow = () => {
     if (isSingleVoucherComplete) return;
@@ -595,14 +592,16 @@ function Voucher365({
             <th className="text-center">SL</th>
             <th className="text-center">Account Details</th>
             <th className="text-center">Descriptions</th>
-            <th className="text-center">Budget</th>
             <th className="text-center">Dr. Amount</th>
             <th className="text-center">Cr. Amount</th>
             <th className="text-center">Account Details</th>
             <th className="text-center">Descriptions</th>
+            <th className="text-center">Budget</th>
+            <th className="text-center">Reference</th>
             {hasMultiVoucherExcludePermission && (
               <th className="text-center">Ex. Tax</th>
             )}
+            <th className="text-center">Attachment</th>
             <th className="text-center">Action</th>
           </tr>
         </thead>
@@ -642,7 +641,7 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '18rem'
+                        minWidth: '16rem'
                       }}>
                       <OverlayInput
                         rowHeight={3}
@@ -700,7 +699,7 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '7rem'
+                        minWidth: '8rem'
                       }}>
                       <CommonInputFields
                         errors={errors}
@@ -708,28 +707,9 @@ function Voucher365({
                         name={`${accessor(index)}.accountParticular`}
                         control={control}
                         noBottomMargin
-                        rows={2}
+                        rows={1}
                         placeholder="Descriptions"
                         disabled={drDisabled}
-                      />
-                    </div>
-                  </td>
-
-                  {/*-------------  Budget -------------*/}
-                  <td className="p-1">
-                    <div
-                      style={{
-                        minWidth: '10rem'
-                      }}>
-                      <CommonInputFields
-                        errors={errors}
-                        type={'text'}
-                        style={{ textAlign: 'right' }}
-                        name={`${accessor(index)}.budgetAmount`}
-                        control={control}
-                        noBottomMargin
-                        placeholder="Auto-fill"
-                        disabled
                       />
                     </div>
                   </td>
@@ -794,7 +774,7 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '18rem'
+                        minWidth: '16rem'
                       }}>
                       <OverlayInput
                         rowHeight={3}
@@ -863,9 +843,46 @@ function Voucher365({
                         name={`${accessor(index)}.offset_accountParticular`}
                         control={control}
                         noBottomMargin
-                        rows={2}
+                        rows={1}
                         placeholder="Descriptions"
                         disabled={crDisabled}
+                      />
+                    </div>
+                  </td>
+
+                  {/*-------------  Budget -------------*/}
+                  <td className="p-1">
+                    <div
+                      style={{
+                        minWidth: '10rem'
+                      }}>
+                      <CommonInputFields
+                        errors={errors}
+                        type={'text'}
+                        style={{ textAlign: 'right' }}
+                        name={`${accessor(index)}.budgetAmount`}
+                        control={control}
+                        noBottomMargin
+                        placeholder="Auto-fill"
+                        disabled
+                      />
+                    </div>
+                  </td>
+
+                  {/*-------------  Reference -------------*/}
+                  <td className="p-1">
+                    <div
+                      style={{
+                        minWidth: '7rem'
+                      }}>
+                      <CommonInputFields
+                        errors={errors}
+                        type={'htmlTextarea'}
+                        name={`${accessor(index)}.reference`}
+                        control={control}
+                        noBottomMargin
+                        rows={2}
+                        placeholder="Reference"
                       />
                     </div>
                   </td>
@@ -891,6 +908,41 @@ function Voucher365({
                     </td>
                   )}
 
+                  {/*------------- Attachment -------------*/}
+                  <td className="p-1">
+                    <div className="text-center">
+                      <CommonTooltip text={'Attachments'}>
+                        <Button
+                          type="button"
+                          className="p-0 position-relative"
+                          variant="none"
+                          onClick={() => setAttachmentModalRow(index)}>
+                          <MdAttachFile
+                            style={{
+                              width: '1.75rem',
+                              height: '1.75rem',
+                              color: 'var(--primary)'
+                            }}
+                          />
+                          {watch(`${accessor(index)}.attachment`)?.length >
+                            0 && (
+                            <span
+                              className="badge bg-danger rounded-pill"
+                              style={{
+                                position: 'absolute',
+                                top: 0,
+                                right: 0,
+                                fontSize: '0.6rem',
+                                padding: '0.15em 0.4em'
+                              }}>
+                              {watch(`${accessor(index)}.attachment`)?.length}
+                            </span>
+                          )}
+                        </Button>
+                      </CommonTooltip>
+                    </div>
+                  </td>
+
                   {/*------------- Action Button -------------*/}
                   <td className="p-1">
                     <div
@@ -898,7 +950,7 @@ function Voucher365({
                       style={{
                         minWidth: '3.5rem'
                       }}>
-                      <CommonTooltip text={'Entry'}>
+                      <CommonTooltip text={'Del'}>
                         <Button
                           type="button"
                           className="p-0"
@@ -921,26 +973,7 @@ function Voucher365({
           })}
 
           <tr>
-            {/*------------- attachments -------------*/}
-            <td
-              colSpan={3}
-              rowSpan={hasMultiVoucherExcludePermission ? 2 : 1}
-              className="p-1">
-              <label
-                className="fs-5 fw-bold"
-                htmlFor={`${rowIndexKey}.attachment`}>
-                Attachment
-              </label>
-              <MultiVoucherAttachment
-                control={control}
-                name={`${rowIndexKey}.attachment`}
-                customStyle={{
-                  minHeight: hasMultiVoucherExcludePermission
-                    ? '120px'
-                    : '100px'
-                }}
-              />
-            </td>
+            <td colSpan={2} className="p-1" />
 
             {/*------------- total amount -------------*/}
             <td className="p-1">
@@ -973,29 +1006,10 @@ function Voucher365({
               />
             </td>
 
-            {/*------------- Narration -------------*/}
-            <td
-              // rowSpan={hasMultiVoucherExcludePermission ? 3 : 2}
-              className="p-1">
-              <label
-                className="fs-5 fw-bold"
-                htmlFor={`${rowIndexKey}.genParticular`}>
-                Narration <span className="text-danger">*</span>
-              </label>
-              <CommonInputFields
-                errors={errors}
-                type={'htmlTextarea'}
-                name={`${rowIndexKey}.genParticular`}
-                control={control}
-                noBottomMargin
-                rows={1}
-                placeholder="Enter Narration"
-                nestedData
-              />
-            </td>
+            {/* Narration moved to the top voucher-header fields (VoucherAccordionItem.jsx, between Voucher Type and Rate Type) */}
 
             {/*------------- other Info -------------*/}
-            <td
+            {/* <td
               // rowSpan={hasMultiVoucherExcludePermission ? 3 : 2}
               colSpan={hasMultiVoucherExcludePermission ? 2 : 1}
               className="p-1">
@@ -1020,10 +1034,14 @@ function Voucher365({
                   name: `${rowIndexKey}.${descField?.name}`
                 }))}
               />
-            </td>
+            </td> */}
+            <td
+              className="p-1"
+              colSpan={hasMultiVoucherExcludePermission ? 6 : 5}
+            />
 
             {/*------------- add new dr-cr pair -------------*/}
-            <td className="p-1" rowSpan={4}>
+            <td className="p-1" rowSpan={3}>
               <div className="text-center">
                 <CommonTooltip text={'Row'} placement={'top'}>
                   <Button
@@ -1109,29 +1127,6 @@ function Voucher365({
             </tr>
           )} */}
 
-          {/*------------- amount in words -------------*/}
-          <tr>
-            <td className="p-1">
-              <div className="text-end fs-5 fw-bold">Amount In Words:</div>
-            </td>
-
-            <td
-              className="p-1"
-              colSpan={hasMultiVoucherExcludePermission ? 5 : 4}>
-              <CommonInputFields
-                errors={errors}
-                type={'htmlTextarea'}
-                name={`${rowIndexKey}.amountInWords`}
-                control={control}
-                disabled
-                floatingLabel
-                placeholder={'Amount in Words'}
-                value={totalDrCrAmountInWords()}
-                noBottomMargin
-              />
-            </td>
-          </tr>
-
           {/*------------- amount mis-match error row -------------*/}
           {totalMisMatchError && (
             <tr>
@@ -1141,11 +1136,21 @@ function Voucher365({
                   {totalMisMatchError}
                 </small>
               </td>
-              <td colSpan={hasMultiVoucherExcludePermission ? 4 : 3}></td>
+              <td colSpan={hasMultiVoucherExcludePermission ? 6 : 5}></td>
             </tr>
           )}
         </tbody>
       </Table>
+
+      {attachmentModalRow !== null && (
+        <RowAttachmentModal
+          show
+          onClose={() => setAttachmentModalRow(null)}
+          control={control}
+          name={`${accessor(attachmentModalRow)}.attachment`}
+          label={`Row ${attachmentModalRow + 1} Attachments`}
+        />
+      )}
     </div>
   );
 }

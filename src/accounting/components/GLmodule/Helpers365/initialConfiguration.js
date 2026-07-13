@@ -15,6 +15,7 @@ export const singleTransaction = {
   drAmount: null,
   crAmount: null,
   accountParticular: '', // remarks/note
+  reference: '', // row-level reference note
   budgetAmount: '0.00', // disabled
 
   // profitCenterId: null,
@@ -24,7 +25,8 @@ export const singleTransaction = {
   departmentSetupId: null,
   airportId: null,
   posId: null,
-  isIgnore: false
+  isIgnore: false,
+  attachment: []
 };
 
 export const newVoucher = [
@@ -53,8 +55,7 @@ export const newVoucher = [
     // isAutoPosted: false,
     // budgetAmount: '0.00',
 
-    moduleWiseTransactionDetails: [{ ...singleTransaction }],
-    attachment: []
+    moduleWiseTransactionDetails: [{ ...singleTransaction }]
   }
 ];
 
@@ -154,6 +155,7 @@ export const mapTransactionsForApi = (formData = []) => {
       customerId,
       bankAccountId,
       accountParticular,
+      reference,
 
       // profitCenterId,
       // financialCenterId,
@@ -214,6 +216,7 @@ export const mapTransactionsForApi = (formData = []) => {
 
         drCrAmount: safeNum(drAmount), // positive
         accountParticular: safeStr(accountParticular),
+        reference: safeStr(reference),
 
         // profitCenterId: profitCenterId,
         // financialCenterId: financialCenterId,
@@ -246,6 +249,7 @@ export const mapTransactionsForApi = (formData = []) => {
 
         drCrAmount: -Math.abs(safeNum(crAmount)), // negative
         accountParticular: safeStr(offset_accountParticular ?? ''),
+        reference: safeStr(reference),
 
         // profitCenterId: offset_profitCenterId,
         // financialCenterId: offset_financialCenterId,

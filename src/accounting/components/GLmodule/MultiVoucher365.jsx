@@ -173,7 +173,6 @@ const MultiVoucher365 = () => {
             referenceCode: item?.referenceCode || '',
             paymentMode: item?.paymentMode || '',
             voucherId: voucherIndex + 1, // used to track attachment-voucher relation from frontend
-            attachment: item?.attachment,
 
             usdToBDTRate: parseFloat(item?.usdToBDTRate),
             usdToTargetRate: parseFloat(item?.usdToTargetRate),
@@ -198,23 +197,22 @@ const MultiVoucher365 = () => {
         )
       };
 
-      const singleLevelFiles = formattedPayload.moduleWiseTransactions?.flatMap(
-        ({ voucherId, attachment = [] }) =>
-          (attachment || [])?.map((file) => ({ voucherId, file: file?.file }))
+      // Attachments now live per row, not per voucher - flatten them off the
+      // raw form data (mapTransactionsForApi's output never carries
+      // attachment) while keeping the same voucherId correlation used above.
+      const singleLevelFiles = data?.moduleWiseTransactions?.flatMap(
+        (voucher, voucherIndex) =>
+          (voucher?.moduleWiseTransactionDetails || [])?.flatMap((row) =>
+            (row?.attachment || [])?.map((file) => ({
+              voucherId: voucherIndex + 1,
+              file: file?.file
+            }))
+          )
       );
 
       setAllAttachments(singleLevelFiles?.length > 0 ? singleLevelFiles : []);
 
-      const payloadWithoutAttachments = {
-        ...formattedPayload,
-        moduleWiseTransactions: formattedPayload.moduleWiseTransactions.map(
-          ({ attachment, ...rest }) => rest
-        )
-      };
-
-      // console.log(payloadWithoutAttachments);
-
-      journalSubmitMutation(payloadWithoutAttachments);
+      journalSubmitMutation(formattedPayload);
     }
   };
 

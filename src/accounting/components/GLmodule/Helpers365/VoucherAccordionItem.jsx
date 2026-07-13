@@ -276,6 +276,21 @@ const VoucherAccordionItem = ({
                   required
                 />
 
+                {/*------------- Narration -------------*/}
+                <CommonInputFields
+                  label={`Narration`}
+                  floatingLabel
+                  noBottomMargin
+                  errors={errors}
+                  control={control}
+                  type={'htmlTextarea'}
+                  rows={1}
+                  name={`${rowIndexKey}.genParticular`}
+                  placeholder="Enter Narration"
+                  nestedData
+                  required
+                />
+
                 {/*------------- Rate type -------------*/}
                 <CommonInputFields
                   label={`Rate Type`}
