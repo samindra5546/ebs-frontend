@@ -1,8 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Accordion, Button, OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { MdClose, MdDelete } from 'react-icons/md';
-import { FaTag } from 'react-icons/fa';
-import CommonTooltip from '../../common/CommonTooltip';
+import { useEffect } from 'react';
+import { Accordion, OverlayTrigger, Tooltip } from 'react-bootstrap';
+import { MdClose } from 'react-icons/md';
 import Voucher365 from '../Voucher365';
 import CommonInputFields from '../../common/CommonInputFields';
 import { API } from '../../../api/endpoints';
@@ -16,8 +14,10 @@ import {
 import { fnMaxValueDate, fnMinValueDate } from './VoucherCommonFunction';
 import { BiInfoCircle } from 'react-icons/bi';
 import { dateFormatter } from '../../../utilities/acc_dateFormatter';
-import useAccessPermission from '../../../hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
+// Only used by the voucher-wide "Exclude From Tax Accounting" checkbox,
+// commented out below (redundant with the per-row Ex. Tax checkbox).
+// import useAccessPermission from '../../../hooks/useAccessPermission';
+// import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
 import { useWatch } from 'react-hook-form';
 
 const VoucherAccordionItem = ({
@@ -26,7 +26,6 @@ const VoucherAccordionItem = ({
   openKeys,
   toggleItem,
   badges,
-  addBadge,
   removeBadge,
   deleteVoucher,
   control,
@@ -43,8 +42,9 @@ const VoucherAccordionItem = ({
   const isActiveBranchCurrencyBDT =
     activeBranch?.currencyCode?.toLowerCase() === 'bdt';
 
-  const [badgeText, setBadgeText] = useState('');
-  const [badgeColor, setBadgeColor] = useState('#ee3232');
+  // Only used by the tag section, commented out below.
+  // const [badgeText, setBadgeText] = useState('');
+  // const [badgeColor, setBadgeColor] = useState('#ee3232');
 
   const key = voucherIndex?.toString();
   const rowIndexKey = `moduleWiseTransactions.${voucherIndex}`;
@@ -64,21 +64,24 @@ const VoucherAccordionItem = ({
   const isRateLoaded = !!currencyRateData?.length > 0;
   const isRateTypeSelected = watch(`${rowIndexKey}.rateType`);
 
-  const handleIsIgnore = (ev) => {
-    const isChecked = ev?.target?.checked;
-    setValue(`${rowIndexKey}.isIgnore`, isChecked);
+  // Voucher-wide "Exclude From Tax Accounting" - redundant now that each row
+  // has its own Ex. Tax checkbox (Voucher365.jsx), commented out rather than
+  // deleted in case it needs to come back.
+  // const handleIsIgnore = (ev) => {
+  //   const isChecked = ev?.target?.checked;
+  //   setValue(`${rowIndexKey}.isIgnore`, isChecked);
 
-    // Update all rows immediately using getValues and setValue                                                                   │
-    const details = getValues(`${rowIndexKey}.moduleWiseTransactionDetails`);
-    if (details?.length > 0) {
-      details.forEach((_, rowIndex) => {
-        setValue(
-          `${rowIndexKey}.moduleWiseTransactionDetails.${rowIndex}.isIgnore`,
-          isChecked
-        );
-      });
-    }
-  };
+  //   // Update all rows immediately using getValues and setValue
+  //   const details = getValues(`${rowIndexKey}.moduleWiseTransactionDetails`);
+  //   if (details?.length > 0) {
+  //     details.forEach((_, rowIndex) => {
+  //       setValue(
+  //         `${rowIndexKey}.moduleWiseTransactionDetails.${rowIndex}.isIgnore`,
+  //         isChecked
+  //       );
+  //     });
+  //   }
+  // };
 
   const handleCurrencyCategory = (selected) => {
     if (!isRateLoaded) return;
@@ -179,8 +182,8 @@ const VoucherAccordionItem = ({
       : null;
   };
 
-  const { hasPermission: hasMultiVoucherExcludePermission } =
-    useAccessPermission(AccountingComponentCode.TaxPermission);
+  // const { hasPermission: hasMultiVoucherExcludePermission } =
+  //   useAccessPermission(AccountingComponentCode.TaxPermission);
 
   return (
     <div className="tiles-card p-1">
@@ -276,9 +279,9 @@ const VoucherAccordionItem = ({
                   required
                 />
 
-                {/*------------- Narration -------------*/}
+                {/*------------- Particular -------------*/}
                 <CommonInputFields
-                  label={`Narration`}
+                  label={`Particular`}
                   floatingLabel
                   noBottomMargin
                   errors={errors}
@@ -286,7 +289,8 @@ const VoucherAccordionItem = ({
                   type={'htmlTextarea'}
                   rows={1}
                   name={`${rowIndexKey}.genParticular`}
-                  placeholder="Enter Narration"
+                  placeholder="Enter Particular"
+                  // style={{ resize: 'vertical' }}
                   nestedData
                   required
                 />
@@ -383,10 +387,10 @@ const VoucherAccordionItem = ({
                 )}
               </div>
 
-              <div
+              {/*------------- tags -------------*/}
+              {/* <div
                 id="c2"
                 className="d-flex align-items-end justify-content-between">
-                {/*------------- tags -------------*/}
                 <div className="d-flex align-items-center gap-2">
                   <input
                     className="form-control"
@@ -419,21 +423,7 @@ const VoucherAccordionItem = ({
                   </CommonTooltip>
                   <small className="text-muted">{badges.length}/5 used</small>
                 </div>
-
-                {/*------------- Voucher Delete -------------*/}
-                <div className="ms-5">
-                  <CommonTooltip text="Delete" placement="top" show>
-                    <Button
-                      type="button"
-                      className="px-1 py-0"
-                      variant="outline-danger"
-                      disabled={voucherForms?.length < 2}
-                      onClick={() => deleteVoucher(voucherIndex)}>
-                      <MdDelete size={28} />
-                    </Button>
-                  </CommonTooltip>
-                </div>
-              </div>
+              </div> */}
             </div>
 
             <Voucher365
@@ -445,10 +435,12 @@ const VoucherAccordionItem = ({
               currentIndex={voucherIndex}
               activeOverlay={activeOverlay}
               setActiveOverlay={setActiveOverlay}
+              onDeleteVoucher={() => deleteVoucher(voucherIndex)}
+              canDeleteVoucher={voucherForms?.length >= 2}
               {...rest}
             />
 
-            {hasMultiVoucherExcludePermission && (
+            {/* {hasMultiVoucherExcludePermission && (
               <div className="d-flex align-items-center justify-content-end my-2">
                 <input
                   type="checkbox"
@@ -464,7 +456,7 @@ const VoucherAccordionItem = ({
                   Exclude From Tax Accounting
                 </label>
               </div>
-            )}
+            )} */}
           </Accordion.Body>
         </Accordion.Item>
       </Accordion>

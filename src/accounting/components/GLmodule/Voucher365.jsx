@@ -7,7 +7,8 @@ import {
   MdAddCircle,
   MdClose,
   MdRemoveCircle,
-  MdAttachFile
+  MdAttachFile,
+  MdDelete
 } from 'react-icons/md';
 import OverlayInput from './Helpers365/OverlayInput';
 import CommonTooltip from '../common/CommonTooltip';
@@ -38,7 +39,9 @@ function Voucher365({
   currentIndex = null,
   activeOverlay,
   setActiveOverlay,
-  dimensionFields = []
+  dimensionFields = [],
+  onDeleteVoucher,
+  canDeleteVoucher
 }) {
   // console.log(dimensionFields);
 
@@ -881,7 +884,7 @@ function Voucher365({
                         name={`${accessor(index)}.reference`}
                         control={control}
                         noBottomMargin
-                        rows={2}
+                        rows={1}
                         placeholder="Reference"
                       />
                     </div>
@@ -1035,13 +1038,10 @@ function Voucher365({
                 }))}
               />
             </td> */}
-            <td
-              className="p-1"
-              colSpan={hasMultiVoucherExcludePermission ? 6 : 5}
-            />
+            <td className="p-1" colSpan={3} />
 
-            {/*------------- add new dr-cr pair -------------*/}
-            <td className="p-1" rowSpan={3}>
+            {/*------------- add new dr-cr pair (Reference column) -------------*/}
+            <td className="p-1">
               <div className="text-center">
                 <CommonTooltip text={'Row'} placement={'top'}>
                   <Button
@@ -1059,6 +1059,27 @@ function Voucher365({
                     />
                   </Button>
                 </CommonTooltip>
+              </div>
+            </td>
+
+            <td
+              className="p-1"
+              colSpan={hasMultiVoucherExcludePermission ? 2 : 1}
+            />
+
+            {/*------------- Voucher Delete (Action column) -------------*/}
+            <td className="p-1" rowSpan={3} style={{ maxWidth: '3.5rem' }}>
+              <div className="text-center">
+                <MdDelete
+                  title="Delete"
+                  onClick={canDeleteVoucher ? onDeleteVoucher : undefined}
+                  style={{
+                    width: '2rem',
+                    height: '2rem',
+                    cursor: canDeleteVoucher ? 'pointer' : 'not-allowed',
+                    color: canDeleteVoucher ? 'red' : 'gray'
+                  }}
+                />
               </div>
             </td>
           </tr>
