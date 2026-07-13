@@ -35,8 +35,47 @@ import { useUserContext } from '../../../../context/UserProvider';
 
 const FinancialReportPreview = ({ params = {} }) => {
   const [isLoading, setIsLoading] = useState(false);
+  const [globalFilter, setGlobalFilter] = useState('');
   const navigate = useNavigate();
   const location = useLocation();
+
+  const handleFilteredDataChange = useCallback((_data, _filters, search) => {
+    setGlobalFilter(search ?? '');
+  }, []);
+
+  // No column defines a filterFn here (showColFilter is also false), so the
+  // only live filter on this page is the global "Search all columns..." box.
+  const globalSearchableKeys = [
+    'accountName',
+    'parentAccountBalance',
+    'preParentAccountBalance'
+  ];
+
+  const matchesGlobalFilter = (item, search) => {
+    if (!search?.trim()) return true;
+    const lowerSearch = search.trim().toLowerCase();
+    return globalSearchableKeys.some((key) =>
+      item?.[key]?.toString().toLowerCase().includes(lowerSearch)
+    );
+  };
+
+  // Rebuilds the tree from the raw source instead of trusting the table's
+  // row model output — a matched row's own `.subTrees` still points at its
+  // full, unfiltered subtree, so re-flattening it would leak unrelated rows.
+  const filterFinancialTree = (nodes = [], search = '') => {
+    if (!search?.trim()) return nodes;
+
+    return nodes.reduce((acc, node) => {
+      const matchedChildren = filterFinancialTree(node?.subTrees ?? [], search);
+      const isMatch = matchesGlobalFilter(node, search);
+
+      if (isMatch || matchedChildren.length > 0) {
+        acc.push({ ...node, subTrees: matchedChildren });
+      }
+
+      return acc;
+    }, []);
+  };
 
   const locationState = useRef(location.state ?? {});
   const allFilters = locationState.current?.allFilters;
@@ -164,6 +203,7 @@ const FinancialReportPreview = ({ params = {} }) => {
 
   const titleText = 'Financial Report';
   const dataArr = data?.data?.chartofAccountTree || [];
+  const exportData = filterFinancialTree(dataArr, globalFilter);
 
   const handleExportExcel = () => {
     const topHeaders = [
@@ -284,7 +324,7 @@ const FinancialReportPreview = ({ params = {} }) => {
 
     exportStyledXL({
       topHeaders: topHeaders,
-      treeData: dataArr,
+      treeData: exportData,
       filename: getFormattedFileName(titleText),
       decorationStyle: decoration,
       showSequence: true,
@@ -393,7 +433,7 @@ const FinancialReportPreview = ({ params = {} }) => {
   let tableBody = [
     tableColumns,
     // ...tableRows.map((item) => Object.values(item)),
-    ...pdfTableDataRows(dataArr, 0)
+    ...pdfTableDataRows(exportData, 0)
   ];
 
   if (queryParams?.reportType === 'IS') {
@@ -711,6 +751,7 @@ const FinancialReportPreview = ({ params = {} }) => {
               actionIcons={actionIcons}
               isHeaderSticky={true}
               isFooterSticky={true}
+              onFilteredDataChange={handleFilteredDataChange}
               showColFilter={false}
               canPaginate={false}
               {...(comeBackIdentity

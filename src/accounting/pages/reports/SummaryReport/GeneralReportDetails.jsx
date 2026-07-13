@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -50,6 +50,32 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [params, setParams] = useState({});
+  const [globalFilter, setGlobalFilter] = useState('');
+
+  const handleFilteredDataChange = useCallback((_data, _filters, search) => {
+    setGlobalFilter(search ?? '');
+  }, []);
+
+  // No column defines a filterFn here (showColFilter is also false), so the
+  // only live filter on this page is the global "Search all columns..." box.
+  // Both the PDF row source (tableRows.data) and the Excel export source
+  // (allData.records, from getAllData()) share this same raw row shape.
+  const globalSearchableKeys = [
+    'accountNumber',
+    'accountName',
+    'openingBalance',
+    'debitAmount',
+    'creditAmount',
+    'closingBalance'
+  ];
+
+  const matchesGlobalFilter = (item, search) => {
+    if (!search?.trim()) return true;
+    const lowerSearch = search.trim().toLowerCase();
+    return globalSearchableKeys.some((key) =>
+      item?.[key]?.toString().toLowerCase().includes(lowerSearch)
+    );
+  };
 
   const handleAccordion0Toggle = () => {
     if (dataLoading) return;
@@ -512,7 +538,9 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     border: [false, false, false, false]
   }));
 
-  const tablePDFRows = tableRows.data?.map((row) => {
+  const tablePDFRows = tableRows.data
+    ?.filter((row) => matchesGlobalFilter(row, globalFilter))
+    ?.map((row) => {
     const {
       accountNumber = '',
       accountName = '',
@@ -801,7 +829,10 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
 
     exportStyledXL({
       topHeaders: topHeaders,
-      treeData: allData?.records || [],
+      treeData:
+        allData?.records?.filter((row) =>
+          matchesGlobalFilter(row, globalFilter)
+        ) || [],
       filename: getFormattedFileName(titleText) || '',
       decorationStyle: decoration,
       extraRow: grandTotalRow,
@@ -915,6 +946,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
                   buildFooterRow(tableRows.pageWiseBalance, 'Sub Total:'),
                   buildFooterRow(tableRows.grandTotalBalance, 'Grand Total:')
                 ]}
+                onFilteredDataChange={handleFilteredDataChange}
                 showColFilter={false}
                 actionIcons={actionIcons}
                 isHeaderSticky={true}

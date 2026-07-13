@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useState } from 'react';
 import useGET from '../../../hooks/use-get.hook';
 import { API } from '../../../api/endpoints';
 import DataTable from '../../../components/common/DataTable/DataTable';
@@ -33,6 +33,62 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
 
   const RECEIPT_ARR = [...opening, ...receipts];
   const PAYMENT_ARR = [...payments, ...closing];
+
+  // Receipt and Payment are two independent DataTable instances, each with
+  // its own "Search all columns..." box, so each needs its own filter state.
+  const [receiptGlobalFilter, setReceiptGlobalFilter] = useState('');
+  const [paymentGlobalFilter, setPaymentGlobalFilter] = useState('');
+
+  const handleReceiptFilterChange = useCallback((_data, _filters, search) => {
+    setReceiptGlobalFilter(search ?? '');
+  }, []);
+
+  const handlePaymentFilterChange = useCallback((_data, _filters, search) => {
+    setPaymentGlobalFilter(search ?? '');
+  }, []);
+
+  // Mirrors the 'particulars' column's own accessorFn (accountNo + accountName).
+  const particularsForSearch = (item) =>
+    [item?.accountNo, item?.accountName].filter(Boolean).join(' ');
+
+  const matchesGlobalFilter = (item, search) => {
+    if (!search?.trim()) return true;
+    const lowerSearch = search.trim().toLowerCase();
+    return (
+      particularsForSearch(item).toLowerCase().includes(lowerSearch) ||
+      item?.amount?.toString().toLowerCase().includes(lowerSearch)
+    );
+  };
+
+  // Rebuilds the tree from the raw source instead of trusting the table's
+  // row model output — a matched row's own `.subTrees` still points at its
+  // full, unfiltered subtree, so re-flattening it would leak unrelated rows.
+  const filterReceiptPaymentTree = (nodes = [], search = '') => {
+    if (!search?.trim()) return nodes;
+
+    return nodes.reduce((acc, node) => {
+      const matchedChildren = filterReceiptPaymentTree(
+        node?.subTrees ?? [],
+        search
+      );
+      const isMatch = matchesGlobalFilter(node, search);
+
+      if (isMatch || matchedChildren.length > 0) {
+        acc.push({ ...node, subTrees: matchedChildren });
+      }
+
+      return acc;
+    }, []);
+  };
+
+  const RECEIPT_EXPORT_ARR = filterReceiptPaymentTree(
+    RECEIPT_ARR,
+    receiptGlobalFilter
+  );
+  const PAYMENT_EXPORT_ARR = filterReceiptPaymentTree(
+    PAYMENT_ARR,
+    paymentGlobalFilter
+  );
 
   const selectedCurrencyText = `(${params?.currencyCode?.toUpperCase()})`;
   const grandTotalText = `Grand Total ${selectedCurrencyText}: `;
@@ -154,8 +210,8 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
     }
   ];
 
-  const receiptRows = flattenTreeRows(RECEIPT_ARR);
-  const paymentRows = flattenTreeRows(PAYMENT_ARR);
+  const receiptRows = flattenTreeRows(RECEIPT_EXPORT_ARR);
+  const paymentRows = flattenTreeRows(PAYMENT_EXPORT_ARR);
 
   const tableBody = [
     tableColumns,
@@ -283,7 +339,7 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
                 canPaginate={false}
                 showColFilter={false}
                 showColVisibilitySetting={false}
-                // onFilteredDataChange={handleFilteredDataChange}
+                onFilteredDataChange={handleReceiptFilterChange}
                 // actionIcons={actionIcons}
                 isHeaderSticky
                 isExpanded={true}
@@ -314,7 +370,7 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
                 canPaginate={false}
                 showColFilter={false}
                 showColVisibilitySetting={false}
-                // onFilteredDataChange={handleFilteredDataChange}
+                onFilteredDataChange={handlePaymentFilterChange}
                 // actionIcons={actionIcons}
                 isHeaderSticky
                 isExpanded={true}

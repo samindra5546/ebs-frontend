@@ -3,7 +3,7 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 
 # Install dependencies
-COPY package.json  ./
+COPY package.json yarn.lock ./
 RUN yarn install --frozen-lockfile
 
 # Copy project files and build

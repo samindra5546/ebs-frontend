@@ -403,6 +403,50 @@ const TransactionReport = () => {
   const [hasSubmittedFilter, setHasSubmittedFilter] = useState(false);
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
+  const [columnFilters, setColumnFilters] = useState([]);
+  const [globalFilter, setGlobalFilter] = useState('');
+
+  const handleFilteredDataChange = useCallback((_data, filters, search) => {
+    setColumnFilters(filters ?? []);
+    setGlobalFilter(search ?? '');
+  }, []);
+
+  // PARTIAL match only: the PDF export fetches a different (master/detail
+  // voucher) shape than the on-screen preview rows, so only fields that
+  // genuinely exist at the master level can be matched here. Filters on
+  // accName/total/dataSourceName/entryDate/postedDate are silently skipped
+  // rather than guessed at — Excel export isn't covered at all, since it's
+  // a server-generated file download with no client-side data to filter.
+  const pdfColumnValueGetters = {
+    documentNumber: (item) => item?.documentNumber,
+    transDate: (item) => dateFormatter(item?.transDate),
+    voucherCategoryName: (item) => item?.voucherCategoryName
+  };
+
+  const matchesPdfColumnFilters = (item, filters) =>
+    filters.every(({ id, value }) => {
+      if (value === '' || value === undefined || value === null) return true;
+      const getValue = pdfColumnValueGetters[id];
+      if (!getValue) return true;
+      const itemValue = getValue(item);
+      if (typeof itemValue === 'boolean') return String(itemValue) === String(value);
+      return itemValue
+        ?.toString()
+        .toLowerCase()
+        .includes(String(value).trim().toLowerCase());
+    });
+
+  const matchesPdfGlobalFilter = (item, search) => {
+    if (!search?.trim()) return true;
+    const lowerSearch = search.trim().toLowerCase();
+    return Object.values(pdfColumnValueGetters).some((getValue) =>
+      getValue(item)?.toString().toLowerCase().includes(lowerSearch)
+    );
+  };
+
+  const matchesPdfExportFilters = (item) =>
+    matchesPdfColumnFilters(item, columnFilters) &&
+    matchesPdfGlobalFilter(item, globalFilter);
 
   const handleAccordion0Toggle = () => setIsAccordion0Open(!isAccordion0Open);
   const handleAccordion1Toggle = () => setIsAccordion1Open(!isAccordion1Open);
@@ -525,13 +569,17 @@ const TransactionReport = () => {
       const result = await refetchPdfData();
       Swal.close();
 
-      if (result?.data?.data?.data?.length > 0)
+      const masterList = (result?.data?.data?.data || []).filter(
+        matchesPdfExportFilters
+      );
+
+      if (masterList.length > 0)
         generateTransactionMasterDetailsReport(
-          result?.data?.data?.data,
+          masterList,
           showInSinglePageValue
         );
     },
-    [refetchPdfData]
+    [refetchPdfData, columnFilters, globalFilter]
   );
 
   useEffect(() => {
@@ -594,6 +642,7 @@ const TransactionReport = () => {
                       excelLoading={excelLoading}
                       handleExport={handleExport}
                       handlePdfDownload={handlePdfDownload}
+                      onFilteredDataChange={handleFilteredDataChange}
                       totalRecords={
                         transactionReportsDataFromAPI?.data?.totalRecords
                       }

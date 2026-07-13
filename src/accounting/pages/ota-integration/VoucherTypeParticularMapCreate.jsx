@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Fragment } from 'react';
 import {
   Button,
   Table,
@@ -36,12 +36,12 @@ import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { getActiveBranch } from '../../../utilities/localStorage';
 import AccPageTitle from '../../components/common/AccPageTitle';
+import useCompanyDimensions from '../../components/DynamicDimensions/useCompanyDimensions';
+import useDimensionOptions from '../../components/DynamicDimensions/useDimensionOptions';
+import { buildMetaData } from '../../components/GLmodule/Helpers365/initialConfiguration';
 
 const VoucherTypeParticularMapCreate = () => {
-  const branch = getActiveBranch();
-
   const { hasAddPermission } = useAccessPermission();
 
   const initialInvoiceProps = {
@@ -104,12 +104,9 @@ const VoucherTypeParticularMapCreate = () => {
     control,
     handleSubmit,
     setValue,
-    getValues,
     reset,
     watch,
-    trigger,
-    formState: { errors, isDirty },
-    clearErrors
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(voucherTypeParticularSchema),
     defaultValues: {
@@ -146,13 +143,23 @@ const VoucherTypeParticularMapCreate = () => {
       shouldTouch: true
     });
 
-    // allow react to settle and then trigger so controlled components re-read
-    // await new Promise((r) => setTimeout(r, 10));
-    // try {
-    //   await trigger(`voucherParticularListDtos.${index}.defaultValue`);
-    // } catch (e) {}
-
     bumpOptionsVersion(index);
+  };
+
+  // clears (and, if a value is given, reloads options for) every dimension
+  // whose parentId matches this dimension — mirrors Journals.jsx's cascade
+  const cascadeChildDimensions = (dimensionField, index, parentItemId) => {
+    const genericControl = `voucherParticularListDtos[${index}].`;
+    const childDims = dimensionFields.filter(
+      (d) => d?.parentId === dimensionField?.id
+    );
+
+    childDims.forEach((childDim) => {
+      setValue(`${genericControl}${childDim.name}`, null);
+      setValue(`${genericControl}${childDim.displayFieldNameKey}`, '');
+
+      if (parentItemId) ensureOptions(childDim.id, parentItemId);
+    });
   };
 
   const handleChange = async (data, field, index = null) => {
@@ -166,6 +173,10 @@ const VoucherTypeParticularMapCreate = () => {
         setValue(`${genericControl}chartOfAccountId`, null);
         // setValue(`${genericControl}accountNo`, '');
         clearDefaultOptionsForIndex(index);
+      } else if (field?.isDynamic) {
+        setValue(`${genericControl}${field?.name}`, null);
+        setValue(`${genericControl}${field?.displayFieldNameKey}`, '');
+        cascadeChildDimensions(field, index, null);
       } else {
         setValue(`${genericControl}${field?.name}`, null);
       }
@@ -239,7 +250,19 @@ const VoucherTypeParticularMapCreate = () => {
       return;
     }
 
-    // other fields in the table SBU, Service Line etc..
+    // dynamic company-dimension field in the table
+    if (field?.isDynamic && index !== null) {
+      const itemId = data?.id ?? data;
+      setValue(`${genericControl}${field?.name}`, itemId);
+      setValue(
+        `${genericControl}${field?.displayFieldNameKey}`,
+        data?.name ?? ''
+      );
+      cascadeChildDimensions(field, index, itemId);
+      return;
+    }
+
+    // other fields in the table (checkboxes etc.)
     setValue(`${genericControl}${field?.name}`, data?.id ?? data);
   };
 
@@ -305,32 +328,17 @@ const VoucherTypeParticularMapCreate = () => {
   const { data: operationVoucherTypeList, isLoading: isLoadingMap } = useGET(
     `${API.GET_OPERATION_TYPE_MAP}?voucherTypeId=${watch('voucherTypeId')}`,
     null,
-    watch('voucherTypeId') > 0
+    Boolean(watch('voucherTypeId'))
   );
 
   const { data: coaResp } = useGET(
     `${API.GlCode}?allowedTransaction=a&getAll=true&isPrivateGl=true`
   );
 
-  // const { data: { data: profitCenterOptions= [] } = {} } = useGET(
-  //   `${API.GET_PROFIT_CENTERS}`
-  // );
-  // const { data: { data: sbuOptions= [] } = {} } = useGET(
-  //   `${API.GetDropdownForBusinessCenters}`
-  // );
-  // const { data: { data: financialCenterOptions= [] } = {} } = useGET(
-  //   `${API.GET_FINANCIAL_CENTERS}`
-  // );
-
-  const { data: { data: departmentOptions = [] } = {} } = useGET(
-    `${API.GET_DEPARTMENTS}`
-  );
-  const { data: { data: airportList = [] } = {} } = useGET(
-    `${API.DropdownForAirport}?isActive=true&branchId=${branch?.branchId}`
-  );
-  const { data: { data: posList = [] } = {} } = useGET(
-    `${API.DropdownForPOS}?isActive=true&branchId=${branch?.branchId}`
-  );
+  const { dimensionFields } = useCompanyDimensions();
+  const { getOptions, ensureOptions } = useDimensionOptions({
+    dimensions: dimensionFields
+  });
 
   const STATIC_ID = 12345000;
 
@@ -347,6 +355,7 @@ const VoucherTypeParticularMapCreate = () => {
   const accountInfo = (str) => {
     if (!str) return { accNumber: '', accName: '' };
     const match = str.match(/^\(([^)]+)\)\s*(.*)$/);
+
     if (!match) {
       return { accNumber: '', accName: str };
     }
@@ -355,34 +364,25 @@ const VoucherTypeParticularMapCreate = () => {
     return { accNumber: number, accName: name };
   };
 
-  // const accountInfo = (str) => {
-  //   const match = str?.match(/^\((\d+)\)\s*(.+)$/);
-  //   return { accNumber: match?.[1]?.trim() || null, accName: match?.[2]?.trim() || null };
-  // };
-
-  // const postingKeyTypeFallbackMap = new Map([[1, 'supplier'], [2, 'customer'], [3, 'bank'], [4, 'coa'], [5, 'gateway']]);
-
   const transactionDataTransform = (data) => {
     if (!Array.isArray(data)) return [];
     const orderedData = orderTransactionDataWithSorting(
       data,
       'voucherParticularName'
     );
+
     return (orderedData || []).map((item) => {
       const isDebitAmount = item?.isDebit;
       const account = item?.reconGlForName
         ? accountInfo(item?.defaultValueName)
         : {};
-      // const account = item?.isUsingDefault ? accountInfo(item?.defaultAccount) : {};
+
       const fallback = (type) => type.toUpperCase();
 
       return {
         ...item,
         accName: item?.accountName,
         accNo: item?.accountNo,
-
-        // accName: account.accName || fallback(`${postingKeyTypeFallbackMap.get(item?.postingKeyType)} account name`),
-        // accNo: account.accNumber || fallback(`${postingKeyTypeFallbackMap.get(item?.postingKeyType)} account number`),
 
         postingKeyType: item?.reconGlForName
           ? postingKeyTypes[item?.reconGlForName]
@@ -397,16 +397,6 @@ const VoucherTypeParticularMapCreate = () => {
         supplierCode: account.accNumber || fallback('supplier account number'),
         chartofAccountName: item?.accountName || fallback('gl account name'),
         chartOfAccountNo: item?.accountNo || fallback('gl account number')
-
-        // accountParticular: `${item?.voucherParticularName} (${item?.voucherParticularCode})`,
-        // bankAccountName: account.accName || fallback('bank account name'),
-        // bankAccountNo: account.accNumber || fallback('bank account number'),
-        // customerName: account.accName || fallback('customer account name'),
-        // customerCode: account.accNumber || fallback('customer account number'),
-        // supplierName: account.accName || fallback('supplier account name'),
-        // supplierCode: account.accNumber || fallback('supplier account number'),
-        // chartofAccountName: !item?.isUsingDefault && parseInt(item?.reconGlId) > 0 ? item?.reconGlName : account.accName || fallback('gl account name'),
-        // chartOfAccountNo: !item?.isUsingDefault && parseInt(item?.reconGlId) > 0 ? item?.reconGlAccNo : account.accNumber || fallback('gl account number')
       };
     });
   };
@@ -422,11 +412,9 @@ const VoucherTypeParticularMapCreate = () => {
   );
   const VoucherTypeOptions =
     voucherTypeDropdownList?.data?.map((item) => ({
-      id: item.id,
-      name: `${item.name} - (${item?.code})`
+      id: item?.id,
+      name: `${item?.name} - (${item?.code})`
     })) ?? [];
-
-  // const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
 
   const fnClear = () => {
     reset({ voucherParticularListDtos: [] });
@@ -441,38 +429,26 @@ const VoucherTypeParticularMapCreate = () => {
   };
 
   const sanitizeParticularItem = (item) => ({
-    id: item?.id === STATIC_ID ? 0 : parseToIntOrNull(item?.id) || 0,
+    id: item?.id === STATIC_ID ? null : item?.id || null,
     accountCode: item?.accountCode || null,
     chartOfAccountId:
-      parseToIntOrNull(item?.chartOfAccountId) === STATIC_ID
+      item?.chartOfAccountId === STATIC_ID
         ? null
-        : parseToIntOrNull(item?.chartOfAccountId),
+        : item?.chartOfAccountId || null,
 
-    // profitCenterId: parseToIntOrNull(item?.profitCenterId),
-    // businessCenterId: parseToIntOrNull(item?.businessCenterId),
-    // financialCenterId: parseToIntOrNull(item?.financialCenterId),
-
-    departmentSetupId: parseToIntOrNull(item?.departmentSetupId),
-    airportId: parseToIntOrNull(item?.airportId),
-    posId: parseToIntOrNull(item?.posId),
     isDebit: !!item?.isDebit,
     isIdentifierRequired: !!item?.isIdentifierRequired,
     defaultValue: item?.defaultValue || null,
-    reconGLFor: parseToIntOrNull(item?.reconGLFor)
-
-    // voucherTypeId:
-    //   parseToIntOrNull(item?.voucherTypeId) ||
-    //   parseToIntOrNull(getValues('voucherTypeId')) ||
-    //   0,
-    // displayTitle: item?.displayTitle || '',
-    // accountNo: item?.accountNo || '',
+    reconGLFor: parseToIntOrNull(item?.reconGLFor),
+    metaData: buildMetaData(item)
   });
 
   const sanitizeFormData = (formData) => ({
-    voucherTypeId: parseToIntOrNull(formData?.voucherTypeId),
-    addedItems: (formData?.voucherParticularListDtos || []).map(
-      sanitizeParticularItem
-    ),
+    voucherTypeId: formData?.voucherTypeId,
+    addedItems: (formData?.voucherParticularListDtos || []).map((item) => {
+      const { id, ...rest } = sanitizeParticularItem(item);
+      return rest;
+    }),
     deletedItems: (formData?.deletedItems || []).map(sanitizeParticularItem)
   });
 
@@ -515,48 +491,29 @@ const VoucherTypeParticularMapCreate = () => {
       options: coaOptions,
       styles: { minWidth: '250px' }
     },
-    // {
-    //   label: 'SBU',
-    //   name: 'businessCenterId',
-    //   type: 'searchableDropdown',
-    //   options: sbuOptions,
-    //   styles: { minWidth: '120px' }
-    // },
-    // {
-    //   label: 'Service Line',
-    //   name: 'profitCenterId',
-    //   type: 'searchableDropdown',
-    //   options: profitCenterOptions,
-    //   styles: { minWidth: '120px' }
-    // },
-    {
-      label: 'Department',
-      name: 'departmentSetupId',
+    // Dynamic company dimensions (replaces the previous static Department/
+    // Airport/POS/SBU/Service Line/Financial Center fields) — same source
+    // as single-voucher entry (see useCompanyDimensions), one dropdown per
+    // configured dimension, cascading child options via ensureOptions.
+    ...dimensionFields.map((dim) => ({
+      label: dim.label,
+      name: dim.name,
       type: 'searchableDropdown',
-      options: departmentOptions,
-      styles: { minWidth: '120px' }
-    },
-    {
-      label: 'Airport',
-      name: 'airportId',
-      type: 'searchableDropdown',
-      options: airportList,
-      styles: { minWidth: '120px' }
-    },
-    {
-      label: 'POS',
-      name: 'posId',
-      type: 'searchableDropdown',
-      options: posList,
-      styles: { minWidth: '120px' }
-    },
-    // {
-    //   label: 'Financial Center',
-    //   name: 'financialCenterId',
-    //   type: 'searchableDropdown',
-    //   options: financialCenterOptions,
-    //   styles: { minWidth: '150px' }
-    // },
+      isDynamic: true,
+      id: dim.id,
+      parentId: dim.parentId,
+      displayFieldNameKey: dim.displayFieldNameKey,
+      styles: { minWidth: '150px' },
+      getOptions: (index) =>
+        getOptions(
+          dim.id,
+          dim.parentId
+            ? watch(
+                `voucherParticularListDtos.${index}.dimension_${dim.parentId}`
+              )
+            : null
+        )
+    })),
     {
       label: 'Is Debit',
       name: 'isDebit',
@@ -623,7 +580,7 @@ const VoucherTypeParticularMapCreate = () => {
   const [accordionPreview, setAccordionPreview] = useState(null);
 
   useEffect(() => {
-    if (watch('voucherTypeId') > 0) setAccordionKey('0');
+    if (watch('voucherTypeId')) setAccordionKey('0');
     else {
       setAccordionKey(null);
       setAccordionPreview(null);
@@ -688,7 +645,7 @@ const VoucherTypeParticularMapCreate = () => {
                       </span>
                     </AccordionHeader>
                     <AccordionBody>
-                      {watch('voucherTypeId') > 0 && (
+                      {watch('voucherTypeId') && (
                         <CommonTable
                           headings={headings}
                           data={existingMap || []}
@@ -763,178 +720,168 @@ const VoucherTypeParticularMapCreate = () => {
                 </Accordion>
               </div>
 
-              <>
-                <div className="row ps-2 pe-2">
-                  <h4 className="card-title">New Map</h4>
-                  <div className="table-scroll-wrapper">
-                    <Table
-                      className="primary-table-bordered table-bordered"
-                      responsive>
-                      <thead className="thead-primary">
-                        <tr className="bg-primary">
-                          {/* <th>SL</th> */}
-                          <th>Code</th>
-                          <th>Chart of Account</th>
-                          {/* <th>SBU</th>
-                          <th>Service Line</th> */}
-                          <th>Department</th>
-                          <th>Airport</th>
-                          <th>SBU</th>
-                          {/* <th>Financial Center</th> */}
-                          <th>Is Debit</th>
-                          <th>Identifier</th>
-                          <th>Default Value</th>
-                          <th></th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {fields.map((item, index) => (
-                          <React.Fragment key={item.id}>
-                            <tr>
-                              {/* <td>{index + 1}</td> */}
-                              {fieldsInsideTable.map((field, locIndex) => (
-                                <td key={locIndex}>
-                                  <div style={{ ...field?.styles }}>
-                                    <CommonInputFields
-                                      name={`voucherParticularListDtos[${index}].${field?.name}`}
-                                      nestedData
-                                      errors={errors}
-                                      control={control}
-                                      type={field?.type}
-                                      placeholder={field.placeholder}
-                                      noBottomMargin
-                                      disabled={field?.disabled}
-                                      key={
-                                        field?.name === 'defaultValue'
-                                          ? `default-${index}-${optionsVersion[index] || 0}`
-                                          : undefined
-                                      }
-                                      {...(field?.type === 'searchableDropdown'
-                                        ? {
-                                            options:
-                                              field?.name === 'defaultValue'
-                                                ? field.getOptions(index)
-                                                : field?.options,
-                                            onChangeHandler: (data) =>
-                                              handleChange(data, field, index),
+              <div className="row ps-2 pe-2">
+                <h4 className="card-title">New Map</h4>
+                <div className="table-scroll-wrapper">
+                  <Table
+                    className="primary-table-bordered table-bordered"
+                    responsive>
+                    <thead className="thead-primary">
+                      <tr className="bg-primary">
+                        <th>Code</th>
+                        <th>Chart of Account</th>
+                        {dimensionFields.map((dim) => (
+                          <th key={dim?.id}>{dim?.label}</th>
+                        ))}
+                        <th>Is Debit</th>
+                        <th>Identifier</th>
+                        <th>Default Value</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {fields.map((item, index) => (
+                        <React.Fragment key={item.id}>
+                          <tr>
+                            {fieldsInsideTable.map((field, locIndex) => (
+                              <td key={locIndex}>
+                                <div style={{ ...field?.styles }}>
+                                  <CommonInputFields
+                                    name={`voucherParticularListDtos[${index}].${field?.name}`}
+                                    nestedData
+                                    errors={errors}
+                                    control={control}
+                                    type={field?.type}
+                                    placeholder={field.placeholder}
+                                    noBottomMargin
+                                    disabled={field?.disabled}
+                                    key={
+                                      field?.name === 'defaultValue'
+                                        ? `default-${index}-${optionsVersion[index] || 0}`
+                                        : undefined
+                                    }
+                                    {...(field?.type === 'searchableDropdown'
+                                      ? {
+                                          options: field?.getOptions
+                                            ? field.getOptions(index)
+                                            : field?.options,
+                                          onChangeHandler: (data) =>
+                                            handleChange(data, field, index),
 
-                                            labelKey: 'name',
-                                            valueKey: 'id',
-                                            isClearable: true,
-                                            // optionMaxWidth: '400px',
-                                            readOnly: !(field?.name ===
-                                            'chartOfAccountId'
-                                              ? coaOptions?.length
-                                              : field?.name === 'defaultValue'
-                                                ? field.getOptions(index)
-                                                    ?.length
-                                                : field?.options?.length)
-                                          }
-                                        : {
-                                            // onChange: (fieldValue) =>
-                                            //   handleCheckboxField(
-                                            //     fieldValue,
-                                            //     field?.name,
-                                            //     index
-                                            //   ),
-                                            text:
-                                              field?.type === 'checkbox'
-                                                ? watch(
-                                                    `voucherParticularListDtos[${index}].${field?.name}`
-                                                  )
-                                                  ? 'Yes'
-                                                  : 'No'
-                                                : undefined
-                                          })}
-                                    />
-                                  </div>
-                                </td>
-                              ))}
-
-                              <td>
-                                <div
-                                  style={{
-                                    maxWidth: '50px',
-                                    display: 'flex',
-                                    justifyContent: 'center',
-                                    alignItems: 'center'
-                                  }}>
-                                  <Button
-                                    onClick={() => remove(index)}
-                                    className="p-0 m-0"
-                                    variant="none">
-                                    <MdRemoveCircle
-                                      style={{
-                                        fontSize: '30px',
-                                        color: 'red'
-                                      }}
-                                    />
-                                  </Button>
+                                          labelKey: 'name',
+                                          valueKey: 'id',
+                                          isClearable: true,
+                                          // optionMaxWidth: '400px',
+                                          readOnly: !(field?.name ===
+                                          'chartOfAccountId'
+                                            ? coaOptions?.length
+                                            : field?.getOptions
+                                              ? field.getOptions(index)?.length
+                                              : field?.options?.length)
+                                        }
+                                      : {
+                                          // onChange: (fieldValue) =>
+                                          //   handleCheckboxField(
+                                          //     fieldValue,
+                                          //     field?.name,
+                                          //     index
+                                          //   ),
+                                          text:
+                                            field?.type === 'checkbox'
+                                              ? watch(
+                                                  `voucherParticularListDtos[${index}].${field?.name}`
+                                                )
+                                                ? 'Yes'
+                                                : 'No'
+                                              : undefined
+                                        })}
+                                  />
                                 </div>
                               </td>
+                            ))}
+
+                            <td>
+                              <div
+                                style={{
+                                  maxWidth: '50px',
+                                  display: 'flex',
+                                  justifyContent: 'center',
+                                  alignItems: 'center'
+                                }}>
+                                <Button
+                                  onClick={() => remove(index)}
+                                  className="p-0 m-0"
+                                  variant="none">
+                                  <MdRemoveCircle
+                                    style={{
+                                      fontSize: '30px',
+                                      color: 'red'
+                                    }}
+                                  />
+                                </Button>
+                              </div>
+                            </td>
+                          </tr>
+
+                          {errors?.voucherParticularListDtos?.[index]?.root && (
+                            <tr>
+                              <td colSpan={8}>
+                                <p className="text-danger m-0 ps-2">
+                                  {
+                                    errors.voucherParticularListDtos[index].root
+                                      .message
+                                  }
+                                </p>
+                              </td>
                             </tr>
+                          )}
+                        </React.Fragment>
+                      ))}
+                    </tbody>
+                  </Table>
+                </div>
 
-                            {errors?.voucherParticularListDtos?.[index]
-                              ?.root && (
-                              <tr>
-                                <td colSpan={8}>
-                                  <p className="text-danger m-0 ps-2">
-                                    {
-                                      errors.voucherParticularListDtos[index]
-                                        .root.message
-                                    }
-                                  </p>
-                                </td>
-                              </tr>
-                            )}
-                          </React.Fragment>
-                        ))}
-                      </tbody>
-                    </Table>
-                  </div>
-
-                  <div className="row mt-2">
-                    <div className="d-flex justify-content-end">
-                      <Button
-                        type="button"
+                <div className="row mt-2">
+                  <div className="d-flex justify-content-end">
+                    <Button
+                      type="button"
+                      style={{
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        display: 'flex',
+                        border: '1px solid green'
+                      }}
+                      variant="none"
+                      onClick={handleNewRow}>
+                      <MdAddCircle
                         style={{
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          display: 'flex',
-                          border: '1px solid green'
+                          width: '30px',
+                          height: '30px',
+                          color: 'green'
                         }}
-                        variant="none"
-                        onClick={handleNewRow}>
-                        <MdAddCircle
-                          style={{
-                            width: '30px',
-                            height: '30px',
-                            color: 'green'
-                          }}
-                        />
-                      </Button>
-                    </div>
+                      />
+                    </Button>
                   </div>
                 </div>
+              </div>
 
-                <div className="row">
-                  <div className="d-flex justify-content-center gap-3 mt-4">
-                    <button
-                      type="reset"
-                      className="btn btn-danger"
-                      onClick={fnClear}
-                      disabled={isLoading || !isDirty}>
-                      Reset
-                    </button>
-                    <button
-                      type="submit"
-                      className="btn btn-success"
-                      disabled={isLoading || !isDirty}>
-                      Save
-                    </button>
-                  </div>
+              <div className="row">
+                <div className="d-flex justify-content-center gap-3 mt-4">
+                  <button
+                    type="reset"
+                    className="btn btn-danger"
+                    onClick={fnClear}
+                    disabled={isLoading || !isDirty}>
+                    Reset
+                  </button>
+                  <button
+                    type="submit"
+                    className="btn btn-success"
+                    disabled={isLoading || !isDirty}>
+                    Save
+                  </button>
                 </div>
-              </>
+              </div>
             </form>
           </div>
         </div>
@@ -956,9 +903,6 @@ export const orderTransactionDataWithSorting = (
     if (item?.isDebit) debitItems.push(item);
     else creditItems.push(item);
   }
-  //old deprecated code
-  // const sortByVoucherCode = (a, b) =>
-  //   (a?.[sortBy] || '')?.localeCompare(b?.[sortBy] || '');
 
   const sortByVoucherCode = (a, b) => {
     const valA = a?.[sortBy];

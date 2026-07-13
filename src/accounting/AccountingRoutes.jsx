@@ -388,7 +388,7 @@ const AccountingRoutes = [
     element: <CompanySetup />
   },
   {
-    path: 'other-config',
+    path: 'center-setup',
     element: <OtherConfig />
   },
   {

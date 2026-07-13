@@ -1,0 +1,10 @@
+@keyframes dashboard-refresh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.dashboard-refresh-spin {
+  animation: dashboard-refresh-spin 0.8s linear infinite;
+}
+

@@ -25,6 +25,7 @@ const TransactionReportPreview = ({
   excelLoading,
   handleExport,
   handlePdfDownload,
+  onFilteredDataChange,
   totalRecords: totalRecordsProp
 }) => {
   const [showInSinglePage, setShowInSinglePage] = useState(PDFoptions[0]);
@@ -202,6 +203,7 @@ const TransactionReportPreview = ({
         actionIcons={actionIcons}
         isHeaderSticky={true}
         isFooterSticky={true}
+        onFilteredDataChange={onFilteredDataChange}
       />
 
       {!!transactionId && (

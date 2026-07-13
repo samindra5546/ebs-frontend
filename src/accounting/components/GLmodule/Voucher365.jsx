@@ -62,13 +62,12 @@ function Voucher365({
     isSuccess: coaLoaded,
     isError: glLoadFailed,
     error: glLoadError
-  } =
-    useGET(
-      // `${API.GlCode}?getAll=true&isActive=true&isReconGL=`,
-      `${API.GetGlForVoucherEntry}?transDate=${formatDate(selectedVoucherDate)}&voucherTypeId=${selectedVoucherType}`,
-      null,
-      canShow
-    ) ?? {};
+  } = useGET(
+    // `${API.GlCode}?getAll=true&isActive=true&isReconGL=`,
+    `${API.GetGlForVoucherEntry}?transDate=${formatDate(selectedVoucherDate)}&voucherTypeId=${selectedVoucherType}`,
+    null,
+    canShow
+  ) ?? {};
 
   // One toast even when several voucher accordion items mount this component —
   // the shared toastId suppresses duplicates while it is visible.
@@ -526,7 +525,8 @@ function Voucher365({
     const currentRows = getValues(
       `moduleWiseTransactions.${currentIndex}.moduleWiseTransactionDetails`
     );
-    const allChecked = currentRows?.every((row) => row?.isIgnore === true) ?? false;
+    const allChecked =
+      currentRows?.every((row) => row?.isIgnore === true) ?? false;
     setValue(`moduleWiseTransactions.${currentIndex}.isIgnore`, allChecked);
   };
 
@@ -541,12 +541,12 @@ function Voucher365({
           <tr>
             <th className="text-center">SL</th>
             <th className="text-center">Account Details</th>
-            <th className="text-center">Remarks</th>
+            <th className="text-center">Descriptions</th>
             <th className="text-center">Budget</th>
             <th className="text-center">Dr. Amount</th>
             <th className="text-center">Cr. Amount</th>
             <th className="text-center">Account Details</th>
-            <th className="text-center">Remarks</th>
+            <th className="text-center">Descriptions</th>
             {hasMultiVoucherExcludePermission && (
               <th className="text-center">Ex. Tax</th>
             )}
@@ -634,7 +634,7 @@ function Voucher365({
                     </div>
                   </td>
 
-                  {/*-------------  Remarks / Note -------------*/}
+                  {/*-------------  Descriptions -------------*/}
                   <td className="p-1">
                     <div
                       style={{
@@ -647,7 +647,7 @@ function Voucher365({
                         control={control}
                         noBottomMargin
                         rows={2}
-                        placeholder="Remarks / Note"
+                        placeholder="Descriptions"
                       />
                     </div>
                   </td>
@@ -790,7 +790,7 @@ function Voucher365({
                     </div>
                   </td>
 
-                  {/*------------- Offset Remarks / Note -------------*/}
+                  {/*------------- Offset Descriptions -------------*/}
                   <td className="p-1">
                     <div
                       style={{
@@ -803,7 +803,7 @@ function Voucher365({
                         control={control}
                         noBottomMargin
                         rows={2}
-                        placeholder="Remarks / Note"
+                        placeholder="Descriptions"
                       />
                     </div>
                   </td>
@@ -1088,3 +1088,4 @@ function Voucher365({
 }
 
 export default Voucher365;
+

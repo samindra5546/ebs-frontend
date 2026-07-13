@@ -1,90 +1,41 @@
-import { lazy } from '@loadable/component';
 import React from 'react';
+import { lazy } from '@loadable/component';
 
-const CategoryList = lazy(
-  () => import('./pages/AssetConfiguration/CategoryList')
-);
-const CategoryCreateOrModify = lazy(
-  () => import('./components/CategoryCreateOrModify')
-);
-
-const SubCategoryList = lazy(
-  () => import('./pages/AssetConfiguration/SubCategoryList')
-);
-const SubCategoryCreateOrModify = lazy(
-  () => import('./components/SubCategoryCreateOrModify')
+const AssetGroupList = lazy(() => import('./pages/AssetGroup/AssetGroupList'));
+const AssetGroupCreate = lazy(
+  () => import('./pages/AssetGroup/AssetGroupCreate')
 );
 
-const SupplierList = lazy(
-  () => import('./pages/AssetConfiguration/SupplierList')
+const AssetDepreciationRulesList = lazy(
+  () => import('./pages/AssetDepreciationRules/AssetDepreciationRulesList')
 );
-const SupplierCreateOrModify = lazy(
-  () => import('./components/SupplierCreateOrModify')
+const DepreciationRuleCreateOrModify = lazy(
+  () => import('./pages/AssetDepreciationRules/DepreciationRuleCreateOrModify')
 );
-
-const UnitOfMeasurementList = lazy(
-  () => import('./pages/AssetConfiguration/UnitOfMeasurementList')
-);
-const UnitOfMeasurementCreateOrModify = lazy(
-  () => import('./components/UnitOfMeasurementCreateOrModify')
-);
-
-const AssetManagementList = lazy(
-  () => import('./pages/AssetConfiguration/AssetManagementList')
+const DepreciationRuleDetails = lazy(
+  () => import('./pages/AssetDepreciationRules/DepreciationRuleDetails')
 );
 
 const AssetManagementRoutes = [
   {
-    path: 'asset-category',
-    element: <CategoryList />
+    path: 'asset-group',
+    element: <AssetGroupList />
   },
   {
-    path: 'asset-category/create',
-    element: <CategoryCreateOrModify />
+    path: 'asset-group/create',
+    element: <AssetGroupCreate />
   },
   {
-    path: 'asset-category/update',
-    element: <CategoryCreateOrModify />
+    path: 'asset-depreciation-rules',
+    element: <AssetDepreciationRulesList />
   },
   {
-    path: 'asset-sub-category',
-    element: <SubCategoryList />
+    path: 'asset-depreciation-rules/create',
+    element: <DepreciationRuleCreateOrModify />
   },
   {
-    path: 'asset-sub-category/create',
-    element: <SubCategoryCreateOrModify />
-  },
-  {
-    path: 'asset-sub-category/update',
-    element: <SubCategoryCreateOrModify />
-  },
-  {
-    path: 'asset-supplier',
-    element: <SupplierList />
-  },
-  {
-    path: 'asset-supplier/create',
-    element: <SupplierCreateOrModify />
-  },
-  {
-    path: 'asset-supplier/update',
-    element: <SupplierCreateOrModify />
-  },
-  {
-    path: 'asset-unitofmeasurement',
-    element: <UnitOfMeasurementList />
-  },
-  {
-    path: 'asset-unitofmeasurement/create',
-    element: <UnitOfMeasurementCreateOrModify />
-  },
-  {
-    path: 'asset-unitofmeasurement/update',
-    element: <UnitOfMeasurementCreateOrModify />
-  },
-  {
-    path: 'asset-configuration',
-    element: <AssetManagementList />
+    path: 'asset-depreciation-rules/details',
+    element: <DepreciationRuleDetails />
   }
 ];
 

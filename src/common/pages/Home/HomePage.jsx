@@ -1,23 +1,27 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Col, Row } from 'react-bootstrap';
 import { AI_ACCOUNTING_BASE_URL } from '../../../constants/ServerEndpoints';
 
-import RevenueExpensesTrend from '../../../accounting/dashboard/components/RevenueExpensesTrend';
-import ExpenseBreakdown from '../../../accounting/dashboard/components/ExpenseBreakdown';
-import ProfitLossSummary from '../../../accounting/dashboard/components/ProfitLossSummary';
-import FinancialMetricCard from '../../../accounting/dashboard/components/FinancialMetricCard';
-import { MetricCardSkeleton } from '../../../accounting/dashboard/components/DashboardSkeletons';
-import { useDashboardSummary } from '../../../accounting/dashboard/api/useDashboardData';
 import {
   MdAccountBalanceWallet,
+  MdArrowUpward,
   MdAttachMoney,
   MdDescription,
   MdSpaceDashboard,
-  MdTrendingUp,
-  MdArrowUpward
+  MdTrendingUp
 } from 'react-icons/md';
-
-import styles from './chatbot.module.css';
+import { useDashboardSummary } from '../../../accounting/dashboard/api/useDashboardData';
+import useUnpostedVouchers from '../../../accounting/dashboard/api/useUnpostedVouchers';
+import DashboardFilters from '../../../accounting/dashboard/components/DashboardFilters';
+import {
+  MetricCardSkeleton,
+  UnpostedVoucherSkeleton
+} from '../../../accounting/dashboard/components/DashboardSkeleton';
+import ExpenseBreakdown from '../../../accounting/dashboard/components/ExpenseBreakdown';
+import FinancialMetricCard from '../../../accounting/dashboard/components/FinancialMetricCard';
+import ProfitLossSummary from '../../../accounting/dashboard/components/ProfitLossSummary';
+import RevenueExpensesTrend from '../../../accounting/dashboard/components/RevenueExpensesTrend';
+import UnpostedVoucherAlert from '../../../accounting/dashboard/components/UnpostedVoucherAlert';
 
 const METRIC_CONFIG = [
   {
@@ -25,59 +29,57 @@ const METRIC_CONFIG = [
     icon: <MdAttachMoney />,
     iconBg: '#e8f5e9',
     iconColor: '#2ecc71',
-    label: 'Total Revenue',
-    defaultValue: 1_234_567,
-    defaultSubInfo: { type: 'trend', pct: 12.5, direction: 'up', compareLabel: 'vs last month' }
+    label: 'Total Revenue'
   },
   {
-    key: 'totalExpenses',
+    key: 'totalExpense',
     icon: <MdArrowUpward />,
     iconBg: '#f5cece',
     iconColor: '#e84d4d',
-    label: 'Total Expenses',
-    defaultValue: 823_456,
-    defaultSubInfo: { type: 'trend', pct: 8.3, direction: 'up', compareLabel: 'vs last month' }
+    label: 'Total Expenses'
   },
   {
     key: 'netProfit',
     icon: <MdTrendingUp />,
     iconBg: '#f5f5f5',
     iconColor: '#495057',
-    label: 'Net Profit',
-    defaultValue: 411_111,
-    defaultSubInfo: { type: 'trend', pct: 18.7, direction: 'up', compareLabel: 'vs last month' }
+    label: 'Net Profit'
   },
   {
-    key: 'changeInAsset',
+    key: 'totalAssets',
     icon: <MdSpaceDashboard />,
     iconBg: '#ede7f6',
     iconColor: '#7c3aed',
-    label: 'Change in Asset',
-    defaultValue: 5_678_910,
-    defaultSubInfo: { type: 'breakdown', rows: [{ label: 'Current', value: 2_145_320 }, { label: 'Non Current', value: 3_533_590 }] }
+    label: 'Change in Asset'
   },
   {
-    key: 'changeInLiability',
+    key: 'totalLiabilities',
     icon: <MdDescription />,
     iconBg: '#fff3e0',
     iconColor: '#f39c12',
-    label: 'Change in Liability',
-    defaultValue: 2_345_678,
-    defaultSubInfo: { type: 'breakdown', rows: [{ label: 'Current', value: 1_120_450 }, { label: 'Non Current', value: 1_225_228 }] }
+    label: 'Change in Liability'
   },
   {
-    key: 'cashAndCashEquivalent',
+    key: 'cashBalance',
     icon: <MdAccountBalanceWallet />,
     iconBg: '#e0f7fa',
     iconColor: '#00acc1',
-    label: 'Cash and Cash Equivalent',
-    defaultValue: 1_234_567,
-    defaultSubInfo: { type: 'breakdown', rows: [{ label: 'Cash', value: 345_200 }, { label: 'Bank', value: 889_367 }] }
+    label: 'Cash and Cash Equivalent'
   }
 ];
 
 const HomePage = () => {
-  const { summary, isLoading: summaryLoading } = useDashboardSummary();
+  const [filters, setFilters] = useState(null);
+  const {
+    summary,
+    isLoading: summaryLoading,
+    refetch: refetchSummary
+  } = useDashboardSummary(filters);
+  const {
+    count: unpostedCount,
+    isLoading: unpostedLoading,
+    isError: unpostedError
+  } = useUnpostedVouchers();
   const messagesEndRef = useRef(null);
   const [messages, setMessages] = useState([
     {
@@ -151,6 +153,18 @@ const HomePage = () => {
         </div>
       </div> */}
 
+      {unpostedLoading ? (
+        <UnpostedVoucherSkeleton />
+      ) : (
+        <UnpostedVoucherAlert count={unpostedCount} isError={unpostedError} />
+      )}
+
+      <DashboardFilters
+        onApply={setFilters}
+        onRefresh={refetchSummary}
+        isLoading={summaryLoading}
+      />
+
       {/* Financial metric cards */}
       <Row className="g-3 mb-3">
         {METRIC_CONFIG.map((cfg) => (
@@ -163,8 +177,8 @@ const HomePage = () => {
                 iconBg={cfg.iconBg}
                 iconColor={cfg.iconColor}
                 label={cfg.label}
-                value={summary?.[cfg.key]?.value ?? cfg.defaultValue}
-                subInfo={summary?.[cfg.key]?.subInfo ?? cfg.defaultSubInfo}
+                value={summary?.[cfg.key]?.value ?? null}
+                subInfo={summary?.[cfg.key]?.subInfo ?? null}
                 onClick={() => {}}
               />
             )}

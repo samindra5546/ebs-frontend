@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useMenuContext } from '../../../context/MenuProvider';
+import { useUserContext } from '../../../context/UserProvider';
 import ReactSelectInput from '../CustomInputComponents/ReactSelectInput';
 import NotificationToggle from './NotificationToggle';
 import ProfileMenu from './ProfileMenu';
@@ -26,7 +27,9 @@ const Header = () => {
     setSelectedSubmoduleId
   } = useMenuContext() ?? {};
 
-  const { activeBranch, isMultiBranchModule } = useBranchContext();
+  const { activeBranch } = useBranchContext();
+  const { companyInfo } = useUserContext();
+  const isMultiBranch = Boolean(companyInfo?.isMultiBranch);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -56,38 +59,40 @@ const Header = () => {
       <div className="header-content">
         <nav className="navbar navbar-expand">
           <div className="collapse navbar-collapse justify-content-between">
-            <div
-              className="header-left"
-              style={{ minWidth: 0, overflow: 'hidden' }}>
+            {isMultiBranch && (
               <div
-                className="dashboard_bar text-capitalize"
-                style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {activeBranch?.branchName || '...'}
+                className="header-left"
+                style={{ minWidth: 0, overflow: 'hidden' }}>
+                <div
+                  className="dashboard_bar text-capitalize"
+                  style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {activeBranch?.branchName || '...'}
+                </div>
               </div>
-            </div>
+            )}
             <div className="navbar-nav header-right">
               <div className="nav-item d-flex align-items-center gap-2">
-                {/* Branch currency — hidden on mobile */}
-                {/* {isMultiBranchModule && activeBranch?.branchName && ( */}
-                <div
-                  className="d-none d-md-flex px-2 px-xl-3 align-items-center gap-2"
-                  style={{
-                    border: '1px solid var(--primary)',
-                    borderRadius: '0.625rem',
-                    backgroundColor: 'var(--card-bg)',
-                    height: '2.5rem',
-                    flexShrink: 0
-                  }}>
-                  <span
-                    className="d-none d-xl-inline text-start"
-                    style={{ whiteSpace: 'nowrap', lineHeight: '1' }}>
-                    Branch Currency:
-                  </span>
-                  <span className="fw-bold fs-3 branch-currency-code">
-                    {activeBranch?.currencyCode ?? 'N/A'}
-                  </span>
-                </div>
-                {/* )} */}
+                {/* Branch currency — hidden on mobile, and when the company isn't multi-branch */}
+                {isMultiBranch && (
+                  <div
+                    className="d-none d-md-flex px-2 px-xl-3 align-items-center gap-2"
+                    style={{
+                      border: '1px solid var(--primary)',
+                      borderRadius: '0.625rem',
+                      backgroundColor: 'var(--card-bg)',
+                      height: '2.5rem',
+                      flexShrink: 0
+                    }}>
+                    <span
+                      className="d-none d-xl-inline text-start"
+                      style={{ whiteSpace: 'nowrap', lineHeight: '1' }}>
+                      Branch Currency:
+                    </span>
+                    <span className="fw-bold fs-3 branch-currency-code">
+                      {activeBranch?.currencyCode ?? 'N/A'}
+                    </span>
+                  </div>
+                )}
 
                 {/* Module selector — hidden on mobile */}
                 <div className="d-none d-md-block">

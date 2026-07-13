@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
 import General from '../Details/General';
 import { API } from '../../../api/endpoints';
 import usePost from '../../../hooks/use-post.hook';
@@ -34,6 +34,13 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(20);
+  const [columnFilters, setColumnFilters] = useState([]);
+  const [globalFilter, setGlobalFilter] = useState('');
+
+  const handleFilteredDataChange = useCallback((_data, filters, search) => {
+    setColumnFilters(filters ?? []);
+    setGlobalFilter(search ?? '');
+  }, []);
 
   const reportRef = useRef();
 
@@ -424,6 +431,54 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         ? 'Supplier Report Details'
         : 'Customer Report Details';
 
+  // Mirrors each filterable column's own value (accessorKey or accessorFn)
+  // so exports can be matched the same way DataTable matches them on screen.
+  const columnValueGetters = {
+    transactionDate: (item) => dateFormatter(item?.transactionDate),
+    docNum: (item) => item?.documentNumber,
+    reconGlName: (item) => item?.reconGlName,
+    accName: (item) => item?.accName,
+    docTypeName: (item) => item?.docTypeName,
+    referenceCode: (item) => item?.referenceCode,
+    drAmount: (item) => item?.drAmount,
+    crAmount: (item) => item?.crAmount,
+    currentBal: (item) => {
+      const dr = Math.abs(parseFloat(item?.drAmount)) || 0;
+      const cr = Math.abs(parseFloat(item?.crAmount)) || 0;
+      return dr - cr;
+    },
+    runningBalance: (item) => item?.runningBalance,
+    currency: (item) => item?.currency,
+    narration: (item) => item?.narration
+  };
+
+  const matchesColumnFilters = (item, filters) =>
+    filters.every(({ id, value }) => {
+      if (value === '' || value === undefined || value === null) return true;
+      const getValue = columnValueGetters[id];
+      if (!getValue) return true;
+      const itemValue = getValue(item);
+      if (typeof itemValue === 'boolean') return String(itemValue) === String(value);
+      return itemValue
+        ?.toString()
+        .toLowerCase()
+        .includes(String(value).trim().toLowerCase());
+    });
+
+  const globalSearchableGetters = Object.values(columnValueGetters);
+
+  const matchesGlobalFilter = (item, search) => {
+    if (!search?.trim()) return true;
+    const lowerSearch = search.trim().toLowerCase();
+    return globalSearchableGetters.some((getValue) =>
+      getValue(item)?.toString().toLowerCase().includes(lowerSearch)
+    );
+  };
+
+  const matchesExportFilters = (item) =>
+    matchesColumnFilters(item, columnFilters) &&
+    matchesGlobalFilter(item, globalFilter);
+
   const subTitleAccNumber = `Account No: ${queryParams?.[selectedAccountMapping.get(selectedAccountType)?.accountNumberKey] || ''}`;
   const subTitleAccName = `Account Name: ${queryParams?.[selectedAccountMapping.get(selectedAccountType)?.accountNameKey] || ''}`;
   const subTitleDateRange = `Date Range: ${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`;
@@ -466,7 +521,9 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         };
       };
 
-      const excelData = allData?.map(transformProperties);
+      const excelData = allData
+        ?.filter(matchesExportFilters)
+        ?.map(transformProperties);
       const grandTotal = data.grandTotalBalance || {};
 
       const grandTotalRow = {
@@ -729,7 +786,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     setIsLoading(true);
     try {
       const { data } = await fetchAllDataForExport();
-      const allData = data?.details || [];
+      const allData = (data?.details || []).filter(matchesExportFilters);
 
       const totalDr = allData.reduce(
         (sum, t) => sum + Math.abs(parseFloat(t.drAmount) || 0),
@@ -939,6 +996,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
               totalPages={apiData?.totalPages ?? 1}
               totalRecords={apiData?.totalRecords ?? 1}
               canPaginate={true}
+              onFilteredDataChange={handleFilteredDataChange}
             />
           </div>
         </div>
