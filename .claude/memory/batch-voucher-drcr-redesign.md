@@ -58,3 +58,43 @@ Also: removed the `<Button>` wrapper around the Delete icon per user preference 
 
 ## Performance: don't subscribe to `formState.errors` in a large dynamic-row form
 See [[asset-group-create-tree-mapping]] — same root cause found in `AssetGroupCreate.jsx` applies here too if a similar giant dynamic-field form pattern is reused: `CommonInputFields`' text/textarea inputs (`CustomInput` in `CommonInputFields.jsx`) call `control.setError(name, null)` on every keystroke, and RHF's `setError` broadcasts to every component that reads `formState.errors` regardless of whether the error value actually changed. If a component with many rows/fields destructures `formState: { errors }` at the top level, every keystroke in *any* field re-renders the *entire* component tree. Fix: don't read the live `formState.errors` when the form has no resolver (so `errors` was never going to hold a real message anyway) — pass a stable empty object instead to break the subscription.
+
+## Gotcha — object-spread order silently overwrote per-field `disabled` rules
+When the Dr/Cr side-disabling was added, the `subFields` array built for `OverlayInput` did:
+```js
+subFields={accountSubFields?.map((subField) => ({
+  ...subField,           // includes each field's OWN disabled (e.g. "S / C / E" scbId's `!reconGLdropDownURL?.url` recon-gating, or Account Name's hardcoded `disabled: true`)
+  ...,
+  disabled: drDisabled,  // <-- unconditionally clobbered it
+  ...
+}))}
+```
+Since `disabled: drDisabled` came *after* the `...subField` spread, it silently broke the recon-linked-account interactivity gate (S/C/E field only interactive when `isReconGL`) AND made the always-read-only "Account Name" field editable whenever its side was active. Fixed by combining instead of replacing: `disabled: drDisabled || subField?.disabled` (both Dr-side and Cr-side blocks). **Any time a spread-with-computed-override pattern like this is touched again, check whether the spread source object already carries its own per-item `disabled`/similar flag that must be OR'd in, not clobbered.**
+
+## Attachment system: single-request multipart submission + config-driven limits + tiles + upload progress
+Built out over several follow-up passes after the initial per-row-attachment work above. Files added:
+- `Helpers365/batchVoucherConfig.js` — single source of truth for every tunable limit: `MAX_VOUCHERS_PER_BATCH` (50), `MAX_FILE_SIZE_MB` (5, per file), `MAX_VOUCHER_ATTACHMENT_SIZE_MB` (10, sum of one voucher's rows), `MAX_BATCH_ATTACHMENT_SIZE_MB` (100, sum across the whole batch — bumped up from an initial 40 once real usage showed batches can be large), `ALLOWED_ATTACHMENT_TYPES`, plus `mbToBytes`/`bytesToMB`/`sumRowsAttachmentBytes` helpers (the last one shared between the submit-time validator and the live per-voucher UI indicator — don't duplicate it).
+- `Helpers365/AttachmentTile.jsx` — small (~6rem) tile: ext-colored background, file icon, 2-line clamped filename, size, circular "×" remove badge.
+- `utils/useUploadProgressSwal.js` — sibling to `useLoadingSwal.js`, same open/close lifecycle, but renders a live percentage bar (`Swal.update({ html })` on each progress tick) instead of a bare spinner. Built because a 100MB batch upload is slow enough that a spinner alone reads as "hung."
+
+### Backend contract change: no more follow-up attachment-upload call
+Previously: submit vouchers as JSON → get a per-voucher id back → separately POST attachments keyed by that id. Now `ModuleWiseTransactionMultipleAdd` (`API.PostMultipleVouchers`) takes everything in **one multipart request**:
+- `form.append('payload', JSON.stringify(formattedPayload))` — the JSON voucher array, unchanged shape otherwise.
+- Every row's actual `File` objects appended under a `voucher-<n>-row-<m>` key (1-based on both voucher and row index) — built by `collectRowFiles` in `MultiVoucher365.jsx`, walking the *raw* form data (not `formattedPayload`, since `mapTransactionsForApi`'s mapped output never carries the file objects).
+- `mapTransactionsForApi(formData, voucherIndex)` now takes the voucher's index and stamps each mapped leg with `attachments: [{ fileKey, isIgnore }]` so the backend can correlate JSON rows to multipart files.
+- **Dr/Cr ambiguity tie-break**: a row with both sides filled (only possible for row 1 in single-voucher mode) produces two mapped legs from one input row. The **Dr leg always claims the fileKey**; the Cr leg gets `attachments: []`. Otherwise (normal Dr-XOR-Cr rows) whichever leg exists gets the fileKey.
+- `usePost` (`accounting/hooks/use-post.hook.js`) gained an optional 5th param `onUploadProgress`, forwarded into axios's request config only on the multipart branch — fully backward compatible, no other caller passes it.
+
+### `MultiVoucherAttachment.jsx` UI redesign
+- **Always-visible dropzone**: the drag-and-drop area + "Upload" button used to be hidden entirely once any file was attached (`{(!value || value.length===0) && (...)}` gate) — meaning there was no visible way to add more files after the first drop, even though `onDrop` already appended rather than replaced. Removed that gate; the dropzone is now permanently rendered.
+- **Tiles moved outside/below the dropzone**: previously nested inside the same `getRootProps()` wrapper as the upload prompt; now a separate block rendered after `<Dropzone>`, not competing with it visually.
+- **Per-voucher "space left" indicator**: the 10MB cap is voucher-wide (across all rows), not per-row, so a single row's own `value` isn't enough info. New prop `voucherRowsFieldName` (path to the whole voucher's row array, e.g. `moduleWiseTransactions.<i>.moduleWiseTransactionDetails` — passed in from `Voucher365.jsx` via `RowAttachmentModal`) lets the component `useWatch` all sibling rows and show "`X`MB used of `Y`MB per voucher / `Z`MB left" + a color-coded progress bar. Also proactively rejects a drop at drop-time if it would exceed the voucher cap (not just at final submit).
+- Per-file size cap, allowed types, and the "max 5MB each" instruction text now read from `batchVoucherConfig.js` instead of being hardcoded per-component.
+
+### Submit-time validation (`MultiVoucher365.jsx`, before the confirm dialog)
+- Voucher count: `notifyError` if `> MAX_VOUCHERS_PER_BATCH` (the "+ Voucher" button also had a silent `>= 50` no-op guard before — now shows the same error instead of silently doing nothing).
+- Per-voucher attachment total (`voucherAttachmentBytes` → `sumRowsAttachmentBytes`) vs `MAX_VOUCHER_ATTACHMENT_SIZE_MB`.
+- Running batch-wide total vs `MAX_BATCH_ATTACHMENT_SIZE_MB`.
+
+### Attachment count badge — must stay circular
+The `MdAttachFile` icon's file-count badge (top-right of the icon button) used Bootstrap's `rounded-pill` + asymmetric `padding: '0.15em 0.4em'`, which reads as oval, not round. Fixed with equal fixed `width`/`height` (`1.1rem`), `borderRadius: 50%`, zero padding, flex-centered content. If this badge (or a similar count badge elsewhere) looks oval again, check for asymmetric padding fighting a `border-radius: 50%`/`rounded-circle` intent — `rounded-pill` is NOT the same as a circle unless width equals height.
