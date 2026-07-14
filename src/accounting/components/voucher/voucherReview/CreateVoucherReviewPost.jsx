@@ -356,7 +356,7 @@ function CreateVoucherReviewPost({
               ],
               [
                 {
-                  text: `Narration: ${voucherInfo?.genParticular}`
+                  text: `Particular: ${voucherInfo?.genParticular}`
                   // alignment: 'center',
                   // bold: true
                 }

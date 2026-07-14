@@ -544,21 +544,6 @@ function Voucher365({
   //     disabled: false,
   //     required: false
   //   }
-  //   // {
-  //   //   label: 'Narration',
-  //   //   name: 'genParticular',
-  //   //   type: 'textarea',
-  //   //   placeholder: 'Enter Narration',
-  //   //   disabled: false,
-  //   //   required: true
-  //   // },
-  //   // {
-  //   //   label: 'Invoice/Payment Date',
-  //   //   name: 'invoiceDate',
-  //   //   type: 'datePicker',
-  //   //   disabled: false,
-  //   //   required: false
-  //   // },
   // ];
 
   const handleNewRow = () => {
@@ -1017,7 +1002,7 @@ function Voucher365({
               />
             </td>
 
-            {/* Narration moved to the top voucher-header fields (VoucherAccordionItem.jsx, between Voucher Type and Rate Type) */}
+            {/* Particular moved to the top voucher-header fields (VoucherAccordionItem.jsx, between Voucher Type and Rate Type) */}
 
             {/*------------- other Info -------------*/}
             {/* <td

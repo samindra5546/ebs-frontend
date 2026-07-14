@@ -17,7 +17,7 @@ export const VALIDATION_MESSAGES = {
   transDate: 'Voucher Date is required',
   rateType: 'Rate type is required',
   voucherCategory: 'Voucher type is required',
-  narration: 'Narration is required',
+  narration: 'Particular is required',
   requiredField: 'Required Field',
   // note the casing differs from `requiredField` — preserved as-is for now
   requiredFieldLower: 'Required field',

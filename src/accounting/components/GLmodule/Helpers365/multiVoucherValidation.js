@@ -23,7 +23,7 @@ export const multiVoucherValidation = yup.object({
             .moreThan(0, 'Rate must be greater than 0')
             .required('Rate is required'),
 
-          genParticular: yup.string().trim().required('Narration is required'),
+          genParticular: yup.string().trim().required('Particular is required'),
 
           transDate: yup
             .date()
