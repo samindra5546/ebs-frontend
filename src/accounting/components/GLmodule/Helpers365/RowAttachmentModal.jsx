@@ -7,13 +7,20 @@ const RowAttachmentModal = ({
   onClose,
   control,
   name,
+  voucherRowsFieldName,
   label = 'Attachments'
 }) => {
   return (
-    <CommonModal show={show} onClose={onClose} showCloseButton title={label}>
+    <CommonModal
+      show={show}
+      onClose={onClose}
+      showCloseButton
+      title={label}
+      size="lg">
       <MultiVoucherAttachment
         control={control}
         name={name}
+        voucherRowsFieldName={voucherRowsFieldName}
         customStyle={{ minHeight: '150px' }}
       />
     </CommonModal>

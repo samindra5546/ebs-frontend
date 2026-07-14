@@ -914,7 +914,7 @@ function Voucher365({
                   {/*------------- Attachment -------------*/}
                   <td className="p-1">
                     <div className="text-center">
-                      <CommonTooltip text={'Attachments'}>
+                      <CommonTooltip text={'Add'}>
                         <Button
                           type="button"
                           className="p-0 position-relative"
@@ -930,13 +930,21 @@ function Voucher365({
                           {watch(`${accessor(index)}.attachment`)?.length >
                             0 && (
                             <span
-                              className="badge bg-danger rounded-pill"
+                              className="badge bg-danger"
                               style={{
                                 position: 'absolute',
                                 top: 0,
                                 right: 0,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                width: '1.1rem',
+                                height: '1.1rem',
+                                minWidth: '1.1rem',
+                                padding: 0,
+                                borderRadius: '50%',
                                 fontSize: '0.6rem',
-                                padding: '0.15em 0.4em'
+                                lineHeight: 1
                               }}>
                               {watch(`${accessor(index)}.attachment`)?.length}
                             </span>
@@ -1169,6 +1177,7 @@ function Voucher365({
           onClose={() => setAttachmentModalRow(null)}
           control={control}
           name={`${accessor(attachmentModalRow)}.attachment`}
+          voucherRowsFieldName={`${rowIndexKey}.moduleWiseTransactionDetails`}
           label={`Row ${attachmentModalRow + 1} Attachments`}
         />
       )}

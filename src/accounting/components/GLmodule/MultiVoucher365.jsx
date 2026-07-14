@@ -19,6 +19,14 @@ import {
   multiFormInitialValue,
   newVoucher
 } from './Helpers365/initialConfiguration';
+import {
+  MAX_VOUCHERS_PER_BATCH,
+  MAX_VOUCHER_ATTACHMENT_SIZE_MB,
+  MAX_BATCH_ATTACHMENT_SIZE_MB,
+  mbToBytes,
+  sumRowsAttachmentBytes
+} from './Helpers365/batchVoucherConfig';
+import { notifyError } from '../../utils/customToast';
 
 import errorMessageHandler from '../../hooks/errorMessageHandler';
 import formatDate from '../../utils/formatDate';
@@ -44,6 +52,9 @@ const collectRowFiles = (moduleWiseTransactions = []) =>
       }))
     )
   );
+
+const voucherAttachmentBytes = (voucher) =>
+  sumRowsAttachmentBytes(voucher?.moduleWiseTransactionDetails);
 
 const MultiVoucher365 = () => {
   const activeBranch = getActiveBranch();
@@ -120,6 +131,35 @@ const MultiVoucher365 = () => {
   useLoadingSwal(journalSubmitLoading);
 
   const submitJournal = async (data) => {
+    const vouchers = data?.moduleWiseTransactions ?? [];
+
+    if (vouchers.length > MAX_VOUCHERS_PER_BATCH) {
+      notifyError(
+        `You can submit a maximum of ${MAX_VOUCHERS_PER_BATCH} vouchers at a time.`
+      );
+      return;
+    }
+
+    let batchAttachmentBytes = 0;
+    for (let i = 0; i < vouchers.length; i++) {
+      const voucherBytes = voucherAttachmentBytes(vouchers[i]);
+      batchAttachmentBytes += voucherBytes;
+
+      if (voucherBytes > mbToBytes(MAX_VOUCHER_ATTACHMENT_SIZE_MB)) {
+        notifyError(
+          `Voucher ${i + 1}'s attachments exceed the ${MAX_VOUCHER_ATTACHMENT_SIZE_MB}MB limit.`
+        );
+        return;
+      }
+    }
+
+    if (batchAttachmentBytes > mbToBytes(MAX_BATCH_ATTACHMENT_SIZE_MB)) {
+      notifyError(
+        `Total batch attachments exceed the ${MAX_BATCH_ATTACHMENT_SIZE_MB}MB limit.`
+      );
+      return;
+    }
+
     const confirmation = await checkForConfirmation({
       msg: 'Do you really want to submit all entries?',
       isWarning: false
@@ -479,7 +519,12 @@ const MultiVoucher365 = () => {
                   className="p-0"
                   variant="none"
                   onClick={() => {
-                    if (voucherForms.length >= 50) return;
+                    if (voucherForms.length >= MAX_VOUCHERS_PER_BATCH) {
+                      notifyError(
+                        `You can add a maximum of ${MAX_VOUCHERS_PER_BATCH} vouchers to a batch.`
+                      );
+                      return;
+                    }
                     appendVoucher(...newVoucher);
                   }}
                   disabled={journalSubmitLoading}>

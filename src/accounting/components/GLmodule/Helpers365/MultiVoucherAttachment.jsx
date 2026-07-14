@@ -1,8 +1,16 @@
 import React, { useState } from 'react';
 import Dropzone from 'react-dropzone';
-import { Controller } from 'react-hook-form';
-import { MdClose } from 'react-icons/md';
+import { Controller, useWatch } from 'react-hook-form';
 
+import AttachmentTile from './AttachmentTile';
+import {
+  ALLOWED_ATTACHMENT_TYPES,
+  MAX_FILE_SIZE_MB,
+  MAX_VOUCHER_ATTACHMENT_SIZE_MB,
+  bytesToMB,
+  mbToBytes,
+  sumRowsAttachmentBytes
+} from './batchVoucherConfig';
 import './__common_styles_365.css';
 
 const formatFileSize = (bytes) => {
@@ -12,44 +20,36 @@ const formatFileSize = (bytes) => {
   return `${v} ${['B', 'KB', 'MB', 'GB'][i]}`;
 };
 
-const extColors = {
-  pdf: '#DE2429',
-
-  png: '#F2C3B9',
-  jpg: '#D2E0D3',
-  jpeg: '#D6CBBF',
-
-  xls: '#28BE7E',
-  csv: '#0D6A35',
-  xlsx: '#1AB066',
-
-  default: 'var(--primary)'
-};
-
 const MultiVoucherAttachment = ({
-  fileType = {
-    'image/*': ['.png', '.jpeg', '.jpg', '.pdf'],
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': [
-      '.xlsx'
-    ],
-    'application/vnd.ms-excel': [
-      '.xls',
-      '.xlt',
-      '.xlm',
-      '.xla',
-      '.xlc',
-      '.xlw'
-    ],
-    'text/csv': ['.csv', '.tsv']
-  },
+  fileType = ALLOWED_ATTACHMENT_TYPES,
   control,
   name,
+  // Path to the array of ALL rows for the current voucher (e.g.
+  // `moduleWiseTransactions.0.moduleWiseTransactionDetails`) - optional, but
+  // without it the per-voucher "space left" indicator can't be shown since
+  // the 10MB cap is a voucher-wide total, not a per-row one.
+  voucherRowsFieldName,
   isMultipleFileUploadAllowed = true,
   disableClearAddBtn = false,
   customStyle = {}
 }) => {
   const [duplicateError, setDuplicateError] = useState('');
   const [sizeError, setSizeError] = useState('');
+
+  // Guard against useWatch subscribing to the whole form when no field name
+  // is given - `disabled` alone isn't a reliable enough guarantee.
+  const watchedRows = useWatch({
+    control,
+    name: voucherRowsFieldName || '__unusedVoucherRowsWatch__',
+    disabled: !voucherRowsFieldName
+  });
+
+  const maxVoucherBytes = mbToBytes(MAX_VOUCHER_ATTACHMENT_SIZE_MB);
+  const usedBytes = voucherRowsFieldName
+    ? sumRowsAttachmentBytes(watchedRows)
+    : null;
+  const remainingBytes =
+    usedBytes != null ? Math.max(maxVoucherBytes - usedBytes, 0) : null;
 
   const normalizeFiles = (files = []) =>
     files.map((f) => {
@@ -69,9 +69,13 @@ const MultiVoucherAttachment = ({
 
     if (acceptedFiles?.length === 0) return;
 
-    const oversize = acceptedFiles.find((f) => f.size > 5 * 1024 * 1024);
+    const oversize = acceptedFiles.find(
+      (f) => f.size > mbToBytes(MAX_FILE_SIZE_MB)
+    );
     if (oversize) {
-      setSizeError(`File "${oversize.name}" exceeds 5MB limit.`);
+      setSizeError(
+        `File "${oversize.name}" exceeds ${MAX_FILE_SIZE_MB}MB limit.`
+      );
       return;
     }
 
@@ -82,6 +86,16 @@ const MultiVoucherAttachment = ({
     if (duplicate) {
       setDuplicateError(`You already selected: ${duplicate.name}`);
       return;
+    }
+
+    if (usedBytes != null) {
+      const incomingBytes = acceptedFiles.reduce((sum, f) => sum + f.size, 0);
+      if (usedBytes + incomingBytes > maxVoucherBytes) {
+        setSizeError(
+          `Adding these files would exceed the ${MAX_VOUCHER_ATTACHMENT_SIZE_MB}MB per-voucher attachment limit (${bytesToMB(remainingBytes).toFixed(2)}MB left).`
+        );
+        return;
+      }
     }
 
     const normalized = normalizeFiles(acceptedFiles);
@@ -95,6 +109,16 @@ const MultiVoucherAttachment = ({
     onChange(updated);
   };
 
+  const renderTile = (att, index, value, onChange) => (
+    <AttachmentTile
+      key={index}
+      name={att.name}
+      size={att.size}
+      ext={att.ext}
+      onRemove={() => handleDelete(index, value, onChange)}
+    />
+  );
+
   return (
     <Controller
       control={control}
@@ -102,6 +126,38 @@ const MultiVoucherAttachment = ({
       defaultValue={[]} //----------------
       render={({ field: { onChange, value } }) => (
         <>
+          {/* -------- Space-left indicator (voucher-wide, not per-row) -------- */}
+          {usedBytes != null && (
+            <div className="mb-2">
+              <div className="d-flex justify-content-between">
+                <small className="text-muted">
+                  {bytesToMB(usedBytes).toFixed(2)}MB used of{' '}
+                  {MAX_VOUCHER_ATTACHMENT_SIZE_MB}MB per voucher
+                </small>
+                <small className={remainingBytes <= 0 ? 'text-danger' : ''}>
+                  {bytesToMB(remainingBytes).toFixed(2)}MB left
+                </small>
+              </div>
+              <div
+                style={{
+                  height: '0.35rem',
+                  borderRadius: '0.2rem',
+                  background: 'var(--rgba-primary-2)',
+                  overflow: 'hidden'
+                }}>
+                <div
+                  style={{
+                    height: '100%',
+                    width: `${Math.min((usedBytes / maxVoucherBytes) * 100, 100)}%`,
+                    background:
+                      remainingBytes <= 0 ? 'var(--danger)' : 'var(--primary)'
+                  }}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* -------- Draggable upload area - always visible -------- */}
           <Dropzone
             disabled={disableClearAddBtn}
             onDrop={(files) => onDrop(files, onChange, value)}
@@ -118,70 +174,26 @@ const MultiVoucherAttachment = ({
                 })}>
                 <input {...getInputProps()} />
 
-                {/* --------- Upload UI --------- */}
-                {(!value || value.length === 0) && (
-                  <div
-                    className="dropzone__selector d-flex flex-column justify-content-center align-items-center"
-                    style={{
-                      opacity: disableClearAddBtn ? 0.6 : 1
-                    }}>
-                    <span className="text-muted text-wrap fs-12 text-center">
-                      Drag & Drop multiple files <br />
-                      [Only Image / PDF / Excel — max 5MB each]
-                    </span>
+                <div
+                  className="dropzone__selector d-flex flex-column justify-content-center align-items-center"
+                  style={{
+                    opacity: disableClearAddBtn ? 0.6 : 1
+                  }}>
+                  <span className="text-muted text-wrap fs-12 text-center">
+                    Drag & Drop multiple files <br />
+                    [Only Image / PDF / Excel — max {MAX_FILE_SIZE_MB}MB per
+                    file, up to {MAX_VOUCHER_ATTACHMENT_SIZE_MB}MB per
+                    voucher]
+                  </span>
 
-                    <button
-                      disabled={disableClearAddBtn}
-                      type="button"
-                      onClick={open}
-                      className={`btn btn-success small-upload-btn p-0 px-5`}>
-                      Upload
-                    </button>
-                  </div>
-                )}
-
-                {/* -------- Attached Files -------- */}
-                {value?.length > 0 && (
-                  <div className="p-1 d-flex gap-1 flex-column">
-                    {value?.map((att, i) => (
-                      <div
-                        className="p-1 d-flex align-items-center text-wrap"
-                        key={i}
-                        style={{
-                          borderRadius: '0.625rem',
-                          wordBreak: 'break-all',
-                          backgroundColor:
-                            extColors[att.ext] || extColors.default
-                        }}>
-                        <span
-                          style={{
-                            wordBreak: 'break-all',
-                            flex: 1,
-                            marginRight: '0.5rem',
-                            color:
-                              extColors[att.ext] === extColors.xlsx ||
-                              extColors[att.ext] === extColors.pdf
-                                ? '#fff'
-                                : null
-                          }}
-                          title={`${att.name} (${att.size})`}>
-                          {`${att.name} (${att.size})`}
-                        </span>
-                        <MdClose
-                          size={16}
-                          style={{
-                            backgroundColor: '#333',
-                            color: '#fff',
-                            borderRadius: '50%',
-                            cursor: 'pointer',
-                            flexShrink: 0
-                          }}
-                          onClick={() => handleDelete(i, value, onChange)}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                )}
+                  <button
+                    disabled={disableClearAddBtn}
+                    type="button"
+                    onClick={open}
+                    className={`btn btn-success small-upload-btn p-0 px-5`}>
+                    Upload
+                  </button>
+                </div>
               </div>
             )}
           </Dropzone>
@@ -198,6 +210,13 @@ const MultiVoucherAttachment = ({
               {sizeError}
             </small>
           )}
+
+          {/* -------- Attached Files (tiles) - below the draggable area -------- */}
+          {value?.length > 0 && (
+            <div className="p-1 d-flex flex-wrap mt-2" style={{ gap: '0.5rem' }}>
+              {value?.map((att, i) => renderTile(att, i, value, onChange))}
+            </div>
+          )}
         </>
       )}
     />
@@ -205,4 +224,3 @@ const MultiVoucherAttachment = ({
 };
 
 export default MultiVoucherAttachment;
-
