@@ -61,12 +61,14 @@ const AssetGroupCreate = () => {
     [glListRes]
   );
 
-  const {
-    control,
-    handleSubmit,
-    reset,
-    formState: { errors }
-  } = useForm({ defaultValues: {} });
+  const { control, handleSubmit, reset } = useForm({ defaultValues: {} });
+  // Not subscribing to formState.errors on purpose: this form has no
+  // resolver, so it's never populated with real messages anyway - but
+  // CommonInputFields' text/textarea inputs call `control.setError(name,
+  // null)` on every keystroke, and reading formState.errors here would
+  // re-render this whole (large, tree-shaped) table on every keystroke in
+  // any row. A stable empty object avoids that subscription entirely.
+  const errors = useMemo(() => ({}), []);
 
   // Only leaves are ever stored in checkedIds - a "P" node's checked state is
   // always derived from its own children (see isNodeChecked), never stored.
