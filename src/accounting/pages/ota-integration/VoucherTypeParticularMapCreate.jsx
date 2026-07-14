@@ -440,7 +440,7 @@ const VoucherTypeParticularMapCreate = () => {
     isIdentifierRequired: !!item?.isIdentifierRequired,
     defaultValue: item?.defaultValue || null,
     reconGLFor: parseToIntOrNull(item?.reconGLFor),
-    metaData: buildMetaData(item)
+    dimensionItem: buildMetaData(item)
   });
 
   const sanitizeFormData = (formData) => ({

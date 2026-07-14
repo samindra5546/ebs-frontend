@@ -18,10 +18,6 @@ export const singleTransaction = {
   reference: '', // row-level reference note
   budgetAmount: '0.00', // disabled
 
-  // profitCenterId: null,
-  // financialCenterId: null,
-  // businessCenterId: null,
-
   departmentSetupId: null,
   airportId: null,
   posId: null,
@@ -218,10 +214,6 @@ export const mapTransactionsForApi = (formData = []) => {
         accountParticular: safeStr(accountParticular),
         reference: safeStr(reference),
 
-        // profitCenterId: profitCenterId,
-        // financialCenterId: financialCenterId,
-        // businessCenterId: businessCenterId,
-
         departmentSetupId: departmentSetupId || null,
         airportId: airportId || null,
         posId: posId || null,
@@ -250,10 +242,6 @@ export const mapTransactionsForApi = (formData = []) => {
         drCrAmount: -Math.abs(safeNum(crAmount)), // negative
         accountParticular: safeStr(offset_accountParticular ?? ''),
         reference: safeStr(reference),
-
-        // profitCenterId: offset_profitCenterId,
-        // financialCenterId: offset_financialCenterId,
-        // businessCenterId: offset_businessCenterId,
 
         departmentSetupId: offset_departmentSetupId || null,
         airportId: offset_airportId || null,
@@ -300,10 +288,6 @@ export const journalDetailSingleRow = {
   bankAccountCode: '',
   bankAccountName: '',
   bankAccountId: null,
-
-  // businessCenterId: null,
-  // financialCenterId: null,
-  // profitCenterId: null,
 
   departmentSetupId: null,
   airportId: null,

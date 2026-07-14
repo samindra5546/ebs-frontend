@@ -179,17 +179,6 @@ const MultiVoucher365 = () => {
             rateType: toPositiveIntOrNull(item?.rateType),
             isRateModified: !!item?.isRateModified,
 
-            // profitCenterId: item?.profitCenterId || null,
-            // financialCenterId: item?.financialCenterId || null,
-            // businessCenterId: item?.businessCenterId || null,
-            // departmentSetupId: item?.departmentSetupId || null,
-
-            // currencyInformationId: 1,
-            // periodId: null,
-            // bookingCode: null,
-            // paymentGatewayTrackingId: null,
-            // isAutoPosted: false,
-
             moduleWiseTransactionDetails: mapTransactionsForApi(
               item?.moduleWiseTransactionDetails
             )
@@ -566,3 +555,4 @@ const batchFields = [
   }
 ];
 export default MultiVoucher365;
+
