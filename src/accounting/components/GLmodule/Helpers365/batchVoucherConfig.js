@@ -5,7 +5,7 @@ export const MAX_VOUCHERS_PER_BATCH = 50;
 
 export const MAX_FILE_SIZE_MB = 5; // per individual file
 export const MAX_VOUCHER_ATTACHMENT_SIZE_MB = 10; // sum of all rows within one voucher
-export const MAX_BATCH_ATTACHMENT_SIZE_MB = 40; // sum across every voucher in the batch
+export const MAX_BATCH_ATTACHMENT_SIZE_MB = 100; // sum across every voucher in the batch
 
 export const ALLOWED_ATTACHMENT_TYPES = {
   'image/*': ['.png', '.jpeg', '.jpg'],

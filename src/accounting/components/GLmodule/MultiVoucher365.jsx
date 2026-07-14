@@ -32,7 +32,7 @@ import errorMessageHandler from '../../hooks/errorMessageHandler';
 import formatDate from '../../utils/formatDate';
 import VoucherAccordionItem from './Helpers365/VoucherAccordionItem';
 import Swal from 'sweetalert2';
-import useLoadingSwal from '../../utils/useLoadingSwal';
+import useUploadProgressSwal from '../../utils/useUploadProgressSwal';
 import copyToClipboard from '../../utilities/AccCopyToClipBoard';
 import { getActiveBranch } from '../../../utilities/localStorage';
 
@@ -101,7 +101,10 @@ const MultiVoucher365 = () => {
 
   // Attachments now travel WITH the initial submission (multipart) instead
   // of a follow-up upload call keyed off the backend's response - see
-  // submitJournal for how the FormData/fileKey pairing is built.
+  // submitJournal for how the FormData/fileKey pairing is built. A batch can
+  // carry up to MAX_BATCH_ATTACHMENT_SIZE_MB of files, so this upload can
+  // genuinely take a while - track real progress instead of a bare spinner.
+  const [uploadProgress, setUploadProgress] = useState(0);
   const { mutate: journalSubmitMutation, isLoading: journalSubmitLoading } =
     usePost(
       API.PostMultipleVouchers,
@@ -125,10 +128,16 @@ const MultiVoucher365 = () => {
         cleanEverything();
       },
       errorMessageHandler,
-      true
+      true,
+      (progressEvent) => {
+        const percent = progressEvent.total
+          ? Math.round((progressEvent.loaded / progressEvent.total) * 100)
+          : 0;
+        setUploadProgress(percent);
+      }
     );
 
-  useLoadingSwal(journalSubmitLoading);
+  useUploadProgressSwal(journalSubmitLoading, uploadProgress);
 
   const submitJournal = async (data) => {
     const vouchers = data?.moduleWiseTransactions ?? [];
@@ -213,7 +222,8 @@ const MultiVoucher365 = () => {
         console.log(key, value);
       }
 
-      // journalSubmitMutation(form);
+      setUploadProgress(0);
+      journalSubmitMutation(form);
     }
   };
 
