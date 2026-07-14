@@ -15,7 +15,18 @@ import {
 } from '../../utilities/acc_dateFormatter';
 // import renderUnicode from '../../utilities/unicodeRenderer';
 
+const readCssVar = (name, fallback) => {
+  if (typeof window === 'undefined' || !document?.documentElement) return fallback;
+  const value = getComputedStyle(document.documentElement)
+    .getPropertyValue(name)
+    .trim();
+  return value || fallback;
+};
+
 const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
+  const headerBg = readCssVar('--primary', '#c2c5cc');
+  const headerText = readCssVar('--on-primary', '#212529');
+
   const {
     totalDrCrAmount = '',
     transNo = '',
@@ -59,24 +70,24 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
       text: 'SL',
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: headerText,
+      fillColor: headerBg,
       border: [false, false, false, false]
     },
     {
       text: 'Account No',
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: headerText,
+      fillColor: headerBg,
       border: [false, false, false, false]
     },
     {
       text: 'Account Name',
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: headerText,
+      fillColor: headerBg,
       border: [false, false, false, false]
     },
     {
@@ -84,32 +95,32 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
       // text: 'SPGL',
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: headerText,
+      fillColor: headerBg,
       border: [false, false, false, false]
     },
     {
       text: `Dr. Amount (${currencyInformationCode})`, //- ${renderUnicode(currencyInformationSymbol)})
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: headerText,
+      fillColor: headerBg,
       border: [false, false, false, false]
     },
     {
       text: `Cr. Amount (${currencyInformationCode})`, //- ${renderUnicode(currencyInformationSymbol)})
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: headerText,
+      fillColor: headerBg,
       border: [false, false, false, false]
     },
     {
       text: 'Remarks/Note',
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: headerText,
+      fillColor: headerBg,
       border: [false, false, false, false]
     }
   ];
@@ -124,23 +135,14 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
       indicator,
 
       chartofAccountName,
+      dimensionNamesOrdered,
       departmentSetupName = '',
       airportName = '',
       posName = ''
-
-      // profitCenterName,
-      // businessCenterName,
-      // financialCenterName
     }) => {
       const combinedAccName = [
         chartofAccountName,
-        departmentSetupName,
-        airportName,
-        posName
-
-        // profitCenterName,
-        // businessCenterName,
-        // financialCenterName
+        ...(dimensionNamesOrdered ?? [departmentSetupName, airportName, posName])
       ]
         .filter(Boolean)
         .join('  ->  ');
