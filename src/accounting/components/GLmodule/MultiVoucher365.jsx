@@ -13,7 +13,6 @@ import CommonInputFields from '../common/CommonInputFields';
 import { Button, Col, Row } from 'react-bootstrap';
 import { MdAddCircle } from 'react-icons/md';
 import CommonTooltip from '../common/CommonTooltip';
-import { toast } from 'react-toastify';
 
 import {
   mapTransactionsForApi,
@@ -25,8 +24,6 @@ import errorMessageHandler from '../../hooks/errorMessageHandler';
 import formatDate from '../../utils/formatDate';
 import VoucherAccordionItem from './Helpers365/VoucherAccordionItem';
 import Swal from 'sweetalert2';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-import useLoadingToast from '../../utils/useLoadingToast';
 import useLoadingSwal from '../../utils/useLoadingSwal';
 import copyToClipboard from '../../utilities/AccCopyToClipBoard';
 import { getActiveBranch } from '../../../utilities/localStorage';
@@ -35,6 +32,18 @@ import useDimensionOptions from '../DynamicDimensions/useDimensionOptions';
 import useCompanyDimensions from '../DynamicDimensions/useCompanyDimensions';
 
 import './Helpers365/__common_styles_365.css';
+
+// Flat list of { fileKey, file } across every row of every voucher - fileKey
+// matches mapTransactionsForApi's own `voucher-<n>-row-<m>` naming (1-based).
+const collectRowFiles = (moduleWiseTransactions = []) =>
+  moduleWiseTransactions.flatMap((voucher, voucherIndex) =>
+    (voucher?.moduleWiseTransactionDetails ?? []).flatMap((row, rowIndex) =>
+      (row?.attachment ?? []).map((att) => ({
+        fileKey: `voucher-${voucherIndex + 1}-row-${rowIndex + 1}`,
+        file: att?.file
+      }))
+    )
+  );
 
 const MultiVoucher365 = () => {
   const activeBranch = getActiveBranch();
@@ -79,27 +88,19 @@ const MultiVoucher365 = () => {
   //   setOpenKeys((prev) => Array.from(new Set([...prev, ...erroredIndexes])));
   // }, [errors.moduleWiseTransactions]);
 
-  const { mutate: attachmentMutation, isLoading: attachmentLoading } = usePost(
-    API.uploadMultiVoucherAttachments,
-    (msg) => {
-      notifySuccess(msg);
-    },
-    errorMessageHandler
-    // true
-  );
-
-  const [allAttachments, setAllAttachments] = useState([]);
+  // Attachments now travel WITH the initial submission (multipart) instead
+  // of a follow-up upload call keyed off the backend's response - see
+  // submitJournal for how the FormData/fileKey pairing is built.
   const { mutate: journalSubmitMutation, isLoading: journalSubmitLoading } =
     usePost(
       API.PostMultipleVouchers,
-      async (msg, res) => {
-        const batchNo = res[0]?.batchCode ?? '- N/A -';
+      (msg, res) => {
+        const batchNo = res?.[0]?.batchCode ?? '- N/A -';
         setTimeout(() => {
           Swal.fire({
             title: msg,
             html: `<p>Batch No: ${batchNo} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
             icon: 'success',
-            allowOutsideClick: attachmentLoading ? false : true,
             didOpen: () => {
               document
                 .getElementById('swal-copy-btn')
@@ -110,44 +111,13 @@ const MultiVoucher365 = () => {
           });
         }, 100);
 
-        if (!res || !res.length) return;
-        if (!(allAttachments?.length > 0)) {
-          cleanEverything();
-          return;
-        }
-
-        const pairs = res.flatMap((voucherResponse) =>
-          allAttachments
-            ?.filter((f) => f.voucherId === voucherResponse.voucherId)
-            ?.map((fileObj) => ({
-              file: fileObj.file,
-              transactionNo: String(voucherResponse.documentNumber)
-            }))
-        );
-
-        if (!(pairs?.length > 0)) {
-          toast.error('Attachment upload failed!');
-          setAllAttachments([]);
-          return;
-        }
-
-        const formData = new FormData();
-
-        pairs?.forEach(({ file, transactionNo }, index) => {
-          formData.append(`dto[${index}].file`, file);
-          formData.append(`dto[${index}].transactionNo`, transactionNo);
-        });
-
-        setAllAttachments([]);
         cleanEverything();
-
-        attachmentMutation(formData);
       },
-      errorMessageHandler
+      errorMessageHandler,
+      true
     );
 
   useLoadingSwal(journalSubmitLoading);
-  useLoadingToast(attachmentLoading, 'Uploading Attachments...');
 
   const submitJournal = async (data) => {
     const confirmation = await checkForConfirmation({
@@ -180,28 +150,30 @@ const MultiVoucher365 = () => {
             isRateModified: !!item?.isRateModified,
 
             moduleWiseTransactionDetails: mapTransactionsForApi(
-              item?.moduleWiseTransactionDetails
+              item?.moduleWiseTransactionDetails,
+              voucherIndex
             )
           })
         )
       };
 
-      // Attachments now live per row, not per voucher - flatten them off the
-      // raw form data (mapTransactionsForApi's output never carries
-      // attachment) while keeping the same voucherId correlation used above.
-      const singleLevelFiles = data?.moduleWiseTransactions?.flatMap(
-        (voucher, voucherIndex) =>
-          (voucher?.moduleWiseTransactionDetails || [])?.flatMap((row) =>
-            (row?.attachment || [])?.map((file) => ({
-              voucherId: voucherIndex + 1,
-              file: file?.file
-            }))
-          )
+      // ModuleWiseTransactionMultipleAdd now takes the whole submission as
+      // multipart: the JSON payload under `payload`, plus each row's actual
+      // files appended under that same row's fileKey (see
+      // mapTransactionsForApi - `voucher-<n>-row-<m>`, 1-based). No more
+      // follow-up upload call keyed off the backend's response.
+      const form = new FormData();
+      form.append('payload', JSON.stringify(formattedPayload));
+      collectRowFiles(data?.moduleWiseTransactions).forEach(
+        ({ fileKey, file }) => form.append(fileKey, file)
       );
 
-      setAllAttachments(singleLevelFiles?.length > 0 ? singleLevelFiles : []);
+      console.log('formattedPayload', formattedPayload);
+      for (const [key, value] of form.entries()) {
+        console.log(key, value);
+      }
 
-      journalSubmitMutation(formattedPayload);
+      // journalSubmitMutation(form);
     }
   };
 
@@ -231,10 +203,8 @@ const MultiVoucher365 = () => {
 
       if (confirmation) {
         cleanEverything();
-        setAllAttachments([]);
       }
     } else {
-      setAllAttachments([]);
       cleanEverything();
     }
   };
@@ -488,14 +458,14 @@ const MultiVoucher365 = () => {
                 type="button"
                 variant="danger"
                 onClick={handleFormReset}
-                disabled={journalSubmitLoading || attachmentLoading}>
+                disabled={journalSubmitLoading}>
                 {'Clear'}
               </Button>
 
               <Button
                 type="submit"
                 variant="success"
-                disabled={journalSubmitLoading || attachmentLoading}>
+                disabled={journalSubmitLoading}>
                 {'Submit'}
               </Button>
             </div>
@@ -512,7 +482,7 @@ const MultiVoucher365 = () => {
                     if (voucherForms.length >= 50) return;
                     appendVoucher(...newVoucher);
                   }}
-                  disabled={journalSubmitLoading || attachmentLoading}>
+                  disabled={journalSubmitLoading}>
                   <MdAddCircle
                     size={36}
                     style={{
@@ -555,4 +525,3 @@ const batchFields = [
   }
 ];
 export default MultiVoucher365;
-

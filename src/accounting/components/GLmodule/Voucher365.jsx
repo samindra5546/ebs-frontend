@@ -284,12 +284,12 @@ function Voucher365({
       label
     } = formField ?? {};
 
-    if (label !== 'S / C / B') {
+    if (label !== 'S / C / E') {
       setValue(`${fieldKey}${displayFieldNameKey}`, name);
       clearChildren(formField?.id, fieldKey);
     }
 
-    if (label === 'S / C / B') {
+    if (label === 'S / C / E') {
       setValue(`${displayFieldNameKey}`, name);
       reconTypeHandler(fieldName, id, code);
     }
@@ -499,7 +499,7 @@ function Voucher365({
         placeholderLabel: 'Account Number'
       },
       {
-        label: 'S / C / B',
+        label: 'S / C / E',
         name: 'scbId',
         // asyncOptionsUrl: reconGLdropDownURL?.url,
         options: availableReconGLs,
@@ -668,7 +668,7 @@ function Voucher365({
                             `${accessor(index)}.${subField?.displayFieldNameKey}` ||
                             '',
                           name: `${accessor(index)}.${subField?.name}`,
-                          disabled: drDisabled,
+                          disabled: drDisabled || subField?.disabled,
 
                           // ...(subField?.type === 'autocomplete' && {
                           //   idField: `${accessor(index)}.${subField?.idField}`
@@ -805,7 +805,7 @@ function Voucher365({
                             `${accessor(index)}.offset_${subField?.displayFieldNameKey}` ||
                             '',
                           name: `${accessor(index)}.offset_${subField?.name}`,
-                          disabled: crDisabled,
+                          disabled: crDisabled || subField?.disabled,
                           // ...(subField?.type === 'autocomplete' && {
                           //   idField: `${accessor(index)}.offset_${subField?.idField}`
                           // })
