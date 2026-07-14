@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import AccPageTitle from '../../components/common/AccPageTitle';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
@@ -25,7 +25,6 @@ import usePost from '../../hooks/use-post.hook';
 import { notifySuccess } from '../../utils/customToast';
 import CommonModal from '../../components/common/CommonModal';
 import usePut from '../../hooks/use-put.hook';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
 import {
   formatDateWithLocalTime12H,
   formatDateWithMonth
@@ -134,7 +133,6 @@ const LockDate = () => {
   // add - update form
   const {
     handleSubmit,
-    setValue,
     reset,
     control,
     formState: { errors }
@@ -161,6 +159,46 @@ const LockDate = () => {
       reason: ''
     }
   });
+
+  const {
+    handleSubmit: handleFilterSubmit,
+    reset: resetFilter,
+    control: filterControl,
+    setValue: setFilterValue,
+    formState: { errors: filterErrors }
+  } = useForm({
+    defaultValues: { fiscalYearId: null, periodId: null }
+  });
+
+  const filterFiscalYearId = useWatch({
+    control: filterControl,
+    name: 'fiscalYearId'
+  });
+  const filterPeriodId = useWatch({ control: filterControl, name: 'periodId' });
+
+  const { data: { data: filterPeriodDD = [] } = {}, isLoading: filterLoadingPeriods } =
+    useGET(
+      `${GetByFinancialYearId}/${filterFiscalYearId}`,
+      null,
+      !!filterFiscalYearId
+    );
+
+  useEffect(() => {
+    setFilterValue('periodId', null);
+  }, [filterFiscalYearId, setFilterValue]);
+
+  const onFilterSubmit = (data) => {
+    setSearchValues({
+      fiscalYearId: data?.fiscalYearId,
+      periodId: data?.periodId
+    });
+  };
+
+  const handleFilterClear = () => {
+    resetFilter({ fiscalYearId: null, periodId: null });
+    setSearchValues({});
+    refetch();
+  };
 
   const handleReset = () => {
     reset();
@@ -624,23 +662,57 @@ const LockDate = () => {
 
         {/* Filter Fields */}
         {searchLayout && hasViewPermission && (
-          <CommonFilterFields
-            fields={[
-              {
-                ...fields[0],
-                clearOnChange: ['periodId'],
-                disableSearchUntil: ['periodId']
-              },
-              fields[1]
-            ]}
-            getSearchFieldsValue={setSearchValues}
-            handleSelectedData={(fieldName, selectedData) => {
-              if (fieldName === 'fiscalYearId')
-                setValue('fiscalYearId', selectedData?.id ?? null);
-            }}
-            searchValues={searchValues}
-            refetch={refetch}
-          />
+          <div className="card-body">
+            <div className="form-validation">
+              <form onSubmit={handleFilterSubmit(onFilterSubmit)}>
+                <Row>
+                  <Col md={4} sm={12}>
+                    <CommonInputFields
+                      label="Fiscal Year"
+                      name="fiscalYearId"
+                      type="searchableDropdown"
+                      control={filterControl}
+                      errors={filterErrors}
+                      options={fiscalYears}
+                      isClearable
+                      required
+                      floatingLabel
+                    />
+                  </Col>
+
+                  {!!filterFiscalYearId && (
+                    <Col md={4} sm={12}>
+                      <CommonInputFields
+                        label="Month"
+                        name="periodId"
+                        type="searchableDropdown"
+                        control={filterControl}
+                        errors={filterErrors}
+                        options={filterPeriodDD}
+                        isLoading={filterLoadingPeriods}
+                        isClearable
+                        required
+                        floatingLabel
+                      />
+                    </Col>
+                  )}
+                </Row>
+
+                <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
+                  <Button variant="danger" onClick={handleFilterClear}>
+                    {FORM_TEXTS.CLEAR}
+                  </Button>
+
+                  <Button
+                    type="submit"
+                    variant="success"
+                    disabled={!filterPeriodId}>
+                    Search
+                  </Button>
+                </div>
+              </form>
+            </div>
+          </div>
         )}
 
         {/* Display table */}
