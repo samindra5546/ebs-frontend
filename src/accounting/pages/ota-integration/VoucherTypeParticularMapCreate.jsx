@@ -385,9 +385,14 @@ const VoucherTypeParticularMapCreate = () => {
           item?.dimensionItem?.[dim.id]?.name ?? '';
       });
 
+      const dimensionNamesOrdered = dimensionFields
+        .map((dim) => item?.dimensionItem?.[dim.id]?.name)
+        .filter(Boolean);
+
       return {
         ...item,
         ...dimensionNameFields,
+        dimensionNamesOrdered,
         accName: item?.accountName,
         accNo: item?.accountNo,
 
