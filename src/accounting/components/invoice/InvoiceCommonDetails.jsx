@@ -134,7 +134,7 @@ const InvoiceCommonDetails = ({
               Account Name
             </th>
             <th scope="col" className="fs-6 fw-normal py-1">
-              S / C / B
+              S / C / E
             </th>
             <th scope="col" className="fs-6 fw-normal py-1 text-end">
               Dr. Amount{' '}
