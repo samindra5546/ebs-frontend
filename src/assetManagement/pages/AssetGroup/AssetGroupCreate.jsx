@@ -16,22 +16,18 @@ import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
 import { API } from '../../api/endPoint';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
-// TODO: this is the sample response the tree-load endpoint will eventually
-// return (IsMapped-flagged Chart of Accounts tree) - swap for a live useGET
-// once that endpoint is available.
-import sampleTreeResponse from './Sample.json';
 
 const ASSET_TYPE_OPTIONS = [
-  { label: 'Tangible Asset', value: 'Tangible Asset' },
-  { label: 'Intangible Asset', value: 'Intangible Asset' }
+  { label: 'Tangible', value: 1 },
+  { label: 'Intangible', value: 2 }
 ];
 
 const nameCode = (name, code) =>
   name && code ? `${name} (${code})` : name || code || '';
 
-// Sample.json's own accParentId is always null - the hierarchy only exists
-// via chartOfAccountTrees nesting, so the parent id has to be carried down
-// through recursion rather than read off the node itself.
+// CreateAssetGroup_Tree's own accParentId is always null - the hierarchy
+// only exists via chartOfAccountTrees nesting, so the parent id has to be
+// carried down through recursion rather than read off the node itself.
 const flattenTree = (nodes, depth = 0, parentId = null, list = []) => {
   (nodes ?? []).forEach((node) => {
     list.push({ node, depth, parentId });
@@ -46,17 +42,9 @@ const AssetGroupCreate = () => {
   const navigate = useNavigate();
   const { MOTHER_MENU, ACTIVE_MENU, CREATE } = BREADCRUMB_TEXT.assetGroup;
 
-  const treeData = sampleTreeResponse?.data ?? [];
+  const { data: treeRes } = useGET(API.CreateAssetGroup_Tree, null, true);
+  const treeData = treeRes?.data ?? [];
   const flatRows = useMemo(() => flattenTree(treeData), [treeData]);
-  const childIdsByParentId = useMemo(() => {
-    const map = new Map();
-    flatRows.forEach((row) => {
-      if (!row.parentId) return;
-      if (!map.has(row.parentId)) map.set(row.parentId, []);
-      map.get(row.parentId).push(row.node.id);
-    });
-    return map;
-  }, [flatRows]);
 
   const { data: glListRes } = useGET(
     `${ACCOUNTING_API.GlCode}?getAll=true&isActive=true`,
@@ -80,12 +68,11 @@ const AssetGroupCreate = () => {
     formState: { errors }
   } = useForm({ defaultValues: {} });
 
-  const collectSubtreeIds = (id) => {
-    const ids = [id];
-    (childIdsByParentId.get(id) ?? []).forEach((childId) => {
-      ids.push(...collectSubtreeIds(childId));
-    });
-    return ids;
+  // Only leaves are ever stored in checkedIds - a "P" node's checked state is
+  // always derived from its own children (see isNodeChecked), never stored.
+  const collectLeafIds = (node) => {
+    if (node.isParent === 'C') return [node.id];
+    return (node.chartOfAccountTrees ?? []).flatMap(collectLeafIds);
   };
 
   const [collapsedIds, setCollapsedIds] = useState({});
@@ -108,19 +95,30 @@ const AssetGroupCreate = () => {
     });
   }, [flatRows, collapsedIds]);
 
+  // Only leaves are ever stored here - a "P" node's checked state is always
+  // derived (see isNodeChecked), so it never needs its own entry.
   const [checkedIds, setCheckedIds] = useState({});
-  // A "P" row's checkbox cascades to its whole subtree (P and C alike) so a
-  // user can select every leaf account under a category in one click. A "C"
-  // row only ever toggles itself - only "C" rows carry Type/GL inputs and
-  // only "C" rows end up in the submitted payload (see onSubmit).
-  const toggleChecked = (row) => {
-    const { node } = row;
+
+  // A "P" node is checked when it HAS children and every one of its direct
+  // children is checked (recursively) - so checking every leaf under a
+  // parent auto-checks the parent, and unchecking any one of them
+  // auto-unchecks it again. No separate state to keep in sync.
+  const isNodeChecked = (node) => {
+    if (node.isParent === 'C') return !!checkedIds[node.id];
+    const children = node.chartOfAccountTrees ?? [];
+    return children.length > 0 && children.every(isNodeChecked);
+  };
+
+  // Clicking a "P" row cascades to all its leaf descendants at once - it
+  // checks them all if the group isn't fully checked yet, or unchecks them
+  // all if it already is (mirrors the group's own current derived state).
+  const toggleChecked = (node) => {
     if (node.isParent === 'P') {
-      const ids = collectSubtreeIds(node.id);
-      const willCheck = !checkedIds[node.id];
+      const leafIds = collectLeafIds(node);
+      const willCheck = !isNodeChecked(node);
       setCheckedIds((prev) => {
         const next = { ...prev };
-        ids.forEach((id) => {
+        leafIds.forEach((id) => {
           next[id] = willCheck;
         });
         return next;
@@ -145,45 +143,67 @@ const AssetGroupCreate = () => {
     onError
   );
 
-  // Only "C" (leaf) accounts are ever mapped to an Asset Group - a checked
-  // "P" row is just a bulk-select convenience over its "C" descendants, it
-  // never becomes a submitted record itself.
-  const buildAssetGroupNode = (row, formValues) => {
-    const { node } = row;
+  // parentAssetGroupId/chartOfParentAccountId are left null here - they're
+  // resolved by a separate form-builder API, not by this page. assetGroupCode
+  // is backend-generated and never sent. Only leaf ("C") rows carry Type/GL/
+  // Description inputs, so parent ("P") entries send null for those.
+  const buildAssetGroupNode = (node, formValues) => {
+    const isLeaf = node.isParent === 'C';
+    const checkedChildren = (node.chartOfAccountTrees ?? []).filter(
+      isNodeChecked
+    );
+
     return {
       parentAssetGroupId: null,
-      assetGroupCode: node.accountNo,
+      chartOfParentAccountId: null,
       assetGroupName: node.accName,
-      isParentGroup: false,
+      isParentGroup: !isLeaf,
       isActive: true,
       levelNo: node.accLevel,
       chartOfAccountId: node.id,
-      chartOfParentAccountId: row.parentId ?? null,
-      assetType: formValues[`assetType_${node.id}`] ?? null,
-      description: null,
-      depreciationExpenseAccId:
-        formValues[`depreciationExpenseAccId_${node.id}`] ?? null,
-      accumulatedDepreciationAccId:
-        formValues[`accumulatedDepreciationAccId_${node.id}`] ?? null,
-      gainLossAccId: null,
-      revaluationReserveAccId:
-        formValues[`revaluationReserveAccId_${node.id}`] ?? null,
-      children: []
+      assetType: isLeaf ? (formValues[`assetType_${node.id}`] ?? null) : null,
+      description: isLeaf
+        ? formValues[`description_${node.id}`] || null
+        : null,
+      depreciationExpenseAccId: isLeaf
+        ? (formValues[`depreciationExpenseAccId_${node.id}`] ?? null)
+        : null,
+      accumulatedDepreciationAccId: isLeaf
+        ? (formValues[`accumulatedDepreciationAccId_${node.id}`] ?? null)
+        : null,
+      gainLossAccId: isLeaf
+        ? (formValues[`gainLossAccId_${node.id}`] ?? null)
+        : null,
+      revaluationReserveAccId: isLeaf
+        ? (formValues[`revaluationReserveAccId_${node.id}`] ?? null)
+        : null,
+      children: checkedChildren.map((child) =>
+        buildAssetGroupNode(child, formValues)
+      )
     };
   };
 
-  const onSubmit = (formValues) => {
-    const checkedRows = flatRows.filter(
-      (row) => checkedIds[row.node.id] && row.node.isParent === 'C'
+  // A checked node only becomes its own top-level payload entry if its
+  // nearest ancestor isn't ALSO checked - otherwise it's already nested
+  // inside that ancestor's own `children` (see buildAssetGroupNode).
+  const collectTopLevelChecked = (nodes) =>
+    (nodes ?? []).flatMap((node) =>
+      isNodeChecked(node)
+        ? [node]
+        : collectTopLevelChecked(node.chartOfAccountTrees ?? [])
     );
-    if (!checkedRows.length) {
+
+  const onSubmit = (formValues) => {
+    const topLevelNodes = collectTopLevelChecked(treeData);
+    if (!topLevelNodes.length) {
       notifyError('Select at least one account to map');
       return;
     }
-    const payload = checkedRows.map((row) =>
-      buildAssetGroupNode(row, formValues)
+    const payload = topLevelNodes.map((node) =>
+      buildAssetGroupNode(node, formValues)
     );
-    console.log(payload);
+
+    console.log(payload)
     // addAssetGroups(payload);
   };
 
@@ -217,12 +237,18 @@ const AssetGroupCreate = () => {
                     <th style={{ width: '2.5rem' }}></th>
                     <th style={{ width: '3rem' }}></th>
                     <th>Account Name (Code)</th>
-                    <th style={{ minWidth: '180px' }}>Type</th>
-                    <th style={{ minWidth: '220px' }}>Depreciation GL</th>
+                    <th style={{ minWidth: '150px' }}>Type</th>
+                    <th style={{ minWidth: '220px' }}>
+                      Depreciation Expense GL
+                    </th>
                     <th style={{ minWidth: '220px' }}>
                       Accumulated Depreciation GL
                     </th>
-                    <th style={{ minWidth: '220px' }}>Expense GL</th>
+                    <th style={{ minWidth: '220px' }}>Gain/Loss GL</th>
+                    <th style={{ minWidth: '220px' }}>
+                      Revaluation Reserve GL
+                    </th>
+                    <th style={{ minWidth: '180px' }}>Description</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -255,8 +281,8 @@ const AssetGroupCreate = () => {
                             <input
                               type="checkbox"
                               className="form-check-input"
-                              checked={!!checkedIds[node.id]}
-                              onChange={() => toggleChecked(row)}
+                              checked={isNodeChecked(node)}
+                              onChange={() => toggleChecked(node)}
                             />
                           )}
                         </td>
@@ -320,12 +346,41 @@ const AssetGroupCreate = () => {
                               errors={errors}
                               noBottomMargin
                               type="searchableDropdown"
+                              name={`gainLossAccId_${node.id}`}
+                              options={glOptions}
+                              labelKey="displayLabel"
+                              valueKey="id"
+                              readOnly={node.IsMapped}
+                              placeholder="Select GL"
+                            />
+                          )}
+                        </td>
+                        <td>
+                          {isLeaf && (
+                            <CommonInputFields
+                              control={control}
+                              errors={errors}
+                              noBottomMargin
+                              type="searchableDropdown"
                               name={`revaluationReserveAccId_${node.id}`}
                               options={glOptions}
                               labelKey="displayLabel"
                               valueKey="id"
                               readOnly={node.IsMapped}
                               placeholder="Select GL"
+                            />
+                          )}
+                        </td>
+                        <td>
+                          {isLeaf && (
+                            <CommonInputFields
+                              control={control}
+                              errors={errors}
+                              noBottomMargin
+                              type="text"
+                              name={`description_${node.id}`}
+                              disabled={node.IsMapped}
+                              placeholder="Description"
                             />
                           )}
                         </td>
