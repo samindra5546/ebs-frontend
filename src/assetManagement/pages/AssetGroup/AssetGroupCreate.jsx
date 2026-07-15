@@ -29,6 +29,7 @@ const nameCode = (name, code) =>
 // Every one of these becomes mandatory the moment its row (leaf) is checked.
 // Description is intentionally excluded - optional even on a checked row.
 const REQUIRED_LEAF_FIELDS = [
+  { key: 'assetGroupCode', label: 'Asset Group Code' },
   { key: 'assetType', label: 'Type' },
   { key: 'depreciationExpenseAccId', label: 'Depreciation Expense GL' },
   { key: 'accumulatedDepreciationAccId', label: 'Accumulated Depreciation GL' },
@@ -76,7 +77,34 @@ const AssetGroupCreate = () => {
     [glListRes]
   );
 
-  const { control, handleSubmit, reset } = useForm({ defaultValues: {} });
+  // Already-mapped ("IsMapped: true") leaf nodes come back from
+  // CreateAssetGroup_Tree already carrying their own config
+  // (assetType/depreciationExpenseAccId/etc.) - seed the per-row fields from
+  // that so the form shows the existing mapping instead of blank inputs.
+  // `values` (not `defaultValues`) because treeData/flatRows resolve
+  // asynchronously after the GET completes - `defaultValues` only applies
+  // once at mount and would miss it; `values` reactively re-populates when
+  // the reference changes (matches the convention already used elsewhere in
+  // this module, see asset-management-guide.md).
+  const rowDefaultValues = useMemo(() => {
+    const values = {};
+    flatRows.forEach(({ node }) => {
+      if (node.isParent !== 'C') return;
+      values[`assetType_${node.id}`] = node.assetType ?? null;
+      values[`depreciationExpenseAccId_${node.id}`] =
+        node.depreciationExpenseAccId ?? null;
+      values[`accumulatedDepreciationAccId_${node.id}`] =
+        node.accumulatedDepreciationAccId ?? null;
+      values[`gainLossAccId_${node.id}`] = node.gainLossAccId ?? null;
+      values[`revaluationReserveAccId_${node.id}`] =
+        node.revaluationReserveAccId ?? null;
+    });
+    return values;
+  }, [flatRows]);
+
+  const { control, handleSubmit, reset } = useForm({
+    values: rowDefaultValues
+  });
   // Deliberately NOT a yup resolver + RHF's own formState.errors here.
   // CommonInputFields' text/textarea inputs call `control.setError(name,
   // null)` on every keystroke regardless of whether a resolver exists (RHF's
@@ -171,9 +199,10 @@ const AssetGroupCreate = () => {
   // parentAssetGroupId/chartOfParentAccountId now come straight off the node
   // returned by CreateAssetGroup_Tree (assetGroupParentId/
   // chartOfParentAccountId) instead of always being null - optional chaining
-  // since not every node is guaranteed to carry them. assetGroupCode is
-  // backend-generated and never sent. Only leaf ("C") rows carry Type/GL/
-  // Description inputs, so parent ("P") entries send null for those.
+  // since not every node is guaranteed to carry them. assetGroupCode used to
+  // be backend-generated (never sent) - the backend now validates it, so it's
+  // a required per-row text input instead (see REQUIRED_LEAF_FIELDS). Only
+  // leaf ("C") rows carry these inputs, so parent ("P") entries send null.
   const buildAssetGroupNode = (node, formValues) => {
     const isLeaf = node.isParent === 'C';
     const checkedChildren = (node.chartOfAccountTrees ?? []).filter(
@@ -183,6 +212,9 @@ const AssetGroupCreate = () => {
     return {
       parentAssetGroupId: node?.assetGroupParentId ?? null,
       chartOfParentAccountId: node?.chartOfParentAccountId ?? null,
+      assetGroupCode: isLeaf
+        ? formValues[`assetGroupCode_${node.id}`] || null
+        : null,
       assetGroupName: node.accName,
       isParentGroup: !isLeaf,
       isActive: true,
@@ -263,8 +295,8 @@ const AssetGroupCreate = () => {
       buildAssetGroupNode(node, formValues)
     );
 
-    console.log(payload);
-    // addAssetGroups(payload);
+    // console.log(payload);
+    addAssetGroups(payload);
   };
 
   const fnClear = async () => {
@@ -298,6 +330,7 @@ const AssetGroupCreate = () => {
                     <th style={{ width: '2.5rem' }}></th>
                     <th style={{ width: '3rem' }}></th>
                     <th>Account Name (Code)</th>
+                    <th style={{ minWidth: '150px' }}>Asset Group Code</th>
                     <th style={{ minWidth: '150px' }}>Type</th>
                     <th style={{ minWidth: '220px' }}>
                       Depreciation Expense GL
@@ -354,6 +387,20 @@ const AssetGroupCreate = () => {
                             className="align-middle"
                             style={{ paddingLeft: `${depth * 1.5 + 0.75}rem` }}>
                             {nameCode(node.accName, node.accountNo)}
+                          </td>
+                          <td>
+                            {isLeaf && (
+                              <CommonInputFields
+                                control={control}
+                                errors={errors}
+                                noBottomMargin
+                                type="text"
+                                name={`assetGroupCode_${node.id}`}
+                                maxLength={20}
+                                disabled={node.IsMapped}
+                                placeholder="Enter Code"
+                              />
+                            )}
                           </td>
                           <td>
                             {isLeaf && (
