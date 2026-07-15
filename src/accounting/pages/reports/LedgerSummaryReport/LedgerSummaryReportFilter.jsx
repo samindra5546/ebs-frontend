@@ -1,22 +1,22 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { FORM_TEXTS } from '../../../utils/formText.js';
-import CommonInputFields from '../../../components/common/CommonInputFields.jsx';
-import { API } from '../../../api/endpoints.js';
-import formatDate from '../../../utils/formatDate.js';
 import { BiSearch } from 'react-icons/bi';
-import SearchModal from '../../../components/common/SearchModal.jsx';
-import LedgerReportSchema from '../../../components/centralconfiguration/validation/ledger-report-validation-schema.js';
-import { isEmptyObject } from '../../../utils/commonFunc.js';
-import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions.js';
 import { useLocation } from 'react-router-dom';
-import { getPreselectedBranchArrOptions } from '../transactionHelper.js';
-import useBranches from '../useBranches.js';
+import { API } from '../../../api/endpoints.js';
 import useDimensionOptions from '../../../components/DynamicDimensions/useDimensionOptions.js';
 import { dimensionResolver } from '../../../components/GLmodule/Helpers365/initialConfiguration.js';
+import LedgerReportSchema from '../../../components/centralconfiguration/validation/ledger-report-validation-schema.js';
+import CommonInputFields from '../../../components/common/CommonInputFields.jsx';
 import InputLoaderSkeleton from '../../../components/common/InputLoaderSkeleton.jsx';
+import SearchModal from '../../../components/common/SearchModal.jsx';
+import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions.js';
+import { isEmptyObject } from '../../../utils/commonFunc.js';
+import { FORM_TEXTS } from '../../../utils/formText.js';
+import formatDate from '../../../utils/formatDate.js';
+import { getPreselectedBranchArrOptions } from '../transactionHelper.js';
+import useBranches from '../useBranches.js';
 
 const { GEN_REP, CLEAR } = FORM_TEXTS;
 
@@ -193,12 +193,12 @@ const LedgerSummaryReportFilter = ({
 
     const payload = {
       ...filteredData,
+      accountNumber: data?.accountNumber,
+      accountName: data?.accountName,
       metaData: Object.keys(dimensionData ?? {}).length
         ? JSON.stringify({ ...dimensionData })
         : null
     };
-
-    // console.log(payload);
     setFields(payload);
   };
 
@@ -210,9 +210,10 @@ const LedgerSummaryReportFilter = ({
       return;
     }
 
-    setValue('accountName', obj?.accName || '', { shouldDirty: true });
-    setValue('accTypeId', obj?.accTypeId || '', { shouldDirty: true });
-    setValue('chartOfAccountId', obj?.id || '', { shouldDirty: true });
+    setValue('accountName', obj?.accName || '');
+    setValue('accountNo', obj?.accountNo || '');
+    setValue('accTypeId', obj?.accTypeId || '');
+    setValue('chartOfAccountId', obj?.id || '');
     clearErrors('accountName');
 
     setSpecialParams({

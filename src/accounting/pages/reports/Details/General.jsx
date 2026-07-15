@@ -1,8 +1,10 @@
-import React, { Fragment, useRef } from 'react';
+import React, { Fragment, useMemo, useRef } from 'react';
 import { Modal } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { API } from '../../../api/endpoints';
 import CommonTooltip from '../../../components/common/CommonTooltip';
+import useCompanyDimensions from '../../../components/DynamicDimensions/useCompanyDimensions';
+import { buildDimensionNamesOrdered } from '../../../components/GLmodule/Helpers365/initialConfiguration';
 import InvoiceCommonDetails from '../../../components/invoice/InvoiceCommonDetails';
 import transactionPDFMaker from '../../../components/pdf/transactionPDFMaker';
 import useGET from '../../../hooks/use-get.hook';
@@ -17,8 +19,31 @@ const General = ({ show, handleClose, id }) => {
   const { data: { data: transactionReportDetailsData = {} } = {}, isLoading } =
     useGET(`${API.GetModuleWiseTransactionById}/${id}`, null, !!id);
 
+  const { dimensionFields } = useCompanyDimensions();
+
   let { documentNumber, moduleWiseTransactionDetails } =
     transactionReportDetailsData ?? {};
+
+  // metaData sometimes arrives as {}, null, or '' — hasMetaData guards against
+  // all of those so dimensionNamesOrdered only computes for rows that actually
+  // have dimension data, and stays reactive to dimensionFields' own async load.
+  const hasMetaData = (metaData) => {
+    if (!metaData) return false;
+    if (typeof metaData === 'string') {
+      const trimmed = metaData.trim();
+      return trimmed.length > 0 && trimmed !== '{}';
+    }
+    if (typeof metaData === 'object') return Object.keys(metaData).length > 0;
+    return true;
+  };
+
+  const withDimensionNames = (items = []) =>
+    items.map((item) => ({
+      ...item,
+      dimensionNamesOrdered: hasMetaData(item?.metaData)
+        ? buildDimensionNamesOrdered(item?.metaData, dimensionFields)
+        : []
+    }));
 
   const voucherInfo = {
     ...transactionReportDetailsData,
@@ -34,7 +59,12 @@ const General = ({ show, handleClose, id }) => {
     moduleWiseTransactionDetails
   );
 
-  const voucherDetails = sortedTransactionTableData?.map((details) => ({
+  const enrichedTransactionTableData = useMemo(
+    () => withDimensionNames(sortedTransactionTableData),
+    [sortedTransactionTableData, dimensionFields]
+  );
+
+  const voucherDetails = enrichedTransactionTableData?.map((details) => ({
     ...details,
     indicator: `${
       details[accountNameNumberMapOnView?.get(details?.postingKeyType)?.accName]
@@ -100,7 +130,7 @@ const General = ({ show, handleClose, id }) => {
           <Modal.Body className="pt-0" ref={reportRef}>
             <InvoiceCommonDetails
               isReport={true}
-              cModuleWiseTransactionDetails={sortedTransactionTableData}
+              cModuleWiseTransactionDetails={enrichedTransactionTableData}
               voucherInfo={voucherInfo}
             />
 
