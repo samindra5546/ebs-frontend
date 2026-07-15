@@ -59,40 +59,48 @@ const Header = () => {
       <div className="header-content">
         <nav className="navbar navbar-expand">
           <div className="collapse navbar-collapse justify-content-between">
-            {isMultiBranch && (
+            {/* Branch name — kept in the DOM (visibility toggled, not
+                conditionally rendered) so hiding it for single-branch
+                companies doesn't reflow/shift the module/submodule/profile
+                block to the left; it just occupies the same reserved space
+                invisibly. */}
+            <div
+              className="header-left"
+              style={{
+                minWidth: 0,
+                overflow: 'hidden',
+                visibility: isMultiBranch ? 'visible' : 'hidden'
+              }}>
               <div
-                className="header-left"
-                style={{ minWidth: 0, overflow: 'hidden' }}>
-                <div
-                  className="dashboard_bar text-capitalize"
-                  style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {activeBranch?.branchName || '...'}
-                </div>
+                className="dashboard_bar text-capitalize"
+                style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {activeBranch?.branchName || '...'}
               </div>
-            )}
+            </div>
             <div className="navbar-nav header-right">
               <div className="nav-item d-flex align-items-center gap-2">
-                {/* Branch currency — hidden on mobile, and when the company isn't multi-branch */}
-                {isMultiBranch && (
-                  <div
-                    className="d-none d-md-flex px-2 px-xl-3 align-items-center gap-2"
-                    style={{
-                      border: '1px solid var(--primary)',
-                      borderRadius: '0.625rem',
-                      backgroundColor: 'var(--card-bg)',
-                      height: '2.5rem',
-                      flexShrink: 0
-                    }}>
-                    <span
-                      className="d-none d-xl-inline text-start"
-                      style={{ whiteSpace: 'nowrap', lineHeight: '1' }}>
-                      Branch Currency:
-                    </span>
-                    <span className="fw-bold fs-3 branch-currency-code">
-                      {activeBranch?.currencyCode ?? 'N/A'}
-                    </span>
-                  </div>
-                )}
+                {/* Branch currency — hidden on mobile, and (visibility only,
+                    same reflow-prevention reasoning as header-left above)
+                    when the company isn't multi-branch */}
+                <div
+                  className="d-none d-md-flex px-2 px-xl-3 align-items-center gap-2"
+                  style={{
+                    border: '1px solid var(--primary)',
+                    borderRadius: '0.625rem',
+                    backgroundColor: 'var(--card-bg)',
+                    height: '2.5rem',
+                    flexShrink: 0,
+                    visibility: isMultiBranch ? 'visible' : 'hidden'
+                  }}>
+                  <span
+                    className="d-none d-xl-inline text-start"
+                    style={{ whiteSpace: 'nowrap', lineHeight: '1' }}>
+                    Branch Currency:
+                  </span>
+                  <span className="fw-bold fs-3 branch-currency-code">
+                    {activeBranch?.currencyCode ?? 'N/A'}
+                  </span>
+                </div>
 
                 {/* Module selector — hidden on mobile */}
                 <div className="d-none d-md-block">
