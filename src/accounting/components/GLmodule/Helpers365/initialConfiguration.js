@@ -62,6 +62,23 @@ export const multiFormInitialValue = {
   moduleWiseTransactions: [...newVoucher]
 };
 
+export const buildDimensionNamesOrdered = (metaData, dimensionFields = []) => {
+  if (!metaData) return [];
+
+  let parsed = metaData;
+  if (typeof metaData === 'string') {
+    try {
+      parsed = JSON.parse(metaData);
+    } catch {
+      return [];
+    }
+  }
+
+  return dimensionFields
+    .map((dim) => parsed?.[dim?.id]?.name)
+    .filter(Boolean);
+};
+
 export const buildMetaData = (item, prefix = '') => {
   const metaData = {};
 

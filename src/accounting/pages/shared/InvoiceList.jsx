@@ -57,10 +57,12 @@ import {
   general_list_path
 } from '../../utilities/pathName';
 import {
-  accountNameNumberMapOnView,
+  getSCEIndicator,
   ActionTypeNames,
   postingKeyTypes
 } from '../../utils/constants';
+import useCompanyDimensions from '../../components/DynamicDimensions/useCompanyDimensions';
+import { buildDimensionNamesOrdered } from '../../components/GLmodule/Helpers365/initialConfiguration';
 import BulkActionBar from '../../components/invoice/BulkActionBar';
 import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
@@ -180,6 +182,8 @@ export default function InvoiceList() {
     Update,
     Delete
   } = AccountingComponentCode;
+
+  const { dimensionFields } = useCompanyDimensions();
 
   const {
     ToggleIgnore,
@@ -688,16 +692,21 @@ export default function InvoiceList() {
 
       setAttachmentFiles(response?.data?.data?.voucherAttachments);
 
-      setCModuleWiseTransactionDetails(
-        response?.data?.data?.moduleWiseTransactionDetails || []
-      );
-
-      setVoucherDetails(
+      const transactionDetails =
         response?.data?.data?.moduleWiseTransactionDetails?.map((item) => ({
           ...item,
-          indicator: `${
-            item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accName]
-          } (${item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accNo]})`,
+          dimensionNamesOrdered: buildDimensionNamesOrdered(
+            item?.metaData,
+            dimensionFields
+          )
+        })) || [];
+
+      setCModuleWiseTransactionDetails(transactionDetails);
+
+      setVoucherDetails(
+        transactionDetails?.map((item) => ({
+          ...item,
+          indicator: getSCEIndicator(item),
 
           accNo: item?.chartOfAccountNo,
           accName: item?.chartofAccountName,
