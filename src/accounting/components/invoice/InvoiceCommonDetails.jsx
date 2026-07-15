@@ -1,7 +1,7 @@
 import React, { Fragment } from 'react';
 import { Table } from 'react-bootstrap';
 // import { dateFormatterUTC } from '../../../utilities/dateFormatter';
-import { postingKeyTypesMap } from '../../utils/constants';
+import { getSCEIndicator } from '../../utils/constants';
 import toWords from '../../utils/numberToWordsBD';
 import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
 import TableNoDataFound from '../common/TableNoDataFound';
@@ -58,35 +58,6 @@ const InvoiceCommonDetails = ({
     return '';
   }
 
-  function getAccountNameNumberByPostingKey({
-    currentPostingKeyType,
-    transaction,
-    type = 'number'
-  }) {
-    const isNumberType = type === 'number' ? true : false;
-
-    const {
-      bankAccountNo,
-      bankAccountName,
-      customerCode,
-      customerName,
-      supplierCode,
-      supplierName,
-      chartOfAccountNo,
-      chartofAccountName
-    } = transaction || {};
-
-    if (currentPostingKeyType === 'Bank' || currentPostingKeyType === 'Gateway')
-      return isNumberType ? bankAccountNo : bankAccountName;
-    else if (currentPostingKeyType === 'Customer')
-      return isNumberType ? customerCode : customerName;
-    else if (currentPostingKeyType === 'Vendor')
-      return isNumberType ? supplierCode : supplierName;
-    else if (currentPostingKeyType === 'GL')
-      return isNumberType ? chartOfAccountNo : chartofAccountName;
-    return '';
-  }
-
   const { hasPermission: shouldShowTaxColumn } = useAccessPermission(
     AccountingComponentCode.TaxPermission
   );
@@ -134,7 +105,7 @@ const InvoiceCommonDetails = ({
               Account Name
             </th>
             <th scope="col" className="fs-6 fw-normal py-1">
-              S / C / B
+              S / C / E
             </th>
             <th scope="col" className="fs-6 fw-normal py-1 text-end">
               Dr. Amount{' '}
@@ -188,36 +159,17 @@ const InvoiceCommonDetails = ({
                         })} */}
                       {[
                         item?.chartofAccountName,
-                        item?.departmentSetupName,
-                        item?.airportName,
-                        item?.posName
-
-                        // item?.profitCenterName,
-                        // item?.businessCenterName,
-                        // item?.financialCenterName
+                        ...(item?.dimensionNamesOrdered ?? [
+                          item?.departmentSetupName,
+                          item?.airportName,
+                          item?.posName
+                        ])
                       ]
                         .filter(Boolean)
                         .join('  ➜  ')}
                     </td>
 
-                    <td className="">
-                      {/* {item?.indicator ? `${item?.indicator}` : ''} */}
-                      {item?.postingKeyType === 4
-                        ? ''
-                        : `${getAccountNameNumberByPostingKey({
-                            currentPostingKeyType: postingKeyTypesMap?.get(
-                              item?.postingKeyType
-                            ),
-                            transaction: item,
-                            type: 'name'
-                          })} (${getAccountNameNumberByPostingKey({
-                            currentPostingKeyType: postingKeyTypesMap?.get(
-                              item?.postingKeyType
-                            ),
-                            transaction: item,
-                            type: 'number'
-                          })})`}
-                    </td>
+                    <td className="">{getSCEIndicator(item)}</td>
 
                     <td
                       className="text-end"
