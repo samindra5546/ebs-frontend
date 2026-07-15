@@ -138,32 +138,12 @@ const InvoiceCommonDetails = ({
                 <Fragment key={index}>
                   <tr key={item.id}>
                     <td>{index + 1}</td>
-                    <td className="">
-                      {/* {getAccountNameNumberByPostingKey({
-                          currentPostingKeyType: postingKeyTypesMap?.get(
-                            item?.postingKeyType
-                          ),
-                          transaction: item,
-                          type: 'number'
-                        })} */}
-                      {item?.chartOfAccountNo ?? ''}
-                    </td>
+                    <td className="">{item?.chartOfAccountNo ?? ''}</td>
 
                     <td className="text-wrap" style={{ maxWidth: '300px' }}>
-                      {/* {getAccountNameNumberByPostingKey({
-                          currentPostingKeyType: postingKeyTypesMap?.get(
-                            item?.postingKeyType
-                          ),
-                          transaction: item,
-                          type: 'name'
-                        })} */}
                       {[
                         item?.chartofAccountName,
-                        ...(item?.dimensionNamesOrdered ?? [
-                          item?.departmentSetupName,
-                          item?.airportName,
-                          item?.posName
-                        ])
+                        ...(item?.dimensionNamesOrdered ?? [])
                       ]
                         .filter(Boolean)
                         .join('  ➜  ')}
