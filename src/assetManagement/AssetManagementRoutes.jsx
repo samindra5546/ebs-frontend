@@ -15,6 +15,9 @@ const DepreciationRuleCreateOrModify = lazy(
 const DepreciationRuleDetails = lazy(
   () => import('./pages/AssetDepreciationRules/DepreciationRuleDetails')
 );
+const AssetRegistration = lazy(
+  () => import('./pages/AssetRegistration/AssetRegistration')
+);
 
 const AssetManagementRoutes = [
   {
@@ -36,6 +39,10 @@ const AssetManagementRoutes = [
   {
     path: 'asset-depreciation-rules/details',
     element: <DepreciationRuleDetails />
+  },
+  {
+    path: 'asset-registration',
+    element: <AssetRegistration />
   }
 ];
 
