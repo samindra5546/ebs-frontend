@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MdRemoveRedEye } from 'react-icons/md';
+import { MdRemoveRedEye, MdModeEditOutline } from 'react-icons/md';
+import { FaList } from 'react-icons/fa';
 
 import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
 import CommonTable from '../../../accounting/components/common/CommonTable';
@@ -54,6 +55,11 @@ const AssetRegistration = () => {
     navigate('details', { state: { data: row, mode: 'view' } });
   };
 
+  // Update Asset / Update Individual Asset - icons only for now, no route
+  // wired yet.
+  const handleUpdateAsset = () => {};
+  const handleUpdateIndividualAsset = () => {};
+
   const actionIcons = [
     {
       icon: <MdRemoveRedEye color="white" size={16} />,
@@ -62,6 +68,22 @@ const AssetRegistration = () => {
       tooltip: 'Details',
       tooltipPlacement: 'bottom',
       componentCode: AccountingComponentCode.View
+    },
+    {
+      icon: <MdModeEditOutline color="white" size={16} />,
+      handler: handleUpdateAsset,
+      bgColor: 'btn-warning',
+      tooltip: 'Update Asset',
+      tooltipPlacement: 'bottom',
+      componentCode: AccountingComponentCode.Update
+    },
+    {
+      icon: <FaList color="white" size={14} />,
+      handler: handleUpdateIndividualAsset,
+      bgColor: 'btn-info',
+      tooltip: 'Update Individual Asset',
+      tooltipPlacement: 'bottom',
+      componentCode: AccountingComponentCode.Update
     }
   ];
 
