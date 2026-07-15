@@ -57,7 +57,7 @@ import {
   general_list_path
 } from '../../utilities/pathName';
 import {
-  accountNameNumberMapOnView,
+  getSCEIndicator,
   ActionTypeNames,
   postingKeyTypes
 } from '../../utils/constants';
@@ -671,9 +671,7 @@ export default function InvoiceList() {
       setVoucherDetails(
         response?.data?.data?.moduleWiseTransactionDetails?.map((item) => ({
           ...item,
-          indicator: `${
-            item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accName]
-          } (${item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accNo]})`,
+          indicator: getSCEIndicator(item),
 
           accNo: item?.chartOfAccountNo,
           accName: item?.chartofAccountName,
