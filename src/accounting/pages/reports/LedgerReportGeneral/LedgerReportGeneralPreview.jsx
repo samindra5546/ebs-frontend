@@ -14,6 +14,7 @@ import { SiMicrosoftexcel } from 'react-icons/si';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
+import { REPORT_PRIMARY_BG, REPORT_PRIMARY_TEXT } from '../../../utils/reportTheme';
 import { Table } from 'react-bootstrap';
 import { toast } from 'react-toastify';
 import { postingKeyTypes } from '../../../utils/constants';
@@ -635,85 +636,85 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         text: 'Voucher Date',
         bold: true,
         alignment: 'center',
-        fillColor: '#144BAB',
-        color: '#fff'
+        fillColor: REPORT_PRIMARY_BG,
+        color: REPORT_PRIMARY_TEXT
       },
       {
         text: 'Voucher No',
         bold: true,
         alignment: 'center',
-        fillColor: '#144BAB',
-        color: '#fff'
+        fillColor: REPORT_PRIMARY_BG,
+        color: REPORT_PRIMARY_TEXT
       },
       {
         text: 'Recon GL',
         bold: true,
         alignment: 'center',
-        fillColor: '#144BAB',
-        color: '#fff'
+        fillColor: REPORT_PRIMARY_BG,
+        color: REPORT_PRIMARY_TEXT
       },
       {
         text: 'Particular',
         bold: true,
         alignment: 'center',
-        fillColor: '#144BAB',
-        color: '#fff'
+        fillColor: REPORT_PRIMARY_BG,
+        color: REPORT_PRIMARY_TEXT
       },
       {
         text: 'Voucher Type',
         bold: true,
         alignment: 'center',
-        fillColor: '#144BAB',
-        color: '#fff'
+        fillColor: REPORT_PRIMARY_BG,
+        color: REPORT_PRIMARY_TEXT
       },
       {
         text: 'Reference Number',
         bold: true,
         alignment: 'center',
-        fillColor: '#144BAB',
-        color: '#fff'
+        fillColor: REPORT_PRIMARY_BG,
+        color: REPORT_PRIMARY_TEXT
       },
       {
         text: 'Dr Amount',
         bold: true,
         alignment: 'center',
-        fillColor: '#144BAB',
-        color: '#fff'
+        fillColor: REPORT_PRIMARY_BG,
+        color: REPORT_PRIMARY_TEXT
       },
       {
         text: 'Cr Amount',
         bold: true,
         alignment: 'center',
-        fillColor: '#144BAB',
-        color: '#fff'
+        fillColor: REPORT_PRIMARY_BG,
+        color: REPORT_PRIMARY_TEXT
       },
       {
         text: 'Current Balance',
         bold: true,
         alignment: 'center',
-        fillColor: '#144BAB',
-        color: '#fff'
+        fillColor: REPORT_PRIMARY_BG,
+        color: REPORT_PRIMARY_TEXT
       },
       {
         text: 'Cumulative Balance',
         bold: true,
         alignment: 'center',
-        fillColor: '#144BAB',
-        color: '#fff'
+        fillColor: REPORT_PRIMARY_BG,
+        color: REPORT_PRIMARY_TEXT
       },
       {
         text: 'Curr',
         bold: true,
         alignment: 'center',
-        fillColor: '#144BAB',
-        color: '#fff'
+        fillColor: REPORT_PRIMARY_BG,
+        color: REPORT_PRIMARY_TEXT
       },
       {
         text: 'Narration',
         bold: true,
         alignment: 'center',
-        fillColor: '#144BAB',
-        color: '#fff'
+        fillColor: REPORT_PRIMARY_BG,
+        color: REPORT_PRIMARY_TEXT
       }
     ];
 

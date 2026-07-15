@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
 import ExcelJS from 'exceljs';
+import { REPORT_PRIMARY_BG, REPORT_PRIMARY_TEXT } from './reportTheme';
 
 export const indexToColumn = (index) => {
   let col = '';
@@ -291,13 +292,13 @@ export const exportStyledXL = async ({
         bold: true,
         color: colDef.fontColor
           ? { argb: toARGB(colDef.fontColor) }
-          : { argb: 'FFFFFFFF' }
+          : { argb: toARGB(REPORT_PRIMARY_TEXT) }
       };
       cell.fill = {
         type: 'pattern',
         pattern: 'solid',
         fgColor: {
-          argb: toARGB(colDef.headerBgColor || '144BAB')
+          argb: toARGB(colDef.headerBgColor || REPORT_PRIMARY_BG)
         }
       };
 

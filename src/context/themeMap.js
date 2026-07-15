@@ -73,7 +73,7 @@ function adjustLightness(hex, amount) {
 
 // Readable text color to place on top of a solid background color.
 // Mirrors the lightness-threshold check in _bs-custom.scss's --on-primary.
-function getReadableTextColor(hex) {
+export function getReadableTextColor(hex) {
   const { r, g, b } = hexToRgb(hex);
   const { l } = rgbToHsl(r, g, b);
   return l > 60 ? '#212529' : '#ffffff';
