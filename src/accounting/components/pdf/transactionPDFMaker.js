@@ -91,7 +91,7 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
       border: [false, false, false, false]
     },
     {
-      text: 'S / C / B',
+      text: 'S / C / E',
       // text: 'SPGL',
       bold: true,
       alignment: 'center',

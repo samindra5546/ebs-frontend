@@ -73,6 +73,19 @@ export const accountNameNumberMapOnView = new Map([
   [postingKeyTypes?.Vendor, { accNo: 'supplierCode', accName: 'supplierName' }]
 ]);
 
+export const getSCEIndicator = (transaction = {}) => {
+  const type = postingKeyTypesMap?.get(transaction?.postingKeyType);
+
+  if (type === 'Bank' || type === 'Gateway')
+    return `${transaction?.bankAccountName ?? ''} (${transaction?.bankAccountNo ?? ''})`;
+  if (type === 'Customer')
+    return `${transaction?.customerName ?? ''} (${transaction?.customerCode ?? ''})`;
+  if (type === 'Vendor')
+    return `${transaction?.supplierName ?? ''} (${transaction?.supplierCode ?? ''})`;
+
+  return '';
+};
+
 export const booleanOptions = (isStatus = false) => [
   {
     name: isStatus ? 'Active' : 'Yes',

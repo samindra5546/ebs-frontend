@@ -18,7 +18,7 @@ import { toast } from 'react-toastify';
 import usePost from '../../hooks/use-post.hook';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import errorMessageHandler from '../../hooks/errorMessageHandler';
-import { accountNameNumberMapOnView } from '../../utils/constants';
+import { getSCEIndicator } from '../../utils/constants';
 import { getActiveBranch } from '../../../utilities/localStorage';
 
 import '../../components/GLmodule/Helpers365/__common_styles_365.css';
@@ -49,11 +49,7 @@ const BatchWiseTransactionDetails = () => {
 
     const voucherDetails = sortedTransactionTableData?.map((details) => ({
       ...details,
-      indicator: `${
-        details[
-          accountNameNumberMapOnView?.get(details?.postingKeyType)?.accName
-        ]
-      } (${details[accountNameNumberMapOnView?.get(details?.postingKeyType)?.accNo]})`,
+      indicator: getSCEIndicator(details),
       accNo: details?.chartOfAccountNo,
       // details[accountNameNumberMapOnView?.get(details?.postingKeyType)?.accNo],
       accName: details?.chartofAccountName,

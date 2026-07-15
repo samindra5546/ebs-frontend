@@ -1,7 +1,7 @@
 import React, { Fragment } from 'react';
 import { Table } from 'react-bootstrap';
 // import { dateFormatterUTC } from '../../../utilities/dateFormatter';
-import { postingKeyTypesMap } from '../../utils/constants';
+import { getSCEIndicator } from '../../utils/constants';
 import toWords from '../../utils/numberToWordsBD';
 import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
 import TableNoDataFound from '../common/TableNoDataFound';
@@ -55,35 +55,6 @@ const InvoiceCommonDetails = ({
       const amountToNumber = parseAmountToNumber(totalDrCrAmount);
       return toWords?.convert(amountToNumber);
     }
-    return '';
-  }
-
-  function getAccountNameNumberByPostingKey({
-    currentPostingKeyType,
-    transaction,
-    type = 'number'
-  }) {
-    const isNumberType = type === 'number' ? true : false;
-
-    const {
-      bankAccountNo,
-      bankAccountName,
-      customerCode,
-      customerName,
-      supplierCode,
-      supplierName,
-      chartOfAccountNo,
-      chartofAccountName
-    } = transaction || {};
-
-    if (currentPostingKeyType === 'Bank' || currentPostingKeyType === 'Gateway')
-      return isNumberType ? bankAccountNo : bankAccountName;
-    else if (currentPostingKeyType === 'Customer')
-      return isNumberType ? customerCode : customerName;
-    else if (currentPostingKeyType === 'Vendor')
-      return isNumberType ? supplierCode : supplierName;
-    else if (currentPostingKeyType === 'GL')
-      return isNumberType ? chartOfAccountNo : chartofAccountName;
     return '';
   }
 
@@ -198,24 +169,7 @@ const InvoiceCommonDetails = ({
                         .join('  ➜  ')}
                     </td>
 
-                    <td className="">
-                      {/* {item?.indicator ? `${item?.indicator}` : ''} */}
-                      {item?.postingKeyType === 4
-                        ? ''
-                        : `${getAccountNameNumberByPostingKey({
-                            currentPostingKeyType: postingKeyTypesMap?.get(
-                              item?.postingKeyType
-                            ),
-                            transaction: item,
-                            type: 'name'
-                          })} (${getAccountNameNumberByPostingKey({
-                            currentPostingKeyType: postingKeyTypesMap?.get(
-                              item?.postingKeyType
-                            ),
-                            transaction: item,
-                            type: 'number'
-                          })})`}
-                    </td>
+                    <td className="">{getSCEIndicator(item)}</td>
 
                     <td
                       className="text-end"
