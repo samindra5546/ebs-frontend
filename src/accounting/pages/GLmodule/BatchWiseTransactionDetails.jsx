@@ -20,6 +20,8 @@ import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import errorMessageHandler from '../../hooks/errorMessageHandler';
 import { getSCEIndicator } from '../../utils/constants';
 import { getActiveBranch } from '../../../utilities/localStorage';
+import useCompanyDimensions from '../../components/DynamicDimensions/useCompanyDimensions';
+import { buildDimensionNamesOrdered } from '../../components/GLmodule/Helpers365/initialConfiguration';
 
 import '../../components/GLmodule/Helpers365/__common_styles_365.css';
 
@@ -29,6 +31,8 @@ const BatchWiseTransactionDetails = () => {
 
   const navigate = useNavigate();
   const selectedBatch = pathname.split('/').filter(Boolean)[1] || '';
+
+  const { dimensionFields } = useCompanyDimensions();
 
   const {
     data: batchWiseData,
@@ -49,6 +53,10 @@ const BatchWiseTransactionDetails = () => {
 
     const voucherDetails = sortedTransactionTableData?.map((details) => ({
       ...details,
+      dimensionNamesOrdered: buildDimensionNamesOrdered(
+        details?.metaData,
+        dimensionFields
+      ),
       indicator: getSCEIndicator(details),
       accNo: details?.chartOfAccountNo,
       // details[accountNameNumberMapOnView?.get(details?.postingKeyType)?.accNo],
@@ -198,9 +206,15 @@ const BatchWiseTransactionDetails = () => {
 
                 <InvoiceCommonDetails
                   isReport={true}
-                  cModuleWiseTransactionDetails={
-                    item?.moduleWiseTransactionResponseDetailsDto
-                  }
+                  cModuleWiseTransactionDetails={item?.moduleWiseTransactionResponseDetailsDto?.map(
+                    (row) => ({
+                      ...row,
+                      dimensionNamesOrdered: buildDimensionNamesOrdered(
+                        row?.metaData,
+                        dimensionFields
+                      )
+                    })
+                  )}
                   voucherInfo={{
                     ...item,
                     transNo: item?.documentNumber,

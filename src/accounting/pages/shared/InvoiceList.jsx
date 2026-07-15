@@ -61,6 +61,8 @@ import {
   ActionTypeNames,
   postingKeyTypes
 } from '../../utils/constants';
+import useCompanyDimensions from '../../components/DynamicDimensions/useCompanyDimensions';
+import { buildDimensionNamesOrdered } from '../../components/GLmodule/Helpers365/initialConfiguration';
 import BulkActionBar from '../../components/invoice/BulkActionBar';
 import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
@@ -149,6 +151,8 @@ export default function InvoiceList() {
     Update,
     Delete
   } = AccountingComponentCode;
+
+  const { dimensionFields } = useCompanyDimensions();
 
   const {
     ToggleIgnore,
@@ -664,12 +668,19 @@ export default function InvoiceList() {
 
       setAttachmentFiles(response?.data?.data?.voucherAttachments);
 
-      setCModuleWiseTransactionDetails(
-        response?.data?.data?.moduleWiseTransactionDetails || []
-      );
+      const transactionDetails =
+        response?.data?.data?.moduleWiseTransactionDetails?.map((item) => ({
+          ...item,
+          dimensionNamesOrdered: buildDimensionNamesOrdered(
+            item?.metaData,
+            dimensionFields
+          )
+        })) || [];
+
+      setCModuleWiseTransactionDetails(transactionDetails);
 
       setVoucherDetails(
-        response?.data?.data?.moduleWiseTransactionDetails?.map((item) => ({
+        transactionDetails?.map((item) => ({
           ...item,
           indicator: getSCEIndicator(item),
 
