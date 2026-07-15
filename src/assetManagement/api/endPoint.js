@@ -16,6 +16,9 @@ export const API = {
   ASSET_GROUP_DROPDOWN: `${ApiPrefix}/AssetGroup/Dropdown`,
   ASSET_GROUP_GET: `${ApiPrefix}/AssetGroup/Get`,
   FINANCIAL_YEAR_DROPDOWN: `${ApiPrefix}/FinancialYear/DropdownForFinancialYears`,
-  DEPRECIATION_METHOD_DROPDOWN: `${ApiPrefix}/DepreciationMethod/DepreciationMethodDropdown`
+  DEPRECIATION_METHOD_DROPDOWN: `${ApiPrefix}/DepreciationMethod/DepreciationMethodDropdown`,
+
+  //Asset Registration CRUD
+  ASSET_REGISTRATION_LIST: `${ApiPrefix}/AssetRegistration/GetAll`
 };
 
