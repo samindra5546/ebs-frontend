@@ -2,12 +2,14 @@ import React, { Fragment, useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
+import { MdDelete } from 'react-icons/md';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
 import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
 import useAccessPermission from '../../../accounting/hooks/useAccessPermission';
 import DataTable from '../../../accounting/components/common/DataTable/DataTable';
 import useGET from '../../hooks/use-get.hook';
+import useDelete from '../../hooks/use-delete';
 import { API } from '../../api/endPoint';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import CommonCardHeader from '../../../accounting/components/common/CommonCardHeader';
@@ -15,6 +17,9 @@ import CommonTooltip from '../../../accounting/components/common/CommonTooltip';
 import { exportToExcel } from '../../../accounting/utils/exportToExcel';
 import { createDocDef } from '../../../accounting/utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '../../../accounting/utilities/vfs_fonts';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import { notifyError, notifySuccess } from '../../../accounting/utils/customToast';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 
 const AssetGroupList = () => {
   const { MOTHER_MENU, ACTIVE_MENU, LIST } = BREADCRUMB_TEXT.assetGroup;
@@ -25,14 +30,15 @@ const AssetGroupList = () => {
     hasViewPermission,
     hasAddPermission,
     hasDownloadPermission,
-    hasUpdatePermission
+    hasUpdatePermission,
+    hasDeletePermission
   } = useAccessPermission();
 
-  const { data: { data: tableData = [] } = {}, isLoading } = useGET(
-    API.AssetGroup_Tree,
-    null,
-    hasViewPermission
-  );
+  const {
+    data: { data: tableData = [] } = {},
+    isLoading,
+    refetch
+  } = useGET(API.AssetGroup_Tree, null, hasViewPermission);
 
   const [excelLoading, setExcelLoading] = useState(false);
   const [columnFilters, setColumnFilters] = useState([]);
@@ -219,6 +225,44 @@ const AssetGroupList = () => {
     navigate('create', { state: { data: {}, mode: 'create' } });
   };
 
+  const onDeleteSuccess = (message) => {
+    notifySuccess(message);
+    refetch();
+  };
+
+  const { mutate: deleteAssetGroup } = useDelete(
+    API.DEL_ASSET_GROUP,
+    onDeleteSuccess
+  );
+
+  // Only leaf ("isParentGroup: false") rows are real, deletable asset group
+  // records - parent rows are just structural COA categories.
+  const handleDelete = (item) => {
+    if (item?.children?.length > 0) {
+      notifyError('Remove the child asset groups first!');
+      return;
+    }
+    if (!item?.id) return;
+
+    deleteConfirmation({
+      text: `Deleting "${nameCode(item?.assetGroupName, item?.assetGroupCode)}", you won't be able to revert this!`
+    }).then((result) => {
+      if (result.isConfirmed) deleteAssetGroup(item.id);
+    });
+  };
+
+  const actionIcons = [
+    {
+      icon: <MdDelete color="white" size={16} />,
+      handler: handleDelete,
+      bgColor: 'btn-danger',
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete,
+      isShow: ({ original: item = {} }) =>
+        hasDeletePermission && !item?.isParentGroup
+    }
+  ];
+
   const glExportColumns = (item) => ({
     'Asset Group': nameCode(item?.assetGroupName, item?.assetGroupCode),
     'Depreciation Expense GL': nameCode(
@@ -352,6 +396,7 @@ const AssetGroupList = () => {
               showColVisibilitySetting
               isHeaderSticky
               isExpanded
+              actionIcons={actionIcons}
               // rowClassName={(original) => {
               //   if (original?.levelNo === 1) return 'fw-bold';
               // }}
