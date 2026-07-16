@@ -1,5 +1,4 @@
 import CommonInputFields from '@/accounting/components/common/CommonInputFields';
-import { postingKeyTypesMap } from '@/accounting/utils/constants';
 import {
   fnMaxValueDate,
   fnMinValueDate
@@ -28,27 +27,27 @@ export default function VoucherHeaderForm({
         gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))'
       }}>
       {section?.fields
-        ?.filter((field) => {
-          if (selectedDocumentType === postingKeyTypesMap.get(3)) {
-            // Show paymentMode, referenceCode, and common fields for KZ
-            return (
-              field?.name === 'paymentMode' ||
-              !['purchaseOrderNumber'].includes(field?.name)
-            );
-          } else if (
-            selectedDocumentType === postingKeyTypesMap.get(2) ||
-            selectedDocumentType === postingKeyTypesMap.get(1)
-          ) {
-            // Show purchaseOrderNumber and common fields for KA or KR
-            return (
-              field?.name === 'purchaseOrderNumber' ||
-              !['paymentMode'].includes(field?.name)
-            );
-          } else {
-            // Show only common fields for other document types
-            return !['paymentMode', 'purchaseOrderNumber'].includes(field?.name);
-          }
-        })
+        // ?.filter((field) => {
+        //   if (selectedDocumentType === postingKeyTypesMap.get(3)) {
+        //     // Show paymentMode, referenceCode, and common fields for KZ
+        //     return (
+        //       field?.name === 'paymentMode' ||
+        //       !['purchaseOrderNumber'].includes(field?.name)
+        //     );
+        //   } else if (
+        //     selectedDocumentType === postingKeyTypesMap.get(2) ||
+        //     selectedDocumentType === postingKeyTypesMap.get(1)
+        //   ) {
+        //     // Show purchaseOrderNumber and common fields for KA or KR
+        //     return (
+        //       field?.name === 'purchaseOrderNumber' ||
+        //       !['paymentMode'].includes(field?.name)
+        //     );
+        //   } else {
+        //     // Show only common fields for other document types
+        //     return !['paymentMode', 'purchaseOrderNumber'].includes(field?.name);
+        //   }
+        // })
         ?.map((field) => (
           <div key={field?.name}>
             <CommonInputFields

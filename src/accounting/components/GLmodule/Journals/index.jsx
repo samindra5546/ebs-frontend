@@ -6,12 +6,10 @@ import { API as ReqAPI } from '@/requisition/api/endpoints';
 import RequisitionUseGet from '@/requisition/hooks/useGet';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import AttachmentsSection from './components/AttachmentsSection';
 import BankChequeSection from './components/BankChequeSection';
 import CurrencyRateSection from './components/CurrencyRateSection';
 import EntryTable from './components/EntryTable/EntryTable';
 import FormActions from './components/FormActions';
-import TemplateSelect from './components/TemplateSelect';
 import VoucherHeaderForm from './components/VoucherHeaderForm';
 
 import { journalDetailSingleRow } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
@@ -475,14 +473,14 @@ const Journals = ({
                 />
               )}
 
-              {section?.name === 'templateSelection' && (
+              {/* {section?.name === 'templateSelection' && (
                 <TemplateSelect
                   section={section}
                   control={control}
                   errors={errors}
                   handleTemplateChange={handleTemplateChange}
                 />
-              )}
+              )} */}
 
               {section?.name === 'journalDetails' && (
                 <EntryTable
@@ -514,7 +512,7 @@ const Journals = ({
                 />
               )}
 
-              {section?.name === 'attachmentInfo' && (
+              {/* {section?.name === 'attachmentInfo' && (
                 <AttachmentsSection
                   control={control}
                   errors={errors}
@@ -525,7 +523,7 @@ const Journals = ({
                   reqAttachments={reqAttachments}
                   requisitionListDD={requisitionListDD}
                 />
-              )}
+              )} */}
 
               {section?.name === 'chequeInfo' && (
                 <BankChequeSection

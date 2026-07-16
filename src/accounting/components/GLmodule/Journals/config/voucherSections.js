@@ -25,16 +25,6 @@ export function buildVoucherSections({
       showLegend: true,
       fields: [
         {
-          label: 'Voucher Type',
-          name: 'voucherCategoryId',
-          type: 'searchableDropdown',
-          options: documentTypeList?.data,
-          required: true,
-          dataLabel: 'name',
-          dataValue: 'id',
-          floatingLabel: true
-        },
-        {
           label: 'Voucher Date',
           name: 'transDate',
           type: 'datePicker',
@@ -43,30 +33,40 @@ export function buildVoucherSections({
           floatingLabel: true
         },
         {
-          label: 'PO Number',
-          name: 'purchaseOrderNumber',
-          type: 'text',
-          placeholder: 'Enter Purchase Order',
-          required: false,
-          disabled: false,
-          floatingLabel: true
-        },
-        {
-          label: 'Reference Number',
-          name: 'referenceCode',
-          type: 'creatableSearchableDropdown',
-          required: false,
-          floatingLabel: true
-        },
-        {
-          label: 'Payment Mode',
-          name: 'paymentMode',
-          type: 'text',
-          placeholder: 'Enter Payment Mode',
-          required: false,
-          disabled: false,
+          label: 'Voucher Type',
+          name: 'voucherCategoryId',
+          type: 'searchableDropdown',
+          options: documentTypeList?.data,
+          required: true,
+          dataLabel: 'name',
+          dataValue: 'id',
           floatingLabel: true
         }
+        // {
+        //   label: 'PO Number',
+        //   name: 'purchaseOrderNumber',
+        //   type: 'text',
+        //   placeholder: 'Enter Purchase Order',
+        //   required: false,
+        //   disabled: false,
+        //   floatingLabel: true
+        // },
+        // {
+        //   label: 'Reference Number',
+        //   name: 'referenceCode',
+        //   type: 'creatableSearchableDropdown',
+        //   required: false,
+        //   floatingLabel: true
+        // },
+        // {
+        //   label: 'Payment Mode',
+        //   name: 'paymentMode',
+        //   type: 'text',
+        //   placeholder: 'Enter Payment Mode',
+        //   required: false,
+        //   disabled: false,
+        //   floatingLabel: true
+        // }
       ]
     }
   ];
