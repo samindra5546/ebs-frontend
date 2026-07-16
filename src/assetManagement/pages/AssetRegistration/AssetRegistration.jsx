@@ -73,7 +73,7 @@ const AssetRegistration = () => {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleUpdateAsset,
       bgColor: 'btn-warning',
-      tooltip: 'Update Asset',
+      tooltip: 'Update',
       tooltipPlacement: 'bottom',
       componentCode: AccountingComponentCode.Update
     },
@@ -81,7 +81,7 @@ const AssetRegistration = () => {
       icon: <FaList color="white" size={14} />,
       handler: handleUpdateIndividualAsset,
       bgColor: 'btn-info',
-      tooltip: 'Update Individual Asset',
+      tooltip: 'Update Individual',
       tooltipPlacement: 'bottom',
       componentCode: AccountingComponentCode.Update
     }
@@ -134,17 +134,19 @@ const AssetRegistration = () => {
 
             <div className="card-body">
               {hasViewPermission ? (
-                <CommonTable
-                  headings={headings}
-                  data={data?.data}
-                  isLoading={isLoading}
-                  actionIcons={actionIcons}
-                  page={page}
-                  setPage={setPage}
-                  size={size}
-                  setSize={setSize}
-                  refetch={refetch}
-                />
+                <div className="dep-rules-table">
+                  <CommonTable
+                    headings={headings}
+                    data={data?.data}
+                    isLoading={isLoading}
+                    actionIcons={actionIcons}
+                    page={page}
+                    setPage={setPage}
+                    size={size}
+                    setSize={setSize}
+                    refetch={refetch}
+                  />
+                </div>
               ) : (
                 <UnauthorizedError />
               )}

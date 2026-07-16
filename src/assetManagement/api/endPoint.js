@@ -24,7 +24,7 @@ export const API = {
 
   //Asset Registration dropdown sources / cascades
   ASSET_REGISTRATION_ASSET_GROUP_DROPDOWN: `${ApiPrefix}/AssetRegistration/AssetGroupDropdown`,
-  ASSET_REGISTRATION_GL_BY_GROUP: `${ApiPrefix}/AssetRegistration/GlByGroup`,
+  ASSET_REGISTRATION_GL_BY_GROUP: `${ApiPrefix}/AssetRegistration/GetGlByAssetGroup`,
   ASSET_REGISTRATION_DEPRECIATION_BY_GROUP: `${ApiPrefix}/AssetRegistration/DepreciationByGroup`,
   ASSET_REGISTRATION_PAYMENT_MODE_DROPDOWN: `${ApiPrefix}/AssetRegistration/PaymentModeDropdown`,
 

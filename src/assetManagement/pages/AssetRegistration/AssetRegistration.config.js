@@ -1,8 +1,16 @@
+import ASSET_TYPE_OPTIONS from '../../Utils/asset_type';
+
 export const headings = [
   { label: 'Asset Code', key: 'assetCode' },
   { label: 'Asset Name', key: 'assetName' },
   { label: 'Asset Group', key: 'assetGroupName' },
-  { label: 'Asset Type', key: 'assetTypeName' },
+  {
+    label: 'Asset Type',
+    key: 'assetType',
+    render: (value) =>
+      ASSET_TYPE_OPTIONS.find((option) => option.value === value)?.label ??
+      value
+  },
   { label: 'Location', key: 'locationName' }
 ];
 
