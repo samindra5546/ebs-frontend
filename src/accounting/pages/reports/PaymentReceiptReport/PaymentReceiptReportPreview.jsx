@@ -1,17 +1,20 @@
-import React, { useCallback, useState } from 'react';
-import useGET from '../../../hooks/use-get.hook';
-import { API } from '../../../api/endpoints';
-import DataTable from '../../../components/common/DataTable/DataTable';
-import amountFormatter from '../../../utils/other-text';
-import { Col, Row } from 'react-bootstrap';
-import CommonTooltip from '../../../components/common/CommonTooltip';
-import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
-import { getFormattedFileName } from '../../../utils/commonFunc';
-import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
-import { REPORT_PRIMARY_BG, REPORT_PRIMARY_TEXT } from '../../../utils/reportTheme';
+import { useCallback, useMemo, useState } from 'react';
+import { Col, Row } from 'react-bootstrap';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
+import { API } from '../../../api/endpoints';
+import CommonTooltip from '../../../components/common/CommonTooltip';
+import DataTable from '../../../components/common/DataTable/DataTable';
+import useGET from '../../../hooks/use-get.hook';
 import { dateFormatter } from '../../../utilities/acc_dateFormatter';
+import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
+import { vfs_fonts } from '../../../utilities/vfs_fonts';
+import { getFormattedFileName } from '../../../utils/commonFunc';
+import amountFormatter from '../../../utils/other-text';
+import {
+  REPORT_PRIMARY_BG,
+  REPORT_PRIMARY_TEXT
+} from '../../../utils/reportTheme';
 
 const PaymentReceiptReportPreview = ({ params = {} }) => {
   const {
@@ -402,4 +405,3 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
 };
 
 export default PaymentReceiptReportPreview;
-
