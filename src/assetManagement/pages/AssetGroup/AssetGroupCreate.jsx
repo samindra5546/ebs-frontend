@@ -16,22 +16,30 @@ import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
 import { API } from '../../api/endPoint';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
-// TODO: this is the sample response the tree-load endpoint will eventually
-// return (IsMapped-flagged Chart of Accounts tree) - swap for a live useGET
-// once that endpoint is available.
-import sampleTreeResponse from './Sample.json';
+import TableLoaderSkeleton from '../../../shared/components/table/TableLoaderSkeleton';
 
 const ASSET_TYPE_OPTIONS = [
-  { label: 'Tangible Asset', value: 'Tangible Asset' },
-  { label: 'Intangible Asset', value: 'Intangible Asset' }
+  { label: 'Tangible', value: 1 },
+  { label: 'Intangible', value: 2 }
 ];
 
 const nameCode = (name, code) =>
   name && code ? `${name} (${code})` : name || code || '';
 
-// Sample.json's own accParentId is always null - the hierarchy only exists
-// via chartOfAccountTrees nesting, so the parent id has to be carried down
-// through recursion rather than read off the node itself.
+// Every one of these becomes mandatory the moment its row (leaf) is checked.
+// Description is intentionally excluded - optional even on a checked row.
+const REQUIRED_LEAF_FIELDS = [
+  { key: 'assetGroupCode', label: 'Asset Group Code' },
+  { key: 'assetType', label: 'Type' },
+  { key: 'depreciationExpenseAccId', label: 'Depreciation Expense GL' },
+  { key: 'accumulatedDepreciationAccId', label: 'Accumulated Depreciation GL' },
+  { key: 'gainLossAccId', label: 'Gain/Loss GL' },
+  { key: 'revaluationReserveAccId', label: 'Revaluation Reserve GL' }
+];
+
+// CreateAssetGroup_Tree's own accParentId is always null - the hierarchy
+// only exists via chartOfAccountTrees nesting, so the parent id has to be
+// carried down through recursion rather than read off the node itself.
 const flattenTree = (nodes, depth = 0, parentId = null, list = []) => {
   (nodes ?? []).forEach((node) => {
     list.push({ node, depth, parentId });
@@ -46,17 +54,13 @@ const AssetGroupCreate = () => {
   const navigate = useNavigate();
   const { MOTHER_MENU, ACTIVE_MENU, CREATE } = BREADCRUMB_TEXT.assetGroup;
 
-  const treeData = sampleTreeResponse?.data ?? [];
+  const { data: treeRes, isLoading: isTreeLoading } = useGET(
+    API.CreateAssetGroup_Tree,
+    null,
+    true
+  );
+  const treeData = treeRes?.data ?? [];
   const flatRows = useMemo(() => flattenTree(treeData), [treeData]);
-  const childIdsByParentId = useMemo(() => {
-    const map = new Map();
-    flatRows.forEach((row) => {
-      if (!row.parentId) return;
-      if (!map.has(row.parentId)) map.set(row.parentId, []);
-      map.get(row.parentId).push(row.node.id);
-    });
-    return map;
-  }, [flatRows]);
 
   const { data: glListRes } = useGET(
     `${ACCOUNTING_API.GlCode}?getAll=true&isActive=true`,
@@ -73,19 +77,54 @@ const AssetGroupCreate = () => {
     [glListRes]
   );
 
-  const {
-    control,
-    handleSubmit,
-    reset,
-    formState: { errors }
-  } = useForm({ defaultValues: {} });
-
-  const collectSubtreeIds = (id) => {
-    const ids = [id];
-    (childIdsByParentId.get(id) ?? []).forEach((childId) => {
-      ids.push(...collectSubtreeIds(childId));
+  // Already-mapped ("IsMapped: true") leaf nodes come back from
+  // CreateAssetGroup_Tree already carrying their own config
+  // (assetType/depreciationExpenseAccId/etc.) - seed the per-row fields from
+  // that so the form shows the existing mapping instead of blank inputs.
+  // `values` (not `defaultValues`) because treeData/flatRows resolve
+  // asynchronously after the GET completes - `defaultValues` only applies
+  // once at mount and would miss it; `values` reactively re-populates when
+  // the reference changes (matches the convention already used elsewhere in
+  // this module, see asset-management-guide.md).
+  const rowDefaultValues = useMemo(() => {
+    const values = {};
+    flatRows.forEach(({ node }) => {
+      if (node.isParent !== 'C') return;
+      values[`assetType_${node.id}`] = node.assetType ?? null;
+      values[`depreciationExpenseAccId_${node.id}`] =
+        node.depreciationExpenseAccId ?? null;
+      values[`accumulatedDepreciationAccId_${node.id}`] =
+        node.accumulatedDepreciationAccId ?? null;
+      values[`gainLossAccId_${node.id}`] = node.gainLossAccId ?? null;
+      values[`revaluationReserveAccId_${node.id}`] =
+        node.revaluationReserveAccId ?? null;
     });
-    return ids;
+    return values;
+  }, [flatRows]);
+
+  const { control, handleSubmit, reset } = useForm({
+    values: rowDefaultValues
+  });
+  // Deliberately NOT a yup resolver + RHF's own formState.errors here.
+  // CommonInputFields' text/textarea inputs call `control.setError(name,
+  // null)` on every keystroke regardless of whether a resolver exists (RHF's
+  // default validation mode is 'onSubmit' anyway, so a resolver wouldn't even
+  // run per keystroke) - but that setError call still broadcasts to any
+  // component subscribed to formState.errors, so reading the real errors
+  // here would re-render this whole (large, tree-shaped) table on every
+  // keystroke in any row regardless of resolver choice. Separately, "required
+  // once checked" depends on checkedIds (plain React state, not a form
+  // value), which yup's .when() can't see without first moving checkbox
+  // state into RHF fields - a bigger restructure than this validation needs.
+  // So: a plain, manually-driven errors map instead - populated only on a
+  // submit attempt (see onSubmit) and cleared on the next interaction.
+  const [errors, setErrors] = useState({});
+
+  // Only leaves are ever stored in checkedIds - a "P" node's checked state is
+  // always derived from its own children (see isNodeChecked), never stored.
+  const collectLeafIds = (node) => {
+    if (node.isParent === 'C') return [node.id];
+    return (node.chartOfAccountTrees ?? []).flatMap(collectLeafIds);
   };
 
   const [collapsedIds, setCollapsedIds] = useState({});
@@ -108,19 +147,31 @@ const AssetGroupCreate = () => {
     });
   }, [flatRows, collapsedIds]);
 
+  // Only leaves are ever stored here - a "P" node's checked state is always
+  // derived (see isNodeChecked), so it never needs its own entry.
   const [checkedIds, setCheckedIds] = useState({});
-  // A "P" row's checkbox cascades to its whole subtree (P and C alike) so a
-  // user can select every leaf account under a category in one click. A "C"
-  // row only ever toggles itself - only "C" rows carry Type/GL inputs and
-  // only "C" rows end up in the submitted payload (see onSubmit).
-  const toggleChecked = (row) => {
-    const { node } = row;
+
+  // A "P" node is checked when it HAS children and every one of its direct
+  // children is checked (recursively) - so checking every leaf under a
+  // parent auto-checks the parent, and unchecking any one of them
+  // auto-unchecks it again. No separate state to keep in sync.
+  const isNodeChecked = (node) => {
+    if (node.isParent === 'C') return !!checkedIds[node.id];
+    const children = node.chartOfAccountTrees ?? [];
+    return children.length > 0 && children.every(isNodeChecked);
+  };
+
+  // Clicking a "P" row cascades to all its leaf descendants at once - it
+  // checks them all if the group isn't fully checked yet, or unchecks them
+  // all if it already is (mirrors the group's own current derived state).
+  const toggleChecked = (node) => {
+    setErrors({});
     if (node.isParent === 'P') {
-      const ids = collectSubtreeIds(node.id);
-      const willCheck = !checkedIds[node.id];
+      const leafIds = collectLeafIds(node);
+      const willCheck = !isNodeChecked(node);
       setCheckedIds((prev) => {
         const next = { ...prev };
-        ids.forEach((id) => {
+        leafIds.forEach((id) => {
           next[id] = willCheck;
         });
         return next;
@@ -145,46 +196,107 @@ const AssetGroupCreate = () => {
     onError
   );
 
-  // Only "C" (leaf) accounts are ever mapped to an Asset Group - a checked
-  // "P" row is just a bulk-select convenience over its "C" descendants, it
-  // never becomes a submitted record itself.
-  const buildAssetGroupNode = (row, formValues) => {
-    const { node } = row;
+  // parentAssetGroupId/chartOfParentAccountId now come straight off the node
+  // returned by CreateAssetGroup_Tree (assetGroupParentId/
+  // chartOfParentAccountId) instead of always being null - optional chaining
+  // since not every node is guaranteed to carry them. assetGroupCode used to
+  // be backend-generated (never sent) - the backend now validates it, so it's
+  // a required per-row text input instead (see REQUIRED_LEAF_FIELDS). Only
+  // leaf ("C") rows carry these inputs, so parent ("P") entries send null.
+  const buildAssetGroupNode = (node, formValues) => {
+    const isLeaf = node.isParent === 'C';
+    const checkedChildren = (node.chartOfAccountTrees ?? []).filter(
+      isNodeChecked
+    );
+
     return {
-      parentAssetGroupId: null,
-      assetGroupCode: node.accountNo,
+      parentAssetGroupId: node?.assetGroupParentId ?? null,
+      chartOfParentAccountId: node?.chartOfParentAccountId ?? null,
+      assetGroupCode: isLeaf
+        ? formValues[`assetGroupCode_${node.id}`] || null
+        : null,
       assetGroupName: node.accName,
-      isParentGroup: false,
+      isParentGroup: !isLeaf,
       isActive: true,
       levelNo: node.accLevel,
       chartOfAccountId: node.id,
-      chartOfParentAccountId: row.parentId ?? null,
-      assetType: formValues[`assetType_${node.id}`] ?? null,
-      description: null,
-      depreciationExpenseAccId:
-        formValues[`depreciationExpenseAccId_${node.id}`] ?? null,
-      accumulatedDepreciationAccId:
-        formValues[`accumulatedDepreciationAccId_${node.id}`] ?? null,
-      gainLossAccId: null,
-      revaluationReserveAccId:
-        formValues[`revaluationReserveAccId_${node.id}`] ?? null,
-      children: []
+      assetType: isLeaf ? (formValues[`assetType_${node.id}`] ?? null) : null,
+      description: isLeaf ? formValues[`description_${node.id}`] || null : null,
+      depreciationExpenseAccId: isLeaf
+        ? (formValues[`depreciationExpenseAccId_${node.id}`] ?? null)
+        : null,
+      accumulatedDepreciationAccId: isLeaf
+        ? (formValues[`accumulatedDepreciationAccId_${node.id}`] ?? null)
+        : null,
+      gainLossAccId: isLeaf
+        ? (formValues[`gainLossAccId_${node.id}`] ?? null)
+        : null,
+      revaluationReserveAccId: isLeaf
+        ? (formValues[`revaluationReserveAccId_${node.id}`] ?? null)
+        : null,
+      children: checkedChildren.map((child) =>
+        buildAssetGroupNode(child, formValues)
+      )
     };
   };
 
+  // A checked node only becomes its own top-level payload entry if its
+  // nearest ancestor isn't ALSO checked - otherwise it's already nested
+  // inside that ancestor's own `children` (see buildAssetGroupNode).
+  const collectTopLevelChecked = (nodes) =>
+    (nodes ?? []).flatMap((node) =>
+      isNodeChecked(node)
+        ? [node]
+        : collectTopLevelChecked(node.chartOfAccountTrees ?? [])
+    );
+
   const onSubmit = (formValues) => {
-    const checkedRows = flatRows.filter(
+    const checkedLeafRows = flatRows.filter(
       (row) => checkedIds[row.node.id] && row.node.isParent === 'C'
     );
-    if (!checkedRows.length) {
+    if (!checkedLeafRows.length) {
       notifyError('Select at least one account to map');
       return;
     }
-    const payload = checkedRows.map((row) =>
-      buildAssetGroupNode(row, formValues)
+
+    // Every field is mandatory the moment its row gets checked (directly or
+    // via a parent's cascade) - collect per-field messages (shown inline by
+    // CommonInputFields) plus a summary toast naming the incomplete rows.
+    const fieldErrors = {};
+    const incompleteRowNames = [];
+
+    checkedLeafRows.forEach(({ node }) => {
+      let isIncomplete = false;
+      REQUIRED_LEAF_FIELDS.forEach(({ key, label }) => {
+        const value = formValues[`${key}_${node.id}`];
+        if (value === null || value === undefined || value === '') {
+          fieldErrors[`${key}_${node.id}`] = {
+            message: `${label} is required`
+          };
+          isIncomplete = true;
+        }
+      });
+      if (isIncomplete) {
+        incompleteRowNames.push(nameCode(node.accName, node.accountNo));
+      }
+    });
+
+    if (incompleteRowNames.length) {
+      setErrors(fieldErrors);
+      notifyError(
+        `Fill in every field for the selected row(s): ${incompleteRowNames.join(', ')}`
+      );
+      return;
+    }
+    setErrors({});
+
+    const topLevelNodes = collectTopLevelChecked(treeData);
+    const payload = topLevelNodes.map((node) =>
+      buildAssetGroupNode(node, formValues)
     );
-    console.log(payload);
-    // addAssetGroups(payload);
+
+    // console.log(payload);
+    addAssetGroups(payload);
   };
 
   const fnClear = async () => {
@@ -195,6 +307,7 @@ const AssetGroupCreate = () => {
     if (!goAhead) return;
 
     setCheckedIds({});
+    setErrors({});
     reset();
   };
 
@@ -211,128 +324,182 @@ const AssetGroupCreate = () => {
         <div className="card-body">
           <form onSubmit={handleSubmit(onSubmit)}>
             <div style={{ overflowX: 'auto' }}>
-              <Table hover responsive>
+              <Table bordered hover responsive>
                 <thead className="thead-primary">
                   <tr>
                     <th style={{ width: '2.5rem' }}></th>
                     <th style={{ width: '3rem' }}></th>
                     <th>Account Name (Code)</th>
-                    <th style={{ minWidth: '180px' }}>Type</th>
-                    <th style={{ minWidth: '220px' }}>Depreciation GL</th>
+                    <th style={{ minWidth: '150px' }}>Asset Group Code</th>
+                    <th style={{ minWidth: '150px' }}>Type</th>
+                    <th style={{ minWidth: '220px' }}>
+                      Depreciation Expense GL
+                    </th>
                     <th style={{ minWidth: '220px' }}>
                       Accumulated Depreciation GL
                     </th>
-                    <th style={{ minWidth: '220px' }}>Expense GL</th>
+                    <th style={{ minWidth: '220px' }}>Gain/Loss GL</th>
+                    <th style={{ minWidth: '220px' }}>
+                      Revaluation Reserve GL
+                    </th>
+                    <th style={{ minWidth: '180px' }}>Description</th>
                   </tr>
                 </thead>
-                <tbody>
-                  {visibleRows.map((row) => {
-                    const { node, depth } = row;
-                    const isLeaf = node.isParent === 'C';
-                    const hasChildren = node.chartOfAccountTrees?.length > 0;
-                    return (
-                      <tr key={node.id}>
-                        <td className="text-center align-middle">
-                          {hasChildren && (
-                            <button
-                              type="button"
-                              onClick={() => toggleExpand(node.id)}
-                              style={{
-                                cursor: 'pointer',
-                                border: 'none',
-                                background: 'none'
-                              }}>
-                              {collapsedIds[node.id] ? (
-                                <BsChevronRight />
-                              ) : (
-                                <BsChevronDown />
-                              )}
-                            </button>
-                          )}
-                        </td>
-                        <td className="text-center align-middle">
-                          {!node.IsMapped && (
-                            <input
-                              type="checkbox"
-                              className="form-check-input"
-                              checked={!!checkedIds[node.id]}
-                              onChange={() => toggleChecked(row)}
-                            />
-                          )}
-                        </td>
-                        <td
-                          className="align-middle"
-                          style={{ paddingLeft: `${depth * 1.5 + 0.75}rem` }}>
-                          {nameCode(node.accName, node.accountNo)}
-                        </td>
-                        <td>
-                          {isLeaf && (
-                            <CommonInputFields
-                              control={control}
-                              errors={errors}
-                              noBottomMargin
-                              type="searchableDropdown"
-                              name={`assetType_${node.id}`}
-                              options={ASSET_TYPE_OPTIONS}
-                              labelKey="label"
-                              valueKey="value"
-                              readOnly={node.IsMapped}
-                              placeholder="Select Type"
-                            />
-                          )}
-                        </td>
-                        <td>
-                          {isLeaf && (
-                            <CommonInputFields
-                              control={control}
-                              errors={errors}
-                              noBottomMargin
-                              type="searchableDropdown"
-                              name={`depreciationExpenseAccId_${node.id}`}
-                              options={glOptions}
-                              labelKey="displayLabel"
-                              valueKey="id"
-                              readOnly={node.IsMapped}
-                              placeholder="Select GL"
-                            />
-                          )}
-                        </td>
-                        <td>
-                          {isLeaf && (
-                            <CommonInputFields
-                              control={control}
-                              errors={errors}
-                              noBottomMargin
-                              type="searchableDropdown"
-                              name={`accumulatedDepreciationAccId_${node.id}`}
-                              options={glOptions}
-                              labelKey="displayLabel"
-                              valueKey="id"
-                              readOnly={node.IsMapped}
-                              placeholder="Select GL"
-                            />
-                          )}
-                        </td>
-                        <td>
-                          {isLeaf && (
-                            <CommonInputFields
-                              control={control}
-                              errors={errors}
-                              noBottomMargin
-                              type="searchableDropdown"
-                              name={`revaluationReserveAccId_${node.id}`}
-                              options={glOptions}
-                              labelKey="displayLabel"
-                              valueKey="id"
-                              readOnly={node.IsMapped}
-                              placeholder="Select GL"
-                            />
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
+                {isTreeLoading ? (
+                  <TableLoaderSkeleton rowCount={10} />
+                ) : (
+                  <tbody>
+                    {visibleRows.map((row) => {
+                      const { node, depth } = row;
+                      const isLeaf = node.isParent === 'C';
+                      const hasChildren = node.chartOfAccountTrees?.length > 0;
+                      return (
+                        <tr key={node.id}>
+                          <td className="text-center align-middle">
+                            {hasChildren && (
+                              <button
+                                type="button"
+                                onClick={() => toggleExpand(node.id)}
+                                style={{
+                                  cursor: 'pointer',
+                                  border: 'none',
+                                  background: 'none'
+                                }}>
+                                {collapsedIds[node.id] ? (
+                                  <BsChevronRight />
+                                ) : (
+                                  <BsChevronDown />
+                                )}
+                              </button>
+                            )}
+                          </td>
+                          <td className="text-center align-middle">
+                            {!node.IsMapped && (
+                              <input
+                                type="checkbox"
+                                className="form-check-input"
+                                checked={isNodeChecked(node)}
+                                onChange={() => toggleChecked(node)}
+                              />
+                            )}
+                          </td>
+                          <td
+                            className="align-middle"
+                            style={{ paddingLeft: `${depth * 1.5 + 0.75}rem` }}>
+                            {nameCode(node.accName, node.accountNo)}
+                          </td>
+                          <td>
+                            {isLeaf && (
+                              <CommonInputFields
+                                control={control}
+                                errors={errors}
+                                noBottomMargin
+                                type="text"
+                                name={`assetGroupCode_${node.id}`}
+                                maxLength={20}
+                                disabled={node.IsMapped}
+                                placeholder="Enter Code"
+                              />
+                            )}
+                          </td>
+                          <td>
+                            {isLeaf && (
+                              <CommonInputFields
+                                control={control}
+                                errors={errors}
+                                noBottomMargin
+                                type="searchableDropdown"
+                                name={`assetType_${node.id}`}
+                                options={ASSET_TYPE_OPTIONS}
+                                labelKey="label"
+                                valueKey="value"
+                                readOnly={node.IsMapped}
+                                placeholder="Select Type"
+                              />
+                            )}
+                          </td>
+                          <td>
+                            {isLeaf && (
+                              <CommonInputFields
+                                control={control}
+                                errors={errors}
+                                noBottomMargin
+                                type="searchableDropdown"
+                                name={`depreciationExpenseAccId_${node.id}`}
+                                options={glOptions}
+                                labelKey="displayLabel"
+                                valueKey="id"
+                                readOnly={node.IsMapped}
+                                placeholder="Select GL"
+                              />
+                            )}
+                          </td>
+                          <td>
+                            {isLeaf && (
+                              <CommonInputFields
+                                control={control}
+                                errors={errors}
+                                noBottomMargin
+                                type="searchableDropdown"
+                                name={`accumulatedDepreciationAccId_${node.id}`}
+                                options={glOptions}
+                                labelKey="displayLabel"
+                                valueKey="id"
+                                readOnly={node.IsMapped}
+                                placeholder="Select GL"
+                              />
+                            )}
+                          </td>
+                          <td>
+                            {isLeaf && (
+                              <CommonInputFields
+                                control={control}
+                                errors={errors}
+                                noBottomMargin
+                                type="searchableDropdown"
+                                name={`gainLossAccId_${node.id}`}
+                                options={glOptions}
+                                labelKey="displayLabel"
+                                valueKey="id"
+                                readOnly={node.IsMapped}
+                                placeholder="Select GL"
+                              />
+                            )}
+                          </td>
+                          <td>
+                            {isLeaf && (
+                              <CommonInputFields
+                                control={control}
+                                errors={errors}
+                                noBottomMargin
+                                type="searchableDropdown"
+                                name={`revaluationReserveAccId_${node.id}`}
+                                options={glOptions}
+                                labelKey="displayLabel"
+                                valueKey="id"
+                                readOnly={node.IsMapped}
+                                placeholder="Select GL"
+                              />
+                            )}
+                          </td>
+                          <td>
+                            {isLeaf && (
+                              <CommonInputFields
+                                control={control}
+                                errors={errors}
+                                noBottomMargin
+                                type="text"
+                                name={`description_${node.id}`}
+                                disabled={node.IsMapped}
+                                placeholder="Description"
+                              />
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                )}
               </Table>
             </div>
 

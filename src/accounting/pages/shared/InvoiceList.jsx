@@ -57,10 +57,12 @@ import {
   general_list_path
 } from '../../utilities/pathName';
 import {
-  accountNameNumberMapOnView,
+  getSCEIndicator,
   ActionTypeNames,
   postingKeyTypes
 } from '../../utils/constants';
+import useCompanyDimensions from '../../components/DynamicDimensions/useCompanyDimensions';
+import { buildDimensionNamesOrdered } from '../../components/GLmodule/Helpers365/initialConfiguration';
 import BulkActionBar from '../../components/invoice/BulkActionBar';
 import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
@@ -181,6 +183,8 @@ export default function InvoiceList() {
     Delete
   } = AccountingComponentCode;
 
+  const { dimensionFields } = useCompanyDimensions();
+
   const {
     ToggleIgnore,
     DOCUMENT_TYPES_DD,
@@ -213,6 +217,52 @@ export default function InvoiceList() {
   const [cModuleWiseTransactionDetails, setCModuleWiseTransactionDetails] =
     useState([]);
   const [voucherInfo, setVoucherInfo] = useState({});
+
+  // dimensionNamesOrdered is derived here (reactively, off dimensionFields),
+  // NOT baked into transactionDetails inside fetchShowInfo. dimensionFields
+  // comes from a separate, independently-loading query - baking it in at
+  // fetch time races that query: if dimensionFields is still empty at that
+  // moment, buildDimensionNamesOrdered returns [] and it's stuck that way
+  // forever (nothing re-triggers the computation once dimensionFields
+  // finishes loading). Deriving it here means it recomputes whenever either
+  // input changes, so it can never go stale. Feeds both the on-screen table
+  // (InvoiceCommonDetails, via cModuleWiseTransactionDetails) and the PDF
+  // (transactionPDFMaker, via voucherDetails) - both already fall back to
+  // the old departmentSetupName/airportName/posName fields when
+  // dimensionNamesOrdered is nullish, but those fields no longer come back
+  // from the API at all, so an empty (not nullish) dimensionNamesOrdered
+  // silently rendered nothing.
+  // metaData sometimes comes back as null, '', or an empty object/stringified
+  // "{}" (no dimensions set on that transaction) - guard against all of them
+  // rather than trusting buildDimensionNamesOrdered's own (string-only)
+  // falsy check.
+  const hasMetaData = (metaData) => {
+    if (!metaData) return false;
+    if (typeof metaData === 'string') {
+      const trimmed = metaData.trim();
+      return trimmed.length > 0 && trimmed !== '{}';
+    }
+    if (typeof metaData === 'object') return Object.keys(metaData).length > 0;
+    return true;
+  };
+
+  const withDimensionNames = (items = []) =>
+    items.map((item) => ({
+      ...item,
+      dimensionNamesOrdered: hasMetaData(item?.metaData)
+        ? buildDimensionNamesOrdered(item?.metaData, dimensionFields)
+        : []
+    }));
+
+  const enrichedCModuleWiseTransactionDetails = useMemo(
+    () => withDimensionNames(cModuleWiseTransactionDetails),
+    [cModuleWiseTransactionDetails, dimensionFields]
+  );
+
+  const enrichedVoucherDetails = useMemo(
+    () => withDimensionNames(voucherDetails),
+    [voucherDetails, dimensionFields]
+  );
 
   const [createdById, setCreatedById] = useState('');
   const [attachmentFiles, setAttachmentFiles] = useState([]);
@@ -608,7 +658,8 @@ export default function InvoiceList() {
       const getValue = columnValueGetters[id];
       if (!getValue) return true;
       const itemValue = getValue(item);
-      if (typeof itemValue === 'boolean') return String(itemValue) === String(value);
+      if (typeof itemValue === 'boolean')
+        return String(itemValue) === String(value);
       return itemValue
         ?.toString()
         .toLowerCase()
@@ -688,16 +739,19 @@ export default function InvoiceList() {
 
       setAttachmentFiles(response?.data?.data?.voucherAttachments);
 
-      setCModuleWiseTransactionDetails(
-        response?.data?.data?.moduleWiseTransactionDetails || []
-      );
+      // dimensionNamesOrdered is derived reactively further up (see
+      // enrichedCModuleWiseTransactionDetails/enrichedVoucherDetails) - not
+      // baked in here, since dimensionFields can still be loading at this
+      // point.
+      const transactionDetails =
+        response?.data?.data?.moduleWiseTransactionDetails || [];
+
+      setCModuleWiseTransactionDetails(transactionDetails);
 
       setVoucherDetails(
-        response?.data?.data?.moduleWiseTransactionDetails?.map((item) => ({
+        transactionDetails?.map((item) => ({
           ...item,
-          indicator: `${
-            item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accName]
-          } (${item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accNo]})`,
+          indicator: getSCEIndicator(item),
 
           accNo: item?.chartOfAccountNo,
           accName: item?.chartofAccountName,
@@ -1143,9 +1197,11 @@ export default function InvoiceList() {
 
         <Modal.Body className="p-0">
           <ViewPostedUnPostedInvoiceDetails
-            cModuleWiseTransactionDetails={cModuleWiseTransactionDetails}
+            cModuleWiseTransactionDetails={
+              enrichedCModuleWiseTransactionDetails
+            }
             voucherInfo={voucherInfo}
-            voucherDetails={voucherDetails}
+            voucherDetails={enrichedVoucherDetails}
             refetch={refetch}
             tabKey={key}
             createById={createdById}
@@ -1162,7 +1218,11 @@ export default function InvoiceList() {
               approveMutate({ transactionNos: [voucherInfo.documentNumber] });
             }}
             onReject={() => {
-              setActionModal({ type: 'reject', item: voucherInfo, fromViewModal: true });
+              setActionModal({
+                type: 'reject',
+                item: voucherInfo,
+                fromViewModal: true
+              });
             }}
             closebtn={handleClose}
             showActivityLog
@@ -1183,8 +1243,10 @@ export default function InvoiceList() {
         <Modal.Body className="p-0">
           <ViewPostedUnPostedInvoiceDetails
             voucherInfo={voucherInfo}
-            cModuleWiseTransactionDetails={cModuleWiseTransactionDetails}
-            voucherDetails={voucherDetails}
+            cModuleWiseTransactionDetails={
+              enrichedCModuleWiseTransactionDetails
+            }
+            voucherDetails={enrichedVoucherDetails}
             refetch={refetch}
             tabKey={key}
             createById={createdById}
@@ -1205,7 +1267,8 @@ export default function InvoiceList() {
           cancelCallBack={() => setActionModal(null)}
           confirmCallBack={(reason) => {
             const isReject =
-              actionModal.type === 'reject' || actionModal.type === 'bulkReject';
+              actionModal.type === 'reject' ||
+              actionModal.type === 'bulkReject';
             const transactionNos = actionModal.item
               ? [actionModal.item.documentNumber]
               : postData.map((p) => p.transNo);

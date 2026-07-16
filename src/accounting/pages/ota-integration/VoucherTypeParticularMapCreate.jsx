@@ -379,8 +379,20 @@ const VoucherTypeParticularMapCreate = () => {
 
       const fallback = (type) => type.toUpperCase();
 
+      const dimensionNameFields = {};
+      dimensionFields.forEach((dim) => {
+        dimensionNameFields[dim.displayFieldNameKey] =
+          item?.dimensionItem?.[dim.id]?.name ?? '';
+      });
+
+      const dimensionNamesOrdered = dimensionFields
+        .map((dim) => item?.dimensionItem?.[dim.id]?.name)
+        .filter(Boolean);
+
       return {
         ...item,
+        ...dimensionNameFields,
+        dimensionNamesOrdered,
         accName: item?.accountName,
         accNo: item?.accountNo,
 
@@ -405,7 +417,7 @@ const VoucherTypeParticularMapCreate = () => {
     const temp = transactionDataTransform(operationVoucherTypeList?.data);
     setExistingMap(temp);
     setMappedCModuleWiseTransactionDetails(temp);
-  }, [operationVoucherTypeList]);
+  }, [operationVoucherTypeList, dimensionFields]);
 
   const { data: voucherTypeDropdownList } = useGET(
     `${API.DROPDOWN_VOUCHER_TYPE}`
@@ -440,7 +452,7 @@ const VoucherTypeParticularMapCreate = () => {
     isIdentifierRequired: !!item?.isIdentifierRequired,
     defaultValue: item?.defaultValue || null,
     reconGLFor: parseToIntOrNull(item?.reconGLFor),
-    metaData: buildMetaData(item)
+    dimensionItem: buildMetaData(item)
   });
 
   const sanitizeFormData = (formData) => ({
@@ -550,10 +562,10 @@ const VoucherTypeParticularMapCreate = () => {
     { label: 'Account Code', key: 'accountCode' },
     { label: 'Account Number', key: 'accountNo' },
     { label: 'Account Name', key: 'accountName' },
-    { label: 'Profit Center', key: 'profitCenterName' },
-    { label: 'Business Center', key: 'businessCenterName' },
-    { label: 'Department', key: 'departmentSetuoName' }, // object has typo
-    { label: 'Financial Center', key: 'financialCenterName' },
+    ...dimensionFields.map((dim) => ({
+      label: dim.label,
+      key: dim.displayFieldNameKey
+    })),
     {
       label: 'Identifier Required',
       key: 'isIdentifierRequired',

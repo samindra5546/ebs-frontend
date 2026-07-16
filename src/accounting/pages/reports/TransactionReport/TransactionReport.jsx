@@ -220,7 +220,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                     border: [false, false, false, false]
                   },
                   {
-                    text: 'S / C / B',
+                    text: 'S / C / E',
                     bold: true,
                     alignment: 'center',
                     color: '#fff',

@@ -19,6 +19,15 @@ export const BREADCRUMB_TEXT = {
     LIST: 'Asset Depreciation Rules List',
     CREATE: CREATE,
     VIEW: VIEW
+  },
+
+  //Asset Registration
+  assetRegistration: {
+    MOTHER_MENU: ASSET_CONFIGURATION,
+    ACTIVE_MENU: 'Asset Registration',
+    LIST: 'Asset Registration List',
+    CREATE: CREATE,
+    VIEW: VIEW
   }
 };
 

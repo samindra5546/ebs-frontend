@@ -17,10 +17,6 @@ export const singleTransaction = {
   accountParticular: '', // remarks/note
   budgetAmount: '0.00', // disabled
 
-  // profitCenterId: null,
-  // financialCenterId: null,
-  // businessCenterId: null,
-
   departmentSetupId: null,
   airportId: null,
   posId: null,
@@ -63,6 +59,23 @@ export const multiFormInitialValue = {
   batchDate: new Date(),
   batchReference: '',
   moduleWiseTransactions: [...newVoucher]
+};
+
+export const buildDimensionNamesOrdered = (metaData, dimensionFields = []) => {
+  if (!metaData) return [];
+
+  let parsed = metaData;
+  if (typeof metaData === 'string') {
+    try {
+      parsed = JSON.parse(metaData);
+    } catch {
+      return [];
+    }
+  }
+
+  return dimensionFields
+    .map((dim) => parsed?.[dim?.id]?.name)
+    .filter(Boolean);
 };
 
 export const buildMetaData = (item, prefix = '') => {
@@ -215,10 +228,6 @@ export const mapTransactionsForApi = (formData = []) => {
         drCrAmount: safeNum(drAmount), // positive
         accountParticular: safeStr(accountParticular),
 
-        // profitCenterId: profitCenterId,
-        // financialCenterId: financialCenterId,
-        // businessCenterId: businessCenterId,
-
         departmentSetupId: departmentSetupId || null,
         airportId: airportId || null,
         posId: posId || null,
@@ -246,10 +255,6 @@ export const mapTransactionsForApi = (formData = []) => {
 
         drCrAmount: -Math.abs(safeNum(crAmount)), // negative
         accountParticular: safeStr(offset_accountParticular ?? ''),
-
-        // profitCenterId: offset_profitCenterId,
-        // financialCenterId: offset_financialCenterId,
-        // businessCenterId: offset_businessCenterId,
 
         departmentSetupId: offset_departmentSetupId || null,
         airportId: offset_airportId || null,
@@ -296,10 +301,6 @@ export const journalDetailSingleRow = {
   bankAccountCode: '',
   bankAccountName: '',
   bankAccountId: null,
-
-  // businessCenterId: null,
-  // financialCenterId: null,
-  // profitCenterId: null,
 
   departmentSetupId: null,
   airportId: null,
