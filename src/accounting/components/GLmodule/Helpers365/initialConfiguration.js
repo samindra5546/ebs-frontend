@@ -203,7 +203,15 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
     // single "both filled" row (only possible for row 1 in single-voucher
     // mode) produces two mapped legs here - the Dr leg always wins the
     // fileKey in that ambiguous case, the Cr leg gets an empty array.
-    const fileKey = `voucher-${voucherIndex + 1}-row-${index + 1}`;
+    // A fileKey is only ever sent if the row actually has a file to go with
+    // it - collectRowFiles (MultiVoucher365.jsx) only appends real files to
+    // the FormData, so a fileKey with no matching row.attachment entry has
+    // nothing behind it and the backend 500s looking for a file that was
+    // never sent.
+    const hasAttachment = (item?.attachment?.length ?? 0) > 0;
+    const fileKey = hasAttachment
+      ? `voucher-${voucherIndex + 1}-row-${index + 1}`
+      : null;
     const hasDrAmount = !!safeNum(drAmount);
 
     const getAccountFields = (reconId, coaId, supId, custId, bankId) => {
@@ -244,7 +252,7 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
 
         metaData: buildMetaData(item),
         isIgnore,
-        attachments: [{ fileKey, isIgnore }]
+        attachments: fileKey ? [{ fileKey, isIgnore }] : []
       });
     }
 
@@ -275,7 +283,7 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
         metaData: buildMetaData(item, 'offset_'),
         isIgnore,
         // Dr leg already claimed the fileKey when both sides are filled.
-        attachments: hasDrAmount ? [] : [{ fileKey, isIgnore }]
+        attachments: hasDrAmount || !fileKey ? [] : [{ fileKey, isIgnore }]
       });
     }
   });
