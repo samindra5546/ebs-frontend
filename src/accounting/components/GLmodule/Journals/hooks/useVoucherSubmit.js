@@ -16,23 +16,12 @@ import { buildMetaData, initialValues } from '@/accounting/components/GLmodule/H
 import { checkCrDrAmount } from '../logic/checkCrDrAmount';
 import { SUBMIT_MESSAGES } from '../logic/validationMessages';
 
-// Wires the copy-icon click inside the post-submit Swal success dialog.
-// Extracted to module scope to avoid deep function nesting inside the
-// usePost -> setTimeout -> didOpen chain.
 const attachSwalCopyButtonHandler = (docNo) => {
   document.getElementById('swal-copy-btn')?.addEventListener('click', () => {
     copyToClipboard(String(docNo));
   });
 };
 
-/**
- * Orchestrates submit for single voucher entry.
- *
- * - Builds the signed API payload (Debit +, Credit −; recon XOR COA; dimensions → metaData).
- * - Enforces the balance rules (Dr = Cr, excluded Dr = Cr) before POST.
- * - Creates or updates the voucher, then uploads attachments AFTER the document number exists.
- * - Owns reset/clean of the form and the deleted-attachment id list.
- */
 export default function useVoucherSubmit({
   control,
   watch,
@@ -73,7 +62,6 @@ export default function useVoucherSubmit({
 
     if (hasInvoiceId) {
       reset();
-      // Restore initial saved rates after reset to prevent API overwrite
       if (initialRatesRef.current) {
         setValue('rateType', initialRatesRef.current.rateType);
         setValue('isRateModified', initialRatesRef.current.isRateModified);
@@ -130,7 +118,6 @@ export default function useVoucherSubmit({
     expireDate: formatDate(bankInfo?.expireDate)
   };
 
-  // attachment upload mutation
   const { mutateAsync: attachmentMutation, isLoading: attachmentLoading } =
     usePost(
       API.create_voucher_attachment__url,
@@ -141,7 +128,6 @@ export default function useVoucherSubmit({
       true
     );
 
-  //update attachment upload mutation
   const {
     mutateAsync: attachmentUpdateMutation,
     isLoading: attachmentUpdateLoading
@@ -156,7 +142,6 @@ export default function useVoucherSubmit({
     true
   );
 
-  // create journal transaction
   const { mutate: journalSubmitMutation, isLoading: journalSubmitLoading } =
     usePost(
       'api/Transaction/ModuleWiseTransactionAdd',
@@ -187,10 +172,10 @@ export default function useVoucherSubmit({
 
         cleanForm();
       },
-      errorMessageHandler
+      errorMessageHandler,
+      true
     );
 
-  // update journal transaction
   const { mutate: journalUpdateMutation, isLoading: journalUpdateLoading } =
     usePost(
       API.ModuleWiseTransactionUpdate,
@@ -226,7 +211,8 @@ export default function useVoucherSubmit({
 
         cleanForm(true);
       },
-      errorMessageHandler
+      errorMessageHandler,
+      true
     );
 
   useLoadingSwal(journalSubmitLoading);
@@ -258,7 +244,6 @@ export default function useVoucherSubmit({
     const txErrors = formErrors?.transactionDetailsGlobals;
     if (!Array.isArray(txErrors)) return;
 
-    // Find the first transaction row with airportId or posId errors
     const firstErrorIndex = txErrors.findIndex(
       (row) => row?.airportId || row?.posId
     );
@@ -277,7 +262,6 @@ export default function useVoucherSubmit({
       if (!checkAccountNames(data)) return;
       const total = totalAmounts();
 
-      //over-all amount
       if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
         toast.error(SUBMIT_MESSAGES.totalMustBePositive);
         return;
@@ -287,7 +271,6 @@ export default function useVoucherSubmit({
         return;
       }
 
-      //excluded amount
       if (total?.exTotalDrAmount !== total?.exTotalCrAmount) {
         toast.error(SUBMIT_MESSAGES.excludedDrCrMustBeEqual);
         return;
@@ -312,7 +295,12 @@ export default function useVoucherSubmit({
         isRateModified: !!data?.isRateModified,
 
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
-          (details) => {
+          (details, index) => {
+            const hasAttachment = (details?.attachment?.length ?? 0) > 0;
+            const fileKey = hasAttachment
+              ? `voucher-1-row-${index + 1}`
+              : null;
+
             return {
               serialNo: details?.serialNo,
               isIgnore: details?.isIgnore,
@@ -337,12 +325,16 @@ export default function useVoucherSubmit({
                 crAmount: details?.crAmount
               }),
               accountParticular: details?.accParticular,
+              reference: details?.reference ?? '',
 
               departmentSetupId: null,
               airportId: null,
               posId: null,
 
-              metaData: buildMetaData(details)
+              metaData: buildMetaData(details),
+              attachments: fileKey
+                ? [{ fileKey, isIgnore: details?.isIgnore ?? false }]
+                : []
             };
           }
         ),
@@ -357,13 +349,23 @@ export default function useVoucherSubmit({
       const { bankCheque, ...rest } = payload;
       const formattedPayload = includeChequeInfo ? payload : rest;
 
-      if (hasInvoiceId) return journalUpdateMutation(formattedPayload);
-      else return journalSubmitMutation(formattedPayload);
+      const form = new FormData();
+      form.append('payload', JSON.stringify(formattedPayload));
+      data?.transactionDetailsGlobals?.forEach((row, index) => {
+        (row?.attachment ?? []).forEach((att) => {
+          if (att?.file) form.append(`voucher-1-row-${index + 1}`, att.file);
+        });
+      });
+
+      if (hasInvoiceId) return journalUpdateMutation(form);
+      else return journalSubmitMutation(form);
     }
 
-    // ------------------ checker mechanisms --------------------
     setActiveOverlay(null);
-    const noFilesUploaded = !files?.length;
+    const hasRowAttachments = data?.transactionDetailsGlobals?.some(
+      (row) => (row?.attachment?.length ?? 0) > 0
+    );
+    const noFilesUploaded = !files?.length && !hasRowAttachments;
     const noVoucherAttachments = !invoiceEditData?.voucherAttachments?.length;
     if (
       (!hasInvoiceId && noFilesUploaded) ||

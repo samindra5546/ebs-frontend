@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { Table } from 'react-bootstrap';
 import styles from '@/accounting/components/GLmodule/Journals.module.css';
+import RowAttachmentModal from '@/accounting/components/GLmodule/Helpers365/RowAttachmentModal';
 import EntryRow from './EntryRow';
 import EntryTotals from './EntryTotals';
 
@@ -35,6 +37,9 @@ export default function EntryTable({
   amountInWords,
   journalDetailSingleRow
 }) {
+  // index of the row whose attachment modal is open (null = closed)
+  const [attachmentModalRow, setAttachmentModalRow] = useState(null);
+
   return (
     <div
       className={`${styles['table-container']} ${
@@ -51,10 +56,12 @@ export default function EntryTable({
             <th className="text-center">Dr. Amount</th>
             <th className="text-center">Cr. Amount</th>
             <th className="text-center">Other Info</th>
-            <th className="text-center">Remarks / Note</th>
+            <th className="text-center">Descriptions</th>
+            <th className="text-center">Reference</th>
 
             {hasExcludePermission && <th className="text-center">Ex. Tax</th>}
 
+            <th className="text-center">Attachment</th>
             <th className="text-center"></th>
           </tr>
         </thead>
@@ -81,6 +88,7 @@ export default function EntryTable({
               hasExcludePermission={hasExcludePermission}
               rowExcludedFromTax={rowExcludedFromTax}
               remove={remove}
+              openAttachment={setAttachmentModalRow}
             />
           ))}
 
@@ -98,6 +106,17 @@ export default function EntryTable({
           />
         </tbody>
       </Table>
+
+      {attachmentModalRow !== null && (
+        <RowAttachmentModal
+          show
+          onClose={() => setAttachmentModalRow(null)}
+          control={control}
+          name={`transactionDetailsGlobals.${attachmentModalRow}.attachment`}
+          voucherRowsFieldName={`transactionDetailsGlobals`}
+          label={`Row ${attachmentModalRow + 1} Attachments`}
+        />
+      )}
     </div>
   );
 }

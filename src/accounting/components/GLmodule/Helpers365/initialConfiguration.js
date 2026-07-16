@@ -299,6 +299,8 @@ export const journalDetailSingleRow = {
   drAmount: '',
   crAmount: '',
   accParticular: '',
+  reference: '',
+  attachment: [],
   scbId: null,
 
   currentBalance: '',

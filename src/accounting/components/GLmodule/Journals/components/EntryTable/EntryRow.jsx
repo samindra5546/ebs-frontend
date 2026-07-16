@@ -1,5 +1,5 @@
 import { Button } from 'react-bootstrap';
-import { MdRemoveCircle } from 'react-icons/md';
+import { MdAttachFile, MdRemoveCircle } from 'react-icons/md';
 import CommonInputFields from '@/accounting/components/common/CommonInputFields';
 import OverlayInput from '@/accounting/components/GLmodule/Helpers365/OverlayInput';
 import { allowOnlyNumber } from '@/accounting/utils/commonFunc';
@@ -43,9 +43,11 @@ export default function EntryRow({
   dimensionDropdownHandler,
   hasExcludePermission,
   rowExcludedFromTax,
-  remove
+  remove,
+  openAttachment
 }) {
   const base = `transactionDetailsGlobals.${index}`;
+  const attachmentCount = watch(`${base}.attachment`)?.length ?? 0;
 
   return (
     <tr>
@@ -186,14 +188,16 @@ export default function EntryRow({
         </div>
       </td>
 
-      {/*------------- Remarks/Note -------------*/}
+      {/*------------- Descriptions -------------*/}
       <td className="p-1">
         <div style={{ minWidth: '150px' }}>
           <CommonInputFields
-            type={'text'}
+            type={'htmlTextarea'}
             name={`${base}.accParticular`}
             control={control}
             noBottomMargin
+            rows={1}
+            placeholder="Descriptions"
           />
 
           {errors?.transactionDetailsGlobals && (
@@ -201,6 +205,21 @@ export default function EntryRow({
               {errors?.transactionDetailsGlobals?.[index]?.accParticular?.message}
             </div>
           )}
+        </div>
+      </td>
+
+      {/*------------- Reference -------------*/}
+      <td className="p-1">
+        <div style={{ minWidth: '150px' }}>
+          <CommonInputFields
+            errors={errors}
+            type={'htmlTextarea'}
+            name={`${base}.reference`}
+            control={control}
+            noBottomMargin
+            rows={1}
+            placeholder="Reference"
+          />
         </div>
       </td>
 
@@ -218,6 +237,47 @@ export default function EntryRow({
           </div>
         </td>
       )}
+
+      {/*------------- Attachment -------------*/}
+      <td className="p-1">
+        <div className="text-center">
+          <Button
+            type="button"
+            className="p-0 position-relative"
+            variant="none"
+            title="Add attachment"
+            onClick={() => openAttachment(index)}>
+            <MdAttachFile
+              style={{
+                width: '1.75rem',
+                height: '1.75rem',
+                color: 'var(--primary)'
+              }}
+            />
+            {attachmentCount > 0 && (
+              <span
+                className="badge bg-danger"
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  right: 0,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: '1.1rem',
+                  height: '1.1rem',
+                  minWidth: '1.1rem',
+                  padding: 0,
+                  borderRadius: '50%',
+                  fontSize: '0.6rem',
+                  lineHeight: 1
+                }}>
+                {attachmentCount}
+              </span>
+            )}
+          </Button>
+        </div>
+      </td>
 
       {/*------------- Action Button -------------*/}
       <td>

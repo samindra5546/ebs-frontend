@@ -78,7 +78,8 @@ export const singleVoucherValidation = yup
               otherwise: (schema) => schema.notRequired().nullable()
             }),
           drAmount: yup.string().nullable(),
-          crAmount: yup.string().nullable()
+          crAmount: yup.string().nullable(),
+          reference: yup.string().nullable()
         })
         .test('dr-or-cr', function (row) {
           const drFilled = !!(row.drAmount && row.drAmount.trim() !== '');

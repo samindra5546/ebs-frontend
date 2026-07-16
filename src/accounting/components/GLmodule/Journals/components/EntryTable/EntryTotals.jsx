@@ -68,9 +68,13 @@ export default function EntryTotals({
             noBottomMargin
           />
         </td>
-        <td></td>
-        <td></td>
+        <td></td> {/* Other Info */}
+        <td></td> {/* Descriptions */}
+        <td></td> {/* Reference */}
+        {hasExcludePermission && <td></td>} {/* Ex. Tax */}
+        <td></td> {/* Attachment */}
         <td>
+          {/* Action */}
           <Button
             type="button"
             className="p-0 m-0"
@@ -91,7 +95,6 @@ export default function EntryTotals({
             />
           </Button>
         </td>
-        {hasExcludePermission && <td></td>}
       </tr>
 
       {/*------------- remaining amount -------------*/}
@@ -192,7 +195,7 @@ export default function EntryTotals({
         <td>
           <div className="text-end fs-4 fw-bold">Amount In Words:</div>
         </td>
-        <td colSpan={hasExcludePermission ? 6 : 5}>
+        <td colSpan={hasExcludePermission ? 8 : 7}>
           <div style={{ overflow: 'hidden' }}>
             <CommonInputFields
               type={'htmlTextarea'}
