@@ -10,8 +10,7 @@ export const headings = [
     render: (value) =>
       ASSET_TYPE_OPTIONS.find((option) => option.value === value)?.label ??
       value
-  },
-  { label: 'Location', key: 'locationName' }
+  }
 ];
 
 export const getSearchFields = (assetGroupOptions = []) => [
@@ -54,3 +53,4 @@ export const getSearchFields = (assetGroupOptions = []) => [
   //   placeholder: 'Supplier'
   // }
 ];
+

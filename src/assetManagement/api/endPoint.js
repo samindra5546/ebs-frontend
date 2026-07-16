@@ -21,6 +21,8 @@ export const API = {
   //Asset Registration CRUD
   ASSET_REGISTRATION_LIST: `${ApiPrefix}/AssetRegistration/GetAll`,
   ASSET_REGISTRATION_REGISTER: `${ApiPrefix}/AssetRegistration/Register`,
+  ASSET_REGISTRATION_GET: `${ApiPrefix}/AssetRegistration/Get`,
+  ASSET_REGISTRATION_UPDATE: `${ApiPrefix}/AssetRegistration/Update`,
 
   //Asset Registration dropdown sources / cascades
   ASSET_REGISTRATION_ASSET_GROUP_DROPDOWN: `${ApiPrefix}/AssetRegistration/AssetGroupDropdown`,
