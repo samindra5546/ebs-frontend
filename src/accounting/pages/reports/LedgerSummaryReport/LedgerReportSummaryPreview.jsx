@@ -1,25 +1,28 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
 
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
-import { SiMicrosoftexcel } from 'react-icons/si';
 import { FaList, FaRegListAlt } from 'react-icons/fa';
+import { SiMicrosoftexcel } from 'react-icons/si';
 
-import useReportNavigation from '../../../hooks/useReportNavigation';
-import { dateFormatter } from '../../../utilities/acc_dateFormatter';
-import amountFormatter from '../../../utils/other-text';
 import { API } from '../../../api/endpoints';
 import CommonTooltip from '../../../components/common/CommonTooltip';
-import useGET from '../../../hooks/use-get.hook';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-import { exportStyledXL } from '../../../utils/exportXL';
-import formatTransaction from '../transactionHelper';
-import formatDate from '../../../utils/formatDate';
-import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
-import { REPORT_PRIMARY_BG, REPORT_PRIMARY_TEXT } from '../../../utils/reportTheme';
-import { getFormattedFileName } from '../../../utils/commonFunc';
-import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
 import DataTable from '../../../components/common/DataTable/DataTable';
+import useGET from '../../../hooks/use-get.hook';
+import useReportNavigation from '../../../hooks/useReportNavigation';
+import { dateFormatter } from '../../../utilities/acc_dateFormatter';
+import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
+import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
+import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
+import { getFormattedFileName } from '../../../utils/commonFunc';
+import { exportStyledXL } from '../../../utils/exportXL';
+import formatDate from '../../../utils/formatDate';
+import amountFormatter from '../../../utils/other-text';
+import {
+  REPORT_PRIMARY_BG,
+  REPORT_PRIMARY_TEXT
+} from '../../../utils/reportTheme';
+import formatTransaction from '../transactionHelper';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
@@ -745,4 +748,3 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
 };
 
 export default LedgerReportSummaryPreview;
-
