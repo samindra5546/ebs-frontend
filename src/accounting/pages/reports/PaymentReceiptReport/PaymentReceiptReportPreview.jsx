@@ -10,6 +10,7 @@ import { getFormattedFileName } from '../../../utils/commonFunc';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
+import { REPORT_PRIMARY_BG, REPORT_PRIMARY_TEXT } from '../../../utils/reportTheme';
 import { dateFormatter } from '../../../utilities/acc_dateFormatter';
 
 const PaymentReceiptReportPreview = ({ params = {} }) => {
@@ -177,32 +178,32 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
       text: 'Particulars',
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: REPORT_PRIMARY_TEXT,
+      fillColor: REPORT_PRIMARY_BG,
       border: [false, false, false, false]
     },
     {
       text: `Amount ${selectedCurrencyText}`,
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: REPORT_PRIMARY_TEXT,
+      fillColor: REPORT_PRIMARY_BG,
       border: [false, false, false, false]
     },
     {
       text: 'Particulars',
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: REPORT_PRIMARY_TEXT,
+      fillColor: REPORT_PRIMARY_BG,
       border: [false, false, false, false]
     },
     {
       text: `Amount ${selectedCurrencyText}`,
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: REPORT_PRIMARY_TEXT,
+      fillColor: REPORT_PRIMARY_BG,
       border: [false, false, false, false]
     }
   ];

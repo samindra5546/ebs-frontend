@@ -12,6 +12,7 @@ import formatTransaction from '../transactionHelper';
 import { FaList } from 'react-icons/fa';
 import formatDate from '../../../utils/formatDate';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
+import { REPORT_PRIMARY_BG, REPORT_PRIMARY_TEXT } from '../../../utils/reportTheme';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -338,16 +339,16 @@ const FinancialReportPreview = ({ params = {} }) => {
       text: 'Account Information',
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: REPORT_PRIMARY_TEXT,
+      fillColor: REPORT_PRIMARY_BG,
       border: [false, false, false, false]
     },
     {
       text: `Amount(${currentYearDateRange})`,
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: REPORT_PRIMARY_TEXT,
+      fillColor: REPORT_PRIMARY_BG,
       border: [false, false, false, false]
     },
     {
@@ -356,8 +357,8 @@ const FinancialReportPreview = ({ params = {} }) => {
         : `Amount`,
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: REPORT_PRIMARY_TEXT,
+      fillColor: REPORT_PRIMARY_BG,
       border: [false, false, false, false]
     }
   ];

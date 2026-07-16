@@ -18,6 +18,7 @@ import {
 import { postingKeyTypesMap } from '../../../utils/constants';
 import useExcelDownload from '../../../hooks/use-download-excel';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
+import { REPORT_PRIMARY_BG, REPORT_PRIMARY_TEXT } from '../../../utils/reportTheme';
 import { orderTransactionDataWithSorting } from '../../ota-integration/VoucherTypeParticularMapCreate';
 import { getFormattedFileName } from '../../../utils/commonFunc';
 import TransactionReportFilter_Latest from './TransactionReportFilter_Latest';
@@ -207,48 +208,48 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                     text: 'Account Number',
                     bold: true,
                     alignment: 'center',
-                    color: '#fff',
-                    fillColor: '#144BAB',
+                    color: REPORT_PRIMARY_TEXT,
+                    fillColor: REPORT_PRIMARY_BG,
                     border: [false, false, false, false]
                   },
                   {
                     text: 'Account Name',
                     bold: true,
                     alignment: 'center',
-                    color: '#fff',
-                    fillColor: '#144BAB',
+                    color: REPORT_PRIMARY_TEXT,
+                    fillColor: REPORT_PRIMARY_BG,
                     border: [false, false, false, false]
                   },
                   {
                     text: 'S / C / E',
                     bold: true,
                     alignment: 'center',
-                    color: '#fff',
-                    fillColor: '#144BAB',
+                    color: REPORT_PRIMARY_TEXT,
+                    fillColor: REPORT_PRIMARY_BG,
                     border: [false, false, false, false]
                   },
                   {
                     text: `Dr. Amount (${master?.currencyInformationCode ?? '-'})`,
                     bold: true,
                     alignment: 'center',
-                    color: '#fff',
-                    fillColor: '#144BAB',
+                    color: REPORT_PRIMARY_TEXT,
+                    fillColor: REPORT_PRIMARY_BG,
                     border: [false, false, false, false]
                   },
                   {
                     text: `Cr. Amount (${master?.currencyInformationCode ?? '-'})`,
                     bold: true,
                     alignment: 'center',
-                    color: '#fff',
-                    fillColor: '#144BAB',
+                    color: REPORT_PRIMARY_TEXT,
+                    fillColor: REPORT_PRIMARY_BG,
                     border: [false, false, false, false]
                   },
                   {
                     text: 'Remarks/Note',
                     bold: true,
                     alignment: 'center',
-                    color: '#fff',
-                    fillColor: '#144BAB',
+                    color: REPORT_PRIMARY_TEXT,
+                    fillColor: REPORT_PRIMARY_BG,
                     border: [false, false, false, false]
                   }
                 ],
