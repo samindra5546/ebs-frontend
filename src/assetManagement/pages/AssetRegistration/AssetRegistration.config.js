@@ -1,0 +1,48 @@
+export const headings = [
+  { label: 'Asset Code', key: 'assetCode' },
+  { label: 'Asset Name', key: 'assetName' },
+  { label: 'Asset Group', key: 'assetGroupName' },
+  { label: 'Asset Type', key: 'assetTypeName' },
+  { label: 'Location', key: 'locationName' }
+];
+
+export const getSearchFields = (assetGroupOptions = []) => [
+  {
+    label: 'Asset Code',
+    name: 'AssetCode',
+    type: 'text',
+    placeholder: 'Search'
+  },
+  {
+    label: 'Name',
+    name: 'AssetName',
+    type: 'text',
+    placeholder: 'Search'
+  },
+  {
+    label: 'Asset Group',
+    name: 'AssetGroupId',
+    type: 'dropdown',
+    options: assetGroupOptions,
+    dataLabel: 'assetGroupName',
+    dataValue: 'id',
+    placeholder: 'Select Asset Group'
+  },
+  {
+    label: 'Purchase Date From',
+    name: 'PurchaseDateFrom',
+    type: 'date'
+  },
+  {
+    label: 'Purchase Date To',
+    name: 'PurchaseDateTo',
+    type: 'date'
+  }
+  // Commented out for now - no Supplier data source available yet
+  // {
+  //   label: 'Supplier',
+  //   name: 'Supplier',
+  //   type: 'text',
+  //   placeholder: 'Supplier'
+  // }
+];
