@@ -41,6 +41,15 @@ export function buildVoucherSections({
           dataLabel: 'name',
           dataValue: 'id',
           floatingLabel: true
+        },
+        {
+          label: 'Particular',
+          name: 'genParticular',
+          type: 'htmlTextarea',
+          placeholder: 'Enter Particular',
+          rows: 1,
+          required: true,
+          floatingLabel: true
         }
         // {
         //   label: 'PO Number',

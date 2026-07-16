@@ -20,12 +20,7 @@ export default function VoucherHeaderForm({
   setValue
 }) {
   return (
-    <div
-      className="grid gap-3"
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))'
-      }}>
+    <>
       {section?.fields
         // ?.filter((field) => {
         //   if (selectedDocumentType === postingKeyTypesMap.get(3)) {
@@ -72,6 +67,10 @@ export default function VoucherHeaderForm({
               required={field?.required}
               floatingLabel={field?.floatingLabel}
               noBottomMargin={true}
+              {...((field?.type === 'htmlTextarea' ||
+                field?.type === 'textarea') && {
+                rows: field?.rows ?? 1
+              })}
               {...(field?.type === 'dropdown' && {
                 dataLabel: field?.dataLabel,
                 dataValue: field?.dataValue,
@@ -100,6 +99,6 @@ export default function VoucherHeaderForm({
             />
           </div>
         ))}
-    </div>
+    </>
   );
 }

@@ -1,6 +1,6 @@
+import CommonInputFields from '@/accounting/components/common/CommonInputFields';
 import { Button } from 'react-bootstrap';
 import { MdAddCircle } from 'react-icons/md';
-import CommonInputFields from '@/accounting/components/common/CommonInputFields';
 
 /**
  * The footer rows of the entry table: Narration, Total, Remaining, (excluded
@@ -22,7 +22,8 @@ export default function EntryTotals({
   return (
     <>
       <tr>
-        {/*------------- Narration -------------*/}
+        {/*------------- Narration (moved to header as "Particular") -------------*/}
+        {/*
         <td colSpan={3} rowSpan={2} className="p-1">
           <CommonInputFields
             label={'Narration'}
@@ -37,6 +38,9 @@ export default function EntryTotals({
             rows={2}
           />
         </td>
+        */}
+        {/* spacer preserving the columns the Narration cell used to occupy */}
+        <td colSpan={3}></td>
 
         {/*------------- total amount -------------*/}
         <td>
@@ -183,7 +187,8 @@ export default function EntryTotals({
       */}
 
       {/*------------- amount in words -------------*/}
-      <tr>
+      {/* <tr>
+        <td colSpan={3}></td>
         <td>
           <div className="text-end fs-4 fw-bold">Amount In Words:</div>
         </td>
@@ -200,7 +205,7 @@ export default function EntryTotals({
             />
           </div>
         </td>
-      </tr>
+      </tr> */}
     </>
   );
 }

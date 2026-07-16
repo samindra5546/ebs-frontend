@@ -440,6 +440,9 @@ const Journals = ({
               return field?.name !== 'chequeInfo';
             }
           })
+          // currencyInfo is rendered together with generalInfo inside one
+          // shared grid (single header row) — skip its standalone fieldset.
+          ?.filter((section) => section?.name !== 'currencyInfo')
           ?.map((section) => (
             <fieldset
               key={section?.name}
@@ -448,29 +451,37 @@ const Journals = ({
                 marginBottom: '0.25rem'
               }}>
               {section?.name === 'generalInfo' && (
-                <VoucherHeaderForm
-                  section={section}
-                  control={control}
-                  errors={errors}
-                  yearInfo={yearInfo}
-                  selectedDocumentType={selectedDocumentType}
-                  handleVoucherCategoryChange={handleVoucherCategoryChange}
-                  refOptions={refOptions}
-                  setRefOptions={setRefOptions}
-                  setValue={setValue}
-                />
-              )}
+                <div
+                  className="grid gap-3"
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns:
+                      'repeat(auto-fit, minmax(200px, 1fr))'
+                  }}>
+                  <VoucherHeaderForm
+                    section={section}
+                    control={control}
+                    errors={errors}
+                    yearInfo={yearInfo}
+                    selectedDocumentType={selectedDocumentType}
+                    handleVoucherCategoryChange={handleVoucherCategoryChange}
+                    refOptions={refOptions}
+                    setRefOptions={setRefOptions}
+                    setValue={setValue}
+                  />
 
-              {section?.name === 'currencyInfo' && (
-                <CurrencyRateSection
-                  section={section}
-                  control={control}
-                  errors={errors}
-                  watch={watch}
-                  setValue={setValue}
-                  getHelpingText={getHelpingText}
-                  handleCurrencyCategory={handleCurrencyCategory}
-                />
+                  <CurrencyRateSection
+                    section={commonSections?.find(
+                      (s) => s?.name === 'currencyInfo'
+                    )}
+                    control={control}
+                    errors={errors}
+                    watch={watch}
+                    setValue={setValue}
+                    getHelpingText={getHelpingText}
+                    handleCurrencyCategory={handleCurrencyCategory}
+                  />
+                </div>
               )}
 
               {/* {section?.name === 'templateSelection' && (

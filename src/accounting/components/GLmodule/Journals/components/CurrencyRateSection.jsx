@@ -17,12 +17,7 @@ export default function CurrencyRateSection({
   handleCurrencyCategory
 }) {
   return (
-    <div
-      className="grid gap-3"
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))'
-      }}>
+    <>
       {section?.fields
         ?.filter((field) => !field?.stopRender)
         ?.map((field) => (
@@ -70,6 +65,6 @@ export default function CurrencyRateSection({
           </OverlayTrigger>
         </div>
       )}
-    </div>
+    </>
   );
 }
