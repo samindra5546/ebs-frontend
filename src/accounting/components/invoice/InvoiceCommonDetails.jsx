@@ -272,7 +272,7 @@ const InvoiceCommonDetails = ({
             <tr>
               <td className="p-2 " colSpan={4}>
                 <div className="d-flex gap-2 align-items-center w-100">
-                  <span className="w-25">Narration : </span>
+                  <span className="w-25">Particular : </span>
                   {isReport ? (
                     <textarea
                       className="px-2 py-1 w-75 rounded-1 border"
@@ -315,4 +315,3 @@ const InvoiceCommonDetails = ({
 };
 
 export default InvoiceCommonDetails;
-

@@ -15,12 +15,14 @@ export const singleTransaction = {
   drAmount: null,
   crAmount: null,
   accountParticular: '', // remarks/note
+  reference: '', // row-level reference note
   budgetAmount: '0.00', // disabled
 
   departmentSetupId: null,
   airportId: null,
   posId: null,
-  isIgnore: false
+  isIgnore: false,
+  attachment: []
 };
 
 export const newVoucher = [
@@ -49,8 +51,7 @@ export const newVoucher = [
     // isAutoPosted: false,
     // budgetAmount: '0.00',
 
-    moduleWiseTransactionDetails: [{ ...singleTransaction }],
-    attachment: []
+    moduleWiseTransactionDetails: [{ ...singleTransaction }]
   }
 ];
 
@@ -150,7 +151,7 @@ export const dimensionResolver = (item, prefix = '') => {
   return [metaData];
 };
 
-export const mapTransactionsForApi = (formData = []) => {
+export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
   const safeNum = (val) =>
     val !== undefined && val !== null && val !== '' ? Number(val) : null;
 
@@ -167,6 +168,7 @@ export const mapTransactionsForApi = (formData = []) => {
       customerId,
       bankAccountId,
       accountParticular,
+      reference,
 
       // profitCenterId,
       // financialCenterId,
@@ -196,6 +198,13 @@ export const mapTransactionsForApi = (formData = []) => {
 
       isIgnore = false
     } = item;
+
+    // Attachments live on the row (item.attachment), not per Dr/Cr leg, but a
+    // single "both filled" row (only possible for row 1 in single-voucher
+    // mode) produces two mapped legs here - the Dr leg always wins the
+    // fileKey in that ambiguous case, the Cr leg gets an empty array.
+    const fileKey = `voucher-${voucherIndex + 1}-row-${index + 1}`;
+    const hasDrAmount = !!safeNum(drAmount);
 
     const getAccountFields = (reconId, coaId, supId, custId, bankId) => {
       const hasRecon = !!reconId;
@@ -227,13 +236,15 @@ export const mapTransactionsForApi = (formData = []) => {
 
         drCrAmount: safeNum(drAmount), // positive
         accountParticular: safeStr(accountParticular),
+        reference: safeStr(reference),
 
         departmentSetupId: departmentSetupId || null,
         airportId: airportId || null,
         posId: posId || null,
 
         metaData: buildMetaData(item),
-        isIgnore
+        isIgnore,
+        attachments: [{ fileKey, isIgnore }]
       });
     }
 
@@ -255,13 +266,16 @@ export const mapTransactionsForApi = (formData = []) => {
 
         drCrAmount: -Math.abs(safeNum(crAmount)), // negative
         accountParticular: safeStr(offset_accountParticular ?? ''),
+        reference: safeStr(reference),
 
         departmentSetupId: offset_departmentSetupId || null,
         airportId: offset_airportId || null,
         posId: offset_posId || null,
 
         metaData: buildMetaData(item, 'offset_'),
-        isIgnore
+        isIgnore,
+        // Dr leg already claimed the fileKey when both sides are filled.
+        attachments: hasDrAmount ? [] : [{ fileKey, isIgnore }]
       });
     }
   });

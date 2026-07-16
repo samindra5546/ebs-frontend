@@ -34,7 +34,6 @@ export const singleVoucherValidation = yup
     rateType: yup.string().required(M.rateType),
     voucherCategoryId: yup.string().required(M.voucherCategory),
 
-    // genParticular: yup.string().required('Narration is required'),
     profitCenterId: yup.string().nullable(),
     financialCenterId: yup.string().nullable(),
     businessCenterId: yup.string().nullable(),

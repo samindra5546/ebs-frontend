@@ -83,6 +83,17 @@
   background-color: var(--secondary) !important;
 }
 
+/* Configurable density for the batch voucher table - change this one
+   variable to resize every label/input/icon-text in the table at once. */
+.custom-table-wrapper {
+  --voucher-table-font-size: 12px;
+}
+
+.custom-table-wrapper,
+.custom-table-wrapper * {
+  font-size: var(--voucher-table-font-size) !important;
+}
+
 .custom-table-wrapper .table-responsive::-webkit-scrollbar {
   height: 0.825rem;
 }

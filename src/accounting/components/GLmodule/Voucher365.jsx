@@ -1,18 +1,23 @@
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
-import { useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { useFieldArray, useWatch } from 'react-hook-form';
 import CommonInputFields from '../common/CommonInputFields';
 import { Button, Table } from 'react-bootstrap';
 
-import { MdAddCircle, MdClose, MdRemoveCircle } from 'react-icons/md';
+import {
+  MdAddCircle,
+  MdClose,
+  MdRemoveCircle,
+  MdAttachFile,
+  MdDelete
+} from 'react-icons/md';
 import OverlayInput from './Helpers365/OverlayInput';
-import toWords from '../../utils/numberToWordsBD';
 import CommonTooltip from '../common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import { singleTransaction } from './Helpers365/initialConfiguration';
 import { reconGlTypes } from '../../utils/constants';
 
-import MultiVoucherAttachment from './Helpers365/MultiVoucherAttachment';
+import RowAttachmentModal from './Helpers365/RowAttachmentModal';
 import usePost from '../../hooks/use-post.hook';
 import formatDate from '../../utils/formatDate';
 import { toast } from 'react-toastify';
@@ -34,7 +39,9 @@ function Voucher365({
   currentIndex = null,
   activeOverlay,
   setActiveOverlay,
-  dimensionFields = []
+  dimensionFields = [],
+  onDeleteVoucher,
+  canDeleteVoucher
 }) {
   // console.log(dimensionFields);
 
@@ -81,6 +88,7 @@ function Voucher365({
   }, [glLoadFailed, glLoadError]);
 
   const [reconGLdropDownURL, setReconGLdropDownURL] = useState(null);
+  const [attachmentModalRow, setAttachmentModalRow] = useState(null);
 
   const { data: reconGLoptionsList, isSuccess } = useGET(
     reconGLdropDownURL?.url,
@@ -192,16 +200,59 @@ function Voucher365({
     e.target.value = parts.join('.');
   };
 
-  const totalDrCrAmountInWords = () => {
-    const { totalDrAmount, totalCrAmount } = totalDrCrAmount();
+  // Fields every row carries regardless of Dr/Cr side - never swept by
+  // clearSideFields.
+  const ROW_SHARED_FIELD_KEYS = new Set([
+    'id',
+    'isIgnore',
+    'budgetAmount',
+    'drAmount',
+    'crAmount',
+    'attachment',
+    'reference'
+  ]);
 
-    if (totalDrAmount === totalCrAmount) {
-      return toWords.convert(
-        totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount
+  // Wipes every field belonging to one side of a row (Dr side = unprefixed
+  // Account Details/Descriptions/recon fields, Cr side = the same fields
+  // under the `offset_` prefix) - covers dimension_* fields too since it
+  // sweeps whatever keys currently exist on the row rather than a fixed list.
+  const clearSideFields = (index, side) => {
+    const rowValues = getValues(accessor(index)) || {};
+    Object.keys(rowValues).forEach((key) => {
+      if (ROW_SHARED_FIELD_KEYS.has(key)) return;
+      const isOffsetKey = key.startsWith('offset_');
+      if (side === 'cr' && !isOffsetKey) return;
+      if (side === 'dr' && isOffsetKey) return;
+      setValue(
+        `${accessor(index)}.${key}`,
+        typeof rowValues[key] === 'string' ? '' : null
       );
-    }
-    return '';
+    });
   };
+
+  // Row 1 may carry both Dr and Cr only while it's the lone row (the "single
+  // voucher" case). The moment a 2nd row exists, row 1 stops being exempt too
+  // - it already has exactly one side filled at that point, so it just
+  // starts following the same Dr-XOR-Cr rule as every other row. Every row
+  // is Dr-XOR-Cr: once one side has an amount, the other side's amount,
+  // Account Details/Descriptions are disabled (see the `disabled` props
+  // below) and cleared here so stale values can never sit in disabled fields.
+  const handleDrCrInput = (index, side) => (e) => {
+    handleAmountInput(e);
+    if (index === 0 && transactionRow.length === 1) return;
+
+    if (parseFloat(e.target.value) > 0) {
+      const otherSide = side === 'dr' ? 'cr' : 'dr';
+      setValue(`${accessor(index)}.${otherSide}Amount`, '');
+      clearSideFields(index, otherSide);
+    }
+  };
+
+  const firstRowDrAmount = parseFloat(watch(`${accessor(0)}.drAmount`)) || 0;
+  const firstRowCrAmount = parseFloat(watch(`${accessor(0)}.crAmount`)) || 0;
+  // Row 1 filled on both sides is already a complete, balanced 2-leg voucher
+  // - there is nothing left to split across further rows.
+  const isSingleVoucherComplete = firstRowDrAmount > 0 && firstRowCrAmount > 0;
 
   const reconTypeHandler = (fieldName, id, code) => {
     const formIndex = fieldName?.split('scbId')[0] ?? '';
@@ -233,12 +284,12 @@ function Voucher365({
       label
     } = formField ?? {};
 
-    if (label !== 'S / C / B') {
+    if (label !== 'S / C / E') {
       setValue(`${fieldKey}${displayFieldNameKey}`, name);
       clearChildren(formField?.id, fieldKey);
     }
 
-    if (label === 'S / C / B') {
+    if (label === 'S / C / E') {
       setValue(`${displayFieldNameKey}`, name);
       reconTypeHandler(fieldName, id, code);
     }
@@ -448,7 +499,7 @@ function Voucher365({
         placeholderLabel: 'Account Number'
       },
       {
-        label: 'S / C / B',
+        label: 'S / C / E',
         name: 'scbId',
         // asyncOptionsUrl: reconGLdropDownURL?.url,
         options: availableReconGLs,
@@ -464,52 +515,39 @@ function Voucher365({
     [reconGLdropDownURL, allGLs, isSuccess]
   );
 
-  const descriptionFields = [
-    {
-      label: 'Reference Code',
-      name: 'referenceCode',
-      type: 'text',
-      placeholder: 'Enter Reference',
-      displayFieldNameKey: 'referenceCode',
-      disabled: false,
-      required: false
-    },
-    {
-      label: 'P. O. Number',
-      name: 'purchaseOrderNumber',
-      type: 'text',
-      placeholder: 'Enter number',
-      displayFieldNameKey: 'purchaseOrderNumber',
-      disabled: false,
-      required: false
-    },
-    {
-      label: 'Payment Mode',
-      name: 'paymentMode',
-      type: 'text',
-      placeholder: 'Enter Mode',
-      displayFieldNameKey: 'paymentMode',
-      disabled: false,
-      required: false
-    }
-    // {
-    //   label: 'Narration',
-    //   name: 'genParticular',
-    //   type: 'textarea',
-    //   placeholder: 'Enter Narration',
-    //   disabled: false,
-    //   required: true
-    // },
-    // {
-    //   label: 'Invoice/Payment Date',
-    //   name: 'invoiceDate',
-    //   type: 'datePicker',
-    //   disabled: false,
-    //   required: false
-    // },
-  ];
+  // Only used by the "Other Info" OverlayInput, currently commented out below.
+  // const descriptionFields = [
+  //   {
+  //     label: 'Reference Code',
+  //     name: 'referenceCode',
+  //     type: 'text',
+  //     placeholder: 'Enter Reference',
+  //     displayFieldNameKey: 'referenceCode',
+  //     disabled: false,
+  //     required: false
+  //   },
+  //   {
+  //     label: 'P. O. Number',
+  //     name: 'purchaseOrderNumber',
+  //     type: 'text',
+  //     placeholder: 'Enter number',
+  //     displayFieldNameKey: 'purchaseOrderNumber',
+  //     disabled: false,
+  //     required: false
+  //   },
+  //   {
+  //     label: 'Payment Mode',
+  //     name: 'paymentMode',
+  //     type: 'text',
+  //     placeholder: 'Enter Mode',
+  //     displayFieldNameKey: 'paymentMode',
+  //     disabled: false,
+  //     required: false
+  //   }
+  // ];
 
   const handleNewRow = () => {
+    if (isSingleVoucherComplete) return;
     append({ ...singleTransaction });
   };
 
@@ -542,14 +580,16 @@ function Voucher365({
             <th className="text-center">SL</th>
             <th className="text-center">Account Details</th>
             <th className="text-center">Descriptions</th>
-            <th className="text-center">Budget</th>
             <th className="text-center">Dr. Amount</th>
             <th className="text-center">Cr. Amount</th>
             <th className="text-center">Account Details</th>
             <th className="text-center">Descriptions</th>
+            <th className="text-center">Budget</th>
+            <th className="text-center">Reference</th>
             {hasMultiVoucherExcludePermission && (
               <th className="text-center">Ex. Tax</th>
             )}
+            <th className="text-center">Attachment</th>
             <th className="text-center">Action</th>
           </tr>
         </thead>
@@ -568,6 +608,17 @@ function Voucher365({
               type: rowErrorType = null
             } = currentError;
 
+            // Row 1 is exempt only while it's the lone row; every row is
+            // Dr-XOR-Cr otherwise - whichever side has no amount also has
+            // its Account Details/Descriptions disabled.
+            const rowExempt = index === 0 && transactionRow.length === 1;
+            const drDisabled =
+              !rowExempt &&
+              parseFloat(watch(`${accessor(index)}.crAmount`)) > 0;
+            const crDisabled =
+              !rowExempt &&
+              parseFloat(watch(`${accessor(index)}.drAmount`)) > 0;
+
             return (
               <Fragment key={item?.id}>
                 <tr>
@@ -578,21 +629,18 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '18rem'
+                        minWidth: '16rem'
                       }}>
                       <OverlayInput
                         rowHeight={3}
                         control={control}
                         errors={errors}
-                        errorCheckingKeys={[
-                          'chartofAccountId'
-                          // 'airportId',
-                          // 'posId'
-                        ]}
+                        errorCheckingKeys={['chartofAccountId']}
                         getValues={getValues}
                         resetField={setValue}
                         watch={watch}
                         clearReset={true}
+                        disabled={drDisabled}
                         label={`Voucher ${currentIndex + 1} > Acc info > Details > Row: ${index + 1}`}
                         rowIndex={index}
                         colIndex={1}
@@ -605,6 +653,7 @@ function Voucher365({
                             `${accessor(index)}.${subField?.displayFieldNameKey}` ||
                             '',
                           name: `${accessor(index)}.${subField?.name}`,
+                          disabled: drDisabled || subField?.disabled,
 
                           // ...(subField?.type === 'autocomplete' && {
                           //   idField: `${accessor(index)}.${subField?.idField}`
@@ -638,7 +687,7 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '7rem'
+                        minWidth: '8rem'
                       }}>
                       <CommonInputFields
                         errors={errors}
@@ -646,27 +695,9 @@ function Voucher365({
                         name={`${accessor(index)}.accountParticular`}
                         control={control}
                         noBottomMargin
-                        rows={2}
+                        rows={1}
                         placeholder="Descriptions"
-                      />
-                    </div>
-                  </td>
-
-                  {/*-------------  Budget -------------*/}
-                  <td className="p-1">
-                    <div
-                      style={{
-                        minWidth: '10rem'
-                      }}>
-                      <CommonInputFields
-                        errors={errors}
-                        type={'text'}
-                        style={{ textAlign: 'right' }}
-                        name={`${accessor(index)}.budgetAmount`}
-                        control={control}
-                        noBottomMargin
-                        placeholder="Auto-fill"
-                        disabled
+                        disabled={drDisabled}
                       />
                     </div>
                   </td>
@@ -686,11 +717,9 @@ function Voucher365({
                         name={`${accessor(index)}.drAmount`}
                         placeholder={'0.00'}
                         control={control}
-                        onChangeCustom={handleAmountInput}
+                        onChangeCustom={handleDrCrInput(index, 'dr')}
+                        disabled={drDisabled}
                         // onKeyPress={allowOnlyNumber}
-                        // disabled={watch(
-                        //   `${accessor(index)}.crAmount`
-                        // )}
                       />
 
                       {rowErrorMessage &&
@@ -716,10 +745,8 @@ function Voucher365({
                         name={`${accessor(index)}.crAmount`}
                         placeholder={'0.00'}
                         control={control}
-                        onChangeCustom={handleAmountInput}
-                        // disabled={watch(
-                        //   `${accessor(index)}.drAmount`
-                        // )}
+                        onChangeCustom={handleDrCrInput(index, 'cr')}
+                        disabled={crDisabled}
                         // onKeyPress={allowOnlyNumber}
                       />
 
@@ -735,7 +762,7 @@ function Voucher365({
                   <td className="p-1">
                     <div
                       style={{
-                        minWidth: '18rem'
+                        minWidth: '16rem'
                       }}>
                       <OverlayInput
                         rowHeight={3}
@@ -750,6 +777,7 @@ function Voucher365({
                         getValues={getValues}
                         resetField={setValue}
                         watch={watch}
+                        disabled={crDisabled}
                         label={`Voucher ${currentIndex + 1} > Acc info > Details > Row: ${index + 1}`}
                         rowIndex={index}
                         colIndex={2}
@@ -762,6 +790,7 @@ function Voucher365({
                             `${accessor(index)}.offset_${subField?.displayFieldNameKey}` ||
                             '',
                           name: `${accessor(index)}.offset_${subField?.name}`,
+                          disabled: crDisabled || subField?.disabled,
                           // ...(subField?.type === 'autocomplete' && {
                           //   idField: `${accessor(index)}.offset_${subField?.idField}`
                           // })
@@ -802,8 +831,46 @@ function Voucher365({
                         name={`${accessor(index)}.offset_accountParticular`}
                         control={control}
                         noBottomMargin
-                        rows={2}
+                        rows={1}
                         placeholder="Descriptions"
+                        disabled={crDisabled}
+                      />
+                    </div>
+                  </td>
+
+                  {/*-------------  Budget -------------*/}
+                  <td className="p-1">
+                    <div
+                      style={{
+                        minWidth: '10rem'
+                      }}>
+                      <CommonInputFields
+                        errors={errors}
+                        type={'text'}
+                        style={{ textAlign: 'right' }}
+                        name={`${accessor(index)}.budgetAmount`}
+                        control={control}
+                        noBottomMargin
+                        placeholder="Auto-fill"
+                        disabled
+                      />
+                    </div>
+                  </td>
+
+                  {/*-------------  Reference -------------*/}
+                  <td className="p-1">
+                    <div
+                      style={{
+                        minWidth: '7rem'
+                      }}>
+                      <CommonInputFields
+                        errors={errors}
+                        type={'htmlTextarea'}
+                        name={`${accessor(index)}.reference`}
+                        control={control}
+                        noBottomMargin
+                        rows={1}
+                        placeholder="Reference"
                       />
                     </div>
                   </td>
@@ -829,6 +896,49 @@ function Voucher365({
                     </td>
                   )}
 
+                  {/*------------- Attachment -------------*/}
+                  <td className="p-1">
+                    <div className="text-center">
+                      <CommonTooltip text={'Add'}>
+                        <Button
+                          type="button"
+                          className="p-0 position-relative"
+                          variant="none"
+                          onClick={() => setAttachmentModalRow(index)}>
+                          <MdAttachFile
+                            style={{
+                              width: '1.75rem',
+                              height: '1.75rem',
+                              color: 'var(--primary)'
+                            }}
+                          />
+                          {watch(`${accessor(index)}.attachment`)?.length >
+                            0 && (
+                            <span
+                              className="badge bg-danger"
+                              style={{
+                                position: 'absolute',
+                                top: 0,
+                                right: 0,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                width: '1.1rem',
+                                height: '1.1rem',
+                                minWidth: '1.1rem',
+                                padding: 0,
+                                borderRadius: '50%',
+                                fontSize: '0.6rem',
+                                lineHeight: 1
+                              }}>
+                              {watch(`${accessor(index)}.attachment`)?.length}
+                            </span>
+                          )}
+                        </Button>
+                      </CommonTooltip>
+                    </div>
+                  </td>
+
                   {/*------------- Action Button -------------*/}
                   <td className="p-1">
                     <div
@@ -836,7 +946,7 @@ function Voucher365({
                       style={{
                         minWidth: '3.5rem'
                       }}>
-                      <CommonTooltip text={'Entry'}>
+                      <CommonTooltip text={'Del'}>
                         <Button
                           type="button"
                           className="p-0"
@@ -859,26 +969,7 @@ function Voucher365({
           })}
 
           <tr>
-            {/*------------- attachments -------------*/}
-            <td
-              colSpan={3}
-              rowSpan={hasMultiVoucherExcludePermission ? 2 : 1}
-              className="p-1">
-              <label
-                className="fs-5 fw-bold"
-                htmlFor={`${rowIndexKey}.attachment`}>
-                Attachment
-              </label>
-              <MultiVoucherAttachment
-                control={control}
-                name={`${rowIndexKey}.attachment`}
-                customStyle={{
-                  minHeight: hasMultiVoucherExcludePermission
-                    ? '120px'
-                    : '100px'
-                }}
-              />
-            </td>
+            <td colSpan={2} className="p-1" />
 
             {/*------------- total amount -------------*/}
             <td className="p-1">
@@ -911,29 +1002,10 @@ function Voucher365({
               />
             </td>
 
-            {/*------------- Narration -------------*/}
-            <td
-              // rowSpan={hasMultiVoucherExcludePermission ? 3 : 2}
-              className="p-1">
-              <label
-                className="fs-5 fw-bold"
-                htmlFor={`${rowIndexKey}.genParticular`}>
-                Narration <span className="text-danger">*</span>
-              </label>
-              <CommonInputFields
-                errors={errors}
-                type={'htmlTextarea'}
-                name={`${rowIndexKey}.genParticular`}
-                control={control}
-                noBottomMargin
-                rows={1}
-                placeholder="Enter Narration"
-                nestedData
-              />
-            </td>
+            {/* Particular moved to the top voucher-header fields (VoucherAccordionItem.jsx, between Voucher Type and Rate Type) */}
 
             {/*------------- other Info -------------*/}
-            <td
+            {/* <td
               // rowSpan={hasMultiVoucherExcludePermission ? 3 : 2}
               colSpan={hasMultiVoucherExcludePermission ? 2 : 1}
               className="p-1">
@@ -958,26 +1030,49 @@ function Voucher365({
                   name: `${rowIndexKey}.${descField?.name}`
                 }))}
               />
-            </td>
+            </td> */}
+            <td className="p-1" colSpan={3} />
 
-            {/*------------- add new dr-cr pair -------------*/}
-            <td className="p-1" rowSpan={4}>
+            {/*------------- add new dr-cr pair (Reference column) -------------*/}
+            <td className="p-1">
               <div className="text-center">
                 <CommonTooltip text={'Row'} placement={'top'}>
                   <Button
                     type="button"
                     className="p-0"
                     variant="none"
+                    disabled={isSingleVoucherComplete}
                     onClick={handleNewRow}>
                     <MdAddCircle
                       style={{
                         width: '2rem',
                         height: '2rem',
-                        color: 'green'
+                        color: isSingleVoucherComplete ? 'gray' : 'green'
                       }}
                     />
                   </Button>
                 </CommonTooltip>
+              </div>
+            </td>
+
+            <td
+              className="p-1"
+              colSpan={hasMultiVoucherExcludePermission ? 2 : 1}
+            />
+
+            {/*------------- Voucher Delete (Action column) -------------*/}
+            <td className="p-1" rowSpan={3} style={{ maxWidth: '3.5rem' }}>
+              <div className="text-center">
+                <MdDelete
+                  title="Delete"
+                  onClick={canDeleteVoucher ? onDeleteVoucher : undefined}
+                  style={{
+                    width: '2rem',
+                    height: '2rem',
+                    cursor: canDeleteVoucher ? 'pointer' : 'not-allowed',
+                    color: canDeleteVoucher ? 'red' : 'gray'
+                  }}
+                />
               </div>
             </td>
           </tr>
@@ -1046,29 +1141,6 @@ function Voucher365({
             </tr>
           )} */}
 
-          {/*------------- amount in words -------------*/}
-          <tr>
-            <td className="p-1">
-              <div className="text-end fs-5 fw-bold">Amount In Words:</div>
-            </td>
-
-            <td
-              className="p-1"
-              colSpan={hasMultiVoucherExcludePermission ? 5 : 4}>
-              <CommonInputFields
-                errors={errors}
-                type={'htmlTextarea'}
-                name={`${rowIndexKey}.amountInWords`}
-                control={control}
-                disabled
-                floatingLabel
-                placeholder={'Amount in Words'}
-                value={totalDrCrAmountInWords()}
-                noBottomMargin
-              />
-            </td>
-          </tr>
-
           {/*------------- amount mis-match error row -------------*/}
           {totalMisMatchError && (
             <tr>
@@ -1078,14 +1150,24 @@ function Voucher365({
                   {totalMisMatchError}
                 </small>
               </td>
-              <td colSpan={hasMultiVoucherExcludePermission ? 4 : 3}></td>
+              <td colSpan={hasMultiVoucherExcludePermission ? 6 : 5}></td>
             </tr>
           )}
         </tbody>
       </Table>
+
+      {attachmentModalRow !== null && (
+        <RowAttachmentModal
+          show
+          onClose={() => setAttachmentModalRow(null)}
+          control={control}
+          name={`${accessor(attachmentModalRow)}.attachment`}
+          voucherRowsFieldName={`${rowIndexKey}.moduleWiseTransactionDetails`}
+          label={`Row ${attachmentModalRow + 1} Attachments`}
+        />
+      )}
     </div>
   );
 }
 
 export default Voucher365;
-
