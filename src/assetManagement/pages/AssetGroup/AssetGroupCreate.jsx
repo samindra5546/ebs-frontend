@@ -34,7 +34,8 @@ const REQUIRED_LEAF_FIELDS = [
   { key: 'depreciationExpenseAccId', label: 'Depreciation Expense GL' },
   { key: 'accumulatedDepreciationAccId', label: 'Accumulated Depreciation GL' },
   { key: 'gainLossAccId', label: 'Gain/Loss GL' },
-  { key: 'revaluationReserveAccId', label: 'Revaluation Reserve GL' }
+  { key: 'revaluationReserveAccId', label: 'Revaluation Reserve GL' },
+  { key: 'payableGLId', label: 'Payable GL' }
 ];
 
 // CreateAssetGroup_Tree's own accParentId is always null - the hierarchy
@@ -98,6 +99,7 @@ const AssetGroupCreate = () => {
       values[`gainLossAccId_${node.id}`] = node.gainLossAccId ?? null;
       values[`revaluationReserveAccId_${node.id}`] =
         node.revaluationReserveAccId ?? null;
+      values[`payableGLId_${node.id}`] = node.payableGLId ?? null;
     });
     return values;
   }, [flatRows]);
@@ -234,6 +236,9 @@ const AssetGroupCreate = () => {
       revaluationReserveAccId: isLeaf
         ? (formValues[`revaluationReserveAccId_${node.id}`] ?? null)
         : null,
+      payableGLId: isLeaf
+        ? (formValues[`payableGLId_${node.id}`] ?? null)
+        : null,
       children: checkedChildren.map((child) =>
         buildAssetGroupNode(child, formValues)
       )
@@ -342,6 +347,7 @@ const AssetGroupCreate = () => {
                     <th style={{ minWidth: '220px' }}>
                       Revaluation Reserve GL
                     </th>
+                    <th style={{ minWidth: '220px' }}>Payable GL</th>
                     <th style={{ minWidth: '180px' }}>Description</th>
                   </tr>
                 </thead>
@@ -474,6 +480,22 @@ const AssetGroupCreate = () => {
                                 noBottomMargin
                                 type="searchableDropdown"
                                 name={`revaluationReserveAccId_${node.id}`}
+                                options={glOptions}
+                                labelKey="displayLabel"
+                                valueKey="id"
+                                readOnly={node.IsMapped}
+                                placeholder="Select GL"
+                              />
+                            )}
+                          </td>
+                          <td>
+                            {isLeaf && (
+                              <CommonInputFields
+                                control={control}
+                                errors={errors}
+                                noBottomMargin
+                                type="searchableDropdown"
+                                name={`payableGLId_${node.id}`}
                                 options={glOptions}
                                 labelKey="displayLabel"
                                 valueKey="id"
