@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MdRemoveRedEye, MdModeEditOutline } from 'react-icons/md';
+import { MdRemoveRedEye, MdModeEditOutline, MdAdd } from 'react-icons/md';
 import { FaList } from 'react-icons/fa';
 import { BsUpcScan } from 'react-icons/bs';
 
@@ -60,9 +60,11 @@ const AssetRegistration = () => {
     navigate('update', { state: { data: row, mode: 'update' } });
   };
 
-  // Update Individual Asset / Barcode - icons only for now, no route wired
-  // yet.
-  const handleUpdateIndividualAsset = () => {};
+  const handleUpdateIndividualAsset = (row) => {
+    navigate('other-cost', { state: { data: row, mode: 'update' } });
+  };
+
+  // Barcode - icon only for now, no route wired yet.
   const handleShowBarcode = () => {};
 
   const actionIcons = [
@@ -129,8 +131,8 @@ const AssetRegistration = () => {
 
             {!searchLayout && hasAddPermission && (
               <div className="d-flex justify-content-end mt-3 me-3">
-                <LoadingButton text="Register Asset" onClick={handleRegisterAsset}>
-                  Register Asset
+                <LoadingButton text="Register" onClick={handleRegisterAsset}>
+                  <MdAdd size={20} />
                 </LoadingButton>
               </div>
             )}

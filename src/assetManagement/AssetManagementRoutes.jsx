@@ -27,6 +27,9 @@ const AssetRegistrationDetails = lazy(
 const AssetRegistrationUpdate = lazy(
   () => import('./pages/AssetRegistration/AssetRegistrationUpdate')
 );
+const AssetRegistrationOtherCost = lazy(
+  () => import('./pages/AssetRegistration/AssetRegistrationOtherCost')
+);
 const AssetManagementRoutes = [
   {
     path: 'asset-group',
@@ -63,6 +66,10 @@ const AssetManagementRoutes = [
   {
     path: 'asset-registration/update',
     element: <AssetRegistrationUpdate />
+  },
+  {
+    path: 'asset-registration/other-cost',
+    element: <AssetRegistrationOtherCost />
   }
 ];
 
