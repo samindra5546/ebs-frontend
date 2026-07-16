@@ -19,6 +19,7 @@ import amountFormatter from '../../../utils/other-text';
 import formatTransaction from '../transactionHelper';
 import { FaList, FaRegListAlt } from 'react-icons/fa';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
+import { REPORT_PRIMARY_BG, REPORT_PRIMARY_TEXT } from '../../../utils/reportTheme';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import { dateFormatter } from '../../../utilities/acc_dateFormatter';
@@ -533,8 +534,8 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     text: item.label,
     bold: true,
     alignment: 'center',
-    color: '#fff',
-    fillColor: '#144BAB',
+    color: REPORT_PRIMARY_TEXT,
+    fillColor: REPORT_PRIMARY_BG,
     border: [false, false, false, false]
   }));
 
