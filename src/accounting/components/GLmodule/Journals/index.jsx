@@ -191,7 +191,6 @@ const Journals = ({
     isActiveBranchCurrencyBDT
   });
 
-  console.log(invoiceEditData)
   // -------------------- Templates --------------------
   const {
     templateDropOptions,

@@ -22,13 +22,17 @@ export const mbToBytes = (mb) => mb * 1024 * 1024;
 
 // Sum of every attached file's raw byte size across a voucher's rows -
 // shared by the submit-time validation (MultiVoucher365.jsx) and the
-// per-voucher "space left" indicator (MultiVoucherAttachment.jsx).
+// per-voucher "space left" indicator (MultiVoucherAttachment.jsx). Existing
+// (already-uploaded, edit-mode) attachments never count toward the upload
+// caps - they're not being re-uploaded - so they're explicitly excluded
+// rather than relying on them just happening to lack a `.file`.
 export const sumRowsAttachmentBytes = (rows = []) =>
   (rows ?? []).reduce(
     (sum, row) =>
       sum +
       (row?.attachment ?? []).reduce(
-        (rowSum, att) => rowSum + (att?.file?.size || 0),
+        (rowSum, att) =>
+          rowSum + (!att?.isExisting ? att?.file?.size || 0 : 0),
         0
       ),
     0

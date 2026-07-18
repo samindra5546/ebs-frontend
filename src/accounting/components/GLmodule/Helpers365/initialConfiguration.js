@@ -151,6 +151,25 @@ export const dimensionResolver = (item, prefix = '') => {
   return [metaData];
 };
 
+// One fileKey + isIgnore per NEW (non-existing) attachment on a row - never
+// one shared entry for the whole row - so each file can be individually
+// marked tax-excluded. Existing (already-uploaded) attachments have no file
+// to send here; their isIgnore lives on the attachment record itself and
+// isn't part of this upload payload.
+export const buildAttachmentFileKey = (voucherIndex, rowIndex, fileIndex) =>
+  `voucher-${voucherIndex + 1}-row-${rowIndex + 1}-file-${fileIndex + 1}`;
+
+// Shared by both submission paths (mapTransactionsForApi below, and single-
+// voucher's useVoucherSubmit.js) - exported so neither has to re-implement
+// this same per-file fileKey/isIgnore logic (and risk it diverging).
+export const buildAttachmentsPayload = (voucherIndex, rowIndex, attachment) =>
+  (attachment ?? [])
+    .filter((att) => !att?.isExisting)
+    .map((att, fileIndex) => ({
+      fileKey: buildAttachmentFileKey(voucherIndex, rowIndex, fileIndex),
+      isIgnore: !!att?.isIgnore
+    }));
+
 export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
   const safeNum = (val) =>
     val !== undefined && val !== null && val !== '' ? Number(val) : null;
@@ -201,17 +220,19 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
 
     // Attachments live on the row (item.attachment), not per Dr/Cr leg, but a
     // single "both filled" row (only possible for row 1 in single-voucher
-    // mode) produces two mapped legs here - the Dr leg always wins the
-    // fileKey in that ambiguous case, the Cr leg gets an empty array.
-    // A fileKey is only ever sent if the row actually has a file to go with
-    // it - collectRowFiles (MultiVoucher365.jsx) only appends real files to
-    // the FormData, so a fileKey with no matching row.attachment entry has
-    // nothing behind it and the backend 500s looking for a file that was
-    // never sent.
-    const hasAttachment = (item?.attachment?.length ?? 0) > 0;
-    const fileKey = hasAttachment
-      ? `voucher-${voucherIndex + 1}-row-${index + 1}`
-      : null;
+    // mode) produces two mapped legs here - the Dr leg always claims every
+    // new attachment in that ambiguous case, the Cr leg gets an empty array.
+    // Each NEW (non-existing) attachment gets its own fileKey + isIgnore -
+    // not one shared fileKey/isIgnore per row - so a user can mark
+    // individual files as tax-excluded independently of each other and of
+    // the row's own isIgnore. collectRowFiles (MultiVoucher365.jsx) builds
+    // the exact same fileKeys (same filter, same order) so the multipart
+    // FormData lines up with this JSON payload.
+    const rowAttachments = buildAttachmentsPayload(
+      voucherIndex,
+      index,
+      item?.attachment
+    );
     const hasDrAmount = !!safeNum(drAmount);
 
     const getAccountFields = (reconId, coaId, supId, custId, bankId) => {
@@ -252,7 +273,7 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
 
         metaData: buildMetaData(item),
         isIgnore,
-        attachments: fileKey ? [{ fileKey, isIgnore }] : []
+        attachments: rowAttachments
       });
     }
 
@@ -282,8 +303,8 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
 
         metaData: buildMetaData(item, 'offset_'),
         isIgnore,
-        // Dr leg already claimed the fileKey when both sides are filled.
-        attachments: hasDrAmount || !fileKey ? [] : [{ fileKey, isIgnore }]
+        // Dr leg already claimed every attachment when both sides are filled.
+        attachments: hasDrAmount ? [] : rowAttachments
       });
     }
   });
@@ -301,6 +322,10 @@ export const journalDetailSingleRow = {
   accParticular: '',
   reference: '',
   attachment: [],
+  // ids of existing (server-side) attachments removed while editing -
+  // deletion is deferred and only sent to the backend on the next submit,
+  // not via an immediate delete call.
+  deletedAttachmentIds: [],
   scbId: null,
 
   currentBalance: '',

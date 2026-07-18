@@ -1,5 +1,7 @@
 import React from 'react';
-import { MdClose, MdInsertDriveFile } from 'react-icons/md';
+import { MdDelete, MdInsertDriveFile } from 'react-icons/md';
+import useAttachmentPreview from '../../common/useAttachmentPreview';
+import AttachmentPreviewModal from '../../common/AttachmentPreviewModal';
 
 const EXT_COLORS = {
   pdf: '#DE2429',
@@ -14,51 +16,150 @@ const EXT_COLORS = {
 
 const LIGHT_TEXT_EXT = new Set(['xlsx', 'pdf']);
 
-const AttachmentTile = ({ name, size, ext, onRemove }) => {
+const extFromName = (name = '') => /\.([a-z0-9]+)$/.exec(name?.toLowerCase() ?? '')?.[1] ?? '';
+
+const FileIcon = ({ ext }) => {
   const bg = EXT_COLORS[ext] || EXT_COLORS.default;
   const textColor = LIGHT_TEXT_EXT.has(ext) ? '#fff' : 'inherit';
 
   return (
     <div
-      className="position-relative d-flex flex-column align-items-center justify-content-center text-center"
-      title={`${name} (${size})`}
       style={{
-        width: '6rem',
-        minHeight: '6rem',
-        borderRadius: '0.625rem',
+        width: '2.25rem',
+        height: '2.25rem',
+        borderRadius: '0.5rem',
         backgroundColor: bg,
         color: textColor,
-        padding: '0.5rem'
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0
       }}>
-      <MdClose
-        size={16}
-        onClick={onRemove}
-        style={{
-          position: 'absolute',
-          top: '0.25rem',
-          right: '0.25rem',
-          backgroundColor: '#333',
-          color: '#fff',
-          borderRadius: '50%',
-          cursor: 'pointer',
-          flexShrink: 0
-        }}
-      />
-      <MdInsertDriveFile size={28} style={{ opacity: 0.85 }} />
-      <span
-        style={{
-          fontSize: '0.7rem',
-          wordBreak: 'break-all',
-          overflow: 'hidden',
-          display: '-webkit-box',
-          WebkitLineClamp: 2,
-          WebkitBoxOrient: 'vertical',
-          marginTop: '0.25rem'
-        }}>
-        {name}
-      </span>
-      <span style={{ fontSize: '0.65rem', opacity: 0.85 }}>{size}</span>
+      <MdInsertDriveFile size={18} />
     </div>
+  );
+};
+
+const IgnoreCell = ({ showTaxColumn, isIgnore, onToggleIgnore }) => {
+  if (!showTaxColumn) return null;
+
+  return (
+    <td className="text-center align-middle">
+      <input
+        type="checkbox"
+        className="form-check-input"
+        checked={!!isIgnore}
+        onChange={onToggleIgnore}
+        title="Exclude from Tax Accounting"
+      />
+    </td>
+  );
+};
+
+// Already-uploaded (server-side) attachment row - file name is clickable to
+// preview (image/pdf) or download (anything else); delete only ever marks
+// it for deferred deletion, never re-uploads or deletes immediately. A real
+// sub-component (not an inline branch) so useAttachmentPreview is always
+// called unconditionally at its own top level.
+const ExistingAttachmentRow = ({
+  url,
+  fileName,
+  isIgnore,
+  onToggleIgnore,
+  onRemove,
+  showTaxColumn
+}) => {
+  const { kind, displayName, isOpen, close, handleTrigger } =
+    useAttachmentPreview({ url, fileName });
+  const ext = extFromName(displayName);
+
+  return (
+    <tr>
+      <td className="align-middle" style={{ width: '3rem' }}>
+        <FileIcon ext={ext} />
+      </td>
+      <td className="align-middle">
+        <button
+          type="button"
+          className="btn btn-link p-0 text-start text-decoration-none"
+          onClick={handleTrigger}
+          title="Preview / Download">
+          {displayName}
+        </button>
+      </td>
+      <IgnoreCell
+        showTaxColumn={showTaxColumn}
+        isIgnore={isIgnore}
+        onToggleIgnore={onToggleIgnore}
+      />
+      <td className="text-center align-middle" style={{ width: '3rem' }}>
+        <MdDelete
+          size={18}
+          style={{ cursor: 'pointer', color: 'var(--danger)' }}
+          onClick={onRemove}
+          title="Delete"
+        />
+      </td>
+
+      {isOpen && (
+        <AttachmentPreviewModal show={isOpen} onClose={close} url={url} kind={kind} />
+      )}
+    </tr>
+  );
+};
+
+// A row per attachment (existing or new) in a plain table: icon+bg by file
+// type, full file name (no truncation), an Ex. Tax checkbox gated by the
+// same TaxPermission check as the row table, and a delete icon - every
+// attribute a user needs to see at a glance, per row, instead of a grid of
+// square tiles that hid the file name and Ex. Tax state.
+const AttachmentTile = ({
+  isExisting = false,
+  url,
+  fileName,
+  onRemove,
+  name,
+  size,
+  ext,
+  isIgnore,
+  onToggleIgnore,
+  showTaxColumn
+}) => {
+  if (isExisting) {
+    return (
+      <ExistingAttachmentRow
+        url={url}
+        fileName={fileName}
+        isIgnore={isIgnore}
+        onToggleIgnore={onToggleIgnore}
+        onRemove={onRemove}
+        showTaxColumn={showTaxColumn}
+      />
+    );
+  }
+
+  return (
+    <tr>
+      <td className="align-middle" style={{ width: '3rem' }}>
+        <FileIcon ext={ext} />
+      </td>
+      <td className="align-middle">
+        {name} <span className="text-muted fs-12">({size})</span>
+      </td>
+      <IgnoreCell
+        showTaxColumn={showTaxColumn}
+        isIgnore={isIgnore}
+        onToggleIgnore={onToggleIgnore}
+      />
+      <td className="text-center align-middle" style={{ width: '3rem' }}>
+        <MdDelete
+          size={18}
+          style={{ cursor: 'pointer', color: 'var(--danger)' }}
+          onClick={onRemove}
+          title="Delete"
+        />
+      </td>
+    </tr>
   );
 };
 

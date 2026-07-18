@@ -15,6 +15,7 @@ import { MdAddCircle } from 'react-icons/md';
 import CommonTooltip from '../common/CommonTooltip';
 
 import {
+  buildAttachmentFileKey,
   mapTransactionsForApi,
   multiFormInitialValue,
   newVoucher
@@ -42,15 +43,20 @@ import InputLoaderSkeleton from '../common/InputLoaderSkeleton';
 
 import './Helpers365/__common_styles_365.css';
 
-// Flat list of { fileKey, file } across every row of every voucher - fileKey
-// matches mapTransactionsForApi's own `voucher-<n>-row-<m>` naming (1-based).
+// Flat list of { fileKey, file } across every row of every voucher - one
+// fileKey per NEW attachment (buildAttachmentFileKey), matching
+// mapTransactionsForApi's own per-file keys exactly (same filter, same
+// order) so the multipart FormData lines up with the JSON payload. Existing
+// (already-uploaded) attachments have no `.file` and are skipped.
 const collectRowFiles = (moduleWiseTransactions = []) =>
   moduleWiseTransactions.flatMap((voucher, voucherIndex) =>
     (voucher?.moduleWiseTransactionDetails ?? []).flatMap((row, rowIndex) =>
-      (row?.attachment ?? []).map((att) => ({
-        fileKey: `voucher-${voucherIndex + 1}-row-${rowIndex + 1}`,
-        file: att?.file
-      }))
+      (row?.attachment ?? [])
+        .filter((att) => !att?.isExisting)
+        .map((att, fileIndex) => ({
+          fileKey: buildAttachmentFileKey(voucherIndex, rowIndex, fileIndex),
+          file: att?.file
+        }))
     )
   );
 

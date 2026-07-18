@@ -337,7 +337,7 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
               ],
               [
                 {
-                  text: `Narration: ${genParticular}`,
+                  text: `Particular: ${genParticular}`,
                   colSpan: 2
                 },
                 {}

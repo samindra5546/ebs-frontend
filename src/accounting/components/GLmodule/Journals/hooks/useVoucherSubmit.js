@@ -12,7 +12,12 @@ import formatDate from '@/accounting/utils/formatDate';
 import { checkForConfirmation, toPositiveIntOrNull } from '@/accounting/utils/other-text';
 import useLoadingSwal from '@/accounting/utils/useLoadingSwal';
 import useLoadingToast from '@/accounting/utils/useLoadingToast';
-import { buildMetaData, initialValues } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
+import {
+  buildAttachmentFileKey,
+  buildAttachmentsPayload,
+  buildMetaData,
+  initialValues
+} from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
 import { checkCrDrAmount } from '../logic/checkCrDrAmount';
 import { SUBMIT_MESSAGES } from '../logic/validationMessages';
 
@@ -294,49 +299,52 @@ export default function useVoucherSubmit({
         rateType: toPositiveIntOrNull(data?.rateType),
         isRateModified: !!data?.isRateModified,
 
+        // Voucher-wide, not per-row - attachment ids are globally unique, so
+        // the backend doesn't need them grouped by row, just one flat list
+        // of everything removed across every row of this voucher.
+        deletedAttachmentIds:
+          data?.transactionDetailsGlobals?.flatMap(
+            (details) => details?.deletedAttachmentIds ?? []
+          ) ?? [],
+
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
-          (details, index) => {
-            const hasAttachment = (details?.attachment?.length ?? 0) > 0;
-            const fileKey = hasAttachment
-              ? `voucher-1-row-${index + 1}`
-              : null;
-
-            return {
-              serialNo: details?.serialNo,
-              isIgnore: details?.isIgnore,
-              chartofAccountId: !details.isReconGL
-                ? details.chartofAccountId
+          (details, index) => ({
+            serialNo: details?.serialNo,
+            isIgnore: details?.isIgnore,
+            chartofAccountId: !details.isReconGL
+              ? details.chartofAccountId
+              : null,
+            customerId:
+              details.reconGlFor === reconGlTypes.Customer
+                ? details.scbId
                 : null,
-              customerId:
-                details.reconGlFor === reconGlTypes.Customer
-                  ? details.scbId
-                  : null,
-              supplierId:
-                details.reconGlFor === reconGlTypes.Vendor
-                  ? details.scbId
-                  : null,
-              bankAccountId:
-                details.reconGlFor === reconGlTypes.Bank ? details.scbId : null,
+            supplierId:
+              details.reconGlFor === reconGlTypes.Vendor
+                ? details.scbId
+                : null,
+            bankAccountId:
+              details.reconGlFor === reconGlTypes.Bank ? details.scbId : null,
 
-              reconGlId: details?.reconGlId || null,
+            reconGlId: details?.reconGlId || null,
 
-              drCrAmount: checkCrDrAmount({
-                drAmount: details?.drAmount,
-                crAmount: details?.crAmount
-              }),
-              accountParticular: details?.accParticular,
-              reference: details?.reference ?? '',
+            drCrAmount: checkCrDrAmount({
+              drAmount: details?.drAmount,
+              crAmount: details?.crAmount
+            }),
+            accountParticular: details?.accParticular,
+            reference: details?.reference ?? '',
 
-              departmentSetupId: null,
-              airportId: null,
-              posId: null,
+            departmentSetupId: null,
+            airportId: null,
+            posId: null,
 
-              metaData: buildMetaData(details),
-              attachments: fileKey
-                ? [{ fileKey, isIgnore: details?.isIgnore ?? false }]
-                : []
-            };
-          }
+            metaData: buildMetaData(details),
+            // One fileKey + isIgnore per NEW attachment on this row (never
+            // one shared entry for the whole row) - matches
+            // mapTransactionsForApi's batch-voucher logic exactly, see
+            // buildAttachmentsPayload.
+            attachments: buildAttachmentsPayload(0, index, details?.attachment)
+          })
         ),
         bankCheque: isBankPath
           ? {
@@ -352,9 +360,16 @@ export default function useVoucherSubmit({
       const form = new FormData();
       form.append('payload', JSON.stringify(formattedPayload));
       data?.transactionDetailsGlobals?.forEach((row, index) => {
-        (row?.attachment ?? []).forEach((att) => {
-          if (att?.file) form.append(`voucher-1-row-${index + 1}`, att.file);
-        });
+        (row?.attachment ?? [])
+          .filter((att) => !att?.isExisting)
+          .forEach((att, fileIndex) => {
+            if (att?.file) {
+              form.append(
+                buildAttachmentFileKey(0, index, fileIndex),
+                att.file
+              );
+            }
+          });
       });
 
       if (hasInvoiceId) return journalUpdateMutation(form);

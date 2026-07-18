@@ -37,8 +37,6 @@ export default function EntryTable({
   amountInWords,
   journalDetailSingleRow
 }) {
-
-  console.log(journalDetailSingleRow)
   // index of the row whose attachment modal is open (null = closed)
   const [attachmentModalRow, setAttachmentModalRow] = useState(null);
 
@@ -115,6 +113,7 @@ export default function EntryTable({
           onClose={() => setAttachmentModalRow(null)}
           control={control}
           name={`transactionDetailsGlobals.${attachmentModalRow}.attachment`}
+          deletedIdsName={`transactionDetailsGlobals.${attachmentModalRow}.deletedAttachmentIds`}
           voucherRowsFieldName={`transactionDetailsGlobals`}
           label={`Row ${attachmentModalRow + 1} Attachments`}
         />

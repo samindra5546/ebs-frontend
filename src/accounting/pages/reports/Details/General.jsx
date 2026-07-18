@@ -130,6 +130,7 @@ const General = ({ show, handleClose, id }) => {
           <Modal.Body className="pt-0" ref={reportRef}>
             <InvoiceCommonDetails
               isReport={true}
+              genParticularValue={transactionReportDetailsData?.genParticular}
               cModuleWiseTransactionDetails={enrichedTransactionTableData}
               voucherInfo={voucherInfo}
             />

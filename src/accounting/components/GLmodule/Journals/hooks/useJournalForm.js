@@ -7,6 +7,19 @@ import {
   reverseMetaData
 } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
 
+// Each row's existing (already-uploaded) attachments come back as
+// {id, moduleWiseTransactionMasterId, moduleWiseTransactionDetailsId,
+// isIgnore, fileUrl} - stamped isExisting so the row-wise attachment UI can
+// tell them apart from a freshly picked local file (which has a real File
+// object under `.file` instead of a `.url`).
+const mapExistingAttachments = (attachments = []) =>
+  (attachments ?? []).map((att) => ({
+    isExisting: true,
+    id: att?.id,
+    url: att?.fileUrl,
+    isIgnore: att?.isIgnore
+  }));
+
 /**
  * Owns the react-hook-form instance for single voucher entry.
  *
@@ -67,7 +80,9 @@ export default function useJournalForm({
                 parseFloat(item?.drCrAmount) < 0
                   ? parseFloat(Math.abs(item?.drCrAmount))
                   : null,
-              accParticular: item?.accountParticular || null
+              accParticular: item?.accountParticular || null,
+              attachment: mapExistingAttachments(item?.attachments),
+              deletedAttachmentIds: []
             })),
           transDate: formatDate(invoiceEditData?.transDate),
           genParticular: invoiceEditData?.genParticular || '',
