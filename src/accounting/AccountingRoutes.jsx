@@ -1,8 +1,6 @@
 import { lazy } from '@loadable/component';
 import {
   account_category_route__path,
-  bank_payment_create__path,
-  bank_payment_list__path,
   CASH_FLOW_REPORT_PATH,
   CHEQUE_BANK_ACCOUNT,
   CHEQUE_BANK_BRANCH,
@@ -10,23 +8,17 @@ import {
   CHEQUE_MODIFY_CREATE,
   CHEQUE_MODIFY_UPDATE,
   CHEQUE_QUEUE,
-  customer_invoice_list__path,
-  customer_journal_create__path,
   CUSTOMER_MASTER,
   CUSTOMER_RECON_CONFIG,
   general_entry_path,
   general_list_path,
-  gl_journal_create__path,
   group_wise_customer_code_range_route__path,
   group_wise_supplier_code_range_route__path,
   INTEGRATED_DATA_LIST,
-  journal_invoice_list__path,
   OPERATION,
   periods_route__path,
   posting_key_route__path,
   spgl_route__path,
-  supplier_invoice_list__path,
-  supplier_journal_create__path,
   SUPPLIER_MASTER,
   SUPPLIER_RECON_CONFIG,
   voucher_category_route__path,
@@ -612,12 +604,12 @@ const AccountingRoutes = [
     path: 'batch-voucher-list/:id',
     element: <BatchWiseTransactionDetails />
   },
+  // {
+  //   path: `${general_entry_path}`,
+  //   element: <JVentry />
+  // },
   {
-    path: `${general_entry_path}`,
-    element: <JVentry />
-  },
-  {
-    path: `${general_entry_path}/:id`,
+    path: `${general_list_path}/:id`,
     element: <JVentry />
   },
   {
@@ -761,18 +753,7 @@ const AccountingRoutes = [
     path: 'chart-of-account',
     element: <ChartOfAccounting />
   },
-  {
-    path: gl_journal_create__path,
-    element: <JVentry />
-  },
-  {
-    path: `${gl_journal_create__path}/:id`,
-    element: <JVentry />
-  },
-  {
-    path: journal_invoice_list__path,
-    element: <InvoiceList />
-  },
+
   //#endregion
 
   /**
@@ -787,18 +768,6 @@ const AccountingRoutes = [
   {
     path: SUPPLIER_RECON_CONFIG,
     element: <SupplierReconGLconfig />
-  },
-  {
-    path: supplier_journal_create__path,
-    element: <JVentry />
-  },
-  {
-    path: `${supplier_journal_create__path}/:id`,
-    element: <JVentry />
-  },
-  {
-    path: supplier_invoice_list__path,
-    element: <InvoiceList />
   },
   {
     path: 'supplier-ledger',
@@ -818,18 +787,6 @@ const AccountingRoutes = [
   {
     path: CUSTOMER_RECON_CONFIG,
     element: <CustomerReconGLconfig />
-  },
-  {
-    path: customer_journal_create__path,
-    element: <JVentry />
-  },
-  {
-    path: `${customer_journal_create__path}/:id`,
-    element: <JVentry />
-  },
-  {
-    path: customer_invoice_list__path,
-    element: <InvoiceList />
   },
   {
     path: 'customer-ledger',
@@ -875,18 +832,6 @@ const AccountingRoutes = [
     element: <ChequeQueue />
   },
   {
-    path: bank_payment_create__path,
-    element: <JVentry />
-  },
-  {
-    path: `${bank_payment_create__path}/:id`,
-    element: <JVentry />
-  },
-  {
-    path: bank_payment_list__path,
-    element: <InvoiceList />
-  },
-  {
     path: 'bank-ledger',
     element: <BankLedgerReport />
   },
@@ -918,4 +863,3 @@ const AccountingRoutes = [
 ];
 
 export default AccountingRoutes;
-

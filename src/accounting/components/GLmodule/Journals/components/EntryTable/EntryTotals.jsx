@@ -68,11 +68,16 @@ export default function EntryTotals({
             noBottomMargin
           />
         </td>
-        <td></td> {/* Other Info */}
-        <td></td> {/* Descriptions */}
-        <td></td> {/* Reference */}
-        {hasExcludePermission && <td></td>} {/* Ex. Tax */}
-        <td></td> {/* Attachment */}
+        {/* Other Info */}
+        <td></td>
+        {/* Descriptions */}
+        <td></td>
+        {/* Reference */}
+        <td></td>
+        {/* Ex. Tax */}
+        {hasExcludePermission && <td></td>}
+        {/* Attachment */}
+        <td></td>
         <td>
           {/* Action */}
           <Button

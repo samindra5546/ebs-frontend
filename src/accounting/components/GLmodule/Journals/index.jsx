@@ -40,7 +40,7 @@ const Journals = ({
 
   const [reqID, setReqID] = useState('');
   const [reqAttachments, setReqAttachments] = useState([]);
-  const [showModal, setShowModal] = useState(false);
+  // const [showModal, setShowModal] = useState(false);
   const [saveTempModal, setSaveTempModal] = useState(false);
   const [tempName, setTempName] = useState('');
   const [includeChequeInfo, setIncludeChequeInfo] = useState(false);
@@ -299,9 +299,9 @@ const Journals = ({
   //   );
   // };
 
-  const handleCloseModal = () => {
-    setShowModal(false);
-  };
+  // const handleCloseModal = () => {
+  //   setShowModal(false);
+  // };
 
   //#endregion
 
@@ -573,7 +573,7 @@ const Journals = ({
         />
       </form>
 
-      <SearchModal
+      {/* <SearchModal
         show={showModal}
         onClose={handleCloseModal}
         criteria={'c'}
@@ -582,7 +582,7 @@ const Journals = ({
         status={true}
         hasScrollAnimation={false}
         customQuery="&isReconGL="
-      />
+      /> */}
     </div>
   );
 };

@@ -77,8 +77,10 @@ const JVentry = () => {
   return (
     <>
       <AccPageTitle
-        activeMenu={`${getMenuName({ pathname, MapToCheck: locationMenuMap })}  ${invoiceEditData?.data?.documentNumber ? ' / ' + invoiceEditData?.data?.documentNumber : ''}`}
-        motherMenu={getMenuName({ pathname, MapToCheck: titleMenuMap })}
+        activeMenu={`Voucher Update ${invoiceEditData?.data?.documentNumber ? ' / ' + invoiceEditData?.data?.documentNumber : ''}`}
+        motherMenu={'Voucher List'}
+        // activeMenu={`${getMenuName({ pathname, MapToCheck: locationMenuMap })}  ${invoiceEditData?.data?.documentNumber ? ' / ' + invoiceEditData?.data?.documentNumber : ''}`}
+        // motherMenu={getMenuName({ pathname, MapToCheck: titleMenuMap })}
         isBackCallback={!isEmptyObject(state) ? handleBackNavigation : null}
       />
       <div className="row">

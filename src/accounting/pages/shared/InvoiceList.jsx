@@ -45,14 +45,14 @@ import usePut from '../../hooks/use-put.hook';
 
 import useAccessPermission from '../../hooks/useAccessPermission';
 import {
-  bank_payment_create__path,
-  bank_payment_list__path,
-  customer_invoice_list__path,
-  customer_journal_create__path,
-  gl_journal_create__path,
-  journal_invoice_list__path,
-  supplier_invoice_list__path,
-  supplier_journal_create__path,
+  // bank_payment_create__path,
+  // bank_payment_list__path,
+  // customer_invoice_list__path,
+  // customer_journal_create__path,
+  // gl_journal_create__path,
+  // journal_invoice_list__path,
+  // supplier_invoice_list__path,
+  // supplier_journal_create__path,
   general_entry_path,
   general_list_path
 } from '../../utilities/pathName';
@@ -104,34 +104,34 @@ const postedTitle = `Voucher Posted ${INVOICE_LIST}`;
 const unPostedTitle = `Voucher Un-Posted ${INVOICE_LIST}`;
 
 const postingKeyConfig = {
-  [supplier_invoice_list__path]: {
-    type: postingKeyTypes?.Vendor,
-    createPath: supplier_journal_create__path,
-    excelFileName: `${SUPPLIER_TITLE_TEXT} ${INVOICE_LIST}`,
-    parentMenu: TITLE_TEXT,
-    activeMenu: `${SUPPLIER_TITLE_TEXT} ${INVOICE_LIST}`
-  },
-  [customer_invoice_list__path]: {
-    type: postingKeyTypes?.Customer,
-    createPath: customer_journal_create__path,
-    excelFileName: `${CUSTOMER_TITLE_TEXT} ${INVOICE_LIST}`,
-    parentMenu: CUSTOMER_TITLE,
-    activeMenu: `${CUSTOMER_TITLE_TEXT} ${INVOICE_LIST}`
-  },
-  [bank_payment_list__path]: {
-    type: postingKeyTypes?.Bank,
-    createPath: bank_payment_create__path,
-    excelFileName: `${MOTHER_MENU} ${INVOICE_LIST}`,
-    parentMenu: MOTHER_MENU,
-    activeMenu: `${MOTHER_MENU} ${INVOICE_LIST}`
-  },
-  [journal_invoice_list__path]: {
-    type: postingKeyTypes?.GL,
-    createPath: gl_journal_create__path,
-    excelFileName: `${JOURNAL} ${INVOICE_LIST}`,
-    parentMenu: CONFIG_TITLE_TXT,
-    activeMenu: `${JOURNAL} ${INVOICE_LIST}`
-  },
+  // [supplier_invoice_list__path]: {
+  //   type: postingKeyTypes?.Vendor,
+  //   createPath: supplier_journal_create__path,
+  //   excelFileName: `${SUPPLIER_TITLE_TEXT} ${INVOICE_LIST}`,
+  //   parentMenu: TITLE_TEXT,
+  //   activeMenu: `${SUPPLIER_TITLE_TEXT} ${INVOICE_LIST}`
+  // },
+  // [customer_invoice_list__path]: {
+  //   type: postingKeyTypes?.Customer,
+  //   createPath: customer_journal_create__path,
+  //   excelFileName: `${CUSTOMER_TITLE_TEXT} ${INVOICE_LIST}`,
+  //   parentMenu: CUSTOMER_TITLE,
+  //   activeMenu: `${CUSTOMER_TITLE_TEXT} ${INVOICE_LIST}`
+  // },
+  // [bank_payment_list__path]: {
+  //   type: postingKeyTypes?.Bank,
+  //   createPath: bank_payment_create__path,
+  //   excelFileName: `${MOTHER_MENU} ${INVOICE_LIST}`,
+  //   parentMenu: MOTHER_MENU,
+  //   activeMenu: `${MOTHER_MENU} ${INVOICE_LIST}`
+  // },
+  // [journal_invoice_list__path]: {
+  //   type: postingKeyTypes?.GL,
+  //   createPath: gl_journal_create__path,
+  //   excelFileName: `${JOURNAL} ${INVOICE_LIST}`,
+  //   parentMenu: CONFIG_TITLE_TXT,
+  //   activeMenu: `${JOURNAL} ${INVOICE_LIST}`
+  // },
   [general_list_path]: {
     type: null,
     createPath: general_entry_path,
@@ -781,9 +781,10 @@ export default function InvoiceList() {
   }
 
   function editHandler(item) {
-    const path = postingKeyConfig[pathname]?.createPath;
+    // const path = postingKeyConfig[pathname]?.createPath;
+
     if (key === unPostedTab) {
-      navigate(`${path}/${item?.id}`, {
+      navigate(`${item?.id}`, {
         state: {
           id: item?.id,
           name: key,
@@ -1335,4 +1336,3 @@ export default function InvoiceList() {
     </Fragment>
   );
 }
-
