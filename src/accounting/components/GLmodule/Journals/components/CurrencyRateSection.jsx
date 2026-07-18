@@ -21,7 +21,9 @@ export default function CurrencyRateSection({
       {section?.fields
         ?.filter((field) => !field?.stopRender)
         ?.map((field) => (
-          <div key={field?.name}>
+          <div
+            key={field?.name}
+            style={{ flex: '1 1 200px', minWidth: '200px' }}>
             <CommonInputFields
               errors={errors}
               control={control}
@@ -54,7 +56,9 @@ export default function CurrencyRateSection({
           </div>
         ))}
       {!!watch('isRateModified') && (
-        <div className="d-flex align-items-center mt-4">
+        <div
+          className="d-flex align-items-center mt-4"
+          style={{ flex: '0 0 auto' }}>
           <OverlayTrigger
             overlay={
               <Tooltip className="custom-tooltip-style">

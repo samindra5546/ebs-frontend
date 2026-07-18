@@ -70,6 +70,7 @@ export default function useJournalForm({
               accParticular: item?.accountParticular || null
             })),
           transDate: formatDate(invoiceEditData?.transDate),
+          genParticular: invoiceEditData?.genParticular || '',
           requisitionId: invoiceEditData?.requisitionNo || null,
           bankId: invoiceEditData?.bankCheque?.bankId || null,
           bankBranchId: invoiceEditData?.bankCheque?.bankBranchId || null,

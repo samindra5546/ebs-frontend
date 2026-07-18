@@ -1,11 +1,13 @@
 import { API } from '@/accounting/api/endpoints';
-// import SearchModal from '@/accounting/components/common/SearchModal';
 import useGET from '@/accounting/hooks/use-get.hook';
 import { postingKeyTypesMap } from '@/accounting/utils/constants';
-import { API as ReqAPI } from '@/requisition/api/endpoints';
-import RequisitionUseGet from '@/requisition/hooks/useGet';
-import { useCallback, useEffect, useState } from 'react';
+
+// import SearchModal from '@/accounting/components/common/SearchModal';
+// import { API as ReqAPI } from '@/requisition/api/endpoints';
+// import RequisitionUseGet from '@/requisition/hooks/useGet';
 // import { useLocation } from 'react-router-dom';
+
+import { useCallback, useEffect, useState } from 'react';
 import BankChequeSection from './components/BankChequeSection';
 import CurrencyRateSection from './components/CurrencyRateSection';
 import EntryTable from './components/EntryTable/EntryTable';
@@ -38,7 +40,7 @@ const Journals = ({
   const isActiveBranchCurrencyBDT =
     activeBranch?.currencyCode?.toLowerCase() === 'bdt';
 
-  const [reqID, setReqID] = useState('');
+  // const [reqID, setReqID] = useState('');
   const [reqAttachments, setReqAttachments] = useState([]);
   // const [showModal, setShowModal] = useState(false);
   const [saveTempModal, setSaveTempModal] = useState(false);
@@ -189,6 +191,7 @@ const Journals = ({
     isActiveBranchCurrencyBDT
   });
 
+  console.log(invoiceEditData)
   // -------------------- Templates --------------------
   const {
     templateDropOptions,
@@ -342,14 +345,14 @@ const Journals = ({
   //   setReqAttachments(ReqAttachments?.data);
   // }, [ReqAttachments]);
 
-  useEffect(() => {
-    if (watch('requisitionId')) {
-      const ReqID = requisitionList?.data?.find(
-        (item) => item.code === getValues('requisitionId')
-      )?.id;
-      setReqID(ReqID);
-    }
-  }, [watch('requisitionId')]);
+  // useEffect(() => {
+  //   if (watch('requisitionId')) {
+  //     const ReqID = requisitionList?.data?.find(
+  //       (item) => item.code === getValues('requisitionId')
+  //     )?.id;
+  //     setReqID(ReqID);
+  //   }
+  // }, [watch('requisitionId')]);
 
   const passDate = watch('passDate');
   const expireDate = watch('expireDate');
@@ -455,12 +458,7 @@ const Journals = ({
                 marginBottom: '0.25rem'
               }}>
               {section?.name === 'generalInfo' && (
-                <div
-                  className="grid gap-3"
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))'
-                  }}>
+                <div className="d-flex flex-wrap gap-3">
                   <VoucherHeaderForm
                     section={section}
                     control={control}

@@ -37,6 +37,8 @@ export default function EntryTable({
   amountInWords,
   journalDetailSingleRow
 }) {
+
+  console.log(journalDetailSingleRow)
   // index of the row whose attachment modal is open (null = closed)
   const [attachmentModalRow, setAttachmentModalRow] = useState(null);
 

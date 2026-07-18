@@ -93,7 +93,7 @@ export default function EntryRow({
         </div>
       </td>
 
-      {/*------------- S/C/B -------------*/}
+      {/*------------- S/C/E -------------*/}
       <td className="p-1">
         <div style={{ minWidth: '180px' }}>
           <CommonInputFields

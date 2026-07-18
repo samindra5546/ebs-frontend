@@ -1,0 +1,293 @@
+{
+  "id": "dbecf976-94e5-48bd-905f-4e0fd813e692",
+  "processCompletedYearId": null,
+  "periodId": "28b277d7-f2e5-42aa-b706-9eb85ed5e972",
+  "createdBy": "a5a256f3-8689-4740-82aa-af08c971da50",
+  "entryBy": "Samindra Saha",
+  "entryDate": "2026-07-18T12:09:14.215821",
+  "postingBy": "",
+  "postedDate": null,
+  "postingStatus": false,
+  "documentNumber": "CR-26-27-100-150040",
+  "transDate": "2026-07-03T00:00:00",
+  "genParticular": "Particular",
+  "purchaseOrderNumber": "",
+  "voucherCategoryId": "0c362cfa-2b1f-4970-9fb6-4ae51b29cefe",
+  "voucherCategoryName": "Cash Receipt(CR)",
+  "transactionMasterId": null,
+  "currencyInformationId": "fd0a5062-fcc9-42b0-bcc2-9ebc534b96b0",
+  "currencyInformationCode": "BDT",
+  "currencyInformationSymbol": "\\u09f3",
+  "requisitionNo": null,
+  "bookingCode": null,
+  "paymentMode": "",
+  "dataSourceName": "Manual",
+  "paymentGatewayTrackingId": null,
+  "referenceCode": "",
+  "total": "121.00",
+  "totalInBDT": "121.00",
+  "totalInUSD": "0.99",
+  "isIgnore": false,
+  "voucherAttachments": [
+    {
+      "id": "02659782-0485-40ef-9f63-6a06dde5fb34",
+      "baseUrl": "https://cdn.usbair.com",
+      "filePath": "Accounting/18-Jul-2026/VoucherEntry/b398e144-5f4a-4608-8d86-7291cbe2f9d7.png",
+      "fileName": "Gemini_Generated_Image_73ge5w73ge5w73ge.png",
+      "transactionNo": "CR-26-27-100-150040"
+    },
+    {
+      "id": "1ab9f5c9-876b-4fbf-9685-f0f0b64e798e",
+      "baseUrl": "https://cdn.usbair.com",
+      "filePath": "Accounting/18-Jul-2026/VoucherEntry/de79abc7-8391-4dc2-aca4-ff176e650447.png",
+      "fileName": "Gemini_Generated_Image_y172j0y172j0y172.png",
+      "transactionNo": "CR-26-27-100-150040"
+    },
+    {
+      "id": "3189657d-c0f4-4273-94d7-4d54af4af45c",
+      "baseUrl": "https://cdn.usbair.com",
+      "filePath": "Accounting/18-Jul-2026/VoucherEntry/a3d69e62-430b-43e7-9523-d134d04563b3.pdf",
+      "fileName": "1mb.pdf",
+      "transactionNo": "CR-26-27-100-150040"
+    },
+    {
+      "id": "5e5b88b5-ff72-47d5-b7b1-1a5c55aef420",
+      "baseUrl": "https://cdn.usbair.com",
+      "filePath": "Accounting/18-Jul-2026/VoucherEntry/447cd904-3375-40ac-8f6b-ffdf1801d06b.pdf",
+      "fileName": "3-mb-sample-pdf-file - Copy.pdf",
+      "transactionNo": "CR-26-27-100-150040"
+    }
+  ],
+  "bankCheque": null,
+  "moduleWiseTransactionDetails": [
+    {
+      "id": "6849624b-72a6-4e0b-a86e-cc1c6cdfc5c7",
+      "serialNo": 1,
+      "postingKeyId": "50e1e55e-30c6-4d9f-9365-d284e0006ad6",
+      "postingKeyName": "Vendor - Debit",
+      "postingKeyType": 1,
+      "chartofAccountId": "1280af31-e0c8-44c9-b05e-e4ce46a67e70",
+      "chartofAccountName": "Supplier Payable",
+      "chartOfAccountNo": "10021102002",
+      "customerId": null,
+      "customerName": "",
+      "customerCode": "",
+      "supplierId": "1dcffa92-1f9b-474f-b877-cbb0d913b8ee",
+      "supplierName": "Office Suppliers Company",
+      "supplierCode": "SUP-001",
+      "bankAccountId": null,
+      "bankAccountName": "",
+      "bankAccountNo": "",
+      "isDebit": true,
+      "reconGlId": "1280af31-e0c8-44c9-b05e-e4ce46a67e70",
+      "cpc": null,
+      "drCrAmount": "66.00",
+      "accountParticular": "d1",
+      "reference": "r1",
+      "conversionRate": "0.00",
+      "currencyInformationId": "fd0a5062-fcc9-42b0-bcc2-9ebc534b96b0",
+      "currencyCode": "BDT",
+      "bdtConversionRate": "1.00",
+      "bdtDrCrAmount": "66.00",
+      "usdConversionRate": "0.01",
+      "usdDrCrAmount": "0.54",
+      "branchId": "bb67d2f8-bb27-411a-9075-41f1d755ee7d",
+      "branchCode": "100",
+      "metaData": {
+        "07b32d2a-12c5-4258-a297-34fefd393a9a": {
+          "id": "c0536716-c490-435d-9d0a-6b6c3afc6568",
+          "name": "Dhaka"
+        },
+        "d4d5fcd7-0f1d-46fd-ba77-6c0803f27f33": {
+          "id": "e47a4ba9-3d56-4f37-bf45-8fc210ec12a8",
+          "name": "North"
+        },
+        "e75d6b33-2d4d-42e4-a6ff-9ca3f26a1a18": {
+          "id": "c7a31aea-acaa-4a2a-bd13-fc4435fee21f",
+          "name": "Gulshan 1"
+        },
+        "ebf5b92a-b122-48b5-9360-b22f8cd11e88": {
+          "id": "32d1948d-0b7a-4070-8102-399a390c188e",
+          "name": "foodi mart"
+        }
+      },
+      "isIgnore": false,
+      "attachments": [
+        {
+          "id": "02659782-0485-40ef-9f63-6a06dde5fb34",
+          "moduleWiseTransactionMasterId": "dbecf976-94e5-48bd-905f-4e0fd813e692",
+          "moduleWiseTransactionDetailsId": "6849624b-72a6-4e0b-a86e-cc1c6cdfc5c7",
+          "isIgnore": false,
+          "fileUrl": "https://cdn.usbair.comAccounting/18-Jul-2026/VoucherEntry/b398e144-5f4a-4608-8d86-7291cbe2f9d7.png"
+        }
+      ]
+    },
+    {
+      "id": "b936ea9b-9275-4f5a-80f3-e118cd47fa2b",
+      "serialNo": 3,
+      "postingKeyId": "19b673be-c5cf-474c-befa-07b2ca853a40",
+      "postingKeyName": "General Ledger - Debit",
+      "postingKeyType": 4,
+      "chartofAccountId": "2d04681e-d418-4c11-b747-a30d95fc156c",
+      "chartofAccountName": "income testng...........",
+      "chartOfAccountNo": "10041201002",
+      "customerId": null,
+      "customerName": "",
+      "customerCode": "",
+      "supplierId": null,
+      "supplierName": "",
+      "supplierCode": "",
+      "bankAccountId": null,
+      "bankAccountName": "",
+      "bankAccountNo": "",
+      "isDebit": true,
+      "reconGlId": null,
+      "cpc": null,
+      "drCrAmount": "55.00",
+      "accountParticular": "d3",
+      "reference": "r3",
+      "conversionRate": "0.00",
+      "currencyInformationId": "fd0a5062-fcc9-42b0-bcc2-9ebc534b96b0",
+      "currencyCode": "BDT",
+      "bdtConversionRate": "1.00",
+      "bdtDrCrAmount": "55.00",
+      "usdConversionRate": "0.01",
+      "usdDrCrAmount": "0.45",
+      "branchId": "bb67d2f8-bb27-411a-9075-41f1d755ee7d",
+      "branchCode": "100",
+      "metaData": {},
+      "isIgnore": true,
+      "attachments": [
+        {
+          "id": "3189657d-c0f4-4273-94d7-4d54af4af45c",
+          "moduleWiseTransactionMasterId": "dbecf976-94e5-48bd-905f-4e0fd813e692",
+          "moduleWiseTransactionDetailsId": "b936ea9b-9275-4f5a-80f3-e118cd47fa2b",
+          "isIgnore": true,
+          "fileUrl": "https://cdn.usbair.comAccounting/18-Jul-2026/VoucherEntry/a3d69e62-430b-43e7-9523-d134d04563b3.pdf"
+        }
+      ]
+    },
+    {
+      "id": "0fa7faac-1791-4d55-abaf-73da2cd26bf4",
+      "serialNo": 2,
+      "postingKeyId": "d6a7a3f5-77cc-4e08-ac16-56d1de7e73ec",
+      "postingKeyName": "Customer - Credit",
+      "postingKeyType": 2,
+      "chartofAccountId": "2151a420-248f-4ab7-af2c-0b465fab4657",
+      "chartofAccountName": "customer receivable",
+      "chartOfAccountNo": "10011301003",
+      "customerId": "519559af-8de9-4e33-869c-dcd1558add26",
+      "customerName": "Sam",
+      "customerCode": "007",
+      "supplierId": null,
+      "supplierName": "",
+      "supplierCode": "",
+      "bankAccountId": null,
+      "bankAccountName": "",
+      "bankAccountNo": "",
+      "isDebit": false,
+      "reconGlId": "2151a420-248f-4ab7-af2c-0b465fab4657",
+      "cpc": null,
+      "drCrAmount": "-66.00",
+      "accountParticular": "desc 2",
+      "reference": "r2",
+      "conversionRate": "0.00",
+      "currencyInformationId": "fd0a5062-fcc9-42b0-bcc2-9ebc534b96b0",
+      "currencyCode": "BDT",
+      "bdtConversionRate": "1.00",
+      "bdtDrCrAmount": "-66.00",
+      "usdConversionRate": "0.01",
+      "usdDrCrAmount": "-0.54",
+      "branchId": "bb67d2f8-bb27-411a-9075-41f1d755ee7d",
+      "branchCode": "100",
+      "metaData": {
+        "07b32d2a-12c5-4258-a297-34fefd393a9a": {
+          "id": "c0536716-c490-435d-9d0a-6b6c3afc6568",
+          "name": "Dhaka"
+        },
+        "d4d5fcd7-0f1d-46fd-ba77-6c0803f27f33": {
+          "id": "e47a4ba9-3d56-4f37-bf45-8fc210ec12a8",
+          "name": "North"
+        },
+        "e75d6b33-2d4d-42e4-a6ff-9ca3f26a1a18": {
+          "id": "c7a31aea-acaa-4a2a-bd13-fc4435fee21f",
+          "name": "Gulshan 1"
+        },
+        "ebf5b92a-b122-48b5-9360-b22f8cd11e88": {
+          "id": "32d1948d-0b7a-4070-8102-399a390c188e",
+          "name": "foodi mart"
+        }
+      },
+      "isIgnore": false,
+      "attachments": [
+        {
+          "id": "1ab9f5c9-876b-4fbf-9685-f0f0b64e798e",
+          "moduleWiseTransactionMasterId": "dbecf976-94e5-48bd-905f-4e0fd813e692",
+          "moduleWiseTransactionDetailsId": "0fa7faac-1791-4d55-abaf-73da2cd26bf4",
+          "isIgnore": false,
+          "fileUrl": "https://cdn.usbair.comAccounting/18-Jul-2026/VoucherEntry/de79abc7-8391-4dc2-aca4-ff176e650447.png"
+        }
+      ]
+    },
+    {
+      "id": "4b3cf2bc-cafc-472d-8037-ee49232b2f4b",
+      "serialNo": 4,
+      "postingKeyId": "6dd1d102-15af-4a9f-b843-b48dc44a0dd4",
+      "postingKeyName": "General Ledger - Credit",
+      "postingKeyType": 4,
+      "chartofAccountId": "2d04681e-d418-4c11-b747-a30d95fc156c",
+      "chartofAccountName": "income testng...........",
+      "chartOfAccountNo": "10041201002",
+      "customerId": null,
+      "customerName": "",
+      "customerCode": "",
+      "supplierId": null,
+      "supplierName": "",
+      "supplierCode": "",
+      "bankAccountId": null,
+      "bankAccountName": "",
+      "bankAccountNo": "",
+      "isDebit": false,
+      "reconGlId": null,
+      "cpc": null,
+      "drCrAmount": "-55.00",
+      "accountParticular": "d4",
+      "reference": "r4",
+      "conversionRate": "0.00",
+      "currencyInformationId": "fd0a5062-fcc9-42b0-bcc2-9ebc534b96b0",
+      "currencyCode": "BDT",
+      "bdtConversionRate": "1.00",
+      "bdtDrCrAmount": "-55.00",
+      "usdConversionRate": "0.01",
+      "usdDrCrAmount": "-0.45",
+      "branchId": "bb67d2f8-bb27-411a-9075-41f1d755ee7d",
+      "branchCode": "100",
+      "metaData": {
+        "07b32d2a-12c5-4258-a297-34fefd393a9a": {
+          "id": "c0536716-c490-435d-9d0a-6b6c3afc6568",
+          "name": "Dhaka"
+        },
+        "ebf5b92a-b122-48b5-9360-b22f8cd11e88": {
+          "id": "32d1948d-0b7a-4070-8102-399a390c188e",
+          "name": "foodi mart"
+        }
+      },
+      "isIgnore": true,
+      "attachments": [
+        {
+          "id": "5e5b88b5-ff72-47d5-b7b1-1a5c55aef420",
+          "moduleWiseTransactionMasterId": "dbecf976-94e5-48bd-905f-4e0fd813e692",
+          "moduleWiseTransactionDetailsId": "4b3cf2bc-cafc-472d-8037-ee49232b2f4b",
+          "isIgnore": true,
+          "fileUrl": "https://cdn.usbair.comAccounting/18-Jul-2026/VoucherEntry/447cd904-3375-40ac-8f6b-ffdf1801d06b.pdf"
+        }
+      ]
+    }
+  ],
+  "rateInformation": {
+    "rateType": 1,
+    "isRateModified": false,
+    "usdToTargetRate": "122.64",
+    "usdToBDTRate": "122.64"
+  }
+}
