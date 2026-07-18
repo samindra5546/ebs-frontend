@@ -1,11 +1,11 @@
 import { API } from '@/accounting/api/endpoints';
-import SearchModal from '@/accounting/components/common/SearchModal';
+// import SearchModal from '@/accounting/components/common/SearchModal';
 import useGET from '@/accounting/hooks/use-get.hook';
 import { postingKeyTypesMap } from '@/accounting/utils/constants';
 import { API as ReqAPI } from '@/requisition/api/endpoints';
 import RequisitionUseGet from '@/requisition/hooks/useGet';
 import { useCallback, useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+// import { useLocation } from 'react-router-dom';
 import BankChequeSection from './components/BankChequeSection';
 import CurrencyRateSection from './components/CurrencyRateSection';
 import EntryTable from './components/EntryTable/EntryTable';
@@ -31,7 +31,7 @@ const Journals = ({
   invoiceDataRefetch = () => {},
   invoiceEditData = {},
   hasInvoiceId = false,
-  getMenuName = () => {},
+  // getMenuName = () => {},
   resetInvoiceEditData = async () => {}
 }) => {
   const activeBranch = getActiveBranch();
@@ -62,27 +62,31 @@ const Journals = ({
     };
   }, []);
 
-  const postingKeyCategoryTypesMap = new Map([
-    ['/supplier-invoice', 1],
-    ['/customer-invoice', 2],
-    ['/bank-payment', 3],
-    ['/jv-entry', 4]
-  ]);
+  // const postingKeyCategoryTypesMap = new Map([
+  //   ['/supplier-invoice', 1],
+  //   ['/customer-invoice', 2],
+  //   ['/bank-payment', 3],
+  //   ['/jv-entry', 4]
+  // ]);
 
-  const location = useLocation();
-  const { pathname } = location || {};
+  // const location = useLocation();
+  // const { pathname } = location || {};
 
-  const currentPostingKeyCategoryId = getMenuName({
-    pathname,
-    MapToCheck: postingKeyCategoryTypesMap
-  });
+  // const currentPostingKeyCategoryId = getMenuName({
+  //   pathname,
+  //   MapToCheck: postingKeyCategoryTypesMap
+  // });
 
   //financial year info
   const { data: yearInfo } = useGET(API.FinancialDateTransaction);
 
-  const { data: documentTypeList } = useGET(API.DOCUMENT_TYPES_DD, {
-    typeId: currentPostingKeyCategoryId
-  });
+  const { data: documentTypeList } = useGET(
+    API.DOCUMENT_TYPES_DD
+
+    //   {
+    //   typeId: currentPostingKeyCategoryId
+    // }
+  );
 
   const { form, transactionRow, append, remove, replace } = useJournalForm({
     hasInvoiceId,
@@ -207,18 +211,18 @@ const Journals = ({
   });
 
   //requisition
-  const { data: requisitionList } = RequisitionUseGet({
-    apiEndpoint: API.get_requisition_dropdown__url
-  });
-  const requisitionListDD = requisitionList?.data?.map((item) => ({
-    code: `${item?.code} (${item?.name})`,
-    id: `${item?.code}`
-  }));
+  // const { data: requisitionList } = RequisitionUseGet({
+  //   apiEndpoint: API.get_requisition_dropdown__url
+  // });
+  // const requisitionListDD = requisitionList?.data?.map((item) => ({
+  //   code: `${item?.code} (${item?.name})`,
+  //   id: `${item?.code}`
+  // }));
 
-  const { data: ReqAttachments } = RequisitionUseGet({
-    apiEndpoint: `${ReqAPI.GET_ATTACHMENT_BY_ID}/${reqID}`,
-    isEnable: Boolean(reqID)
-  });
+  // const { data: ReqAttachments } = RequisitionUseGet({
+  //   apiEndpoint: `${ReqAPI.GET_ATTACHMENT_BY_ID}/${reqID}`,
+  //   isEnable: Boolean(reqID)
+  // });
 
   // #endregion
 
@@ -334,9 +338,9 @@ const Journals = ({
 
   // -------------------- form management functions --------------------
   //#region
-  useEffect(() => {
-    setReqAttachments(ReqAttachments?.data);
-  }, [ReqAttachments]);
+  // useEffect(() => {
+  //   setReqAttachments(ReqAttachments?.data);
+  // }, [ReqAttachments]);
 
   useEffect(() => {
     if (watch('requisitionId')) {
@@ -455,8 +459,7 @@ const Journals = ({
                   className="grid gap-3"
                   style={{
                     display: 'grid',
-                    gridTemplateColumns:
-                      'repeat(auto-fit, minmax(200px, 1fr))'
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))'
                   }}>
                   <VoucherHeaderForm
                     section={section}
