@@ -36,7 +36,7 @@ export default function FormActions({
 
   return (
     <>
-      {hasExcludePermission && (
+      {/* {hasExcludePermission && (
         <div className="d-flex align-items-center justify-content-end tiles-card multi-voucher-buttons">
           <input
             type="checkbox"
@@ -52,9 +52,9 @@ export default function FormActions({
             Exclude From Tax Accounting
           </label>
         </div>
-      )}
+      )} */}
 
-      <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
+      <div className="d-flex align-items-center justify-content-center pt-3 gap-3 mb-3">
         {watch('templateId') && (
           <Button
             type="button"
@@ -125,7 +125,9 @@ export default function FormActions({
             variant="primary"
             className="mt-2"
             onClick={() => {
-              watch('templateId') ? handleTemplateUpdate() : handleTemplateAdd();
+              watch('templateId')
+                ? handleTemplateUpdate()
+                : handleTemplateAdd();
             }}
             disabled={templateLoading || !tempName}>
             Save
