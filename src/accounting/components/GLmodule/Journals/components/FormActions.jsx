@@ -69,7 +69,7 @@ export default function FormActions({
           </Button>
         )}
 
-        {!watch('templateId') && (
+        {/* {!watch('templateId') && (
           <Button
             type="button"
             variant="warning"
@@ -85,7 +85,7 @@ export default function FormActions({
           onClick={resetForm}
           disabled={busy || !isDirty}>
           {hasInvoiceId ? 'Reset' : 'Clear'}
-        </Button>
+        </Button> */}
 
         <Button type="submit" variant="success" disabled={busy || !isDirty}>
           {hasInvoiceId ? 'Update' : 'Submit'}
