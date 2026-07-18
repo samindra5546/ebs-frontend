@@ -73,9 +73,14 @@ const OverlayInput = ({
     );
   };
 
+  // Re-sync whenever this field becomes disabled too, not just on
+  // open/close - that's exactly when the Dr/Cr side-exclusivity logic
+  // (Voucher365.jsx's clearSideFields) has just wiped the underlying
+  // subFields' values via setValue, and this cached display text would
+  // otherwise keep showing the stale summary until the user reopens it.
   useEffect(() => {
     setOverlayFieldValue(displayValue());
-  }, [isActive]);
+  }, [isActive, disabled]);
 
   const currentRowErrors =
     errors?.moduleWiseTransactions?.[voucherIndex]

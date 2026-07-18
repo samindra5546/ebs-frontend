@@ -8,7 +8,7 @@ export const MAX_VOUCHER_ATTACHMENT_SIZE_MB = 10; // sum of all rows within one 
 export const MAX_BATCH_ATTACHMENT_SIZE_MB = 100; // sum across every voucher in the batch
 
 export const ALLOWED_ATTACHMENT_TYPES = {
-  'image/*': ['.png', '.jpeg', '.jpg'],
+  'image/*': ['.png', '.gif', '.jpeg', '.jpg', '.svg'],
   'application/pdf': ['.pdf'],
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': [
     '.xlsx'

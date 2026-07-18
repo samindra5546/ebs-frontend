@@ -140,7 +140,7 @@ const InvoiceCommonDetails = ({
                     <td>{index + 1}</td>
                     <td className="">{item?.chartOfAccountNo ?? ''}</td>
 
-                    <td className="text-wrap" style={{ maxWidth: '300px' }}>
+                    <td className="">
                       {[
                         item?.chartofAccountName,
                         ...(item?.dimensionNamesOrdered ?? [])
@@ -149,7 +149,9 @@ const InvoiceCommonDetails = ({
                         .join('  ➜  ')}
                     </td>
 
-                    <td className="">{getSCEIndicator(item)}</td>
+                    <td className="text-wrap" style={{ maxWidth: '300px' }}>
+                      {getSCEIndicator(item)}
+                    </td>
 
                     <td
                       className="text-end"

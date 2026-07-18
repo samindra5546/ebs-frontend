@@ -218,13 +218,13 @@ const MultiVoucher365 = () => {
         ({ fileKey, file }) => form.append(fileKey, file)
       );
 
-      // console.log('formattedPayload', formattedPayload);
+      console.log('formattedPayload', formattedPayload);
       for (const [key, value] of form.entries()) {
         console.log(key, value);
       }
 
       setUploadProgress(0);
-      // journalSubmitMutation(form);
+      journalSubmitMutation(form);
     }
   };
 
