@@ -768,11 +768,7 @@ function Voucher365({
                         rowHeight={3}
                         control={control}
                         errors={errors}
-                        errorCheckingKeys={[
-                          'offset_chartofAccountId'
-                          // 'offset_airportId',
-                          // 'offset_posId'
-                        ]}
+                        errorCheckingKeys={['offset_chartofAccountId']}
                         clearReset={true}
                         getValues={getValues}
                         resetField={setValue}

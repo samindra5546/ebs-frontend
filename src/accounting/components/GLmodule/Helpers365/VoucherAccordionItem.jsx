@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Accordion, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { MdClose } from 'react-icons/md';
 import Voucher365 from '../Voucher365';
@@ -19,6 +19,16 @@ import { dateFormatter } from '../../../utilities/acc_dateFormatter';
 // import useAccessPermission from '../../../hooks/useAccessPermission';
 // import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
 import { useWatch } from 'react-hook-form';
+
+// Native <textarea> `resize` doesn't reliably reflow flex siblings when
+// dragged (a well-known browser quirk - the resize handle grows the box
+// independently of the flex algorithm's live redistribution). So the
+// Particular field's width is driven by this custom drag handle instead:
+// it sets an explicit flex-basis in px, while every sibling field stays
+// `flex: 1` and shrinks/grows to fill whatever's left - genuine flex
+// reflow, not the native (and unreliable) resize handle.
+const PARTICULAR_MIN_WIDTH = 160;
+const PARTICULAR_MAX_WIDTH = 640;
 
 const VoucherAccordionItem = ({
   voucherForms,
@@ -48,6 +58,48 @@ const VoucherAccordionItem = ({
 
   const key = voucherIndex?.toString();
   const rowIndexKey = `moduleWiseTransactions.${voucherIndex}`;
+
+  // Custom drag-to-resize for the Particular field - see the comment on
+  // PARTICULAR_MIN_WIDTH above for why this replaces the native textarea
+  // resize handle.
+  const [particularWidth, setParticularWidth] = useState(240);
+  const dragState = useRef({ startX: 0, startWidth: 0 });
+
+  const stopResizingParticular = () => {
+    document.removeEventListener('mousemove', handleParticularResize);
+    document.removeEventListener('mouseup', stopResizingParticular);
+  };
+
+  const handleParticularResize = (e) => {
+    const delta = e.clientX - dragState.current.startX;
+    const next = Math.min(
+      Math.max(dragState.current.startWidth + delta, PARTICULAR_MIN_WIDTH),
+      PARTICULAR_MAX_WIDTH
+    );
+    setParticularWidth(next);
+  };
+
+  const startResizingParticular = (e) => {
+    e.preventDefault();
+    dragState.current = { startX: e.clientX, startWidth: particularWidth };
+    document.addEventListener('mousemove', handleParticularResize);
+    document.addEventListener('mouseup', stopResizingParticular);
+  };
+
+  const handleParticularResizeKeyDown = (e) => {
+    const step = 20;
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setParticularWidth((w) => Math.max(w - step, PARTICULAR_MIN_WIDTH));
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      setParticularWidth((w) => Math.min(w + step, PARTICULAR_MAX_WIDTH));
+    }
+  };
+
+  // Safety net in case the accordion item unmounts mid-drag (e.g. voucher
+  // removed while resizing).
+  useEffect(() => stopResizingParticular, []);
 
   const { data: yearInfo } = useGET(API.FinancialDateTransaction);
 
@@ -194,7 +246,7 @@ const VoucherAccordionItem = ({
           <Accordion.Header style={{ lineHeight: '0.8' }}>
             <div className="d-flex flex-wrap align-items-center gap-2">
               <strong>Voucher # {voucherIndex + 1}</strong>
-              {badges?.map((b, i) => (
+              {/* {badges?.map((b, i) => (
                 <div
                   className="ps-2 py-1 pe-1 d-flex align-items-center"
                   key={i}
@@ -217,7 +269,7 @@ const VoucherAccordionItem = ({
                     }}
                   />
                 </div>
-              ))}
+              ))} */}
             </div>
           </Accordion.Header>
 
@@ -232,118 +284,130 @@ const VoucherAccordionItem = ({
             >
               <div
                 id="c1"
-                className="d-grid gap-2"
-                style={{
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))'
-                  // border: '1px solid red'
-                }}>
+                className="d-flex flex-wrap gap-2"
+                // border: '1px solid red'
+              >
                 {/*------------- Date -------------*/}
-                <CommonInputFields
-                  label={`Voucher Date`}
-                  floatingLabel
-                  noBottomMargin
-                  errors={errors}
-                  control={control}
-                  type={'datePicker'}
-                  canEdit
-                  name={`${rowIndexKey}.transDate`}
-                  nestedData
-                  weekEnds={
-                    !yearInfo?.data?.weekendTransAllowed
-                      ? yearInfo?.data?.weekends
-                      : ''
-                  }
-                  holidays={
-                    !yearInfo?.data?.holidayTransAllowed
-                      ? yearInfo?.data?.holidays
-                      : ''
-                  }
-                  min={fnMinValueDate(yearInfo?.data)}
-                  max={fnMaxValueDate(yearInfo?.data?.activeYearToDate)}
-                  // onDateSelect={handleDocumentDate}
-                  required
-                />
+                <div style={{ flex: '1 1 160px', minWidth: '160px' }}>
+                  <CommonInputFields
+                    label={`Voucher Date`}
+                    floatingLabel
+                    noBottomMargin
+                    errors={errors}
+                    control={control}
+                    type={'datePicker'}
+                    canEdit
+                    name={`${rowIndexKey}.transDate`}
+                    nestedData
+                    weekEnds={
+                      !yearInfo?.data?.weekendTransAllowed
+                        ? yearInfo?.data?.weekends
+                        : ''
+                    }
+                    holidays={
+                      !yearInfo?.data?.holidayTransAllowed
+                        ? yearInfo?.data?.holidays
+                        : ''
+                    }
+                    min={fnMinValueDate(yearInfo?.data)}
+                    max={fnMaxValueDate(yearInfo?.data?.activeYearToDate)}
+                    // onDateSelect={handleDocumentDate}
+                    required
+                  />
+                </div>
 
                 {/*------------- voucher category / type -------------*/}
-                <CommonInputFields
-                  label={`Voucher Type`}
-                  floatingLabel
-                  noBottomMargin
-                  errors={errors}
-                  control={control}
-                  type={'searchableDropdown'}
-                  name={`${rowIndexKey}.voucherCategoryId`}
-                  asyncOptionsUrl={`${API.DOCUMENT_TYPES_DD}`}
-                  isClearable
-                  nestedData
-                  required
-                />
+                <div style={{ flex: '1 1 160px', minWidth: '160px' }}>
+                  <CommonInputFields
+                    label={`Voucher Type`}
+                    floatingLabel
+                    noBottomMargin
+                    errors={errors}
+                    control={control}
+                    type={'searchableDropdown'}
+                    name={`${rowIndexKey}.voucherCategoryId`}
+                    asyncOptionsUrl={`${API.DOCUMENT_TYPES_DD}`}
+                    isClearable
+                    nestedData
+                    required
+                  />
+                </div>
 
                 {/*------------- Particular -------------*/}
-                <CommonInputFields
-                  label={`Particular`}
-                  floatingLabel
-                  noBottomMargin
-                  errors={errors}
-                  control={control}
-                  type={'htmlTextarea'}
-                  rows={1}
-                  name={`${rowIndexKey}.genParticular`}
-                  placeholder="Enter Particular"
-                  // style={{ resize: 'vertical' }}
-                  nestedData
-                  required
-                />
+                <div
+                  style={{
+                    flex: `0 0 ${particularWidth}px`,
+                    minWidth: `${PARTICULAR_MIN_WIDTH}px`,
+                    maxWidth: '100%',
+                    position: 'relative'
+                  }}>
+                  <CommonInputFields
+                    label={`Particular`}
+                    floatingLabel
+                    noBottomMargin
+                    errors={errors}
+                    control={control}
+                    type={'htmlTextarea'}
+                    rows={1}
+                    name={`${rowIndexKey}.genParticular`}
+                    placeholder="Enter Particular"
+                    style={{ resize: 'none' }}
+                    nestedData
+                    required
+                  />
+                  <div
+                    role="separator"
+                    aria-label="Resize Particular field"
+                    aria-orientation="vertical"
+                    aria-valuemin={PARTICULAR_MIN_WIDTH}
+                    aria-valuemax={PARTICULAR_MAX_WIDTH}
+                    aria-valuenow={particularWidth}
+                    tabIndex={0}
+                    onMouseDown={startResizingParticular}
+                    onKeyDown={handleParticularResizeKeyDown}
+                    title="Drag to resize"
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      right: '-0.375rem',
+                      width: '0.75rem',
+                      height: '100%',
+                      cursor: 'col-resize',
+                      zIndex: 2
+                    }}
+                  />
+                </div>
 
                 {/*------------- Rate type -------------*/}
-                <CommonInputFields
-                  label={`Rate Type`}
-                  floatingLabel
-                  noBottomMargin
-                  errors={errors}
-                  control={control}
-                  type={'searchableDropdown'}
-                  name={`${rowIndexKey}.rateType`}
-                  asyncOptionsUrl={`${API.GetDropdownForRateTypes}`}
-                  isClearable
-                  nestedData
-                  required
-                  readOnly={!isRateLoaded || !selectedTransactionDate}
-                  onChangeHandler={handleCurrencyCategory}
-                />
+                <div style={{ flex: '1 1 160px', minWidth: '160px' }}>
+                  <CommonInputFields
+                    label={`Rate Type`}
+                    floatingLabel
+                    noBottomMargin
+                    errors={errors}
+                    control={control}
+                    type={'searchableDropdown'}
+                    name={`${rowIndexKey}.rateType`}
+                    asyncOptionsUrl={`${API.GetDropdownForRateTypes}`}
+                    isClearable
+                    nestedData
+                    required
+                    readOnly={!isRateLoaded || !selectedTransactionDate}
+                    onChangeHandler={handleCurrencyCategory}
+                  />
+                </div>
 
                 {/*------------- 1 USD = Target -------------*/}
-                <CommonInputFields
-                  label={`1 USD = ${activeBranch?.currencyCode}`}
-                  floatingLabel
-                  noBottomMargin
-                  errors={errors}
-                  control={control}
-                  type={'text'}
-                  placeholder={'Auto-filled'}
-                  name={`${rowIndexKey}.usdToTargetRate`}
-                  onKeyPress={allowOnlyNumber}
-                  onChangeCustom={(e) => {
-                    setValue(`${rowIndexKey}.isRateModified`, true);
-                    handleDecimalInputs(e);
-                  }}
-                  nestedData
-                  required
-                  disabled={!isRateTypeSelected}
-                  helpingText={getHelpingText('usdToTargetRate')}
-                />
-
-                {/*------------- 1 USD = BDT -------------*/}
-                {!isActiveBranchCurrencyBDT && (
+                <div style={{ flex: '1 1 160px', minWidth: '160px' }}>
                   <CommonInputFields
-                    label={`1 USD = BDT`}
+                    label={`1 USD = ${activeBranch?.currencyCode}`}
                     floatingLabel
                     noBottomMargin
                     errors={errors}
                     control={control}
                     type={'text'}
                     placeholder={'Auto-filled'}
-                    name={`${rowIndexKey}.usdToBDTRate`}
+                    name={`${rowIndexKey}.usdToTargetRate`}
                     onKeyPress={allowOnlyNumber}
                     onChangeCustom={(e) => {
                       setValue(`${rowIndexKey}.isRateModified`, true);
@@ -352,29 +416,58 @@ const VoucherAccordionItem = ({
                     nestedData
                     required
                     disabled={!isRateTypeSelected}
-                    helpingText={getHelpingText('usdToBDTRate')}
+                    helpingText={getHelpingText('usdToTargetRate')}
                   />
+                </div>
+
+                {/*------------- 1 USD = BDT -------------*/}
+                {!isActiveBranchCurrencyBDT && (
+                  <div style={{ flex: '1 1 160px', minWidth: '160px' }}>
+                    <CommonInputFields
+                      label={`1 USD = BDT`}
+                      floatingLabel
+                      noBottomMargin
+                      errors={errors}
+                      control={control}
+                      type={'text'}
+                      placeholder={'Auto-filled'}
+                      name={`${rowIndexKey}.usdToBDTRate`}
+                      onKeyPress={allowOnlyNumber}
+                      onChangeCustom={(e) => {
+                        setValue(`${rowIndexKey}.isRateModified`, true);
+                        handleDecimalInputs(e);
+                      }}
+                      nestedData
+                      required
+                      disabled={!isRateTypeSelected}
+                      helpingText={getHelpingText('usdToBDTRate')}
+                    />
+                  </div>
                 )}
 
                 {/*------------- 1 Target = BDT -------------*/}
                 {!isActiveBranchCurrencyBDT && (
-                  <CommonInputFields
-                    label={`1 ${activeBranch?.currencyCode} = BDT`}
-                    floatingLabel
-                    noBottomMargin
-                    errors={errors}
-                    control={control}
-                    type={'text'}
-                    placeholder={'Auto-filled'}
-                    name={`${rowIndexKey}.targetToBdt`}
-                    nestedData
-                    required
-                    disabled
-                  />
+                  <div style={{ flex: '1 1 160px', minWidth: '160px' }}>
+                    <CommonInputFields
+                      label={`1 ${activeBranch?.currencyCode} = BDT`}
+                      floatingLabel
+                      noBottomMargin
+                      errors={errors}
+                      control={control}
+                      type={'text'}
+                      placeholder={'Auto-filled'}
+                      name={`${rowIndexKey}.targetToBdt`}
+                      nestedData
+                      required
+                      disabled
+                    />
+                  </div>
                 )}
 
                 {!!watch(`${rowIndexKey}.isRateModified`) && (
-                  <div className="d-flex align-items-center mt-2">
+                  <div
+                    className="d-flex align-items-center mt-2"
+                    style={{ flex: '0 0 auto' }}>
                     <OverlayTrigger
                       overlay={
                         <Tooltip className="custom-tooltip-style">

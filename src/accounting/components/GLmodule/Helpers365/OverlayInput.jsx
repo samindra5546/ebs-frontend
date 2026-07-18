@@ -107,14 +107,6 @@ const OverlayInput = ({
             width: '100%',
             position: 'relative',
             borderRadius: '0.625rem',
-            // border: '1px solid var(--primary)'
-            // border: '1px solid red', ------------------------>
-
-            // maxWidth: '200px',
-            // minHeight: '2.5rem',
-            // whiteSpace: 'pre-wrap',
-            // wordWrap: 'break-word',
-            // resize: 'vertical',
             lineHeight: '1.25'
           }}
           value={overlayFieldValue}
@@ -169,7 +161,6 @@ const OverlayInput = ({
       {errorMessages.length > 0 && (
         <small className="text-danger form-text text-wrap">
           {errorMessages[0]}
-          {/* {errorMessages.join(' | ')} */}
         </small>
       )}
 
