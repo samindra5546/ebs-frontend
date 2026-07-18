@@ -649,6 +649,8 @@
 
     .has-arrow {
       &:after {
+        content: '';
+        position: absolute;
         border-color: inherit;
         border-top: 0.15rem solid var(--light);
         border-left: 0.15rem solid var(--light);

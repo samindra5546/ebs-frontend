@@ -34,10 +34,11 @@ import VoucherAccordionItem from './Helpers365/VoucherAccordionItem';
 import Swal from 'sweetalert2';
 import useUploadProgressSwal from '../../utils/useUploadProgressSwal';
 import copyToClipboard from '../../utilities/AccCopyToClipBoard';
-import { getActiveBranch } from '../../../utilities/localStorage';
+// import { getActiveBranch } from '../../../utilities/localStorage';
 
 import useDimensionOptions from '../DynamicDimensions/useDimensionOptions';
 import useCompanyDimensions from '../DynamicDimensions/useCompanyDimensions';
+import InputLoaderSkeleton from '../common/InputLoaderSkeleton';
 
 import './Helpers365/__common_styles_365.css';
 
@@ -57,7 +58,7 @@ const voucherAttachmentBytes = (voucher) =>
   sumRowsAttachmentBytes(voucher?.moduleWiseTransactionDetails);
 
 const MultiVoucher365 = () => {
-  const activeBranch = getActiveBranch();
+  // const activeBranch = getActiveBranch();
 
   const [activeOverlay, setActiveOverlay] = useState(null);
   const { dimensionFields, dimensionLoading } = useCompanyDimensions();
@@ -218,12 +219,12 @@ const MultiVoucher365 = () => {
       );
 
       // console.log('formattedPayload', formattedPayload);
-      // for (const [key, value] of form.entries()) {
-      //   console.log(key, value);
-      // }
+      for (const [key, value] of form.entries()) {
+        console.log(key, value);
+      }
 
       setUploadProgress(0);
-      journalSubmitMutation(form);
+      // journalSubmitMutation(form);
     }
   };
 
@@ -424,9 +425,9 @@ const MultiVoucher365 = () => {
                 <Col
                   key={field?.label}
                   xs={12}
-                  sm={12}
-                  md={6}
-                  lg={6}
+                  sm={6}
+                  md={4}
+                  lg={4}
                   xl={3}
                   className={
                     field?.name === 'batchReference' ? 'col-reference' : ''
@@ -449,7 +450,7 @@ const MultiVoucher365 = () => {
                     })}
                     required={field?.required}
                     floatingLabel={false}
-                    noBottomMargin={true}
+                    // noBottomMargin={true}
                   />
                 </Col>
               ))}
@@ -475,30 +476,40 @@ const MultiVoucher365 = () => {
             </Row>
           </div>
 
-          {voucherForms?.map((voucher, voucherIndex) => {
-            return (
-              <VoucherAccordionItem
-                key={voucher.id || voucherIndex}
-                voucherForms={voucherForms}
-                voucherIndex={voucherIndex}
-                openKeys={openKeys}
-                toggleItem={toggleItem}
-                badges={voucherBadges[voucherIndex] || []}
-                addBadge={addBadge}
-                removeBadge={removeBadge}
-                deleteVoucher={deleteVoucher}
-                control={control}
-                errors={errors}
-                watch={watch}
-                getValues={getValues}
-                setValue={setValue}
-                clearErrors={clearErrors}
-                activeOverlay={activeOverlay}
-                setActiveOverlay={setActiveOverlay}
-                dimensionFields={dimensionFields}
+          {dimensionLoading ? (
+            <div className="tiles-card p-3 mb-3">
+              <InputLoaderSkeleton
+                count={dimensionFields?.length || 4}
+                lg={6}
+                xl={4}
               />
-            );
-          })}
+            </div>
+          ) : (
+            voucherForms?.map((voucher, voucherIndex) => {
+              return (
+                <VoucherAccordionItem
+                  key={voucher.id || voucherIndex}
+                  voucherForms={voucherForms}
+                  voucherIndex={voucherIndex}
+                  openKeys={openKeys}
+                  toggleItem={toggleItem}
+                  badges={voucherBadges[voucherIndex] || []}
+                  addBadge={addBadge}
+                  removeBadge={removeBadge}
+                  deleteVoucher={deleteVoucher}
+                  control={control}
+                  errors={errors}
+                  watch={watch}
+                  getValues={getValues}
+                  setValue={setValue}
+                  clearErrors={clearErrors}
+                  activeOverlay={activeOverlay}
+                  setActiveOverlay={setActiveOverlay}
+                  dimensionFields={dimensionFields}
+                />
+              );
+            })
+          )}
 
           <div className="tiles-card multi-voucher-buttons">
             <div
