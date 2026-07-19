@@ -9,6 +9,10 @@ const assetRegistrationAddSchema = yup
     assetCodePrefix: yup.string().trim().required('Asset Code is required'),
     assetType: yup.string().required('Asset Type is required'),
     assetGroupId: yup.string().required('Asset Group is required'),
+    specification: yup
+      .string()
+      .max(255, 'Specification must be at most 255 characters'),
+    remarks: yup.string().max(255, 'Remarks must be at most 255 characters'),
     supplierId: yup.string().required('Supplier is required'),
     costPricePerUnit: yup
       .number()
