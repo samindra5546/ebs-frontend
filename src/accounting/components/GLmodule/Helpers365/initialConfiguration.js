@@ -161,13 +161,17 @@ export const buildAttachmentFileKey = (voucherIndex, rowIndex, fileIndex) =>
 
 // Shared by both submission paths (mapTransactionsForApi below, and single-
 // voucher's useVoucherSubmit.js) - exported so neither has to re-implement
-// this same per-file fileKey/isIgnore logic (and risk it diverging).
+// this same per-file fileKey/isIgnore logic (and risk it diverging). `size`
+// is the raw byte count straight off the in-memory File object - the
+// backend's existing-attachment records carry the same `size` key (bytes),
+// so the two shapes line up.
 export const buildAttachmentsPayload = (voucherIndex, rowIndex, attachment) =>
   (attachment ?? [])
     .filter((att) => !att?.isExisting)
     .map((att, fileIndex) => ({
       fileKey: buildAttachmentFileKey(voucherIndex, rowIndex, fileIndex),
-      isIgnore: !!att?.isIgnore
+      isIgnore: !!att?.isIgnore,
+      size: att?.file?.size ?? 0
     }));
 
 export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {

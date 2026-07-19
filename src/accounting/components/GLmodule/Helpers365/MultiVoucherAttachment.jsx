@@ -11,17 +11,11 @@ import {
   MAX_FILE_SIZE_MB,
   MAX_VOUCHER_ATTACHMENT_SIZE_MB,
   bytesToMB,
+  formatFileSize,
   mbToBytes,
   sumRowsAttachmentBytes
 } from './batchVoucherConfig';
 import './__common_styles_365.css';
-
-const formatFileSize = (bytes) => {
-  if (!bytes) return '';
-  const i = Math.floor(Math.log(bytes) / Math.log(1024));
-  const v = (bytes / Math.pow(1024, i)).toFixed(2);
-  return `${v} ${['B', 'KB', 'MB', 'GB'][i]}`;
-};
 
 const MultiVoucherAttachment = ({
   fileType = ALLOWED_ATTACHMENT_TYPES,
@@ -193,6 +187,7 @@ const MultiVoucherAttachment = ({
                   isExisting
                   url={att.url}
                   fileName={att.fileName}
+                  size={formatFileSize(att.size)}
                   isIgnore={!!att.isIgnore}
                   onToggleIgnore={() => handleToggleIgnore(idx)}
                   onRemove={() => handleRemoveExisting(idx)}
@@ -263,8 +258,8 @@ const MultiVoucherAttachment = ({
               }}>
               <span className="text-muted text-wrap fs-12 text-center">
                 Drag & Drop multiple files <br />
-                [Only Image / PDF / Excel — max {MAX_FILE_SIZE_MB}MB per
-                file, up to {MAX_VOUCHER_ATTACHMENT_SIZE_MB}MB per voucher]
+                [Only Image / PDF / Excel — max {MAX_FILE_SIZE_MB}MB per file,
+                up to {MAX_VOUCHER_ATTACHMENT_SIZE_MB}MB per voucher]
               </span>
 
               <button

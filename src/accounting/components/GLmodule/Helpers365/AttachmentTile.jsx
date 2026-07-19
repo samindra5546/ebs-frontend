@@ -64,6 +64,7 @@ const IgnoreCell = ({ showTaxColumn, isIgnore, onToggleIgnore }) => {
 const ExistingAttachmentRow = ({
   url,
   fileName,
+  size,
   isIgnore,
   onToggleIgnore,
   onRemove,
@@ -85,7 +86,8 @@ const ExistingAttachmentRow = ({
           onClick={handleTrigger}
           title="Preview / Download">
           {displayName}
-        </button>
+        </button>{' '}
+        {size && <span className="text-muted fs-12">({size})</span>}
       </td>
       <IgnoreCell
         showTaxColumn={showTaxColumn}
@@ -130,6 +132,7 @@ const AttachmentTile = ({
       <ExistingAttachmentRow
         url={url}
         fileName={fileName}
+        size={size}
         isIgnore={isIgnore}
         onToggleIgnore={onToggleIgnore}
         onRemove={onRemove}

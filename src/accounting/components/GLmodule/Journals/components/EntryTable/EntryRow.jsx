@@ -202,7 +202,10 @@ export default function EntryRow({
 
           {errors?.transactionDetailsGlobals && (
             <div className="text-danger">
-              {errors?.transactionDetailsGlobals?.[index]?.accParticular?.message}
+              {
+                errors?.transactionDetailsGlobals?.[index]?.accParticular
+                  ?.message
+              }
             </div>
           )}
         </div>

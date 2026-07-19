@@ -9,15 +9,18 @@ import {
 
 // Each row's existing (already-uploaded) attachments come back as
 // {id, moduleWiseTransactionMasterId, moduleWiseTransactionDetailsId,
-// isIgnore, fileUrl} - stamped isExisting so the row-wise attachment UI can
-// tell them apart from a freshly picked local file (which has a real File
-// object under `.file` instead of a `.url`).
+// isIgnore, fileUrl, size} - stamped isExisting so the row-wise attachment UI
+// can tell them apart from a freshly picked local file (which has a real
+// File object under `.file` instead of a `.url`). `size` (bytes) is carried
+// through so the per-voucher attachment cap accounts for what's already
+// uploaded, not just newly-picked files - see sumRowsAttachmentBytes.
 const mapExistingAttachments = (attachments = []) =>
   (attachments ?? []).map((att) => ({
     isExisting: true,
     id: att?.id,
     url: att?.fileUrl,
-    isIgnore: att?.isIgnore
+    isIgnore: att?.isIgnore,
+    size: att?.size ?? 0
   }));
 
 /**

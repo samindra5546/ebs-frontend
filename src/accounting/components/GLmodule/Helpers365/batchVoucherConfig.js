@@ -20,19 +20,34 @@ export const ALLOWED_ATTACHMENT_TYPES = {
 export const bytesToMB = (bytes) => bytes / (1024 * 1024);
 export const mbToBytes = (mb) => mb * 1024 * 1024;
 
+// Shared human-readable size formatter - used for both newly-picked files
+// (MultiVoucherAttachment.jsx) and already-uploaded ones (AttachmentTile.jsx),
+// so both render the "1.24 MB" style consistently off the same raw byte count.
+export const formatFileSize = (bytes) => {
+  if (!bytes) return '';
+  const i = Math.floor(Math.log(bytes) / Math.log(1024));
+  const v = (bytes / Math.pow(1024, i)).toFixed(2);
+  return `${v} ${['B', 'KB', 'MB', 'GB'][i]}`;
+};
+
 // Sum of every attached file's raw byte size across a voucher's rows -
 // shared by the submit-time validation (MultiVoucher365.jsx) and the
-// per-voucher "space left" indicator (MultiVoucherAttachment.jsx). Existing
-// (already-uploaded, edit-mode) attachments never count toward the upload
-// caps - they're not being re-uploaded - so they're explicitly excluded
-// rather than relying on them just happening to lack a `.file`.
+// per-voucher "space left" indicator (MultiVoucherAttachment.jsx). In edit
+// mode, existing (already-uploaded) attachments count toward this total too
+// - the cap is "everything attached to this voucher", not just what's newly
+// picked - so the indicator is prefilled with whatever's already on the
+// server, and shrinks back down as soon as an existing attachment is
+// removed (it's spliced out of `attachment` immediately, so the next call
+// here simply no longer sees it). New files read their size from the real
+// File object; existing ones carry it as a plain `size` (bytes) field from
+// the backend.
 export const sumRowsAttachmentBytes = (rows = []) =>
   (rows ?? []).reduce(
     (sum, row) =>
       sum +
       (row?.attachment ?? []).reduce(
         (rowSum, att) =>
-          rowSum + (!att?.isExisting ? att?.file?.size || 0 : 0),
+          rowSum + (att?.isExisting ? att?.size || 0 : att?.file?.size || 0),
         0
       ),
     0
