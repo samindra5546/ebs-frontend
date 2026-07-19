@@ -245,6 +245,8 @@ const AssetRegistrationDetails = () => {
                         headings={unitHeadings}
                         data={INFO.units}
                         isLoading={false}
+                        page={1}
+                        size={INFO.units?.length || 1}
                         disablePagination
                       />
                     </div>
