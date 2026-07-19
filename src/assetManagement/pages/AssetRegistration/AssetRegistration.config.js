@@ -33,7 +33,8 @@ export const getSearchFields = (assetGroupOptions = []) => [
     options: assetGroupOptions,
     dataLabel: 'assetGroupName',
     dataValue: 'id',
-    placeholder: 'Select Asset Group'
+    placeholder: 'Select Asset Group',
+    isSearchable: true
   },
   {
     label: 'Purchase Date From',
@@ -53,4 +54,3 @@ export const getSearchFields = (assetGroupOptions = []) => [
   //   placeholder: 'Supplier'
   // }
 ];
-
