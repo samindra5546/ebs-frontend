@@ -24,7 +24,12 @@ module.exports = {
     ecmaVersion: 'latest',
     sourceType: 'module'
   },
-  plugins: ['react'],
+  plugins: ['react', 'react-hooks'],
+  settings: {
+    react: {
+      version: 'detect'
+    }
+  },
   rules: {
     'react/jsx-filename-extension': [
       1,

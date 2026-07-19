@@ -235,6 +235,8 @@ const CommonInputFields = forwardRef(
   }
 );
 
+CommonInputFields.displayName = 'CommonInputFields';
+
 export const CustomInput = ({
   name,
   control,
@@ -888,6 +890,36 @@ export const AutoComplete = ({
   // console.log(inputRef.current.value)
   useClickOutside(elementRef, handleClickOutside); // Use the custom hook
 
+  // The options dropdown is `position: fixed` (see render below) so it can
+  // escape a scrolling ancestor - e.g. EntryTable.jsx's horizontally
+  // scrollable table, which clips a `position: absolute` popup since that
+  // only escapes normal document flow, not overflow clipping (`fixed` does,
+  // unless a transformed ancestor exists - none here). Fixed positioning is
+  // viewport-relative, so the input's actual on-screen rect has to be
+  // computed and kept in sync while the dropdown is open.
+  const [dropdownRect, setDropdownRect] = useState(null);
+
+  useEffect(() => {
+    if (!onFocus) return undefined;
+
+    const updateDropdownRect = () => {
+      const rect = inputRef.current?.getBoundingClientRect?.();
+      if (!rect) return;
+      setDropdownRect({ top: rect.bottom, left: rect.left, width: rect.width });
+    };
+
+    updateDropdownRect();
+    // capture: true so this also fires for scroll events from nested
+    // scrollable ancestors (e.g. the table's own scroll container), not
+    // just the window itself.
+    window.addEventListener('scroll', updateDropdownRect, true);
+    window.addEventListener('resize', updateDropdownRect);
+    return () => {
+      window.removeEventListener('scroll', updateDropdownRect, true);
+      window.removeEventListener('resize', updateDropdownRect);
+    };
+  }, [onFocus]);
+
   return (
     <Controller
       name={name}
@@ -1059,13 +1091,14 @@ export const AutoComplete = ({
             <Suspense fallback={<h2>Loading...</h2>}>
               <div
                 style={{
-                  position: 'absolute',
+                  position: 'fixed',
                   background: 'var(--card-bg)',
-                  zIndex: 10,
-                  top: 35,
-                  width: '100%'
+                  zIndex: 9999,
+                  top: dropdownRect?.top ?? 0,
+                  left: dropdownRect?.left ?? 0,
+                  width: dropdownRect?.width ?? '100%'
                 }}>
-                {_options && _options.length > 0 && onFocus && (
+                {_options && _options.length > 0 && onFocus && dropdownRect && (
                   <ListGroup
                     style={{ maxHeight: optionMaxHeight, overflow: 'auto' }}>
                     {_options.map((option, index) => (

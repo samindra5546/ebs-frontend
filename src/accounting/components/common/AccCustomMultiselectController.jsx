@@ -410,3 +410,5 @@ export const AccCustomMultiselectController = forwardRef(
   }
 );
 
+AccCustomMultiselectController.displayName = 'AccCustomMultiselectController';
+

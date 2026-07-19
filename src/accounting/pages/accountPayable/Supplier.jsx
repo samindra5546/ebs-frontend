@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Fragment, useEffect, useState } from 'react';
+import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
@@ -60,49 +60,60 @@ const Supplier = () => {
   const isSearching = useIsSearching(searchValues);
   const activeBranch = getActiveBranch();
 
-  const columns = [
-    {
-      header: 'SL',
-      accessorKey: 'sl',
-      size: 50,
-      cell: ({ row }) => row.index + 1 + size * (page - 1),
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false
-    },
-    { header: 'Group', accessorKey: 'groupName', filterFn: 'customFilter' },
-    { header: 'Supplier Name', accessorKey: 'name', filterFn: 'customFilter' },
-    {
-      header: 'Supplier Code',
-      accessorKey: 'supplierCode',
-      filterFn: 'customFilter'
-    },
-    { header: 'Mobile', accessorKey: 'mobileNumber', filterFn: 'customFilter' },
-    {
-      header: 'Cheque Name',
-      accessorKey: 'chequeName',
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Status',
-      accessorKey: 'status',
-      cell: ({ getValue }) => {
-        const value = getValue();
-        return value ? <span>🟢 Active</span> : <span>🔴 Inactive</span>;
+  const columns = useMemo(
+    () => [
+      {
+        header: 'SL',
+        accessorKey: 'sl',
+        size: 50,
+        cell: ({ row }) => row.index + 1 + size * (page - 1),
+        enableSorting: false,
+        enableGlobalFilter: false,
+        enableColumnFilter: false
       },
-      meta: {
-        align: 'center',
-        filterType: 'select',
-        filterOptions: [
-          { value: '', label: '-- Select --' },
-          { value: true, label: 'Active' },
-          { value: false, label: 'Inactive' }
-        ]
+      { header: 'Group', accessorKey: 'groupName', filterFn: 'customFilter' },
+      {
+        header: 'Supplier Name',
+        accessorKey: 'name',
+        filterFn: 'customFilter'
       },
-      filterFn: 'selectorFilter',
-      enableGlobalFilter: false
-    }
-  ];
+      {
+        header: 'Supplier Code',
+        accessorKey: 'supplierCode',
+        filterFn: 'customFilter'
+      },
+      {
+        header: 'Mobile',
+        accessorKey: 'mobileNumber',
+        filterFn: 'customFilter'
+      },
+      {
+        header: 'Cheque Name',
+        accessorKey: 'chequeName',
+        filterFn: 'customFilter'
+      },
+      {
+        header: 'Status',
+        accessorKey: 'status',
+        cell: ({ getValue }) => {
+          const value = getValue();
+          return value ? <span>🟢 Active</span> : <span>🔴 Inactive</span>;
+        },
+        meta: {
+          align: 'center',
+          filterType: 'select',
+          filterOptions: [
+            { value: '', label: '-- Select --' },
+            { value: true, label: 'Active' },
+            { value: false, label: 'Inactive' }
+          ]
+        },
+        filterFn: 'selectorFilter',
+        enableGlobalFilter: false
+      }
+    ],
+    [page, size]
+  );
 
   const handleAddBtn = () => {
     setValue('status', true, { shouldDirty: true });
@@ -1208,30 +1219,7 @@ const Supplier = () => {
             )}
 
             <div className="card-body">
-              {hasViewPermission ? (
-                // <Tabs
-                //   defaultActiveKey={operatingSuppliers}
-                //   id="uncontrolled-tab-example"
-                //   className="mb-3"
-                //   style={{ fontWeight: 'bold', fontSize: '15px' }}
-                //   onSelect={(selectedTab) => {
-                //     selectedTab === operatingSuppliers
-                //       ? setIsOperatingSupplier(true)
-                //       : setIsOperatingSupplier(false);
-                //     setPage(1);
-                //     setSize(20);
-                //   }}>
-                //   <Tab eventKey={operatingSuppliers} title={operatingSuppliers}>
-                //     {myTable}
-                //   </Tab>
-                //   <Tab eventKey={otherSuppliers} title={otherSuppliers}>
-                //     {myTable}
-                //   </Tab>
-                // </Tabs>
-                <>{myTable}</>
-              ) : (
-                <UnauthorizedError />
-              )}
+              {hasViewPermission ? <>{myTable}</> : <UnauthorizedError />}
             </div>
           </div>
         </div>
@@ -1241,4 +1229,3 @@ const Supplier = () => {
 };
 
 export default Supplier;
-

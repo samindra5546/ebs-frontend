@@ -16,6 +16,7 @@ const OverlayInput = ({
   clearReset = false,
   rowHeight = 1,
   errorCheckingKeys = [],
+  disabled = false,
   ...props
 }) => {
   const [overlayFieldValue, setOverlayFieldValue] = useState('');
@@ -72,9 +73,14 @@ const OverlayInput = ({
     );
   };
 
+  // Re-sync whenever this field becomes disabled too, not just on
+  // open/close - that's exactly when the Dr/Cr side-exclusivity logic
+  // (Voucher365.jsx's clearSideFields) has just wiped the underlying
+  // subFields' values via setValue, and this cached display text would
+  // otherwise keep showing the stale summary until the user reopens it.
   useEffect(() => {
     setOverlayFieldValue(displayValue());
-  }, [isActive]);
+  }, [isActive, disabled]);
 
   const currentRowErrors =
     errors?.moduleWiseTransactions?.[voucherIndex]
@@ -106,31 +112,25 @@ const OverlayInput = ({
             width: '100%',
             position: 'relative',
             borderRadius: '0.625rem',
-            // border: '1px solid var(--primary)'
-            // border: '1px solid red', ------------------------>
-
-            // maxWidth: '200px',
-            // minHeight: '2.5rem',
-            // whiteSpace: 'pre-wrap',
-            // wordWrap: 'break-word',
-            // resize: 'vertical',
             lineHeight: '1.25'
           }}
           value={overlayFieldValue}
           placeholder={placeholderText()}
+          disabled={disabled}
           onChange={(e) => {
             return;
             // setOverlayFieldValue(e.target.value);
           }}
-          onFocus={() =>
+          onFocus={() => {
+            if (disabled) return;
             isActive
               ? setActiveOverlay(null)
-              : setActiveOverlay({ rowIndex, colIndex, voucherIndex })
-          }
+              : setActiveOverlay({ rowIndex, colIndex, voucherIndex });
+          }}
         />
 
         {/* ---------- clear button ---------- */}
-        {overlayFieldValue && (
+        {!disabled && overlayFieldValue && (
           <AiOutlineClose
             size={16}
             onClick={() => {
@@ -166,12 +166,11 @@ const OverlayInput = ({
       {errorMessages.length > 0 && (
         <small className="text-danger form-text text-wrap">
           {errorMessages[0]}
-          {/* {errorMessages.join(' | ')} */}
         </small>
       )}
 
       {/* ---------- form container ---------- */}
-      {isActive && (
+      {!disabled && isActive && (
         <OverlayContainer
           targetRef={overlayInputFieldRef}
           onClose={() => {

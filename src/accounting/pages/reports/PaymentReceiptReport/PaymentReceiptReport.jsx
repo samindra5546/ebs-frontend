@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import AccPageTitle from '../../../components/common/AccPageTitle';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useEffect, useState } from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -10,17 +9,18 @@ import {
   Col,
   Row
 } from 'react-bootstrap';
-import PaymentReceiptReportPreview from './PaymentReceiptReportPreview';
 import { useForm } from 'react-hook-form';
-import { getActiveBranch } from '../../../../utilities/localStorage';
-import { useUserContext } from '../../../../context/UserProvider';
-import CommonInputFields from '../../../components/common/CommonInputFields';
-import { FORM_TEXTS } from '../../../utils/formText';
-import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions';
-import formatDate from '../../../utils/formatDate';
-import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
+import { useUserContext } from '../../../../context/UserProvider';
+import { getActiveBranch } from '../../../../utilities/localStorage';
+import AccPageTitle from '../../../components/common/AccPageTitle';
+import CommonInputFields from '../../../components/common/CommonInputFields';
+import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions';
+import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
+import formatDate from '../../../utils/formatDate';
+import { FORM_TEXTS } from '../../../utils/formText';
 import useBranches from '../useBranches';
+import PaymentReceiptReportPreview from './PaymentReceiptReportPreview';
 
 const PaymentReceiptReport = () => {
   const {
@@ -298,4 +298,3 @@ const ValidationSchema = yup
   );
 
 export default PaymentReceiptReport;
-

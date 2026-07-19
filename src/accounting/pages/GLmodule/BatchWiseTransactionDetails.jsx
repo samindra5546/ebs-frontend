@@ -178,103 +178,99 @@ const BatchWiseTransactionDetails = () => {
           </Row>
         </div>
 
-        <>
-          {vouchersInThisBatch?.length > 0 ? (
-            vouchersInThisBatch?.map((item, index) => (
-              <div key={index} className="tiles-card p-3">
-                <div className="d-flex justify-content-end my-3 gap-3">
-                  <CommonTooltip text={'Print'}>
-                    <button
-                      type="button"
-                      onClick={() => handleExport(item, true)}
-                      className={`btn btn-success shadow sharp`}
-                      disabled={postingOnGoing || deleteOnGoing}>
-                      <BsPrinter className="fs-3" />
-                    </button>
-                  </CommonTooltip>
+        {vouchersInThisBatch?.length > 0 ? (
+          vouchersInThisBatch?.map((item, index) => (
+            <div key={index} className="tiles-card p-3">
+              <div className="d-flex justify-content-end my-3 gap-3">
+                <CommonTooltip text={'Print'}>
+                  <button
+                    type="button"
+                    onClick={() => handleExport(item, true)}
+                    className={`btn btn-success shadow sharp`}
+                    disabled={postingOnGoing || deleteOnGoing}>
+                    <BsPrinter className="fs-3" />
+                  </button>
+                </CommonTooltip>
 
-                  <CommonTooltip text={'PDF'}>
-                    <button
-                      type="button"
-                      onClick={() => handleExport(item, false)}
-                      className={`btn btn-success shadow sharp`}
-                      disabled={postingOnGoing || deleteOnGoing}>
-                      <BsFiletypePdf className="fs-3" />
-                    </button>
-                  </CommonTooltip>
-                </div>
+                <CommonTooltip text={'PDF'}>
+                  <button
+                    type="button"
+                    onClick={() => handleExport(item, false)}
+                    className={`btn btn-success shadow sharp`}
+                    disabled={postingOnGoing || deleteOnGoing}>
+                    <BsFiletypePdf className="fs-3" />
+                  </button>
+                </CommonTooltip>
+              </div>
 
-                <InvoiceCommonDetails
-                  isReport={true}
-                  cModuleWiseTransactionDetails={item?.moduleWiseTransactionResponseDetailsDto?.map(
-                    (row) => ({
-                      ...row,
-                      dimensionNamesOrdered: buildDimensionNamesOrdered(
-                        row?.metaData,
-                        dimensionFields
-                      )
-                    })
-                  )}
-                  voucherInfo={{
-                    ...item,
-                    transNo: item?.documentNumber,
-                    totalDrCrAmount: item?.total,
-                    entryUser: item?.entryBy,
-                    postingUser: item?.postingBy,
-                    postingDate: item?.postedDate,
-                    genParticularValue: item?.genParticular,
-                    moduleWiseTransactionDetails: [
-                      {
-                        usdConversionRate:
-                          item?.moduleWiseTransactionResponseDetailsDto?.[0]
-                            ?.usdConversionRate,
-                        bdtConversionRate:
-                          item?.moduleWiseTransactionResponseDetailsDto?.[0]
-                            ?.bdtConversionRate
-                      }
-                    ]
-                  }}
-                />
+              <InvoiceCommonDetails
+                isReport={true}
+                genParticularValue={item?.genParticular}
+                cModuleWiseTransactionDetails={item?.moduleWiseTransactionResponseDetailsDto?.map(
+                  (row) => ({
+                    ...row,
+                    dimensionNamesOrdered: buildDimensionNamesOrdered(
+                      row?.metaData,
+                      dimensionFields
+                    )
+                  })
+                )}
+                voucherInfo={{
+                  ...item,
+                  transNo: item?.documentNumber,
+                  totalDrCrAmount: item?.total,
+                  entryUser: item?.entryBy,
+                  postingUser: item?.postingBy,
+                  postingDate: item?.postedDate,
+                  genParticularValue: item?.genParticular,
+                  moduleWiseTransactionDetails: [
+                    {
+                      usdConversionRate:
+                        item?.moduleWiseTransactionResponseDetailsDto?.[0]
+                          ?.usdConversionRate,
+                      bdtConversionRate:
+                        item?.moduleWiseTransactionResponseDetailsDto?.[0]
+                          ?.bdtConversionRate
+                    }
+                  ]
+                }}
+              />
 
-                {/* {transactionReportDetailsData?.voucherAttachments?.length > 0 && (
+              {item?.voucherAttachments?.length > 0 && (
                 <PreviewInvoiceAttachments
                   hideDeleteBtn={true}
-                  files={transactionReportDetailsData?.voucherAttachments}
+                  files={item?.voucherAttachments}
                 />
-              )} */}
+              )}
 
-                {!item?.postingStatus && (
-                  <div className="d-flex justify-content-end gap-3 mb-3">
-                    <Button
-                      type="button"
-                      variant="danger"
-                      onClick={() => handleDelete(item)}
-                      disabled={item?.postingStatus}>
-                      Delete
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="success"
-                      onClick={() =>
-                        handlePostTransaction(item?.documentNumber)
-                      }
-                      disabled={item?.postingStatus}>
-                      Post
-                    </Button>
-                  </div>
-                )}
-              </div>
-            ))
-          ) : (
-            <div className="tiles-card p-3">
-              <NoData isLoading={transactionDataLoading} />
+              {!item?.postingStatus && (
+                <div className="d-flex justify-content-end gap-3 mb-3">
+                  <Button
+                    type="button"
+                    variant="danger"
+                    onClick={() => handleDelete(item)}
+                    disabled={item?.postingStatus}>
+                    Delete
+                  </Button>
+                  {/* <Button
+                    type="button"
+                    variant="success"
+                    onClick={() => handlePostTransaction(item?.documentNumber)}
+                    disabled={item?.postingStatus}>
+                    Post
+                  </Button> */}
+                </div>
+              )}
             </div>
-          )}
-        </>
+          ))
+        ) : (
+          <div className="tiles-card p-3">
+            <NoData isLoading={transactionDataLoading} />
+          </div>
+        )}
       </div>
     </div>
   );
 };
 
 export default BatchWiseTransactionDetails;
-

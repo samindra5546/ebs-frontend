@@ -55,16 +55,15 @@
 */
 
 ////////////////////
-// Vendor
+// Vendor — third-party CSS resolved from node_modules (versions follow
+// package.json). src/vendor now only holds the template-customized
+// Bootstrap 5.0.0-beta2 SCSS, which has no npm equivalent installed.
 ////////////////////
-@import './../vendor/animate/animate.min.css';
-@import './../vendor/aos/css/aos.min.css';
-@import './../vendor/perfect-scrollbar/css/perfect-scrollbar.css';
-@import './../vendor/metismenu/css/metisMenu.min.css';
-@import './../vendor/react-datepicker/react-datepicker.min.css';
-@import './../vendor/react-suite/rsuite.min.css';
-@import './../vendor/react-phone-input/react-phone-input.min.css';
-@import './../vendor/react-json-view/react-json-view.css';
+@import 'perfect-scrollbar/css/perfect-scrollbar.css';
+@import 'react-datepicker/dist/react-datepicker.css';
+@import 'rsuite/dist/rsuite.min.css';
+@import 'react-phone-input-2/lib/style.css';
+@import 'react-json-view-lite/dist/index.css';
 
 ////////////////////
 // Abstracts
@@ -74,8 +73,8 @@
 //bootstrap library scss files
 @import './../vendor/bootstrap/scss/bootstrap.scss';
 
-//react-toastify library scss files
-@import './../vendor/react-toastify/scss/main.scss';
+//react-toastify library css
+@import 'react-toastify/dist/ReactToastify.css';
 
 ////////////////////
 // Global
@@ -99,11 +98,6 @@
 // All pages
 ////////////////////
 @import './pages/pages';
-
-////////////////////
-// RTL
-////////////////////
-@import './layout/rtl/rtl';
 
 ////////////////////
 // Version Color

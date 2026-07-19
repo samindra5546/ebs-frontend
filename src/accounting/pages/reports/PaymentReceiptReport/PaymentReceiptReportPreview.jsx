@@ -1,16 +1,20 @@
-import React, { useCallback, useState } from 'react';
-import useGET from '../../../hooks/use-get.hook';
-import { API } from '../../../api/endpoints';
-import DataTable from '../../../components/common/DataTable/DataTable';
-import amountFormatter from '../../../utils/other-text';
-import { Col, Row } from 'react-bootstrap';
-import CommonTooltip from '../../../components/common/CommonTooltip';
-import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
-import { getFormattedFileName } from '../../../utils/commonFunc';
-import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
+import { useCallback, useMemo, useState } from 'react';
+import { Col, Row } from 'react-bootstrap';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
+import { API } from '../../../api/endpoints';
+import CommonTooltip from '../../../components/common/CommonTooltip';
+import DataTable from '../../../components/common/DataTable/DataTable';
+import useGET from '../../../hooks/use-get.hook';
 import { dateFormatter } from '../../../utilities/acc_dateFormatter';
+import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
+import { vfs_fonts } from '../../../utilities/vfs_fonts';
+import { getFormattedFileName } from '../../../utils/commonFunc';
+import amountFormatter from '../../../utils/other-text';
+import {
+  REPORT_PRIMARY_BG,
+  REPORT_PRIMARY_TEXT
+} from '../../../utils/reportTheme';
 
 const PaymentReceiptReportPreview = ({ params = {} }) => {
   const {
@@ -93,41 +97,44 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
   const selectedCurrencyText = `(${params?.currencyCode?.toUpperCase()})`;
   const grandTotalText = `Grand Total ${selectedCurrencyText}: `;
 
-  const columns = [
-    {
-      header: '',
-      accessorKey: 'sl',
-      size: 50,
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false,
-      meta: { hideInToggler: true }
-    },
-    {
-      header: 'Particulars',
-      id: 'particulars',
-      accessorFn: (row) =>
-        [row.accountNo, row.accountName].filter(Boolean).join(' '),
-      cell: ({ row }) => {
-        const { accountNo, accountName } = row.original;
-        return accountName ? `${accountNo} - ${accountName}` : accountNo;
+  const columns = useMemo(
+    () => [
+      {
+        header: '',
+        accessorKey: 'sl',
+        size: 50,
+        enableSorting: false,
+        enableGlobalFilter: false,
+        enableColumnFilter: false,
+        meta: { hideInToggler: true }
       },
-      enableColumnFilter: true,
-      enableSorting: false,
-      filterFn: 'customFilter',
-      size: 200
-    },
-    {
-      header: `Amount ${selectedCurrencyText}`,
-      accessorKey: 'amount',
-      cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
-      enableColumnFilter: true,
-      enableSorting: false,
-      filterFn: 'customFilter',
-      size: 100,
-      meta: { align: 'right' }
-    }
-  ];
+      {
+        header: 'Particulars',
+        id: 'particulars',
+        accessorFn: (row) =>
+          [row.accountNo, row.accountName].filter(Boolean).join(' '),
+        cell: ({ row }) => {
+          const { accountNo, accountName } = row.original;
+          return accountName ? `${accountNo} - ${accountName}` : accountNo;
+        },
+        enableColumnFilter: true,
+        enableSorting: false,
+        filterFn: 'customFilter',
+        size: 200
+      },
+      {
+        header: `Amount ${selectedCurrencyText}`,
+        accessorKey: 'amount',
+        cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
+        enableColumnFilter: true,
+        enableSorting: false,
+        filterFn: 'customFilter',
+        size: 100,
+        meta: { align: 'right' }
+      }
+    ],
+    [selectedCurrencyText]
+  );
 
   const flattenTreeRows = (items = [], level = 0) => {
     if (!Array.isArray(items)) return [];
@@ -177,32 +184,32 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
       text: 'Particulars',
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: REPORT_PRIMARY_TEXT,
+      fillColor: REPORT_PRIMARY_BG,
       border: [false, false, false, false]
     },
     {
       text: `Amount ${selectedCurrencyText}`,
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: REPORT_PRIMARY_TEXT,
+      fillColor: REPORT_PRIMARY_BG,
       border: [false, false, false, false]
     },
     {
       text: 'Particulars',
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: REPORT_PRIMARY_TEXT,
+      fillColor: REPORT_PRIMARY_BG,
       border: [false, false, false, false]
     },
     {
       text: `Amount ${selectedCurrencyText}`,
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: REPORT_PRIMARY_TEXT,
+      fillColor: REPORT_PRIMARY_BG,
       border: [false, false, false, false]
     }
   ];
@@ -398,4 +405,3 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
 };
 
 export default PaymentReceiptReportPreview;
-

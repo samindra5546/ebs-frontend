@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import AccPageTitle from '../../components/common/AccPageTitle';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -73,26 +73,6 @@ const Voucher365List = () => {
   const [isAllChecked, setIsAllChecked] = useState(false);
   const [postData, setPostData] = useState([]);
 
-  const handleCheckboxChange = (e) => {
-    const isChecked = e.target.checked;
-    setIsAllChecked(isChecked);
-
-    if (isChecked) {
-      setPostData(
-        batchList?.data
-          ?.filter(
-            (batch) =>
-              !(Number(batch?.postedCount) >= Number(batch?.totalTransaction))
-          )
-          ?.map((item) => ({
-            batchCode: item?.batchCode?.trim()
-          }))
-      );
-    } else {
-      setPostData([]);
-    }
-  };
-
   const uncheckCheckbox = () => {
     setIsAllChecked(false);
     setPostData([]);
@@ -129,6 +109,29 @@ const Voucher365List = () => {
           rowIdentifier: uuidToNumber(item?.batchCode)
         }))
       : [];
+
+  const handleCheckboxChange = useCallback(
+    (e) => {
+      const isChecked = e.target.checked;
+      setIsAllChecked(isChecked);
+
+      if (isChecked) {
+        setPostData(
+          batchList?.data
+            ?.filter(
+              (batch) =>
+                !(Number(batch?.postedCount) >= Number(batch?.totalTransaction))
+            )
+            ?.map((item) => ({
+              batchCode: item?.batchCode?.trim()
+            }))
+        );
+      } else {
+        setPostData([]);
+      }
+    },
+    [batchList]
+  );
 
   const { hasViewPermission, hasAddPermission } = useAccessPermission();
 
@@ -334,137 +337,6 @@ const Voucher365List = () => {
     });
   };
 
-  const columns = [
-    {
-      header: 'SL',
-      accessorKey: 'sl',
-      size: 50,
-      cell: ({ row }) => row.index + 1 + size * (page - 1),
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false
-    },
-    { header: 'Batch Number', accessorKey: 'batchCode', size: 200 },
-    // { header: 'Additional Notes', accessorKey: 'additionalNotes' },
-    {
-      header: 'Total Amount',
-      accessorKey: 'batchAmount',
-      cell: ({ getValue }) => amountFormatter(getValue()),
-      meta: {
-        align: 'right'
-      }
-    },
-    { header: 'Entry By', accessorKey: 'createdUser' },
-    {
-      header: 'Entry Date',
-      accessorKey: 'createdData',
-      cell: ({ getValue }) => formatDateWithMonth(getValue()),
-      filterFn: 'dateFilter'
-    },
-    { header: 'Reference', accessorKey: 'batchReference' },
-    {
-      header: 'No of Txn',
-      accessorKey: 'totalTransaction',
-      enableGlobalFilter: false,
-      enableColumnFilter: false,
-      meta: {
-        align: 'center'
-      },
-      size: 80
-    },
-    {
-      header: 'Unposted',
-      accessorKey: 'unPostedCount',
-      enableGlobalFilter: false,
-      enableColumnFilter: false,
-      meta: {
-        align: 'center'
-      },
-      size: 100,
-      cell: ({ row, getValue }) => {
-        return (
-          <HoverButton
-            value={getValue()}
-            row={row?.original}
-            isPosted={false}
-          />
-        );
-      }
-    },
-    {
-      header: 'Posted',
-      accessorKey: 'postedCount',
-      enableGlobalFilter: false,
-      enableColumnFilter: false,
-      meta: {
-        align: 'center'
-      },
-      size: 80,
-      cell: ({ row, getValue }) => {
-        return (
-          <HoverButton value={getValue()} row={row?.original} isPosted={true} />
-        );
-      }
-    },
-    {
-      header: () => (
-        <label className="d-flex align-items-center justify-content-center gap-2">
-          <input
-            type="checkbox"
-            className="form-check-input"
-            checked={isAllChecked}
-            onChange={handleCheckboxChange}
-          />
-          All
-        </label>
-      ),
-      accessorKey: 'id', //batchCode
-      cell: ({ row }) => {
-        return (
-          <Form.Check
-            checked={postData.some(
-              (post) => post?.batchCode === row?.original?.batchCode?.trim()
-            )}
-            onChange={(e) => {
-              if (e.target.checked) {
-                if (
-                  !postData?.some(
-                    (post) => post?.batchCode === row?.original?.batchCode
-                  )
-                ) {
-                  setPostData((postData) => [
-                    ...postData,
-                    { batchCode: row?.original?.batchCode?.trim() }
-                  ]);
-                }
-              } else {
-                setPostData((postData) => {
-                  const newPostData = [...postData];
-                  return newPostData?.filter(
-                    (post) =>
-                      post?.batchCode !== row?.original?.batchCode?.trim()
-                  );
-                });
-              }
-            }}
-            disabled={
-              Number(row?.original?.postedCount) >=
-              Number(row?.original?.totalTransaction)
-            }
-          />
-        );
-      },
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false,
-      size: 80,
-      meta: {
-        align: 'center',
-        hideInToggler: true
-      }
-    }
-  ];
-
   const actionIcons = [
     {
       icon: <BsEye color="white" size={16} />,
@@ -492,36 +364,180 @@ const Voucher365List = () => {
     setValue('createdUserId', data?.id || null);
   };
 
-  const handleVoucherListPageNavigation = (item, isPosted) => {
-    if (!item?.batchCode) return;
-    navigate(`/voucher-list`, {
-      state: {
-        searchParams: param,
-        batchFilters: {
-          isPosted,
-          batchCode: item?.batchCode,
-          createdUserId: item?.createdUserId
+  const handleVoucherListPageNavigation = useCallback(
+    (item, isPosted) => {
+      if (!item?.batchCode) return;
+      navigate(`/voucher-list`, {
+        state: {
+          searchParams: param,
+          batchFilters: {
+            isPosted,
+            batchCode: item?.batchCode,
+            createdUserId: item?.createdUserId
+          }
+        }
+      });
+    },
+    [navigate, param]
+  );
+
+  const HoverButton = useCallback(
+    ({ value, row, isPosted }) => {
+      return parseInt(value) > 0 ? (
+        <button
+          className="border-0 bg-transparent p-0"
+          style={{
+            textDecoration: 'underline',
+            cursor: 'pointer',
+            color: '#0056b3'
+          }}
+          onClick={() => handleVoucherListPageNavigation(row, isPosted)}>
+          {value}
+        </button>
+      ) : (
+        <span>{value}</span>
+      );
+    },
+    [handleVoucherListPageNavigation]
+  );
+
+  const columns = useMemo(
+    () => [
+      {
+        header: 'SL',
+        accessorKey: 'sl',
+        size: 50,
+        cell: ({ row }) => row.index + 1 + size * (page - 1),
+        enableSorting: false,
+        enableGlobalFilter: false,
+        enableColumnFilter: false
+      },
+      { header: 'Batch Number', accessorKey: 'batchCode', size: 200 },
+      // { header: 'Additional Notes', accessorKey: 'additionalNotes' },
+      {
+        header: 'Total Amount',
+        accessorKey: 'batchAmount',
+        cell: ({ getValue }) => amountFormatter(getValue()),
+        meta: {
+          align: 'right'
+        }
+      },
+      { header: 'Entry By', accessorKey: 'createdUser' },
+      {
+        header: 'Entry Date',
+        accessorKey: 'createdData',
+        cell: ({ getValue }) => formatDateWithMonth(getValue()),
+        filterFn: 'dateFilter'
+      },
+      { header: 'Reference', accessorKey: 'batchReference' },
+      {
+        header: 'No of Txn',
+        accessorKey: 'totalTransaction',
+        enableGlobalFilter: false,
+        enableColumnFilter: false,
+        meta: {
+          align: 'center'
+        },
+        size: 80
+      },
+      {
+        header: 'Unposted',
+        accessorKey: 'unPostedCount',
+        enableGlobalFilter: false,
+        enableColumnFilter: false,
+        meta: {
+          align: 'center'
+        },
+        size: 100,
+        cell: ({ row, getValue }) => {
+          return (
+            <HoverButton
+              value={getValue()}
+              row={row?.original}
+              isPosted={false}
+            />
+          );
+        }
+      },
+      {
+        header: 'Posted',
+        accessorKey: 'postedCount',
+        enableGlobalFilter: false,
+        enableColumnFilter: false,
+        meta: {
+          align: 'center'
+        },
+        size: 80,
+        cell: ({ row, getValue }) => {
+          return (
+            <HoverButton
+              value={getValue()}
+              row={row?.original}
+              isPosted={true}
+            />
+          );
+        }
+      },
+      {
+        header: () => (
+          <label className="d-flex align-items-center justify-content-center gap-2">
+            <input
+              type="checkbox"
+              className="form-check-input"
+              checked={isAllChecked}
+              onChange={handleCheckboxChange}
+            />
+            All
+          </label>
+        ),
+        accessorKey: 'id', //batchCode
+        cell: ({ row }) => {
+          return (
+            <Form.Check
+              checked={postData.some(
+                (post) => post?.batchCode === row?.original?.batchCode?.trim()
+              )}
+              onChange={(e) => {
+                if (e.target.checked) {
+                  if (
+                    !postData?.some(
+                      (post) => post?.batchCode === row?.original?.batchCode
+                    )
+                  ) {
+                    setPostData((postData) => [
+                      ...postData,
+                      { batchCode: row?.original?.batchCode?.trim() }
+                    ]);
+                  }
+                } else {
+                  setPostData((postData) => {
+                    const newPostData = [...postData];
+                    return newPostData?.filter(
+                      (post) =>
+                        post?.batchCode !== row?.original?.batchCode?.trim()
+                    );
+                  });
+                }
+              }}
+              disabled={
+                Number(row?.original?.postedCount) >=
+                Number(row?.original?.totalTransaction)
+              }
+            />
+          );
+        },
+        enableSorting: false,
+        enableGlobalFilter: false,
+        enableColumnFilter: false,
+        size: 80,
+        meta: {
+          align: 'center',
+          hideInToggler: true
         }
       }
-    });
-  };
-
-  const HoverButton = ({ value, row, isPosted }) => {
-    return parseInt(value) > 0 ? (
-      <button
-        className="border-0 bg-transparent p-0"
-        style={{
-          textDecoration: 'underline',
-          cursor: 'pointer',
-          color: '#0056b3'
-        }}
-        onClick={() => handleVoucherListPageNavigation(row, isPosted)}>
-        {value}
-      </button>
-    ) : (
-      <span>{value}</span>
-    );
-  };
+    ],
+    [page, size, isAllChecked, handleCheckboxChange, postData, HoverButton]
+  );
 
   return (
     <>

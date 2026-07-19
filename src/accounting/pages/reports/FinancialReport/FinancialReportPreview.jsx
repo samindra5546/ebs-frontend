@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
@@ -12,6 +12,7 @@ import formatTransaction from '../transactionHelper';
 import { FaList } from 'react-icons/fa';
 import formatDate from '../../../utils/formatDate';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
+import { REPORT_PRIMARY_BG, REPORT_PRIMARY_TEXT } from '../../../utils/reportTheme';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -338,16 +339,16 @@ const FinancialReportPreview = ({ params = {} }) => {
       text: 'Account Information',
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: REPORT_PRIMARY_TEXT,
+      fillColor: REPORT_PRIMARY_BG,
       border: [false, false, false, false]
     },
     {
       text: `Amount(${currentYearDateRange})`,
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: REPORT_PRIMARY_TEXT,
+      fillColor: REPORT_PRIMARY_BG,
       border: [false, false, false, false]
     },
     {
@@ -356,8 +357,8 @@ const FinancialReportPreview = ({ params = {} }) => {
         : `Amount`,
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: REPORT_PRIMARY_TEXT,
+      fillColor: REPORT_PRIMARY_BG,
       border: [false, false, false, false]
     }
   ];
@@ -532,85 +533,89 @@ const FinancialReportPreview = ({ params = {} }) => {
     pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
   };
 
-  const columns = [
-    {
-      header: 'SL',
-      accessorKey: 'sl',
-      // size: 20,
-      maxSize: 20,
-      // minSize: 100,
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false
-    },
-    {
-      header: 'Account Information',
-      accessorKey: 'accountName',
-      cell: ({ getValue, row }) => {
-        const { isParent } = row?.original;
-        return (
-          <span
-            style={
-              isParent?.toLowerCase() === 'p' ? { fontWeight: '600' } : {}
-            }>
-            {getValue()}
-          </span>
-        );
-      }
-    },
-    {
-      accessorKey: 'parentAccountBalance',
-      header: () => `Amount(${currentYearDateRange})`,
-      cell: (info) => {
-        const { accTypeId, parentAccountBalance, isParent } = info.row.original;
-        const { amount, transactionType } = formatTransaction(
-          accTypeId,
-          parentAccountBalance
-        );
-        return (
-          <span
-            style={
-              isParent?.toLowerCase() === 'p' ? { fontWeight: '600' } : {}
-            }>
-            {`${amount} ${transactionType}`}
-          </span>
-        );
+  const columns = useMemo(
+    () => [
+      {
+        header: 'SL',
+        accessorKey: 'sl',
+        // size: 20,
+        maxSize: 20,
+        // minSize: 100,
+        enableSorting: false,
+        enableGlobalFilter: false,
+        enableColumnFilter: false
       },
-      meta: {
-        align: 'right'
-      }
-      // info.getValue() > 0
-      //   ? amountFormatter(info.getValue())
-      //   : `(${amountFormatter(Math.abs(info.getValue()))})`
-    },
-    {
-      accessorKey: 'preParentAccountBalance',
-      header: () =>
-        previousYearDateRange ? `Amount(${previousYearDateRange})` : `Amount`,
-      cell: (info) => {
-        const { accTypeId, preParentAccountBalance, isParent } =
-          info.row.original;
-        const { amount, transactionType } = formatTransaction(
-          accTypeId,
-          preParentAccountBalance
-        );
-        return (
-          <span
-            style={
-              isParent?.toLowerCase() === 'p' ? { fontWeight: '600' } : {}
-            }>
-            {`${amount} ${transactionType}`}
-          </span>
-        );
+      {
+        header: 'Account Information',
+        accessorKey: 'accountName',
+        cell: ({ getValue, row }) => {
+          const { isParent } = row?.original ?? {};
+          return (
+            <span
+              style={
+                isParent?.toLowerCase() === 'p' ? { fontWeight: '600' } : {}
+              }>
+              {getValue()}
+            </span>
+          );
+        }
       },
-      meta: {
-        align: 'right'
+      {
+        accessorKey: 'parentAccountBalance',
+        header: () => `Amount(${currentYearDateRange})`,
+        cell: (info) => {
+          const { accTypeId, parentAccountBalance, isParent } =
+            info.row.original;
+          const { amount, transactionType } = formatTransaction(
+            accTypeId,
+            parentAccountBalance
+          );
+          return (
+            <span
+              style={
+                isParent?.toLowerCase() === 'p' ? { fontWeight: '600' } : {}
+              }>
+              {`${amount} ${transactionType}`}
+            </span>
+          );
+        },
+        meta: {
+          align: 'right'
+        }
+        // info.getValue() > 0
+        //   ? amountFormatter(info.getValue())
+        //   : `(${amountFormatter(Math.abs(info.getValue()))})`
+      },
+      {
+        accessorKey: 'preParentAccountBalance',
+        header: () =>
+          previousYearDateRange ? `Amount(${previousYearDateRange})` : `Amount`,
+        cell: (info) => {
+          const { accTypeId, preParentAccountBalance, isParent } =
+            info.row.original;
+          const { amount, transactionType } = formatTransaction(
+            accTypeId,
+            preParentAccountBalance
+          );
+          return (
+            <span
+              style={
+                isParent?.toLowerCase() === 'p' ? { fontWeight: '600' } : {}
+              }>
+              {`${amount} ${transactionType}`}
+            </span>
+          );
+        },
+        meta: {
+          align: 'right'
+        }
+        // info.getValue() > 0
+        //   ? amountFormatter(info.getValue())
+        //   : `(${amountFormatter(Math.abs(info.getValue()))})`
       }
-      // info.getValue() > 0
-      //   ? amountFormatter(info.getValue())
-      //   : `(${amountFormatter(Math.abs(info.getValue()))})`
-    }
-  ];
+    ],
+    [currentYearDateRange, previousYearDateRange]
+  );
 
   const { userData } = useUserContext();
   const availableBranches =

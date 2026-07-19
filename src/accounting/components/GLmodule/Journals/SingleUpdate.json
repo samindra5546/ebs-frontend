@@ -1,0 +1,131 @@
+{
+  "id": "8a042a64-ac58-4b21-acec-b713ab204fb5",
+  "transDate": "2026-07-01",
+  "isIgnore": false,
+  "genParticular": "pfxcufxu",
+  "purchaseOrderNumber": "",
+  "voucherCategoryId": "0c362cfa-2b1f-4970-9fb6-4ae51b29cefe",
+  "requisitionNo": null,
+  "paymentMode": null,
+  "referenceCode": null,
+  "usdToBDTRate": 122.64,
+  "usdToTargetRate": 122.64,
+  "rateType": 1,
+  "isRateModified": false,
+  "deletedAttachmentIds": ["7ca6b4c1-7c11-4c45-80aa-f48b4d2baf21"],
+  "moduleWiseTransactionDetails": [
+    {
+      "serialNo": 1,
+      "isIgnore": false,
+      "chartofAccountId": null,
+      "customerId": null,
+      "supplierId": "31c214d7-54ab-4869-973d-5dcdf2d57fba",
+      "bankAccountId": null,
+      "reconGlId": "1280af31-e0c8-44c9-b05e-e4ce46a67e70",
+      "drCrAmount": 55,
+      "accountParticular": "d1",
+      "reference": "r1r2",
+      "departmentSetupId": null,
+      "airportId": null,
+      "posId": null,
+      "metaData": {
+        "07b32d2a-12c5-4258-a297-34fefd393a9a": {
+          "id": "c0536716-c490-435d-9d0a-6b6c3afc6568",
+          "name": "Dhaka"
+        },
+        "d4d5fcd7-0f1d-46fd-ba77-6c0803f27f33": {
+          "id": "e47a4ba9-3d56-4f37-bf45-8fc210ec12a8",
+          "name": "North"
+        },
+        "e75d6b33-2d4d-42e4-a6ff-9ca3f26a1a18": {
+          "id": "c7a31aea-acaa-4a2a-bd13-fc4435fee21f",
+          "name": "Gulshan 1"
+        },
+        "ebf5b92a-b122-48b5-9360-b22f8cd11e88": {
+          "id": "32d1948d-0b7a-4070-8102-399a390c188e",
+          "name": "foodi mart"
+        }
+      },
+      "attachments": [
+        { "fileKey": "voucher-1-row-1-file-1", "isIgnore": false }
+      ]
+    },
+    {
+      "serialNo": 2,
+      "isIgnore": false,
+      "chartofAccountId": "dfca4943-bd13-44f6-ba67-0a3773a94537",
+      "customerId": null,
+      "supplierId": null,
+      "bankAccountId": null,
+      "reconGlId": null,
+      "drCrAmount": 55,
+      "accountParticular": "d2",
+      "reference": "r2",
+      "departmentSetupId": null,
+      "airportId": null,
+      "posId": null,
+      "metaData": {
+        "07b32d2a-12c5-4258-a297-34fefd393a9a": {
+          "id": "c0536716-c490-435d-9d0a-6b6c3afc6568",
+          "name": "Dhaka"
+        },
+        "ebf5b92a-b122-48b5-9360-b22f8cd11e88": {
+          "id": "32d1948d-0b7a-4070-8102-399a390c188e",
+          "name": "foodi mart"
+        }
+      },
+      "attachments": []
+    },
+    {
+      "serialNo": 3,
+      "isIgnore": false,
+      "chartofAccountId": "dfca4943-bd13-44f6-ba67-0a3773a94537",
+      "customerId": null,
+      "supplierId": null,
+      "bankAccountId": null,
+      "reconGlId": null,
+      "drCrAmount": -55,
+      "accountParticular": "d3",
+      "reference": "r3",
+      "departmentSetupId": null,
+      "airportId": null,
+      "posId": null,
+      "metaData": {},
+      "attachments": []
+    },
+    {
+      "serialNo": 4,
+      "isIgnore": false,
+      "chartofAccountId": null,
+      "customerId": "519559af-8de9-4e33-869c-dcd1558add26",
+      "supplierId": null,
+      "bankAccountId": null,
+      "reconGlId": "2151a420-248f-4ab7-af2c-0b465fab4657",
+      "drCrAmount": -55,
+      "accountParticular": "d4",
+      "reference": "r4",
+      "departmentSetupId": null,
+      "airportId": null,
+      "posId": null,
+      "metaData": {
+        "07b32d2a-12c5-4258-a297-34fefd393a9a": {
+          "id": "c0536716-c490-435d-9d0a-6b6c3afc6568",
+          "name": "Dhaka"
+        },
+        "d4d5fcd7-0f1d-46fd-ba77-6c0803f27f33": {
+          "id": "e47a4ba9-3d56-4f37-bf45-8fc210ec12a8",
+          "name": "North"
+        },
+        "e75d6b33-2d4d-42e4-a6ff-9ca3f26a1a18": {
+          "id": "c7a31aea-acaa-4a2a-bd13-fc4435fee21f",
+          "name": "Gulshan 1"
+        },
+        "ebf5b92a-b122-48b5-9360-b22f8cd11e88": {
+          "id": "32d1948d-0b7a-4070-8102-399a390c188e",
+          "name": "foodi mart"
+        }
+      },
+      "attachments": []
+    }
+  ]
+}

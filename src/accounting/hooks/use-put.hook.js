@@ -1,6 +1,5 @@
 // hook/usePut.js
 import { useMutation } from '@tanstack/react-query';
-import { notifyError } from '../utils/customToast';
 import accountingAxiosInstance from '../utils/accountingAxiosInstance';
 import errorMessageHandler from './errorMessageHandler';
 
@@ -29,8 +28,7 @@ const usePut = (
         onSuccessCallback(response?.data?.message, response?.data?.data);
       },
       onError: (errors) => {
-        errorMessageHandler(errors) ||
-          notifyError(errors.response?.data?.message || 'Error occurred');
+        errorMessageHandler(errors);
       },
       ...mutationOptions
     }

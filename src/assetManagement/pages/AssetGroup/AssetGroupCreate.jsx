@@ -91,6 +91,8 @@ const AssetGroupCreate = () => {
     const values = {};
     flatRows.forEach(({ node }) => {
       if (node.isParent !== 'C') return;
+      values[`assetGroupCode_${node.id}`] = node.assetGroupCode ?? null;
+      values[`description_${node.id}`] = node.description ?? null;
       values[`assetType_${node.id}`] = node.assetType ?? null;
       values[`depreciationExpenseAccId_${node.id}`] =
         node.depreciationExpenseAccId ?? null;

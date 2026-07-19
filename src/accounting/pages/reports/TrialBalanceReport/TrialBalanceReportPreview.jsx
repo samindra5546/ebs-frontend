@@ -14,6 +14,7 @@ import amountFormatter from '../../../utils/other-text';
 import formatTransaction from '../transactionHelper';
 
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
+import { REPORT_PRIMARY_BG, REPORT_PRIMARY_TEXT } from '../../../utils/reportTheme';
 import { getFormattedFileName } from '../../../utils/commonFunc';
 import useReportNavigation from '../../../hooks/useReportNavigation';
 import { gl_summary_report_path } from '../../../utilities/pathName';
@@ -388,40 +389,40 @@ const TrialBalanceReportPreview = ({ params }) => {
       text: 'Particulars',
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: REPORT_PRIMARY_TEXT,
+      fillColor: REPORT_PRIMARY_BG,
       border: [false, false, false, false]
     },
     {
       text: 'Opening Balance',
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: REPORT_PRIMARY_TEXT,
+      fillColor: REPORT_PRIMARY_BG,
       border: [false, false, false, false]
     },
     {
       text: 'Total Dr.',
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: REPORT_PRIMARY_TEXT,
+      fillColor: REPORT_PRIMARY_BG,
       border: [false, false, false, false]
     },
     {
       text: 'Total Cr.',
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: REPORT_PRIMARY_TEXT,
+      fillColor: REPORT_PRIMARY_BG,
       border: [false, false, false, false]
     },
     {
       text: 'Closing Balance',
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#144BAB',
+      color: REPORT_PRIMARY_TEXT,
+      fillColor: REPORT_PRIMARY_BG,
       border: [false, false, false, false]
     }
   ];
@@ -541,8 +542,8 @@ const TrialBalanceReportPreview = ({ params }) => {
     text,
     bold: true,
     alignment: 'center',
-    color: '#fff',
-    fillColor: '#144BAB',
+    color: REPORT_PRIMARY_TEXT,
+    fillColor: REPORT_PRIMARY_BG,
     border: [false, false, false, false]
   });
 

@@ -35,3 +35,6 @@ package-lock.json
 # Vendor directory
 src/vendor
 src/icons
+
+# Vendored firebase compat bundles served statically
+public

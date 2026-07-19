@@ -15,12 +15,14 @@ export const singleTransaction = {
   drAmount: null,
   crAmount: null,
   accountParticular: '', // remarks/note
+  reference: '', // row-level reference note
   budgetAmount: '0.00', // disabled
 
   departmentSetupId: null,
   airportId: null,
   posId: null,
-  isIgnore: false
+  isIgnore: false,
+  attachment: []
 };
 
 export const newVoucher = [
@@ -49,8 +51,7 @@ export const newVoucher = [
     // isAutoPosted: false,
     // budgetAmount: '0.00',
 
-    moduleWiseTransactionDetails: [{ ...singleTransaction }],
-    attachment: []
+    moduleWiseTransactionDetails: [{ ...singleTransaction }]
   }
 ];
 
@@ -150,7 +151,26 @@ export const dimensionResolver = (item, prefix = '') => {
   return [metaData];
 };
 
-export const mapTransactionsForApi = (formData = []) => {
+// One fileKey + isIgnore per NEW (non-existing) attachment on a row - never
+// one shared entry for the whole row - so each file can be individually
+// marked tax-excluded. Existing (already-uploaded) attachments have no file
+// to send here; their isIgnore lives on the attachment record itself and
+// isn't part of this upload payload.
+export const buildAttachmentFileKey = (voucherIndex, rowIndex, fileIndex) =>
+  `voucher-${voucherIndex + 1}-row-${rowIndex + 1}-file-${fileIndex + 1}`;
+
+// Shared by both submission paths (mapTransactionsForApi below, and single-
+// voucher's useVoucherSubmit.js) - exported so neither has to re-implement
+// this same per-file fileKey/isIgnore logic (and risk it diverging).
+export const buildAttachmentsPayload = (voucherIndex, rowIndex, attachment) =>
+  (attachment ?? [])
+    .filter((att) => !att?.isExisting)
+    .map((att, fileIndex) => ({
+      fileKey: buildAttachmentFileKey(voucherIndex, rowIndex, fileIndex),
+      isIgnore: !!att?.isIgnore
+    }));
+
+export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
   const safeNum = (val) =>
     val !== undefined && val !== null && val !== '' ? Number(val) : null;
 
@@ -167,6 +187,7 @@ export const mapTransactionsForApi = (formData = []) => {
       customerId,
       bankAccountId,
       accountParticular,
+      reference,
 
       // profitCenterId,
       // financialCenterId,
@@ -196,6 +217,23 @@ export const mapTransactionsForApi = (formData = []) => {
 
       isIgnore = false
     } = item;
+
+    // Attachments live on the row (item.attachment), not per Dr/Cr leg, but a
+    // single "both filled" row (only possible for row 1 in single-voucher
+    // mode) produces two mapped legs here - the Dr leg always claims every
+    // new attachment in that ambiguous case, the Cr leg gets an empty array.
+    // Each NEW (non-existing) attachment gets its own fileKey + isIgnore -
+    // not one shared fileKey/isIgnore per row - so a user can mark
+    // individual files as tax-excluded independently of each other and of
+    // the row's own isIgnore. collectRowFiles (MultiVoucher365.jsx) builds
+    // the exact same fileKeys (same filter, same order) so the multipart
+    // FormData lines up with this JSON payload.
+    const rowAttachments = buildAttachmentsPayload(
+      voucherIndex,
+      index,
+      item?.attachment
+    );
+    const hasDrAmount = !!safeNum(drAmount);
 
     const getAccountFields = (reconId, coaId, supId, custId, bankId) => {
       const hasRecon = !!reconId;
@@ -227,13 +265,15 @@ export const mapTransactionsForApi = (formData = []) => {
 
         drCrAmount: safeNum(drAmount), // positive
         accountParticular: safeStr(accountParticular),
+        reference: safeStr(reference),
 
         departmentSetupId: departmentSetupId || null,
         airportId: airportId || null,
         posId: posId || null,
 
         metaData: buildMetaData(item),
-        isIgnore
+        isIgnore,
+        attachments: rowAttachments
       });
     }
 
@@ -255,13 +295,16 @@ export const mapTransactionsForApi = (formData = []) => {
 
         drCrAmount: -Math.abs(safeNum(crAmount)), // negative
         accountParticular: safeStr(offset_accountParticular ?? ''),
+        reference: safeStr(reference),
 
         departmentSetupId: offset_departmentSetupId || null,
         airportId: offset_airportId || null,
         posId: offset_posId || null,
 
         metaData: buildMetaData(item, 'offset_'),
-        isIgnore
+        isIgnore,
+        // Dr leg already claimed every attachment when both sides are filled.
+        attachments: hasDrAmount ? [] : rowAttachments
       });
     }
   });
@@ -277,6 +320,12 @@ export const journalDetailSingleRow = {
   drAmount: '',
   crAmount: '',
   accParticular: '',
+  reference: '',
+  attachment: [],
+  // ids of existing (server-side) attachments removed while editing -
+  // deletion is deferred and only sent to the backend on the next submit,
+  // not via an immediate delete call.
+  deletedAttachmentIds: [],
   scbId: null,
 
   currentBalance: '',

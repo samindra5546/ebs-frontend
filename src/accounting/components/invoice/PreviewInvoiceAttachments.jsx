@@ -77,15 +77,9 @@ export default function PreviewInvoiceAttachments({
               <CommonModal
                 onClose={closeModalHandler}
                 show={openModal}
+                showCloseButton
                 size={'xl'}>
                 <div className={styles['modal-view']}>
-                  <button
-                    type="button"
-                    className={styles['close-btn']}
-                    onClick={closeModalHandler}>
-                    X
-                  </button>
-
                   {modalFileSrc?.endsWith('.pdf') ? (
                     <embed
                       className={styles[`modal-pdf`]}
@@ -117,21 +111,6 @@ function FilePreview({
   openModalHandler,
   name = ''
 }) {
-  if (isValidFileType) {
-    return (
-      <button
-        type="button"
-        className={`${styles['file-preview-style']} img-fluid p-1`}
-        onClick={() => openModalHandler(`${baseUrl}/${filePath}`)}>
-        <img
-          className="w-100 rounded h-100 img-fluid"
-          src={`${baseUrl}/${filePath}`}
-          alt={createdDate}
-        />
-      </button>
-    );
-  }
-
   const downloadFile = (url, fileName) => {
     fetch(url)
       .then((response) => response.blob())
@@ -150,27 +129,31 @@ function FilePreview({
 
   return (
     <Fragment>
-      {/* <a
-        className={`${styles['file-preview-style']} ${styles['xlc-bg']} img-fluid d-flex justify-content-center align-items-center text-center`}
-        href={`${baseUrl}/${filePath}`}
-        target="_blank"
-        rel="noreferrer">
-        There is no preview available. <br />
-        Click To Download.
-      </a> */}
-
-      <a
-        className={`${styles['file-preview-style']} ${styles['xlc-bg']} img-fluid d-flex justify-content-center align-items-center text-center mt-3`}
-        href="#"
-        onClick={() => {
-          return downloadFile(
-            `${baseUrl}/${filePath}`,
-            name || 'downloaded_file'
-          );
-        }}>
-        No preview available <br />
-        Click To Download
-      </a>
+      {isValidFileType ? (
+        <button
+          type="button"
+          className={`${styles['file-preview-style']} img-fluid p-1 d-flex justify-content-center align-items-center`}
+          onClick={() => openModalHandler(`${baseUrl}/${filePath}`)}>
+          <img
+            className="w-100 rounded h-100 img-fluid"
+            src={`${baseUrl}/${filePath}`}
+            alt={createdDate}
+          />
+        </button>
+      ) : (
+        <a
+          className={`${styles['file-preview-style']} ${styles['xlc-bg']} img-fluid d-flex justify-content-center align-items-center text-center`}
+          href="#"
+          onClick={() => {
+            return downloadFile(
+              `${baseUrl}/${filePath}`,
+              name || 'downloaded_file'
+            );
+          }}>
+          No preview available <br />
+          Click To Download
+        </a>
+      )}
       {name && (
         <span
           title={name}

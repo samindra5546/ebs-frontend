@@ -19,19 +19,19 @@ import { BsFiletypePdf } from 'react-icons/bs';
 import { dateFormatter } from '../../utilities/acc_dateFormatter';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
-import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../../utilities/vfs_fonts';
-// import { toast } from 'react-toastify';
 import amountFormatter from '../../utils/other-text';
 import ActivityReportFilter from './FilterComponents/ActivityReportFilter';
 
+import { getActiveBranch } from '../../../utilities/localStorage';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import DataTable from '../../components/common/DataTable/DataTable';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { exportStyledXL } from '../../utils/exportXL';
-import Swal from 'sweetalert2';
-import { getActiveBranch } from '../../../utilities/localStorage';
 import { notifyError } from '../../utils/customToast';
+import Swal from 'sweetalert2';
+
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from '../../utilities/vfs_fonts';
 
 const CustomerWiseBalance = () => {
   const {
@@ -88,29 +88,32 @@ const CustomerWiseBalance = () => {
     );
   };
 
-  const fixedColumns = [
-    {
-      header: 'SL',
-      accessorKey: 'sl',
-      size: 50,
-      cell: ({ row }) => row.index + 1 + size * (page - 1),
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false
-    },
-    {
-      header: 'Customer Name',
-      accessorKey: 'customerName',
-      size: 200,
-      minSize: 150
-    },
-    {
-      header: 'Agency Code',
-      accessorKey: 'agencyCode',
-      size: 150,
-      minSize: 120
-    }
-  ];
+  const fixedColumns = useMemo(
+    () => [
+      {
+        header: 'SL',
+        accessorKey: 'sl',
+        size: 50,
+        cell: ({ row }) => row.index + 1 + size * (page - 1),
+        enableSorting: false,
+        enableGlobalFilter: false,
+        enableColumnFilter: false
+      },
+      {
+        header: 'Customer Name',
+        accessorKey: 'customerName',
+        size: 200,
+        minSize: 150
+      },
+      {
+        header: 'Agency Code',
+        accessorKey: 'agencyCode',
+        size: 150,
+        minSize: 120
+      }
+    ],
+    [page, size]
+  );
 
   const [tableColumn, setTableColumn] = useState(fixedColumns);
   const [uiTabFooter, setUiTabFooter] = useState([]);
@@ -865,4 +868,3 @@ const CustomerWiseBalance = () => {
 };
 
 export default CustomerWiseBalance;
-

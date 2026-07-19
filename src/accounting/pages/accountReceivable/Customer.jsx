@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Fragment, useState } from 'react';
+import React, { Fragment, useMemo, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
@@ -56,52 +56,59 @@ const Customer = () => {
   const isSearching = useIsSearching(searchValues);
   const activeBranch = getActiveBranch();
 
-  const columns = [
-    {
-      header: 'SL',
-      accessorKey: 'sl',
-      size: 50,
-      cell: ({ row }) => row.index + 1 + size * (page - 1),
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false
-    },
-    {
-      header: 'Group',
-      accessorKey: 'customerGroupName',
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Customer Name',
-      accessorKey: 'customerName',
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Agency Code',
-      accessorKey: 'agencyCode',
-      filterFn: 'customFilter'
-    },
-    { header: 'Mobile', accessorKey: 'mobileNumber', filterFn: 'customFilter' },
-    {
-      header: 'Status',
-      accessorKey: 'status',
-      cell: ({ getValue }) => {
-        const value = getValue();
-        return value ? <span>🟢 Active</span> : <span>🔴 Inactive</span>;
+  const columns = useMemo(
+    () => [
+      {
+        header: 'SL',
+        accessorKey: 'sl',
+        size: 50,
+        cell: ({ row }) => row.index + 1 + size * (page - 1),
+        enableSorting: false,
+        enableGlobalFilter: false,
+        enableColumnFilter: false
       },
-      meta: {
-        align: 'center',
-        filterType: 'select',
-        filterOptions: [
-          { value: '', label: '-- Select --' },
-          { value: true, label: 'Active' },
-          { value: false, label: 'Inactive' }
-        ]
+      {
+        header: 'Group',
+        accessorKey: 'customerGroupName',
+        filterFn: 'customFilter'
       },
-      filterFn: 'selectorFilter',
-      enableGlobalFilter: false
-    }
-  ];
+      {
+        header: 'Customer Name',
+        accessorKey: 'customerName',
+        filterFn: 'customFilter'
+      },
+      {
+        header: 'Agency Code',
+        accessorKey: 'agencyCode',
+        filterFn: 'customFilter'
+      },
+      {
+        header: 'Mobile',
+        accessorKey: 'mobileNumber',
+        filterFn: 'customFilter'
+      },
+      {
+        header: 'Status',
+        accessorKey: 'status',
+        cell: ({ getValue }) => {
+          const value = getValue();
+          return value ? <span>🟢 Active</span> : <span>🔴 Inactive</span>;
+        },
+        meta: {
+          align: 'center',
+          filterType: 'select',
+          filterOptions: [
+            { value: '', label: '-- Select --' },
+            { value: true, label: 'Active' },
+            { value: false, label: 'Inactive' }
+          ]
+        },
+        filterFn: 'selectorFilter',
+        enableGlobalFilter: false
+      }
+    ],
+    [page, size]
+  );
 
   //export customer list
   const { downloadExcel } = useExcelDownload();
@@ -951,4 +958,3 @@ const Customer = () => {
 };
 
 export default Customer;
-

@@ -75,6 +75,8 @@ const AssetGroupList = () => {
         item?.revaluationReserveAccName,
         item?.revaluationReserveAccCode
       ),
+    payableGL: (item) => nameCode(item?.payableGLName, item?.payableGLCode),
+    description: (item) => item?.description,
     isActive: (item) => item?.isActive
   };
 
@@ -200,6 +202,20 @@ const AssetGroupList = () => {
       filterFn: 'customFilter'
     },
     {
+      header: 'Payable GL',
+      id: 'payableGL',
+      accessorFn: (row) => nameCode(row?.payableGLName, row?.payableGLCode),
+      enableColumnFilter: true,
+      filterFn: 'customFilter'
+    },
+    {
+      header: 'Description',
+      id: 'description',
+      accessorFn: (row) => row?.description,
+      enableColumnFilter: true,
+      filterFn: 'customFilter'
+    },
+    {
       header: 'Status',
       accessorKey: 'isActive',
       enableSorting: false,
@@ -282,6 +298,8 @@ const AssetGroupList = () => {
       item?.fixedAssetAccName,
       item?.fixedAssetAccCode
     ),
+    'Payable GL': nameCode(item?.payableGLName, item?.payableGLCode),
+    Description: item?.description ?? '',
     Status: item?.isActive ? 'Active' : 'Inactive'
   });
 
@@ -309,6 +327,8 @@ const AssetGroupList = () => {
       'Gain/Loss GL',
       'Revaluation Reserve GL',
       'Fixed Asset GL',
+      'Payable GL',
+      'Description',
       'Status'
     ].map((text) => ({ text, bold: true, fillColor: '#eeeeee' }));
 
@@ -319,6 +339,8 @@ const AssetGroupList = () => {
       row['Gain/Loss GL'],
       row['Revaluation Reserve GL'],
       row['Fixed Asset GL'],
+      row['Payable GL'],
+      row.Description,
       row.Status
     ]);
 
@@ -331,7 +353,7 @@ const AssetGroupList = () => {
             fontSize: 8,
             table: {
               headerRows: 1,
-              widths: ['*', '*', '*', '*', '*', '*', 'auto'],
+              widths: ['*', '*', '*', '*', '*', '*', '*', '*', 'auto'],
               body: [header, ...rows]
             },
             layout: { hLineColor: 'gray', vLineColor: 'gray' }

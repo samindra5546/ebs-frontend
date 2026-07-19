@@ -31,3 +31,13 @@ A `position: fixed` element is NOT clipped by an ancestor's `overflow: hidden` �
 ## 6. PerfectScrollbar hijacks wheel from nested scrollables
 
 PS attaches a **native** `wheel` listener to its container. A nested `overflow: auto` element inside it won't scroll on wheel — PS scrolls the parent instead. A React `onWheel` can't stop it (PS's native listener fires during native bubbling, before React's root-delegated events). Fix: a **native** `wheel` listener on the nested element (`ref` + `useEffect`, `{ passive: true }`) calling `stopPropagation()`. Also add `overscroll-behavior: contain` to keep scroll from chaining to the page.
+
+## 7. A `::after`/`::before` needs `content` to render at all — and `position` for offsets to do anything
+
+A pseudo-element with no `content` declaration anywhere in its cascade is **never generated** by the browser, no matter how correct its other properties (border, transform, color) are. `_sidebar-global.scss`'s `.has-arrow:after` (the parent-menu expand/collapse chevron, built from colored borders + rotation) had border/transform styling but **no `content: ''` and no `position: absolute`** in any rule targeting it — checked back to the very first commit in this repo's history. Result: the chevron silently never rendered, ever, in any version — reported as "I don't see the arrow anymore" (read as a regression, was actually a day-one bug). Fix: add `content: ''; position: absolute;` to the base rule. Also remember `top`/`right`/`bottom`/`left` do nothing without a `position` other than `static`.
+
+## 8. A popup that must escape a scrolling ancestor needs `position: fixed` + a computed rect, not `position: absolute`
+
+`position: absolute` only escapes normal document *flow* — it's still clipped by an ancestor's `overflow: auto`/`hidden` (unlike `position: fixed`, see #5). `CommonInputFields.jsx`'s shared `AutoComplete` component (backs every `type: 'autocomplete'` field, 21 consumers app-wide) rendered its options dropdown `position: absolute`, which got clipped by `EntryTable.jsx`'s horizontally-scrolling `.table-responsive` wrapper.
+
+Fix recipe (reusable): compute the input's on-screen box via `inputRef.current.getBoundingClientRect()`, render the dropdown `position: fixed` with `top`/`left`/`width` from that rect, and keep it in sync with a `scroll` listener registered `{ capture: true }` (so it also fires for scroll events from nested scrollable ancestors, not just the window) plus a `resize` listener, both added only while the dropdown is open. Since the computed position matches wherever `absolute` positioning already placed it (right below the input, same width), this is visually identical everywhere else while now also working inside scroll containers.

@@ -231,7 +231,7 @@ const Forms = ({
         )?.[0]?.options;
 
       const allIndicatorTypes = sections
-        ?.flatMap((sec) => [...sec?.fields])
+        ?.flatMap((sec) => sec?.fields ?? [])
         ?.filter((field) => field?.name === 'reconGlIds')?.[0]?.options;
 
       const initialFormValues = {
@@ -258,7 +258,7 @@ const Forms = ({
         )?.[0]?.options;
 
       const allIndicatorTypes = sections
-        ?.flatMap((sec) => [...sec?.fields])
+        ?.flatMap((sec) => sec?.fields ?? [])
         ?.filter((field) => field?.name === 'reconGlIds')?.[0]?.options;
 
       const initialFormValues = {

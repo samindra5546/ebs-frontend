@@ -19,7 +19,11 @@ const useAccessPermission = (componentCode = '') => {
       hasUpdatePermission: true,
       hasDeletePermission: true,
       hasDownloadPermission: true,
-      hasPermission: true
+      // TaxPermission is exclusively backend-driven (not part of the
+      // deployment-transition fallback like every other code here) - deny it
+      // by default when componentCodes haven't arrived yet, rather than
+      // defaulting to allowed.
+      hasPermission: componentCode !== AccountingComponentCode.TaxPermission
     };
   //#endregion
 
