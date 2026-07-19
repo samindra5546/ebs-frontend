@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { Button, Form } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BsArrowLeft } from 'react-icons/bs';
 
@@ -10,11 +11,13 @@ import CommonTable from '../../../accounting/components/common/CommonTable';
 import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
 import { API as ACCOUNTING_API } from '../../../accounting/api/endpoints';
 import { notifySuccess } from '../../../accounting/utils/customToast';
+import assetRegistrationOtherCostSchema from './assetRegistrationOtherCostSchema';
 
 import { API } from '../../api/endPoint';
 import useGET from '../../hooks/use-get.hook';
 import useAccountingGET from '../../../accounting/hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
+import formatAmountInput from '../../Utils/formatAmountInput';
 
 const nameCode = (name, code) =>
   name && code ? `${name} (${code})` : name || code || '';
@@ -50,11 +53,23 @@ const AssetRegistrationOtherCost = () => {
     [glCodeRes]
   );
 
-  const { control, watch, setValue, reset, handleSubmit, getValues } = useForm({
+  const {
+    control,
+    watch,
+    setValue,
+    reset,
+    handleSubmit,
+    getValues,
+    formState: { errors }
+  } = useForm({
+    resolver: yupResolver(assetRegistrationOtherCostSchema),
     defaultValues: {
       installationGlId: '',
       carryingGlId: '',
-      otherCostGlId: ''
+      otherCostGlId: '',
+      totalInstallationCost: 0,
+      totalCarryingCost: 0,
+      totalOtherCost: 0
     }
   });
 
@@ -103,6 +118,18 @@ const AssetRegistrationOtherCost = () => {
   );
   const totalOtherCost = useMemo(() => sumOf(otherValues), [otherValues]);
 
+  // Hidden, hydrating fields - `assetRegistrationOtherCostSchema`'s `.when()`
+  // reads these to conditionally require the matching GL field.
+  useEffect(() => {
+    setValue('totalInstallationCost', totalInstallationCost);
+  }, [totalInstallationCost, setValue]);
+  useEffect(() => {
+    setValue('totalCarryingCost', totalCarryingCost);
+  }, [totalCarryingCost, setValue]);
+  useEffect(() => {
+    setValue('totalOtherCost', totalOtherCost);
+  }, [totalOtherCost, setValue]);
+
   const totalCost = useMemo(
     () => totalInstallationCost + totalCarryingCost + totalOtherCost,
     [totalInstallationCost, totalCarryingCost, totalOtherCost]
@@ -142,9 +169,11 @@ const AssetRegistrationOtherCost = () => {
           <CommonInputFields
             control={control}
             noBottomMargin
-            type="number"
+            type="text"
+            style={{ textAlign: 'right' }}
             name={`installationCost_${unit.unitId}`}
             disabled={!isEditable}
+            onChangeCustom={formatAmountInput}
           />
         </div>
       )
@@ -157,9 +186,11 @@ const AssetRegistrationOtherCost = () => {
           <CommonInputFields
             control={control}
             noBottomMargin
-            type="number"
+            type="text"
+            style={{ textAlign: 'right' }}
             name={`carryingCost_${unit.unitId}`}
             disabled={!isEditable}
+            onChangeCustom={formatAmountInput}
           />
         </div>
       )
@@ -172,9 +203,11 @@ const AssetRegistrationOtherCost = () => {
           <CommonInputFields
             control={control}
             noBottomMargin
-            type="number"
+            type="text"
+            style={{ textAlign: 'right' }}
             name={`otherCost_${unit.unitId}`}
             disabled={!isEditable}
+            onChangeCustom={formatAmountInput}
           />
         </div>
       )
@@ -270,15 +303,17 @@ const AssetRegistrationOtherCost = () => {
                     </Form.Group>
                     <CommonInputFields
                       control={control}
+                      errors={errors}
                       name="installationGlId"
-                      type="dropdown"
+                      type="searchableDropdown"
                       floatingLabel
                       label="GL Name & Code"
                       options={glOptions}
-                      dataLabel="displayLabel"
-                      dataValue="id"
+                      labelKey="displayLabel"
+                      valueKey="id"
                       placeholder="Select GL"
-                      disabled={!isEditable}
+                      required={totalInstallationCost > 0}
+                      readOnly={!isEditable || !(totalInstallationCost > 0)}
                     />
                   </div>
                 </div>
@@ -295,15 +330,17 @@ const AssetRegistrationOtherCost = () => {
                     </Form.Group>
                     <CommonInputFields
                       control={control}
+                      errors={errors}
                       name="carryingGlId"
-                      type="dropdown"
+                      type="searchableDropdown"
                       floatingLabel
                       label="GL Name & Code"
                       options={glOptions}
-                      dataLabel="displayLabel"
-                      dataValue="id"
+                      labelKey="displayLabel"
+                      valueKey="id"
                       placeholder="Select GL"
-                      disabled={!isEditable}
+                      required={totalCarryingCost > 0}
+                      readOnly={!isEditable || !(totalCarryingCost > 0)}
                     />
                   </div>
                 </div>
@@ -320,15 +357,17 @@ const AssetRegistrationOtherCost = () => {
                     </Form.Group>
                     <CommonInputFields
                       control={control}
+                      errors={errors}
                       name="otherCostGlId"
-                      type="dropdown"
+                      type="searchableDropdown"
                       floatingLabel
                       label="GL Name & Code"
                       options={glOptions}
-                      dataLabel="displayLabel"
-                      dataValue="id"
+                      labelKey="displayLabel"
+                      valueKey="id"
                       placeholder="Select GL"
-                      disabled={!isEditable}
+                      required={totalOtherCost > 0}
+                      readOnly={!isEditable || !(totalOtherCost > 0)}
                     />
                   </div>
                 </div>

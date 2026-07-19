@@ -13,6 +13,7 @@ import ASSET_STATUS_OPTIONS from '../../Utils/asset_status';
 import assetRegistrationAddSchema from './assetRegistrationAddSchema';
 
 import { notifyError, notifySuccess } from '../../../accounting/utils/customToast';
+import useLoadingToast from '../../../accounting/utils/useLoadingToast';
 
 //CRUD HOOKS
 import { API } from '../../api/endPoint';
@@ -216,6 +217,8 @@ const AssetRegistrationCreate = () => {
     onSuccess
   );
 
+  useLoadingToast(inProgress, 'Submitting...');
+
   const toIsoOrNull = (value) => {
     if (!value) return null;
     const date = new Date(value);
@@ -283,7 +286,8 @@ const AssetRegistrationCreate = () => {
     {
       label: 'Number of Asset',
       name: 'numberOfAsset',
-      type: 'number',
+      type: 'quantityStepper',
+      min: 1,
       placeholder: 'Enter Number of Asset'
     },
     {
@@ -302,7 +306,8 @@ const AssetRegistrationCreate = () => {
       label: 'Specification',
       name: 'specification',
       type: 'textarea',
-      placeholder: 'Enter Specification'
+      placeholder: 'Enter Specification',
+      maxLength: 255
     },
     {
       label: 'Asset Type',
@@ -341,7 +346,8 @@ const AssetRegistrationCreate = () => {
       label: 'Remarks',
       name: 'remarks',
       type: 'textarea',
-      placeholder: 'Enter Remarks'
+      placeholder: 'Enter Remarks',
+      maxLength: 255
     },
     {
       label: 'Current Status',
@@ -366,8 +372,9 @@ const AssetRegistrationCreate = () => {
       label: 'Cost of Purchase',
       name: 'costOfPurchase',
       type: 'number',
-      placeholder: 'Enter Cost of Purchase',
-      required: true
+      placeholder: 'Cost of Purchase',
+      required: true,
+      disabled: true
     },
     {
       label: 'TDS',
@@ -441,11 +448,11 @@ const AssetRegistrationCreate = () => {
     {
       label: 'GL Name & Code',
       name: 'paymentGlId',
-      type: 'dropdown',
+      type: 'searchableDropdown',
       options: paymentGlOptions,
-      dataLabel: 'displayLabel',
-      dataValue: 'id',
-      placeholder: 'Select',
+      labelKey: 'displayLabel',
+      valueKey: 'id',
+      placeholder: 'Select'
     }
   ];
 

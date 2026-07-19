@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { BsArrowLeft } from 'react-icons/bs';
 
 import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
+import CommonTable from '../../../accounting/components/common/CommonTable';
 import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
 import ASSET_TYPE_OPTIONS from '../../Utils/asset_type';
 import ASSET_STATUS_OPTIONS from '../../Utils/asset_status';
@@ -23,6 +24,24 @@ const PropRow = ({ label, value }) => (
 
 const optionLabel = (options, value) =>
   options.find((option) => option.value === value)?.label ?? value;
+
+const unitHeadings = [
+  { label: 'Unit Code', key: 'unitCode' },
+  { label: 'Serial / Model No', key: 'serialOrModelNo' },
+  { label: 'Location', key: 'location' },
+  { label: 'Unit Cost', key: 'unitCost' },
+  { label: 'Installation Cost', key: 'installationCost' },
+  { label: 'Carrying Cost', key: 'carryingCost' },
+  { label: 'Other Cost', key: 'otherCost' },
+  { label: 'Salvage Value', key: 'salvageValue' },
+  { label: 'Accumulated Depreciation', key: 'accumulatedDepreciation' },
+  {
+    label: 'Status',
+    key: 'currentStatus',
+    render: (value) => optionLabel(ASSET_STATUS_OPTIONS, value)
+  },
+  { label: 'Remarks', key: 'remarks' }
+];
 
 const AssetRegistrationDetails = () => {
   const location = useLocation();
@@ -222,47 +241,12 @@ const AssetRegistrationDetails = () => {
                   <div className="col-lg-12">
                     <div className="border rounded p-3">
                       <h5 className="mb-4">Units</h5>
-                      <div className="table-responsive">
-                        <table className="table table-bordered mb-0">
-                          <thead>
-                            <tr>
-                              <th>Unit Code</th>
-                              <th>Serial / Model No</th>
-                              <th>Location</th>
-                              <th>Unit Cost</th>
-                              <th>Installation Cost</th>
-                              <th>Carrying Cost</th>
-                              <th>Other Cost</th>
-                              <th>Salvage Value</th>
-                              <th>Accumulated Depreciation</th>
-                              <th>Status</th>
-                              <th>Remarks</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {INFO.units.map((unit) => (
-                              <tr key={unit.id}>
-                                <td>{unit.unitCode || '-'}</td>
-                                <td>{unit.serialOrModelNo || '-'}</td>
-                                <td>{unit.location || '-'}</td>
-                                <td>{unit.unitCost ?? '-'}</td>
-                                <td>{unit.installationCost ?? '-'}</td>
-                                <td>{unit.carryingCost ?? '-'}</td>
-                                <td>{unit.otherCost ?? '-'}</td>
-                                <td>{unit.salvageValue ?? '-'}</td>
-                                <td>{unit.accumulatedDepreciation ?? '-'}</td>
-                                <td>
-                                  {optionLabel(
-                                    ASSET_STATUS_OPTIONS,
-                                    unit.currentStatus
-                                  )}
-                                </td>
-                                <td>{unit.remarks || '-'}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
+                      <CommonTable
+                        headings={unitHeadings}
+                        data={INFO.units}
+                        isLoading={false}
+                        disablePagination
+                      />
                     </div>
                   </div>
                 </div>

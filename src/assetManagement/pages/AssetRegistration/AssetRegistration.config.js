@@ -39,12 +39,12 @@ export const getSearchFields = (assetGroupOptions = []) => [
   {
     label: 'Purchase Date From',
     name: 'PurchaseDateFrom',
-    type: 'date'
+    type: 'datePicker'
   },
   {
     label: 'Purchase Date To',
     name: 'PurchaseDateTo',
-    type: 'date'
+    type: 'datePicker'
   }
   // Commented out for now - no Supplier data source available yet
   // {

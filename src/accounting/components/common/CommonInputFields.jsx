@@ -29,6 +29,7 @@ import AccReactSelectInputController, {
 import Loading from './Loading';
 import { MultiSelect } from 'react-multi-select-component';
 import { AccCustomMultiselectController } from './AccCustomMultiselectController';
+import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import './__input_field_adjust.css';
 
 // Custom debounce hook
@@ -90,6 +91,14 @@ const CommonInputFields = forwardRef(
           style={{
             textAlign: 'right'
           }}
+        />
+      ),
+      quantityStepper: (
+        <CustomQuantityStepper
+          name={name}
+          control={control}
+          placeholder={placeholder}
+          {...rest}
         />
       ),
       labelText: (
@@ -265,6 +274,106 @@ export const CustomInput = ({
         />
       )}
       rules={{ ...rules }}
+    />
+  );
+};
+
+// Text input (never native `number`, so a leading `-` can never be typed)
+// with +/- stepper buttons on either side. `min`/`max`/`step`/`allowDecimal`
+// make it reusable for any bounded quantity field, not just Number of Asset.
+export const CustomQuantityStepper = ({
+  name,
+  control,
+  rules,
+  disabled = false,
+  min = 0,
+  max,
+  step = 1,
+  allowDecimal = false,
+  onChangeCustom,
+  style,
+  ...props
+}) => {
+  const clamp = (num) => {
+    if (Number.isNaN(num)) return min;
+    let value = num;
+    if (min !== undefined && value < min) value = min;
+    if (max !== undefined && value > max) value = max;
+    return value;
+  };
+
+  const sanitize = (raw) => {
+    let input = allowDecimal
+      ? raw
+          .replace(/[^\d.]/g, '')
+          .replace(/^(\d*\.)(.*)$/, (_, g1, g2) => `${g1}${g2.replace(/\./g, '')}`)
+      : raw.replace(/[^\d]/g, '');
+    return input;
+  };
+
+  return (
+    <Controller
+      name={name}
+      control={control}
+      rules={{ ...rules }}
+      render={({ field: { value, onChange } }) => {
+        const canDecrement = !disabled && (min === undefined || Number(value || 0) > min);
+        const canIncrement = !disabled && (max === undefined || Number(value || 0) < max);
+
+        const handleChange = (e) => {
+          const sanitized = sanitize(e.target.value);
+          e.target.value = sanitized;
+          onChangeCustom && onChangeCustom(e);
+          onChange(sanitized === '' ? '' : Number(sanitized));
+        };
+
+        const handleBlur = () => {
+          if (value === '' || value == null) return;
+          onChange(clamp(Number(value)));
+        };
+
+        const handleStep = (delta) => {
+          const next = clamp((Number(value) || 0) + delta);
+          onChange(next);
+        };
+
+        return (
+          <div className="d-flex align-items-center gap-1">
+           
+
+            <Form.Control
+              autoComplete="off"
+              type="text"
+              inputMode={allowDecimal ? 'decimal' : 'numeric'}
+              value={value ?? ''}
+              disabled={disabled}
+              style={{ textAlign: 'right', ...style }}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              {...props}
+            />
+            <button
+              type="button"
+              aria-label="Increase"
+              className="btn btn-sm p-0 border-0 bg-transparent d-flex align-items-center justify-content-center"
+              style={{ width: '1.75rem', height: '1.75rem', flexShrink: 0 }}
+              onClick={() => handleStep(step)}
+              disabled={!canIncrement}>
+              <MdAddCircle size={20} />
+            </button>
+             <button
+              type="button"
+              aria-label="Decrease"
+              className="btn btn-sm p-0 border-0 bg-transparent d-flex align-items-center justify-content-center"
+              style={{ width: '1.75rem', height: '1.75rem', flexShrink: 0 }}
+              onClick={() => handleStep(-step)}
+              disabled={!canDecrement}>
+              <MdRemoveCircle size={20} />
+            </button>
+
+          </div>
+        );
+      }}
     />
   );
 };
