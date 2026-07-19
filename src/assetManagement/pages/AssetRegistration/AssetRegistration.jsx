@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MdRemoveRedEye, MdModeEditOutline, MdAdd } from 'react-icons/md';
+import { MdModeEditOutline, MdAdd } from 'react-icons/md';
 import { FaList } from 'react-icons/fa';
-import { BsUpcScan, BsFiletypePdf } from 'react-icons/bs';
+import { BsEye, BsUpcScan, BsFiletypePdf } from 'react-icons/bs';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 
 import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
@@ -76,9 +76,9 @@ const AssetRegistration = () => {
 
   const actionIcons = [
     {
-      icon: <MdRemoveRedEye color="white" size={16} />,
+      icon: <BsEye color="white" size={16} />,
       handler: handleDetails,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-success',
       tooltip: 'Details',
       tooltipPlacement: 'bottom',
       componentCode: AccountingComponentCode.View
