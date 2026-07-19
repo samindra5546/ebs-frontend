@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Button, Form } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useNavigate } from 'react-router-dom';
 import { BsArrowLeft } from 'react-icons/bs';
 
@@ -9,14 +10,20 @@ import CommonInputFields from '../../../accounting/components/common/CommonInput
 import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
 import ASSET_TYPE_OPTIONS from '../../Utils/asset_type';
 import ASSET_STATUS_OPTIONS from '../../Utils/asset_status';
+import assetRegistrationAddSchema from './assetRegistrationAddSchema';
 
 import { notifyError, notifySuccess } from '../../../accounting/utils/customToast';
 
 //CRUD HOOKS
 import { API } from '../../api/endPoint';
+import { API as ACCOUNTING_API } from '../../../accounting/api/endpoints';
 import useGET from '../../hooks/use-get.hook';
+import useAccountingGET from '../../../accounting/hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import assetManagementAxiosInstance from '../../Utils/assetManagementAxiosInstance';
+
+const nameCode = (name, code) =>
+  name && code ? `${name} (${code})` : name || code || '';
 
 const EMPTY_GL_INFO = { glCode: '', glNameAndCode: '' };
 const EMPTY_DEPRECIATION_INFO = {
@@ -59,8 +66,26 @@ const AssetRegistrationCreate = () => {
   const paymentModeOptions = paymentModeRes?.data ?? [];
   const assetGroupOptions = assetGroupRes?.data ?? [];
 
-  const { data: supplierRes } = useGET(API.SUPPLIER_DROPDOWN, null, true);
+  const { data: supplierRes } = useAccountingGET(
+    ACCOUNTING_API.SUPPLIER_DD,
+    null,
+    true
+  );
   const supplierOptions = supplierRes?.data ?? [];
+
+  const { data: glCodeRes } = useAccountingGET(
+    `${ACCOUNTING_API.GlCode}?getAll=true&isActive=true`,
+    null,
+    true
+  );
+  const paymentGlOptions = useMemo(
+    () =>
+      (glCodeRes?.data ?? []).map((gl) => ({
+        ...gl,
+        displayLabel: nameCode(gl.accName, gl.accountNo)
+      })),
+    [glCodeRes]
+  );
 
   const {
     control,
@@ -70,10 +95,11 @@ const AssetRegistrationCreate = () => {
     watch,
     formState: { errors }
   } = useForm({
+    resolver: yupResolver(assetRegistrationAddSchema),
     defaultValues: {
       assetName: '',
       assetCodePrefix: '',
-      numberOfAsset: '',
+      numberOfAsset: 1,
       serialOrModelNo: '',
       model: '',
       specification: '',
@@ -81,7 +107,7 @@ const AssetRegistrationCreate = () => {
       brand: '',
       assetGroupId: '',
       remarks: '',
-      currentStatus: '',
+      currentStatus: 1,
       costPricePerUnit: '',
       costOfPurchase: '',
       tds: '',
@@ -95,11 +121,7 @@ const AssetRegistrationCreate = () => {
       paymentAmount: '',
       paymentMode: '',
       depreciationStartDate: '',
-      // Not built yet (no data source/design decided) - kept as empty
-      // placeholders so the schema keys already exist on the form.
-      paymentGlId: '',
-      voucherCategoryId: '',
-      supplierReconGlId: ''
+      paymentGlId: ''
     }
   });
 
@@ -200,43 +222,47 @@ const AssetRegistrationCreate = () => {
     return date.toString() !== 'Invalid Date' ? date.toISOString() : null;
   };
 
+  // Dropdown fields left unselected come through RHF as '' - post the key
+  // with a null value instead of '' (or a false-numeric 0 via Number('')).
+  const toNumberOrNull = (value) => {
+    if (value === '' || value === null || value === undefined) return null;
+    const num = Number(value);
+    return Number.isNaN(num) ? null : num;
+  };
+
+  const toValueOrNull = (value) =>
+    value === '' || value === undefined ? null : value;
+
   const onSubmit = (data) => {
     const payload = {
       assetName: data.assetName?.trim(),
       assetCodePrefix: data.assetCodePrefix?.trim(),
-      numberOfAsset: Number(data.numberOfAsset),
+      numberOfAsset: data.numberOfAsset === '' ? 1 : Number(data.numberOfAsset),
       serialOrModelNo: data.serialOrModelNo,
-      assetType: Number(data.assetType),
-      assetGroupId: data.assetGroupId,
+      assetType: toNumberOrNull(data.assetType),
+      assetGroupId: toValueOrNull(data.assetGroupId),
       brand: data.brand,
       model: data.model,
       specification: data.specification,
       remarks: data.remarks,
-      currentStatus: Number(data.currentStatus),
+      currentStatus: toNumberOrNull(data.currentStatus),
       costPricePerUnit: Number(data.costPricePerUnit),
       costOfPurchase: Number(data.costOfPurchase),
       tds: Number(data.tds),
       vds: Number(data.vds),
       salvageValue: Number(data.salvageValue),
-      paymentMode: Number(data.paymentMode),
+      paymentMode: toNumberOrNull(data.paymentMode),
       dateOfAcquisition: toIsoOrNull(data.dateOfAcquisition),
       depreciationStartDate: toIsoOrNull(data.depreciationStartDate),
-      supplierId: data.supplierId,
+      supplierId: toValueOrNull(data.supplierId),
       purchaseOrderOrInvoiceNo: data.purchaseOrderOrInvoiceNo,
       purchaseDate: toIsoOrNull(data.purchaseDate),
       warrantyExpiryDate: toIsoOrNull(data.warrantyExpiryDate),
       paymentAmount: Number(data.paymentAmount),
-      paymentGlId: data.paymentGlId,
-      voucherCategoryId: data.voucherCategoryId,
-      supplierReconGlId: data.supplierReconGlId
+      paymentGlId: toValueOrNull(data.paymentGlId)
     };
 
-    // eslint-disable-next-line no-console
-    console.log('Asset Registration payload:', payload);
-
-    // Commented out for now - just inspecting the payload via console.log
-    // until this is ready to actually go live.
-    // RegisterAsset(payload);
+    RegisterAsset(payload);
   };
 
   const basicInfoFields = [
@@ -364,7 +390,8 @@ const AssetRegistrationCreate = () => {
     {
       label: 'Date of Acquisition',
       name: 'dateOfAcquisition',
-      type: 'date'
+      type: 'datePicker',
+      required: true
     }
   ];
 
@@ -376,7 +403,8 @@ const AssetRegistrationCreate = () => {
       options: supplierOptions,
       dataLabel: 'name',
       dataValue: 'id',
-      placeholder: 'Select'
+      placeholder: 'Select',
+      required: true
     },
     {
       label: 'Purchase Order No / Invoice No',
@@ -387,7 +415,8 @@ const AssetRegistrationCreate = () => {
     {
       label: 'Purchase Date',
       name: 'purchaseDate',
-      type: 'datePicker'
+      type: 'datePicker',
+      required: true
     },
     {
       label: 'Warranty Expiry Date',
@@ -413,18 +442,17 @@ const AssetRegistrationCreate = () => {
       label: 'GL Name & Code',
       name: 'paymentGlId',
       type: 'dropdown',
-      options: [],
-      dataLabel: 'label',
-      dataValue: 'value',
-      placeholder: 'Select'
+      options: paymentGlOptions,
+      dataLabel: 'displayLabel',
+      dataValue: 'id',
+      placeholder: 'Select',
     }
   ];
 
   const depreciationStartDateField = {
     label: 'Depreciation Start Date',
     name: 'depreciationStartDate',
-    type: 'datePicker',
-    required: true
+    type: 'datePicker'
   };
 
   const renderField = (field) => (

@@ -1,9 +1,16 @@
+import ASSET_TYPE_OPTIONS from '../../Utils/asset_type';
+
 export const headings = [
   { label: 'Asset Code', key: 'assetCode' },
   { label: 'Asset Name', key: 'assetName' },
   { label: 'Asset Group', key: 'assetGroupName' },
-  { label: 'Asset Type', key: 'assetTypeName' },
-  { label: 'Location', key: 'locationName' }
+  {
+    label: 'Asset Type',
+    key: 'assetType',
+    render: (value) =>
+      ASSET_TYPE_OPTIONS.find((option) => option.value === value)?.label ??
+      value
+  }
 ];
 
 export const getSearchFields = (assetGroupOptions = []) => [
@@ -46,3 +53,4 @@ export const getSearchFields = (assetGroupOptions = []) => [
   //   placeholder: 'Supplier'
   // }
 ];
+

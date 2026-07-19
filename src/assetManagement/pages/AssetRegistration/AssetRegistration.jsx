@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MdRemoveRedEye, MdModeEditOutline } from 'react-icons/md';
+import { MdRemoveRedEye, MdModeEditOutline, MdAdd } from 'react-icons/md';
 import { FaList } from 'react-icons/fa';
+import { BsUpcScan } from 'react-icons/bs';
 
 import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
 import CommonTable from '../../../accounting/components/common/CommonTable';
@@ -55,10 +56,16 @@ const AssetRegistration = () => {
     navigate('details', { state: { data: row, mode: 'view' } });
   };
 
-  // Update Asset / Update Individual Asset - icons only for now, no route
-  // wired yet.
-  const handleUpdateAsset = () => {};
-  const handleUpdateIndividualAsset = () => {};
+  const handleUpdateAsset = (row) => {
+    navigate('update', { state: { data: row, mode: 'update' } });
+  };
+
+  const handleUpdateIndividualAsset = (row) => {
+    navigate('other-cost', { state: { data: row, mode: 'update' } });
+  };
+
+  // Barcode - icon only for now, no route wired yet.
+  const handleShowBarcode = () => {};
 
   const actionIcons = [
     {
@@ -73,7 +80,7 @@ const AssetRegistration = () => {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleUpdateAsset,
       bgColor: 'btn-warning',
-      tooltip: 'Update Asset',
+      tooltip: 'Batch',
       tooltipPlacement: 'bottom',
       componentCode: AccountingComponentCode.Update
     },
@@ -81,9 +88,17 @@ const AssetRegistration = () => {
       icon: <FaList color="white" size={14} />,
       handler: handleUpdateIndividualAsset,
       bgColor: 'btn-info',
-      tooltip: 'Update Individual Asset',
+      tooltip: 'Individual',
       tooltipPlacement: 'bottom',
       componentCode: AccountingComponentCode.Update
+    },
+    {
+      icon: <BsUpcScan color="white" size={14} />,
+      handler: handleShowBarcode,
+      bgColor: 'btn-secondary',
+      tooltip: 'Barcode',
+      tooltipPlacement: 'bottom',
+      componentCode: AccountingComponentCode.View
     }
   ];
 
@@ -116,8 +131,8 @@ const AssetRegistration = () => {
 
             {!searchLayout && hasAddPermission && (
               <div className="d-flex justify-content-end mt-3 me-3">
-                <LoadingButton text="Register Asset" onClick={handleRegisterAsset}>
-                  Register Asset
+                <LoadingButton text="Register" onClick={handleRegisterAsset}>
+                  <MdAdd size={20} />
                 </LoadingButton>
               </div>
             )}
@@ -134,17 +149,19 @@ const AssetRegistration = () => {
 
             <div className="card-body">
               {hasViewPermission ? (
-                <CommonTable
-                  headings={headings}
-                  data={data?.data}
-                  isLoading={isLoading}
-                  actionIcons={actionIcons}
-                  page={page}
-                  setPage={setPage}
-                  size={size}
-                  setSize={setSize}
-                  refetch={refetch}
-                />
+                <div className="dep-rules-table">
+                  <CommonTable
+                    headings={headings}
+                    data={data?.data}
+                    isLoading={isLoading}
+                    actionIcons={actionIcons}
+                    page={page}
+                    setPage={setPage}
+                    size={size}
+                    setSize={setSize}
+                    refetch={refetch}
+                  />
+                </div>
               ) : (
                 <UnauthorizedError />
               )}
