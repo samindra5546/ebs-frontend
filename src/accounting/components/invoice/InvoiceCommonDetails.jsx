@@ -116,7 +116,7 @@ const InvoiceCommonDetails = ({
               {`(${currencyInformationCode} - ${renderUnicode(currencyInformationSymbol)})`}
             </th>
             <th scope="col" className="fs-6 fw-normal py-1">
-              Remarks / Note
+              Description
             </th>
             {shouldShowTaxColumn && (
               <th scope="col" className="fs-6 fw-normal py-1">
