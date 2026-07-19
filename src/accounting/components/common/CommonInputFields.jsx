@@ -359,7 +359,10 @@ export const CustomQuantityStepper = ({
               style={{ width: '1.75rem', height: '1.75rem', flexShrink: 0 }}
               onClick={() => handleStep(step)}
               disabled={!canIncrement}>
-              <MdAddCircle size={20} />
+              <MdAddCircle
+                size={20}
+                color={canIncrement ? 'green' : 'gray'}
+              />
             </button>
              <button
               type="button"
@@ -368,7 +371,10 @@ export const CustomQuantityStepper = ({
               style={{ width: '1.75rem', height: '1.75rem', flexShrink: 0 }}
               onClick={() => handleStep(-step)}
               disabled={!canDecrement}>
-              <MdRemoveCircle size={20} />
+              <MdRemoveCircle
+                size={20}
+                color={canDecrement ? 'red' : 'gray'}
+              />
             </button>
 
           </div>
