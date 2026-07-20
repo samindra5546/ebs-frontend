@@ -9,7 +9,10 @@ import usePost from '@/accounting/hooks/use-post.hook';
 import copyToClipboard from '@/accounting/utilities/AccCopyToClipBoard';
 import { reconGlTypes } from '@/accounting/utils/constants';
 import formatDate from '@/accounting/utils/formatDate';
-import { checkForConfirmation, toPositiveIntOrNull } from '@/accounting/utils/other-text';
+import {
+  checkForConfirmation,
+  toPositiveIntOrNull
+} from '@/accounting/utils/other-text';
 import useLoadingSwal from '@/accounting/utils/useLoadingSwal';
 import useLoadingToast from '@/accounting/utils/useLoadingToast';
 import {
@@ -301,14 +304,21 @@ export default function useVoucherSubmit({
 
         // Voucher-wide, not per-row - attachment ids are globally unique, so
         // the backend doesn't need them grouped by row, just one flat list
-        // of everything removed across every row of this voucher.
-        deletedAttachmentIds:
-          data?.transactionDetailsGlobals?.flatMap(
+        // of everything removed across every row of this voucher. Includes
+        // both attachments removed from a still-present row AND attachments
+        // that belonged to a row the user deleted entirely (captured into
+        // deletedRowAttachmentIds before the row was spliced out - see
+        // Journals/index.jsx's handleRemoveRow).
+        deletedAttachmentIds: [
+          ...(data?.transactionDetailsGlobals?.flatMap(
             (details) => details?.deletedAttachmentIds ?? []
-          ) ?? [],
+          ) ?? []),
+          ...(data?.deletedRowAttachmentIds ?? [])
+        ],
 
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
           (details, index) => ({
+            id: details?.id,
             serialNo: details?.serialNo,
             isIgnore: details?.isIgnore,
             chartofAccountId: !details.isReconGL
@@ -319,9 +329,7 @@ export default function useVoucherSubmit({
                 ? details.scbId
                 : null,
             supplierId:
-              details.reconGlFor === reconGlTypes.Vendor
-                ? details.scbId
-                : null,
+              details.reconGlFor === reconGlTypes.Vendor ? details.scbId : null,
             bankAccountId:
               details.reconGlFor === reconGlTypes.Bank ? details.scbId : null,
 
@@ -333,10 +341,6 @@ export default function useVoucherSubmit({
             }),
             accountParticular: details?.accParticular,
             reference: details?.reference ?? '',
-
-            departmentSetupId: null,
-            airportId: null,
-            posId: null,
 
             metaData: buildMetaData(details),
             // One fileKey + isIgnore per NEW attachment on this row (never

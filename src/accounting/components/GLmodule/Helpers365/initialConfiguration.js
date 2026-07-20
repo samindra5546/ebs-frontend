@@ -18,9 +18,6 @@ export const singleTransaction = {
   reference: '', // row-level reference note
   budgetAmount: '0.00', // disabled
 
-  departmentSetupId: null,
-  airportId: null,
-  posId: null,
   isIgnore: false,
   attachment: []
 };
@@ -74,9 +71,7 @@ export const buildDimensionNamesOrdered = (metaData, dimensionFields = []) => {
     }
   }
 
-  return dimensionFields
-    .map((dim) => parsed?.[dim?.id]?.name)
-    .filter(Boolean);
+  return dimensionFields.map((dim) => parsed?.[dim?.id]?.name).filter(Boolean);
 };
 
 export const buildMetaData = (item, prefix = '') => {
@@ -193,14 +188,6 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
       accountParticular,
       reference,
 
-      // profitCenterId,
-      // financialCenterId,
-      // businessCenterId,
-
-      departmentSetupId,
-      airportId,
-      posId,
-
       drAmount,
       crAmount,
 
@@ -210,14 +197,6 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
       offset_customerId,
       offset_bankAccountId,
       offset_accountParticular,
-
-      // offset_profitCenterId,
-      // offset_financialCenterId,
-      // offset_businessCenterId,
-
-      offset_departmentSetupId,
-      offset_airportId,
-      offset_posId,
 
       isIgnore = false
     } = item;
@@ -271,10 +250,6 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
         accountParticular: safeStr(accountParticular),
         reference: safeStr(reference),
 
-        departmentSetupId: departmentSetupId || null,
-        airportId: airportId || null,
-        posId: posId || null,
-
         metaData: buildMetaData(item),
         isIgnore,
         attachments: rowAttachments
@@ -300,10 +275,6 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
         drCrAmount: -Math.abs(safeNum(crAmount)), // negative
         accountParticular: safeStr(offset_accountParticular ?? ''),
         reference: safeStr(reference),
-
-        departmentSetupId: offset_departmentSetupId || null,
-        airportId: offset_airportId || null,
-        posId: offset_posId || null,
 
         metaData: buildMetaData(item, 'offset_'),
         isIgnore,
@@ -355,9 +326,6 @@ export const journalDetailSingleRow = {
   bankAccountName: '',
   bankAccountId: null,
 
-  departmentSetupId: null,
-  airportId: null,
-  posId: null,
   isIgnore: false
 };
 
@@ -374,6 +342,14 @@ export const initialValues = {
   remainingCrAmount: null,
   remainingDrAmount: null,
   files: [],
+  // Existing attachment ids orphaned by deleting an entire row (as opposed to
+  // deleting one attachment within a row, which uses each row's own
+  // deletedAttachmentIds) - captured before the row itself is spliced out of
+  // transactionDetailsGlobals, since the row (and its deletedAttachmentIds)
+  // is gone by submit time otherwise. Merged into the payload's
+  // deletedAttachmentIds alongside every row's own list - see
+  // useVoucherSubmit.js.
+  deletedRowAttachmentIds: [],
 
   genParticular: null,
   paymentMode: null,
@@ -395,4 +371,3 @@ export const initialValues = {
   currencyCode: branch?.currencyCode,
   isIgnore: false
 };
-

@@ -129,6 +129,28 @@ const Journals = ({
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
   const selectedDocumentType = watch('voucherCategoryCode');
 
+  // Deleting a whole row must not silently drop that row's existing
+  // attachments - once `remove(index)` splices the row out of
+  // transactionDetailsGlobals, its own deletedAttachmentIds goes with it, so
+  // the backend never learns those attachments should be removed. Capture
+  // them into the form-level deletedRowAttachmentIds before removing.
+  const handleRemoveRow = (index) => {
+    const existingIds = (
+      getValues(`transactionDetailsGlobals.${index}.attachment`) ?? []
+    )
+      .filter((att) => att?.isExisting && att?.id != null)
+      .map((att) => att.id);
+
+    if (existingIds.length > 0) {
+      setValue('deletedRowAttachmentIds', [
+        ...(getValues('deletedRowAttachmentIds') ?? []),
+        ...existingIds
+      ]);
+    }
+
+    remove(index);
+  };
+
   // -------------------- Dynamic dimensions --------------------
   const {
     dimensionFields,
@@ -514,7 +536,7 @@ const Journals = ({
                   rowExcludedFromTax={rowExcludedFromTax}
                   transactionRow={transactionRow}
                   append={append}
-                  remove={remove}
+                  remove={handleRemoveRow}
                   totalAmounts={totalAmounts}
                   remainingAmounts={remainingAmounts}
                   exRemainingAmounts={exRemainingAmounts}
