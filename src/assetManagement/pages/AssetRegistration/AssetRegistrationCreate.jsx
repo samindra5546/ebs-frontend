@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Button, Form } from 'react-bootstrap';
+import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useNavigate } from 'react-router-dom';
@@ -8,8 +8,6 @@ import { BsArrowLeft } from 'react-icons/bs';
 import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
 import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
 import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
-import ASSET_TYPE_OPTIONS from '../../Utils/asset_type';
-import ASSET_STATUS_OPTIONS from '../../Utils/asset_status';
 import assetRegistrationAddSchema from './assetRegistrationAddSchema';
 
 import { notifyError, notifySuccess } from '../../../accounting/utils/customToast';
@@ -22,28 +20,41 @@ import useGET from '../../hooks/use-get.hook';
 import useAccountingGET from '../../../accounting/hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import assetManagementAxiosInstance from '../../Utils/assetManagementAxiosInstance';
+import { getSCEIndicator } from '../../../accounting/utils/constants';
+import transactionPDFMaker from '../../../accounting/components/pdf/transactionPDFMaker';
+import { useUserContext } from '../../../context/UserProvider';
+import { getActiveBranch } from '../../../utilities/localStorage';
+
+import ReadOnlyField from './components/ReadOnlyField';
+import AssetRegistrationVoucherPreviewModal from './components/AssetRegistrationVoucherPreviewModal';
+import {
+  buildBasicInfoFields,
+  buildFinancialInfoFields,
+  buildPurchaseInfoFields,
+  depreciationStartDateField
+} from './utils/assetRegistrationFields';
 
 const nameCode = (name, code) =>
   name && code ? `${name} (${code})` : name || code || '';
 
-const EMPTY_GL_INFO = { glCode: '', glNameAndCode: '' };
+const PREVIEW_NARRATION = 'Capitalization of newly registered fixed asset';
+
+const EMPTY_GL_INFO = {
+  glCode: '',
+  glName: '',
+  glNameAndCode: '',
+  payableGlCode: '',
+  payableGlName: '',
+  payableGlNameAndCode: ''
+};
 const EMPTY_DEPRECIATION_INFO = {
   depreciationMethodId: '',
   depreciationMethodName: ''
 };
 
-// Read-only display for fields auto-filled by the Asset Group cascade
-// (GL Name & Code, Depreciation Method) - not part of the visible RHF inputs,
-// the underlying id/code is tracked separately for submit once that step is wired.
-const ReadOnlyField = ({ label, value, placeholder }) => (
-  <Form.Group className="mb-3">
-    <Form.Label className="fs-5 w-100">{label}</Form.Label>
-    <Form.Control value={value ?? ''} placeholder={placeholder} disabled readOnly />
-  </Form.Group>
-);
-
 const AssetRegistrationCreate = () => {
   const navigate = useNavigate();
+  const { userData } = useUserContext();
 
   const { MOTHER_MENU, ACTIVE_MENU, CREATE } = BREADCRUMB_TEXT.assetRegistration;
 
@@ -52,6 +63,9 @@ const AssetRegistrationCreate = () => {
   const [depreciationInfo, setDepreciationInfo] = useState(
     EMPTY_DEPRECIATION_INFO
   );
+  const [selectedSupplier, setSelectedSupplier] = useState(null);
+  const [showPreview, setShowPreview] = useState(false);
+  const [pendingPayload, setPendingPayload] = useState(null);
 
   const { data: assetGroupRes, isFetching: assetGroupLoading } = useGET(
     API.ASSET_REGISTRATION_ASSET_GROUP_DROPDOWN,
@@ -87,6 +101,9 @@ const AssetRegistrationCreate = () => {
       })),
     [glCodeRes]
   );
+
+ 
+  const activeBranch = getActiveBranch();
 
   const {
     control,
@@ -134,7 +151,11 @@ const AssetRegistrationCreate = () => {
       const detail = response?.data?.data ?? {};
       setGlInfo({
         glCode: detail?.glCode ?? '',
-        glNameAndCode: detail?.glNameAndCode ?? ''
+        glName: detail?.glName ?? '',
+        glNameAndCode: detail?.glNameAndCode ?? '',
+        payableGlCode: detail?.payableGlCode ?? '',
+        payableGlName: detail?.payableGlName ?? '',
+        payableGlNameAndCode: detail?.payableGlNameAndCode ?? ''
       });
     } catch {
       notifyError('Failed to load GL Name & Code for this Asset Group');
@@ -175,15 +196,19 @@ const AssetRegistrationCreate = () => {
     fetchDepreciationByGroup(option.id);
   };
 
+  const handleSupplierChange = (option) => {
+    setSelectedSupplier(option ?? null);
+  };
+
   const fnClear = () => {
     reset();
     setSelectedAssetType('');
     setGlInfo(EMPTY_GL_INFO);
     setDepreciationInfo(EMPTY_DEPRECIATION_INFO);
+    setSelectedSupplier(null);
   };
 
-  // Cost of Purchase = Number of Asset x Cost Price per Unit, once both are
-  // provided. Left editable otherwise so a manual figure can still be entered.
+
   const numberOfAsset = watch('numberOfAsset');
   const costPricePerUnit = watch('costPricePerUnit');
 
@@ -197,15 +222,12 @@ const AssetRegistrationCreate = () => {
     setValue('costOfPurchase', qty * price, { shouldValidate: true });
   }, [numberOfAsset, costPricePerUnit, setValue]);
 
-  // The backend wraps errors in an HTTP 200 (e.g. { statusCode: 404, ... }),
-  // so branch on the body statusCode: 2xx → green + navigate back, otherwise
-  // treat it as a failure and show red. A missing statusCode is assumed OK
-  // since axios only reaches here on a 2xx HTTP response.
   const onSuccess = (message, _data, statusCode) => {
     const isSuccess =
       statusCode == null || (statusCode >= 200 && statusCode < 300);
     if (isSuccess) {
       notifySuccess(message || 'Asset registered successfully');
+      setShowPreview(false);
       navigate(-1);
     } else {
       notifyError(message || 'Failed to register asset');
@@ -225,8 +247,6 @@ const AssetRegistrationCreate = () => {
     return date.toString() !== 'Invalid Date' ? date.toISOString() : null;
   };
 
-  // Dropdown fields left unselected come through RHF as '' - post the key
-  // with a null value instead of '' (or a false-numeric 0 via Number('')).
   const toNumberOrNull = (value) => {
     if (value === '' || value === null || value === undefined) return null;
     const num = Number(value);
@@ -265,202 +285,83 @@ const AssetRegistrationCreate = () => {
       paymentGlId: toValueOrNull(data.paymentGlId)
     };
 
-    RegisterAsset(payload);
+    setPendingPayload(payload);
+    setShowPreview(true);
   };
 
-  const basicInfoFields = [
-    {
-      label: 'Asset Name',
-      name: 'assetName',
-      type: 'text',
-      placeholder: 'Enter Asset Name',
-      required: true
-    },
-    {
-      label: 'Asset Code',
-      name: 'assetCodePrefix',
-      type: 'text',
-      placeholder: 'Enter Asset Code',
-      required: true
-    },
-    {
-      label: 'Number of Asset',
-      name: 'numberOfAsset',
-      type: 'quantityStepper',
-      min: 1,
-      placeholder: 'Enter Number of Asset'
-    },
-    {
-      label: 'Asset Serial No / Model No',
-      name: 'serialOrModelNo',
-      type: 'text',
-      placeholder: 'Enter Serial No / Model No'
-    },
-    {
-      label: 'Model',
-      name: 'model',
-      type: 'text',
-      placeholder: 'Enter Model'
-    },
-    {
-      label: 'Specification',
-      name: 'specification',
-      type: 'textarea',
-      placeholder: 'Enter Specification',
-      maxLength: 255
-    },
-    {
-      label: 'Asset Type',
-      name: 'assetType',
-      type: 'dropdown',
-      options: ASSET_TYPE_OPTIONS,
-      dataLabel: 'label',
-      dataValue: 'value',
-      placeholder: 'Select',
-      required: true,
-      getSelectedValue: handleAssetTypeChange
-    },
-    {
-      label: 'Brand',
-      name: 'brand',
-      type: 'text',
-      placeholder: 'Enter Brand'
-    },
-    {
-      label: 'Asset Group',
-      name: 'assetGroupId',
-      type: 'dropdown',
-      options: assetGroupOptions,
-      dataLabel: 'assetGroupName',
-      dataValue: 'id',
-      placeholder: selectedAssetType
-        ? assetGroupLoading
-          ? 'Loading...'
-          : 'Select group'
-        : 'Select asset type first',
-      required: true,
-      disabled: !selectedAssetType,
-      getSelectedValue: handleAssetGroupChange
-    },
-    {
-      label: 'Remarks',
-      name: 'remarks',
-      type: 'textarea',
-      placeholder: 'Enter Remarks',
-      maxLength: 255
-    },
-    {
-      label: 'Current Status',
-      name: 'currentStatus',
-      type: 'dropdown',
-      options: ASSET_STATUS_OPTIONS,
-      dataLabel: 'label',
-      dataValue: 'value',
-      placeholder: 'Select'
-    }
-  ];
-
-  const financialInfoFields = [
-    {
-      label: 'Cost Price per Unit',
-      name: 'costPricePerUnit',
-      type: 'number',
-      placeholder: 'Enter Cost Price per Unit',
-      required: true
-    },
-    {
-      label: 'Cost of Purchase',
-      name: 'costOfPurchase',
-      type: 'number',
-      placeholder: 'Cost of Purchase',
-      required: true,
-      disabled: true
-    },
-    {
-      label: 'TDS',
-      name: 'tds',
-      type: 'number',
-      placeholder: 'Enter TDS'
-    },
-    {
-      label: 'VDS',
-      name: 'vds',
-      type: 'number',
-      placeholder: 'Enter VDS'
-    },
-    {
-      label: 'Salvage Value / Per Asset',
-      name: 'salvageValue',
-      type: 'number',
-      placeholder: 'Enter Salvage Value / Per Asset'
-    },
-    {
-      label: 'Date of Acquisition',
-      name: 'dateOfAcquisition',
-      type: 'datePicker',
-      required: true
-    }
-  ];
-
-  const purchaseInfoFields = [
-    {
-      label: 'Supplier',
-      name: 'supplierId',
-      type: 'dropdown',
-      options: supplierOptions,
-      dataLabel: 'name',
-      dataValue: 'id',
-      placeholder: 'Select',
-      required: true
-    },
-    {
-      label: 'Purchase Order No / Invoice No',
-      name: 'purchaseOrderOrInvoiceNo',
-      type: 'text',
-      placeholder: 'Enter Purchase Order No / Invoice No'
-    },
-    {
-      label: 'Purchase Date',
-      name: 'purchaseDate',
-      type: 'datePicker',
-      required: true
-    },
-    {
-      label: 'Warranty Expiry Date',
-      name: 'warrantyExpiryDate',
-      type: 'datePicker'
-    },
-    {
-      label: 'Payment Amount',
-      name: 'paymentAmount',
-      type: 'number',
-      placeholder: 'Enter Payment Amount'
-    },
-    {
-      label: 'Payment Mode',
-      name: 'paymentMode',
-      type: 'dropdown',
-      options: paymentModeOptions,
-      dataLabel: 'name',
-      dataValue: 'value',
-      placeholder: 'Select'
-    },
-    {
-      label: 'GL Name & Code',
-      name: 'paymentGlId',
-      type: 'searchableDropdown',
-      options: paymentGlOptions,
-      labelKey: 'displayLabel',
-      valueKey: 'id',
-      placeholder: 'Select'
-    }
-  ];
-
-  const depreciationStartDateField = {
-    label: 'Depreciation Start Date',
-    name: 'depreciationStartDate',
-    type: 'datePicker'
+  const handleConfirmSubmit = () => {
+    if (pendingPayload) RegisterAsset(pendingPayload);
   };
+
+  const getPreviewRows = () => [
+    {
+      chartOfAccountNo: glInfo.glCode,
+      chartofAccountName: glInfo.glName,
+      drCrAmount: pendingPayload?.costOfPurchase ?? 0,
+      accountParticular: 'Asset Acquisition'
+    },
+    {
+      chartOfAccountNo: glInfo.payableGlCode,
+      chartofAccountName: glInfo.payableGlName,
+      drCrAmount: -(pendingPayload?.costOfPurchase ?? 0),
+      accountParticular: 'Payable to supplier',
+      postingKeyType: 1,
+      supplierName: selectedSupplier?.name ?? '',
+      supplierCode: selectedSupplier?.code ?? ''
+    }
+  ];
+
+  const getPreviewVoucherInfo = () => ({
+    transNo: 'XX-XX-XXX-XXXX',
+    transDate: new Date(),
+    voucherCategoryName: 'Journal Entry',
+    postingStatus: false,
+    totalDrCrAmount: pendingPayload?.costOfPurchase ?? 0,
+    currencyInformationCode: activeBranch?.currencyCode ?? '',
+    currencyInformationSymbol: '',
+    genParticular: PREVIEW_NARRATION,
+    entryUser: userData?.userName ?? '',
+    entryDate: new Date(),
+    postingUser: '',
+    postingDate: ''
+  });
+
+  const handleExport = (isPrint) => {
+    const voucherDetails = getPreviewRows().map((row) => ({
+      accNo: row.chartOfAccountNo,
+      chartofAccountName: row.chartofAccountName,
+      indicator: getSCEIndicator(row),
+      accountParticular: row.accountParticular,
+      drAmount: row.drCrAmount > 0 ? row.drCrAmount : 0,
+      crAmount: row.drCrAmount < 0 ? Math.abs(row.drCrAmount) : 0
+    }));
+
+    const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
+      voucherDetails,
+      voucherInfo: getPreviewVoucherInfo()
+    });
+
+    isPrint
+      ? printPDFprint(docDef)
+      : printPDF(docDef, 'Asset Registration Voucher');
+  };
+
+  const basicInfoFields = buildBasicInfoFields({
+    assetGroupOptions,
+    selectedAssetType,
+    assetGroupLoading,
+    handleAssetTypeChange,
+    handleAssetGroupChange
+  });
+
+  const financialInfoFields = buildFinancialInfoFields();
+
+  const purchaseInfoFields = buildPurchaseInfoFields({
+    supplierOptions,
+    handleSupplierChange,
+    paymentModeOptions,
+    paymentGlOptions
+  });
 
   const renderField = (field) => (
     <CommonInputFields
@@ -553,7 +454,7 @@ const AssetRegistrationCreate = () => {
                     Clear
                   </Button>
                   <Button type="submit" variant="success" disabled={inProgress}>
-                    Submit
+                    Preview
                   </Button>
                 </div>
               </form>
@@ -561,6 +462,17 @@ const AssetRegistrationCreate = () => {
           </div>
         </div>
       </div>
+
+      <AssetRegistrationVoucherPreviewModal
+        show={showPreview}
+        onClose={() => setShowPreview(false)}
+        rows={getPreviewRows()}
+        voucherInfo={getPreviewVoucherInfo()}
+        narration={PREVIEW_NARRATION}
+        onExport={handleExport}
+        onConfirm={handleConfirmSubmit}
+        inProgress={inProgress}
+      />
     </>
   );
 };
