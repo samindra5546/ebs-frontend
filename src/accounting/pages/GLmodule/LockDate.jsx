@@ -1,35 +1,35 @@
-import React, { useEffect, useState } from 'react';
-import AccPageTitle from '../../components/common/AccPageTitle';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { API } from '../../api/endpoints';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { useForm, useWatch } from 'react-hook-form';
-import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import useGET from '../../hooks/use-get.hook';
-import useIsSearching from '../../hooks/useIsSearching';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import CommonTable from '../../components/common/CommonTable';
+import { useEffect, useState } from 'react';
+import { Button, Col, ProgressBar, Row } from 'react-bootstrap';
+import { useForm, useWatch } from 'react-hook-form';
 import {
   MdLockOutline,
   MdMarkEmailRead,
   MdOutlineEmail,
   MdRestore
 } from 'react-icons/md';
+import * as yup from 'yup';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import { API } from '../../api/endpoints';
+import AccPageTitle from '../../components/common/AccPageTitle';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonInputFields from '../../components/common/CommonInputFields';
-import { Button, Col, ProgressBar, Row } from 'react-bootstrap';
-import { FORM_TEXTS } from '../../utils/formText';
-import formatDate from '../../utils/formatDate';
-import usePost from '../../hooks/use-post.hook';
-import { notifySuccess } from '../../utils/customToast';
 import CommonModal from '../../components/common/CommonModal';
+import CommonTable from '../../components/common/CommonTable';
+import useGET from '../../hooks/use-get.hook';
+import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import useIsSearching from '../../hooks/useIsSearching';
 import {
   formatDateWithLocalTime12H,
   formatDateWithMonth
 } from '../../utilities/acc_dateFormatter';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { notifySuccess } from '../../utils/customToast';
+import { FORM_TEXTS } from '../../utils/formText';
+import formatDate from '../../utils/formatDate';
 import { checkForConfirmation } from '../../utils/other-text';
 
 const SelectedAccountInfo = ({ editableItem = {} }) => (
@@ -167,7 +167,12 @@ const LockDate = () => {
     setValue: setFilterValue,
     formState: { errors: filterErrors }
   } = useForm({
-    defaultValues: { fiscalYearId: null, periodId: null }
+    defaultValues: {
+      fiscalYearId: null,
+      periodId: null,
+      branchId: null,
+      glId: null
+    }
   });
 
   const filterFiscalYearId = useWatch({
@@ -175,27 +180,47 @@ const LockDate = () => {
     name: 'fiscalYearId'
   });
   const filterPeriodId = useWatch({ control: filterControl, name: 'periodId' });
+  const filterBranchId = useWatch({ control: filterControl, name: 'branchId' });
+  const filterGlId = useWatch({ control: filterControl, name: 'glId' });
 
-  const { data: { data: filterPeriodDD = [] } = {}, isLoading: filterLoadingPeriods } =
-    useGET(
-      `${GetByFinancialYearId}/${filterFiscalYearId}`,
-      null,
-      !!filterFiscalYearId
-    );
+  const { data: { data: fiscalYears = [] } = {} } = useGET(FiscalYearDropdown);
+  const {
+    data: { data: filterPeriodDD = [] } = {},
+    isLoading: filterLoadingPeriods
+  } = useGET(
+    `${GetByFinancialYearId}/${filterFiscalYearId}`,
+    null,
+    !!filterFiscalYearId
+  );
 
   useEffect(() => {
     setFilterValue('periodId', null);
+    setFilterValue('branchId', null);
+    setFilterValue('glId', null);
   }, [filterFiscalYearId, setFilterValue]);
 
   const onFilterSubmit = (data) => {
-    setSearchValues({
-      fiscalYearId: data?.fiscalYearId,
-      periodId: data?.periodId
-    });
+    setSearchValues(
+      Object.fromEntries(
+        Object.entries({
+          fiscalYearId: data?.fiscalYearId,
+          periodId: data?.periodId,
+          branchId: data?.branchId,
+          glId: data?.glId
+        }).filter(
+          ([, value]) => value !== null && value !== undefined && value !== ''
+        )
+      )
+    );
   };
 
   const handleFilterClear = () => {
-    resetFilter({ fiscalYearId: null, periodId: null });
+    resetFilter({
+      fiscalYearId: null,
+      periodId: null,
+      branchId: null,
+      glId: null
+    });
     setSearchValues({});
     refetch();
   };
@@ -229,16 +254,7 @@ const LockDate = () => {
 
   const isSearching = useIsSearching(searchValues);
 
-  const shouldFetch =
-    hasViewPermission &&
-    Boolean(!searchValues?.fiscalYearId || searchValues?.periodId);
-
-  const { data, isLoading, refetch } = useGET(
-    GetMonthWiseGLLock +
-      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    { periodId: searchValues?.periodId },
-    shouldFetch
-  );
+  const shouldFetch = hasViewPermission;
 
   const headings = [
     { label: 'GL Code', className: '', key: 'glCode' },
@@ -333,7 +349,7 @@ const LockDate = () => {
       bgColor: 'btn-secondary',
       tooltip: 'History',
       componentCode: AccountingComponentCode.View,
-      isShow: (data) => true
+      isShow: () => true
     },
     {
       icon: <MdMarkEmailRead color="white" size={16} />,
@@ -347,9 +363,40 @@ const LockDate = () => {
 
   const selectedYearId = useWatch({ control, name: 'fiscalYearId' });
 
-  const { data: { data: fiscalYears = [] } = {} } = useGET(FiscalYearDropdown);
   const { data: { data: periodDD = [] } = {}, isLoading: loadingPeriods } =
     useGET(`${GetByFinancialYearId}/${selectedYearId}`, null, !!selectedYearId);
+  const canShowAdditionalFilters = Boolean(filterPeriodId);
+  const { data: { data: branchList = [] } = {}, isLoading: branchLoading } =
+    useGET(API.DropdownForBranch, null, canShowAdditionalFilters);
+  const { data: { data: glCodeList = [] } = {}, isLoading: glLoading } = useGET(
+    `${API.GlCode}?getAll=true`,
+    null,
+    canShowAdditionalFilters
+  );
+
+  const branchOptions =
+    branchList?.map((item) => ({
+      name: item?.name,
+      id: item?.id
+    })) || [];
+
+  const glCodeOptions =
+    glCodeList?.map((item) => ({
+      name: `${item?.accName} (${item?.accountNo})`,
+      id: item?.id
+    })) || [];
+
+  const { data, isLoading, refetch } = useGET(
+    GetMonthWiseGLLock +
+      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    {
+      fiscalYearId: searchValues?.fiscalYearId,
+      periodId: searchValues?.periodId,
+      branchId: searchValues?.branchId,
+      glId: searchValues?.glId
+    },
+    shouldFetch
+  );
 
   const fields = [
     {
@@ -414,6 +461,7 @@ const LockDate = () => {
   );
 
   const onSubmit = (data) => {
+    console.log('Form submitted:', data);
     const payload = { ...data, lockDate: formatDate(data?.lockDate) };
 
     if (isUpdating) {
@@ -696,6 +744,38 @@ const LockDate = () => {
                       />
                     </Col>
                   )}
+
+                  {canShowAdditionalFilters && (
+                    <>
+                      <Col md={4} sm={12}>
+                        <CommonInputFields
+                          label="Branch"
+                          name="branchId"
+                          type="searchableDropdown"
+                          control={filterControl}
+                          errors={filterErrors}
+                          options={branchOptions}
+                          isLoading={branchLoading}
+                          isClearable
+                          floatingLabel
+                        />
+                      </Col>
+
+                      <Col md={4} sm={12}>
+                        <CommonInputFields
+                          label="GL Code"
+                          name="glId"
+                          type="searchableDropdown"
+                          control={filterControl}
+                          errors={filterErrors}
+                          options={glCodeOptions}
+                          isLoading={glLoading}
+                          isClearable
+                          floatingLabel
+                        />
+                      </Col>
+                    </>
+                  )}
                 </Row>
 
                 <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
@@ -706,7 +786,12 @@ const LockDate = () => {
                   <Button
                     type="submit"
                     variant="success"
-                    disabled={!filterPeriodId}>
+                    disabled={
+                      !filterFiscalYearId &&
+                      !filterPeriodId &&
+                      !filterBranchId &&
+                      !filterGlId
+                    }>
                     Search
                   </Button>
                 </div>
