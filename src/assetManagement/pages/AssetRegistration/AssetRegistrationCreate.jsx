@@ -1,15 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Button, Form } from 'react-bootstrap';
+import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useNavigate } from 'react-router-dom';
-import { BsArrowLeft, BsFiletypePdf, BsPrinter } from 'react-icons/bs';
+import { BsArrowLeft } from 'react-icons/bs';
 
 import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
 import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
 import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
-import ASSET_TYPE_OPTIONS from '../../Utils/asset_type';
-import ASSET_STATUS_OPTIONS from '../../Utils/asset_status';
 import assetRegistrationAddSchema from './assetRegistrationAddSchema';
 
 import { notifyError, notifySuccess } from '../../../accounting/utils/customToast';
@@ -22,13 +20,19 @@ import useGET from '../../hooks/use-get.hook';
 import useAccountingGET from '../../../accounting/hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import assetManagementAxiosInstance from '../../Utils/assetManagementAxiosInstance';
-import CommonModal from '../../../accounting/components/common/CommonModal';
-import InvoiceCommonDetails from '../../../accounting/components/invoice/InvoiceCommonDetails';
-import CommonTooltip from '../../../accounting/components/common/CommonTooltip';
-import transactionPDFMaker from '../../../accounting/components/pdf/transactionPDFMaker';
 import { getSCEIndicator } from '../../../accounting/utils/constants';
+import transactionPDFMaker from '../../../accounting/components/pdf/transactionPDFMaker';
 import { useUserContext } from '../../../context/UserProvider';
 import { getActiveBranch } from '../../../utilities/localStorage';
+
+import ReadOnlyField from './components/ReadOnlyField';
+import AssetRegistrationVoucherPreviewModal from './components/AssetRegistrationVoucherPreviewModal';
+import {
+  buildBasicInfoFields,
+  buildFinancialInfoFields,
+  buildPurchaseInfoFields,
+  depreciationStartDateField
+} from './utils/assetRegistrationFields';
 
 const nameCode = (name, code) =>
   name && code ? `${name} (${code})` : name || code || '';
@@ -47,14 +51,6 @@ const EMPTY_DEPRECIATION_INFO = {
   depreciationMethodId: '',
   depreciationMethodName: ''
 };
-
-
-const ReadOnlyField = ({ label, value, placeholder }) => (
-  <Form.Group className="mb-3">
-    <Form.Label className="fs-5 w-100">{label}</Form.Label>
-    <Form.Control value={value ?? ''} placeholder={placeholder} disabled readOnly />
-  </Form.Group>
-);
 
 const AssetRegistrationCreate = () => {
   const navigate = useNavigate();
@@ -350,201 +346,22 @@ const AssetRegistrationCreate = () => {
       : printPDF(docDef, 'Asset Registration Voucher');
   };
 
-  const basicInfoFields = [
-    {
-      label: 'Asset Name',
-      name: 'assetName',
-      type: 'text',
-      placeholder: 'Enter Asset Name',
-      required: true
-    },
-    {
-      label: 'Asset Code',
-      name: 'assetCodePrefix',
-      type: 'text',
-      placeholder: 'Enter Asset Code',
-      required: true,
-      maxLength: 3
-    },
-    {
-      label: 'Number of Asset',
-      name: 'numberOfAsset',
-      type: 'quantityStepper',
-      min: 1,
-      placeholder: 'Enter Number of Asset'
-    },
-    {
-      label: 'Asset Serial No / Model No',
-      name: 'serialOrModelNo',
-      type: 'text',
-      placeholder: 'Enter Serial No / Model No'
-    },
-    {
-      label: 'Model',
-      name: 'model',
-      type: 'text',
-      placeholder: 'Enter Model'
-    },
-    {
-      label: 'Specification',
-      name: 'specification',
-      type: 'textarea',
-      placeholder: 'Enter Specification',
-      maxLength: 255
-    },
-    {
-      label: 'Asset Type',
-      name: 'assetType',
-      type: 'dropdown',
-      options: ASSET_TYPE_OPTIONS,
-      dataLabel: 'label',
-      dataValue: 'value',
-      placeholder: 'Select',
-      required: true,
-      getSelectedValue: handleAssetTypeChange
-    },
-    {
-      label: 'Brand',
-      name: 'brand',
-      type: 'text',
-      placeholder: 'Enter Brand'
-    },
-    {
-      label: 'Asset Group',
-      name: 'assetGroupId',
-      type: 'dropdown',
-      options: assetGroupOptions,
-      dataLabel: 'assetGroupName',
-      dataValue: 'id',
-      placeholder: selectedAssetType
-        ? assetGroupLoading
-          ? 'Loading...'
-          : 'Select group'
-        : 'Select asset type first',
-      required: true,
-      disabled: !selectedAssetType,
-      getSelectedValue: handleAssetGroupChange
-    },
-    {
-      label: 'Remarks',
-      name: 'remarks',
-      type: 'textarea',
-      placeholder: 'Enter Remarks',
-      maxLength: 255
-    },
-    {
-      label: 'Current Status',
-      name: 'currentStatus',
-      type: 'dropdown',
-      options: ASSET_STATUS_OPTIONS,
-      dataLabel: 'label',
-      dataValue: 'value',
-      placeholder: 'Select'
-    }
-  ];
+  const basicInfoFields = buildBasicInfoFields({
+    assetGroupOptions,
+    selectedAssetType,
+    assetGroupLoading,
+    handleAssetTypeChange,
+    handleAssetGroupChange
+  });
 
-  const financialInfoFields = [
-    {
-      label: 'Cost Price per Unit',
-      name: 'costPricePerUnit',
-      type: 'number',
-      placeholder: 'Enter Cost Price per Unit',
-      required: true
-    },
-    {
-      label: 'Cost of Purchase',
-      name: 'costOfPurchase',
-      type: 'number',
-      placeholder: 'Cost of Purchase',
-      required: true,
-      disabled: true
-    },
-    {
-      label: 'TDS',
-      name: 'tds',
-      type: 'number',
-      placeholder: 'Enter TDS'
-    },
-    {
-      label: 'VDS',
-      name: 'vds',
-      type: 'number',
-      placeholder: 'Enter VDS'
-    },
-    {
-      label: 'Salvage Value / Per Asset',
-      name: 'salvageValue',
-      type: 'number',
-      placeholder: 'Enter Salvage Value / Per Asset'
-    },
-    {
-      label: 'Date of Acquisition',
-      name: 'dateOfAcquisition',
-      type: 'datePicker',
-      required: true
-    }
-  ];
+  const financialInfoFields = buildFinancialInfoFields();
 
-  const purchaseInfoFields = [
-    {
-      label: 'Supplier',
-      name: 'supplierId',
-      type: 'dropdown',
-      options: supplierOptions,
-      dataLabel: 'name',
-      dataValue: 'id',
-      placeholder: 'Select',
-      required: true,
-      getSelectedValue: handleSupplierChange
-    },
-    {
-      label: 'Purchase Order No / Invoice No',
-      name: 'purchaseOrderOrInvoiceNo',
-      type: 'text',
-      placeholder: 'Enter Purchase Order No / Invoice No'
-    },
-    {
-      label: 'Purchase Date',
-      name: 'purchaseDate',
-      type: 'datePicker',
-      required: true
-    },
-    {
-      label: 'Warranty Expiry Date',
-      name: 'warrantyExpiryDate',
-      type: 'datePicker'
-    },
-    {
-      label: 'Payment Amount',
-      name: 'paymentAmount',
-      type: 'number',
-      placeholder: 'Enter Payment Amount'
-    },
-    {
-      label: 'Payment Mode',
-      name: 'paymentMode',
-      type: 'dropdown',
-      options: paymentModeOptions,
-      dataLabel: 'name',
-      dataValue: 'value',
-      placeholder: 'Select'
-    },
-    {
-      label: 'GL Name & Code',
-      name: 'paymentGlId',
-      type: 'searchableDropdown',
-      options: paymentGlOptions,
-      labelKey: 'displayLabel',
-      valueKey: 'id',
-      placeholder: 'Select'
-    }
-  ];
-
-  const depreciationStartDateField = {
-    label: 'Depreciation Start Date',
-    name: 'depreciationStartDate',
-    type: 'datePicker'
-  };
+  const purchaseInfoFields = buildPurchaseInfoFields({
+    supplierOptions,
+    handleSupplierChange,
+    paymentModeOptions,
+    paymentGlOptions
+  });
 
   const renderField = (field) => (
     <CommonInputFields
@@ -646,58 +463,16 @@ const AssetRegistrationCreate = () => {
         </div>
       </div>
 
-      <CommonModal
+      <AssetRegistrationVoucherPreviewModal
         show={showPreview}
         onClose={() => setShowPreview(false)}
-        size="xl"
-        title="Voucher Preview"
-        showCloseButton>
-        <div className="d-flex justify-content-end mb-3 gap-3">
-          <CommonTooltip text={'Print'}>
-            <button
-              type="button"
-              onClick={() => handleExport(true)}
-              className={`btn btn-success shadow sharp`}
-              disabled={inProgress}>
-              <BsPrinter className="fs-3" />
-            </button>
-          </CommonTooltip>
-
-          <CommonTooltip text={'PDF'}>
-            <button
-              type="button"
-              onClick={() => handleExport(false)}
-              className={`btn btn-success shadow sharp`}
-              disabled={inProgress}>
-              <BsFiletypePdf className="fs-3" />
-            </button>
-          </CommonTooltip>
-        </div>
-
-        <InvoiceCommonDetails
-          isReport
-          genParticularValue={PREVIEW_NARRATION}
-          voucherInfo={getPreviewVoucherInfo()}
-          cModuleWiseTransactionDetails={getPreviewRows()}
-        />
-
-        <div className="d-flex justify-content-center gap-3 mb-3">
-          <Button
-            type="button"
-            variant="danger"
-            onClick={() => setShowPreview(false)}
-            disabled={inProgress}>
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            variant="success"
-            onClick={handleConfirmSubmit}
-            disabled={inProgress}>
-            Submit
-          </Button>
-        </div>
-      </CommonModal>
+        rows={getPreviewRows()}
+        voucherInfo={getPreviewVoucherInfo()}
+        narration={PREVIEW_NARRATION}
+        onExport={handleExport}
+        onConfirm={handleConfirmSubmit}
+        inProgress={inProgress}
+      />
     </>
   );
 };
