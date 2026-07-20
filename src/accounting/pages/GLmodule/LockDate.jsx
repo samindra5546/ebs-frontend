@@ -180,8 +180,6 @@ const LockDate = () => {
     name: 'fiscalYearId'
   });
   const filterPeriodId = useWatch({ control: filterControl, name: 'periodId' });
-  const filterBranchId = useWatch({ control: filterControl, name: 'branchId' });
-  const filterGlId = useWatch({ control: filterControl, name: 'glId' });
 
   const { data: { data: fiscalYears = [] } = {} } = useGET(FiscalYearDropdown);
   const {
@@ -461,7 +459,6 @@ const LockDate = () => {
   );
 
   const onSubmit = (data) => {
-    console.log('Form submitted:', data);
     const payload = { ...data, lockDate: formatDate(data?.lockDate) };
 
     if (isUpdating) {
@@ -786,12 +783,7 @@ const LockDate = () => {
                   <Button
                     type="submit"
                     variant="success"
-                    disabled={
-                      !filterFiscalYearId &&
-                      !filterPeriodId &&
-                      !filterBranchId &&
-                      !filterGlId
-                    }>
+                    disabled={!filterFiscalYearId || !filterPeriodId}>
                     Search
                   </Button>
                 </div>
