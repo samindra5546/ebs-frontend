@@ -3,7 +3,7 @@ import { Button, Form } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useNavigate } from 'react-router-dom';
-import { BsArrowLeft } from 'react-icons/bs';
+import { BsArrowLeft, BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 
 import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
 import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
@@ -22,19 +22,33 @@ import useGET from '../../hooks/use-get.hook';
 import useAccountingGET from '../../../accounting/hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import assetManagementAxiosInstance from '../../Utils/assetManagementAxiosInstance';
+import CommonModal from '../../../accounting/components/common/CommonModal';
+import InvoiceCommonDetails from '../../../accounting/components/invoice/InvoiceCommonDetails';
+import CommonTooltip from '../../../accounting/components/common/CommonTooltip';
+import transactionPDFMaker from '../../../accounting/components/pdf/transactionPDFMaker';
+import { getSCEIndicator } from '../../../accounting/utils/constants';
+import { useUserContext } from '../../../context/UserProvider';
+import { getActiveBranch } from '../../../utilities/localStorage';
 
 const nameCode = (name, code) =>
   name && code ? `${name} (${code})` : name || code || '';
 
-const EMPTY_GL_INFO = { glCode: '', glNameAndCode: '' };
+const PREVIEW_NARRATION = 'Capitalization of newly registered fixed asset';
+
+const EMPTY_GL_INFO = {
+  glCode: '',
+  glName: '',
+  glNameAndCode: '',
+  payableGlCode: '',
+  payableGlName: '',
+  payableGlNameAndCode: ''
+};
 const EMPTY_DEPRECIATION_INFO = {
   depreciationMethodId: '',
   depreciationMethodName: ''
 };
 
-// Read-only display for fields auto-filled by the Asset Group cascade
-// (GL Name & Code, Depreciation Method) - not part of the visible RHF inputs,
-// the underlying id/code is tracked separately for submit once that step is wired.
+
 const ReadOnlyField = ({ label, value, placeholder }) => (
   <Form.Group className="mb-3">
     <Form.Label className="fs-5 w-100">{label}</Form.Label>
@@ -44,6 +58,7 @@ const ReadOnlyField = ({ label, value, placeholder }) => (
 
 const AssetRegistrationCreate = () => {
   const navigate = useNavigate();
+  const { userData } = useUserContext();
 
   const { MOTHER_MENU, ACTIVE_MENU, CREATE } = BREADCRUMB_TEXT.assetRegistration;
 
@@ -52,6 +67,9 @@ const AssetRegistrationCreate = () => {
   const [depreciationInfo, setDepreciationInfo] = useState(
     EMPTY_DEPRECIATION_INFO
   );
+  const [selectedSupplier, setSelectedSupplier] = useState(null);
+  const [showPreview, setShowPreview] = useState(false);
+  const [pendingPayload, setPendingPayload] = useState(null);
 
   const { data: assetGroupRes, isFetching: assetGroupLoading } = useGET(
     API.ASSET_REGISTRATION_ASSET_GROUP_DROPDOWN,
@@ -87,6 +105,9 @@ const AssetRegistrationCreate = () => {
       })),
     [glCodeRes]
   );
+
+ 
+  const activeBranch = getActiveBranch();
 
   const {
     control,
@@ -134,7 +155,11 @@ const AssetRegistrationCreate = () => {
       const detail = response?.data?.data ?? {};
       setGlInfo({
         glCode: detail?.glCode ?? '',
-        glNameAndCode: detail?.glNameAndCode ?? ''
+        glName: detail?.glName ?? '',
+        glNameAndCode: detail?.glNameAndCode ?? '',
+        payableGlCode: detail?.payableGlCode ?? '',
+        payableGlName: detail?.payableGlName ?? '',
+        payableGlNameAndCode: detail?.payableGlNameAndCode ?? ''
       });
     } catch {
       notifyError('Failed to load GL Name & Code for this Asset Group');
@@ -175,15 +200,19 @@ const AssetRegistrationCreate = () => {
     fetchDepreciationByGroup(option.id);
   };
 
+  const handleSupplierChange = (option) => {
+    setSelectedSupplier(option ?? null);
+  };
+
   const fnClear = () => {
     reset();
     setSelectedAssetType('');
     setGlInfo(EMPTY_GL_INFO);
     setDepreciationInfo(EMPTY_DEPRECIATION_INFO);
+    setSelectedSupplier(null);
   };
 
-  // Cost of Purchase = Number of Asset x Cost Price per Unit, once both are
-  // provided. Left editable otherwise so a manual figure can still be entered.
+
   const numberOfAsset = watch('numberOfAsset');
   const costPricePerUnit = watch('costPricePerUnit');
 
@@ -197,15 +226,12 @@ const AssetRegistrationCreate = () => {
     setValue('costOfPurchase', qty * price, { shouldValidate: true });
   }, [numberOfAsset, costPricePerUnit, setValue]);
 
-  // The backend wraps errors in an HTTP 200 (e.g. { statusCode: 404, ... }),
-  // so branch on the body statusCode: 2xx → green + navigate back, otherwise
-  // treat it as a failure and show red. A missing statusCode is assumed OK
-  // since axios only reaches here on a 2xx HTTP response.
   const onSuccess = (message, _data, statusCode) => {
     const isSuccess =
       statusCode == null || (statusCode >= 200 && statusCode < 300);
     if (isSuccess) {
       notifySuccess(message || 'Asset registered successfully');
+      setShowPreview(false);
       navigate(-1);
     } else {
       notifyError(message || 'Failed to register asset');
@@ -225,8 +251,6 @@ const AssetRegistrationCreate = () => {
     return date.toString() !== 'Invalid Date' ? date.toISOString() : null;
   };
 
-  // Dropdown fields left unselected come through RHF as '' - post the key
-  // with a null value instead of '' (or a false-numeric 0 via Number('')).
   const toNumberOrNull = (value) => {
     if (value === '' || value === null || value === undefined) return null;
     const num = Number(value);
@@ -265,7 +289,65 @@ const AssetRegistrationCreate = () => {
       paymentGlId: toValueOrNull(data.paymentGlId)
     };
 
-    RegisterAsset(payload);
+    setPendingPayload(payload);
+    setShowPreview(true);
+  };
+
+  const handleConfirmSubmit = () => {
+    if (pendingPayload) RegisterAsset(pendingPayload);
+  };
+
+  const getPreviewRows = () => [
+    {
+      chartOfAccountNo: glInfo.glCode,
+      chartofAccountName: glInfo.glName,
+      drCrAmount: pendingPayload?.costOfPurchase ?? 0,
+      accountParticular: 'Asset Acquisition'
+    },
+    {
+      chartOfAccountNo: glInfo.payableGlCode,
+      chartofAccountName: glInfo.payableGlName,
+      drCrAmount: -(pendingPayload?.costOfPurchase ?? 0),
+      accountParticular: 'Payable to supplier',
+      postingKeyType: 1,
+      supplierName: selectedSupplier?.name ?? '',
+      supplierCode: selectedSupplier?.code ?? ''
+    }
+  ];
+
+  const getPreviewVoucherInfo = () => ({
+    transNo: 'XX-XX-XXX-XXXX',
+    transDate: new Date(),
+    voucherCategoryName: 'Journal Entry',
+    postingStatus: false,
+    totalDrCrAmount: pendingPayload?.costOfPurchase ?? 0,
+    currencyInformationCode: activeBranch?.currencyCode ?? '',
+    currencyInformationSymbol: '',
+    genParticular: PREVIEW_NARRATION,
+    entryUser: userData?.userName ?? '',
+    entryDate: new Date(),
+    postingUser: '',
+    postingDate: ''
+  });
+
+  const handleExport = (isPrint) => {
+    const voucherDetails = getPreviewRows().map((row) => ({
+      accNo: row.chartOfAccountNo,
+      chartofAccountName: row.chartofAccountName,
+      indicator: getSCEIndicator(row),
+      accountParticular: row.accountParticular,
+      drAmount: row.drCrAmount > 0 ? row.drCrAmount : 0,
+      crAmount: row.drCrAmount < 0 ? Math.abs(row.drCrAmount) : 0
+    }));
+
+    const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
+      voucherDetails,
+      voucherInfo: getPreviewVoucherInfo()
+    });
+
+    isPrint
+      ? printPDFprint(docDef)
+      : printPDF(docDef, 'Asset Registration Voucher');
   };
 
   const basicInfoFields = [
@@ -281,7 +363,8 @@ const AssetRegistrationCreate = () => {
       name: 'assetCodePrefix',
       type: 'text',
       placeholder: 'Enter Asset Code',
-      required: true
+      required: true,
+      maxLength: 3
     },
     {
       label: 'Number of Asset',
@@ -411,7 +494,8 @@ const AssetRegistrationCreate = () => {
       dataLabel: 'name',
       dataValue: 'id',
       placeholder: 'Select',
-      required: true
+      required: true,
+      getSelectedValue: handleSupplierChange
     },
     {
       label: 'Purchase Order No / Invoice No',
@@ -553,7 +637,7 @@ const AssetRegistrationCreate = () => {
                     Clear
                   </Button>
                   <Button type="submit" variant="success" disabled={inProgress}>
-                    Submit
+                    Preview
                   </Button>
                 </div>
               </form>
@@ -561,6 +645,59 @@ const AssetRegistrationCreate = () => {
           </div>
         </div>
       </div>
+
+      <CommonModal
+        show={showPreview}
+        onClose={() => setShowPreview(false)}
+        size="xl"
+        title="Voucher Preview"
+        showCloseButton>
+        <div className="d-flex justify-content-end mb-3 gap-3">
+          <CommonTooltip text={'Print'}>
+            <button
+              type="button"
+              onClick={() => handleExport(true)}
+              className={`btn btn-success shadow sharp`}
+              disabled={inProgress}>
+              <BsPrinter className="fs-3" />
+            </button>
+          </CommonTooltip>
+
+          <CommonTooltip text={'PDF'}>
+            <button
+              type="button"
+              onClick={() => handleExport(false)}
+              className={`btn btn-success shadow sharp`}
+              disabled={inProgress}>
+              <BsFiletypePdf className="fs-3" />
+            </button>
+          </CommonTooltip>
+        </div>
+
+        <InvoiceCommonDetails
+          isReport
+          genParticularValue={PREVIEW_NARRATION}
+          voucherInfo={getPreviewVoucherInfo()}
+          cModuleWiseTransactionDetails={getPreviewRows()}
+        />
+
+        <div className="d-flex justify-content-center gap-3 mb-3">
+          <Button
+            type="button"
+            variant="danger"
+            onClick={() => setShowPreview(false)}
+            disabled={inProgress}>
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            variant="success"
+            onClick={handleConfirmSubmit}
+            disabled={inProgress}>
+            Submit
+          </Button>
+        </div>
+      </CommonModal>
     </>
   );
 };

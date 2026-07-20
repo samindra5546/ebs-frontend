@@ -6,7 +6,15 @@ const emptyToUndefined = (value, originalValue) =>
 const assetRegistrationAddSchema = yup
   .object({
     assetName: yup.string().trim().required('Asset Name is required'),
-    assetCodePrefix: yup.string().trim().required('Asset Code is required'),
+    assetCodePrefix: yup
+      .string()
+      .trim()
+      .required('Asset Code is required')
+      .matches(/^[A-Za-z]+$/, {
+        message: 'Asset Code must contain only letters',
+        excludeEmptyString: true
+      })
+      .max(3, 'Asset Code must be at most 3 letters'),
     assetType: yup.string().required('Asset Type is required'),
     assetGroupId: yup.string().required('Asset Group is required'),
     specification: yup
