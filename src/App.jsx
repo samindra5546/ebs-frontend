@@ -12,15 +12,17 @@ import AppOutlet from './outlets/AppOutlet';
 import AssetManagementAdminOutlet from './outlets/AssetManagementAdminOutlet';
 import AuthorizedOutlet from './outlets/AuthorizedOutlet';
 import SecurityAdminOutlet from './outlets/SecurityAdminOutlet';
+import RequisitionAdminOutlet from './outlets/RequisitionAdminOutlet';
+import PurchaseInventoryOutlet from './outlets/PurchaseInventoryOutlet';
 
 // project routes
-import AccountingRoutes from './accounting/AccountingRoutes';
-import AdminPanelRoutes from './adminPanel/AdminPanelRoutes';
-import AssetManagementRoutes from './assetManagement/AssetManagementRoutes';
-import RequisitionAdminOutlet from './outlets/RequisitionAdminOutlet';
-import RequisitionRoutes from './requisition/RequisitionRoutes';
 import SetupAuthenticator from './common/pages/Auth/SetupAuthenticator';
 import SecurityRoutes from './security/SecurityRoutes';
+import AdminPanelRoutes from './adminPanel/AdminPanelRoutes';
+import AccountingRoutes from './accounting/AccountingRoutes';
+import AssetManagementRoutes from './assetManagement/AssetManagementRoutes';
+import RequisitionRoutes from './requisition/RequisitionRoutes';
+import PurchaseInventoryRoutes from './purchaseInventory/PurchaseInventoryRoutes';
 
 //#region Lazy imports
 const HomePage = lazy(() => import('./common/pages/Home/HomePage'));
@@ -84,6 +86,11 @@ const MainApp = () => {
               path: '',
               element: <AssetManagementAdminOutlet />,
               children: AssetManagementRoutes
+            },
+            {
+              path: '',
+              element: <PurchaseInventoryOutlet />,
+              children: PurchaseInventoryRoutes
             },
             {
               path: '',
