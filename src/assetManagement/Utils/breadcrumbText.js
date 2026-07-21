@@ -30,11 +30,11 @@ export const BREADCRUMB_TEXT = {
     VIEW: VIEW
   },
 
-  //Depreciation & Amortization Scheduler
+  //Depreciation & Amortization
   depreciationAmortization: {
     MOTHER_MENU: ASSET_CONFIGURATION,
-    ACTIVE_MENU: 'Depreciation & Amortization Scheduler',
-    LIST: 'Depreciation & Amortization Scheduler'
+    ACTIVE_MENU: 'Depreciation & Amortization',
+    LIST: 'Depreciation & Amortization'
   }
 };
 

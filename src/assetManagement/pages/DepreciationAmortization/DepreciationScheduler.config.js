@@ -1,17 +1,14 @@
-// Fixed enums — small, stable option sets, not backend dropdown-driven
+import { formatDateWithTime12H } from '../../../accounting/utilities/acc_dateFormatter';
+
+// Fixed enum — small, stable option set, not backend dropdown-driven
 // (same convention as the Tangible/Intangible Type field in AssetGroupCreate).
-// NOTE: numeric ids confirmed via sample payload (runType: 1, postingMode: 2)
-// for the FIRST option of each list only — the remaining ids are a guess at
-// enum order pending backend confirmation.
+// NOTE: numeric id confirmed via sample payload (runType: 1) for the FIRST
+// option only — the remaining ids are a guess at enum order pending backend
+// confirmation.
 export const RUN_TYPE_OPTIONS = [
   { id: 1, name: 'Monthly' },
   { id: 2, name: 'Quarterly' },
   { id: 3, name: 'Yearly' }
-];
-
-export const POSTING_MODE_OPTIONS = [
-  { id: 1, name: 'Create Unposted Voucher' },
-  { id: 2, name: 'Create & Post Voucher' }
 ];
 
 export const RUN_STATUS_OPTIONS = [
@@ -55,16 +52,6 @@ export const getRunSchedulerFields = (assetGroupOptions = []) => [
     dataLabel: 'assetGroupName',
     dataValue: 'id',
     placeholder: 'All Groups'
-  },
-  {
-    label: 'Posting Mode',
-    name: 'postingMode',
-    type: 'dropdown',
-    options: POSTING_MODE_OPTIONS,
-    dataLabel: 'name',
-    dataValue: 'id',
-    placeholder: 'Select Posting Mode',
-    required: true
   }
 ];
 
@@ -89,10 +76,14 @@ export const getRunHistorySearchFields = () => [
 ];
 
 export const runHistoryHeadings = [
-  { label: 'Run ID', key: 'runId' },
-  { label: 'Period', key: 'period' },
-  { label: 'Run Date/Time', key: 'runDateTime' },
-  { label: 'Method', key: 'method' },
+  { label: 'Run ID', key: 'runCode' },
+  { label: 'Period', key: 'periodLabel' },
+  {
+    label: 'Run Date/Time',
+    key: 'runStartedAt',
+    render: (value) => formatDateWithTime12H(value)
+  },
+  { label: 'Method', key: 'methodLabel' },
   {
     label: 'Assets Processed',
     key: 'assetsProcessed',
@@ -103,15 +94,15 @@ export const runHistoryHeadings = [
     key: 'totalDepreciation',
     className: 'text-end'
   },
-  { label: 'Status', key: 'status', className: 'text-center' }
+  { label: 'Status', key: 'statusName', className: 'text-center' }
 ];
 
 export const runHistoryExportColumns = (item) => ({
-  'Run ID': item?.runId,
-  Period: item?.period,
-  'Run Date/Time': item?.runDateTime,
-  Method: item?.method,
+  'Run ID': item?.runCode,
+  Period: item?.periodLabel,
+  'Run Date/Time': formatDateWithTime12H(item?.runStartedAt),
+  Method: item?.methodLabel,
   'Assets Processed': item?.assetsProcessed,
   'Total Depreciation': item?.totalDepreciation,
-  Status: item?.status
+  Status: item?.statusName
 });

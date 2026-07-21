@@ -15,11 +15,7 @@ const depreciationSchedulerRunSchema = yup.object({
     .date()
     .typeError('To Date is required')
     .required('To Date is required'),
-  assetGroupId: yup.string().nullable(),
-  postingMode: yup
-    .number()
-    .typeError('Posting Mode is required')
-    .required('Posting Mode is required')
+  assetGroupId: yup.string().nullable()
 });
 
 export default depreciationSchedulerRunSchema;

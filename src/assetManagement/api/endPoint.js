@@ -35,13 +35,12 @@ export const API = {
   //Shared master data (same backend as accounting)
   SUPPLIER_DROPDOWN: `${ApiPrefix}/Supplier/GetDropdownForSupplier`,
 
-  // Depreciation & Amortization Scheduler
+  // Depreciation & Amortization
   // NOTE: best-guess endpoint names, backend contract not yet confirmed —
   // update these once the real paths/payload shapes are provided.
   DEPRECIATION_SCHEDULER_SUMMARY: `${ApiPrefix}/DepreciationScheduler/Summary`,
   DEPRECIATION_SCHEDULER_RUN: `${ApiPrefix}/DepreciationScheduler/Run`,
   DEPRECIATION_SCHEDULER_SUBMIT: `${ApiPrefix}/DepreciationScheduler/Submit`,
-  DEPRECIATION_SCHEDULER_SCHEDULE: `${ApiPrefix}/DepreciationScheduler/Schedule`,
-  DEPRECIATION_SCHEDULER_RUN_HISTORY_LIST: `${ApiPrefix}/DepreciationScheduler/RunHistory/GetAll`
+  DEPRECIATION_SCHEDULER_RUN_HISTORY_LIST: `${ApiPrefix}/DepreciationScheduler/GetAll`
 };
 

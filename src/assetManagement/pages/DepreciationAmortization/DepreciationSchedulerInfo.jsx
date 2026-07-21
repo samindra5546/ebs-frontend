@@ -2,20 +2,16 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { FaPlay } from 'react-icons/fa';
-import { BsCalendarEvent } from 'react-icons/bs';
-import { MdDownload } from 'react-icons/md';
-import { AiOutlineClose, AiOutlineFilter } from 'react-icons/ai';
 
 import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
 import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
+import CommonCardHeader from '../../../accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '../../../accounting/components/common/CommonFilterFields';
 import CommonTable from '../../../accounting/components/common/CommonTable';
-import CommonTooltip from '../../../accounting/components/common/CommonTooltip';
 import LoadingButton from '../../../accounting/components/common/LoadingButton';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import useAccessPermission from '../../../accounting/hooks/useAccessPermission';
 import { notifySuccess } from '../../../accounting/utils/customToast';
-import { checkForConfirmation } from '../../../accounting/utils/other-text';
 import { exportToExcel } from '../../../accounting/utils/exportToExcel';
 import formatDate from '../../../accounting/utils/formatDate';
 import { useUserContext } from '../../../context/UserProvider';
@@ -93,8 +89,7 @@ const DepreciationSchedulerInfo = () => {
       runType: 1,
       periodStart: '',
       periodEnd: '',
-      assetGroupId: null,
-      postingMode: 1
+      assetGroupId: null
     }
   });
 
@@ -128,15 +123,6 @@ const DepreciationSchedulerInfo = () => {
     onSubmitSuccess
   );
 
-  const onScheduleSuccess = (message) => {
-    notifySuccess(message || 'Auto-run schedule saved');
-  };
-
-  const { mutate: saveSchedule, isLoading: scheduleInProgress } = usePost(
-    API.DEPRECIATION_SCHEDULER_SCHEDULE,
-    onScheduleSuccess
-  );
-
   // periodStart/periodEnd arrive as JS Date objects from the datePicker
   // (AccDatePickerController/rsuite) — format to the plain 'yyyy-MM-dd'
   // string the backend expects (same formatting the old plain 'date' type
@@ -145,8 +131,7 @@ const DepreciationSchedulerInfo = () => {
     runType: Number(data.runType),
     periodStart: formatDate(data.periodStart),
     periodEnd: formatDate(data.periodEnd),
-    assetGroupId: data.assetGroupId || null,
-    postingMode: Number(data.postingMode)
+    assetGroupId: data.assetGroupId || null
   });
 
   const onRunNow = (data) => {
@@ -193,15 +178,6 @@ const DepreciationSchedulerInfo = () => {
     if (previewData) submitVoucher(previewData);
   };
 
-  const onSchedule = handleSubmit(async (data) => {
-    const confirmed = await checkForConfirmation({
-      title: 'Schedule auto-run?',
-      msg: 'This sets up a recurring automatic depreciation run with the selected settings.',
-      confirmButtonText: 'Yes, schedule it'
-    });
-    if (confirmed) saveSchedule(buildPayload(data));
-  });
-
   const runSchedulerFields = getRunSchedulerFields(assetGroupOptions);
   const searchFields = getRunHistorySearchFields();
 
@@ -217,40 +193,7 @@ const DepreciationSchedulerInfo = () => {
 
   return (
     <>
-      <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <AccPageTitle motherMenu={MOTHER_MENU} activeMenu={ACTIVE_MENU} />
-
-        <div className="d-flex gap-2 mb-3">
-          {hasDownloadPermission && (
-            <LoadingButton
-              text="Download"
-              onClick={handleExportExcel}
-              isLoading={excelLoading}>
-              <MdDownload
-                className="p-0 font-bold fs-3"
-                size={20}
-                color="#f0f0f0"
-              />
-            </LoadingButton>
-          )}
-
-          <CommonTooltip text={searchLayout ? 'Close' : 'Filter'}>
-            <button
-              type="button"
-              className={`btn ${searchLayout ? 'btn-danger' : 'btn-success'} d-inline-flex text-center p-2`}
-              onClick={() => setSearchLayout((prev) => !prev)}>
-              {searchLayout ? (
-                <AiOutlineClose className="p-0 font-bold fs-3" color="#f0f0f0" />
-              ) : (
-                <AiOutlineFilter
-                  className="p-0 font-bold fs-3"
-                  color="#f0f0f0"
-                />
-              )}
-            </button>
-          </CommonTooltip>
-        </div>
-      </div>
+      <AccPageTitle motherMenu={MOTHER_MENU} activeMenu={ACTIVE_MENU} />
 
       {/* Run Scheduler */}
       <div className="card">
@@ -280,14 +223,6 @@ const DepreciationSchedulerInfo = () => {
               <span className="ms-2">Run Now</span>
             </LoadingButton>
 
-            <LoadingButton
-              text="Schedule"
-              onClick={onSchedule}
-              isLoading={scheduleInProgress}>
-              <BsCalendarEvent size={16} />
-              <span className="ms-2">Schedule</span>
-            </LoadingButton>
-
             {summary?.nextScheduledLabel && (
               <span className="text-muted small">
                 Next auto-run: {summary.nextScheduledLabel}
@@ -300,30 +235,32 @@ const DepreciationSchedulerInfo = () => {
       {/* Stat tiles */}
       <SchedulerSummaryTiles hasViewPermission={hasViewPermission} />
 
-      {/* Search Run History */}
-      {searchLayout && hasViewPermission && (
-        <div className="card">
-          <div className="card-header">
-            <h4 className="card-title">Search Run History</h4>
-          </div>
+      {/* Run History (search + table together) */}
+      <div className="card">
+        <CommonCardHeader
+          title="Run History"
+          searchlayout={searchLayout}
+          setSearchLayout={setSearchLayout}
+          refetch={refetchHistory}
+          disabledAdd
+          disabledFilter={!hasViewPermission}
+          enableExport={hasDownloadPermission}
+          handleExport={handleExportExcel}
+          excelIsLoading={excelLoading}
+        />
+
+        {searchLayout && hasViewPermission && (
           <CommonFilterFields
             fields={searchFields}
             getSearchFieldsValue={setSearchValues}
             searchValues={searchValues}
             refetch={refetchHistory}
           />
-        </div>
-      )}
+        )}
 
-      {/* Run History */}
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Run History</h4>
-        </div>
         <div className="card-body">
           {hasViewPermission ? (
             <CommonTable
-              enableSearch
               headings={runHistoryHeadings}
               data={historyRes?.data}
               isLoading={historyLoading}
@@ -352,3 +289,4 @@ const DepreciationSchedulerInfo = () => {
 };
 
 export default DepreciationSchedulerInfo;
+
