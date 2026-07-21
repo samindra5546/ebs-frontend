@@ -21,10 +21,14 @@ export const API = {
   //Asset Registration CRUD
   ASSET_REGISTRATION_LIST: `${ApiPrefix}/AssetRegistration/GetAll`,
   ASSET_REGISTRATION_REGISTER: `${ApiPrefix}/AssetRegistration/Register`,
+  ASSET_REGISTRATION_GET: `${ApiPrefix}/AssetRegistration/Get`,
+  ASSET_REGISTRATION_UPDATE: `${ApiPrefix}/AssetRegistration/Update`,
+  ASSET_REGISTRATION_GET_ASSET_DETAIL_COST: `${ApiPrefix}/AssetRegistration/GetAssetDetailCost`,
+  ASSET_REGISTRATION_SAVE_ASSET_DETAIL_COST: `${ApiPrefix}/AssetRegistration/SaveAssetDetailCost`,
 
   //Asset Registration dropdown sources / cascades
   ASSET_REGISTRATION_ASSET_GROUP_DROPDOWN: `${ApiPrefix}/AssetRegistration/AssetGroupDropdown`,
-  ASSET_REGISTRATION_GL_BY_GROUP: `${ApiPrefix}/AssetRegistration/GlByGroup`,
+  ASSET_REGISTRATION_GL_BY_GROUP: `${ApiPrefix}/AssetRegistration/GetGlByAssetGroup`,
   ASSET_REGISTRATION_DEPRECIATION_BY_GROUP: `${ApiPrefix}/AssetRegistration/DepreciationByGroup`,
   ASSET_REGISTRATION_PAYMENT_MODE_DROPDOWN: `${ApiPrefix}/AssetRegistration/PaymentModeDropdown`,
 

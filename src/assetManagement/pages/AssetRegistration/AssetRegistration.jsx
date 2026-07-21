@@ -1,14 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MdRemoveRedEye, MdModeEditOutline } from 'react-icons/md';
+import { MdModeEditOutline, MdAdd } from 'react-icons/md';
 import { FaList } from 'react-icons/fa';
+import { BsEye, BsUpcScan, BsFiletypePdf } from 'react-icons/bs';
+import pdfMake from 'pdfmake/build/pdfmake.js';
 
 import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
 import CommonTable from '../../../accounting/components/common/CommonTable';
 import CommonCardHeader from '../../../accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '../../../accounting/components/common/CommonFilterFields';
+import CommonTooltip from '../../../accounting/components/common/CommonTooltip';
 import LoadingButton from '../../../accounting/components/common/LoadingButton';
 import useAccessPermission from '../../../accounting/hooks/useAccessPermission';
+import { createDocDef } from '../../../accounting/utilities/pdfBaseConfiguration';
+import { vfs_fonts } from '../../../accounting/utilities/vfs_fonts';
+import { notifyError } from '../../../accounting/utils/customToast';
 
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
@@ -18,10 +24,12 @@ import { API } from '../../api/endPoint';
 import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
 import useGET from '../../hooks/use-get.hook';
 import useIsSearching from '../../hooks/useIsSearching';
+import ASSET_TYPE_OPTIONS from '../../Utils/asset_type';
 import { headings, getSearchFields } from './AssetRegistration.config';
 
 const AssetRegistration = () => {
-  const { hasViewPermission, hasAddPermission } = useAccessPermission();
+  const { hasViewPermission, hasAddPermission, hasDownloadPermission } =
+    useAccessPermission();
 
   const { MOTHER_MENU, ACTIVE_MENU, LIST } = BREADCRUMB_TEXT.assetRegistration;
 
@@ -55,16 +63,22 @@ const AssetRegistration = () => {
     navigate('details', { state: { data: row, mode: 'view' } });
   };
 
-  // Update Asset / Update Individual Asset - icons only for now, no route
-  // wired yet.
-  const handleUpdateAsset = () => {};
-  const handleUpdateIndividualAsset = () => {};
+  const handleUpdateAsset = (row) => {
+    navigate('update', { state: { data: row, mode: 'update' } });
+  };
+
+  const handleUpdateIndividualAsset = (row) => {
+    navigate('other-cost', { state: { data: row, mode: 'update' } });
+  };
+
+  // Barcode - icon only for now, no route wired yet.
+  const handleShowBarcode = () => {};
 
   const actionIcons = [
     {
-      icon: <MdRemoveRedEye color="white" size={16} />,
+      icon: <BsEye color="white" size={16} />,
       handler: handleDetails,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-success',
       tooltip: 'Details',
       tooltipPlacement: 'bottom',
       componentCode: AccountingComponentCode.View
@@ -73,7 +87,7 @@ const AssetRegistration = () => {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleUpdateAsset,
       bgColor: 'btn-warning',
-      tooltip: 'Update Asset',
+      tooltip: 'Batch',
       tooltipPlacement: 'bottom',
       componentCode: AccountingComponentCode.Update
     },
@@ -81,9 +95,17 @@ const AssetRegistration = () => {
       icon: <FaList color="white" size={14} />,
       handler: handleUpdateIndividualAsset,
       bgColor: 'btn-info',
-      tooltip: 'Update Individual Asset',
+      tooltip: 'Individual',
       tooltipPlacement: 'bottom',
       componentCode: AccountingComponentCode.Update
+    },
+    {
+      icon: <BsUpcScan color="white" size={14} />,
+      handler: handleShowBarcode,
+      bgColor: 'btn-secondary',
+      tooltip: 'Barcode',
+      tooltipPlacement: 'bottom',
+      componentCode: AccountingComponentCode.View
     }
   ];
 
@@ -97,6 +119,52 @@ const AssetRegistration = () => {
     searchValues,
     hasViewPermission
   );
+
+  const assetTypeLabel = (value) =>
+    ASSET_TYPE_OPTIONS.find((option) => option.value === value)?.label ??
+    value ??
+    '';
+
+  const printPdf = () => {
+    const header = ['Asset Code', 'Asset Name', 'Asset Group', 'Asset Type'].map(
+      (text) => ({ text, bold: true, fillColor: '#eeeeee' })
+    );
+
+    // ASSET_REGISTRATION_LIST's rows are nested one level deeper than
+    // CommonTable's own `data` prop (data?.data?.data) - see CommonTable.jsx's
+    // own `data?.data || data` fallback, which is reading this same object.
+    const assetRows = data?.data?.data ?? [];
+
+    const rows = assetRows.map((item) => [
+      item?.assetCode ?? '',
+      item?.assetName ?? '',
+      item?.assetGroupName ?? '',
+      assetTypeLabel(item?.assetType)
+    ]);
+
+    const docDef = createDocDef(
+      {
+        pageOrientation: 'landscape',
+        content: [
+          { text: LIST, style: 'header', alignment: 'center' },
+          {
+            fontSize: 8,
+            table: {
+              headerRows: 1,
+              widths: ['*', '*', '*', '*'],
+              body: [header, ...rows]
+            },
+            layout: { hLineColor: 'gray', vLineColor: 'gray' }
+          }
+        ]
+      },
+      LIST
+    );
+
+    pdfMake
+      .createPdf(docDef, undefined, undefined, vfs_fonts)
+      .download(`${LIST}.pdf`);
+  };
 
   return (
     <>
@@ -114,11 +182,25 @@ const AssetRegistration = () => {
               disabledAdd
             />
 
-            {!searchLayout && hasAddPermission && (
-              <div className="d-flex justify-content-end mt-3 me-3">
-                <LoadingButton text="Register Asset" onClick={handleRegisterAsset}>
-                  Register Asset
-                </LoadingButton>
+            {!searchLayout && (hasAddPermission || hasDownloadPermission) && (
+              <div className="d-flex justify-content-end align-items-center gap-2 mt-3 me-3">
+                {hasDownloadPermission && (
+                  <CommonTooltip text={'PDF'}>
+                    <button
+                      type="button"
+                      onClick={printPdf}
+                      className="btn btn-success shadow sharp me-1"
+                      disabled={isLoading}>
+                      <BsFiletypePdf className="fs-3" />
+                    </button>
+                  </CommonTooltip>
+                )}
+
+                {hasAddPermission && (
+                  <LoadingButton text="Register" onClick={handleRegisterAsset}>
+                    <MdAdd size={20} />
+                  </LoadingButton>
+                )}
               </div>
             )}
 
@@ -134,17 +216,19 @@ const AssetRegistration = () => {
 
             <div className="card-body">
               {hasViewPermission ? (
-                <CommonTable
-                  headings={headings}
-                  data={data?.data}
-                  isLoading={isLoading}
-                  actionIcons={actionIcons}
-                  page={page}
-                  setPage={setPage}
-                  size={size}
-                  setSize={setSize}
-                  refetch={refetch}
-                />
+                <div className="dep-rules-table">
+                  <CommonTable
+                    headings={headings}
+                    data={data?.data}
+                    isLoading={isLoading}
+                    actionIcons={actionIcons}
+                    page={page}
+                    setPage={setPage}
+                    size={size}
+                    setSize={setSize}
+                    refetch={refetch}
+                  />
+                </div>
               ) : (
                 <UnauthorizedError />
               )}
