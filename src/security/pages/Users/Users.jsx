@@ -159,7 +159,8 @@ const Users = () => {
       required: !isMultiBranch,
       controller: SelectInputController,
       inputProps: {
-        options: filteredRoles
+        options: filteredRoles,
+        readOnly: !!userId
       }
     },
     {
