@@ -36,8 +36,53 @@ include:
     rules:
       - if: '$CI_COMMIT_BRANCH == "for-client"'
 
+# deployment-uat for cartup
+  - <<: *default_include
+    file: "/deployment-uat-cartup/.gitlab-ci-cartup-uat.yml"
+    rules:
+      - if: '$CI_COMMIT_BRANCH == "deployment-uat/cartup"'
 
+# deployment-uat for foodi
+  - <<: *default_include
+    file: "/deployment-uat-foodi/.gitlab-ci-foodi-uat.yml"
+    rules:
+      - if: '$CI_COMMIT_BRANCH == "deployment-uat/foodi"'
 
+# deployment-uat for carrybee
+  - <<: *default_include
+    file: "/deployment-uat-carrybee/.gitlab-ci-carrybee-uat.yml"
+    rules:
+      - if: '$CI_COMMIT_BRANCH == "deployment-uat/carrybee"'
+
+# deployment-uat for paynext
+  - <<: *default_include
+    file: "/deployment-uat-paynext/.gitlab-ci-paynext-uat.yml"
+    rules:
+      - if: '$CI_COMMIT_BRANCH == "deployment-uat/paynext"'
+
+# deployment-uat for green-university
+  - <<: *default_include
+    file: "/deployment-uat-green-university/.gitlab-ci-green-university-uat.yml"
+    rules:
+      - if: '$CI_COMMIT_BRANCH == "deployment-uat/green-university"'
+
+# deployment-uat for vibrant
+  - <<: *default_include
+    file: "/deployment-uat-vibrant/.gitlab-ci-vibrant-uat.yml"
+    rules:
+      - if: '$CI_COMMIT_BRANCH == "deployment-uat/vibrant"'
+
+# deployment-uat for usb-asset
+  - <<: *default_include
+    file: "/deployment-uat-usb-asset/.gitlab-ci-usb-asset-uat.yml"
+    rules:
+      - if: '$CI_COMMIT_BRANCH == "deployment-uat/usb-asset"'
+
+# deployment-demo for business
+  - <<: *default_include
+    file: "/deployment-demo/.gitlab-ci-demo.yml"
+    rules:
+      - if: '$CI_COMMIT_BRANCH == "deployment-demo"'
 
 # Fallback include (applies for all other branches)
   - <<: *default_include
@@ -47,4 +92,12 @@ include:
               $CI_COMMIT_BRANCH != "deployment-stage" &&
               $CI_COMMIT_BRANCH != "deployment-audit" &&
               $CI_COMMIT_BRANCH != "for-client" &&
-              $CI_COMMIT_BRANCH != "deployment-UAT"'
+              $CI_COMMIT_BRANCH != "deployment-UAT" &&
+              $CI_COMMIT_BRANCH != "deployment-uat/cartup" &&
+              $CI_COMMIT_BRANCH != "deployment-uat/foodi" &&
+              $CI_COMMIT_BRANCH != "deployment-uat/carrybee" &&
+              $CI_COMMIT_BRANCH != "deployment-uat/paynext" &&
+              $CI_COMMIT_BRANCH != "deployment-uat/green-university" &&
+              $CI_COMMIT_BRANCH != "deployment-uat/vibrant" &&
+              $CI_COMMIT_BRANCH != "deployment-uat/usb-asset" &&
+              $CI_COMMIT_BRANCH != "deployment-demo"'
