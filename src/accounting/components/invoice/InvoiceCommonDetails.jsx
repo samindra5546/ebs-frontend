@@ -95,31 +95,31 @@ const InvoiceCommonDetails = ({
       <Table responsive className="table-bordered table-container">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="fs-6 fw-normal py-1">
+            <th scope="col" className="common-table-header-text fw-normal py-1">
               SL
             </th>
-            <th scope="col" className="fs-6 fw-normal py-1">
+            <th scope="col" className="common-table-header-text fw-normal py-1">
               Account Number
             </th>
-            <th scope="col" className="fs-6 fw-normal py-1">
+            <th scope="col" className="common-table-header-text fw-normal py-1">
               Account Name
             </th>
-            <th scope="col" className="fs-6 fw-normal py-1">
+            <th scope="col" className="common-table-header-text fw-normal py-1">
               S / C / E
             </th>
-            <th scope="col" className="fs-6 fw-normal py-1 text-end">
+            <th scope="col" className="common-table-header-text fw-normal py-1 text-end">
               Dr. Amount{' '}
               {`(${currencyInformationCode} - ${renderUnicode(currencyInformationSymbol)})`}
             </th>
-            <th scope="col" className="fs-6 fw-normal py-1 text-end">
+            <th scope="col" className="common-table-header-text fw-normal py-1 text-end">
               Cr. Amount{' '}
               {`(${currencyInformationCode} - ${renderUnicode(currencyInformationSymbol)})`}
             </th>
-            <th scope="col" className="fs-6 fw-normal py-1">
+            <th scope="col" className="common-table-header-text fw-normal py-1">
               Remarks / Note
             </th>
             {shouldShowTaxColumn && (
-              <th scope="col" className="fs-6 fw-normal py-1">
+              <th scope="col" className="common-table-header-text fw-normal py-1">
                 Tax Status
               </th>
             )}

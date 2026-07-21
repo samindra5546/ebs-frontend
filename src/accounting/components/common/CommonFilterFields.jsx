@@ -269,7 +269,7 @@ function FilterCommonInput({
         <div className="position-relative">
           <div className="mb-3 form-group row">
             <label
-              className="col-lg-4 fs-5 text-lg-end"
+              className="col-lg-4 common-field-label text-lg-end"
               htmlFor={`val-${name}`}>
               {label}
               {/* <span className="text-danger">&nbsp;*</span> */}
@@ -300,7 +300,7 @@ function FilterCommonInput({
       <Col xs={12} sm={6} key={name}>
         <div className="form-group mb-3 row">
           <label
-            className="col-lg-4 col-form-label text-lg-end"
+            className="col-lg-4 col-form-label common-field-label text-lg-end"
             htmlFor={`val-${name}`}
             style={{
               whiteSpace: 'normal',
@@ -358,7 +358,7 @@ function FilterCommonInput({
       <Col xs={12} sm={6} key={name}>
         <div className="form-group mb-3 row">
           <label
-            className="col-lg-4 col-form-label text-lg-end"
+            className="col-lg-4 col-form-label common-field-label text-lg-end"
             htmlFor={`val-${name}`}
             style={{
               whiteSpace: 'normal',

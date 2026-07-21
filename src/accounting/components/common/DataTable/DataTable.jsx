@@ -760,7 +760,7 @@ const DataTable = ({
                     backgroundColor: 'var(--primary)',
                     color: 'var(--on-primary)'
                   }}>
-                  <AiOutlineSetting className="fs-3" />
+                  <AiOutlineSetting className="common-action-icon" />
                 </button>
 
                 <div
@@ -816,7 +816,7 @@ const DataTable = ({
                     }}
                     className="btn shadow sharp"
                     style={{ backgroundColor: 'var(--danger)', color: '#fff' }}>
-                    <AiOutlineClose className="fs-3" />
+                    <AiOutlineClose className="common-action-icon" />
                   </button>
                 ) : (
                   <button
@@ -829,7 +829,7 @@ const DataTable = ({
                       backgroundColor: 'var(--primary)',
                       color: 'var(--on-primary)'
                     }}>
-                    <AiOutlineFilter className="fs-3" />
+                    <AiOutlineFilter className="common-action-icon" />
                   </button>
                 )}
               </Fragment>
