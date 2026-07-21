@@ -2,6 +2,16 @@ const ApiPrefix = 'api';
 
 export const API = {
   //User dropdown
-  GetDropdownForUsers: `${ApiPrefix}/User/DropdownForUsers` // get
+  GetDropdownForUsers: `${ApiPrefix}/User/DropdownForUsers`, // get
+
+  // Warehouse
+  ADD_WAREHOUSE: `${ApiPrefix}/Warehouse/Add`, // post
+  UPDATE_WAREHOUSE: `${ApiPrefix}/Warehouse/Update`, // put
+  DEL_WAREHOUSE: `${ApiPrefix}/Warehouse/Delete`, // delete/{id}
+  GET_WAREHOUSE: `${ApiPrefix}/Warehouse/Get`, // get/{id}
+  LIST_WAREHOUSE: `${ApiPrefix}/Warehouse/GetAll`, // get
+  DROPDOWN_WAREHOUSE: `${ApiPrefix}/Warehouse/Dropdown`, // get
+  TYPE_DROPDOWN_WAREHOUSE: `${ApiPrefix}/Warehouse/TypeDropdown`, // get
+  STATUS_DROPDOWN_WAREHOUSE: `${ApiPrefix}/Warehouse/StatusDropdown` // get
 };
 
