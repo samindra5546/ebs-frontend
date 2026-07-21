@@ -160,7 +160,7 @@ const Users = () => {
       controller: SelectInputController,
       inputProps: {
         options: filteredRoles,
-        readOnly: !!userId
+        readOnly: isMultiBranch && !!userId
       }
     },
     {
