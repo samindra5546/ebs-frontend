@@ -9,6 +9,9 @@ const ProductCategorySetup = lazy(
 );
 const NewProduct = lazy(() => import('./pages/ProductSetup/NewProduct'));
 const WireHouse = lazy(() => import('./pages/WarehouseSetup/WireHouse'));
+const UnitOfMeasurement = lazy(
+  () => import('./pages/UnitOfMeasurement/UnitOfMeasurement')
+);
 
 // ## routes
 const PurchaseInventoryRoutes = [
@@ -27,6 +30,10 @@ const PurchaseInventoryRoutes = [
   {
     path: 'wirehouse-setup',
     element: <WireHouse />
+  },
+  {
+    path: 'unit-of-measurement',
+    element: <UnitOfMeasurement />
   }
 ];
 

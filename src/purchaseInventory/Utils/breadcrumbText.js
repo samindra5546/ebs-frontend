@@ -10,5 +10,14 @@ export const BREADCRUMB_TEXT = {
     LIST: 'Warehouse List',
     CREATE: CREATE,
     UPDATE: UPDATE
+  },
+
+  // Unit of Measurement
+  uomManagement: {
+    MOTHER_MENU: PURCHASE_INVENTORY,
+    ACTIVE_MENU: 'Unit of Measurement',
+    LIST: 'Unit of Measurement List',
+    CREATE: CREATE,
+    UPDATE: UPDATE
   }
 };
