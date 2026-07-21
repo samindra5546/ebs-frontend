@@ -306,7 +306,10 @@ export const CustomQuantityStepper = ({
     let input = allowDecimal
       ? raw
           .replace(/[^\d.]/g, '')
-          .replace(/^(\d*\.)(.*)$/, (_, g1, g2) => `${g1}${g2.replace(/\./g, '')}`)
+          .replace(
+            /^(\d*\.)(.*)$/,
+            (_, g1, g2) => `${g1}${g2.replace(/\./g, '')}`
+          )
       : raw.replace(/[^\d]/g, '');
     return input;
   };
@@ -317,8 +320,10 @@ export const CustomQuantityStepper = ({
       control={control}
       rules={{ ...rules }}
       render={({ field: { value, onChange } }) => {
-        const canDecrement = !disabled && (min === undefined || Number(value || 0) > min);
-        const canIncrement = !disabled && (max === undefined || Number(value || 0) < max);
+        const canDecrement =
+          !disabled && (min === undefined || Number(value || 0) > min);
+        const canIncrement =
+          !disabled && (max === undefined || Number(value || 0) < max);
 
         const handleChange = (e) => {
           const sanitized = sanitize(e.target.value);
@@ -339,8 +344,6 @@ export const CustomQuantityStepper = ({
 
         return (
           <div className="d-flex align-items-center gap-1">
-           
-
             <Form.Control
               autoComplete="off"
               type="text"
@@ -359,24 +362,17 @@ export const CustomQuantityStepper = ({
               style={{ width: '1.75rem', height: '1.75rem', flexShrink: 0 }}
               onClick={() => handleStep(step)}
               disabled={!canIncrement}>
-              <MdAddCircle
-                size={20}
-                color={canIncrement ? 'green' : 'gray'}
-              />
+              <MdAddCircle size={20} color={canIncrement ? 'green' : 'gray'} />
             </button>
-             <button
+            <button
               type="button"
               aria-label="Decrease"
               className="btn btn-sm p-0 border-0 bg-transparent d-flex align-items-center justify-content-center"
               style={{ width: '1.75rem', height: '1.75rem', flexShrink: 0 }}
               onClick={() => handleStep(-step)}
               disabled={!canDecrement}>
-              <MdRemoveCircle
-                size={20}
-                color={canDecrement ? 'red' : 'gray'}
-              />
+              <MdRemoveCircle size={20} color={canDecrement ? 'red' : 'gray'} />
             </button>
-
           </div>
         );
       }}
@@ -1134,7 +1130,9 @@ export const AutoComplete = ({
 
         useEffect(() => {
           if (onPasteAutoFill) {
-            const selectedValue = debouncedSearchTerm?.toString()?.toLowerCase();
+            const selectedValue = debouncedSearchTerm
+              ?.toString()
+              ?.toLowerCase();
 
             if (inputDisable && selectedValue) {
               // Check if the selected value is in the available options
@@ -1162,7 +1160,9 @@ export const AutoComplete = ({
 
         useEffect(() => {
           if (onPasteAutoFill) {
-            const selectedValue = debouncedSearchTerm?.toString()?.toLowerCase();
+            const selectedValue = debouncedSearchTerm
+              ?.toString()
+              ?.toLowerCase();
 
             if (inputDisable && selectedValue) {
               // Check if the selected value is in the available options
@@ -1401,4 +1401,3 @@ export const Label = ({ label, required, className, style }) =>
   );
 
 export default CommonInputFields;
-
