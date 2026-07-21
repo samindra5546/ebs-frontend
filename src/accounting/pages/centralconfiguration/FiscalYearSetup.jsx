@@ -208,7 +208,6 @@ const FiscalYearSetup = () => {
       type: 'date',
       placeholder: 'End Date'
     },
-
     {
       label: 'Status',
       name: 'IsEffective',

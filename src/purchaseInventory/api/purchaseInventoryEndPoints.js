@@ -6,6 +6,15 @@ export const API = {
 
   //Purchase Order
   PURCHASE_ORDER_LIST: `${ApiPrefix}/LocalPurchaseOrder/GetAll`,
-  PURCHASE_ORDER_DEL: `${ApiPrefix}/LocalPurchaseOrder/Delete`
+  PURCHASE_ORDER_DEL: `${ApiPrefix}/LocalPurchaseOrder/Delete`,
+  // Warehouse
+  ADD_WAREHOUSE: `${ApiPrefix}/Warehouse/Add`, // post
+  UPDATE_WAREHOUSE: `${ApiPrefix}/Warehouse/Update`, // put
+  DEL_WAREHOUSE: `${ApiPrefix}/Warehouse/Delete`, // delete/{id}
+  GET_WAREHOUSE: `${ApiPrefix}/Warehouse/Get`, // get/{id}
+  LIST_WAREHOUSE: `${ApiPrefix}/Warehouse/GetAll`, // get
+  DROPDOWN_WAREHOUSE: `${ApiPrefix}/Warehouse/Dropdown`, // get
+  TYPE_DROPDOWN_WAREHOUSE: `${ApiPrefix}/Warehouse/TypeDropdown`, // get
+  STATUS_DROPDOWN_WAREHOUSE: `${ApiPrefix}/Warehouse/StatusDropdown` // get
 };
 

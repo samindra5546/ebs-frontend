@@ -32,7 +32,7 @@ const PurchaseInventoryRoutes = [
     element: <NewProduct />
   },
   {
-    path: 'wirehouse',
+    path: 'wirehouse-setup',
     element: <WireHouse />
   }
 ];
