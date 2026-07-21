@@ -42,7 +42,7 @@ const CommonCardHeader = ({
           {showCardBadge && (
             <div className="badge border border-2 h-100">
               {badgeContent && (
-                <span className="text-secondary text-end fs-5">
+                <span className="text-secondary text-end common-badge-text">
                   {badgeContent}
                 </span>
               )}
@@ -55,7 +55,7 @@ const CommonCardHeader = ({
               onClick={handleExport}
               isLoading={excelIsLoading}>
               <MdDownload
-                className="p-0 font-bold fs-3"
+                className="p-0 font-bold common-action-icon"
                 size={24}
                 color="#f0f0f0"
               />
@@ -75,7 +75,7 @@ const CommonCardHeader = ({
                     }}
                     disabled={addbtn ? true : false}>
                     <AiOutlineFilter
-                      className="p-0 font-bold fs-3"
+                      className="p-0 font-bold common-action-icon"
                       color="#f0f0f0"
                     />
                   </button>
@@ -90,7 +90,7 @@ const CommonCardHeader = ({
                       refetch();
                     }}>
                     <AiOutlineClose
-                      className="p-0 font-bold fs-3"
+                      className="p-0 font-bold common-action-icon"
                       size={26}
                       color="#f0f0f0"
                     />
@@ -107,7 +107,7 @@ const CommonCardHeader = ({
                 className="btn btn-danger d-inline-flex text-center p-1"
                 onClick={() => handleClose()}>
                 <AiOutlineClose
-                  className="p-0 font-bold fs-3"
+                  className="p-0 font-bold common-action-icon"
                   size={26}
                   color="#FFFFFF"
                 />
@@ -123,7 +123,7 @@ const CommonCardHeader = ({
                   onClick={() => handleAdd()}
                   disabled={searchlayout ? true : false}>
                   <MdAdd
-                    className="p-0 font-bold fs-3"
+                    className="p-0 font-bold common-action-icon"
                     size={26}
                     color="#f0f0f0"
                   />
@@ -139,7 +139,7 @@ const CommonCardHeader = ({
                 className="btn btn-success d-inline-flex text-center p-1"
                 onClick={() => showListAction && showListAction()}>
                 <BsListUl
-                  className="p-0 font-bold fs-3"
+                  className="p-0 font-bold common-action-icon"
                   size={26}
                   color="#FFFFFF"
                 />

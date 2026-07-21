@@ -15,6 +15,21 @@
     left: 50% !important;
     transform: translateX(-50%) !important;
   }
+
+  // Pin explicitly rather than relying on whichever .form-control rule
+  // happens to win the cascade by source order — see .form-check-label above
+  // for the sibling bug this guards against (a hardcoded body font-size from
+  // rsuite's bundled CSS winning over this app's rem-based sizing).
+  input.form-control {
+    font-size: 0.875rem;
+  }
+}
+
+// The vendor react-datepicker.min.css sets its own font-size: .8rem on the
+// popup root — override so the calendar text matches the same rem scale as
+// the rest of the app's inputs instead of the vendor package's own default.
+.react-datepicker {
+  font-size: 0.875rem;
 }
 
 .react-datepicker-wrapper {

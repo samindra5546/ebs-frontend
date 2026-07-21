@@ -119,6 +119,37 @@ a {
   color: $accent;
 }
 
+// Component-role-specific sizing — NOT generic utilities like the fs-NN scale
+// below. Each backs one shared component's internal usage (previously a
+// Bootstrap fs-1..fs-6 heading-scale class reused by coincidence); changing
+// the value here retunes every consumer of that shared component app-wide.
+
+// CommonCardHeader.jsx's Download/Filter/Add/Close/List icon buttons,
+// DataTable.jsx's settings/close/filter icons (was fs-3 / $h3-font-size).
+.common-action-icon {
+  font-size: 1.5rem !important;
+}
+
+// CommonCardHeader.jsx's card-badge count text (was fs-5 / $h5-font-size).
+.common-badge-text {
+  font-size: 1rem !important;
+}
+
+// InvoiceCommonDetails.jsx's voucher/report table header cells — used by
+// every voucher & report preview screen (was fs-6 / $h6-font-size).
+.common-table-header-text {
+  font-size: 0.938rem !important;
+}
+
+// CommonInputFields.jsx's checkbox/radio OPTION text: CustomCheckbox's own
+// label, CustomRadioGroup's option row, and CheckBoxGroup's per-option label
+// + empty-options message. These previously drifted between fs-5 (1rem) and
+// fs-4 (1.125rem) — unified to the fs-5 value since that's what the majority
+// (and the field-label convention, common-field-label) already used.
+.common-option-text {
+  font-size: 1rem !important;
+}
+
 .fs-12 {
   font-size: 0.75rem !important;
   line-height: 1.5;
