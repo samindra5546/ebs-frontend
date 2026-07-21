@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { format } from 'date-fns';
-import { MdRemoveRedEye } from 'react-icons/md';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { BsEye } from 'react-icons/bs';
 
 import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
 import CommonTable from '../../../accounting/components/common/CommonTable';
@@ -19,7 +20,7 @@ import { API as ACCOUNTING_API } from '../../../accounting/api/endpoints';
 import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
 
 const PurchaseOrderManagementList = () => {
-  const { hasViewPermission } = useAccessPermission();
+  const { hasViewPermission, hasAddPermission } = useAccessPermission();
 
   const { MOTHER_MENU, ACTIVE_MENU, LIST } = BREADCRUMB_TEXT.purchaseOrder;
 
@@ -77,15 +78,32 @@ const PurchaseOrderManagementList = () => {
     }
   ];
 
+  const handleAddBtn = () => {};
   const handleDetails = () => {};
+  const handleEdit = () => {};
+  const handleDelete = () => {};
 
   const actionIcons = [
     {
-      icon: <MdRemoveRedEye color="white" size={16} />,
+      icon: <BsEye color="white" size={16} />,
       handler: handleDetails,
-      bgColor: 'btn-primary',
+      bgColor: 'btn-success',
       tooltip: 'Details',
       componentCode: AccountingComponentCode.View
+    },
+    {
+      icon: <MdModeEditOutline color="white" size={16} />,
+      handler: handleEdit,
+      bgColor: 'btn-warning',
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update
+    },
+    {
+      icon: <MdDelete color="white" size={16} />,
+      handler: handleDelete,
+      bgColor: 'btn-danger',
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -103,7 +121,8 @@ const PurchaseOrderManagementList = () => {
       options: supplierOptions,
       dataLabel: 'name',
       dataValue: 'id',
-      placeholder: 'Select Vendor'
+      placeholder: 'Select Vendor',
+      isSearchable: true
     }
   ];
 
@@ -122,11 +141,12 @@ const PurchaseOrderManagementList = () => {
           <div className="card">
             <CommonCardHeader
               title={LIST}
+              handleAdd={handleAddBtn}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
               refetch={refetch}
               disabledFilter={!hasViewPermission}
-              disabledAdd={true}
+              disabledAdd={!hasAddPermission}
             />
 
             {searchLayout && hasViewPermission && (
@@ -140,6 +160,7 @@ const PurchaseOrderManagementList = () => {
 
             <div className="card-body">
               {hasViewPermission ? (
+                 <div className="dep-rules-table">
                 <CommonTable
                   headings={headings}
                   data={data?.data}
@@ -150,9 +171,8 @@ const PurchaseOrderManagementList = () => {
                   size={size}
                   setSize={setSize}
                   refetch={refetch}
-                  enableSearch={false}>
-                  
-                </CommonTable>
+                  enableSearch={false}/>
+                </div>
               ) : (
                 <UnauthorizedError />
               )}
