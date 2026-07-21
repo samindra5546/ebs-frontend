@@ -1,7 +1,12 @@
 import React from 'react';
+import PurchaseOrderManagementList from './PurchaseOrderManagementList';
 
 const PurchaseOrderSetup = () => {
-  return <div>PurchaseOrderSetup</div>;
+  return (
+    <div>
+      <PurchaseOrderManagementList />
+    </div>
+  );
 };
 
 export default PurchaseOrderSetup;
