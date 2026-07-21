@@ -1,6 +1,8 @@
 const PURCHASE_INVENTORY = 'Purchase & Inventory';
+const PURCHASE = 'Purchase';
 const CREATE = 'Create';
 const UPDATE = 'Update';
+const VIEW = 'Details';
 
 export const BREADCRUMB_TEXT = {
   // Warehouse Setup
@@ -20,6 +22,4 @@ export const BREADCRUMB_TEXT = {
     VIEW: VIEW
   }
 };
-
-e;
 
