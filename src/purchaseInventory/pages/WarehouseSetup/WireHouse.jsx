@@ -1,8 +1,8 @@
 import React from 'react';
+import WarehouseManagementInfo from '../../components/warehouse-setup/WarehouseManagementInfo';
 
 const WireHouse = () => {
-  return <div>WireHouse</div>;
+  return <WarehouseManagementInfo />;
 };
 
 export default WireHouse;
-
