@@ -1,4 +1,5 @@
 const PURCHASE = 'Purchase';
+const CREATE = 'New';
 const VIEW = 'Details';
 
 export const BREADCRUMB_TEXT = {
@@ -7,6 +8,7 @@ export const BREADCRUMB_TEXT = {
     MOTHER_MENU: PURCHASE,
     ACTIVE_MENU: 'Purchase Order',
     LIST: 'Purchase Order List',
+    CREATE: CREATE,
     VIEW: VIEW
   }
 };

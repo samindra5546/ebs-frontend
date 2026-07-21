@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import { BsEye } from 'react-icons/bs';
@@ -27,6 +28,8 @@ const PurchaseOrderManagementList = () => {
   const { hasViewPermission, hasAddPermission } = useAccessPermission();
 
   const { MOTHER_MENU, ACTIVE_MENU, LIST } = BREADCRUMB_TEXT.purchaseOrder;
+
+  const navigate = useNavigate();
 
   const [searchLayout, setSearchLayout] = useState(false);
   const [searchValues, setSearchValues] = useState({});
@@ -92,7 +95,9 @@ const PurchaseOrderManagementList = () => {
     onDeleteSuccess
   );
 
-  const handleAddBtn = () => {};
+  const handleAddBtn = () => {
+    navigate('create', { state: { data: {}, mode: 'create' } });
+  };
   const handleDetails = () => {};
   const handleEdit = () => {};
 
