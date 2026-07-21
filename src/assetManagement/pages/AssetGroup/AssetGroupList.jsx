@@ -17,7 +17,7 @@ import CommonTooltip from '../../../accounting/components/common/CommonTooltip';
 import { exportToExcel } from '../../../accounting/utils/exportToExcel';
 import { createDocDef } from '../../../accounting/utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '../../../accounting/utilities/vfs_fonts';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import { checkForConfirmation } from '../../../accounting/utils/other-text';
 import { notifyError, notifySuccess } from '../../../accounting/utils/customToast';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 
@@ -253,18 +253,21 @@ const AssetGroupList = () => {
 
   // Only leaf ("isParentGroup: false") rows are real, deletable asset group
   // records - parent rows are just structural COA categories.
-  const handleDelete = (item) => {
+  const handleDelete = async (item) => {
     if (item?.children?.length > 0) {
       notifyError('Remove the child asset groups first!');
       return;
     }
     if (!item?.id) return;
 
-    deleteConfirmation({
-      text: `Deleting "${nameCode(item?.assetGroupName, item?.assetGroupCode)}", you won't be able to revert this!`
-    }).then((result) => {
-      if (result.isConfirmed) deleteAssetGroup(item.id);
+    const confirmed = await checkForConfirmation({
+      title: 'Are you sure?',
+      msg: `Deleting "${nameCode(item?.assetGroupName, item?.assetGroupCode)}", you won't be able to revert this!`,
+      isWarning: true,
+      confirmButtonText: 'Yes, delete it!'
     });
+
+    if (confirmed) deleteAssetGroup(item.id);
   };
 
   const actionIcons = [
