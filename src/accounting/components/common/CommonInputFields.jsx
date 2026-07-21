@@ -388,7 +388,7 @@ export const CustomCheckbox = ({
       control={control}
       render={({ field: { value, onChange, ...rest } }) => (
         <Form.Check
-          className="fw-none fs-5"
+          className="fw-none common-option-text"
           label={text}
           id={name}
           checked={value || false}
@@ -424,7 +424,7 @@ const CustomRadioGroup = ({
   return (
     <>
       {_options?.length > 0 && (
-        <div className="d-flex gap-3 fs-5 flex-wrap">
+        <div className="d-flex gap-3 common-option-text flex-wrap">
           {_options?.map((option, index) => (
             <label key={index}>
               <Controller
@@ -581,7 +581,9 @@ const CheckBoxGroup = ({
                     const option = filteredOptions[optionIndex];
                     return (
                       <Col key={option.uniqueKey} xl={6} lg={6} md={6} sm={12}>
-                        <label className="fs-4" style={{ width: '100%' }}>
+                        <label
+                          className="common-option-text"
+                          style={{ width: '100%' }}>
                           <Controller
                             name={`${name}.${option.uniqueKey}`}
                             control={control}
@@ -618,7 +620,9 @@ const CheckBoxGroup = ({
               )}
             </List>
           ) : (
-            <div className="text-center text-danger fs-4">{emptyOptionMsg}</div>
+            <div className="text-center text-danger common-option-text">
+              {emptyOptionMsg}
+            </div>
           )}
         </>
       )}
@@ -1243,7 +1247,7 @@ export const CustomFieldLayout = ({
 // Label Component
 export const Label = ({ label, required, className, style }) =>
   label ? (
-    <Form.Label className={`fs-5 w-100 ${className}`}>
+    <Form.Label className={`common-field-label w-100 ${className}`}>
       {/* <span style={{ fontSize: '0.85rem' }}> {label} </span> */}
       <span style={style}> {label} </span>
       {required && <span className="text-danger">*</span>}

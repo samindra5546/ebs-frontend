@@ -1,5 +1,16 @@
 @use 'sass:color';
 
+// Single source of truth for form/filter field label sizing across the whole
+// app (accounting, assetManagement, requisition, purchaseInventory, admin,
+// security all render through the same shared CommonInputFields.jsx /
+// CommonFilterFields.jsx). Both use this class instead of Bootstrap's generic
+// fs-5 (h5 heading-scale) utility, so changing ONE value here retunes every
+// label everywhere those shared components are used, rather than being
+// accidentally coupled to whatever $h5-font-size happens to be.
+.common-field-label {
+  font-size: 1rem !important;
+}
+
 // Basic Input
 
 .form-control,

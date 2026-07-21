@@ -3,6 +3,11 @@
 .form-check-label {
   margin-left: 0.3125rem;
   margin-top: 0.1875rem;
+  // Explicit rem so this follows :root's font-size (_reset.scss). Without it,
+  // the label inherits from `body`, whose font-size rsuite's own bundled CSS
+  // hardcodes to a fixed 14px — frozen regardless of the root-font-size
+  // breakpoint change, unlike every other rem-sized input text in the app.
+  font-size: 0.875rem;
 }
 
 .form-check-inline {
