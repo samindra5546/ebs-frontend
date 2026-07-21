@@ -9,11 +9,15 @@ import CommonCardHeader from '../../../accounting/components/common/CommonCardHe
 import CommonFilterFields from '../../../accounting/components/common/CommonFilterFields';
 import useAccessPermission from '../../../accounting/hooks/useAccessPermission';
 import useGET from '../../../accounting/hooks/use-get.hook';
+import useDelete from '../../../accounting/hooks/use-delete';
 import useIsSearching from '../../../accounting/hooks/useIsSearching';
-import amountFormatter from '../../../accounting/utils/other-text';
+import amountFormatter, {
+  checkForConfirmation
+} from '../../../accounting/utils/other-text';
 
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import { notifySuccess } from '../../../accounting/utils/customToast';
 
 import { API } from '../../api/purchaseInventoryEndPoints';
 import { API as ACCOUNTING_API } from '../../../accounting/api/endpoints';
@@ -78,10 +82,29 @@ const PurchaseOrderManagementList = () => {
     }
   ];
 
+  const onDeleteSuccess = (message) => {
+    notifySuccess(message);
+    refetch();
+  };
+
+  const { mutate: deletePurchaseOrder } = useDelete(
+    API.PURCHASE_ORDER_DEL,
+    onDeleteSuccess
+  );
+
   const handleAddBtn = () => {};
   const handleDetails = () => {};
   const handleEdit = () => {};
-  const handleDelete = () => {};
+
+  const handleDelete = async (item) => {
+    if (!item?.id) return;
+
+    const confirmed = await checkForConfirmation({
+      msg: `Deleting "${item?.poNo}", you won't be able to revert this!`,
+      isWarning: true
+    });
+    if (confirmed) deletePurchaseOrder(item.id);
+  };
 
   const actionIcons = [
     {
@@ -123,6 +146,22 @@ const PurchaseOrderManagementList = () => {
       dataValue: 'id',
       placeholder: 'Select Vendor',
       isSearchable: true
+    },
+    {
+      label: 'Requisition No',
+      name: 'RequisitionNo',
+      type: 'text',
+      placeholder: 'Enter Requisition No'
+    },
+    {
+      label: 'From Date',
+      name: 'FromDate',
+      type: 'datePicker'
+    },
+    {
+      label: 'To Date',
+      name: 'ToDate',
+      type: 'datePicker'
     }
   ];
 
