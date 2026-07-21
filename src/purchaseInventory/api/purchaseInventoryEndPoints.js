@@ -15,6 +15,14 @@ export const API = {
   LIST_WAREHOUSE: `${ApiPrefix}/Warehouse/GetAll`, // get
   DROPDOWN_WAREHOUSE: `${ApiPrefix}/Warehouse/Dropdown`, // get
   TYPE_DROPDOWN_WAREHOUSE: `${ApiPrefix}/Warehouse/TypeDropdown`, // get
-  STATUS_DROPDOWN_WAREHOUSE: `${ApiPrefix}/Warehouse/StatusDropdown` // get
+  STATUS_DROPDOWN_WAREHOUSE: `${ApiPrefix}/Warehouse/StatusDropdown`, // get
+
+  // Unit of Measurement (UoM)
+  ADD_UOM: `${ApiPrefix}/UoM/Add`, // post
+  UPDATE_UOM: `${ApiPrefix}/UoM/Update`, // put
+  DEL_UOM: `${ApiPrefix}/UoM/Delete`, // delete/{id}
+  GET_UOM: `${ApiPrefix}/UoM/Get`, // get/{id}
+  LIST_UOM: `${ApiPrefix}/UoM/GetAll`, // get
+  DROPDOWN_UOM: `${ApiPrefix}/UoM/Dropdown` // get
 };
 
