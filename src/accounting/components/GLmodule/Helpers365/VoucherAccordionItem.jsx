@@ -17,6 +17,10 @@ import { dateFormatter } from '../../../utilities/acc_dateFormatter';
 import useAccessPermission from '../../../hooks/useAccessPermission';
 import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
 import { useWatch } from 'react-hook-form';
+import { postingKeyTypesMap } from '../../../utils/constants';
+import BankChequeSection from '../Journals/components/BankChequeSection';
+import { buildChequeFields } from '../Journals/config/voucherSections';
+import styles from '../Journals.module.css';
 
 // Native <textarea> `resize` doesn't reliably reflow flex siblings when
 // dragged (a well-known browser quirk - the resize handle grows the box
@@ -240,6 +244,68 @@ const VoucherAccordionItem = ({
   const { hasPermission: hasMultiVoucherExcludePermission } =
     useAccessPermission(AccountingComponentCode.TaxPermission);
 
+  // -------------------- Cheque info (bank-payment vouchers) --------------------
+  // Mirrors the single-voucher (Journals/index.jsx) "Include Cheque
+  // Information" flow, scoped per voucher. `includeChequeInfo` is a plain
+  // RHF field (not React state) so MultiVoucher365.jsx's submit handler can
+  // read it via getValues/data and decide whether to build this voucher's
+  // bankCheque payload object - see multiVoucherValidation.js/MultiVoucher365.jsx.
+  const voucherCategoryCodeName = `${rowIndexKey}.voucherCategoryCode`;
+  const chequeInfoName = `${rowIndexKey}.includeChequeInfo`;
+  const selectedDocumentType = watch(voucherCategoryCodeName);
+  const includeChequeInfo = !!watch(chequeInfoName);
+  const isBankPath =
+    selectedDocumentType === postingKeyTypesMap.get(3) && includeChequeInfo;
+
+  const { data: bankDropOptions } = useGET(API.DROPDOWN_BANK, null, isBankPath);
+
+  const chequeBankId = watch(`${rowIndexKey}.bankId`);
+  const branchURL = chequeBankId
+    ? `${API.DROPDOWN_BANK_BRANCH}?bankId=${chequeBankId}`
+    : `${API.DROPDOWN_BANK_BRANCH}`;
+  const { data: branchDropOptions } = useGET(
+    branchURL,
+    null,
+    isBankPath && !!chequeBankId
+  );
+
+  const chequeFields = buildChequeFields({
+    namePrefix: `${rowIndexKey}.`,
+    bankDropOptions,
+    branchDropOptions
+  });
+
+  const resetChequeFromDataInformation = () => {
+    setValue(`${rowIndexKey}.bankId`, '', { shouldDirty: true });
+    setValue(`${rowIndexKey}.bankBranchId`, '', { shouldDirty: true });
+    setValue(`${rowIndexKey}.bankAccountNo`, '', { shouldDirty: true });
+    setValue(`${rowIndexKey}.party`, '', { shouldDirty: true });
+    setValue(`${rowIndexKey}.chequeNo`, '', { shouldDirty: true });
+    setValue(`${rowIndexKey}.chequeType`, '', { shouldDirty: true });
+    setValue(`${rowIndexKey}.passDate`, '', { shouldDirty: true });
+    setValue(`${rowIndexKey}.expireDate`, '', { shouldDirty: true });
+  };
+
+  const handleVoucherCategoryChange = (data) => {
+    setValue(voucherCategoryCodeName, data?.code || '', { shouldDirty: true });
+    resetChequeFromDataInformation();
+    setValue(chequeInfoName, false, { shouldDirty: true });
+  };
+
+  const handleChequeBox = (ev) => {
+    setValue(chequeInfoName, ev?.target?.checked, { shouldDirty: true });
+  };
+
+  // Same gate Voucher365.jsx uses to blur/disable its row table until the
+  // user has picked a voucher date and type - the cheque section and the
+  // "Select All" row-toggle checkbox are both scoped to this voucher's rows,
+  // so they must be equally unusable until then.
+  const canShowRowActions =
+    !!watch(`${rowIndexKey}.transDate`) && !!watch(`${rowIndexKey}.voucherCategoryId`);
+  const blurWrapperClass = `${styles['table-container']} ${
+    !canShowRowActions ? styles['blur'] : ''
+  }`;
+
   return (
     <div className="tiles-card p-1">
       <Accordion
@@ -333,6 +399,7 @@ const VoucherAccordionItem = ({
                     isClearable
                     nestedData
                     required
+                    onChangeHandler={handleVoucherCategoryChange}
                   />
                 </div>
 
@@ -483,6 +550,21 @@ const VoucherAccordionItem = ({
                 )}
               </div>
 
+              {/*------------- Cheque info (bank-payment vouchers) -------------*/}
+              {selectedDocumentType === postingKeyTypesMap.get(3) && (
+                <div className={blurWrapperClass}>
+                  <BankChequeSection
+                    section={{ fields: chequeFields }}
+                    control={control}
+                    errors={errors}
+                    includeChequeInfo={includeChequeInfo}
+                    handleChequeBox={handleChequeBox}
+                    passDate={watch(`${rowIndexKey}.passDate`)}
+                    setValue={setValue}
+                  />
+                </div>
+              )}
+
               {/*------------- tags -------------*/}
               {/* <div
                 id="c2"
@@ -537,7 +619,8 @@ const VoucherAccordionItem = ({
             />
 
             {hasMultiVoucherExcludePermission && (
-              <div className="d-flex align-items-center justify-content-end my-2">
+              <div
+                className={`d-flex align-items-center justify-content-end my-2 ${blurWrapperClass}`}>
                 <input
                   type="checkbox"
                   className="form-check-input"

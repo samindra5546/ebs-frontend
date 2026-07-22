@@ -52,7 +52,9 @@ export default function BankChequeSection({
                 {...(field?.type === 'datePicker' && {
                   readOnly: field?.disabled,
                   canEdit: true,
-                  min: field?.name === 'expireDate' ? new Date(passDate) : ''
+                  min: field?.name?.endsWith('expireDate')
+                    ? new Date(passDate)
+                    : ''
                 })}
                 {...(field?.type === 'dropdown' && {
                   dataLabel: field?.dataLabel,
@@ -64,9 +66,13 @@ export default function BankChequeSection({
                   valueKey: field?.dataValue,
                   options: field?.options,
                   isClearable: field?.isClearable,
+                  // Field names carry a namePrefix in batch voucher
+                  // (`moduleWiseTransactions.<i>.bankId`) - derive the
+                  // sibling branch field relative to this field's own name
+                  // rather than assuming the flat single-voucher name.
                   onChangeHandler: (data) => {
-                    if (field?.name === 'bankId') {
-                      setValue('bankBranchId', '', {
+                    if (field?.name?.endsWith('bankId')) {
+                      setValue(field.name.replace(/bankId$/, 'bankBranchId'), '', {
                         shouldDirty: true
                       });
                     }

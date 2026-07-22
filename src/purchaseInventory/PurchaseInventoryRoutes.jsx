@@ -4,8 +4,11 @@ import { lazy } from '@loadable/component';
 const PurchaseOrderSetup = lazy(
   () => import('./pages/PurchaseOrder/PurchaseOrderSetup')
 );
-const PurchaseOrderCreate = lazy(
-  () => import('./pages/PurchaseOrder/PurchaseOrderCreate')
+const PurchaseOrderCreateOrModify = lazy(
+  () => import('./pages/PurchaseOrder/PurchaseOrderCreateOrModify')
+);
+const PurchaseOrderDetails = lazy(
+  () => import('./pages/PurchaseOrder/PurchaseOrderDetails')
 );
 const ProductCategorySetup = lazy(
   () => import('./pages/ProductCategory/ProductCategorySetup')
@@ -16,6 +19,12 @@ const WarehouseCreateOrModify = lazy(
   () => import('./pages/WarehouseSetup/WarehouseCreateOrModify')
 );
 const UomList = lazy(() => import('./pages/UnitOfMeasurement/UomList'));
+const WarehouseLocationList = lazy(
+  () => import('./pages/WarehouseLocation/WarehouseLocationList')
+);
+const WarehouseLocationCreateOrModify = lazy(
+  () => import('./pages/WarehouseLocation/WarehouseLocationCreateOrModify')
+);
 
 // ## routes
 const PurchaseInventoryRoutes = [
@@ -25,7 +34,15 @@ const PurchaseInventoryRoutes = [
   },
   {
     path: 'purchase-order-setup/create',
-    element: <PurchaseOrderCreate />
+    element: <PurchaseOrderCreateOrModify />
+  },
+  {
+    path: 'purchase-order-setup/update',
+    element: <PurchaseOrderCreateOrModify />
+  },
+  {
+    path: 'purchase-order-setup/details',
+    element: <PurchaseOrderDetails />
   },
   {
     path: 'product-category-setup',
@@ -50,6 +67,18 @@ const PurchaseInventoryRoutes = [
   {
     path: 'unit-of-measurement',
     element: <UomList />
+  },
+  {
+    path: 'warehouse-location',
+    element: <WarehouseLocationList />
+  },
+  {
+    path: 'warehouse-location/create',
+    element: <WarehouseLocationCreateOrModify />
+  },
+  {
+    path: 'warehouse-location/update',
+    element: <WarehouseLocationCreateOrModify />
   }
 ];
 

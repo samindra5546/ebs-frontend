@@ -1,4 +1,95 @@
 /**
+ * Cheque-info field definitions, shared between single voucher (flat names)
+ * and batch voucher (namePrefix = `moduleWiseTransactions.<i>.`) - see
+ * VoucherAccordionItem.jsx for the batch usage.
+ */
+export function buildChequeFields({
+  namePrefix = '',
+  bankDropOptions,
+  branchDropOptions
+}) {
+  return [
+    {
+      label: 'Select Bank',
+      name: `${namePrefix}bankId`,
+      type: 'searchableDropdown',
+      options: bankDropOptions?.data,
+      dataLabel: 'name',
+      dataValue: 'id',
+      floatingLabel: true,
+      required: true,
+      isClearable: true
+    },
+    {
+      label: 'Select Branch',
+      name: `${namePrefix}bankBranchId`,
+      type: 'searchableDropdown',
+      options: branchDropOptions?.data,
+      dataLabel: 'name',
+      dataValue: 'id',
+      floatingLabel: true,
+      required: true,
+      isClearable: true
+    },
+    {
+      label: 'Account Number',
+      name: `${namePrefix}bankAccountNo`,
+      type: 'text',
+      placeholder: 'Enter Account Number',
+      floatingLabel: true,
+      required: true
+    },
+    {
+      label: 'Party',
+      name: `${namePrefix}party`,
+      type: 'text',
+      placeholder: 'Enter Party Name',
+      required: true,
+      floatingLabel: true
+    },
+    {
+      label: 'Cheque Number',
+      name: `${namePrefix}chequeNo`,
+      type: 'text',
+      placeholder: 'Enter Cheque Number',
+      required: true,
+      floatingLabel: true
+    },
+    {
+      label: 'Cheque Type',
+      name: `${namePrefix}chequeType`,
+      type: 'dropdown',
+      placeholder: 'Select One',
+      options: [
+        { label: 'Receive', value: 1 },
+        { label: 'Payment', value: 2 }
+      ],
+      dataLabel: 'label',
+      dataValue: 'value',
+      required: true,
+      floatingLabel: true
+    },
+    {
+      label: 'Cheque Pass Date',
+      name: `${namePrefix}passDate`,
+      type: 'datePicker',
+      disabled: false,
+      required: true,
+      floatingLabel: true
+    },
+    {
+      label: 'Cheque Expired Date',
+      name: `${namePrefix}expireDate`,
+      type: 'datePicker',
+      disabled: false,
+      required: true,
+      floatingLabel: true,
+      noBottomMargin: true
+    }
+  ];
+}
+
+/**
  * Builds the declarative field-section config for the single voucher entry form.
  *
  * Pure function (no React) — takes the runtime data the fields depend on (dropdown
@@ -149,85 +240,7 @@ export function buildVoucherSections({
       name: 'chequeInfo',
       title: 'Cheque Info',
       showLegend: true,
-      fields: [
-        {
-          label: 'Select Bank',
-          name: 'bankId',
-          type: 'searchableDropdown',
-          options: bankDropOptions?.data,
-          dataLabel: 'name',
-          dataValue: 'id',
-          floatingLabel: true,
-          required: true,
-          isClearable: true
-        },
-        {
-          label: 'Select Branch',
-          name: 'bankBranchId',
-          type: 'searchableDropdown',
-          options: branchDropOptions?.data,
-          dataLabel: 'name',
-          dataValue: 'id',
-          floatingLabel: true,
-          required: true,
-          isClearable: true
-        },
-        {
-          label: 'Account Number',
-          name: 'bankAccountNo',
-          type: 'text',
-          placeholder: 'Enter Account Number',
-          floatingLabel: true,
-          required: true
-        },
-        {
-          label: 'Party',
-          name: 'party',
-          type: 'text',
-          placeholder: 'Enter Party Name',
-          required: true,
-          floatingLabel: true
-        },
-        {
-          label: 'Cheque Number',
-          name: 'chequeNo',
-          type: 'text',
-          placeholder: 'Enter Cheque Number',
-          required: true,
-          floatingLabel: true
-        },
-        {
-          label: 'Cheque Type',
-          name: 'chequeType',
-          type: 'dropdown',
-          placeholder: 'Select One',
-          options: [
-            { label: 'Receive', value: 1 },
-            { label: 'Payment', value: 2 }
-          ],
-          dataLabel: 'label',
-          dataValue: 'value',
-          required: true,
-          floatingLabel: true
-        },
-        {
-          label: 'Cheque Pass Date',
-          name: 'passDate',
-          type: 'datePicker',
-          disabled: false,
-          required: true,
-          floatingLabel: true
-        },
-        {
-          label: 'Cheque Expired Date',
-          name: 'expireDate',
-          type: 'datePicker',
-          disabled: false,
-          required: true,
-          floatingLabel: true,
-          noBottomMargin: true
-        }
-      ]
+      fields: buildChequeFields({ bankDropOptions, branchDropOptions })
     }
   ];
 
