@@ -1,4 +1,5 @@
 import React from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Tab, Tabs } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
@@ -13,7 +14,9 @@ import amountFormatter from '../../../accounting/utils/other-text';
 import { API as ACCOUNTING_API } from '../../../accounting/api/endpoints';
 import { allowOnlyNumber } from '../../../accounting/utils/commonFunc';
 
+import { API as PURCHASE_INVENTORY_API } from '../../api/purchaseInventoryEndPoints';
 import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
+import purchaseOrderCreateSchema from './purchaseOrderCreateSchema';
 
 const EMPTY_ITEM = {
   productId: '',
@@ -32,6 +35,27 @@ const PurchaseOrderCreate = () => {
   const { data: supplierRes } = useGET(ACCOUNTING_API.SUPPLIER_DD, null, true);
   const supplierOptions = supplierRes?.data ?? [];
 
+  const { data: currencyRes } = useGET(
+    ACCOUNTING_API.GetDropdownForGlobalCurrencies,
+    null,
+    true
+  );
+  const currencyOptions = (currencyRes?.data ?? []).map((c) => {
+    const code = c?.code ?? c?.currencyCode ?? c?.isoCode ?? '';
+    const name = c?.currencyName ?? c?.name ?? c?.title ?? '';
+    return {
+      ...c,
+      displayLabel: name ? `${name} (${code})` : code
+    };
+  });
+
+  const { data: uomRes } = useGET(
+    PURCHASE_INVENTORY_API.DROPDOWN_UOM,
+    null,
+    true
+  );
+  const uomOptions = uomRes?.data ?? [];
+
   const {
     control,
     handleSubmit,
@@ -39,11 +63,10 @@ const PurchaseOrderCreate = () => {
     watch,
     formState: { errors }
   } = useForm({
+    resolver: yupResolver(purchaseOrderCreateSchema),
     defaultValues: {
       placeOfDeliveryId: '',
-      requisitionId: '',
       requisitionNo: '',
-      rfqId: '',
       rfqNo: '',
       supplierId: '',
       departmentId: '',
@@ -51,7 +74,6 @@ const PurchaseOrderCreate = () => {
       expectedArrivalDate: '',
       currencyId: '',
       remarks: '',
-      costHeadId: '',
       costHead: '',
       budgetBalance: '',
       discountPercent: '',
@@ -122,29 +144,31 @@ const PurchaseOrderCreate = () => {
     return date.toString() !== 'Invalid Date' ? date.toISOString() : null;
   };
 
+  const emptyToNull = (value) => (value === '' || value === undefined ? null : value);
+
   const onSubmit = (data) => {
     const payload = {
-      placeOfDeliveryId: data.placeOfDeliveryId,
-      requisitionId: data.requisitionId || null,
-      requisitionNo: data.requisitionNo || null,
-      rfqId: data.rfqId || null,
-      rfqNo: data.rfqNo || null,
-      supplierId: data.supplierId,
-      departmentId: data.departmentId,
+      placeOfDeliveryId: emptyToNull(data.placeOfDeliveryId),
+      requisitionNo: emptyToNull(data.requisitionNo),
+      rfqNo: emptyToNull(data.rfqNo),
+      supplierId: emptyToNull(data.supplierId),
+      departmentId: emptyToNull(data.departmentId),
       dateOrdered: toIsoOrNull(data.dateOrdered),
       expectedArrivalDate: toIsoOrNull(data.expectedArrivalDate),
-      currencyId: data.currencyId,
-      remarks: data.remarks,
-      costHeadId: data.costHeadId,
-      costHead: data.costHead,
+      currencyId: emptyToNull(data.currencyId),
+      remarks: emptyToNull(data.remarks),
+      costHead: emptyToNull(data.costHead),
       budgetBalance: Number(data.budgetBalance) || 0,
       items: (data.items ?? []).map((item, index) => {
         const { discountAmount, subtotal } = getItemSubtotal(index);
         return {
-          productId: item.productId,
-          description: item.description,
+          productId: emptyToNull(item.productId),
+          productName: null,
+          description: emptyToNull(item.description),
           quantity: Number(item.quantity) || 0,
-          uomId: item.uomId,
+          uomId: emptyToNull(item.uomId),
+          uomName:
+            uomOptions.find((u) => u?.id === item.uomId)?.name ?? null,
           unitPrice: Number(item.unitPrice) || 0,
           discountPercent: Number(item.discountPercent) || 0,
           discountAmount,
@@ -152,7 +176,12 @@ const PurchaseOrderCreate = () => {
         };
       }),
       terms: {
-        ...data.terms,
+        ...Object.fromEntries(
+          Object.entries(data.terms ?? {}).map(([key, value]) => [
+            key,
+            emptyToNull(value)
+          ])
+        ),
         partialDelivery: Number(data.terms?.partialDelivery) || 0,
         transportCost: Number(data.terms?.transportCost) || 0,
         vatStatus: Number(data.terms?.vatStatus) || 0,
@@ -163,9 +192,9 @@ const PurchaseOrderCreate = () => {
         aitAmount: Number(data.terms?.aitAmount) || 0
       }
     };
+    console.log("🚀 ~ onSubmit ~ payload:", payload)
 
     // eslint-disable-next-line no-console
-    console.log('Purchase Order payload:', payload);
   };
 
   const headerFields = [
@@ -179,29 +208,23 @@ const PurchaseOrderCreate = () => {
     },
     {
       label: 'Requisition No',
-      name: 'requisitionId',
-      type: 'searchableDropdown',
-      options: [],
-      labelKey: 'requisitionNo',
-      placeholder: 'Select Requisition'
+      name: 'requisitionNo',
+      type: 'text',
+      placeholder: 'Enter Requisition No'
     },
     {
       label: 'Place of Delivery',
       name: 'placeOfDeliveryId',
-      type: 'dropdown',
-      options: [],
-      dataLabel: 'name',
-      dataValue: 'id',
+      type: 'searchableDropdown',
+      asyncOptionsUrl: PURCHASE_INVENTORY_API.DROPDOWN_WAREHOUSE,
       placeholder: 'Select Place of Delivery',
       required: true
     },
     {
       label: 'RFQ',
-      name: 'rfqId',
-      type: 'searchableDropdown',
-      options: [],
-      labelKey: 'rfqNo',
-      placeholder: 'Select RFQ'
+      name: 'rfqNo',
+      type: 'text',
+      placeholder: 'Enter RFQ No'
     },
     {
       label: 'Department',
@@ -225,20 +248,17 @@ const PurchaseOrderCreate = () => {
     },
     {
       label: 'Cost Head',
-      name: 'costHeadId',
-      type: 'dropdown',
-      options: [],
-      dataLabel: 'name',
-      dataValue: 'id',
-      placeholder: 'Select Cost Head'
+      name: 'costHead',
+      type: 'text',
+      placeholder: 'Enter Cost Head'
     },
     {
       label: 'Currency',
       name: 'currencyId',
-      type: 'dropdown',
-      options: [],
-      dataLabel: 'name',
-      dataValue: 'id',
+      type: 'searchableDropdown',
+      options: currencyOptions,
+      labelKey: 'displayLabel',
+      valueKey: 'id',
       placeholder: 'Select Currency'
     },
     {
@@ -429,11 +449,11 @@ const PurchaseOrderCreate = () => {
         <CommonInputFields
           control={control}
           errors={errors}
-          type="dropdown"
+          type="searchableDropdown"
           name={`items.${getRowIndex(row)}.uomId`}
-          options={[]}
-          dataLabel="name"
-          dataValue="id"
+          options={uomOptions}
+          labelKey="name"
+          valueKey="id"
           placeholder="Select"
         />
       )
