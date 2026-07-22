@@ -6,7 +6,8 @@ const usePost = (
   apiEndpoint,
   onSuccessCallback,
   errorMessageHandler,
-  isMultipart = false
+  isMultipart = false,
+  onUploadProgress = undefined
 ) => {
   const { mutate, mutateAsync, isLoading } = useMutation(
     (payload) => {
@@ -14,7 +15,8 @@ const usePost = (
         return accountingAxiosInstance.post(apiEndpoint, payload, {
           headers: {
             'Content-Type': 'multipart/form-data'
-          }
+          },
+          ...(onUploadProgress && { onUploadProgress })
         });
       }
 

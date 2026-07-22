@@ -21,6 +21,21 @@ const AssetRegistration = lazy(
  const AssetRegistrationCreate = lazy(
   () => import('./pages/AssetRegistration/AssetRegistrationCreate')
 );
+const AssetRegistrationDetails = lazy(
+  () => import('./pages/AssetRegistration/AssetRegistrationDetails')
+);
+const AssetRegistrationUpdate = lazy(
+  () => import('./pages/AssetRegistration/AssetRegistrationUpdate')
+);
+const AssetRegistrationOtherCost = lazy(
+  () => import('./pages/AssetRegistration/AssetRegistrationOtherCost')
+);
+const DepreciationAmortizationScheduler = lazy(
+  () =>
+    import(
+      './pages/DepreciationAmortization/DepreciationAmortizationScheduler'
+    )
+);
 const AssetManagementRoutes = [
   {
     path: 'asset-group',
@@ -49,6 +64,22 @@ const AssetManagementRoutes = [
   {
     path: 'asset-registration/create',
     element: <AssetRegistrationCreate />
+  },
+  {
+    path: 'asset-registration/details',
+    element: <AssetRegistrationDetails />
+  },
+  {
+    path: 'asset-registration/update',
+    element: <AssetRegistrationUpdate />
+  },
+  {
+    path: 'asset-registration/other-cost',
+    element: <AssetRegistrationOtherCost />
+  },
+  {
+    path: 'depreciation-amortization',
+    element: <DepreciationAmortizationScheduler />
   }
 ];
 

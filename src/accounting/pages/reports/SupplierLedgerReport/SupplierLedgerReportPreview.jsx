@@ -314,7 +314,7 @@ const SupplierLedgerReportPreview = ({ params }) => {
 
   const tableBody = [
     tableColumns,
-    ...tableRows?.map((item) => [
+    ...(tableRows ?? []).map((item) => [
       {
         text: item['valueDate'],
         alignment: ''

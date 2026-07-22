@@ -85,21 +85,17 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       selectedAccountMapping.get(selectedAccountType)?.reqModel
     );
 
-    try {
-      const response = await accountingAxiosInstance.post(
-        selectedAccountMapping.get(selectedAccountType)?.url,
-        {
-          ...modelMappedData,
-          referenceCode: modelMappedData?.referenceCode?.toString()
-        }
-      );
+    const response = await accountingAxiosInstance.post(
+      selectedAccountMapping.get(selectedAccountType)?.url,
+      {
+        ...modelMappedData,
+        referenceCode: modelMappedData?.referenceCode?.toString()
+      }
+    );
 
-      const data = response?.data?.data;
+    const data = response?.data?.data;
 
-      return { data };
-    } catch (err) {
-      throw err;
-    }
+    return { data };
   };
 
   const footerRows = useMemo(() => {
@@ -286,145 +282,148 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     }
   }, [queryParams, pageNumber, pageSize]);
 
-  const columns = [
-    {
-      header: 'SL',
-      accessorKey: 'sl',
-      size: 50,
-      cell: ({ row }) => row.index + 1,
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false
-    },
-    {
-      header: 'Voucher Date',
-      accessorKey: 'transactionDate',
-      size: 100,
-      cell: ({ getValue }) => `${dateFormatter(getValue()) || ''}`,
-      filterFn: 'dateFilter',
-      enableSorting: false
-    },
-    {
-      header: 'Voucher No.',
-      id: 'docNum',
-      accessorKey: 'documentNumber',
-      enableSorting: false,
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Recon GL',
-      accessorKey: 'reconGlName',
-      enableSorting: false,
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Particular',
-      accessorKey: 'accName',
-      enableSorting: false,
-      size: 300,
-      // cell: ({ getValue, row }) => {
-      //   const displayValue = getValue() ?? '';
-      //   const accountNo = row?.original?.accountNo
-      //     ? `(${row?.original?.accountNo})`
-      //     : '';
-      //   return `${displayValue} ${accountNo}`;
-      // }
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Voucher Type',
-      accessorKey: 'docTypeName',
-      enableSorting: false,
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Reference Number',
-      accessorKey: 'referenceCode',
-      enableSorting: false,
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Dr. Amount',
-      id: 'drAmount',
-      enableSorting: false,
-      accessorKey: 'drAmount',
-      meta: {
-        align: 'right'
+  const columns = useMemo(
+    () => [
+      {
+        header: 'SL',
+        accessorKey: 'sl',
+        size: 50,
+        cell: ({ row }) => row.index + 1,
+        enableSorting: false,
+        enableGlobalFilter: false,
+        enableColumnFilter: false
       },
-      filterFn: 'customFilter',
-      cell: ({ getValue }) => amountFormatter(getValue())
-    },
-    {
-      header: 'Cr. Amount',
-      id: 'crAmount',
-      enableSorting: false,
-      accessorKey: 'crAmount',
-      meta: {
-        align: 'right'
+      {
+        header: 'Voucher Date',
+        accessorKey: 'transactionDate',
+        size: 100,
+        cell: ({ getValue }) => `${dateFormatter(getValue()) || ''}`,
+        filterFn: 'dateFilter',
+        enableSorting: false
       },
-      filterFn: 'customFilter',
-      cell: ({ getValue }) => amountFormatter(getValue())
-    },
-    {
-      header: 'Current Balance',
-      id: 'currentBal',
-      enableSorting: false,
-      accessorFn: (row) => {
-        // Convert to number first
-        const dr = Math.abs(parseFloat(row.drAmount)) || 0;
-        const cr = Math.abs(parseFloat(row.crAmount)) || 0;
-        return dr - cr;
+      {
+        header: 'Voucher No.',
+        id: 'docNum',
+        accessorKey: 'documentNumber',
+        enableSorting: false,
+        filterFn: 'customFilter'
       },
-      cell: ({ getValue, row }) => {
-        // Optional: format with comma / currency
-        const value = getValue();
-        const { amount, transactionType } = formatTransaction(
-          row?.original?.['accTypeId'],
-          value
-        );
-        return `${amount} ${transactionType}`;
+      {
+        header: 'Recon GL',
+        accessorKey: 'reconGlName',
+        enableSorting: false,
+        filterFn: 'customFilter'
       },
-      meta: {
-        align: 'right'
+      {
+        header: 'Particular',
+        accessorKey: 'accName',
+        enableSorting: false,
+        size: 300,
+        // cell: ({ getValue, row }) => {
+        //   const displayValue = getValue() ?? '';
+        //   const accountNo = row?.original?.accountNo
+        //     ? `(${row?.original?.accountNo})`
+        //     : '';
+        //   return `${displayValue} ${accountNo}`;
+        // }
+        filterFn: 'customFilter'
       },
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Cumulative Balance',
-      accessorKey: 'runningBalance',
-      enableSorting: false,
-      cell: ({ getValue, row }) => {
-        const { amount, transactionType } = formatTransaction(
-          row?.original?.['accTypeId'],
-          getValue()
-        );
-        return `${amount} ${transactionType}`;
+      {
+        header: 'Voucher Type',
+        accessorKey: 'docTypeName',
+        enableSorting: false,
+        filterFn: 'customFilter'
       },
-      meta: {
-        align: 'right'
+      {
+        header: 'Reference Number',
+        accessorKey: 'referenceCode',
+        enableSorting: false,
+        filterFn: 'customFilter'
       },
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Curr',
-      accessorKey: 'currency',
-      size: 40,
-      enableSorting: false,
-      filterFn: 'customFilter',
-      enableColumnFilter: false
-    },
-    {
-      header: 'Narration',
-      accessorKey: 'narration',
-      enableSorting: false,
-      filterFn: 'customFilter',
-      cell: ({ getValue }) => (
-        <>
-          <CustomOverlay body={getValue()} />
-        </>
-      )
-    }
-  ];
+      {
+        header: 'Dr. Amount',
+        id: 'drAmount',
+        enableSorting: false,
+        accessorKey: 'drAmount',
+        meta: {
+          align: 'right'
+        },
+        filterFn: 'customFilter',
+        cell: ({ getValue }) => amountFormatter(getValue())
+      },
+      {
+        header: 'Cr. Amount',
+        id: 'crAmount',
+        enableSorting: false,
+        accessorKey: 'crAmount',
+        meta: {
+          align: 'right'
+        },
+        filterFn: 'customFilter',
+        cell: ({ getValue }) => amountFormatter(getValue())
+      },
+      {
+        header: 'Current Balance',
+        id: 'currentBal',
+        enableSorting: false,
+        accessorFn: (row) => {
+          // Convert to number first
+          const dr = Math.abs(parseFloat(row.drAmount)) || 0;
+          const cr = Math.abs(parseFloat(row.crAmount)) || 0;
+          return dr - cr;
+        },
+        cell: ({ getValue, row }) => {
+          // Optional: format with comma / currency
+          const value = getValue();
+          const { amount, transactionType } = formatTransaction(
+            row?.original?.['accTypeId'],
+            value
+          );
+          return `${amount} ${transactionType}`;
+        },
+        meta: {
+          align: 'right'
+        },
+        filterFn: 'customFilter'
+      },
+      {
+        header: 'Cumulative Balance',
+        accessorKey: 'runningBalance',
+        enableSorting: false,
+        cell: ({ getValue, row }) => {
+          const { amount, transactionType } = formatTransaction(
+            row?.original?.['accTypeId'],
+            getValue()
+          );
+          return `${amount} ${transactionType}`;
+        },
+        meta: {
+          align: 'right'
+        },
+        filterFn: 'customFilter'
+      },
+      {
+        header: 'Curr',
+        accessorKey: 'currency',
+        size: 40,
+        enableSorting: false,
+        filterFn: 'customFilter',
+        enableColumnFilter: false
+      },
+      {
+        header: 'Narration',
+        accessorKey: 'narration',
+        enableSorting: false,
+        filterFn: 'customFilter',
+        cell: ({ getValue }) => (
+          <>
+            <CustomOverlay body={getValue()} />
+          </>
+        )
+      }
+    ],
+    []
+  );
 
   const titleText =
     selectedAccountType === postingKeyTypes.GL

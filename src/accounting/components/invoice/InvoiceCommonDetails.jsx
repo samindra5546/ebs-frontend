@@ -107,19 +107,25 @@ const InvoiceCommonDetails = ({
             <th scope="col" className="common-table-header-text fw-normal py-1">
               S / C / E
             </th>
-            <th scope="col" className="common-table-header-text fw-normal py-1 text-end">
+            <th
+              scope="col"
+              className="common-table-header-text fw-normal py-1 text-end">
               Dr. Amount{' '}
               {`(${currencyInformationCode} - ${renderUnicode(currencyInformationSymbol)})`}
             </th>
-            <th scope="col" className="common-table-header-text fw-normal py-1 text-end">
+            <th
+              scope="col"
+              className="common-table-header-text fw-normal py-1 text-end">
               Cr. Amount{' '}
               {`(${currencyInformationCode} - ${renderUnicode(currencyInformationSymbol)})`}
             </th>
-            <th scope="col" className="common-table-header-text fw-normal py-1">
-              Remarks / Note
+            <th scope="col" className="fs-6 fw-normal py-1">
+              Description
             </th>
             {shouldShowTaxColumn && (
-              <th scope="col" className="common-table-header-text fw-normal py-1">
+              <th
+                scope="col"
+                className="common-table-header-text fw-normal py-1">
                 Tax Status
               </th>
             )}
@@ -140,7 +146,7 @@ const InvoiceCommonDetails = ({
                     <td>{index + 1}</td>
                     <td className="">{item?.chartOfAccountNo ?? ''}</td>
 
-                    <td className="text-wrap" style={{ maxWidth: '300px' }}>
+                    <td className="">
                       {[
                         item?.chartofAccountName,
                         ...(item?.dimensionNamesOrdered ?? [])
@@ -149,7 +155,9 @@ const InvoiceCommonDetails = ({
                         .join('  ➜  ')}
                     </td>
 
-                    <td className="">{getSCEIndicator(item)}</td>
+                    <td className="text-wrap" style={{ maxWidth: '300px' }}>
+                      {getSCEIndicator(item)}
+                    </td>
 
                     <td
                       className="text-end"
@@ -254,44 +262,43 @@ const InvoiceCommonDetails = ({
       <Table className={`table-responsive table-bordered`}>
         <thead className="thead-white "></thead>
         <thead>
-          <Fragment>
-            <tr>
-              <td className="p-2 " colSpan={4}>
-                <div className="d-flex gap-2 align-items-center w-100">
-                  <span className="w-25">Amount In Words : </span>
-                  <input
-                    className="px-2 py-1 w-75 rounded-1 border"
-                    type="text"
-                    value={totalDrCrAmountInWords()}
-                    disabled={true}
-                  />
-                </div>
-              </td>
-            </tr>
+          <tr>
+            <td className="p-2 " colSpan={4}>
+              <div className="d-flex gap-2 align-items-center w-100">
+                <span className="w-25">Amount In Words : </span>
+                <input
+                  className="px-2 py-1 w-75 rounded-1 border"
+                  type="text"
+                  value={totalDrCrAmountInWords()}
+                  disabled={true}
+                />
+              </div>
+            </td>
+          </tr>
 
-            <tr>
-              <td className="p-2 " colSpan={4}>
-                <div className="d-flex gap-2 align-items-center w-100">
-                  <span className="w-25">Narration : </span>
-                  {isReport ? (
-                    <textarea
-                      className="px-2 py-1 w-75 rounded-1 border"
-                      rows={2}
-                      disabled={true}
-                      value={genParticularValue}
-                    />
-                  ) : (
-                    <textarea
-                      className="px-2 py-1 w-75 rounded-1"
-                      rows={2}
-                      disabled={disabledNarration}
-                      {...register('genParticular')}
-                    />
-                  )}
-                </div>
-              </td>
-            </tr>
-          </Fragment>
+          <tr>
+            <td className="p-2 " colSpan={4}>
+              <div className="d-flex gap-2 align-items-center w-100">
+                <span className="w-25">Narration : </span>
+                {isReport ? (
+                  <textarea
+                    className="px-2 py-1 w-75 rounded-1 border"
+                    rows={2}
+                    disabled={true}
+                    value={genParticularValue}
+                  />
+                ) : (
+                  <textarea
+                    className="px-2 py-1 w-75 rounded-1"
+                    rows={2}
+                    disabled={disabledNarration}
+                    {...register('genParticular')}
+                  />
+                )}
+              </div>
+            </td>
+          </tr>
+
           <tr>
             <td className="p-2" colSpan={2}>
               Entry User : {entryUser ?? ''}
@@ -315,4 +322,3 @@ const InvoiceCommonDetails = ({
 };
 
 export default InvoiceCommonDetails;
-

@@ -79,7 +79,7 @@ const LedgerReportPreview = ({ params = {} }) => {
           //     // : 0
           //   }
           // ],
-          ...data?.data
+          ...(data?.data ?? [])
         ]
       : [];
 

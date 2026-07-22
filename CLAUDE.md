@@ -217,6 +217,12 @@ When restoring dimension selections from navigation (back/forward), two `useEffe
 @.claude/memory/datatable-filter-export-gap.md
 @.claude/memory/journals-split-migration.md
 @.claude/memory/docker-build-lockfile-fix.md
+@.claude/memory/batch-voucher-drcr-redesign.md
+@.claude/memory/asset-group-create-tree-mapping.md
+@.claude/memory/row-wise-attachment-system.md
+@.claude/memory/voucher-report-display-fixes.md
+@.claude/memory/voucher-particular-field-resize.md
+@.claude/memory/permission-fallback-exceptions.md
 
 ## Known Limitations
 - Bootstrap utility classes (`.bg-info`, `.badge-danger`, etc.) are compile-time from `$theme-colors` — they don't respond to runtime CSS variable changes from themeMap

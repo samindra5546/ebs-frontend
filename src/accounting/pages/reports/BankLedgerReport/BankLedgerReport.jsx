@@ -44,11 +44,7 @@ const BankLedgerReport = () => {
     if (!isEmptyObject(filteringParams)) {
       const transformedFilteringParams = {
         ...filteringParams,
-        documentTypeIds: documentTypesList,
-        indicatorIds: TransactionTypeDropDown?.filter(
-          (item) => filteringParams?.indicatorIds?.includes(item?.value)
-          // item?.value === filteringParams?.indicatorIds[0]
-        )
+        documentTypeIds: documentTypesList
       };
       setParams(transformedFilteringParams);
     }

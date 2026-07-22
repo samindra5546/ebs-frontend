@@ -9,53 +9,64 @@ import CommonInputFields from '../../../components/common/CommonInputFields';
 import detectFormChange from '../../../utils/detectFormChange';
 import useGET from '../../../hooks/use-get.hook';
 
-const DatabaseAuditLogSearch = ({ handleSearchSubmit = () => {}, isLoading = false }) => {
-
+const DatabaseAuditLogSearch = ({
+  handleSearchSubmit = () => {},
+  isLoading = false
+}) => {
   const { data: { data: userOptions } = {}, isLoading: isUserOptionsLoading } =
     useGET('/api/User/DropdownForUsers');
 
-  const { data: { data: dataSources } = {}, isLoading: isDataSourceOptionsLoading } =
-    useGET('api/CommonDropdown/GetDropdownForDataSources');
+  const {
+    data: { data: dataSources } = {},
+    isLoading: isDataSourceOptionsLoading
+  } = useGET('api/CommonDropdown/GetDropdownForDataSources');
 
-  const { data: { data: actionTypes } = {}, isLoading: isActionTypeOptionsLoading } =
-    useGET('/api/CommonDropdown/GetDropdownForActionTypes');
+  const {
+    data: { data: actionTypes } = {},
+    isLoading: isActionTypeOptionsLoading
+  } = useGET('/api/CommonDropdown/GetDropdownForActionTypes');
 
-    const searchSchema = yup.object().shape({
-      FromDate: yup
-        .date()
-        .typeError('From Date is required')
-        .required('From Date is required'),
-      ToDate: yup
-        .date()
-        .typeError('To Date is required')
-        .required('To Date is required')
-        .min(yup.ref('FromDate'), 'To Date must be same or after From Date'),
-      AuditAction: yup
-        .number()
-        .nullable()
-        .transform((v, o) => (o === '' ? null : v))
-        .notRequired(),
-      UserId: yup
-        .number()
-        .nullable()
-        .transform((v, o) => (o === '' ? null : v))
-        .notRequired(),
-      DataSource: yup
-        .number()
-        .nullable()
-        .transform((v, o) => (o === '' ? null : v))
-        .notRequired(),
-      TransNo: yup
-        .string()
-        .nullable()
-        .transform((v, o) => (o === '' ? null : v))
-        .notRequired(),
-    });
+  const searchSchema = yup.object().shape({
+    FromDate: yup
+      .date()
+      .typeError('From Date is required')
+      .required('From Date is required'),
+    ToDate: yup
+      .date()
+      .typeError('To Date is required')
+      .required('To Date is required')
+      .min(yup.ref('FromDate'), 'To Date must be same or after From Date'),
+    AuditAction: yup
+      .number()
+      .nullable()
+      .transform((v, o) => (o === '' ? null : v))
+      .notRequired(),
+    UserId: yup
+      .number()
+      .nullable()
+      .transform((v, o) => (o === '' ? null : v))
+      .notRequired(),
+    DataSource: yup
+      .number()
+      .nullable()
+      .transform((v, o) => (o === '' ? null : v))
+      .notRequired(),
+    TransNo: yup
+      .string()
+      .nullable()
+      .transform((v, o) => (o === '' ? null : v))
+      .notRequired()
+  });
 
-  const { handleSubmit, reset, control, watch, formState: { errors } } =
-    useForm({
-      resolver: yupResolver(searchSchema)
-    });
+  const {
+    handleSubmit,
+    reset,
+    control,
+    watch,
+    formState: { errors }
+  } = useForm({
+    resolver: yupResolver(searchSchema)
+  });
 
   const watchedValues = watch();
   const [isFormChanged, setIsFormChanged] = useState(false);
@@ -69,8 +80,10 @@ const DatabaseAuditLogSearch = ({ handleSearchSubmit = () => {}, isLoading = fal
     const formattedData = {
       ...data,
       // Email: data.code,
-      FromDate: data.FromDate ? format(new Date(data.FromDate), 'yyyy-MM-dd') : null,
-      ToDate: data.ToDate ? format(new Date(data.ToDate), 'yyyy-MM-dd') : null,
+      FromDate: data.FromDate
+        ? format(new Date(data.FromDate), 'yyyy-MM-dd')
+        : null,
+      ToDate: data.ToDate ? format(new Date(data.ToDate), 'yyyy-MM-dd') : null
     };
 
     const searchQuery = Object.entries(formattedData)
@@ -140,17 +153,16 @@ const DatabaseAuditLogSearch = ({ handleSearchSubmit = () => {}, isLoading = fal
       label: 'Transaction Number',
       type: 'text',
       required: false,
-      placeholder: "Transaction Number"
+      placeholder: 'Transaction Number'
     }
   ];
 
   return (
     <form onSubmit={handleSubmit(onFormSubmit)}>
       <div className="row">
-        {fields.map((field, index) => (
-          <div className="col-xl-6" key={index}>
+        {fields.map((field) => (
+          <div className="col-xl-6" key={field?.name}>
             <CommonInputFields
-              key={index}
               label={field?.label}
               name={field?.name}
               type={field?.type}
@@ -158,17 +170,17 @@ const DatabaseAuditLogSearch = ({ handleSearchSubmit = () => {}, isLoading = fal
               placeholder={field?.placeholder}
               control={control}
               errors={errors}
-              isLoading={field?.isLoading}
               {...(field?.type === 'searchableDropdown' && {
+                isLoading: field?.isLoading,
                 isClearable: field?.isClearable,
-                options:field?.options,
-                labelKey:field?.dataLabel,
+                options: field?.options,
+                labelKey: field?.dataLabel,
                 valueKey: field?.dataValue
               })}
               {...(field?.type === 'datePicker' && {
                 canEdit: true,
-                min:field?.min,
-                max:field?.max
+                min: field?.min,
+                max: field?.max
               })}
             />
           </div>

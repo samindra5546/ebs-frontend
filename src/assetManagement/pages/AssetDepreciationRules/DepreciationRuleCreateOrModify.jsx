@@ -9,6 +9,11 @@ import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
 import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
 import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
 import depreciationRuleManagementAddSchema from './depreciationRuleManagementAddSchema';
+import {
+  DEPRECIATION_METHOD_VARIABLE_FIELDS,
+  getActiveVariableFields,
+  isVariableFieldActive
+} from './depreciationMethodVariableFields';
 
 import {
   notifyError,
@@ -85,6 +90,8 @@ const DepreciationRuleCreateOrModify = () => {
     control,
     handleSubmit,
     reset,
+    setValue,
+    trigger,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(depreciationRuleManagementAddSchema),
@@ -94,8 +101,10 @@ const DepreciationRuleCreateOrModify = () => {
       assetGroupId: '',
       fiscalYearId: '',
       depreciationMethodId: '',
+      methodFormula: '',
       postingType: '',
       usefulLife: '',
+      depreciationRate: '',
       residualValue: '',
       isActive: true
     }
@@ -140,7 +149,29 @@ const DepreciationRuleCreateOrModify = () => {
   };
 
   const handleMethodChange = (option) => {
-    setFormula(option?.formula ?? '');
+    const nextFormula = option?.formula ?? '';
+    setFormula(nextFormula);
+    setValue('methodFormula', nextFormula);
+
+    // Clear out any variable field that's no longer active for the newly
+    // selected method's formula, so a stale value (e.g. Useful Life left over
+    // from Straight Line) can't linger and get submitted once Reducing
+    // Balance is selected instead.
+    const variableFieldNames = DEPRECIATION_METHOD_VARIABLE_FIELDS.map(
+      ({ name }) => name
+    );
+    variableFieldNames.forEach((name) => {
+      if (!isVariableFieldActive(name, nextFormula)) {
+        setValue(name, '');
+      }
+    });
+
+    // methodFormula changing flips which variable field's yup .when() branch
+    // is active, but RHF doesn't auto-revalidate dependents of a field set
+    // via setValue — trigger both explicitly so the error state (e.g. "Useful
+    // Life is required" disappearing, "Depreciation Rate is required"
+    // appearing) updates immediately instead of waiting for the next submit.
+    trigger(variableFieldNames);
   };
 
   // The backend wraps errors in an HTTP 200 (e.g. { statusCode: 404, ... }),
@@ -163,6 +194,17 @@ const DepreciationRuleCreateOrModify = () => {
     onSuccess
   );
 
+  // Only the variable field(s) actually active for the selected method's
+  // formula get a real value — the rest go in as null rather than whatever
+  // stale number happens to still sit in that RHF field.
+  const buildVariableFieldsPayload = (data) =>
+    DEPRECIATION_METHOD_VARIABLE_FIELDS.reduce((acc, { name }) => {
+      acc[name] = isVariableFieldActive(name, data.methodFormula)
+        ? Number(data[name])
+        : null;
+      return acc;
+    }, {});
+
   const onSubmit = (data) => {
     const payload = {
       ruleName: data.ruleName?.trim(),
@@ -170,7 +212,7 @@ const DepreciationRuleCreateOrModify = () => {
       fiscalYearId: data.fiscalYearId,
       depreciationMethodId: data.depreciationMethodId,
       postingType: Number(data.postingType),
-      usefulLife: Number(data.usefulLife),
+      ...buildVariableFieldsPayload(data),
       residualValue: Number(data.residualValue),
       isActive: !!data.isActive
     };
@@ -186,8 +228,10 @@ const DepreciationRuleCreateOrModify = () => {
       assetGroupId: '',
       fiscalYearId: '',
       depreciationMethodId: '',
+      methodFormula: '',
       postingType: '',
       usefulLife: '',
+      depreciationRate: '',
       residualValue: '',
       isActive: true
     });
@@ -260,14 +304,21 @@ const DepreciationRuleCreateOrModify = () => {
     getSelectedValue: handleMethodChange
   };
 
-  const usefulLifeField = {
-    label: 'Useful Life',
-    name: 'usefulLife',
-    type: 'number',
-    placeholder: 'Enter Useful Life',
-    required: true,
-    className: 'text-start'
-  };
+  // Which variable field(s) render depends entirely on the selected method's
+  // formula (see depreciationMethodVariableFields.js) — e.g. Useful Life for
+  // Straight Line, Depreciation Rate (in %) for Reducing Balance. A future
+  // method automatically gets the right field as long as its formula reuses
+  // an existing token.
+  const activeVariableFields = getActiveVariableFields(formula).map(
+    (field) => ({
+      label: field.label,
+      name: field.name,
+      type: 'number',
+      placeholder: field.placeholder,
+      required: true,
+      className: 'text-start'
+    })
+  );
 
   const residualValueField = {
     label: 'Residual Value',
@@ -374,9 +425,11 @@ const DepreciationRuleCreateOrModify = () => {
                       )}
 
                       <div className="row">
-                        <div className="col-lg-6">
-                          {renderField(usefulLifeField)}
-                        </div>
+                        {activeVariableFields.map((field) => (
+                          <div className="col-lg-6" key={field.name}>
+                            {renderField(field)}
+                          </div>
+                        ))}
                         <div className="col-lg-6">
                           {renderField(residualValueField)}
                         </div>

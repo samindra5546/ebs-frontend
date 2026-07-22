@@ -22,6 +22,15 @@ export const BREADCRUMB_TEXT = {
     CREATE: CREATE,
     UPDATE: UPDATE
   },
+
+  // Product Category
+  productCategoryManagement: {
+    MOTHER_MENU: PURCHASE_INVENTORY,
+    ACTIVE_MENU: 'Product Category',
+    LIST: 'Product Category List',
+    CREATE: CREATE,
+    UPDATE: UPDATE
+  },
   
   //Purchase Order
   purchaseOrder: {

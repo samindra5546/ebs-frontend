@@ -735,6 +735,8 @@ const TreeNode = forwardRef(
   }
 );
 
+TreeNode.displayName = 'TreeNode';
+
 const IntegratedDataView = ({ data, refetch }) => {
   const containerRef = useRef(null);
   const { hasPermission: hasOperationPermission } = useAccessPermission(

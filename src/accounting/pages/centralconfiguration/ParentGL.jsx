@@ -24,6 +24,72 @@ import { exportToExcel } from '../../utils/exportToExcel';
 const { CONFIG_TITLE_TXT, PARENT_TXT, PARENT_LIST_TXT, PARENT_CREATE_TXT } =
   BREADCRUMB_TEXT.glModule;
 
+const columns = [
+  {
+    header: '',
+    accessorKey: 'sl',
+    size: 50,
+    enableSorting: false,
+    enableGlobalFilter: false,
+    enableColumnFilter: false,
+    meta: { hideInToggler: true }
+  },
+  {
+    header: 'GL Name',
+    accessorKey: 'accName',
+    enableColumnFilter: true,
+    filterFn: 'customFilter',
+    size: 280
+  },
+  {
+    header: 'GL Code',
+    accessorKey: 'accountNo',
+    enableColumnFilter: true,
+    filterFn: 'customFilter'
+  },
+  {
+    header: 'GL Type',
+    accessorKey: 'accTypeName',
+    enableColumnFilter: true,
+    filterFn: 'customFilter',
+    meta: { align: 'center' }
+  },
+  // {
+  //   header: 'Currency',
+  //   accessorKey: 'currencyCode',
+  //   enableColumnFilter: true,
+  //   filterFn: 'customFilter',
+  //   meta: { align: 'center' }
+  // },
+  {
+    header: 'Parent GL Code',
+    accessorKey: 'accParent',
+    enableColumnFilter: true,
+    enableSorting: false,
+    filterFn: 'customFilter'
+  },
+  {
+    header: 'Status',
+    accessorKey: 'accStatus',
+    enableSorting: false,
+    cell: ({ getValue }) => {
+      const value = getValue();
+      return value ? <span>🟢 Active</span> : <span>🔴 Inactive</span>;
+    },
+    meta: {
+      align: 'center',
+      filterType: 'select',
+      filterOptions: [
+        { value: '', label: '-- Select --' },
+        { value: true, label: 'Active' },
+        { value: false, label: 'Inactive' }
+      ]
+    },
+    filterFn: 'selectorFilter',
+    enableGlobalFilter: false
+  }
+];
+
 function ParentGL() {
   const [isLoading, setIsLoading] = useState(false);
   const [addBtn, setAddBtn] = useState(false);
@@ -80,72 +146,6 @@ function ParentGL() {
     setAddBtn(false);
     setEditData(null);
   };
-
-  const columns = [
-    {
-      header: '',
-      accessorKey: 'sl',
-      size: 50,
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false,
-      meta: { hideInToggler: true }
-    },
-    {
-      header: 'GL Name',
-      accessorKey: 'accName',
-      enableColumnFilter: true,
-      filterFn: 'customFilter',
-      size: 280
-    },
-    {
-      header: 'GL Code',
-      accessorKey: 'accountNo',
-      enableColumnFilter: true,
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'GL Type',
-      accessorKey: 'accTypeName',
-      enableColumnFilter: true,
-      filterFn: 'customFilter',
-      meta: { align: 'center' }
-    },
-    // {
-    //   header: 'Currency',
-    //   accessorKey: 'currencyCode',
-    //   enableColumnFilter: true,
-    //   filterFn: 'customFilter',
-    //   meta: { align: 'center' }
-    // },
-    {
-      header: 'Parent GL Code',
-      accessorKey: 'accParent',
-      enableColumnFilter: true,
-      enableSorting: false,
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Status',
-      accessorKey: 'accStatus',
-      enableSorting: false,
-      cell: ({ getValue }) => {
-        const value = getValue();
-        return value ? <span>🟢 Active</span> : <span>🔴 Inactive</span>;
-      },
-      meta: {
-        align: 'center',
-        filterType: 'select',
-        filterOptions: [
-          { value: '', label: '-- Select --' },
-          { value: true, label: 'Active' },
-          { value: false, label: 'Inactive' }
-        ]
-      },
-      filterFn: 'selectorFilter',
-      enableGlobalFilter: false
-    }
-  ];
 
   const tableData = data?.data ?? [];
 

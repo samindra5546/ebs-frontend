@@ -42,31 +42,34 @@ const CustomerReconGLconfig = () => {
   const isSearching = useIsSearching(searchValues);
   const activeBranch = getActiveBranch();
 
-  const columns = [
-    {
-      id: 'sl',
-      header: 'SL',
-      size: 50,
-      enableSorting: false,
-      enableGlobalFilter: false,
-      cell: ({ row }) => row.index + 1 + size * (page - 1)
-    },
-    {
-      header: 'Customer Name',
-      accessorKey: 'customerName',
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Recon GL Number',
-      accessorKey: 'reconGlNo',
-      filterFn: 'customFilter'
-    },
-    {
-      header: 'Recon GL Name',
-      accessorKey: 'reconGlName',
-      filterFn: 'customFilter'
-    }
-  ];
+  const columns = useMemo(
+    () => [
+      {
+        id: 'sl',
+        header: 'SL',
+        size: 50,
+        enableSorting: false,
+        enableGlobalFilter: false,
+        cell: ({ row }) => row.index + 1 + size * (page - 1)
+      },
+      {
+        header: 'Customer Name',
+        accessorKey: 'customerName',
+        filterFn: 'customFilter'
+      },
+      {
+        header: 'Recon GL Number',
+        accessorKey: 'reconGlNo',
+        filterFn: 'customFilter'
+      },
+      {
+        header: 'Recon GL Name',
+        accessorKey: 'reconGlName',
+        filterFn: 'customFilter'
+      }
+    ],
+    [page, size]
+  );
 
   const handleAddBtn = () => {
     setIsAdd(true);

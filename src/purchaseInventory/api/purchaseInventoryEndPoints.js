@@ -1,28 +1,40 @@
 const ApiPrefix = 'api';
 
 export const API = {
-  //User dropdown
-  GetDropdownForUsers: `${ApiPrefix}/User/DropdownForUsers`, // get
+  //Product Category
+  ADD_PRODUCT_CATEGORY: `${ApiPrefix}/ProductCategory/Add`,
+  UPDATE_PRODUCT_CATEGORY: `${ApiPrefix}/ProductCategory/Update`,
+  DEL_PRODUCT_CATEGORY: `${ApiPrefix}/ProductCategory/Delete`,
+  // NOTE: not in the endpoint list given for this feature — assumed by
+  // convention (every other module here has a Get-by-id for edit hydration,
+  // e.g. GET_WAREHOUSE/GET_UOM below). Confirm with backend.
+  GET_PRODUCT_CATEGORY: `${ApiPrefix}/ProductCategory/Get`,
+  PRODUCT_CATEGORY_DROPDOWN: `${ApiPrefix}/ProductCategory/Dropdown`,
+  PRODUCT_CATEGORY_PATH_DROPDOWN: `${ApiPrefix}/ProductCategory/PathDropdown`,
+  PRODUCT_CATEGORY_TREE: `${ApiPrefix}/ProductCategory/Tree`,
+  COSTING_METHOD_DROPDOWN: `${ApiPrefix}/ProductCategory/CostingMethodDropdown`,
+  INVENTORY_VALUATION_METHOD_DROPDOWN: `${ApiPrefix}/ProductCategory/InventoryValuationMethodDropdown`,
+
 
   //Purchase Order
   PURCHASE_ORDER_LIST: `${ApiPrefix}/LocalPurchaseOrder/GetAll`,
   PURCHASE_ORDER_DEL: `${ApiPrefix}/LocalPurchaseOrder/Delete`,
+
   // Warehouse
-  ADD_WAREHOUSE: `${ApiPrefix}/Warehouse/Add`, // post
-  UPDATE_WAREHOUSE: `${ApiPrefix}/Warehouse/Update`, // put
-  DEL_WAREHOUSE: `${ApiPrefix}/Warehouse/Delete`, // delete/{id}
-  GET_WAREHOUSE: `${ApiPrefix}/Warehouse/Get`, // get/{id}
-  LIST_WAREHOUSE: `${ApiPrefix}/Warehouse/GetAll`, // get
-  DROPDOWN_WAREHOUSE: `${ApiPrefix}/Warehouse/Dropdown`, // get
-  TYPE_DROPDOWN_WAREHOUSE: `${ApiPrefix}/Warehouse/TypeDropdown`, // get
-  STATUS_DROPDOWN_WAREHOUSE: `${ApiPrefix}/Warehouse/StatusDropdown`, // get
+  ADD_WAREHOUSE: `${ApiPrefix}/Warehouse/Add`,
+  UPDATE_WAREHOUSE: `${ApiPrefix}/Warehouse/Update`,
+  DEL_WAREHOUSE: `${ApiPrefix}/Warehouse/Delete`,
+  GET_WAREHOUSE: `${ApiPrefix}/Warehouse/Get`,
+  LIST_WAREHOUSE: `${ApiPrefix}/Warehouse/GetAll`,
+  DROPDOWN_WAREHOUSE: `${ApiPrefix}/Warehouse/Dropdown`,
+  TYPE_DROPDOWN_WAREHOUSE: `${ApiPrefix}/Warehouse/TypeDropdown`,
+  STATUS_DROPDOWN_WAREHOUSE: `${ApiPrefix}/Warehouse/StatusDropdown`,
 
   // Unit of Measurement (UoM)
-  ADD_UOM: `${ApiPrefix}/UoM/Add`, // post
-  UPDATE_UOM: `${ApiPrefix}/UoM/Update`, // put
-  DEL_UOM: `${ApiPrefix}/UoM/Delete`, // delete/{id}
-  GET_UOM: `${ApiPrefix}/UoM/Get`, // get/{id}
-  LIST_UOM: `${ApiPrefix}/UoM/GetAll`, // get
-  DROPDOWN_UOM: `${ApiPrefix}/UoM/Dropdown` // get
+  ADD_UOM: `${ApiPrefix}/UoM/Add`,
+  UPDATE_UOM: `${ApiPrefix}/UoM/Update`,
+  DEL_UOM: `${ApiPrefix}/UoM/Delete`,
+  GET_UOM: `${ApiPrefix}/UoM/Get`,
+  LIST_UOM: `${ApiPrefix}/UoM/GetAll`,
+  DROPDOWN_UOM: `${ApiPrefix}/UoM/Dropdown`
 };
-

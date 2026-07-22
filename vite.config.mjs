@@ -11,11 +11,12 @@ export default defineConfig({
   },
   build: {
     outDir: 'build',
-    chunkSizeWarningLimit: 5000
+    chunkSizeWarningLimit: 1500
   },
   resolve: {
     alias: {
-      '@images': resolve('./src/images')
+      '@images': resolve('./src/images'),
+      '@': resolve('./src')
     }
   },
   define: {

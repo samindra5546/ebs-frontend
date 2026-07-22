@@ -116,7 +116,7 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
       border: [false, false, false, false]
     },
     {
-      text: 'Remarks/Note',
+      text: 'Description',
       bold: true,
       alignment: 'center',
       color: headerText,
@@ -337,7 +337,7 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
               ],
               [
                 {
-                  text: `Narration: ${genParticular}`,
+                  text: `Particular: ${genParticular}`,
                   colSpan: 2
                 },
                 {}

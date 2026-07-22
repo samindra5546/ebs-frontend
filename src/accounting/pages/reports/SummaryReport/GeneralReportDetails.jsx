@@ -88,33 +88,36 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     setIsAccordion1Open(!isAccordion1Open);
   };
 
-  const generalType = {
-    1: {
-      dropDownListEndPoint: API.SUPPLIER_DD,
-      forwardPath: '/supplier-ledger',
-      balancePath: '/supplier-wise-balance',
-      tableLabel: 'Supplier Name',
-      filterSelectionLabel: 'Suppliers',
-      filterKey: 'supplierLedgerFilter',
-      balanceFilterKey: 'supplierWiseBalanceFilter'
-    },
-    2: {
-      dropDownListEndPoint: API.CUSTOMER_DD,
-      forwardPath: '/customer-ledger',
-      balancePath: '/customer-wise-balance',
-      tableLabel: 'Customer Name',
-      filterSelectionLabel: 'Customers',
-      filterKey: 'customerLedgerFilter',
-      balanceFilterKey: 'customerWiseBalanceFilter'
-    },
-    3: {
-      dropDownListEndPoint: API.DROPDOWN_ACCOUNT,
-      forwardPath: '/bank-ledger',
-      tableLabel: 'Account Name',
-      filterSelectionLabel: 'Account',
-      filterKey: 'bankLedgerFilter'
-    }
-  };
+  const generalType = useMemo(
+    () => ({
+      1: {
+        dropDownListEndPoint: API.SUPPLIER_DD,
+        forwardPath: '/supplier-ledger',
+        balancePath: '/supplier-wise-balance',
+        tableLabel: 'Supplier Name',
+        filterSelectionLabel: 'Suppliers',
+        filterKey: 'supplierLedgerFilter',
+        balanceFilterKey: 'supplierWiseBalanceFilter'
+      },
+      2: {
+        dropDownListEndPoint: API.CUSTOMER_DD,
+        forwardPath: '/customer-ledger',
+        balancePath: '/customer-wise-balance',
+        tableLabel: 'Customer Name',
+        filterSelectionLabel: 'Customers',
+        filterKey: 'customerLedgerFilter',
+        balanceFilterKey: 'customerWiseBalanceFilter'
+      },
+      3: {
+        dropDownListEndPoint: API.DROPDOWN_ACCOUNT,
+        forwardPath: '/bank-ledger',
+        tableLabel: 'Account Name',
+        filterSelectionLabel: 'Account',
+        filterKey: 'bankLedgerFilter'
+      }
+    }),
+    []
+  );
 
   const tableColumns = [
     { label: 'Code', key: 'accountNumber', value: '' },
@@ -168,66 +171,69 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     }
   ];
 
-  const columns = [
-    {
-      header: 'SL',
-      accessorKey: 'sl',
-      size: 50,
-      cell: ({ row }) => row.index + 1 + size * (page - 1),
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false
-    },
-    { header: 'Code', accessorKey: 'accountNumber' },
-    {
-      header: generalType?.[postingKeyType]?.tableLabel,
-      accessorKey: 'accountName'
-    },
-    {
-      header: 'Opening Balance',
-      accessorKey: 'openingBalance',
-      cell: ({ getValue, row }) => {
-        const { amount, transactionType } = formatTransaction(
-          row?.original?.accTypeId,
-          getValue()
-        );
-        return `${amount || '0.00'} ${transactionType}`;
+  const columns = useMemo(
+    () => [
+      {
+        header: 'SL',
+        accessorKey: 'sl',
+        size: 50,
+        cell: ({ row }) => row.index + 1 + size * (page - 1),
+        enableSorting: false,
+        enableGlobalFilter: false,
+        enableColumnFilter: false
       },
-      meta: {
-        align: 'right'
-      }
-    },
-    {
-      header: 'Dr. Amount',
-      accessorKey: 'debitAmount',
-      cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
-      meta: {
-        align: 'right'
-      }
-    },
-    {
-      header: 'Cr. Amount',
-      accessorKey: 'creditAmount',
-      cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
-      meta: {
-        align: 'right'
-      }
-    },
-    {
-      header: 'Closing Balance',
-      accessorKey: 'closingBalance',
-      cell: ({ getValue, row }) => {
-        const { amount, transactionType } = formatTransaction(
-          row?.original?.accTypeId,
-          getValue()
-        );
-        return `${amount || '0.00'} ${transactionType}`;
+      { header: 'Code', accessorKey: 'accountNumber' },
+      {
+        header: generalType?.[postingKeyType]?.tableLabel,
+        accessorKey: 'accountName'
       },
-      meta: {
-        align: 'right'
+      {
+        header: 'Opening Balance',
+        accessorKey: 'openingBalance',
+        cell: ({ getValue, row }) => {
+          const { amount, transactionType } = formatTransaction(
+            row?.original?.accTypeId,
+            getValue()
+          );
+          return `${amount || '0.00'} ${transactionType}`;
+        },
+        meta: {
+          align: 'right'
+        }
+      },
+      {
+        header: 'Dr. Amount',
+        accessorKey: 'debitAmount',
+        cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
+        meta: {
+          align: 'right'
+        }
+      },
+      {
+        header: 'Cr. Amount',
+        accessorKey: 'creditAmount',
+        cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
+        meta: {
+          align: 'right'
+        }
+      },
+      {
+        header: 'Closing Balance',
+        accessorKey: 'closingBalance',
+        cell: ({ getValue, row }) => {
+          const { amount, transactionType } = formatTransaction(
+            row?.original?.accTypeId,
+            getValue()
+          );
+          return `${amount || '0.00'} ${transactionType}`;
+        },
+        meta: {
+          align: 'right'
+        }
       }
-    }
-  ];
+    ],
+    [page, size, generalType, postingKeyType]
+  );
 
   const { data: GeneralTypeListRawData } = useGET(
     `${generalType?.[postingKeyType]?.dropDownListEndPoint}?reconGlId=${selectedGLindicator}`,
@@ -591,7 +597,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
 
   const tableBody = [
     pdfTableColumns,
-    ...tablePDFRows?.map((item) =>
+    ...(tablePDFRows ?? []).map((item) =>
       tableColumns.map(({ key }, index) => ({
         text: item[key] ?? '',
         alignment: index < 2 ? '' : 'right'

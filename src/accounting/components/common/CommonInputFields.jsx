@@ -29,6 +29,7 @@ import AccReactSelectInputController, {
 import Loading from './Loading';
 import { MultiSelect } from 'react-multi-select-component';
 import { AccCustomMultiselectController } from './AccCustomMultiselectController';
+import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import './__input_field_adjust.css';
 
 // Custom debounce hook
@@ -90,6 +91,14 @@ const CommonInputFields = forwardRef(
           style={{
             textAlign: 'right'
           }}
+        />
+      ),
+      quantityStepper: (
+        <CustomQuantityStepper
+          name={name}
+          control={control}
+          placeholder={placeholder}
+          {...rest}
         />
       ),
       labelText: (
@@ -235,6 +244,8 @@ const CommonInputFields = forwardRef(
   }
 );
 
+CommonInputFields.displayName = 'CommonInputFields';
+
 export const CustomInput = ({
   name,
   control,
@@ -263,6 +274,108 @@ export const CustomInput = ({
         />
       )}
       rules={{ ...rules }}
+    />
+  );
+};
+
+// Text input (never native `number`, so a leading `-` can never be typed)
+// with +/- stepper buttons on either side. `min`/`max`/`step`/`allowDecimal`
+// make it reusable for any bounded quantity field, not just Number of Asset.
+export const CustomQuantityStepper = ({
+  name,
+  control,
+  rules,
+  disabled = false,
+  min = 0,
+  max,
+  step = 1,
+  allowDecimal = false,
+  onChangeCustom,
+  style,
+  ...props
+}) => {
+  const clamp = (num) => {
+    if (Number.isNaN(num)) return min;
+    let value = num;
+    if (min !== undefined && value < min) value = min;
+    if (max !== undefined && value > max) value = max;
+    return value;
+  };
+
+  const sanitize = (raw) => {
+    let input = allowDecimal
+      ? raw
+          .replace(/[^\d.]/g, '')
+          .replace(
+            /^(\d*\.)(.*)$/,
+            (_, g1, g2) => `${g1}${g2.replace(/\./g, '')}`
+          )
+      : raw.replace(/[^\d]/g, '');
+    return input;
+  };
+
+  return (
+    <Controller
+      name={name}
+      control={control}
+      rules={{ ...rules }}
+      render={({ field: { value, onChange } }) => {
+        const canDecrement =
+          !disabled && (min === undefined || Number(value || 0) > min);
+        const canIncrement =
+          !disabled && (max === undefined || Number(value || 0) < max);
+
+        const handleChange = (e) => {
+          const sanitized = sanitize(e.target.value);
+          e.target.value = sanitized;
+          onChangeCustom && onChangeCustom(e);
+          onChange(sanitized === '' ? '' : Number(sanitized));
+        };
+
+        const handleBlur = () => {
+          if (value === '' || value == null) return;
+          onChange(clamp(Number(value)));
+        };
+
+        const handleStep = (delta) => {
+          const next = clamp((Number(value) || 0) + delta);
+          onChange(next);
+        };
+
+        return (
+          <div className="d-flex align-items-center gap-1">
+            <Form.Control
+              autoComplete="off"
+              type="text"
+              inputMode={allowDecimal ? 'decimal' : 'numeric'}
+              value={value ?? ''}
+              disabled={disabled}
+              style={{ textAlign: 'right', ...style }}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              {...props}
+            />
+            <button
+              type="button"
+              aria-label="Increase"
+              className="btn btn-sm p-0 border-0 bg-transparent d-flex align-items-center justify-content-center"
+              style={{ width: '1.75rem', height: '1.75rem', flexShrink: 0 }}
+              onClick={() => handleStep(step)}
+              disabled={!canIncrement}>
+              <MdAddCircle size={20} color={canIncrement ? 'green' : 'gray'} />
+            </button>
+            <button
+              type="button"
+              aria-label="Decrease"
+              className="btn btn-sm p-0 border-0 bg-transparent d-flex align-items-center justify-content-center"
+              style={{ width: '1.75rem', height: '1.75rem', flexShrink: 0 }}
+              onClick={() => handleStep(-step)}
+              disabled={!canDecrement}>
+              <MdRemoveCircle size={20} color={canDecrement ? 'red' : 'gray'} />
+            </button>
+          </div>
+        );
+      }}
     />
   );
 };
@@ -892,6 +1005,36 @@ export const AutoComplete = ({
   // console.log(inputRef.current.value)
   useClickOutside(elementRef, handleClickOutside); // Use the custom hook
 
+  // The options dropdown is `position: fixed` (see render below) so it can
+  // escape a scrolling ancestor - e.g. EntryTable.jsx's horizontally
+  // scrollable table, which clips a `position: absolute` popup since that
+  // only escapes normal document flow, not overflow clipping (`fixed` does,
+  // unless a transformed ancestor exists - none here). Fixed positioning is
+  // viewport-relative, so the input's actual on-screen rect has to be
+  // computed and kept in sync while the dropdown is open.
+  const [dropdownRect, setDropdownRect] = useState(null);
+
+  useEffect(() => {
+    if (!onFocus) return undefined;
+
+    const updateDropdownRect = () => {
+      const rect = inputRef.current?.getBoundingClientRect?.();
+      if (!rect) return;
+      setDropdownRect({ top: rect.bottom, left: rect.left, width: rect.width });
+    };
+
+    updateDropdownRect();
+    // capture: true so this also fires for scroll events from nested
+    // scrollable ancestors (e.g. the table's own scroll container), not
+    // just the window itself.
+    window.addEventListener('scroll', updateDropdownRect, true);
+    window.addEventListener('resize', updateDropdownRect);
+    return () => {
+      window.removeEventListener('scroll', updateDropdownRect, true);
+      window.removeEventListener('resize', updateDropdownRect);
+    };
+  }, [onFocus]);
+
   return (
     <Controller
       name={name}
@@ -991,7 +1134,9 @@ export const AutoComplete = ({
 
         useEffect(() => {
           if (onPasteAutoFill) {
-            const selectedValue = debouncedSearchTerm?.toString()?.toLowerCase();
+            const selectedValue = debouncedSearchTerm
+              ?.toString()
+              ?.toLowerCase();
 
             if (inputDisable && selectedValue) {
               // Check if the selected value is in the available options
@@ -1019,7 +1164,9 @@ export const AutoComplete = ({
 
         useEffect(() => {
           if (onPasteAutoFill) {
-            const selectedValue = debouncedSearchTerm?.toString()?.toLowerCase();
+            const selectedValue = debouncedSearchTerm
+              ?.toString()
+              ?.toLowerCase();
 
             if (inputDisable && selectedValue) {
               // Check if the selected value is in the available options
@@ -1063,13 +1210,14 @@ export const AutoComplete = ({
             <Suspense fallback={<h2>Loading...</h2>}>
               <div
                 style={{
-                  position: 'absolute',
+                  position: 'fixed',
                   background: 'var(--card-bg)',
-                  zIndex: 10,
-                  top: 35,
-                  width: '100%'
+                  zIndex: 9999,
+                  top: dropdownRect?.top ?? 0,
+                  left: dropdownRect?.left ?? 0,
+                  width: dropdownRect?.width ?? '100%'
                 }}>
-                {_options && _options.length > 0 && onFocus && (
+                {_options && _options.length > 0 && onFocus && dropdownRect && (
                   <ListGroup
                     style={{ maxHeight: optionMaxHeight, overflow: 'auto' }}>
                     {_options.map((option, index) => (
@@ -1257,4 +1405,3 @@ export const Label = ({ label, required, className, style }) =>
   );
 
 export default CommonInputFields;
-

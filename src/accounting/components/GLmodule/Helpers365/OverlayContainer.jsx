@@ -18,8 +18,8 @@ const OverlayContainer = ({
   autoCompleteSearchModalHandler = () => null
 }) => {
   const overlayRef = useRef(null);
-  const [showModal, setShowModal] = useState(false);
-  const [subFieldRef, setSubFieldRef] = useState(null);
+  // const [showModal, setShowModal] = useState(false);
+  // const [subFieldRef, setSubFieldRef] = useState(null);
 
   // useEffect(() => {
   //   const handleClickOutside = (event) => {
@@ -141,7 +141,7 @@ const OverlayContainer = ({
             </div>
           ))}
 
-          <SearchModal
+          {/* <SearchModal
             show={showModal}
             onClose={() => setShowModal(false)}
             criteria={'c'}
@@ -152,7 +152,7 @@ const OverlayContainer = ({
             status={true}
             hasScrollAnimation={false}
             customQuery="&isReconGL="
-          />
+          /> */}
         </Card.Body>
       </Card>
     </div>,

@@ -85,29 +85,32 @@ const SupplierWiseBalance = () => {
     );
   };
 
-  const fixedColumns = [
-    {
-      header: 'SL',
-      accessorKey: 'sl',
-      size: 50,
-      cell: ({ row }) => row.index + 1 + size * (page - 1),
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false
-    },
-    {
-      header: 'Supplier Name',
-      accessorKey: 'supplierName',
-      size: 200,
-      minSize: 150
-    },
-    {
-      header: 'Agency Code',
-      accessorKey: 'agencyCode',
-      size: 150,
-      minSize: 120
-    }
-  ];
+  const fixedColumns = useMemo(
+    () => [
+      {
+        header: 'SL',
+        accessorKey: 'sl',
+        size: 50,
+        cell: ({ row }) => row.index + 1 + size * (page - 1),
+        enableSorting: false,
+        enableGlobalFilter: false,
+        enableColumnFilter: false
+      },
+      {
+        header: 'Supplier Name',
+        accessorKey: 'supplierName',
+        size: 200,
+        minSize: 150
+      },
+      {
+        header: 'Agency Code',
+        accessorKey: 'agencyCode',
+        size: 150,
+        minSize: 120
+      }
+    ],
+    [page, size]
+  );
 
   const [tableColumn, setTableColumn] = useState(fixedColumns);
   const [uiTabFooter, setUiTabFooter] = useState([]);

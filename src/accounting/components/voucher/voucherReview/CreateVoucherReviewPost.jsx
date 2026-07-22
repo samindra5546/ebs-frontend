@@ -92,7 +92,7 @@ function CreateVoucherReviewPost({
       key: 'crAmount',
       render: (value) => amountFormatter(value)
     },
-    { label: 'Remarks/Note', className: 'w-25', key: 'accountParticular' }
+    { label: 'Description', className: 'w-25', key: 'accountParticular' }
   ];
 
   const totalDrCrAmount = useCallback(() => {
@@ -182,7 +182,7 @@ function CreateVoucherReviewPost({
       border: [false, false, false, false]
     },
     {
-      text: 'Remarks/Note',
+      text: 'Description',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -356,7 +356,7 @@ function CreateVoucherReviewPost({
               ],
               [
                 {
-                  text: `Narration: ${voucherInfo?.genParticular}`
+                  text: `Particular: ${voucherInfo?.genParticular}`
                   // alignment: 'center',
                   // bold: true
                 }

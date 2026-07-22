@@ -1,25 +1,28 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
 
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
-import { SiMicrosoftexcel } from 'react-icons/si';
 import { FaList, FaRegListAlt } from 'react-icons/fa';
+import { SiMicrosoftexcel } from 'react-icons/si';
 
-import useReportNavigation from '../../../hooks/useReportNavigation';
-import { dateFormatter } from '../../../utilities/acc_dateFormatter';
-import amountFormatter from '../../../utils/other-text';
 import { API } from '../../../api/endpoints';
 import CommonTooltip from '../../../components/common/CommonTooltip';
-import useGET from '../../../hooks/use-get.hook';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-import { exportStyledXL } from '../../../utils/exportXL';
-import formatTransaction from '../transactionHelper';
-import formatDate from '../../../utils/formatDate';
-import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
-import { REPORT_PRIMARY_BG, REPORT_PRIMARY_TEXT } from '../../../utils/reportTheme';
-import { getFormattedFileName } from '../../../utils/commonFunc';
-import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
 import DataTable from '../../../components/common/DataTable/DataTable';
+import useGET from '../../../hooks/use-get.hook';
+import useReportNavigation from '../../../hooks/useReportNavigation';
+import { dateFormatter } from '../../../utilities/acc_dateFormatter';
+import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
+import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
+import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
+import { getFormattedFileName } from '../../../utils/commonFunc';
+import { exportStyledXL } from '../../../utils/exportXL';
+import formatDate from '../../../utils/formatDate';
+import amountFormatter from '../../../utils/other-text';
+import {
+  REPORT_PRIMARY_BG,
+  REPORT_PRIMARY_TEXT
+} from '../../../utils/reportTheme';
+import formatTransaction from '../transactionHelper';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
@@ -58,10 +61,13 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     );
   };
 
-  const queryParams =
-    Object.fromEntries(
-      Object.entries(params || {})?.filter(([_, value]) => value !== '')
-    ) || {};
+  const queryParams = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(params || {})?.filter(([_, value]) => value !== '')
+      ) || {},
+    [params]
+  );
 
   const { data, isLoading: ledgerDataLoading } = useGET(
     API.GetLedgerReportSummary,
@@ -74,76 +80,83 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     matchesGlobalFilter(row, globalFilter)
   );
 
-  const getCurrentBalance = (entry) => {
+  const getCurrentBalance = useCallback((entry) => {
     const dr = parseFloat(entry?.totalDrAmount);
     const cr = parseFloat(entry?.totalCrAmount);
 
     return dr - cr;
-  };
+  }, []);
 
-  const columns = [
-    {
-      header: 'SL',
-      accessorKey: 'sl',
-      size: 50,
-      cell: ({ row }) => row.index + 1,
-      enableSorting: false,
-      enableGlobalFilter: false,
-      enableColumnFilter: false
-    },
-    { header: 'Voucher Date', accessorKey: 'monthName', enableSorting: false },
-    {
-      header: 'Dr Amount',
-      accessorKey: 'totalDrAmount',
-      cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
-      meta: {
-        align: 'right'
+  const columns = useMemo(
+    () => [
+      {
+        header: 'SL',
+        accessorKey: 'sl',
+        size: 50,
+        cell: ({ row }) => row.index + 1,
+        enableSorting: false,
+        enableGlobalFilter: false,
+        enableColumnFilter: false
       },
-      enableSorting: false
-    },
-    {
-      header: 'Cr Amount',
-      accessorKey: 'totalCrAmount',
-      cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
-      meta: {
-        align: 'right'
+      {
+        header: 'Voucher Date',
+        accessorKey: 'monthName',
+        enableSorting: false
       },
-      enableSorting: false
-    },
-    {
-      header: 'Current Balance',
-      accessorKey: 'runningBalance',
-      id: 'curBal',
-      cell: ({ row }) => {
-        const balance = getCurrentBalance(row?.original);
-        const { amount, transactionType } = formatTransaction(
-          queryParams?.['accTypeId'],
-          balance
-        );
-        return `${amount} ${transactionType}`;
+      {
+        header: 'Dr Amount',
+        accessorKey: 'totalDrAmount',
+        cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
+        meta: {
+          align: 'right'
+        },
+        enableSorting: false
       },
-      meta: {
-        align: 'right'
+      {
+        header: 'Cr Amount',
+        accessorKey: 'totalCrAmount',
+        cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
+        meta: {
+          align: 'right'
+        },
+        enableSorting: false
       },
-      enableSorting: false
-    },
-    {
-      header: 'Cumulative Balance',
-      accessorKey: 'runningBalance',
-      id: 'cumulativeBal',
-      cell: ({ getValue }) => {
-        const { amount, transactionType } = formatTransaction(
-          queryParams?.['accTypeId'],
-          getValue()
-        );
-        return `${amount} ${transactionType}`;
+      {
+        header: 'Current Balance',
+        accessorKey: 'runningBalance',
+        id: 'curBal',
+        cell: ({ row }) => {
+          const balance = getCurrentBalance(row?.original);
+          const { amount, transactionType } = formatTransaction(
+            queryParams?.['accTypeId'],
+            balance
+          );
+          return `${amount} ${transactionType}`;
+        },
+        meta: {
+          align: 'right'
+        },
+        enableSorting: false
       },
-      meta: {
-        align: 'right'
-      },
-      enableSorting: false
-    }
-  ];
+      {
+        header: 'Cumulative Balance',
+        accessorKey: 'runningBalance',
+        id: 'cumulativeBal',
+        cell: ({ getValue }) => {
+          const { amount, transactionType } = formatTransaction(
+            queryParams?.['accTypeId'],
+            getValue()
+          );
+          return `${amount} ${transactionType}`;
+        },
+        meta: {
+          align: 'right'
+        },
+        enableSorting: false
+      }
+    ],
+    [getCurrentBalance, queryParams]
+  );
 
   const titleText = 'General Ledger Summary Report';
   const subTitleAccNo = `Account No: ${queryParams?.['accountNumber'] || ''}`;
@@ -735,4 +748,3 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
 };
 
 export default LedgerReportSummaryPreview;
-

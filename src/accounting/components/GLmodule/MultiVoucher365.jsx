@@ -13,31 +13,58 @@ import CommonInputFields from '../common/CommonInputFields';
 import { Button, Col, Row } from 'react-bootstrap';
 import { MdAddCircle } from 'react-icons/md';
 import CommonTooltip from '../common/CommonTooltip';
-import { toast } from 'react-toastify';
 
 import {
+  buildAttachmentFileKey,
   mapTransactionsForApi,
   multiFormInitialValue,
   newVoucher
 } from './Helpers365/initialConfiguration';
+import {
+  MAX_VOUCHERS_PER_BATCH,
+  MAX_VOUCHER_ATTACHMENT_SIZE_MB,
+  MAX_BATCH_ATTACHMENT_SIZE_MB,
+  mbToBytes,
+  sumRowsAttachmentBytes
+} from './Helpers365/batchVoucherConfig';
+import { notifyError } from '../../utils/customToast';
 
 import errorMessageHandler from '../../hooks/errorMessageHandler';
 import formatDate from '../../utils/formatDate';
 import VoucherAccordionItem from './Helpers365/VoucherAccordionItem';
 import Swal from 'sweetalert2';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-import useLoadingToast from '../../utils/useLoadingToast';
-import useLoadingSwal from '../../utils/useLoadingSwal';
+import useUploadProgressSwal from '../../utils/useUploadProgressSwal';
 import copyToClipboard from '../../utilities/AccCopyToClipBoard';
-import { getActiveBranch } from '../../../utilities/localStorage';
+// import { getActiveBranch } from '../../../utilities/localStorage';
 
-import useDimensionOptions from '../DynamicDimensions/useDimensionOptions';
+// import useDimensionOptions from '../DynamicDimensions/useDimensionOptions';
 import useCompanyDimensions from '../DynamicDimensions/useCompanyDimensions';
+import InputLoaderSkeleton from '../common/InputLoaderSkeleton';
 
 import './Helpers365/__common_styles_365.css';
 
+// Flat list of { fileKey, file } across every row of every voucher - one
+// fileKey per NEW attachment (buildAttachmentFileKey), matching
+// mapTransactionsForApi's own per-file keys exactly (same filter, same
+// order) so the multipart FormData lines up with the JSON payload. Existing
+// (already-uploaded) attachments have no `.file` and are skipped.
+const collectRowFiles = (moduleWiseTransactions = []) =>
+  moduleWiseTransactions.flatMap((voucher, voucherIndex) =>
+    (voucher?.moduleWiseTransactionDetails ?? []).flatMap((row, rowIndex) =>
+      (row?.attachment ?? [])
+        .filter((att) => !att?.isExisting)
+        .map((att, fileIndex) => ({
+          fileKey: buildAttachmentFileKey(voucherIndex, rowIndex, fileIndex),
+          file: att?.file
+        }))
+    )
+  );
+
+const voucherAttachmentBytes = (voucher) =>
+  sumRowsAttachmentBytes(voucher?.moduleWiseTransactionDetails);
+
 const MultiVoucher365 = () => {
-  const activeBranch = getActiveBranch();
+  // const activeBranch = getActiveBranch();
 
   const [activeOverlay, setActiveOverlay] = useState(null);
   const { dimensionFields, dimensionLoading } = useCompanyDimensions();
@@ -79,27 +106,22 @@ const MultiVoucher365 = () => {
   //   setOpenKeys((prev) => Array.from(new Set([...prev, ...erroredIndexes])));
   // }, [errors.moduleWiseTransactions]);
 
-  const { mutate: attachmentMutation, isLoading: attachmentLoading } = usePost(
-    API.uploadMultiVoucherAttachments,
-    (msg) => {
-      notifySuccess(msg);
-    },
-    errorMessageHandler
-    // true
-  );
-
-  const [allAttachments, setAllAttachments] = useState([]);
+  // Attachments now travel WITH the initial submission (multipart) instead
+  // of a follow-up upload call keyed off the backend's response - see
+  // submitJournal for how the FormData/fileKey pairing is built. A batch can
+  // carry up to MAX_BATCH_ATTACHMENT_SIZE_MB of files, so this upload can
+  // genuinely take a while - track real progress instead of a bare spinner.
+  const [uploadProgress, setUploadProgress] = useState(0);
   const { mutate: journalSubmitMutation, isLoading: journalSubmitLoading } =
     usePost(
       API.PostMultipleVouchers,
-      async (msg, res) => {
-        const batchNo = res[0]?.batchCode ?? '- N/A -';
+      (msg, res) => {
+        const batchNo = res?.[0]?.batchCode ?? '- N/A -';
         setTimeout(() => {
           Swal.fire({
             title: msg,
             html: `<p>Batch No: ${batchNo} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
             icon: 'success',
-            allowOutsideClick: attachmentLoading ? false : true,
             didOpen: () => {
               document
                 .getElementById('swal-copy-btn')
@@ -110,46 +132,50 @@ const MultiVoucher365 = () => {
           });
         }, 100);
 
-        if (!res || !res.length) return;
-        if (!(allAttachments?.length > 0)) {
-          cleanEverything();
-          return;
-        }
-
-        const pairs = res.flatMap((voucherResponse) =>
-          allAttachments
-            ?.filter((f) => f.voucherId === voucherResponse.voucherId)
-            ?.map((fileObj) => ({
-              file: fileObj.file,
-              transactionNo: String(voucherResponse.documentNumber)
-            }))
-        );
-
-        if (!(pairs?.length > 0)) {
-          toast.error('Attachment upload failed!');
-          setAllAttachments([]);
-          return;
-        }
-
-        const formData = new FormData();
-
-        pairs?.forEach(({ file, transactionNo }, index) => {
-          formData.append(`dto[${index}].file`, file);
-          formData.append(`dto[${index}].transactionNo`, transactionNo);
-        });
-
-        setAllAttachments([]);
         cleanEverything();
-
-        attachmentMutation(formData);
       },
-      errorMessageHandler
+      errorMessageHandler,
+      true,
+      (progressEvent) => {
+        const percent = progressEvent.total
+          ? Math.round((progressEvent.loaded / progressEvent.total) * 100)
+          : 0;
+        setUploadProgress(percent);
+      }
     );
 
-  useLoadingSwal(journalSubmitLoading);
-  useLoadingToast(attachmentLoading, 'Uploading Attachments...');
+  useUploadProgressSwal(journalSubmitLoading, uploadProgress);
 
   const submitJournal = async (data) => {
+    const vouchers = data?.moduleWiseTransactions ?? [];
+
+    if (vouchers.length > MAX_VOUCHERS_PER_BATCH) {
+      notifyError(
+        `You can submit a maximum of ${MAX_VOUCHERS_PER_BATCH} vouchers at a time.`
+      );
+      return;
+    }
+
+    let batchAttachmentBytes = 0;
+    for (let i = 0; i < vouchers.length; i++) {
+      const voucherBytes = voucherAttachmentBytes(vouchers[i]);
+      batchAttachmentBytes += voucherBytes;
+
+      if (voucherBytes > mbToBytes(MAX_VOUCHER_ATTACHMENT_SIZE_MB)) {
+        notifyError(
+          `Voucher ${i + 1}'s attachments exceed the ${MAX_VOUCHER_ATTACHMENT_SIZE_MB}MB limit.`
+        );
+        return;
+      }
+    }
+
+    if (batchAttachmentBytes > mbToBytes(MAX_BATCH_ATTACHMENT_SIZE_MB)) {
+      notifyError(
+        `Total batch attachments exceed the ${MAX_BATCH_ATTACHMENT_SIZE_MB}MB limit.`
+      );
+      return;
+    }
+
     const confirmation = await checkForConfirmation({
       msg: 'Do you really want to submit all entries?',
       isWarning: false
@@ -173,7 +199,6 @@ const MultiVoucher365 = () => {
             referenceCode: item?.referenceCode || '',
             paymentMode: item?.paymentMode || '',
             voucherId: voucherIndex + 1, // used to track attachment-voucher relation from frontend
-            attachment: item?.attachment,
 
             usdToBDTRate: parseFloat(item?.usdToBDTRate),
             usdToTargetRate: parseFloat(item?.usdToTargetRate),
@@ -181,29 +206,31 @@ const MultiVoucher365 = () => {
             isRateModified: !!item?.isRateModified,
 
             moduleWiseTransactionDetails: mapTransactionsForApi(
-              item?.moduleWiseTransactionDetails
+              item?.moduleWiseTransactionDetails,
+              voucherIndex
             )
           })
         )
       };
 
-      const singleLevelFiles = formattedPayload.moduleWiseTransactions?.flatMap(
-        ({ voucherId, attachment = [] }) =>
-          (attachment || [])?.map((file) => ({ voucherId, file: file?.file }))
+      // ModuleWiseTransactionMultipleAdd now takes the whole submission as
+      // multipart: the JSON payload under `payload`, plus each row's actual
+      // files appended under that same row's fileKey (see
+      // mapTransactionsForApi - `voucher-<n>-row-<m>`, 1-based). No more
+      // follow-up upload call keyed off the backend's response.
+      const form = new FormData();
+      form.append('payload', JSON.stringify(formattedPayload));
+      collectRowFiles(data?.moduleWiseTransactions).forEach(
+        ({ fileKey, file }) => form.append(fileKey, file)
       );
 
-      setAllAttachments(singleLevelFiles?.length > 0 ? singleLevelFiles : []);
+      // console.log('formattedPayload', formattedPayload);
+      // for (const [key, value] of form.entries()) {
+      //   console.log(key, value);
+      // }
 
-      const payloadWithoutAttachments = {
-        ...formattedPayload,
-        moduleWiseTransactions: formattedPayload.moduleWiseTransactions.map(
-          ({ attachment, ...rest }) => rest
-        )
-      };
-
-      // console.log(payloadWithoutAttachments);
-
-      journalSubmitMutation(payloadWithoutAttachments);
+      setUploadProgress(0);
+      journalSubmitMutation(form);
     }
   };
 
@@ -233,10 +260,8 @@ const MultiVoucher365 = () => {
 
       if (confirmation) {
         cleanEverything();
-        setAllAttachments([]);
       }
     } else {
-      setAllAttachments([]);
       cleanEverything();
     }
   };
@@ -406,9 +431,9 @@ const MultiVoucher365 = () => {
                 <Col
                   key={field?.label}
                   xs={12}
-                  sm={12}
-                  md={6}
-                  lg={6}
+                  sm={6}
+                  md={4}
+                  lg={4}
                   xl={3}
                   className={
                     field?.name === 'batchReference' ? 'col-reference' : ''
@@ -431,7 +456,7 @@ const MultiVoucher365 = () => {
                     })}
                     required={field?.required}
                     floatingLabel={false}
-                    noBottomMargin={true}
+                    // noBottomMargin={true}
                   />
                 </Col>
               ))}
@@ -457,30 +482,40 @@ const MultiVoucher365 = () => {
             </Row>
           </div>
 
-          {voucherForms?.map((voucher, voucherIndex) => {
-            return (
-              <VoucherAccordionItem
-                key={voucher.id || voucherIndex}
-                voucherForms={voucherForms}
-                voucherIndex={voucherIndex}
-                openKeys={openKeys}
-                toggleItem={toggleItem}
-                badges={voucherBadges[voucherIndex] || []}
-                addBadge={addBadge}
-                removeBadge={removeBadge}
-                deleteVoucher={deleteVoucher}
-                control={control}
-                errors={errors}
-                watch={watch}
-                getValues={getValues}
-                setValue={setValue}
-                clearErrors={clearErrors}
-                activeOverlay={activeOverlay}
-                setActiveOverlay={setActiveOverlay}
-                dimensionFields={dimensionFields}
+          {dimensionLoading ? (
+            <div className="tiles-card p-3 mb-3">
+              <InputLoaderSkeleton
+                count={dimensionFields?.length || 4}
+                lg={6}
+                xl={4}
               />
-            );
-          })}
+            </div>
+          ) : (
+            voucherForms?.map((voucher, voucherIndex) => {
+              return (
+                <VoucherAccordionItem
+                  key={voucher.id || voucherIndex}
+                  voucherForms={voucherForms}
+                  voucherIndex={voucherIndex}
+                  openKeys={openKeys}
+                  toggleItem={toggleItem}
+                  badges={voucherBadges[voucherIndex] || []}
+                  addBadge={addBadge}
+                  removeBadge={removeBadge}
+                  deleteVoucher={deleteVoucher}
+                  control={control}
+                  errors={errors}
+                  watch={watch}
+                  getValues={getValues}
+                  setValue={setValue}
+                  clearErrors={clearErrors}
+                  activeOverlay={activeOverlay}
+                  setActiveOverlay={setActiveOverlay}
+                  dimensionFields={dimensionFields}
+                />
+              );
+            })
+          )}
 
           <div className="tiles-card multi-voucher-buttons">
             <div
@@ -490,14 +525,14 @@ const MultiVoucher365 = () => {
                 type="button"
                 variant="danger"
                 onClick={handleFormReset}
-                disabled={journalSubmitLoading || attachmentLoading}>
+                disabled={journalSubmitLoading}>
                 {'Clear'}
               </Button>
 
               <Button
                 type="submit"
                 variant="success"
-                disabled={journalSubmitLoading || attachmentLoading}>
+                disabled={journalSubmitLoading}>
                 {'Submit'}
               </Button>
             </div>
@@ -511,10 +546,15 @@ const MultiVoucher365 = () => {
                   className="p-0"
                   variant="none"
                   onClick={() => {
-                    if (voucherForms.length >= 50) return;
+                    if (voucherForms.length >= MAX_VOUCHERS_PER_BATCH) {
+                      notifyError(
+                        `You can add a maximum of ${MAX_VOUCHERS_PER_BATCH} vouchers to a batch.`
+                      );
+                      return;
+                    }
                     appendVoucher(...newVoucher);
                   }}
-                  disabled={journalSubmitLoading || attachmentLoading}>
+                  disabled={journalSubmitLoading}>
                   <MdAddCircle
                     size={36}
                     style={{
@@ -557,4 +597,3 @@ const batchFields = [
   }
 ];
 export default MultiVoucher365;
-

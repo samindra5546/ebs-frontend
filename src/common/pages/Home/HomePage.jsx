@@ -199,8 +199,6 @@ const HomePage = () => {
         </Col>
       </Row>
 
-      {/* <SampleCharts /> */}
-
       {/* {!isOpen && (
         <div className={styles.chatButton} onClick={() => setIsOpen(!isOpen)}>
           💬

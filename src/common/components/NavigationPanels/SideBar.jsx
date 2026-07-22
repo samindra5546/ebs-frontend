@@ -170,117 +170,117 @@ const SideBar = ({ toggle }) => {
       </div>
 
       {/* {isMultiBranchModule && ( */}
-      <>
-        {!toggle ? (
-          <div className="d-flex align-items-center justify-content-center gap-1 px-1 mb-3">
-            <div style={{ position: 'relative', width: '80%' }}>
-              <input
-                type="text"
-                className="form-control w-full pr-6"
-                style={{ paddingRight: '1.75rem' }}
-                value={searchValue}
-                onChange={(e) => setSearchValue(e.target.value)}
-                placeholder="Search"
-              />
 
-              {searchValue ? (
-                <AiOutlineClose
-                  onClick={() => setSearchValue('')}
-                  size={14}
-                  style={{
-                    position: 'absolute',
-                    right: '8px',
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    cursor: 'pointer',
-                    color: 'var(--sidebar-search-close)'
-                  }}
-                />
-              ) : (
-                <BiSearch
-                  size={20}
-                  style={{
-                    position: 'absolute',
-                    right: '8px',
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    cursor: 'text',
-                    color: 'var(--sidebar-search-icon)'
-                  }}
-                />
-              )}
-            </div>
-          </div>
-        ) : (
-          <div
-            className="d-flex align-items-center justify-content-center mb-3"
-            style={{ position: 'relative', padding: '10px 0' }}>
-            <BiSearch
-              size={22}
-              onClick={() => {
-                setIsSearchHovered((prev) => !prev);
-                setTimeout(() => inputRef.current?.focus(), 50);
-              }}
-              style={{
-                cursor: 'pointer',
-                color: 'var(--sidebar-search-icon)',
-                transition: 'color 0.3s'
-              }}
+      {!toggle ? (
+        <div className="d-flex align-items-center justify-content-center gap-1 px-1 mb-3">
+          <div style={{ position: 'relative', width: '80%' }}>
+            <input
+              type="text"
+              className="form-control w-full pr-6"
+              style={{ paddingRight: '1.75rem' }}
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
+              placeholder="Search"
             />
-            {showSearchPopout && (
-              <div
+
+            {searchValue ? (
+              <AiOutlineClose
+                onClick={() => setSearchValue('')}
+                size={14}
                 style={{
                   position: 'absolute',
-                  left: '100%',
+                  right: '8px',
                   top: '50%',
                   transform: 'translateY(-50%)',
-                  backgroundColor: 'var(--sidebar-bg)',
-                  boxShadow: '0rem 0rem 2.5rem 0rem rgba(82, 63, 105, 0.1)',
-                  border: '1px solid var(--sidebar-popup-border)',
-                  borderRadius: '0.375rem',
-                  padding: '8px',
-                  zIndex: 999,
-                  minWidth: '200px'
-                }}>
-                <div style={{ position: 'relative' }}>
-                  <input
-                    ref={inputRef}
-                    type="text"
-                    className="form-control"
-                    style={{ paddingRight: '1.75rem' }}
-                    value={searchValue}
-                    onChange={(e) => setSearchValue(e.target.value)}
-                    onFocus={() => setIsSearchFocused(true)}
-                    onBlur={() => {
-                      setIsSearchFocused(false);
-                      setIsSearchHovered(false);
-                    }}
-                    placeholder="Search"
-                  />
-                  {searchValue && (
-                    <AiOutlineClose
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => {
-                        setSearchValue('');
-                        inputRef.current?.focus();
-                      }}
-                      size={14}
-                      style={{
-                        position: 'absolute',
-                        right: '8px',
-                        top: '50%',
-                        transform: 'translateY(-50%)',
-                        cursor: 'pointer',
-                        color: 'var(--sidebar-search-close)'
-                      }}
-                    />
-                  )}
-                </div>
-              </div>
+                  cursor: 'pointer',
+                  color: 'var(--sidebar-search-close)'
+                }}
+              />
+            ) : (
+              <BiSearch
+                size={20}
+                style={{
+                  position: 'absolute',
+                  right: '8px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  cursor: 'text',
+                  color: 'var(--sidebar-search-icon)'
+                }}
+              />
             )}
           </div>
-        )}
-      </>
+        </div>
+      ) : (
+        <div
+          className="d-flex align-items-center justify-content-center mb-3"
+          style={{ position: 'relative', padding: '10px 0' }}>
+          <BiSearch
+            size={22}
+            onClick={() => {
+              setIsSearchHovered((prev) => !prev);
+              setTimeout(() => inputRef.current?.focus(), 50);
+            }}
+            style={{
+              cursor: 'pointer',
+              color: 'var(--sidebar-search-icon)',
+              transition: 'color 0.3s'
+            }}
+          />
+          {showSearchPopout && (
+            <div
+              style={{
+                position: 'absolute',
+                left: '100%',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                backgroundColor: 'var(--sidebar-bg)',
+                boxShadow: '0rem 0rem 2.5rem 0rem rgba(82, 63, 105, 0.1)',
+                border: '1px solid var(--sidebar-popup-border)',
+                borderRadius: '0.375rem',
+                padding: '8px',
+                zIndex: 999,
+                minWidth: '200px'
+              }}>
+              <div style={{ position: 'relative' }}>
+                <input
+                  ref={inputRef}
+                  type="text"
+                  className="form-control"
+                  style={{ paddingRight: '1.75rem' }}
+                  value={searchValue}
+                  onChange={(e) => setSearchValue(e.target.value)}
+                  onFocus={() => setIsSearchFocused(true)}
+                  onBlur={() => {
+                    setIsSearchFocused(false);
+                    setIsSearchHovered(false);
+                  }}
+                  placeholder="Search"
+                />
+                {searchValue && (
+                  <AiOutlineClose
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => {
+                      setSearchValue('');
+                      inputRef.current?.focus();
+                    }}
+                    size={14}
+                    style={{
+                      position: 'absolute',
+                      right: '8px',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      cursor: 'pointer',
+                      color: 'var(--sidebar-search-close)'
+                    }}
+                  />
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* )} */}
 
       <PerfectScrollbar

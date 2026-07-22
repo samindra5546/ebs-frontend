@@ -28,6 +28,13 @@ export const BREADCRUMB_TEXT = {
     LIST: 'Asset Registration List',
     CREATE: CREATE,
     VIEW: VIEW
+  },
+
+  //Depreciation & Amortization
+  depreciationAmortization: {
+    MOTHER_MENU: ASSET_CONFIGURATION,
+    ACTIVE_MENU: 'Depreciation & Amortization',
+    LIST: 'Depreciation & Amortization'
   }
 };
 

@@ -245,7 +245,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                     border: [false, false, false, false]
                   },
                   {
-                    text: 'Remarks/Note',
+                    text: 'Description',
                     bold: true,
                     alignment: 'center',
                     color: REPORT_PRIMARY_TEXT,

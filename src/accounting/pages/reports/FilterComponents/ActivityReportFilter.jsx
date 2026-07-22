@@ -4,7 +4,15 @@ import React, { useMemo, useRef, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import formatDate from '../../../utils/formatDate';
 import CommonInputFields from '../../../components/common/CommonInputFields';
-import { Button, Col, Row } from 'react-bootstrap';
+import {
+  Accordion,
+  AccordionBody,
+  AccordionHeader,
+  AccordionItem,
+  Button,
+  Col,
+  Row
+} from 'react-bootstrap';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import { isEmptyObject } from '../../../utils/commonFunc';

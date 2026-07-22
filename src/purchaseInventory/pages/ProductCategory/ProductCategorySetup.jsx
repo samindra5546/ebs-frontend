@@ -1,8 +1,8 @@
 import React from 'react';
+import ProductCategoryManagementInfo from './ProductCategoryManagementInfo';
 
 const ProductCategorySetup = () => {
-  return <div>ProductCategorySetup</div>;
+  return <ProductCategoryManagementInfo />;
 };
 
 export default ProductCategorySetup;
-
