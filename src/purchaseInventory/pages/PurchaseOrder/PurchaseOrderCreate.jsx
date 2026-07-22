@@ -499,7 +499,7 @@ const PurchaseOrderCreate = () => {
       ),
       handler: () => append(EMPTY_ITEM),
       bgColor: 'btn-success',
-      tooltip: 'Add Row'
+      tooltip: 'Add'
     },
     {
       icon: (
@@ -509,7 +509,7 @@ const PurchaseOrderCreate = () => {
       ),
       handler: (row) => remove(getRowIndex(row)),
       bgColor: 'btn-danger',
-      tooltip: 'Remove Row',
+      tooltip: 'Remove',
       disableHandler: () => fields.length < 2
     }
   ];
