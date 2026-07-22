@@ -98,8 +98,12 @@ const PurchaseOrderManagementList = () => {
   const handleAddBtn = () => {
     navigate('create', { state: { data: {}, mode: 'create' } });
   };
-  const handleDetails = () => {};
-  const handleEdit = () => {};
+  const handleDetails = (item) => {
+    navigate('details', { state: { data: item } });
+  };
+  const handleEdit = (item) => {
+    navigate('update', { state: { data: item, mode: 'update' } });
+  };
 
   const handleDelete = async (item) => {
     if (!item?.id) return;

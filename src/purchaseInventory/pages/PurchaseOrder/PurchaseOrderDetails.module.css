@@ -1,0 +1,36 @@
+.print-area {
+  font-size: 0.8rem;
+  color: #000;
+}
+
+.print-area table {
+  border-collapse: collapse;
+}
+
+.print-area table,
+.print-area.print-area th,
+.print-area.print-area td {
+  border: 1px solid #000 !important;
+}
+
+.print-area th,
+.print-area td {
+  padding: 3px 8px !important;
+}
+
+@media print {
+  #main-wrapper > *:not(.print-area) {
+    display: none !important;
+  }
+
+  .print-area {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

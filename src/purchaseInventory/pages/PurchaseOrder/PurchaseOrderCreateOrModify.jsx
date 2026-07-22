@@ -1,36 +1,81 @@
 import React from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Tab, Tabs } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { BsArrowLeft } from 'react-icons/bs';
-import { MdAddCircle, MdOutlineEmail, MdRemoveCircle } from 'react-icons/md';
+import { MdOutlineEmail } from 'react-icons/md';
 
 import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
 import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
 import CommonTable from '../../../accounting/components/common/CommonTable';
 import useGET from '../../../accounting/hooks/use-get.hook';
+import usePost from '../../../accounting/hooks/use-post.hook';
+import usePut from '../../../accounting/hooks/use-put.hook';
 import amountFormatter from '../../../accounting/utils/other-text';
 import { API as ACCOUNTING_API } from '../../../accounting/api/endpoints';
-import { allowOnlyNumber } from '../../../accounting/utils/commonFunc';
+import {
+  allowOnlyNumber,
+  handleDecimalInputs
+} from '../../../accounting/utils/commonFunc';
+import {
+  notifyError,
+  notifySuccess
+} from '../../../accounting/utils/customToast';
 
+import { API as PURCHASE_INVENTORY_API } from '../../api/purchaseInventoryEndPoints';
 import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
+import purchaseOrderCreateSchema from './purchaseOrderCreateSchema';
+import {
+  EMPTY_ITEM,
+  EMPTY_TERMS,
+  getHeaderFields,
+  termsFields,
+  getItemHeadings,
+  getItemActionIcons
+} from './purchaseOrderSetup.constants';
 
-const EMPTY_ITEM = {
-  productId: '',
-  description: '',
-  quantity: '',
-  uomId: '',
-  unitPrice: '',
-  discountPercent: ''
-};
-
-const PurchaseOrderCreate = () => {
+const PurchaseOrderCreateOrModify = () => {
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const { MOTHER_MENU, ACTIVE_MENU, CREATE } = BREADCRUMB_TEXT.purchaseOrder;
+  const MODE = location.state?.mode;
+  const isUpdating = MODE === 'update';
+  const rowId = location.state?.data?.id;
+
+  const { MOTHER_MENU, ACTIVE_MENU, CREATE, UPDATE } =
+    BREADCRUMB_TEXT.purchaseOrder;
+
+  const { data: poDetailRes } = useGET(
+    `${PURCHASE_INVENTORY_API.PURCHASE_ORDER_GET}/${rowId}`,
+    null,
+    isUpdating && Boolean(rowId)
+  );
+  const INFO = poDetailRes?.data ?? {};
 
   const { data: supplierRes } = useGET(ACCOUNTING_API.SUPPLIER_DD, null, true);
   const supplierOptions = supplierRes?.data ?? [];
+
+  const { data: currencyRes } = useGET(
+    ACCOUNTING_API.GetDropdownForGlobalCurrencies,
+    null,
+    true
+  );
+  const currencyOptions = (currencyRes?.data ?? []).map((c) => {
+    const code = c?.code ?? c?.currencyCode ?? c?.isoCode ?? '';
+    const name = c?.currencyName ?? c?.name ?? c?.title ?? '';
+    return {
+      ...c,
+      displayLabel: name ? `${name} (${code})` : code
+    };
+  });
+
+  const { data: uomRes } = useGET(
+    PURCHASE_INVENTORY_API.DROPDOWN_UOM,
+    null,
+    true
+  );
+  const uomOptions = uomRes?.data ?? [];
 
   const {
     control,
@@ -39,11 +84,10 @@ const PurchaseOrderCreate = () => {
     watch,
     formState: { errors }
   } = useForm({
+    resolver: yupResolver(purchaseOrderCreateSchema),
     defaultValues: {
       placeOfDeliveryId: '',
-      requisitionId: '',
       requisitionNo: '',
-      rfqId: '',
       rfqNo: '',
       supplierId: '',
       departmentId: '',
@@ -51,38 +95,46 @@ const PurchaseOrderCreate = () => {
       expectedArrivalDate: '',
       currencyId: '',
       remarks: '',
-      costHeadId: '',
       costHead: '',
       budgetBalance: '',
       discountPercent: '',
       otherCost: '',
       items: [EMPTY_ITEM],
-      terms: {
-        isTemplate: false,
-        templateName: '',
-        deliveryDays: '',
-        partialDelivery: '',
-        deliveryMode: '',
-        contactPersonPlant: '',
-        transportCost: '',
-        paymentMode: '',
-        paymentTerm: '',
-        workCompletionPeriod: '',
-        scopeOfService: '',
-        serviceLocation: '',
-        vatStatus: '',
-        vatPercent: '',
-        vatAmount: '',
-        aitStatus: '',
-        aitPercent: '',
-        aitAmount: '',
-        guaranteeWarranty: '',
-        liquidatedDamages: '',
-        replacementPolicy: '',
-        poCancellationRights: '',
-        othersTerms: ''
-      }
-    }
+      terms: EMPTY_TERMS
+    },
+    values: isUpdating
+      ? {
+          placeOfDeliveryId: INFO.placeOfDeliveryId ?? '',
+          requisitionNo: INFO.requisitionNo ?? '',
+          rfqNo: INFO.rfqNo ?? '',
+          supplierId: INFO.supplierId ?? '',
+          departmentId: INFO.departmentId ?? '',
+          dateOrdered: INFO.dateOrdered ?? '',
+          expectedArrivalDate: INFO.expectedArrivalDate ?? '',
+          currencyId: INFO.currencyId ?? '',
+          remarks: INFO.remarks ?? '',
+          costHead: INFO.costHead ?? '',
+          budgetBalance: INFO.budgetBalance ?? '',
+          discountPercent: '',
+          otherCost: '',
+          items:
+            INFO.items?.length > 0
+              ? INFO.items.map((item) => ({
+                  id: item.id ?? null,
+                  productId: item.productId ?? '',
+                  description: item.description ?? '',
+                  quantity: item.quantity ?? 1,
+                  uomId: item.uomId ?? '',
+                  unitPrice: item.unitPrice ?? '',
+                  discountPercent: item.discountPercent ?? ''
+                }))
+              : [EMPTY_ITEM],
+          terms: {
+            ...EMPTY_TERMS,
+            ...(INFO.terms ?? {})
+          }
+        }
+      : undefined
   });
 
   const { fields, append, remove } = useFieldArray({ control, name: 'items' });
@@ -116,35 +168,73 @@ const PurchaseOrderCreate = () => {
 
   const fnClear = () => reset();
 
+  const onSaveSuccess = (message) => {
+    notifySuccess(
+      message ||
+        (isUpdating
+          ? 'Purchase Order updated successfully'
+          : 'Purchase Order created successfully')
+    );
+    navigate(-1);
+  };
+
+  const onSaveError = (error) => {
+    notifyError(
+      error?.response?.data?.message ||
+        (isUpdating
+          ? 'Failed to update Purchase Order'
+          : 'Failed to create Purchase Order')
+    );
+  };
+
+  const { mutate: addPurchaseOrder, isLoading: addInProgress } = usePost(
+    PURCHASE_INVENTORY_API.PURCHASE_ORDER_ADD,
+    onSaveSuccess,
+    onSaveError
+  );
+
+  const { mutate: updatePurchaseOrder, isLoading: updateInProgress } = usePut(
+    PURCHASE_INVENTORY_API.PURCHASE_ORDER_UPDATE,
+    onSaveSuccess,
+    false,
+    { onError: onSaveError }
+  );
+
+  const saveInProgress = addInProgress || updateInProgress;
+
   const toIsoOrNull = (value) => {
     if (!value) return null;
     const date = new Date(value);
     return date.toString() !== 'Invalid Date' ? date.toISOString() : null;
   };
 
+  const emptyToNull = (value) =>
+    value === '' || value === undefined ? null : value;
+
   const onSubmit = (data) => {
     const payload = {
-      placeOfDeliveryId: data.placeOfDeliveryId,
-      requisitionId: data.requisitionId || null,
-      requisitionNo: data.requisitionNo || null,
-      rfqId: data.rfqId || null,
-      rfqNo: data.rfqNo || null,
-      supplierId: data.supplierId,
-      departmentId: data.departmentId,
+      ...(isUpdating ? { id: rowId } : {}),
+      placeOfDeliveryId: emptyToNull(data.placeOfDeliveryId),
+      requisitionNo: emptyToNull(data.requisitionNo),
+      rfqNo: emptyToNull(data.rfqNo),
+      supplierId: emptyToNull(data.supplierId),
+      departmentId: emptyToNull(data.departmentId),
       dateOrdered: toIsoOrNull(data.dateOrdered),
       expectedArrivalDate: toIsoOrNull(data.expectedArrivalDate),
-      currencyId: data.currencyId,
-      remarks: data.remarks,
-      costHeadId: data.costHeadId,
-      costHead: data.costHead,
+      currencyId: emptyToNull(data.currencyId),
+      remarks: emptyToNull(data.remarks),
+      costHead: emptyToNull(data.costHead),
       budgetBalance: Number(data.budgetBalance) || 0,
       items: (data.items ?? []).map((item, index) => {
         const { discountAmount, subtotal } = getItemSubtotal(index);
         return {
-          productId: item.productId,
-          description: item.description,
+          ...(isUpdating ? { id: item.id ?? null } : {}),
+          productId: emptyToNull(item.productId),
+          productName: null,
+          description: emptyToNull(item.description),
           quantity: Number(item.quantity) || 0,
-          uomId: item.uomId,
+          uomId: emptyToNull(item.uomId),
+          uomName: uomOptions.find((u) => u?.id === item.uomId)?.name ?? null,
           unitPrice: Number(item.unitPrice) || 0,
           discountPercent: Number(item.discountPercent) || 0,
           discountAmount,
@@ -152,7 +242,12 @@ const PurchaseOrderCreate = () => {
         };
       }),
       terms: {
-        ...data.terms,
+        ...(isUpdating ? { id: data.terms?.id ?? null } : {}),
+        ...Object.fromEntries(
+          Object.entries(data.terms ?? {})
+            .filter(([key]) => key !== 'id')
+            .map(([key, value]) => [key, emptyToNull(value)])
+        ),
         partialDelivery: Number(data.terms?.partialDelivery) || 0,
         transportCost: Number(data.terms?.transportCost) || 0,
         vatStatus: Number(data.terms?.vatStatus) || 0,
@@ -164,201 +259,18 @@ const PurchaseOrderCreate = () => {
       }
     };
 
-    // eslint-disable-next-line no-console
-    console.log('Purchase Order payload:', payload);
+    if (isUpdating) {
+      updatePurchaseOrder(payload);
+    } else {
+      addPurchaseOrder(payload);
+    }
   };
 
-  const headerFields = [
-    {
-      label: 'Vendor Name',
-      name: 'supplierId',
-      type: 'searchableDropdown',
-      options: supplierOptions,
-      placeholder: 'Select Vendor',
-      required: true
-    },
-    {
-      label: 'Requisition No',
-      name: 'requisitionId',
-      type: 'searchableDropdown',
-      options: [],
-      labelKey: 'requisitionNo',
-      placeholder: 'Select Requisition'
-    },
-    {
-      label: 'Place of Delivery',
-      name: 'placeOfDeliveryId',
-      type: 'dropdown',
-      options: [],
-      dataLabel: 'name',
-      dataValue: 'id',
-      placeholder: 'Select Place of Delivery',
-      required: true
-    },
-    {
-      label: 'RFQ',
-      name: 'rfqId',
-      type: 'searchableDropdown',
-      options: [],
-      labelKey: 'rfqNo',
-      placeholder: 'Select RFQ'
-    },
-    {
-      label: 'Department',
-      name: 'departmentId',
-      type: 'dropdown',
-      options: [],
-      dataLabel: 'name',
-      dataValue: 'id',
-      placeholder: 'Select Department'
-    },
-    {
-      label: 'Date Ordered',
-      name: 'dateOrdered',
-      type: 'datePicker',
-      required: true
-    },
-    {
-      label: 'Expected Arrival Date',
-      name: 'expectedArrivalDate',
-      type: 'datePicker'
-    },
-    {
-      label: 'Cost Head',
-      name: 'costHeadId',
-      type: 'dropdown',
-      options: [],
-      dataLabel: 'name',
-      dataValue: 'id',
-      placeholder: 'Select Cost Head'
-    },
-    {
-      label: 'Currency',
-      name: 'currencyId',
-      type: 'dropdown',
-      options: [],
-      dataLabel: 'name',
-      dataValue: 'id',
-      placeholder: 'Select Currency'
-    },
-    {
-      label: 'Budget Balance',
-      name: 'budgetBalance',
-      type: 'number',
-      placeholder: 'Enter Budget Balance',
-      onKeyPress: allowOnlyNumber
-    },
-    {
-      label: 'Remarks',
-      name: 'remarks',
-      type: 'textarea',
-      placeholder: 'Enter Remarks',
-      fullWidth: true
-    }
-  ];
-
-  const termsFields = [
-    { label: 'Template Name', name: 'terms.templateName', type: 'text' },
-    { label: 'Delivery Days', name: 'terms.deliveryDays', type: 'text' },
-    {
-      label: 'Partial Delivery',
-      name: 'terms.partialDelivery',
-      type: 'number',
-      onKeyPress: allowOnlyNumber
-    },
-    { label: 'Delivery Mode', name: 'terms.deliveryMode', type: 'text' },
-    {
-      label: 'Contact Person (Plant)',
-      name: 'terms.contactPersonPlant',
-      type: 'text'
-    },
-    {
-      label: 'Transport Cost',
-      name: 'terms.transportCost',
-      type: 'number',
-      onKeyPress: allowOnlyNumber
-    },
-    { label: 'Payment Mode', name: 'terms.paymentMode', type: 'text' },
-    { label: 'Payment Term', name: 'terms.paymentTerm', type: 'text' },
-    {
-      label: 'Work Completion Period',
-      name: 'terms.workCompletionPeriod',
-      type: 'text'
-    },
-    {
-      label: 'Service Location',
-      name: 'terms.serviceLocation',
-      type: 'text'
-    },
-    {
-      label: 'VAT Status',
-      name: 'terms.vatStatus',
-      type: 'number',
-      onKeyPress: allowOnlyNumber
-    },
-    {
-      label: 'VAT %',
-      name: 'terms.vatPercent',
-      type: 'number',
-      onKeyPress: allowOnlyNumber
-    },
-    {
-      label: 'VAT Amount',
-      name: 'terms.vatAmount',
-      type: 'number',
-      onKeyPress: allowOnlyNumber
-    },
-    {
-      label: 'AIT Status',
-      name: 'terms.aitStatus',
-      type: 'number',
-      onKeyPress: allowOnlyNumber
-    },
-    {
-      label: 'AIT %',
-      name: 'terms.aitPercent',
-      type: 'number',
-      onKeyPress: allowOnlyNumber
-    },
-    {
-      label: 'AIT Amount',
-      name: 'terms.aitAmount',
-      type: 'number',
-      onKeyPress: allowOnlyNumber
-    },
-    {
-      label: 'Guarantee / Warranty',
-      name: 'terms.guaranteeWarranty',
-      type: 'text'
-    },
-    {
-      label: 'Liquidated Damages',
-      name: 'terms.liquidatedDamages',
-      type: 'text'
-    },
-    {
-      label: 'Replacement Policy',
-      name: 'terms.replacementPolicy',
-      type: 'text'
-    },
-    {
-      label: 'PO Cancellation Rights',
-      name: 'terms.poCancellationRights',
-      type: 'text'
-    },
-    {
-      label: 'Scope of Service',
-      name: 'terms.scopeOfService',
-      type: 'textarea',
-      fullWidth: true
-    },
-    {
-      label: 'Other Terms',
-      name: 'terms.othersTerms',
-      type: 'textarea',
-      fullWidth: true
-    }
-  ];
+  const headerFields = getHeaderFields({
+    supplierOptions,
+    currencyOptions,
+    warehouseDropdownUrl: PURCHASE_INVENTORY_API.DROPDOWN_WAREHOUSE
+  });
 
   const renderField = (field) => {
     const { fullWidth, ...fieldProps } = field;
@@ -378,155 +290,36 @@ const PurchaseOrderCreate = () => {
 
   const getRowIndex = (row) => fields.findIndex((f) => f.id === row.id);
 
-  const itemHeadings = [
-    {
-      label: 'Product',
-      key: 'productId',
-      style: { minWidth: '180px' },
-      render: (_value, row) => (
-        <CommonInputFields
-          control={control}
-          errors={errors}
-          type="searchableDropdown"
-          name={`items.${getRowIndex(row)}.productId`}
-          options={[]}
-          placeholder="Select Product"
-        />
-      )
-    },
-    {
-      label: 'Description',
-      key: 'description',
-      style: { minWidth: '160px' },
-      render: (_value, row) => (
-        <CommonInputFields
-          control={control}
-          errors={errors}
-          type="text"
-          name={`items.${getRowIndex(row)}.description`}
-        />
-      )
-    },
-    {
-      label: 'Quantity',
-      key: 'quantity',
-      style: { minWidth: '100px' },
-      render: (_value, row) => (
-        <CommonInputFields
-          control={control}
-          errors={errors}
-          type="number"
-          name={`items.${getRowIndex(row)}.quantity`}
-          onKeyPress={allowOnlyNumber}
-        />
-      )
-    },
-    {
-      label: 'UOM',
-      key: 'uomId',
-      style: { minWidth: '140px' },
-      render: (_value, row) => (
-        <CommonInputFields
-          control={control}
-          errors={errors}
-          type="dropdown"
-          name={`items.${getRowIndex(row)}.uomId`}
-          options={[]}
-          dataLabel="name"
-          dataValue="id"
-          placeholder="Select"
-        />
-      )
-    },
-    {
-      label: 'Unit Price',
-      key: 'unitPrice',
-      style: { minWidth: '110px' },
-      render: (_value, row) => (
-        <CommonInputFields
-          control={control}
-          errors={errors}
-          type="number"
-          name={`items.${getRowIndex(row)}.unitPrice`}
-          onKeyPress={allowOnlyNumber}
-        />
-      )
-    },
-    {
-      label: 'Discount %',
-      key: 'discountPercent',
-      style: { minWidth: '100px' },
-      render: (_value, row) => (
-        <CommonInputFields
-          control={control}
-          errors={errors}
-          type="number"
-          name={`items.${getRowIndex(row)}.discountPercent`}
-          onKeyPress={allowOnlyNumber}
-        />
-      )
-    },
-    {
-      label: 'Discount Amt',
-      key: 'discountAmount',
-      className: 'text-end',
-      render: (_value, row) =>
-        amountFormatter(getItemSubtotal(getRowIndex(row)).discountAmount)
-    },
-    {
-      label: 'Subtotal',
-      key: 'subtotal',
-      className: 'text-end',
-      render: (_value, row) =>
-        amountFormatter(getItemSubtotal(getRowIndex(row)).subtotal)
-    }
-  ];
+  const itemHeadings = getItemHeadings({
+    control,
+    errors,
+    uomOptions,
+    getRowIndex,
+    getItemSubtotal
+  });
 
-  const iconCenterStyle = {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '100%',
-    height: '100%'
-  };
-
-  const itemActionIcons = [
-    {
-      icon: (
-        <span style={iconCenterStyle}>
-          <MdAddCircle size={16} color="white" />
-        </span>
-      ),
-      handler: () => append(EMPTY_ITEM),
-      bgColor: 'btn-success',
-      tooltip: 'Add Row'
-    },
-    {
-      icon: (
-        <span style={iconCenterStyle}>
-          <MdRemoveCircle size={16} color="white" />
-        </span>
-      ),
-      handler: (row) => remove(getRowIndex(row)),
-      bgColor: 'btn-danger',
-      tooltip: 'Remove Row',
-      disableHandler: () => fields.length < 2
-    }
-  ];
+  const itemActionIcons = getItemActionIcons({
+    append,
+    remove,
+    getRowIndex,
+    fields
+  });
 
   return (
     <>
       <AccPageTitle
         motherMenu={MOTHER_MENU}
         activeMenu={ACTIVE_MENU}
-        subMenus={[CREATE]}
+        subMenus={[isUpdating ? UPDATE : CREATE]}
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title">Purchase Order / New</h4>
+              <h4 className="card-title">
+                Purchase Order / {isUpdating ? 'Update' : 'New'}
+              </h4>
               <button
                 type="button"
                 className="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
@@ -577,6 +370,7 @@ const PurchaseOrderCreate = () => {
                               type="number"
                               name="discountPercent"
                               onKeyPress={allowOnlyNumber}
+                              onChangeCustom={handleDecimalInputs}
                               noBottomMargin
                             />
                           </div>
@@ -603,6 +397,7 @@ const PurchaseOrderCreate = () => {
                               type="number"
                               name="otherCost"
                               onKeyPress={allowOnlyNumber}
+                              onChangeCustom={handleDecimalInputs}
                               noBottomMargin
                             />
                           </div>
@@ -646,7 +441,10 @@ const PurchaseOrderCreate = () => {
                   <Button type="button" variant="danger" onClick={fnClear}>
                     Cancel
                   </Button>
-                  <Button type="submit" variant="success">
+                  <Button
+                    type="submit"
+                    variant="success"
+                    disabled={saveInProgress}>
                     Save
                   </Button>
                 </div>
@@ -659,4 +457,4 @@ const PurchaseOrderCreate = () => {
   );
 };
 
-export default PurchaseOrderCreate;
+export default PurchaseOrderCreateOrModify;
