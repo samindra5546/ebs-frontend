@@ -104,10 +104,6 @@ const PurchaseOrderDetails = () => {
 
   const fileName = getFormattedFileName(INFO.poNo || 'Purchase-Order');
 
-  const handlePrint = () => {
-    window.print();
-  };
-
   const buildPdfContent = () => [
     { text: 'Purchase Order', style: 'header', alignment: 'center' },
     {
@@ -210,6 +206,11 @@ const PurchaseOrderDetails = () => {
     pdfMake
       .createPdf(docDef, undefined, undefined, vfs_fonts)
       .download(`${fileName}.pdf`);
+  };
+
+  const handlePrint = () => {
+    const docDef = createDocDef({ content: buildPdfContent() }, fileName);
+    pdfMake.createPdf(docDef, undefined, undefined, vfs_fonts).print();
   };
 
   const handleExportExcel = () => {
