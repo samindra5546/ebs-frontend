@@ -7,6 +7,7 @@ const purchaseOrderCreateSchema = yup
       .string()
       .trim()
       .required('Place of Delivery is required'),
+    currencyId: yup.string().trim().required('Currency is required'),
     dateOrdered: yup
       .mixed()
       .nullable()
@@ -14,7 +15,11 @@ const purchaseOrderCreateSchema = yup
         'required',
         'Date Ordered is required',
         (value) => value !== null && value !== undefined && value !== ''
-      )
+      ),
+    remarks: yup
+      .string()
+      .trim()
+      .max(255, 'Remarks cannot exceed 255 characters')
   })
   .required();
 

@@ -10,9 +10,17 @@ import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
 import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
 import CommonTable from '../../../accounting/components/common/CommonTable';
 import useGET from '../../../accounting/hooks/use-get.hook';
+import usePost from '../../../accounting/hooks/use-post.hook';
 import amountFormatter from '../../../accounting/utils/other-text';
 import { API as ACCOUNTING_API } from '../../../accounting/api/endpoints';
-import { allowOnlyNumber } from '../../../accounting/utils/commonFunc';
+import {
+  allowOnlyNumber,
+  handleDecimalInputs
+} from '../../../accounting/utils/commonFunc';
+import {
+  notifyError,
+  notifySuccess
+} from '../../../accounting/utils/customToast';
 
 import { API as PURCHASE_INVENTORY_API } from '../../api/purchaseInventoryEndPoints';
 import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
@@ -21,7 +29,7 @@ import purchaseOrderCreateSchema from './purchaseOrderCreateSchema';
 const EMPTY_ITEM = {
   productId: '',
   description: '',
-  quantity: '',
+  quantity: 1,
   uomId: '',
   unitPrice: '',
   discountPercent: ''
@@ -138,6 +146,23 @@ const PurchaseOrderCreate = () => {
 
   const fnClear = () => reset();
 
+  const onSaveSuccess = (message) => {
+    notifySuccess(message || 'Purchase Order created successfully');
+    navigate(-1);
+  };
+
+  const onSaveError = (error) => {
+    notifyError(
+      error?.response?.data?.message || 'Failed to create Purchase Order'
+    );
+  };
+
+  const { mutate: addPurchaseOrder, isLoading: saveInProgress } = usePost(
+    PURCHASE_INVENTORY_API.PURCHASE_ORDER_ADD,
+    onSaveSuccess,
+    onSaveError
+  );
+
   const toIsoOrNull = (value) => {
     if (!value) return null;
     const date = new Date(value);
@@ -192,9 +217,8 @@ const PurchaseOrderCreate = () => {
         aitAmount: Number(data.terms?.aitAmount) || 0
       }
     };
-    console.log("🚀 ~ onSubmit ~ payload:", payload)
 
-    // eslint-disable-next-line no-console
+    addPurchaseOrder(payload);
   };
 
   const headerFields = [
@@ -259,20 +283,23 @@ const PurchaseOrderCreate = () => {
       options: currencyOptions,
       labelKey: 'displayLabel',
       valueKey: 'id',
-      placeholder: 'Select Currency'
+      placeholder: 'Select Currency',
+      required: true
     },
     {
       label: 'Budget Balance',
       name: 'budgetBalance',
       type: 'number',
       placeholder: 'Enter Budget Balance',
-      onKeyPress: allowOnlyNumber
+      onKeyPress: allowOnlyNumber,
+      onChangeCustom: handleDecimalInputs
     },
     {
       label: 'Remarks',
       name: 'remarks',
       type: 'textarea',
       placeholder: 'Enter Remarks',
+      maxLength: 255,
       fullWidth: true
     }
   ];
@@ -284,7 +311,8 @@ const PurchaseOrderCreate = () => {
       label: 'Partial Delivery',
       name: 'terms.partialDelivery',
       type: 'number',
-      onKeyPress: allowOnlyNumber
+      onKeyPress: allowOnlyNumber,
+      onChangeCustom: handleDecimalInputs
     },
     { label: 'Delivery Mode', name: 'terms.deliveryMode', type: 'text' },
     {
@@ -296,7 +324,8 @@ const PurchaseOrderCreate = () => {
       label: 'Transport Cost',
       name: 'terms.transportCost',
       type: 'number',
-      onKeyPress: allowOnlyNumber
+      onKeyPress: allowOnlyNumber,
+      onChangeCustom: handleDecimalInputs
     },
     { label: 'Payment Mode', name: 'terms.paymentMode', type: 'text' },
     { label: 'Payment Term', name: 'terms.paymentTerm', type: 'text' },
@@ -314,37 +343,43 @@ const PurchaseOrderCreate = () => {
       label: 'VAT Status',
       name: 'terms.vatStatus',
       type: 'number',
-      onKeyPress: allowOnlyNumber
+      onKeyPress: allowOnlyNumber,
+      onChangeCustom: handleDecimalInputs
     },
     {
       label: 'VAT %',
       name: 'terms.vatPercent',
       type: 'number',
-      onKeyPress: allowOnlyNumber
+      onKeyPress: allowOnlyNumber,
+      onChangeCustom: handleDecimalInputs
     },
     {
       label: 'VAT Amount',
       name: 'terms.vatAmount',
       type: 'number',
-      onKeyPress: allowOnlyNumber
+      onKeyPress: allowOnlyNumber,
+      onChangeCustom: handleDecimalInputs
     },
     {
       label: 'AIT Status',
       name: 'terms.aitStatus',
       type: 'number',
-      onKeyPress: allowOnlyNumber
+      onKeyPress: allowOnlyNumber,
+      onChangeCustom: handleDecimalInputs
     },
     {
       label: 'AIT %',
       name: 'terms.aitPercent',
       type: 'number',
-      onKeyPress: allowOnlyNumber
+      onKeyPress: allowOnlyNumber,
+      onChangeCustom: handleDecimalInputs
     },
     {
       label: 'AIT Amount',
       name: 'terms.aitAmount',
       type: 'number',
-      onKeyPress: allowOnlyNumber
+      onKeyPress: allowOnlyNumber,
+      onChangeCustom: handleDecimalInputs
     },
     {
       label: 'Guarantee / Warranty',
@@ -435,9 +470,9 @@ const PurchaseOrderCreate = () => {
         <CommonInputFields
           control={control}
           errors={errors}
-          type="number"
+          type="quantityStepper"
           name={`items.${getRowIndex(row)}.quantity`}
-          onKeyPress={allowOnlyNumber}
+          min={1}
         />
       )
     },
@@ -468,7 +503,9 @@ const PurchaseOrderCreate = () => {
           errors={errors}
           type="number"
           name={`items.${getRowIndex(row)}.unitPrice`}
+          placeholder="0.00"
           onKeyPress={allowOnlyNumber}
+          onChangeCustom={handleDecimalInputs}
         />
       )
     },
@@ -482,7 +519,9 @@ const PurchaseOrderCreate = () => {
           errors={errors}
           type="number"
           name={`items.${getRowIndex(row)}.discountPercent`}
+          placeholder="0.00"
           onKeyPress={allowOnlyNumber}
+          onChangeCustom={handleDecimalInputs}
         />
       )
     },
@@ -597,6 +636,7 @@ const PurchaseOrderCreate = () => {
                               type="number"
                               name="discountPercent"
                               onKeyPress={allowOnlyNumber}
+                              onChangeCustom={handleDecimalInputs}
                               noBottomMargin
                             />
                           </div>
@@ -623,6 +663,7 @@ const PurchaseOrderCreate = () => {
                               type="number"
                               name="otherCost"
                               onKeyPress={allowOnlyNumber}
+                              onChangeCustom={handleDecimalInputs}
                               noBottomMargin
                             />
                           </div>
@@ -666,7 +707,10 @@ const PurchaseOrderCreate = () => {
                   <Button type="button" variant="danger" onClick={fnClear}>
                     Cancel
                   </Button>
-                  <Button type="submit" variant="success">
+                  <Button
+                    type="submit"
+                    variant="success"
+                    disabled={saveInProgress}>
                     Save
                   </Button>
                 </div>
