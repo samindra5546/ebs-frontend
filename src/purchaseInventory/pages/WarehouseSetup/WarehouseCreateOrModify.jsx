@@ -39,7 +39,11 @@ const WarehouseCreateOrModify = () => {
   const { MOTHER_MENU, ACTIVE_MENU, CREATE, UPDATE, VIEW } =
     BREADCRUMB_TEXT.warehouseManagement;
 
-  const { data: branchRes } = useGET(ACCOUNTING_API.DropdownForBranch, null, true);
+  const { data: branchRes } = useGET(
+    ACCOUNTING_API.DropdownForBranch,
+    null,
+    true
+  );
   const { data: warehouseTypeRes } = useGET(
     API.TYPE_DROPDOWN_WAREHOUSE,
     null,
@@ -227,14 +231,17 @@ const WarehouseCreateOrModify = () => {
 
                 <div className="d-flex justify-content-end gap-3 pt-3 border-top">
                   {isViewMode ? (
-                    <Button type="button" variant="outline-secondary" onClick={goBack}>
+                    <Button
+                      type="button"
+                      variant="outline-danger"
+                      onClick={goBack}>
                       Close
                     </Button>
                   ) : (
                     <>
                       <Button
                         type="button"
-                        variant="outline-secondary"
+                        variant="outline-danger"
                         onClick={goBack}
                         disabled={inProgress}>
                         Cancel
