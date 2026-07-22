@@ -44,5 +44,14 @@ export const API = {
   DEL_UOM: `${ApiPrefix}/UoM/Delete`,
   GET_UOM: `${ApiPrefix}/UoM/Get`,
   LIST_UOM: `${ApiPrefix}/UoM/GetAll`,
-  DROPDOWN_UOM: `${ApiPrefix}/UoM/Dropdown`
+  DROPDOWN_UOM: `${ApiPrefix}/UoM/Dropdown`,
+
+  // Warehouse Location
+  ADD_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/Add`,
+  UPDATE_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/Update`,
+  DEL_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/Delete`,
+  GET_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/Get`,
+  LIST_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/GetAll`,
+  DROPDOWN_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/Dropdown`,
+  STATUS_DROPDOWN_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/StatusDropdown`
 };
