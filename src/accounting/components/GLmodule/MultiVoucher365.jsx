@@ -189,7 +189,10 @@ const MultiVoucher365 = () => {
         moduleWiseTransactions: data?.moduleWiseTransactions?.map(
           (item = {}, voucherIndex) => ({
             transDate: formatDate(item?.transDate),
-            isIgnore: item?.isIgnore ?? false,
+            // Voucher-level isIgnore is UI-only (the "Select All" convenience
+            // checkbox in VoucherAccordionItem.jsx) - the backend now derives
+            // tax exclusion purely from each row's own isIgnore below via
+            // mapTransactionsForApi, so it's deliberately not sent here.
 
             genParticular: item?.genParticular || '',
             purchaseOrderNumber: item?.purchaseOrderNumber || '',

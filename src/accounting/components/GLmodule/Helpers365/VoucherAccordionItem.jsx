@@ -14,10 +14,8 @@ import {
 import { fnMaxValueDate, fnMinValueDate } from './VoucherCommonFunction';
 import { BiInfoCircle } from 'react-icons/bi';
 import { dateFormatter } from '../../../utilities/acc_dateFormatter';
-// Only used by the voucher-wide "Exclude From Tax Accounting" checkbox,
-// commented out below (redundant with the per-row Ex. Tax checkbox).
-// import useAccessPermission from '../../../hooks/useAccessPermission';
-// import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
+import useAccessPermission from '../../../hooks/useAccessPermission';
+import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
 import { useWatch } from 'react-hook-form';
 
 // Native <textarea> `resize` doesn't reliably reflow flex siblings when
@@ -116,24 +114,29 @@ const VoucherAccordionItem = ({
   const isRateLoaded = !!currencyRateData?.length > 0;
   const isRateTypeSelected = watch(`${rowIndexKey}.rateType`);
 
-  // Voucher-wide "Exclude From Tax Accounting" - redundant now that each row
-  // has its own Ex. Tax checkbox (Voucher365.jsx), commented out rather than
-  // deleted in case it needs to come back.
-  // const handleIsIgnore = (ev) => {
-  //   const isChecked = ev?.target?.checked;
-  //   setValue(`${rowIndexKey}.isIgnore`, isChecked);
+  // Voucher-wide "Select All (Exclude From Tax)" - a frontend-only
+  // convenience toggle for checking/unchecking every row's own Ex. Tax
+  // checkbox at once. Backend now derives the tax-exclusion decision purely
+  // from each row's own isIgnore (Voucher365.jsx), so this voucher-level
+  // isIgnore value is intentionally NEVER sent to the API - see
+  // MultiVoucher365.jsx's submit payload, which omits it. The reverse sync
+  // (all rows checked -> this box auto-checks) is Voucher365.jsx's
+  // rowExcludedFromTax.
+  const handleIsIgnore = (ev) => {
+    const isChecked = ev?.target?.checked;
+    setValue(`${rowIndexKey}.isIgnore`, isChecked);
 
-  //   // Update all rows immediately using getValues and setValue
-  //   const details = getValues(`${rowIndexKey}.moduleWiseTransactionDetails`);
-  //   if (details?.length > 0) {
-  //     details.forEach((_, rowIndex) => {
-  //       setValue(
-  //         `${rowIndexKey}.moduleWiseTransactionDetails.${rowIndex}.isIgnore`,
-  //         isChecked
-  //       );
-  //     });
-  //   }
-  // };
+    // Update all rows immediately using getValues and setValue
+    const details = getValues(`${rowIndexKey}.moduleWiseTransactionDetails`);
+    if (details?.length > 0) {
+      details.forEach((_, rowIndex) => {
+        setValue(
+          `${rowIndexKey}.moduleWiseTransactionDetails.${rowIndex}.isIgnore`,
+          isChecked
+        );
+      });
+    }
+  };
 
   const handleCurrencyCategory = (selected) => {
     if (!isRateLoaded) return;
@@ -234,8 +237,8 @@ const VoucherAccordionItem = ({
       : null;
   };
 
-  // const { hasPermission: hasMultiVoucherExcludePermission } =
-  //   useAccessPermission(AccountingComponentCode.TaxPermission);
+  const { hasPermission: hasMultiVoucherExcludePermission } =
+    useAccessPermission(AccountingComponentCode.TaxPermission);
 
   return (
     <div className="tiles-card p-1">
@@ -533,7 +536,7 @@ const VoucherAccordionItem = ({
               {...rest}
             />
 
-            {/* {hasMultiVoucherExcludePermission && (
+            {hasMultiVoucherExcludePermission && (
               <div className="d-flex align-items-center justify-content-end my-2">
                 <input
                   type="checkbox"
@@ -545,11 +548,12 @@ const VoucherAccordionItem = ({
                 />
                 <label
                   className="col-form-label px-3 fw-bold"
-                  htmlFor="val-isIgnore">
-                  Exclude From Tax Accounting
+                  htmlFor="val-isIgnore"
+                  title="Checks or unchecks every row's own Ex. Tax box below - a shortcut only, not sent to the server on its own.">
+                  Select All (Exclude From Tax)
                 </label>
               </div>
-            )} */}
+            )}
           </Accordion.Body>
         </Accordion.Item>
       </Accordion>

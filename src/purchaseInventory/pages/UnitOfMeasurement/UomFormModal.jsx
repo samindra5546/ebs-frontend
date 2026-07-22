@@ -15,7 +15,11 @@ import {
 import SectionTitle from '../../../common/components/SectionTitle';
 import { API } from '../../api/purchaseInventoryEndPoints';
 import uomManagementAddSchema from './uomManagementAddSchema';
-import { EMPTY_VALUES, FIELD_COL, getUomInfoFields } from './uomSetup.constants';
+import {
+  EMPTY_VALUES,
+  FIELD_COL,
+  getUomInfoFields
+} from './uomSetup.constants';
 
 const UomFormModal = ({ show, mode, record, onClose, onSaved }) => {
   const isViewMode = mode === 'view';
@@ -142,14 +146,14 @@ const UomFormModal = ({ show, mode, record, onClose, onSaved }) => {
 
         <div className="d-flex justify-content-end gap-3 pt-3 border-top">
           {isViewMode ? (
-            <Button type="button" variant="outline-secondary" onClick={onClose}>
+            <Button type="button" variant="outline-danger" onClick={onClose}>
               Close
             </Button>
           ) : (
             <>
               <Button
                 type="button"
-                variant="outline-secondary"
+                variant="outline-danger"
                 onClick={onClose}
                 disabled={inProgress}>
                 Cancel

@@ -287,7 +287,10 @@ export default function useVoucherSubmit({
       const payload = {
         id: invoiceEditData?.id,
         transDate: formatDate(data?.transDate),
-        isIgnore: data?.isIgnore ?? false,
+        // Voucher-level isIgnore is UI-only (FormActions.jsx's "Select All"
+        // convenience checkbox) - the backend now derives tax exclusion
+        // purely from each row's own isIgnore below, so it's deliberately
+        // not sent here.
 
         genParticular: data?.genParticular,
         purchaseOrderNumber: data?.purchaseOrderNumber,

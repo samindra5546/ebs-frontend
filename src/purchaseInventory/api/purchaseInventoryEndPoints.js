@@ -5,15 +5,23 @@ export const API = {
   ADD_PRODUCT_CATEGORY: `${ApiPrefix}/ProductCategory/Add`,
   UPDATE_PRODUCT_CATEGORY: `${ApiPrefix}/ProductCategory/Update`,
   DEL_PRODUCT_CATEGORY: `${ApiPrefix}/ProductCategory/Delete`,
-  // NOTE: not in the endpoint list given for this feature — assumed by
-  // convention (every other module here has a Get-by-id for edit hydration,
-  // e.g. GET_WAREHOUSE/GET_UOM below). Confirm with backend.
   GET_PRODUCT_CATEGORY: `${ApiPrefix}/ProductCategory/Get`,
   PRODUCT_CATEGORY_DROPDOWN: `${ApiPrefix}/ProductCategory/Dropdown`,
   PRODUCT_CATEGORY_PATH_DROPDOWN: `${ApiPrefix}/ProductCategory/PathDropdown`,
   PRODUCT_CATEGORY_TREE: `${ApiPrefix}/ProductCategory/Tree`,
   COSTING_METHOD_DROPDOWN: `${ApiPrefix}/ProductCategory/CostingMethodDropdown`,
   INVENTORY_VALUATION_METHOD_DROPDOWN: `${ApiPrefix}/ProductCategory/InventoryValuationMethodDropdown`,
+
+  //Product
+  ADD_PRODUCT: `${ApiPrefix}/Product/Add`,
+  UPDATE_PRODUCT: `${ApiPrefix}/Product/Update`,
+  DEL_PRODUCT: `${ApiPrefix}/Product/Delete`,
+  LIST_PRODUCT: `${ApiPrefix}/Product/GetAll`,
+  // NOTE: not in the endpoint list given for this feature — assumed by
+  // convention (every other module here has a Get-by-id for edit
+  // hydration, e.g. GET_WAREHOUSE/GET_UOM/GET_PRODUCT_CATEGORY). Confirm
+  // with backend.
+  GET_PRODUCT: `${ApiPrefix}/Product/Get`,
 
 
   //Purchase Order
