@@ -9,6 +9,7 @@ import { postingKeyTypesMap } from '@/accounting/utils/constants';
 
 import { useCallback, useEffect, useState } from 'react';
 import BankChequeSection from './components/BankChequeSection';
+import styles from '../Journals.module.css';
 import CurrencyRateSection from './components/CurrencyRateSection';
 import EntryTable from './components/EntryTable/EntryTable';
 import FormActions from './components/FormActions';
@@ -457,6 +458,8 @@ const Journals = ({
 
   //#endregion
 
+  const isReady = !!watch('voucherCategoryId') && !!watch('transDate');
+
   return (
     <div className="p-3">
       <form onSubmit={handleSubmit(submitJournal, onInvalidSubmit)}>
@@ -518,7 +521,7 @@ const Journals = ({
               {section?.name === 'journalDetails' && (
                 <EntryTable
                   isResponsive={isResponsive}
-                  isReady={!!watch('voucherCategoryId') && !!watch('transDate')}
+                  isReady={isReady}
                   control={control}
                   errors={errors}
                   watch={watch}
@@ -559,21 +562,27 @@ const Journals = ({
               )} */}
 
               {section?.name === 'chequeInfo' && (
-                <BankChequeSection
-                  section={section}
-                  control={control}
-                  errors={errors}
-                  includeChequeInfo={includeChequeInfo}
-                  handleChequeBox={handleChequeBox}
-                  passDate={passDate}
-                  setValue={setValue}
-                />
+                <div
+                  className={`${styles['table-container']} ${
+                    isReady ? '' : styles['blur']
+                  }`}>
+                  <BankChequeSection
+                    section={section}
+                    control={control}
+                    errors={errors}
+                    includeChequeInfo={includeChequeInfo}
+                    handleChequeBox={handleChequeBox}
+                    passDate={passDate}
+                    setValue={setValue}
+                  />
+                </div>
               )}
             </fieldset>
           ))}
 
         <FormActions
           hasExcludePermission={hasSingleVoucherExcludePermission}
+          isReady={isReady}
           watch={watch}
           handleIsIgnore={handleIsIgnore}
           hasInvoiceId={hasInvoiceId}

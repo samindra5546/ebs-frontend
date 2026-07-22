@@ -1,5 +1,6 @@
 import { Button } from 'react-bootstrap';
 import CommonModal from '@/accounting/components/common/CommonModal';
+import styles from '../../Journals.module.css';
 
 /**
  * Form footer: the "Select All (Exclude From Tax)" toggle (a frontend-only
@@ -10,6 +11,7 @@ import CommonModal from '@/accounting/components/common/CommonModal';
  */
 export default function FormActions({
   hasExcludePermission,
+  isReady,
   watch,
   handleIsIgnore,
   hasInvoiceId,
@@ -39,7 +41,10 @@ export default function FormActions({
   return (
     <>
       {hasExcludePermission && (
-        <div className="d-flex align-items-center justify-content-end tiles-card multi-voucher-buttons">
+        <div
+          className={`d-flex align-items-center justify-content-end tiles-card multi-voucher-buttons ${
+            styles['table-container']
+          } ${isReady ? '' : styles['blur']}`}>
           <input
             type="checkbox"
             className="form-check-input"

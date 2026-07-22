@@ -9,6 +9,7 @@ import amountFormatter, {
   checkForConfirmation,
   toPositiveIntOrNull
 } from '../../utils/other-text';
+import { postingKeyTypesMap } from '../../utils/constants';
 import CommonInputFields from '../common/CommonInputFields';
 import { Button, Col, Row } from 'react-bootstrap';
 import { MdAddCircle } from 'react-icons/md';
@@ -187,32 +188,61 @@ const MultiVoucher365 = () => {
         batchDate: formatDate(data?.batchDate),
 
         moduleWiseTransactions: data?.moduleWiseTransactions?.map(
-          (item = {}, voucherIndex) => ({
-            transDate: formatDate(item?.transDate),
-            // Voucher-level isIgnore is UI-only (the "Select All" convenience
-            // checkbox in VoucherAccordionItem.jsx) - the backend now derives
-            // tax exclusion purely from each row's own isIgnore below via
-            // mapTransactionsForApi, so it's deliberately not sent here.
+          (item = {}, voucherIndex) => {
+            // "Include Cheque Information" (VoucherAccordionItem.jsx) is
+            // only offered/rendered for Bank-payment vouchers - mirrors the
+            // single-voucher isBankPath gate in useVoucherSubmit.js.
+            const includesChequeInfo =
+              item?.voucherCategoryCode === postingKeyTypesMap.get(3) &&
+              !!item?.includeChequeInfo;
 
-            genParticular: item?.genParticular || '',
-            purchaseOrderNumber: item?.purchaseOrderNumber || '',
-            voucherCategoryId: item?.voucherCategoryId || null,
-            requisitionNo: null,
-            voucherCode: item?.voucherCode || '', //auto-generated
-            referenceCode: item?.referenceCode || '',
-            paymentMode: item?.paymentMode || '',
-            voucherId: voucherIndex + 1, // used to track attachment-voucher relation from frontend
+            const totalCrAmount = (
+              item?.moduleWiseTransactionDetails ?? []
+            ).reduce((sum, row) => sum + (parseFloat(row?.crAmount) || 0), 0);
 
-            usdToBDTRate: parseFloat(item?.usdToBDTRate),
-            usdToTargetRate: parseFloat(item?.usdToTargetRate),
-            rateType: toPositiveIntOrNull(item?.rateType),
-            isRateModified: !!item?.isRateModified,
+            return {
+              transDate: formatDate(item?.transDate),
+              // Voucher-level isIgnore is UI-only (the "Select All" convenience
+              // checkbox in VoucherAccordionItem.jsx) - the backend now derives
+              // tax exclusion purely from each row's own isIgnore below via
+              // mapTransactionsForApi, so it's deliberately not sent here.
 
-            moduleWiseTransactionDetails: mapTransactionsForApi(
-              item?.moduleWiseTransactionDetails,
-              voucherIndex
-            )
-          })
+              genParticular: item?.genParticular || '',
+              purchaseOrderNumber: item?.purchaseOrderNumber || '',
+              voucherCategoryId: item?.voucherCategoryId || null,
+              requisitionNo: null,
+              voucherCode: item?.voucherCode || '', //auto-generated
+              referenceCode: item?.referenceCode || '',
+              paymentMode: item?.paymentMode || '',
+              voucherId: voucherIndex + 1, // used to track attachment-voucher relation from frontend
+
+              usdToBDTRate: parseFloat(item?.usdToBDTRate),
+              usdToTargetRate: parseFloat(item?.usdToTargetRate),
+              rateType: toPositiveIntOrNull(item?.rateType),
+              isRateModified: !!item?.isRateModified,
+
+              moduleWiseTransactionDetails: mapTransactionsForApi(
+                item?.moduleWiseTransactionDetails,
+                voucherIndex
+              ),
+
+              // Omitted entirely (not sent as null) when not applicable -
+              // matches useVoucherSubmit.js's single-voucher convention.
+              ...(includesChequeInfo && {
+                bankCheque: {
+                  bankId: item?.bankId || null,
+                  bankBranchId: item?.bankBranchId || null,
+                  bankAccountNo: item?.bankAccountNo || null,
+                  party: item?.party || null,
+                  chequeNo: item?.chequeNo || null,
+                  chequeType: parseInt(item?.chequeType) || null,
+                  passDate: formatDate(item?.passDate),
+                  expireDate: formatDate(item?.expireDate),
+                  chequeAmount: parseFloat(totalCrAmount.toFixed(2))
+                }
+              })
+            };
+          }
         )
       };
 
