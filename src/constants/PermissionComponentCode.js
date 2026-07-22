@@ -196,6 +196,8 @@ export class AccountingComponentCode extends CommonComponentCode {
 
   //Lock Date
   static EmailApproval = '6000';
+  static ViewChangeHistory = '6005';
+  static SendReopenRequestEmail = '6006';
 }
 
 export class RequisitionComponentCode extends CommonComponentCode {
@@ -207,4 +209,3 @@ export class RequisitionComponentCode extends CommonComponentCode {
   static UpdateStatus = '3300';
   static SendForApproval = '3400';
 }
-

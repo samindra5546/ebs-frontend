@@ -330,7 +330,7 @@ const LockDate = () => {
       handler: handleEmailAction,
       bgColor: 'btn-warning',
       tooltip: 'Request',
-      componentCode: AccountingComponentCode.Update,
+      componentCode: AccountingComponentCode.SendReopenRequestEmail,
       isShow: (data) => !!data?.changeCount > 0
     },
     {
@@ -346,7 +346,7 @@ const LockDate = () => {
       handler: handleHistoryDisplay,
       bgColor: 'btn-secondary',
       tooltip: 'History',
-      componentCode: AccountingComponentCode.View,
+      componentCode: AccountingComponentCode.ViewChangeHistory,
       isShow: () => true
     },
     {
