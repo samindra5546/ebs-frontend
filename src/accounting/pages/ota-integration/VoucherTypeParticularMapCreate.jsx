@@ -39,7 +39,7 @@ import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import AccPageTitle from '../../components/common/AccPageTitle';
 import useCompanyDimensions from '../../components/DynamicDimensions/useCompanyDimensions';
 import useDimensionOptions from '../../components/DynamicDimensions/useDimensionOptions';
-import { buildMetaData } from '../../components/GLmodule/Helpers365/initialConfiguration';
+import { buildDimensionItem } from '../../components/GLmodule/Helpers365/initialConfiguration';
 
 const VoucherTypeParticularMapCreate = () => {
   const { hasAddPermission } = useAccessPermission();
@@ -452,7 +452,7 @@ const VoucherTypeParticularMapCreate = () => {
     isIdentifierRequired: !!item?.isIdentifierRequired,
     defaultValue: item?.defaultValue || null,
     reconGLFor: parseToIntOrNull(item?.reconGLFor),
-    dimensionItem: buildMetaData(item)
+    dimensionItem: buildDimensionItem(item)
   });
 
   const sanitizeFormData = (formData) => ({

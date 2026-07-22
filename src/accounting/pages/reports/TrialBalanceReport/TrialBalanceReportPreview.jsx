@@ -907,7 +907,7 @@ const TrialBalanceReportPreview = ({ params }) => {
         navigateTo(gl_summary_report_path, {
           targetFilterKey: 'glSummaryReportPageFilter',
           targetFilters: {
-            ...queryParams,          // carries metaData (dimensions), branchIds, currencyCode, dates, flags
+            ...queryParams,          // carries dimensionItem (dimensions), branchIds, currencyCode, dates, flags
             accountNumber: item?.accountNo,
             accTypeId: item?.accTypeId,
             accountName: item?.accountName,

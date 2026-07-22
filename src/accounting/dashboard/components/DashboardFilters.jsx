@@ -94,11 +94,11 @@ const DashboardFilters = ({
       data.customTo
     );
     const dimensions = dimensionResolver(data)?.[0] ?? {};
-    const MetaData = Object.keys(dimensions).length
+    const DimensionItem = Object.keys(dimensions).length
       ? JSON.stringify(dimensions)
       : null;
 
-    onApply?.({ FromDate, ToDate, MetaData });
+    onApply?.({ FromDate, ToDate, DimensionItem });
   };
 
   const submit = (data) => {

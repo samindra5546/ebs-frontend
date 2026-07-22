@@ -24,24 +24,26 @@ const General = ({ show, handleClose, id }) => {
   let { documentNumber, moduleWiseTransactionDetails } =
     transactionReportDetailsData ?? {};
 
-  // metaData sometimes arrives as {}, null, or '' — hasMetaData guards against
-  // all of those so dimensionNamesOrdered only computes for rows that actually
-  // have dimension data, and stays reactive to dimensionFields' own async load.
-  const hasMetaData = (metaData) => {
-    if (!metaData) return false;
-    if (typeof metaData === 'string') {
-      const trimmed = metaData.trim();
+  // dimensionItem sometimes arrives as {}, null, or '' — hasDimensionItem
+  // guards against all of those so dimensionNamesOrdered only computes for
+  // rows that actually have dimension data, and stays reactive to
+  // dimensionFields' own async load.
+  const hasDimensionItem = (dimensionItem) => {
+    if (!dimensionItem) return false;
+    if (typeof dimensionItem === 'string') {
+      const trimmed = dimensionItem.trim();
       return trimmed.length > 0 && trimmed !== '{}';
     }
-    if (typeof metaData === 'object') return Object.keys(metaData).length > 0;
+    if (typeof dimensionItem === 'object')
+      return Object.keys(dimensionItem).length > 0;
     return true;
   };
 
   const withDimensionNames = (items = []) =>
     items.map((item) => ({
       ...item,
-      dimensionNamesOrdered: hasMetaData(item?.metaData)
-        ? buildDimensionNamesOrdered(item?.metaData, dimensionFields)
+      dimensionNamesOrdered: hasDimensionItem(item?.dimensionItem)
+        ? buildDimensionNamesOrdered(item?.dimensionItem, dimensionFields)
         : []
     }));
 

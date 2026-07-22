@@ -91,13 +91,13 @@ const TrialBalanceReportFilter = ({
         } else setValue(key, value);
       });
     }
-    // Apply dimension option objects resolved from metaData by useReportNavigation
+    // Apply dimension option objects resolved from dimensionItem by useReportNavigation
     Object.entries(resolvedDimensions).forEach(([key, value]) =>
       setValue(key, value)
     );
   }, [filtering, resolvedDimensions]);
 
-  // When dimensions are restored from navigation metaData, the filter's own
+  // When dimensions are restored from navigation dimensionItem, the filter's own
   // useDimensionOptions instance needs child options loaded — setValue bypasses
   // the onChangeHandler that normally triggers cascade loading.
   useEffect(() => {
@@ -131,7 +131,7 @@ const TrialBalanceReportFilter = ({
 
     const payload = {
       ...filteredData,
-      metaData: Object.keys(dimensionData ?? {}).length
+      dimensionItem: Object.keys(dimensionData ?? {}).length
         ? JSON.stringify({ ...dimensionData })
         : null
     };

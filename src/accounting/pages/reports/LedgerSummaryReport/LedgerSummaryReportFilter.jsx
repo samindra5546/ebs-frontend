@@ -93,14 +93,14 @@ const LedgerSummaryReportFilter = ({
         setValue('branchIds', preSelectedBranches, { shouldDirty: true });
       }
     }
-    // Apply dimension option objects resolved from metaData by useReportNavigation
+    // Apply dimension option objects resolved from dimensionItem by useReportNavigation
     Object.entries(resolvedDimensions).forEach(([key, value]) =>
       setValue(key, value, { shouldDirty: true })
     );
   }, [filtering, resolvedDimensions]);
 
   // Load child dimension options in this component's useDimensionOptions cache when
-  // dimensions are restored from metaData — setValue bypasses the onChangeHandler
+  // dimensions are restored from dimensionItem — setValue bypasses the onChangeHandler
   // that normally triggers cascade loading, so options must be loaded explicitly.
   useEffect(() => {
     if (!Object.keys(resolvedDimensions).length) return;
@@ -195,7 +195,7 @@ const LedgerSummaryReportFilter = ({
       ...filteredData,
       accountNumber: data?.accountNumber,
       accountName: data?.accountName,
-      metaData: Object.keys(dimensionData ?? {}).length
+      dimensionItem: Object.keys(dimensionData ?? {}).length
         ? JSON.stringify({ ...dimensionData })
         : null
     };

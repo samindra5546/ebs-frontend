@@ -22,18 +22,18 @@ const useSimulatedLoading = () => {
 };
 
 /**
- * @param {{ FromDate?: string, ToDate?: string, MetaData?: string|null }} [filters]
- *   Date range + dimension MetaData. Defaults to the current month when omitted.
+ * @param {{ FromDate?: string, ToDate?: string, DimensionItem?: string|null }} [filters]
+ *   Date range + dimension DimensionItem. Defaults to the current month when omitted.
  */
 export const useDashboardSummary = (filters) => {
   const range =
     filters?.FromDate && filters?.ToDate ? filters : getCurrentMonthRange();
-  const metaData = filters?.MetaData ?? null;
+  const dimensionItem = filters?.DimensionItem ?? null;
 
   const params = {
     FromDate: range.FromDate,
     ToDate: range.ToDate,
-    ...(metaData ? { MetaData: metaData } : {})
+    ...(dimensionItem ? { DimensionItem: dimensionItem } : {})
   };
 
   const { data, isFetching, isError, refetch } = useGET(
@@ -41,7 +41,10 @@ export const useDashboardSummary = (filters) => {
     params,
     true,
     false,
-    { staleTime: FINANCIAL_SUMMARY_STALE_MS, cacheTime: FINANCIAL_SUMMARY_STALE_MS }
+    {
+      staleTime: FINANCIAL_SUMMARY_STALE_MS,
+      cacheTime: FINANCIAL_SUMMARY_STALE_MS
+    }
   );
   const simLoading = useSimulatedLoading();
   return {
