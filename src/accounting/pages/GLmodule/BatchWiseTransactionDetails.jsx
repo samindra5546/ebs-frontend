@@ -54,7 +54,7 @@ const BatchWiseTransactionDetails = () => {
     const voucherDetails = sortedTransactionTableData?.map((details) => ({
       ...details,
       dimensionNamesOrdered: buildDimensionNamesOrdered(
-        details?.metaData,
+        details?.dimensionItem,
         dimensionFields
       ),
       indicator: getSCEIndicator(details),
@@ -210,7 +210,7 @@ const BatchWiseTransactionDetails = () => {
                   (row) => ({
                     ...row,
                     dimensionNamesOrdered: buildDimensionNamesOrdered(
-                      row?.metaData,
+                      row?.dimensionItem,
                       dimensionFields
                     )
                   })

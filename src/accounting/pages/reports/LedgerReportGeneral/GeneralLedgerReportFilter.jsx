@@ -125,7 +125,7 @@ const GeneralLedgerReportFilter = ({
         initialFiltering?.branchIds,
         operationalBranchesOnly
       ),
-      metaData: initialFiltering?.metaData ?? null
+      dimensionItem: initialFiltering?.dimensionItem ?? null
     }),
     [documentTypesList, reconGLList, initialFiltering, incomingType]
   );

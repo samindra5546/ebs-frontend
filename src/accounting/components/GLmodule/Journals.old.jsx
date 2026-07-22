@@ -57,10 +57,10 @@ import { singleVoucherValidation } from './Helpers365/SingleVoucherValidation';
 import useCompanyDimensions from '../DynamicDimensions/useCompanyDimensions';
 import useDimensionOptions from '../DynamicDimensions/useDimensionOptions';
 import {
-  buildMetaData,
+  buildDimensionItem,
   initialValues,
   journalDetailSingleRow,
-  reverseMetaData
+  reverseDimensionItem
 } from './Helpers365/initialConfiguration';
 
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
@@ -214,7 +214,7 @@ const Journals = ({
           transactionDetailsGlobals:
             invoiceEditData?.moduleWiseTransactionDetails?.map((item) => ({
               ...item,
-              ...reverseMetaData(item?.metaData),
+              ...reverseDimensionItem(item?.dimensionItem),
               accountNo:
                 item?.chartOfAccountNo ||
                 item?.customerCode ||
@@ -896,7 +896,7 @@ const Journals = ({
               airportId: null,
               posId: null,
 
-              metaData: buildMetaData(details)
+              dimensionItem: buildDimensionItem(details)
             };
           }
         ),

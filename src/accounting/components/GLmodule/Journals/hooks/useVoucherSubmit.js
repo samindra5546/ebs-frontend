@@ -18,7 +18,7 @@ import useLoadingToast from '@/accounting/utils/useLoadingToast';
 import {
   buildAttachmentFileKey,
   buildAttachmentsPayload,
-  buildMetaData,
+  buildDimensionItem,
   initialValues
 } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
 import { checkCrDrAmount } from '../logic/checkCrDrAmount';
@@ -342,7 +342,7 @@ export default function useVoucherSubmit({
             accountParticular: details?.accParticular,
             reference: details?.reference ?? '',
 
-            metaData: buildMetaData(details),
+            dimensionItem: buildDimensionItem(details),
             // One fileKey + isIgnore per NEW attachment on this row (never
             // one shared entry for the whole row) - matches
             // mapTransactionsForApi's batch-voucher logic exactly, see

@@ -36,12 +36,12 @@ export function useReportNavigation(myFilterKey) {
   }, [rawMyFilters]);
 
   // ----- Dimension resolution ------------------------------------------------
-  // Parse metaData JSON synchronously — no API calls here.
-  // metaData shape: { [dimId: GUID]: { id: selectedItemId: GUID } }
+  // Parse dimensionItem JSON synchronously — no API calls here.
+  // dimensionItem shape: { [dimId: GUID]: { id: selectedItemId: GUID } }
   // The filter component's own useDimensionOptions handles loading display options;
   // keeping option-fetching there avoids duplicate network requests.
   const resolvedDimensions = useMemo(() => {
-    const rawMeta = myFilters?.metaData;
+    const rawMeta = myFilters?.dimensionItem;
     if (!rawMeta) return {};
     let parsedMeta;
     try {
@@ -54,7 +54,7 @@ export function useReportNavigation(myFilterKey) {
       if (entry?.id != null) resolved[`dimension_${dimId}`] = entry.id;
     });
     return resolved;
-  }, [myFilters?.metaData]);
+  }, [myFilters?.dimensionItem]);
 
   /**
    * Navigate forward to a new report, pushing the current page onto the stack.
