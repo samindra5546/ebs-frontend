@@ -11,7 +11,8 @@ export const BREADCRUMB_TEXT = {
     ACTIVE_MENU: 'Warehouse',
     LIST: 'Warehouse List',
     CREATE: CREATE,
-    UPDATE: UPDATE
+    UPDATE: UPDATE,
+    VIEW: VIEW
   },
 
   // Unit of Measurement

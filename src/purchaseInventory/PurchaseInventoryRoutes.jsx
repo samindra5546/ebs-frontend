@@ -11,7 +11,10 @@ const ProductCategorySetup = lazy(
   () => import('./pages/ProductCategory/ProductCategorySetup')
 );
 const NewProduct = lazy(() => import('./pages/ProductSetup/NewProduct'));
-const WireHouse = lazy(() => import('./pages/WarehouseSetup/WireHouse'));
+const WarehouseList = lazy(() => import('./pages/WarehouseSetup/WarehouseList'));
+const WarehouseCreateOrModify = lazy(
+  () => import('./pages/WarehouseSetup/WarehouseCreateOrModify')
+);
 const UnitOfMeasurement = lazy(
   () => import('./pages/UnitOfMeasurement/UnitOfMeasurement')
 );
@@ -36,7 +39,15 @@ const PurchaseInventoryRoutes = [
   },
   {
     path: 'wirehouse-setup',
-    element: <WireHouse />
+    element: <WarehouseList />
+  },
+  {
+    path: 'wirehouse-setup/create',
+    element: <WarehouseCreateOrModify />
+  },
+  {
+    path: 'wirehouse-setup/update',
+    element: <WarehouseCreateOrModify />
   },
   {
     path: 'unit-of-measurement',
