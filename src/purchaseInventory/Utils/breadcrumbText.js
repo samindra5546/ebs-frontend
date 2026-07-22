@@ -13,6 +13,16 @@ export const BREADCRUMB_TEXT = {
     CREATE: CREATE,
     UPDATE: UPDATE
   },
+
+  // Unit of Measurement
+  uomManagement: {
+    MOTHER_MENU: PURCHASE_INVENTORY,
+    ACTIVE_MENU: 'Unit of Measurement',
+    LIST: 'Unit of Measurement List',
+    CREATE: CREATE,
+    UPDATE: UPDATE
+  },
+  
   //Purchase Order
   purchaseOrder: {
     MOTHER_MENU: PURCHASE,
