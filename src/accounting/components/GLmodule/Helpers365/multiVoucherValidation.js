@@ -1,5 +1,15 @@
 import * as yup from 'yup';
 
+const requiredWhenChequeChecked = () =>
+  yup
+    .string()
+    .nullable()
+    .when('includeChequeInfo', {
+      is: (val) => !!val,
+      then: (schema) => schema.required('Required Field'),
+      otherwise: (schema) => schema.notRequired().nullable()
+    });
+
 export const multiVoucherValidation = yup.object({
   // batchDate: yup
   //   .date()
@@ -32,6 +42,15 @@ export const multiVoucherValidation = yup.object({
 
           voucherCategoryId: yup.mixed().required('Voucher Type is required'),
           rateType: yup.mixed().required('Rate type is required'),
+
+          bankId: requiredWhenChequeChecked(),
+          bankBranchId: requiredWhenChequeChecked(),
+          bankAccountNo: requiredWhenChequeChecked(),
+          party: requiredWhenChequeChecked(),
+          chequeNo: requiredWhenChequeChecked(),
+          chequeType: requiredWhenChequeChecked(),
+          passDate: requiredWhenChequeChecked(),
+          expireDate: requiredWhenChequeChecked(),
 
           // totalDrAmount: yup
           //   .number()

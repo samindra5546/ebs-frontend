@@ -169,7 +169,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           fromDate: '',
           toDate: '',
           remarks: '',
-          metaData: ''
+          dimensionItem: ''
         },
         accountNameKey: 'accName',
         accountNumberKey: 'accNumber'
@@ -191,7 +191,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           fromDate: '',
           toDate: '',
           narration: '',
-          metaData: ''
+          dimensionItem: ''
         },
         accountNameKey: 'customerName',
         accountNumberKey: 'accountNumber'
@@ -214,7 +214,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           oppositeAccountIds: null,
           accountType: null,
           narration: '',
-          metaData: ''
+          dimensionItem: ''
         },
         accountNameKey: 'chartOfAccountName',
         accountNumberKey: 'chartOfAccountNumber'
@@ -236,7 +236,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           fromDate: '',
           toDate: '',
           narration: '',
-          metaData: ''
+          dimensionItem: ''
         },
         accountNameKey: 'supplierName',
         accountNumberKey: 'accountNumber'
@@ -273,11 +273,11 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         selectedAccountMapping.get(selectedAccountType)?.reqModel
       );
 
-      const { metaData, ...restModel } = modelMappedData;
+      const { dimensionItem, ...restModel } = modelMappedData;
       filterPageWith({
         ...restModel,
         referenceCode: restModel?.referenceCode?.toString(),
-        ...(metaData ? { metaData } : {})
+        ...(dimensionItem ? { dimensionItem } : {})
       });
     }
   }, [queryParams, pageNumber, pageSize]);

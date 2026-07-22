@@ -1,13 +1,17 @@
 import { Button } from 'react-bootstrap';
 import CommonModal from '@/accounting/components/common/CommonModal';
+import styles from '../../Journals.module.css';
 
 /**
- * Form footer: the "Exclude From Tax Accounting" toggle, the action buttons
+ * Form footer: the "Select All (Exclude From Tax)" toggle (a frontend-only
+ * convenience that checks/unchecks every row's own Ex. Tax box - its value
+ * is never sent to the API, see useVoucherSubmit.js), the action buttons
  * (Save/Update Template, Reset/Clear, Submit/Update), and the template-name modal.
  * Disabled states mirror the in-flight mutation/loading flags.
  */
 export default function FormActions({
   hasExcludePermission,
+  isReady,
   watch,
   handleIsIgnore,
   hasInvoiceId,
@@ -36,8 +40,11 @@ export default function FormActions({
 
   return (
     <>
-      {/* {hasExcludePermission && (
-        <div className="d-flex align-items-center justify-content-end tiles-card multi-voucher-buttons">
+      {hasExcludePermission && (
+        <div
+          className={`d-flex align-items-center justify-content-end tiles-card multi-voucher-buttons ${
+            styles['table-container']
+          } ${isReady ? '' : styles['blur']}`}>
           <input
             type="checkbox"
             className="form-check-input"
@@ -48,11 +55,12 @@ export default function FormActions({
           />
           <label
             className="col-form-label px-3 fw-bold text-primary"
-            htmlFor="val-isIgnore">
-            Exclude From Tax Accounting
+            htmlFor="val-isIgnore"
+            title="Checks or unchecks every row's own Ex. Tax box below - a shortcut only, not sent to the server on its own.">
+            Select All (Exclude From Tax)
           </label>
         </div>
-      )} */}
+      )}
 
       <div className="d-flex align-items-center justify-content-center pt-3 gap-3 mb-3">
         {watch('templateId') && (

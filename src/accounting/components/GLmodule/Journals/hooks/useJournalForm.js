@@ -4,7 +4,7 @@ import formatDate from '@/accounting/utils/formatDate';
 import { singleVoucherValidation } from '@/accounting/components/GLmodule/Helpers365/SingleVoucherValidation';
 import {
   initialValues,
-  reverseMetaData
+  reverseDimensionItem
 } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
 
 // Each row's existing (already-uploaded) attachments come back as
@@ -28,7 +28,7 @@ const mapExistingAttachments = (attachments = []) =>
  *
  * In create mode the form starts from `initialValues`. In edit mode it hydrates
  * from `invoiceEditData`: splits the signed `drCrAmount` back into dr/cr, restores
- * dimensions via reverseMetaData, reconstructs account no/name + scbId from whichever
+ * dimensions via reverseDimensionItem, reconstructs account no/name + scbId from whichever
  * of COA/customer/supplier/bank/recon fields is set, and maps rate/cheque fields.
  *
  * Also provides the `transactionDetailsGlobals` field array (rows).
@@ -50,7 +50,7 @@ export default function useJournalForm({
           transactionDetailsGlobals:
             invoiceEditData?.moduleWiseTransactionDetails?.map((item) => ({
               ...item,
-              ...reverseMetaData(item?.metaData),
+              ...reverseDimensionItem(item?.dimensionItem),
               accountNo:
                 item?.chartOfAccountNo ||
                 item?.customerCode ||

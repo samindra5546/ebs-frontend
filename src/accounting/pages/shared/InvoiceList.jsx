@@ -232,25 +232,26 @@ export default function InvoiceList() {
   // dimensionNamesOrdered is nullish, but those fields no longer come back
   // from the API at all, so an empty (not nullish) dimensionNamesOrdered
   // silently rendered nothing.
-  // metaData sometimes comes back as null, '', or an empty object/stringified
-  // "{}" (no dimensions set on that transaction) - guard against all of them
-  // rather than trusting buildDimensionNamesOrdered's own (string-only)
-  // falsy check.
-  const hasMetaData = (metaData) => {
-    if (!metaData) return false;
-    if (typeof metaData === 'string') {
-      const trimmed = metaData.trim();
+  // dimensionItem sometimes comes back as null, '', or an empty
+  // object/stringified "{}" (no dimensions set on that transaction) - guard
+  // against all of them rather than trusting buildDimensionNamesOrdered's own
+  // (string-only) falsy check.
+  const hasDimensionItem = (dimensionItem) => {
+    if (!dimensionItem) return false;
+    if (typeof dimensionItem === 'string') {
+      const trimmed = dimensionItem.trim();
       return trimmed.length > 0 && trimmed !== '{}';
     }
-    if (typeof metaData === 'object') return Object.keys(metaData).length > 0;
+    if (typeof dimensionItem === 'object')
+      return Object.keys(dimensionItem).length > 0;
     return true;
   };
 
   const withDimensionNames = (items = []) =>
     items.map((item) => ({
       ...item,
-      dimensionNamesOrdered: hasMetaData(item?.metaData)
-        ? buildDimensionNamesOrdered(item?.metaData, dimensionFields)
+      dimensionNamesOrdered: hasDimensionItem(item?.dimensionItem)
+        ? buildDimensionNamesOrdered(item?.dimensionItem, dimensionFields)
         : []
     }));
 

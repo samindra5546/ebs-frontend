@@ -1,15 +1,17 @@
 # API Payload Guards
 
-## metaData empty string causes backend 500
-Backend returns 500 on `metaData: ""` but works with `metaData: "{}"` or a real JSON string. Omit the key entirely when falsy.
+## dimensionItem empty string causes backend 500
+Backend returns 500 on `dimensionItem: ""` but works with `dimensionItem: "{}"` or a real JSON string. Omit the key entirely when falsy.
+
+**Renamed from `metaData` → `dimensionItem`** across the whole dimension-selection feature (backend contract change). This touched `initialConfiguration.js`'s `buildMetaData`/`reverseMetaData` (now `buildDimensionItem`/`reverseDimensionItem`), `useReportNavigation.js`'s `resolvedDimensions` parser, both voucher hooks (`useVoucherSubmit.js`, `useJournalForm.js`), `Journals.old.jsx`, `BatchWiseTransactionDetails.jsx`, `General.jsx`/`InvoiceList.jsx`'s `hasMetaData`→`hasDimensionItem` guard, every report filter component that builds the dimension JSON payload (`CreateFinancialReport`, `LedgerSummaryReportFilter`, `TrialBalanceReportFilter`, `Forms.jsx`, `GeneralLedgerReportFilter`, `InvoiceListFilters`, `TransactionReportFilter_Latest`), `LedgerReportGeneralPreview.jsx`, `GeneralReportDetails.jsx`, `VoucherTypeParticularMapCreate.jsx` (already used `dimensionItem` as the payload key before this rename, calling `buildMetaData` — now calls `buildDimensionItem`), and the dashboard's capital-case `MetaData`/`useDashboardData.js` variant (now `DimensionItem`). No other, unrelated `metaData` usage (e.g. currency/rate) was found anywhere in the codebase — every occurrence was this same dimension payload.
 
 Applied in `src/accounting/pages/reports/LedgerReportGeneral/LedgerReportGeneralPreview.jsx`:
 ```js
-const { metaData, ...restModel } = modelMappedData;
+const { dimensionItem, ...restModel } = modelMappedData;
 filterPageWith({
   ...restModel,
   referenceCode: restModel?.referenceCode?.toString(),
-  ...(metaData ? { metaData } : {})   // key omitted when null / "" / undefined
+  ...(dimensionItem ? { dimensionItem } : {})   // key omitted when null / "" / undefined
 });
 ```
 
@@ -20,7 +22,7 @@ const { fieldName, ...rest } = payload;
 apiCall({ ...rest, ...(fieldName ? { fieldName } : {}) });
 ```
 
-**Root cause:** `mapFormToModel` fills missing form values with the `reqModel` defaults (e.g. `metaData: ''`). Those defaults are correct for form initialisation but must be stripped before the network call when the backend rejects empty strings.
+**Root cause:** `mapFormToModel` fills missing form values with the `reqModel` defaults (e.g. `dimensionItem: ''`). Those defaults are correct for form initialisation but must be stripped before the network call when the backend rejects empty strings.
 
 ## Ongoing int-ID → GUID migration: check yup schemas, not just the API call
 

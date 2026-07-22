@@ -457,7 +457,7 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       reconGlIds: [params?.reconGlId],
       fromDate: params?.fromDate,
       toDate: params?.toDate,
-      metaData: indicatorWiseReportFilter?.metaData,
+      dimensionItem: indicatorWiseReportFilter?.dimensionItem,
 
       filteringAccountType: postingKeyType
     };

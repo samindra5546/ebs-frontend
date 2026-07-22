@@ -20,7 +20,7 @@ import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions'
 import useDimensionOptions from '../../../components/DynamicDimensions/useDimensionOptions';
 import {
   dimensionResolver,
-  reverseMetaData
+  reverseDimensionItem
 } from '../../../components/GLmodule/Helpers365/initialConfiguration';
 import InputLoaderSkeleton from '../../../components/common/InputLoaderSkeleton';
 import useBranches from '../useBranches';
@@ -136,12 +136,12 @@ const Forms = ({
   });
 
   const resolvedDimensions = useMemo(() => {
-    if (!initialFormValue?.metaData) return {};
+    if (!initialFormValue?.dimensionItem) return {};
     try {
       const parsed =
-        typeof initialFormValue.metaData === 'string'
-          ? JSON.parse(initialFormValue.metaData)
-          : initialFormValue.metaData;
+        typeof initialFormValue.dimensionItem === 'string'
+          ? JSON.parse(initialFormValue.dimensionItem)
+          : initialFormValue.dimensionItem;
       return Object.fromEntries(
         Object.entries(parsed ?? {}).map(([dimId, obj]) => [
           `dimension_${dimId}`,
@@ -151,7 +151,7 @@ const Forms = ({
     } catch {
       return {};
     }
-  }, [initialFormValue?.metaData]);
+  }, [initialFormValue?.dimensionItem]);
 
   const clearChildren = (parentId) => {
     const children = dimensionFields?.filter((d) => d?.parentId === parentId);
@@ -325,7 +325,7 @@ const Forms = ({
 
     setFields({
       ...filterFields,
-      metaData: Object.keys(dimensionData ?? {}).length
+      dimensionItem: Object.keys(dimensionData ?? {}).length
         ? JSON.stringify({ ...dimensionData })
         : null
     });

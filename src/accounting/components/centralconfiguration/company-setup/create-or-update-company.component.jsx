@@ -14,6 +14,7 @@ import usePut from '../../../hooks/use-put.hook';
 import { getAttachmentUrl } from '../../../utils/attachmentUrl';
 import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
 import { FORM_TEXTS } from '../../../utils/formText';
+import SectionTitle from '../../../../common/components/SectionTitle';
 import AccImageUploader from '../../common/AccImageUploader';
 import CommonInputFields, {
   CustomCheckbox,
@@ -32,19 +33,6 @@ import {
   TEXT_FIELD_MAP
 } from './company-setup.constants';
 import ReportingCurrencyRepeater from './ReportingCurrencyRepeater';
-
-const SectionTitle = ({ children }) => (
-  <h6
-    className="text-secondary fw-semibold text-uppercase pb-2 mb-3 border-bottom"
-    style={{
-      fontSize: '0.82rem',
-      letterSpacing: '0.03em',
-      borderLeft: '4px solid var(--primary)',
-      paddingLeft: '0.6rem'
-    }}>
-    {children}
-  </h6>
-);
 
 export const CreateOrUpdateCompany = ({
   editItem,

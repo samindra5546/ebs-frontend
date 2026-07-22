@@ -18,7 +18,7 @@ import useLoadingToast from '@/accounting/utils/useLoadingToast';
 import {
   buildAttachmentFileKey,
   buildAttachmentsPayload,
-  buildMetaData,
+  buildDimensionItem,
   initialValues
 } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
 import { checkCrDrAmount } from '../logic/checkCrDrAmount';
@@ -287,7 +287,10 @@ export default function useVoucherSubmit({
       const payload = {
         id: invoiceEditData?.id,
         transDate: formatDate(data?.transDate),
-        isIgnore: data?.isIgnore ?? false,
+        // Voucher-level isIgnore is UI-only (FormActions.jsx's "Select All"
+        // convenience checkbox) - the backend now derives tax exclusion
+        // purely from each row's own isIgnore below, so it's deliberately
+        // not sent here.
 
         genParticular: data?.genParticular,
         purchaseOrderNumber: data?.purchaseOrderNumber,
@@ -342,7 +345,7 @@ export default function useVoucherSubmit({
             accountParticular: details?.accParticular,
             reference: details?.reference ?? '',
 
-            metaData: buildMetaData(details),
+            dimensionItem: buildDimensionItem(details),
             // One fileKey + isIgnore per NEW attachment on this row (never
             // one shared entry for the whole row) - matches
             // mapTransactionsForApi's batch-voucher logic exactly, see

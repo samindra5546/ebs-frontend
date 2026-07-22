@@ -59,13 +59,16 @@ export const multiFormInitialValue = {
   moduleWiseTransactions: [...newVoucher]
 };
 
-export const buildDimensionNamesOrdered = (metaData, dimensionFields = []) => {
-  if (!metaData) return [];
+export const buildDimensionNamesOrdered = (
+  dimensionItem,
+  dimensionFields = []
+) => {
+  if (!dimensionItem) return [];
 
-  let parsed = metaData;
-  if (typeof metaData === 'string') {
+  let parsed = dimensionItem;
+  if (typeof dimensionItem === 'string') {
     try {
-      parsed = JSON.parse(metaData);
+      parsed = JSON.parse(dimensionItem);
     } catch {
       return [];
     }
@@ -74,8 +77,8 @@ export const buildDimensionNamesOrdered = (metaData, dimensionFields = []) => {
   return dimensionFields.map((dim) => parsed?.[dim?.id]?.name).filter(Boolean);
 };
 
-export const buildMetaData = (item, prefix = '') => {
-  const metaData = {};
+export const buildDimensionItem = (item, prefix = '') => {
+  const dimensionItem = {};
 
   Object.keys(item).forEach((key) => {
     const dimensionPrefix = `${prefix}dimension_`;
@@ -91,22 +94,22 @@ export const buildMetaData = (item, prefix = '') => {
 
     const dimensionId = key.replace(dimensionPrefix, '');
 
-    metaData[dimensionId] = {
+    dimensionItem[dimensionId] = {
       id: value,
       name: item[`${key}_name`] || ''
     };
   });
 
-  return metaData;
+  return dimensionItem;
 };
 
-export const reverseMetaData = (metaData, prefix = '') => {
-  if (!metaData) return {};
+export const reverseDimensionItem = (dimensionItem, prefix = '') => {
+  if (!dimensionItem) return {};
 
-  let parsed = metaData;
-  if (typeof metaData === 'string') {
+  let parsed = dimensionItem;
+  if (typeof dimensionItem === 'string') {
     try {
-      parsed = JSON.parse(metaData);
+      parsed = JSON.parse(dimensionItem);
     } catch {
       return {};
     }
@@ -124,7 +127,7 @@ export const reverseMetaData = (metaData, prefix = '') => {
 };
 
 export const dimensionResolver = (item, prefix = '') => {
-  const metaData = {};
+  const dimensionItem = {};
 
   Object.keys(item).forEach((key) => {
     const dimensionPrefix = `${prefix}dimension_`;
@@ -140,10 +143,10 @@ export const dimensionResolver = (item, prefix = '') => {
 
     const dimensionId = key.replace(dimensionPrefix, '');
 
-    metaData[dimensionId] = { id: value };
+    dimensionItem[dimensionId] = { id: value };
   });
 
-  return [metaData];
+  return [dimensionItem];
 };
 
 // One fileKey + isIgnore per NEW (non-existing) attachment on a row - never
@@ -250,7 +253,7 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
         accountParticular: safeStr(accountParticular),
         reference: safeStr(reference),
 
-        metaData: buildMetaData(item),
+        dimensionItem: buildDimensionItem(item),
         isIgnore,
         attachments: rowAttachments
       });
@@ -276,7 +279,7 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
         accountParticular: safeStr(offset_accountParticular ?? ''),
         reference: safeStr(reference),
 
-        metaData: buildMetaData(item, 'offset_'),
+        dimensionItem: buildDimensionItem(item, 'offset_'),
         isIgnore,
         // Dr leg already claimed every attachment when both sides are filled.
         attachments: hasDrAmount ? [] : rowAttachments

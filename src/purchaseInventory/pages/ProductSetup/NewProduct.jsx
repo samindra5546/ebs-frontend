@@ -1,8 +1,8 @@
 import React from 'react';
+import ProductManagementInfo from './ProductManagementInfo';
 
 const NewProduct = () => {
-  return <div>NewProduct</div>;
+  return <ProductManagementInfo />;
 };
 
 export default NewProduct;
-

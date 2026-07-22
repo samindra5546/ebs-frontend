@@ -220,7 +220,7 @@ function InvoiceListFilters({
     getSearchValues(
       buildQueryString({
         ...filteredData,
-        metaData: Object.keys(dimensionData ?? {}).length
+        dimensionItem: Object.keys(dimensionData ?? {}).length
           ? JSON.stringify({ ...dimensionData })
           : null
       })
