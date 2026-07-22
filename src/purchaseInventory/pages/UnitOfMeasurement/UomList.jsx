@@ -23,7 +23,7 @@ import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
 import UomFormModal from './UomFormModal';
 import { UOM_LIST_HEADINGS, UOM_SEARCH_FIELDS } from './uomSetup.constants';
 
-const UomManagementInfo = () => {
+const UomList = () => {
   const {
     hasViewPermission,
     hasAddPermission,
@@ -198,4 +198,4 @@ const UomManagementInfo = () => {
   );
 };
 
-export default UomManagementInfo;
+export default UomList;

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { MdEdit, MdDelete, MdRemoveRedEye } from 'react-icons/md';
 
 import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
@@ -21,13 +22,11 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 
 import { API } from '../../api/purchaseInventoryEndPoints';
 import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
-import WarehouseFormModal from './WarehouseFormModal';
-import {
-  WAREHOUSE_LIST_HEADINGS,
-  getWarehouseSearchFields
-} from './warehouseSetup.constants';
+import { WAREHOUSE_LIST_HEADINGS, getWarehouseSearchFields } from './warehouseSetup.constants';
 
-const WarehouseManagementInfo = () => {
+const WarehouseList = () => {
+  const navigate = useNavigate();
+
   const {
     hasViewPermission,
     hasAddPermission,
@@ -42,10 +41,6 @@ const WarehouseManagementInfo = () => {
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
-
-  // formMode: null (closed) | 'create' | 'update' | 'view'
-  const [formMode, setFormMode] = useState(null);
-  const [selectedRow, setSelectedRow] = useState(null);
 
   useEffect(() => {
     if (!searchLayout) {
@@ -83,29 +78,16 @@ const WarehouseManagementInfo = () => {
     hasViewPermission
   );
 
-  const closeForm = () => {
-    setFormMode(null);
-    setSelectedRow(null);
-  };
-
-  const handleSaved = () => {
-    refetch();
-    closeForm();
-  };
-
   const handleAddBtn = () => {
-    setSelectedRow(null);
-    setFormMode('create');
+    navigate('create', { state: { data: {}, mode: 'create' } });
   };
 
   const handleEdit = (row) => {
-    setSelectedRow(row);
-    setFormMode('update');
+    navigate('update', { state: { data: row, mode: 'update' } });
   };
 
   const handleView = (row) => {
-    setSelectedRow(row);
-    setFormMode('view');
+    navigate('update', { state: { data: row, mode: 'view' } });
   };
 
   const onDeleteSuccess = (message) => {
@@ -181,22 +163,6 @@ const WarehouseManagementInfo = () => {
               disabledAdd={!hasAddPermission}
             />
 
-            {formMode &&
-              (formMode === 'view'
-                ? hasViewPermission
-                : hasAddPermission || hasUpdatePermission) && (
-                <WarehouseFormModal
-                  show
-                  mode={formMode}
-                  record={selectedRow}
-                  branchOptions={branchOptions}
-                  warehouseTypeOptions={warehouseTypeOptions}
-                  statusOptions={statusOptions}
-                  onClose={closeForm}
-                  onSaved={handleSaved}
-                />
-              )}
-
             {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
@@ -230,4 +196,4 @@ const WarehouseManagementInfo = () => {
   );
 };
 
-export default WarehouseManagementInfo;
+export default WarehouseList;

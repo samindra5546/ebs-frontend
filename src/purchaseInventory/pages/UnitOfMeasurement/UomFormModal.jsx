@@ -12,8 +12,8 @@ import {
   notifySuccess
 } from '../../../accounting/utils/customToast';
 
+import SectionTitle from '../../../common/components/SectionTitle';
 import { API } from '../../api/purchaseInventoryEndPoints';
-import SectionTitle from './SectionTitle';
 import uomManagementAddSchema from './uomManagementAddSchema';
 import { EMPTY_VALUES, FIELD_COL, getUomInfoFields } from './uomSetup.constants';
 
