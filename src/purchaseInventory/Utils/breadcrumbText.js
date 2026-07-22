@@ -59,6 +59,7 @@ export const BREADCRUMB_TEXT = {
     ACTIVE_MENU: 'Purchase Order',
     LIST: 'Purchase Order List',
     CREATE: CREATE,
+    UPDATE: UPDATE,
     VIEW: VIEW
   }
 };

@@ -25,7 +25,10 @@ export const API = {
 
 
   //Purchase Order
+  PURCHASE_ORDER_ADD: `${ApiPrefix}/LocalPurchaseOrder/Add`,
+  PURCHASE_ORDER_UPDATE: `${ApiPrefix}/LocalPurchaseOrder/Update`,
   PURCHASE_ORDER_LIST: `${ApiPrefix}/LocalPurchaseOrder/GetAll`,
+  PURCHASE_ORDER_GET: `${ApiPrefix}/LocalPurchaseOrder/Get`,
   PURCHASE_ORDER_DEL: `${ApiPrefix}/LocalPurchaseOrder/Delete`,
 
   // Warehouse

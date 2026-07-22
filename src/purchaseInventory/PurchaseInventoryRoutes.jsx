@@ -4,8 +4,11 @@ import { lazy } from '@loadable/component';
 const PurchaseOrderSetup = lazy(
   () => import('./pages/PurchaseOrder/PurchaseOrderSetup')
 );
-const PurchaseOrderCreate = lazy(
-  () => import('./pages/PurchaseOrder/PurchaseOrderCreate')
+const PurchaseOrderCreateOrModify = lazy(
+  () => import('./pages/PurchaseOrder/PurchaseOrderCreateOrModify')
+);
+const PurchaseOrderDetails = lazy(
+  () => import('./pages/PurchaseOrder/PurchaseOrderDetails')
 );
 const ProductCategorySetup = lazy(
   () => import('./pages/ProductCategory/ProductCategorySetup')
@@ -31,7 +34,15 @@ const PurchaseInventoryRoutes = [
   },
   {
     path: 'purchase-order-setup/create',
-    element: <PurchaseOrderCreate />
+    element: <PurchaseOrderCreateOrModify />
+  },
+  {
+    path: 'purchase-order-setup/update',
+    element: <PurchaseOrderCreateOrModify />
+  },
+  {
+    path: 'purchase-order-setup/details',
+    element: <PurchaseOrderDetails />
   },
   {
     path: 'product-category-setup',
