@@ -74,7 +74,12 @@ const Users = () => {
         .max(200, 'Name should be less than 200 characters'),
       email: validateEmail()
         .required('Email is required')
-        .max(200, 'Email should be less than 200 characters'),
+        .max(200, 'Email should be less than 200 characters')
+        .test(
+          'no-gmail',
+          'Gmail is not allowed',
+          (value) => !value || !/@gmail\.com$/i.test(value.trim())
+        ),
       roleId: isMultiBranch
         ? yup
             .string()
