@@ -79,11 +79,11 @@ const ProductCategoryFormModal = ({
           costingMethod: categoryDetail?.costingMethod ?? '',
           inventoryValuationMethod:
             categoryDetail?.inventoryValuationMethod ?? '',
-          incomeAccountId: categoryDetail?.incomeAccountId ?? '',
-          expenseAccountId: categoryDetail?.expenseAccountId ?? '',
-          stockAccountId: categoryDetail?.stockAccountId ?? '',
+          incomeAccountId: categoryDetail?.incomeAccountId ?? null,
+          expenseAccountId: categoryDetail?.expenseAccountId ?? null,
+          stockAccountId: categoryDetail?.stockAccountId ?? null,
           stockVariationAccountId:
-            categoryDetail?.stockVariationAccountId ?? ''
+            categoryDetail?.stockVariationAccountId ?? null
         }
       : EMPTY_VALUES
   });
@@ -118,16 +118,21 @@ const ProductCategoryFormModal = ({
 
   const inProgress = addInProgress || updateInProgress;
 
+  // id-key fields must never submit '' - either the selected id or null,
+  // matching this codebase's API payload convention (see ProductFormModal.jsx).
+  const toIdOrNull = (value) =>
+    value === '' || value === undefined ? null : value;
+
   const onSubmit = (formData) => {
     const payload = {
       categoryName: formData.categoryName?.trim(),
-      parentCategoryId: formData.parentCategoryId || null,
+      parentCategoryId: toIdOrNull(formData.parentCategoryId),
       costingMethod: Number(formData.costingMethod),
       inventoryValuationMethod: Number(formData.inventoryValuationMethod),
-      incomeAccountId: formData.incomeAccountId,
-      expenseAccountId: formData.expenseAccountId,
-      stockAccountId: formData.stockAccountId,
-      stockVariationAccountId: formData.stockVariationAccountId
+      incomeAccountId: toIdOrNull(formData.incomeAccountId),
+      expenseAccountId: toIdOrNull(formData.expenseAccountId),
+      stockAccountId: toIdOrNull(formData.stockAccountId),
+      stockVariationAccountId: toIdOrNull(formData.stockVariationAccountId)
     };
 
     if (mode === 'update') {

@@ -985,8 +985,17 @@ export default function InvoiceList() {
     if (!isEmptyObject(state?.batchFilters)) {
       setKey(state?.batchFilters?.isPosted ? postedTab : unPostedTab);
       setIsPosted(state?.batchFilters?.isPosted);
+
+      // A batch created by someone else can't be found under Maker Mode
+      // (which scopes the query to the logged-in user's own vouchers) - only
+      // Checker Mode queries by an arbitrary userId. Wait for userData to
+      // resolve before deciding, so a not-yet-loaded id doesn't momentarily
+      // read as "different user" and flip into Checker Mode by mistake.
+      if (userData?.id) {
+        setIsChecker(state?.batchFilters?.createdUserId !== userData.id);
+      }
     } else setKey(unPostedTab);
-  }, [state?.batchFilters]);
+  }, [state?.batchFilters, userData?.id]);
 
   const handleStatusChange = (newStatus) => {
     setStatus(newStatus);
