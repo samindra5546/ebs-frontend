@@ -183,7 +183,7 @@ const DepreciationSchedulerInfo = () => {
 
   const handleExportExcel = () => {
     exportToExcel(
-      historyRes?.data ?? [],
+      historyRes?.data?.data ?? [],
       LIST,
       setExcelLoading,
       runHistoryExportColumns,

@@ -122,14 +122,19 @@ const ProductFormModal = ({ show, mode, record, onClose, onSaved }) => {
       ? null
       : Number(value);
 
+  // id-key fields (categoryId, uomId) must never submit '' - either the
+  // selected id or null, matching this codebase's API payload convention.
+  const toIdOrNull = (value) =>
+    value === '' || value === undefined ? null : value;
+
   const onSubmit = (formData) => {
     const payload = {
       productName: formData.productName?.trim(),
       sku: formData.sku?.trim(),
       description: formData.description?.trim() ?? '',
-      categoryId: formData.categoryId,
+      categoryId: toIdOrNull(formData.categoryId),
       imageUrl: formData.imageUrl?.trim() ?? '',
-      uomId: formData.uomId,
+      uomId: toIdOrNull(formData.uomId),
       uomName: selectedUomName || productDetail?.uomName || '',
       basePrice: Number(formData.basePrice),
       salePrice: Number(formData.salePrice),

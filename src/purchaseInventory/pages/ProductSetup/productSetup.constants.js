@@ -166,13 +166,13 @@ export const getProductInfoFields = ({
     getSelectedValue: onUomChange,
     readOnly: disabled
   },
-  {
-    label: 'Image URL',
-    name: 'imageUrl',
-    type: 'text',
-    placeholder: 'Enter Image URL',
-    disabled
-  },
+  // {
+  //   label: 'Image URL',
+  //   name: 'imageUrl',
+  //   type: 'text',
+  //   placeholder: 'Enter Image URL',
+  //   disabled
+  // },
   {
     label: 'Base Price',
     name: 'basePrice',
@@ -200,14 +200,14 @@ export const getProductInfoFields = ({
   {
     label: 'Min Order Qty',
     name: 'minOrderQty',
-    type: 'number',
+    type: 'quantityStepper',
     placeholder: 'Enter Min Order Qty',
     disabled
   },
   {
     label: 'Max Order Qty',
     name: 'maxOrderQty',
-    type: 'number',
+    type: 'quantityStepper',
     placeholder: 'Enter Max Order Qty',
     disabled
   },
