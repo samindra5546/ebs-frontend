@@ -13,6 +13,7 @@ import useGET from '../../../accounting/hooks/use-get.hook';
 import usePost from '../../../accounting/hooks/use-post.hook';
 import usePut from '../../../accounting/hooks/use-put.hook';
 import amountFormatter from '../../../accounting/utils/other-text';
+import formatDate from '../../../accounting/utils/formatDate';
 import { API as ACCOUNTING_API } from '../../../accounting/api/endpoints';
 import {
   allowOnlyNumber,
@@ -70,6 +71,15 @@ const PurchaseOrderCreateOrModify = () => {
     };
   });
 
+
+  const parseDateOnly = (value) => {
+    if (!value) return '';
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+    if (!match) return value;
+    const [, year, month, day] = match;
+    return new Date(Number(year), Number(month) - 1, Number(day));
+  };
+
   const { data: uomRes } = useGET(
     PURCHASE_INVENTORY_API.DROPDOWN_UOM,
     null,
@@ -110,8 +120,8 @@ const PurchaseOrderCreateOrModify = () => {
           rfqNo: INFO.rfqNo ?? '',
           supplierId: INFO.supplierId ?? '',
           departmentId: INFO.departmentId ?? '',
-          dateOrdered: INFO.dateOrdered ?? '',
-          expectedArrivalDate: INFO.expectedArrivalDate ?? '',
+          dateOrdered: parseDateOnly(INFO.dateOrdered),
+          expectedArrivalDate: parseDateOnly(INFO.expectedArrivalDate),
           currencyId: INFO.currencyId ?? '',
           remarks: INFO.remarks ?? '',
           costHead: INFO.costHead ?? '',
@@ -165,9 +175,7 @@ const PurchaseOrderCreateOrModify = () => {
       0
     );
 
-  // Overall discount applies on top of Total Value, Other Cost is added after.
-  // When Discount % is given it drives the amount; otherwise the amount is
-  // whatever was typed directly into the Discount Amount field.
+ 
   const getOverallDiscountAmount = () =>
     isDiscountPercentGiven
       ? (getTotalValue() * Number(watchDiscountPercent)) / 100
@@ -213,15 +221,10 @@ const PurchaseOrderCreateOrModify = () => {
   const saveInProgress = addInProgress || updateInProgress;
 
  
+ 
   const toIsoOrNull = (value) => {
-    if (!value) return null;
-    const date = new Date(value);
-    if (date.toString() === 'Invalid Date') return null;
-
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}T00:00:00.000Z`;
+    const formatted = formatDate(value);
+    return formatted || null;
   };
 
   const emptyToNull = (value) =>

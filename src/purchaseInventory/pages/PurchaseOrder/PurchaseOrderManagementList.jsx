@@ -21,6 +21,7 @@ import useDelete from '../../../accounting/hooks/use-delete';
 import useIsSearching from '../../../accounting/hooks/useIsSearching';
 import accountingAxiosInstance from '../../../accounting/utils/accountingAxiosInstance';
 import errorMessageHandler from '../../../accounting/hooks/errorMessageHandler';
+import formatDate from '../../../accounting/utils/formatDate';
 import amountFormatter, {
   checkForConfirmation
 } from '../../../accounting/utils/other-text';
@@ -50,23 +51,14 @@ const PurchaseOrderManagementList = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
 
-  
-  const toIsoOrNull = (value) => {
-    if (!value) return null;
-    const date = new Date(value);
-    if (date.toString() === 'Invalid Date') return null;
-
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}T00:00:00.000Z`;
-  };
-
+  // Same pattern as InvoiceListFilters.jsx (the /voucher-list page): a plain
+  // 'yyyy-MM-dd' string has no time-of-day/timezone component at all, so
+  // there's nothing for axios's Date serialization to shift.
   const handleSearchFieldsValue = (payload) => {
     setSearchValues({
       ...payload,
-      ...(payload?.FromDate ? { FromDate: toIsoOrNull(payload.FromDate) } : {}),
-      ...(payload?.ToDate ? { ToDate: toIsoOrNull(payload.ToDate) } : {})
+      ...(payload?.FromDate ? { FromDate: formatDate(payload.FromDate) } : {}),
+      ...(payload?.ToDate ? { ToDate: formatDate(payload.ToDate) } : {})
     });
   };
 
