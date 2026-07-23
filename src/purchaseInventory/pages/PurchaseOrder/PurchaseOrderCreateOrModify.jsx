@@ -13,6 +13,7 @@ import useGET from '../../../accounting/hooks/use-get.hook';
 import usePost from '../../../accounting/hooks/use-post.hook';
 import usePut from '../../../accounting/hooks/use-put.hook';
 import amountFormatter from '../../../accounting/utils/other-text';
+import formatDate from '../../../accounting/utils/formatDate';
 import { API as ACCOUNTING_API } from '../../../accounting/api/endpoints';
 import {
   allowOnlyNumber,
@@ -70,6 +71,15 @@ const PurchaseOrderCreateOrModify = () => {
     };
   });
 
+
+  const parseDateOnly = (value) => {
+    if (!value) return '';
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+    if (!match) return value;
+    const [, year, month, day] = match;
+    return new Date(Number(year), Number(month) - 1, Number(day));
+  };
+
   const { data: uomRes } = useGET(
     PURCHASE_INVENTORY_API.DROPDOWN_UOM,
     null,
@@ -98,6 +108,7 @@ const PurchaseOrderCreateOrModify = () => {
       costHead: '',
       budgetBalance: '',
       discountPercent: '',
+      discountAmount: '',
       otherCost: '',
       items: [EMPTY_ITEM],
       terms: EMPTY_TERMS
@@ -109,14 +120,16 @@ const PurchaseOrderCreateOrModify = () => {
           rfqNo: INFO.rfqNo ?? '',
           supplierId: INFO.supplierId ?? '',
           departmentId: INFO.departmentId ?? '',
-          dateOrdered: INFO.dateOrdered ?? '',
-          expectedArrivalDate: INFO.expectedArrivalDate ?? '',
+          dateOrdered: parseDateOnly(INFO.dateOrdered),
+          expectedArrivalDate: parseDateOnly(INFO.expectedArrivalDate),
           currencyId: INFO.currencyId ?? '',
           remarks: INFO.remarks ?? '',
           costHead: INFO.costHead ?? '',
           budgetBalance: INFO.budgetBalance ?? '',
-          discountPercent: '',
-          otherCost: '',
+          discountPercent:
+            Number(INFO.discountPercent) > 0 ? INFO.discountPercent : '',
+          discountAmount: INFO.discountAmount ?? '',
+          otherCost: INFO.otherCost ?? '',
           items:
             INFO.items?.length > 0
               ? INFO.items.map((item) => ({
@@ -140,7 +153,10 @@ const PurchaseOrderCreateOrModify = () => {
   const { fields, append, remove } = useFieldArray({ control, name: 'items' });
   const watchItems = watch('items');
   const watchDiscountPercent = watch('discountPercent');
+  const watchDiscountAmount = watch('discountAmount');
   const watchOtherCost = watch('otherCost');
+
+  const isDiscountPercentGiven = Number(watchDiscountPercent) > 0;
 
   const getItemSubtotal = (index) => {
     const quantity = Number(watchItems?.[index]?.quantity ?? 0);
@@ -159,9 +175,11 @@ const PurchaseOrderCreateOrModify = () => {
       0
     );
 
-  // Overall discount applies on top of Total Value, Other Cost is added after.
+ 
   const getOverallDiscountAmount = () =>
-    (getTotalValue() * Number(watchDiscountPercent ?? 0)) / 100;
+    isDiscountPercentGiven
+      ? (getTotalValue() * Number(watchDiscountPercent)) / 100
+      : Number(watchDiscountAmount) || 0;
 
   const getGrandTotal = () =>
     getTotalValue() - getOverallDiscountAmount() + Number(watchOtherCost ?? 0);
@@ -202,10 +220,11 @@ const PurchaseOrderCreateOrModify = () => {
 
   const saveInProgress = addInProgress || updateInProgress;
 
+ 
+ 
   const toIsoOrNull = (value) => {
-    if (!value) return null;
-    const date = new Date(value);
-    return date.toString() !== 'Invalid Date' ? date.toISOString() : null;
+    const formatted = formatDate(value);
+    return formatted || null;
   };
 
   const emptyToNull = (value) =>
@@ -225,6 +244,9 @@ const PurchaseOrderCreateOrModify = () => {
       remarks: emptyToNull(data.remarks),
       costHead: emptyToNull(data.costHead),
       budgetBalance: Number(data.budgetBalance) || 0,
+      discountPercent: isDiscountPercentGiven ? Number(data.discountPercent) : 0,
+      discountAmount: getOverallDiscountAmount(),
+      otherCost: Number(data.otherCost) || 0,
       items: (data.items ?? []).map((item, index) => {
         const { discountAmount, subtotal } = getItemSubtotal(index);
         return {
@@ -377,14 +399,28 @@ const PurchaseOrderCreateOrModify = () => {
 
                         <div className="d-flex justify-content-between align-items-center py-1 gap-3">
                           <span>Discount Amount</span>
-                          <input
-                            type="text"
-                            className="form-control text-end"
-                            style={{ maxWidth: '160px' }}
-                            value={amountFormatter(getOverallDiscountAmount())}
-                            disabled
-                            readOnly
-                          />
+                          {isDiscountPercentGiven ? (
+                            <input
+                              type="text"
+                              className="form-control text-end"
+                              style={{ maxWidth: '160px' }}
+                              value={amountFormatter(getOverallDiscountAmount())}
+                              disabled
+                              readOnly
+                            />
+                          ) : (
+                            <div style={{ maxWidth: '160px', width: '100%' }}>
+                              <CommonInputFields
+                                control={control}
+                                errors={errors}
+                                type="number"
+                                name="discountAmount"
+                                onKeyPress={allowOnlyNumber}
+                                onChangeCustom={handleDecimalInputs}
+                                noBottomMargin
+                              />
+                            </div>
+                          )}
                         </div>
 
                         <div className="d-flex justify-content-between align-items-center py-1 gap-3">
