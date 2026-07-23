@@ -64,8 +64,25 @@ const collectRowFiles = (moduleWiseTransactions = []) =>
 const voucherAttachmentBytes = (voucher) =>
   sumRowsAttachmentBytes(voucher?.moduleWiseTransactionDetails);
 
+// react-select's dropdown menu is portalled to document.body
+// (menuPortalTarget, see CommonInputFields.jsx's AccReactSelectInputController)
+// to escape .multi-voucher-container's own overflow clipping - which also
+// means it falls outside that container's DOM subtree, so the container's
+// own `.multi-voucher-container *` font-size rule can't reach it. Toggling
+// this class on <body> while the page is mounted lets --voucher-table-font-size
+// (declared on body.multi-voucher-page-active in __common_styles_365.css)
+// inherit down to the portal too, since document.body is a real ancestor of
+// both the container and the portal even though the portal isn't nested
+// inside the container in the DOM.
+const BODY_CLASS = 'multi-voucher-page-active';
+
 const MultiVoucher365 = () => {
   // const activeBranch = getActiveBranch();
+
+  useEffect(() => {
+    document.body.classList.add(BODY_CLASS);
+    return () => document.body.classList.remove(BODY_CLASS);
+  }, []);
 
   const [activeOverlay, setActiveOverlay] = useState(null);
   const { dimensionFields, dimensionLoading } = useCompanyDimensions();
@@ -458,7 +475,7 @@ const MultiVoucher365 = () => {
 
       <div className="multi-voucher-container">
         <form onSubmit={handleSubmit(submitJournal, onError)}>
-          <div className="tiles-card pt-3 px-3">
+          <div className="tiles-card multi-voucher-block pt-3 px-3">
             <Row>
               {batchFields?.map((field, index) => (
                 <Col
@@ -516,7 +533,7 @@ const MultiVoucher365 = () => {
           </div>
 
           {dimensionLoading ? (
-            <div className="tiles-card p-3 mb-3">
+            <div className="tiles-card multi-voucher-block p-3 mb-3">
               <InputLoaderSkeleton
                 count={dimensionFields?.length || 4}
                 lg={6}
@@ -550,7 +567,7 @@ const MultiVoucher365 = () => {
             })
           )}
 
-          <div className="tiles-card multi-voucher-buttons">
+          <div className="multi-voucher-buttons mt-3">
             <div
               className="d-flex align-items-center justify-content-end p-2 gap-3"
               style={{ width: '55%' }}>

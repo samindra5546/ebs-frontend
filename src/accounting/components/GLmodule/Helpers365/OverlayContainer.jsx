@@ -35,25 +35,104 @@ const OverlayContainer = ({
   //   return () => document.removeEventListener('mousedown', handleClickOutside);
   // }, [onClose, targetRef]);
 
-  if (!targetRef?.current) return null;
+  // `position: fixed` (viewport-relative) instead of the previous `absolute`
+  // + one-off getBoundingClientRect() + window.scrollY - that combination
+  // only ever matched the target's position at the moment this component
+  // mounted. Scrolling .multi-voucher-container (an inner overflow: auto box,
+  // not the window) never changed window.scrollY, so the popup silently
+  // drifted away from its input and could overlap unrelated content lower on
+  // the page (e.g. the footer). Same fix recipe as CommonInputFields.jsx's
+  // AutoComplete: track the rect in state, kept in sync via scroll (capture:
+  // true, so nested scrollable ancestors fire it too, not just the window)
+  // and resize listeners for as long as this popup is mounted.
+  const [rect, setRect] = useState(null);
 
-  const targetRect = targetRef.current.getBoundingClientRect();
+  useEffect(() => {
+    const updateRect = () => {
+      const nextRect = targetRef?.current?.getBoundingClientRect?.();
+      if (nextRect) setRect(nextRect);
+    };
+
+    updateRect();
+    window.addEventListener('scroll', updateRect, true);
+    window.addEventListener('resize', updateRect);
+    return () => {
+      window.removeEventListener('scroll', updateRect, true);
+      window.removeEventListener('resize', updateRect);
+    };
+  }, [targetRef]);
+
+  if (!rect) return null;
+
+  // Cap the popup so it can never run off the bottom (or top) of the
+  // viewport - Card.Body scrolls internally instead once the field grid is
+  // taller than the available space. Unlike SideBarMenuItem.jsx's flyout
+  // (unknown/variable content length, so it always flips toward whichever
+  // side has more room), this popup's content is a small, fairly fixed-size
+  // field grid - flipping upward just because spaceAbove is numerically
+  // larger than spaceBelow (even when spaceBelow already comfortably fits
+  // everything) needlessly crams it into a smaller box and forces an
+  // unnecessary scrollbar. Only flip up when space below genuinely isn't
+  // enough AND space above is actually better.
+  const MARGIN = 8;
+  const COMFORTABLE_HEIGHT = 320; // roughly what the field grid needs to fit without scrolling
+  const viewportHeight = window.innerHeight;
+  const spaceBelow = viewportHeight - rect.bottom - MARGIN;
+  const spaceAbove = rect.top - MARGIN;
+  const openUp = spaceBelow < COMFORTABLE_HEIGHT && spaceAbove > spaceBelow;
+  const maxHeight = Math.max(openUp ? spaceAbove : spaceBelow, 160);
+
+  const popupLeft = rect.left / 1.4;
 
   const style = {
-    position: 'absolute',
-    top: targetRect.bottom + window.scrollY + 4,
-    left: targetRect.left / 1.4,
-    // position === 'right'
-    // ? targetRect.right + window.scrollX + 10
-    // : targetRect.left + window.scrollX,
+    position: 'fixed',
+    left: popupLeft,
+    top: openUp ? 'auto' : rect.bottom + 4,
+    bottom: openUp ? viewportHeight - rect.top + 4 : 'auto',
     zIndex: 100,
-    maxWidth: '550px'
+    maxWidth: '550px',
+    maxHeight,
+    display: 'flex',
+    flexDirection: 'column'
+  };
+
+  // Small pointer/arrow, like a tooltip, so it's visually obvious which
+  // field this popup belongs to - especially useful now that it can open
+  // either above or below depending on available space. Horizontally
+  // aligned to the middle of the actual input (rect), not the popup's own
+  // left edge (popupLeft is offset from rect.left by the /1.4 above), and
+  // clamped so it can't render outside the card's own edges.
+  const ARROW_SIZE = 8;
+  const ARROW_EDGE_MARGIN = 16;
+  const anchorCenter = rect.left + rect.width / 2 - popupLeft;
+  const arrowLeft = Math.min(
+    Math.max(anchorCenter, ARROW_EDGE_MARGIN),
+    550 - ARROW_EDGE_MARGIN
+  );
+  const arrowStyle = {
+    position: 'absolute',
+    left: arrowLeft - ARROW_SIZE,
+    width: 0,
+    height: 0,
+    borderLeft: `${ARROW_SIZE}px solid transparent`,
+    borderRight: `${ARROW_SIZE}px solid transparent`,
+    ...(openUp
+      ? { bottom: -ARROW_SIZE, borderTop: `${ARROW_SIZE}px solid var(--card-bg)` }
+      : { top: -ARROW_SIZE, borderBottom: `${ARROW_SIZE}px solid var(--primary)` })
   };
 
   return ReactDOM.createPortal(
     <div ref={overlayRef} style={style}>
-      <Card className="custom-overlay-card rounded-3">
-        <div className="custom-overlay-card-header">
+      <Card
+        className="custom-overlay-card rounded-3"
+        style={{
+          position: 'relative',
+          minHeight: 0,
+          display: 'flex',
+          flexDirection: 'column'
+        }}>
+        <div style={arrowStyle} />
+        <div className="custom-overlay-card-header" style={{ flexShrink: 0 }}>
           <span>{`${label}`}</span>
           <Button className="px-2 py-0" onClick={() => onClose?.()}>
             <AiOutlineCheck size={20} />
@@ -69,7 +148,16 @@ const OverlayContainer = ({
             width: '100%',
             maxWidth: '550px',
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))'
+            gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+            overflowY: 'auto',
+            // Per-axis overflow spec quirk: leaving overflow-x at its default
+            // 'visible' while overflow-y is 'auto' silently promotes X to
+            // 'auto' too (see css-layout-viewport-gotchas.md #3) - the
+            // vertical scrollbar then eats into the content width, so the
+            // 3-column field grid (already near the 550px cap) no longer
+            // fits and a horizontal scrollbar appears as well. Pin X shut.
+            overflowX: 'hidden',
+            minHeight: 0
           }}>
           {fields.map((f) => (
             <div

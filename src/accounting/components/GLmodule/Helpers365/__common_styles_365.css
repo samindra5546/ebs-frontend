@@ -13,6 +13,49 @@
   margin-bottom: 0 !important;
 }
 
+/* Multivoucher (batch voucher) blocks only - solid border instead of the
+   base .tiles-card drop-shadow, per updated customer UI. Scoped to this
+   modifier rather than changing .tiles-card itself, since that shared class
+   is also used by unrelated pages (report previews, single voucher). */
+.multi-voucher-block {
+  border: 0.0625rem solid #cecece;
+  box-shadow: none;
+}
+
+[data-theme-version='dark'] .multi-voucher-block {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Bootstrap's default .accordion-item ships its own border - inside
+   .multi-voucher-block that draws a second, tighter border hugging just the
+   header row (the only visible content when collapsed). The outer block
+   border above is the only one wanted here, so zero it and add back a
+   deliberate divider under just the header instead (.multi-voucher-header). */
+.multi-voucher-block .accordion-item {
+  border: 0;
+}
+
+/* Divider under the header - only while expanded, since collapsed there's no
+   body below it for the line to separate anything from. */
+.multi-voucher-header.multi-voucher-header-expanded {
+  border-bottom: 0.0625rem solid #cecece;
+}
+
+[data-theme-version='dark'] .multi-voucher-header.multi-voucher-header-expanded {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.multi-voucher-toggle-btn {
+  background-color: transparent;
+  color: var(--primary);
+}
+
+.multi-voucher-toggle-btn:hover {
+  background-color: var(--primary);
+  color: var(--on-primary);
+  box-shadow: 0 0 0 0.2rem var(--rgba-primary-3, rgba(0, 0, 0, 0.25));
+}
+
 .custom-btn-bg {
   background-color: var(--card-bg);
 }
@@ -71,27 +114,46 @@
   /* border: 1px solid red; */
 }
 
-.multi-voucher-buttons {
-  display: flex;
-  align-items: center;
-  position: sticky;
-  bottom: 0;
-  background-color: rgba(184, 217, 206, 0.85) !important;
-}
-
-[data-theme-version='dark'] .multi-voucher-buttons {
-  background-color: var(--secondary) !important;
-}
-
-/* Configurable density for the batch voucher table - change this one
-   variable to resize every label/input/icon-text in the table at once. */
-.custom-table-wrapper {
+/* Configurable density for the WHOLE batch voucher page (batch fields, every
+   accordion header/section, the row table, bottom buttons) AND react-select's
+   portalled dropdown menus - change this one variable to resize everything at
+   once. Declared on body.multi-voucher-page-active (toggled by
+   MultiVoucher365.jsx while mounted) rather than .multi-voucher-container
+   itself, because react-select's menu portal (menuPortalTarget={document.body})
+   renders as a direct child of <body>, outside .multi-voucher-container's DOM
+   subtree - a normal descendant selector can't reach it, but a CSS custom
+   property set on body is inherited by both real ancestors alike. */
+body.multi-voucher-page-active {
   --voucher-table-font-size: 12px;
 }
 
-.custom-table-wrapper,
-.custom-table-wrapper * {
+.multi-voucher-container,
+.multi-voucher-container * {
   font-size: var(--voucher-table-font-size) !important;
+}
+
+/* .select__menu-portal is global (shared classNamePrefix across the whole
+   app), but the font-size only ever takes effect while
+   body.multi-voucher-page-active is present - everywhere else the variable
+   is undefined and this rule is a no-op. */
+.select__menu-portal,
+.select__menu-portal * {
+  font-size: var(--voucher-table-font-size) !important;
+}
+
+/* OverlayContainer.jsx's Account Details popup is its own separate
+   ReactDOM.createPortal(..., document.body) - not react-select's, so it
+   needs the same treatment. Also shared with single voucher's EntryRow.jsx,
+   but since --voucher-table-font-size is only ever defined on
+   body.multi-voucher-page-active, single voucher's popup is unaffected. */
+.custom-overlay-card,
+.custom-overlay-card * {
+  font-size: var(--voucher-table-font-size) !important;
+}
+
+.multi-voucher-buttons {
+  display: flex;
+  align-items: center;
 }
 
 .custom-table-wrapper .table-responsive::-webkit-scrollbar {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Accordion, OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { MdClose } from 'react-icons/md';
+import { Accordion, OverlayTrigger, Tooltip, useAccordionButton } from 'react-bootstrap';
+import { MdAdd, MdClose, MdRemove } from 'react-icons/md';
 import Voucher365 from '../Voucher365';
 import CommonInputFields from '../../common/CommonInputFields';
 import { API } from '../../../api/endpoints';
@@ -31,6 +31,34 @@ import styles from '../Journals.module.css';
 // reflow, not the native (and unreliable) resize handle.
 const PARTICULAR_MIN_WIDTH = 160;
 const PARTICULAR_MAX_WIDTH = 640;
+
+// Dedicated expand/collapse control for the accordion header. The header row
+// also hosts the "Exclude Tax" checkbox, so it can no longer be a single big
+// Accordion.Header button (react-bootstrap's default) - that would toggle
+// the accordion on ANY click in the row, including the checkbox. Instead the
+// header is a plain, non-toggling div, and only this icon (via
+// useAccordionButton, the same context react-bootstrap's own header button
+// uses internally) drives expand/collapse.
+const AccordionToggleIcon = ({ eventKey, isExpanded }) => {
+  const handleClick = useAccordionButton(eventKey);
+  return (
+    <button
+      type="button"
+      className="multi-voucher-toggle-btn d-flex align-items-center justify-content-center border-0"
+      style={{
+        width: '1.75rem',
+        height: '1.75rem',
+        padding: 0,
+        lineHeight: 1,
+        borderRadius: '0.375rem'
+      }}
+      onClick={handleClick}
+      aria-label={isExpanded ? 'Collapse voucher' : 'Expand voucher'}
+      title={isExpanded ? 'Collapse' : 'Expand'}>
+      {isExpanded ? <MdRemove size={18} /> : <MdAdd size={18} />}
+    </button>
+  );
+};
 
 const VoucherAccordionItem = ({
   voucherForms,
@@ -306,13 +334,19 @@ const VoucherAccordionItem = ({
     !canShowRowActions ? styles['blur'] : ''
   }`;
 
+  const isExpanded = openKeys?.includes(key);
+
   return (
-    <div className="tiles-card p-1">
+    <div className="tiles-card multi-voucher-block p-1">
       <Accordion
         activeKey={openKeys}
         onSelect={(selectedKey) => toggleItem(selectedKey)}>
         <Accordion.Item eventKey={key}>
-          <Accordion.Header style={{ lineHeight: '0.8' }}>
+          <div
+            className={`multi-voucher-header d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2 ${
+              isExpanded ? 'multi-voucher-header-expanded' : ''
+            }`}
+            style={{ lineHeight: '0.8' }}>
             <div className="d-flex flex-wrap align-items-center gap-2">
               <strong>Voucher # {voucherIndex + 1}</strong>
               {/* {badges?.map((b, i) => (
@@ -340,7 +374,35 @@ const VoucherAccordionItem = ({
                 </div>
               ))} */}
             </div>
-          </Accordion.Header>
+
+            <div className="d-flex align-items-center gap-3">
+              {hasMultiVoucherExcludePermission && (
+                <div
+                  className={`d-flex align-items-center gap-2 px-2 py-1 ${blurWrapperClass}`}
+                  style={{
+                    backgroundColor: 'rgba(255, 193, 7, 0.15)',
+                    borderRadius: '0.375rem'
+                  }}>
+                  <label
+                    className="col-form-label fw-bold mb-0"
+                    htmlFor={`val-isIgnore-${voucherIndex}`}
+                    title="Checks or unchecks every row's own Ex. Tax box below - a shortcut only, not sent to the server on its own.">
+                    Exclude Tax
+                  </label>
+                  <input
+                    type="checkbox"
+                    className="form-check-input mt-0"
+                    id={`val-isIgnore-${voucherIndex}`}
+                    name="val-isIgnore"
+                    checked={watch(`${rowIndexKey}.isIgnore`)}
+                    onChange={handleIsIgnore}
+                  />
+                </div>
+              )}
+
+              <AccordionToggleIcon eventKey={key} isExpanded={isExpanded} />
+            </div>
+          </div>
 
           <Accordion.Body className="px-2 py-0">
             <div
@@ -617,26 +679,6 @@ const VoucherAccordionItem = ({
               canDeleteVoucher={voucherForms?.length >= 2}
               {...rest}
             />
-
-            {hasMultiVoucherExcludePermission && (
-              <div
-                className={`d-flex align-items-center justify-content-end my-2 ${blurWrapperClass}`}>
-                <input
-                  type="checkbox"
-                  className="form-check-input"
-                  id="val-isIgnore"
-                  name="val-isIgnore"
-                  checked={watch(`${rowIndexKey}.isIgnore`)}
-                  onChange={handleIsIgnore}
-                />
-                <label
-                  className="col-form-label px-3 fw-bold"
-                  htmlFor="val-isIgnore"
-                  title="Checks or unchecks every row's own Ex. Tax box below - a shortcut only, not sent to the server on its own.">
-                  Select All (Exclude From Tax)
-                </label>
-              </div>
-            )}
           </Accordion.Body>
         </Accordion.Item>
       </Accordion>

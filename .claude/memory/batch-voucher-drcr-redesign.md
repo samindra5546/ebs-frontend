@@ -36,6 +36,16 @@ Leading spacer `colSpan` had to be recomputed every time a column was added/remo
 - Narration (`genParticular`) moved from the table's totals row into `VoucherAccordionItem.jsx`'s top field grid, between Voucher Type and Rate Type.
 - "Other Info" (`OverlayInput` + `descriptionFields`) in `Voucher365.jsx`'s totals row is commented out (not deleted) — replaced by an empty filler `<td>` sized to preserve column alignment for what comes after it.
 - Voucher-wide "Select All (Exclude From Tax)" checkbox (`VoucherAccordionItem.jsx`, `handleIsIgnore`) was commented out for a while (redundant-seeming once each row got its own Ex. Tax checkbox) but was **restored 2026-07-22** as a frontend-only convenience: it still cascades `isIgnore` to every row on check/uncheck, and `Voucher365.jsx`'s `rowExcludedFromTax` still syncs it back to "checked" when every row happens to already be checked individually. What changed: this voucher-level `isIgnore` is now **deliberately excluded from the submit payload** (`MultiVoucher365.jsx` no longer sends `item.isIgnore` in `formattedPayload.moduleWiseTransactions`) — the backend derives tax exclusion purely from each row's own `isIgnore` now, so the master checkbox is UI-only, never wire-level. Same restoration + same payload-omission applied to the single-voucher equivalent (`Journals/components/FormActions.jsx` + `useVoucherSubmit.js`).
+
+### Checkbox moved into the accordion header (2026-07-23), custom expand/collapse icon
+Per updated customer UI (screenshot), the "Select All (Exclude From Tax)" checkbox (relabeled to the shorter "Exclude Tax" for the header row) moved from the bottom of `Accordion.Body` up into the accordion's header, next to "Voucher # N". This created a real conflict: react-bootstrap's `Accordion.Header` renders the *entire* row as one big `<button class="accordion-button">` — any click anywhere in it (including the checkbox) toggles expand/collapse.
+
+Fixed by dropping `Accordion.Header` entirely for this item and building a **plain, non-toggling `div`** as the header instead (`Accordion.Body` doesn't require a sibling `Accordion.Header` to work — it reads `eventKey` from the same `Accordion.Item` context regardless). Expand/collapse is now driven *only* by a small dedicated icon button (`AccordionToggleIcon`, module-level component in this file) built with react-bootstrap's `useAccordionButton(eventKey)` hook — the same context-wiring `Accordion.Header` uses internally, just scoped to one icon instead of the whole row. Icon swaps `MdAdd`/`MdRemove` based on `isExpanded = openKeys?.includes(key)`. Net effect: clicking the "Voucher # N" label or the Exclude Tax checkbox no longer toggles the accordion at all - only the +/- icon does, exactly matching the requested behavior (no `stopPropagation` hacks needed, since the row itself was never a button in the first place).
+
+### Toggle icon shape + solid-border card style (2026-07-23)
+`AccordionToggleIcon`'s first version (`btn btn-sm btn-light` + fixed `width`/`height` + `borderRadius: '50%'`) rendered as an **ellipse, not a circle** — the exact same root cause as the attachment-count-badge bug in this same file's history: Bootstrap's `btn`/`btn-sm` classes carry their own padding/line-height that fights a fixed width/height box. Fixed by dropping the Bootstrap button classes entirely (`padding: 0`, `lineHeight: 1`, explicit flex-centering) and changing the shape itself to a small rounded-**square** (`borderRadius: '0.375rem'`, not `50%`) with a solid `var(--primary)` background and `var(--on-primary)` icon color (theme-safe per CLAUDE.md's `--on-primary` convention — never hardcode white next to `background: var(--primary)`).
+
+Per updated customer UI, each multivoucher "block" (batch-fields row, dimension-loading skeleton, per-voucher accordion item, bottom Clear/Submit row) switched from `.tiles-card`'s soft drop-shadow to a solid border. Rather than editing `.tiles-card` itself (shared by unrelated pages — `BatchWiseTransactionDetails.jsx` report view, `Journals.old.jsx`, single voucher's `FormActions.jsx`), added a `.multi-voucher-block` modifier class in `__common_styles_365.css` (`border: 0.0625rem solid #e9ecef; box-shadow: none;`, dark-mode override via `[data-theme-version='dark']` — same established pattern as this file's existing `.custom-overlay-card`) and applied it alongside `tiles-card` on all 4 block `div`s in `MultiVoucher365.jsx` + `VoucherAccordionItem.jsx` only.
 - The "Tag" section (badge add UI: text input + color picker + add button) is also commented out in `VoucherAccordionItem.jsx`. Badge *display* + `removeBadge` in the accordion header stay live.
 
 ## Voucher Delete button moved into the table
@@ -45,18 +55,75 @@ Moved from a plain flex row above the table (`VoucherAccordionItem.jsx`) into `V
 
 Also: removed the `<Button>` wrapper around the Delete icon per user preference — bare `MdDelete` icon (`2rem`, matching `MdAddCircle`/`MdRemoveCircle` sizing convention elsewhere in this file) with `onClick` gated by `canDeleteVoucher` and gray/red + not-allowed/pointer styling for disabled state (same pattern as the row-remove icon), no Button component.
 
-## Configurable table font size
-`__common_styles_365.css`:
+## Configurable font size - whole batch voucher page, INCLUDING portalled react-select menus
+`__common_styles_365.css` + `MultiVoucher365.jsx`. Originally scoped to just `.custom-table-wrapper` (the row table); widened (2026-07-23) to the whole page, then further widened same-day to also reach react-select's portalled dropdown menus.
+
+**The portal problem**: react-select's menu renders via `menuPortalTarget={document.body}` (`CommonInputFields.jsx`'s `AccReactSelectInputController`, `classNamePrefix="select"`) - this escapes `.multi-voucher-container`'s own overflow clipping, but it also means the menu is a **direct child of `<body>`**, outside `.multi-voucher-container`'s DOM subtree entirely. A `.multi-voucher-container *` descendant selector physically cannot reach it, no matter how it's written.
+
+**The fix**: declare `--voucher-table-font-size` on a class toggled onto `<body>` itself (`multi-voucher-page-active`, added/removed by a mount/unmount `useEffect` in `MultiVoucher365.jsx`) instead of on `.multi-voucher-container`. Since `document.body` is a genuine DOM ancestor of *both* `.multi-voucher-container` (normal nesting) *and* the react-select portal (appended directly under `body`), the custom property inherits down to both through the real DOM tree - portals only break the *React* tree, not the actual DOM tree, and CSS custom property inheritance follows the DOM.
 ```css
-.custom-table-wrapper {
-  --voucher-table-font-size: 10px; /* one variable resizes the whole table */
+body.multi-voucher-page-active {
+  --voucher-table-font-size: 12px; /* one variable resizes the WHOLE batch voucher page, portals included */
 }
-.custom-table-wrapper,
-.custom-table-wrapper * {
+.multi-voucher-container,
+.multi-voucher-container * {
+  font-size: var(--voucher-table-font-size) !important;
+}
+.select__menu-portal,
+.select__menu-portal * {
   font-size: var(--voucher-table-font-size) !important;
 }
 ```
-`!important` + universal selector needed because Bootstrap utility classes (`fs-5`, `.form-control`) and react-select's own classes set explicit font-sizes that wouldn't otherwise inherit. Portal-rendered content (react-select menus via `menuPortalTarget={document.body}`, `RowAttachmentModal`, the collapsed-flyout popups) renders outside this DOM subtree so it's unaffected — the selector only matches real DOM descendants.
+`.select__menu-portal` is react-select's own global portal class (same `classNamePrefix` used app-wide) - this rule looks page-agnostic but isn't in practice: `--voucher-table-font-size` is only ever defined while `body.multi-voucher-page-active` is present, so on every other page the `var()` reference is invalid-at-computed-time and (since `font-size` is an inherited property) silently resolves to the inherited value - a no-op everywhere except this page. **Don't reuse `.select__menu-portal` as a global selector for anything that isn't similarly gated by an undefined-elsewhere custom property** - it would otherwise affect every react-select dropdown in the app, not just this one.
+
+### A second, unrelated portal was missed: OverlayContainer.jsx's Account Details popup
+`react-select`'s `.select__menu-portal` isn't the only portal in this feature. `Helpers365/OverlayContainer.jsx` (the "Account Details" popup opened from `OverlayInput.jsx`, shared by both batch (`Voucher365.jsx`) and single voucher (`Journals/components/EntryTable/EntryRow.jsx`)) does its own `ReactDOM.createPortal(..., document.body)`, with its own class (`custom-overlay-card`) - completely separate from react-select. Needed the identical `--voucher-table-font-size` treatment added to `.custom-overlay-card, .custom-overlay-card *` alongside `.select__menu-portal`. Same safety property holds: only active while `body.multi-voucher-page-active` is present, so single voucher's popup is unaffected.
+
+**When "the font size didn't apply in the popup" comes up again for this feature**: check whether the reported popup is react-select's own menu (`.select__menu-portal`) or one of this codebase's several *custom* `ReactDOM.createPortal`-to-`document.body` components (`OverlayContainer.jsx` is one; there may be others - `RowAttachmentModal`, the collapsed-sidebar flyout, etc. use different escape mechanisms per [[navigation-responsive-architecture]] and aren't necessarily portals to `document.body`). Each portal-to-body component needs its own CSS rule added; there's no single selector that catches all of them.
+
+### OverlayContainer.jsx also had a real positioning bug - popup drifted from its input on scroll
+Before this fix, `OverlayContainer.jsx` computed its position **once**, at mount, as `position: 'absolute'` using `targetRef.current.getBoundingClientRect()` + `window.scrollY` - textbook version of the anti-pattern in [[css-layout-viewport-gotchas]] item 8. Two compounding problems:
+1. No scroll/resize listener at all, so the computed `top`/`left` never updated after mount.
+2. `.multi-voucher-container` (the batch page's own wrapper) is an **inner** `overflow-y: auto` box, not the window - scrolling it never changes `window.scrollY`, so even a page that *did* re-render wouldn't have recomputed anything meaningful from that value.
+
+Net effect: scroll the accordion list after opening an Account Details popup, and it stays pinned to its original screen coordinates while its input field (and the whole row) moves out from under it - visually detaching and overlapping unrelated content below (e.g. the sticky/footer area).
+
+Fixed using the exact same recipe already established in `CommonInputFields.jsx`'s `AutoComplete` component: `position: fixed` (viewport-relative, so no `window.scrollY` arithmetic needed) + the target's rect tracked in state + `window.addEventListener('scroll', updateRect, true)` (capture `true` so scroll events from nested scrollable ancestors fire it too, not just the window) + a `resize` listener, both registered only while the popup is mounted (this component only ever mounts while `OverlayInput.jsx`'s `isActive` is true, so there's no separate open/closed gate needed - the effect's own mount/unmount lifecycle *is* the gate). **Any other component in this codebase found computing a screen position once via `getBoundingClientRect()` without a matching scroll/resize listener has this exact same latent bug** - check for it opportunistically.
+
+### OverlayContainer.jsx follow-up: still ran off the bottom of the viewport for inputs low on the page
+Fixing the scroll-drift bug (above) wasn't enough - the popup always opened **downward** from the input with no height cap, so for any input in the lower half of the viewport (or a tall field grid), it simply extended past the bottom of the screen. The lowest rows (SBU/City/Zone/HUB) were rendered but physically below the visible/interactive viewport - unreachable, not just visually clipped.
+
+Fixed with the same up/down-flip + capped-height pattern `SideBarMenuItem.jsx`'s collapsed-rail flyout already uses:
+```js
+const MARGIN = 8;
+const spaceBelow = window.innerHeight - rect.bottom - MARGIN;
+const spaceAbove = rect.top - MARGIN;
+const openUp = spaceBelow < spaceAbove;          // flip toward whichever side has more room
+const maxHeight = Math.max(openUp ? spaceAbove : spaceBelow, 160); // cap to that side, floor so it's never unusably short
+```
+`top`/`bottom` are set as a pair with one forced to `'auto'` depending on `openUp` (same "set both, one auto" rule as the sidebar flyout - leaving the unused side unset lets an inherited/default value stretch the box). The outer wrapper div becomes `display: flex; flexDirection: column; maxHeight` and `Card`/`Card.Body` mirror that (`Card`: flex column, `minHeight: 0`; header: `flexShrink: 0` so it never gets squeezed; `Card.Body`: `overflowY: auto`, `minHeight: 0`) - so if the field grid is still taller than the capped height, only the body scrolls internally while the header (title + confirm checkmark) stays pinned and visible. `minHeight: 0` on the flex children is required - without it a flex item won't shrink below its content's intrinsic height, and `overflow-y: auto` on something that never shrinks never actually triggers (same flex `min-width`/`min-height` gotcha as [[css-layout-viewport-gotchas]] item 2, just on the cross axis).
+
+### Flip-heuristic follow-up: don't copy the sidebar flyout's "always flip toward more room" rule verbatim
+The formula above (straight port of `SideBarMenuItem.jsx`'s `openUp = spaceBelow < spaceAbove`) caused a *new*, subtler bug: whenever the input happened to sit anywhere in the upper half of the viewport, `spaceAbove` came out numerically bigger than `spaceBelow` even though `spaceBelow` was already generously more than enough to fit the whole field grid without scrolling - so the popup flipped upward into the (comparatively) smaller `spaceAbove` box for no real reason, got capped to that smaller height, and showed an unnecessary internal scrollbar despite clearly having room to spare on the page.
+
+The sidebar flyout's menu length is unbounded/unknown, so "flip toward whichever side has more room, always" is the right call there - there's no direction that's reliably big enough on its own. This popup's content is the opposite: a small, fairly fixed-size field grid (~300px), so the right default is "open downward like normal, and only flip up if downward genuinely doesn't fit":
+```js
+const COMFORTABLE_HEIGHT = 320; // roughly what the field grid needs to fit without scrolling
+const openUp = spaceBelow < COMFORTABLE_HEIGHT && spaceAbove > spaceBelow;
+```
+**Lesson for reusing a positioning pattern from elsewhere in this codebase**: match the flip heuristic to whether the popup's content size is *known/bounded* (bias toward "open in the default direction, only flip if truly necessary") or *unknown/variable* (bias toward "always flip toward more room," as the sidebar flyout does) - they're not interchangeable, and using the wrong one produces exactly this "technically-not-broken but visibly wasteful" scrollbar.
+
+### Third follow-up: fixing the vertical scrollbar introduced an unwanted horizontal one
+Textbook [[css-layout-viewport-gotchas]] item 3, just triggered from the opposite direction than usual: `Card.Body`'s style set `overflowY: 'auto'` but left `overflowX` unset (default `visible`). Per the CSS overflow spec, when one axis is `auto`/`hidden`/`scroll` and the other is `visible`, the `visible` one **computes to `auto`** too - so `overflow-x` silently became `auto` as well. The vertical scrollbar that then appears eats into the content box's available width (a scrollbar has real width, ~15-17px), and the 3-column field grid (`repeat(auto-fit, minmax(160px, 1fr))`, already sitting close to the popup's `maxWidth: 550px` cap) no longer fit in that now-slightly-narrower width - so a horizontal scrollbar appeared too, even though nothing about the grid's own content had changed.
+
+Fixed by pinning the other axis explicitly: `overflowX: 'hidden'` alongside `overflowY: 'auto'`. **Whenever intentionally setting `overflow-y` (or `-x`) to `auto`/`scroll`/`hidden` on an element that doesn't already constrain both axes, set the other axis explicitly too** (`hidden` if it should never scroll, `clip` if literally nothing should ever be allowed to escape and no promotion is wanted at all) - don't rely on the browser default for whichever axis you didn't touch.
+
+### Tooltip-style pointer arrow, aimed at the actual field (not the popup's own offset corner)
+Since the popup can now open either above or below its input, added a small CSS-triangle arrow (border-trick: transparent left/right borders + a colored top or bottom border) so it's visually obvious which field the popup belongs to - same idea as a standard tooltip caret.
+
+Two things worth remembering if this is ever touched again:
+- **Horizontal position must be computed from `rect` (the real input), not from the popup's own `left`.** The popup's `left: rect.left / 1.4` is an existing, unexplained scaling quirk that shifts the popup noticeably left of the input itself for inputs further right on the page. The arrow's horizontal offset is `rect.left + rect.width / 2 - popupLeft` - the input's true center, translated into the popup's own local coordinate space - then clamped to a 16px margin from either edge so it can never render past the card's rounded corners for inputs very near the left/right edge of the popup.
+- **Color the arrow to match whichever surface it touches, not a single fixed color**: pointing up (`openUp: false`, popup below the field) touches the header bar, so its fill is `var(--primary)` (the header's own background); pointing down (`openUp: true`, popup above the field) touches `Card.Body`'s bottom edge, so its fill is `var(--card-bg)`. Using the wrong one for either state leaves a visible color seam at the point where the triangle meets the card.
 
 ## Performance: don't subscribe to `formState.errors` in a large dynamic-row form
 See [[asset-group-create-tree-mapping]] — same root cause found in `AssetGroupCreate.jsx` applies here too if a similar giant dynamic-field form pattern is reused: `CommonInputFields`' text/textarea inputs (`CustomInput` in `CommonInputFields.jsx`) call `control.setError(name, null)` on every keystroke, and RHF's `setError` broadcasts to every component that reads `formState.errors` regardless of whether the error value actually changed. If a component with many rows/fields destructures `formState: { errors }` at the top level, every keystroke in *any* field re-renders the *entire* component tree. Fix: don't read the live `formState.errors` when the form has no resolver (so `errors` was never going to hold a real message anyway) — pass a stable empty object instead to break the subscription.
