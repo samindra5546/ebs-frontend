@@ -32,6 +32,19 @@ const AssetRegistrationUpdate = () => {
   );
   const INFO = assetRes?.data ?? {};
 
+  // The API can return a date-time string with no timezone offset (e.g.
+  // "2026-07-10T00:00:00"), which is ambiguous to parse (`new Date(...)`'s
+  // interpretation of an unzoned date-time is environment-dependent enough
+  // to drift a day). Read the calendar date directly out of the string
+  // instead of trusting Date-parsing on it.
+  const parseDateOnly = (value) => {
+    if (!value) return '';
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+    if (!match) return value;
+    const [, year, month, day] = match;
+    return new Date(Number(year), Number(month) - 1, Number(day));
+  };
+
   const {
     control,
     handleSubmit,
@@ -48,7 +61,7 @@ const AssetRegistrationUpdate = () => {
       currentStatus: INFO.currentStatus ?? '',
       salvageValue: INFO.salvageValue ?? '',
       purchaseOrderOrInvoiceNo: INFO.purchaseOrderOrInvoiceNo ?? '',
-      purchaseDate: INFO.purchaseDate ?? ''
+      purchaseDate: parseDateOnly(INFO.purchaseDate)
     }
   });
 
@@ -65,10 +78,19 @@ const AssetRegistrationUpdate = () => {
   const toValueOrNull = (value) =>
     value === '' || value === undefined ? null : value;
 
+  // Anchors to the picked calendar date (not `.toISOString()`, which shifts
+  // the date backward whenever local time is ahead of UTC - e.g. BDT is
+  // UTC+6, so a local midnight pick would otherwise serialize to 18:00 the
+  // previous day and read back as the wrong date).
   const toIsoOrNull = (value) => {
     if (!value) return null;
     const date = new Date(value);
-    return date.toString() !== 'Invalid Date' ? date.toISOString() : null;
+    if (date.toString() === 'Invalid Date') return null;
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}T00:00:00.000Z`;
   };
 
   const onSubmit = (data) => {

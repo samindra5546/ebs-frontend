@@ -46,6 +46,34 @@ const AssetRegistration = () => {
     }
   }, [searchLayout]);
 
+  // PurchaseDateFrom/PurchaseDateTo hand back native Date objects (from
+  // CustomDatePicker) at local midnight. Axios's default param serializer
+  // calls `.toISOString()` on those, which shifts the date backward for any
+  // timezone ahead of UTC (e.g. BDT is UTC+6) - anchor to the picked
+  // calendar date instead.
+  const toIsoOrNull = (value) => {
+    if (!value) return null;
+    const date = new Date(value);
+    if (date.toString() === 'Invalid Date') return null;
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}T00:00:00.000Z`;
+  };
+
+  const handleSearchFieldsValue = (payload) => {
+    setSearchValues({
+      ...payload,
+      ...(payload?.PurchaseDateFrom
+        ? { PurchaseDateFrom: toIsoOrNull(payload.PurchaseDateFrom) }
+        : {}),
+      ...(payload?.PurchaseDateTo
+        ? { PurchaseDateTo: toIsoOrNull(payload.PurchaseDateTo) }
+        : {})
+    });
+  };
+
   const { data: assetGroupRes } = useGET(
     API.ASSET_GROUP_DROPDOWN,
     null,
@@ -210,7 +238,7 @@ const AssetRegistration = () => {
             {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
-                getSearchFieldsValue={setSearchValues}
+                getSearchFieldsValue={handleSearchFieldsValue}
                 searchValues={searchValues}
                 refetch={refetch}
               />
