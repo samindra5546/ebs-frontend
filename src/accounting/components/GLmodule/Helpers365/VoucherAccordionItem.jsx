@@ -92,7 +92,7 @@ const VoucherAccordionItem = ({
   // Custom drag-to-resize for the Particular field - see the comment on
   // PARTICULAR_MIN_WIDTH above for why this replaces the native textarea
   // resize handle.
-  const [particularWidth, setParticularWidth] = useState(240);
+  const [particularWidth, setParticularWidth] = useState(PARTICULAR_MAX_WIDTH);
   const dragState = useRef({ startX: 0, startWidth: 0 });
 
   const stopResizingParticular = () => {
@@ -207,11 +207,20 @@ const VoucherAccordionItem = ({
     );
   };
 
+  // TEMP (pending backend rate-calculation work): Rate Type and the 3 rate
+  // fields are hidden from the UI below, so they can never be refilled by
+  // the user - reset to the same hardcoded 1 used everywhere else for them
+  // instead of null, or changing the voucher date would wipe them back to
+  // null and fail yup validation with no way for the user to recover.
+  // REVERT: once the backend is ready, restore the null resets below, the
+  // `newVoucher` defaults in initialConfiguration.js, the real payload
+  // calculation in MultiVoucher365.jsx, and re-enable the 4 commented-out
+  // fields further down in this file.
   const resetCurrencyFields = () => {
-    setValue(`${rowIndexKey}.rateType`, null);
-    setValue(`${rowIndexKey}.usdToTargetRate`, null);
-    setValue(`${rowIndexKey}.usdToBDTRate`, null);
-    setValue(`${rowIndexKey}.targetToBdt`, null);
+    setValue(`${rowIndexKey}.rateType`, 1);
+    setValue(`${rowIndexKey}.usdToTargetRate`, 1);
+    setValue(`${rowIndexKey}.usdToBDTRate`, 1);
+    setValue(`${rowIndexKey}.targetToBdt`, 1);
     setValue(`${rowIndexKey}.isRateModified`, false);
   };
 
@@ -510,7 +519,18 @@ const VoucherAccordionItem = ({
                   />
                 </div>
 
-                {/*------------- Rate type -------------*/}
+                {/* TEMP: Rate Type + the 3 rate fields hidden pending backend
+                    rate-calculation work. Validation is deliberately left
+                    untouched (multiVoucherValidation.js) - resetCurrencyFields
+                    above and initialConfiguration.js's newVoucher defaults
+                    hardcode these to 1 so the user never sees them and
+                    nothing blocks submission. The final submit payload
+                    (MultiVoucher365.jsx) also hardcodes them to 1
+                    independently, as a second guarantee. REVERT: uncomment
+                    this block, restore the null resets/defaults, and restore
+                    the real payload calculation once the backend is ready.
+
+                {/!*------------- Rate type -------------*!/}
                 <div style={{ flex: '1 1 160px', minWidth: '160px' }}>
                   <CommonInputFields
                     label={`Rate Type`}
@@ -529,7 +549,7 @@ const VoucherAccordionItem = ({
                   />
                 </div>
 
-                {/*------------- 1 USD = Target -------------*/}
+                {/!*------------- 1 USD = Target -------------*!/}
                 <div style={{ flex: '1 1 160px', minWidth: '160px' }}>
                   <CommonInputFields
                     label={`1 USD = ${activeBranch?.currencyCode}`}
@@ -552,7 +572,7 @@ const VoucherAccordionItem = ({
                   />
                 </div>
 
-                {/*------------- 1 USD = BDT -------------*/}
+                {/!*------------- 1 USD = BDT -------------*!/}
                 {!isActiveBranchCurrencyBDT && (
                   <div style={{ flex: '1 1 160px', minWidth: '160px' }}>
                     <CommonInputFields
@@ -577,7 +597,7 @@ const VoucherAccordionItem = ({
                   </div>
                 )}
 
-                {/*------------- 1 Target = BDT -------------*/}
+                {/!*------------- 1 Target = BDT -------------*!/}
                 {!isActiveBranchCurrencyBDT && (
                   <div style={{ flex: '1 1 160px', minWidth: '160px' }}>
                     <CommonInputFields
@@ -595,6 +615,7 @@ const VoucherAccordionItem = ({
                     />
                   </div>
                 )}
+                */}
 
                 {!!watch(`${rowIndexKey}.isRateModified`) && (
                   <div

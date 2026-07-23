@@ -36,9 +36,14 @@ export const newVoucher = [
     requisitionNo: null,
     currencyCode: branch?.currencyCode,
 
-    usdToBDTRate: null,
-    usdToTargetRate: null,
-    rateType: null,
+    // TEMP: hardcoded to 1 pending backend rate-calculation work - the Rate
+    // Type / rate fields are hidden in VoucherAccordionItem.jsx so the user
+    // never fills these, but yup validation (multiVoucherValidation.js) is
+    // deliberately left requiring them. REVERT: restore null once the
+    // backend is ready and the hidden fields are re-enabled.
+    usdToBDTRate: 1,
+    usdToTargetRate: 1,
+    rateType: 1,
     isRateModified: false,
 
     // baseCurrency: null,

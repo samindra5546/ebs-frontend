@@ -233,9 +233,18 @@ const MultiVoucher365 = () => {
               paymentMode: item?.paymentMode || '',
               voucherId: voucherIndex + 1, // used to track attachment-voucher relation from frontend
 
-              usdToBDTRate: parseFloat(item?.usdToBDTRate),
-              usdToTargetRate: parseFloat(item?.usdToTargetRate),
-              rateType: toPositiveIntOrNull(item?.rateType),
+              // TEMP: hardcoded to 1 pending backend rate-calculation work -
+              // Rate Type and the rate fields are hidden from the UI
+              // (VoucherAccordionItem.jsx) and their form values are already
+              // hardcoded to 1 there too, but forcing it again here
+              // guarantees the payload independently of form state. REVERT:
+              // restore parseFloat(item?.usdToBDTRate) /
+              // parseFloat(item?.usdToTargetRate) /
+              // toPositiveIntOrNull(item?.rateType) once the backend is
+              // ready and the hidden fields are re-enabled.
+              usdToBDTRate: 1,
+              usdToTargetRate: 1,
+              rateType: 1,
               isRateModified: !!item?.isRateModified,
 
               moduleWiseTransactionDetails: mapTransactionsForApi(
