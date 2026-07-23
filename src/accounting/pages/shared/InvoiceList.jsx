@@ -14,7 +14,6 @@ import {
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 
-import Modal from 'react-bootstrap/Modal';
 import {
   BsCheckAll,
   BsEye,
@@ -1199,46 +1198,39 @@ export default function InvoiceList() {
         onClose={handleClose}
         size={'xl'}
         show={show}
-        className={'modal-width-2xl'}>
-        <Modal.Header closeButton>
-          <Modal.Title>
-            {stringListRemover(postingKeyConfig[pathname]?.activeMenu)} Details
-          </Modal.Title>
-        </Modal.Header>
-
-        <Modal.Body className="p-0">
-          <ViewPostedUnPostedInvoiceDetails
-            cModuleWiseTransactionDetails={
-              enrichedCModuleWiseTransactionDetails
-            }
-            voucherInfo={voucherInfo}
-            voucherDetails={enrichedVoucherDetails}
-            refetch={refetch}
-            tabKey={key}
-            createById={createdById}
-            userData={userData}
-            attachmentFiles={attachmentFiles}
-            showPostBtn={
-              key === unPostedTab &&
-              !isChecker &&
-              voucherInfo?.status === ActionTypeNames.Approved
-            }
-            isChecker={isChecker && key === unPostedTab}
-            onApprove={() => {
-              handleClose();
-              approveMutate({ transactionNos: [voucherInfo.documentNumber] });
-            }}
-            onReject={() => {
-              setActionModal({
-                type: 'reject',
-                item: voucherInfo,
-                fromViewModal: true
-              });
-            }}
-            closebtn={handleClose}
-            showActivityLog
-          />
-        </Modal.Body>
+        className={'modal-width-2xl'}
+        bodyClassName="p-0"
+        showCloseButton
+        title={`${stringListRemover(postingKeyConfig[pathname]?.activeMenu)} Details`}>
+        <ViewPostedUnPostedInvoiceDetails
+          cModuleWiseTransactionDetails={enrichedCModuleWiseTransactionDetails}
+          voucherInfo={voucherInfo}
+          voucherDetails={enrichedVoucherDetails}
+          refetch={refetch}
+          tabKey={key}
+          createById={createdById}
+          userData={userData}
+          attachmentFiles={attachmentFiles}
+          showPostBtn={
+            key === unPostedTab &&
+            !isChecker &&
+            voucherInfo?.status === ActionTypeNames.Approved
+          }
+          isChecker={isChecker && key === unPostedTab}
+          onApprove={() => {
+            handleClose();
+            approveMutate({ transactionNos: [voucherInfo.documentNumber] });
+          }}
+          onReject={() => {
+            setActionModal({
+              type: 'reject',
+              item: voucherInfo,
+              fromViewModal: true
+            });
+          }}
+          closebtn={handleClose}
+          showActivityLog
+        />
       </CommonModal>
 
       {/* --- posted details modal --- */}
@@ -1246,28 +1238,23 @@ export default function InvoiceList() {
         onClose={handlePostalEditModalClose}
         show={postalEditModal}
         size={'xl'}
-        className={'modal-width-2xl'}>
-        <Modal.Header closeButton>
-          <Modal.Title>Posted Voucher Details</Modal.Title>
-        </Modal.Header>
-
-        <Modal.Body className="p-0">
-          <ViewPostedUnPostedInvoiceDetails
-            voucherInfo={voucherInfo}
-            cModuleWiseTransactionDetails={
-              enrichedCModuleWiseTransactionDetails
-            }
-            voucherDetails={enrichedVoucherDetails}
-            refetch={refetch}
-            tabKey={key}
-            createById={createdById}
-            userData={userData}
-            attachmentFiles={attachmentFiles}
-            disabledNarration={false}
-            setPostedEditModal={setPostedEditModal}
-            showActivityLog
-          />
-        </Modal.Body>
+        className={'modal-width-2xl'}
+        bodyClassName="p-0"
+        showCloseButton
+        title="Posted Voucher Details">
+        <ViewPostedUnPostedInvoiceDetails
+          voucherInfo={voucherInfo}
+          cModuleWiseTransactionDetails={enrichedCModuleWiseTransactionDetails}
+          voucherDetails={enrichedVoucherDetails}
+          refetch={refetch}
+          tabKey={key}
+          createById={createdById}
+          userData={userData}
+          attachmentFiles={attachmentFiles}
+          disabledNarration={false}
+          setPostedEditModal={setPostedEditModal}
+          showActivityLog
+        />
       </CommonModal>
 
       {/* Approve / Reject Action Modal */}

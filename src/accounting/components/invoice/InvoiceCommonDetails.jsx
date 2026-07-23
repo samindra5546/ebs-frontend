@@ -12,6 +12,13 @@ import renderUnicode from '../../utilities/unicodeRenderer';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 
+// This theme's --success/--info (#144bab / #1564b5) are both similarly deep
+// blue, so the usual Bootstrap .table-info/.table-success contextual row
+// classes render nearly identically here - explicit blue/green tints
+// instead, so the two conversion rows stay visually distinct.
+const CONVERSION_USD_BG = 'rgba(13, 110, 253, 0.15)';
+const CONVERSION_BDT_BG = 'rgba(25, 135, 84, 0.15)';
+
 const InvoiceCommonDetails = ({
   isReport = false,
   disabledNarration,
@@ -63,7 +70,7 @@ const InvoiceCommonDetails = ({
     AccountingComponentCode.TaxPermission
   );
 
-  const [showConversions, setShowConversions] = useState(true);
+  const [showConversions, setShowConversions] = useState(false);
 
   return (
     <Fragment>
@@ -216,7 +223,7 @@ const InvoiceCommonDetails = ({
                         ) : (
                           <span
                             style={{
-                              color: 'var(--primary)',
+                              color: 'var(--success)',
                               textAlign: 'center',
                               display: 'block'
                             }}>
@@ -264,26 +271,56 @@ const InvoiceCommonDetails = ({
             </td>
           </tr>
           {showConversions && (
-          <React.Fragment>
-          <tr>
-            <td colSpan="3"></td>
-            <td className="text-end">
-              Converted to USD ({'\u0024'} {amountFormatter(usdConversionRate)})
-              :
-            </td>
-            <td className="text-end">{amountFormatter(totalInUSD) || ''}</td>
-            <td className="text-end">{amountFormatter(totalInUSD) || ''}</td>
-          </tr>
-          <tr>
-            <td colSpan="3"></td>
-            <td className="text-end">
-              Converted to BDT ({'\u09F3'} {amountFormatter(bdtConversionRate)})
-              :
-            </td>
-            <td className="text-end">{amountFormatter(totalInBDT) || ''}</td>
-            <td className="text-end">{amountFormatter(totalInBDT) || ''}</td>
-          </tr>
-          </React.Fragment>
+            <React.Fragment>
+              <tr>
+                <td
+                  colSpan="3"
+                  style={{ backgroundColor: CONVERSION_USD_BG }}></td>
+                <td
+                  className="text-end"
+                  style={{ backgroundColor: CONVERSION_USD_BG }}>
+                  Converted to USD ({'\u0024'}{' '}
+                  {amountFormatter(usdConversionRate)}) :
+                </td>
+                <td
+                  className="text-end"
+                  style={{ backgroundColor: CONVERSION_USD_BG }}>
+                  {amountFormatter(totalInUSD) || ''}
+                </td>
+                <td
+                  className="text-end"
+                  style={{ backgroundColor: CONVERSION_USD_BG }}>
+                  {amountFormatter(totalInUSD) || ''}
+                </td>
+                <td
+                  colSpan={shouldShowTaxColumn ? 2 : 1}
+                  style={{ backgroundColor: CONVERSION_USD_BG }}></td>
+              </tr>
+              <tr>
+                <td
+                  colSpan="3"
+                  style={{ backgroundColor: CONVERSION_BDT_BG }}></td>
+                <td
+                  className="text-end"
+                  style={{ backgroundColor: CONVERSION_BDT_BG }}>
+                  Converted to BDT ({'\u09F3'}{' '}
+                  {amountFormatter(bdtConversionRate)}) :
+                </td>
+                <td
+                  className="text-end"
+                  style={{ backgroundColor: CONVERSION_BDT_BG }}>
+                  {amountFormatter(totalInBDT) || ''}
+                </td>
+                <td
+                  className="text-end"
+                  style={{ backgroundColor: CONVERSION_BDT_BG }}>
+                  {amountFormatter(totalInBDT) || ''}
+                </td>
+                <td
+                  colSpan={shouldShowTaxColumn ? 2 : 1}
+                  style={{ backgroundColor: CONVERSION_BDT_BG }}></td>
+              </tr>
+            </React.Fragment>
           )}
         </tbody>
       </Table>

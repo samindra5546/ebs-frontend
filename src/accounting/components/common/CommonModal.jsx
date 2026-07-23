@@ -8,6 +8,7 @@ const CommonModal = ({
   onClose,
   style,
   className,
+  bodyClassName = '',
   fullscreen = false,
   title = '',
   showCloseButton = false
@@ -29,7 +30,7 @@ const CommonModal = ({
           {title && <Modal.Title>{title}</Modal.Title>}
         </Modal.Header>
       )}
-      <Modal.Body>{children}</Modal.Body>
+      <Modal.Body className={bodyClassName}>{children}</Modal.Body>
     </Modal>
   );
 };

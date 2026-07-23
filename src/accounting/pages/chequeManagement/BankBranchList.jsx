@@ -19,7 +19,7 @@ import {
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
 //CRUD HOOKS
-import { Col, Modal, Row } from 'react-bootstrap';
+import { Col, Row } from 'react-bootstrap';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
@@ -273,29 +273,26 @@ const BankBranchList = () => {
               )}
             </div>
 
-            <CommonModal onClose={handleClose} size={'xl'} show={showViewModal}>
-              <Modal.Header closeButton>
-                <Modal.Title>Bank Branch Details</Modal.Title>
-              </Modal.Header>
-              <Modal.Body>
-                <Row>
-                  {Object.entries(bankBranchInfo || {})
-                    ?.filter(([key]) => key !== 'id' && key !== 'bankId')
-                    ?.map(([key, value]) => (
-                      <Col
-                        key={key}
-                        lg={6}
-                        className="border rounded py-2 px-3">
-                        <p className="fs-5 mb-0 text-dark">
-                          <span className="font-w600">
-                            {convertToTitleCase(key)}:{' '}
-                          </span>
-                          <span>{value || ''}</span>
-                        </p>
-                      </Col>
-                    ))}
-                </Row>
-              </Modal.Body>
+            <CommonModal
+              onClose={handleClose}
+              size={'xl'}
+              show={showViewModal}
+              showCloseButton
+              title="Bank Branch Details">
+              <Row>
+                {Object.entries(bankBranchInfo || {})
+                  ?.filter(([key]) => key !== 'id' && key !== 'bankId')
+                  ?.map(([key, value]) => (
+                    <Col key={key} lg={6} className="border rounded py-2 px-3">
+                      <p className="fs-5 mb-0 text-dark">
+                        <span className="font-w600">
+                          {convertToTitleCase(key)}:{' '}
+                        </span>
+                        <span>{value || ''}</span>
+                      </p>
+                    </Col>
+                  ))}
+              </Row>
             </CommonModal>
           </div>
         </div>
