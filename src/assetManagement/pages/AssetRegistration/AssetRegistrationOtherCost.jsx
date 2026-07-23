@@ -95,8 +95,6 @@ const AssetRegistrationOtherCost = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [costRes]);
 
-  const isEditable = INFO.isEditable !== false;
-
   const sumOf = (values) =>
     values.reduce((total, value) => total + (Number(value) || 0), 0);
 
@@ -147,7 +145,6 @@ const AssetRegistrationOtherCost = () => {
             noBottomMargin
             type="text"
             name={`location_${unit.unitId}`}
-            disabled={!isEditable}
           />
         </div>
       )
@@ -172,7 +169,7 @@ const AssetRegistrationOtherCost = () => {
             type="text"
             style={{ textAlign: 'right' }}
             name={`installationCost_${unit.unitId}`}
-            disabled={!isEditable}
+            disabled={Number(unit.installationCost) > 0}
             onChangeCustom={formatAmountInput}
           />
         </div>
@@ -189,7 +186,7 @@ const AssetRegistrationOtherCost = () => {
             type="text"
             style={{ textAlign: 'right' }}
             name={`carryingCost_${unit.unitId}`}
-            disabled={!isEditable}
+            disabled={Number(unit.carryingCost) > 0}
             onChangeCustom={formatAmountInput}
           />
         </div>
@@ -206,7 +203,7 @@ const AssetRegistrationOtherCost = () => {
             type="text"
             style={{ textAlign: 'right' }}
             name={`otherCost_${unit.unitId}`}
-            disabled={!isEditable}
+            disabled={Number(unit.otherCost) > 0}
             onChangeCustom={formatAmountInput}
           />
         </div>
@@ -222,7 +219,6 @@ const AssetRegistrationOtherCost = () => {
             noBottomMargin
             type="text"
             name={`remarks_${unit.unitId}`}
-            disabled={!isEditable}
           />
         </div>
       )
@@ -313,7 +309,7 @@ const AssetRegistrationOtherCost = () => {
                       valueKey="id"
                       placeholder="Select GL"
                       required={totalInstallationCost > 0}
-                      readOnly={!isEditable || !(totalInstallationCost > 0)}
+                      readOnly={!(totalInstallationCost > 0)}
                     />
                   </div>
                 </div>
@@ -340,7 +336,7 @@ const AssetRegistrationOtherCost = () => {
                       valueKey="id"
                       placeholder="Select GL"
                       required={totalCarryingCost > 0}
-                      readOnly={!isEditable || !(totalCarryingCost > 0)}
+                      readOnly={!(totalCarryingCost > 0)}
                     />
                   </div>
                 </div>
@@ -367,7 +363,7 @@ const AssetRegistrationOtherCost = () => {
                       valueKey="id"
                       placeholder="Select GL"
                       required={totalOtherCost > 0}
-                      readOnly={!isEditable || !(totalOtherCost > 0)}
+                      readOnly={!(totalOtherCost > 0)}
                     />
                   </div>
                 </div>
@@ -411,7 +407,7 @@ const AssetRegistrationOtherCost = () => {
                 <Button
                   type="submit"
                   variant="success"
-                  disabled={!isEditable || saveInProgress}>
+                  disabled={saveInProgress}>
                   Save
                 </Button>
               </div>
