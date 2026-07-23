@@ -101,11 +101,15 @@ export default function useJournalForm({
           passDate: invoiceEditData?.bankCheque?.passDate || null,
           expireDate: invoiceEditData?.bankCheque?.expireDate || null,
 
-          rateType: invoiceEditData?.rateInformation?.rateType,
-          isRateModified: !!invoiceEditData?.rateInformation?.isRateModified,
-          usdToTargetRate:
-            invoiceEditData?.rateInformation?.usdToTargetRate || null,
-          usdToBDTRate: invoiceEditData?.rateInformation?.usdToBDTRate || null
+          // TEMP: hardcoded to 1 pending backend rate-calculation work -
+          // rather than restoring the voucher's real saved rate (which may
+          // be null/missing while that work is pending), same as
+          // initialConfiguration.js's initialValues. REVERT once the
+          // backend is ready.
+          rateType: 1,
+          isRateModified: false,
+          usdToTargetRate: 1,
+          usdToBDTRate: 1
         }
       : initialValues
   });

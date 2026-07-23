@@ -24,11 +24,13 @@ export default function useCurrencyRates({
   const selectedTransactionDate = watch('transDate');
 
   // saved rates captured so a reset/refetch can't overwrite an edited voucher's rates
+  // TEMP: hardcoded to 1 pending backend rate-calculation work, same as
+  // initialConfiguration.js's initialValues - REVERT once the backend is ready.
   const initialRatesRef = useRef({
-    rateType: invoiceEditData?.rateInformation?.rateType || null,
-    isRateModified: !!invoiceEditData?.rateInformation?.isRateModified,
-    usdToTargetRate: invoiceEditData?.rateInformation?.usdToTargetRate || null,
-    usdToBDTRate: invoiceEditData?.rateInformation?.usdToBDTRate || null
+    rateType: 1,
+    isRateModified: false,
+    usdToTargetRate: 1,
+    usdToBDTRate: 1
   });
 
   const { data: { data: conversionRate } = {} } = useGET(
@@ -42,14 +44,15 @@ export default function useCurrencyRates({
   const isRateTypeSelected = watch('rateType');
 
   // Update initialRatesRef when invoiceEditData changes
+  // TEMP: hardcoded to 1 pending backend rate-calculation work - REVERT
+  // once the backend is ready.
   useEffect(() => {
     if (hasInvoiceId && invoiceEditData && isRateLoaded) {
       initialRatesRef.current = {
-        rateType: invoiceEditData?.rateInformation?.rateType || null,
-        isRateModified: !!invoiceEditData?.rateInformation?.isRateModified,
-        usdToTargetRate:
-          invoiceEditData?.rateInformation?.usdToTargetRate || null,
-        usdToBDTRate: invoiceEditData?.rateInformation?.usdToBDTRate || null
+        rateType: 1,
+        isRateModified: false,
+        usdToTargetRate: 1,
+        usdToBDTRate: 1
       };
     }
   }, [hasInvoiceId, invoiceEditData, isRateLoaded]);
@@ -72,11 +75,14 @@ export default function useCurrencyRates({
     } else setValue('targetToBdt', null);
   }, [targetRate, bdtRate, setValue]);
 
+  // TEMP: hardcoded to 1 pending backend rate-calculation work - resetting to
+  // null would fail yup validation now that the rate fields are hidden and
+  // can never be refilled by the user. REVERT once the backend is ready.
   const resetCurrencyFields = () => {
-    setValue('rateType', null);
-    setValue('usdToTargetRate', null);
-    setValue('usdToBDTRate', null);
-    setValue('targetToBdt', null);
+    setValue('rateType', 1);
+    setValue('usdToTargetRate', 1);
+    setValue('usdToBDTRate', 1);
+    setValue('targetToBdt', 1);
     setValue('isRateModified', false);
   };
 

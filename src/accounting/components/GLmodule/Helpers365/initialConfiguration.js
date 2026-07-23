@@ -370,9 +370,16 @@ export const initialValues = {
   templateId: null,
   voucherCategoryId: null,
 
-  usdToBDTRate: null,
-  usdToTargetRate: null,
-  rateType: null,
+  // TEMP: hardcoded to 1 pending backend rate-calculation work - Rate Type
+  // and the rate fields are hidden in single voucher too (Journals/index.jsx
+  // no longer renders <CurrencyRateSection>), but yup validation
+  // (SingleVoucherValidation.js) is deliberately left requiring them.
+  // REVERT: restore null here, in useJournalForm.js's edit-mode hydration,
+  // and in useCurrencyRates.js's resets, once the backend is ready and
+  // <CurrencyRateSection> is re-enabled.
+  usdToBDTRate: 1,
+  usdToTargetRate: 1,
+  rateType: 1,
   isRateModified: false,
 
   transDate: '',

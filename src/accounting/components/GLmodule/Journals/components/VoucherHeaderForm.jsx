@@ -32,7 +32,7 @@ export default function VoucherHeaderForm({
   setRefOptions,
   setValue
 }) {
-  const [particularWidth, setParticularWidth] = useState(240);
+  const [particularWidth, setParticularWidth] = useState(PARTICULAR_MAX_WIDTH);
   const dragState = useRef({ startX: 0, startWidth: 0 });
 
   const stopResizingParticular = () => {

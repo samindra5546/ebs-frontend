@@ -484,7 +484,7 @@ const Journals = ({
                 className="form-check-input mt-0"
                 id="val-isIgnore"
                 name="val-isIgnore"
-                checked={watch('isIgnore')}
+                checked={!!watch('isIgnore')}
                 onChange={handleIsIgnore}
               />
             </div>
@@ -523,6 +523,19 @@ const Journals = ({
                     setValue={setValue}
                   />
 
+                  {/* TEMP: hidden pending backend rate-calculation work.
+                      Rate Type + the 3 rate fields (all of
+                      currencyRateSection - see voucherSections.js) are
+                      hardcoded to 1 via initialConfiguration.js's
+                      initialValues, useJournalForm.js's edit-mode
+                      hydration, and useCurrencyRates.js's resets, so
+                      validation (SingleVoucherValidation.js) still passes
+                      with this section hidden. useVoucherSubmit.js's final
+                      payload also hardcodes these independently. REVERT:
+                      uncomment this block and restore the null
+                      defaults/hydration/resets and the real payload
+                      calculation once the backend is ready.
+
                   <CurrencyRateSection
                     section={commonSections?.find(
                       (s) => s?.name === 'currencyInfo'
@@ -534,6 +547,7 @@ const Journals = ({
                     getHelpingText={getHelpingText}
                     handleCurrencyCategory={handleCurrencyCategory}
                   />
+                  */}
                 </div>
               )}
 

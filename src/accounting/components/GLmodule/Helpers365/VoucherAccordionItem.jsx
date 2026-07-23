@@ -403,7 +403,7 @@ const VoucherAccordionItem = ({
                     className="form-check-input mt-0"
                     id={`val-isIgnore-${voucherIndex}`}
                     name="val-isIgnore"
-                    checked={watch(`${rowIndexKey}.isIgnore`)}
+                    checked={!!watch(`${rowIndexKey}.isIgnore`)}
                     onChange={handleIsIgnore}
                   />
                 </div>

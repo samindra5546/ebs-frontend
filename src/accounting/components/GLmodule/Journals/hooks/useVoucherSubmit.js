@@ -300,9 +300,19 @@ export default function useVoucherSubmit({
         paymentMode: data?.paymentMode || null,
         referenceCode: data?.referenceCode || null,
 
-        usdToBDTRate: parseFloat(data?.usdToBDTRate),
-        usdToTargetRate: parseFloat(data?.usdToTargetRate),
-        rateType: toPositiveIntOrNull(data?.rateType),
+        // TEMP: hardcoded to 1 pending backend rate-calculation work - Rate
+        // Type and the rate fields are hidden from the UI
+        // (Journals/index.jsx no longer renders <CurrencyRateSection>) and
+        // their form values are already hardcoded to 1 elsewhere too, but
+        // forcing it again here guarantees the payload independently of
+        // form state, matching MultiVoucher365.jsx's batch-voucher
+        // equivalent. REVERT: restore parseFloat(data?.usdToBDTRate) /
+        // parseFloat(data?.usdToTargetRate) /
+        // toPositiveIntOrNull(data?.rateType) once the backend is ready and
+        // the hidden fields are re-enabled.
+        usdToBDTRate: 1,
+        usdToTargetRate: 1,
+        rateType: 1,
         isRateModified: !!data?.isRateModified,
 
         // Voucher-wide, not per-row - attachment ids are globally unique, so
