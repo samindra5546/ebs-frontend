@@ -40,7 +40,32 @@ const MenuProvider = ({ children }) => {
 
   const authorizedMenuModuleId = `${authorizedMenu?.moduleId ?? ''}`;
   const authorizedMenuSubmoduleId = `${authorizedMenu?.submoduleId ?? ''}`;
-  const authorizedMenuParentId = `${authorizedMenu?.parentId ?? ''}`;
+
+  // Only the current path's own leading route segment - used below to find
+  // which top-level sidebar branch should expand, at any nesting depth.
+  const activeMenuRoute = pathname?.split('/')?.find(Boolean) ?? '';
+
+  // A leaf's own `authorizedMenu.parentId` only ever names its IMMEDIATE
+  // parent - correct for today's 2-level tree (where that immediate parent
+  // IS the root), but not once a menu nests 3+ levels deep: the immediate
+  // parent is then itself a non-root branch, absent from the top-level
+  // `menuData` array, so matching against it directly always misses and
+  // silently falls back to menuData[0] instead of the true ancestor. Search
+  // the actual (fully nested) menuData tree for whichever top-level branch
+  // contains a node matching the current route, at any depth, instead.
+  const containsRoute = (targetRoute, nodes = []) =>
+    nodes.some(
+      (node) =>
+        node?.frontendRoute === targetRoute ||
+        (node?.children?.length && containsRoute(targetRoute, node.children))
+    );
+
+  const findRootIdForRoute = (targetRoute, nodes = []) =>
+    nodes.find(
+      (node) =>
+        node?.frontendRoute === targetRoute ||
+        (node?.children?.length && containsRoute(targetRoute, node.children))
+    )?.id;
 
   useEffect(() => {
     setLocalModuleId(parsedModuleId);
@@ -127,12 +152,13 @@ const MenuProvider = ({ children }) => {
       return;
     }
 
-    const menuForLookup = authorizedMenuParentId || getLocalActiveMenu();
+    const rootIdForRoute = findRootIdForRoute(activeMenuRoute, menuData);
+    const menuForLookup = rootIdForRoute || getLocalActiveMenu();
     const foundMenu = menuData.some(
       ({ id = '' }) => `${id}` === `${menuForLookup}`
     );
     setSelectedRootMenuId(foundMenu ? menuForLookup : menuData[0]?.id);
-  }, [menuData, authorizedMenuParentId, pathname]);
+  }, [menuData, activeMenuRoute, pathname]);
 
   const menuContextValues = useMemo(
     () => ({
