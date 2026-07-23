@@ -1,5 +1,6 @@
-import React, { Fragment } from 'react';
+import React, { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
+import { MdAdd, MdRemove } from 'react-icons/md';
 // import { dateFormatterUTC } from '../../../utilities/dateFormatter';
 import { getSCEIndicator } from '../../utils/constants';
 import toWords from '../../utils/numberToWordsBD';
@@ -61,6 +62,8 @@ const InvoiceCommonDetails = ({
   const { hasPermission: shouldShowTaxColumn } = useAccessPermission(
     AccountingComponentCode.TaxPermission
   );
+
+  const [showConversions, setShowConversions] = useState(true);
 
   return (
     <Fragment>
@@ -229,7 +232,29 @@ const InvoiceCommonDetails = ({
           )}
 
           <tr>
-            <td colSpan="3"></td>
+            <td colSpan="3">
+              <button
+                type="button"
+                onClick={() => setShowConversions((v) => !v)}
+                className="d-flex align-items-center justify-content-center border-0"
+                style={{
+                  width: '1.5rem',
+                  height: '1.5rem',
+                  padding: 0,
+                  lineHeight: 1,
+                  borderRadius: '0.25rem',
+                  backgroundColor: 'var(--primary)',
+                  color: 'var(--on-primary)'
+                }}
+                aria-label={
+                  showConversions
+                    ? 'Hide converted amounts'
+                    : 'Show converted amounts'
+                }
+                title={showConversions ? 'Hide' : 'Show'}>
+                {showConversions ? <MdRemove size={14} /> : <MdAdd size={14} />}
+              </button>
+            </td>
             <td className="text-end">Total Amount :</td>
             <td className="text-end">
               {amountFormatter(totalDrCrAmount) || ''}
@@ -238,6 +263,8 @@ const InvoiceCommonDetails = ({
               {amountFormatter(totalDrCrAmount) || ''}
             </td>
           </tr>
+          {showConversions && (
+          <React.Fragment>
           <tr>
             <td colSpan="3"></td>
             <td className="text-end">
@@ -256,6 +283,8 @@ const InvoiceCommonDetails = ({
             <td className="text-end">{amountFormatter(totalInBDT) || ''}</td>
             <td className="text-end">{amountFormatter(totalInBDT) || ''}</td>
           </tr>
+          </React.Fragment>
+          )}
         </tbody>
       </Table>
 
