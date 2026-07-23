@@ -198,6 +198,9 @@ export class AccountingComponentCode extends CommonComponentCode {
   static EmailApproval = '6000';
   static ViewChangeHistory = '6005';
   static SendReopenRequestEmail = '6006';
+
+  //Asset Registration
+  static UpdateIndividualAssetCost = '8005';
 }
 
 export class RequisitionComponentCode extends CommonComponentCode {
