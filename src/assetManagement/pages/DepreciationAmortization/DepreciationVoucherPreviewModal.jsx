@@ -10,7 +10,8 @@ const DepreciationVoucherPreviewModal = ({
   voucherInfo,
   narration,
   onConfirm,
-  inProgress
+  inProgress,
+  canSubmit = true
 }) => (
   <CommonModal
     show={show}
@@ -33,13 +34,15 @@ const DepreciationVoucherPreviewModal = ({
         disabled={inProgress}>
         Cancel
       </Button>
-      <Button
-        type="button"
-        variant="success"
-        onClick={onConfirm}
-        disabled={inProgress}>
-        Submit
-      </Button>
+      {canSubmit && (
+        <Button
+          type="button"
+          variant="success"
+          onClick={onConfirm}
+          disabled={inProgress}>
+          Submit
+        </Button>
+      )}
     </div>
   </CommonModal>
 );
