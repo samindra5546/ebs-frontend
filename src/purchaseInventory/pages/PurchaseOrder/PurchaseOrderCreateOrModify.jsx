@@ -281,7 +281,6 @@ const PurchaseOrderCreateOrModify = () => {
         <CommonInputFields
           control={control}
           errors={errors}
-          floatingLabel
           {...fieldProps}
         />
       </div>
