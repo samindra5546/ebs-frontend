@@ -1,7 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useMutation } from '@tanstack/react-query';
 import { format } from 'date-fns';
-import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import {
+  MdDelete,
+  MdModeEditOutline,
+  MdCheckCircle,
+  MdOutlineCheckCircle,
+  MdOutlinePendingActions
+} from 'react-icons/md';
 import { BsEye } from 'react-icons/bs';
 
 import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
@@ -12,6 +19,9 @@ import useAccessPermission from '../../../accounting/hooks/useAccessPermission';
 import useGET from '../../../accounting/hooks/use-get.hook';
 import useDelete from '../../../accounting/hooks/use-delete';
 import useIsSearching from '../../../accounting/hooks/useIsSearching';
+import accountingAxiosInstance from '../../../accounting/utils/accountingAxiosInstance';
+import errorMessageHandler from '../../../accounting/hooks/errorMessageHandler';
+import formatDate from '../../../accounting/utils/formatDate';
 import amountFormatter, {
   checkForConfirmation
 } from '../../../accounting/utils/other-text';
@@ -23,6 +33,11 @@ import { notifySuccess } from '../../../accounting/utils/customToast';
 import { API } from '../../api/purchaseInventoryEndPoints';
 import { API as ACCOUNTING_API } from '../../../accounting/api/endpoints';
 import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
+import {
+  PURCHASE_ORDER_STATUS,
+  PURCHASE_ORDER_STATUS_LABEL,
+  getNextPurchaseOrderStatus
+} from './purchaseOrderStatus';
 
 const PurchaseOrderManagementList = () => {
   const { hasViewPermission, hasAddPermission } = useAccessPermission();
@@ -35,6 +50,17 @@ const PurchaseOrderManagementList = () => {
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
+
+  // Same pattern as InvoiceListFilters.jsx (the /voucher-list page): a plain
+  // 'yyyy-MM-dd' string has no time-of-day/timezone component at all, so
+  // there's nothing for axios's Date serialization to shift.
+  const handleSearchFieldsValue = (payload) => {
+    setSearchValues({
+      ...payload,
+      ...(payload?.FromDate ? { FromDate: formatDate(payload.FromDate) } : {}),
+      ...(payload?.ToDate ? { ToDate: formatDate(payload.ToDate) } : {})
+    });
+  };
 
   useEffect(() => {
     if (!searchLayout) {
@@ -95,6 +121,23 @@ const PurchaseOrderManagementList = () => {
     onDeleteSuccess
   );
 
+  const { mutate: changePurchaseOrderStatus } = useMutation(
+    ({ id, status }) =>
+      accountingAxiosInstance.post(
+        `${API.PURCHASE_ORDER_CHANGE_STATUS}/${id}`,
+        { status }
+      ),
+    {
+      onSuccess: (response) => {
+        notifySuccess(
+          response?.data?.message || 'Status updated successfully'
+        );
+        refetch();
+      },
+      onError: (error) => errorMessageHandler(error)
+    }
+  );
+
   const handleAddBtn = () => {
     navigate('create', { state: { data: {}, mode: 'create' } });
   };
@@ -113,6 +156,17 @@ const PurchaseOrderManagementList = () => {
       isWarning: true
     });
     if (confirmed) deletePurchaseOrder(item.id);
+  };
+
+  const handleChangeStatus = async (item) => {
+    if (!item?.id) return;
+    const nextStatus = getNextPurchaseOrderStatus(item.status);
+    if (!nextStatus) return;
+
+    const confirmed = await checkForConfirmation({
+      msg: `Are you sure you want to make "${item?.poNo}" ${PURCHASE_ORDER_STATUS_LABEL[nextStatus]}?`
+    });
+    if (confirmed) changePurchaseOrderStatus({ id: item.id, status: nextStatus });
   };
 
   const actionIcons = [
@@ -136,6 +190,41 @@ const PurchaseOrderManagementList = () => {
       bgColor: 'btn-danger',
       tooltip: 'Delete',
       componentCode: AccountingComponentCode.Delete
+    },
+    {
+      icon: (item) => {
+        const isConfirmed = item?.status === PURCHASE_ORDER_STATUS.CONFIRMED;
+        const isPending = item?.status === PURCHASE_ORDER_STATUS.PENDING;
+        const chipColor = isConfirmed ? '#198754' : isPending ? '#ffc107' : '#0d6efd';
+        const StatusIcon = isConfirmed
+          ? MdCheckCircle
+          : isPending
+            ? MdOutlineCheckCircle
+            : MdOutlinePendingActions;
+
+        return (
+          <span
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '100%',
+              height: '100%',
+            
+              margin: '-0.1175rem',
+              borderRadius: '0.3rem',
+              backgroundColor: chipColor
+            }}>
+            <StatusIcon color="white" size={22} />
+          </span>
+        );
+      },
+      handler: handleChangeStatus,
+      bgColor: '',
+      tooltip: 'Change Status',
+      componentCode: AccountingComponentCode.Update,
+      disableHandler: (item) =>
+        item?.status === PURCHASE_ORDER_STATUS.CONFIRMED
     }
   ];
 
@@ -200,7 +289,7 @@ const PurchaseOrderManagementList = () => {
             {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
-                getSearchFieldsValue={setSearchValues}
+                getSearchFieldsValue={handleSearchFieldsValue}
                 searchValues={searchValues}
                 refetch={refetch}
               />
