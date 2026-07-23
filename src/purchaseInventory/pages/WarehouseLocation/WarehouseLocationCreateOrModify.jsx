@@ -209,14 +209,17 @@ const WarehouseLocationCreateOrModify = () => {
 
                 <div className="d-flex justify-content-end gap-3 pt-3 border-top">
                   {isViewMode ? (
-                    <Button type="button" variant="outline-secondary" onClick={goBack}>
+                    <Button
+                      type="button"
+                      variant="outline-danger"
+                      onClick={goBack}>
                       Close
                     </Button>
                   ) : (
                     <>
                       <Button
                         type="button"
-                        variant="outline-secondary"
+                        variant="outline-danger"
                         onClick={goBack}
                         disabled={inProgress}>
                         Cancel

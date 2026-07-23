@@ -113,10 +113,15 @@ const ConfirmActionModal = ({
           {resolvedBulletPoints?.length > 0 && (
             <div
               className="card-text fs-5 mt-3 p-3"
-              style={{ borderRadius: '0.625rem', backgroundColor: resolvedBgColor }}>
+              style={{
+                borderRadius: '0.625rem',
+                backgroundColor: resolvedBgColor
+              }}>
               <ul>
                 {resolvedBulletPoints.map((point, i) => (
-                  <li key={i} style={{ listStyleType: 'disc', marginLeft: '1.5rem' }}>
+                  <li
+                    key={i}
+                    style={{ listStyleType: 'disc', marginLeft: '1.5rem' }}>
                     {point}
                   </li>
                 ))}
@@ -153,7 +158,7 @@ const ConfirmActionModal = ({
       <div className="d-flex justify-content-end mt-3">
         <Button
           type="button"
-          variant="outline-secondary"
+          variant="outline-danger"
           className="me-2"
           onClick={() => {
             reset();
@@ -161,7 +166,10 @@ const ConfirmActionModal = ({
           }}>
           Cancel
         </Button>
-        <Button type="button" variant={resolvedConfirmVariant} onClick={handleConfirm}>
+        <Button
+          type="button"
+          variant={resolvedConfirmVariant}
+          onClick={handleConfirm}>
           {resolvedConfirmLabel}
         </Button>
       </div>

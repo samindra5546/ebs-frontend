@@ -169,8 +169,6 @@ const SideBar = ({ toggle }) => {
         />
       </div>
 
-      {/* {isMultiBranchModule && ( */}
-
       {!toggle ? (
         <div className="d-flex align-items-center justify-content-center gap-1 px-1 mb-3">
           <div style={{ position: 'relative', width: '80%' }}>
@@ -281,8 +279,6 @@ const SideBar = ({ toggle }) => {
         </div>
       )}
 
-      {/* )} */}
-
       <PerfectScrollbar
         ref={scrollbarRef}
         className="deznav-scroll"
@@ -320,9 +316,11 @@ const SideBar = ({ toggle }) => {
 
       {/* Theme toggle — independent footer block, pinned at the bottom above the
           scrolling menu (never shrinks, opaque so scrolled items don't show through) */}
-      <div
+      <button
+        type="button"
         className="d-flex align-items-center justify-content-end px-3 py-2"
         style={{
+          border: 'none',
           borderTop: '1px solid var(--sidebar-menu-icon, #e6e6e6)',
           cursor: 'pointer',
           justifyContent: toggle ? 'center' : 'flex-start',
@@ -330,9 +328,13 @@ const SideBar = ({ toggle }) => {
           flexShrink: 0,
           position: 'relative',
           zIndex: 1,
+          width: '100%',
           backgroundColor: 'var(--sidebar-bg)'
         }}
         onClick={toggleTheme}
+        aria-label={
+          selectedTheme === 'dark' ? 'Go to Light Mode' : 'Go to Dark Mode'
+        }
         title={
           selectedTheme === 'dark' ? 'Go to Light Mode' : 'Go to Dark Mode'
         }>
@@ -354,7 +356,7 @@ const SideBar = ({ toggle }) => {
             {selectedTheme === 'dark' ? 'Go to Light Mode' : 'Go to Dark Mode'}
           </span>
         )}
-      </div>
+      </button>
     </div>
   );
 };

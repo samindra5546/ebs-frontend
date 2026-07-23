@@ -85,9 +85,9 @@ const Voucher365List = () => {
   const uuidToNumber = (uuid) => {
     let hash = 0;
     for (let i = 0; i < uuid?.length; i++) {
-      const char = uuid?.charCodeAt(i);
+      const char = uuid?.codePointAt(i);
       hash = (hash << 5) - hash + char;
-      hash |= 0;
+      hash = Math.trunc(hash);
     }
     return Math.abs(hash);
   };
