@@ -145,7 +145,7 @@ const General = ({ show, handleClose, id }) => {
             )}
 
             <LogTimeline
-              direction="horizontal"
+              direction="vertical"
               url={
                 documentNumber
                   ? `${API.GetTransactionLog}?PageNumber=1&PageSize=200&transNo=${documentNumber}`

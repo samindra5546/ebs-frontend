@@ -163,7 +163,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
 
         {showActivityLog && (
           <LogTimeline
-            direction="horizontal"
+            direction="vertical"
             url={
               transNo
                 ? `${API.GetTransactionLog}?PageNumber=1&PageSize=200&transNo=${transNo}`
