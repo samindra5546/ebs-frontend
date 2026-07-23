@@ -3,6 +3,27 @@
   color: #000;
 }
 
+/* Dark theme's own background (via .bg-white's dark override in
+   _dark-global.scss) is left as-is - only the text color needs to flip to
+   stay legible on it. */
+[data-theme-version='dark'] .print-area {
+  color: #fff;
+}
+
+/* Bootstrap's `.table td` dark-mode rule already sets a readable color here,
+   but `th` isn't covered by that rule - force both explicitly so header cells
+   don't stay stuck at the light-mode black. */
+[data-theme-version='dark'] .print-area table th,
+[data-theme-version='dark'] .print-area table td {
+  color: #fff !important;
+}
+
+[data-theme-version='dark'] .print-area table,
+[data-theme-version='dark'] .print-area.print-area th,
+[data-theme-version='dark'] .print-area.print-area td {
+  border-color: #fff !important;
+}
+
 .print-area table {
   border-collapse: collapse;
 }
