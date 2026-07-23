@@ -34,8 +34,8 @@ import { API as ACCOUNTING_API } from '../../../accounting/api/endpoints';
 import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
 import {
   PURCHASE_ORDER_STATUS,
-  getNextPurchaseOrderStatus,
-  getPurchaseOrderStatusActionTooltip
+  PURCHASE_ORDER_STATUS_LABEL,
+  getNextPurchaseOrderStatus
 } from './purchaseOrderStatus';
 
 const PurchaseOrderManagementList = () => {
@@ -172,7 +172,7 @@ const PurchaseOrderManagementList = () => {
     if (!nextStatus) return;
 
     const confirmed = await checkForConfirmation({
-      msg: `${getPurchaseOrderStatusActionTooltip(item.status)} for "${item?.poNo}"?`
+      msg: `Are you sure you want to make "${item?.poNo}" ${PURCHASE_ORDER_STATUS_LABEL[nextStatus]}?`
     });
     if (confirmed) changePurchaseOrderStatus({ id: item.id, status: nextStatus });
   };

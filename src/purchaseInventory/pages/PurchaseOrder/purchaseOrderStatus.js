@@ -19,3 +19,9 @@ export const getPurchaseOrderStatusActionTooltip = (currentStatus) => {
   if (currentStatus === PURCHASE_ORDER_STATUS.CONFIRMED) return 'Confirmed';
   return 'Mark as Pending';
 };
+
+export const PURCHASE_ORDER_STATUS_LABEL = {
+  [PURCHASE_ORDER_STATUS.DRAFT]: 'Draft',
+  [PURCHASE_ORDER_STATUS.PENDING]: 'Pending',
+  [PURCHASE_ORDER_STATUS.CONFIRMED]: 'Confirmed'
+};
