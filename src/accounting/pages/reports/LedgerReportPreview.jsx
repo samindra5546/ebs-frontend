@@ -470,12 +470,13 @@ const LedgerReportPreview = ({ params = {} }) => {
 
   const docDef = createDocDef(
     {
-      pageOrientation: 'landscape',
+      pageOrientation: 'portrait',
       content: [
         {
           fontSize: 8,
           table: {
-            widths: [70, 70, '*', '*', '*', 60, 60, 60],
+            // Rescaled for portrait (was [70, 70, '*', '*', '*', 60, 60, 60]).
+            widths: [48, 48, '*', '*', '*', 41, 41, 41],
             body: [
               [
                 {
@@ -553,10 +554,12 @@ const LedgerReportPreview = ({ params = {} }) => {
         { text: '.', color: '#fff' },
         {
           // layout: 'lightHorizontalLines', // optional
-          fontSize: 8,
+          fontSize: 7,
           table: {
             headerRows: 1,
-            widths: [55, 55, '*', 70, 70, 70, 55, '*'],
+            // Rescaled + shrunk for portrait (was [55, 55, '*', 70, 70, 70, 55, '*']
+            // at fontSize 8).
+            widths: [37, 37, '*', 48, 48, 48, 37, '*'],
             // heights: [20, 50, 70],
 
             body: tableBody

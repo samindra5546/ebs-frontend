@@ -252,7 +252,7 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
 
   const docDef = createDocDef(
     {
-      pageOrientation: 'landscape',
+      pageOrientation: 'portrait',
       content: [
         {
           fontSize: 8,
@@ -310,7 +310,9 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
           fontSize: 8,
           table: {
             headerRows: 1,
-            widths: [20, 80, 100, 100, 65, 65, '*'],
+            // Rescaled for portrait (was [20, 80, 100, 100, 65, 65, '*']
+            // under landscape's wider usable page area).
+            widths: [14, 54, 68, 68, 44, 44, '*'],
             body: tableBody
           },
           layout: {

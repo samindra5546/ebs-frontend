@@ -631,14 +631,15 @@ const TrialBalanceReportPreview = ({ params }) => {
     pdfGrandTotalRow
   ];
 
-  // widths: accountName fills remaining space, dim cols auto-size, amount cols fixed
+  // widths: accountName fills remaining space, dim cols auto-size, amount cols
+  // fixed (rescaled for portrait - was 62 each under landscape's wider page).
   const detailColWidths = [
     '*',
     ...detailDimColumns.map(() => 'auto'),
-    62,
-    62,
-    62,
-    62
+    42,
+    42,
+    42,
+    42
   ];
 
   //#endregion
@@ -646,13 +647,13 @@ const TrialBalanceReportPreview = ({ params }) => {
   //#region PDF Base and related functions
   const docDef = createDocDef(
     {
-      pageOrientation: 'landscape',
-      // pageOrientation: reportType === 'details' ? 'landscape' : 'portrait',
+      pageOrientation: 'portrait',
       content: [
         {
           fontSize: 8,
           table: {
-            widths: ['*', 85, 85],
+            // Rescaled for portrait (was ['*', 85, 85]).
+            widths: ['*', 57, 57],
             body: [
               [
                 {
@@ -688,13 +689,16 @@ const TrialBalanceReportPreview = ({ params }) => {
         },
         { text: '.', color: '#fff' },
         {
-          fontSize: 8,
+          // Details view can carry several dynamic dimension columns on top
+          // of the fixed ones - shrunk from 8 for a better fit in portrait.
+          fontSize: reportType === 'details' ? 7 : 8,
           table: {
             headerRows: 1,
             widths:
               reportType === 'details'
                 ? detailColWidths
-                : ['*', 85, 85, 85, 85],
+                // Rescaled for portrait (was ['*', 85, 85, 85, 85]).
+                : ['*', 57, 57, 57, 57],
             body: reportType === 'details' ? detailTableBody : tableBody
           },
           layout: {

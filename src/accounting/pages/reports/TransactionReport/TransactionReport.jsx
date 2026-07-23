@@ -41,7 +41,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
 
   const documentDefinition = createDocDef(
     {
-      pageOrientation: 'landscape',
+      pageOrientation: 'portrait',
       styles: {
         title: {
           fontSize: 14,
@@ -200,7 +200,9 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
 
           const mainContent = {
             table: {
-              widths: [60, 100, 100, 65, 65, '*'],
+              // Rescaled for portrait (was [60, 100, 100, 65, 65, '*'] under
+              // landscape's wider usable page area).
+              widths: [40, 68, 68, 45, 45, '*'],
               headerRows: 1,
               body: [
                 [

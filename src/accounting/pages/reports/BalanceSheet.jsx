@@ -438,12 +438,13 @@ const BalanceSheet = () => {
 
   const docDef = createDocDef(
     {
-      pageOrientation: 'landscape',
+      pageOrientation: 'portrait',
       content: [
         {
           fontSize: 10,
           table: {
-            widths: ['*', 70, 70],
+            // Rescaled for portrait (was ['*', 70, 70]).
+            widths: ['*', 47, 47],
             body: [
               [
                 {
@@ -472,7 +473,8 @@ const BalanceSheet = () => {
           fontSize: 9,
           table: {
             headerRows: 1,
-            widths: ['*', '*', '*', '*', 90, 90],
+            // Rescaled for portrait (was ['*', '*', '*', '*', 90, 90]).
+            widths: ['*', '*', '*', '*', 61, 61],
             body: tableBody
           }
           // layout: {

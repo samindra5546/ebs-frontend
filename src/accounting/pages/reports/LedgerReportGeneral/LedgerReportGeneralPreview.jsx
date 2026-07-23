@@ -820,6 +820,9 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
       const docDef = createDocDef(
         {
+          // Reverted to landscape - even after rebalancing column widths by
+          // content, this 12-column report still overflowed portrait's page
+          // width (visible content ran off the right edge). Kept landscape.
           pageOrientation: 'landscape',
           content: [
             {
