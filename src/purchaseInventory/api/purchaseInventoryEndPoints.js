@@ -30,6 +30,7 @@ export const API = {
   PURCHASE_ORDER_LIST: `${ApiPrefix}/LocalPurchaseOrder/GetAll`,
   PURCHASE_ORDER_GET: `${ApiPrefix}/LocalPurchaseOrder/Get`,
   PURCHASE_ORDER_DEL: `${ApiPrefix}/LocalPurchaseOrder/Delete`,
+  PURCHASE_ORDER_CHANGE_STATUS: `${ApiPrefix}/LocalPurchaseOrder/ChangeStatus`,
 
   // Warehouse
   ADD_WAREHOUSE: `${ApiPrefix}/Warehouse/Add`,

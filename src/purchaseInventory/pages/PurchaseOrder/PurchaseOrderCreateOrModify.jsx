@@ -98,6 +98,7 @@ const PurchaseOrderCreateOrModify = () => {
       costHead: '',
       budgetBalance: '',
       discountPercent: '',
+      discountAmount: '',
       otherCost: '',
       items: [EMPTY_ITEM],
       terms: EMPTY_TERMS
@@ -115,8 +116,10 @@ const PurchaseOrderCreateOrModify = () => {
           remarks: INFO.remarks ?? '',
           costHead: INFO.costHead ?? '',
           budgetBalance: INFO.budgetBalance ?? '',
-          discountPercent: '',
-          otherCost: '',
+          discountPercent:
+            Number(INFO.discountPercent) > 0 ? INFO.discountPercent : '',
+          discountAmount: INFO.discountAmount ?? '',
+          otherCost: INFO.otherCost ?? '',
           items:
             INFO.items?.length > 0
               ? INFO.items.map((item) => ({
@@ -140,7 +143,10 @@ const PurchaseOrderCreateOrModify = () => {
   const { fields, append, remove } = useFieldArray({ control, name: 'items' });
   const watchItems = watch('items');
   const watchDiscountPercent = watch('discountPercent');
+  const watchDiscountAmount = watch('discountAmount');
   const watchOtherCost = watch('otherCost');
+
+  const isDiscountPercentGiven = Number(watchDiscountPercent) > 0;
 
   const getItemSubtotal = (index) => {
     const quantity = Number(watchItems?.[index]?.quantity ?? 0);
@@ -160,8 +166,12 @@ const PurchaseOrderCreateOrModify = () => {
     );
 
   // Overall discount applies on top of Total Value, Other Cost is added after.
+  // When Discount % is given it drives the amount; otherwise the amount is
+  // whatever was typed directly into the Discount Amount field.
   const getOverallDiscountAmount = () =>
-    (getTotalValue() * Number(watchDiscountPercent ?? 0)) / 100;
+    isDiscountPercentGiven
+      ? (getTotalValue() * Number(watchDiscountPercent)) / 100
+      : Number(watchDiscountAmount) || 0;
 
   const getGrandTotal = () =>
     getTotalValue() - getOverallDiscountAmount() + Number(watchOtherCost ?? 0);
@@ -202,10 +212,16 @@ const PurchaseOrderCreateOrModify = () => {
 
   const saveInProgress = addInProgress || updateInProgress;
 
+ 
   const toIsoOrNull = (value) => {
     if (!value) return null;
     const date = new Date(value);
-    return date.toString() !== 'Invalid Date' ? date.toISOString() : null;
+    if (date.toString() === 'Invalid Date') return null;
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}T00:00:00.000Z`;
   };
 
   const emptyToNull = (value) =>
@@ -225,6 +241,9 @@ const PurchaseOrderCreateOrModify = () => {
       remarks: emptyToNull(data.remarks),
       costHead: emptyToNull(data.costHead),
       budgetBalance: Number(data.budgetBalance) || 0,
+      discountPercent: isDiscountPercentGiven ? Number(data.discountPercent) : 0,
+      discountAmount: getOverallDiscountAmount(),
+      otherCost: Number(data.otherCost) || 0,
       items: (data.items ?? []).map((item, index) => {
         const { discountAmount, subtotal } = getItemSubtotal(index);
         return {
@@ -377,14 +396,28 @@ const PurchaseOrderCreateOrModify = () => {
 
                         <div className="d-flex justify-content-between align-items-center py-1 gap-3">
                           <span>Discount Amount</span>
-                          <input
-                            type="text"
-                            className="form-control text-end"
-                            style={{ maxWidth: '160px' }}
-                            value={amountFormatter(getOverallDiscountAmount())}
-                            disabled
-                            readOnly
-                          />
+                          {isDiscountPercentGiven ? (
+                            <input
+                              type="text"
+                              className="form-control text-end"
+                              style={{ maxWidth: '160px' }}
+                              value={amountFormatter(getOverallDiscountAmount())}
+                              disabled
+                              readOnly
+                            />
+                          ) : (
+                            <div style={{ maxWidth: '160px', width: '100%' }}>
+                              <CommonInputFields
+                                control={control}
+                                errors={errors}
+                                type="number"
+                                name="discountAmount"
+                                onKeyPress={allowOnlyNumber}
+                                onChangeCustom={handleDecimalInputs}
+                                noBottomMargin
+                              />
+                            </div>
+                          )}
                         </div>
 
                         <div className="d-flex justify-content-between align-items-center py-1 gap-3">
