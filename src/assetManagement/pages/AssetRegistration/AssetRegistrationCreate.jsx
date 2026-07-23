@@ -241,10 +241,19 @@ const AssetRegistrationCreate = () => {
 
   useLoadingToast(inProgress, 'Submitting...');
 
+  // Anchors to the picked calendar date (not `.toISOString()`, which shifts
+  // the date backward whenever local time is ahead of UTC - e.g. BDT is
+  // UTC+6, so a local midnight pick would otherwise serialize to 18:00 the
+  // previous day and read back as the wrong date).
   const toIsoOrNull = (value) => {
     if (!value) return null;
     const date = new Date(value);
-    return date.toString() !== 'Invalid Date' ? date.toISOString() : null;
+    if (date.toString() === 'Invalid Date') return null;
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}T00:00:00.000Z`;
   };
 
   const toNumberOrNull = (value) => {
