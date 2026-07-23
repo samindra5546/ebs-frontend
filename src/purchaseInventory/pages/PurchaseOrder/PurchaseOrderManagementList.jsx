@@ -218,10 +218,7 @@ const PurchaseOrderManagementList = () => {
               justifyContent: 'center',
               width: '100%',
               height: '100%',
-              // Other action buttons get their color from a bootstrap class
-              // that paints the whole button box including its padding;
-              // this chip only fills the content box by default, so pull it
-              // out by the button's own padding (.sharp.btn-xs) to match.
+            
               margin: '-0.1175rem',
               borderRadius: '0.3rem',
               backgroundColor: chipColor
