@@ -1,19 +1,15 @@
 import { Button } from 'react-bootstrap';
 import CommonModal from '@/accounting/components/common/CommonModal';
-import styles from '../../Journals.module.css';
 
 /**
- * Form footer: the "Select All (Exclude From Tax)" toggle (a frontend-only
- * convenience that checks/unchecks every row's own Ex. Tax box - its value
- * is never sent to the API, see useVoucherSubmit.js), the action buttons
- * (Save/Update Template, Reset/Clear, Submit/Update), and the template-name modal.
+ * Form footer: the action buttons (Save/Update Template, Reset/Clear,
+ * Submit/Update) and the template-name modal. The "Exclude Tax" toggle moved
+ * to the top of the form (Journals/index.jsx, next to the general info
+ * fields) to match the batch voucher layout - see VoucherAccordionItem.jsx.
  * Disabled states mirror the in-flight mutation/loading flags.
  */
 export default function FormActions({
-  hasExcludePermission,
-  isReady,
   watch,
-  handleIsIgnore,
   hasInvoiceId,
   isDirty,
   resetForm,
@@ -40,28 +36,6 @@ export default function FormActions({
 
   return (
     <>
-      {hasExcludePermission && (
-        <div
-          className={`d-flex align-items-center justify-content-end tiles-card multi-voucher-buttons ${
-            styles['table-container']
-          } ${isReady ? '' : styles['blur']}`}>
-          <input
-            type="checkbox"
-            className="form-check-input"
-            id="val-isIgnore"
-            name="val-isIgnore"
-            checked={watch('isIgnore')}
-            onChange={handleIsIgnore}
-          />
-          <label
-            className="col-form-label px-3 fw-bold text-primary"
-            htmlFor="val-isIgnore"
-            title="Checks or unchecks every row's own Ex. Tax box below - a shortcut only, not sent to the server on its own.">
-            Select All (Exclude From Tax)
-          </label>
-        </div>
-      )}
-
       <div className="d-flex align-items-center justify-content-center pt-3 gap-3 mb-3">
         {watch('templateId') && (
           <Button

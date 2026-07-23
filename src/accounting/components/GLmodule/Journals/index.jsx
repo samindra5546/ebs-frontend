@@ -463,6 +463,34 @@ const Journals = ({
   return (
     <div className="p-3">
       <form onSubmit={handleSubmit(submitJournal, onInvalidSubmit)}>
+        {hasSingleVoucherExcludePermission && (
+          <div className="d-flex justify-content-end mb-2">
+            <div
+              className={`d-flex align-items-center gap-2 px-2 py-1 ${
+                styles['table-container']
+              } ${isReady ? '' : styles['blur']}`}
+              style={{
+                backgroundColor: 'rgba(255, 193, 7, 0.15)',
+                borderRadius: '0.375rem'
+              }}>
+              <label
+                className="col-form-label fw-bold mb-0"
+                htmlFor="val-isIgnore"
+                title="Checks or unchecks every row's own Ex. Tax box below - a shortcut only, not sent to the server on its own.">
+                Exclude Tax
+              </label>
+              <input
+                type="checkbox"
+                className="form-check-input mt-0"
+                id="val-isIgnore"
+                name="val-isIgnore"
+                checked={watch('isIgnore')}
+                onChange={handleIsIgnore}
+              />
+            </div>
+          </div>
+        )}
+
         {commonSections
           ?.filter((field) => {
             if (selectedDocumentType === postingKeyTypesMap.get(3)) {
@@ -581,10 +609,7 @@ const Journals = ({
           ))}
 
         <FormActions
-          hasExcludePermission={hasSingleVoucherExcludePermission}
-          isReady={isReady}
           watch={watch}
-          handleIsIgnore={handleIsIgnore}
           hasInvoiceId={hasInvoiceId}
           isDirty={isDirty}
           resetForm={resetForm}
