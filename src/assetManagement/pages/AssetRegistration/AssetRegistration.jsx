@@ -1,31 +1,30 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { MdModeEditOutline, MdAdd } from 'react-icons/md';
-import { FaList } from 'react-icons/fa';
-import { BsEye, BsUpcScan, BsFiletypePdf } from 'react-icons/bs';
 import pdfMake from 'pdfmake/build/pdfmake.js';
+import { useEffect, useState } from 'react';
+import { BsEye, BsFiletypePdf } from 'react-icons/bs';
+import { FaList } from 'react-icons/fa';
+import { MdAdd, MdModeEditOutline } from 'react-icons/md';
+import { useNavigate } from 'react-router-dom';
 
 import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
-import CommonTable from '../../../accounting/components/common/CommonTable';
 import CommonCardHeader from '../../../accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '../../../accounting/components/common/CommonFilterFields';
+import CommonTable from '../../../accounting/components/common/CommonTable';
 import CommonTooltip from '../../../accounting/components/common/CommonTooltip';
 import LoadingButton from '../../../accounting/components/common/LoadingButton';
 import useAccessPermission from '../../../accounting/hooks/useAccessPermission';
 import { createDocDef } from '../../../accounting/utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '../../../accounting/utilities/vfs_fonts';
-import { notifyError } from '../../../accounting/utils/customToast';
 
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 
 //CRUD HOOKS
 import { API } from '../../api/endPoint';
-import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
 import useGET from '../../hooks/use-get.hook';
 import useIsSearching from '../../hooks/useIsSearching';
 import ASSET_TYPE_OPTIONS from '../../Utils/asset_type';
-import { headings, getSearchFields } from './AssetRegistration.config';
+import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
+import { getSearchFields, headings } from './AssetRegistration.config';
 
 const AssetRegistration = () => {
   const { hasViewPermission, hasAddPermission, hasDownloadPermission } =
@@ -97,16 +96,16 @@ const AssetRegistration = () => {
       bgColor: 'btn-info',
       tooltip: 'Individual',
       tooltipPlacement: 'bottom',
-      componentCode: AccountingComponentCode.Update
-    },
-    {
-      icon: <BsUpcScan color="white" size={14} />,
-      handler: handleShowBarcode,
-      bgColor: 'btn-secondary',
-      tooltip: 'Barcode',
-      tooltipPlacement: 'bottom',
-      componentCode: AccountingComponentCode.View
+      componentCode: AccountingComponentCode.UpdateIndividualAssetCost
     }
+    // {
+    //   icon: <BsUpcScan color="white" size={14} />,
+    //   handler: handleShowBarcode,
+    //   bgColor: 'btn-secondary',
+    //   tooltip: 'Barcode',
+    //   tooltipPlacement: 'bottom',
+    //   componentCode: AccountingComponentCode.View
+    // }
   ];
 
   const searchFields = getSearchFields(assetGroupOptions);
@@ -126,9 +125,12 @@ const AssetRegistration = () => {
     '';
 
   const printPdf = () => {
-    const header = ['Asset Code', 'Asset Name', 'Asset Group', 'Asset Type'].map(
-      (text) => ({ text, bold: true, fillColor: '#eeeeee' })
-    );
+    const header = [
+      'Asset Code',
+      'Asset Name',
+      'Asset Group',
+      'Asset Type'
+    ].map((text) => ({ text, bold: true, fillColor: '#eeeeee' }));
 
     // ASSET_REGISTRATION_LIST's rows are nested one level deeper than
     // CommonTable's own `data` prop (data?.data?.data) - see CommonTable.jsx's

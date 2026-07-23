@@ -5,10 +5,10 @@ export const EMPTY_VALUES = {
   parentCategoryId: null,
   costingMethod: '',
   inventoryValuationMethod: '',
-  incomeAccountId: '',
-  expenseAccountId: '',
-  stockAccountId: '',
-  stockVariationAccountId: ''
+  incomeAccountId: null,
+  expenseAccountId: null,
+  stockAccountId: null,
+  stockVariationAccountId: null
 };
 
 // isParent is a raw 'P'/'C' code off the tree API — derive a display label,

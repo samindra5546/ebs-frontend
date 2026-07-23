@@ -36,7 +36,8 @@ const DepreciationSchedulerInfo = () => {
   const { MOTHER_MENU, ACTIVE_MENU, LIST } =
     BREADCRUMB_TEXT.depreciationAmortization;
 
-  const { hasViewPermission, hasDownloadPermission } = useAccessPermission();
+  const { hasViewPermission, hasAddPermission, hasDownloadPermission } =
+    useAccessPermission();
   const { userData } = useUserContext();
   const activeBranch = getActiveBranch();
 
@@ -183,7 +184,7 @@ const DepreciationSchedulerInfo = () => {
 
   const handleExportExcel = () => {
     exportToExcel(
-      historyRes?.data ?? [],
+      historyRes?.data?.data ?? [],
       LIST,
       setExcelLoading,
       runHistoryExportColumns,
@@ -196,41 +197,43 @@ const DepreciationSchedulerInfo = () => {
       <AccPageTitle motherMenu={MOTHER_MENU} activeMenu={ACTIVE_MENU} />
 
       {/* Run Scheduler */}
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Run Scheduler</h4>
-        </div>
-        <div className="card-body">
-          <div className="row">
-            {runSchedulerFields.map((field) => (
-              <div className="col-lg-3 col-md-6" key={field.name}>
-                <CommonInputFields
-                  control={control}
-                  errors={errors}
-                  floatingLabel
-                  {...field}
-                />
-              </div>
-            ))}
+      {hasAddPermission && (
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">Run Scheduler</h4>
           </div>
+          <div className="card-body">
+            <div className="row">
+              {runSchedulerFields.map((field) => (
+                <div className="col-lg-3 col-md-6" key={field.name}>
+                  <CommonInputFields
+                    control={control}
+                    errors={errors}
+                    floatingLabel
+                    {...field}
+                  />
+                </div>
+              ))}
+            </div>
 
-          <div className="d-flex align-items-center gap-3 flex-wrap">
-            <LoadingButton
-              text="Run Now"
-              onClick={handleSubmit(onRunNow)}
-              isLoading={runInProgress}>
-              <FaPlay className="p-0 font-bold" size={14} />
-              <span className="ms-2">Run Now</span>
-            </LoadingButton>
+            <div className="d-flex align-items-center gap-3 flex-wrap">
+              <LoadingButton
+                text="Run Now"
+                onClick={handleSubmit(onRunNow)}
+                isLoading={runInProgress}>
+                <FaPlay className="p-0 font-bold" size={14} />
+                <span className="ms-2">Run Now</span>
+              </LoadingButton>
 
-            {summary?.nextScheduledLabel && (
-              <span className="text-muted small">
-                Next auto-run: {summary.nextScheduledLabel}
-              </span>
-            )}
+              {summary?.nextScheduledLabel && (
+                <span className="text-muted small">
+                  Next auto-run: {summary.nextScheduledLabel}
+                </span>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Stat tiles */}
       <SchedulerSummaryTiles hasViewPermission={hasViewPermission} />
@@ -283,6 +286,7 @@ const DepreciationSchedulerInfo = () => {
         narration={previewData?.narration}
         onConfirm={handleConfirmSubmit}
         inProgress={submitInProgress}
+        canSubmit={hasAddPermission}
       />
     </>
   );

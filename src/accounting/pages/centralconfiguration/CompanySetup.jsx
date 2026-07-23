@@ -72,6 +72,40 @@ export const CompanySetup = () => {
     });
   };
 
+  const renderCardBody = () => {
+    if (!hasViewPermission) {
+      return (
+        <div className="card-body">
+          <UnauthorizedError />
+        </div>
+      );
+    }
+
+    if (isLoading) {
+      return (
+        <div className="card-body">
+          <Loading />
+        </div>
+      );
+    }
+
+    return (
+      <CreateOrUpdateCompany
+        key={`${company?.id || 'new'}-${formKey}`}
+        editItem={company || {}}
+        title={title}
+        refetch={refetch}
+        viewMode={effectiveViewMode}
+        onDone={handleDone}
+        currencyRes={currencyRes}
+        currencyLoading={currencyLoading}
+        countryRes={countryRes}
+        countryLoading={countryLoading}
+        currencyLocked={currencyLocked}
+      />
+    );
+  };
+
   return (
     <Fragment>
       <AccPageTitle activeMenu={COMPANY_TXT} motherMenu={CONFIG_TITLE_TXT} />
@@ -95,29 +129,7 @@ export const CompanySetup = () => {
               )}
             </div>
 
-            {!hasViewPermission ? (
-              <div className="card-body">
-                <UnauthorizedError />
-              </div>
-            ) : isLoading ? (
-              <div className="card-body">
-                <Loading />
-              </div>
-            ) : (
-              <CreateOrUpdateCompany
-                key={`${company?.id || 'new'}-${formKey}`}
-                editItem={company || {}}
-                title={title}
-                refetch={refetch}
-                viewMode={effectiveViewMode}
-                onDone={handleDone}
-                currencyRes={currencyRes}
-                currencyLoading={currencyLoading}
-                countryRes={countryRes}
-                countryLoading={countryLoading}
-                currencyLocked={currencyLocked}
-              />
-            )}
+            {renderCardBody()}
           </div>
         </div>
       </div>

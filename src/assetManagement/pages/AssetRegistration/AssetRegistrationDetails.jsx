@@ -220,12 +220,12 @@ const AssetRegistrationDetails = () => {
                       </div>
                       <div className="col-lg-6">
                         <PropRow
-                          label="Voucher Document Number"
+                          label="Voucher Number"
                           value={INFO.voucherDocumentNumber}
                         />
                         {INFO.otherCostVoucherDocumentNumber && (
                           <PropRow
-                            label="Other Cost Voucher Document Number"
+                            label="Other Cost Voucher Number"
                             value={INFO.otherCostVoucherDocumentNumber}
                           />
                         )}
