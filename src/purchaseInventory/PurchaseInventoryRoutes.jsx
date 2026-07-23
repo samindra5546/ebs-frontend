@@ -19,6 +19,12 @@ const WarehouseCreateOrModify = lazy(
   () => import('./pages/WarehouseSetup/WarehouseCreateOrModify')
 );
 const UomList = lazy(() => import('./pages/UnitOfMeasurement/UomList'));
+const WarehouseLocationList = lazy(
+  () => import('./pages/WarehouseLocation/WarehouseLocationList')
+);
+const WarehouseLocationCreateOrModify = lazy(
+  () => import('./pages/WarehouseLocation/WarehouseLocationCreateOrModify')
+);
 
 // ## routes
 const PurchaseInventoryRoutes = [
@@ -61,6 +67,18 @@ const PurchaseInventoryRoutes = [
   {
     path: 'unit-of-measurement',
     element: <UomList />
+  },
+  {
+    path: 'warehouse-location',
+    element: <WarehouseLocationList />
+  },
+  {
+    path: 'warehouse-location/create',
+    element: <WarehouseLocationCreateOrModify />
+  },
+  {
+    path: 'warehouse-location/update',
+    element: <WarehouseLocationCreateOrModify />
   }
 ];
 

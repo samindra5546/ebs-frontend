@@ -25,6 +25,16 @@ export const BREADCRUMB_TEXT = {
     VIEW: VIEW
   },
 
+  // Warehouse Location
+  warehouseLocationManagement: {
+    MOTHER_MENU: PURCHASE_INVENTORY,
+    ACTIVE_MENU: 'Warehouse Location',
+    LIST: 'Warehouse Location List',
+    CREATE: CREATE,
+    UPDATE: UPDATE,
+    VIEW: VIEW
+  },
+
   // Product Category
   productCategoryManagement: {
     MOTHER_MENU: PURCHASE_INVENTORY,
