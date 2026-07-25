@@ -1,5 +1,7 @@
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from './vfs_fonts';
+import { buildCompanyFooter, buildCompanyHeader } from './pdfCompanyHeader';
+import { getPdfCompany } from './pdfCompanyStore';
 
 pdfMake.vfs = vfs_fonts;
 pdfMake.fonts = {
@@ -9,9 +11,13 @@ pdfMake.fonts = {
   }
 };
 
+export const DEFAULT_PAGE_MARGINS = [40, 60, 40, 60];
+export const LETTERHEAD_PAGE_MARGINS = [40, 100, 40, 60];
+
 export const defaultDocDef = {
   pageSize: 'A4',
   pageOrientation: 'portrait', //'landscape' || 'portrait'
+  pageMargins: DEFAULT_PAGE_MARGINS,
   info: {
     title: 'Report',
     author: 'Samindra Saha',
@@ -30,21 +36,30 @@ export const defaultDocDef = {
   defaultStyle: {
     font: 'poppins',
     fontSize: 8
-  },
-  footer: function (currentPage, pageCount) {
-    return {
-      text: 'Page ' + currentPage.toString() + ' of ' + pageCount,
-      alignment: 'right',
-      margin: [0, 0, 40, 0],
-      fontSize: 6
-    };
   }
 };
 
-export const createDocDef = (customConfig = {}, documentTitle = 'Report') => {
+export const createDocDef = (
+  customConfig = {},
+  documentTitle = 'Report',
+  companyOverride = null
+) => {
+  const { company, logoDataUrl } = companyOverride ?? getPdfCompany();
+
+  const companyHeader =
+    customConfig.header ?? buildCompanyHeader(company, logoDataUrl);
+  const companyFooter = customConfig.footer ?? buildCompanyFooter(company);
+
+  const pageMargins =
+    customConfig.pageMargins ??
+    (companyHeader ? LETTERHEAD_PAGE_MARGINS : DEFAULT_PAGE_MARGINS);
+
   return {
     ...defaultDocDef,
     ...customConfig,
+    ...(companyHeader ? { header: companyHeader } : {}),
+    footer: companyFooter,
+    pageMargins,
     info: { ...defaultDocDef.info, ...customConfig.info, title: documentTitle },
     styles: { ...defaultDocDef.styles, ...customConfig.styles },
     defaultStyle: {
