@@ -5,7 +5,6 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BsArrowLeft } from 'react-icons/bs';
 import { MdOutlineEmail } from 'react-icons/md';
-
 import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
 import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
 import CommonTable from '../../../accounting/components/common/CommonTable';
@@ -168,7 +167,6 @@ const PurchaseOrderCreateOrModify = () => {
     return { discountAmount, subtotal: gross - discountAmount };
   };
 
-  // Total Value = sum of every line's subtotal (after its own row-level discount).
   const getTotalValue = () =>
     (watchItems ?? []).reduce(
       (sum, _row, index) => sum + getItemSubtotal(index).subtotal,
@@ -304,6 +302,7 @@ const PurchaseOrderCreateOrModify = () => {
           control={control}
           errors={errors}
           {...fieldProps}
+          floatingLabel
         />
       </div>
     );

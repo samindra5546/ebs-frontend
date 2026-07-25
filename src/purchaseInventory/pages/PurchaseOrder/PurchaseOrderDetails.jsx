@@ -20,36 +20,14 @@ import { API as ACCOUNTING_API } from '../../../accounting/api/endpoints';
 import { API } from '../../api/purchaseInventoryEndPoints';
 import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
 import styles from './PurchaseOrderDetails.module.css';
+import { TERMS_FIELDS } from './purchaseOrderDetails.constants';
+import { buildPurchaseOrderPdfContent } from './purchaseOrderDetailsPdfContent';
 
 // Show '-' for null/undefined/empty values (0 is a valid value, not "empty").
 const show = (value) => (value === 0 || value ? value : '-');
 
 const dateRender = (value) =>
   value ? format(new Date(value), 'dd/MM/yyyy') : '-';
-const TERMS_FIELDS = [
-  { label: 'Template Name', key: 'templateName' },
-  { label: 'Delivery Days', key: 'deliveryDays' },
-  { label: 'Partial Delivery', key: 'partialDelivery' },
-  { label: 'Delivery Mode', key: 'deliveryMode' },
-  { label: 'Contact Person (Plant)', key: 'contactPersonPlant' },
-  { label: 'Transport Cost', key: 'transportCost', isAmount: true },
-  { label: 'Payment Mode', key: 'paymentMode' },
-  { label: 'Payment Term', key: 'paymentTerm' },
-  { label: 'Work Completion Period', key: 'workCompletionPeriod' },
-  { label: 'Service Location', key: 'serviceLocation' },
-  { label: 'VAT Status', key: 'vatStatus' },
-  { label: 'VAT %', key: 'vatPercent' },
-  { label: 'VAT Amount', key: 'vatAmount', isAmount: true },
-  { label: 'AIT Status', key: 'aitStatus' },
-  { label: 'AIT %', key: 'aitPercent' },
-  { label: 'AIT Amount', key: 'aitAmount', isAmount: true },
-  { label: 'Guarantee / Warranty', key: 'guaranteeWarranty' },
-  { label: 'Liquidated Damages', key: 'liquidatedDamages' },
-  { label: 'Replacement Policy', key: 'replacementPolicy' },
-  { label: 'PO Cancellation Rights', key: 'poCancellationRights' },
-  { label: 'Scope of Service', key: 'scopeOfService' },
-  { label: 'Others Terms', key: 'othersTerms' }
-];
 
 const PurchaseOrderDetails = () => {
   const location = useLocation();
@@ -96,110 +74,33 @@ const PurchaseOrderDetails = () => {
 
   const amountInWords = grandTotal ? `${toWords.convert(grandTotal)}.` : '-';
 
-  const termsList = TERMS_FIELDS.map(({ label, key, isAmount }) => {
+  const termsList = TERMS_FIELDS.map(({ label, key, isAmount, formatValue }) => {
     const raw = terms?.[key];
     if (raw === null || raw === undefined || raw === '') return null;
-    return { label, value: isAmount ? amountFormatter(raw) : raw };
+    const value = isAmount
+      ? amountFormatter(raw)
+      : formatValue
+        ? formatValue(raw)
+        : raw;
+    return { label, value };
   }).filter(Boolean);
 
   const fileName = getFormattedFileName(INFO.poNo || 'Purchase-Order');
 
-  const buildPdfContent = () => [
-    { text: 'Purchase Order', style: 'header', alignment: 'center' },
-    {
-      columns: [
-        [
-          { text: `Purchased Order Reference : ${show(INFO.poNo)}` },
-          { text: `Project Name : -` },
-          { text: `Functional Head : -` },
-          { text: `Cost Head : ${show(INFO.costHead)}` }
-        ],
-        [
-          { text: `Requisition No : ${show(INFO.requisitionNo)}` },
-          { text: `Date : ${dateRender(INFO.dateOrdered)}` },
-          { text: `Approved Date : ${show(INFO.approvedBy)}` }
-        ]
-      ],
-      margin: [0, 10, 0, 10]
-    },
-    {
-      columns: [
-        [
-          { text: "Supplier's Information", bold: true },
-          { text: `Company Name : ${show(supplierName)}` },
-          { text: `Address : -` },
-          { text: `Representative : -` },
-          { text: `Contact Number : -` },
-          { text: `Email Address : -` }
-        ],
-        [
-          { text: 'Purchase Order Issuing Authority', bold: true },
-          { text: `Company Name : -` },
-          { text: `Address : -` },
-          { text: `Representative : -` },
-          { text: `Contact Number : -` },
-          { text: `Email Address : -` }
-        ]
-      ],
-      margin: [0, 0, 0, 10]
-    },
-    {
-      table: {
-        headerRows: 1,
-        widths: ['auto', '*', 'auto', 'auto', 'auto', 'auto', 'auto', 'auto'],
-        body: [
-          [
-            'Sl. No.',
-            'Description',
-            'Part No',
-            'Unit',
-            'Qty',
-            'Unit Price',
-            'Discount',
-            'Total Price'
-          ].map((t) => ({ text: t, bold: true })),
-          ...items.map((item, index) => [
-            index + 1,
-            show(item.productName || item.description),
-            '-',
-            show(item.uomName),
-            show(item.quantity),
-            amountFormatter(item.unitPrice),
-            amountFormatter(item.discountAmount),
-            amountFormatter(item.subtotal)
-          ])
-        ]
-      },
-      margin: [0, 0, 0, 10]
-    },
-    {
-      columns: [
-        { text: '', width: '*' },
-        {
-          width: 'auto',
-          table: {
-            body: [
-              ['Total Price', amountFormatter(totalValue)],
-              ['Other Cost', amountFormatter(otherCost)],
-              ['Discount', amountFormatter(overallDiscount)],
-              ['VAT', amountFormatter(vatAmount)],
-              ['AIT', amountFormatter(aitAmount)],
-              [
-                { text: 'Grand Total Price', bold: true },
-                { text: amountFormatter(grandTotal), bold: true }
-              ]
-            ]
-          },
-          layout: 'noBorders'
-        }
-      ]
-    },
-    { text: `In Words : ${amountInWords}`, margin: [0, 10, 0, 10] },
-    { text: 'Terms and Conditions', bold: true, margin: [0, 0, 0, 5] },
-    {
-      ol: termsList.map((row) => `${row.label} : ${row.value}`)
-    }
-  ];
+  const buildPdfContent = () =>
+    buildPurchaseOrderPdfContent({
+      INFO,
+      items,
+      termsList,
+      supplierName,
+      totalValue,
+      otherCost,
+      overallDiscount,
+      vatAmount,
+      aitAmount,
+      grandTotal,
+      amountInWords
+    });
 
   const handleDownloadPdf = () => {
     const docDef = createDocDef({ content: buildPdfContent() }, fileName);
@@ -216,7 +117,8 @@ const PurchaseOrderDetails = () => {
   const handleExportExcel = () => {
     const mapped = items.map((item, index) => ({
       'Sl. No.': index + 1,
-      Description: show(item.productName || item.description),
+      'Product Name': show(item.productName),
+      Description: show(item.description),
       'Part No': '-',
       Unit: show(item.uomName),
       Qty: show(item.quantity),
@@ -356,12 +258,13 @@ const PurchaseOrderDetails = () => {
                 <table className="table mb-3">
                   <thead>
                     <tr>
-                      <th className="text-center" colSpan={8}>
+                      <th className="text-center" colSpan={9}>
                         Supply of Items
                       </th>
                     </tr>
                     <tr>
                       <th>Sl. No.</th>
+                      <th>Product Name</th>
                       <th>Description</th>
                       <th>Part No</th>
                       <th>Unit</th>
@@ -376,7 +279,8 @@ const PurchaseOrderDetails = () => {
                       items.map((item, index) => (
                         <tr key={item.id || index}>
                           <td>{index + 1}</td>
-                          <td>{show(item.productName || item.description)}</td>
+                          <td>{show(item.productName)}</td>
+                          <td>{show(item.description)}</td>
                           <td>-</td>
                           <td>{show(item.uomName)}</td>
                           <td className="text-end">{show(item.quantity)}</td>
@@ -393,13 +297,13 @@ const PurchaseOrderDetails = () => {
                       ))
                     ) : (
                       <tr>
-                        <td colSpan={8} className="text-center">
+                        <td colSpan={9} className="text-center">
                           No items
                         </td>
                       </tr>
                     )}
                     <tr>
-                      <td colSpan={7} className="text-end">
+                      <td colSpan={8} className="text-end">
                         Total Price
                       </td>
                       <td className="text-end">
@@ -407,7 +311,7 @@ const PurchaseOrderDetails = () => {
                       </td>
                     </tr>
                     <tr>
-                      <td colSpan={7} className="text-end">
+                      <td colSpan={8} className="text-end">
                         Other Cost
                       </td>
                       <td className="text-end">
@@ -415,7 +319,7 @@ const PurchaseOrderDetails = () => {
                       </td>
                     </tr>
                     <tr>
-                      <td colSpan={7} className="text-end">
+                      <td colSpan={8} className="text-end">
                         Discount
                       </td>
                       <td className="text-end">
@@ -423,19 +327,19 @@ const PurchaseOrderDetails = () => {
                       </td>
                     </tr>
                     <tr>
-                      <td colSpan={7} className="text-end">
+                      <td colSpan={8} className="text-end">
                         VAT
                       </td>
                       <td className="text-end">{amountFormatter(vatAmount)}</td>
                     </tr>
                     <tr>
-                      <td colSpan={7} className="text-end">
+                      <td colSpan={8} className="text-end">
                         AIT
                       </td>
                       <td className="text-end">{amountFormatter(aitAmount)}</td>
                     </tr>
                     <tr>
-                      <td colSpan={7} className="text-end fw-bold">
+                      <td colSpan={8} className="text-end fw-bold">
                         Grand Total Price
                       </td>
                       <td className="text-end fw-bold">
