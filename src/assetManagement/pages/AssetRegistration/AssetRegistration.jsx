@@ -46,11 +46,6 @@ const AssetRegistration = () => {
     }
   }, [searchLayout]);
 
-  // PurchaseDateFrom/PurchaseDateTo hand back native Date objects (from
-  // CustomDatePicker) at local midnight. Axios's default param serializer
-  // calls `.toISOString()` on those, which shifts the date backward for any
-  // timezone ahead of UTC (e.g. BDT is UTC+6) - anchor to the picked
-  // calendar date instead.
   const toIsoOrNull = (value) => {
     if (!value) return null;
     const date = new Date(value);
