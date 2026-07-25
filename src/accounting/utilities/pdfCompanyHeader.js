@@ -1,5 +1,6 @@
 const SIDE_MARGIN = 40;
-const LOGO_BOX = 46;
+const LOGO_MAX_WIDTH = 102;
+const LOGO_MAX_HEIGHT = 36;
 const RULE_COLOR = '#333333';
 const RULE_WIDTH = 0.7;
 const META_COLOR = '#333333';
@@ -124,8 +125,8 @@ export const buildCompanyHeader = (company, logoDataUrl) => {
     if (logo) {
       columns.push({
         image: logo,
-        fit: [LOGO_BOX, LOGO_BOX],
-        width: LOGO_BOX
+        fit: [LOGO_MAX_WIDTH, LOGO_MAX_HEIGHT],
+        width: 'auto'
       });
     }
     columns.push({ stack: detailsStack, width: '*' });

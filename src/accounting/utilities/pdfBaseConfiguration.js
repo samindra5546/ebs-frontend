@@ -12,7 +12,7 @@ pdfMake.fonts = {
 };
 
 export const DEFAULT_PAGE_MARGINS = [40, 60, 40, 60];
-export const LETTERHEAD_PAGE_MARGINS = [40, 100, 40, 60];
+export const LETTERHEAD_PAGE_MARGINS = [40, 90, 40, 60];
 
 export const defaultDocDef = {
   pageSize: 'A4',

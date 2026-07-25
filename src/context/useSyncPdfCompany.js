@@ -4,7 +4,7 @@ import {
   setPdfCompanyLogo
 } from '../accounting/utilities/pdfCompanyStore';
 
-const LOGO_MAX_PX = 192;
+const LOGO_MAX_PX = 420;
 
 const readBlobAsDataUrl = (blob) =>
   new Promise((resolve, reject) => {
