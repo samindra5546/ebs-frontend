@@ -419,9 +419,7 @@ const PurchaseOrderCreateOrModify = () => {
                     <div className="d-flex justify-content-end">
                       <div style={{ minWidth: '320px' }}>
                         <div className="d-flex justify-content-between align-items-center py-1 gap-3">
-                          <span>
-                            Total Value <span className="text-danger">*</span>
-                          </span>
+                          <span>Total Value</span>
                           <input
                             type="text"
                             className="form-control text-end"
@@ -489,10 +487,7 @@ const PurchaseOrderCreateOrModify = () => {
                         </div>
 
                         <div className="d-flex justify-content-between align-items-center py-1 gap-3">
-                          <strong>
-                            Grand Total Value{' '}
-                            <span className="text-danger">*</span>
-                          </strong>
+                          <strong>Grand Total Value</strong>
                           <input
                             type="text"
                             className="form-control text-end fw-bold"

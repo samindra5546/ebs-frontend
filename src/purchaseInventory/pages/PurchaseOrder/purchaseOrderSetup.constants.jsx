@@ -164,7 +164,7 @@ export const getTermsFields = ({
     type: 'dropdown',
     options: deliveryModeOptions,
     dataLabel: 'name',
-    dataValue: 'id',
+    dataValue: 'code',
     placeholder: 'Select Delivery Mode'
   },
   {
@@ -192,7 +192,7 @@ export const getTermsFields = ({
     type: 'dropdown',
     options: paymentModeOptions,
     dataLabel: 'name',
-    dataValue: 'id',
+    dataValue: 'code',
     placeholder: 'Select Payment Mode',
     fullWidth: true
   },

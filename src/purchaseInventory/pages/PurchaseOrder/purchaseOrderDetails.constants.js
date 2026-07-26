@@ -18,9 +18,9 @@ export const getTermsFields = ({
   vatStatusOptions = [],
   aitStatusOptions = []
 } = {}) => {
-  const formatDeliveryMode = formatFromOptions(deliveryModeOptions, 'id');
+  const formatDeliveryMode = formatFromOptions(deliveryModeOptions, 'code');
   const formatPartialDelivery = formatFromOptions(partialDeliveryOptions, 'id');
-  const formatPaymentMode = formatFromOptions(paymentModeOptions, 'id');
+  const formatPaymentMode = formatFromOptions(paymentModeOptions, 'code');
   const formatTransportCost = formatFromOptions(transportCostOptions, 'id');
   const formatVatStatus = formatFromOptions(vatStatusOptions, 'id');
   const formatAitStatus = formatFromOptions(aitStatusOptions, 'id');
