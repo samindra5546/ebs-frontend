@@ -44,34 +44,6 @@ export const EMPTY_TERMS = {
   othersTerms: ''
 };
 
-// Static — used by the VAT Status / AIT Status dropdowns on the Terms & Condition tab.
-export const TAX_INCLUSION_OPTIONS = [
-  { name: 'Included', value: 1 },
-  { name: 'Excluded', value: 0 }
-];
-
-// Static — used by the Partial Delivery dropdown on the Terms & Condition tab.
-export const PARTIAL_DELIVERY_OPTIONS = [
-  { name: 'Allowed', value: 1 },
-  { name: 'Not Allowed', value: 0 }
-];
-
-// Static — used by the Delivery Mode dropdown on the Terms & Condition tab.
-// deliveryMode is a backend string field — value must stay a string, not a numeric id.
-export const DELIVERY_MODE_OPTIONS = [
-  { name: 'By Road', value: 'By Road' },
-  { name: 'By Air', value: 'By Air' },
-  { name: 'By Sea', value: 'By Sea' }
-];
-
-// Static — used by the Payment Mode dropdown on the Terms & Condition tab.
-// paymentMode is a backend string field — value must stay a string, not a numeric id.
-export const PAYMENT_MODE_OPTIONS = [
-  { name: 'BEFTN', value: 'BEFTN' },
-  { name: 'Cash', value: 'Cash' },
-  { name: 'Cheque', value: 'Cheque' }
-];
-
 export const iconCenterStyle = {
   display: 'flex',
   alignItems: 'center',
@@ -83,7 +55,7 @@ export const iconCenterStyle = {
 export const getHeaderFields = ({
   supplierOptions,
   currencyOptions,
-  warehouseDropdownUrl
+  placeOfDeliveryDropdownUrl
 }) => [
   {
     label: 'Vendor Name',
@@ -103,7 +75,7 @@ export const getHeaderFields = ({
     label: 'Place of Delivery',
     name: 'placeOfDeliveryId',
     type: 'searchableDropdown',
-    asyncOptionsUrl: warehouseDropdownUrl,
+    asyncOptionsUrl: placeOfDeliveryDropdownUrl,
     placeholder: 'Select Place of Delivery',
     required: true
   },
@@ -167,26 +139,32 @@ export const getHeaderFields = ({
   }
 ];
 
-// Static — no dependency on any component-level state.
 // Order/types match the "Terms & Condition for Local Purchase" reference layout.
-export const termsFields = [
+export const getTermsFields = ({
+  deliveryModeOptions = [],
+  partialDeliveryOptions = [],
+  paymentModeOptions = [],
+  transportCostOptions = [],
+  vatStatusOptions = [],
+  aitStatusOptions = []
+} = {}) => [
   { label: 'Delivery Days', name: 'terms.deliveryDays', type: 'text' },
   {
     label: 'Partial Delivery',
     name: 'terms.partialDelivery',
     type: 'dropdown',
-    options: PARTIAL_DELIVERY_OPTIONS,
+    options: partialDeliveryOptions,
     dataLabel: 'name',
-    dataValue: 'value',
+    dataValue: 'id',
     placeholder: 'Select Partial Delivery'
   },
   {
     label: 'Delivery Mode',
     name: 'terms.deliveryMode',
     type: 'dropdown',
-    options: DELIVERY_MODE_OPTIONS,
+    options: deliveryModeOptions,
     dataLabel: 'name',
-    dataValue: 'value',
+    dataValue: 'id',
     placeholder: 'Select Delivery Mode'
   },
   {
@@ -203,18 +181,18 @@ export const termsFields = [
     label: 'Transport Cost',
     name: 'terms.transportCost',
     type: 'dropdown',
-    options: TAX_INCLUSION_OPTIONS,
+    options: transportCostOptions,
     dataLabel: 'name',
-    dataValue: 'value',
+    dataValue: 'id',
     placeholder: 'Select Transport Cost'
   },
   {
     label: 'Payment Mode',
     name: 'terms.paymentMode',
     type: 'dropdown',
-    options: PAYMENT_MODE_OPTIONS,
+    options: paymentModeOptions,
     dataLabel: 'name',
-    dataValue: 'value',
+    dataValue: 'id',
     placeholder: 'Select Payment Mode',
     fullWidth: true
   },
@@ -245,9 +223,9 @@ export const termsFields = [
     label: 'VAT Status',
     name: 'terms.vatStatus',
     type: 'dropdown',
-    options: TAX_INCLUSION_OPTIONS,
+    options: vatStatusOptions,
     dataLabel: 'name',
-    dataValue: 'value',
+    dataValue: 'id',
     placeholder: 'Select VAT Status'
   },
   {
@@ -268,9 +246,9 @@ export const termsFields = [
     label: 'AIT Status',
     name: 'terms.aitStatus',
     type: 'dropdown',
-    options: TAX_INCLUSION_OPTIONS,
+    options: aitStatusOptions,
     dataLabel: 'name',
-    dataValue: 'value',
+    dataValue: 'id',
     placeholder: 'Select AIT Status'
   },
   {

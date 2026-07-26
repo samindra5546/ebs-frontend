@@ -20,7 +20,7 @@ import { API as ACCOUNTING_API } from '../../../accounting/api/endpoints';
 import { API } from '../../api/purchaseInventoryEndPoints';
 import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
 import styles from './PurchaseOrderDetails.module.css';
-import { TERMS_FIELDS } from './purchaseOrderDetails.constants';
+import { getTermsFields } from './purchaseOrderDetails.constants';
 import { buildPurchaseOrderPdfContent } from './purchaseOrderDetailsPdfContent';
 
 // Show '-' for null/undefined/empty values (0 is a valid value, not "empty").
@@ -49,10 +49,14 @@ const PurchaseOrderDetails = () => {
   // The Get response doesn't return a resolved supplier name, only supplierId.
   const supplierName = INFO.supplierName ?? null;
 
-  const { data: warehouseRes } = useGET(API.DROPDOWN_WAREHOUSE, null, true);
+  const { data: placeOfDeliveryRes } = useGET(
+    API.DROPDOWN_PLACE_OF_DELIVERY,
+    null,
+    true
+  );
   const placeOfDeliveryName =
-    warehouseRes?.data?.find((w) => w?.id === INFO.placeOfDeliveryId)?.name ??
-    null;
+    placeOfDeliveryRes?.data?.find((p) => p?.id === INFO.placeOfDeliveryId)
+      ?.name ?? null;
 
   const { data: currencyRes } = useGET(
     ACCOUNTING_API.GetDropdownForGlobalCurrencies,
@@ -62,6 +66,40 @@ const PurchaseOrderDetails = () => {
   const currencyName =
     currencyRes?.data?.find((c) => c?.id === INFO.currencyId)?.currencyName ??
     null;
+
+  const { data: deliveryModeRes } = useGET(
+    API.DROPDOWN_DELIVERY_MODE,
+    null,
+    true
+  );
+  const deliveryModeOptions = deliveryModeRes?.data ?? [];
+
+  const { data: partialDeliveryRes } = useGET(
+    API.DROPDOWN_PARTIAL_DELIVERY,
+    null,
+    true
+  );
+  const partialDeliveryOptions = partialDeliveryRes?.data ?? [];
+
+  const { data: paymentModeRes } = useGET(
+    API.DROPDOWN_PAYMENT_MODE,
+    null,
+    true
+  );
+  const paymentModeOptions = paymentModeRes?.data ?? [];
+
+  const { data: transportCostRes } = useGET(
+    API.DROPDOWN_TRANSPORT_COST,
+    null,
+    true
+  );
+  const transportCostOptions = transportCostRes?.data ?? [];
+
+  const { data: vatStatusRes } = useGET(API.DROPDOWN_VAT_STATUS, null, true);
+  const vatStatusOptions = vatStatusRes?.data ?? [];
+
+  const { data: aitStatusRes } = useGET(API.DROPDOWN_AIT_STATUS, null, true);
+  const aitStatusOptions = aitStatusRes?.data ?? [];
 
   // totalValue/grandTotal come directly from the API. There is no
   // otherCost/top-level discountAmount field in this API — shown as 0.00.
@@ -74,16 +112,25 @@ const PurchaseOrderDetails = () => {
 
   const amountInWords = grandTotal ? `${toWords.convert(grandTotal)}.` : '-';
 
-  const termsList = TERMS_FIELDS.map(({ label, key, isAmount, formatValue }) => {
-    const raw = terms?.[key];
-    if (raw === null || raw === undefined || raw === '') return null;
-    const value = isAmount
-      ? amountFormatter(raw)
-      : formatValue
-        ? formatValue(raw)
-        : raw;
-    return { label, value };
-  }).filter(Boolean);
+  const termsList = getTermsFields({
+    deliveryModeOptions,
+    partialDeliveryOptions,
+    paymentModeOptions,
+    transportCostOptions,
+    vatStatusOptions,
+    aitStatusOptions
+  })
+    .map(({ label, key, isAmount, formatValue }) => {
+      const raw = terms?.[key];
+      if (raw === null || raw === undefined || raw === '') return null;
+      const value = isAmount
+        ? amountFormatter(raw)
+        : formatValue
+          ? formatValue(raw)
+          : raw;
+      return { label, value };
+    })
+    .filter(Boolean);
 
   const fileName = getFormattedFileName(INFO.poNo || 'Purchase-Order');
 

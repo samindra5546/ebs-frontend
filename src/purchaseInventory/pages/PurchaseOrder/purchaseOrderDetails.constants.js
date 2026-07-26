@@ -1,28 +1,31 @@
-import {
-  TAX_INCLUSION_OPTIONS,
-  PARTIAL_DELIVERY_OPTIONS,
-  DELIVERY_MODE_OPTIONS,
-  PAYMENT_MODE_OPTIONS
-} from './purchaseOrderSetup.constants';
-
 // Reuses the same option lists the create/modify dropdowns are built from, so the
-// value -> label mapping can never drift between the two pages. Compared as strings
-// since some option sets are numeric-valued (VAT/AIT/Partial Delivery/Transport Cost,
-// per the backend DTO) and others are string-valued (Delivery Mode/Payment Mode).
-const formatFromOptions = (options) => (value) => {
+// value -> label mapping can never drift between the two pages. Each of these
+// options lists comes from its own PurchaseCommonDropdown API, matched on
+// numeric id.
+const formatFromOptions = (options, valueKey = 'value') => (value) => {
   if (value === null || value === undefined || value === '') return value;
   return (
-    options.find((opt) => opt.value?.toString() === value?.toString())?.name ?? value
+    options.find((opt) => opt[valueKey]?.toString() === value?.toString())
+      ?.name ?? value
   );
 };
 
-const formatPartialDelivery = formatFromOptions(PARTIAL_DELIVERY_OPTIONS);
-const formatDeliveryMode = formatFromOptions(DELIVERY_MODE_OPTIONS);
-const formatTransportCost = formatFromOptions(TAX_INCLUSION_OPTIONS);
-const formatPaymentMode = formatFromOptions(PAYMENT_MODE_OPTIONS);
-const formatTaxInclusion = formatFromOptions(TAX_INCLUSION_OPTIONS);
+export const getTermsFields = ({
+  deliveryModeOptions = [],
+  partialDeliveryOptions = [],
+  paymentModeOptions = [],
+  transportCostOptions = [],
+  vatStatusOptions = [],
+  aitStatusOptions = []
+} = {}) => {
+  const formatDeliveryMode = formatFromOptions(deliveryModeOptions, 'id');
+  const formatPartialDelivery = formatFromOptions(partialDeliveryOptions, 'id');
+  const formatPaymentMode = formatFromOptions(paymentModeOptions, 'id');
+  const formatTransportCost = formatFromOptions(transportCostOptions, 'id');
+  const formatVatStatus = formatFromOptions(vatStatusOptions, 'id');
+  const formatAitStatus = formatFromOptions(aitStatusOptions, 'id');
 
-export const TERMS_FIELDS = [
+  return [
   { label: 'Delivery Days', key: 'deliveryDays' },
   {
     label: 'Partial Delivery',
@@ -53,20 +56,21 @@ export const TERMS_FIELDS = [
   {
     label: 'VAT Status',
     key: 'vatStatus',
-    formatValue: formatTaxInclusion
+    formatValue: formatVatStatus
   },
   { label: 'VAT %', key: 'vatPercent' },
   { label: 'VAT Amount', key: 'vatAmount', isAmount: true },
   {
     label: 'AIT Status',
     key: 'aitStatus',
-    formatValue: formatTaxInclusion
+    formatValue: formatAitStatus
   },
   { label: 'AIT %', key: 'aitPercent' },
   { label: 'AIT Amount', key: 'aitAmount', isAmount: true },
   { label: 'Guarantee / Warranty', key: 'guaranteeWarranty' },
   { label: 'Liquidated Damages', key: 'liquidatedDamages' },
   { label: 'Replacement Policy', key: 'replacementPolicy' },
-  { label: 'PO Cancellation Rights', key: 'poCancellationRights' },
-  { label: 'Others Terms', key: 'othersTerms' }
-];
+    { label: 'PO Cancellation Rights', key: 'poCancellationRights' },
+    { label: 'Others Terms', key: 'othersTerms' }
+  ];
+};

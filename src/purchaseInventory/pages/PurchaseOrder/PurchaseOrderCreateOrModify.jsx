@@ -30,7 +30,7 @@ import {
   EMPTY_ITEM,
   EMPTY_TERMS,
   getHeaderFields,
-  termsFields,
+  getTermsFields,
   getItemHeadings,
   getItemActionIcons
 } from './purchaseOrderSetup.constants';
@@ -55,6 +55,48 @@ const PurchaseOrderCreateOrModify = () => {
 
   const { data: supplierRes } = useGET(ACCOUNTING_API.SUPPLIER_DD, null, true);
   const supplierOptions = supplierRes?.data ?? [];
+
+  const { data: deliveryModeRes } = useGET(
+    PURCHASE_INVENTORY_API.DROPDOWN_DELIVERY_MODE,
+    null,
+    true
+  );
+  const deliveryModeOptions = deliveryModeRes?.data ?? [];
+
+  const { data: partialDeliveryRes } = useGET(
+    PURCHASE_INVENTORY_API.DROPDOWN_PARTIAL_DELIVERY,
+    null,
+    true
+  );
+  const partialDeliveryOptions = partialDeliveryRes?.data ?? [];
+
+  const { data: paymentModeRes } = useGET(
+    PURCHASE_INVENTORY_API.DROPDOWN_PAYMENT_MODE,
+    null,
+    true
+  );
+  const paymentModeOptions = paymentModeRes?.data ?? [];
+
+  const { data: transportCostRes } = useGET(
+    PURCHASE_INVENTORY_API.DROPDOWN_TRANSPORT_COST,
+    null,
+    true
+  );
+  const transportCostOptions = transportCostRes?.data ?? [];
+
+  const { data: vatStatusRes } = useGET(
+    PURCHASE_INVENTORY_API.DROPDOWN_VAT_STATUS,
+    null,
+    true
+  );
+  const vatStatusOptions = vatStatusRes?.data ?? [];
+
+  const { data: aitStatusRes } = useGET(
+    PURCHASE_INVENTORY_API.DROPDOWN_AIT_STATUS,
+    null,
+    true
+  );
+  const aitStatusOptions = aitStatusRes?.data ?? [];
 
   const { data: currencyRes } = useGET(
     ACCOUNTING_API.GetDropdownForGlobalCurrencies,
@@ -289,7 +331,16 @@ const PurchaseOrderCreateOrModify = () => {
   const headerFields = getHeaderFields({
     supplierOptions,
     currencyOptions,
-    warehouseDropdownUrl: PURCHASE_INVENTORY_API.DROPDOWN_WAREHOUSE
+    placeOfDeliveryDropdownUrl: PURCHASE_INVENTORY_API.DROPDOWN_PLACE_OF_DELIVERY
+  });
+
+  const termsFields = getTermsFields({
+    deliveryModeOptions,
+    partialDeliveryOptions,
+    paymentModeOptions,
+    transportCostOptions,
+    vatStatusOptions,
+    aitStatusOptions
   });
 
   const renderField = (field) => {
