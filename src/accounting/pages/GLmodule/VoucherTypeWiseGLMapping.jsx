@@ -1,30 +1,29 @@
-import React, { useEffect, useRef, useState } from 'react';
-import AccPageTitle from '../../components/common/AccPageTitle';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useEffect, useRef, useState } from 'react';
+import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { Row, Button, Col } from 'react-bootstrap';
-import CommonInputFields from '../../components/common/CommonInputFields';
-import { FORM_TEXTS } from '../../utils/formText';
-import authAxiosInstance from '../../utils/authAxiosInstance';
-import useGET from '../../hooks/use-get.hook';
-import { API } from '../../api/endpoints';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import CommonTable from '../../components/common/CommonTable';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import * as yup from 'yup';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import useDelete from '../../hooks/use-delete';
-import useIsSearching from '../../hooks/useIsSearching';
-import { notifySuccess } from '../../utils/customToast';
+import { API } from '../../api/endpoints';
+import AccPageTitle from '../../components/common/AccPageTitle';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
-import * as yup from 'yup';
-import { yupResolver } from '@hookform/resolvers/yup';
+import CommonInputFields from '../../components/common/CommonInputFields';
+import CommonModal from '../../components/common/CommonModal';
+import CommonTable from '../../components/common/CommonTable';
+import useDelete from '../../hooks/use-delete';
+import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
-import CommonModal from '../../components/common/CommonModal';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import useIsSearching from '../../hooks/useIsSearching';
+import authAxiosInstance from '../../utils/authAxiosInstance';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { notifySuccess } from '../../utils/customToast';
+import { FORM_TEXTS } from '../../utils/formText';
 
 const VoucherTypeWiseGLMapping = () => {
   const { CONFIG_TITLE_TXT, VOUCHER_TYPE_WISE_GL_MAPPING } =
@@ -219,8 +218,8 @@ const VoucherTypeWiseGLMapping = () => {
       isRequired: true
     },
     fields[0],
-    fields[2],
-    fields[3]
+    ...(editableItem?.roleId ? [fields[2]] : []),
+    ...(editableItem?.userId ? [fields[3]] : [])
   ];
 
   const isSearching = useIsSearching(searchValues);
@@ -291,8 +290,8 @@ const VoucherTypeWiseGLMapping = () => {
       id: editableItem?.id,
       voucherCategoryId: data?.voucherCategoryId,
       chartofAccountId: data?.chartofAccountId,
-      roleId: data?.roleId,
-      userId: data?.userId,
+      roleId: data?.roleId ?? null,
+      userId: data?.userId ?? null,
       isActive: true
     };
 
