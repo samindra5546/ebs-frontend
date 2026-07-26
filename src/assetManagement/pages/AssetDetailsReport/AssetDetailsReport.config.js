@@ -34,13 +34,13 @@ export const headings = [
   {
     label: 'Payment Mode',
     key: 'paymentModeName',
-    style: wrapStyle('6.5rem')
+    style: wrapStyle('7rem')
   },
   {
     label: 'Acquisition Date',
     key: 'acquisitionDate',
     className: 'text-center',
-    style: wrapStyle('6.5rem'),
+    style: wrapStyle('7.5rem'),
     render: (value) => formatDate(value)
   },
   { label: 'Supplier', key: 'supplierName', style: wrapStyle('9rem') },
@@ -57,7 +57,7 @@ export const headings = [
     label: 'Acc. Depreciation',
     key: 'accumulatedDepreciation',
     className: 'text-center',
-    style: wrapStyle('7rem'),
+    style: wrapStyle('8.5rem'),
     render: (value) => amountFormatter(value)
   },
   {
