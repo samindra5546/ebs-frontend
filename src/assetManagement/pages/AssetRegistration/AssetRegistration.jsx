@@ -207,7 +207,17 @@ const AssetRegistration = () => {
               disabledAdd
             />
 
-            {!searchLayout && (hasAddPermission || hasDownloadPermission) && (
+            {/*...................... Filter Component  ......................*/}
+            {searchLayout && hasViewPermission && (
+              <CommonFilterFields
+                fields={searchFields}
+                getSearchFieldsValue={handleSearchFieldsValue}
+                searchValues={searchValues}
+                refetch={refetch}
+              />
+            )}
+
+            {(hasAddPermission || hasDownloadPermission) && (
               <div className="d-flex justify-content-end align-items-center gap-2 mt-3 me-3">
                 {hasDownloadPermission && (
                   <CommonTooltip text={'PDF'}>
@@ -227,16 +237,6 @@ const AssetRegistration = () => {
                   </LoadingButton>
                 )}
               </div>
-            )}
-
-            {/*...................... Filter Component  ......................*/}
-            {searchLayout && hasViewPermission && (
-              <CommonFilterFields
-                fields={searchFields}
-                getSearchFieldsValue={handleSearchFieldsValue}
-                searchValues={searchValues}
-                refetch={refetch}
-              />
             )}
 
             <div className="card-body">
