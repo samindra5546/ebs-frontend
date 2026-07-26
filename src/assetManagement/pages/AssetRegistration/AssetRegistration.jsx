@@ -46,11 +46,6 @@ const AssetRegistration = () => {
     }
   }, [searchLayout]);
 
-  // PurchaseDateFrom/PurchaseDateTo hand back native Date objects (from
-  // CustomDatePicker) at local midnight. Axios's default param serializer
-  // calls `.toISOString()` on those, which shifts the date backward for any
-  // timezone ahead of UTC (e.g. BDT is UTC+6) - anchor to the picked
-  // calendar date instead.
   const toIsoOrNull = (value) => {
     if (!value) return null;
     const date = new Date(value);
@@ -212,7 +207,17 @@ const AssetRegistration = () => {
               disabledAdd
             />
 
-            {!searchLayout && (hasAddPermission || hasDownloadPermission) && (
+            {/*...................... Filter Component  ......................*/}
+            {searchLayout && hasViewPermission && (
+              <CommonFilterFields
+                fields={searchFields}
+                getSearchFieldsValue={handleSearchFieldsValue}
+                searchValues={searchValues}
+                refetch={refetch}
+              />
+            )}
+
+            {(hasAddPermission || hasDownloadPermission) && (
               <div className="d-flex justify-content-end align-items-center gap-2 mt-3 me-3">
                 {hasDownloadPermission && (
                   <CommonTooltip text={'PDF'}>
@@ -232,16 +237,6 @@ const AssetRegistration = () => {
                   </LoadingButton>
                 )}
               </div>
-            )}
-
-            {/*...................... Filter Component  ......................*/}
-            {searchLayout && hasViewPermission && (
-              <CommonFilterFields
-                fields={searchFields}
-                getSearchFieldsValue={handleSearchFieldsValue}
-                searchValues={searchValues}
-                refetch={refetch}
-              />
             )}
 
             <div className="card-body">
