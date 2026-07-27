@@ -148,7 +148,7 @@ const SupplierLedgerReportPreview = ({ params }) => {
       key: 'currency'
     },
     {
-      label: 'Narration',
+      label: 'Particular',
       className: 'w-auto',
       key: 'narration'
     }
@@ -179,7 +179,7 @@ const SupplierLedgerReportPreview = ({ params }) => {
         // Balance: amountFormatter(obj?.runningBalance),
         Balance: amount,
         Currency: obj?.currency ?? '',
-        Narration: obj?.narration ?? ''
+        Particular: obj?.narration ?? ''
       };
     };
 
@@ -268,7 +268,7 @@ const SupplierLedgerReportPreview = ({ params }) => {
       border: [false, false, false, false]
     },
     {
-      text: 'Narration',
+      text: 'Particular',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -629,4 +629,3 @@ const SupplierLedgerReportPreview = ({ params }) => {
 };
 
 export default SupplierLedgerReportPreview;
-

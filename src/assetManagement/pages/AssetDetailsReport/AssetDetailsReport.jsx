@@ -17,7 +17,7 @@ import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 
 import { API } from '@assetManagement/api/endPoint';
 import useGET from '@assetManagement/hooks/use-get.hook';
@@ -121,6 +121,10 @@ const AssetDetailsReport = () => {
     const docDef = createDocDef(
       {
         pageOrientation: 'landscape',
+        // Narrower side margins (default is 40pt) so the 15-column table has
+        // more usable width to work with - see pdfBaseConfiguration.js's
+        // sideMargin option.
+        sideMargin: 20,
         content: [
           { text: LIST, style: 'header', alignment: 'center' },
           {

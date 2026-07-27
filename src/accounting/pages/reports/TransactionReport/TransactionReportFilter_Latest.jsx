@@ -127,8 +127,8 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     {
       type: 'text',
       name: 'narration',
-      label: 'Narration',
-      placeholder: 'Enter Narration'
+      label: 'Particular',
+      placeholder: 'Enter Particular'
     }
   ];
 
@@ -411,4 +411,3 @@ const ValidationSchema = yup
     '"From Date" is greater than "To Date"',
     (values) => !(new Date(values.fromDate) > new Date(values.toDate))
   );
-

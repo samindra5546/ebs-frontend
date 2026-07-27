@@ -50,9 +50,25 @@ export const createDocDef = (
     customConfig.header ?? buildCompanyHeader(company, logoDataUrl);
   const companyFooter = customConfig.footer ?? buildCompanyFooter(company);
 
+  const basePageMargins = companyHeader
+    ? LETTERHEAD_PAGE_MARGINS
+    : DEFAULT_PAGE_MARGINS;
+
+  // sideMargin: a convenience for callers that only want narrower/wider
+  // left+right margins (e.g. a wide table needing more usable width) without
+  // having to know/duplicate whether letterhead vs default top margin
+  // applies - pass a full `pageMargins` array instead if top/bottom need to
+  // change too.
   const pageMargins =
     customConfig.pageMargins ??
-    (companyHeader ? LETTERHEAD_PAGE_MARGINS : DEFAULT_PAGE_MARGINS);
+    (customConfig.sideMargin !== undefined
+      ? [
+          customConfig.sideMargin,
+          basePageMargins[1],
+          customConfig.sideMargin,
+          basePageMargins[3]
+        ]
+      : basePageMargins);
 
   return {
     ...defaultDocDef,

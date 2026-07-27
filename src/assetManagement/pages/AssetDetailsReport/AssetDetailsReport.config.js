@@ -43,7 +43,7 @@ export const PDF_COLUMN_WIDTHS = [
   37, // Asset Code
   48, // Cost/Unit
   48, // Base Price
-  30, // Payment Mode
+  35, // Payment Mode
   45, // Acquisition Date
   '*', // Supplier
   38, // Brand

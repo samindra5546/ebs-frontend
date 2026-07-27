@@ -2330,16 +2330,16 @@ const Journals = ({
                       })}
 
                       <tr>
-                        {/*------------- Narration -------------*/}
+                        {/*------------- Particular -------------*/}
                         <td colSpan={3} rowSpan={2} className="p-1">
                           <CommonInputFields
-                            label={'Narration'}
+                            label={'Particular'}
                             floatingLabel
                             errors={errors}
                             type="htmlTextarea"
                             name="genParticular"
                             control={control}
-                            placeholder="Narration"
+                            placeholder="Particular"
                             noBottomMargin
                             required
                             rows={2}
@@ -2826,4 +2826,3 @@ const Journals = ({
 };
 
 export default Journals;
-

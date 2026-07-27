@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useMemo
+} from 'react';
 import General from '../Details/General';
 import { API } from '../../../api/endpoints';
 import usePost from '../../../hooks/use-post.hook';
@@ -14,7 +20,10 @@ import { SiMicrosoftexcel } from 'react-icons/si';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
-import { REPORT_PRIMARY_BG, REPORT_PRIMARY_TEXT } from '../../../utils/reportTheme';
+import {
+  REPORT_PRIMARY_BG,
+  REPORT_PRIMARY_TEXT
+} from '../../../utils/reportTheme';
 import { Table } from 'react-bootstrap';
 import { toast } from 'react-toastify';
 import { postingKeyTypes } from '../../../utils/constants';
@@ -315,20 +324,6 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         filterFn: 'customFilter'
       },
       {
-        header: 'Particular',
-        accessorKey: 'accName',
-        enableSorting: false,
-        size: 300,
-        // cell: ({ getValue, row }) => {
-        //   const displayValue = getValue() ?? '';
-        //   const accountNo = row?.original?.accountNo
-        //     ? `(${row?.original?.accountNo})`
-        //     : '';
-        //   return `${displayValue} ${accountNo}`;
-        // }
-        filterFn: 'customFilter'
-      },
-      {
         header: 'Voucher Type',
         accessorKey: 'docTypeName',
         enableSorting: false,
@@ -411,7 +406,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         enableColumnFilter: false
       },
       {
-        header: 'Narration',
+        header: 'Particular',
         accessorKey: 'narration',
         enableSorting: false,
         filterFn: 'customFilter',
@@ -459,7 +454,8 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       const getValue = columnValueGetters[id];
       if (!getValue) return true;
       const itemValue = getValue(item);
-      if (typeof itemValue === 'boolean') return String(itemValue) === String(value);
+      if (typeof itemValue === 'boolean')
+        return String(itemValue) === String(value);
       return itemValue
         ?.toString()
         .toLowerCase()
@@ -548,7 +544,6 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         { key: 'transactionDate', label: 'Voucher Date', width: 15 },
         { key: 'documentNumber', label: 'Voucher No', width: 20 },
         { key: 'reconGlName', label: 'Recon GL', width: 20 },
-        { key: 'accName', label: 'Particular', width: 30 },
         { key: 'docTypeName', label: 'Voucher Type', width: 15 },
         {
           key: 'referenceCode',
@@ -589,7 +584,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         },
         { key: 'cumulativeType', label: ' ' },
         { key: 'currency', label: 'Curr' },
-        { key: 'narration', label: 'Narration', width: 150 }
+        { key: 'narration', label: 'Particular', width: 80 }
       ];
 
       const topHeaders = [
@@ -653,13 +648,6 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         color: REPORT_PRIMARY_TEXT
       },
       {
-        text: 'Particular',
-        bold: true,
-        alignment: 'center',
-        fillColor: REPORT_PRIMARY_BG,
-        color: REPORT_PRIMARY_TEXT
-      },
-      {
         text: 'Voucher Type',
         bold: true,
         alignment: 'center',
@@ -709,7 +697,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         color: REPORT_PRIMARY_TEXT
       },
       {
-        text: 'Narration',
+        text: 'Particular',
         bold: true,
         alignment: 'center',
         fillColor: REPORT_PRIMARY_BG,
@@ -739,7 +727,6 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         },
         { text: item.documentNumber || '', alignment: 'center' },
         { text: item.reconGlName || '', alignment: 'left' },
-        { text: item.accName || '', alignment: 'left' },
         { text: item.docTypeName || '', alignment: 'center' },
         { text: item.referenceCode || '', alignment: 'center' },
         {
@@ -767,7 +754,6 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         alignment: 'right',
         bold: true
       },
-      {},
       {},
       {},
       {},
@@ -881,7 +867,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
               fontSize: 8,
               table: {
                 headerRows: 1,
-                widths: [40, 40, 50, 60, 40, 40, 60, 60, 70, 70, '*', 100],
+                widths: [40, 40, 50, 40, 40, 60, 60, 70, 70, '*', 100],
                 body: tableBody
               },
               layout: { hLineColor: 'gray', vLineColor: 'gray' }
