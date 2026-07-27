@@ -570,6 +570,7 @@ export const API = {
 
   //-------------------------------- Voucher type wise Gl mapping --------------------------------
   GetVoucherTypeWiseGlMap: `${ApiPrefix}/VoucherTypeWiseGlMap/GetAll`,
+  GetVoucherTypeWiseGlMapUnMappedGl: `${ApiPrefix}/VoucherTypeWiseGlMap/GetUnMappedGl`,
   GetVoucherTypeWiseGlMapDelete: `${ApiPrefix}/VoucherTypeWiseGlMap/Delete`,
   GetVoucherTypeWiseGlMapAdd: `${ApiPrefix}/VoucherTypeWiseGlMap/Add`,
   GetVoucherTypeWiseGlMapUpdate: `${ApiPrefix}/VoucherTypeWiseGlMap/Update`,

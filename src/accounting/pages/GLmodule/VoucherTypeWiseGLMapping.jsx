@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
@@ -34,6 +34,7 @@ const VoucherTypeWiseGLMapping = () => {
     DOCUMENT_TYPES_DD,
     GetDropdownForUsers,
     GetVoucherTypeWiseGlMap,
+    GetVoucherTypeWiseGlMapUnMappedGl,
     GetVoucherTypeWiseGlMapDelete,
     GetVoucherTypeWiseGlMapAdd,
     GetVoucherTypeWiseGlMapUpdate
@@ -47,7 +48,14 @@ const VoucherTypeWiseGLMapping = () => {
   } = useAccessPermission();
 
   const multiSelectClearAllRef = useRef(null);
+  const roleClearAllRef = useRef(null);
+  const userClearAllRef = useRef(null);
 
+  const listRequestIdRef = useRef(0);
+  const addGlRequestIdRef = useRef(0);
+
+  const [listData, setListData] = useState(null);
+  const [addGlOptions, setAddGlOptions] = useState([]);
   const [searchLayout, setSearchLayout] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [addBtn, setAddBtn] = useState();
@@ -56,12 +64,18 @@ const VoucherTypeWiseGLMapping = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [availableRoles, setAvailableRoles] = useState([]);
+  const [filterSelection, setFilterSelection] = useState({
+    voucherCategoryId: null,
+    roleIds: [],
+    userIds: [],
+    chartofAccountId: []
+  });
 
   const initialFormValues = {
     voucherCategoryId: null,
     chartofAccountId: [],
-    roleId: null,
-    userId: null
+    roleIds: [],
+    userIds: []
   };
 
   const validationSchema = yup
@@ -69,8 +83,8 @@ const VoucherTypeWiseGLMapping = () => {
     .shape({
       voucherCategoryId: yup.string().required('Voucher Type is required'),
       chartofAccountId: yup.array().min(1, 'At Least A GL is required'),
-      roleId: yup.string().nullable(),
-      userId: yup.string().nullable()
+      roleIds: yup.array().nullable(),
+      userIds: yup.array().nullable()
     })
     .required();
 
@@ -88,6 +102,7 @@ const VoucherTypeWiseGLMapping = () => {
     reset,
     control,
     setValue,
+    watch,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(validationSchema),
@@ -112,6 +127,8 @@ const VoucherTypeWiseGLMapping = () => {
   const handleReset = () => {
     reset();
     multiSelectClearAllRef.current?.clearAll();
+    roleClearAllRef.current?.clearAll();
+    userClearAllRef.current?.clearAll();
   };
 
   const handleAddBtn = () => {
@@ -124,15 +141,27 @@ const VoucherTypeWiseGLMapping = () => {
   };
 
   //#region all dropdown
+  const { mutateAsync: fetchAddUnMappedGl, isLoading: addGlLoading } = usePost(
+    GetVoucherTypeWiseGlMapUnMappedGl,
+    () => {}
+  );
+
+  const mapGlOptions = (payload) => {
+    const rows = Array.isArray(payload) ? payload : (payload?.data ?? []);
+
+    return (Array.isArray(rows) ? rows : []).map((item) => ({
+      name: item?.accName
+        ? `${item?.accName} (${item?.accountNo})`
+        : item?.name,
+      id: item?.id?.toString()
+    }));
+  };
+
   const { data: { data: allGls = [] } = {}, isLoading: allGlsLoading } = useGET(
     `${GlCode}?&getAll=true&isActive=true`
   );
 
-  const GLDropDown =
-    allGls?.map((item) => ({
-      name: `${item?.accName} (${item?.accountNo})`,
-      id: item?.id?.toString()
-    })) || [];
+  const GLDropDown = mapGlOptions(allGls);
 
   const { data: { data: voucherTypes = [] } = {} } = useGET(DOCUMENT_TYPES_DD);
 
@@ -161,11 +190,14 @@ const VoucherTypeWiseGLMapping = () => {
   }, []);
   //#endregion
 
+  const toSelectedIds = (selected) =>
+    (Array.isArray(selected) ? selected : [])
+      .map((option) => option?.id ?? option)
+      .filter(Boolean);
+
   const getSelectedValue = (selectedOption, fieldName) => {
-    if (fieldName === 'chartofAccountId') {
-      const selectedGLIds = selectedOption?.map((option) => option.id) || [];
-      setValue(fieldName, selectedGLIds);
-    }
+    if (!fieldName) return;
+    setValue(fieldName, toSelectedIds(selectedOption));
   };
 
   const fields = [
@@ -181,26 +213,166 @@ const VoucherTypeWiseGLMapping = () => {
       label: 'Select GL Account',
       name: 'chartofAccountId',
       type: 'accCustomSearchableMultiselectDropdown',
-      options: GLDropDown,
+      options: [],
       isRequired: true
     },
     {
       label: 'Role',
-      name: 'roleId',
-      type: 'searchableDropdown',
+      name: 'roleIds',
+      type: 'accCustomSearchableMultiselectDropdown',
       options: availableRoles,
-      isRequired: false,
-      isClearable: true
+      isRequired: false
     },
     {
       label: 'User',
-      name: 'userId',
-      type: 'searchableDropdown',
+      name: 'userIds',
+      type: 'accCustomSearchableMultiselectDropdown',
       options: userDropDown,
-      isRequired: false,
-      isClearable: true
+      isRequired: false
     }
   ];
+
+  const clearAllRefs = {
+    chartofAccountId: multiSelectClearAllRef,
+    roleIds: roleClearAllRef,
+    userIds: userClearAllRef
+  };
+
+  const disabledFieldClass = 'pe-none opacity-50';
+
+  const addVoucherTypeId = watch('voucherCategoryId');
+  const addRoleIds = watch('roleIds');
+  const addUserIds = watch('userIds');
+
+  const loadUnMappedGl = async ({
+    requestBody,
+    fetcher,
+    requestIdRef,
+    setOptions,
+    clearSelectionRef
+  }) => {
+    const requestId = ++requestIdRef.current;
+
+    clearSelectionRef?.current?.clearAll();
+
+    try {
+      const response = await fetcher(requestBody);
+
+      if (requestId === requestIdRef.current) {
+        setOptions(mapGlOptions(response?.data?.data));
+      }
+    } catch {
+      if (requestId === requestIdRef.current) {
+        setOptions([]);
+      }
+    }
+  };
+
+  const addGlRequestBody = useMemo(
+    () => ({
+      voucherCategoryId: addVoucherTypeId ?? null,
+      roleIds: addRoleIds ?? [],
+      userIds: addUserIds ?? []
+    }),
+    [addVoucherTypeId, addRoleIds?.join(','), addUserIds?.join(',')]
+  );
+
+  useEffect(() => {
+    if (!addBtn) return;
+
+    if (!addGlRequestBody?.voucherCategoryId) {
+      setAddGlOptions([]);
+      multiSelectClearAllRef.current?.clearAll();
+      return;
+    }
+
+    loadUnMappedGl({
+      requestBody: addGlRequestBody,
+      fetcher: fetchAddUnMappedGl,
+      requestIdRef: addGlRequestIdRef,
+      setOptions: setAddGlOptions,
+      clearSelectionRef: multiSelectClearAllRef
+    });
+  }, [addBtn, addGlRequestBody]);
+
+  const handleAddVoucherTypeChange = (option) => {
+    if (option) return;
+
+    setValue('roleIds', []);
+    setValue('userIds', []);
+    setValue('chartofAccountId', []);
+    multiSelectClearAllRef.current?.clearAll();
+    roleClearAllRef.current?.clearAll();
+    userClearAllRef.current?.clearAll();
+  };
+
+  const addFormFields = [
+    { ...fields[0], onChangeHandler: handleAddVoucherTypeChange },
+    ...(addVoucherTypeId
+      ? [
+          { ...fields[2], isFieldDisabled: addUserIds?.length > 0 },
+          { ...fields[3], isFieldDisabled: addRoleIds?.length > 0 },
+          { ...fields[1], options: addGlOptions, isLoading: addGlLoading }
+        ]
+      : [])
+  ];
+
+  const handleFilterVoucherTypeChange = (option) => {
+    setFilterSelection({
+      voucherCategoryId: option?.id ?? null,
+      roleIds: [],
+      userIds: [],
+      chartofAccountId: []
+    });
+  };
+
+  const handleFilterMultiChange = (fieldName) => (selected) => {
+    setFilterSelection((prev) => ({
+      ...prev,
+      [fieldName]: toSelectedIds(selected)
+    }));
+  };
+
+  const buildFilterMultiselect = (field, { isDisabled, options }) => ({
+    ...field,
+    propOptions: options ?? [],
+    dataValue: 'id',
+    dataLabel: 'name',
+    onChangeCustom: handleFilterMultiChange(field?.name),
+    col: {
+      xs: 12,
+      sm: 6,
+      ...(isDisabled ? { className: disabledFieldClass } : {})
+    }
+  });
+
+  const filterFields = [
+    {
+      ...fields[0],
+      onChangeHandler: handleFilterVoucherTypeChange
+    },
+    ...(filterSelection?.voucherCategoryId
+      ? [
+          buildFilterMultiselect(fields[2], {
+            isDisabled: filterSelection?.userIds?.length > 0,
+            options: availableRoles
+          }),
+          buildFilterMultiselect(fields[3], {
+            isDisabled: filterSelection?.roleIds?.length > 0,
+            options: userDropDown
+          }),
+          {
+            ...buildFilterMultiselect(fields[1], { options: GLDropDown }),
+            isLoading: allGlsLoading
+          }
+        ]
+      : [])
+  ];
+
+  const filterPanelValues = useMemo(
+    () => ({ voucherCategoryId: filterSelection?.voucherCategoryId ?? null }),
+    [filterSelection?.voucherCategoryId]
+  );
 
   const updateFormFields = [
     {
@@ -218,17 +390,98 @@ const VoucherTypeWiseGLMapping = () => {
       isRequired: true
     },
     fields[0],
-    ...(editableItem?.roleId ? [fields[2]] : []),
-    ...(editableItem?.userId ? [fields[3]] : [])
+    ...(editableItem?.roleId
+      ? [
+          {
+            label: 'Role',
+            name: 'roleId',
+            type: 'searchableDropdown',
+            options: availableRoles,
+            isClearable: true
+          }
+        ]
+      : []),
+    ...(editableItem?.userId
+      ? [
+          {
+            label: 'User',
+            name: 'userId',
+            type: 'searchableDropdown',
+            options: userDropDown,
+            isClearable: true
+          }
+        ]
+      : [])
   ];
 
+  const handleFilterSearch = (values = {}) => {
+    const isClearAll = !values || Object.keys(values).length === 0;
+
+    if (isClearAll) {
+      setSearchValues({});
+      setFilterSelection({
+        voucherCategoryId: null,
+        roleIds: [],
+        userIds: [],
+        chartofAccountId: []
+      });
+      return;
+    }
+
+    const roleIds = filterSelection?.roleIds ?? [];
+    const userIds = filterSelection?.userIds ?? [];
+    const chartofAccountId = filterSelection?.chartofAccountId ?? [];
+
+    setSearchValues({
+      voucherCategoryId: values?.voucherCategoryId ?? null,
+      roleIds: roleIds?.length > 0 ? roleIds : null,
+      userIds: userIds?.length > 0 ? userIds : null,
+      chartofAccountId: chartofAccountId?.length > 0 ? chartofAccountId : null
+    });
+  };
+
   const isSearching = useIsSearching(searchValues);
-  const { data, isLoading, isError, error, refetch } = useGET(
-    GetVoucherTypeWiseGlMap +
-      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues,
-    hasViewPermission
+
+  const listRequestBody = useMemo(
+    () => ({
+      pageNumber: isSearching ? 1 : page,
+      pageSize: size,
+      voucherCategoryId: searchValues?.voucherCategoryId ?? null,
+      roleIds: searchValues?.roleIds ?? null,
+      userIds: searchValues?.userIds ?? null,
+      chartofAccountIds: searchValues?.chartofAccountId ?? null
+    }),
+    [isSearching, page, size, searchValues]
   );
+
+  const { mutateAsync: fetchMappingList, isLoading } = usePost(
+    GetVoucherTypeWiseGlMap,
+    () => {}
+  );
+
+  const loadMappingList = async (requestBody) => {
+    const requestId = ++listRequestIdRef.current;
+
+    try {
+      const response = await fetchMappingList(requestBody);
+
+      if (requestId === listRequestIdRef.current) {
+        setListData(response?.data?.data ?? null);
+      }
+    } catch {
+      if (requestId === listRequestIdRef.current) {
+        setListData(null);
+      }
+    }
+  };
+
+  const refetch = () => loadMappingList(listRequestBody);
+
+  useEffect(() => {
+    if (!hasViewPermission) return;
+
+    loadMappingList(listRequestBody);
+  }, [listRequestBody, hasViewPermission]);
 
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -264,11 +517,14 @@ const VoucherTypeWiseGLMapping = () => {
   );
 
   const onSubmit = (data) => {
+    const roleIds = toSelectedIds(data?.roleIds);
+    const userIds = toSelectedIds(data?.userIds);
+
     const payload = data?.chartofAccountId?.map((glId) => ({
       voucherCategoryId: data?.voucherCategoryId,
       chartofAccountId: glId,
-      roleId: data?.roleId,
-      userId: data?.userId
+      roleIds,
+      userIds
     }));
 
     addMap(payload);
@@ -358,8 +614,14 @@ const VoucherTypeWiseGLMapping = () => {
           <div className="p-5">
             <form onSubmit={handleSubmit(onSubmit)}>
               <Row>
-                {fields.map((item) => (
-                  <Col md={6} sm={12} key={item?.name}>
+                {addFormFields.map((item) => (
+                  <Col
+                    md={6}
+                    sm={12}
+                    key={item?.name}
+                    className={
+                      item?.isFieldDisabled ? disabledFieldClass : undefined
+                    }>
                     <CommonInputFields
                       label={item?.label}
                       name={item?.name}
@@ -372,7 +634,9 @@ const VoucherTypeWiseGLMapping = () => {
                       // floatingLabel
                       {...(item?.type === 'searchableDropdown' && {
                         options: item?.options,
-                        onChangeHandler: getSelectedValue,
+                        onChangeHandler: item?.onChangeHandler,
+                        readOnly: item?.readOnly,
+                        isMulti: item?.isMulti,
                         optionMaxWidth: '500px',
                         isClearable: true
                       })}
@@ -380,10 +644,10 @@ const VoucherTypeWiseGLMapping = () => {
                         'accCustomSearchableMultiselectDropdown' && {
                         propOptions:
                           item?.options?.length > 0 ? item?.options : [],
-                        ref: multiSelectClearAllRef,
+                        ref: clearAllRefs[item?.name],
                         dataValue: 'id',
                         dataLabel: 'name',
-                        isLoading: allGlsLoading,
+                        isLoading: Boolean(item?.isLoading),
                         onChangeCustom: (data) =>
                           getSelectedValue(data, item?.name)
                         // preselectedIds:
@@ -466,36 +730,14 @@ const VoucherTypeWiseGLMapping = () => {
         {/* Filter Fields */}
         {searchLayout && hasViewPermission && (
           <CommonFilterFields
-            fields={[
-              fields[0],
-              fields[2],
-              fields[3],
-              {
-                label: 'GL Number',
-                name: 'selectedGLcode',
-                placeholder: 'Enter Account Number',
-                type: 'autocomplete',
-                inputDisable: true,
-                dataLabel: 'accountNo',
-                dataValue: 'accountNo',
-                onPasteAutoFill: true,
-                asyncOptionsUrl: `${API.GlCode}?isActive=true&glCode=`
-              }
-            ]}
-            getSearchFieldsValue={({
-              voucherCategoryId = null,
-              reconGlId = null,
-              roleId = null,
-              userId = null
-            } = data) => {
-              setSearchValues({
-                voucherCategoryId,
-                roleId,
-                userId,
-                chartofAccountId: reconGlId
-              });
-            }}
-            searchValues={searchValues}
+            key={
+              filterSelection?.voucherCategoryId
+                ? 'filter-expanded'
+                : 'filter-collapsed'
+            }
+            fields={filterFields}
+            getSearchFieldsValue={handleFilterSearch}
+            searchValues={filterPanelValues}
             refetch={refetch}
           />
         )}
@@ -505,7 +747,7 @@ const VoucherTypeWiseGLMapping = () => {
           {hasViewPermission ? (
             <CommonTable
               headings={headings}
-              data={data?.data}
+              data={listData}
               isLoading={isLoading}
               actionIcons={actionIcons}
               page={page}
