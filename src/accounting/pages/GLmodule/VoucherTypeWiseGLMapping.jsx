@@ -52,8 +52,14 @@ const VoucherTypeWiseGLMapping = () => {
   const roleClearAllRef = useRef(null);
   const userClearAllRef = useRef(null);
 
+  const filterGlClearAllRef = useRef(null);
+  const filterRoleClearAllRef = useRef(null);
+  const filterUserClearAllRef = useRef(null);
+
   const listRequestIdRef = useRef(0);
   const addGlRequestIdRef = useRef(0);
+
+  const skipAutoSearchRef = useRef(false);
 
   const [listData, setListData] = useState(null);
   const [addGlOptions, setAddGlOptions] = useState([]);
@@ -319,6 +325,17 @@ const VoucherTypeWiseGLMapping = () => {
       : [])
   ];
 
+  const toggleSearchLayout = (open) => {
+    skipAutoSearchRef.current = open;
+    setSearchLayout(open);
+  };
+
+  const clearFilterMultiselects = () => {
+    filterGlClearAllRef.current?.clearAll();
+    filterRoleClearAllRef.current?.clearAll();
+    filterUserClearAllRef.current?.clearAll();
+  };
+
   const handleFilterVoucherTypeChange = (option) => {
     setFilterSelection({
       voucherCategoryId: option?.id ?? null,
@@ -326,6 +343,7 @@ const VoucherTypeWiseGLMapping = () => {
       userIds: [],
       chartofAccountId: []
     });
+    clearFilterMultiselects();
   };
 
   const handleFilterMultiChange = (fieldName) => (selected) => {
@@ -335,8 +353,17 @@ const VoucherTypeWiseGLMapping = () => {
     }));
   };
 
-  const buildFilterMultiselect = (field, { isDisabled, options }) => ({
+  const filterColClassName = ({ isHidden, isDisabled }) => {
+    if (isHidden) return 'd-none';
+    return isDisabled ? disabledFieldClass : undefined;
+  };
+
+  const buildFilterMultiselect = (
+    field,
+    { isDisabled, isHidden, options, clearRef }
+  ) => ({
     ...field,
+    ref: clearRef,
     propOptions: options ?? [],
     dataValue: 'id',
     dataLabel: 'name',
@@ -344,31 +371,37 @@ const VoucherTypeWiseGLMapping = () => {
     col: {
       xs: 12,
       sm: 6,
-      ...(isDisabled ? { className: disabledFieldClass } : {})
+      className: filterColClassName({ isHidden, isDisabled })
     }
   });
+
+  const hasFilterVoucherType = Boolean(filterSelection?.voucherCategoryId);
 
   const filterFields = [
     {
       ...fields[0],
       onChangeHandler: handleFilterVoucherTypeChange
     },
-    ...(filterSelection?.voucherCategoryId
-      ? [
-          buildFilterMultiselect(fields[2], {
-            isDisabled: filterSelection?.userIds?.length > 0,
-            options: availableRoles
-          }),
-          buildFilterMultiselect(fields[3], {
-            isDisabled: filterSelection?.roleIds?.length > 0,
-            options: userDropDown
-          }),
-          {
-            ...buildFilterMultiselect(fields[1], { options: GLDropDown }),
-            isLoading: allGlsLoading
-          }
-        ]
-      : [])
+    buildFilterMultiselect(fields[2], {
+      isHidden: !hasFilterVoucherType,
+      isDisabled: filterSelection?.userIds?.length > 0,
+      options: availableRoles,
+      clearRef: filterRoleClearAllRef
+    }),
+    buildFilterMultiselect(fields[3], {
+      isHidden: !hasFilterVoucherType,
+      isDisabled: filterSelection?.roleIds?.length > 0,
+      options: userDropDown,
+      clearRef: filterUserClearAllRef
+    }),
+    {
+      ...buildFilterMultiselect(fields[1], {
+        isHidden: !hasFilterVoucherType,
+        options: GLDropDown,
+        clearRef: filterGlClearAllRef
+      }),
+      isLoading: allGlsLoading
+    }
   ];
 
   const filterPanelValues = useMemo(
@@ -417,6 +450,11 @@ const VoucherTypeWiseGLMapping = () => {
   ];
 
   const handleFilterSearch = (values = {}) => {
+    if (skipAutoSearchRef.current) {
+      skipAutoSearchRef.current = false;
+      return;
+    }
+
     const isClearAll = !values || Object.keys(values).length === 0;
 
     if (isClearAll) {
@@ -427,6 +465,7 @@ const VoucherTypeWiseGLMapping = () => {
         userIds: [],
         chartofAccountId: []
       });
+      clearFilterMultiselects();
       return;
     }
 
@@ -604,7 +643,7 @@ const VoucherTypeWiseGLMapping = () => {
           title={'Mapping with User & Role'}
           handleAdd={handleAddBtn}
           handleClose={handleCloseBtn}
-          setSearchLayout={setSearchLayout}
+          setSearchLayout={toggleSearchLayout}
           searchlayout={searchLayout}
           disabledFilter={false}
           addbtn={addBtn}
@@ -735,11 +774,6 @@ const VoucherTypeWiseGLMapping = () => {
         {/* Filter Fields */}
         {searchLayout && hasViewPermission && (
           <CommonFilterFields
-            key={
-              filterSelection?.voucherCategoryId
-                ? 'filter-expanded'
-                : 'filter-collapsed'
-            }
             fields={filterFields}
             getSearchFieldsValue={handleFilterSearch}
             searchValues={filterPanelValues}
