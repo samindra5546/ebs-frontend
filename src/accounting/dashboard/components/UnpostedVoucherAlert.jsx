@@ -32,7 +32,7 @@ const UnpostedVoucherAlert = ({
 
   const items =
     count > 0
-      ? [{ id: 'management-accounts', label: 'Management Accounts', count }]
+      ? [{ id: 'management-accounts', label: 'Total Counts', count }]
       : [];
 
   if (isError || !items.length) return null;
@@ -98,4 +98,3 @@ const UnpostedVoucherAlert = ({
 };
 
 export default UnpostedVoucherAlert;
-
