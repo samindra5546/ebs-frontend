@@ -135,6 +135,72 @@ Making the rail scroll (`overflow: hidden`) clips the hover-flyout submenus — 
 - **Fix**: stopped depending on the flat permission list for this lookup entirely. Instead, search the *actual* `menuData` tree (the fully-nested `/api/Menu/GetUserWiseMenu` response, which SideBar already renders from) for whichever top-level branch recursively contains a node whose `frontendRoute` matches the current path — `findRootIdForRoute`/`containsRoute`, both plain recursive functions with no depth cap. This works at any nesting depth, because it walks the real tree instead of relying on a single stored `parentId`.
 - `authorizedMenu.moduleId`/`.submoduleId` (used for the module/submodule dropdowns) were **not** affected by this bug and needed no change — those are direct properties on the leaf's own flat entry, correct regardless of nesting depth, unlike root-menu selection which is inherently about tree ancestry.
 
+## Sidebar menu row redesign — icon/expand-icon/depth-indent (2026-07-27)
+
+Backend started returning real 3+ level trees (`Sample.json`: `Configuration > Test Menu > Test Route`, `TestBaseParent > TestParent1 > TestParen2 > TestChild1`). Before this pass, only **root** items got a real icon + arrow; nested items got a tiny CSS-only dash bullet (`ul a:before`, a `0.375rem`-wide box) and no expand/collapse indicator at all. Redesigned so every depth renders the same `[icon][name][expand icon]` row.
+
+### Markup (`SideBarMenuItem.jsx`)
+```jsx
+<i className="material-icons menu-item-icon [menu-item-icon--leaf]">
+  {isRootMenu || hasChildMenus ? menu?.icon || 'token' : 'fiber_manual_record'}
+</i>
+<span className="menu-item-label [nav-text]">{menu?.name}</span>
+{hasChildMenus && !isCollapsed && (
+  <span className="menu-expand-icon">
+    {isExpanded
+      ? <MdArrowDropDown className="menu-expand-svg" size="1.25em" />
+      : <MdArrowRight className="menu-expand-svg" size="1.25em" />}
+  </span>
+)}
+```
+- Non-leaf items (root **or** nested) get the same icon a root/parent would (`menu?.icon || 'token'`); a leaf gets a small `fiber_manual_record` dot via `.menu-item-icon--leaf` — same reserved icon-column width either way so a leaf's text still lines up with a parent's.
+- `nav-text` is kept **only** on the root label (still needed for `.menu-toggle .deznav .nav-text {display:none}` in the collapsed icon rail) — don't add it to nested labels, the collapsed-rail flyout renders nested items too and needs their text always visible.
+
+### Real icons, not CSS pseudo-elements — two prior approaches failed
+The expand/collapse chevron went through three iterations before landing on real `react-icons/md` components:
+1. **Rotated border-triangle** (`.has-arrow:after`, `border-top`/`border-left` solid + `rotate(-225deg)`) — a border-hack chevron's visual tip sits at a *corner* of its invisible box, not the box's center, so `top: 50%; transform: translateY(-50%)` (or any single fudge-factor like the old `top: 44%`) can only ever look centered for one specific border-width — broke the moment border-width was unified across depths.
+2. **Material Icons ligature glyph via `content: 'chevron_right'` / `content: 'expand_more'`** on the pseudo-element — centers fine (a glyph's box *is* symmetric), but the user reported a real rendering bug for one of the two states (root, expanded) — not reliable enough to keep chasing.
+3. **`MdArrowDropDown`/`MdArrowRight` from `react-icons/md`**, rendered as real JSX inside the `<a>` (`.menu-expand-icon` wrapper, `.menu-expand-svg` on the icon itself) — this is what stuck. `.has-arrow:after` is left as `content: none` (a no-op) rather than deleted, since `_sidebar-full.scss`'s collapsed-rail override and a few dead template variants still reference the selector.
+
+### The "solid white square" bug — CSS always beats an SVG presentation attribute
+Once on real `<svg>` icons, the root-level expand arrow rendered as a solid filled square instead of a chevron. Root cause: a **pre-existing, unrelated** rule —
+```scss
+// _sidebar-global.scss, root `& > a` context
+svg { path { fill: var(--sidebar-menu-icon); } }
+```
+— (originally meant for some other root-level decorative SVG) matches **any** `<path>` inside **any** `<svg>` inside a root `<a>`, with no way to distinguish "which path." `MdArrowDropDown`'s actual markup is:
+```html
+<svg fill="currentColor" ...>
+  <path fill="none" d="M0 0h24v24H0z"/>   <!-- invisible 24x24 hit-box -->
+  <path d="M7 10l5 5 5-5z"/>              <!-- the visible triangle -->
+</svg>
+```
+A CSS stylesheet rule **always** overrides an SVG presentation attribute (`fill="none"`) regardless of specificity — so the invisible hit-box path was forced to a solid color too, and being the full 24×24 box, it visually dominated/obscured the triangle → a solid square. **This exact same rule exists in two places** — the base state (line ~484) and again inside `&.mm-active` (line ~538, `svg { path { fill: $white; } }`) — both needed the fix, and only fixing the first one left the bug alive whenever the item was expanded (`.mm-active`).
+
+**Fix**: gave the icon a distinguishing class (`className="menu-expand-svg"` on the `MdArrowDropDown`/`MdArrowRight` element) and excluded it at the source in both places: `svg:not(.menu-expand-svg) { path { fill: ...; } }`. Don't try to fight this via specificity on a corrective override — the offending selectors have more type-selector weight than a bare `.menu-expand-icon svg path` override would, so exclusion-at-source is the reliable fix, not a competing rule.
+
+### Layout: flex row at every depth, not absolute-positioned overlays
+Nested `ul a` used to be a plain block with a fixed `padding-left: 3.5rem` gutter and an absolutely-positioned icon overlaid inside it (`.submenu-icon`, since removed). This meant a long menu name's text could run under/overlap the icon instead of wrapping. Converted nested `ul a` to `display: flex; align-items: center;` (matching root, which was already flex via `_sidebar-full.scss`) — same as root, so:
+- `.menu-item-icon` — `flex-shrink: 0`, fixed `width: 1.375rem` (so a leaf's dot and a parent's icon reserve the same column width).
+- `.menu-item-label` — `flex: 0 1 auto; min-width: 0; white-space: normal;` (shrinks/wraps instead of overlapping; **not** `flex: 1 1 auto` — that grows to fill unused row width, which visually reads as the chevron being pushed uselessly far from the text — see next point).
+- `.menu-expand-icon` — `flex-shrink: 0; margin-left: 0.5rem;` (sits right after the label). First attempt used `margin-left: auto` (docks to the row's far-right edge, matching the arrow's original absolute-positioned location) — user explicitly preferred the chevron hugging the text instead, once nested rows started rendering it as a real, visible element (previously nested rows had no arrow at all, so the empty middle space wasn't as noticeable).
+
+### Per-depth indentation — and the Bootstrap `.p-0` trap
+Nested items all indented to the *same* x-position regardless of depth (`Test Route`, nested under `Test Menu`, lined up flush with `Branch`, a sibling of `Test Menu`) — no visual way to tell how deep something was nested. Fix: moved the indent from the `<a>` (a flat value, same at every depth since the selector matches any-depth `ul a` identically) to the `<ul>` itself:
+```scss
+// _sidebar-global.scss
+ul {
+  padding: 0.5rem 0 0.5rem 1rem;   // <ul>'s own left padding
+  a { padding-left: 0.5rem; ... }  // small fixed breathing room only, not depth-dependent
+}
+```
+Since each nested `<ul>` is a DOM descendant of the previous level's `<li>`, this `1rem` **stacks per level** (1rem → 2rem → 3rem …) purely via normal box-model containment — no depth-counting JS needed.
+
+**This silently did nothing at first** — `SideBarMenuItem.jsx`'s `<Collapse className="p-0" in={isExpanded} ...><ul>...</ul></Collapse>` clones its className onto the rendered `<ul>`, producing `class="p-0 collapse show"`. Bootstrap's `.p-0` utility is `padding: 0 !important` — this unconditionally erased the `<ul>`'s own padding-left **regardless of selector specificity** (verified via `getComputedStyle`: `padding-left` was a flat `0px` at every depth with `p-0` present, a real non-zero value once removed). **Fix: drop `className="p-0"` from the `<Collapse>` call** — the `ul` rule above now supplies the full padding shorthand itself, so nothing needs `p-0` to reset default browser list padding anymore. Any *other* Bootstrap spacing utility (`.p-0`, `.m-0`, `.px-*`, etc.) merged onto an element via a component's `className` prop carries the same `!important` risk — check for it before concluding a padding/margin CSS change "should have worked."
+
+### Verification method — real screenshots, not just reasoning
+After several rounds of CSS-reasoning-only fixes that didn't visually hold up (confirmed wrong by the user each time), switched to actually rendering and screenshotting the component — see [[playwright-visual-debug-setup]] for the reusable no-sudo/no-existing-Playwright setup used to do this in this sandbox. This is what caught both the `.mm-active`-scoped duplicate of the svg/path bug and the `.p-0` override — neither was findable by reading the SCSS alone with confidence.
+
 ## Login page responsive fixes (`_login.scss`) — see also [[css-layout-viewport-gotchas]]
 Three separate root causes on the login split-screen:
 1. **X-scroll on tablet:** `.login-panel` is a flex col; flex items default `min-width: auto` and won't shrink below content (OTP button is fixed `200px`). Fixed with `min-width: 0` + `overflow-x: hidden` on the panel.
