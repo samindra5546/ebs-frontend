@@ -20,11 +20,11 @@ export const EMPTY_ITEM = {
 export const EMPTY_TERMS = {
   id: null,
   isTemplate: false,
-  templateName: '',
   deliveryDays: '',
   partialDelivery: '',
   deliveryMode: '',
   contactPersonPlant: '',
+  placeOfDelivery: '',
   transportCost: '',
   paymentMode: '',
   paymentTerm: '',
@@ -55,7 +55,7 @@ export const iconCenterStyle = {
 export const getHeaderFields = ({
   supplierOptions,
   currencyOptions,
-  warehouseDropdownUrl
+  placeOfDeliveryDropdownUrl
 }) => [
   {
     label: 'Vendor Name',
@@ -75,7 +75,7 @@ export const getHeaderFields = ({
     label: 'Place of Delivery',
     name: 'placeOfDeliveryId',
     type: 'searchableDropdown',
-    asyncOptionsUrl: warehouseDropdownUrl,
+    asyncOptionsUrl: placeOfDeliveryDropdownUrl,
     placeholder: 'Select Place of Delivery',
     required: true
   },
@@ -139,36 +139,80 @@ export const getHeaderFields = ({
   }
 ];
 
-// Static — no dependency on any component-level state.
-export const termsFields = [
-  { label: 'Template Name', name: 'terms.templateName', type: 'text' },
+// Order/types match the "Terms & Condition for Local Purchase" reference layout.
+export const getTermsFields = ({
+  deliveryModeOptions = [],
+  partialDeliveryOptions = [],
+  paymentModeOptions = [],
+  transportCostOptions = [],
+  vatStatusOptions = [],
+  aitStatusOptions = []
+} = {}) => [
   { label: 'Delivery Days', name: 'terms.deliveryDays', type: 'text' },
   {
     label: 'Partial Delivery',
     name: 'terms.partialDelivery',
-    type: 'number',
-    onKeyPress: allowOnlyNumber,
-    onChangeCustom: handleDecimalInputs
+    type: 'dropdown',
+    options: partialDeliveryOptions,
+    dataLabel: 'name',
+    dataValue: 'id',
+    placeholder: 'Select Partial Delivery'
   },
-  { label: 'Delivery Mode', name: 'terms.deliveryMode', type: 'text' },
+  {
+    label: 'Delivery Mode',
+    name: 'terms.deliveryMode',
+    type: 'dropdown',
+    options: deliveryModeOptions,
+    dataLabel: 'name',
+    dataValue: 'code',
+    placeholder: 'Select Delivery Mode'
+  },
   {
     label: 'Contact Person (Plant)',
     name: 'terms.contactPersonPlant',
     type: 'text'
   },
   {
+    label: 'Place of Delivery',
+    name: 'terms.placeOfDelivery',
+    type: 'text'
+  },
+  {
     label: 'Transport Cost',
     name: 'terms.transportCost',
-    type: 'number',
-    onKeyPress: allowOnlyNumber,
-    onChangeCustom: handleDecimalInputs
+    type: 'dropdown',
+    options: transportCostOptions,
+    dataLabel: 'name',
+    dataValue: 'id',
+    placeholder: 'Select Transport Cost'
   },
-  { label: 'Payment Mode', name: 'terms.paymentMode', type: 'text' },
-  { label: 'Payment Term', name: 'terms.paymentTerm', type: 'text' },
+  {
+    label: 'Payment Mode',
+    name: 'terms.paymentMode',
+    type: 'dropdown',
+    options: paymentModeOptions,
+    dataLabel: 'name',
+    dataValue: 'code',
+    placeholder: 'Select Payment Mode',
+    fullWidth: true
+  },
+  {
+    label: 'Payment Term',
+    name: 'terms.paymentTerm',
+    type: 'textarea',
+    fullWidth: true
+  },
   {
     label: 'Work Completion Period',
     name: 'terms.workCompletionPeriod',
-    type: 'text'
+    type: 'text',
+    fullWidth: true
+  },
+  {
+    label: 'Scope of Service',
+    name: 'terms.scopeOfService',
+    type: 'textarea',
+    fullWidth: true
   },
   {
     label: 'Service Location',
@@ -178,9 +222,11 @@ export const termsFields = [
   {
     label: 'VAT Status',
     name: 'terms.vatStatus',
-    type: 'number',
-    onKeyPress: allowOnlyNumber,
-    onChangeCustom: handleDecimalInputs
+    type: 'dropdown',
+    options: vatStatusOptions,
+    dataLabel: 'name',
+    dataValue: 'id',
+    placeholder: 'Select VAT Status'
   },
   {
     label: 'VAT %',
@@ -199,9 +245,11 @@ export const termsFields = [
   {
     label: 'AIT Status',
     name: 'terms.aitStatus',
-    type: 'number',
-    onKeyPress: allowOnlyNumber,
-    onChangeCustom: handleDecimalInputs
+    type: 'dropdown',
+    options: aitStatusOptions,
+    dataLabel: 'name',
+    dataValue: 'id',
+    placeholder: 'Select AIT Status'
   },
   {
     label: 'AIT %',
@@ -220,12 +268,12 @@ export const termsFields = [
   {
     label: 'Guarantee / Warranty',
     name: 'terms.guaranteeWarranty',
-    type: 'text'
+    type: 'textarea'
   },
   {
     label: 'Liquidated Damages',
     name: 'terms.liquidatedDamages',
-    type: 'text'
+    type: 'textarea'
   },
   {
     label: 'Replacement Policy',
@@ -235,12 +283,7 @@ export const termsFields = [
   {
     label: 'PO Cancellation Rights',
     name: 'terms.poCancellationRights',
-    type: 'text'
-  },
-  {
-    label: 'Scope of Service',
-    name: 'terms.scopeOfService',
-    type: 'textarea',
+    type: 'text',
     fullWidth: true
   },
   {
