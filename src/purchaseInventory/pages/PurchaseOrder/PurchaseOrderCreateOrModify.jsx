@@ -5,7 +5,6 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BsArrowLeft } from 'react-icons/bs';
 import { MdOutlineEmail } from 'react-icons/md';
-
 import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
 import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
 import CommonTable from '../../../accounting/components/common/CommonTable';
@@ -31,7 +30,7 @@ import {
   EMPTY_ITEM,
   EMPTY_TERMS,
   getHeaderFields,
-  termsFields,
+  getTermsFields,
   getItemHeadings,
   getItemActionIcons
 } from './purchaseOrderSetup.constants';
@@ -56,6 +55,48 @@ const PurchaseOrderCreateOrModify = () => {
 
   const { data: supplierRes } = useGET(ACCOUNTING_API.SUPPLIER_DD, null, true);
   const supplierOptions = supplierRes?.data ?? [];
+
+  const { data: deliveryModeRes } = useGET(
+    PURCHASE_INVENTORY_API.DROPDOWN_DELIVERY_MODE,
+    null,
+    true
+  );
+  const deliveryModeOptions = deliveryModeRes?.data ?? [];
+
+  const { data: partialDeliveryRes } = useGET(
+    PURCHASE_INVENTORY_API.DROPDOWN_PARTIAL_DELIVERY,
+    null,
+    true
+  );
+  const partialDeliveryOptions = partialDeliveryRes?.data ?? [];
+
+  const { data: paymentModeRes } = useGET(
+    PURCHASE_INVENTORY_API.DROPDOWN_PAYMENT_MODE,
+    null,
+    true
+  );
+  const paymentModeOptions = paymentModeRes?.data ?? [];
+
+  const { data: transportCostRes } = useGET(
+    PURCHASE_INVENTORY_API.DROPDOWN_TRANSPORT_COST,
+    null,
+    true
+  );
+  const transportCostOptions = transportCostRes?.data ?? [];
+
+  const { data: vatStatusRes } = useGET(
+    PURCHASE_INVENTORY_API.DROPDOWN_VAT_STATUS,
+    null,
+    true
+  );
+  const vatStatusOptions = vatStatusRes?.data ?? [];
+
+  const { data: aitStatusRes } = useGET(
+    PURCHASE_INVENTORY_API.DROPDOWN_AIT_STATUS,
+    null,
+    true
+  );
+  const aitStatusOptions = aitStatusRes?.data ?? [];
 
   const { data: currencyRes } = useGET(
     ACCOUNTING_API.GetDropdownForGlobalCurrencies,
@@ -168,7 +209,6 @@ const PurchaseOrderCreateOrModify = () => {
     return { discountAmount, subtotal: gross - discountAmount };
   };
 
-  // Total Value = sum of every line's subtotal (after its own row-level discount).
   const getTotalValue = () =>
     (watchItems ?? []).reduce(
       (sum, _row, index) => sum + getItemSubtotal(index).subtotal,
@@ -291,7 +331,16 @@ const PurchaseOrderCreateOrModify = () => {
   const headerFields = getHeaderFields({
     supplierOptions,
     currencyOptions,
-    warehouseDropdownUrl: PURCHASE_INVENTORY_API.DROPDOWN_WAREHOUSE
+    placeOfDeliveryDropdownUrl: PURCHASE_INVENTORY_API.DROPDOWN_PLACE_OF_DELIVERY
+  });
+
+  const termsFields = getTermsFields({
+    deliveryModeOptions,
+    partialDeliveryOptions,
+    paymentModeOptions,
+    transportCostOptions,
+    vatStatusOptions,
+    aitStatusOptions
   });
 
   const renderField = (field) => {
@@ -304,6 +353,7 @@ const PurchaseOrderCreateOrModify = () => {
           control={control}
           errors={errors}
           {...fieldProps}
+          floatingLabel
         />
       </div>
     );
@@ -369,9 +419,7 @@ const PurchaseOrderCreateOrModify = () => {
                     <div className="d-flex justify-content-end">
                       <div style={{ minWidth: '320px' }}>
                         <div className="d-flex justify-content-between align-items-center py-1 gap-3">
-                          <span>
-                            Total Value <span className="text-danger">*</span>
-                          </span>
+                          <span>Total Value</span>
                           <input
                             type="text"
                             className="form-control text-end"
@@ -439,10 +487,7 @@ const PurchaseOrderCreateOrModify = () => {
                         </div>
 
                         <div className="d-flex justify-content-between align-items-center py-1 gap-3">
-                          <strong>
-                            Grand Total Value{' '}
-                            <span className="text-danger">*</span>
-                          </strong>
+                          <strong>Grand Total Value</strong>
                           <input
                             type="text"
                             className="form-control text-end fw-bold"
