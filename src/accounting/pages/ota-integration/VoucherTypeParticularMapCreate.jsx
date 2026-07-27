@@ -27,6 +27,7 @@ import { isEmptyObject } from '../../utils/commonFunc';
 import { parseToIntOrNull } from '../../utils/other-text';
 import {
   accountNameNumberMapOnView,
+  formatNameWithCode,
   postingKeyTypes
 } from '../../utils/constants';
 import InvoiceCommonDetails from '../../components/invoice/InvoiceCommonDetails';
@@ -602,12 +603,21 @@ const VoucherTypeParticularMapCreate = () => {
   const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
     ...initialInvoiceProps,
     voucherDetails:
-      mappedCModuleWiseTransactionDetails?.map((item) => ({
-        ...item,
-        accName: item?.chartofAccountName,
-        accNo: item?.chartOfAccountNo,
-        indicator: `${item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accName]} (${item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accNo]})`
-      })) || [],
+      mappedCModuleWiseTransactionDetails?.map((item) => {
+        const indicatorFields = accountNameNumberMapOnView?.get(
+          item?.postingKeyType
+        );
+
+        return {
+          ...item,
+          accName: item?.chartofAccountName,
+          accNo: item?.chartOfAccountNo,
+          indicator: formatNameWithCode(
+            item?.[indicatorFields?.accName],
+            item?.[indicatorFields?.accNo]
+          )
+        };
+      }) || [],
     genParticular: previewNarration || initialInvoiceProps.genParticularValue,
     postingBy: initialInvoiceProps.postingUser,
     voucherCategory: initialInvoiceProps.voucherCategoryName

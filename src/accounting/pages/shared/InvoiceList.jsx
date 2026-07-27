@@ -15,33 +15,36 @@ import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 
 import {
+  BsBan,
   BsCheckAll,
   BsEye,
   BsShieldCheck,
   BsShieldExclamation,
-  BsShieldSlash,
-  BsBan
+  BsShieldSlash
 } from 'react-icons/bs';
 import { useLocation, useNavigate } from 'react-router-dom';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import { useUserContext } from '../../../context/UserProvider';
 
-import {
-  dateFormatter,
-  formatDateWithMonth,
-  getCurrentDate
-} from '../../utilities/acc_dateFormatter';
 import { API } from '../../api/endpoints';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonModal from '../../components/common/CommonModal';
 import ViewPostedUnPostedInvoiceDetails from '../../components/invoice/ViewPostedUnPostedInvoiceDetails';
 import errorMessageHandler from '../../hooks/errorMessageHandler';
+import {
+  dateFormatter,
+  formatDateWithMonth,
+  getCurrentDate
+} from '../../utilities/acc_dateFormatter';
 
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
 
+import useCompanyDimensions from '../../components/DynamicDimensions/useCompanyDimensions';
+import { buildDimensionNamesOrdered } from '../../components/GLmodule/Helpers365/initialConfiguration';
+import BulkActionBar from '../../components/invoice/BulkActionBar';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import {
   // bank_payment_create__path,
@@ -55,35 +58,28 @@ import {
   general_entry_path,
   general_list_path
 } from '../../utilities/pathName';
-import {
-  getSCEIndicator,
-  ActionTypeNames,
-  postingKeyTypes
-} from '../../utils/constants';
-import useCompanyDimensions from '../../components/DynamicDimensions/useCompanyDimensions';
-import { buildDimensionNamesOrdered } from '../../components/GLmodule/Helpers365/initialConfiguration';
-import BulkActionBar from '../../components/invoice/BulkActionBar';
+import { ActionTypeNames, getSCEIndicator } from '../../utils/constants';
 import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
 
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import InvoiceListFilters from '../../components/reports/TransactionFilter/InvoiceListFilters';
+import { getActiveBranch } from '../../../utilities/localStorage';
+import AccPageTitle from '../../components/common/AccPageTitle';
 import DataTable from '../../components/common/DataTable/DataTable';
+import InvoiceListFilters from '../../components/reports/TransactionFilter/InvoiceListFilters';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import {
   buildQueryString,
   getFormattedFileName,
   isEmptyObject
 } from '../../utils/commonFunc';
-import { exportStyledXL } from '../../utils/exportXL';
-import AccPageTitle from '../../components/common/AccPageTitle';
-import useLoadingToast from '../../utils/useLoadingToast';
-import { getActiveBranch } from '../../../utilities/localStorage';
-import ConfirmActionModal from './ConfirmActionModal';
 import {
   notifyError,
   notifyInfo,
   notifySuccess
 } from '../../utils/customToast';
+import { exportStyledXL } from '../../utils/exportXL';
+import useLoadingToast from '../../utils/useLoadingToast';
+import ConfirmActionModal from './ConfirmActionModal';
 
 const unPostedTab = 'unPostedTab';
 const postedTab = 'postedTab';
@@ -350,7 +346,7 @@ export default function InvoiceList() {
       { header: 'Reference No', accessorKey: 'referenceCode' },
       {
         header: 'Particular',
-        accessorKey: 'accName',
+        accessorKey: 'genParticular',
         filterFn: 'customFilter',
         size: 300
       },

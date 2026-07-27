@@ -1,34 +1,56 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
+import { useCallback, useEffect, useState } from 'react';
 import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
+import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
 
-import useGET from '../../../hooks/use-get.hook';
 import { API } from '../../../api/endpoints';
+import useGET from '../../../hooks/use-get.hook';
 
-import amountFormatter, {
-  parseAmountToNumber
-} from '../../../utils/other-text';
-import toWords from '../../../utils/numberToWordsBD';
 import {
   Accordion,
   AccordionBody,
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import { postingKeyTypesMap } from '../../../utils/constants';
-import useExcelDownload from '../../../hooks/use-download-excel';
-import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
-import { REPORT_PRIMARY_BG, REPORT_PRIMARY_TEXT } from '../../../utils/reportTheme';
-import { orderTransactionDataWithSorting } from '../../ota-integration/VoucherTypeParticularMapCreate';
-import { getFormattedFileName } from '../../../utils/commonFunc';
-import TransactionReportFilter_Latest from './TransactionReportFilter_Latest';
-import { dateFormatter } from '../../../utilities/acc_dateFormatter';
 import AccPageTitle from '../../../components/common/AccPageTitle';
+import useExcelDownload from '../../../hooks/use-download-excel';
+import { dateFormatter } from '../../../utilities/acc_dateFormatter';
+import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
+import { getFormattedFileName } from '../../../utils/commonFunc';
+import {
+  formatNameWithCode,
+  postingKeyTypesMap
+} from '../../../utils/constants';
+import toWords from '../../../utils/numberToWordsBD';
+import amountFormatter, {
+  parseAmountToNumber
+} from '../../../utils/other-text';
+import {
+  REPORT_PRIMARY_BG,
+  REPORT_PRIMARY_TEXT
+} from '../../../utils/reportTheme';
+import { orderTransactionDataWithSorting } from '../../ota-integration/VoucherTypeParticularMapCreate';
+import TransactionReportFilter_Latest from './TransactionReportFilter_Latest';
 import TransactionReportPreview from './TransactionReportPreview';
 
-import Swal from 'sweetalert2';
 import pdfMake from 'pdfmake/build/pdfmake';
+import Swal from 'sweetalert2';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
+
+// S / C / E pair for this report's PDF. GL is included here — unlike the
+// shared getSCEIndicator, which deliberately blanks GL rows.
+const SPGL_FIELDS_BY_TYPE = {
+  Bank: ['bankAccountName', 'bankAccountNo'],
+  Gateway: ['bankAccountName', 'bankAccountNo'],
+  Customer: ['customerName', 'customerCode'],
+  Vendor: ['supplierName', 'supplierCode'],
+  GL: ['chartofAccountName', 'chartOfAccountNo']
+};
+
+const resolveSpglPair = (item) => {
+  const postingType = postingKeyTypesMap?.get(item?.postingKeyType);
+  const [nameKey, codeKey] = SPGL_FIELDS_BY_TYPE[postingType] ?? [];
+  return [item?.[nameKey], item?.[codeKey]];
+};
 
 function generateTransactionMasterDetailsReport(data, showInSinglePage) {
   const totalDrCrAmountInWords = (totalDrCrAmount) => {
@@ -130,6 +152,8 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
           const transformedData = orderTransactionDataWithSorting(
             master?.moduleWiseTransactionResponseDetailsDto
           )?.map((item) => {
+            const [spglName, spglCode] = resolveSpglPair(item);
+
             const combinedAccName = [
               item?.chartofAccountName,
               item?.departmentSetupName,
@@ -153,33 +177,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                 style: 'tableData'
               },
               spgl: {
-                text: `${
-                  postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank' ||
-                  postingKeyTypesMap?.get(item?.postingKeyType) === 'Gateway'
-                    ? item?.bankAccountName
-                    : postingKeyTypesMap?.get(item?.postingKeyType) ===
-                        'Customer'
-                      ? item?.customerName
-                      : postingKeyTypesMap?.get(item?.postingKeyType) ===
-                          'Vendor'
-                        ? item?.supplierName
-                        : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
-                          ? item?.chartofAccountName
-                          : ''
-                } (${
-                  postingKeyTypesMap?.get(item?.postingKeyType) === 'Bank' ||
-                  postingKeyTypesMap?.get(item?.postingKeyType) === 'Gateway'
-                    ? item?.bankAccountNo
-                    : postingKeyTypesMap?.get(item?.postingKeyType) ===
-                        'Customer'
-                      ? item?.customerCode
-                      : postingKeyTypesMap?.get(item?.postingKeyType) ===
-                          'Vendor'
-                        ? item?.supplierCode
-                        : postingKeyTypesMap?.get(item?.postingKeyType) === 'GL'
-                          ? item?.chartOfAccountNo
-                          : ''
-                })`,
+                text: formatNameWithCode(spglName, spglCode),
                 style: 'tableData'
               },
               drAmount: {
@@ -336,7 +334,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                 ],
                 [
                   {
-                    text: `Narration: ${master?.genParticular ?? ''}`,
+                    text: `Particular: ${master?.genParticular ?? ''}`,
                     colSpan: 6
                   },
                   {},
@@ -417,13 +415,14 @@ const TransactionReport = () => {
   // PARTIAL match only: the PDF export fetches a different (master/detail
   // voucher) shape than the on-screen preview rows, so only fields that
   // genuinely exist at the master level can be matched here. Filters on
-  // accName/total/dataSourceName/entryDate/postedDate are silently skipped
+  // total/dataSourceName/entryDate/postedDate are silently skipped
   // rather than guessed at — Excel export isn't covered at all, since it's
   // a server-generated file download with no client-side data to filter.
   const pdfColumnValueGetters = {
     documentNumber: (item) => item?.documentNumber,
     transDate: (item) => dateFormatter(item?.transDate),
-    voucherCategoryName: (item) => item?.voucherCategoryName
+    voucherCategoryName: (item) => item?.voucherCategoryName,
+    genParticular: (item) => item?.genParticular
   };
 
   const matchesPdfColumnFilters = (item, filters) =>
@@ -432,7 +431,8 @@ const TransactionReport = () => {
       const getValue = pdfColumnValueGetters[id];
       if (!getValue) return true;
       const itemValue = getValue(item);
-      if (typeof itemValue === 'boolean') return String(itemValue) === String(value);
+      if (typeof itemValue === 'boolean')
+        return String(itemValue) === String(value);
       return itemValue
         ?.toString()
         .toLowerCase()
@@ -662,4 +662,3 @@ const TransactionReport = () => {
 };
 
 export default TransactionReport;
-
