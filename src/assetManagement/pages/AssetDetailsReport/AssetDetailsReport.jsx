@@ -1,62 +1,64 @@
-import { format } from 'date-fns';
-import pdfMake from 'pdfmake/build/pdfmake.js';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 
-import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
-import CommonCardHeader from '../../../accounting/components/common/CommonCardHeader';
-import CommonFilterFields from '../../../accounting/components/common/CommonFilterFields';
-import CommonTable from '../../../accounting/components/common/CommonTable';
-import CommonTooltip from '../../../accounting/components/common/CommonTooltip';
-import useAccessPermission from '../../../accounting/hooks/useAccessPermission';
-import amountFormatter from '../../../accounting/utils/other-text';
-import { createDocDef } from '../../../accounting/utilities/pdfBaseConfiguration';
-import { exportToExcel } from '../../../accounting/utils/exportToExcel';
-import { vfs_fonts } from '../../../accounting/utilities/vfs_fonts';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import { getFormattedFileName } from '@accounting/utils/commonFunc';
+import amountFormatter from '@accounting/utils/other-text';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { exportStyledXL } from '@accounting/utils/exportXL';
+import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
+
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
-import { API } from '../../api/endPoint';
-import useGET from '../../hooks/use-get.hook';
-import useIsSearching from '../../hooks/useIsSearching';
-import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
-import { getSearchFields, headings } from './AssetDetailsReport.config';
-
-const PDF_HEADER = [
-  'Asset Name',
-  'GL Name',
-  'Parent GL',
-  'Asset Code',
-  'Cost/Unit',
-  'Base Price',
-  'Payment Mode',
-  'Acquisition Date',
-  'Supplier',
-  'Brand',
-  'Model',
-  'Serial No',
-  'Dep. Rate',
-  'Acc. Depreciation',
-  'WDV'
-];
-
-
-const PDF_COLUMN_WIDTHS = [
-  110, 85, 95, 65, 60, 60, 55, 60, 95, 55, 65, 75, 45, 65, 60
-];
+import { API } from '@assetManagement/api/endPoint';
+import useGET from '@assetManagement/hooks/use-get.hook';
+import useIsSearching from '@assetManagement/hooks/useIsSearching';
+import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
+import {
+  getColumns,
+  getSearchFields,
+  PDF_HEADER,
+  PDF_COLUMN_WIDTHS
+} from './AssetDetailsReport.config';
 
 const AssetDetailsReport = () => {
   const { hasViewPermission, hasDownloadPermission } = useAccessPermission();
 
-  const { MOTHER_MENU, ACTIVE_MENU, LIST } =
-    BREADCRUMB_TEXT.assetDetailsReport;
+  const { MOTHER_MENU, ACTIVE_MENU, LIST } = BREADCRUMB_TEXT.assetDetailsReport;
 
   const [searchLayout, setSearchLayout] = useState(false);
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [excelLoading, setExcelLoading] = useState(false);
+  const [globalFilter, setGlobalFilter] = useState('');
+
+  const handleFilteredDataChange = useCallback((_data, _filters, search) => {
+    setGlobalFilter(search ?? '');
+  }, []);
+
+  // DataTable's own "Search all columns..." box only filters the on-screen
+  // page - PDF/Excel export re-derive from the same current-page rows, so
+  // apply the same match here or the export would silently ignore whatever
+  // the user typed in (see project memory: datatable-filter-export-gap.md).
+  const matchesGlobalFilter = (item, search) => {
+    if (!search?.trim()) return true;
+    const lowerSearch = search.trim().toLowerCase();
+    return Object.values(item ?? {}).some((value) => {
+      if (value === null || value === undefined || typeof value === 'object')
+        return false;
+      return value.toString().toLowerCase().includes(lowerSearch);
+    });
+  };
 
   useEffect(() => {
     if (!searchLayout) {
@@ -83,16 +85,9 @@ const AssetDetailsReport = () => {
     hasViewPermission
   );
 
-  const handleSearchFieldsValue = (payload) => setSearchValues(payload);
+  const columns = useMemo(() => getColumns(page, size), [page, size]);
 
-  const formatPdfDate = (value) => {
-    if (!value) return '';
-    try {
-      return format(new Date(value), 'dd MMM, yyyy');
-    } catch {
-      return value;
-    }
-  };
+  const handleSearchFieldsValue = (payload) => setSearchValues(payload);
 
   const printPdf = () => {
     const header = PDF_HEADER.map((text) => ({
@@ -101,7 +96,9 @@ const AssetDetailsReport = () => {
       fillColor: '#eeeeee'
     }));
 
-    const reportRows = data?.data?.data ?? [];
+    const reportRows = (data?.data?.data ?? []).filter((row) =>
+      matchesGlobalFilter(row, globalFilter)
+    );
 
     const rows = reportRows.map((item) => [
       item?.assetName ?? '',
@@ -111,7 +108,7 @@ const AssetDetailsReport = () => {
       amountFormatter(item?.costPerUnit),
       amountFormatter(item?.basePrice),
       item?.paymentModeName ?? '',
-      formatPdfDate(item?.acquisitionDate),
+      dateFormatter(item?.acquisitionDate) || '',
       item?.supplierName ?? '',
       item?.brand ?? '',
       item?.model ?? '',
@@ -123,13 +120,11 @@ const AssetDetailsReport = () => {
 
     const docDef = createDocDef(
       {
-        pageSize: 'A3',
         pageOrientation: 'landscape',
-        pageMargins: [20, 30, 20, 30],
         content: [
           { text: LIST, style: 'header', alignment: 'center' },
           {
-            fontSize: 8,
+            fontSize: 7,
             table: {
               headerRows: 1,
               widths: PDF_COLUMN_WIDTHS,
@@ -144,30 +139,90 @@ const AssetDetailsReport = () => {
 
     pdfMake
       .createPdf(docDef, undefined, undefined, vfs_fonts)
-      .download(`${LIST}.pdf`);
+      .download(`${getFormattedFileName(LIST)}.pdf`);
   };
 
-  const excelExportColumns = (item) => ({
-    'Asset Name': item?.assetName ?? '',
-    'GL Name': item?.glName ?? '',
-    'Parent GL': item?.parentGl ?? '',
-    'Asset Code': item?.assetCode ?? '',
-    'Cost/Unit': item?.costPerUnit ?? '',
-    'Base Price': item?.basePrice ?? '',
-    'Payment Mode': item?.paymentModeName ?? '',
-    'Acquisition Date': formatPdfDate(item?.acquisitionDate),
-    Supplier: item?.supplierName ?? '',
-    Brand: item?.brand ?? '',
-    Model: item?.model ?? '',
-    'Serial No': item?.serialNo ?? '',
-    'Dep. Rate': item?.depreciationRate ?? '',
-    'Acc. Depreciation': item?.accumulatedDepreciation ?? '',
-    WDV: item?.writtenDownValue ?? ''
-  });
+  // Same shape as the other report previews (CustomerWiseBalance.jsx,
+  // GeneralReportDetails.jsx) - exportStyledXL gives a title row above the
+  // table, a colored/bold header row, and a frozen (sticky) header, none of
+  // which the plain exportToExcel util provides.
+  const excelDecoration = [
+    { key: 'assetName', label: 'Asset Name', width: 25 },
+    { key: 'glName', label: 'GL Name', width: 20 },
+    { key: 'parentGl', label: 'Parent GL', width: 22 },
+    { key: 'assetCode', label: 'Asset Code', width: 15 },
+    {
+      key: 'costPerUnit',
+      label: 'Cost/Unit',
+      format: '#,##0.00',
+      width: 15
+    },
+    {
+      key: 'basePrice',
+      label: 'Base Price',
+      format: '#,##0.00',
+      width: 15
+    },
+    {
+      key: 'paymentModeName',
+      label: 'Payment Mode',
+      align: 'center',
+      width: 15
+    },
+    {
+      key: 'acquisitionDate',
+      label: 'Acquisition Date',
+      align: 'center',
+      width: 16,
+      render: (row) => dateFormatter(row?.acquisitionDate) || ''
+    },
+    { key: 'supplierName', label: 'Supplier', width: 20 },
+    { key: 'brand', label: 'Brand', width: 12 },
+    { key: 'model', label: 'Model', width: 15 },
+    { key: 'serialNo', label: 'Serial No', width: 16 },
+    {
+      key: 'depreciationRate',
+      label: 'Dep. Rate',
+      format: '#,##0.00',
+      width: 12
+    },
+    {
+      key: 'accumulatedDepreciation',
+      label: 'Acc. Depreciation',
+      format: '#,##0.00',
+      width: 18
+    },
+    {
+      key: 'writtenDownValue',
+      label: 'WDV',
+      format: '#,##0.00',
+      width: 15
+    }
+  ];
 
   const handleExportExcel = () => {
-    const reportRows = data?.data?.data ?? [];
-    exportToExcel(reportRows, LIST, setExcelLoading, excelExportColumns, true);
+    const reportRows = (data?.data?.data ?? []).filter((row) =>
+      matchesGlobalFilter(row, globalFilter)
+    );
+
+    exportStyledXL({
+      treeData: reportRows,
+      filename: getFormattedFileName(LIST),
+      decorationStyle: excelDecoration,
+      topHeaders: [
+        [
+          {
+            title: LIST,
+            colspan: excelDecoration.length,
+            align: 'center',
+            fontSize: 12,
+            bold: true
+          }
+        ],
+        []
+      ],
+      setIsLoading: setExcelLoading
+    });
   };
 
   return (
@@ -221,18 +276,20 @@ const AssetDetailsReport = () => {
 
             <div className="card-body">
               {hasViewPermission ? (
-                   <div className="dep-rules-table">
-                <CommonTable
-                  headings={headings}
-                  data={data?.data}
+                <DataTable
                   isLoading={isLoading}
+                  columns={columns}
+                  data={data?.data?.data ?? []}
                   page={page}
                   setPage={setPage}
                   size={size}
                   setSize={setSize}
-                  refetch={refetch}
+                  totalPages={data?.data?.totalPages}
+                  totalRecords={data?.data?.totalRecords}
+                  onFilteredDataChange={handleFilteredDataChange}
+                  showColFilter={false}
+                  isHeaderSticky={true}
                 />
-                </div>
               ) : (
                 <UnauthorizedError />
               )}

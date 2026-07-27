@@ -6,66 +6,119 @@ export const STATUS_FILTER_OPTIONS = [
   { label: 'Inactive', value: 2 }
 ];
 
-const wrapStyle = (maxWidth) => ({
-  maxWidth,
-  whiteSpace: 'normal',
-  wordBreak: 'break-word'
-});
+export const PDF_HEADER = [
+  'Asset Name',
+  'GL Name',
+  'Parent GL',
+  'Asset Code',
+  'Cost/Unit',
+  'Base Price',
+  'Payment Mode',
+  'Acquisition Date',
+  'Supplier',
+  'Brand',
+  'Model',
+  'Serial No',
+  'Dep. Rate',
+  'Acc. Depreciation',
+  'WDV'
+];
 
-export const headings = [
-  { label: 'Asset Name', key: 'assetName', style: wrapStyle('9.5rem') },
-  { label: 'GL Name', key: 'glName', style: wrapStyle('8rem') },
-  { label: 'Parent GL', key: 'parentGl', style: wrapStyle('8.5rem') },
-  { label: 'Asset Code', key: 'assetCode', style: wrapStyle('6.5rem') },
+// A4 landscape usable width is ~762pt (841.89pt page - 40pt left/right
+// margins each, from pdfBaseConfiguration.js's DEFAULT/LETTERHEAD margins -
+// both use 40pt sides). All-fixed pt widths undercounted pdfMake's own cell
+// padding/borders on top of that, so the table still ran past the margin.
+// The 4 free-text columns (names/descriptions, the ones with the least
+// predictable content length) use pdfMake's '*' sizing instead of fixed pt -
+// it solves their widths from whatever's actually left after the fixed
+// columns, so they can never overflow the page regardless of padding
+// overhead. NOTE: pdfMake only accepts a plain '*' (equal share among all
+// '*' columns) - NOT a weighted '2*'/'1.5*' (that's CSS Grid syntax, not
+// pdfMake's; passing it throws "Error: unsupported number: NaN" since
+// pdfMake tries to parse the string as a plain number).
+export const PDF_COLUMN_WIDTHS = [
+  '*', // Asset Name
+  '*', // GL Name
+  '*', // Parent GL
+  37, // Asset Code
+  48, // Cost/Unit
+  48, // Base Price
+  30, // Payment Mode
+  45, // Acquisition Date
+  '*', // Supplier
+  38, // Brand
+  40, // Model
+  50, // Serial No
+  28, // Dep. Rate
+  52, // Acc. Depreciation
+  48 // WDV
+];
+
+// DataTable/tanstack column defs (same shape as the other report previews -
+// CustomerWiseBalance.jsx, GeneralReportDetails.jsx, TrialBalanceReportPreview.jsx).
+// `page`/`size` are closed over by the SL column's cell, so this is a factory
+// called via useMemo(() => getColumns(page, size), [page, size]) in the page,
+// not a static export.
+export const getColumns = (page, size) => [
   {
-    label: 'Cost/Unit',
-    key: 'costPerUnit',
-    className: 'text-end',
-    style: wrapStyle('6.5rem'),
-    render: (value) => amountFormatter(value)
+    header: 'SL',
+    accessorKey: 'sl',
+    size: 50,
+    cell: ({ row }) => row.index + 1 + size * (page - 1),
+    enableSorting: false,
+    enableGlobalFilter: false,
+    enableColumnFilter: false
+  },
+  { header: 'Asset Name', accessorKey: 'assetName' },
+  { header: 'GL Name', accessorKey: 'glName' },
+  { header: 'Parent GL', accessorKey: 'parentGl' },
+  { header: 'Asset Code', accessorKey: 'assetCode' },
+  {
+    header: 'Cost/Unit',
+    accessorKey: 'costPerUnit',
+    cell: ({ getValue }) => amountFormatter(getValue()),
+    meta: { align: 'right' }
   },
   {
-    label: 'Base Price',
-    key: 'basePrice',
-    className: 'text-end',
-    style: wrapStyle('6.5rem'),
-    render: (value) => amountFormatter(value)
+    header: 'Base Price',
+    accessorKey: 'basePrice',
+    cell: ({ getValue }) => amountFormatter(getValue()),
+    meta: { align: 'right' }
   },
   {
-    label: 'Payment Mode',
-    key: 'paymentModeName',
-    style: wrapStyle('7rem')
+    header: 'Payment Mode',
+    accessorKey: 'paymentModeName',
+    size: 100,
+    meta: { align: 'center' }
   },
   {
-    label: 'Acquisition Date',
-    key: 'acquisitionDate',
-    className: 'text-center',
-    style: wrapStyle('7.5rem'),
-    render: (value) => formatDate(value)
+    header: 'Acquisition Date',
+    accessorKey: 'acquisitionDate',
+    cell: ({ getValue }) => formatDate(getValue()),
+    size: 100,
+    meta: { align: 'center' }
   },
-  { label: 'Supplier', key: 'supplierName', style: wrapStyle('9rem') },
-  { label: 'Brand', key: 'brand', style: wrapStyle('5.5rem') },
-  { label: 'Model', key: 'model', style: wrapStyle('6.5rem') },
-  { label: 'Serial No', key: 'serialNo', style: wrapStyle('7rem') },
+  { header: 'Supplier', accessorKey: 'supplierName' },
+  { header: 'Brand', accessorKey: 'brand', size: 100 },
+  { header: 'Model', accessorKey: 'model' },
+  { header: 'Serial No', accessorKey: 'serialNo' },
   {
-    label: 'Dep. Rate',
-    key: 'depreciationRate',
-    className: 'text-end',
-    style: wrapStyle('5rem')
-  },
-  {
-    label: 'Acc. Depreciation',
-    key: 'accumulatedDepreciation',
-    className: 'text-center',
-    style: wrapStyle('8.5rem'),
-    render: (value) => amountFormatter(value)
+    header: 'Dep. Rate',
+    accessorKey: 'depreciationRate',
+    size: 80,
+    meta: { align: 'right' }
   },
   {
-    label: 'WDV',
-    key: 'writtenDownValue',
-    className: 'text-end',
-    style: wrapStyle('6.5rem'),
-    render: (value) => amountFormatter(value)
+    header: 'Acc. Depreciation',
+    accessorKey: 'accumulatedDepreciation',
+    cell: ({ getValue }) => amountFormatter(getValue()),
+    meta: { align: 'right' }
+  },
+  {
+    header: 'WDV',
+    accessorKey: 'writtenDownValue',
+    cell: ({ getValue }) => amountFormatter(getValue()),
+    meta: { align: 'right' }
   }
 ];
 
