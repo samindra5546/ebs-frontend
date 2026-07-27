@@ -18,6 +18,7 @@ export default defineConfig({
       '@images': resolve('./src/images'),
       '@accounting': resolve('./src/accounting'),
       '@assetManagement': resolve('./src/assetManagement'),
+      '@purchaseInventory': resolve('./src/purchaseInventory'),
       '@': resolve('./src')
     }
   },
