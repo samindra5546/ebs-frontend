@@ -73,6 +73,13 @@ export const accountNameNumberMapOnView = new Map([
   [postingKeyTypes?.Vendor, { accNo: 'supplierCode', accName: 'supplierName' }]
 ]);
 
+export const formatNameWithCode = (name, code) => {
+  if (!name && !code) return '';
+  if (!code) return `${name}`;
+  if (!name) return `(${code})`;
+  return `${name} (${code})`;
+};
+
 export const getSCEIndicator = (transaction = {}) => {
   const type = postingKeyTypesMap?.get(transaction?.postingKeyType);
 
@@ -118,4 +125,3 @@ export const customerTransactionTypeOptions = [
     id: 'no'
   }
 ];
-
