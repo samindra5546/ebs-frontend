@@ -22,6 +22,7 @@ import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import authAxiosInstance from '../../utils/authAxiosInstance';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { withoutEmptyValues } from '../../utils/commonFunc';
 import { notifySuccess } from '../../utils/customToast';
 import { FORM_TEXTS } from '../../utils/formText';
 
@@ -269,11 +270,12 @@ const VoucherTypeWiseGLMapping = () => {
   };
 
   const addGlRequestBody = useMemo(
-    () => ({
-      voucherCategoryId: addVoucherTypeId ?? null,
-      roleIds: addRoleIds ?? [],
-      userIds: addUserIds ?? []
-    }),
+    () =>
+      withoutEmptyValues({
+        voucherCategoryId: addVoucherTypeId ?? null,
+        roleIds: addRoleIds ?? [],
+        userIds: addUserIds ?? []
+      }),
     [addVoucherTypeId, addRoleIds?.join(','), addUserIds?.join(',')]
   );
 
@@ -443,14 +445,15 @@ const VoucherTypeWiseGLMapping = () => {
   const isSearching = useIsSearching(searchValues);
 
   const listRequestBody = useMemo(
-    () => ({
-      pageNumber: isSearching ? 1 : page,
-      pageSize: size,
-      voucherCategoryId: searchValues?.voucherCategoryId ?? null,
-      roleIds: searchValues?.roleIds ?? null,
-      userIds: searchValues?.userIds ?? null,
-      chartofAccountIds: searchValues?.chartofAccountId ?? null
-    }),
+    () =>
+      withoutEmptyValues({
+        pageNumber: isSearching ? 1 : page,
+        pageSize: size,
+        voucherCategoryId: searchValues?.voucherCategoryId ?? null,
+        roleIds: searchValues?.roleIds ?? null,
+        userIds: searchValues?.userIds ?? null,
+        chartofAccountIds: searchValues?.chartofAccountId ?? null
+      }),
     [isSearching, page, size, searchValues]
   );
 
@@ -520,12 +523,14 @@ const VoucherTypeWiseGLMapping = () => {
     const roleIds = toSelectedIds(data?.roleIds);
     const userIds = toSelectedIds(data?.userIds);
 
-    const payload = data?.chartofAccountId?.map((glId) => ({
-      voucherCategoryId: data?.voucherCategoryId,
-      chartofAccountId: glId,
-      roleIds,
-      userIds
-    }));
+    const payload = data?.chartofAccountId?.map((glId) =>
+      withoutEmptyValues({
+        voucherCategoryId: data?.voucherCategoryId,
+        chartofAccountId: glId,
+        roleIds,
+        userIds
+      })
+    );
 
     addMap(payload);
   };
@@ -542,14 +547,14 @@ const VoucherTypeWiseGLMapping = () => {
   };
 
   const onUpdateFormSubmit = (data) => {
-    const payload = {
+    const payload = withoutEmptyValues({
       id: editableItem?.id,
       voucherCategoryId: data?.voucherCategoryId,
       chartofAccountId: data?.chartofAccountId,
       roleId: data?.roleId ?? null,
       userId: data?.userId ?? null,
       isActive: true
-    };
+    });
 
     updateMap(payload);
   };
