@@ -10,6 +10,7 @@ import {
 import { API } from '../accounting/api/endpoints';
 import useGET from '../accounting/hooks/use-get.hook';
 import { getActiveBranch, setActiveBranch } from '../utilities/localStorage';
+import useSyncPdfCompany from './useSyncPdfCompany';
 
 const UserContext = createContext();
 
@@ -57,6 +58,8 @@ const UserProvider = ({ children }) => {
     !userLoading && Boolean(userData?.id) // enabled only after user resolves
   );
   const companyInfo = companyRes?.data?.[0] ?? null;
+
+  useSyncPdfCompany(companyInfo);
 
   const authorizedRoutes = useMemo(
     () => new Set(authorizedMenus.map((item) => item.frontendRoute)),

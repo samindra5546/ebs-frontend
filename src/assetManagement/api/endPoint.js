@@ -35,6 +35,9 @@ export const API = {
   //Shared master data (same backend as accounting)
   SUPPLIER_DROPDOWN: `${ApiPrefix}/Supplier/GetDropdownForSupplier`,
 
+  //Asset Details Report
+  ASSET_DETAILS_REPORT_LIST: `${ApiPrefix}/AssetDetailsReport`,
+
   // Depreciation & Amortization
   // NOTE: best-guess endpoint names, backend contract not yet confirmed —
   // update these once the real paths/payload shapes are provided.

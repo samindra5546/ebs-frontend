@@ -216,12 +216,12 @@ const GeneralLedgerReportFilter = ({
         // noBottomMargin: true
       },
       {
-        label: 'Narration',
+        label: 'Particular',
         name: 'narration',
         type: 'text',
         required: false,
         floatingLabel: true,
-        placeholder: 'Enter remarks'
+        placeholder: 'Enter Particular'
         // noBottomMargin: true
       }
     ]

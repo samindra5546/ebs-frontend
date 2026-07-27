@@ -141,7 +141,7 @@ const BankLedgerReportPreview = ({ params }) => {
       key: 'currency'
     },
     {
-      label: 'Narration',
+      label: 'Particular',
       className: 'w-auto',
       key: 'narration'
     }
@@ -173,7 +173,7 @@ const BankLedgerReportPreview = ({ params }) => {
         Balance: amount,
         '': transactionType,
         Currency: obj?.currency ?? '',
-        Narration: obj?.narration ?? ''
+        Particular: obj?.narration ?? ''
       };
     };
 
@@ -262,7 +262,7 @@ const BankLedgerReportPreview = ({ params }) => {
       border: [false, false, false, false]
     },
     {
-      text: 'Narration',
+      text: 'Particular',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -624,4 +624,3 @@ const BankLedgerReportPreview = ({ params }) => {
 };
 
 export default BankLedgerReportPreview;
-

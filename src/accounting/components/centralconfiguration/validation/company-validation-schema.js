@@ -1,6 +1,33 @@
 import * as yup from 'yup';
+import {
+  FAVICON_FORMATS,
+  LOGO_FORMATS
+} from '../company-setup/company-setup.constants';
 
 const emptyToNull = (value) => (value === '' ? null : value);
+
+const fileExtension = (file) =>
+  (file?.name?.split('.').pop() || '').toLowerCase();
+
+const isSvg = (file) =>
+  (file?.type || '').toLowerCase() === 'image/svg+xml' ||
+  fileExtension(file) === 'svg';
+
+const imageField = (label, formats) =>
+  yup
+    .mixed()
+    .required(`${label} is required`)
+    .test(
+      'no-svg',
+      `SVG files are not allowed. Upload ${formats.map((f) => f.toUpperCase()).join(', ')} instead.`,
+      (value) => !(value instanceof File) || !isSvg(value)
+    )
+    .test(
+      'allowed-format',
+      `Invalid file type. Allowed formats: ${formats.map((f) => f.toUpperCase()).join(', ')}.`,
+      (value) =>
+        !(value instanceof File) || formats.includes(fileExtension(value))
+    );
 
 const companyValidationSchema = () =>
   yup.object({
@@ -14,8 +41,8 @@ const companyValidationSchema = () =>
       .trim()
       .required('Company short code is required')
       .max(10, 'Company short code cannot be more than 10 characters'),
-    logo: yup.mixed().required('Logo is required'),
-    favicon: yup.mixed().required('Favicon is required'),
+    logo: imageField('Logo', LOGO_FORMATS),
+    favicon: imageField('Favicon', FAVICON_FORMATS),
     address: yup.string().nullable(),
     district: yup.string().trim().required('District is required'),
     division: yup.string().nullable(),
@@ -61,4 +88,3 @@ const companyValidationSchema = () =>
   });
 
 export default companyValidationSchema;
-

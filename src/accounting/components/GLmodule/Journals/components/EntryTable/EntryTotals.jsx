@@ -3,7 +3,7 @@ import { Button } from 'react-bootstrap';
 import { MdAddCircle } from 'react-icons/md';
 
 /**
- * The footer rows of the entry table: Narration, Total, Remaining, (excluded
+ * The footer rows of the entry table: Particular, Total, Remaining, (excluded
  * Remaining), Amount-in-words, and the add-row button.
  * Amount-in-words is only non-empty when Dr === Cr (handled by amountInWords()).
  */
@@ -22,24 +22,24 @@ export default function EntryTotals({
   return (
     <>
       <tr>
-        {/*------------- Narration (moved to header as "Particular") -------------*/}
+        {/*------------- Particular (moved to header as "Particular") -------------*/}
         {/*
         <td colSpan={3} rowSpan={2} className="p-1">
           <CommonInputFields
-            label={'Narration'}
+            label={'Particular'}
             floatingLabel
             errors={errors}
             type="htmlTextarea"
             name="genParticular"
             control={control}
-            placeholder="Narration"
+            placeholder="Particular"
             noBottomMargin
             required
             rows={2}
           />
         </td>
         */}
-        {/* spacer preserving the columns the Narration cell used to occupy */}
+        {/* spacer preserving the columns the Particular cell used to occupy */}
         <td colSpan={3}></td>
 
         {/*------------- total amount -------------*/}

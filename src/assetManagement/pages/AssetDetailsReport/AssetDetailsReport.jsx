@@ -1,0 +1,308 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { BsFiletypePdf } from 'react-icons/bs';
+import { SiMicrosoftexcel } from 'react-icons/si';
+
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import { getFormattedFileName } from '@accounting/utils/commonFunc';
+import amountFormatter from '@accounting/utils/other-text';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { exportStyledXL } from '@accounting/utils/exportXL';
+import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
+
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+
+import { API } from '@assetManagement/api/endPoint';
+import useGET from '@assetManagement/hooks/use-get.hook';
+import useIsSearching from '@assetManagement/hooks/useIsSearching';
+import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
+import {
+  getColumns,
+  getSearchFields,
+  PDF_HEADER,
+  PDF_COLUMN_WIDTHS
+} from './AssetDetailsReport.config';
+
+const AssetDetailsReport = () => {
+  const { hasViewPermission, hasDownloadPermission } = useAccessPermission();
+
+  const { MOTHER_MENU, ACTIVE_MENU, LIST } = BREADCRUMB_TEXT.assetDetailsReport;
+
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [searchValues, setSearchValues] = useState({});
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
+  const [excelLoading, setExcelLoading] = useState(false);
+  const [globalFilter, setGlobalFilter] = useState('');
+
+  const handleFilteredDataChange = useCallback((_data, _filters, search) => {
+    setGlobalFilter(search ?? '');
+  }, []);
+
+  // DataTable's own "Search all columns..." box only filters the on-screen
+  // page - PDF/Excel export re-derive from the same current-page rows, so
+  // apply the same match here or the export would silently ignore whatever
+  // the user typed in (see project memory: datatable-filter-export-gap.md).
+  const matchesGlobalFilter = (item, search) => {
+    if (!search?.trim()) return true;
+    const lowerSearch = search.trim().toLowerCase();
+    return Object.values(item ?? {}).some((value) => {
+      if (value === null || value === undefined || typeof value === 'object')
+        return false;
+      return value.toString().toLowerCase().includes(lowerSearch);
+    });
+  };
+
+  useEffect(() => {
+    if (!searchLayout) {
+      setSearchValues({});
+      setPage(1);
+    }
+  }, [searchLayout]);
+
+  const { data: assetGroupRes } = useGET(
+    API.ASSET_GROUP_DROPDOWN,
+    null,
+    hasViewPermission
+  );
+  const assetGroupOptions = assetGroupRes?.data ?? [];
+
+  const searchFields = getSearchFields(assetGroupOptions);
+
+  const isSearching = useIsSearching(searchValues);
+
+  const { data, isLoading, refetch } = useGET(
+    API.ASSET_DETAILS_REPORT_LIST +
+      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    searchValues,
+    hasViewPermission
+  );
+
+  const columns = useMemo(() => getColumns(page, size), [page, size]);
+
+  const handleSearchFieldsValue = (payload) => setSearchValues(payload);
+
+  const printPdf = () => {
+    const header = PDF_HEADER.map((text) => ({
+      text,
+      bold: true,
+      fillColor: '#eeeeee'
+    }));
+
+    const reportRows = (data?.data?.data ?? []).filter((row) =>
+      matchesGlobalFilter(row, globalFilter)
+    );
+
+    const rows = reportRows.map((item) => [
+      item?.assetName ?? '',
+      item?.glName ?? '',
+      item?.parentGl ?? '',
+      item?.assetCode ?? '',
+      amountFormatter(item?.costPerUnit),
+      amountFormatter(item?.basePrice),
+      item?.paymentModeName ?? '',
+      dateFormatter(item?.acquisitionDate) || '',
+      item?.supplierName ?? '',
+      item?.brand ?? '',
+      item?.model ?? '',
+      item?.serialNo ?? '',
+      item?.depreciationRate ?? '',
+      amountFormatter(item?.accumulatedDepreciation),
+      amountFormatter(item?.writtenDownValue)
+    ]);
+
+    const docDef = createDocDef(
+      {
+        pageOrientation: 'landscape',
+        // Narrower side margins (default is 40pt) so the 15-column table has
+        // more usable width to work with - see pdfBaseConfiguration.js's
+        // sideMargin option.
+        sideMargin: 20,
+        content: [
+          { text: LIST, style: 'header', alignment: 'center' },
+          {
+            fontSize: 7,
+            table: {
+              headerRows: 1,
+              widths: PDF_COLUMN_WIDTHS,
+              body: [header, ...rows]
+            },
+            layout: { hLineColor: 'gray', vLineColor: 'gray' }
+          }
+        ]
+      },
+      LIST
+    );
+
+    pdfMake
+      .createPdf(docDef, undefined, undefined, vfs_fonts)
+      .download(`${getFormattedFileName(LIST)}.pdf`);
+  };
+
+  // Same shape as the other report previews (CustomerWiseBalance.jsx,
+  // GeneralReportDetails.jsx) - exportStyledXL gives a title row above the
+  // table, a colored/bold header row, and a frozen (sticky) header, none of
+  // which the plain exportToExcel util provides.
+  const excelDecoration = [
+    { key: 'assetName', label: 'Asset Name', width: 25 },
+    { key: 'glName', label: 'GL Name', width: 20 },
+    { key: 'parentGl', label: 'Parent GL', width: 22 },
+    { key: 'assetCode', label: 'Asset Code', width: 15 },
+    {
+      key: 'costPerUnit',
+      label: 'Cost/Unit',
+      format: '#,##0.00',
+      width: 15
+    },
+    {
+      key: 'basePrice',
+      label: 'Base Price',
+      format: '#,##0.00',
+      width: 15
+    },
+    {
+      key: 'paymentModeName',
+      label: 'Payment Mode',
+      align: 'center',
+      width: 15
+    },
+    {
+      key: 'acquisitionDate',
+      label: 'Acquisition Date',
+      align: 'center',
+      width: 16,
+      render: (row) => dateFormatter(row?.acquisitionDate) || ''
+    },
+    { key: 'supplierName', label: 'Supplier', width: 20 },
+    { key: 'brand', label: 'Brand', width: 12 },
+    { key: 'model', label: 'Model', width: 15 },
+    { key: 'serialNo', label: 'Serial No', width: 16 },
+    {
+      key: 'depreciationRate',
+      label: 'Dep. Rate',
+      format: '#,##0.00',
+      width: 12
+    },
+    {
+      key: 'accumulatedDepreciation',
+      label: 'Acc. Depreciation',
+      format: '#,##0.00',
+      width: 18
+    },
+    {
+      key: 'writtenDownValue',
+      label: 'WDV',
+      format: '#,##0.00',
+      width: 15
+    }
+  ];
+
+  const handleExportExcel = () => {
+    const reportRows = (data?.data?.data ?? []).filter((row) =>
+      matchesGlobalFilter(row, globalFilter)
+    );
+
+    exportStyledXL({
+      treeData: reportRows,
+      filename: getFormattedFileName(LIST),
+      decorationStyle: excelDecoration,
+      topHeaders: [
+        [
+          {
+            title: LIST,
+            colspan: excelDecoration.length,
+            align: 'center',
+            fontSize: 12,
+            bold: true
+          }
+        ],
+        []
+      ],
+      setIsLoading: setExcelLoading
+    });
+  };
+
+  return (
+    <>
+      <AccPageTitle motherMenu={MOTHER_MENU} activeMenu={ACTIVE_MENU} />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <CommonCardHeader
+              title={LIST}
+              setSearchLayout={setSearchLayout}
+              searchlayout={searchLayout}
+              refetch={refetch}
+              disabledFilter={!hasViewPermission}
+              disabledAdd
+            />
+
+            {searchLayout && hasViewPermission && (
+              <CommonFilterFields
+                fields={searchFields}
+                getSearchFieldsValue={handleSearchFieldsValue}
+                searchValues={searchValues}
+                refetch={refetch}
+              />
+            )}
+
+            {hasDownloadPermission && (
+              <div className="d-flex justify-content-end align-items-center gap-2 mt-3 me-3">
+                <CommonTooltip text={'PDF'}>
+                  <button
+                    type="button"
+                    onClick={printPdf}
+                    className="btn btn-success shadow sharp me-1"
+                    disabled={isLoading}>
+                    <BsFiletypePdf className="fs-3" />
+                  </button>
+                </CommonTooltip>
+
+                <CommonTooltip text={'Excel'}>
+                  <button
+                    type="button"
+                    onClick={handleExportExcel}
+                    className="btn btn-info shadow sharp me-1"
+                    disabled={isLoading || excelLoading}>
+                    <SiMicrosoftexcel className="fs-3" />
+                  </button>
+                </CommonTooltip>
+              </div>
+            )}
+
+            <div className="card-body">
+              {hasViewPermission ? (
+                <DataTable
+                  isLoading={isLoading}
+                  columns={columns}
+                  data={data?.data?.data ?? []}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  totalPages={data?.data?.totalPages}
+                  totalRecords={data?.data?.totalRecords}
+                  onFilteredDataChange={handleFilteredDataChange}
+                  showColFilter={false}
+                  isHeaderSticky={true}
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default AssetDetailsReport;

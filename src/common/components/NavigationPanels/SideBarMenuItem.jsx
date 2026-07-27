@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Collapse } from 'react-bootstrap';
 import { NavLink, useLocation } from 'react-router-dom';
+import { MdArrowDropDown, MdArrowRight } from 'react-icons/md';
 
 const ROOT_MENU_LEVEL = 0;
 const FLYOUT_CLOSE_DELAY = 150; // ms grace period to move cursor into the popup
@@ -117,17 +118,47 @@ const SideBarMenuItem = ({
       onMouseLeave={useFlyout ? scheduleCloseFlyout : undefined}>
       <NavLink
         to={hasChildMenus ? '#' : menu?.frontendRoute || ''}
-        className={`${hasChildMenus ? 'has-arrow' : ''} ${isRootMenu ? 'root-menu' : ''} ${!hasChildMenus && isPathMatched ? 'active-link' : ''}`}
+        className={`menu-link ${hasChildMenus ? 'has-arrow' : ''} ${isRootMenu ? 'root-menu' : ''} ${!hasChildMenus && isPathMatched ? 'active-link' : ''}`}
         onClick={hasChildMenus ? handleMenuExpansion : undefined}>
-        {isRootMenu && (
-          <i className="material-icons">{menu?.icon || 'token'}</i>
+        {/* Same [icon][name][expand icon] layout at every depth. Non-leaf
+            items (root or nested) get the same icon a root/parent menu
+            would; a leaf gets a distinct, smaller bullet icon instead so the
+            two are visually distinguishable regardless of nesting. */}
+        <i
+          className={`material-icons menu-item-icon ${
+            !isRootMenu && !hasChildMenus ? 'menu-item-icon--leaf' : ''
+          }`}>
+          {isRootMenu || hasChildMenus
+            ? menu?.icon || 'token'
+            : 'fiber_manual_record'}
+        </i>
+        <span className={`menu-item-label ${isRootMenu ? 'nav-text' : ''}`}>
+          {menu?.name}
+        </span>
+
+        {/* Collapsed rail shows children via the hover flyout instead, so
+            the expand/collapse indicator only makes sense when expandable
+            inline. Dedicated icons, not a rotated CSS border-triangle or a
+            Material Icons ligature glyph (both were unreliable here). */}
+        {hasChildMenus && !isCollapsed && (
+          <span className="menu-expand-icon" aria-hidden="true">
+            {isExpanded ? (
+              <MdArrowDropDown className="menu-expand-svg" size="1.25em" />
+            ) : (
+              <MdArrowRight className="menu-expand-svg" size="1.25em" />
+            )}
+          </span>
         )}
-        <span className={isRootMenu ? 'nav-text' : ''}>{menu?.name}</span>
       </NavLink>
 
-      {/* Expanded sidebar / overlay: normal inline collapse */}
+      {/* Expanded sidebar / overlay: normal inline collapse.
+          No `p-0` on Collapse - Bootstrap's `.p-0` utility is `padding: 0
+          !important`, which unconditionally overrides the nested <ul>'s own
+          per-depth left padding (see _sidebar-global.scss's `ul { padding:
+          ... }`) regardless of selector specificity - the depth indent
+          silently did nothing with it present. */}
       {hasChildMenus && !isCollapsed && (
-        <Collapse className="p-0" in={isExpanded} mountOnEnter unmountOnExit>
+        <Collapse in={isExpanded} mountOnEnter unmountOnExit>
           <ul>{childItems}</ul>
         </Collapse>
       )}

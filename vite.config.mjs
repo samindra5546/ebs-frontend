@@ -16,6 +16,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@images': resolve('./src/images'),
+      '@accounting': resolve('./src/accounting'),
+      '@assetManagement': resolve('./src/assetManagement'),
       '@': resolve('./src')
     }
   },

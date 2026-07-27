@@ -8,7 +8,10 @@ import { buildDimensionNamesOrdered } from '../../../components/GLmodule/Helpers
 import InvoiceCommonDetails from '../../../components/invoice/InvoiceCommonDetails';
 import transactionPDFMaker from '../../../components/pdf/transactionPDFMaker';
 import useGET from '../../../hooks/use-get.hook';
-import { accountNameNumberMapOnView } from '../../../utils/constants';
+import {
+  accountNameNumberMapOnView,
+  formatNameWithCode
+} from '../../../utils/constants';
 import { orderTransactionDataWithSorting } from '../../ota-integration/VoucherTypeParticularMapCreate';
 import PreviewInvoiceAttachments from '../../../components/invoice/PreviewInvoiceAttachments';
 import LogTimeline from '../../../components/invoice/LogTimeline';
@@ -66,20 +69,23 @@ const General = ({ show, handleClose, id }) => {
     [sortedTransactionTableData, dimensionFields]
   );
 
-  const voucherDetails = enrichedTransactionTableData?.map((details) => ({
-    ...details,
-    indicator: `${
-      details[accountNameNumberMapOnView?.get(details?.postingKeyType)?.accName]
-    } (${details[accountNameNumberMapOnView?.get(details?.postingKeyType)?.accNo]})`,
-    accNo: details?.chartOfAccountNo,
-    // details[accountNameNumberMapOnView?.get(details?.postingKeyType)?.accNo],
-    accName: details?.chartofAccountName,
-    // details[
-    //   accountNameNumberMapOnView?.get(details?.postingKeyType)?.accName
-    // ],
-    drAmount: details?.drCrAmount > 0 ? details?.drCrAmount : 0,
-    crAmount: details?.drCrAmount < 0 ? Math.abs(details?.drCrAmount) : 0
-  }));
+  const voucherDetails = enrichedTransactionTableData?.map((details) => {
+    const indicatorFields = accountNameNumberMapOnView?.get(
+      details?.postingKeyType
+    );
+
+    return {
+      ...details,
+      indicator: formatNameWithCode(
+        details?.[indicatorFields?.accName],
+        details?.[indicatorFields?.accNo]
+      ),
+      accNo: details?.chartOfAccountNo,
+      accName: details?.chartofAccountName,
+      drAmount: details?.drCrAmount > 0 ? details?.drCrAmount : 0,
+      crAmount: details?.drCrAmount < 0 ? Math.abs(details?.drCrAmount) : 0
+    };
+  });
 
   const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
     voucherDetails,

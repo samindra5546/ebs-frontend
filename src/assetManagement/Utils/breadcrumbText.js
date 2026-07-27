@@ -35,6 +35,13 @@ export const BREADCRUMB_TEXT = {
     MOTHER_MENU: ASSET_CONFIGURATION,
     ACTIVE_MENU: 'Depreciation & Amortization',
     LIST: 'Depreciation & Amortization'
+  },
+
+  //Asset Details Report
+  assetDetailsReport: {
+    MOTHER_MENU: ASSET_CONFIGURATION,
+    ACTIVE_MENU: 'Asset Details Report',
+    LIST: 'Asset Details Report'
   }
 };
 

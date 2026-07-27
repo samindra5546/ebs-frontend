@@ -124,8 +124,8 @@ function InvoiceListFilters({
     {
       type: 'text',
       name: 'narration',
-      label: 'Narration',
-      placeholder: 'Enter Narration'
+      label: 'Particular',
+      placeholder: 'Enter Particular'
     },
     // {
     //   type: 'text',
@@ -493,4 +493,3 @@ function InvoiceListFilters({
 }
 
 export default InvoiceListFilters;
-

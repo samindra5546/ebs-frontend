@@ -263,7 +263,10 @@
   overscroll-behavior: contain;
 
   a {
+    display: flex;
+    align-items: center;
     padding: 0.5rem 1.25rem !important;
+    position: relative;
 
     &::before {
       content: none !important;

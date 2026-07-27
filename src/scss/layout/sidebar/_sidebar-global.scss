@@ -474,7 +474,15 @@
           color: var(--sidebar-menu-icon);
         }
 
-        svg {
+        // :not(.menu-expand-svg) - the MdArrowDropDown/MdArrowRight expand
+        // icon (SideBarMenuItem.jsx) is also an <svg>, but this rule's own
+        // `path { fill: ... }` was clobbering BOTH of its paths, including
+        // the one deliberately set to `fill="none"` (the icon's invisible
+        // 24x24 hit-box) - a CSS stylesheet rule always beats an SVG
+        // presentation attribute, so that invisible box was rendering as a
+        // solid square. Excluding it here keeps this rule working for
+        // whatever other root-level svg icon it was originally written for.
+        svg:not(.menu-expand-svg) {
           max-width: 1rem;
           max-height: 1rem;
           height: 100%;
@@ -502,6 +510,10 @@
             color: $white;
           }
 
+          .menu-expand-icon {
+            color: $white;
+          }
+
           g [fill] {
             fill: $white;
           }
@@ -519,7 +531,13 @@
             color: $white;
           }
 
-          svg {
+          .menu-expand-icon {
+            color: $white;
+          }
+
+          // Same exclusion as the base rule above - don't clobber the
+          // expand icon's own `fill="none"` hit-box path.
+          svg:not(.menu-expand-svg) {
             path {
               fill: $white;
             }
@@ -564,43 +582,34 @@
       transition: all 0.2s ease-in-out;
       position: relative;
       z-index: 1;
-      padding: 0.5rem 0;
+      // This left padding is on the <ul> itself, not the <a> - each nested
+      // <ul> is a DOM descendant of the previous one's <li>, so this indent
+      // STACKS per level (1rem, 2rem, 3rem, ...) with no depth-counting
+      // needed. Without it, every depth used the same fixed indent (only
+      // the <a>'s own padding-left, a flat value regardless of nesting), so
+      // "Test Route" (child of "Test Menu") lined up under "Branch" (a
+      // sibling of "Test Menu") with nothing to show one is nested deeper
+      // than the other.
+      padding: 0.5rem 0 0.5rem 1rem;
 
+      // Same [icon][name][expand icon] flex row as the root level (see the
+      // shared .menu-item-icon/.menu-item-label/.menu-expand-icon rules
+      // below) - both must look identical, and a flex row (rather than a
+      // fixed padding-left gutter with an absolutely-positioned icon
+      // overlaid on top) is what lets the name wrap onto a 2nd line for a
+      // long menu instead of overlapping the icons.
       a {
+        display: flex;
+        align-items: center;
         padding-top: 0.5rem;
         padding-bottom: 0.5rem;
+        padding-left: 0.5rem;
         position: relative;
         font-size: 0.9375rem;
-        padding-left: 3.5rem;
         @include transitionMedium;
 
-        @include custommq($max: 84.375rem) {
-          padding-left: 3.8rem;
-        }
-
         @include respond('phone-land') {
-          padding-left: 3.4rem;
           font-size: 0.875rem;
-        }
-
-        @at-root [data-sidebar-style='full'] & {
-          &:before {
-            content: '';
-            height: 0.125rem;
-            width: 0.375rem;
-            background: var(--sidebar-menu-hover-text);
-            position: absolute;
-            left: 1.8rem;
-            top: 50%;
-            transform: translateY(-50%);
-            @include transitionMedium;
-          }
-
-          &:hover {
-            &:before {
-              width: 1.25rem;
-            }
-          }
         }
 
         &:hover,
@@ -608,20 +617,10 @@
         &.mm-active {
           text-decoration: none;
           color: var(--sidebar-menu-hover-text);
-        }
 
-        &:before {
-          position: absolute;
-          content: none;
-          height: 0.125rem;
-          width: 0.5rem;
-          top: 50%;
-          left: 1.75rem;
-          border-radius: 3.75rem;
-          transform: translateY(-50%);
-
-          @include custommq($max: 84.375rem) {
-            left: 2.8125rem;
+          .menu-item-icon,
+          .menu-expand-icon {
+            color: var(--sidebar-menu-hover-text);
           }
         }
       }
@@ -647,33 +646,63 @@
       }
     }
 
-    .has-arrow {
-      &:after {
-        content: '';
-        position: absolute;
-        border-color: inherit;
-        border-top: 0.15rem solid var(--light);
-        border-left: 0.15rem solid var(--light);
-        border-bottom: 0.15rem solid transparent;
-        border-right: 0.15rem solid transparent;
-        right: 15px;
-        top: 44%;
-        -webkit-transform: rotate(-225deg) translateY(-50%);
-        transform: rotate(-225deg) translateY(-50%);
-      }
+    // The expand/collapse indicator is now a real MdArrowDropDown/MdArrowRight
+    // icon rendered in SideBarMenuItem.jsx (see .menu-expand-icon) instead of
+    // this pseudo-element - a Material Icons ligature glyph rendered via
+    // generated `content` here turned out unreliable (the glyph's own visual
+    // shape didn't come through correctly for one of the two states). Kept
+    // as a no-op selector rather than deleted outright, since `_sidebar-full
+    // .scss`'s collapsed-rail override and a few dead template variants still
+    // reference `.has-arrow:after` - content: none keeps all of those inert.
+    .has-arrow:after {
+      content: none;
+    }
 
-      &.root-menu::after {
-        border-top: 0.3125rem solid var(--light);
-        border-left: 0.3125rem solid var(--light);
-        border-bottom: 0.3125rem solid transparent;
-        border-right: 0.3125rem solid transparent;
+    // Shared [icon][name][expand icon] flex-row parts - used identically by
+    // the root level (whose <a> is flex via _sidebar-full.scss) and every
+    // nested level (whose <a> is flex via the `ul { a {...} }` rule above).
+    .menu-item-icon {
+      flex-shrink: 0;
+      width: 1.375rem;
+      text-align: center;
+      line-height: 1;
+      margin-right: 0.65rem;
+      // Root's own `> li a > i` rule (above) sets this too and wins there via
+      // higher specificity (same value, so no visible difference) - this is
+      // the only color source for nested items, which have no such rule.
+      color: var(--sidebar-menu-icon);
+
+      // Leaf items get a small dot instead of a full icon, but keep the
+      // same reserved width so a leaf's name still starts at the same
+      // x-position as a parent row's name.
+      &--leaf {
+        font-size: 0.5rem;
       }
     }
 
-    .has-arrow[aria-expanded='true']:after,
-    .mm-active > .has-arrow:after {
-      -webkit-transform: rotate(-135deg) translateY(-50%);
-      transform: rotate(-135deg) translateY(-50%);
+    // flex-grow: 0 - the label takes only the width its own text needs (and
+    // still shrinks/wraps via min-width:0 when the row is too narrow), so it
+    // doesn't stretch to fill unused row width and push the expand icon out
+    // to the far right edge - the icon instead sits right after the name.
+    .menu-item-label {
+      flex: 0 1 auto;
+      min-width: 0;
+      overflow-wrap: break-word;
+      white-space: normal;
+    }
+
+    .menu-expand-icon {
+      flex-shrink: 0;
+      margin-left: 0.5rem;
+      display: flex;
+      align-items: center;
+      font-size: 1.25rem;
+      color: var(--light);
+      @include transitionMedium;
+    }
+
+    .mm-active > .has-arrow > .menu-expand-icon {
+      color: var(--sidebar-menu-hover-text);
     }
   }
 

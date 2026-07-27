@@ -246,8 +246,8 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
     {
       type: 'text',
       name: 'narration',
-      label: 'Narration',
-      placeholder: 'Enter Narration'
+      label: 'Particular',
+      placeholder: 'Enter Particular'
     },
     // {
     //   type: 'text',
@@ -418,4 +418,3 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
 };
 
 export default TransactionReportFilter;
-

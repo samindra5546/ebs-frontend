@@ -170,7 +170,7 @@ const LedgerReportPreview = ({ params = {} }) => {
       key: 'currency'
     },
     {
-      label: 'Narration',
+      label: 'Particular',
       className: 'w-auto',
       key: 'narration'
     }
@@ -753,4 +753,3 @@ const LedgerReportPreview = ({ params = {} }) => {
 };
 
 export default LedgerReportPreview;
-

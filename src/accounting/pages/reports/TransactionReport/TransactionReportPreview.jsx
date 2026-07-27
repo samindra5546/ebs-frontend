@@ -32,14 +32,10 @@ const TransactionReportPreview = ({
   const [transactionId, setTransactionId] = useState('');
   const [show, setShow] = useState(false);
 
-  const transformedData = useMemo(() => {
-    const rawData = transactionReportsDataFromAPI?.data?.data;
-    if (!rawData?.length) return [];
-    return rawData.map(({ accName, accountNo, ...rest }) => ({
-      ...rest,
-      accName: `${accName} (${accountNo})`
-    }));
-  }, [transactionReportsDataFromAPI?.data?.data]);
+  const transformedData = useMemo(
+    () => transactionReportsDataFromAPI?.data?.data ?? [],
+    [transactionReportsDataFromAPI?.data?.data]
+  );
 
   const subTotal = transactionReportsDataFromAPI?.data?.subTotal;
   const grandTotal = transactionReportsDataFromAPI?.data?.grandTotal;
@@ -68,7 +64,7 @@ const TransactionReportPreview = ({
       },
       {
         header: 'Particular',
-        accessorKey: 'accName',
+        accessorKey: 'genParticular',
         filterFn: 'customFilter'
       },
       // {

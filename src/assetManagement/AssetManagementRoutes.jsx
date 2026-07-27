@@ -36,6 +36,9 @@ const DepreciationAmortizationScheduler = lazy(
       './pages/DepreciationAmortization/DepreciationAmortizationScheduler'
     )
 );
+const AssetDetailsReport = lazy(
+  () => import('./pages/AssetDetailsReport/AssetDetailsReport')
+);
 const AssetManagementRoutes = [
   {
     path: 'asset-group',
@@ -80,6 +83,10 @@ const AssetManagementRoutes = [
   {
     path: 'depreciation-amortization',
     element: <DepreciationAmortizationScheduler />
+  },
+  {
+    path: 'asset-details-report',
+    element: <AssetDetailsReport />
   }
 ];
 

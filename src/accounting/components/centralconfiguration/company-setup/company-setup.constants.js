@@ -4,27 +4,45 @@ export const FIELD_COL = 'col-12 col-sm-6';
 export const CURRENCY_LOCKED_PREFIX = 'base currency';
 
 export const IDENTITY_FIELDS = [
-  { label: 'Company Name', name: 'name', placeholder: 'Enter company name', required: true },
-  { label: 'Company Short Code', name: 'code', placeholder: 'Enter short code', required: true }
+  {
+    label: 'Company Name',
+    name: 'name',
+    placeholder: 'Enter company name',
+    required: true
+  },
+  {
+    label: 'Company Short Code',
+    name: 'code',
+    placeholder: 'Enter short code',
+    required: true
+  }
 ];
 
 export const ADDRESS_TEXT_FIELDS = [
-  { label: 'District', name: 'district', placeholder: 'District', required: true },
+  {
+    label: 'District',
+    name: 'district',
+    placeholder: 'District',
+    required: true
+  },
   { label: 'Division', name: 'division', placeholder: 'Division' }
 ];
+
+export const LOGO_FORMATS = ['png', 'jpg', 'jpeg', 'webp'];
+export const FAVICON_FORMATS = ['png', 'jpg', 'jpeg', 'ico'];
 
 export const IMAGE_UPLOAD_FIELDS = [
   {
     label: 'Logo',
     name: 'logo',
-    formats: ['png', 'svg'],
+    formats: LOGO_FORMATS,
     maxSizeInMb: 5,
-    recommendedSize: '240 × 80 px'
+    recommendedSize: '420 × 140 px'
   },
   {
     label: 'Favicon',
     name: 'favicon',
-    formats: ['png', 'svg', 'ico'],
+    formats: FAVICON_FORMATS,
     maxSizeInMb: 1,
     recommendedSize: '32 × 32 px'
   }
