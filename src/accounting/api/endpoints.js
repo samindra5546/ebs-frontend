@@ -134,6 +134,7 @@ export const API = {
   PostTransaction: `${ApiPrefix}/Transaction/VoucherPosting`,
   RejectVoucher: `${ApiPrefix}/Transaction/RejectVoucher`,
   ApproveVoucher: `${ApiPrefix}/Transaction/ApproveVoucher`,
+  ProcessReversedVoucher: `${ApiPrefix}/Transaction/ProcessReversedVoucher`,
   ToggleIgnore: `${ApiPrefix}/Transaction/ToggleIgnore`,
   BulkDelete: `${ApiPrefix}/Transaction/BulkDeleteUnpostedTransactions`,
   UpdatePostedTransaction: `${ApiPrefix}/Transaction/UpdatePostedVoucher`,
