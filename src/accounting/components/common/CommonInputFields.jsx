@@ -539,7 +539,7 @@ const CustomRadioGroup = ({
       {_options?.length > 0 && (
         <div className="d-flex gap-3 common-option-text flex-wrap">
           {_options?.map((option, index) => (
-            <label key={index}>
+            <label key={index} className="form-check form-check-inline">
               <Controller
                 {...rest}
                 name={name}
@@ -548,6 +548,7 @@ const CustomRadioGroup = ({
                   return (
                     <input
                       type="radio"
+                      className="form-check-input"
                       {...field}
                       value={option?.value}
                       checked={field.value == option.value}
@@ -561,7 +562,7 @@ const CustomRadioGroup = ({
                   );
                 }}
               />
-              <span> {option.label}</span>
+              <span className="form-check-label"> {option.label}</span>
             </label>
           ))}
         </div>
