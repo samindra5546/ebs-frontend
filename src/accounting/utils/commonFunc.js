@@ -208,3 +208,16 @@ export const buildQueryString = (params) => {
   return queryString;
 };
 
+/**
+ * @param {object} payload
+ * @returns {object} a new object; the input is not mutated
+ */
+export const withoutEmptyValues = (payload) =>
+  Object.fromEntries(
+    Object.entries(payload ?? {}).filter(
+      ([, value]) =>
+        value !== null &&
+        value !== undefined &&
+        !(Array.isArray(value) && value.length === 0)
+    )
+  );
