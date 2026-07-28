@@ -1,3 +1,7 @@
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
+import { getActiveBranch } from '@/utilities/localStorage';
 import { API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
@@ -11,14 +15,10 @@ import usePut from '@accounting/hooks/use-put.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
-import { postingKeyTypes } from '@accounting/utils/constants';
+import { reconGlTypes } from '@accounting/utils/constants';
 import { notifySuccess } from '@accounting/utils/customToast';
-import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
-import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
-import { getActiveBranch } from '@/utilities/localStorage';
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { FaEye } from 'react-icons/fa';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
@@ -69,7 +69,7 @@ const Employee = () => {
   const { data: reconGLList } = useGET(
     API.SP_CODE_DD,
     {
-      reconGLFor: postingKeyTypes.Employee,
+      reconGLFor: reconGlTypes?.Employee,
       branchIds: activeBranch?.branchId ?? null
     },
     isAdd

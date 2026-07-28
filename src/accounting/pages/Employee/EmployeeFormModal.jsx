@@ -2,14 +2,11 @@ import SectionTitle from '@/common/components/SectionTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonModal from '@accounting/components/common/CommonModal';
 import Loading from '@accounting/components/common/Loading';
-import { allowOnlyPhoneNumber } from '@accounting/utils/commonFunc';
 import { FORM_TEXTS } from '@accounting/utils/formText';
 import { Button } from 'react-bootstrap';
 
-const toFieldProps = ({ col, isPhone, ...field }) => ({
-  ...field,
-  ...(isPhone && { onKeyPress: allowOnlyPhoneNumber })
-});
+
+const toFieldProps = ({ col, ...field }) => field;
 
 const EmployeeFormModal = ({
   isUpdating,

@@ -1,12 +1,6 @@
 import * as yup from 'yup';
+import { MOBILE_MAX_LENGTH, NID_MAX_LENGTH } from './employeeConfig';
 
-/**
- * Validation rules for the Employee master form.
- *
- * Only `employeeCode`, `employeeName` and `nid` are mandatory per the API
- * contract; every other field is optional but still length/format checked so a
- * bad value never reaches the backend.
- */
 const employeeValidationSchema = yup
   .object({
     employeeCode: yup
@@ -21,15 +15,11 @@ const employeeValidationSchema = yup
       .max(100, 'Maximum 100 characters allowed')
       .required('Employee Name is mandatory'),
 
+    // Digits-only is enforced at the input (onKeyPress), so no format regex
     nid: yup
       .string()
       .trim()
-      .matches(/^\d+$/, {
-        message: 'NID must contain digits only',
-        excludeEmptyString: true
-      })
-      .min(10, 'NID must be at least 10 digits')
-      .max(17, 'Maximum 17 digits allowed')
+      .max(NID_MAX_LENGTH, `Maximum ${NID_MAX_LENGTH} digits allowed`)
       .required('NID is mandatory'),
 
     designation: yup.string().trim().max(100, 'Maximum 100 characters allowed'),
@@ -39,10 +29,10 @@ const employeeValidationSchema = yup
     mobileNumber: yup
       .string()
       .trim()
-      .matches(/^(?:\+880|880|0)(13|14|15|16|17|18|19)\d{8}$/, {
-        message: 'Invalid phone number format',
-        excludeEmptyString: true
-      }),
+      .max(
+        MOBILE_MAX_LENGTH,
+        `Maximum ${MOBILE_MAX_LENGTH} characters allowed`
+      ),
 
     emailAddress: yup
       .string()
@@ -55,9 +45,8 @@ const employeeValidationSchema = yup
     address: yup.string().trim().max(500, 'Maximum 500 characters allowed'),
 
     joiningDate: yup
-      .string()
+      .mixed()
       .nullable()
-      .transform((value) => value || null)
       .test(
         'not-in-future',
         'Joining Date cannot be a future date',

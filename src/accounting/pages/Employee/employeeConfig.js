@@ -1,5 +1,22 @@
-import { withoutEmptyValues } from '@accounting/utils/commonFunc';
+import {
+  allowOnlyIntegerNumber,
+  withoutEmptyValues
+} from '@accounting/utils/commonFunc';
 import { booleanOptions } from '@accounting/utils/constants';
+import formatDate from '@accounting/utils/formatDate';
+
+export const NID_MAX_LENGTH = 20;
+export const MOBILE_MAX_LENGTH = 15;
+
+const parseDateOnly = (value) => {
+  if (!value) return null;
+
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+  if (!match) return new Date(value);
+
+  const [, year, month, day] = match;
+  return new Date(Number(year), Number(month) - 1, Number(day));
+};
 
 /** Blank form state — also the shape submitted to the Add endpoint. */
 export const employeeInitialValues = {
@@ -16,25 +33,18 @@ export const employeeInitialValues = {
   reconGlIds: []
 };
 
-/**
- * The Recon GL map comes back under a different key depending on which endpoint
- * served it (list row vs. Get-by-id), so read whichever one is present instead
- * of hard-coding a single guess.
- */
 const readReconGlMaps = (employee = {}) =>
   employee?.employeeMaps ??
   employee?.employeeReconGlMaps ??
   employee?.reconGls ??
   [];
 
-/** Recon GL map records -> react-multi-select `{ label, value }` options. */
 export const mapReconGlsToOptions = (employee = {}) =>
   readReconGlMaps(employee).map((item) => ({
     label: item?.reconGlName ?? item?.name ?? '',
     value: item?.reconGlId ?? item?.id
   }));
 
-/** Recon GL map records -> rows for the read-only details table. */
 export const mapReconGlsToRows = (employee = {}) =>
   readReconGlMaps(employee).map((item) => ({
     no: item?.reconGlNo ?? item?.code ?? '',
@@ -51,7 +61,7 @@ export const toEmployeeFormValues = (employee = {}) => ({
   emailAddress: employee?.emailAddress ?? '',
   address: employee?.address ?? '',
   nid: employee?.nid ?? '',
-  joiningDate: employee?.joiningDate ?? null,
+  joiningDate: parseDateOnly(employee?.joiningDate),
   status: !!employee?.status,
   reconGlIds: mapReconGlsToOptions(employee)
 });
@@ -66,7 +76,7 @@ export const toEmployeePayload = (data = {}) =>
     emailAddress: data?.emailAddress?.trim(),
     address: data?.address?.trim(),
     nid: data?.nid?.trim(),
-    joiningDate: data?.joiningDate,
+    joiningDate: formatDate(data?.joiningDate),
     status: Boolean(data?.status),
     reconGlIds: (data?.reconGlIds ?? []).map((item) => item?.value)
   });
@@ -124,10 +134,7 @@ export const buildEmployeeColumns = ({ page, size }) => [
   }
 ];
 
-
 const THIRD = 'col-12 col-sm-6 col-lg-4';
-const FULL = 'col-12';
-
 
 export const buildEmployeeFormSections = ({ reconGlOptions = [] }) => [
   {
@@ -156,6 +163,8 @@ export const buildEmployeeFormSections = ({ reconGlOptions = [] }) => [
         type: 'text',
         placeholder: 'Enter NID',
         required: true,
+        onKeyPress: allowOnlyIntegerNumber,
+        maxLength: NID_MAX_LENGTH,
         col: THIRD
       },
       {
@@ -175,8 +184,8 @@ export const buildEmployeeFormSections = ({ reconGlOptions = [] }) => [
       {
         label: 'Joining Date',
         name: 'joiningDate',
-        type: 'date',
-        placeholder: 'Select Joining Date',
+        type: 'datePicker',
+        max: new Date(),
         col: THIRD
       }
     ]
@@ -190,7 +199,8 @@ export const buildEmployeeFormSections = ({ reconGlOptions = [] }) => [
         name: 'mobileNumber',
         type: 'text',
         placeholder: 'Enter Mobile Number',
-        isPhone: true,
+        onKeyPress: allowOnlyIntegerNumber,
+        maxLength: MOBILE_MAX_LENGTH,
         col: THIRD
       },
       {
