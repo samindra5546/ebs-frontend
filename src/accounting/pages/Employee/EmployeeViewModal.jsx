@@ -1,9 +1,7 @@
 import CommonModal from '@accounting/components/common/CommonModal';
+import Loading from '@accounting/components/common/Loading';
+import SectionTitle from '@/common/components/SectionTitle';
 import { formatDatewithMonth } from '@/utilities/dateFormatter';
-import React from 'react';
-import { Col, Row } from 'react-bootstrap';
-import { MdClose } from 'react-icons/md';
-import styles from '../chequeManagement/common.module.css';
 import { EMPLOYEE_DETAIL_ROWS, mapReconGlsToRows } from './employeeConfig';
 
 const renderValue = (employee, { key, isDate, isStatus }) => {
@@ -19,57 +17,37 @@ const EmployeeViewModal = ({ employee = {}, isLoading, onClose }) => {
   const reconGlRows = mapReconGlsToRows(employee);
 
   return (
-    <CommonModal show={true} size="lg">
-      <div className="d-flex justify-content-between">
-        <h3 className="mb-3">Employee Details</h3>
-        <div onClick={onClose} className={styles.hoverEffectPointer}>
-          <MdClose size={20} />
-        </div>
-      </div>
-
+    <CommonModal
+      show={true}
+      size="lg"
+      onClose={onClose}
+      title="Employee Details"
+      showCloseButton>
       {isLoading ? (
-        <div className="text-center py-5">
-          <div className="spinner-border text-primary" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
-        </div>
+        <Loading />
       ) : (
         <>
-          <fieldset
-            className="border rounded"
-            style={{ marginBottom: '2%', padding: '0 2% 2%' }}>
-            <legend className="float-none w-auto fs-4 fw-bold">
-              Employee Information
-            </legend>
+          <SectionTitle>Employee Information</SectionTitle>
+          <div className="row g-2">
+            {EMPLOYEE_DETAIL_ROWS.map((row) => (
+              <div className="col-12 col-sm-6" key={row?.key}>
+                <div className="d-flex gap-2">
+                  <span className="fw-bold">{row?.label}:</span>
+                  <span className="text-break">
+                    {renderValue(employee, row)}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
 
-            <Row>
-              {EMPLOYEE_DETAIL_ROWS.map((row) => (
-                <Col xs={12} md={12} lg={6} key={row?.key}>
-                  <div className="row">
-                    <div className="col-6 fw-bold">{row?.label}:</div>
-                    <div className="col-6 text-break">
-                      {renderValue(employee, row)}
-                    </div>
-                  </div>
-                </Col>
-              ))}
-            </Row>
-          </fieldset>
-
-          <fieldset
-            className="border rounded"
-            style={{ marginBottom: '2%', padding: '0 2% 2%' }}>
-            <legend className="float-none w-auto fs-4 fw-bold">
-              Recon GL Map
-            </legend>
-
-            <table
-              className="table table-responsive table-hover"
-              style={{ marginBottom: '-2px' }}>
+          <SectionTitle className="mt-4">Recon GL Map</SectionTitle>
+          <div className="table-responsive">
+            <table className="table table-sm table-hover mb-0">
               <thead className="text-center thead-primary">
                 <tr>
                   <th className="p-2 text-wrap w-25">Recon GL No</th>
-                  <th className="p-2 w-50">Recon GL Name</th>
+                  <th className="p-2 w-75">Recon GL Name</th>
                 </tr>
               </thead>
 
@@ -90,7 +68,7 @@ const EmployeeViewModal = ({ employee = {}, isLoading, onClose }) => {
                 )}
               </tbody>
             </table>
-          </fieldset>
+          </div>
         </>
       )}
     </CommonModal>

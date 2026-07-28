@@ -1,21 +1,12 @@
+import SectionTitle from '@/common/components/SectionTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonModal from '@accounting/components/common/CommonModal';
+import Loading from '@accounting/components/common/Loading';
 import { allowOnlyPhoneNumber } from '@accounting/utils/commonFunc';
 import { FORM_TEXTS } from '@accounting/utils/formText';
-import React from 'react';
-import { Button, Col, Row } from 'react-bootstrap';
-import { MdClose } from 'react-icons/md';
-import styles from '../chequeManagement/common.module.css';
+import { Button } from 'react-bootstrap';
 
-/**
- * Turns one field config entry into the props `CommonInputFields` expects.
- *
- * `Customer.jsx` does this with a chain of `{...(field?.type === 'x' && {…})}`
- * spreads; a single pass-through keeps every field type working without the
- * per-type branching. Presentation-only keys (`isPhone`, `fullWidth`) are
- * stripped so they never reach a DOM node.
- */
-const toFieldProps = ({ isPhone, fullWidth, ...field }) => ({
+const toFieldProps = ({ col, isPhone, ...field }) => ({
   ...field,
   ...(isPhone && { onKeyPress: allowOnlyPhoneNumber })
 });
@@ -32,73 +23,56 @@ const EmployeeFormModal = ({
   onReset,
   onClose
 }) => (
-  <CommonModal show={true} size="xl">
-    <div className="form-validation">
-      <form className="form-valide" onSubmit={onSubmit}>
-        <div className="d-flex justify-content-between">
-          <h3 className="mb-3">{`${isUpdating ? 'Update' : 'Add'} Employee`}</h3>
-          <div onClick={onClose} className={styles.hoverEffectPointer}>
-            <MdClose size={20} />
-          </div>
-        </div>
+  <CommonModal
+    show={true}
+    size="lg"
+    onClose={onClose}
+    title={`${isUpdating ? 'Update' : 'Add'} Employee`}
+    showCloseButton>
+    <form onSubmit={onSubmit}>
+      {isDetailsLoading ? (
+        <Loading />
+      ) : (
+        sections?.map((section, index) => (
+          <div key={section?.id} className={index > 0 ? 'mt-3' : ''}>
+            <SectionTitle>{section?.title}</SectionTitle>
 
-        {isDetailsLoading ? (
-          <div className="text-center py-5">
-            <div className="spinner-border text-primary" role="status">
-              <span className="visually-hidden">Loading...</span>
+            <div className="row g-3">
+              {section?.fields?.map((field) => (
+                <div className={field?.col ?? 'col-12'} key={field?.name}>
+                  <CommonInputFields
+                    {...toFieldProps(field)}
+                    control={control}
+                    errors={errors}
+                    floatingLabel
+                    noBottomMargin
+                  />
+                </div>
+              ))}
             </div>
           </div>
-        ) : (
-          sections?.map((section) => (
-            <fieldset
-              key={section?.id}
-              className="border rounded"
-              style={{
-                marginBottom: '2%',
-                paddingLeft: '2%',
-                paddingRight: '2%'
-              }}>
-              <legend className="float-none w-auto fs-4 fw-bold">
-                {section?.title}
-              </legend>
+        ))
+      )}
 
-              <Row>
-                {section?.fields?.map((field) => (
-                  <Col
-                    xs={12}
-                    md={12}
-                    lg={field?.fullWidth ? 12 : 6}
-                    key={field?.name}>
-                    <CommonInputFields
-                      {...toFieldProps(field)}
-                      control={control}
-                      errors={errors}
-                    />
-                  </Col>
-                ))}
-              </Row>
-            </fieldset>
-          ))
-        )}
+      <div className="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+        <Button
+          type="reset"
+          size="sm"
+          variant="outline-danger"
+          onClick={onReset}
+          disabled={isSubmitting || isDetailsLoading || !isDirty}>
+          {FORM_TEXTS.CLEAR}
+        </Button>
 
-        <div className="d-flex align-items-center justify-content-center mt-3 gap-3">
-          <Button
-            type="reset"
-            variant="danger"
-            onClick={onReset}
-            disabled={isSubmitting || isDetailsLoading || !isDirty}>
-            {FORM_TEXTS.CLEAR}
-          </Button>
-
-          <Button
-            type="submit"
-            variant="success"
-            disabled={isSubmitting || isDetailsLoading || !isDirty}>
-            {isUpdating ? FORM_TEXTS.UPDATE : FORM_TEXTS.SUBMIT}
-          </Button>
-        </div>
-      </form>
-    </div>
+        <Button
+          type="submit"
+          size="sm"
+          variant="success"
+          disabled={isSubmitting || isDetailsLoading || !isDirty}>
+          {isUpdating ? FORM_TEXTS.UPDATE : FORM_TEXTS.SUBMIT}
+        </Button>
+      </div>
+    </form>
   </CommonModal>
 );
 

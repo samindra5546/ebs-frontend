@@ -124,10 +124,11 @@ export const buildEmployeeColumns = ({ page, size }) => [
   }
 ];
 
-/**
- * Form sections. `reconGlOptions` is passed in because it depends on the active
- * branch and is only fetched while the form/filter is open.
- */
+
+const THIRD = 'col-12 col-sm-6 col-lg-4';
+const FULL = 'col-12';
+
+
 export const buildEmployeeFormSections = ({ reconGlOptions = [] }) => [
   {
     id: 1,
@@ -138,44 +139,45 @@ export const buildEmployeeFormSections = ({ reconGlOptions = [] }) => [
         name: 'employeeCode',
         type: 'text',
         placeholder: 'Enter Employee Code',
-        required: true
+        required: true,
+        col: THIRD
       },
       {
         label: 'Employee Name',
         name: 'employeeName',
         type: 'text',
         placeholder: 'Enter Employee Name',
-        required: true
+        required: true,
+        col: THIRD
       },
       {
         label: 'NID',
         name: 'nid',
         type: 'text',
         placeholder: 'Enter NID',
-        required: true
+        required: true,
+        col: THIRD
       },
       {
         label: 'Designation',
         name: 'designation',
         type: 'text',
-        placeholder: 'Enter Designation'
+        placeholder: 'Enter Designation',
+        col: THIRD
       },
       {
         label: 'Department',
         name: 'department',
         type: 'text',
-        placeholder: 'Enter Department'
+        placeholder: 'Enter Department',
+        col: THIRD
       },
       {
         label: 'Joining Date',
         name: 'joiningDate',
         type: 'date',
-        placeholder: 'Select Joining Date'
-      },
-      {
-        label: 'Status',
-        name: 'status',
-        type: 'status'
+        placeholder: 'Select Joining Date',
+        col: THIRD
       }
     ]
   },
@@ -188,20 +190,23 @@ export const buildEmployeeFormSections = ({ reconGlOptions = [] }) => [
         name: 'mobileNumber',
         type: 'text',
         placeholder: 'Enter Mobile Number',
-        isPhone: true
+        isPhone: true,
+        col: THIRD
       },
       {
         label: 'E-mail',
         name: 'emailAddress',
         type: 'text',
-        placeholder: 'Enter E-mail'
+        placeholder: 'Enter E-mail',
+        col: THIRD
       },
       {
         label: 'Address',
         name: 'address',
         type: 'textarea',
         placeholder: 'Enter Address',
-        fullWidth: true
+        rows: 2,
+        col: THIRD
       }
     ]
   },
@@ -210,10 +215,17 @@ export const buildEmployeeFormSections = ({ reconGlOptions = [] }) => [
     title: 'Recon GL Map',
     fields: [
       {
+        label: 'Recon GL',
         name: 'reconGlIds',
         type: 'searchableMultiselectDropdown',
         options: reconGlOptions,
-        fullWidth: true
+        col: 'col-12 col-lg-8'
+      },
+      {
+        label: 'Status',
+        name: 'status',
+        type: 'status',
+        col: 'col-12 col-lg-4'
       }
     ]
   }
