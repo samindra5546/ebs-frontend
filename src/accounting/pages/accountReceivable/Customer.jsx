@@ -7,7 +7,7 @@ import { FaEye } from 'react-icons/fa';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { getActiveBranch } from '../../../utilities/localStorage';
 import { API } from '../../api/endpoints';

@@ -20,7 +20,7 @@ import { BiSearch } from 'react-icons/bi';
 //notification toast
 import { format } from 'date-fns';
 import { useEffect } from 'react';
-import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import useGET from '../../../hooks/use-get.hook';
 // import usePut from '../../../hooks/use-put.hook';
 import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';

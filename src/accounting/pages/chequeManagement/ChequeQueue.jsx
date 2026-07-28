@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Col, Row, Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { MdBackHand, MdClose, MdModeEditOutline } from 'react-icons/md';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 
 import chequeMgmtChequeAddSchema from '../../components/centralconfiguration/validation/chequeMgmtChequeAddSchema';
 import CommonCardHeader from '../../components/common/CommonCardHeader';

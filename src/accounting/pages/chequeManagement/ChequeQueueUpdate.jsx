@@ -8,7 +8,7 @@ import useGET from '../../hooks/use-get.hook';
 // import CommonInputFields from '../../components/common/CommonInputFields';
 import DatePicker from 'react-datepicker';
 // import { formatDatewithMonth } from '../../../utilities/dateFormatter';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 
 import CommonInputFields from '../../components/common/CommonInputFields';
 import usePut from '../../hooks/use-put.hook';

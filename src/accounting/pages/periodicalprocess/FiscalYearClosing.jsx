@@ -21,7 +21,7 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 import ViewPostedUnPostedInvoiceDetails from '../../components/invoice/ViewPostedUnPostedInvoiceDetails';
 import { useUserContext } from '../../../context/UserProvider';
 import { postingKeyTypes } from '../../utils/constants';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import {
   Accordion,
   AccordionBody,

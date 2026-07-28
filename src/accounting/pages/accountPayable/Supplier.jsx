@@ -10,7 +10,7 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 import {
   notifyError,
   notifySuccess
-} from '../../../flight/components/SharedLayouts/Toaster';
+} from '@accounting/utils/customToast';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { API } from '../../api/endpoints';
 import SupplierValidationSchema from '../../components/centralconfiguration/validation/supplierValidationSchema';

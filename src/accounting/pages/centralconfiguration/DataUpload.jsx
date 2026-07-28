@@ -9,7 +9,7 @@ import * as yup from 'yup';
 import FormPermissionWrapper from '../../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import AccPageTitle from '../../components/common/AccPageTitle';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import CustomAttachment from '../../../requisition/components/custom/CustomAttachment';
 import errorMessageHandler from '../../hooks/errorMessageHandler';
 import useExcelDownload from '../../hooks/use-download-excel';

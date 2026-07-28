@@ -4,7 +4,7 @@ import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import chequeMgmtBankAccountAddSchema from '../../components/centralconfiguration/validation/chequeMgmtBankAccountAddSchema';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import SearchModal from '../../components/common/SearchModal';

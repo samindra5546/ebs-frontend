@@ -13,7 +13,7 @@ import NoData from '../../components/common/NoData';
 
 import { Button, Col, Row } from 'react-bootstrap';
 import { checkForConfirmation } from '../../utils/other-text';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import { toast } from 'react-toastify';
 import usePost from '../../hooks/use-post.hook';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';

@@ -9,7 +9,7 @@ import Swal from 'sweetalert2';
 import {
   notifyError,
   notifySuccess
-} from '../../../flight/components/SharedLayouts/Toaster';
+} from '@accounting/utils/customToast';
 import { API as ReqAPI } from '../../../requisition/api/endpoints';
 import CustomAttachment from '../../../requisition/components/custom/CustomAttachment';
 import RequisitionUseGet from '../../../requisition/hooks/useGet';

@@ -2,7 +2,7 @@ import React, { Fragment, useState } from 'react';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 
 import AccPageTitle from '../../../components/common/AccPageTitle';
-import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 
 import UnauthorizedError from '../../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';

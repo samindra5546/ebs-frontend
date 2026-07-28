@@ -7,7 +7,7 @@ import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import {
   notifySuccess,
   notifyWarning
-} from '../../../flight/components/SharedLayouts/Toaster';
+} from '@accounting/utils/customToast';
 import { API } from '../../api/endpoints';
 import AccPageTitle from '../../components/common/AccPageTitle';
 import CommonCardHeader from '../../components/common/CommonCardHeader';

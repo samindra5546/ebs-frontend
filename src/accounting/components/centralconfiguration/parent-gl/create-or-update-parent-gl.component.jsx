@@ -17,7 +17,7 @@ import CommonInputFields, {
 
 import { API } from '../../../api/endpoints';
 import { BiSearch } from 'react-icons/bi';
-import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import { allowOnlyIntegerNumber } from '../../../utils/commonFunc';
 import { FORM_TEXTS } from '../../../utils/formText';
 import SearchModal from '../../common/SearchModal';

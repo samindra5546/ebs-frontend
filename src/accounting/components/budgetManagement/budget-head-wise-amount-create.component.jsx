@@ -2,7 +2,7 @@ import React, { Fragment, useEffect } from 'react';
 import { Button, Table } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import { API } from '../../api/endpoints';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';

@@ -15,7 +15,7 @@ import Select from 'react-select';
 
 // Icon Imports ....
 import { MdRemoveCircle } from 'react-icons/md';
-import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
 import CommonInputFields from '../../common/CommonInputFields';
 import formatDate from '../../../utils/formatDate';

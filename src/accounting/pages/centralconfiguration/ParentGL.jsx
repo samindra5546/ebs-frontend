@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useState } from 'react';
 
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 
 import CreateOrUpdateParentGL from '../../components/centralconfiguration/parent-gl/create-or-update-parent-gl.component';

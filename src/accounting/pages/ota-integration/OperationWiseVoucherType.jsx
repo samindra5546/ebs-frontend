@@ -6,7 +6,7 @@ import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import usePost from '../../hooks/use-post.hook';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 
 const OperationWiseVoucherType = () => {
   // Fetch operations dropdown

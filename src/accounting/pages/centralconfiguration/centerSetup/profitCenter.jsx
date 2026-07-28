@@ -1,7 +1,7 @@
 import React, { Fragment, useState } from 'react';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 
-import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import UnauthorizedError from '../../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
 import { deleteConfirmation } from '../../../../flight/helpers/swalConfirmations';

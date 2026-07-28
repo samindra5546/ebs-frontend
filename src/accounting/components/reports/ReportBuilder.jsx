@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import {
   notifySuccess,
   notifyWarning
-} from '../../../flight/components/SharedLayouts/Toaster';
+} from '@accounting/utils/customToast';
 import { API } from '../../api/endpoints';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';

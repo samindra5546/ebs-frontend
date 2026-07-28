@@ -12,6 +12,7 @@ import { Button, Col, Row } from 'react-bootstrap';
 import { BiSearch } from 'react-icons/bi';
 import { API } from '../../api/endpoints';
 import { booleanOptions } from '../../utils/constants';
+import { withoutEmptyValues } from '../../utils/commonFunc';
 import SearchModal from '../common/SearchModal';
 import AccDatePickerController from './AccDatePickerController';
 import CommonInputFields from './CommonInputFields';
@@ -31,9 +32,7 @@ const CommonFilterFields = ({
   const [showModal, setShowModal] = useState(false);
   // const [fieldInfo, setFieldInfo] = useState({});
 
-  const nonEmptySearchValues = Object.fromEntries(
-    Object.entries(searchValues || {})?.filter(([_, value]) => value !== '')
-  );
+  const nonEmptySearchValues = withoutEmptyValues(searchValues);
 
   // console.log("nonEmptySearchValues", nonEmptySearchValues);
   // All Function
@@ -71,9 +70,7 @@ const CommonFilterFields = ({
     delete data?.reconGlName;
     delete data?.rId;
 
-    const payload = Object.fromEntries(
-      Object.entries(data || {})?.filter(([_, value]) => value !== '')
-    );
+    const payload = withoutEmptyValues(data);
 
     getSearchFieldsValue(payload);
   };

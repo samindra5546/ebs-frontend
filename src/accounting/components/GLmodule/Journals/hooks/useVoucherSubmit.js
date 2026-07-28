@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import Swal from 'sweetalert2';
-import { notifySuccess } from '@/flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import { API } from '@/accounting/api/endpoints';
 import errorMessageHandler from '@/accounting/hooks/errorMessageHandler';
 import usePost from '@/accounting/hooks/use-post.hook';

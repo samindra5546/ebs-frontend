@@ -15,7 +15,10 @@ import formatTransaction from '../transactionHelper';
 
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 import { REPORT_PRIMARY_BG, REPORT_PRIMARY_TEXT } from '../../../utils/reportTheme';
-import { getFormattedFileName } from '../../../utils/commonFunc';
+import {
+  getFormattedFileName,
+  withoutEmptyValues
+} from '../../../utils/commonFunc';
 import useReportNavigation from '../../../hooks/useReportNavigation';
 import { gl_summary_report_path } from '../../../utilities/pathName';
 import formatDate from '../../../utils/formatDate';
@@ -42,10 +45,7 @@ const TrialBalanceReportPreview = ({ params }) => {
     'trialBalanceReportPageFilter'
   );
 
-  const queryParams =
-    Object.fromEntries(
-      Object.entries(params || {})?.filter(([_, value]) => value !== '')
-    ) || {};
+  const queryParams = withoutEmptyValues(params);
 
   const { reportType = '', accType = '' } = params || {};
 

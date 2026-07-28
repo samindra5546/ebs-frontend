@@ -2,7 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import chequeMgmtBankBranchAddSchema from '../../components/centralconfiguration/validation/chequeMgmtBankBranchAddSchema';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 

@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { FaList } from 'react-icons/fa';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
 import AccPageTitle from '../../components/common/AccPageTitle';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import chequeMgmtBankAddSchema from '../../components/centralconfiguration/validation/chequeMgmtBankAdd';
 import CommonCardHeader from '../../components/common/CommonCardHeader';

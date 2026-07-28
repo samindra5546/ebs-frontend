@@ -11,7 +11,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 
 import { Button, Col, Row } from 'react-bootstrap';
 import { BiSearch } from 'react-icons/bi';
-import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 
 import CommonInputFields, {
   AutoComplete

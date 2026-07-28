@@ -14,7 +14,10 @@ import { dateFormatter } from '../../../utilities/acc_dateFormatter';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
 import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-import { getFormattedFileName } from '../../../utils/commonFunc';
+import {
+  getFormattedFileName,
+  withoutEmptyValues
+} from '../../../utils/commonFunc';
 import { exportStyledXL } from '../../../utils/exportXL';
 import formatDate from '../../../utils/formatDate';
 import amountFormatter from '../../../utils/other-text';
@@ -61,13 +64,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     );
   };
 
-  const queryParams = useMemo(
-    () =>
-      Object.fromEntries(
-        Object.entries(params || {})?.filter(([_, value]) => value !== '')
-      ) || {},
-    [params]
-  );
+  const queryParams = useMemo(() => withoutEmptyValues(params), [params]);
 
   const { data, isLoading: ledgerDataLoading } = useGET(
     API.GetLedgerReportSummary,

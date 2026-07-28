@@ -14,7 +14,7 @@ import useGET from '../../hooks/use-get.hook';
 import {
   notifySuccess,
   notifyWarning
-} from '../../../flight/components/SharedLayouts/Toaster';
+} from '@accounting/utils/customToast';
 import usePost from '../../hooks/use-post.hook';
 
 const CashFlowTable = ({

@@ -1,3 +1,4 @@
+// --- third-party packages ---
 import React, { useState, useEffect, Fragment } from 'react';
 import {
   Button,
@@ -8,39 +9,39 @@ import {
   AccordionItem
 } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
-import { MdAddCircle, MdRemoveCircle, MdDelete } from 'react-icons/md';
-
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import {
-  notifyError,
-  notifySuccess
-} from '../../../flight/components/SharedLayouts/Toaster';
-import CommonTable from '../../components/common/CommonTable';
-import { API } from '../../api/endpoints';
-import CommonInputFields from '../../components/common/CommonInputFields';
-import useGET from '../../hooks/use-get.hook';
-import usePost from '../../hooks/use-post.hook';
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
-import { isEmptyObject } from '../../utils/commonFunc';
-import { parseToIntOrNull } from '../../utils/other-text';
+import { MdAddCircle, MdRemoveCircle, MdDelete } from 'react-icons/md';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
+import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions';
+import { buildDimensionItem } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
+import InvoiceCommonDetails from '@accounting/components/invoice/InvoiceCommonDetails';
+import transactionPDFMaker from '@accounting/components/pdf/transactionPDFMaker';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { isEmptyObject } from '@accounting/utils/commonFunc';
 import {
   accountNameNumberMapOnView,
   formatNameWithCode,
   postingKeyTypes
-} from '../../utils/constants';
-import InvoiceCommonDetails from '../../components/invoice/InvoiceCommonDetails';
-import transactionPDFMaker from '../../components/pdf/transactionPDFMaker';
-import CommonTooltip from '../../components/common/CommonTooltip';
-import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import AccPageTitle from '../../components/common/AccPageTitle';
-import useCompanyDimensions from '../../components/DynamicDimensions/useCompanyDimensions';
-import useDimensionOptions from '../../components/DynamicDimensions/useDimensionOptions';
-import { buildDimensionItem } from '../../components/GLmodule/Helpers365/initialConfiguration';
+} from '@accounting/utils/constants';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import { parseToIntOrNull } from '@accounting/utils/other-text';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
 const VoucherTypeParticularMapCreate = () => {
   const { hasAddPermission } = useAccessPermission();
@@ -74,6 +75,7 @@ const VoucherTypeParticularMapCreate = () => {
   const voucherTypeParticularItemSchema = yup.object().shape({
     accountCode: yup.string().trim().required('Required field'),
     chartOfAccountId: yup.string().trim().required('Select a chart of account'),
+    payloadProperty: yup.string().trim().required('Required field'),
     isDebit: yup.boolean(),
     isIdentifierRequired: yup.boolean(),
     defaultValue: yup
@@ -130,7 +132,8 @@ const VoucherTypeParticularMapCreate = () => {
       defaultValueOptions: [],
       isReceivedFromPayload: false,
       defaultValue: null,
-      accountCode: ''
+      accountCode: '',
+      payloadProperty: ''
     });
   };
 
@@ -355,14 +358,19 @@ const VoucherTypeParticularMapCreate = () => {
 
   const accountInfo = (str) => {
     if (!str) return { accNumber: '', accName: '' };
-    const match = str.match(/^\(([^)]+)\)\s*(.*)$/);
+    // No `\s*` before the trailing `(.*)` - an adjacent `\s*`/`.*` pair both
+    // match whitespace, which is the overlapping-quantifier shape SonarCube
+    // flags as super-linear. Capturing everything after `)` and trimming it
+    // afterward is equivalent (still strips the separator space) without
+    // the ambiguity.
+    const match = str.match(/^\(([^)]+)\)(.*)$/);
 
     if (!match) {
       return { accNumber: '', accName: str };
     }
 
     const [, number, name] = match;
-    return { accNumber: number, accName: name };
+    return { accNumber: number, accName: name.trim() };
   };
 
   const transactionDataTransform = (data) => {
@@ -452,6 +460,7 @@ const VoucherTypeParticularMapCreate = () => {
     isDebit: !!item?.isDebit,
     isIdentifierRequired: !!item?.isIdentifierRequired,
     defaultValue: item?.defaultValue || null,
+    payloadProperty: item?.payloadProperty?.trim() || null,
     reconGLFor: parseToIntOrNull(item?.reconGLFor),
     dimensionItem: buildDimensionItem(item)
   });
@@ -546,6 +555,14 @@ const VoucherTypeParticularMapCreate = () => {
       styles: { minWidth: '200px' },
       getOptions: (index) =>
         watch(`voucherParticularListDtos.${index}.defaultValueOptions`) || []
+    },
+    {
+      label: 'Payload Property',
+      name: 'payloadProperty',
+      type: 'text',
+      placeholder: 'Enter payload property',
+      required: true,
+      styles: { minWidth: '160px' }
     }
   ];
 
@@ -576,7 +593,8 @@ const VoucherTypeParticularMapCreate = () => {
       label: 'Is Debit',
       key: 'isDebit',
       render: (v) => (v ? 'Debit' : 'Credit')
-    }
+    },
+    { label: 'Payload Property', key: 'payloadProperty' }
   ];
 
   const actionIcons = [
@@ -758,6 +776,7 @@ const VoucherTypeParticularMapCreate = () => {
                         <th>Is Debit</th>
                         <th>Identifier</th>
                         <th>Default Value</th>
+                        <th>Payload Property</th>
                         <th></th>
                       </tr>
                     </thead>
@@ -793,7 +812,7 @@ const VoucherTypeParticularMapCreate = () => {
                                           labelKey: 'name',
                                           valueKey: 'id',
                                           isClearable: true,
-                                          // optionMaxWidth: '400px',
+                                          optionMaxWidth: '400px',
                                           readOnly: !(field?.name ===
                                           'chartOfAccountId'
                                             ? coaOptions?.length
@@ -889,19 +908,19 @@ const VoucherTypeParticularMapCreate = () => {
 
               <div className="row">
                 <div className="d-flex justify-content-center gap-3 mt-4">
-                  <button
+                  <Button
                     type="reset"
-                    className="btn btn-danger"
+                    variant="danger"
                     onClick={fnClear}
                     disabled={isLoading || !isDirty}>
                     Reset
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="submit"
-                    className="btn btn-success"
+                    variant="success"
                     disabled={isLoading || !isDirty}>
                     Save
-                  </button>
+                  </Button>
                 </div>
               </div>
             </form>
@@ -945,4 +964,3 @@ export const orderTransactionDataWithSorting = (
 };
 
 export default VoucherTypeParticularMapCreate;
-

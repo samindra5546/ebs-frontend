@@ -17,7 +17,7 @@ import usePost from '../../hooks/use-post.hook';
 import {
   notifyError,
   notifySuccess
-} from '../../../flight/components/SharedLayouts/Toaster';
+} from '@accounting/utils/customToast';
 import errorMessageHandler from '../../hooks/errorMessageHandler';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import DataTable from '../../components/common/DataTable/DataTable';

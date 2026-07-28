@@ -7,7 +7,7 @@ import React, { useState } from 'react';
 import { Form } from 'react-bootstrap';
 import DatePicker from 'react-datepicker';
 import { Controller, useForm } from 'react-hook-form';
-import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import useGET from '../../../hooks/use-get.hook';
 import formatDate from '../../../utils/formatDate';
 import CommonFormLayout from '../../common/CommonFormLayout';

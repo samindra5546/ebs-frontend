@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import * as yup from 'yup';
 
 import CommonInputFields from '../../../components/common/CommonInputFields';
+import { buildQueryString } from '../../../utils/commonFunc';
 import detectFormChange from '../../../utils/detectFormChange';
 import useGET from '../../../hooks/use-get.hook';
 
@@ -86,10 +87,7 @@ const DatabaseAuditLogSearch = ({
       ToDate: data.ToDate ? format(new Date(data.ToDate), 'yyyy-MM-dd') : null
     };
 
-    const searchQuery = Object.entries(formattedData)
-      .filter(([_, value]) => Boolean(value))
-      .map(([key, value]) => `${key}=${value}`)
-      .join('&');
+    const searchQuery = buildQueryString(formattedData);
 
     handleSearchSubmit(searchQuery);
   };

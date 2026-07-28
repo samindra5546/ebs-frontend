@@ -9,7 +9,7 @@ import UnauthorizedError from '../../../../common/pages/Error/UnauthorizedError'
 import useAccessPermission from '../../../hooks/useAccessPermission';
 import CommonTooltip from '../../common/CommonTooltip';
 import useIsSearching from '../../../hooks/useIsSearching';
-import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import { deleteConfirmation } from '../../../../flight/helpers/swalConfirmations';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';

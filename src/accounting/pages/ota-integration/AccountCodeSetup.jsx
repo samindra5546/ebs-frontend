@@ -6,7 +6,7 @@ import useAccessPermission from '../../hooks/useAccessPermission';
 import { useMemo } from 'react';
 import useGET from '../../hooks/use-get.hook';
 import { Badge, Button, Form } from 'react-bootstrap';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import usePut from '../../hooks/use-put.hook';
 import DataTable from '../../components/common/DataTable/DataTable';
 

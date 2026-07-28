@@ -21,7 +21,7 @@ import {
 } from 'react-icons/md';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import useDelete from '../../hooks/use-delete';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import Swal from 'sweetalert2';
 import CommonModal from '../../components/common/CommonModal';
 import styles from '../../pages/chequeManagement/common.module.css';

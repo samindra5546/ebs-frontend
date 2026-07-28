@@ -1,4 +1,4 @@
-import { notifySuccess } from '@/flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import { API } from '@/accounting/api/endpoints';
 import useGET from '@/accounting/hooks/use-get.hook';
 import usePost from '@/accounting/hooks/use-post.hook';

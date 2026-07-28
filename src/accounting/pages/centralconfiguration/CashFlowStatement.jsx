@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState, useTransition } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 
 // import { RiCheckboxCircleFill, RiCloseCircleFill } from 'react-icons/ri';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';

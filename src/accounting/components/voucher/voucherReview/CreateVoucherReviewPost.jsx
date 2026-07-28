@@ -3,7 +3,7 @@ import { Badge, Button, Col, Container, Form, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 
-import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import { API } from '../../../api/endpoints';
 import CommonTable from '../../../components/common/CommonTable';
 import usePost from '../../../hooks/use-post.hook';

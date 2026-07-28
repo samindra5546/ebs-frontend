@@ -14,7 +14,7 @@ import { API } from '../../api/endpoints';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import useDelete from '../../hooks/use-delete';
 import useGET from '../../hooks/use-get.hook';

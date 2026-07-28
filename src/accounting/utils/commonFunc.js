@@ -184,16 +184,25 @@ export function getFormattedFileName(fileName) {
   return `${fileName} ${year}-${month}-${day} ${hours}_${minutes}`;
 }
 
+/**
+ * Strips keys whose value is null/undefined/empty-string, or an empty array.
+ * A non-empty array is kept as-is (not flattened) - callers that need each
+ * array element as its own query param (e.g. buildQueryString) handle that
+ * themselves.
+ * @param {object} payload
+ * @returns {object} a new object; the input is not mutated
+ */
+export const withoutEmptyValues = (payload) =>
+  Object.fromEntries(
+    Object.entries(payload ?? {}).filter(([, value]) => {
+      if (Array.isArray(value)) return value.length > 0;
+      return value !== null && value !== undefined && value !== '';
+    })
+  );
+
 // object to query string
 export const buildQueryString = (params) => {
-  const queryString = Object.entries(params)
-    .filter(([_, value]) => {
-      // Exclude keys with empty values or arrays with no elements
-      if (Array.isArray(value)) {
-        return value.length > 0;
-      }
-      return value !== undefined && value !== null && value !== '';
-    })
+  const queryString = Object.entries(withoutEmptyValues(params))
     .flatMap(([key, value]) => {
       // Handle array values
       if (Array.isArray(value)) {
@@ -207,17 +216,3 @@ export const buildQueryString = (params) => {
     .join('&');
   return queryString;
 };
-
-/**
- * @param {object} payload
- * @returns {object} a new object; the input is not mutated
- */
-export const withoutEmptyValues = (payload) =>
-  Object.fromEntries(
-    Object.entries(payload ?? {}).filter(
-      ([, value]) =>
-        value !== null &&
-        value !== undefined &&
-        !(Array.isArray(value) && value.length === 0)
-    )
-  );

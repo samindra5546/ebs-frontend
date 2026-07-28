@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { notifyError } from '../../flight/components/SharedLayouts/Toaster';
+import { notifyError } from '@accounting/utils/customToast';
 import accountingAxiosInstance from '../utils/accountingAxiosInstance';
 
 const usePost = (

@@ -25,7 +25,10 @@ import { REPORT_PRIMARY_BG, REPORT_PRIMARY_TEXT } from '../../../utils/reportThe
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
-import { getFormattedFileName } from '../../../utils/commonFunc';
+import {
+  getFormattedFileName,
+  withoutEmptyValues
+} from '../../../utils/commonFunc';
 import { gl_summary_report_path } from '../../../utilities/pathName';
 import { formatDateWithMonth } from '../../../utilities/acc_dateFormatter';
 import DataTable from '../../../components/common/DataTable/DataTable';
@@ -86,10 +89,7 @@ const FinancialReportPreview = ({ params = {} }) => {
 
   // console.log(locationState);
 
-  const queryParams =
-    Object.fromEntries(
-      Object.entries(params || {})?.filter(([_, value]) => value !== '')
-    ) || {};
+  const queryParams = withoutEmptyValues(params);
 
   const { data, isLoading: financialDataLoading } = useGET(
     queryParams?.reportType === 'BS'

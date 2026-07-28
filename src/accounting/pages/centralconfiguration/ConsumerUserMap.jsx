@@ -5,7 +5,7 @@ import React, {
   useRef
 } from 'react';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';

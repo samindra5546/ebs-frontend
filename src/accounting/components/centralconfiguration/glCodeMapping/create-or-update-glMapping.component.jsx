@@ -12,7 +12,7 @@ import { Button, Table } from 'react-bootstrap';
 import { BiSearch } from 'react-icons/bi';
 // import { useUserContext } from '../../../../context/UserProvider';
 import { toast } from 'react-toastify';
-import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
 import { ErrorResponseHandler } from '../../../utils/error-handler';
 import { FORM_TEXTS } from '../../../utils/formText';

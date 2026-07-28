@@ -7,7 +7,7 @@ import { ThemeContext } from '../../../../context/ThemeContext';
 import {
   notifySuccess,
   notifyWarning
-} from '../../../../flight/components/SharedLayouts/Toaster';
+} from '@accounting/utils/customToast';
 import { API } from '../../../api/endpoints';
 import usePost from '../../../hooks/use-post.hook';
 import usePut from '../../../hooks/use-put.hook';

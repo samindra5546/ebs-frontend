@@ -13,7 +13,8 @@ export const postingKeyTypes = {
   Customer: 2,
   Bank: 3,
   GL: 4,
-  Gateway: 5
+  Gateway: 5,
+  Employee: 6
 };
 
 export const reconGlTypes = {

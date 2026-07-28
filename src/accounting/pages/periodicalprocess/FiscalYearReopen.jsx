@@ -13,7 +13,7 @@ import ViewPostedUnPostedInvoiceDetails from '../../components/invoice/ViewPoste
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import { accountNameNumberMapOnView } from '../../utils/constants';
 import { ErrorResponseHandler } from '../../utils/error-handler';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import { normalizeDate } from '../../utils/commonFunc';
 import AccPageTitle from '../../components/common/AccPageTitle';
 import {

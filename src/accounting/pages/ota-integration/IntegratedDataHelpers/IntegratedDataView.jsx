@@ -12,7 +12,7 @@ import CommonTooltip from '../../../components/common/CommonTooltip';
 import { MdDelete, MdModeEditOutline, MdAdd, MdClose } from 'react-icons/md';
 import { Button } from 'react-bootstrap';
 import { deleteConfirmation } from '../../../../flight/helpers/swalConfirmations';
-import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import useDelete from '../../../hooks/use-delete';
 import { useForm } from 'react-hook-form';
 import usePut from '../../../hooks/use-put.hook';

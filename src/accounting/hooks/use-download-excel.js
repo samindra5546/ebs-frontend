@@ -1,15 +1,13 @@
 import { useState } from 'react';
 import accountingAxiosInstance from '../utils/accountingAxiosInstance';
-import { getFormattedFileName } from '../utils/commonFunc';
+import { getFormattedFileName, withoutEmptyValues } from '../utils/commonFunc';
 
 const useExcelDownload = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
   const downloadExcel = async (apiEndPoint, searchData, fileName) => {
-    const nonEmptySearchValues = Object.fromEntries(
-      Object.entries(searchData || {})?.filter(([_, value]) => value !== '')
-    );
+    const nonEmptySearchValues = withoutEmptyValues(searchData);
 
     try {
       setIsLoading(true);
