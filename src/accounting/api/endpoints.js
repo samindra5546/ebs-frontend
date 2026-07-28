@@ -455,6 +455,13 @@ export const API = {
   CUSTOMER_DD: `${ApiPrefix}/Customer/DropdownForCustomers`,
   CUSTOMER_EXPORT: `${ApiPrefix}/Customer/GetCustomersExportExcel`,
 
+  //-------------------------------- Employee --------------------------------
+  GET_LIST_EMPLOYEE: `${ApiPrefix}/Employee/GetAll`,
+  GET_EMPLOYEE: `${ApiPrefix}/Employee/Get`,
+  ADD_EMPLOYEE: `${ApiPrefix}/Employee/Add`,
+  UPDATE_EMPLOYEE: `${ApiPrefix}/Employee/Update`,
+  DELETE_EMPLOYEE: `${ApiPrefix}/Employee/Delete`,
+
   CUSTOMER_RECON_GL_MAP: `${ApiPrefix}/CustomerReconGlMap/GetCustomerReconGls`,
   CUSTOMER_RECON_GL_ADD: `${ApiPrefix}/CustomerReconGlMap/CustomerReconGlMap`,
   CUSTOMER_RECON_GL_MAP_LIST: `${ApiPrefix}/CustomerReconGlMap/GetPaginatedReconGlMaps`,

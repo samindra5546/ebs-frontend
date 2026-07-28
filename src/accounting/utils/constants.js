@@ -20,7 +20,10 @@ export const postingKeyTypes = {
 export const reconGlTypes = {
   Vendor: 1,
   Customer: 2,
-  Bank: 3
+  Bank: 3,
+  GL: 4,
+  Gateway: 5,
+  Employee: 6
 };
 
 export const ParticularType = {

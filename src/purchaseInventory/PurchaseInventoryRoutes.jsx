@@ -14,7 +14,9 @@ const ProductCategorySetup = lazy(
   () => import('./pages/ProductCategory/ProductCategorySetup')
 );
 const NewProduct = lazy(() => import('./pages/ProductSetup/NewProduct'));
-const WarehouseList = lazy(() => import('./pages/WarehouseSetup/WarehouseList'));
+const WarehouseList = lazy(
+  () => import('./pages/WarehouseSetup/WarehouseList')
+);
 const WarehouseCreateOrModify = lazy(
   () => import('./pages/WarehouseSetup/WarehouseCreateOrModify')
 );
@@ -24,6 +26,9 @@ const WarehouseLocationList = lazy(
 );
 const WarehouseLocationCreateOrModify = lazy(
   () => import('./pages/WarehouseLocation/WarehouseLocationCreateOrModify')
+);
+const StockSummaryReport = lazy(
+  () => import('./pages/StockSummaryReport/StockSummaryReport')
 );
 
 // ## routes
@@ -79,8 +84,11 @@ const PurchaseInventoryRoutes = [
   {
     path: 'warehouse-location/update',
     element: <WarehouseLocationCreateOrModify />
+  },
+  {
+    path: 'stock-wise-value-summary',
+    element: <StockSummaryReport />
   }
 ];
 
 export default PurchaseInventoryRoutes;
-

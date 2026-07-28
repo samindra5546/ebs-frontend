@@ -10,6 +10,7 @@ import {
   CHEQUE_QUEUE,
   CUSTOMER_MASTER,
   CUSTOMER_RECON_CONFIG,
+  EMPLOYEE_MASTER,
   general_entry_path,
   general_list_path,
   group_wise_customer_code_range_route__path,
@@ -288,6 +289,12 @@ const CustomerReconGLconfig = lazy(
 const CustomerLedgerReport = lazy(
   () => import('./pages/reports/CustomerLedgerReport/CustomerLedgerReport')
 );
+//#endregion
+
+//--------------------  employee --------------------
+
+//#region
+const Employee = lazy(() => import('./pages/Employee/Employee'));
 //#endregion
 
 //--------------------  cheque management --------------------
@@ -791,6 +798,17 @@ const AccountingRoutes = [
   {
     path: 'customer-ledger',
     element: <CustomerLedgerReport />
+  },
+  //#endregion
+
+  /**
+   * -------------------- employee --------------------
+   * **/
+
+  //#region
+  {
+    path: EMPLOYEE_MASTER,
+    element: <Employee />
   },
   //#endregion
 
