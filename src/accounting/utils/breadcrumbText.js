@@ -234,6 +234,13 @@ export const BREADCRUMB_TEXT = {
     CUSTOMER_RECON_LIST: 'Customer Recon GL Config List'
   },
 
+  // employee
+  employee: {
+    TITLE_TEXT: 'Employee Module',
+    EMPLOYEE_TITLE_TEXT: 'Employee',
+    EMPLOYEE_LIST: 'Employee List'
+  },
+
   // periodical process
   process: {
     PROCESS_TITLE_TXT: 'Periodical Process',

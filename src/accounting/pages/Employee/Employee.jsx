@@ -1,0 +1,288 @@
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import useDelete from '@accounting/hooks/use-delete';
+import useGET from '@accounting/hooks/use-get.hook';
+import useLazyGet from '@accounting/hooks/use-lazy-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { postingKeyTypes } from '@accounting/utils/constants';
+import { notifySuccess } from '@accounting/utils/customToast';
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
+import { getActiveBranch } from '@/utilities/localStorage';
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useMemo, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { FaEye } from 'react-icons/fa';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import {
+  buildEmployeeColumns,
+  buildEmployeeFormSections,
+  buildEmployeeSearchFields,
+  employeeInitialValues,
+  toEmployeeFormValues,
+  toEmployeePayload
+} from './employeeConfig';
+import EmployeeFormModal from './EmployeeFormModal';
+import employeeValidationSchema from './employeeValidationSchema';
+import EmployeeViewModal from './EmployeeViewModal';
+
+const Employee = () => {
+  const { hasViewPermission, hasAddPermission, hasUpdatePermission } =
+    useAccessPermission();
+
+  const { TITLE_TEXT, EMPLOYEE_TITLE_TEXT, EMPLOYEE_LIST } =
+    BREADCRUMB_TEXT.employee;
+
+  const [isAdd, setIsAdd] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [isView, setIsView] = useState(false);
+  const [selectedId, setSelectedId] = useState(null);
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [searchValues, setSearchValues] = useState({});
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
+
+  const isSearching = useIsSearching(searchValues);
+  const activeBranch = getActiveBranch();
+
+  // ------------------------------ queries ------------------------------
+  const { data, isLoading, refetch } = useGET(
+    `${API.GET_LIST_EMPLOYEE}?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    searchValues,
+    hasViewPermission
+  );
+
+  // Full record for edit/view — GetAll rows do not carry the recon GL map.
+  const { data: employeeDetailsResponse, isLoading: isDetailsLoading } =
+    useLazyGet(`${API.GET_EMPLOYEE}/${selectedId}`, selectedId);
+
+  const employeeDetails = employeeDetailsResponse?.data;
+
+  const { data: reconGLList } = useGET(
+    API.SP_CODE_DD,
+    {
+      reconGLFor: postingKeyTypes.Employee,
+      branchIds: activeBranch?.branchId ?? null
+    },
+    isAdd
+  );
+
+  const reconGlOptions = useMemo(
+    () =>
+      reconGLList?.data?.map((item) => ({
+        label: `(${item?.code}) ${item?.name}`,
+        value: item?.id
+      })) ?? [],
+    [reconGLList]
+  );
+
+  // ------------------------------ form ------------------------------
+  const formValues = useMemo(
+    () =>
+      isUpdating && employeeDetails
+        ? toEmployeeFormValues(employeeDetails)
+        : employeeInitialValues,
+    [isUpdating, employeeDetails]
+  );
+
+  const {
+    handleSubmit,
+    reset,
+    control,
+    formState: { errors, isDirty }
+  } = useForm({
+    resolver: yupResolver(employeeValidationSchema),
+    defaultValues: employeeInitialValues,
+    values: formValues
+  });
+
+  // ------------------------------ mutations ------------------------------
+  const onSuccess = (message) => {
+    closeModals();
+    notifySuccess(message);
+    refetch();
+  };
+
+  const { mutate: addEmployee, isLoading: addInProgress } = usePost(
+    API.ADD_EMPLOYEE,
+    onSuccess
+  );
+
+  const { mutate: updateEmployee, isLoading: updateInProgress } = usePut(
+    API.UPDATE_EMPLOYEE,
+    onSuccess
+  );
+
+  const { mutate: deleteEmployee } = useDelete(API.DELETE_EMPLOYEE, onSuccess);
+
+  // ------------------------------ handlers ------------------------------
+  function closeModals() {
+    setIsAdd(false);
+    setIsUpdating(false);
+    setIsView(false);
+    setSelectedId(null);
+    reset(employeeInitialValues);
+  }
+
+  const handleAdd = () => {
+    setSelectedId(null);
+    setIsUpdating(false);
+    setIsAdd(true);
+  };
+
+  const handleEdit = (item) => {
+    setSelectedId(item?.id);
+    setIsUpdating(true);
+    setIsAdd(true);
+    setSearchLayout(false);
+  };
+
+  const handleView = (item) => {
+    setSelectedId(item?.id);
+    setIsView(true);
+  };
+
+  const handleDelete = (item) => {
+    if (!item?.id) return;
+
+    deleteConfirmation().then((result) => {
+      if (result.isConfirmed) deleteEmployee(item.id);
+    });
+  };
+
+  const onSubmit = (formData) => {
+    const payload = toEmployeePayload(formData);
+
+    if (isUpdating) updateEmployee({ id: selectedId, ...payload });
+    else addEmployee(payload);
+  };
+
+  // ------------------------------ config ------------------------------
+  const columns = useMemo(
+    () => buildEmployeeColumns({ page, size }),
+    [page, size]
+  );
+
+  const sections = useMemo(
+    () => buildEmployeeFormSections({ reconGlOptions }),
+    [reconGlOptions]
+  );
+
+  const searchFields = useMemo(() => buildEmployeeSearchFields(), []);
+
+  // `isShow` is mandatory — DataTable renders nothing for an action without it.
+  const actionIcons = [
+    {
+      icon: <FaEye color="white" size={16} />,
+      handler: handleView,
+      bgColor: 'btn-success',
+      tooltip: 'View',
+      componentCode: AccountingComponentCode.View,
+      isShow: () => true
+    },
+    {
+      icon: <MdModeEditOutline color="white" size={16} />,
+      handler: handleEdit,
+      bgColor: 'btn-warning',
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update,
+      isShow: () => true
+    },
+    {
+      icon: <MdDelete color="white" size={16} />,
+      handler: handleDelete,
+      bgColor: 'btn-danger',
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete,
+      isShow: () => true
+    }
+  ];
+
+  return (
+    <>
+      <AccPageTitle motherMenu={TITLE_TEXT} activeMenu={EMPLOYEE_TITLE_TEXT} />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <CommonCardHeader
+              title={EMPLOYEE_LIST}
+              handleAdd={handleAdd}
+              handleClose={closeModals}
+              setSearchLayout={setSearchLayout}
+              searchlayout={searchLayout}
+              refetch={refetch}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
+            />
+
+            {/*...................... Add / Update ......................*/}
+            {isAdd && (hasAddPermission || hasUpdatePermission) && (
+              <EmployeeFormModal
+                isUpdating={isUpdating}
+                sections={sections}
+                control={control}
+                errors={errors}
+                isDirty={isDirty}
+                isSubmitting={addInProgress || updateInProgress}
+                isDetailsLoading={isUpdating && isDetailsLoading}
+                onSubmit={handleSubmit(onSubmit)}
+                onReset={() => reset(formValues)}
+                onClose={closeModals}
+              />
+            )}
+
+            {/*...................... View ......................*/}
+            {isView && (
+              <EmployeeViewModal
+                employee={employeeDetails ?? {}}
+                isLoading={isDetailsLoading}
+                onClose={closeModals}
+              />
+            )}
+
+            {/*...................... Filter ......................*/}
+            {searchLayout && hasViewPermission && (
+              <CommonFilterFields
+                fields={searchFields}
+                getSearchFieldsValue={setSearchValues}
+                searchValues={searchValues}
+                refetch={refetch}
+              />
+            )}
+
+            <div className="card-body">
+              {hasViewPermission ? (
+                <DataTable
+                  columns={columns}
+                  data={data?.data?.data ?? []}
+                  page={page}
+                  size={size}
+                  setPage={setPage}
+                  setSize={setSize}
+                  isLoading={isLoading}
+                  totalPages={data?.data?.totalPages}
+                  totalRecords={data?.data?.totalRecords}
+                  actionIcons={actionIcons}
+                  isHeaderSticky={true}
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default Employee;
