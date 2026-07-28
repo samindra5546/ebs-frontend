@@ -29,6 +29,9 @@ export const SUPPLIER_RECON_CONFIG = 'supplier-recon-gl-config';
 export const CUSTOMER_MASTER = 'customer-master';
 export const CUSTOMER_RECON_CONFIG = 'customer-recon-gl-config';
 
+//employee
+export const EMPLOYEE_MASTER = 'employee-master';
+
 //cheque management
 export const CHEQUE_MODIFY_CREATE = 'create';
 export const CHEQUE_MODIFY_UPDATE = 'update';
