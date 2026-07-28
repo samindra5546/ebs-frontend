@@ -2,19 +2,17 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 
-import { API as ACCOUNTING_API } from '../../../accounting/api/endpoints';
-import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
-import CommonModal from '../../../accounting/components/common/CommonModal';
-import useGET from '../../../accounting/hooks/use-get.hook';
-import useLazyGet from '../../../accounting/hooks/use-lazy-get.hook';
-import usePost from '../../../accounting/hooks/use-post.hook';
-import usePut from '../../../accounting/hooks/use-put.hook';
-import {
-  notifyError,
-  notifySuccess
-} from '../../../accounting/utils/customToast';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonModal from '@accounting/components/common/CommonModal';
+import useGET from '@accounting/hooks/use-get.hook';
+import useLazyGet from '@accounting/hooks/use-lazy-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import SectionTitle from '@/common/components/SectionTitle';
 
-import { API } from '../../api/purchaseInventoryEndPoints';
+import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 import {
   EMPTY_VALUES,
   FIELD_COL,
@@ -156,12 +154,23 @@ const ProductCategoryFormModal = ({
       <CommonInputFields
         control={control}
         errors={errors}
-        floatingLabel
+        // floatingLabel
         noBottomMargin
         {...field}
       />
     </div>
   );
+
+  // Same segmented layout as WarehouseCreateOrModify.jsx (SectionTitle +
+  // one "row g-3 mb-3" per segment) - Category Name/Parent Category stay
+  // ungrouped (no title) exactly as before, the next 2 fields (Costing
+  // Method, Inventory Valuation Method) go under "Inventory Valuation", and
+  // the remaining 4 GL account fields go under "Account Properties".
+  const [categoryFields, inventoryValuationFields, accountPropertyFields] = [
+    productCategoryInfoFields.slice(0, 2),
+    productCategoryInfoFields.slice(2, 4),
+    productCategoryInfoFields.slice(4)
+  ];
 
   const modalTitle = isViewMode
     ? 'Product Category Details'
@@ -179,7 +188,17 @@ const ProductCategoryFormModal = ({
       <form onSubmit={handleSubmit(onSubmit)}>
         <fieldset disabled={isViewMode} className="border-0 p-0 m-0">
           <div className="row g-3 mb-3">
-            {productCategoryInfoFields.map(renderField)}
+            {categoryFields.map(renderField)}
+          </div>
+
+          <SectionTitle>Inventory Valuation</SectionTitle>
+          <div className="row g-3 my-3">
+            {inventoryValuationFields.map(renderField)}
+          </div>
+
+          <SectionTitle>Account Properties</SectionTitle>
+          <div className="row g-3 my-3">
+            {accountPropertyFields.map(renderField)}
           </div>
         </fieldset>
 

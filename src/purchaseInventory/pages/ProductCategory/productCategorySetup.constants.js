@@ -1,4 +1,4 @@
-export const FIELD_COL = 'col-12 col-sm-6 col-lg-4';
+export const FIELD_COL = 'col-12';
 
 export const EMPTY_VALUES = {
   categoryName: '',
