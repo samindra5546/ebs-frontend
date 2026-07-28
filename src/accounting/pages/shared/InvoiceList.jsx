@@ -15,6 +15,7 @@ import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 
 import {
+  BsArrowCounterclockwise,
   BsBan,
   BsCheckAll,
   BsEye,
@@ -80,6 +81,7 @@ import {
 import { exportStyledXL } from '../../utils/exportXL';
 import useLoadingToast from '../../utils/useLoadingToast';
 import ConfirmActionModal from './ConfirmActionModal';
+import ReverseEntryModal from './ReverseEntryModal';
 
 const unPostedTab = 'unPostedTab';
 const postedTab = 'postedTab';
@@ -188,7 +190,8 @@ export default function InvoiceList() {
     PostTransaction,
     BulkDelete,
     RejectVoucher,
-    ApproveVoucher
+    ApproveVoucher,
+    ProcessReversedVoucher
   } = API;
 
   const activeBranch = getActiveBranch();
@@ -283,6 +286,7 @@ export default function InvoiceList() {
   const [actionModal, setActionModal] = useState(null);
   const [columnFilters, setColumnFilters] = useState([]);
   const [globalFilter, setGlobalFilter] = useState('');
+  const [reverseEntryVoucher, setReverseEntryVoucher] = useState(null);
 
   //#endregion
 
@@ -813,6 +817,18 @@ export default function InvoiceList() {
     fetchShowInfo(`${GetModuleWiseTransactionById}/${id}`, rowStatus);
   };
 
+  const handleReverseEntry = (item) => {
+    setReverseEntryVoucher(item);
+  };
+
+  const handleCloseReverseEntryModal = () => {
+    setReverseEntryVoucher(null);
+  };
+
+  const handleConfirmReverseEntry = (reason, voucher) => {
+    reverseEntryMutate({ transactionId: voucher?.id, reason });
+  };
+
   const actionIcons = useMemo(() => {
     const viewIcon = {
       icon: <BsEye color="white" size={16} />,
@@ -847,6 +863,13 @@ export default function InvoiceList() {
     return [
       viewIcon,
       {
+        icon: <BsArrowCounterclockwise color="white" size={16} />,
+        handler: (item) => handleReverseEntry(item),
+        bgColor: 'btn-secondary',
+        tooltip: 'Reverse Entry',
+        isShow: () => isPosted && !isChecker
+      },
+      {
         icon: <MdModeEditOutline color="white" size={16} />,
         handler: (item) => editHandler(item),
         bgColor: 'btn-warning',
@@ -864,7 +887,7 @@ export default function InvoiceList() {
         componentCode: Delete
       }
     ];
-  }, [isChecker, key, status, userData?.id]);
+  }, [isChecker, key, status, isPosted, userData?.id]);
 
   const { mutate: invoicePostMutate, isLoading: invoicePostLoading } = usePost(
     PostTransaction,
@@ -890,6 +913,16 @@ export default function InvoiceList() {
     onSuccess,
     errorMessageHandler
   );
+
+  const { mutate: reverseEntryMutate, isLoading: reverseEntryLoading } =
+    usePost(
+      ProcessReversedVoucher,
+      (msg) => {
+        onSuccess(msg);
+        setReverseEntryVoucher(null);
+      },
+      errorMessageHandler
+    );
 
   const handleBulkDeleteTransaction = async () => {
     if (!postData?.length) {
@@ -1325,6 +1358,15 @@ export default function InvoiceList() {
         voucher={selectedVoucher}
         cancelCallBack={handleCancelTaxStatusChange}
         confirmCallBack={handleConfirmTaxStatusChange}
+      />
+
+      {/* Reverse Entry Modal */}
+      <ReverseEntryModal
+        show={!!reverseEntryVoucher}
+        voucher={reverseEntryVoucher}
+        isLoading={reverseEntryLoading}
+        onClose={handleCloseReverseEntryModal}
+        onConfirm={handleConfirmReverseEntry}
       />
     </Fragment>
   );

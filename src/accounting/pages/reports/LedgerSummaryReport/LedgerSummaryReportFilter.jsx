@@ -86,6 +86,11 @@ const LedgerSummaryReportFilter = ({
       setValue('isIgnoreZero', filtering?.isIgnoreZero || false, {
         shouldDirty: true
       });
+      setValue(
+        'isWithRectifyingEntries',
+        filtering?.isWithRectifyingEntries || false,
+        { shouldDirty: true }
+      );
       setValue('currencyCode', filtering?.currencyCode || '', {
         shouldDirty: true
       });
@@ -129,6 +134,7 @@ const LedgerSummaryReportFilter = ({
       chartOfAccountId: '',
       isIgnoreZero: true,
       isIgnoreClosingYear: false,
+      isWithRectifyingEntries: false,
       fromDate: '',
       toDate: '',
       currencyCode: isActiveBranchConsolidated
@@ -177,6 +183,7 @@ const LedgerSummaryReportFilter = ({
       chartOfAccountId: data?.chartOfAccountId,
       isIgnoreClosingYear: data?.isIgnoreClosingYear,
       isIgnoreZero: data?.isIgnoreZero,
+      isWithRectifyingEntries: data?.isWithRectifyingEntries,
       currencyCode: data?.currencyCode,
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate),
@@ -340,6 +347,10 @@ const LedgerSummaryReportFilter = ({
                               'searchableMultiselectDropdown' && {
                               options: field?.options,
                               disabled: !isActiveBranchConsolidated
+                            })}
+                            {...(field?.type === 'booleanRadio' && {
+                              trueLabel: field?.trueLabel,
+                              falseLabel: field?.falseLabel
                             })}
                           />
                         )}

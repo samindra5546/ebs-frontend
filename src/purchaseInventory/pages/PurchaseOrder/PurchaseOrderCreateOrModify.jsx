@@ -277,6 +277,10 @@ const PurchaseOrderCreateOrModify = () => {
       requisitionNo: emptyToNull(data.requisitionNo),
       rfqNo: emptyToNull(data.rfqNo),
       supplierId: emptyToNull(data.supplierId),
+      supplierName:
+        supplierOptions.find((s) => s?.id === data.supplierId)?.name ?? null,
+      supplierCode:
+        supplierOptions.find((s) => s?.id === data.supplierId)?.code ?? null,
       departmentId: emptyToNull(data.departmentId),
       dateOrdered: toIsoOrNull(data.dateOrdered),
       expectedArrivalDate: toIsoOrNull(data.expectedArrivalDate),

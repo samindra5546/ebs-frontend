@@ -539,7 +539,7 @@ const CustomRadioGroup = ({
       {_options?.length > 0 && (
         <div className="d-flex gap-3 common-option-text flex-wrap">
           {_options?.map((option, index) => (
-            <label key={index}>
+            <label key={index} className="form-check form-check-inline">
               <Controller
                 {...rest}
                 name={name}
@@ -548,6 +548,7 @@ const CustomRadioGroup = ({
                   return (
                     <input
                       type="radio"
+                      className="form-check-input"
                       {...field}
                       value={option?.value}
                       checked={field.value == option.value}
@@ -561,7 +562,7 @@ const CustomRadioGroup = ({
                   );
                 }}
               />
-              <span> {option.label}</span>
+              <span className="form-check-label"> {option.label}</span>
             </label>
           ))}
         </div>
@@ -743,7 +744,14 @@ const CheckBoxGroup = ({
   );
 };
 
-export const CustomBooleanRadio = ({ name, control, disabled, ...props }) => {
+export const CustomBooleanRadio = ({
+  name,
+  control,
+  disabled,
+  trueLabel = 'Yes',
+  falseLabel = 'No',
+  ...props
+}) => {
   return (
     <Controller
       name={name}
@@ -752,8 +760,8 @@ export const CustomBooleanRadio = ({ name, control, disabled, ...props }) => {
         return (
           <div className="d-flex gap-3">
             <Form.Check
-              id={`${name}-yes`}
-              label={'Yes'}
+              id={`${name}-true`}
+              label={trueLabel}
               type={'radio'}
               value={true}
               checked={value === true}
@@ -762,8 +770,8 @@ export const CustomBooleanRadio = ({ name, control, disabled, ...props }) => {
               {...rest}
             />
             <Form.Check
-              id={`${name}-yes`}
-              label={'No'}
+              id={`${name}-false`}
+              label={falseLabel}
               type={'radio'}
               value={false}
               checked={value === false}
