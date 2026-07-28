@@ -1,3 +1,4 @@
+import { withoutEmptyValues } from '@accounting/utils/commonFunc';
 import { booleanOptions } from '@accounting/utils/constants';
 
 /** Blank form state — also the shape submitted to the Add endpoint. */
@@ -55,20 +56,20 @@ export const toEmployeeFormValues = (employee = {}) => ({
   reconGlIds: mapReconGlsToOptions(employee)
 });
 
-/** RHF values -> Add/Update request body (`id` is attached by the caller). */
-export const toEmployeePayload = (data = {}) => ({
-  employeeCode: data?.employeeCode?.trim() ?? '',
-  employeeName: data?.employeeName?.trim() ?? '',
-  designation: data?.designation?.trim() ?? '',
-  department: data?.department?.trim() ?? '',
-  mobileNumber: data?.mobileNumber?.trim() ?? '',
-  emailAddress: data?.emailAddress?.trim() || null,
-  address: data?.address?.trim() ?? '',
-  nid: data?.nid?.trim() ?? '',
-  joiningDate: data?.joiningDate || null,
-  status: Boolean(data?.status),
-  reconGlIds: (data?.reconGlIds ?? []).map((item) => item?.value)
-});
+export const toEmployeePayload = (data = {}) =>
+  withoutEmptyValues({
+    employeeCode: data?.employeeCode?.trim(),
+    employeeName: data?.employeeName?.trim(),
+    designation: data?.designation?.trim(),
+    department: data?.department?.trim(),
+    mobileNumber: data?.mobileNumber?.trim(),
+    emailAddress: data?.emailAddress?.trim(),
+    address: data?.address?.trim(),
+    nid: data?.nid?.trim(),
+    joiningDate: data?.joiningDate,
+    status: Boolean(data?.status),
+    reconGlIds: (data?.reconGlIds ?? []).map((item) => item?.value)
+  });
 
 export const buildEmployeeColumns = ({ page, size }) => [
   {
