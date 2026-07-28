@@ -22,7 +22,7 @@ export const API = {
   // hydration, e.g. GET_WAREHOUSE/GET_UOM/GET_PRODUCT_CATEGORY). Confirm
   // with backend.
   GET_PRODUCT: `${ApiPrefix}/Product/Get`,
-
+  PRODUCT_DROPDOWN: `${ApiPrefix}/Product/ProductDropdown`,
 
   //Purchase Order
   PURCHASE_ORDER_ADD: `${ApiPrefix}/LocalPurchaseOrder/Add`,
@@ -58,6 +58,9 @@ export const API = {
   LIST_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/GetAll`,
   DROPDOWN_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/Dropdown`,
   STATUS_DROPDOWN_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/StatusDropdown`,
+
+  // Stock Report
+  STOCK_REPORT_SUMMARY: `${ApiPrefix}/StockReport/Summary`,
 
   // Purchase Common Dropdowns
   DROPDOWN_PLACE_OF_DELIVERY: `${ApiPrefix}/PurchaseCommonDropdown/PlaceOfDeliveryDropdown`,

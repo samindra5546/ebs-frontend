@@ -189,7 +189,7 @@ const CommonFilterFields = ({
               ))}
           </Row>
 
-          <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
+          <div className="d-flex align-items-center justify-content-center gap-3">
             <Button
               variant="danger"
               onClick={() => {
@@ -262,7 +262,7 @@ function FilterCommonInput({
   const safeField = sanitizeField(field);
   if (isSearchable) {
     return (
-      <Col xs={12} sm={6} key={name}>
+      <Col xs={12} sm={12} md={6} lg={4} xl={3} key={name}>
         <div className="position-relative">
           <div className="mb-3 form-group row">
             <label
@@ -294,7 +294,7 @@ function FilterCommonInput({
 
   if (type === 'date') {
     return (
-      <Col xs={12} sm={6} key={name}>
+      <Col xs={12} sm={12} md={6} lg={4} xl={3} key={name}>
         <div className="form-group mb-3 row">
           <label
             className="col-lg-4 col-form-label common-field-label text-lg-end"
@@ -319,7 +319,7 @@ function FilterCommonInput({
     );
   } else if (type === 'autocomplete') {
     return (
-      <Col xs={12} sm={6} key={field?.name}>
+      <Col xs={12} sm={12} md={6} lg={4} xl={3} key={field?.name}>
         <div className="position-relative">
           <CommonInputFields
             label={field?.label}
@@ -352,7 +352,7 @@ function FilterCommonInput({
     );
   } else if (type === 'status') {
     return (
-      <Col xs={12} sm={6} key={name}>
+      <Col xs={12} sm={12} md={6} lg={4} xl={3} key={name}>
         <div className="form-group mb-3 row">
           <label
             className="col-lg-4 col-form-label common-field-label text-lg-end"
@@ -381,7 +381,9 @@ function FilterCommonInput({
     );
   } else {
     return (
-      <Col key={field?.name} {...(field.col || { xs: 12, sm: 6 })}>
+      <Col
+        key={field?.name}
+        {...(field.col || { xs: 12, sm: 12, md: 6, lg: 4, xl: 3 })}>
         <div className="position-relative">
           <CommonInputFields
             label={field?.label}

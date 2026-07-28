@@ -61,6 +61,13 @@ export const BREADCRUMB_TEXT = {
     CREATE: CREATE,
     UPDATE: UPDATE,
     VIEW: VIEW
+  },
+
+  // Stock Wise Value Summary Report
+  stockSummaryReport: {
+    MOTHER_MENU: PURCHASE_INVENTORY,
+    ACTIVE_MENU: 'Stock Wise Value Summary Report',
+    LIST: 'Stock Wise Value Summary'
   }
 };
 
