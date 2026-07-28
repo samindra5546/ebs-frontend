@@ -82,6 +82,13 @@ const LedgerReportSummary = () => {
           name: 'currencyCode',
           label: 'Currency',
           required: true
+        },
+        {
+          type: 'booleanRadio',
+          name: 'isWithRectifyingEntries',
+          label: 'Rectifying Entries',
+          falseLabel: 'Without Rectifying Entries',
+          trueLabel: 'With Rectifying Entries',
         }
       ]
     }

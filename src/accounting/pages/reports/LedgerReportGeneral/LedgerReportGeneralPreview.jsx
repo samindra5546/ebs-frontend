@@ -150,7 +150,9 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         result[key] = reqModelTemplate[key]; // use default
         continue;
       }
-      if (Array.isArray(val)) {
+      if (typeof val === 'boolean') {
+        result[key] = val;
+      } else if (Array.isArray(val)) {
         result[key] = val;
       } else if (!isNaN(val)) {
         result[key] = parseInt(val, 10);
@@ -178,7 +180,8 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           fromDate: '',
           toDate: '',
           remarks: '',
-          dimensionItem: ''
+          dimensionItem: '',
+          isWithRectifyingEntries: false
         },
         accountNameKey: 'accName',
         accountNumberKey: 'accNumber'
@@ -200,7 +203,8 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           fromDate: '',
           toDate: '',
           narration: '',
-          dimensionItem: ''
+          dimensionItem: '',
+          isWithRectifyingEntries: false
         },
         accountNameKey: 'customerName',
         accountNumberKey: 'accountNumber'
@@ -223,7 +227,8 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           oppositeAccountIds: null,
           accountType: null,
           narration: '',
-          dimensionItem: ''
+          dimensionItem: '',
+          isWithRectifyingEntries: false
         },
         accountNameKey: 'chartOfAccountName',
         accountNumberKey: 'chartOfAccountNumber'
@@ -245,7 +250,8 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           fromDate: '',
           toDate: '',
           narration: '',
-          dimensionItem: ''
+          dimensionItem: '',
+          isWithRectifyingEntries: false
         },
         accountNameKey: 'supplierName',
         accountNumberKey: 'accountNumber'

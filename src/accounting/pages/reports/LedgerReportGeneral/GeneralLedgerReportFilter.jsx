@@ -373,7 +373,16 @@ const GeneralLedgerReportFilter = ({
     title: 'Other Information',
     showLegend: true,
     containsDimensions: true,
-    fields: [...dimensionFields]
+    fields: [
+      ...dimensionFields,
+      {
+        label: 'Rectifying Entries',
+        name: 'isWithRectifyingEntries',
+        type: 'booleanRadio',
+        trueLabel: 'With Rectifying Entries',
+        falseLabel: 'Without Rectifying Entries'
+      }
+    ]
   };
 
   return (

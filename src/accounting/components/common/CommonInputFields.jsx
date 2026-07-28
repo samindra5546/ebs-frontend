@@ -743,7 +743,14 @@ const CheckBoxGroup = ({
   );
 };
 
-export const CustomBooleanRadio = ({ name, control, disabled, ...props }) => {
+export const CustomBooleanRadio = ({
+  name,
+  control,
+  disabled,
+  trueLabel = 'Yes',
+  falseLabel = 'No',
+  ...props
+}) => {
   return (
     <Controller
       name={name}
@@ -752,8 +759,8 @@ export const CustomBooleanRadio = ({ name, control, disabled, ...props }) => {
         return (
           <div className="d-flex gap-3">
             <Form.Check
-              id={`${name}-yes`}
-              label={'Yes'}
+              id={`${name}-true`}
+              label={trueLabel}
               type={'radio'}
               value={true}
               checked={value === true}
@@ -762,8 +769,8 @@ export const CustomBooleanRadio = ({ name, control, disabled, ...props }) => {
               {...rest}
             />
             <Form.Check
-              id={`${name}-yes`}
-              label={'No'}
+              id={`${name}-false`}
+              label={falseLabel}
               type={'radio'}
               value={false}
               checked={value === false}

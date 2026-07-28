@@ -121,7 +121,10 @@ const Forms = ({
     trigger,
     formState: { errors }
   } = useForm({
-    resolver: yupResolver(validationSchema)
+    resolver: yupResolver(validationSchema),
+    defaultValues: {
+      isWithRectifyingEntries: false
+    }
   });
 
   //dynamic currency
@@ -237,6 +240,7 @@ const Forms = ({
       const initialFormValues = {
         ...initialFormValue,
         ...resolvedDimensions,
+        isWithRectifyingEntries: initialFormValue?.isWithRectifyingEntries ?? false,
         ...(allDocumentTypes?.length > 0
           ? { documentTypeIds: allDocumentTypes }
           : {}),
@@ -272,6 +276,7 @@ const Forms = ({
           : [
               { label: activeBranch?.branchName, value: activeBranch?.branchId }
             ],
+        isWithRectifyingEntries: initialFormValue?.isWithRectifyingEntries ?? false,
         ...(allDocumentTypes?.length > 0
           ? { documentTypeIds: allDocumentTypes }
           : {}),
@@ -453,6 +458,10 @@ const Forms = ({
                       isLoading: field?.isLoading
                       // onChangeCustom: (data) =>
                       //   handleSearchableMultiselectDropdown(data, field)
+                    })}
+                    {...(field?.type === 'booleanRadio' && {
+                      trueLabel: field?.trueLabel,
+                      falseLabel: field?.falseLabel
                     })}
                   />
                 ))}
