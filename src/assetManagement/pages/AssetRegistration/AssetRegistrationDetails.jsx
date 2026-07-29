@@ -2,15 +2,15 @@ import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BsArrowLeft } from 'react-icons/bs';
 
-import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
-import CommonTable from '../../../accounting/components/common/CommonTable';
-import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
-import ASSET_TYPE_OPTIONS from '../../Utils/asset_type';
-import ASSET_STATUS_OPTIONS from '../../Utils/asset_status';
-import formatDate from '../../../accounting/utils/formatDate';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonTable from '@accounting/components/common/CommonTable';
+import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
+import ASSET_TYPE_OPTIONS from '@assetManagement/Utils/asset_type';
+import ASSET_STATUS_OPTIONS from '@assetManagement/Utils/asset_status';
+import formatDate from '@accounting/utils/formatDate';
 
-import { API } from '../../api/endPoint';
-import useGET from '../../hooks/use-get.hook';
+import { API } from '@assetManagement/api/endPoint';
+import useGET from '@assetManagement/hooks/use-get.hook';
 
 // A single label/value line inside a details card.
 const PropRow = ({ label, value }) => (

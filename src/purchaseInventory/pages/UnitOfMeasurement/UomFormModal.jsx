@@ -2,18 +2,15 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 
-import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
-import CommonModal from '../../../accounting/components/common/CommonModal';
-import useLazyGet from '../../../accounting/hooks/use-lazy-get.hook';
-import usePost from '../../../accounting/hooks/use-post.hook';
-import usePut from '../../../accounting/hooks/use-put.hook';
-import {
-  notifyError,
-  notifySuccess
-} from '../../../accounting/utils/customToast';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonModal from '@accounting/components/common/CommonModal';
+import useLazyGet from '@accounting/hooks/use-lazy-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 
-import SectionTitle from '../../../common/components/SectionTitle';
-import { API } from '../../api/purchaseInventoryEndPoints';
+import SectionTitle from '@/common/components/SectionTitle';
+import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 import uomManagementAddSchema from './uomManagementAddSchema';
 import {
   EMPTY_VALUES,

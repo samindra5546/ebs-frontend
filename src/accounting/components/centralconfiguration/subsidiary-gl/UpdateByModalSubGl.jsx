@@ -1,17 +1,18 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import { useEffect, useState } from 'react';
-import { Button, Col, Row } from 'react-bootstrap';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
-import { BiSearch } from 'react-icons/bi';
+import { Button, Col, Row } from 'react-bootstrap';
+// import { BiSearch } from 'react-icons/bi';
+
+import { API } from '@accounting/api/endpoints';
+import CommonFormLayout from '@accounting/components/common/CommonFormLayout';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+// import SearchModal from '@accounting/components/common/SearchModal';
+import { SubParentGlValidationSchemaForUpdate } from '@accounting/components/centralconfiguration/validation/sub-parent-gl-validation-schema';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePut from '@accounting/hooks/use-put.hook';
 import { notifySuccess } from '@accounting/utils/customToast';
-import { API } from '../../../api/endpoints';
-import useGET from '../../../hooks/use-get.hook';
-import usePut from '../../../hooks/use-put.hook';
-import { FORM_TEXTS } from '../../../utils/formText';
-import CommonFormLayout from '../../common/CommonFormLayout';
-import CommonInputFields from '../../common/CommonInputFields';
-import SearchModal from '../../common/SearchModal';
-import { SubParentGlValidationSchemaForUpdate } from '../validation/sub-parent-gl-validation-schema';
+import { FORM_TEXTS } from '@accounting/utils/formText';
 
 function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
   const [showModal, setShowModal] = useState(false);
@@ -91,6 +92,8 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
   const { mutate, isLoading } = usePut(API.UpdateChartOfAccount, onSuccess);
 
   const _handleSubmit = (data) => {
+    if (isLoading) return;
+
     const formData = {
       ...data,
       reconGLFor: parseInt(data?.reconGLFor) ?? 0,
@@ -315,7 +318,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
                           getSelectedValue: getSelectedValueParentGlName
                         })}
                       />
-                      {field?.name === 'accParent' && (
+                      {/* {field?.name === 'accParent' && (
                         <Button
                           className="position-absolute top-0 p-1"
                           variant="primary"
@@ -327,7 +330,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
                             }}
                           />
                         </Button>
-                      )}
+                      )} */}
                     </div>
                   )}
                 </Col>
@@ -339,24 +342,27 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
                 type="button"
                 variant="danger"
                 onClick={() => reset()}
-                disabled={!isDirty}>
+                disabled={!isDirty || isLoading}>
                 {FORM_TEXTS.CLEAR}
               </Button>
 
-              <Button type="submit" variant="primary" disabled={!isDirty}>
+              <Button
+                type="submit"
+                variant="primary"
+                disabled={!isDirty || isLoading}>
                 {FORM_TEXTS.UPDATE}
               </Button>
             </div>
           </form>
 
-          <SearchModal
+          {/* <SearchModal
             show={showModal}
             onClose={handleCloseModal}
             size={'lg'}
             criteria={'p'}
             getItemFromParentGlTable={getItemFromParentGlTable}
             status={true}
-          />
+          /> */}
         </div>
       </div>
     </CommonFormLayout>
@@ -364,4 +370,3 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
 }
 
 export default UpdateByModalSubGl;
-

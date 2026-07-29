@@ -2,12 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BsArrowLeft } from 'react-icons/bs';
 
-import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
-import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 
-import { API } from '../../api/endPoint';
-import useGET from '../../hooks/use-get.hook';
-import assetManagementAxiosInstance from '../../Utils/assetManagementAxiosInstance';
+import { API } from '@assetManagement/api/endPoint';
+import useGET from '@assetManagement/hooks/use-get.hook';
+import assetManagementAxiosInstance from '@assetManagement/Utils/assetManagementAxiosInstance';
 
 const EMPTY_ACCOUNTS = {
   depreciationExpense: '',

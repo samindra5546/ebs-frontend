@@ -4,29 +4,26 @@ import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 
-import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
-import CommonTable from '../../../accounting/components/common/CommonTable';
-import CommonCardHeader from '../../../accounting/components/common/CommonCardHeader';
-import CommonFilterFields from '../../../accounting/components/common/CommonFilterFields';
-import CommonTooltip from '../../../accounting/components/common/CommonTooltip';
-import useAccessPermission from '../../../accounting/hooks/useAccessPermission';
-import useGET from '../../../accounting/hooks/use-get.hook';
-import useDelete from '../../../accounting/hooks/use-delete';
-import useIsSearching from '../../../accounting/hooks/useIsSearching';
-import { checkForConfirmation } from '../../../accounting/utils/other-text';
-import {
-  notifyError,
-  notifySuccess
-} from '../../../accounting/utils/customToast';
-import { exportToExcel } from '../../../accounting/utils/exportToExcel';
-import { createDocDef } from '../../../accounting/utilities/pdfBaseConfiguration';
-import { vfs_fonts } from '../../../accounting/utilities/vfs_fonts';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonTable from '@accounting/components/common/CommonTable';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useGET from '@accounting/hooks/use-get.hook';
+import useDelete from '@accounting/hooks/use-delete';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { checkForConfirmation } from '@accounting/utils/other-text';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import { exportToExcel } from '@accounting/utils/exportToExcel';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
-import { API } from '../../api/purchaseInventoryEndPoints';
-import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
+import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 import ProductFormModal from './ProductFormModal';
 import {
   getProductExportColumns,

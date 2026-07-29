@@ -4,19 +4,16 @@ import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
 
-import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
-import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
-import { API as ACCOUNTING_API } from '../../../accounting/api/endpoints';
-import {
-  notifyError,
-  notifySuccess
-} from '../../../accounting/utils/customToast';
-import { checkForConfirmation } from '../../../accounting/utils/other-text';
-import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
-import { API } from '../../api/endPoint';
-import useGET from '../../hooks/use-get.hook';
-import usePost from '../../hooks/use-post.hook';
-import TableLoaderSkeleton from '../../../shared/components/table/TableLoaderSkeleton';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import { checkForConfirmation } from '@accounting/utils/other-text';
+import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
+import { API } from '@assetManagement/api/endPoint';
+import useGET from '@assetManagement/hooks/use-get.hook';
+import usePost from '@assetManagement/hooks/use-post.hook';
+import TableLoaderSkeleton from '@/shared/components/table/TableLoaderSkeleton';
 
 const ASSET_TYPE_OPTIONS = [
   { label: 'Tangible', value: 1 },

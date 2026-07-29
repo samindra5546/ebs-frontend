@@ -5,19 +5,19 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BsArrowLeft } from 'react-icons/bs';
 
-import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
-import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
-import CommonTable from '../../../accounting/components/common/CommonTable';
-import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
-import { API as ACCOUNTING_API } from '../../../accounting/api/endpoints';
-import { notifySuccess } from '../../../accounting/utils/customToast';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
+import { notifySuccess } from '@accounting/utils/customToast';
 import assetRegistrationOtherCostSchema from './assetRegistrationOtherCostSchema';
 
-import { API } from '../../api/endPoint';
-import useGET from '../../hooks/use-get.hook';
-import useAccountingGET from '../../../accounting/hooks/use-get.hook';
-import usePost from '../../hooks/use-post.hook';
-import formatAmountInput from '../../Utils/formatAmountInput';
+import { API } from '@assetManagement/api/endPoint';
+import useGET from '@assetManagement/hooks/use-get.hook';
+import useAccountingGET from '@accounting/hooks/use-get.hook';
+import usePost from '@assetManagement/hooks/use-post.hook';
+import formatAmountInput from '@assetManagement/Utils/formatAmountInput';
 
 const nameCode = (name, code) =>
   name && code ? `${name} (${code})` : name || code || '';
