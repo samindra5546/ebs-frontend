@@ -2,26 +2,23 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MdEdit, MdDelete, MdRemoveRedEye } from 'react-icons/md';
 
-import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
-import CommonTable from '../../../accounting/components/common/CommonTable';
-import CommonCardHeader from '../../../accounting/components/common/CommonCardHeader';
-import CommonFilterFields from '../../../accounting/components/common/CommonFilterFields';
-import useAccessPermission from '../../../accounting/hooks/useAccessPermission';
-import useGET from '../../../accounting/hooks/use-get.hook';
-import useDelete from '../../../accounting/hooks/use-delete';
-import useIsSearching from '../../../accounting/hooks/useIsSearching';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import {
-  notifyError,
-  notifySuccess
-} from '../../../accounting/utils/customToast';
-import { API as ACCOUNTING_API } from '../../../accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonTable from '@accounting/components/common/CommonTable';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useGET from '@accounting/hooks/use-get.hook';
+import useDelete from '@accounting/hooks/use-delete';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { checkForConfirmation } from '@accounting/utils/other-text';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
-import { API } from '../../api/purchaseInventoryEndPoints';
-import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
+import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 import { WAREHOUSE_LIST_HEADINGS, getWarehouseSearchFields } from './warehouseSetup.constants';
 
 const WarehouseList = () => {
@@ -105,12 +102,12 @@ const WarehouseList = () => {
     onDeleteError
   );
 
-  const handleDelete = (item) => {
-    deleteConfirmation().then((result) => {
-      if (result.isConfirmed) {
-        deleteWarehouse(item?.id);
-      }
+  const handleDelete = async (item) => {
+    const confirmed = await checkForConfirmation({
+      msg: 'You want to delete this warehouse, you won\'t be able to revert this!',
+      isWarning: true
     });
+    if (confirmed) deleteWarehouse(item?.id);
   };
 
   const actionIcons = [

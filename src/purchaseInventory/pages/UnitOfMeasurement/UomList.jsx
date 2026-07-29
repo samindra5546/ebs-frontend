@@ -1,25 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import { MdEdit, MdDelete, MdRemoveRedEye } from 'react-icons/md';
 
-import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
-import CommonTable from '../../../accounting/components/common/CommonTable';
-import CommonCardHeader from '../../../accounting/components/common/CommonCardHeader';
-import CommonFilterFields from '../../../accounting/components/common/CommonFilterFields';
-import useAccessPermission from '../../../accounting/hooks/useAccessPermission';
-import useGET from '../../../accounting/hooks/use-get.hook';
-import useDelete from '../../../accounting/hooks/use-delete';
-import useIsSearching from '../../../accounting/hooks/useIsSearching';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import {
-  notifyError,
-  notifySuccess
-} from '../../../accounting/utils/customToast';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonTable from '@accounting/components/common/CommonTable';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useGET from '@accounting/hooks/use-get.hook';
+import useDelete from '@accounting/hooks/use-delete';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { checkForConfirmation } from '@accounting/utils/other-text';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
-import { API } from '../../api/purchaseInventoryEndPoints';
-import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
+import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 import UomFormModal from './UomFormModal';
 import { UOM_LIST_HEADINGS, UOM_SEARCH_FIELDS } from './uomSetup.constants';
 
@@ -100,12 +97,12 @@ const UomList = () => {
     onDeleteError
   );
 
-  const handleDelete = (item) => {
-    deleteConfirmation().then((result) => {
-      if (result.isConfirmed) {
-        deleteUom(item?.id);
-      }
+  const handleDelete = async (item) => {
+    const confirmed = await checkForConfirmation({
+      msg: 'You want to delete this unit of measurement, you won\'t be able to revert this!',
+      isWarning: true
     });
+    if (confirmed) deleteUom(item?.id);
   };
 
   const actionIcons = [

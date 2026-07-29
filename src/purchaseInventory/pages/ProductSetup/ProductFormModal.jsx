@@ -3,18 +3,15 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 
-import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
-import CommonModal from '../../../accounting/components/common/CommonModal';
-import useGET from '../../../accounting/hooks/use-get.hook';
-import useLazyGet from '../../../accounting/hooks/use-lazy-get.hook';
-import usePost from '../../../accounting/hooks/use-post.hook';
-import usePut from '../../../accounting/hooks/use-put.hook';
-import {
-  notifyError,
-  notifySuccess
-} from '../../../accounting/utils/customToast';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonModal from '@accounting/components/common/CommonModal';
+import useGET from '@accounting/hooks/use-get.hook';
+import useLazyGet from '@accounting/hooks/use-lazy-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 
-import { API } from '../../api/purchaseInventoryEndPoints';
+import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 import {
   EMPTY_VALUES,
   FIELD_COL,

@@ -5,26 +5,20 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BsArrowLeft } from 'react-icons/bs';
 import { MdOutlineEmail } from 'react-icons/md';
-import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
-import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
-import CommonTable from '../../../accounting/components/common/CommonTable';
-import useGET from '../../../accounting/hooks/use-get.hook';
-import usePost from '../../../accounting/hooks/use-post.hook';
-import usePut from '../../../accounting/hooks/use-put.hook';
-import amountFormatter from '../../../accounting/utils/other-text';
-import formatDate from '../../../accounting/utils/formatDate';
-import { API as ACCOUNTING_API } from '../../../accounting/api/endpoints';
-import {
-  allowOnlyNumber,
-  handleDecimalInputs
-} from '../../../accounting/utils/commonFunc';
-import {
-  notifyError,
-  notifySuccess
-} from '../../../accounting/utils/customToast';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import amountFormatter from '@accounting/utils/other-text';
+import formatDate from '@accounting/utils/formatDate';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
+import { allowOnlyNumber, handleDecimalInputs } from '@accounting/utils/commonFunc';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 
-import { API as PURCHASE_INVENTORY_API } from '../../api/purchaseInventoryEndPoints';
-import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
+import { API as PURCHASE_INVENTORY_API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 import purchaseOrderCreateSchema from './purchaseOrderCreateSchema';
 import {
   EMPTY_ITEM,

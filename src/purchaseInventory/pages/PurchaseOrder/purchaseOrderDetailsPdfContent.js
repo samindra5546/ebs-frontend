@@ -1,6 +1,6 @@
 import { format } from 'date-fns';
 
-import amountFormatter from '../../../accounting/utils/other-text';
+import amountFormatter from '@accounting/utils/other-text';
 
 // Show '-' for null/undefined/empty values (0 is a valid value, not "empty").
 const show = (value) => (value === 0 || value ? value : '-');
