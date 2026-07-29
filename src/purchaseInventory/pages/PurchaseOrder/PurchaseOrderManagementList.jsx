@@ -11,28 +11,26 @@ import {
 } from 'react-icons/md';
 import { BsEye } from 'react-icons/bs';
 
-import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
-import CommonTable from '../../../accounting/components/common/CommonTable';
-import CommonCardHeader from '../../../accounting/components/common/CommonCardHeader';
-import CommonFilterFields from '../../../accounting/components/common/CommonFilterFields';
-import useAccessPermission from '../../../accounting/hooks/useAccessPermission';
-import useGET from '../../../accounting/hooks/use-get.hook';
-import useDelete from '../../../accounting/hooks/use-delete';
-import useIsSearching from '../../../accounting/hooks/useIsSearching';
-import accountingAxiosInstance from '../../../accounting/utils/accountingAxiosInstance';
-import errorMessageHandler from '../../../accounting/hooks/errorMessageHandler';
-import formatDate from '../../../accounting/utils/formatDate';
-import amountFormatter, {
-  checkForConfirmation
-} from '../../../accounting/utils/other-text';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonTable from '@accounting/components/common/CommonTable';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useGET from '@accounting/hooks/use-get.hook';
+import useDelete from '@accounting/hooks/use-delete';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
+import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
+import formatDate from '@accounting/utils/formatDate';
+import amountFormatter, { checkForConfirmation } from '@accounting/utils/other-text';
 
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import { notifySuccess } from '../../../accounting/utils/customToast';
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { notifySuccess } from '@accounting/utils/customToast';
 
-import { API } from '../../api/purchaseInventoryEndPoints';
-import { API as ACCOUNTING_API } from '../../../accounting/api/endpoints';
-import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
+import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
+import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 import {
   PURCHASE_ORDER_STATUS,
   PURCHASE_ORDER_STATUS_LABEL,
@@ -52,8 +50,7 @@ const PurchaseOrderManagementList = () => {
   const [size, setSize] = useState(20);
 
   // Same pattern as InvoiceListFilters.jsx (the /voucher-list page): a plain
-  // 'yyyy-MM-dd' string has no time-of-day/timezone component at all, so
-  // there's nothing for axios's Date serialization to shift.
+  
   const handleSearchFieldsValue = (payload) => {
     setSearchValues({
       ...payload,

@@ -4,21 +4,18 @@ import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
-import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
-import SectionTitle from '../../../common/components/SectionTitle';
-import useGET from '../../../accounting/hooks/use-get.hook';
-import useLazyGet from '../../../accounting/hooks/use-lazy-get.hook';
-import usePost from '../../../accounting/hooks/use-post.hook';
-import usePut from '../../../accounting/hooks/use-put.hook';
-import {
-  notifyError,
-  notifySuccess
-} from '../../../accounting/utils/customToast';
-import { API as ACCOUNTING_API } from '../../../accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import SectionTitle from '@/common/components/SectionTitle';
+import useGET from '@accounting/hooks/use-get.hook';
+import useLazyGet from '@accounting/hooks/use-lazy-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 
-import { API } from '../../api/purchaseInventoryEndPoints';
-import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
+import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 import warehouseManagementAddSchema from './warehouseManagementAddSchema';
 import {
   EMPTY_VALUES,

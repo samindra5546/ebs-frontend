@@ -1,11 +1,8 @@
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 
-import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
-import amountFormatter from '../../../accounting/utils/other-text';
-import {
-  allowOnlyNumber,
-  handleDecimalInputs
-} from '../../../accounting/utils/commonFunc';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import amountFormatter from '@accounting/utils/other-text';
+import { allowOnlyNumber, handleDecimalInputs } from '@accounting/utils/commonFunc';
 
 export const EMPTY_ITEM = {
   id: null,
