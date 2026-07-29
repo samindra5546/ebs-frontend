@@ -1,13 +1,5 @@
-import { yupResolver } from '@hookform/resolvers/yup';
-import React, { Fragment, useMemo, useState } from 'react';
-import { Button, Col, Row } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
-import { BiSearch } from 'react-icons/bi';
-import { FaEye } from 'react-icons/fa';
-import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
-import { notifySuccess } from '@accounting/utils/customToast';
 import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
 import { getActiveBranch } from '@/utilities/localStorage';
 import { API } from '@accounting/api/endpoints';
@@ -26,11 +18,22 @@ import usePost from '@accounting/hooks/use-post.hook';
 import usePut from '@accounting/hooks/use-put.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
-import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
-import { allowOnlyPhoneNumber, isEmptyObject } from '@accounting/utils/commonFunc';
-import { booleanOptions } from '@accounting/utils/constants';
-import { FORM_TEXTS } from '@accounting/utils/formText';
 import styles from '@accounting/pages/chequeManagement/common.module.css';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import {
+  allowOnlyPhoneNumber,
+  isEmptyObject
+} from '@accounting/utils/commonFunc';
+import { booleanOptions } from '@accounting/utils/constants';
+import { notifySuccess } from '@accounting/utils/customToast';
+import { FORM_TEXTS } from '@accounting/utils/formText';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { Fragment, useMemo, useState } from 'react';
+import { Button, Col, Row } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { BiSearch } from 'react-icons/bi';
+import { FaEye } from 'react-icons/fa';
+import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
 
 const Customer = () => {
   const {
@@ -505,6 +508,31 @@ const Customer = () => {
     },
     {
       id: 3,
+      name: 'paymentInfo',
+      title: 'Payment Information',
+      fields: [
+        {
+          label: 'Payment Terms',
+          name: 'paymentTermId',
+          type: 'dropdown',
+          placeholder: 'Select One',
+          options: TermsDropDown,
+          dataLabel: 'name',
+          dataValue: 'id'
+        },
+        {
+          label: 'Currency',
+          name: 'currencyInformationId',
+          type: 'dropdown',
+          placeholder: 'Select One',
+          options: CurrencyDropDown,
+          dataLabel: 'name',
+          dataValue: 'id'
+        }
+      ]
+    },
+    {
+      id: 4,
       name: 'contactInfo',
       title: 'Contact Information',
       fields: [
@@ -544,31 +572,6 @@ const Customer = () => {
           name: 'zoneName',
           type: 'text',
           placeholder: 'Enter Zone Name'
-        }
-      ]
-    },
-    {
-      id: 4,
-      name: 'paymentInfo',
-      title: 'Payment Information',
-      fields: [
-        {
-          label: 'Payment Terms',
-          name: 'paymentTermId',
-          type: 'dropdown',
-          placeholder: 'Select One',
-          options: TermsDropDown,
-          dataLabel: 'name',
-          dataValue: 'id'
-        },
-        {
-          label: 'Currency',
-          name: 'currencyInformationId',
-          type: 'dropdown',
-          placeholder: 'Select One',
-          options: CurrencyDropDown,
-          dataLabel: 'name',
-          dataValue: 'id'
         }
       ]
     }
