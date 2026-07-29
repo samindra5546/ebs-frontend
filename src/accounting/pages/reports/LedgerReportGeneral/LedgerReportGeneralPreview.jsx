@@ -32,6 +32,12 @@ import { CustomOverlay } from '../../../components/common/DataTable/TableHelpers
 import accountingAxiosInstance from '../../../../accounting/utils/accountingAxiosInstance';
 import { exportStyledXL } from '../../..//utils/exportXL';
 
+const NarrationCell = ({ value }) => <CustomOverlay body={value} />;
+
+const renderNarrationCell = ({ getValue }) => (
+  <NarrationCell value={getValue()} />
+);
+
 const LedgerReportGeneralPreview = ({ params = {} }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [documentId, setDocumentId] = useState('');
@@ -429,11 +435,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         accessorKey: 'narration',
         enableSorting: false,
         filterFn: 'customFilter',
-        cell: ({ getValue }) => (
-          <>
-            <CustomOverlay body={getValue()} />
-          </>
-        )
+        cell: renderNarrationCell
       }
     ],
     []
@@ -636,7 +638,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         setIsLoading
       });
     } catch (err) {
-      toast.error('Failed to export Excel');
+      toast.error(err?.response?.data?.message || 'Failed to export Excel');
     } finally {
       setIsLoading(false);
     }
@@ -934,7 +936,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
   ];
 
   return (
-    <div>
+    <>
       {!isEmptyObject(queryParams) ? (
         <div className="bg-white rounded">
           <div className="d-flex justify-content-end gap-2 mb-2 me-3">
@@ -1019,7 +1021,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       {!!documentId && (
         <General show={show} handleClose={handleClose} id={documentId} />
       )}
-    </div>
+    </>
   );
 };
 

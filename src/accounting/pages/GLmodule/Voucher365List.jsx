@@ -14,10 +14,7 @@ import useGET from '../../hooks/use-get.hook';
 import formatDate from '../../utils/formatDate';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import usePost from '../../hooks/use-post.hook';
-import {
-  notifyError,
-  notifySuccess
-} from '@accounting/utils/customToast';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import errorMessageHandler from '../../hooks/errorMessageHandler';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import DataTable from '../../components/common/DataTable/DataTable';
@@ -283,7 +280,7 @@ const Voucher365List = () => {
   function isUserAllowedToDelete() {
     const searchParams = new URLSearchParams(param);
     const userId = searchParams.get('createdUserId');
-    return userData?.id === Number(userId);
+    return userData?.id === userId;
   }
 
   const { mutate: postMultipleBatches, isLoading: invoicePostLoading } =
@@ -345,15 +342,13 @@ const Voucher365List = () => {
       tooltip: 'View',
       isShow: () => true
     },
-
     {
       icon: <MdDelete color="white" size={16} />,
       handler: (item) => handleDelete(item),
       bgColor: 'btn-danger',
       tooltip: 'Delete',
       isShow: ({ original: item = {} }) =>
-        parseInt(item?.postedCount) > 0 ||
-        Number(userData?.id) !== Number(item?.createdUserId)
+        parseInt(item?.postedCount) > 0 || userData?.id !== item?.createdUserId
           ? false
           : true
       // componentCode: AccountingComponentCode.Delete
@@ -549,20 +544,14 @@ const Voucher365List = () => {
               title={'Voucher List'}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
-              // handleExport={handleExport}
-              // enableExport={isDownloadable && !searchLayout}
-              // excelIsLoading={excelLoading}
-              // handleAdd={handleAddBtn}
               disabledFilter={!hasViewPermission}
               disabledAdd={true}
-              // disabledAdd={!hasAddPermission}
             />
 
             {/* ----------- filter form --------------*/}
             {searchLayout && hasViewPermission && (
               <form
                 className="form-valid p-3"
-                // style={{ border: '1px solid red' }}
                 onSubmit={handleSubmit(onSubmit)}>
                 <Row className="g-2">
                   {filterFields?.map((field) => (
@@ -650,8 +639,8 @@ const Voucher365List = () => {
                         {postData?.length > 0 ? `[${postData?.length}]` : ''}
                       </strong>
                     </Button>
-
-                    <Button
+                    {/* ------ Without approval no bulk posting ------------ */}
+                    {/* <Button
                       disabled={invoicePostLoading}
                       size="lg"
                       variant="primary"
@@ -664,7 +653,7 @@ const Voucher365List = () => {
                       <strong style={{ fontSize: '0.825rem' }}>
                         {postData?.length > 0 ? `[${postData?.length}]` : ''}
                       </strong>
-                    </Button>
+                    </Button> */}
                   </div>
 
                   {/* ---- table ---- */}
@@ -710,4 +699,3 @@ const Voucher365List = () => {
 };
 
 export default Voucher365List;
-
