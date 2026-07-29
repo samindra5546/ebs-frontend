@@ -1,3 +1,4 @@
+import SectionTitle from '@/common/components/SectionTitle';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
@@ -572,6 +573,43 @@ const Supplier = () => {
     }
   ];
 
+  const fieldColClass = (field) => {
+    if (field?.col) return field.col;
+    if (
+      field?.type === 'searchableMultiselectDropdown' ||
+      field?.type === 'checkboxGroup'
+    )
+      return 'col-12';
+    if (field?.type === 'textarea') return 'col-12 col-lg-8 col-xl-6';
+    return 'col-12 col-sm-6 col-lg-4 col-xl-3';
+  };
+
+  const visibleFieldsOf = (section) =>
+    section?.fields
+      ?.filter((field) => Object.keys(field ?? {}).length > 0)
+      ?.filter((field) => {
+        const selectedGroupId = parseInt(watch('groupId'));
+
+        if (selectedGroupId === 3) {
+          return (
+            field?.name === 'department' ||
+            field?.name === 'designation' ||
+            field?.name !== 'agencyCode'
+          );
+        } else if (selectedGroupId === 2) {
+          return (
+            field?.name === 'agencyCode' ||
+            (field?.name !== 'department' && field?.name !== 'designation')
+          );
+        } else {
+          return (
+            field?.name !== 'department' &&
+            field?.name !== 'designation' &&
+            field?.name !== 'agencyCode'
+          );
+        }
+      }) ?? [];
+
   const sections = [
     {
       id: 1,
@@ -796,12 +834,6 @@ const Supplier = () => {
       title: 'Contact Information',
       fields: [
         {
-          label: 'Address',
-          name: 'address',
-          type: 'textarea',
-          placeholder: 'Enter Address'
-        },
-        {
           label: 'Mobile Number',
           name: 'mobileNumber',
           type: 'text',
@@ -820,6 +852,12 @@ const Supplier = () => {
           type: 'text',
           placeholder: 'Enter E-mail'
           // required: true
+        },
+        {
+          label: 'Address',
+          name: 'address',
+          type: 'textarea',
+          placeholder: 'Enter Address'
         }
       ]
     }
@@ -906,74 +944,35 @@ const Supplier = () => {
             {/*...................... Modal Form ......................*/}
             {isAdd && (hasAddPermission || hasUpdatePermission) && (
               <>
-                <CommonModal show={true} size={'xl'}>
+                <CommonModal
+                  show={true}
+                  size={'xl'}
+                  onClose={modalClose}
+                  title={`${isUpdating ? 'Update' : 'Add'} Supplier`}
+                  showCloseButton>
                   <div className="form-validation">
                     <form
                       action="#"
                       method="post"
                       onSubmit={handleSubmit(onSubmit)}>
-                      <div className="d-flex justify-content-between">
-                        <h3 className="mb-3">{`${isUpdating ? 'Update' : 'Add'} Supplier`}</h3>
-                        <div
-                          onClick={modalClose}
-                          className={styles.hoverEffectPointer}>
-                          <MdClose size={20} />
-                        </div>
-                      </div>
-                      <div
-                      // style={{ border: '1px solid red' }}
-                      >
-                        {sections?.map((item, index) => (
-                          <fieldset
-                            key={item?.id + index}
-                            className="border rounded"
-                            style={{
-                              marginBottom: '2%',
-                              paddingLeft: '2%',
-                              paddingRight: '2%'
-                            }}>
-                            <legend className="float-none w-auto fs-4 fw-bold">
-                              {item?.title}
-                            </legend>
+                      <div>
+                        {sections?.map((item, index) => {
+                          const visibleFields = visibleFieldsOf(item);
 
-                            <Row>
-                              {item?.fields
-                                ?.filter((field) => {
-                                  const selectedGroupId = parseInt(
-                                    watch('groupId')
-                                  );
+                          if (!visibleFields?.length) return null;
 
-                                  if (selectedGroupId === 3) {
-                                    return (
-                                      field?.name === 'department' ||
-                                      field?.name === 'designation' ||
-                                      field?.name !== 'agencyCode'
-                                    );
-                                  } else if (selectedGroupId === 2) {
-                                    return (
-                                      field?.name === 'agencyCode' ||
-                                      (field?.name !== 'department' &&
-                                        field?.name !== 'designation')
-                                    );
-                                  } else {
-                                    return (
-                                      field?.name !== 'department' &&
-                                      field?.name !== 'designation' &&
-                                      field?.name !== 'agencyCode'
-                                    );
-                                  }
-                                })
-                                ?.map((field, filedIndex) => (
-                                  <Col
-                                    xs={12}
-                                    sm={12}
-                                    md={12}
-                                    lg={
-                                      field?.type === 'checkboxGroup' ? 12 : 6
-                                    }
-                                    key={field?.name + filedIndex}>
+                          return (
+                            <div
+                              key={item?.id}
+                              className={index > 0 ? 'mt-3' : ''}>
+                              <SectionTitle>{item?.title}</SectionTitle>
+
+                              <div className="row g-3">
+                                {visibleFields.map((field) => (
+                                  <div
+                                    className={fieldColClass(field)}
+                                    key={field?.name}>
                                     <div
-                                      //   style={{ border: '1px solid red' }}
                                       className={`${field?.type === 'autocomplete' ? 'position-relative' : ''}`}>
                                       <CommonInputFields
                                         type={field?.type}
@@ -984,6 +983,8 @@ const Supplier = () => {
                                         required={field?.required}
                                         control={control}
                                         errors={errors}
+                                        floatingLabel
+                                        noBottomMargin
                                         {...(field?.type ===
                                           'checkboxGroup' && {
                                           dataLabel: field?.dataLabel,
@@ -1043,9 +1044,8 @@ const Supplier = () => {
                                       />
                                       {field?.type === 'autocomplete' && (
                                         <Button
-                                          className="position-absolute top-0 p-2"
+                                          className="position-absolute end-0 bottom-0 p-2"
                                           variant="outline-success"
-                                          style={{ right: 0 }}
                                           onClick={() => {
                                             setShowModal(true);
                                           }}>
@@ -1053,16 +1053,18 @@ const Supplier = () => {
                                         </Button>
                                       )}
                                     </div>
-                                  </Col>
+                                  </div>
                                 ))}
-                            </Row>
-                          </fieldset>
-                        ))}
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
-                      <div className="d-flex align-items-center justify-content-center mt-3 gap-3">
+                      <div className="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
                         <Button
                           type="reset"
-                          variant="danger"
+                          size="sm"
+                          variant="outline-danger"
                           onClick={resetFormHandler}
                           disabled={
                             addInProgress || isSupplierUpdating || !isDirty
@@ -1072,6 +1074,7 @@ const Supplier = () => {
 
                         <Button
                           type="submit"
+                          size="sm"
                           variant="success"
                           disabled={
                             addInProgress || isSupplierUpdating || !isDirty
