@@ -48,8 +48,6 @@ const PurchaseOrderManagementList = () => {
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
-
-  // Same pattern as InvoiceListFilters.jsx (the /voucher-list page): a plain
   
   const handleSearchFieldsValue = (payload) => {
     setSearchValues({
