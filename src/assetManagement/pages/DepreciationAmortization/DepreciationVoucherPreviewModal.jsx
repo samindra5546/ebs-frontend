@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button } from 'react-bootstrap';
-import CommonModal from '../../../accounting/components/common/CommonModal';
-import InvoiceCommonDetails from '../../../accounting/components/invoice/InvoiceCommonDetails';
+import CommonModal from '@accounting/components/common/CommonModal';
+import InvoiceCommonDetails from '@accounting/components/invoice/InvoiceCommonDetails';
 
 const DepreciationVoucherPreviewModal = ({
   show,

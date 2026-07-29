@@ -5,9 +5,9 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useNavigate } from 'react-router-dom';
 import { BsArrowLeft } from 'react-icons/bs';
 
-import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
-import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
-import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 import depreciationRuleManagementAddSchema from './depreciationRuleManagementAddSchema';
 import {
   DEPRECIATION_METHOD_VARIABLE_FIELDS,
@@ -15,16 +15,13 @@ import {
   isVariableFieldActive
 } from './depreciationMethodVariableFields';
 
-import {
-  notifyError,
-  notifySuccess
-} from '../../../accounting/utils/customToast';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 
 //CRUD HOOKS
-import { API } from '../../api/endPoint';
-import useGET from '../../hooks/use-get.hook';
-import usePost from '../../hooks/use-post.hook';
-import assetManagementAxiosInstance from '../../Utils/assetManagementAxiosInstance';
+import { API } from '@assetManagement/api/endPoint';
+import useGET from '@assetManagement/hooks/use-get.hook';
+import usePost from '@assetManagement/hooks/use-post.hook';
+import assetManagementAxiosInstance from '@assetManagement/Utils/assetManagementAxiosInstance';
 
 const EMPTY_ACCOUNTS = {
   depreciationExpense: '',
