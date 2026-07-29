@@ -1,26 +1,23 @@
-//hook
-import { yupResolver } from '@hookform/resolvers/yup';
 import { useEffect, useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm } from 'react-hook-form';
-import usePost from '../../../hooks/use-post.hook';
-import usePut from '../../../hooks/use-put.hook';
+import { Button, Col, Form, InputGroup, Row } from 'react-bootstrap';
+// import { BiSearch } from 'react-icons/bi';
 
+import { API } from '@accounting/api/endpoints';
+import CommonInputFields, {
+  CustomFieldLayout
+} from '@accounting/components/common/CommonInputFields';
+// import SearchModal from '@accounting/components/common/SearchModal';
 import {
   ParentGlValidationSchemaAdd,
   ParentGlValidationSchemaEdit
-} from '../validation/parent-gl-validation-schema';
-
-import { Button, Col, Form, InputGroup, Row } from 'react-bootstrap';
-import CommonInputFields, {
-  CustomFieldLayout
-} from '../../common/CommonInputFields';
-
-import { API } from '../../../api/endpoints';
-import { BiSearch } from 'react-icons/bi';
+} from '@accounting/components/centralconfiguration/validation/parent-gl-validation-schema';
+import usePost from '@accounting/hooks/use-post.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import { allowOnlyIntegerNumber } from '@accounting/utils/commonFunc';
 import { notifySuccess } from '@accounting/utils/customToast';
-import { allowOnlyIntegerNumber } from '../../../utils/commonFunc';
-import { FORM_TEXTS } from '../../../utils/formText';
-import SearchModal from '../../common/SearchModal';
+import { FORM_TEXTS } from '@accounting/utils/formText';
 
 const CreateOrUpdateParentGL = ({ closeBtn, editItem, refetch, setEditFn }) => {
   const [showModal, setShowModal] = useState(false);
@@ -63,12 +60,16 @@ const CreateOrUpdateParentGL = ({ closeBtn, editItem, refetch, setEditFn }) => {
   const { mutate, isLoading } = usePost(API.AddChartOfParentAccount, onSuccess);
   const updateParentGlEndPoint = API.UpdateChartOfParentAccount;
 
-  const { mutate: parentGlUpdatedData } = usePut(
+  const { mutate: parentGlUpdatedData, isLoading: isUpdating } = usePut(
     updateParentGlEndPoint,
     onSuccess
   );
 
+  const isSubmitting = isLoading || isUpdating;
+
   const _handleSubmit = (data) => {
+    if (isSubmitting) return;
+
     editItem?.id
       ? parentGlUpdatedData(data)
       : mutate({
@@ -221,7 +222,7 @@ const CreateOrUpdateParentGL = ({ closeBtn, editItem, refetch, setEditFn }) => {
                               }
                             : null)}
                     />
-                    {field?.name === 'accParent' && (
+                    {/* {field?.name === 'accParent' && (
                       <Button
                         className="position-absolute top-0 p-2"
                         variant="outline-success"
@@ -233,7 +234,7 @@ const CreateOrUpdateParentGL = ({ closeBtn, editItem, refetch, setEditFn }) => {
                           }}
                         />
                       </Button>
-                    )}
+                    )} */}
                   </div>
                 </Col>
               )
@@ -245,7 +246,7 @@ const CreateOrUpdateParentGL = ({ closeBtn, editItem, refetch, setEditFn }) => {
               type="reset"
               className="btn btn-danger mt-2"
               onClick={fnClear}
-              disabled={!isDirty}>
+              disabled={!isDirty || isSubmitting}>
               {CLEAR}
             </button>
 
@@ -253,19 +254,20 @@ const CreateOrUpdateParentGL = ({ closeBtn, editItem, refetch, setEditFn }) => {
               type="submit"
               variant="primary"
               className="mt-2"
-              disabled={!isDirty}>
+              disabled={!isDirty || isSubmitting}>
               {editItem?.id ? UPDATE : SUBMIT}
             </Button>
           </div>
         </form>
-        <SearchModal
+
+        {/* <SearchModal
           show={showModal}
           onClose={handleCloseModal}
           size={'lg'}
           criteria={'p'}
           getItemFromParentGlTable={getItemFromParentGlTable}
           status={true}
-        />
+        /> */}
       </div>
     </div>
   );
@@ -349,4 +351,3 @@ const fields = [
     type: 'status'
   }
 ];
-

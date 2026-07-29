@@ -1,38 +1,38 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import AccPageTitle from '../../components/common/AccPageTitle';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
-import CommonInputFields from '../../components/common/CommonInputFields';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Button, Col, Form, Row } from 'react-bootstrap';
-import { FORM_TEXTS } from '../../utils/formText';
-
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { API } from '../../api/endpoints';
-import useGET from '../../hooks/use-get.hook';
-import formatDate from '../../utils/formatDate';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import usePost from '../../hooks/use-post.hook';
 import {
-  notifyError,
-  notifySuccess
-} from '@accounting/utils/customToast';
-import errorMessageHandler from '../../hooks/errorMessageHandler';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import DataTable from '../../components/common/DataTable/DataTable';
-import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
-import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
-import { MdDelete, MdLocalPostOffice } from 'react-icons/md';
+  MdDelete
+  //  MdLocalPostOffice
+} from 'react-icons/md';
 import { BsEye } from 'react-icons/bs';
 
-import { useUserContext } from '../../../context/UserProvider';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { isEmptyObject } from '../../utils/commonFunc';
-import { getLastWeekDate } from '../../../utilities/dateFormatter';
-import useLoadingToast from '../../utils/useLoadingToast';
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import { formatDateWithMonth } from '@accounting/utilities/acc_dateFormatter';
+import { isEmptyObject } from '@accounting/utils/commonFunc';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import formatDate from '@accounting/utils/formatDate';
+import { FORM_TEXTS } from '@accounting/utils/formText';
+import amountFormatter, { checkForConfirmation } from '@accounting/utils/other-text';
 
-import '../../components/GLmodule/Helpers365/__common_styles_365.css';
+import { useUserContext } from '@/context/UserProvider';
+import { getLastWeekDate } from '@/utilities/dateFormatter';
+import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+// import useLoadingToast from '@accounting/utils/useLoadingToast';
+
+import '@accounting/components/GLmodule/Helpers365/__common_styles_365.css';
 
 const Voucher365List = () => {
   const initialValue = {
@@ -120,7 +120,7 @@ const Voucher365List = () => {
           batchList?.data
             ?.filter(
               (batch) =>
-                !(Number(batch?.postedCount) >= Number(batch?.totalTransaction))
+                Number(batch?.postedCount) < Number(batch?.totalTransaction)
             )
             ?.map((item) => ({
               batchCode: item?.batchCode?.trim()
@@ -133,7 +133,7 @@ const Voucher365List = () => {
     [batchList]
   );
 
-  const { hasViewPermission, hasAddPermission } = useAccessPermission();
+  const { hasViewPermission } = useAccessPermission();
 
   // const { hasPermission: hasBulkDeletePermission } = useAccessPermission(
   //   AccountingComponentCode.TransactionsBulkDelete
@@ -236,7 +236,7 @@ const Voucher365List = () => {
     // });
   }, [navigationData]);
 
-  const { mutate: handleBulkDelete, isLoading: bulkDeleteLoading } = usePost(
+  const { mutate: handleBulkDelete } = usePost(
     API.DeleteSingleOrMultipleBatches,
     (msg) => {
       notifySuccess(msg);
@@ -283,42 +283,42 @@ const Voucher365List = () => {
   function isUserAllowedToDelete() {
     const searchParams = new URLSearchParams(param);
     const userId = searchParams.get('createdUserId');
-    return userData?.id === Number(userId);
+    return userData?.id === userId;
   }
 
-  const { mutate: postMultipleBatches, isLoading: invoicePostLoading } =
-    usePost(
-      API.PostSingleOrMultipleBatch,
-      (msg) => {
-        notifySuccess(msg);
-        // setPostData([]);
-        uncheckCheckbox();
-        refetch();
-      },
-      errorMessageHandler
-    );
+  // const { mutate: postMultipleBatches, isLoading: invoicePostLoading } =
+  //   usePost(
+  //     API.PostSingleOrMultipleBatch,
+  //     (msg) => {
+  //       notifySuccess(msg);
+  //       // setPostData([]);
+  //       uncheckCheckbox();
+  //       refetch();
+  //     },
+  //     errorMessageHandler
+  //   );
 
-  const handleBulkPosting = async () => {
-    if (!postData?.length) {
-      notifyError('At least one transaction must be selected!');
-      return;
-    }
+  // const handleBulkPosting = async () => {
+  //   if (!postData?.length) {
+  //     notifyError('At least one transaction must be selected!');
+  //     return;
+  //   }
 
-    const formData = batchList?.data
-      ?.filter((item) =>
-        postData?.some((post) => post?.batchCode === item?.batchCode)
-      )
-      ?.map((item) => item?.batchCode);
+  //   const formData = batchList?.data
+  //     ?.filter((item) =>
+  //       postData?.some((post) => post?.batchCode === item?.batchCode)
+  //     )
+  //     ?.map((item) => item?.batchCode);
 
-    const confirmation = await checkForConfirmation({
-      msg: 'Do you really want to post the selected batches?',
-      isWarning: true
-    });
+  //   const confirmation = await checkForConfirmation({
+  //     msg: 'Do you really want to post the selected batches?',
+  //     isWarning: true
+  //   });
 
-    if (confirmation) postMultipleBatches(formData);
-  };
+  //   if (confirmation) postMultipleBatches(formData);
+  // };
 
-  useLoadingToast(invoicePostLoading, 'Posting in progress...');
+  // useLoadingToast(invoicePostLoading, 'Posting in progress...');
 
   const handleView = (item) => {
     if (!item?.batchCode) return;
@@ -345,17 +345,13 @@ const Voucher365List = () => {
       tooltip: 'View',
       isShow: () => true
     },
-
     {
       icon: <MdDelete color="white" size={16} />,
       handler: (item) => handleDelete(item),
       bgColor: 'btn-danger',
       tooltip: 'Delete',
       isShow: ({ original: item = {} }) =>
-        parseInt(item?.postedCount) > 0 ||
-        Number(userData?.id) !== Number(item?.createdUserId)
-          ? false
-          : true
+        parseInt(item?.postedCount) <= 0 && userData?.id === item?.createdUserId
       // componentCode: AccountingComponentCode.Delete
     }
   ];
@@ -549,20 +545,14 @@ const Voucher365List = () => {
               title={'Voucher List'}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
-              // handleExport={handleExport}
-              // enableExport={isDownloadable && !searchLayout}
-              // excelIsLoading={excelLoading}
-              // handleAdd={handleAddBtn}
               disabledFilter={!hasViewPermission}
               disabledAdd={true}
-              // disabledAdd={!hasAddPermission}
             />
 
             {/* ----------- filter form --------------*/}
             {searchLayout && hasViewPermission && (
               <form
                 className="form-valid p-3"
-                // style={{ border: '1px solid red' }}
                 onSubmit={handleSubmit(onSubmit)}>
                 <Row className="g-2">
                   {filterFields?.map((field) => (
@@ -650,8 +640,8 @@ const Voucher365List = () => {
                         {postData?.length > 0 ? `[${postData?.length}]` : ''}
                       </strong>
                     </Button>
-
-                    <Button
+                    {/* ------ Without approval no bulk posting ------------ */}
+                    {/* <Button
                       disabled={invoicePostLoading}
                       size="lg"
                       variant="primary"
@@ -664,7 +654,7 @@ const Voucher365List = () => {
                       <strong style={{ fontSize: '0.825rem' }}>
                         {postData?.length > 0 ? `[${postData?.length}]` : ''}
                       </strong>
-                    </Button>
+                    </Button> */}
                   </div>
 
                   {/* ---- table ---- */}
@@ -710,4 +700,3 @@ const Voucher365List = () => {
 };
 
 export default Voucher365List;
-

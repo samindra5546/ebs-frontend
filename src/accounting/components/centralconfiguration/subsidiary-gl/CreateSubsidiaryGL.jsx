@@ -1,35 +1,25 @@
-//hook
+import { useState, useEffect } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import usePost from '../../../hooks/use-post.hook';
-import SearchModal from '../../common/SearchModal';
-
-//components
 import { Button, Col, Form, InputGroup, Row } from 'react-bootstrap';
+// import { BiSearch } from 'react-icons/bi';
+
+import { API } from '@accounting/api/endpoints';
 import CommonInputFields, {
   CustomFieldLayout
-} from '../../common/CommonInputFields';
-
-// APIs
-import { API } from '../../../api/endpoints';
-
-//icons
-import { BiSearch } from 'react-icons/bi';
-
-//notification toast
-import { format } from 'date-fns';
-import { useEffect } from 'react';
-import { notifySuccess } from '@accounting/utils/customToast';
-import useGET from '../../../hooks/use-get.hook';
-// import usePut from '../../../hooks/use-put.hook';
-import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
+} from '@accounting/components/common/CommonInputFields';
+// import SearchModal from '@accounting/components/common/SearchModal';
+import SubParentGlValidationSchema from '@accounting/components/centralconfiguration/validation/sub-parent-gl-validation-schema';
+import usePost from '@accounting/hooks/use-post.hook';
+import useGET from '@accounting/hooks/use-get.hook';
+// import usePut from '@accounting/hooks/use-put.hook';
+import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
 import {
   allowOnlyIntegerNumber,
   allowOnlyIntegerNumberWithPasting
-} from '../../../utils/commonFunc';
-import { FORM_TEXTS } from '../../../utils/formText';
-import SubParentGlValidationSchema from '../validation/sub-parent-gl-validation-schema';
+} from '@accounting/utils/commonFunc';
+import { notifySuccess } from '@accounting/utils/customToast';
+import { FORM_TEXTS } from '@accounting/utils/formText';
 
 const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
   const [showModal, setShowModal] = useState(false);
@@ -63,14 +53,12 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
   };
 
   const {
-    data,
-    isLoading: lastLoading,
-    isError: fetchError,
-    refetch: digitSumFetch
+    data
+    // refetch: digitSumFetch
   } = useGET(
     API.SUBSIDIARY_DIGIT_SUM + `?ChartOfParentAccountId=` + fetchedId,
     null,
-    fetchedId ? true : false
+    Boolean(fetchedId)
   );
 
   // All Function
@@ -155,7 +143,10 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
       setValue('accLevel', parseInt(obj?.accLevel) + 1, { shouldDirty: true });
   };
 
-  const { mutate, isLoading } = usePost(API.AddChartOfAccount, onSuccess);
+  const { mutate, isLoading: isSubmitting } = usePost(
+    API.AddChartOfAccount,
+    onSuccess
+  );
 
   // update sub gl
   // const updateParentGlEndPoint = API.UpdateChartOfParentAccount;
@@ -183,6 +174,8 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
   }, [isReconAccount]);
 
   const _handleSubmit = (data) => {
+    if (isSubmitting) return;
+
     // editItem?.id ? parentGlUpdatedData(data) :
     const formData = {
       ...data,
@@ -263,14 +256,8 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
     getActualGlCode();
   }, [accParentWatch, accNoWatch]);
 
-  // Function to check if a date is weekend
-  const isWeekend = (date, weekend) => {
-    const abbreviatedDayName = format(date, 'EEE');
-    return !weekend.includes(abbreviatedDayName);
-  };
-
   // form text
-  const { CLEAR, UPDATE, SUBMIT } = FORM_TEXTS;
+  const { CLEAR, SUBMIT } = FORM_TEXTS;
 
   const fields = [
     {
@@ -474,7 +461,7 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
                             onPaste={allowOnlyIntegerNumberWithPasting}
                             onChange={(e) => {
                               const input = e.target.value
-                                .replace(/[^0-9]/g, '')
+                                .replace(/\D/g, '')
                                 .slice(0, 6);
                               e.target.value = input;
                               onChange(e);
@@ -543,7 +530,7 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
                                 : null)}
                       />
 
-                      {field?.name === 'accParent_' && (
+                      {/* {field?.name === 'accParent_' && (
                         <Button
                           className="position-absolute top-0 p-2"
                           variant="outline-success"
@@ -555,7 +542,7 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
                             }}
                           />
                         </Button>
-                      )}
+                      )} */}
                     </div>
                   )}
                 </Col>
@@ -566,29 +553,32 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
           <div className="d-flex align-items-center justify-content-center gap-3">
             <Button
               type="reset"
-              disabled={!isDirty}
+              disabled={!isDirty || isSubmitting}
               variant="danger"
               onClick={() => reset()}>
               {CLEAR}
             </Button>
 
-            <Button type="submit" variant="success" disabled={!isDirty}>
+            <Button
+              type="submit"
+              variant="success"
+              disabled={!isDirty || isSubmitting}>
               {SUBMIT}
             </Button>
           </div>
         </form>
-        <SearchModal
+
+        {/* <SearchModal
           show={showModal}
           onClose={handleCloseModal}
           size={'lg'}
           criteria={'p'}
           getItemFromParentGlTable={getItemFromParentGlTable}
           status={true}
-        />
+        /> */}
       </div>
     </div>
   );
 };
 
 export default CreateSubsidiaryGL;
-
