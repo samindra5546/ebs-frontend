@@ -3,26 +3,23 @@ import { Button, Col, Row } from 'react-bootstrap';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { MdClose } from 'react-icons/md';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import {
-  notifySuccess,
-  notifyWarning
-} from '@accounting/utils/customToast';
-import { getActiveBranch } from '../../../utilities/localStorage';
-import { API } from '../../api/endpoints';
-import AccPageTitle from '../../components/common/AccPageTitle';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import CommonInputFields from '../../components/common/CommonInputFields';
-import CommonModal from '../../components/common/CommonModal';
-import DataTable from '../../components/common/DataTable/DataTable';
-import useGET from '../../hooks/use-get.hook';
-import usePost from '../../hooks/use-post.hook';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import useIsSearching from '../../hooks/useIsSearching';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { FORM_TEXTS } from '../../utils/formText';
-import styles from '../chequeManagement/common.module.css';
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { notifySuccess, notifyWarning } from '@accounting/utils/customToast';
+import { getActiveBranch } from '@/utilities/localStorage';
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonModal from '@accounting/components/common/CommonModal';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { FORM_TEXTS } from '@accounting/utils/formText';
+import styles from '@accounting/pages/chequeManagement/common.module.css';
 
 const CustomerReconGLconfig = () => {
   const { hasViewPermission, hasAddPermission, hasUpdatePermission } =
@@ -41,6 +38,11 @@ const CustomerReconGLconfig = () => {
 
   const isSearching = useIsSearching(searchValues);
   const activeBranch = getActiveBranch();
+
+  const apiSearchValues = useMemo(() => {
+    const { rId, reconGlName, ...rest } = searchValues ?? {};
+    return rest;
+  }, [searchValues]);
 
   const columns = useMemo(
     () => [
@@ -169,7 +171,7 @@ const CustomerReconGLconfig = () => {
   const { data, isLoading, refetch } = useGET(
     API.CUSTOMER_RECON_GL_MAP_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues,
+    apiSearchValues,
     hasViewPermission
   );
 
@@ -186,6 +188,23 @@ const CustomerReconGLconfig = () => {
     ...data,
     name: `(${data?.code}) ${data?.name}`
   }));
+
+
+  const handleSearchFieldsValue = (values) => {
+    const selectedReconGl = reconGLList?.data?.find(
+      (item) => String(item?.id) === String(values?.reconGlId)
+    );
+
+    setSearchValues(
+      selectedReconGl
+        ? {
+            ...values,
+            rId: selectedReconGl?.code,
+            reconGlName: selectedReconGl?.name
+          }
+        : values
+    );
+  };
 
   const {
     data: CustomerReconData,
@@ -383,7 +402,7 @@ const CustomerReconGLconfig = () => {
             {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
-                getSearchFieldsValue={setSearchValues}
+                getSearchFieldsValue={handleSearchFieldsValue}
                 searchValues={searchValues}
                 refetch={refetch}
                 customQuery="&isReconGL=true&reconGLFor=customer"

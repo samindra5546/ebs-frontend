@@ -1,5 +1,18 @@
-import React, { useEffect, useRef } from 'react';
-import { FORM_TEXTS } from '../../../utils/formText';
+import { useUserContext } from '@/context/UserProvider';
+import { getActiveBranch } from '@/utilities/localStorage';
+import { API } from '@accounting/api/endpoints';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import InputLoaderSkeleton from '@accounting/components/common/InputLoaderSkeleton';
+import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
+import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions';
+import { dimensionResolver } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
+import useGET from '@accounting/hooks/use-get.hook';
+import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions';
+import { buildQueryString } from '@accounting/utils/commonFunc';
+import formatDate from '@accounting/utils/formatDate';
+import { FORM_TEXTS } from '@accounting/utils/formText';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useEffect, useRef } from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -9,21 +22,8 @@ import {
   Col,
   Row
 } from 'react-bootstrap';
-import CommonInputFields from '../../../components/common/CommonInputFields';
-import useGET from '../../../hooks/use-get.hook';
-import { API } from '../../../api/endpoints';
 import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import formatDate from '../../../utils/formatDate';
-import { buildQueryString } from '../../../utils/commonFunc';
-import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions';
-import { useUserContext } from '../../../../context/UserProvider';
-import { getActiveBranch } from '../../../../utilities/localStorage';
-import useCompanyDimensions from '../../../components/DynamicDimensions/useCompanyDimensions';
-import useDimensionOptions from '../../../components/DynamicDimensions/useDimensionOptions';
-import InputLoaderSkeleton from '../../../components/common/InputLoaderSkeleton';
-import { dimensionResolver } from '../../../components/GLmodule/Helpers365/initialConfiguration';
 import useBranches from '../useBranches';
 
 const TransactionReportFilter_Latest = ({ getSearchValues }) => {
@@ -107,6 +107,12 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       isRequired: true
     },
     {
+      type: 'text',
+      name: 'batchCode',
+      label: 'Batch Number',
+      placeholder: 'Enter Code'
+    },
+    {
       type: 'searchableDropdown',
       name: 'isPosted',
       label: 'Posting Status',
@@ -138,7 +144,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       name: 'dataSource',
       label: 'Data Source',
       options: dataSourceDropdown
-    },
+    }
     // {
     //   type: 'text',
     //   name: 'bookingCode',
@@ -151,12 +157,6 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     //   label: 'Gateway Tracking ID',
     //   placeholder: 'Enter ID'
     // },
-    {
-      type: 'text',
-      name: 'batchCode',
-      label: 'Batch Number',
-      placeholder: 'Enter Code'
-    }
   ];
 
   const initialValues = {

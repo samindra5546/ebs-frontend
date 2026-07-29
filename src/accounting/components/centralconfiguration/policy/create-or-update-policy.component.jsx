@@ -1,15 +1,15 @@
-import React from 'react';
+import { useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { notifySuccess } from '../../../utils/customToast';
-import { API } from '../../../api/endpoints';
-import useGET from '../../../hooks/use-get.hook';
-import usePut from '../../../hooks/use-put.hook';
-import { FORM_TEXTS } from '../../../utils/formText';
-import CommonInputFields from '../../common/CommonInputFields';
-import { Button, Col, Row } from 'react-bootstrap';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { Button, Col, Row } from 'react-bootstrap';
 import * as yup from 'yup';
+import { API } from '@accounting/api/endpoints';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import { notifySuccess } from '@accounting/utils/customToast';
+import { FORM_TEXTS } from '@accounting/utils/formText';
 
 export const CreateOrUpdatePolicy = ({ closeBtn, editItem = {}, refetch }) => {
   const holidayDetailsSchema = yup.object().shape({
@@ -22,9 +22,21 @@ export const CreateOrUpdatePolicy = ({ closeBtn, editItem = {}, refetch }) => {
 
   const presentlySelectedBranchIds = editItem?.branchId;
 
-  const preSelectedBranches = Branches?.filter((b) =>
-    presentlySelectedBranchIds?.includes(b?.id)
-  )?.map((b) => ({ label: b?.name, value: b?.id }));
+  const preSelectedBranches = useMemo(
+    () =>
+      Branches?.filter((b) => presentlySelectedBranchIds?.includes(b?.id))?.map(
+        (b) => ({ label: b?.name, value: b?.id })
+      ) ?? [],
+    [Branches, presentlySelectedBranchIds]
+  );
+
+  const formValues = useMemo(
+    () => ({
+      policyRuleId: editItem?.policyRuleId ?? null,
+      branchId: preSelectedBranches
+    }),
+    [editItem?.policyRuleId, preSelectedBranches]
+  );
 
   const {
     control,
@@ -33,10 +45,8 @@ export const CreateOrUpdatePolicy = ({ closeBtn, editItem = {}, refetch }) => {
     formState: { errors }
   } = useForm({
     resolver: yupResolver(holidayDetailsSchema),
-    defaultValues: {
-      policyRuleId: editItem?.policyRuleId ?? null,
-      branchId: preSelectedBranches ?? []
-    }
+    defaultValues: { policyRuleId: null, branchId: [] },
+    values: formValues
   });
 
   const onSuccess = (message) => {
@@ -113,4 +123,3 @@ export const CreateOrUpdatePolicy = ({ closeBtn, editItem = {}, refetch }) => {
     </div>
   );
 };
-
