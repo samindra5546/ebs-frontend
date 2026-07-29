@@ -1,29 +1,24 @@
 import { Fragment, useCallback, useState } from 'react';
-
-//import components
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
-import UpdateByModalSubGl from '../../components/centralconfiguration/subsidiary-gl/UpdateByModalSubGl';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonModal from '../../components/common/CommonModal';
-import DataTable from '../../components/common/DataTable/DataTable';
 
-//API endpoint
-import { API } from '../../api/endpoints';
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonModal from '@accounting/components/common/CommonModal';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import CreateSubsidiaryGL from '@accounting/components/centralconfiguration/subsidiary-gl/CreateSubsidiaryGL';
+import UpdateByModalSubGl from '@accounting/components/centralconfiguration/subsidiary-gl/UpdateByModalSubGl';
+import useDelete from '@accounting/hooks/use-delete';
+import useGET from '@accounting/hooks/use-get.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import { exportToExcel } from '@accounting/utils/exportToExcel';
+import { checkForConfirmation } from '@accounting/utils/other-text';
 
-// hooks
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-
-import { notifySuccess } from '@accounting/utils/customToast';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import useDelete from '../../hooks/use-delete';
-import useGET from '../../hooks/use-get.hook';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { exportToExcel } from '../../utils/exportToExcel';
-import AccPageTitle from '../../components/common/AccPageTitle';
-import CreateSubsidiaryGL from '../../components/centralconfiguration/subsidiary-gl/CreateSubsidiaryGL';
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
 const { CONFIG_TITLE_TXT, SUB_GL_TXT, SUB_GL_LIST_TXT, SUB_GL_CREATE_TXT } =
   BREADCRUMB_TEXT.glModule;
@@ -165,7 +160,6 @@ function SubsidiaryGL({ isPrivate = false }) {
 
   const handleFilteredDataChange = useCallback((data) => {
     setFilteredData(data);
-    // console.log('Filtered Data:', data);
   }, []);
 
   // Get All Parent GL data
@@ -179,36 +173,11 @@ function SubsidiaryGL({ isPrivate = false }) {
     hasViewPermission
   );
 
-  // const headOfficeColumn = {
-  //   header: 'Branch',
-  //   accessorKey: 'branchName',
-  //   enableColumnFilter: true,
-  //   filterFn: filterByColumn
-  // };
-
-  // const columns = useMemo(() => {
-  //   let columnsToReturn = [...commonColumns];
-  //   if (includeHeadOffice) {
-  //     columnsToReturn.splice(5, 0, headOfficeColumn);
-  //   }
-  //   return columnsToReturn;
-  // }, [includeHeadOffice]);
-
   const columns = commonColumns;
 
   const apiListData = data?.data ?? [];
 
   const tableData = apiListData;
-
-  // const tableData = useMemo(() => {
-  //   let dataToReturn = [...apiListData];
-  //   if (!includeHeadOffice) {
-  //     dataToReturn = dataToReturn.filter(
-  //       (item) => item?.branchCode.toString() !== '000'
-  //     );
-  //   }
-  //   return dataToReturn;
-  // }, [includeHeadOffice, apiListData]);
 
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -216,10 +185,8 @@ function SubsidiaryGL({ isPrivate = false }) {
   };
 
   // delete api call
-  const { mutate: deleteChartOfAccount, isLoading: Loading } = useDelete(
-    API.DeleteChartOfAccount,
-    onSuccess
-  );
+  const { mutate: deleteChartOfAccount, isLoading: isDeleteLoading } =
+    useDelete(API.DeleteChartOfAccount, onSuccess);
 
   const handleExport = () => {
     const transformProperties = (obj) => {
@@ -266,13 +233,17 @@ function SubsidiaryGL({ isPrivate = false }) {
     setAddBtn(false);
   };
 
-  const handleDelete = (item) => {
-    if (item?.id) {
-      deleteConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          deleteChartOfAccount(item?.id);
-        }
-      });
+  const handleDelete = async (item) => {
+    if (!item?.id || isDeleteLoading) return;
+
+    const confirmation = await checkForConfirmation({
+      msg: "You won't be able to revert this!",
+      isWarning: true,
+      confirmButtonText: 'Yes, delete it!'
+    });
+
+    if (confirmation) {
+      deleteChartOfAccount(item?.id);
     }
   };
 
@@ -283,7 +254,9 @@ function SubsidiaryGL({ isPrivate = false }) {
       // console.log(response?.data?.data);
       setEditData(response?.data?.data);
     } catch (error) {
-      throw new Error('Error fetching data from API');
+      notifyError(
+        error?.response?.data?.message || 'Error fetching data from API'
+      );
     }
   };
 
@@ -302,7 +275,8 @@ function SubsidiaryGL({ isPrivate = false }) {
       bgColor: 'btn-danger',
       tooltip: 'Delete',
       componentCode: AccountingComponentCode.Delete,
-      isShow: () => true
+      isShow: () => true,
+      disableHandler: () => isDeleteLoading
     }
   ];
 
@@ -406,4 +380,3 @@ function SubsidiaryGL({ isPrivate = false }) {
 }
 
 export default SubsidiaryGL;
-

@@ -1,25 +1,23 @@
 import { Fragment, useCallback, useState } from 'react';
-
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
-import { notifySuccess } from '@accounting/utils/customToast';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 
-import CreateOrUpdateParentGL from '../../components/centralconfiguration/parent-gl/create-or-update-parent-gl.component';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import DataTable from '../../components/common/DataTable/DataTable';
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import CreateOrUpdateParentGL from '@accounting/components/centralconfiguration/parent-gl/create-or-update-parent-gl.component';
+import useDelete from '@accounting/hooks/use-delete';
+import useGET from '@accounting/hooks/use-get.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import { exportToExcel } from '@accounting/utils/exportToExcel';
+import { checkForConfirmation } from '@accounting/utils/other-text';
 
-//import hooks
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import AccPageTitle from '../../components/common/AccPageTitle';
-import { scrollToTopOnAction } from '../../../utilities/helperUtils';
-import { API } from '../../api/endpoints';
-import useDelete from '../../hooks/use-delete';
-import useGET from '../../hooks/use-get.hook';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { exportToExcel } from '../../utils/exportToExcel';
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { scrollToTopOnAction } from '@/utilities/helperUtils';
 
 const { CONFIG_TITLE_TXT, PARENT_TXT, PARENT_LIST_TXT, PARENT_CREATE_TXT } =
   BREADCRUMB_TEXT.glModule;
@@ -90,6 +88,28 @@ const columns = [
   }
 ];
 
+// Pure - doesn't touch component state/props, so it's hoisted to module
+// scope instead of being redefined inside the component on every render.
+function matchesFilter(item, filters) {
+  return filters.every((filter) => {
+    const itemValue = item[filter.id];
+    const filterValue = filter.value;
+
+    // Handle boolean comparison
+    if (typeof itemValue === 'boolean') {
+      return itemValue.toString() === filterValue.toLowerCase();
+    }
+
+    // Handle case-insensitive string matching
+    if (typeof itemValue === 'string') {
+      return itemValue.toLowerCase().includes(filterValue.toLowerCase());
+    }
+
+    // Handle other types (e.g., numbers)
+    return itemValue == filterValue;
+  });
+}
+
 function ParentGL() {
   const [isLoading, setIsLoading] = useState(false);
   const [addBtn, setAddBtn] = useState(false);
@@ -110,10 +130,13 @@ function ParentGL() {
     refetch
   } = useGET(API.GetChartOfParentAccountTree, null, hasViewPermission);
 
-  const handleFilteredDataChange = useCallback((_data, columnFilters, search) => {
-    setFilters(columnFilters ?? []);
-    setGlobalFilter(search ?? '');
-  }, []);
+  const handleFilteredDataChange = useCallback(
+    (_data, columnFilters, search) => {
+      setFilters(columnFilters ?? []);
+      setGlobalFilter(search ?? '');
+    },
+    []
+  );
 
   const handleExport = () => {
     const transformProperties = (obj) => {
@@ -154,10 +177,8 @@ function ParentGL() {
     refetch();
   };
 
-  const { mutate: deleteChartOfParentAccount, isLoading: Loading } = useDelete(
-    API.DeleteChartOfParentAccount,
-    onSuccess
-  );
+  const { mutate: deleteChartOfParentAccount, isLoading: isDeleteLoading } =
+    useDelete(API.DeleteChartOfParentAccount, onSuccess);
 
   const handleCloseForm = () => {
     setAddBtn(false);
@@ -171,7 +192,9 @@ function ParentGL() {
 
       setEditData(response?.data?.data);
     } catch (error) {
-      throw new Error('Error fetching data from API');
+      notifyError(
+        error?.response?.data?.message || 'Error fetching data from API'
+      );
     }
   };
 
@@ -181,15 +204,17 @@ function ParentGL() {
     scrollToTopOnAction();
   };
 
-  const handleDelete = (item) => {
-    if (item?.id) {
-      deleteConfirmation({
-        text: `Deleting "${item?.accName}", you won't be able to revert this!`
-      }).then((result) => {
-        if (result.isConfirmed) {
-          deleteChartOfParentAccount(item?.id);
-        }
-      });
+  const handleDelete = async (item) => {
+    if (!item?.id || isDeleteLoading) return;
+
+    const confirmation = await checkForConfirmation({
+      msg: `Deleting "${item?.accName}", you won't be able to revert this!`,
+      isWarning: true,
+      confirmButtonText: 'Yes, delete it!'
+    });
+
+    if (confirmation) {
+      deleteChartOfParentAccount(item?.id);
     }
   };
 
@@ -200,23 +225,27 @@ function ParentGL() {
       bgColor: 'btn-warning',
       tooltip: 'Edit',
       componentCode: AccountingComponentCode.Update,
-      isShow: ({ original: item = {} }) =>
-        parseInt(item?.accLevel) > 1 ? true : false
+      isShow: ({ original: item = {} }) => parseInt(item?.accLevel) > 1
     },
     {
-      icon: <MdDelete color="white" size={16} />, // Delete icon
+      icon: <MdDelete color="white" size={16} />,
       handler: handleDelete,
       bgColor: 'btn-danger',
       tooltip: 'Delete',
       componentCode: AccountingComponentCode.Delete,
-      isShow: ({ original: item = {} }) =>
-        parseInt(item?.accLevel) > 1 ? true : false
+      isShow: ({ original: item = {} }) => parseInt(item?.accLevel) > 1,
+      disableHandler: () => isDeleteLoading
     }
   ];
 
   // Same columns as `columns` above with enableGlobalFilter !== false
   // (excludes 'sl' and 'Status', which both opt out explicitly).
-  const globalSearchableKeys = ['accName', 'accountNo', 'accTypeName', 'accParent'];
+  const globalSearchableKeys = [
+    'accName',
+    'accountNo',
+    'accTypeName',
+    'accParent'
+  ];
 
   function matchesGlobalFilter(item, search) {
     if (!search?.trim()) return true;
@@ -227,26 +256,6 @@ function ParentGL() {
   }
 
   function filterTree(data, filters, search = '') {
-    function matchesFilter(item, filters) {
-      return filters.every((filter) => {
-        const itemValue = item[filter.id];
-        const filterValue = filter.value;
-
-        // Handle boolean comparison
-        if (typeof itemValue === 'boolean') {
-          return itemValue.toString() === filterValue.toLowerCase();
-        }
-
-        // Handle case-insensitive string matching
-        if (typeof itemValue === 'string') {
-          return itemValue.toLowerCase().includes(filterValue.toLowerCase());
-        }
-
-        // Handle other types (e.g., numbers)
-        return itemValue == filterValue;
-      });
-    }
-
     function filterNode(node, filters) {
       const matchedChildren = (node.chartOfAccountTrees || [])
         .map((child) => filterNode(child, filters))
@@ -332,4 +341,3 @@ function ParentGL() {
 }
 
 export default ParentGL;
-

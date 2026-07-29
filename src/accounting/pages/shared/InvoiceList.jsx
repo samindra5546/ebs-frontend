@@ -169,6 +169,39 @@ const statusColumn = {
   }
 };
 
+function getActionModalTitle(type, postDataLength) {
+  if (type === 'reject') return 'Reject Voucher';
+  if (type === 'bulkReject') return `Reject ${postDataLength} Voucher(s)`;
+  return `Approve ${postDataLength} Voucher(s)?`;
+}
+
+function getActionModalDescription(type, actionModalItem, postDataLength) {
+  if (type === 'reject') {
+    return (
+      <>
+        Voucher <strong>{actionModalItem?.documentNumber}</strong> will be
+        sent back to the initiator (<strong>{actionModalItem?.entryBy}</strong>
+        ) for correction.
+      </>
+    );
+  }
+  if (type === 'bulkReject') {
+    return (
+      <>
+        <strong>{postDataLength}</strong> selected voucher(s) will be sent
+        back to their initiators for correction.
+      </>
+    );
+  }
+  return (
+    <>
+      Are you sure you want to approve <strong>{postDataLength}</strong>{' '}
+      selected voucher(s)? Once approved, the initiators will be able to post
+      them.
+    </>
+  );
+}
+
 export default function InvoiceList() {
   const {
     TransactionsBulkDelete,
@@ -756,8 +789,8 @@ export default function InvoiceList() {
           accNo: item?.chartOfAccountNo,
           accName: item?.chartofAccountName,
 
-          drAmount: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
-          crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0
+          drAmount: Math.max(item?.drCrAmount ?? 0, 0),
+          crAmount: Math.abs(Math.min(item?.drCrAmount ?? 0, 0))
         }))
       );
 
@@ -944,6 +977,16 @@ export default function InvoiceList() {
   };
 
   function isUserAllowedToDelete() {
+    // Arriving via handleVoucherListPageNavigation (Voucher365List.jsx) never
+    // populates `searchValues` - that's only ever set by the filter form's
+    // own submit handler (getSearchValues) - and `searchValues` can't be
+    // seeded from batchFilters here either, since its truthiness also drives
+    // which URL-building branch the other effect (above) uses to fetch the
+    // list; doing so would break that fetch. So check batchFilters directly
+    // first, same comparison the isChecker effect above already uses.
+    if (!isEmptyObject(state?.batchFilters)) {
+      return userData?.id === state?.batchFilters?.createdUserId;
+    }
     const params = new URLSearchParams(searchValues);
     const userId = params.get('userId');
     return userData?.id === userId;
@@ -1307,33 +1350,12 @@ export default function InvoiceList() {
             if (actionModal.fromViewModal) handleClose();
             setActionModal(null);
           }}
-          title={
-            actionModal.type === 'reject'
-              ? 'Reject Voucher'
-              : actionModal.type === 'bulkReject'
-                ? `Reject ${postData.length} Voucher(s)`
-                : `Approve ${postData.length} Voucher(s)?`
-          }
-          description={
-            actionModal.type === 'reject' ? (
-              <>
-                Voucher <strong>{actionModal.item?.documentNumber}</strong> will
-                be sent back to the initiator (
-                <strong>{actionModal.item?.entryBy}</strong>) for correction.
-              </>
-            ) : actionModal.type === 'bulkReject' ? (
-              <>
-                <strong>{postData.length}</strong> selected voucher(s) will be
-                sent back to their initiators for correction.
-              </>
-            ) : (
-              <>
-                Are you sure you want to approve{' '}
-                <strong>{postData.length}</strong> selected voucher(s)? Once
-                approved, the initiators will be able to post them.
-              </>
-            )
-          }
+          title={getActionModalTitle(actionModal.type, postData.length)}
+          description={getActionModalDescription(
+            actionModal.type,
+            actionModal.item,
+            postData.length
+          )}
           bulletPoints={[]}
           requiresReason={
             actionModal.type === 'reject' || actionModal.type === 'bulkReject'

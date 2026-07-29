@@ -2,21 +2,21 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MdRemoveRedEye } from 'react-icons/md';
 
-import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
-import CommonTable from '../../../accounting/components/common/CommonTable';
-import CommonCardHeader from '../../../accounting/components/common/CommonCardHeader';
-import CommonFilterFields from '../../../accounting/components/common/CommonFilterFields';
-import CommonTooltip from '../../../accounting/components/common/CommonTooltip';
-import useAccessPermission from '../../../accounting/hooks/useAccessPermission';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonTable from '@accounting/components/common/CommonTable';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
 
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
 //CRUD HOOKS
-import { API } from '../../api/endPoint';
-import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
-import useGET from '../../hooks/use-get.hook';
-import useIsSearching from '../../hooks/useIsSearching';
+import { API } from '@assetManagement/api/endPoint';
+import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
+import useGET from '@assetManagement/hooks/use-get.hook';
+import useIsSearching from '@assetManagement/hooks/useIsSearching';
 
 const DepreciationRuleManagementInfo = () => {
   const { hasViewPermission, hasAddPermission } = useAccessPermission();
