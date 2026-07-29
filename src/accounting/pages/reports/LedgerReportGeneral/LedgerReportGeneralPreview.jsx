@@ -5,38 +5,51 @@ import React, {
   useState,
   useMemo
 } from 'react';
-import General from '../Details/General';
-import { API } from '../../../api/endpoints';
-import usePost from '../../../hooks/use-post.hook';
-import { getFormattedFileName, isEmptyObject } from '../../../utils/commonFunc';
-import { dateFormatter } from '../../../utilities/acc_dateFormatter';
-import amountFormatter from '../../../utils/other-text';
-import formatTransaction from '../transactionHelper';
 import { FaEye } from 'react-icons/fa';
-import CommonTooltip from '../../../components/common/CommonTooltip';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
+import { Table } from 'react-bootstrap';
+import { toast } from 'react-toastify';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../../../utilities/vfs_fonts';
-import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
+
+import { API } from '@accounting/api/endpoints';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import { CustomOverlay } from '@accounting/components/common/DataTable/TableHelpers';
+import usePost from '@accounting/hooks/use-post.hook';
+import General from '@accounting/pages/reports/Details/General';
+import formatTransaction from '@accounting/pages/reports/transactionHelper';
+import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
+import {
+  getFormattedFileName,
+  isEmptyObject
+} from '@accounting/utils/commonFunc';
+import { postingKeyTypes } from '@accounting/utils/constants';
+import { exportStyledXL } from '@accounting/utils/exportXL';
+import amountFormatter from '@accounting/utils/other-text';
 import {
   REPORT_PRIMARY_BG,
   REPORT_PRIMARY_TEXT
-} from '../../../utils/reportTheme';
-import { Table } from 'react-bootstrap';
-import { toast } from 'react-toastify';
-import { postingKeyTypes } from '../../../utils/constants';
-import DataTable from '../../../components/common/DataTable/DataTable';
-import { CustomOverlay } from '../../../components/common/DataTable/TableHelpers';
-import accountingAxiosInstance from '../../../../accounting/utils/accountingAxiosInstance';
-import { exportStyledXL } from '../../..//utils/exportXL';
+} from '@accounting/utils/reportTheme';
+import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 
 const NarrationCell = ({ value }) => <CustomOverlay body={value} />;
 
 const renderNarrationCell = ({ getValue }) => (
   <NarrationCell value={getValue()} />
 );
+
+// Shared by footerRows (page/grand totals) and handlePrintPDF's export
+// footer (full grand total) - was independently duplicated in both places.
+const formatDrCr = (dr, cr) => {
+  const balance = parseFloat(dr || 0) - parseFloat(cr || 0);
+  if (balance > 0) return `${amountFormatter(balance)} Dr.`;
+  if (balance < 0) return `${amountFormatter(Math.abs(balance))} Cr.`;
+  return '0.00';
+};
 
 const LedgerReportGeneralPreview = ({ params = {} }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -118,13 +131,6 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
     const pageTotal = apiData.pageWiseTotalBalance || {};
     const grandTotal = apiData.grandTotalBalance || {};
-
-    const formatDrCr = (dr, cr) => {
-      const balance = parseFloat(dr || 0) - parseFloat(cr || 0);
-      if (balance > 0) return `${amountFormatter(balance)} Dr.`;
-      if (balance < 0) return `${amountFormatter(Math.abs(balance))} Cr.`;
-      return '0.00';
-    };
 
     return [
       {
@@ -805,13 +811,6 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         0
       );
 
-      const formatDrCr = (dr, cr) => {
-        const balance = parseFloat(dr || 0) - parseFloat(cr || 0);
-        if (balance > 0) return `${amountFormatter(balance)} Dr.`;
-        if (balance < 0) return `${amountFormatter(Math.abs(balance))} Cr.`;
-        return '0.00';
-      };
-
       const fullFooterRows = [
         {
           referenceCode: 'Grand Total: ',
@@ -888,7 +887,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
               fontSize: 8,
               table: {
                 headerRows: 1,
-                widths: [40, 40, 50, 40, 40, 60, 60, 70, 70, '*', 100],
+                widths: [40, 40, 50, '*', '*', 60, 60, 70, 70, 20, 100],
                 body: tableBody
               },
               layout: { hLineColor: 'gray', vLineColor: 'gray' }
@@ -926,12 +925,8 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       },
       bgColor: 'btn-primary',
       tooltip: 'Details',
-      isShow: ({ original: item = {} }) => {
-        if (item?.moduleWiseTransactionId) {
-          return true;
-        }
-        return false;
-      }
+      isShow: ({ original: item = {} }) =>
+        Boolean(item?.moduleWiseTransactionId)
     }
   ];
 

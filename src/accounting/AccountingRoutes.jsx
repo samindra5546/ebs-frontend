@@ -447,14 +447,6 @@ const AccountingRoutes = [
     element: <BranchSetup />
   },
   {
-    path: 'parent-gl-deprecated',
-    element: <ParentGL />
-  },
-  {
-    path: 'subsidiary-gl-deprecated',
-    element: <SubsidiaryGL />
-  },
-  {
     path: 'currency-setup',
     element: <CurrencySetup />
   },
