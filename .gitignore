@@ -32,3 +32,5 @@ build
 pnpm-lock.yaml
 *.zip
 package-lock.json
+
+.agents/skills
