@@ -5,18 +5,18 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BsArrowLeft } from 'react-icons/bs';
 
-import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
-import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
-import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
-import ASSET_STATUS_OPTIONS from '../../Utils/asset_status';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
+import ASSET_STATUS_OPTIONS from '@assetManagement/Utils/asset_status';
 import assetRegistrationUpdateSchema from './assetRegistrationUpdateSchema';
 
-import { notifySuccess } from '../../../accounting/utils/customToast';
+import { notifySuccess } from '@accounting/utils/customToast';
 
 //CRUD HOOKS
-import { API } from '../../api/endPoint';
-import useGET from '../../hooks/use-get.hook';
-import usePut from '../../hooks/use-put.hook';
+import { API } from '@assetManagement/api/endPoint';
+import useGET from '@assetManagement/hooks/use-get.hook';
+import usePut from '@assetManagement/hooks/use-put.hook';
 
 const AssetRegistrationUpdate = () => {
   const navigate = useNavigate();

@@ -5,25 +5,25 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useNavigate } from 'react-router-dom';
 import { BsArrowLeft } from 'react-icons/bs';
 
-import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
-import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
-import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 import assetRegistrationAddSchema from './assetRegistrationAddSchema';
 
-import { notifyError, notifySuccess } from '../../../accounting/utils/customToast';
-import useLoadingToast from '../../../accounting/utils/useLoadingToast';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import useLoadingToast from '@accounting/utils/useLoadingToast';
 
 //CRUD HOOKS
-import { API } from '../../api/endPoint';
-import { API as ACCOUNTING_API } from '../../../accounting/api/endpoints';
-import useGET from '../../hooks/use-get.hook';
-import useAccountingGET from '../../../accounting/hooks/use-get.hook';
-import usePost from '../../hooks/use-post.hook';
-import assetManagementAxiosInstance from '../../Utils/assetManagementAxiosInstance';
-import { getSCEIndicator } from '../../../accounting/utils/constants';
-import transactionPDFMaker from '../../../accounting/components/pdf/transactionPDFMaker';
-import { useUserContext } from '../../../context/UserProvider';
-import { getActiveBranch } from '../../../utilities/localStorage';
+import { API } from '@assetManagement/api/endPoint';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
+import useGET from '@assetManagement/hooks/use-get.hook';
+import useAccountingGET from '@accounting/hooks/use-get.hook';
+import usePost from '@assetManagement/hooks/use-post.hook';
+import assetManagementAxiosInstance from '@assetManagement/Utils/assetManagementAxiosInstance';
+import { getSCEIndicator } from '@accounting/utils/constants';
+import transactionPDFMaker from '@accounting/components/pdf/transactionPDFMaker';
+import { useUserContext } from '@/context/UserProvider';
+import { getActiveBranch } from '@/utilities/localStorage';
 
 import ReadOnlyField from './components/ReadOnlyField';
 import AssetRegistrationVoucherPreviewModal from './components/AssetRegistrationVoucherPreviewModal';

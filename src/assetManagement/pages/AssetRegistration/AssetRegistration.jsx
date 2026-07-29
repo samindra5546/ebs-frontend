@@ -5,25 +5,25 @@ import { FaList } from 'react-icons/fa';
 import { MdAdd, MdModeEditOutline } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 
-import AccPageTitle from '../../../accounting/components/common/AccPageTitle';
-import CommonCardHeader from '../../../accounting/components/common/CommonCardHeader';
-import CommonFilterFields from '../../../accounting/components/common/CommonFilterFields';
-import CommonTable from '../../../accounting/components/common/CommonTable';
-import CommonTooltip from '../../../accounting/components/common/CommonTooltip';
-import LoadingButton from '../../../accounting/components/common/LoadingButton';
-import useAccessPermission from '../../../accounting/hooks/useAccessPermission';
-import { createDocDef } from '../../../accounting/utilities/pdfBaseConfiguration';
-import { vfs_fonts } from '../../../accounting/utilities/vfs_fonts';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import LoadingButton from '@accounting/components/common/LoadingButton';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
 //CRUD HOOKS
-import { API } from '../../api/endPoint';
-import useGET from '../../hooks/use-get.hook';
-import useIsSearching from '../../hooks/useIsSearching';
-import ASSET_TYPE_OPTIONS from '../../Utils/asset_type';
-import { BREADCRUMB_TEXT } from '../../Utils/breadcrumbText';
+import { API } from '@assetManagement/api/endPoint';
+import useGET from '@assetManagement/hooks/use-get.hook';
+import useIsSearching from '@assetManagement/hooks/useIsSearching';
+import ASSET_TYPE_OPTIONS from '@assetManagement/Utils/asset_type';
+import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 import { getSearchFields, headings } from './AssetRegistration.config';
 
 const AssetRegistration = () => {
