@@ -1,10 +1,3 @@
-import { yupResolver } from '@hookform/resolvers/yup';
-import React, { Fragment, useEffect, useMemo, useState } from 'react';
-import { Button, Col, Row } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
-import { BiSearch } from 'react-icons/bi';
-import { FaEye } from 'react-icons/fa';
-import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
@@ -27,9 +20,19 @@ import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
 import styles from '@accounting/pages/chequeManagement/common.module.css';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
-import { allowOnlyPhoneNumber, isEmptyObject } from '@accounting/utils/commonFunc';
+import {
+  allowOnlyPhoneNumber,
+  isEmptyObject
+} from '@accounting/utils/commonFunc';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Button, Col, Row } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { BiSearch } from 'react-icons/bi';
+import { FaEye } from 'react-icons/fa';
+import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
 
 const Supplier = () => {
   const {
@@ -664,90 +667,6 @@ const Supplier = () => {
       ]
     },
     {
-      id: 3,
-      name: 'contactInfo',
-      title: 'Contact Information',
-      fields: [
-        {
-          label: 'Address',
-          name: 'address',
-          type: 'textarea',
-          placeholder: 'Enter Address'
-        },
-        {
-          label: 'Mobile Number',
-          name: 'mobileNumber',
-          type: 'text',
-          placeholder: 'Enter Mobile Number',
-          isPhone: true
-        },
-        {
-          label: 'Contact Person',
-          name: 'contactPerson',
-          type: 'text',
-          placeholder: 'Enter Contact Name'
-        },
-        {
-          label: 'E-mail',
-          name: 'emailAddress',
-          type: 'text',
-          placeholder: 'Enter E-mail'
-          // required: true
-        }
-      ]
-    },
-    {
-      id: 4,
-      name: 'bankInfo',
-      title: 'Bank Information',
-      fields: [
-        {
-          label: 'Bank',
-          name: 'bankId',
-          type: 'dropdown',
-          placeholder: 'Select One',
-          options: BankDropDown?.data,
-          dataLabel: 'name',
-          dataValue: 'id'
-          // required: true
-        },
-        {
-          label: 'Branch',
-          name: 'branchId',
-          type: 'dropdown',
-          placeholder: 'Select One',
-          options: BranchDropDown?.data,
-          dataLabel: 'name',
-          dataValue: 'id'
-          // required: true
-        },
-        {
-          label: 'Account',
-          name: 'bankAccountId',
-          type: 'dropdown',
-          placeholder: 'Select One',
-          options: BranchWiseAccountList,
-          dataLabel: 'name',
-          dataValue: 'id'
-          // required: true
-        },
-        {
-          label: 'Routing Number',
-          name: 'routingNumber',
-          type: 'text',
-          placeholder: 'Routing Number',
-          disabled: true
-        },
-        {
-          label: 'Account Name',
-          name: 'bankAccountName',
-          type: 'text',
-          placeholder: 'Select Account',
-          disabled: true
-        }
-      ]
-    },
-    {
       id: 5,
       name: 'taxPaymentInfo',
       title: 'Tax Payment Information',
@@ -816,6 +735,90 @@ const Supplier = () => {
           options: CurrencyDropDown,
           dataLabel: 'name',
           dataValue: 'id'
+          // required: true
+        }
+      ]
+    },
+    {
+      id: 4,
+      name: 'bankInfo',
+      title: 'Bank Information',
+      fields: [
+        {
+          label: 'Bank',
+          name: 'bankId',
+          type: 'dropdown',
+          placeholder: 'Select One',
+          options: BankDropDown?.data,
+          dataLabel: 'name',
+          dataValue: 'id'
+          // required: true
+        },
+        {
+          label: 'Branch',
+          name: 'branchId',
+          type: 'dropdown',
+          placeholder: 'Select One',
+          options: BranchDropDown?.data,
+          dataLabel: 'name',
+          dataValue: 'id'
+          // required: true
+        },
+        {
+          label: 'Account',
+          name: 'bankAccountId',
+          type: 'dropdown',
+          placeholder: 'Select One',
+          options: BranchWiseAccountList,
+          dataLabel: 'name',
+          dataValue: 'id'
+          // required: true
+        },
+        {
+          label: 'Routing Number',
+          name: 'routingNumber',
+          type: 'text',
+          placeholder: 'Routing Number',
+          disabled: true
+        },
+        {
+          label: 'Account Name',
+          name: 'bankAccountName',
+          type: 'text',
+          placeholder: 'Select Account',
+          disabled: true
+        }
+      ]
+    },
+    {
+      id: 3,
+      name: 'contactInfo',
+      title: 'Contact Information',
+      fields: [
+        {
+          label: 'Address',
+          name: 'address',
+          type: 'textarea',
+          placeholder: 'Enter Address'
+        },
+        {
+          label: 'Mobile Number',
+          name: 'mobileNumber',
+          type: 'text',
+          placeholder: 'Enter Mobile Number',
+          isPhone: true
+        },
+        {
+          label: 'Contact Person',
+          name: 'contactPerson',
+          type: 'text',
+          placeholder: 'Enter Contact Name'
+        },
+        {
+          label: 'E-mail',
+          name: 'emailAddress',
+          type: 'text',
+          placeholder: 'Enter E-mail'
           // required: true
         }
       ]
