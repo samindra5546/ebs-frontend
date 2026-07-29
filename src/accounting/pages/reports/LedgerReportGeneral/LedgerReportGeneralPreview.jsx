@@ -297,6 +297,19 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     }
   }, [queryParams, pageNumber, pageSize]);
 
+  // The backend injects a synthetic "Opening Balance" anchor row (id: null)
+  // into `details` - it isn't a real transaction, so `totalRecords`
+  // deliberately doesn't count it. But the table renders every row in
+  // `dataArr` (including it), so the pagination summary ("Showing X - Y of
+  // Z") undercounts versus what's actually on screen unless this is added
+  // back in for display purposes. Counted by filtering the whole array
+  // (not just checking index 0) since nothing guarantees this row is always
+  // first, or that there's ever only one.
+  const openingBalanceRowCount =
+    dataArr?.filter((row) => row?.id == null)?.length ?? 0;
+  const displayTotalRecords =
+    (apiData?.totalRecords ?? 1) + openingBalanceRowCount;
+
   const columns = useMemo(
     () => [
       {
@@ -426,12 +439,12 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     []
   );
 
+  const titleTextByAccountType = {
+    [postingKeyTypes.GL]: 'General Ledger Report Details',
+    [postingKeyTypes.Vendor]: 'Supplier Report Details'
+  };
   const titleText =
-    selectedAccountType === postingKeyTypes.GL
-      ? `General Ledger Report Details`
-      : selectedAccountType === postingKeyTypes.Vendor
-        ? 'Supplier Report Details'
-        : 'Customer Report Details';
+    titleTextByAccountType[selectedAccountType] || 'Customer Report Details';
 
   // Mirrors each filterable column's own value (accessorKey or accessorFn)
   // so exports can be matched the same way DataTable matches them on screen.
@@ -990,7 +1003,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
               size={pageSize}
               setSize={setPageSize}
               totalPages={apiData?.totalPages ?? 1}
-              totalRecords={apiData?.totalRecords ?? 1}
+              totalRecords={displayTotalRecords}
               canPaginate={true}
               onFilteredDataChange={handleFilteredDataChange}
             />

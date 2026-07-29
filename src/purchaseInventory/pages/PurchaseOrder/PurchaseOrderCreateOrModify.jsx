@@ -112,7 +112,6 @@ const PurchaseOrderCreateOrModify = () => {
     };
   });
 
-
   const parseDateOnly = (value) => {
     if (!value) return '';
     const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
@@ -215,7 +214,6 @@ const PurchaseOrderCreateOrModify = () => {
       0
     );
 
- 
   const getOverallDiscountAmount = () =>
     isDiscountPercentGiven
       ? (getTotalValue() * Number(watchDiscountPercent)) / 100
@@ -260,8 +258,6 @@ const PurchaseOrderCreateOrModify = () => {
 
   const saveInProgress = addInProgress || updateInProgress;
 
- 
- 
   const toIsoOrNull = (value) => {
     const formatted = formatDate(value);
     return formatted || null;
@@ -278,9 +274,9 @@ const PurchaseOrderCreateOrModify = () => {
       rfqNo: emptyToNull(data.rfqNo),
       supplierId: emptyToNull(data.supplierId),
       supplierName:
-        supplierOptions.find((s) => s?.id === data.supplierId)?.name ?? null,
+        supplierOptions.find((s) => s?.id === data?.supplierId)?.name ?? null,
       supplierCode:
-        supplierOptions.find((s) => s?.id === data.supplierId)?.code ?? null,
+        supplierOptions.find((s) => s?.id === data?.supplierId)?.code ?? null,
       departmentId: emptyToNull(data.departmentId),
       dateOrdered: toIsoOrNull(data.dateOrdered),
       expectedArrivalDate: toIsoOrNull(data.expectedArrivalDate),
@@ -288,7 +284,9 @@ const PurchaseOrderCreateOrModify = () => {
       remarks: emptyToNull(data.remarks),
       costHead: emptyToNull(data.costHead),
       budgetBalance: Number(data.budgetBalance) || 0,
-      discountPercent: isDiscountPercentGiven ? Number(data.discountPercent) : 0,
+      discountPercent: isDiscountPercentGiven
+        ? Number(data.discountPercent)
+        : 0,
       discountAmount: getOverallDiscountAmount(),
       otherCost: Number(data.otherCost) || 0,
       items: (data.items ?? []).map((item, index) => {
@@ -335,7 +333,8 @@ const PurchaseOrderCreateOrModify = () => {
   const headerFields = getHeaderFields({
     supplierOptions,
     currencyOptions,
-    placeOfDeliveryDropdownUrl: PURCHASE_INVENTORY_API.DROPDOWN_PLACE_OF_DELIVERY
+    placeOfDeliveryDropdownUrl:
+      PURCHASE_INVENTORY_API.DROPDOWN_PLACE_OF_DELIVERY
   });
 
   const termsFields = getTermsFields({
@@ -350,9 +349,7 @@ const PurchaseOrderCreateOrModify = () => {
   const renderField = (field) => {
     const { fullWidth, ...fieldProps } = field;
     return (
-      <div
-        className={fullWidth ? 'col-lg-12' : 'col-lg-6'}
-        key={field.name}>
+      <div className={fullWidth ? 'col-lg-12' : 'col-lg-6'} key={field.name}>
         <CommonInputFields
           control={control}
           errors={errors}
@@ -456,7 +453,9 @@ const PurchaseOrderCreateOrModify = () => {
                               type="text"
                               className="form-control text-end"
                               style={{ maxWidth: '160px' }}
-                              value={amountFormatter(getOverallDiscountAmount())}
+                              value={amountFormatter(
+                                getOverallDiscountAmount()
+                              )}
                               disabled
                               readOnly
                             />
