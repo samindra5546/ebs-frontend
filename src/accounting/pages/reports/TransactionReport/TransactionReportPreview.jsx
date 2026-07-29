@@ -1,13 +1,13 @@
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
+import amountFormatter from '@accounting/utils/other-text';
 import React, { useMemo, useState } from 'react';
-import CommonTooltip from '../../../components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
-import { SiMicrosoftexcel } from 'react-icons/si';
 import { FaEye } from 'react-icons/fa';
+import { SiMicrosoftexcel } from 'react-icons/si';
 import Select from 'react-select';
-import DataTable from '../../../components/common/DataTable/DataTable';
 import General from '../Details/General';
-import amountFormatter from '../../../utils/other-text';
-import { dateFormatter } from '../../../utilities/acc_dateFormatter';
 
 const PDFoptions = [
   { label: `One report per page`, value: 'yes' },

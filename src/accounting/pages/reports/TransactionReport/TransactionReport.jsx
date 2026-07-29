@@ -1,40 +1,37 @@
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import useAccUrlPagination from '@accounting/hooks/useAccUrlPagination';
+import useExcelDownload from '@accounting/hooks/use-download-excel';
+import useGET from '@accounting/hooks/use-get.hook';
+import { orderTransactionDataWithSorting } from '@accounting/pages/ota-integration/VoucherTypeParticularMapCreate';
+import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { getFormattedFileName } from '@accounting/utils/commonFunc';
+import {
+  formatNameWithCode,
+  postingKeyTypesMap
+} from '@accounting/utils/constants';
+import toWords from '@accounting/utils/numberToWordsBD';
+import amountFormatter, {
+  parseAmountToNumber
+} from '@accounting/utils/other-text';
+import {
+  REPORT_PRIMARY_BG,
+  REPORT_PRIMARY_TEXT
+} from '@accounting/utils/reportTheme';
+import pdfMake from 'pdfmake/build/pdfmake';
 import { useCallback, useEffect, useState } from 'react';
-import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-
-import { API } from '../../../api/endpoints';
-import useGET from '../../../hooks/use-get.hook';
-
 import {
   Accordion,
   AccordionBody,
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import AccPageTitle from '../../../components/common/AccPageTitle';
-import useExcelDownload from '../../../hooks/use-download-excel';
-import { dateFormatter } from '../../../utilities/acc_dateFormatter';
-import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
-import { getFormattedFileName } from '../../../utils/commonFunc';
-import {
-  formatNameWithCode,
-  postingKeyTypesMap
-} from '../../../utils/constants';
-import toWords from '../../../utils/numberToWordsBD';
-import amountFormatter, {
-  parseAmountToNumber
-} from '../../../utils/other-text';
-import {
-  REPORT_PRIMARY_BG,
-  REPORT_PRIMARY_TEXT
-} from '../../../utils/reportTheme';
-import { orderTransactionDataWithSorting } from '../../ota-integration/VoucherTypeParticularMapCreate';
+import Swal from 'sweetalert2';
 import TransactionReportFilter_Latest from './TransactionReportFilter_Latest';
 import TransactionReportPreview from './TransactionReportPreview';
-
-import pdfMake from 'pdfmake/build/pdfmake';
-import Swal from 'sweetalert2';
-import { vfs_fonts } from '../../../utilities/vfs_fonts';
 
 // S / C / E pair for this report's PDF. GL is included here — unlike the
 // shared getSCEIndicator, which deliberately blanks GL rows.
