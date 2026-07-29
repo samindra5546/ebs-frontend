@@ -39,6 +39,11 @@ const CustomerReconGLconfig = () => {
   const isSearching = useIsSearching(searchValues);
   const activeBranch = getActiveBranch();
 
+  const apiSearchValues = useMemo(() => {
+    const { rId, reconGlName, ...rest } = searchValues ?? {};
+    return rest;
+  }, [searchValues]);
+
   const columns = useMemo(
     () => [
       {
@@ -166,7 +171,7 @@ const CustomerReconGLconfig = () => {
   const { data, isLoading, refetch } = useGET(
     API.CUSTOMER_RECON_GL_MAP_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues,
+    apiSearchValues,
     hasViewPermission
   );
 
@@ -183,6 +188,23 @@ const CustomerReconGLconfig = () => {
     ...data,
     name: `(${data?.code}) ${data?.name}`
   }));
+
+
+  const handleSearchFieldsValue = (values) => {
+    const selectedReconGl = reconGLList?.data?.find(
+      (item) => String(item?.id) === String(values?.reconGlId)
+    );
+
+    setSearchValues(
+      selectedReconGl
+        ? {
+            ...values,
+            rId: selectedReconGl?.code,
+            reconGlName: selectedReconGl?.name
+          }
+        : values
+    );
+  };
 
   const {
     data: CustomerReconData,
@@ -380,7 +402,7 @@ const CustomerReconGLconfig = () => {
             {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
-                getSearchFieldsValue={setSearchValues}
+                getSearchFieldsValue={handleSearchFieldsValue}
                 searchValues={searchValues}
                 refetch={refetch}
                 customQuery="&isReconGL=true&reconGLFor=customer"

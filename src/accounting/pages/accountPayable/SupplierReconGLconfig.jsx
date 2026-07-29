@@ -1,19 +1,18 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { notifySuccess, notifyWarning } from '@accounting/utils/customToast';
+import { useEffect, useMemo, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { MdClose } from 'react-icons/md';
 import { MultiSelect } from 'react-multi-select-component';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import {
-  notifySuccess,
-  notifyWarning
-} from '@accounting/utils/customToast';
+import { getActiveBranch } from '../../../utilities/localStorage';
 import { API } from '../../api/endpoints';
 import AccPageTitle from '../../components/common/AccPageTitle';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import CommonModal from '../../components/common/CommonModal';
+import DataTable from '../../components/common/DataTable/DataTable';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
@@ -21,8 +20,6 @@ import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
-import DataTable from '../../components/common/DataTable/DataTable';
-import { getActiveBranch } from '../../../utilities/localStorage';
 
 const SupplierReconGLconfig = () => {
   const {
@@ -42,6 +39,12 @@ const SupplierReconGLconfig = () => {
   const [size, setSize] = useState(20);
 
   const isSearching = useIsSearching(searchValues);
+
+  const apiSearchValues = useMemo(() => {
+    // eslint-disable-next-line no-unused-vars
+    const { rId, reconGlName, ...rest } = searchValues ?? {};
+    return rest;
+  }, [searchValues]);
 
   const columns = useMemo(
     () => [
@@ -166,7 +169,7 @@ const SupplierReconGLconfig = () => {
   const { data, isLoading, refetch } = useGET(
     API.SUPPLIER_RECON_GL_MAP_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues,
+    apiSearchValues,
     hasViewPermission
   );
 
@@ -186,6 +189,22 @@ const SupplierReconGLconfig = () => {
     name: `(${data?.code}) ${data?.name}`,
     code: data?.id
   }));
+
+  const handleSearchFieldsValue = (values) => {
+    const selectedReconGl = reconGLList?.data?.find(
+      (item) => String(item?.id) === String(values?.reconGlId)
+    );
+
+    setSearchValues(
+      selectedReconGl
+        ? {
+            ...values,
+            rId: selectedReconGl?.code,
+            reconGlName: selectedReconGl?.name
+          }
+        : values
+    );
+  };
 
   const {
     data: SupplierReconData,
@@ -432,7 +451,7 @@ const SupplierReconGLconfig = () => {
             {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
-                getSearchFieldsValue={setSearchValues}
+                getSearchFieldsValue={handleSearchFieldsValue}
                 searchValues={searchValues}
                 refetch={refetch}
                 customQuery="&isReconGL=true&reconGLFor=vendor"
