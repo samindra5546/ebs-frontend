@@ -1,9 +1,3 @@
-import { yupResolver } from '@hookform/resolvers/yup';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Col, Row } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
-import { MdDelete, MdModeEditOutline } from 'react-icons/md';
-import * as yup from 'yup';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
@@ -25,6 +19,12 @@ import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import { withoutEmptyValues } from '@accounting/utils/commonFunc';
 import { notifySuccess } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Button, Col, Row } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import * as yup from 'yup';
 
 const VoucherTypeWiseGLMapping = () => {
   const { CONFIG_TITLE_TXT, VOUCHER_TYPE_WISE_GL_MAPPING } =
@@ -371,6 +371,7 @@ const VoucherTypeWiseGLMapping = () => {
     col: {
       xs: 12,
       sm: 6,
+      lg: 4,
       className: filterColClassName({ isHidden, isDisabled })
     }
   });
@@ -380,7 +381,8 @@ const VoucherTypeWiseGLMapping = () => {
   const filterFields = [
     {
       ...fields[0],
-      onChangeHandler: handleFilterVoucherTypeChange
+      onChangeHandler: handleFilterVoucherTypeChange,
+      col: { xs: 12, sm: 6, lg: 4 }
     },
     buildFilterMultiselect(fields[2], {
       isHidden: !hasFilterVoucherType,
