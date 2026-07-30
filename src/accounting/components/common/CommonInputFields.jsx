@@ -1338,6 +1338,11 @@ export const AutoComplete = ({
                     ref={listRef}
                     id={`${name}-options`}
                     role="listbox"
+                    // Scoped hook for the highlight colour - see
+                    // `.autocomplete-option-list` in _reset.scss. Kept off the
+                    // global `.list-group-item.active` so unrelated list groups
+                    // (e.g. the email sidebar) are untouched.
+                    className="autocomplete-option-list"
                     style={{ maxHeight: optionMaxHeight, overflow: 'auto' }}>
                     {_options.map((option, index) => (
                       <ListGroup.Item

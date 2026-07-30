@@ -93,7 +93,15 @@
     border: 1px solid var(--focus-highlight);
 
     .select__option {
-      color: $white;
+      // `!important` is required, not decorative: the light-mode rule in
+      // _reset.scss sets `color: var(--on-primary) !important` on focused and
+      // selected options. --on-primary is a DARK colour (--primary is a light
+      // gray), which would be unreadable against these dark backgrounds. An
+      // `!important` declaration beats a non-important one regardless of
+      // specificity, so without matching it here dark mode would lose its own
+      // text colour. With both important, this rule's higher specificity
+      // ([data-theme-version] + 2 classes) wins.
+      color: $white !important;
       transition: background-color 0.15s ease;
 
       &--is-focused {
@@ -102,7 +110,7 @@
 
       &--is-selected {
         background-color: var(--focus-highlight) !important;
-        color: $white;
+        color: $white !important;
       }
     }
   }
