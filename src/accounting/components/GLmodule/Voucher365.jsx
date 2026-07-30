@@ -1,10 +1,4 @@
-import React, {
-  Fragment,
-  useEffect,
-  useMemo,
-  useRef,
-  useState
-} from 'react';
+import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useFieldArray, useWatch } from 'react-hook-form';
 import CommonInputFields from '../common/CommonInputFields';
 import { Button, Table } from 'react-bootstrap';
@@ -28,7 +22,7 @@ import usePost from '../../hooks/use-post.hook';
 import formatDate from '../../utils/formatDate';
 import { toast } from 'react-toastify';
 
-import { getActiveBranch } from '../../../utilities/localStorage';
+// import { getActiveBranch } from '../../../utilities/localStorage';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import useDimensionOptions from '../DynamicDimensions/useDimensionOptions';
@@ -51,11 +45,11 @@ function Voucher365({
 }) {
   // console.log(dimensionFields);
 
-  const { getOptions, ensureOptions, optionsMap } = useDimensionOptions({
+  const { getOptions, ensureOptions } = useDimensionOptions({
     dimensions: dimensionFields
   });
 
-  const branch = getActiveBranch();
+  // const branch = getActiveBranch();
   const rowIndexKey = `moduleWiseTransactions.${currentIndex}`;
 
   const [selectedVoucherDate, selectedVoucherType] = useWatch({
@@ -185,11 +179,11 @@ function Voucher365({
       totalDrCrAmount().totalCrAmount
     );
 
-  const exRemainingAmounts = () =>
-    calculateRemainingAmounts(
-      totalDrCrAmount().exTotalDrAmount,
-      totalDrCrAmount().exTotalCrAmount
-    );
+  // const exRemainingAmounts = () =>
+  //   calculateRemainingAmounts(
+  //     totalDrCrAmount().exTotalDrAmount,
+  //     totalDrCrAmount().exTotalCrAmount
+  //   );
 
   const handleAmountInput = (e) => {
     let input = e.target.value;
@@ -215,7 +209,11 @@ function Voucher365({
     'drAmount',
     'crAmount',
     'attachment',
-    'reference'
+    'reference',
+    // Row-level UI state, not side data - it must not be swept away as a
+    // side effect of clearing a side, since this flag is what decides whether
+    // that side was ever a real value in the first place.
+    'suggestedSide'
   ]);
 
   // Wipes every field belonging to one side of a row (Dr side = unprefixed
@@ -245,6 +243,19 @@ function Voucher365({
   // below) and cleared here so stale values can never sit in disabled fields.
   const handleDrCrInput = (index, side) => (e) => {
     handleAmountInput(e);
+
+    // Typing in either amount cell means the user has committed to a side, so
+    // a pre-filled balancing amount stops being a "suggestion" and the normal
+    // Dr-XOR-Cr rule takes over again from here. Two cases, both handled by
+    // the clearing below:
+    //  - they edited the suggested side  -> that value is now real, so the
+    //    opposite side locks.
+    //  - they typed in the OTHER side    -> the suggestion is wiped along with
+    //    its dependent fields, and the side they chose locks the other one.
+    if (getValues(`${accessor(index)}.suggestedSide`)) {
+      setValue(`${accessor(index)}.suggestedSide`, null);
+    }
+
     if (index === 0 && transactionRow.length === 1) return;
 
     if (parseFloat(e.target.value) > 0) {
@@ -437,7 +448,17 @@ function Voucher365({
     } else setValue(`${formIndex}budgetAmount`, '0.00');
 
     setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
-    setValue(`${formIndex}chartofAccountId`, coaId);
+    // shouldValidate: true matters here. This form has no explicit
+    // mode/reValidateMode, so RHF defaults to mode: 'onSubmit' - meaning a
+    // bare setValue (as every other line in this handler uses) does NOT
+    // re-run validation for that field. `chartofAccountId`/
+    // `offset_chartofAccountId` are exactly what the "Chart of Account is
+    // required" yup rule keys off (see multiVoucherValidation.js), so
+    // without this, selecting an account after a failed submit left the
+    // error visible until the user submitted again - it looked live because
+    // reValidateMode is 'onChange', but that only fires for changes RHF
+    // itself sees as a change event, and setValue isn't one unless asked.
+    setValue(`${formIndex}chartofAccountId`, coaId, { shouldValidate: true });
 
     if (parseInt(reconGLType) > 0 && parseInt(reconGLType) < 4) {
       setDropdownURL(reconGLType, coaId);
@@ -470,7 +491,17 @@ function Voucher365({
 
     setValue(field?.name, selectedItem?.accountNo || '');
     setValue(field?.displayFieldNameKey, selectedItem?.accName || '');
-    setValue(`${formIndex}chartofAccountId`, coaId);
+    // shouldValidate: true matters here. This form has no explicit
+    // mode/reValidateMode, so RHF defaults to mode: 'onSubmit' - meaning a
+    // bare setValue (as every other line in this handler uses) does NOT
+    // re-run validation for that field. `chartofAccountId`/
+    // `offset_chartofAccountId` are exactly what the "Chart of Account is
+    // required" yup rule keys off (see multiVoucherValidation.js), so
+    // without this, selecting an account after a failed submit left the
+    // error visible until the user submitted again - it looked live because
+    // reValidateMode is 'onChange', but that only fires for changes RHF
+    // itself sees as a change event, and setValue isn't one unless asked.
+    setValue(`${formIndex}chartofAccountId`, coaId, { shouldValidate: true });
 
     if (parseInt(reconGLType) > 0 && parseInt(reconGLType) < 4) {
       setDropdownURL(reconGLType, coaId);
@@ -564,25 +595,67 @@ function Voucher365({
   const addRowBtnRef = useRef(null);
   const lastRowAccDetailsRef = useRef(null);
   const shouldFocusNewRow = useRef(false);
+  // Which amount cell the freshly appended row should land on: 'dr' | 'cr' |
+  // null (null = the voucher already balances, so there's nothing to suggest).
+  const newRowFocusSide = useRef(null);
 
   const handleNewRow = () => {
     if (isSingleVoucherComplete) return;
+
+    // A voucher must balance, so the useful next entry is always whatever
+    // closes the current Dr/Cr gap. Pre-fill that amount on the new row and
+    // send focus straight to it, rather than making the user work out the
+    // remainder and retype it. remainingAmounts() already derives this:
+    // a Dr-heavy voucher yields remainingCrAmount, a Cr-heavy one yields
+    // remainingDrAmount, and a balanced one yields '0.00' for both.
+    const { remainingDrAmount, remainingCrAmount } = remainingAmounts();
+    const owedCr = parseFloat(remainingCrAmount) || 0;
+    const owedDr = parseFloat(remainingDrAmount) || 0;
+
+    let suggestedSide = null;
+    const seededAmounts = { drAmount: null, crAmount: null };
+
+    if (owedCr > 0) {
+      suggestedSide = 'cr';
+      seededAmounts.crAmount = remainingCrAmount;
+    } else if (owedDr > 0) {
+      suggestedSide = 'dr';
+      seededAmounts.drAmount = remainingDrAmount;
+    }
+
+    newRowFocusSide.current = suggestedSide;
     shouldFocusNewRow.current = true;
-    append({ ...singleTransaction });
+    append({ ...singleTransaction, ...seededAmounts, suggestedSide });
   };
 
   useEffect(() => {
     if (!shouldFocusNewRow.current) return;
     shouldFocusNewRow.current = false;
 
-    // Land on the new row's Account Details - the row's actual first
-    // data-entry cell - NOT back on `+`. Keeping focus on `+` meant a held or
-    // repeated Enter just kept appending empty rows. Focusing this textarea
-    // also opens its details popup through OverlayInput's own onFocus, so the
-    // caret is at the row's entry point.
+    const side = newRowFocusSide.current;
+    newRowFocusSide.current = null;
+
+    // When a balancing amount was pre-filled, land on THAT cell with its text
+    // selected, so simply typing overwrites the suggestion (the user may well
+    // want a different split) while Tab accepts it as-is.
+    if (side) {
+      const lastIndex = transactionRow.length - 1;
+      const seededCell = document.getElementById(
+        `${accessor(lastIndex)}.${side}Amount`
+      );
+      if (seededCell && !seededCell.disabled) {
+        seededCell.focus();
+        seededCell.select?.();
+        return;
+      }
+    }
+
+    // Nothing to balance (or that cell is somehow unavailable): fall back to
+    // the row's first data-entry cell, Account Details. Focusing it also opens
+    // its details popup through OverlayInput's own onFocus.
     const accDetails = lastRowAccDetailsRef.current;
     if (accDetails && !accDetails.disabled) accDetails.focus();
-    // Fallback so focus is never dropped to <body> if that cell is disabled.
+    // Last resort so focus is never dropped to <body>.
     else addRowBtnRef.current?.focus();
   }, [transactionRow.length]);
 
@@ -649,12 +722,22 @@ function Voucher365({
             // Row 1 is exempt only while it's the lone row; every row is
             // Dr-XOR-Cr otherwise - whichever side has no amount also has
             // its Account Details/Descriptions disabled.
+            //
+            // A side that `+ Row` merely SUGGESTED is the one exception: the
+            // balancing amount is pre-filled for convenience, but the user is
+            // still free to enter the opposite side instead, so the suggested
+            // amount must not lock anything until they commit to it (see
+            // handleDrCrInput). Without this the pre-fill would immediately
+            // disable the other side and there'd be no way to override it.
             const rowExempt = index === 0 && transactionRow.length === 1;
+            const suggestedSide = watch(`${accessor(index)}.suggestedSide`);
             const drDisabled =
               !rowExempt &&
+              suggestedSide !== 'cr' &&
               parseFloat(watch(`${accessor(index)}.crAmount`)) > 0;
             const crDisabled =
               !rowExempt &&
+              suggestedSide !== 'dr' &&
               parseFloat(watch(`${accessor(index)}.drAmount`)) > 0;
 
             return (
@@ -757,6 +840,9 @@ function Voucher365({
                         type={'text'}
                         style={{ textAlign: 'right' }}
                         name={`${accessor(index)}.drAmount`}
+                        // Stable id so the post-append effect can focus this
+                        // exact cell when it pre-fills a balancing Dr amount.
+                        id={`${accessor(index)}.drAmount`}
                         placeholder={'0.00'}
                         control={control}
                         onChangeCustom={handleDrCrInput(index, 'dr')}
@@ -785,6 +871,8 @@ function Voucher365({
                         type={'text'}
                         style={{ textAlign: 'right' }}
                         name={`${accessor(index)}.crAmount`}
+                        // Stable id - see the Dr. amount cell above.
+                        id={`${accessor(index)}.crAmount`}
                         placeholder={'0.00'}
                         control={control}
                         onChangeCustom={handleDrCrInput(index, 'cr')}
@@ -1019,7 +1107,9 @@ function Voucher365({
                         }
                         aria-label={`Delete row ${index + 1}`}
                         aria-disabled={!canRemoveRow}
-                        style={{ cursor: canRemoveRow ? 'pointer' : 'not-allowed' }}
+                        style={{
+                          cursor: canRemoveRow ? 'pointer' : 'not-allowed'
+                        }}
                         onClick={() => canRemoveRow && remove(index)}>
                         <MdRemoveCircle
                           style={{

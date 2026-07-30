@@ -18,6 +18,15 @@ export const singleTransaction = {
   reference: '', // row-level reference note
   budgetAmount: '0.00', // disabled
 
+  // UI-only: 'dr' | 'cr' | null. Set when `+ Row` pre-fills the balancing
+  // amount on a new row, marking that amount as a *suggestion* the user has
+  // not committed to yet - which is what keeps the opposite side editable
+  // instead of immediately locking it under the Dr-XOR-Cr rule. Cleared as
+  // soon as the user types into either amount cell. Never sent to the
+  // backend: mapTransactionsForApi whitelists fields by destructuring, so
+  // anything not named there is dropped.
+  suggestedSide: null,
+
   isIgnore: false,
   attachment: []
 };

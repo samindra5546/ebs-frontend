@@ -1,5 +1,10 @@
 # Batch Voucher Dr/Cr Redesign (Voucher365.jsx)
 
+> **Keyboard navigation**: the `+`/`-` buttons, the Account Details popup's
+> focus behaviour, and Dr/Cr balancing autofill are all covered in
+> [[voucher-keyboard-navigation]] — read that before touching focus, Tab/Enter/
+> Escape handling, or the `suggestedSide` row field.
+
 > **Attachment system superseded**: the "Attachment system" section below (tile-grid UI, one shared `fileKey` per row) describes an earlier iteration. The current, shared-with-single-voucher design (table UI, per-attachment `isIgnore`, per-file `fileKey`, `deletedAttachmentIds`) is in [[row-wise-attachment-system]] — read that first for anything attachment-related. Also see [[voucher-particular-field-resize]] for the Particular-field drag-to-resize work, and [[permission-fallback-exceptions]] for the TaxPermission carve-out referenced below.
 
 ## Files

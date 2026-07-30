@@ -48,6 +48,37 @@ This app's `AuthorizedOutlet` redirects to `/login` (`<Navigate to="/login">`) w
    - Pass the component's own `expandedMenuId`/`setExpandedMenuId` (or equivalent controlled-state props) directly from the test harness, mounting the same component multiple times at different `level` values to simulate different depths independently, or
    - Hand-write static JSX mirroring the exact classes/structure the real component renders, for a pure CSS-behavior check that doesn't depend on click-driven state at all (fastest, but skips whatever DOM/classes a wrapping library like `react-bootstrap`'s `<Collapse>` injects — see the `.p-0` gotcha in [[navigation-responsive-architecture]], which a hand-written mock completely missed on the first pass).
 
+## Environment traps that produced wrong answers (2026-07-30)
+
+These each cost real debugging time and produced *confidently wrong* readings,
+so check them before trusting a measurement:
+
+- **A global provider hard-redirects to `/login` ~1.5s after load**, even on a
+  non-auth debug route, and stubbing the backend hosts does NOT stop it. Symptom
+  is `Execution context was destroyed` or a testid suddenly reading `GONE`
+  mid-run — which looks exactly like a feature failure. Fix: give **each
+  scenario its own fresh page** and keep it inside that window (trim
+  `waitForTimeout`s, `keyboard.type(..., {delay: 0})`). Guard state reads with
+  `if (!page.url().includes('<route>')) return 'NAVIGATED_AWAY'` so it fails
+  loudly instead of throwing.
+- **`grep` here is ugrep, and `--include=GLOB` silently does nothing.** It warns
+  "No such file or directory" and then applies **no filter at all**. Two dead-code
+  audits disagreed because of this — one returned nothing, the other counted the
+  `.scss` file itself as a "JSX hit" and made every class look *used*. Filter by
+  post-processing the filename list instead.
+- **`path` is a reserved variable in zsh** (tied to `$PATH`). `path="src/..."`
+  destroys PATH for the rest of the script — `wc`, `sed`, `sort` all vanish.
+- **The app sets `data-theme-version` on `document.body`, not `<html>`.** Setting
+  it on `documentElement` in a static test page gives plausible-but-wrong
+  computed styles. Also: `file://` pages can't enumerate `document.styleSheets`
+  cssRules (treated cross-origin) — serve over HTTP, or use CDP
+  `CSS.getMatchedStylesForNode`, which is the authoritative cascade view and was
+  the only thing that gave the right answer when two `getComputedStyle` reads
+  disagreed.
+- **Playwright treats `aria-disabled="true"` as disabled** and refuses
+  `page.click()`. To prove such a control is inert, dispatch `el.click()` via
+  `$eval` instead.
+
 ## Screenshot + computed-style dump pattern
 ```js
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
