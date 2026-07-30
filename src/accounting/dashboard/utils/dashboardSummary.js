@@ -1,4 +1,4 @@
-import { getActiveBranch } from '@/utilities/localStorage';
+import { B_KEY, getActiveBranch } from '@/utilities/localStorage';
 import { endOfMonth, format, startOfMonth, subDays, subMonths } from 'date-fns';
 
 // Dashboard API date format (MM-DD-YYYY).
@@ -74,11 +74,23 @@ export const PL_PERIOD_OPTIONS = [
 
 export const DEFAULT_PL_PERIOD = 1;
 
+const DEFAULT_CURRENCY_CODE = 'BDT';
 
-export const DEFAULT_CURRENCY_CODE = 'BDT';
+let cachedBranchRaw;
+let cachedCurrency = DEFAULT_CURRENCY_CODE;
 
-export const getCurrencyCode = () =>
-  getActiveBranch()?.currencyCode || DEFAULT_CURRENCY_CODE;
+export const getCurrencyCode = () => {
+  try {
+    const raw = localStorage.getItem(B_KEY);
+    if (raw !== cachedBranchRaw) {
+      cachedBranchRaw = raw;
+      cachedCurrency = getActiveBranch()?.currencyCode || DEFAULT_CURRENCY_CODE;
+    }
+    return cachedCurrency;
+  } catch {
+    return DEFAULT_CURRENCY_CODE;
+  }
+};
 
 export const formatMoney = (val, currency = getCurrencyCode()) => {
   if (val == null) return '—';
@@ -88,13 +100,13 @@ export const formatMoney = (val, currency = getCurrencyCode()) => {
 
 const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-export const toNumber = (val) => {
+const toNumber = (val) => {
   if (val == null || val === '') return 0;
   const n = Number(val);
   return Number.isFinite(n) ? n : 0;
 };
 
-export const normalizeMetric = (metric) => {
+const normalizeMetric = (metric) => {
   if (!isObj(metric)) return null;
   const subInfo = isObj(metric.subInfo) ? metric.subInfo : {};
   return {
@@ -148,7 +160,6 @@ export const normalizeExpenseBreakdown = (data) => {
   const rows = (Array.isArray(data.data) ? data.data : [])
     .filter(isObj)
     .map((row, index) => ({
-      // accountCode can repeat or be missing — index keeps React keys unique.
       key: `${row.accountCode ?? 'row'}-${index}`,
       label: row.accountName || row.accountCode || '—',
       amount: toNumber(row.amount),
@@ -160,7 +171,6 @@ export const normalizeExpenseBreakdown = (data) => {
 
   return {
     currency: data.currency || '',
-    // Prefer the API total; fall back to summing rows when it's absent.
     total:
       data.totalAmount != null
         ? toNumber(data.totalAmount)

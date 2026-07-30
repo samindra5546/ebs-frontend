@@ -1,5 +1,3 @@
-import { useEffect, useState } from 'react';
-import useGET from '@accounting/hooks/use-get.hook';
 import { API } from '@accounting/api/endpoints';
 import {
   getCurrentMonthRange,
@@ -8,127 +6,93 @@ import {
   normalizeRevenueVsExpense,
   normalizeSummary
 } from '@accounting/dashboard/utils/dashboardSummary';
+import useGET from '@accounting/hooks/use-get.hook';
 
-const SIMULATE_LOADING_MS = 0;
+const STALE_MS = 10 * 60 * 1000;
+const CACHE_OPTIONS = { staleTime: STALE_MS, cacheTime: STALE_MS };
 
-const FINANCIAL_SUMMARY_STALE_MS = 10 * 60 * 1000;
-
-const useSimulatedLoading = () => {
-  const [active, setActive] = useState(SIMULATE_LOADING_MS > 0);
-
-  useEffect(() => {
-    if (!SIMULATE_LOADING_MS) return;
-    const t = setTimeout(() => setActive(false), SIMULATE_LOADING_MS);
-    return () => clearTimeout(t);
-  }, []);
-  return active;
+const useRangeQuery = (endpoint, months) => {
+  const { FromDate, ToDate } = getLastNMonthsRange(months);
+  return useGET(endpoint, { FromDate, ToDate }, true, false, CACHE_OPTIONS);
 };
 
 /**
+ * Metric cards. Driven by the page-level Dashboard Filters panel.
  * @param {{ FromDate?: string, ToDate?: string, DimensionItem?: string|null }} [filters]
- *   Date range + dimension DimensionItem. Defaults to the current month when omitted.
+ *   Defaults to the current month when omitted.
  */
 export const useDashboardSummary = (filters) => {
   const range =
     filters?.FromDate && filters?.ToDate ? filters : getCurrentMonthRange();
   const dimensionItem = filters?.DimensionItem ?? null;
 
-  const params = {
-    FromDate: range.FromDate,
-    ToDate: range.ToDate,
-    ...(dimensionItem ? { DimensionItem: dimensionItem } : {})
-  };
-
   const { data, isFetching, isError, refetch } = useGET(
     API.DashboardFinancialSummary,
-    params,
+    {
+      FromDate: range.FromDate,
+      ToDate: range.ToDate,
+      ...(dimensionItem ? { DimensionItem: dimensionItem } : {})
+    },
     true,
     false,
-    {
-      staleTime: FINANCIAL_SUMMARY_STALE_MS,
-      cacheTime: FINANCIAL_SUMMARY_STALE_MS
-    }
+    CACHE_OPTIONS
   );
-  const simLoading = useSimulatedLoading();
+
   return {
     summary: normalizeSummary(data?.data),
-    isLoading: isFetching || simLoading,
+    isLoading: isFetching,
     isError,
     refetch
   };
 };
 
 /**
- * Revenue vs Expenses trend.
- * @param {number} months - rolling window from the card's own dropdown (3/6/12).
+ * Revenue vs Expenses trend (line).
+ * @param {number} months - rolling window from the card's dropdown (3/6/12).
  */
 export const useRevenueExpensesTrend = (months) => {
-  const range = getLastNMonthsRange(months);
-
-  const { data, isFetching, isError } = useGET(
+  const { data, isFetching, isError } = useRangeQuery(
     API.DashboardRevenueVsExpense,
-    { FromDate: range.FromDate, ToDate: range.ToDate },
-    true,
-    false,
-    {
-      staleTime: FINANCIAL_SUMMARY_STALE_MS,
-      cacheTime: FINANCIAL_SUMMARY_STALE_MS
-    }
+    months
   );
-  const simLoading = useSimulatedLoading();
+
   return {
     trend: normalizeRevenueVsExpense(data?.data),
-    isLoading: isFetching || simLoading,
+    isLoading: isFetching,
     isError
   };
 };
 
 /**
- * Profit & Loss summary.
- * @param {number} months - rolling window from the card's own dropdown (1/3/12).
+ * Profit & Loss summary (list).
+ * @param {number} months - rolling window from the card's dropdown (1/3/12).
  */
 export const useProfitLoss = (months) => {
-  const range = getLastNMonthsRange(months);
-
-  const { data, isFetching, isError } = useGET(
+  const { data, isFetching, isError } = useRangeQuery(
     API.DashboardProfitAndLoss,
-    { FromDate: range.FromDate, ToDate: range.ToDate },
-    true,
-    false,
-    {
-      staleTime: FINANCIAL_SUMMARY_STALE_MS,
-      cacheTime: FINANCIAL_SUMMARY_STALE_MS
-    }
+    months
   );
-  const simLoading = useSimulatedLoading();
+
   return {
     profitLoss: normalizeSummary(data?.data),
-    isLoading: isFetching || simLoading,
+    isLoading: isFetching,
     isError
   };
 };
 
 /**
  * Expense breakdown (pie).
- * @param {number} months - rolling window from the card's own dropdown (1/3/12).
+ * @param {number} months - rolling window from the card's dropdown (1/3/12).
  */
 export const useExpenseBreakdown = (months) => {
-  const range = getLastNMonthsRange(months);
-
-  const { data, isFetching, isError } = useGET(
+  const { data, isFetching, isError } = useRangeQuery(
     API.DashboardExpenseBreakdown,
-    { FromDate: range.FromDate, ToDate: range.ToDate },
-    true,
-    false,
-    {
-      staleTime: FINANCIAL_SUMMARY_STALE_MS,
-      cacheTime: FINANCIAL_SUMMARY_STALE_MS
-    }
+    months
   );
-  const simLoading = useSimulatedLoading();
+
   return {
     breakdown: normalizeExpenseBreakdown(data?.data),
-    isLoading: isFetching || simLoading,
+    isLoading: isFetching,
     isError
   };
 };

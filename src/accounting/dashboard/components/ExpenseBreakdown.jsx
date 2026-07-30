@@ -1,7 +1,3 @@
-import React, { useMemo, useState } from 'react';
-import ReactApexChart from 'react-apexcharts';
-import { Card } from 'react-bootstrap';
-import Select from 'react-select';
 import { useExpenseBreakdown } from '@accounting/dashboard/api/useDashboardData';
 import {
   DEFAULT_PL_PERIOD,
@@ -9,9 +5,12 @@ import {
   formatMoney,
   getCurrencyCode
 } from '@accounting/dashboard/utils/dashboardSummary';
+import { useMemo, useState } from 'react';
+import ReactApexChart from 'react-apexcharts';
+import { Card } from 'react-bootstrap';
+import Select from 'react-select';
+import './DashboardFilters.scss';
 import { PieCardSkeleton } from './DashboardSkeleton';
-
-// Same rolling windows as the P&L card — the endpoint takes FromDate/ToDate.
 
 const FILTER_SELECT_STYLES = {
   control: (base, state) => ({
@@ -25,7 +24,9 @@ const FILTER_SELECT_STYLES = {
   menu: (base) => ({ ...base, zIndex: 9999 })
 };
 
-// Abbreviated amount; `currency` comes from the API response for this card.
+const ROW_HEIGHT_REM = 1.75;
+const MIN_VISIBLE_ROWS = 3;
+
 const formatCompactMoney = (val, currency) => {
   if (val == null) return '—';
   if (Math.abs(val) >= 1_000_000)
@@ -38,7 +39,6 @@ const ExpenseBreakdown = () => {
   const [filter, setFilter] = useState(DEFAULT_PL_PERIOD);
 
   const { breakdown, isLoading, isError } = useExpenseBreakdown(filter);
-  // Categories, colours and currency are all API-driven now.
   const rows = breakdown?.rows ?? [];
   const total = breakdown?.total ?? 0;
   const currency = breakdown?.currency || getCurrencyCode();
@@ -62,7 +62,6 @@ const ExpenseBreakdown = () => {
   );
 
   const series = rows.map((r) => r.amount);
-  // An all-zero series makes ApexCharts draw a blank/degenerate pie.
   const hasData = rows.length > 0 && series.some((amount) => amount !== 0);
 
   if (isLoading) return <PieCardSkeleton />;
@@ -100,57 +99,70 @@ const ExpenseBreakdown = () => {
           </div>
         ) : (
           <>
-        {/* Pie chart */}
-        <ReactApexChart
-          options={chartOptions}
-          series={series}
-          type="pie"
-          height={240}
-        />
+            {/* Pie chart — flexShrink 0 so the list growing never squashes it */}
+            <div style={{ flexShrink: 0 }}>
+              <ReactApexChart
+                options={chartOptions}
+                series={series}
+                type="pie"
+                height={240}
+              />
+            </div>
 
-        {/* Breakdown table */}
-        <div className="d-flex flex-column gap-2 mt-2">
-          {rows.map((row) => (
             <div
-              key={row.key}
-              className="d-flex align-items-center justify-content-between">
-              <div className="d-flex align-items-center gap-2" style={{ minWidth: 0 }}>
-                <span
-                  style={{
-                    width: 10,
-                    height: 10,
-                    borderRadius: '50%',
-                    backgroundColor: row.color,
-                    flexShrink: 0
-                  }}
-                />
-                <span
-                  className="text-truncate"
-                  style={{ fontSize: '0.82rem', color: '#495057' }}>
-                  {row.label}
-                </span>
-              </div>
-              <span
-                className="fw-semibold flex-shrink-0 ms-2"
-                style={{
-                  fontSize: '0.82rem',
-                  minWidth: '6rem',
-                  textAlign: 'right'
-                }}>
-                {formatCompactMoney(row.amount, currency)}
+              className="d-flex flex-column gap-2 mt-2 dashboard-hide-scrollbar"
+              style={{
+                flex: '1 1 0',
+                minHeight: `${MIN_VISIBLE_ROWS * ROW_HEIGHT_REM}rem`,
+                overflowY: 'auto',
+                overflowX: 'hidden',
+                overscrollBehavior: 'contain'
+              }}>
+              {rows.map((row) => (
+                <div
+                  key={row.key}
+                  className="d-flex align-items-center justify-content-between">
+                  <div
+                    className="d-flex align-items-center gap-2"
+                    style={{ minWidth: 0 }}>
+                    <span
+                      style={{
+                        width: 10,
+                        height: 10,
+                        borderRadius: '50%',
+                        backgroundColor: row.color,
+                        flexShrink: 0
+                      }}
+                    />
+                    <span
+                      className="text-truncate"
+                      style={{ fontSize: '0.82rem', color: '#495057' }}>
+                      {row.label}
+                    </span>
+                  </div>
+                  <span
+                    className="fw-semibold flex-shrink-0 ms-2"
+                    style={{
+                      fontSize: '0.82rem',
+                      minWidth: '6rem',
+                      textAlign: 'right'
+                    }}>
+                    {formatCompactMoney(row.amount, currency)}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {/* Total */}
+            <hr className="my-2" />
+            <div className="d-flex align-items-center justify-content-between">
+              <span className="fw-bold" style={{ fontSize: '0.9rem' }}>
+                Total
+              </span>
+              <span className="fw-bold" style={{ fontSize: '0.9rem' }}>
+                {formatMoney(total, currency)}
               </span>
             </div>
-          ))}
-        </div>
-
-        {/* Total */}
-        <hr className="my-2" />
-        <div className="d-flex align-items-center justify-content-between">
-          <span className="fw-bold" style={{ fontSize: '0.9rem' }}>Total</span>
-          <span className="fw-bold" style={{ fontSize: '0.9rem' }}>
-            {formatMoney(total, currency)}
-          </span>
-        </div>
           </>
         )}
       </Card.Body>
