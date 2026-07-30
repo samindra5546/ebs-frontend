@@ -4,6 +4,7 @@ import { API } from '@accounting/api/endpoints';
 import {
   getCurrentMonthRange,
   getLastNMonthsRange,
+  normalizeExpenseBreakdown,
   normalizeRevenueVsExpense,
   normalizeSummary
 } from '@accounting/dashboard/utils/dashboardSummary';
@@ -107,15 +108,26 @@ export const useProfitLoss = (months) => {
   };
 };
 
-export const useExpenseBreakdown = (period) => {
+/**
+ * Expense breakdown (pie).
+ * @param {number} months - rolling window from the card's own dropdown (1/3/12).
+ */
+export const useExpenseBreakdown = (months) => {
+  const range = getLastNMonthsRange(months);
+
   const { data, isFetching, isError } = useGET(
-    API.DashboardExpense,
-    { period },
-    false
+    API.DashboardExpenseBreakdown,
+    { FromDate: range.FromDate, ToDate: range.ToDate },
+    true,
+    false,
+    {
+      staleTime: FINANCIAL_SUMMARY_STALE_MS,
+      cacheTime: FINANCIAL_SUMMARY_STALE_MS
+    }
   );
   const simLoading = useSimulatedLoading();
   return {
-    breakdown: data?.data ?? null,
+    breakdown: normalizeExpenseBreakdown(data?.data),
     isLoading: isFetching || simLoading,
     isError
   };

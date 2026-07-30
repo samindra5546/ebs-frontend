@@ -121,6 +121,54 @@ export const normalizeSummary = (data) => {
   return Object.keys(out).length ? out : null;
 };
 
+// Used only when the API omits a slice colour.
+const FALLBACK_SLICE_COLORS = [
+  '#5956E9',
+  '#FF6B6B',
+  '#FFC542',
+  '#3CD278',
+  '#A78BFA'
+];
+
+/**
+ * Shape GetExpenseBreakdown for the pie card.
+ *
+ * API shape:
+ *   { period, currency, totalAmount,
+ *     data: [{ accountCode, accountName, amount, color }] }
+ *
+ * Categories and colours are API-driven — no fixed client-side list — so any
+ * number of expense accounts renders correctly.
+ *
+ * @returns {{ currency: string, total: number, rows: object[] }|null}
+ */
+export const normalizeExpenseBreakdown = (data) => {
+  if (!isObj(data)) return null;
+
+  const rows = (Array.isArray(data.data) ? data.data : [])
+    .filter(isObj)
+    .map((row, index) => ({
+      // accountCode can repeat or be missing — index keeps React keys unique.
+      key: `${row.accountCode ?? 'row'}-${index}`,
+      label: row.accountName || row.accountCode || '—',
+      amount: toNumber(row.amount),
+      color:
+        row.color || FALLBACK_SLICE_COLORS[index % FALLBACK_SLICE_COLORS.length]
+    }));
+
+  if (!rows.length) return null;
+
+  return {
+    currency: data.currency || '',
+    // Prefer the API total; fall back to summing rows when it's absent.
+    total:
+      data.totalAmount != null
+        ? toNumber(data.totalAmount)
+        : rows.reduce((sum, row) => sum + row.amount, 0),
+    rows
+  };
+};
+
 /**
  * @returns {{ categories: string[], revenue: number[], expenses: number[] }|null}
  */
