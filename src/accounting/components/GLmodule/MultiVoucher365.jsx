@@ -17,9 +17,9 @@ import CommonTooltip from '../common/CommonTooltip';
 
 import {
   buildAttachmentFileKey,
-  mapTransactionsForApi,
-  multiFormInitialValue,
-  newVoucher
+  buildMultiFormInitialValue,
+  buildNewVoucher,
+  mapTransactionsForApi
 } from './Helpers365/initialConfiguration';
 import {
   MAX_VOUCHERS_PER_BATCH,
@@ -125,7 +125,9 @@ const MultiVoucher365 = () => {
     // trigger
   } = useForm({
     resolver: yupResolver(multiVoucherValidation),
-    defaultValues: multiFormInitialValue
+    // Called once on mount (useForm only reads defaultValues initially), so
+    // this is the page-load date - Clear/append re-seed their own fresh one.
+    defaultValues: buildMultiFormInitialValue()
   });
 
   const {
@@ -331,7 +333,10 @@ const MultiVoucher365 = () => {
   const cleanEverything = () => {
     setVoucherBadges([]);
     setActiveOverlay(null);
-    reset();
+    // Explicit values rather than a bare reset() - reset() restores the
+    // defaultValues captured at mount, which would re-seed the page-load date
+    // instead of today's after a long-running session.
+    reset(buildMultiFormInitialValue());
   };
 
   const handleFormReset = async () => {
@@ -637,7 +642,7 @@ const MultiVoucher365 = () => {
                       );
                       return;
                     }
-                    appendVoucher(...newVoucher);
+                    appendVoucher(buildNewVoucher());
                   }}
                   disabled={journalSubmitLoading}>
                   <MdAddCircle

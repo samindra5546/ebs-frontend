@@ -12,23 +12,31 @@ export default function BankChequeSection({
   includeChequeInfo,
   handleChequeBox,
   passDate,
-  setValue
+  setValue,
+  // Batch voucher renders one of these per voucher, so the id can't be a
+  // hardcoded constant - duplicate DOM ids make every <label htmlFor> bind to
+  // the FIRST match, i.e. clicking voucher 2's label silently toggled voucher
+  // 1's checkbox. Single voucher has only one, so it keeps the original id.
+  checkboxId = 'val-includeChequeInfo'
 }) {
   return (
     <>
       <div className="d-flex justify-content-end mb-3">
-        <div className="d-flex align-items-center justify-content-end">
+        <div
+          className="d-flex align-items-center justify-content-end gap-2 px-2 py-1"
+          style={{
+            backgroundColor: 'rgba(255, 193, 7, 0.15)',
+            borderRadius: '0.375rem'
+          }}>
           <input
             type="checkbox"
-            className="form-check-input"
-            id="val-includeChequeInfo"
+            className="form-check-input mt-0"
+            id={checkboxId}
             name="val-includeChequeInfo"
             checked={includeChequeInfo}
             onChange={handleChequeBox}
           />
-          <label
-            className="col-form-label ps-3"
-            htmlFor="val-includeChequeInfo">
+          <label className="col-form-label fw-bold mb-0" htmlFor={checkboxId}>
             Include Cheque Information
           </label>
         </div>

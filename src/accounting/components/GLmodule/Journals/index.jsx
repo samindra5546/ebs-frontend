@@ -15,8 +15,16 @@ import EntryTable from './components/EntryTable/EntryTable';
 import FormActions from './components/FormActions';
 import VoucherHeaderForm from './components/VoucherHeaderForm';
 
-import { journalDetailSingleRow } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
-import { buildVoucherSections } from './config/voucherSections';
+import {
+  getToday,
+  journalDetailSingleRow
+} from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
+import {
+  buildVoucherSections,
+  CHEQUE_DATA_FIELD_NAMES
+} from './config/voucherSections';
+import { CONFIRM_MESSAGES } from './logic/validationMessages';
+import { checkForConfirmation } from '@/accounting/utils/other-text';
 import useCurrencyRates from './hooks/useCurrencyRates';
 import useDimensionsField from './hooks/useDimensionsField';
 import useJournalForm from './hooks/useJournalForm';
@@ -397,8 +405,13 @@ const Journals = ({
     setValue('party', '', { shouldDirty: true });
     setValue('chequeNo', '', { shouldDirty: true });
     setValue('chequeType', '', { shouldDirty: true });
-    setValue('passDate', '', { shouldDirty: true });
-    setValue('expireDate', '', { shouldDirty: true });
+    // Back to today, not '' - these fields start pre-selected, so clearing them
+    // to empty would mean re-checking "Include Cheque Information" hands back
+    // blank pickers. One shared Date instance, so the passDate > expireDate
+    // effect above can't fire on a sub-millisecond difference.
+    const today = getToday();
+    setValue('passDate', today, { shouldDirty: true });
+    setValue('expireDate', today, { shouldDirty: true });
   };
 
   const handleVoucherCategoryChange = (data, field) => {
@@ -429,8 +442,37 @@ const Journals = ({
     }
   };
 
-  const handleChequeBox = (ev) => {
-    setIncludeChequeInfo(ev?.target?.checked);
+  /**
+   * Same rule as batch voucher (VoucherAccordionItem.jsx): turning "Include
+   * Cheque Information" OFF drops bankCheque from the payload, so warn that the
+   * cheque entries won't be saved - but only when there are any. The values stay
+   * in the form on purpose so an accidental uncheck can just be re-checked;
+   * useVoucherSubmit.js strips bankCheque regardless, so nothing junk is sent.
+   * Cancelling leaves both the checkbox and the values untouched.
+   */
+  const handleChequeBox = async (ev) => {
+    const isChecked = ev?.target?.checked;
+
+    if (isChecked) {
+      setIncludeChequeInfo(true);
+      return;
+    }
+
+    const hasChequeData = CHEQUE_DATA_FIELD_NAMES.some(
+      (fieldName) => !!getValues(fieldName)
+    );
+
+    if (hasChequeData) {
+      const confirmed = await checkForConfirmation({
+        msg: CONFIRM_MESSAGES.discardChequeInfo,
+        isWarning: true,
+        confirmButtonText: 'Yes, leave it out'
+      });
+
+      if (!confirmed) return;
+    }
+
+    setIncludeChequeInfo(false);
   };
 
   const handleIsIgnore = (ev) => {

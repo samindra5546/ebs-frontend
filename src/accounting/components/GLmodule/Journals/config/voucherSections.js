@@ -1,4 +1,24 @@
 /**
+ * The cheque fields the USER actually fills in - i.e. the ones whose loss is
+ * worth confirming before wiping the section. Unprefixed; batch prepends its
+ * own `moduleWiseTransactions.<i>.`.
+ *
+ * Deliberately excludes passDate/expireDate: those are pre-seeded to today
+ * (initialConfiguration.js), so counting them would make an untouched cheque
+ * section always look like it holds data and pop a pointless confirmation.
+ *
+ * Keep in sync with buildChequeFields below when a field is added or removed.
+ */
+export const CHEQUE_DATA_FIELD_NAMES = [
+  'bankId',
+  'bankBranchId',
+  'bankAccountNo',
+  'party',
+  'chequeNo',
+  'chequeType'
+];
+
+/**
  * Cheque-info field definitions, shared between single voucher (flat names)
  * and batch voucher (namePrefix = `moduleWiseTransactions.<i>.`) - see
  * VoucherAccordionItem.jsx for the batch usage.

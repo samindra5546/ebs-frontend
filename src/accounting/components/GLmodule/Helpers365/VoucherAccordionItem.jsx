@@ -19,7 +19,13 @@ import { AccountingComponentCode } from '../../../../constants/PermissionCompone
 import { useWatch } from 'react-hook-form';
 import { postingKeyTypesMap } from '../../../utils/constants';
 import BankChequeSection from '../Journals/components/BankChequeSection';
-import { buildChequeFields } from '../Journals/config/voucherSections';
+import {
+  buildChequeFields,
+  CHEQUE_DATA_FIELD_NAMES
+} from '../Journals/config/voucherSections';
+import { CONFIRM_MESSAGES } from '../Journals/logic/validationMessages';
+import { checkForConfirmation } from '../../../utils/other-text';
+import { getToday } from './initialConfiguration';
 import styles from '../Journals.module.css';
 
 // Native <textarea> `resize` doesn't reliably reflow flex siblings when
@@ -319,8 +325,13 @@ const VoucherAccordionItem = ({
     setValue(`${rowIndexKey}.party`, '', { shouldDirty: true });
     setValue(`${rowIndexKey}.chequeNo`, '', { shouldDirty: true });
     setValue(`${rowIndexKey}.chequeType`, '', { shouldDirty: true });
-    setValue(`${rowIndexKey}.passDate`, '', { shouldDirty: true });
-    setValue(`${rowIndexKey}.expireDate`, '', { shouldDirty: true });
+    // Back to today, not '' - these fields start pre-selected, so clearing
+    // them to empty would mean re-checking "Include Cheque Information" hands
+    // back blank pickers the user has to fill by hand again. One shared Date
+    // instance so passDate can never come out later than expireDate.
+    const today = getToday();
+    setValue(`${rowIndexKey}.passDate`, today, { shouldDirty: true });
+    setValue(`${rowIndexKey}.expireDate`, today, { shouldDirty: true });
   };
 
   const handleVoucherCategoryChange = (data) => {
@@ -329,8 +340,45 @@ const VoucherAccordionItem = ({
     setValue(chequeInfoName, false, { shouldDirty: true });
   };
 
-  const handleChequeBox = (ev) => {
-    setValue(chequeInfoName, ev?.target?.checked, { shouldDirty: true });
+  /**
+   * Turning "Include Cheque Information" OFF drops bankCheque from this
+   * voucher's payload, so tell the user their cheque entries won't be saved -
+   * but only when they've actually entered some (see CHEQUE_DATA_FIELD_NAMES).
+   * Turning it on never asks.
+   *
+   * The entered values are deliberately LEFT IN THE FORM rather than cleared,
+   * so an accidental uncheck is undone by just re-checking the box. Nothing
+   * junk reaches the API either way: the submit builder in MultiVoucher365.jsx
+   * omits bankCheque entirely unless this is checked. Only an explicit voucher-
+   * type change clears the fields (resetChequeFromDataInformation).
+   *
+   * Cancelling returns early without touching state: the checkbox is
+   * controlled, so React restores the DOM's checked state for us once the
+   * event finishes without a matching state change.
+   */
+  const handleChequeBox = async (ev) => {
+    const isChecked = ev?.target?.checked;
+
+    if (isChecked) {
+      setValue(chequeInfoName, true, { shouldDirty: true });
+      return;
+    }
+
+    const hasChequeData = CHEQUE_DATA_FIELD_NAMES.some(
+      (fieldName) => !!getValues(`${rowIndexKey}.${fieldName}`)
+    );
+
+    if (hasChequeData) {
+      const confirmed = await checkForConfirmation({
+        msg: CONFIRM_MESSAGES.discardChequeInfo,
+        isWarning: true,
+        confirmButtonText: 'Yes, leave it out'
+      });
+
+      if (!confirmed) return;
+    }
+
+    setValue(chequeInfoName, false, { shouldDirty: true });
   };
 
   // Same gate Voucher365.jsx uses to blur/disable its row table until the
@@ -644,6 +692,7 @@ const VoucherAccordionItem = ({
                     handleChequeBox={handleChequeBox}
                     passDate={watch(`${rowIndexKey}.passDate`)}
                     setValue={setValue}
+                    checkboxId={`val-includeChequeInfo-${voucherIndex}`}
                   />
                 </div>
               )}

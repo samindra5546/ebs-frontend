@@ -172,8 +172,16 @@ very broad rules strip rings app-wide:
 
 So the overrides in `__common_styles_365.css` need `!important` too, use
 `:focus-visible` (mouse clicks draw nothing), and are scoped to
-`.custom-table-wrapper` / `.custom-overlay-card`. `.voucher-focusable` covers
+`.multi-voucher-container` / `.custom-overlay-card`. `.voucher-focusable` covers
 controls that keep their ring while `aria-disabled`.
+
+**Widened 2026-07-30 from `.custom-table-wrapper` to `.multi-voucher-container`.**
+The original scope was the row table only, so every control *outside* it had no
+focus feedback at all — most visibly "Include Cheque Information" and the header
+"Exclude Tax" checkbox, which live in `VoucherAccordionItem`, not the table.
+Tabbing out of Particular read as focus vanishing. `.custom-table-wrapper` is
+only ever rendered inside `.multi-voucher-container` (`Voucher365.jsx` is its
+sole consumer), so nothing lost coverage.
 
 ## react-select option highlight (light mode was invisible)
 `.select__option--is-focused` used `var(--rgba-primary-1)` — a ~10% tint of
@@ -189,3 +197,50 @@ same element when the current value is also the highlighted row.
 non-important one *regardless of specificity* — so the new light-mode
 `color: var(--on-primary) !important` would have put dark text on dark
 backgrounds. With both important, the dark rule's higher specificity wins.
+
+## Browser support audit (2026-07-30)
+
+Audited every platform API this feature depends on. **Nothing here is a
+compatibility risk on current Chrome / Edge / Firefox / Safari** — the newest
+thing in the whole implementation is `:focus-visible` (2020–2022). Recording the
+inventory so a future "does this work in X?" question doesn't need re-deriving.
+
+| Used by | API | Baseline |
+|---|---|---|
+| `focusUtils.js` | `querySelectorAll`, `offsetParent`, `getClientRects()`, `document.activeElement`, `HTMLElement.focus()`, `Node.contains`, `parentElement` | universal |
+| `OverlayContainer`, `CommonInputFields` | `KeyboardEvent.key` (`'Escape'`/`'Tab'`/`'Enter'`/`'ArrowUp'`/`'ArrowDown'`) | Chrome 51, FF 23, Safari 10.1 |
+| `OverlayContainer`, `AutoComplete` | `addEventListener(..., true)` capture phase, `{ passive: true }` | Chrome 51, FF 49, Safari 10 |
+| `AutoComplete` | `scrollIntoView({ block: 'nearest' })` | Chrome 61, FF 36, Safari 14 |
+| `AutoComplete` | `requestAnimationFrame` | universal |
+| `AutoComplete`, `Voucher365` | `aria-activedescendant`, `aria-disabled` | universal (ARIA 1.0) |
+| focus rings | CSS `:focus-visible` | Chrome 86, FF 85, **Safari 15.4** (Mar 2022) |
+
+No `Element.checkVisibility()`, no `:has()`, no `inert`, no
+`focus({ preventScroll })`, no `AbortSignal` — i.e. none of the genuinely recent
+APIs that would have needed a floor check.
+
+### Two behavioural caveats — not support gaps, but they differ by browser
+
+1. **macOS Safari (and Firefox on macOS) exclude buttons from *native* Tab order
+   by default.** This is the macOS "keyboard navigation" system preference, not a
+   bug. It affects the row stops that are real `<button>`s — Attachment, `-`,
+   `+` — which native Tab would skip; text inputs, textareas and checkboxes are
+   unaffected. Everything this feature drives **programmatically** (`focusCycle`,
+   `focusNextAfter`, the `+`-refocus effect, autofocus into the popup) calls
+   `.focus()` directly and is therefore immune. Moot for a Windows Chrome/Edge
+   user base; if a macOS Safari user reports "Tab skips the attachment icon",
+   this is why — don't go looking for a bug in `getTabbables`.
+2. **`offsetParent` is `null` for a `position: fixed` element** in Chrome and
+   Firefox, so `getTabbables`' visibility filter would wrongly drop any tabbable
+   that is *itself* fixed. Currently safe: the only fixed elements here are the
+   popup wrapper and the collapsed-sidebar flyout, and a container passed as
+   `root` is never in its own `querySelectorAll` result. **Adding a
+   `position: fixed` focusable control inside one of these popups would silently
+   make it unreachable** — use `getClientRects().length` alone in that case.
+
+### What was actually run vs. reasoned
+Live-verified in Chromium 1228 only (the sole browser in this sandbox's
+Playwright cache — no WebKit/Firefox builds available, see
+[[playwright-visual-debug-setup]]). Firefox/Safari conclusions above are from the
+API support matrix, not execution. If a real cross-browser pass is ever needed,
+that's a `playwright install webkit firefox` on a machine with network + deps.

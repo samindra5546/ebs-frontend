@@ -19,7 +19,7 @@ import {
   buildAttachmentFileKey,
   buildAttachmentsPayload,
   buildDimensionItem,
-  initialValues
+  buildInitialValues
 } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
 import { checkCrDrAmount } from '../logic/checkCrDrAmount';
 import { SUBMIT_MESSAGES } from '../logic/validationMessages';
@@ -78,9 +78,9 @@ export default function useVoucherSubmit({
       }
       setShouldResetForm((prev) => !prev);
     } else {
-      reset({
-        ...initialValues
-      });
+      // buildInitialValues() (not the plain initialValues object) so the
+      // cleared form comes back with today's date pre-selected again.
+      reset(buildInitialValues());
     }
   };
 
@@ -88,7 +88,7 @@ export default function useVoucherSubmit({
     await resetInvoiceEditData(isEdit);
     setReqAttachments([]);
     setTempName('');
-    reset({ ...initialValues });
+    reset(buildInitialValues());
   };
 
   const value = watch([

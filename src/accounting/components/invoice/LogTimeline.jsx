@@ -3,6 +3,7 @@ import {
   BsPlusCircle,
   BsPencilSquare,
   BsTrash,
+  BsXOctagon,
   BsCheckCircle,
   BsEye
 } from 'react-icons/bs';
@@ -17,6 +18,7 @@ const ACTION_CONFIG = {
   Created: { color: '#1abc9c', Icon: BsPlusCircle },
   Modified: { color: '#3498db', Icon: BsPencilSquare },
   Deleted: { color: '#e74c3c', Icon: BsTrash },
+  Rejected: { color: '#e74c3c', Icon: BsXOctagon },
   Posted: { color: '#e67e22', Icon: MdLocalPostOffice },
   Reviewed: { color: '#9b59b6', Icon: BsEye },
   Approved: { color: '#2ecc71', Icon: BsCheckCircle }
@@ -83,4 +85,3 @@ export default function LogTimeline({ direction = 'vertical', url = '' }) {
     </div>
   );
 }
-
