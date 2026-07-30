@@ -1,10 +1,4 @@
-import {
-  endOfMonth,
-  format,
-  startOfMonth,
-  subDays,
-  subMonths
-} from 'date-fns';
+import { endOfMonth, format, startOfMonth, subDays, subMonths } from 'date-fns';
 
 // Dashboard API date format (MM-DD-YYYY).
 const API_DATE_FORMAT = 'MM-dd-yyyy';
@@ -29,11 +23,6 @@ export const TIME_PERIOD_OPTIONS = [
   { label: 'Custom', value: TIME_PERIODS.CUSTOM }
 ];
 
-/**
- * Resolve a time-period key into { FromDate, ToDate } (MM-DD-YYYY).
- * Ranges are rolling and inclusive of today (except full-calendar Last Month).
- * For CUSTOM, pass the two picked dates (any Date-parseable value).
- */
 export const getRangeForPeriod = (period, customFrom, customTo) => {
   const now = new Date();
 
@@ -68,7 +57,6 @@ export const getRangeForPeriod = (period, customFrom, customTo) => {
 export const getCurrentMonthRange = () =>
   getRangeForPeriod(TIME_PERIODS.CURRENT_MONTH);
 
-
 export const getLastNMonthsRange = (count) => {
   const now = new Date();
   return {
@@ -77,7 +65,6 @@ export const getLastNMonthsRange = (count) => {
   };
 };
 
-// Profit & Loss card dropdown — value = rolling window length in months.
 export const PL_PERIOD_OPTIONS = [
   { label: 'This Month', value: 1 },
   { label: 'Last 3 Months', value: 3 },
@@ -86,13 +73,11 @@ export const PL_PERIOD_OPTIONS = [
 
 export const DEFAULT_PL_PERIOD = 1;
 
-// Arrays and null are typeof 'object' too — this rejects both.
 const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 export const toNumber = (val) => {
   if (val == null || val === '') return 0;
   const n = Number(val);
-  // isFinite (not !isNaN) so '1e999' → Infinity doesn't reach the charts.
   return Number.isFinite(n) ? n : 0;
 };
 
@@ -103,11 +88,11 @@ export const normalizeMetric = (metric) => {
     value: toNumber(metric.value),
     subInfo: {
       ...subInfo,
-      // null, not undefined — so the card can hide the row instead of
-      // rendering "undefined%" when the API omits pct.
       pct: subInfo.pct != null ? toNumber(subInfo.pct) : null,
       rows: Array.isArray(subInfo.rows)
-        ? subInfo.rows.filter(isObj).map((row) => ({ ...row, value: toNumber(row.value) }))
+        ? subInfo.rows
+            .filter(isObj)
+            .map((row) => ({ ...row, value: toNumber(row.value) }))
         : []
     }
   };
@@ -153,10 +138,13 @@ export const normalizeRevenueVsExpense = (data) => {
 
     const collect = (points, seriesKey) => {
       (Array.isArray(points) ? points : []).forEach((point, index) => {
-        // Skip junk entries — otherwise they become blank, zero-valued columns.
         if (!isObj(point)) return;
         const order = toNumber(point.order) || index + 1;
-        const bucket = buckets.get(order) ?? { month: '', revenue: 0, expenses: 0 };
+        const bucket = buckets.get(order) ?? {
+          month: '',
+          revenue: 0,
+          expenses: 0
+        };
         bucket.month = bucket.month || point.month || '';
         bucket[seriesKey] = toNumber(point.amount);
         buckets.set(order, bucket);
@@ -169,7 +157,6 @@ export const normalizeRevenueVsExpense = (data) => {
     [...buckets.entries()]
       .sort(([a], [b]) => a - b)
       .forEach(([order, bucket]) => {
-        // Never push an empty label — apexcharts renders a nameless tick.
         categories.push(bucket.month || `#${order}`);
         revenue.push(bucket.revenue);
         expenses.push(bucket.expenses);
@@ -178,4 +165,3 @@ export const normalizeRevenueVsExpense = (data) => {
 
   return categories.length ? { categories, revenue, expenses } : null;
 };
-
