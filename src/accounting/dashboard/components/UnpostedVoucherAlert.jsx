@@ -2,8 +2,8 @@ import { useContext } from 'react';
 import { IoChevronForward } from 'react-icons/io5';
 import { MdWarningAmber } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
-import { ThemeContext } from '../../../context/ThemeContext';
-import { general_list_path } from '../../utilities/pathName';
+import { ThemeContext } from '@/context/ThemeContext';
+import { general_list_path } from '@accounting/utilities/pathName';
 
 const AMBER = {
   light: {

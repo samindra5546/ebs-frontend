@@ -10,18 +10,18 @@ import {
   MdSpaceDashboard,
   MdTrendingUp
 } from 'react-icons/md';
-import { useDashboardSummary } from '../../../accounting/dashboard/api/useDashboardData';
-import useUnpostedVouchers from '../../../accounting/dashboard/api/useUnpostedVouchers';
-import DashboardFilters from '../../../accounting/dashboard/components/DashboardFilters';
+import { useDashboardSummary } from '@accounting/dashboard/api/useDashboardData';
+import useUnpostedVouchers from '@accounting/dashboard/api/useUnpostedVouchers';
+import DashboardFilters from '@accounting/dashboard/components/DashboardFilters';
 import {
   MetricCardSkeleton,
   UnpostedVoucherSkeleton
-} from '../../../accounting/dashboard/components/DashboardSkeleton';
-import ExpenseBreakdown from '../../../accounting/dashboard/components/ExpenseBreakdown';
-import FinancialMetricCard from '../../../accounting/dashboard/components/FinancialMetricCard';
-import ProfitLossSummary from '../../../accounting/dashboard/components/ProfitLossSummary';
-import RevenueExpensesTrend from '../../../accounting/dashboard/components/RevenueExpensesTrend';
-import UnpostedVoucherAlert from '../../../accounting/dashboard/components/UnpostedVoucherAlert';
+} from '@accounting/dashboard/components/DashboardSkeleton';
+import ExpenseBreakdown from '@accounting/dashboard/components/ExpenseBreakdown';
+import FinancialMetricCard from '@accounting/dashboard/components/FinancialMetricCard';
+import ProfitLossSummary from '@accounting/dashboard/components/ProfitLossSummary';
+import RevenueExpensesTrend from '@accounting/dashboard/components/RevenueExpensesTrend';
+import UnpostedVoucherAlert from '@accounting/dashboard/components/UnpostedVoucherAlert';
 
 const METRIC_CONFIG = [
   {

@@ -2,8 +2,8 @@ import React, { useContext, useEffect, useMemo, useState } from 'react';
 import ReactApexChart from 'react-apexcharts';
 import { Card } from 'react-bootstrap';
 import Select from 'react-select';
-import { ThemeContext } from '../../../context/ThemeContext';
-import { useRevenueExpensesTrend } from '../api/useDashboardData';
+import { ThemeContext } from '@/context/ThemeContext';
+import { useRevenueExpensesTrend } from '@accounting/dashboard/api/useDashboardData';
 import { ChartCardSkeleton } from './DashboardSkeleton';
 
 const PERIODS = [

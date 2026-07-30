@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import useGET from '../../hooks/use-get.hook';
-import { API } from '../../api/endpoints';
+import useGET from '@accounting/hooks/use-get.hook';
+import { API } from '@accounting/api/endpoints';
 import {
   getCurrentMonthRange,
   normalizeSummary
-} from '../utils/dashboardSummary';
+} from '@accounting/dashboard/utils/dashboardSummary';
 
 const SIMULATE_LOADING_MS = 0;
 

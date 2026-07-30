@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import ReactApexChart from 'react-apexcharts';
 import { Card } from 'react-bootstrap';
 import Select from 'react-select';
-import { useExpenseBreakdown } from '../api/useDashboardData';
+import { useExpenseBreakdown } from '@accounting/dashboard/api/useDashboardData';
 import { PieCardSkeleton } from './DashboardSkeleton';
 
 const FILTERS = [

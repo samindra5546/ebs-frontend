@@ -1,9 +1,9 @@
 import React, { useContext, useState } from 'react';
 import { Card } from 'react-bootstrap';
 import Select from 'react-select';
-import { ThemeContext } from '../../../context/ThemeContext';
+import { ThemeContext } from '@/context/ThemeContext';
 import { IoTrendingDown, IoTrendingUp } from 'react-icons/io5';
-import { useProfitLoss } from '../api/useDashboardData';
+import { useProfitLoss } from '@accounting/dashboard/api/useDashboardData';
 import { ListCardSkeleton } from './DashboardSkeleton';
 
 const FILTERS = [

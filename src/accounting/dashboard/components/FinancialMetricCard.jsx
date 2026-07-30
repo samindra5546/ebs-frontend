@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { Card } from 'react-bootstrap';
-import { ThemeContext } from '../../../context/ThemeContext';
+import { ThemeContext } from '@/context/ThemeContext';
 import { IoChevronForward } from 'react-icons/io5';
 import { TiArrowSortedDown, TiArrowSortedUp } from 'react-icons/ti';
 

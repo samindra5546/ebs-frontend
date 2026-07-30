@@ -3,18 +3,18 @@ import { Button, Col, Collapse, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { MdEdit, MdFilterAlt, MdRefresh } from 'react-icons/md';
 
-import CommonInputFields from '../../components/common/CommonInputFields';
-import CommonModal from '../../components/common/CommonModal';
-import InputLoaderSkeleton from '../../components/common/InputLoaderSkeleton';
-import useCompanyDimensions from '../../components/DynamicDimensions/useCompanyDimensions';
-import useDimensionOptions from '../../components/DynamicDimensions/useDimensionOptions';
-import { dimensionResolver } from '../../components/GLmodule/Helpers365/initialConfiguration';
-import formatDate from '../../utils/formatDate';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonModal from '@accounting/components/common/CommonModal';
+import InputLoaderSkeleton from '@accounting/components/common/InputLoaderSkeleton';
+import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
+import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions';
+import { dimensionResolver } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
+import formatDate from '@accounting/utils/formatDate';
 import {
   TIME_PERIODS,
   TIME_PERIOD_OPTIONS,
   getRangeForPeriod
-} from '../utils/dashboardSummary';
+} from '@accounting/dashboard/utils/dashboardSummary';
 import './DashboardFilters.scss';
 
 const DashboardFilters = ({
