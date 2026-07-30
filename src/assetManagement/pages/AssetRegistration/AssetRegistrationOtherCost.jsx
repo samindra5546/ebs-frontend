@@ -11,6 +11,7 @@ import CommonTable from '@accounting/components/common/CommonTable';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import { notifySuccess } from '@accounting/utils/customToast';
+import useLoadingToast from '@accounting/utils/useLoadingToast';
 import assetRegistrationOtherCostSchema from './assetRegistrationOtherCostSchema';
 
 import { API } from '@assetManagement/api/endPoint';
@@ -72,10 +73,6 @@ const AssetRegistrationOtherCost = () => {
       totalOtherCost: 0
     }
   });
-
-  // Hydrate the GL dropdowns + per-unit rows once the GET resolves. The top
-  // cost totals are NOT part of form state - they're derived below from the
-  // per-unit inputs, never typed in directly.
   useEffect(() => {
     if (!costRes?.data) return;
 
@@ -234,6 +231,8 @@ const AssetRegistrationOtherCost = () => {
     API.ASSET_REGISTRATION_SAVE_ASSET_DETAIL_COST,
     onSaveSuccess
   );
+
+  useLoadingToast(saveInProgress, 'Saving...');
 
   const onSubmit = (data) => {
     const payload = {
@@ -401,7 +400,8 @@ const AssetRegistrationOtherCost = () => {
                 <Button
                   type="button"
                   variant="danger"
-                  onClick={() => navigate(-1)}>
+                  onClick={() => navigate(-1)}
+                  disabled={saveInProgress}>
                   Cancel
                 </Button>
                 <Button

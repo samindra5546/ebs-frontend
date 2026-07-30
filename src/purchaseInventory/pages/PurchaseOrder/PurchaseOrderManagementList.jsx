@@ -48,8 +48,6 @@ const PurchaseOrderManagementList = () => {
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
-
-  // Same pattern as InvoiceListFilters.jsx (the /voucher-list page): a plain
   
   const handleSearchFieldsValue = (payload) => {
     setSearchValues({
@@ -108,14 +106,23 @@ const PurchaseOrderManagementList = () => {
     }
   ];
 
+  const [deletingId, setDeletingId] = useState(null);
+
   const onDeleteSuccess = (message) => {
     notifySuccess(message);
+    setDeletingId(null);
     refetch();
+  };
+
+  const onDeleteError = (error) => {
+    setDeletingId(null);
+    errorMessageHandler(error);
   };
 
   const { mutate: deletePurchaseOrder } = useDelete(
     API.PURCHASE_ORDER_DEL,
-    onDeleteSuccess
+    onDeleteSuccess,
+    onDeleteError
   );
 
   const { mutate: changePurchaseOrderStatus } = useMutation(
@@ -152,7 +159,10 @@ const PurchaseOrderManagementList = () => {
       msg: `Deleting "${item?.poNo}", you won't be able to revert this!`,
       isWarning: true
     });
-    if (confirmed) deletePurchaseOrder(item.id);
+    if (confirmed) {
+      setDeletingId(item.id);
+      deletePurchaseOrder(item.id);
+    }
   };
 
   const handleChangeStatus = async (item) => {
@@ -186,7 +196,8 @@ const PurchaseOrderManagementList = () => {
       handler: handleDelete,
       bgColor: 'btn-danger',
       tooltip: 'Delete',
-      componentCode: AccountingComponentCode.Delete
+      componentCode: AccountingComponentCode.Delete,
+      disableHandler: (item) => deletingId === item?.id
     },
     {
       icon: (item) => {
