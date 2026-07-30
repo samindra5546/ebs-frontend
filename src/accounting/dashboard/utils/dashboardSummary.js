@@ -86,33 +86,41 @@ export const PL_PERIOD_OPTIONS = [
 
 export const DEFAULT_PL_PERIOD = 1;
 
+// Arrays and null are typeof 'object' too — this rejects both.
+const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
+
 export const toNumber = (val) => {
   if (val == null || val === '') return 0;
   const n = Number(val);
-  return Number.isNaN(n) ? 0 : n;
+  // isFinite (not !isNaN) so '1e999' → Infinity doesn't reach the charts.
+  return Number.isFinite(n) ? n : 0;
 };
 
 export const normalizeMetric = (metric) => {
-  if (!metric) return null;
-  const subInfo = metric.subInfo ?? {};
+  if (!isObj(metric)) return null;
+  const subInfo = isObj(metric.subInfo) ? metric.subInfo : {};
   return {
     value: toNumber(metric.value),
     subInfo: {
       ...subInfo,
-      pct: subInfo.pct != null ? toNumber(subInfo.pct) : undefined,
+      // null, not undefined — so the card can hide the row instead of
+      // rendering "undefined%" when the API omits pct.
+      pct: subInfo.pct != null ? toNumber(subInfo.pct) : null,
       rows: Array.isArray(subInfo.rows)
-        ? subInfo.rows.map((row) => ({ ...row, value: toNumber(row.value) }))
+        ? subInfo.rows.filter(isObj).map((row) => ({ ...row, value: toNumber(row.value) }))
         : []
     }
   };
 };
 
 export const normalizeSummary = (data) => {
-  if (!data) return null;
-  return Object.keys(data).reduce((acc, key) => {
-    acc[key] = normalizeMetric(data[key]);
+  if (!isObj(data)) return null;
+  const out = Object.keys(data).reduce((acc, key) => {
+    const metric = normalizeMetric(data[key]);
+    if (metric) acc[key] = metric;
     return acc;
   }, {});
+  return Object.keys(out).length ? out : null;
 };
 
 /**
@@ -128,7 +136,7 @@ export const normalizeSummary = (data) => {
  * @returns {{ categories: string[], revenue: number[], expenses: number[] }|null}
  */
 export const normalizeRevenueVsExpense = (data) => {
-  if (!data || typeof data !== 'object') return null;
+  if (!isObj(data)) return null;
 
   const groupKeys = Object.keys(data).sort(
     (a, b) => toNumber(a) - toNumber(b) || a.localeCompare(b)
@@ -139,19 +147,18 @@ export const normalizeRevenueVsExpense = (data) => {
   const expenses = [];
 
   groupKeys.forEach((groupKey) => {
-    const group = data[groupKey] ?? {};
+    const group = data[groupKey];
+    if (!isObj(group)) return;
     const buckets = new Map();
 
     const collect = (points, seriesKey) => {
       (Array.isArray(points) ? points : []).forEach((point, index) => {
-        const order = point?.order ?? index + 1;
-        const bucket = buckets.get(order) ?? {
-          month: point?.month ?? '',
-          revenue: 0,
-          expenses: 0
-        };
-        bucket.month = bucket.month || point?.month || '';
-        bucket[seriesKey] = toNumber(point?.amount);
+        // Skip junk entries — otherwise they become blank, zero-valued columns.
+        if (!isObj(point)) return;
+        const order = toNumber(point.order) || index + 1;
+        const bucket = buckets.get(order) ?? { month: '', revenue: 0, expenses: 0 };
+        bucket.month = bucket.month || point.month || '';
+        bucket[seriesKey] = toNumber(point.amount);
         buckets.set(order, bucket);
       });
     };
@@ -161,8 +168,9 @@ export const normalizeRevenueVsExpense = (data) => {
 
     [...buckets.entries()]
       .sort(([a], [b]) => a - b)
-      .forEach(([, bucket]) => {
-        categories.push(bucket.month);
+      .forEach(([order, bucket]) => {
+        // Never push an empty label — apexcharts renders a nameless tick.
+        categories.push(bucket.month || `#${order}`);
         revenue.push(bucket.revenue);
         expenses.push(bucket.expenses);
       });

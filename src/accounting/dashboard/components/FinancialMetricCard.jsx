@@ -39,7 +39,7 @@ const TrendSubInfo = ({ pct, direction, compareLabel }) => {
   );
 };
 
-const BreakdownSubInfo = ({ rows }) => (
+const BreakdownSubInfo = ({ rows = [] }) => (
   <div className="d-flex flex-column gap-1">
     {rows.map((row, i) => (
       <div key={i} className="d-flex justify-content-between align-items-center" style={{ fontSize: '0.75rem', gap: '0.5rem' }}>
@@ -95,7 +95,8 @@ const FinancialMetricCard = ({
       </div>
 
       {/* Sub-info */}
-      {subInfo?.type === 'trend' && (
+      {/* pct == null → API sent no comparison; render nothing rather than "undefined%" */}
+      {subInfo?.type === 'trend' && subInfo.pct != null && (
         <TrendSubInfo
           pct={subInfo.pct}
           direction={subInfo.direction}

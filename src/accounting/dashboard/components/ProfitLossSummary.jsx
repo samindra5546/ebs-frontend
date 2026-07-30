@@ -57,8 +57,10 @@ const ProfitLossSummary = () => {
   const { selectedTheme } = useContext(ThemeContext);
   const isDark = selectedTheme === 'dark';
 
-  const { profitLoss, isLoading } = useProfitLoss(filter);
+  const { profitLoss, isLoading, isError } = useProfitLoss(filter);
   const raw = profitLoss ?? {};
+  // Nothing usable → show one message instead of six "—" rows.
+  const isEmpty = isError || !LINE_ITEMS.some((item) => raw[item.key]);
 
 
   if (isLoading) return <ListCardSkeleton rows={LINE_ITEMS.length} />;
@@ -81,7 +83,25 @@ const ProfitLossSummary = () => {
           />
         </div>
 
-        {/* Rows — flex:1 + justify-content:space-between fills remaining card height */}
+        {isEmpty ? (
+          <div
+            className="d-flex align-items-center justify-content-center text-center"
+            style={{
+              flex: 1,
+              minHeight: 180,
+              fontSize: '0.85rem',
+              color: isError
+                ? '#e74c3c'
+                : isDark
+                  ? 'rgba(255,255,255,0.55)'
+                  : '#6c757d'
+            }}>
+            {isError
+              ? "Couldn't load this data. Try Refresh."
+              : 'No data for the selected period'}
+          </div>
+        ) : (
+        /* Rows — flex:1 + justify-content:space-between fills remaining card height */
         <div
           className="d-flex flex-column justify-content-between"
           style={{ flex: 1 }}>
@@ -141,6 +161,7 @@ const ProfitLossSummary = () => {
             );
           })}
         </div>
+        )}
       </Card.Body>
     </Card>
   );

@@ -39,7 +39,7 @@ const RevenueExpensesTrend = () => {
   const isDark = selectedTheme === 'dark';
   const [primaryColor, setPrimaryColor] = useState('#5956E9');
 
-  const { trend, isLoading } = useRevenueExpensesTrend(period);
+  const { trend, isLoading, isError } = useRevenueExpensesTrend(period);
 
   useEffect(() => {
     if (isDark) {
@@ -146,7 +146,7 @@ const RevenueExpensesTrend = () => {
           />
         </div>
         <div style={{ flex: 1, minHeight: 0 }}>
-          {monthLabels.length ? (
+          {monthLabels.length && !isError ? (
             <ReactApexChart
               options={options}
               series={series}
@@ -158,9 +158,15 @@ const RevenueExpensesTrend = () => {
               className="d-flex align-items-center justify-content-center h-100"
               style={{
                 fontSize: '0.85rem',
-                color: isDark ? 'rgba(255,255,255,0.55)' : '#6c757d'
+                color: isError
+                  ? '#e74c3c'
+                  : isDark
+                    ? 'rgba(255,255,255,0.55)'
+                    : '#6c757d'
               }}>
-              No data for the selected period
+              {isError
+                ? "Couldn't load this data. Try Refresh."
+                : 'No data for the selected period'}
             </div>
           )}
         </div>
