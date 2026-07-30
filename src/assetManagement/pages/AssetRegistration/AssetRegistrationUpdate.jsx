@@ -4,7 +4,6 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BsArrowLeft } from 'react-icons/bs';
-
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
@@ -32,11 +31,7 @@ const AssetRegistrationUpdate = () => {
   );
   const INFO = assetRes?.data ?? {};
 
-  // The API can return a date-time string with no timezone offset (e.g.
-  // "2026-07-10T00:00:00"), which is ambiguous to parse (`new Date(...)`'s
-  // interpretation of an unzoned date-time is environment-dependent enough
-  // to drift a day). Read the calendar date directly out of the string
-  // instead of trusting Date-parsing on it.
+
   const parseDateOnly = (value) => {
     if (!value) return '';
     const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
