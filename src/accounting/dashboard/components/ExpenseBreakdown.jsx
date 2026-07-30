@@ -64,10 +64,9 @@ const SAMPLE = {
 const formatCompactMoney = (val) => {
   if (val == null) return '—';
   const currency = getCurrencyCode();
-  const suffix = currency ? ` ${currency}` : '';
   if (Math.abs(val) >= 1_000_000)
-    return `${(val / 1_000_000).toFixed(2)}M${suffix}`;
-  if (Math.abs(val) >= 1_000) return `${(val / 1_000).toFixed(1)}K${suffix}`;
+    return `${(val / 1_000_000).toFixed(2)}M ${currency}`;
+  if (Math.abs(val) >= 1_000) return `${(val / 1_000).toFixed(1)}K ${currency}`;
   return formatMoney(val, currency);
 };
 

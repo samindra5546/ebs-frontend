@@ -74,13 +74,16 @@ export const PL_PERIOD_OPTIONS = [
 
 export const DEFAULT_PL_PERIOD = 1;
 
-export const getCurrencyCode = () => getActiveBranch()?.currencyCode || '';
 
+export const DEFAULT_CURRENCY_CODE = 'BDT';
+
+export const getCurrencyCode = () =>
+  getActiveBranch()?.currencyCode || DEFAULT_CURRENCY_CODE;
 
 export const formatMoney = (val, currency = getCurrencyCode()) => {
   if (val == null) return '—';
   const amount = val.toLocaleString('en-BD');
-  return currency ? `${amount} ${currency}` : amount;
+  return `${amount} ${currency || DEFAULT_CURRENCY_CODE}`;
 };
 
 const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
