@@ -1,15 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useIsFetching, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Col, Row } from 'react-bootstrap';
 import { AI_ACCOUNTING_BASE_URL } from '../../../constants/ServerEndpoints';
 
-import {
-  MdAccountBalanceWallet,
-  MdArrowUpward,
-  MdAttachMoney,
-  MdDescription,
-  MdSpaceDashboard,
-  MdTrendingUp
-} from 'react-icons/md';
 import { useDashboardSummary } from '@accounting/dashboard/api/useDashboardData';
 import useUnpostedVouchers from '@accounting/dashboard/api/useUnpostedVouchers';
 import DashboardFilters from '@accounting/dashboard/components/DashboardFilters';
@@ -22,6 +15,14 @@ import FinancialMetricCard from '@accounting/dashboard/components/FinancialMetri
 import ProfitLossSummary from '@accounting/dashboard/components/ProfitLossSummary';
 import RevenueExpensesTrend from '@accounting/dashboard/components/RevenueExpensesTrend';
 import UnpostedVoucherAlert from '@accounting/dashboard/components/UnpostedVoucherAlert';
+import {
+  MdAccountBalanceWallet,
+  MdArrowUpward,
+  MdAttachMoney,
+  MdDescription,
+  MdSpaceDashboard,
+  MdTrendingUp
+} from 'react-icons/md';
 
 const METRIC_CONFIG = [
   {
@@ -68,18 +69,27 @@ const METRIC_CONFIG = [
   }
 ];
 
+const isDashboardQuery = (query) =>
+  String(query?.queryKey?.[0] ?? '').includes('/Dashboard/');
+
 const HomePage = () => {
   const [filters, setFilters] = useState(null);
-  const {
-    summary,
-    isLoading: summaryLoading,
-    refetch: refetchSummary
-  } = useDashboardSummary(filters);
+  const { summary, isLoading: summaryLoading } = useDashboardSummary(filters);
   const {
     count: unpostedCount,
     isLoading: unpostedLoading,
-    isError: unpostedError
+    isError: unpostedError,
+    refetch: refetchUnposted
   } = useUnpostedVouchers();
+
+  const queryClient = useQueryClient();
+  const dashboardFetching = useIsFetching({ predicate: isDashboardQuery });
+
+  const handleRefreshAll = useCallback(() => {
+    queryClient.invalidateQueries({ predicate: isDashboardQuery });
+    refetchUnposted();
+  }, [queryClient, refetchUnposted]);
+  
   const messagesEndRef = useRef(null);
   const [messages, setMessages] = useState([
     {
@@ -161,8 +171,8 @@ const HomePage = () => {
 
       <DashboardFilters
         onApply={setFilters}
-        onRefresh={refetchSummary}
-        isLoading={summaryLoading}
+        onRefresh={handleRefreshAll}
+        isLoading={summaryLoading || dashboardFetching > 0}
       />
 
       {/* Financial metric cards */}
@@ -274,4 +284,3 @@ const HomePage = () => {
 };
 
 export default HomePage;
-

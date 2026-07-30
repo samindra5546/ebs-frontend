@@ -68,6 +68,24 @@ export const getRangeForPeriod = (period, customFrom, customTo) => {
 export const getCurrentMonthRange = () =>
   getRangeForPeriod(TIME_PERIODS.CURRENT_MONTH);
 
+
+export const getLastNMonthsRange = (count) => {
+  const now = new Date();
+  return {
+    FromDate: toApiDate(startOfMonth(subMonths(now, Math.max(count, 1) - 1))),
+    ToDate: toApiDate(now)
+  };
+};
+
+// Profit & Loss card dropdown — value = rolling window length in months.
+export const PL_PERIOD_OPTIONS = [
+  { label: 'This Month', value: 1 },
+  { label: 'Last 3 Months', value: 3 },
+  { label: 'Last 12 Months', value: 12 }
+];
+
+export const DEFAULT_PL_PERIOD = 1;
+
 export const toNumber = (val) => {
   if (val == null || val === '') return 0;
   const n = Number(val);
@@ -95,5 +113,61 @@ export const normalizeSummary = (data) => {
     acc[key] = normalizeMetric(data[key]);
     return acc;
   }, {});
+};
+
+/**
+ * Flatten GetRevenueVSExpenseSummary into chart-ready parallel arrays.
+ *
+ * API shape — groups keyed by a numeric string, each holding two independent
+ * series whose buckets are identified by `order` (1-based) + `month`:
+ *   { "1": { revenue: [{ month, order, amount }], expenses: [...] } }
+ *
+ * The two series may not cover the same buckets, so buckets are unioned per
+ * group (missing side → 0) and emitted in group-then-order sequence.
+ *
+ * @returns {{ categories: string[], revenue: number[], expenses: number[] }|null}
+ */
+export const normalizeRevenueVsExpense = (data) => {
+  if (!data || typeof data !== 'object') return null;
+
+  const groupKeys = Object.keys(data).sort(
+    (a, b) => toNumber(a) - toNumber(b) || a.localeCompare(b)
+  );
+
+  const categories = [];
+  const revenue = [];
+  const expenses = [];
+
+  groupKeys.forEach((groupKey) => {
+    const group = data[groupKey] ?? {};
+    const buckets = new Map();
+
+    const collect = (points, seriesKey) => {
+      (Array.isArray(points) ? points : []).forEach((point, index) => {
+        const order = point?.order ?? index + 1;
+        const bucket = buckets.get(order) ?? {
+          month: point?.month ?? '',
+          revenue: 0,
+          expenses: 0
+        };
+        bucket.month = bucket.month || point?.month || '';
+        bucket[seriesKey] = toNumber(point?.amount);
+        buckets.set(order, bucket);
+      });
+    };
+
+    collect(group.revenue, 'revenue');
+    collect(group.expenses, 'expenses');
+
+    [...buckets.entries()]
+      .sort(([a], [b]) => a - b)
+      .forEach(([, bucket]) => {
+        categories.push(bucket.month);
+        revenue.push(bucket.revenue);
+        expenses.push(bucket.expenses);
+      });
+  });
+
+  return categories.length ? { categories, revenue, expenses } : null;
 };
 

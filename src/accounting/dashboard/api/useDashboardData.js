@@ -3,6 +3,8 @@ import useGET from '@accounting/hooks/use-get.hook';
 import { API } from '@accounting/api/endpoints';
 import {
   getCurrentMonthRange,
+  getLastNMonthsRange,
+  normalizeRevenueVsExpense,
   normalizeSummary
 } from '@accounting/dashboard/utils/dashboardSummary';
 
@@ -55,29 +57,51 @@ export const useDashboardSummary = (filters) => {
   };
 };
 
-export const useRevenueExpensesTrend = (period) => {
+/**
+ * Revenue vs Expenses trend.
+ * @param {number} months - rolling window from the card's own dropdown (3/6/12).
+ */
+export const useRevenueExpensesTrend = (months) => {
+  const range = getLastNMonthsRange(months);
+
   const { data, isFetching, isError } = useGET(
-    API.DashboardTrend,
-    { period },
-    false
+    API.DashboardRevenueVsExpense,
+    { FromDate: range.FromDate, ToDate: range.ToDate },
+    true,
+    false,
+    {
+      staleTime: FINANCIAL_SUMMARY_STALE_MS,
+      cacheTime: FINANCIAL_SUMMARY_STALE_MS
+    }
   );
   const simLoading = useSimulatedLoading();
   return {
-    trend: data?.data ?? null,
+    trend: normalizeRevenueVsExpense(data?.data),
     isLoading: isFetching || simLoading,
     isError
   };
 };
 
-export const useProfitLoss = (period) => {
+/**
+ * Profit & Loss summary.
+ * @param {number} months - rolling window from the card's own dropdown (1/3/12).
+ */
+export const useProfitLoss = (months) => {
+  const range = getLastNMonthsRange(months);
+
   const { data, isFetching, isError } = useGET(
-    API.DashboardProfitLoss,
-    { period },
-    false
+    API.DashboardProfitAndLoss,
+    { FromDate: range.FromDate, ToDate: range.ToDate },
+    true,
+    false,
+    {
+      staleTime: FINANCIAL_SUMMARY_STALE_MS,
+      cacheTime: FINANCIAL_SUMMARY_STALE_MS
+    }
   );
   const simLoading = useSimulatedLoading();
   return {
-    profitLoss: data?.data ?? null,
+    profitLoss: normalizeSummary(data?.data),
     isLoading: isFetching || simLoading,
     isError
   };
