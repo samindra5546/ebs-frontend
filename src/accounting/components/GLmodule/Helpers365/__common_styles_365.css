@@ -187,3 +187,35 @@ body.multi-voucher-page-active {
   height: 1.825rem !important;
 }
 
+
+/* ---------------------------------------------------------------------------
+   Visible keyboard focus for the voucher entry table + its details popup.
+
+   Needed because focus rings are stripped app-wide by two rules that are far
+   too broad to change safely:
+     * { outline: none }                         -> src/scss/base/_reset.scss
+     .btn:hover/:focus { outline: 0 !important } -> src/scss/components/ui/_ui-button.scss
+   The second one is `!important`, so these overrides have to be too.
+
+   `:focus-visible` (not `:focus`) so a mouse click never draws a ring - only
+   keyboard/programmatic focus does. Scoped to the voucher wrapper and the
+   details card so no other screen is affected.
+
+   `.voucher-focusable` covers controls that keep their ring while
+   aria-disabled (the `-` button when a voucher is down to its last row): they
+   stay tab-reachable and visibly focused, but do nothing when activated.
+--------------------------------------------------------------------------- */
+.custom-table-wrapper .btn:focus-visible,
+.custom-table-wrapper .voucher-focusable:focus-visible,
+.custom-table-wrapper input[type='checkbox']:focus-visible,
+.custom-overlay-card .btn:focus-visible {
+  outline: 2px solid var(--focus-highlight) !important;
+  outline-offset: 2px !important;
+  border-radius: 0.25rem;
+}
+
+/* The Ex. Tax checkbox is small; give its ring a little more room so it reads
+   clearly against the cell border. */
+.custom-table-wrapper input[type='checkbox']:focus-visible {
+  outline-offset: 3px !important;
+}

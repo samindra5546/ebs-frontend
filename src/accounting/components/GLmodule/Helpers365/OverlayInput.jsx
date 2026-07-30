@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AiOutlineClose } from 'react-icons/ai';
-import OverlayContainer from './OverlayContainer';
+import OverlayContainer, { CLOSE_REASON } from './OverlayContainer';
+import { focusNextAfter } from '../../../utils/focusUtils';
 
 const OverlayInput = ({
   control,
@@ -17,11 +18,61 @@ const OverlayInput = ({
   rowHeight = 1,
   errorCheckingKeys = [],
   disabled = false,
+  inputRef = null,
   ...props
 }) => {
   const [overlayFieldValue, setOverlayFieldValue] = useState('');
 
   const overlayInputFieldRef = useRef(null);
+
+  // Bridges the internal ref (which anchors the portal via `targetRef`) to an
+  // optional caller-supplied ref, so a parent can move focus into this cell.
+  // Voucher365 uses it to land on the new row's Account Details right after
+  // appending a row. Assigning both keeps `targetRef` working unchanged, and
+  // `inputRef` is destructured above so it never leaks into `...props` and on
+  // to OverlayContainer.
+  const setInputRef = (node) => {
+    overlayInputFieldRef.current = node;
+    if (typeof inputRef === 'function') inputRef(node);
+    else if (inputRef) inputRef.current = node;
+  };
+
+  // Guards the open-on-focus behaviour below. Closing the popup and handing
+  // focus back to this textarea would otherwise instantly REOPEN it: onFocus
+  // toggles on `isActive`, and `isActive` is already false by the time focus
+  // lands (setActiveOverlay(null) has run), so the toggle reads as "open".
+  const suppressOpenOnFocusRef = useRef(false);
+
+  const returnFocusToAnchor = () => {
+    const node = overlayInputFieldRef.current;
+    if (!node) return;
+    suppressOpenOnFocusRef.current = true;
+    node.focus();
+    // Never leave the latch armed. `focus()` on an already-focused element
+    // fires no focus event, so nothing would consume the flag and the user's
+    // next genuine click would be swallowed. focus() dispatches synchronously,
+    // so by the time this runs onFocus has already had its chance.
+    setTimeout(() => {
+      suppressOpenOnFocusRef.current = false;
+    }, 0);
+  };
+
+  const handleOverlayClose = (reason) => {
+    setOverlayFieldValue(displayValue());
+    setActiveOverlay(null);
+
+    // Committing (Enter or the ✓ button) means "this cell is done" - carry on
+    // to the next control in the row, i.e. Descriptions. Falls back to the
+    // cell itself if there is somehow nothing after it, so focus is never
+    // dropped to <body> when the portal unmounts.
+    if (reason === CLOSE_REASON.CONFIRM) {
+      if (!focusNextAfter(overlayInputFieldRef.current)) returnFocusToAnchor();
+      return;
+    }
+
+    // Escape abandons: stay on the cell the user came from.
+    if (reason === CLOSE_REASON.ESCAPE) returnFocusToAnchor();
+  };
 
   const isActive =
     activeOverlay?.rowIndex === rowIndex &&
@@ -102,7 +153,7 @@ const OverlayInput = ({
           // margin: 0
         }}>
         <textarea
-          ref={overlayInputFieldRef}
+          ref={setInputRef}
           className="form-control"
           rows={rowHeight}
           style={{
@@ -123,6 +174,12 @@ const OverlayInput = ({
           }}
           onFocus={() => {
             if (disabled) return;
+            // Focus we handed back ourselves after a close - consume the latch
+            // and stay closed instead of toggling straight back open.
+            if (suppressOpenOnFocusRef.current) {
+              suppressOpenOnFocusRef.current = false;
+              return;
+            }
             isActive
               ? setActiveOverlay(null)
               : setActiveOverlay({ rowIndex, colIndex, voucherIndex });
@@ -173,10 +230,7 @@ const OverlayInput = ({
       {!disabled && isActive && (
         <OverlayContainer
           targetRef={overlayInputFieldRef}
-          onClose={() => {
-            setOverlayFieldValue(displayValue());
-            setActiveOverlay(null);
-          }}
+          onClose={handleOverlayClose}
           fields={subFields}
           control={control}
           errors={errors}

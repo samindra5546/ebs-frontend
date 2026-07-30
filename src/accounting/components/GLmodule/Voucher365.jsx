@@ -1,4 +1,10 @@
-import React, { Fragment, useEffect, useMemo, useState } from 'react';
+import React, {
+  Fragment,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import { useFieldArray, useWatch } from 'react-hook-form';
 import CommonInputFields from '../common/CommonInputFields';
 import { Button, Table } from 'react-bootstrap';
@@ -253,6 +259,10 @@ function Voucher365({
   // Row 1 filled on both sides is already a complete, balanced 2-leg voucher
   // - there is nothing left to split across further rows.
   const isSingleVoucherComplete = firstRowDrAmount > 0 && firstRowCrAmount > 0;
+
+  // A voucher must keep at least one row, so `-` is gated on row COUNT, not on
+  // row position - with 2+ rows every row (including the first) is removable.
+  const canRemoveRow = transactionRow.length > 1;
 
   const reconTypeHandler = (fieldName, id, code) => {
     const formIndex = fieldName?.split('scbId')[0] ?? '';
@@ -546,10 +556,35 @@ function Voucher365({
   //   }
   // ];
 
+  // `+` renders on the last row only, so appending a row unmounts the very
+  // button that was just activated - without deliberate focus management,
+  // focus falls back to <body> and the keyboard flow dies. Both refs track the
+  // *current* last row (they're only attached when `isLastRow`), so they
+  // always point at the freshly appended row by the time the effect runs.
+  const addRowBtnRef = useRef(null);
+  const lastRowAccDetailsRef = useRef(null);
+  const shouldFocusNewRow = useRef(false);
+
   const handleNewRow = () => {
     if (isSingleVoucherComplete) return;
+    shouldFocusNewRow.current = true;
     append({ ...singleTransaction });
   };
+
+  useEffect(() => {
+    if (!shouldFocusNewRow.current) return;
+    shouldFocusNewRow.current = false;
+
+    // Land on the new row's Account Details - the row's actual first
+    // data-entry cell - NOT back on `+`. Keeping focus on `+` meant a held or
+    // repeated Enter just kept appending empty rows. Focusing this textarea
+    // also opens its details popup through OverlayInput's own onFocus, so the
+    // caret is at the row's entry point.
+    const accDetails = lastRowAccDetailsRef.current;
+    if (accDetails && !accDetails.disabled) accDetails.focus();
+    // Fallback so focus is never dropped to <body> if that cell is disabled.
+    else addRowBtnRef.current?.focus();
+  }, [transactionRow.length]);
 
   const totalMisMatchError =
     errors?.moduleWiseTransactions?.[currentIndex]?.moduleWiseTransactionDetails
@@ -599,6 +634,9 @@ function Voucher365({
             // const isFirstRow = index === 0;
             // const rowSpan = transactionRow.length;
 
+            // Only the last row carries the `+` add-row button.
+            const isLastRow = index === transactionRow.length - 1;
+
             const currentError =
               errors?.moduleWiseTransactions?.[currentIndex]
                 ?.moduleWiseTransactionDetails?.[index] ?? {};
@@ -633,6 +671,10 @@ function Voucher365({
                       }}>
                       <OverlayInput
                         rowHeight={3}
+                        // Only the last row wires this up - it's the focus
+                        // target after `+` appends a row (see the
+                        // shouldFocusNewRow effect above).
+                        inputRef={isLastRow ? lastRowAccDetailsRef : null}
                         control={control}
                         errors={errors}
                         errorCheckingKeys={['chartofAccountId']}
@@ -935,28 +977,101 @@ function Voucher365({
                     </div>
                   </td>
 
-                  {/*------------- Action Button -------------*/}
+                  {/*------------- Action Buttons (remove row / add row) -------------*/}
+                  {/* `-` is on every row (disabled while only one row is left);
+                      `+` renders on the LAST row only and travels down/up as
+                      rows are added and removed, so it always sits on the last
+                      body row.
+
+                      Both are real <button>s (react-bootstrap Button renders
+                      one), so Enter and Space activate them natively - do NOT
+                      add an onKeyDown Enter handler here, it would fire
+                      alongside the browser's own click activation and append
+                      two rows per keypress.
+
+                      Native `title` instead of CommonTooltip on purpose:
+                      CommonTooltip wraps its child in a block-level
+                      `position-relative` div (so two of them stack vertically
+                      instead of sitting side by side) and its absolutely
+                      positioned label still occupies layout width at opacity 0,
+                      which in this last column of a responsive table produces a
+                      phantom horizontal scrollbar. */}
                   <td className="p-1">
                     <div
-                      className="text-center"
+                      className="d-flex justify-content-center align-items-center gap-1"
                       style={{
-                        minWidth: '3.5rem'
+                        minWidth: '4.5rem'
                       }}>
-                      <CommonTooltip text={'Del'}>
+                      {/* aria-disabled instead of the `disabled` attribute:
+                          a genuinely disabled button drops out of tab order,
+                          but this one must stay reachable and show its focus
+                          ring even when inert (only the click is suppressed),
+                          so keyboard users can still discover it on the last
+                          remaining row. */}
+                      <Button
+                        type="button"
+                        className="p-0 voucher-focusable"
+                        variant="none"
+                        title={
+                          canRemoveRow
+                            ? 'Delete row'
+                            : 'A voucher must keep at least one row'
+                        }
+                        aria-label={`Delete row ${index + 1}`}
+                        aria-disabled={!canRemoveRow}
+                        style={{ cursor: canRemoveRow ? 'pointer' : 'not-allowed' }}
+                        onClick={() => canRemoveRow && remove(index)}>
+                        <MdRemoveCircle
+                          style={{
+                            width: '2rem',
+                            height: '2rem',
+                            color: canRemoveRow ? 'red' : 'gray'
+                          }}
+                        />
+                      </Button>
+
+                      {isLastRow ? (
+                        // Also aria-disabled rather than `disabled`, so the tab
+                        // sequence through a row stays identical regardless of
+                        // state - a truly disabled button would silently drop
+                        // out of tab order and shift where Tab lands.
+                        // handleNewRow re-checks the same guard, so activating
+                        // it while inert is a no-op.
                         <Button
+                          ref={addRowBtnRef}
                           type="button"
-                          className="p-0"
+                          className="p-0 voucher-focusable"
                           variant="none"
-                          onClick={() => index > 0 && remove(index)}>
-                          <MdRemoveCircle
+                          title={
+                            isSingleVoucherComplete
+                              ? 'Row 1 already has both Dr and Cr'
+                              : 'Add row'
+                          }
+                          aria-label="Add row"
+                          aria-disabled={isSingleVoucherComplete}
+                          style={{
+                            cursor: isSingleVoucherComplete
+                              ? 'not-allowed'
+                              : 'pointer'
+                          }}
+                          onClick={handleNewRow}>
+                          <MdAddCircle
                             style={{
                               width: '2rem',
                               height: '2rem',
-                              color: transactionRow?.length < 2 ? 'gray' : 'red'
+                              color: isSingleVoucherComplete ? 'gray' : 'green'
                             }}
                           />
                         </Button>
-                      </CommonTooltip>
+                      ) : (
+                        // Reserves the `+` slot so `-` stays horizontally
+                        // aligned across every row. A plain span is never
+                        // focusable, so it can't become a tab-order dead stop.
+                        <span
+                          aria-hidden="true"
+                          style={{ width: '2rem', display: 'inline-block' }}
+                        />
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -1027,33 +1142,15 @@ function Voucher365({
                 }))}
               />
             </td> */}
-            <td className="p-1" colSpan={3} />
-
-            {/*------------- add new dr-cr pair (Reference column) -------------*/}
-            <td className="p-1">
-              <div className="text-center">
-                <CommonTooltip text={'Row'} placement={'top'}>
-                  <Button
-                    type="button"
-                    className="p-0"
-                    variant="none"
-                    disabled={isSingleVoucherComplete}
-                    onClick={handleNewRow}>
-                    <MdAddCircle
-                      style={{
-                        width: '2rem',
-                        height: '2rem',
-                        color: isSingleVoucherComplete ? 'gray' : 'green'
-                      }}
-                    />
-                  </Button>
-                </CommonTooltip>
-              </div>
-            </td>
-
+            {/* Filler spanning offset Account Details -> Attachment. The
+                `+ Row` button that used to sit here (in the Reference column)
+                now lives per-row in the Action column of the last body row.
+                This colSpan must stay in lockstep with the header count:
+                3 (offset Acc. Details, offset Descriptions, Budget)
+                + 1 Reference + (1 Ex. Tax) + 1 Attachment. */}
             <td
               className="p-1"
-              colSpan={hasMultiVoucherExcludePermission ? 2 : 1}
+              colSpan={hasMultiVoucherExcludePermission ? 6 : 5}
             />
 
             {/*------------- Voucher Delete (Action column) -------------*/}

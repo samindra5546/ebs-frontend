@@ -76,6 +76,30 @@ const voucherAttachmentBytes = (voucher) =>
 // inside the container in the DOM.
 const BODY_CLASS = 'multi-voucher-page-active';
 
+/**
+ * Stops Enter from implicitly submitting the batch form.
+ *
+ * A single Enter anywhere in a text/number cell (Dr. Amount, Cr. Amount,
+ * Reference, ...) would otherwise fire the form's own submit and post EVERY
+ * voucher in the batch - far too destructive for a stray keystroke, and
+ * especially wrong now that Enter is a normal part of keyboard entry in this
+ * table (it commits the Account Details popup and activates the +/- buttons).
+ *
+ * Deliberately left alone:
+ *  - TEXTAREA: Enter is a newline there (Descriptions, Narration).
+ *  - BUTTON: Enter on a real button - including the actual Submit button - must
+ *    still activate it, so submitting is always an explicit action.
+ * Anything that owns Enter for its own purposes (react-select, the details
+ * popup, AutoComplete's option list) already calls stopPropagation, so the
+ * event never reaches this handler in the first place.
+ */
+const blockImplicitSubmit = (event) => {
+  if (event.key !== 'Enter') return;
+  const tag = event.target?.tagName;
+  if (tag === 'TEXTAREA' || tag === 'BUTTON') return;
+  event.preventDefault();
+};
+
 const MultiVoucher365 = () => {
   // const activeBranch = getActiveBranch();
 
@@ -483,7 +507,9 @@ const MultiVoucher365 = () => {
       <AccPageTitle activeMenu={'Batch Voucher'} motherMenu={'Voucher'} />
 
       <div className="multi-voucher-container">
-        <form onSubmit={handleSubmit(submitJournal, onError)}>
+        <form
+          onSubmit={handleSubmit(submitJournal, onError)}
+          onKeyDown={blockImplicitSubmit}>
           <div className="tiles-card multi-voucher-block pt-3 px-3">
             <Row>
               {batchFields?.map((field, index) => (
