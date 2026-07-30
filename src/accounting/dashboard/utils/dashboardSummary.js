@@ -1,3 +1,4 @@
+import { getActiveBranch } from '@/utilities/localStorage';
 import { endOfMonth, format, startOfMonth, subDays, subMonths } from 'date-fns';
 
 // Dashboard API date format (MM-DD-YYYY).
@@ -73,6 +74,15 @@ export const PL_PERIOD_OPTIONS = [
 
 export const DEFAULT_PL_PERIOD = 1;
 
+export const getCurrencyCode = () => getActiveBranch()?.currencyCode || '';
+
+
+export const formatMoney = (val, currency = getCurrencyCode()) => {
+  if (val == null) return '—';
+  const amount = val.toLocaleString('en-BD');
+  return currency ? `${amount} ${currency}` : amount;
+};
+
 const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 export const toNumber = (val) => {
@@ -109,15 +119,6 @@ export const normalizeSummary = (data) => {
 };
 
 /**
- * Flatten GetRevenueVSExpenseSummary into chart-ready parallel arrays.
- *
- * API shape — groups keyed by a numeric string, each holding two independent
- * series whose buckets are identified by `order` (1-based) + `month`:
- *   { "1": { revenue: [{ month, order, amount }], expenses: [...] } }
- *
- * The two series may not cover the same buckets, so buckets are unioned per
- * group (missing side → 0) and emitted in group-then-order sequence.
- *
  * @returns {{ categories: string[], revenue: number[], expenses: number[] }|null}
  */
 export const normalizeRevenueVsExpense = (data) => {

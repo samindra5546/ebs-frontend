@@ -3,6 +3,10 @@ import ReactApexChart from 'react-apexcharts';
 import { Card } from 'react-bootstrap';
 import Select from 'react-select';
 import { useExpenseBreakdown } from '@accounting/dashboard/api/useDashboardData';
+import {
+  formatMoney,
+  getCurrencyCode
+} from '@accounting/dashboard/utils/dashboardSummary';
 import { PieCardSkeleton } from './DashboardSkeleton';
 
 const FILTERS = [
@@ -56,17 +60,18 @@ const SAMPLE = {
   }
 };
 
-const formatBDT = (val) => {
+// Abbreviated amount; currency comes from the active branch.
+const formatCompactMoney = (val) => {
   if (val == null) return '—';
-  if (Math.abs(val) >= 1_000_000) return `${(val / 1_000_000).toFixed(2)}M BDT`;
-  if (Math.abs(val) >= 1_000) return `${(val / 1_000).toFixed(1)}K BDT`;
-  return `${val.toLocaleString('en-BD')} BDT`;
+  const currency = getCurrencyCode();
+  const suffix = currency ? ` ${currency}` : '';
+  if (Math.abs(val) >= 1_000_000)
+    return `${(val / 1_000_000).toFixed(2)}M${suffix}`;
+  if (Math.abs(val) >= 1_000) return `${(val / 1_000).toFixed(1)}K${suffix}`;
+  return formatMoney(val, currency);
 };
 
-const formatTotal = (val) => {
-  if (val == null) return '—';
-  return `${val.toLocaleString('en-BD')} BDT`;
-};
+const formatTotal = (val) => formatMoney(val);
 
 const ExpenseBreakdown = () => {
   const [filter, setFilter] = useState('month');
@@ -101,7 +106,7 @@ const ExpenseBreakdown = () => {
       legend: { show: false },
       stroke: { width: 0 },
       tooltip: {
-        y: { formatter: (val) => formatBDT(val) }
+        y: { formatter: (val) => formatCompactMoney(val) }
       }
     }),
     [total]
@@ -166,7 +171,7 @@ const ExpenseBreakdown = () => {
                   {row.pct.toFixed(1)}%
                 </span>
                 <span className="fw-semibold" style={{ minWidth: '6rem', textAlign: 'right' }}>
-                  {formatBDT(row.amount)}
+                  {formatCompactMoney(row.amount)}
                 </span>
               </div>
             </div>

@@ -2,7 +2,8 @@ import { ThemeContext } from '@/context/ThemeContext';
 import { useProfitLoss } from '@accounting/dashboard/api/useDashboardData';
 import {
   DEFAULT_PL_PERIOD,
-  PL_PERIOD_OPTIONS
+  PL_PERIOD_OPTIONS,
+  formatMoney
 } from '@accounting/dashboard/utils/dashboardSummary';
 import React, { useContext, useState } from 'react';
 import { Card } from 'react-bootstrap';
@@ -31,11 +32,6 @@ const LINE_ITEMS = [
   { key: 'totalLiabilities', label: 'Total Liabilities' }
 ];
 
-const formatBDT = (val) => {
-  if (val == null) return '—';
-  return `${val.toLocaleString('en-BD')} BDT`;
-};
-
 const TrendIcon = ({ direction }) => {
   if (direction === 'up')
     return (
@@ -61,7 +57,6 @@ const ProfitLossSummary = () => {
   const raw = profitLoss ?? {};
   // Nothing usable → show one message instead of six "—" rows.
   const isEmpty = isError || !LINE_ITEMS.some((item) => raw[item.key]);
-
 
   if (isLoading) return <ListCardSkeleton rows={LINE_ITEMS.length} />;
 
@@ -101,29 +96,48 @@ const ProfitLossSummary = () => {
               : 'No data for the selected period'}
           </div>
         ) : (
-        /* Rows — flex:1 + justify-content:space-between fills remaining card height */
-        <div
-          className="d-flex flex-column justify-content-between"
-          style={{ flex: 1 }}>
-          {LINE_ITEMS.map((item) => {
-            const entry = raw[item.key];
-            return (
-              <React.Fragment key={item.key}>
-                {item.separator && (
-                  <hr
-                    className="my-0"
+          /* Rows — flex:1 + justify-content:space-between fills remaining card height */
+          <div
+            className="d-flex flex-column justify-content-between"
+            style={{ flex: 1 }}>
+            {LINE_ITEMS.map((item) => {
+              const entry = raw[item.key];
+              return (
+                <React.Fragment key={item.key}>
+                  {item.separator && (
+                    <hr
+                      className="my-0"
+                      style={{
+                        borderColor: isDark
+                          ? 'rgba(255,255,255,0.15)'
+                          : '#dee2e6'
+                      }}
+                    />
+                  )}
+                  <div
+                    className="d-flex flex-column py-1"
                     style={{
-                      borderColor: isDark ? 'rgba(255,255,255,0.15)' : '#dee2e6'
-                    }}
-                  />
-                )}
-                <div
-                  className="d-flex flex-column py-1"
-                  style={{
-                    borderBottom: `1px solid ${isDark ? 'rgba(255,255,255,0.07)' : '#f1f3f5'}`
-                  }}>
-                  {/* Label + trend icon */}
-                  <div className="d-flex align-items-center justify-content-between">
+                      borderBottom: `1px solid ${isDark ? 'rgba(255,255,255,0.07)' : '#f1f3f5'}`
+                    }}>
+                    {/* Label + trend icon */}
+                    <div className="d-flex align-items-center justify-content-between">
+                      <span
+                        style={{
+                          fontSize: item.bold ? '0.9rem' : '0.85rem',
+                          fontWeight: item.bold ? 700 : 400,
+                          color: item.bold
+                            ? isDark
+                              ? '#fff'
+                              : '#212529'
+                            : isDark
+                              ? 'rgba(255,255,255,0.55)'
+                              : '#6c757d'
+                        }}>
+                        {item.label}
+                      </span>
+                      <TrendIcon direction={entry?.subInfo?.direction} />
+                    </div>
+                    {/* Amount on its own line */}
                     <span
                       style={{
                         fontSize: item.bold ? '0.9rem' : '0.85rem',
@@ -133,34 +147,17 @@ const ProfitLossSummary = () => {
                             ? '#fff'
                             : '#212529'
                           : isDark
-                            ? 'rgba(255,255,255,0.55)'
-                            : '#6c757d'
+                            ? 'rgba(255,255,255,0.7)'
+                            : '#495057',
+                        textAlign: 'right'
                       }}>
-                      {item.label}
+                      {formatMoney(entry?.value)}
                     </span>
-                    <TrendIcon direction={entry?.subInfo?.direction} />
                   </div>
-                  {/* Amount on its own line */}
-                  <span
-                    style={{
-                      fontSize: item.bold ? '0.9rem' : '0.85rem',
-                      fontWeight: item.bold ? 700 : 400,
-                      color: item.bold
-                        ? isDark
-                          ? '#fff'
-                          : '#212529'
-                        : isDark
-                          ? 'rgba(255,255,255,0.7)'
-                          : '#495057',
-                      textAlign: 'right'
-                    }}>
-                    {formatBDT(entry?.value)}
-                  </span>
-                </div>
-              </React.Fragment>
-            );
-          })}
-        </div>
+                </React.Fragment>
+              );
+            })}
+          </div>
         )}
       </Card.Body>
     </Card>

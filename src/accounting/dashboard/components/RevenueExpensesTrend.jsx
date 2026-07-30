@@ -1,5 +1,6 @@
 import { ThemeContext } from '@/context/ThemeContext';
 import { useRevenueExpensesTrend } from '@accounting/dashboard/api/useDashboardData';
+import { formatMoney } from '@accounting/dashboard/utils/dashboardSummary';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import ReactApexChart from 'react-apexcharts';
 import { Card } from 'react-bootstrap';
@@ -106,7 +107,7 @@ const RevenueExpensesTrend = () => {
       },
       tooltip: {
         y: {
-          formatter: (val) => `৳ ${val?.toLocaleString('en-BD')}`
+          formatter: (val) => formatMoney(val)
         }
       },
       grid: {
