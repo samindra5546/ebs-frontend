@@ -93,7 +93,7 @@ const PurchaseOrderCreateOrModify = () => {
   const aitStatusOptions = aitStatusRes?.data ?? [];
 
   const { data: currencyRes } = useGET(
-    ACCOUNTING_API.GetDropdownForGlobalCurrencies,
+    ACCOUNTING_API.DropdownForCurrency,
     null,
     true
   );
