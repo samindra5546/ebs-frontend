@@ -1,9 +1,10 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import { ThemeContext } from '@/context/ThemeContext';
+import { useRevenueExpensesTrend } from '@accounting/dashboard/api/useDashboardData';
+import { formatMoney } from '@accounting/dashboard/utils/dashboardSummary';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import ReactApexChart from 'react-apexcharts';
 import { Card } from 'react-bootstrap';
 import Select from 'react-select';
-import { ThemeContext } from '../../../context/ThemeContext';
-import { useRevenueExpensesTrend } from '../api/useDashboardData';
 import { ChartCardSkeleton } from './DashboardSkeleton';
 
 const PERIODS = [
@@ -24,35 +25,7 @@ const FILTER_SELECT_STYLES = {
   menu: (base) => ({ ...base, zIndex: 9999 })
 };
 
-// Month names ordered for Bangladeshi financial year (Jul–Jun)
-const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-// Build month labels going back `count` months from today (inclusive)
-const buildMonthLabels = (count) => {
-  const now = new Date();
-  const labels = [];
-  for (let i = count - 1; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    labels.push(`${MONTH_SHORT[d.getMonth()]} '${String(d.getFullYear()).slice(2)}`);
-  }
-  return labels;
-};
-
-// Sample data keyed by period — replace revenue/expenses arrays with API values
-const SAMPLE = {
-  3: {
-    revenue: [4_200_000, 3_850_000, 4_550_000],
-    expenses: [3_100_000, 2_950_000, 3_300_000]
-  },
-  6: {
-    revenue: [3_500_000, 3_800_000, 4_100_000, 4_200_000, 3_850_000, 4_550_000],
-    expenses: [2_700_000, 2_900_000, 3_000_000, 3_100_000, 2_950_000, 3_300_000]
-  },
-  12: {
-    revenue: [3_200_000, 3_400_000, 3_600_000, 3_900_000, 3_500_000, 3_800_000, 4_100_000, 4_200_000, 3_850_000, 4_550_000, 4_800_000, 4_300_000],
-    expenses: [2_500_000, 2_600_000, 2_700_000, 2_900_000, 2_700_000, 2_900_000, 3_000_000, 3_100_000, 2_950_000, 3_300_000, 3_500_000, 3_200_000]
-  }
-};
+const EMPTY_TREND = { categories: [], revenue: [], expenses: [] };
 
 const formatAmount = (val) => {
   if (val == null) return '';
@@ -65,11 +38,9 @@ const RevenueExpensesTrend = () => {
   const [period, setPeriod] = useState(6);
   const { selectedTheme } = useContext(ThemeContext);
   const isDark = selectedTheme === 'dark';
-  // Revenue line color: greenish in dark mode, primary brand color in light mode.
-  // isDark in deps so this re-fires every time the theme toggles.
   const [primaryColor, setPrimaryColor] = useState('#5956E9');
 
-  const { trend, isLoading } = useRevenueExpensesTrend(period);
+  const { trend, isLoading, isError } = useRevenueExpensesTrend(period);
 
   useEffect(() => {
     if (isDark) {
@@ -82,8 +53,8 @@ const RevenueExpensesTrend = () => {
     }
   }, [isDark]);
 
-  const monthLabels = useMemo(() => buildMonthLabels(period), [period]);
-  const chartData = trend ?? SAMPLE[period];
+  const chartData = trend ?? EMPTY_TREND;
+  const monthLabels = chartData.categories;
 
   const labelColor = isDark ? 'rgba(255,255,255,0.7)' : '#495057';
 
@@ -98,7 +69,7 @@ const RevenueExpensesTrend = () => {
       stroke: {
         // curve: 'smooth',
         width: [3, 3],
-        curve: 'straight',
+        curve: 'straight'
       },
       colors: [primaryColor, '#e74c3c'],
       markers: {
@@ -107,8 +78,14 @@ const RevenueExpensesTrend = () => {
       },
       xaxis: {
         categories: monthLabels,
-        axisBorder: { show: true, color: isDark ? 'rgba(255,255,255,0.15)' : '#dee2e6' },
-        axisTicks: { show: true, color: isDark ? 'rgba(255,255,255,0.15)' : '#dee2e6' },
+        axisBorder: {
+          show: true,
+          color: isDark ? 'rgba(255,255,255,0.15)' : '#dee2e6'
+        },
+        axisTicks: {
+          show: true,
+          color: isDark ? 'rgba(255,255,255,0.15)' : '#dee2e6'
+        },
         labels: { style: { fontSize: '12px', colors: labelColor } }
       },
       yaxis: {
@@ -116,8 +93,10 @@ const RevenueExpensesTrend = () => {
           formatter: formatAmount,
           style: { fontSize: '12px', colors: labelColor }
         },
-        axisBorder: { show: true, color: isDark ? 'rgba(255,255,255,0.15)' : '#dee2e6' },
-        min: 0
+        axisBorder: {
+          show: true,
+          color: isDark ? 'rgba(255,255,255,0.15)' : '#dee2e6'
+        }
       },
       legend: {
         position: 'bottom',
@@ -128,7 +107,7 @@ const RevenueExpensesTrend = () => {
       },
       tooltip: {
         y: {
-          formatter: (val) => `৳ ${val?.toLocaleString('en-BD')}`
+          formatter: (val) => formatMoney(val)
         }
       },
       grid: {
@@ -140,7 +119,9 @@ const RevenueExpensesTrend = () => {
     [monthLabels, primaryColor, isDark, labelColor]
   );
 
-  if (isLoading && !trend) return <ChartCardSkeleton />;
+  // Gate on isLoading alone — `&& !trend` kept the stale chart on screen during
+  // a refetch (cached data is still present), so Refresh looked like a no-op.
+  if (isLoading) return <ChartCardSkeleton />;
 
   const series = [
     { name: 'Revenue', data: chartData.revenue },
@@ -151,7 +132,9 @@ const RevenueExpensesTrend = () => {
     <Card className="h-100">
       <Card.Body className="d-flex flex-column">
         <div className="d-flex align-items-center justify-content-between gap-3 mb-2">
-          <h5 className="fw-bold mb-0" style={{ flex: 1, minWidth: 0 }}>Revenue vs Expenses</h5>
+          <h5 className="fw-bold mb-0" style={{ flex: 1, minWidth: 0 }}>
+            Revenue vs Expenses
+          </h5>
           <Select
             classNamePrefix="select"
             styles={FILTER_SELECT_STYLES}
@@ -163,14 +146,30 @@ const RevenueExpensesTrend = () => {
             menuPosition="fixed"
           />
         </div>
-        {/* flex: 1 + minHeight: 0 lets ApexCharts fill remaining card height */}
         <div style={{ flex: 1, minHeight: 0 }}>
-          <ReactApexChart
-            options={options}
-            series={series}
-            type="line"
-            height="100%"
-          />
+          {monthLabels.length && !isError ? (
+            <ReactApexChart
+              options={options}
+              series={series}
+              type="line"
+              height="100%"
+            />
+          ) : (
+            <div
+              className="d-flex align-items-center justify-content-center h-100"
+              style={{
+                fontSize: '0.85rem',
+                color: isError
+                  ? '#e74c3c'
+                  : isDark
+                    ? 'rgba(255,255,255,0.55)'
+                    : '#6c757d'
+              }}>
+              {isError
+                ? "Couldn't load this data. Try Refresh."
+                : 'No data for the selected period'}
+            </div>
+          )}
         </div>
       </Card.Body>
     </Card>

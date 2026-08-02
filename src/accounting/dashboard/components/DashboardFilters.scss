@@ -8,3 +8,13 @@
   animation: dashboard-refresh-spin 0.8s linear infinite;
 }
 
+.dashboard-hide-scrollbar {
+  scrollbar-width: none; // Firefox
+  -ms-overflow-style: none; // legacy Edge/IE
+
+  &::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+}
+

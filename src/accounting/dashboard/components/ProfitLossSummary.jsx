@@ -1,16 +1,15 @@
+import { ThemeContext } from '@/context/ThemeContext';
+import { useProfitLoss } from '@accounting/dashboard/api/useDashboardData';
+import {
+  DEFAULT_PL_PERIOD,
+  PL_PERIOD_OPTIONS,
+  formatMoney
+} from '@accounting/dashboard/utils/dashboardSummary';
 import React, { useContext, useState } from 'react';
 import { Card } from 'react-bootstrap';
-import Select from 'react-select';
-import { ThemeContext } from '../../../context/ThemeContext';
 import { IoTrendingDown, IoTrendingUp } from 'react-icons/io5';
-import { useProfitLoss } from '../api/useDashboardData';
+import Select from 'react-select';
 import { ListCardSkeleton } from './DashboardSkeleton';
-
-const FILTERS = [
-  { label: 'This Month', value: 'month' },
-  { label: 'This Quarter', value: 'quarter' },
-  { label: 'This Year', value: 'year' }
-];
 
 const FILTER_SELECT_STYLES = {
   control: (base, state) => ({
@@ -24,73 +23,42 @@ const FILTER_SELECT_STYLES = {
   menu: (base) => ({ ...base, zIndex: 9999 })
 };
 
-// bold: true → subtotal row (dark, bold, slightly larger)
-// separator: true → draw a divider line above this row
 const LINE_ITEMS = [
   { key: 'totalRevenue', label: 'Total Revenue' },
-  { key: 'costOfRevenue', label: 'Cost of Revenue' },
-  { key: 'grossProfit', label: 'Gross Profit', bold: true, separator: true },
-  { key: 'totalExpenses', label: 'Total Expenses' },
-  { key: 'operatingProfit', label: 'Operating Profit' },
-  { key: 'otherIncome', label: 'Other Income' },
-  { key: 'netProfit', label: 'Net Profit', bold: true, separator: true }
+  { key: 'totalExpense', label: 'Total Expenses' },
+  { key: 'netProfit', label: 'Net Profit', bold: true, separator: true },
+  { key: 'cashBalance', label: 'Cash Balance' },
+  { key: 'totalAssets', label: 'Total Assets' },
+  { key: 'totalLiabilities', label: 'Total Liabilities' }
 ];
 
-const SAMPLE = {
-  month: {
-    totalRevenue: { value: 1_234_567, trend: 'up' },
-    costOfRevenue: { value: 456_789, trend: 'down' },
-    grossProfit: { value: 777_778, trend: 'up' },
-    totalExpenses: { value: 366_667, trend: 'down' },
-    operatingProfit: { value: 411_111, trend: 'up' },
-    otherIncome: { value: 20_000, trend: 'up' },
-    netProfit: { value: 431_111, trend: 'up' }
-  },
-  quarter: {
-    totalRevenue: { value: 3_703_701, trend: 'up' },
-    costOfRevenue: { value: 1_370_367, trend: 'down' },
-    grossProfit: { value: 2_333_334, trend: 'up' },
-    totalExpenses: { value: 1_100_001, trend: 'down' },
-    operatingProfit: { value: 1_233_333, trend: 'up' },
-    otherIncome: { value: 60_000, trend: 'up' },
-    netProfit: { value: 1_293_333, trend: 'up' }
-  },
-  year: {
-    totalRevenue: { value: 14_814_804, trend: 'up' },
-    costOfRevenue: { value: 5_481_468, trend: 'down' },
-    grossProfit: { value: 9_333_336, trend: 'up' },
-    totalExpenses: { value: 4_400_004, trend: 'down' },
-    operatingProfit: { value: 4_933_332, trend: 'up' },
-    otherIncome: { value: 240_000, trend: 'up' },
-    netProfit: { value: 5_173_332, trend: 'up' }
-  }
+const TrendIcon = ({ direction }) => {
+  if (direction === 'up')
+    return (
+      <IoTrendingUp
+        style={{ color: '#2ecc71', fontSize: '1rem', flexShrink: 0 }}
+      />
+    );
+  if (direction === 'down')
+    return (
+      <IoTrendingDown
+        style={{ color: '#e67e22', fontSize: '1rem', flexShrink: 0 }}
+      />
+    );
+  return null;
 };
-
-const formatBDT = (val) => {
-  if (val == null) return '—';
-  return `${val.toLocaleString('en-BD')} BDT`;
-};
-
-const TrendIcon = ({ trend }) =>
-  trend === 'up' ? (
-    <IoTrendingUp
-      style={{ color: '#2ecc71', fontSize: '1rem', flexShrink: 0 }}
-    />
-  ) : (
-    <IoTrendingDown
-      style={{ color: '#e67e22', fontSize: '1rem', flexShrink: 0 }}
-    />
-  );
 
 const ProfitLossSummary = () => {
-  const [filter, setFilter] = useState('month');
+  const [filter, setFilter] = useState(DEFAULT_PL_PERIOD);
   const { selectedTheme } = useContext(ThemeContext);
   const isDark = selectedTheme === 'dark';
 
-  const { profitLoss, isLoading } = useProfitLoss(filter);
-  const raw = profitLoss ?? SAMPLE[filter];
+  const { profitLoss, isLoading, isError } = useProfitLoss(filter);
+  const raw = profitLoss ?? {};
+  // Nothing usable → show one message instead of six "—" rows.
+  const isEmpty = isError || !LINE_ITEMS.some((item) => raw[item.key]);
 
-  if (isLoading && !profitLoss) return <ListCardSkeleton rows={7} />;
+  if (isLoading) return <ListCardSkeleton rows={LINE_ITEMS.length} />;
 
   return (
     <Card className="h-100">
@@ -101,8 +69,8 @@ const ProfitLossSummary = () => {
           <Select
             classNamePrefix="select"
             styles={FILTER_SELECT_STYLES}
-            options={FILTERS}
-            value={FILTERS.find((f) => f.value === filter) || null}
+            options={PL_PERIOD_OPTIONS}
+            value={PL_PERIOD_OPTIONS.find((f) => f.value === filter) || null}
             onChange={(opt) => setFilter(opt.value)}
             isSearchable={false}
             menuPortalTarget={document.body}
@@ -110,62 +78,90 @@ const ProfitLossSummary = () => {
           />
         </div>
 
-        {/* Rows — flex:1 + justify-content:space-between fills remaining card height */}
-        <div
-          className="d-flex flex-column justify-content-between"
-          style={{ flex: 1 }}>
-          {LINE_ITEMS.map((item) => {
-            const entry = raw[item.key];
-            return (
-              <React.Fragment key={item.key}>
-                {item.separator && (
-                  <hr
-                    className="my-0"
+        {isEmpty ? (
+          <div
+            className="d-flex align-items-center justify-content-center text-center"
+            style={{
+              flex: 1,
+              minHeight: 180,
+              fontSize: '0.85rem',
+              color: isError
+                ? '#e74c3c'
+                : isDark
+                  ? 'rgba(255,255,255,0.55)'
+                  : '#6c757d'
+            }}>
+            {isError
+              ? "Couldn't load this data. Try Refresh."
+              : 'No data for the selected period'}
+          </div>
+        ) : (
+          /* Rows — flex:1 + justify-content:space-between fills remaining card height */
+          <div
+            className="d-flex flex-column justify-content-between"
+            style={{ flex: 1 }}>
+            {LINE_ITEMS.map((item) => {
+              const entry = raw[item.key];
+              return (
+                <React.Fragment key={item.key}>
+                  {item.separator && (
+                    <hr
+                      className="my-0"
+                      style={{
+                        borderColor: isDark
+                          ? 'rgba(255,255,255,0.15)'
+                          : '#dee2e6'
+                      }}
+                    />
+                  )}
+                  <div
+                    className="d-flex flex-column py-1"
                     style={{
-                      borderColor: isDark ? 'rgba(255,255,255,0.15)' : '#dee2e6'
-                    }}
-                  />
-                )}
-                <div
-                  className="d-flex flex-column py-1"
-                  style={{
-                    borderBottom: `1px solid ${isDark ? 'rgba(255,255,255,0.07)' : '#f1f3f5'}`
-                  }}>
-                  {/* Label + trend icon */}
-                  <div className="d-flex align-items-center justify-content-between">
+                      borderBottom: `1px solid ${isDark ? 'rgba(255,255,255,0.07)' : '#f1f3f5'}`
+                    }}>
+                    {/* Label + trend icon */}
+                    <div className="d-flex align-items-center justify-content-between">
+                      <span
+                        style={{
+                          fontSize: item.bold ? '0.9rem' : '0.85rem',
+                          fontWeight: item.bold ? 700 : 400,
+                          color: item.bold
+                            ? isDark
+                              ? '#fff'
+                              : '#212529'
+                            : isDark
+                              ? 'rgba(255,255,255,0.55)'
+                              : '#6c757d'
+                        }}>
+                        {item.label}
+                      </span>
+                      <TrendIcon direction={entry?.subInfo?.direction} />
+                    </div>
+                    {/* Amount on its own line */}
                     <span
                       style={{
                         fontSize: item.bold ? '0.9rem' : '0.85rem',
                         fontWeight: item.bold ? 700 : 400,
                         color: item.bold
-                          ? isDark ? '#fff' : '#212529'
-                          : isDark ? 'rgba(255,255,255,0.55)' : '#6c757d'
+                          ? isDark
+                            ? '#fff'
+                            : '#212529'
+                          : isDark
+                            ? 'rgba(255,255,255,0.7)'
+                            : '#495057',
+                        textAlign: 'right'
                       }}>
-                      {item.label}
+                      {formatMoney(entry?.value)}
                     </span>
-                    {entry?.trend && <TrendIcon trend={entry.trend} />}
                   </div>
-                  {/* Amount on its own line */}
-                  <span
-                    style={{
-                      fontSize: item.bold ? '0.9rem' : '0.85rem',
-                      fontWeight: item.bold ? 700 : 400,
-                      color: item.bold
-                        ? isDark ? '#fff' : '#212529'
-                        : isDark ? 'rgba(255,255,255,0.7)' : '#495057',
-                      textAlign: 'right'
-                    }}>
-                    {formatBDT(entry?.value)}
-                  </span>
-                </div>
-              </React.Fragment>
-            );
-          })}
-        </div>
+                </React.Fragment>
+              );
+            })}
+          </div>
+        )}
       </Card.Body>
     </Card>
   );
 };
 
 export default ProfitLossSummary;
-

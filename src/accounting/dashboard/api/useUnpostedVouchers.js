@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
-import { getActiveBranch } from '../../../utilities/localStorage';
-import { API } from '../../api/endpoints';
-import useGET from '../../hooks/use-get.hook';
-import { ActionTypeNames } from '../../utils/constants';
+import { getActiveBranch } from '@/utilities/localStorage';
+import { API } from '@accounting/api/endpoints';
+import useGET from '@accounting/hooks/use-get.hook';
+import { ActionTypeNames } from '@accounting/utils/constants';
 
 const convertArrayToQueryString = (key, array) => {
   if (Array.isArray(array) && array.length > 0) {
