@@ -1,0 +1,62 @@
+/* Accordion-style expand/collapse for the "Converted to USD / BDT" total rows.
+ *
+ * A <tr> can't be wrapped in a <div>, and height on a table row isn't reliably
+ * animatable, so the rows stay mounted and the animation is split in two:
+ *   - the cells' vertical padding collapses to 0, which is what actually
+ *     removes the row's height (an empty td contributes nothing else);
+ *   - each cell's content sits in a .conversion-cell block that clips to
+ *     max-height: 0 and fades, so the text isn't left overflowing a 0-height
+ *     row.
+ * max-height (not the grid 0fr/1fr trick) because the content is always a
+ * single line, so a fixed ceiling is exact enough and has no support floor.
+ *
+ * Selectors are prefixed with `.table` purely for specificity: Bootstrap's own
+ * `.table > :not(caption) > * > *` padding rule and the `.table-bordered`
+ * border rules would otherwise tie with a bare `.conversion-row > td` and be
+ * settled by stylesheet order.
+ */
+
+.table .conversion-row {
+  /* Kills .table-bordered's row border, which would otherwise draw a ~2px
+     line across the table while the row is collapsed to zero height. */
+  border-width: 0;
+}
+
+.table .conversion-row > td {
+  background-color: var(--conversion-row-bg);
+  padding-top: 0;
+  padding-bottom: 0;
+  border-top-width: 0;
+  border-bottom-width: 0;
+  transition:
+    padding-top 0.25s ease,
+    padding-bottom 0.25s ease;
+}
+
+.table .conversion-row--open > td {
+  /* Matches Bootstrap's default table cell padding. */
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.conversion-cell {
+  display: block;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-height 0.5s ease,
+    opacity 0.2s ease;
+}
+
+.conversion-row--open .conversion-cell {
+  max-height: 4rem;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .table .conversion-row > td,
+  .conversion-cell {
+    transition: none;
+  }
+}
