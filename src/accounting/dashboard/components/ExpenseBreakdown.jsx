@@ -1,15 +1,16 @@
-import React, { useMemo, useState } from 'react';
+import { useExpenseBreakdown } from '@accounting/dashboard/api/useDashboardData';
+import {
+  DEFAULT_PL_PERIOD,
+  PL_PERIOD_OPTIONS,
+  formatMoney,
+  getCurrencyCode
+} from '@accounting/dashboard/utils/dashboardSummary';
+import { useMemo, useState } from 'react';
 import ReactApexChart from 'react-apexcharts';
 import { Card } from 'react-bootstrap';
 import Select from 'react-select';
-import { useExpenseBreakdown } from '../api/useDashboardData';
+import './DashboardFilters.scss';
 import { PieCardSkeleton } from './DashboardSkeleton';
-
-const FILTERS = [
-  { label: 'This Month', value: 'month' },
-  { label: 'This Quarter', value: 'quarter' },
-  { label: 'This Year', value: 'year' }
-];
 
 const FILTER_SELECT_STYLES = {
   control: (base, state) => ({
@@ -23,77 +24,30 @@ const FILTER_SELECT_STYLES = {
   menu: (base) => ({ ...base, zIndex: 9999 })
 };
 
-const CATEGORIES = [
-  { key: 'salaries', label: 'Salaries & Wages', color: '#5956E9' },
-  { key: 'rent', label: 'Rent & Utilities', color: '#FF6B6B' },
-  { key: 'marketing', label: 'Marketing', color: '#FFC542' },
-  { key: 'depreciation', label: 'Depreciation', color: '#3CD278' },
-  { key: 'other', label: 'Other Expenses', color: '#A78BFA' }
-];
+const ROW_HEIGHT_REM = 1.75;
+const MIN_VISIBLE_ROWS = 3;
 
-// Sample data per filter period
-const SAMPLE = {
-  month: {
-    salaries: 147_300,
-    rent: 68_200,
-    marketing: 46_600,
-    depreciation: 37_800,
-    other: 66_767
-  },
-  quarter: {
-    salaries: 441_900,
-    rent: 204_600,
-    marketing: 139_800,
-    depreciation: 113_400,
-    other: 200_300
-  },
-  year: {
-    salaries: 1_767_600,
-    rent: 818_400,
-    marketing: 559_200,
-    depreciation: 453_600,
-    other: 801_200
-  }
-};
-
-const formatBDT = (val) => {
+const formatCompactMoney = (val, currency) => {
   if (val == null) return '—';
-  if (Math.abs(val) >= 1_000_000) return `${(val / 1_000_000).toFixed(2)}M BDT`;
-  if (Math.abs(val) >= 1_000) return `${(val / 1_000).toFixed(1)}K BDT`;
-  return `${val.toLocaleString('en-BD')} BDT`;
-};
-
-const formatTotal = (val) => {
-  if (val == null) return '—';
-  return `${val.toLocaleString('en-BD')} BDT`;
+  if (Math.abs(val) >= 1_000_000)
+    return `${(val / 1_000_000).toFixed(2)}M ${currency}`;
+  if (Math.abs(val) >= 1_000) return `${(val / 1_000).toFixed(1)}K ${currency}`;
+  return formatMoney(val, currency);
 };
 
 const ExpenseBreakdown = () => {
-  const [filter, setFilter] = useState('month');
+  const [filter, setFilter] = useState(DEFAULT_PL_PERIOD);
 
-  const { breakdown, isLoading } = useExpenseBreakdown(filter);
-  const raw = breakdown ?? SAMPLE[filter];
-
-  const total = useMemo(
-    () => CATEGORIES.reduce((sum, c) => sum + (raw[c.key] ?? 0), 0),
-    [raw]
-  );
-
-  const rows = useMemo(
-    () =>
-      CATEGORIES.map((c) => ({
-        ...c,
-        amount: raw[c.key] ?? 0,
-        pct: total > 0 ? ((raw[c.key] ?? 0) / total) * 100 : 0
-      })),
-    [raw, total]
-  );
+  const { breakdown, isLoading, isError } = useExpenseBreakdown(filter);
+  const rows = breakdown?.rows ?? [];
+  const total = breakdown?.total ?? 0;
+  const currency = breakdown?.currency || getCurrencyCode();
 
   const chartOptions = useMemo(
     () => ({
       chart: { type: 'pie', fontFamily: 'inherit' },
-      colors: CATEGORIES.map((c) => c.color),
-      labels: CATEGORIES.map((c) => c.label),
+      colors: rows.map((r) => r.color),
+      labels: rows.map((r) => r.label),
       dataLabels: { enabled: false },
       plotOptions: {
         pie: { expandOnClick: true }
@@ -101,27 +55,28 @@ const ExpenseBreakdown = () => {
       legend: { show: false },
       stroke: { width: 0 },
       tooltip: {
-        y: { formatter: (val) => formatBDT(val) }
+        y: { formatter: (val) => formatCompactMoney(val, currency) }
       }
     }),
-    [total]
+    [rows, currency]
   );
 
   const series = rows.map((r) => r.amount);
+  const hasData = rows.length > 0 && series.some((amount) => amount !== 0);
 
-  if (isLoading && !breakdown) return <PieCardSkeleton />;
+  if (isLoading) return <PieCardSkeleton />;
 
   return (
     <Card className="h-100">
-      <Card.Body>
+      <Card.Body className="d-flex flex-column">
         {/* Header */}
         <div className="mb-3">
           <h5 className="fw-bold mb-2">Expense Breakdown</h5>
           <Select
             classNamePrefix="select"
             styles={FILTER_SELECT_STYLES}
-            options={FILTERS}
-            value={FILTERS.find((f) => f.value === filter) || null}
+            options={PL_PERIOD_OPTIONS}
+            value={PL_PERIOD_OPTIONS.find((f) => f.value === filter) || null}
             onChange={(opt) => setFilter(opt.value)}
             isSearchable={false}
             menuPortalTarget={document.body}
@@ -129,58 +84,87 @@ const ExpenseBreakdown = () => {
           />
         </div>
 
-        {/* Pie chart */}
-        <ReactApexChart
-          options={chartOptions}
-          series={series}
-          type="pie"
-          height={240}
-        />
-
-        {/* Breakdown table */}
-        <div className="d-flex flex-column gap-2 mt-2">
-          {rows.map((row) => (
-            <div
-              key={row.key}
-              className="d-flex align-items-center justify-content-between">
-              <div className="d-flex align-items-center gap-2" style={{ minWidth: 0 }}>
-                <span
-                  style={{
-                    width: 10,
-                    height: 10,
-                    borderRadius: '50%',
-                    backgroundColor: row.color,
-                    flexShrink: 0
-                  }}
-                />
-                <span
-                  className="text-truncate"
-                  style={{ fontSize: '0.82rem', color: '#495057' }}>
-                  {row.label}
-                </span>
-              </div>
-              <div
-                className="d-flex align-items-center gap-3 flex-shrink-0 ms-2"
-                style={{ fontSize: '0.82rem' }}>
-                <span className="text-muted fw-semibold" style={{ minWidth: '3.5rem', textAlign: 'right' }}>
-                  {row.pct.toFixed(1)}%
-                </span>
-                <span className="fw-semibold" style={{ minWidth: '6rem', textAlign: 'right' }}>
-                  {formatBDT(row.amount)}
-                </span>
-              </div>
+        {isError || !hasData ? (
+          <div
+            className="d-flex align-items-center justify-content-center text-center"
+            style={{
+              flex: 1,
+              minHeight: 180,
+              fontSize: '0.85rem',
+              color: isError ? '#e74c3c' : '#6c757d'
+            }}>
+            {isError
+              ? "Couldn't load this data. Try Refresh."
+              : 'No data for the selected period'}
+          </div>
+        ) : (
+          <>
+            {/* Pie chart — flexShrink 0 so the list growing never squashes it */}
+            <div style={{ flexShrink: 0 }}>
+              <ReactApexChart
+                options={chartOptions}
+                series={series}
+                type="pie"
+                height={240}
+              />
             </div>
-          ))}
-        </div>
 
-        {/* Total */}
-        <hr className="my-2" />
-        <div className="d-flex align-items-center justify-content-between">
-          <span className="fw-bold" style={{ fontSize: '0.9rem' }}>Total</span>
-          <span className="fw-bold" style={{ fontSize: '0.9rem' }}>
-            {formatTotal(total)}
-          </span>
-        </div>
+            <div
+              className="d-flex flex-column gap-2 mt-2 dashboard-hide-scrollbar"
+              style={{
+                flex: '1 1 0',
+                minHeight: `${MIN_VISIBLE_ROWS * ROW_HEIGHT_REM}rem`,
+                overflowY: 'auto',
+                overflowX: 'hidden',
+                overscrollBehavior: 'contain'
+              }}>
+              {rows.map((row) => (
+                <div
+                  key={row.key}
+                  className="d-flex align-items-center justify-content-between">
+                  <div
+                    className="d-flex align-items-center gap-2"
+                    style={{ minWidth: 0 }}>
+                    <span
+                      style={{
+                        width: 10,
+                        height: 10,
+                        borderRadius: '50%',
+                        backgroundColor: row.color,
+                        flexShrink: 0
+                      }}
+                    />
+                    <span
+                      className="text-truncate"
+                      style={{ fontSize: '0.82rem', color: '#495057' }}>
+                      {row.label}
+                    </span>
+                  </div>
+                  <span
+                    className="fw-semibold flex-shrink-0 ms-2"
+                    style={{
+                      fontSize: '0.82rem',
+                      minWidth: '6rem',
+                      textAlign: 'right'
+                    }}>
+                    {formatCompactMoney(row.amount, currency)}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {/* Total */}
+            <hr className="my-2" />
+            <div className="d-flex align-items-center justify-content-between">
+              <span className="fw-bold" style={{ fontSize: '0.9rem' }}>
+                Total
+              </span>
+              <span className="fw-bold" style={{ fontSize: '0.9rem' }}>
+                {formatMoney(total, currency)}
+              </span>
+            </div>
+          </>
+        )}
       </Card.Body>
     </Card>
   );

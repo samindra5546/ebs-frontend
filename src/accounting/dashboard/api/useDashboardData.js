@@ -1,98 +1,98 @@
-import { useEffect, useState } from 'react';
-import useGET from '../../hooks/use-get.hook';
-import { API } from '../../api/endpoints';
+import { API } from '@accounting/api/endpoints';
 import {
   getCurrentMonthRange,
+  getLastNMonthsRange,
+  normalizeExpenseBreakdown,
+  normalizeRevenueVsExpense,
   normalizeSummary
-} from '../utils/dashboardSummary';
+} from '@accounting/dashboard/utils/dashboardSummary';
+import useGET from '@accounting/hooks/use-get.hook';
 
-const SIMULATE_LOADING_MS = 0;
+const STALE_MS = 10 * 60 * 1000;
+const CACHE_OPTIONS = { staleTime: STALE_MS, cacheTime: STALE_MS };
 
-const FINANCIAL_SUMMARY_STALE_MS = 10 * 60 * 1000;
-
-const useSimulatedLoading = () => {
-  const [active, setActive] = useState(SIMULATE_LOADING_MS > 0);
-
-  useEffect(() => {
-    if (!SIMULATE_LOADING_MS) return;
-    const t = setTimeout(() => setActive(false), SIMULATE_LOADING_MS);
-    return () => clearTimeout(t);
-  }, []);
-  return active;
+const useRangeQuery = (endpoint, months) => {
+  const { FromDate, ToDate } = getLastNMonthsRange(months);
+  return useGET(endpoint, { FromDate, ToDate }, true, false, CACHE_OPTIONS);
 };
 
 /**
+ * Metric cards. Driven by the page-level Dashboard Filters panel.
  * @param {{ FromDate?: string, ToDate?: string, DimensionItem?: string|null }} [filters]
- *   Date range + dimension DimensionItem. Defaults to the current month when omitted.
+ *   Defaults to the current month when omitted.
  */
 export const useDashboardSummary = (filters) => {
   const range =
     filters?.FromDate && filters?.ToDate ? filters : getCurrentMonthRange();
   const dimensionItem = filters?.DimensionItem ?? null;
 
-  const params = {
-    FromDate: range.FromDate,
-    ToDate: range.ToDate,
-    ...(dimensionItem ? { DimensionItem: dimensionItem } : {})
-  };
-
   const { data, isFetching, isError, refetch } = useGET(
     API.DashboardFinancialSummary,
-    params,
+    {
+      FromDate: range.FromDate,
+      ToDate: range.ToDate,
+      ...(dimensionItem ? { DimensionItem: dimensionItem } : {})
+    },
     true,
     false,
-    {
-      staleTime: FINANCIAL_SUMMARY_STALE_MS,
-      cacheTime: FINANCIAL_SUMMARY_STALE_MS
-    }
+    CACHE_OPTIONS
   );
-  const simLoading = useSimulatedLoading();
+
   return {
     summary: normalizeSummary(data?.data),
-    isLoading: isFetching || simLoading,
+    isLoading: isFetching,
     isError,
     refetch
   };
 };
 
-export const useRevenueExpensesTrend = (period) => {
-  const { data, isFetching, isError } = useGET(
-    API.DashboardTrend,
-    { period },
-    false
+/**
+ * Revenue vs Expenses trend (line).
+ * @param {number} months - rolling window from the card's dropdown (3/6/12).
+ */
+export const useRevenueExpensesTrend = (months) => {
+  const { data, isFetching, isError } = useRangeQuery(
+    API.DashboardRevenueVsExpense,
+    months
   );
-  const simLoading = useSimulatedLoading();
+
   return {
-    trend: data?.data ?? null,
-    isLoading: isFetching || simLoading,
+    trend: normalizeRevenueVsExpense(data?.data),
+    isLoading: isFetching,
     isError
   };
 };
 
-export const useProfitLoss = (period) => {
-  const { data, isFetching, isError } = useGET(
-    API.DashboardProfitLoss,
-    { period },
-    false
+/**
+ * Profit & Loss summary (list).
+ * @param {number} months - rolling window from the card's dropdown (1/3/12).
+ */
+export const useProfitLoss = (months) => {
+  const { data, isFetching, isError } = useRangeQuery(
+    API.DashboardProfitAndLoss,
+    months
   );
-  const simLoading = useSimulatedLoading();
+
   return {
-    profitLoss: data?.data ?? null,
-    isLoading: isFetching || simLoading,
+    profitLoss: normalizeSummary(data?.data),
+    isLoading: isFetching,
     isError
   };
 };
 
-export const useExpenseBreakdown = (period) => {
-  const { data, isFetching, isError } = useGET(
-    API.DashboardExpense,
-    { period },
-    false
+/**
+ * Expense breakdown (pie).
+ * @param {number} months - rolling window from the card's dropdown (1/3/12).
+ */
+export const useExpenseBreakdown = (months) => {
+  const { data, isFetching, isError } = useRangeQuery(
+    API.DashboardExpenseBreakdown,
+    months
   );
-  const simLoading = useSimulatedLoading();
+
   return {
-    breakdown: data?.data ?? null,
-    isLoading: isFetching || simLoading,
+    breakdown: normalizeExpenseBreakdown(data?.data),
+    isLoading: isFetching,
     isError
   };
 };
