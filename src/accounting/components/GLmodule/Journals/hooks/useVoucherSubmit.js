@@ -21,6 +21,7 @@ import {
   buildDimensionItem,
   buildInitialValues
 } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
+import { hasChequeData } from '../config/voucherSections';
 import { checkCrDrAmount } from '../logic/checkCrDrAmount';
 import { SUBMIT_MESSAGES } from '../logic/validationMessages';
 
@@ -40,7 +41,6 @@ export default function useVoucherSubmit({
   hasInvoiceId,
   invoiceEditData,
   isBankPath,
-  includeChequeInfo,
   initialRatesRef,
   setActiveOverlay,
   setReqAttachments,
@@ -117,6 +117,10 @@ export default function useVoucherSubmit({
     acc[key] = value[index] ?? null;
     return acc;
   }, {});
+
+  // A bank voucher only "has a cheque" once the user has entered something -
+  // see chequeAllOrNone.js for why the data is the signal now.
+  const hasCheque = isBankPath && hasChequeData(bankInfo);
 
   const bankInfoPayload = {
     ...bankInfo,
@@ -363,7 +367,7 @@ export default function useVoucherSubmit({
             attachments: buildAttachmentsPayload(0, index, details?.attachment)
           })
         ),
-        bankCheque: isBankPath
+        bankCheque: hasCheque
           ? {
               ...bankInfoPayload,
               chequeAmount: parseFloat(totalAmounts().totalCrAmount) || 0
@@ -371,8 +375,14 @@ export default function useVoucherSubmit({
           : null
       };
 
+      // bankCheque is still omitted entirely (never sent as null) when it
+      // doesn't apply. What changed: the gate used to be the "Include Cheque
+      // Information" checkbox, which no longer exists - it's now "bank voucher
+      // AND the user actually entered cheque data", using the same field list
+      // the all-or-nothing validation uses (chequeAllOrNone.js) so the two can't
+      // disagree. No payload key was dropped by that change.
       const { bankCheque, ...rest } = payload;
-      const formattedPayload = includeChequeInfo ? payload : rest;
+      const formattedPayload = hasCheque ? payload : rest;
 
       const form = new FormData();
       form.append('payload', JSON.stringify(formattedPayload));

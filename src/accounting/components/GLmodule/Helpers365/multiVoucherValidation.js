@@ -1,14 +1,10 @@
 import * as yup from 'yup';
+import { chequeAllOrNoneTest } from './chequeAllOrNone';
 
-const requiredWhenChequeChecked = () =>
-  yup
-    .string()
-    .nullable()
-    .when('includeChequeInfo', {
-      is: (val) => !!val,
-      then: (schema) => schema.required('Required Field'),
-      otherwise: (schema) => schema.notRequired().nullable()
-    });
+// Cheque fields carry no `required()` of their own - whether they are mandatory
+// depends on their siblings, which is decided by the per-voucher object-level
+// chequeAllOrNoneTest below. See chequeAllOrNone.js.
+const chequeField = () => yup.string().nullable();
 
 export const multiVoucherValidation = yup.object({
   // batchDate: yup
@@ -43,14 +39,14 @@ export const multiVoucherValidation = yup.object({
           voucherCategoryId: yup.mixed().required('Voucher Type is required'),
           rateType: yup.mixed().required('Rate type is required'),
 
-          bankId: requiredWhenChequeChecked(),
-          bankBranchId: requiredWhenChequeChecked(),
-          bankAccountNo: requiredWhenChequeChecked(),
-          party: requiredWhenChequeChecked(),
-          chequeNo: requiredWhenChequeChecked(),
-          chequeType: requiredWhenChequeChecked(),
-          passDate: requiredWhenChequeChecked(),
-          expireDate: requiredWhenChequeChecked(),
+          bankId: chequeField(),
+          bankBranchId: chequeField(),
+          bankAccountNo: chequeField(),
+          party: chequeField(),
+          chequeNo: chequeField(),
+          chequeType: chequeField(),
+          passDate: chequeField(),
+          expireDate: chequeField(),
 
           // totalDrAmount: yup
           //   .number()
@@ -245,6 +241,7 @@ export const multiVoucherValidation = yup.object({
             return parseFloat(dr.toFixed(2)) === parseFloat(cr.toFixed(2));
           }
         )
+        .test(chequeAllOrNoneTest('Required Field'))
     )
     .required('At least one voucher is required')
 });

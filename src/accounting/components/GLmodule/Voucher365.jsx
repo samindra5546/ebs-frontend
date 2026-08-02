@@ -36,6 +36,7 @@ function Voucher365({
   watch,
   getValues,
   setValue,
+  trigger,
   currentIndex = null,
   activeOverlay,
   setActiveOverlay,
@@ -255,6 +256,22 @@ function Voucher365({
     if (getValues(`${accessor(index)}.suggestedSide`)) {
       setValue(`${accessor(index)}.suggestedSide`, null);
     }
+
+    // Row-level yup tests ('dr-or-cr', 'chart-dr-link', 'offset-cr-link') attach
+    // their error to the ROW OBJECT path, not to a field. RHF's per-field
+    // revalidation only ever clears errors at or below the changed field's own
+    // name, so it never touches the row node - "Dr or Cr amount is required"
+    // stayed on screen after a valid amount was typed, until the next submit.
+    // Re-validating the row itself is what clears it (and correctly puts it
+    // back if the amount is emptied again).
+    //
+    // Guarded on there actually being a row error on screen: trigger() runs the
+    // whole resolver, and doing that on every keystroke of every row in a
+    // 50-voucher batch is not free.
+    const rowError =
+      errors?.moduleWiseTransactions?.[currentIndex]
+        ?.moduleWiseTransactionDetails?.[index];
+    if (rowError?.message) trigger(accessor(index));
 
     if (index === 0 && transactionRow.length === 1) return;
 

@@ -29,14 +29,16 @@ export const VALIDATION_MESSAGES = {
 };
 
 // Swal confirmation copy, shared by single voucher (Journals/index.jsx) and
-// batch voucher (Helpers365/VoucherAccordionItem.jsx)
-export const CONFIRM_MESSAGES = {
-  // Deliberately says "not be saved", NOT "will be cleared": unchecking leaves
-  // the entered cheque values in the form on purpose, so an accidental
-  // uncheck can be undone by simply checking the box again.
-  discardChequeInfo:
-    'The cheque information you entered will <b>not be saved</b> with this voucher while this is unchecked.<br/><br/>Your entries stay on the form, so you can switch it back on if you change your mind.'
-};
+// batch voucher (Helpers365/VoucherAccordionItem.jsx).
+//
+// UNUSED as of the cheque-accordion change: `discardChequeInfo` warned that
+// unchecking "Include Cheque Information" meant the cheque entries wouldn't be
+// saved. There is no checkbox and no opt-out any more, so nothing to warn
+// about. Commented rather than deleted in case the opt-out ever comes back.
+// export const CONFIRM_MESSAGES = {
+//   discardChequeInfo:
+//     'The cheque information you entered will <b>not be saved</b> with this voucher while this is unchecked.<br/><br/>Your entries stay on the form, so you can switch it back on if you change your mind.'
+// };
 
 // Submit-time toast messages (used by the submit hook)
 export const SUBMIT_MESSAGES = {

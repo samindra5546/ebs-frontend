@@ -15,16 +15,8 @@ import EntryTable from './components/EntryTable/EntryTable';
 import FormActions from './components/FormActions';
 import VoucherHeaderForm from './components/VoucherHeaderForm';
 
-import {
-  getToday,
-  journalDetailSingleRow
-} from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
-import {
-  buildVoucherSections,
-  CHEQUE_DATA_FIELD_NAMES
-} from './config/voucherSections';
-import { CONFIRM_MESSAGES } from './logic/validationMessages';
-import { checkForConfirmation } from '@/accounting/utils/other-text';
+import { journalDetailSingleRow } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
+import { buildVoucherSections } from './config/voucherSections';
 import useCurrencyRates from './hooks/useCurrencyRates';
 import useDimensionsField from './hooks/useDimensionsField';
 import useJournalForm from './hooks/useJournalForm';
@@ -54,7 +46,9 @@ const Journals = ({
   // const [showModal, setShowModal] = useState(false);
   const [saveTempModal, setSaveTempModal] = useState(false);
   const [tempName, setTempName] = useState('');
-  const [includeChequeInfo, setIncludeChequeInfo] = useState(false);
+  // `includeChequeInfo` (the old "Include Cheque Information" checkbox) is gone -
+  // cheque info is now a collapsible accordion inside BankChequeSection, always
+  // applicable on the bank path, so there is no include/exclude state to hold.
   const [shouldResetForm, setShouldResetForm] = useState(false);
   const [activeOverlay, setActiveOverlay] = useState(null);
 
@@ -125,13 +119,18 @@ const Journals = ({
   useEffect(() => {
     if (!hasInvoiceId) return;
 
-    if (invoiceEditData?.bankCheque?.id) {
-      setValue('checkDetailsForm', 'yes');
-      setIncludeChequeInfo(true);
-    } else {
-      setValue('checkDetailsForm', '');
-      setIncludeChequeInfo(false);
-    }
+    // Both of these existed only to drive the removed checkbox: `checkDetailsForm`
+    // was the yup `.when()` key for the cheque fields (now keyed on
+    // voucherCategoryCode instead - see SingleVoucherValidation.js) and
+    // setIncludeChequeInfo toggled the section open. Commented rather than
+    // deleted so the edit-mode hydration path stays easy to restore.
+    // NOTE: `checkDetailsForm` is NOT part of the submit payload (useVoucherSubmit
+    // builds an explicit whitelist), so nothing wire-level is lost here.
+    // if (invoiceEditData?.bankCheque?.id) {
+    //   setValue('checkDetailsForm', 'yes');
+    // } else {
+    //   setValue('checkDetailsForm', '');
+    // }
     fetchAccountDetails(invoiceEditData);
   }, [hasInvoiceId, invoiceEditData, shouldResetForm]);
 
@@ -185,8 +184,9 @@ const Journals = ({
     });
 
   // -------------------- All Dropdowns --------------------
-  const isBankPath =
-    selectedDocumentType === postingKeyTypesMap.get(3) && includeChequeInfo;
+  // Bank-payment vouchers always carry cheque info now; collapsing the
+  // accordion is presentation only and must not change what gets submitted.
+  const isBankPath = selectedDocumentType === postingKeyTypesMap.get(3);
 
   const { data: { data: rateTypeOptions = [] } = {} } = useGET(
     `${API.GetDropdownForRateTypes}`
@@ -285,7 +285,6 @@ const Journals = ({
     hasInvoiceId,
     invoiceEditData,
     isBankPath,
-    includeChequeInfo,
     initialRatesRef,
     setActiveOverlay,
     setReqAttachments,
@@ -405,20 +404,14 @@ const Journals = ({
     setValue('party', '', { shouldDirty: true });
     setValue('chequeNo', '', { shouldDirty: true });
     setValue('chequeType', '', { shouldDirty: true });
-    // Back to today, not '' - these fields start pre-selected, so clearing them
-    // to empty would mean re-checking "Include Cheque Information" hands back
-    // blank pickers. One shared Date instance, so the passDate > expireDate
-    // effect above can't fire on a sub-millisecond difference.
-    const today = getToday();
-    setValue('passDate', today, { shouldDirty: true });
-    setValue('expireDate', today, { shouldDirty: true });
+    setValue('passDate', '', { shouldDirty: true });
+    setValue('expireDate', '', { shouldDirty: true });
   };
 
   const handleVoucherCategoryChange = (data, field) => {
     if (field?.name === 'voucherCategoryId') {
       //chequeInfo
       resetChequeFromDataInformation();
-      setIncludeChequeInfo(false);
 
       //generalInfo
       setValue('voucherCategoryCode', data?.code || '', { shouldDirty: true });
@@ -440,39 +433,6 @@ const Journals = ({
         { shouldDirty: true }
       );
     }
-  };
-
-  /**
-   * Same rule as batch voucher (VoucherAccordionItem.jsx): turning "Include
-   * Cheque Information" OFF drops bankCheque from the payload, so warn that the
-   * cheque entries won't be saved - but only when there are any. The values stay
-   * in the form on purpose so an accidental uncheck can just be re-checked;
-   * useVoucherSubmit.js strips bankCheque regardless, so nothing junk is sent.
-   * Cancelling leaves both the checkbox and the values untouched.
-   */
-  const handleChequeBox = async (ev) => {
-    const isChecked = ev?.target?.checked;
-
-    if (isChecked) {
-      setIncludeChequeInfo(true);
-      return;
-    }
-
-    const hasChequeData = CHEQUE_DATA_FIELD_NAMES.some(
-      (fieldName) => !!getValues(fieldName)
-    );
-
-    if (hasChequeData) {
-      const confirmed = await checkForConfirmation({
-        msg: CONFIRM_MESSAGES.discardChequeInfo,
-        isWarning: true,
-        confirmButtonText: 'Yes, leave it out'
-      });
-
-      if (!confirmed) return;
-    }
-
-    setIncludeChequeInfo(false);
   };
 
   const handleIsIgnore = (ev) => {
@@ -654,8 +614,6 @@ const Journals = ({
                     section={section}
                     control={control}
                     errors={errors}
-                    includeChequeInfo={includeChequeInfo}
-                    handleChequeBox={handleChequeBox}
                     passDate={passDate}
                     setValue={setValue}
                   />

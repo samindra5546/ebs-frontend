@@ -188,6 +188,16 @@ Previously: submit vouchers as JSON → get a per-voucher id back → separately
 The `MdAttachFile` icon's file-count badge (top-right of the icon button) used Bootstrap's `rounded-pill` + asymmetric `padding: '0.15em 0.4em'`, which reads as oval, not round. Fixed with equal fixed `width`/`height` (`1.1rem`), `borderRadius: 50%`, zero padding, flex-centered content. If this badge (or a similar count badge elsewhere) looks oval again, check for asymmetric padding fighting a `border-radius: 50%`/`rounded-circle` intent — `rounded-pill` is NOT the same as a circle unless width equals height.
 
 ## Cheque info ("Include Cheque Information") — ported from `Journals.old.jsx`, one per voucher
+
+> **SUPERSEDED 2026-08-02 — read [[voucher-cheque-section]] first.** The
+> checkbox, its `includeChequeInfo` RHF field, the `.when('includeChequeInfo')`
+> yup gating and the `&& !!item?.includeChequeInfo` payload condition described
+> below are all **gone**. The section is a collapsible accordion now (closed by
+> default, auto-expands on error), validation is all-or-nothing keyed on whether
+> any cheque field holds a value, and the payload gate uses the same
+> `hasChequeData()` helper. Everything below is kept for the parts that DID
+> survive — `buildChequeFields`, `BankChequeSection`'s reuse across both forms,
+> the relative-name handling, and the blur gate.
 Batch voucher previously had zero cheque-related code. Added per-voucher, mirroring the single-voucher (`Journals/index.jsx` + `useVoucherSubmit.js`) flow exactly, scoped by `rowIndexKey = moduleWiseTransactions.<voucherIndex>`.
 
 **Shared field config extracted**: `Journals/config/voucherSections.js` now exports `buildChequeFields({ namePrefix, bankDropOptions, branchDropOptions })` — the 8 cheque field defs (bankId, bankBranchId, bankAccountNo, party, chequeNo, chequeType, passDate, expireDate), parameterized by `namePrefix` so both single voucher (`namePrefix: ''`) and batch (`namePrefix: `moduleWiseTransactions.<i>.``) build the same field list without duplicating it. `chequeSection` in that file now just calls this helper.
@@ -214,3 +224,58 @@ Batch voucher previously had zero cheque-related code. Added per-voucher, mirror
 - `Journals/index.jsx`: extracted `isReady` into a local variable (was inlined only at the `EntryTable` call site), reused it to wrap the `<BankChequeSection>` render in a `table-container`/`blur` div, and passed `isReady` down to `<FormActions>` as a new prop.
 - `FormActions.jsx`: accepts the new `isReady` prop, appends the same two module classes to the "Select All" checkbox's wrapper `div` (the Submit/Update/Reset buttons and template modal in the rest of `FormActions` are untouched — only the checkbox block blurs).
 - Both single and batch now import `styles` from the same `Journals.module.css` (single voucher: `../Journals.module.css` from `index.jsx`, `../../Journals.module.css` from `FormActions.jsx`; batch: `../Journals.module.css` from `Helpers365/VoucherAccordionItem.jsx`).
+
+
+## Row-level yup errors don't clear on typing — `trigger(rowPath)` (2026-08-02)
+
+"Dr or Cr amount is required" stayed on screen after a valid amount was typed,
+until the next submit. **Reproduced in a standalone harness on this project's
+exact React 19.2.7 / RHF 7.81 / yup 1.7.1**, which ruled out both obvious
+suspects: it persists with `CustomInput`'s `control.setError(name, null)` hack
+removed, and with `mode: 'onChange'`.
+
+**Cause:** batch's `dr-or-cr` is an object-level yup test with no `path`, so its
+error lands on the **row object** —
+`errors.moduleWiseTransactions[0].moduleWiseTransactionDetails[0]` — which is
+exactly where `Voucher365.jsx` reads `rowErrorMessage` from. RHF's per-field
+revalidation only ever clears errors at or **below** the changed field's own
+name, so it never touches the parent row node.
+
+Single voucher is unaffected: its `dr-or-cr` uses
+`this.createError({ path: '...drAmount' })`, so the error sits on a real field
+and RHF clears it normally. (Message text tells them apart: batch says
+"Dr or Cr amount is required", single "One of Dr or Cr amount is required".)
+
+**Fix:** `trigger(accessor(index))` in `handleDrCrInput`, with `trigger` threaded
+`MultiVoucher365 → VoucherAccordionItem → Voucher365` (it was already sitting
+commented-out in the `useForm` destructure). Guarded on a row error actually
+being on screen — `trigger()` runs the whole resolver, and doing that per
+keystroke per row in a 50-voucher batch is not free.
+
+Verified: submit-empty → error; type 100 → clears; **clear it again → error
+correctly returns** (a `clearErrors` shortcut would have passed the first two
+and silently broken the third); typing into Cr works too, same shared handler.
+
+**Still latent, deliberately not fixed:** `chart-dr-link`, `offset-cr-link`,
+`recon-field`, `offset-recon-field` are also row-object-level. The
+amount-driven ones are covered by this fix; the ones cleared by picking a Chart
+of Account or recon GL are not — `setValue(..., { shouldValidate: true })`
+validates only that field name and hits the identical ancestor problem.
+
+## Density + scrollbars (2026-08-02)
+
+- The page-wide font-size rules (`--voucher-table-font-size`) are now prefixed
+  with `body.multi-voucher-page-active`, taking them from (0,1,0) to (0,2,1).
+  Several app-wide `!important` font-size rules match elements in here at the
+  *same* specificity — `.common-field-label` (1rem), `.rs-custom-date-picker *`
+  (0.9rem), `.btn-sm` (0.813rem), every `.fs-N` — and a tie between two
+  `!important` declarations is settled by stylesheet injection order, which for
+  a component-imported CSS file vs the SCSS bundle is not something to rely on.
+- The row table's horizontal scrollbar was overridden UP to `0.825rem`; matched
+  to `_ui-scrollbar.scss`'s app-wide `0.5rem`.
+- Gaps: `padding-bottom` on `.table-responsive`, `padding-right` on
+  `.multi-voucher-container`. A space-reserving scrollbar is laid out between
+  the inner border edge and the **outer** padding edge, so padding reads as a
+  gutter rather than being swallowed. (Verified in-browser for the geometry;
+  headless Chromium uses overlay scrollbars so the bar's final position within
+  that gutter wasn't observable.)

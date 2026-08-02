@@ -1,22 +1,43 @@
 /**
- * The cheque fields the USER actually fills in - i.e. the ones whose loss is
- * worth confirming before wiping the section. Unprefixed; batch prepends its
- * own `moduleWiseTransactions.<i>.`.
+ * Every cheque field, and the single source for the all-or-nothing rule:
+ * whether ANY of these holds a value is what decides that this voucher "has
+ * cheque information" at all, and once it does, ALL of them are required.
  *
- * Deliberately excludes passDate/expireDate: those are pre-seeded to today
- * (initialConfiguration.js), so counting them would make an untouched cheque
- * section always look like it holds data and pop a pointless confirmation.
+ * With the "Include Cheque Information" checkbox gone there is no explicit
+ * opt-in any more, so this list is the replacement signal. It drives both the
+ * validation (chequeAllOrNone.js) and whether bankCheque is built into the
+ * submit payload - deliberately the SAME list on both sides, so the two can't
+ * disagree about whether a voucher has cheque info.
+ *
+ * passDate/expireDate are included. They were briefly excluded, back when
+ * initialConfiguration.js pre-seeded them to today - counting an auto-filled
+ * date would have made every bank voucher look like it had cheque data and the
+ * section permanently mandatory. They start empty again now, so a date the user
+ * picked is a genuine signal of intent, and including them means a lone cheque
+ * date can't be silently dropped from the payload.
  *
  * Keep in sync with buildChequeFields below when a field is added or removed.
  */
-export const CHEQUE_DATA_FIELD_NAMES = [
+export const CHEQUE_FIELD_NAMES = [
   'bankId',
   'bankBranchId',
   'bankAccountNo',
   'party',
   'chequeNo',
-  'chequeType'
+  'chequeType',
+  'passDate',
+  'expireDate'
 ];
+
+/**
+ * True when `source` carries any cheque data at all.
+ *
+ * `prefix` lets a caller holding a prefixed bag pass it instead; batch voucher
+ * passes a whole voucher object, whose keys are flat even though its RHF field
+ * names are prefixed.
+ */
+export const hasChequeData = (source, prefix = '') =>
+  CHEQUE_FIELD_NAMES.some((name) => !!source?.[`${prefix}${name}`]);
 
 /**
  * Cheque-info field definitions, shared between single voucher (flat names)

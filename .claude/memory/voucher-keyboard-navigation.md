@@ -244,3 +244,39 @@ Playwright cache — no WebKit/Firefox builds available, see
 [[playwright-visual-debug-setup]]). Firefox/Safari conclusions above are from the
 API support matrix, not execution. If a real cross-browser pass is ever needed,
 that's a `playwright install webkit firefox` on a machine with network + deps.
+
+
+## "Extra Tab before the Cheque Information accordion" (diagnosed 2026-08-02)
+
+Not the accordion's fault. The **Particular field's drag-resize handle** is a
+tab stop: `VoucherAccordionItem.jsx` renders a `role="separator"` div with
+`tabIndex={0}` absolutely positioned on the textarea's right edge, and it sits
+between Particular and the cheque section in DOM order:
+
+```
+Voucher Type -> Particular -> [resize handle]  <- the extra Tab
+             -> Cheque Information header
+```
+
+The `tabIndex={0}` is deliberate (WAI-ARIA window-splitter; it's what makes
+`handleParticularResizeKeyDown`'s ArrowLeft/Right resize reachable) — see
+[[voucher-particular-field-resize]]. It just predates the keyboard-entry work.
+Nothing else between those points is focusable: the rate fields are commented
+out, and the `isRateModified` info icon is a bare SVG in an `OverlayTrigger`.
+
+Options given to the user, **none applied yet**: keep `tabIndex={0}`;
+`tabIndex={-1}` (recommended — out of the Tab sequence, mouse drag unchanged,
+arrow-key resize still works after a click focuses it); or drop the tabIndex and
+the `onKeyDown` for mouse-only resize. Whatever is chosen must go in **both**
+`VoucherAccordionItem.jsx` and single voucher's `VoucherHeaderForm.jsx`, which
+hold separate copies of the handle.
+
+### Tab order once the rate fields return
+See [[voucher-reporting-currency-rates]]. Short version: the existing gating
+already means Rate Type is skipped until rates load + a date is picked, the two
+auto-filled rate inputs are skipped until a Rate Type is chosen, and
+`1 <branch ccy> = BDT` is permanently `disabled` so never a stop — net +2 stops
+on a BDT branch, +3 otherwise, and only on vouchers that use a rate type. The
+recommendation was `tabIndex={-1}` on the auto-filled rate inputs (visible and
+mouse-editable, out of the typing path) plus putting the rate cluster before
+Particular in DOM order.

@@ -1,16 +1,12 @@
 import * as yup from 'yup';
 import { postingKeyTypes } from '../../../utils/constants';
+import { chequeAllOrNoneTest } from './chequeAllOrNone';
 import { VALIDATION_MESSAGES as M } from '../Journals/logic/validationMessages';
 
-const requiredWhenChecked = () =>
-  yup
-    .string()
-    .nullable()
-    .when('checkDetailsForm', {
-      is: (val) => !!val,
-      then: (schema) => schema.required(M.requiredField),
-      otherwise: (schema) => schema.notRequired().nullable()
-    });
+// Cheque fields carry no `required()` of their own - whether they are mandatory
+// depends on their siblings, which is decided by the object-level
+// chequeAllOrNoneTest at the bottom of this schema. See chequeAllOrNone.js.
+const chequeField = () => yup.string().nullable();
 
 export const singleVoucherValidation = yup
   .object({
@@ -36,14 +32,14 @@ export const singleVoucherValidation = yup
 
     genParticular: yup.string().required(M.narration),
 
-    bankId: requiredWhenChecked(),
-    bankBranchId: requiredWhenChecked(),
-    bankAccountNo: requiredWhenChecked(),
-    party: requiredWhenChecked(),
-    chequeNo: requiredWhenChecked(),
-    chequeType: requiredWhenChecked(),
-    passDate: requiredWhenChecked(),
-    expireDate: requiredWhenChecked(),
+    bankId: chequeField(),
+    bankBranchId: chequeField(),
+    bankAccountNo: chequeField(),
+    party: chequeField(),
+    chequeNo: chequeField(),
+    chequeType: chequeField(),
+    passDate: chequeField(),
+    expireDate: chequeField(),
     paymentMode: yup.string().nullable(),
     referenceCode: yup.string().nullable(),
 
@@ -100,4 +96,5 @@ export const singleVoucherValidation = yup
         })
     )
   })
+  .test(chequeAllOrNoneTest(M.requiredField))
   .required();
