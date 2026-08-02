@@ -349,6 +349,13 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
 //------------------- SINGLE VOUCHER SETUP -------------------
 
 export const journalDetailSingleRow = {
+  // UI-only: 'dr' | 'cr' | null. Set when `+` pre-fills the balancing amount on
+  // a new row, marking it as a *suggestion* the user hasn't committed to - which
+  // is what keeps the opposite side editable instead of the Dr-XOR-Cr rule
+  // locking it immediately. Cleared as soon as either amount is typed into.
+  // Never reaches the backend: useVoucherSubmit.js whitelists row fields.
+  suggestedSide: null,
+
   reconGlId: null,
   cpc: '',
   drAmount: '',

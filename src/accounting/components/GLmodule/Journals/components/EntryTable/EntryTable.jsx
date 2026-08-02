@@ -1,6 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import styles from '@/accounting/components/GLmodule/Journals.module.css';
+// Focus rings for this table's Ex. Tax checkbox, Attachment button and row
+// +/- buttons - shared with batch voucher, see the `.single-voucher-table`
+// selectors in that file.
+import '@/accounting/components/GLmodule/Helpers365/__common_styles_365.css';
 import RowAttachmentModal from '@/accounting/components/GLmodule/Helpers365/RowAttachmentModal';
 import EntryRow from './EntryRow';
 import EntryTotals from './EntryTotals';
@@ -40,9 +44,76 @@ export default function EntryTable({
   // index of the row whose attachment modal is open (null = closed)
   const [attachmentModalRow, setAttachmentModalRow] = useState(null);
 
+  // `+` lives on the LAST row, so appending unmounts the very button that was
+  // just activated and focus would fall back to <body> - killing keyboard flow
+  // after a single Enter. Re-focus the new last row's button so `+` can be
+  // pressed repeatedly. Same approach as batch voucher's Voucher365.jsx.
+  const addRowBtnRef = useRef(null);
+  const shouldFocusNewRow = useRef(false);
+  // Which amount cell the freshly appended row should land on: 'dr' | 'cr' |
+  // null (null = already balanced, so there's nothing to suggest).
+  const newRowFocusSide = useRef(null);
+
+  const handleAddRow = () => {
+    // A voucher must balance, so the useful next entry is always whatever
+    // closes the current Dr/Cr gap. Pre-fill that amount on the new row and
+    // send focus straight to it, rather than making the user work the
+    // remainder out and retype it. remainingAmounts() already derives it:
+    // a Dr-heavy voucher yields remainingCrAmount and vice versa.
+    const { remainingDrAmount, remainingCrAmount } = remainingAmounts();
+    const owedCr = parseFloat(remainingCrAmount) || 0;
+    const owedDr = parseFloat(remainingDrAmount) || 0;
+
+    let suggestedSide = null;
+    const seededAmounts = { drAmount: '', crAmount: '' };
+
+    if (owedCr > 0) {
+      suggestedSide = 'cr';
+      seededAmounts.crAmount = remainingCrAmount;
+    } else if (owedDr > 0) {
+      suggestedSide = 'dr';
+      seededAmounts.drAmount = remainingDrAmount;
+    }
+
+    newRowFocusSide.current = suggestedSide;
+    shouldFocusNewRow.current = true;
+    append({
+      ...journalDetailSingleRow,
+      ...seededAmounts,
+      suggestedSide,
+      serialNo: transactionRow.length + 1
+    });
+  };
+
+  useEffect(() => {
+    if (!shouldFocusNewRow.current) return;
+    shouldFocusNewRow.current = false;
+
+    const side = newRowFocusSide.current;
+    newRowFocusSide.current = null;
+
+    // When a balancing amount was pre-filled, land on THAT cell with its text
+    // selected, so typing overwrites the suggestion (the user may want a
+    // different split) while Tab accepts it as-is.
+    if (side) {
+      const cell = document.getElementById(
+        `transactionDetailsGlobals.${transactionRow.length - 1}.${side}Amount`
+      );
+      if (cell && !cell.disabled) {
+        cell.focus();
+        cell.select?.();
+        return;
+      }
+    }
+
+    // Nothing to balance, or that cell is unavailable: keep focus on `+` so it
+    // can be pressed again, rather than dropping it to <body>.
+    addRowBtnRef.current?.focus();
+  }, [transactionRow.length]);
+
   return (
     <div
-      className={`${styles['table-container']} ${
+      className={`single-voucher-table ${styles['table-container']} ${
         isReady ? '' : styles['blur']
       }`}>
       <Table responsive={isResponsive}>
@@ -89,6 +160,11 @@ export default function EntryTable({
               rowExcludedFromTax={rowExcludedFromTax}
               remove={remove}
               openAttachment={setAttachmentModalRow}
+              isLastRow={index === transactionRow.length - 1}
+              onAddRow={handleAddRow}
+              addRowBtnRef={
+                index === transactionRow.length - 1 ? addRowBtnRef : undefined
+              }
             />
           ))}
 
@@ -100,9 +176,6 @@ export default function EntryTable({
             remainingAmounts={remainingAmounts}
             exRemainingAmounts={exRemainingAmounts}
             amountInWords={amountInWords}
-            append={append}
-            rowCount={transactionRow?.length}
-            journalDetailSingleRow={journalDetailSingleRow}
           />
         </tbody>
       </Table>

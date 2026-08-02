@@ -96,3 +96,20 @@ export const focusNextAfter = (node) => {
   }
   return false;
 };
+
+/**
+ * `onKeyDown` guard for a voucher <form>: stops Enter in a data-entry cell from
+ * implicitly submitting the whole form (every voucher in the batch, in the
+ * batch case). Attach to the <form>, not to individual inputs.
+ *
+ * Passes through for TEXTAREA (Enter is a newline) and BUTTON (so the real
+ * Submit button, and the row +/- buttons, still activate on Enter). Anything
+ * that owns Enter for itself - the account-details popup, the autocomplete
+ * list - already calls stopPropagation before this sees the event.
+ */
+export const blockImplicitSubmit = (event) => {
+  if (event.key !== 'Enter') return;
+  const tag = event.target?.tagName;
+  if (tag === 'TEXTAREA' || tag === 'BUTTON') return;
+  event.preventDefault();
+};

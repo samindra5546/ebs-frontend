@@ -62,7 +62,11 @@ export default function BankChequeSection({
     <Accordion
       activeKey={isOpen ? CHEQUE_SECTION_KEY : null}
       onSelect={(key) => setIsOpen(key === CHEQUE_SECTION_KEY)}
-      className="mb-3">
+      // Stable class so the shared focus-ring block can reach this header in
+      // single voucher too - batch gets it anyway via .multi-voucher-container,
+      // but single's rings are scoped to .single-voucher-table (the row table),
+      // which this sits outside of.
+      className="voucher-cheque-accordion mb-3">
       <Accordion.Item eventKey={CHEQUE_SECTION_KEY}>
         <Accordion.Header>
           <span className="fw-bold">Cheque Information</span>

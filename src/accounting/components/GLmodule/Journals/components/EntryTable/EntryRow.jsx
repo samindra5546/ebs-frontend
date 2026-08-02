@@ -1,5 +1,5 @@
 import { Button } from 'react-bootstrap';
-import { MdAttachFile, MdRemoveCircle } from 'react-icons/md';
+import { MdAddCircle, MdAttachFile, MdRemoveCircle } from 'react-icons/md';
 import CommonInputFields from '@/accounting/components/common/CommonInputFields';
 import OverlayInput from '@/accounting/components/GLmodule/Helpers365/OverlayInput';
 import { allowOnlyNumber } from '@/accounting/utils/commonFunc';
@@ -44,10 +44,37 @@ export default function EntryRow({
   hasExcludePermission,
   rowExcludedFromTax,
   remove,
-  openAttachment
+  openAttachment,
+  isLastRow,
+  onAddRow,
+  addRowBtnRef
 }) {
   const base = `transactionDetailsGlobals.${index}`;
   const attachmentCount = watch(`${base}.attachment`)?.length ?? 0;
+
+  // The icon was already greyed below 3 rows, but the click handler ignored it
+  // and would happily delete down to nothing. Honour what the colour promised.
+  const canRemoveRow = rowCount > 2;
+
+  // A side that `+` merely SUGGESTED must not lock the opposite one: the
+  // balancing amount is pre-filled for convenience, but the user is still free
+  // to enter the other side instead. Without this the seeded value would
+  // immediately disable its counterpart via the Dr-XOR-Cr rule below and there
+  // would be no way to override it.
+  const suggestedSide = watch(`${base}.suggestedSide`);
+  const drDisabled = suggestedSide !== 'cr' && !!watch(`${base}.crAmount`);
+  const crDisabled = suggestedSide !== 'dr' && !!watch(`${base}.drAmount`);
+
+  // Typing into either amount means the user has committed to a side, so the
+  // suggestion stops being one. If they typed into the OTHER side, wipe the
+  // suggested amount too so the row never ends up with both sides filled.
+  const handleAmountChange = (side) => (e) => {
+    formatAmountInput(e);
+    const suggested = getValues(`${base}.suggestedSide`);
+    if (!suggested) return;
+    setValue(`${base}.suggestedSide`, null);
+    if (suggested !== side) setValue(`${base}.${suggested}Amount`, '');
+  };
 
   return (
     <tr>
@@ -128,10 +155,13 @@ export default function EntryRow({
             type={'text'}
             style={{ textAlign: 'right' }}
             name={`${base}.drAmount`}
-            disabled={watch(`${base}.crAmount`)}
+            // Stable id so the post-append effect can focus this exact cell
+            // when it pre-fills a balancing Dr amount.
+            id={`${base}.drAmount`}
+            disabled={drDisabled}
             control={control}
             onKeyPress={allowOnlyNumber}
-            onChangeCustom={formatAmountInput}
+            onChangeCustom={handleAmountChange('dr')}
           />
         </div>
       </td>
@@ -146,10 +176,12 @@ export default function EntryRow({
             type={'text'}
             style={{ textAlign: 'right' }}
             name={`${base}.crAmount`}
-            disabled={watch(`${base}.drAmount`)}
+            // Stable id - see the Dr. amount cell above.
+            id={`${base}.crAmount`}
+            disabled={crDisabled}
             control={control}
             onKeyPress={allowOnlyNumber}
-            onChangeCustom={formatAmountInput}
+            onChangeCustom={handleAmountChange('cr')}
           />
         </div>
       </td>
@@ -282,22 +314,54 @@ export default function EntryRow({
         </div>
       </td>
 
-      {/*------------- Action Button -------------*/}
+      {/*------------- Action buttons (-, and + on the last row only) -------------*/}
       <td>
-        <div className="text-center" style={{ minWidth: '3rem' }}>
+        <div
+          className="text-center d-flex align-items-center justify-content-center"
+          style={{ minWidth: '4.5rem' }}>
+          {/* aria-disabled, not `disabled`: a truly disabled button drops out of
+              the tab order, so WHERE Tab lands would change with row count.
+              This stays reachable with a visible focus ring but does nothing. */}
           <Button
             type="button"
-            className="p-0 m-0"
+            className="p-0 m-0 voucher-focusable"
             variant="none"
-            onClick={() => remove(index)}>
+            aria-disabled={!canRemoveRow}
+            aria-label="Remove row"
+            title="Remove row"
+            onClick={() => canRemoveRow && remove(index)}>
             <MdRemoveCircle
               style={{
                 fontSize: '25px',
-                color: rowCount < 3 ? 'gray' : 'red',
-                cursor: 'pointer'
+                color: canRemoveRow ? 'red' : 'gray',
+                cursor: canRemoveRow ? 'pointer' : 'not-allowed'
               }}
             />
           </Button>
+
+          {/* `+` travels with the last row. Non-last rows render a same-width
+              placeholder so `-` stays aligned down the column, and an
+              aria-hidden span is not focusable so it adds no tab stop. */}
+          {isLastRow ? (
+            <Button
+              ref={addRowBtnRef}
+              type="button"
+              className="p-0 m-0 ms-1"
+              variant="none"
+              aria-label="Add row"
+              title="Add row"
+              onClick={onAddRow}>
+              <MdAddCircle
+                style={{ fontSize: '25px', color: 'green', cursor: 'pointer' }}
+              />
+            </Button>
+          ) : (
+            <span
+              aria-hidden="true"
+              style={{ display: 'inline-block', width: '25px' }}
+              className="ms-1"
+            />
+          )}
         </div>
       </td>
     </tr>

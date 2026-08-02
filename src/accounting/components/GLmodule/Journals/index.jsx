@@ -17,6 +17,7 @@ import VoucherHeaderForm from './components/VoucherHeaderForm';
 
 import { journalDetailSingleRow } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
 import { buildVoucherSections } from './config/voucherSections';
+import { blockImplicitSubmit } from '@/accounting/utils/focusUtils';
 import useCurrencyRates from './hooks/useCurrencyRates';
 import useDimensionsField from './hooks/useDimensionsField';
 import useJournalForm from './hooks/useJournalForm';
@@ -464,7 +465,9 @@ const Journals = ({
 
   return (
     <div className="p-3">
-      <form onSubmit={handleSubmit(submitJournal, onInvalidSubmit)}>
+      <form
+        onSubmit={handleSubmit(submitJournal, onInvalidSubmit)}
+        onKeyDown={blockImplicitSubmit}>
         {hasSingleVoucherExcludePermission && (
           <div className="d-flex justify-content-end mb-2">
             <div
@@ -494,13 +497,13 @@ const Journals = ({
         )}
 
         {commonSections
-          ?.filter((field) => {
-            if (selectedDocumentType === postingKeyTypesMap.get(3)) {
-              return field?.name === 'chequeInfo' || true;
-            } else {
-              return field?.name !== 'chequeInfo';
-            }
-          })
+          // Cheque info only exists on the bank-payment path - same gate batch
+          // voucher applies in VoucherAccordionItem.jsx. (Was written as
+          // `field?.name === 'chequeInfo' || true`, which reads like a filter
+          // but is a tautology; every other section shows regardless.)
+          ?.filter(
+            (field) => isBankPath || field?.name !== 'chequeInfo'
+          )
           // currencyInfo is rendered together with generalInfo inside one
           // shared grid (single header row) — skip its standalone fieldset.
           ?.filter((section) => section?.name !== 'currencyInfo')

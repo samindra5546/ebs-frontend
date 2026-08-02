@@ -16,6 +16,7 @@ import { MdAddCircle } from 'react-icons/md';
 import CommonTooltip from '../common/CommonTooltip';
 
 import { hasChequeData } from './Journals/config/voucherSections';
+import { blockImplicitSubmit } from '../../utils/focusUtils';
 import {
   buildAttachmentFileKey,
   buildMultiFormInitialValue,
@@ -94,13 +95,6 @@ const BODY_CLASS = 'multi-voucher-page-active';
  * popup, AutoComplete's option list) already calls stopPropagation, so the
  * event never reaches this handler in the first place.
  */
-const blockImplicitSubmit = (event) => {
-  if (event.key !== 'Enter') return;
-  const tag = event.target?.tagName;
-  if (tag === 'TEXTAREA' || tag === 'BUTTON') return;
-  event.preventDefault();
-};
-
 const MultiVoucher365 = () => {
   // const activeBranch = getActiveBranch();
 
