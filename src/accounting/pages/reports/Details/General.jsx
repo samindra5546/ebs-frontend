@@ -14,6 +14,7 @@ import {
 } from '../../../utils/constants';
 import { orderTransactionDataWithSorting } from '../../ota-integration/VoucherTypeParticularMapCreate';
 import PreviewInvoiceAttachments from '../../../components/invoice/PreviewInvoiceAttachments';
+import { groupAttachmentsByRow } from '../../../components/invoice/normalizeAttachment';
 import LogTimeline from '../../../components/invoice/LogTimeline';
 
 const General = ({ show, handleClose, id }) => {
@@ -143,12 +144,22 @@ const General = ({ show, handleClose, id }) => {
               voucherInfo={voucherInfo}
             />
 
-            {transactionReportDetailsData?.voucherAttachments?.length > 0 && (
-              <PreviewInvoiceAttachments
-                hideDeleteBtn={true}
-                files={transactionReportDetailsData?.voucherAttachments}
-              />
-            )}
+            {/* Two distinct sources since attachments went row-wise:
+                `voucherAttachments` now carries ONLY requisition-sourced files,
+                while regular voucher attachments live on each transaction row. */}
+            {/* <PreviewInvoiceAttachments
+              hideDeleteBtn={true}
+              title="Requisition Attachments"
+              files={transactionReportDetailsData?.voucherAttachments}
+            /> */}
+
+            <PreviewInvoiceAttachments
+              hideDeleteBtn={true}
+              title="Voucher Attachments"
+              groups={groupAttachmentsByRow(
+                transactionReportDetailsData?.moduleWiseTransactionDetails
+              )}
+            />
 
             <LogTimeline
               direction="vertical"
@@ -166,4 +177,3 @@ const General = ({ show, handleClose, id }) => {
 };
 
 export default General;
-

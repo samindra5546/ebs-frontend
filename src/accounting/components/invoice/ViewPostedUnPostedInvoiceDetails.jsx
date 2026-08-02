@@ -11,6 +11,7 @@ import CommonTooltip from '../common/CommonTooltip';
 import transactionPDFMaker from '../pdf/transactionPDFMaker';
 import InvoiceCommonDetails from './InvoiceCommonDetails';
 import PreviewInvoiceAttachments from './PreviewInvoiceAttachments';
+import { groupAttachmentsByRow } from './normalizeAttachment';
 import { checkForConfirmation } from '../../utils/other-text';
 import LogTimeline from './LogTimeline';
 
@@ -119,12 +120,23 @@ export default function ViewPostedUnPostedInvoiceDetails({
           // transactionMasterId={transactionMasterId}
         />
 
+        {/* `attachmentFiles` is the requisition-sourced list; the regular
+            voucher attachments are row-wise and come from the same details
+            array this view already renders. */}
+
+        {/* <PreviewInvoiceAttachments
+          hideDeleteBtn={true}
+          title="Requisition Attachments"
+          files={attachmentFiles}
+        /> */}
+
         <PreviewInvoiceAttachments
           hideDeleteBtn={true}
-          files={attachmentFiles}
+          title="Voucher Attachments"
+          groups={groupAttachmentsByRow(cModuleWiseTransactionDetails)}
         />
 
-        <div className="d-flex justify-content-center gap-2 mt-2">
+        <div className="d-flex justify-content-center gap-2 my-2">
           {/* Maker: Post only when Approved */}
           {tabKey !== 'postedTab' && showPostBtn && (
             <form onSubmit={handleSubmit(_handlePostTransaction)}>
@@ -137,21 +149,23 @@ export default function ViewPostedUnPostedInvoiceDetails({
           {/* Checker: Approve / Reject based on current status */}
           {tabKey !== 'postedTab' && isChecker && (
             <>
-              {(voucherStatus === Pending || voucherStatus === Rejected) && onApprove && (
-                <Button variant="success" onClick={onApprove}>
-                  Approve
-                </Button>
-              )}
-              {(voucherStatus === Pending || voucherStatus === Approved) && onReject && (
-                <Button variant="danger" onClick={onReject}>
-                  Reject
-                </Button>
-              )}
+              {(voucherStatus === Pending || voucherStatus === Rejected) &&
+                onApprove && (
+                  <Button variant="success" onClick={onApprove}>
+                    Approve
+                  </Button>
+                )}
+              {(voucherStatus === Pending || voucherStatus === Approved) &&
+                onReject && (
+                  <Button variant="danger" onClick={onReject}>
+                    Reject
+                  </Button>
+                )}
             </>
           )}
         </div>
 
-        <div className="text-center mt-2">
+        <div className="text-center my-2">
           {tabKey === 'postedTab' && !disabledNarration && (
             <form onSubmit={handleSubmit(onSubmit)}>
               <Button type="submit" variant="primary" className="mt-2">

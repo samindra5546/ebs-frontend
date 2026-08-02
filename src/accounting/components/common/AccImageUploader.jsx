@@ -3,15 +3,15 @@ import { useDropzone } from 'react-dropzone';
 import { Controller } from 'react-hook-form';
 import { MdClose, MdCloudUpload } from 'react-icons/md';
 
+// Only the formats the project allows anywhere (see
+// src/constants/allowedFileTypes.js). svg/gif/webp/ico/bmp were removed - svg
+// especially, since it is XML that can carry <script>. A caller passing
+// `formats={['svg']}` now resolves to nothing rather than silently re-admitting
+// it, so the ban can't be worked around from a prop.
 const MIME_BY_EXT = {
   png: 'image/png',
   jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  svg: 'image/svg+xml',
-  gif: 'image/gif',
-  webp: 'image/webp',
-  ico: 'image/x-icon',
-  bmp: 'image/bmp'
+  jpeg: 'image/jpeg'
 };
 
 const bytesToMb = (bytes) => (bytes / (1024 * 1024)).toFixed(2);
@@ -29,7 +29,8 @@ const bytesToMb = (bytes) => (bytes / (1024 * 1024)).toFixed(2);
  * @param {string} props.name - form field name
  * @param {string} [props.label]
  * @param {boolean} [props.required]
- * @param {string[]} [props.formats] - accepted extensions, e.g. ['png','svg']
+ * @param {string[]} [props.formats] - accepted extensions, e.g. ['png','jpg'].
+ *   Limited to the project allowlist; anything else resolves to no MIME type.
  * @param {number} [props.maxSizeInMb]
  * @param {string} [props.recommendedSize] - e.g. '240 × 80 px', shown as a hint
  * @param {boolean} [props.disabled]

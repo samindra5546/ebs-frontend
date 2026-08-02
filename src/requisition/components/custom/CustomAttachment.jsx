@@ -3,6 +3,7 @@ import Dropzone from 'react-dropzone';
 import { Controller } from 'react-hook-form';
 
 import styles from './customAttachment.module.css';
+import { ALLOWED_FILE_TYPES } from '@/constants/allowedFileTypes';
 
 const sizeOfFile = (bytes) => {
   if (typeof bytes !== 'number') {
@@ -19,21 +20,9 @@ const sizeOfFile = (bytes) => {
 };
 
 const CustomAttachment = ({
-  fileType = {
-    'image/*': ['.png', '.gif', '.jpeg', '.jpg', '.svg', '.pdf'],
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': [
-      '.xlsx'
-    ],
-    'application/vnd.ms-excel': [
-      '.xls',
-      '.xlt',
-      '.xlm',
-      '.xla',
-      '.xlc',
-      '.xlw'
-    ],
-    'text/csv': ['.csv', '.tsv']
-  },
+  // Project-wide allowlist (see constants/allowedFileTypes.js). Callers can
+  // still narrow it by passing their own map; they should never widen it.
+  fileType = ALLOWED_FILE_TYPES,
   componentTextLabel = 'Image or PDF or Excel',
   control,
   lengthInfo,

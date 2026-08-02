@@ -1,5 +1,6 @@
 import React from 'react';
 import PreviewInvoiceAttachments from '../../components/invoice/PreviewInvoiceAttachments';
+import { groupAttachmentsByRow } from '../../components/invoice/normalizeAttachment';
 import InvoiceCommonDetails from '../../components/invoice/InvoiceCommonDetails';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
@@ -236,15 +237,24 @@ const BatchWiseTransactionDetails = () => {
                 }}
               />
 
-              {item?.voucherAttachments?.length > 0 && (
-                <PreviewInvoiceAttachments
-                  hideDeleteBtn={true}
-                  files={item?.voucherAttachments}
-                />
-              )}
+              {/* `voucherAttachments` is requisition-only now; regular
+                  attachments hang off each transaction row. */}
+              {/* <PreviewInvoiceAttachments
+                hideDeleteBtn={true}
+                title="Requisition Attachments"
+                files={item?.voucherAttachments}
+              /> */}
+
+              <PreviewInvoiceAttachments
+                hideDeleteBtn={true}
+                title="Voucher Attachments"
+                groups={groupAttachmentsByRow(
+                  item?.moduleWiseTransactionResponseDetailsDto
+                )}
+              />
 
               {!item?.postingStatus && (
-                <div className="d-flex justify-content-end gap-3 mb-3">
+                <div className="d-flex justify-content-end gap-3 mt-3">
                   <Button
                     type="button"
                     variant="danger"

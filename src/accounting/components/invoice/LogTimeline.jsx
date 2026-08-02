@@ -43,11 +43,11 @@ export default function LogTimeline({ direction = 'vertical', url = '' }) {
   if (!isLoading && !logs?.length) return null;
 
   return (
-    // defaultActiveKey (not activeKey) = uncontrolled and open on mount, so the
-    // user can collapse it and it stays collapsed until they say otherwise.
-    <Accordion
-      defaultActiveKey={ACTIVITY_LOG_KEY}
-      className="log-timeline-accordion">
+    // Collapsed on mount (no defaultActiveKey) - the log is reference material,
+    // not the reason anyone opens these screens, and it was pushing content
+    // down. Matches PreviewInvoiceAttachments, which sits alongside it.
+    // Uncontrolled on purpose: whatever the user does with it sticks.
+    <Accordion className="log-timeline-accordion">
       <Accordion.Item eventKey={ACTIVITY_LOG_KEY}>
         {/* The heading used to be duplicated in both the loading and loaded
             branches below - it's the accordion's toggle now, so it lives here

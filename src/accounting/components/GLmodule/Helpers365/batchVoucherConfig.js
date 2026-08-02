@@ -7,15 +7,10 @@ export const MAX_FILE_SIZE_MB = 5; // per individual file
 export const MAX_VOUCHER_ATTACHMENT_SIZE_MB = 10; // sum of all rows within one voucher
 export const MAX_BATCH_ATTACHMENT_SIZE_MB = 100; // sum across every voucher in the batch
 
-export const ALLOWED_ATTACHMENT_TYPES = {
-  'image/*': ['.png', '.gif', '.jpeg', '.jpg', '.svg'],
-  'application/pdf': ['.pdf'],
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': [
-    '.xlsx'
-  ],
-  'application/vnd.ms-excel': ['.xls', '.xlt', '.xlm', '.xla', '.xlc', '.xlw'],
-  'text/csv': ['.csv', '.tsv']
-};
+// Re-exported under the old name so existing voucher-attachment call sites
+// keep working, but the list itself now lives in one project-wide place -
+// see src/constants/allowedFileTypes.js for why (svg is deliberately out).
+export { ALLOWED_FILE_TYPES as ALLOWED_ATTACHMENT_TYPES } from '@/constants/allowedFileTypes';
 
 export const bytesToMB = (bytes) => bytes / (1024 * 1024);
 export const mbToBytes = (mb) => mb * 1024 * 1024;

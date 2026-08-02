@@ -51,11 +51,11 @@ const ImageInputController = ({
               noClick
               disabled={readOnly}
               onDrop={(files) => onChange(files?.[0] ?? null)}
+              // Project-wide allowlist - svg/webp removed, see
+              // src/constants/allowedFileTypes.js (svg is a stored-XSS vector).
               accept={{
-                'image/jpeg': [],
-                'image/png': [],
-                'image/webp': [],
-                'image/svg+xml': ['.svg']
+                'image/jpeg': ['.jpeg', '.jpg'],
+                'image/png': ['.png']
               }}>
               {({ getRootProps, getInputProps, open }) => (
                 <div

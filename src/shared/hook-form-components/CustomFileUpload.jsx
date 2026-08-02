@@ -123,11 +123,13 @@ const CustomFileUpload = ({
                     trigger(name);
                   }}
                   noClick
+                  // Project-wide allowlist: svg/webp removed - an SVG is XML
+                  // that can carry <script>, so serving a user-uploaded one
+                  // back from our own domain is a stored-XSS vector.
+                  // See src/constants/allowedFileTypes.js.
                   accept={{
-                    'image/jpeg': [],
-                    'image/png': [],
-                    'image/webp': [],
-                    'image/svg': ['.svg']
+                    'image/jpeg': ['.jpeg', '.jpg'],
+                    'image/png': ['.png']
                   }}>
                   {({ getRootProps, getInputProps, open }) => (
                     <div
