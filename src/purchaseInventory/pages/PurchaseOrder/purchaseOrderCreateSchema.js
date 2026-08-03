@@ -19,7 +19,15 @@ const purchaseOrderCreateSchema = yup
     remarks: yup
       .string()
       .trim()
-      .max(255, 'Remarks cannot exceed 255 characters')
+      .max(255, 'Remarks cannot exceed 255 characters'),
+    items: yup
+      .array()
+      .of(
+        yup.object({
+          productId: yup.string().trim().required('Product is required')
+        })
+      )
+      .min(1, 'At least one item is required')
   })
   .required();
 

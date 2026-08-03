@@ -50,6 +50,13 @@ const PurchaseOrderCreateOrModify = () => {
   const { data: supplierRes } = useGET(ACCOUNTING_API.SUPPLIER_DD, null, true);
   const supplierOptions = supplierRes?.data ?? [];
 
+  const { data: departmentRes } = useGET(
+    ACCOUNTING_API.GetDropdownForDepartmentSetup,
+    null,
+    true
+  );
+  const departmentOptions = departmentRes?.data ?? [];
+
   const { data: deliveryModeRes } = useGET(
     PURCHASE_INVENTORY_API.DROPDOWN_DELIVERY_MODE,
     null,
@@ -97,14 +104,10 @@ const PurchaseOrderCreateOrModify = () => {
     null,
     true
   );
-  const currencyOptions = (currencyRes?.data ?? []).map((c) => {
-    const code = c?.code ?? c?.currencyCode ?? c?.isoCode ?? '';
-    const name = c?.currencyName ?? c?.name ?? c?.title ?? '';
-    return {
-      ...c,
-      displayLabel: name ? `${name} (${code})` : code
-    };
-  });
+  const currencyOptions = (currencyRes?.data ?? []).map((c) => ({
+    ...c,
+    displayLabel: c?.name ? `${c.name} (${c.code})` : c?.code
+  }));
 
   const parseDateOnly = (value) => {
     if (!value) return '';
@@ -114,23 +117,27 @@ const PurchaseOrderCreateOrModify = () => {
     return new Date(Number(year), Number(month) - 1, Number(day));
   };
 
-  const { data: uomRes } = useGET(
-    PURCHASE_INVENTORY_API.DROPDOWN_UOM,
+  const { data: productRes } = useGET(
+    PURCHASE_INVENTORY_API.PRODUCT_DROPDOWN,
     null,
     true
   );
-  const uomOptions = uomRes?.data ?? [];
+  const productOptions = productRes?.data ?? [];
 
   const {
     control,
     handleSubmit,
     reset,
     watch,
+    setValue,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(purchaseOrderCreateSchema),
     defaultValues: {
       placeOfDeliveryId: '',
+      placeOfDeliveryCode: '',
+      placeOfDelivery: '',
+      deliveryAddress: '',
       requisitionNo: '',
       rfqNo: '',
       supplierId: '',
@@ -150,6 +157,9 @@ const PurchaseOrderCreateOrModify = () => {
     values: isUpdating
       ? {
           placeOfDeliveryId: INFO.placeOfDeliveryId ?? '',
+          placeOfDeliveryCode: INFO.placeOfDeliveryCode ?? '',
+          placeOfDelivery: INFO.placeOfDelivery ?? '',
+          deliveryAddress: INFO.deliveryAddress ?? '',
           requisitionNo: INFO.requisitionNo ?? '',
           rfqNo: INFO.rfqNo ?? '',
           supplierId: INFO.supplierId ?? '',
@@ -172,6 +182,7 @@ const PurchaseOrderCreateOrModify = () => {
                   description: item.description ?? '',
                   quantity: item.quantity ?? 1,
                   uomId: item.uomId ?? '',
+                  uomName: item.uomName ?? '',
                   unitPrice: item.unitPrice ?? '',
                   discountPercent: item.discountPercent ?? ''
                 }))
@@ -185,6 +196,7 @@ const PurchaseOrderCreateOrModify = () => {
   });
 
   const { fields, append, remove } = useFieldArray({ control, name: 'items' });
+  const watchPlaceOfDeliveryId = watch('placeOfDeliveryId');
   const watchItems = watch('items');
   const watchDiscountPercent = watch('discountPercent');
   const watchDiscountAmount = watch('discountAmount');
@@ -215,6 +227,12 @@ const PurchaseOrderCreateOrModify = () => {
 
   const getGrandTotal = () =>
     getTotalValue() - getOverallDiscountAmount() + Number(watchOtherCost ?? 0);
+
+  const handlePlaceOfDeliveryChange = (option) => {
+    setValue('placeOfDeliveryCode', option?.code ?? '');
+    setValue('placeOfDelivery', option?.name ?? '');
+    setValue('deliveryAddress', option?.address ?? '');
+  };
 
   const fnClear = () => reset();
 
@@ -264,7 +282,12 @@ const PurchaseOrderCreateOrModify = () => {
     const payload = {
       ...(isUpdating ? { id: rowId } : {}),
       placeOfDeliveryId: emptyToNull(data.placeOfDeliveryId),
+      placeOfDeliveryCode: emptyToNull(data.placeOfDeliveryCode),
+      placeOfDelivery: emptyToNull(data.placeOfDelivery),
+      deliveryAddress: emptyToNull(data.deliveryAddress),
+      requisitionId: emptyToNull(data.requisitionId),
       requisitionNo: emptyToNull(data.requisitionNo),
+      rfqId: emptyToNull(data.rfqId),
       rfqNo: emptyToNull(data.rfqNo),
       supplierId: emptyToNull(data.supplierId),
       supplierName:
@@ -275,7 +298,13 @@ const PurchaseOrderCreateOrModify = () => {
       dateOrdered: toIsoOrNull(data.dateOrdered),
       expectedArrivalDate: toIsoOrNull(data.expectedArrivalDate),
       currencyId: emptyToNull(data.currencyId),
+      currencyCode:
+        currencyOptions.find((c) => c?.id === data?.currencyId)?.code ?? null,
+      currencyName:
+        currencyOptions.find((c) => c?.id === data?.currencyId)?.name ?? null,
       remarks: emptyToNull(data.remarks),
+      costHeadId: emptyToNull(data.costHeadId),
+      costHeadCode: emptyToNull(data.costHeadCode),
       costHead: emptyToNull(data.costHead),
       budgetBalance: Number(data.budgetBalance) || 0,
       discountPercent: isDiscountPercentGiven
@@ -288,11 +317,10 @@ const PurchaseOrderCreateOrModify = () => {
         return {
           ...(isUpdating ? { id: item.id ?? null } : {}),
           productId: emptyToNull(item.productId),
-          productName: null,
           description: emptyToNull(item.description),
           quantity: Number(item.quantity) || 0,
           uomId: emptyToNull(item.uomId),
-          uomName: uomOptions.find((u) => u?.id === item.uomId)?.name ?? null,
+          uomName: emptyToNull(item.uomName),
           unitPrice: Number(item.unitPrice) || 0,
           discountPercent: Number(item.discountPercent) || 0,
           discountAmount,
@@ -303,15 +331,37 @@ const PurchaseOrderCreateOrModify = () => {
         ...(isUpdating ? { id: data.terms?.id ?? null } : {}),
         ...Object.fromEntries(
           Object.entries(data.terms ?? {})
-            .filter(([key]) => key !== 'id')
+            .filter(([key]) => key !== 'id' && key !== 'isTemplate')
             .map(([key, value]) => [key, emptyToNull(value)])
         ),
         partialDelivery: Number(data.terms?.partialDelivery) || 0,
+        partialDeliveryName:
+          partialDeliveryOptions.find(
+            (o) => o?.id === data.terms?.partialDelivery
+          )?.name ?? null,
+        deliveryMode: Number(data.terms?.deliveryMode) || 0,
+        deliveryModeName:
+          deliveryModeOptions.find((o) => o?.id === data.terms?.deliveryMode)
+            ?.name ?? null,
         transportCost: Number(data.terms?.transportCost) || 0,
+        transportCostName:
+          transportCostOptions.find(
+            (o) => o?.id === data.terms?.transportCost
+          )?.name ?? null,
+        paymentMode: Number(data.terms?.paymentMode) || 0,
+        paymentModeName:
+          paymentModeOptions.find((o) => o?.id === data.terms?.paymentMode)
+            ?.name ?? null,
         vatStatus: Number(data.terms?.vatStatus) || 0,
+        vatStatusName:
+          vatStatusOptions.find((o) => o?.id === data.terms?.vatStatus)
+            ?.name ?? null,
         vatPercent: Number(data.terms?.vatPercent) || 0,
         vatAmount: Number(data.terms?.vatAmount) || 0,
         aitStatus: Number(data.terms?.aitStatus) || 0,
+        aitStatusName:
+          aitStatusOptions.find((o) => o?.id === data.terms?.aitStatus)
+            ?.name ?? null,
         aitPercent: Number(data.terms?.aitPercent) || 0,
         aitAmount: Number(data.terms?.aitAmount) || 0
       }
@@ -324,12 +374,23 @@ const PurchaseOrderCreateOrModify = () => {
     }
   };
 
+  const PLACE_OF_DELIVERY_DEPENDENT_FIELDS = [
+    'placeOfDeliveryCode',
+    'deliveryAddress'
+  ];
+
   const headerFields = getHeaderFields({
     supplierOptions,
     currencyOptions,
+    departmentOptions,
     placeOfDeliveryDropdownUrl:
-      PURCHASE_INVENTORY_API.DROPDOWN_PLACE_OF_DELIVERY
-  });
+      PURCHASE_INVENTORY_API.DROPDOWN_PLACE_OF_DELIVERY,
+    onPlaceOfDeliveryChange: handlePlaceOfDeliveryChange
+  }).filter(
+    (field) =>
+      watchPlaceOfDeliveryId ||
+      !PLACE_OF_DELIVERY_DEPENDENT_FIELDS.includes(field.name)
+  );
 
   const termsFields = getTermsFields({
     deliveryModeOptions,
@@ -359,9 +420,10 @@ const PurchaseOrderCreateOrModify = () => {
   const itemHeadings = getItemHeadings({
     control,
     errors,
-    uomOptions,
+    productOptions,
     getRowIndex,
-    getItemSubtotal
+    getItemSubtotal,
+    setValue
   });
 
   const itemActionIcons = getItemActionIcons({

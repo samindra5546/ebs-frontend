@@ -10,6 +10,7 @@ export const EMPTY_ITEM = {
   description: '',
   quantity: 1,
   uomId: '',
+  uomName: '',
   unitPrice: '',
   discountPercent: ''
 };
@@ -52,7 +53,9 @@ export const iconCenterStyle = {
 export const getHeaderFields = ({
   supplierOptions,
   currencyOptions,
-  placeOfDeliveryDropdownUrl
+  departmentOptions,
+  placeOfDeliveryDropdownUrl,
+  onPlaceOfDeliveryChange
 }) => [
   {
     label: 'Vendor Name',
@@ -74,7 +77,20 @@ export const getHeaderFields = ({
     type: 'searchableDropdown',
     asyncOptionsUrl: placeOfDeliveryDropdownUrl,
     placeholder: 'Select Place of Delivery',
-    required: true
+    required: true,
+    onChangeHandler: onPlaceOfDeliveryChange
+  },
+  {
+    label: 'Place of Delivery Code',
+    name: 'placeOfDeliveryCode',
+    type: 'text',
+    disabled: true
+  },
+  {
+    label: 'Delivery Address',
+    name: 'deliveryAddress',
+    type: 'text',
+    placeholder: 'Enter Delivery Address'
   },
   {
     label: 'RFQ',
@@ -86,7 +102,7 @@ export const getHeaderFields = ({
     label: 'Department',
     name: 'departmentId',
     type: 'dropdown',
-    options: [],
+    options: departmentOptions,
     dataLabel: 'name',
     dataValue: 'id',
     placeholder: 'Select Department'
@@ -161,7 +177,7 @@ export const getTermsFields = ({
     type: 'dropdown',
     options: deliveryModeOptions,
     dataLabel: 'name',
-    dataValue: 'code',
+    dataValue: 'id',
     placeholder: 'Select Delivery Mode'
   },
   {
@@ -189,7 +205,7 @@ export const getTermsFields = ({
     type: 'dropdown',
     options: paymentModeOptions,
     dataLabel: 'name',
-    dataValue: 'code',
+    dataValue: 'id',
     placeholder: 'Select Payment Mode',
     fullWidth: true
   },
@@ -294,24 +310,36 @@ export const getTermsFields = ({
 export const getItemHeadings = ({
   control,
   errors,
-  uomOptions,
+  productOptions,
   getRowIndex,
-  getItemSubtotal
+  getItemSubtotal,
+  setValue
 }) => [
   {
     label: 'Product',
     key: 'productId',
     style: { minWidth: '180px' },
-    render: (_value, row) => (
-      <CommonInputFields
-        control={control}
-        errors={errors}
-        type="searchableDropdown"
-        name={`items.${getRowIndex(row)}.productId`}
-        options={[]}
-        placeholder="Select Product"
-      />
-    )
+    render: (_value, row) => {
+      const index = getRowIndex(row);
+      return (
+        <CommonInputFields
+          control={control}
+          errors={errors}
+          type="searchableDropdown"
+          name={`items.${index}.productId`}
+          options={productOptions}
+          labelKey="productName"
+          valueKey="id"
+          placeholder="Select Product"
+          required
+          nestedData
+          onChangeHandler={(option) => {
+            setValue(`items.${index}.uomId`, option?.uomId ?? '');
+            setValue(`items.${index}.uomName`, option?.uomName ?? '');
+          }}
+        />
+      );
+    }
   },
   {
     label: 'Description',
@@ -342,18 +370,15 @@ export const getItemHeadings = ({
   },
   {
     label: 'UOM',
-    key: 'uomId',
+    key: 'uomName',
     style: { minWidth: '140px' },
     render: (_value, row) => (
       <CommonInputFields
         control={control}
         errors={errors}
-        type="searchableDropdown"
-        name={`items.${getRowIndex(row)}.uomId`}
-        options={uomOptions}
-        labelKey="name"
-        valueKey="id"
-        placeholder="Select"
+        type="text"
+        name={`items.${getRowIndex(row)}.uomName`}
+        disabled
       />
     )
   },
