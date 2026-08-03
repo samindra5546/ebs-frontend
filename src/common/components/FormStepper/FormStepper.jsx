@@ -77,7 +77,7 @@ const FormStepper = forwardRef(function FormStepper(
 
   return (
     <form onSubmit={onSubmit} noValidate>
-      <ol className={styles.header}>
+      <ol className={styles.header} aria-label="Form steps">
         {steps.map((step, index) => {
           // A step counts as completed once the user has advanced past it.
           const isDone = index < maxVisitedStep;
@@ -101,6 +101,7 @@ const FormStepper = forwardRef(function FormStepper(
                 }`}
                 onClick={() => goToStep(index)}
                 disabled={!isUnlocked}
+                aria-label={step?.title}
                 aria-current={isCurrent ? 'step' : undefined}>
                 {isDone && !isCurrent ? <MdCheck size="1.1em" /> : index + 1}
               </button>
