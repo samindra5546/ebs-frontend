@@ -355,6 +355,12 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         filterFn: 'customFilter'
       },
       {
+        header: 'Narration',
+        accessorKey: 'accName',
+        enableSorting: false,
+        filterFn: 'customFilter'
+      },
+      {
         header: 'Voucher Type',
         accessorKey: 'docTypeName',
         enableSorting: false,
@@ -571,6 +577,10 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         { key: 'transactionDate', label: 'Voucher Date', width: 15 },
         { key: 'documentNumber', label: 'Voucher No', width: 20 },
         { key: 'reconGlName', label: 'Recon GL', width: 20 },
+        // Same position as on screen (after Recon GL). The row objects built by
+        // transformProperties already carried `accName`; only this column
+        // definition was missing, so the value was being dropped on export.
+        { key: 'accName', label: 'Narration', width: 30 },
         { key: 'docTypeName', label: 'Voucher Type', width: 15 },
         {
           key: 'referenceCode',
@@ -675,6 +685,13 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         color: REPORT_PRIMARY_TEXT
       },
       {
+        text: 'Narration',
+        bold: true,
+        alignment: 'center',
+        fillColor: REPORT_PRIMARY_BG,
+        color: REPORT_PRIMARY_TEXT
+      },
+      {
         text: 'Voucher Type',
         bold: true,
         alignment: 'center',
@@ -754,6 +771,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         },
         { text: item.documentNumber || '', alignment: 'center' },
         { text: item.reconGlName || '', alignment: 'left' },
+        { text: item.accName || '', alignment: 'left' },
         { text: item.docTypeName || '', alignment: 'center' },
         { text: item.referenceCode || '', alignment: 'center' },
         {
@@ -776,11 +794,16 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
     const grandTotalRow = [
       {
+        // colSpan bumped 6 -> 7 (and one more filler `{}` below) because the
+        // new Particular column falls INSIDE this spanned region. Keeping the
+        // span in step is what stops the Dr/Cr/Balance cells after it shifting
+        // one column to the right.
         text: footerRows[0].referenceCode,
-        colSpan: 6,
+        colSpan: 7,
         alignment: 'right',
         bold: true
       },
+      {},
       {},
       {},
       {},
@@ -887,7 +910,10 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
               fontSize: 8,
               table: {
                 headerRows: 1,
-                widths: [40, 40, 50, '*', '*', 60, 60, 70, 70, 20, 100],
+                // 12 entries - must match the tableColumns header count. The
+                // 4th slot is the Particular (accName) column added after
+                // Recon GL.
+                widths: [40, 40, 50, 50, '*', '*', 60, 60, 70, 70, 20, 100],
                 body: tableBody
               },
               layout: { hLineColor: 'gray', vLineColor: 'gray' }

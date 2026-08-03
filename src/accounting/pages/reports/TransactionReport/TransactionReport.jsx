@@ -419,7 +419,13 @@ const TransactionReport = () => {
     documentNumber: (item) => item?.documentNumber,
     transDate: (item) => dateFormatter(item?.transDate),
     voucherCategoryName: (item) => item?.voucherCategoryName,
-    genParticular: (item) => item?.genParticular
+    // Mirrors the preview's 'accName' column accessorFn exactly - same id, same
+    // combination. If these two ever drift, a Particular filter applied on
+    // screen stops matching anything in the PDF.
+    accName: (item) =>
+      [item?.accName, item?.accountNo && `(${item.accountNo})`]
+        .filter(Boolean)
+        .join(' ')
   };
 
   const matchesPdfColumnFilters = (item, filters) =>

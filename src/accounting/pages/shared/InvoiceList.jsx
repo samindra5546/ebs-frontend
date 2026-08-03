@@ -382,8 +382,15 @@ export default function InvoiceList() {
       },
       { header: 'Reference No', accessorKey: 'referenceCode' },
       {
-        header: 'Particular',
-        accessorKey: 'genParticular',
+        // Shows the account, not the voucher narration: `accName` is
+        // precomputed as "Account Name (Account No)" in the `data` useMemo
+        // below. A plain accessorKey (rather than an accessorFn combining the
+        // two here) keeps the combined string as the single value that the
+        // cell, the column filter, the global search and BOTH exports all read
+        // - the PDF export already mapped `accName` to this same "Particular"
+        // label, so the table was the odd one out.
+        header: 'Narration',
+        accessorKey: 'accName',
         filterFn: 'customFilter',
         size: 300
       },
@@ -511,9 +518,14 @@ export default function InvoiceList() {
       ...dataFromAPI,
       data: {
         ...dataFromAPI.data,
+        // Backs the "Particular" column - see postedColumns above. Built with
+        // filter(Boolean) rather than a template literal so a row missing
+        // either half renders "Cash" or "" instead of "Cash (undefined)".
         data: dataFromAPI.data.data.map(({ accName, accountNo, ...rest }) => ({
           ...rest,
-          accName: `${accName} (${accountNo})`
+          accName: [accName, accountNo && `(${accountNo})`]
+            .filter(Boolean)
+            .join(' ')
         }))
       }
     };

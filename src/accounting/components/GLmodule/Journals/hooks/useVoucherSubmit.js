@@ -336,7 +336,21 @@ export default function useVoucherSubmit({
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
           (details, index) => ({
             id: details?.id,
-            serialNo: details?.serialNo,
+            // Renumbered 1..n in the order the rows appear on screen, NOT
+            // round-tripped from the API.
+            //
+            // Two numbering schemes used to collide: existing rows kept their
+            // saved serialNo while a new row got `transactionRow.length + 1`
+            // (EntryTable.jsx). Delete a row from the middle of 1,2,3 and add
+            // one and the newcomer takes `2 + 1 = 3` - a duplicate of the row
+            // already holding 3. Gaps were possible the same way.
+            //
+            // Safe because `id` above is what identifies an existing row to the
+            // backend; serialNo is positional. Batch voucher already does this
+            // (mapTransactionsForApi assigns `mapped.length + 1`), so this also
+            // brings the two submit builders in line. The form never displays
+            // this value either - EntryRow's SL cell renders `index + 1`.
+            serialNo: index + 1,
             isIgnore: details?.isIgnore,
             chartofAccountId: !details.isReconGL
               ? details.chartofAccountId
