@@ -673,39 +673,19 @@ const Supplier = () => {
               name: 'isReverseEntry',
               type: 'checkbox',
               text: 'Yes'
-            }
-      ]
-    },
-    {
-      id: 2,
-      name: 'glInfo',
-      title: 'Recon GL Map',
-      fields: [
+            },
         {
+          label: 'Recon GL Map',
           type: 'searchableMultiselectDropdown',
           name: 'reconGlIds',
           dataLabel: 'name',
           dataValue: 'id',
           options: sanitizedReconList
         }
-        // {
-        //   label: 'Recon GL Code',
-        //   type: 'autocomplete',
-        //   name: 'accountNo'
-        //   // required: true
-        //   // isParentGl: true
-        // },
-        // {
-        //   label: 'GL Name',
-        //   name: 'accName',
-        //   type: 'text',
-        //   placeholder: 'GL Name',
-        //   disabled: true
-        // }
       ]
     },
     {
-      id: 5,
+      id: 2,
       name: 'taxPaymentInfo',
       title: 'Tax Payment Information',
       fields: [
@@ -778,7 +758,7 @@ const Supplier = () => {
       ]
     },
     {
-      id: 4,
+      id: 3,
       name: 'bankInfo',
       title: 'Bank Information',
       fields: [
@@ -829,7 +809,7 @@ const Supplier = () => {
       ]
     },
     {
-      id: 3,
+      id: 4,
       name: 'contactInfo',
       title: 'Contact Information',
       fields: [
