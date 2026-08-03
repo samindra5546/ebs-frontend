@@ -1,17 +1,18 @@
 import get from 'lodash/get';
-import { useContext } from 'react';
+import { useContext, useMemo } from 'react';
 import { Button } from 'react-bootstrap';
-import { useFieldArray } from 'react-hook-form';
+import { useFieldArray, useWatch } from 'react-hook-form';
 import { MdAdd, MdClose } from 'react-icons/md';
 
-import { ThemeContext } from '../../../../context/ThemeContext';
-import { CustomInput } from '../../common/CommonInputFields';
-import AccReactSelectInputController from '../../common/FormController/AccReactSelectInputController';
+import { ThemeContext } from '@/context/ThemeContext';
+import { CustomInput } from '@accounting/components/common/CommonInputFields';
+import AccReactSelectInputController from '@accounting/components/common/FormController/AccReactSelectInputController';
 
 export const ReportingCurrencyRepeater = ({
   control,
   name = 'reportingCurrencies',
   currencyOptions = [],
+  baseCurrencyCode = '',
   errors,
   disabled = false
 }) => {
@@ -20,6 +21,27 @@ export const ReportingCurrencyRepeater = ({
   const { selectedTheme } = useContext(ThemeContext);
   const isDark = selectedTheme === 'dark';
   const mutedVariant = isDark ? 'outline-dark' : 'outline-secondary';
+
+
+  const rows = useWatch({ control, name }) ?? [];
+
+
+  const optionsPerRow = useMemo(
+    () =>
+      fields.map((_, index) =>
+        currencyOptions.map((option) => ({
+          ...option,
+          disabled:
+            option?.disabled ||
+            (!!baseCurrencyCode && option?.code === baseCurrencyCode) ||
+            rows.some(
+              (row, rowIndex) =>
+                rowIndex !== index && !!row?.code && row.code === option?.code
+            )
+        }))
+      ),
+    [fields, currencyOptions, baseCurrencyCode, rows]
+  );
 
   return (
     <div className="border rounded p-2 p-sm-3">
@@ -51,7 +73,7 @@ export const ReportingCurrencyRepeater = ({
               <AccReactSelectInputController
                 control={control}
                 name={`${name}.${index}.code`}
-                options={currencyOptions}
+                options={optionsPerRow[index] ?? currencyOptions}
                 labelKey="displayLabel"
                 valueKey="code"
                 placeholder="Select currency"

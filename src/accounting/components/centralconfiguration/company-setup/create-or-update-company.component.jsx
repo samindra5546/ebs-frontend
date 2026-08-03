@@ -3,23 +3,20 @@ import { useContext, useEffect, useMemo } from 'react';
 import { Button, Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 
-import { ThemeContext } from '../../../../context/ThemeContext';
-import {
-  notifySuccess,
-  notifyWarning
-} from '@accounting/utils/customToast';
-import { API } from '../../../api/endpoints';
-import usePost from '../../../hooks/use-post.hook';
-import usePut from '../../../hooks/use-put.hook';
-import { getAttachmentUrl } from '../../../utils/attachmentUrl';
-import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
-import { FORM_TEXTS } from '../../../utils/formText';
-import SectionTitle from '../../../../common/components/SectionTitle';
-import AccImageUploader from '../../common/AccImageUploader';
+import SectionTitle from '@/common/components/SectionTitle';
+import { ThemeContext } from '@/context/ThemeContext';
+import { API } from '@accounting/api/endpoints';
+import AccImageUploader from '@accounting/components/common/AccImageUploader';
 import CommonInputFields, {
   CustomCheckbox,
   Label
-} from '../../common/CommonInputFields';
+} from '@accounting/components/common/CommonInputFields';
+import usePost from '@accounting/hooks/use-post.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import { getAttachmentUrl } from '@accounting/utils/attachmentUrl';
+import { CRUD_ACTION_TYPE } from '@accounting/utils/crudActionTypes';
+import { notifySuccess, notifyWarning } from '@accounting/utils/customToast';
+import { FORM_TEXTS } from '@accounting/utils/formText';
 import companyValidationSchema from '../validation/company-validation-schema';
 import {
   ADDRESS_TEXT_FIELDS,
@@ -81,14 +78,6 @@ export const CreateOrUpdateCompany = ({
   });
 
   const selectedBaseCode = watch('baseCurrencyCode');
-  const reportingCurrencyOptions = useMemo(
-    () =>
-      currencyOptions.map((o) => ({
-        ...o,
-        disabled: !!selectedBaseCode && o.code === selectedBaseCode
-      })),
-    [currencyOptions, selectedBaseCode]
-  );
 
   useEffect(() => {
     if (isEdit && editItem?.id) {
@@ -287,7 +276,8 @@ export const CreateOrUpdateCompany = ({
                     <ReportingCurrencyRepeater
                       control={control}
                       name="reportingCurrencies"
-                      currencyOptions={reportingCurrencyOptions}
+                      currencyOptions={currencyOptions}
+                      baseCurrencyCode={selectedBaseCode}
                       errors={errors}
                       disabled={viewMode || currencyLocked}
                     />
