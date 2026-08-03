@@ -2,16 +2,16 @@ import { Fragment, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { MdModeEditOutline } from 'react-icons/md';
 
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { defaultConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { API } from '../../api/endpoints';
-import { CreateOrUpdateCompany } from '../../components/centralconfiguration';
-import AccPageTitle from '../../components/common/AccPageTitle';
-import Loading from '../../components/common/Loading';
-import useGET from '../../hooks/use-get.hook';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { defaultConfirmation } from '@/flight/helpers/swalConfirmations';
+import { API } from '@accounting/api/endpoints';
+import { CreateOrUpdateCompany } from '@accounting/components/centralconfiguration';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import Loading from '@accounting/components/common/Loading';
+import useGET from '@accounting/hooks/use-get.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { CRUD_ACTION_TYPE } from '@accounting/utils/crudActionTypes';
 
 const { CONFIG_TITLE_TXT, COMPANY_TXT } = BREADCRUMB_TEXT.config;
 
