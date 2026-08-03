@@ -56,7 +56,14 @@ const FormStepper = forwardRef(function FormStepper(
     [steps, safeActive, lastIndex]
   );
 
-  const handleNext = async () => {
+  const handleNext = async (event) => {
+    // Next and Submit render at the same position, so React reuses one DOM
+    // node and only mutates its `type`. Advancing to the last step flips this
+    // very button to type="submit" before the browser evaluates the click's
+    // default action - which then submits the form. Cancel it synchronously,
+    // before the first await. The distinct `key`s below are the second guard.
+    event?.preventDefault();
+
     const fieldNames = currentStep?.fieldNames ?? [];
     if (fieldNames.length > 0 && typeof trigger === 'function') {
       const isValid = await trigger(fieldNames);
@@ -67,11 +74,10 @@ const FormStepper = forwardRef(function FormStepper(
 
   const handleBack = () => setActiveStep(Math.max(safeActive - 1, 0));
 
-  const handleClear = () => {
-    onClear?.();
-    setActiveStep(0);
-    setMaxVisitedStep(0);
-  };
+  // Clears only the CURRENT step's fields and stays on that step. The parent
+  // decides how - it owns the form. Passing no names would mean "everything",
+  // which is what the modal's own close handler does, not this button.
+  const handleClear = () => onClear?.(currentStep?.fieldNames ?? [], safeActive);
 
   if (steps.length === 0) return null;
 
@@ -142,11 +148,17 @@ const FormStepper = forwardRef(function FormStepper(
           )}
 
           {safeActive < lastIndex ? (
-            <Button type="button" size="sm" variant="primary" onClick={handleNext}>
+            <Button
+              key="stepper-next"
+              type="button"
+              size="sm"
+              variant="primary"
+              onClick={handleNext}>
               {nextLabel}
             </Button>
           ) : (
             <Button
+              key="stepper-submit"
               type="submit"
               size="sm"
               variant="success"
