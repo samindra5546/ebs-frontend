@@ -1,5 +1,15 @@
 import * as yup from 'yup';
 
+const hasValue = (value) => value !== '' && value !== null && value !== undefined;
+
+const requiredWhenStatusGiven = (statusField, label) =>
+  yup.mixed().when(statusField, {
+    is: hasValue,
+    then: (schema) =>
+      schema.test('required', `${label} is required`, hasValue),
+    otherwise: (schema) => schema.notRequired()
+  });
+
 const purchaseOrderCreateSchema = yup
   .object({
     supplierId: yup.string().trim().required('Vendor Name is required'),
@@ -27,7 +37,13 @@ const purchaseOrderCreateSchema = yup
           productId: yup.string().trim().required('Product is required')
         })
       )
-      .min(1, 'At least one item is required')
+      .min(1, 'At least one item is required'),
+    terms: yup.object({
+      vatPercent: requiredWhenStatusGiven('vatStatus', 'VAT %'),
+      vatAmount: requiredWhenStatusGiven('vatStatus', 'VAT Amount'),
+      aitPercent: requiredWhenStatusGiven('aitStatus', 'AIT %'),
+      aitAmount: requiredWhenStatusGiven('aitStatus', 'AIT Amount')
+    })
   })
   .required();
 

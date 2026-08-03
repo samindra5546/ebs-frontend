@@ -54,8 +54,10 @@ export const getHeaderFields = ({
   supplierOptions,
   currencyOptions,
   departmentOptions,
+  budgetHeadOptions,
   placeOfDeliveryDropdownUrl,
-  onPlaceOfDeliveryChange
+  onPlaceOfDeliveryChange,
+  onCostHeadChange
 }) => [
   {
     label: 'Vendor Name',
@@ -120,9 +122,14 @@ export const getHeaderFields = ({
   },
   {
     label: 'Cost Head',
-    name: 'costHead',
-    type: 'text',
-    placeholder: 'Enter Cost Head'
+    name: 'costHeadId',
+    type: 'searchableDropdown',
+    options: budgetHeadOptions,
+    labelKey: 'budgetHeadName',
+    valueKey: 'budgetHeadId',
+    placeholder: 'Select Cost Head',
+    onChangeHandler: onCostHeadChange,
+    readOnly: !budgetHeadOptions?.length
   },
   {
     label: 'Currency',
@@ -138,9 +145,10 @@ export const getHeaderFields = ({
     label: 'Budget Balance',
     name: 'budgetBalance',
     type: 'number',
-    placeholder: 'Enter Budget Balance',
+    placeholder: 'Budget Balance',
     onKeyPress: allowOnlyNumber,
-    onChangeCustom: handleDecimalInputs
+    onChangeCustom: handleDecimalInputs,
+    disabled: true
   },
   {
     label: 'Remarks',
@@ -246,14 +254,16 @@ export const getTermsFields = ({
     name: 'terms.vatPercent',
     type: 'number',
     onKeyPress: allowOnlyNumber,
-    onChangeCustom: handleDecimalInputs
+    onChangeCustom: handleDecimalInputs,
+    nestedData: true
   },
   {
     label: 'VAT Amount',
     name: 'terms.vatAmount',
     type: 'number',
     onKeyPress: allowOnlyNumber,
-    onChangeCustom: handleDecimalInputs
+    onChangeCustom: handleDecimalInputs,
+    nestedData: true
   },
   {
     label: 'AIT Status',
@@ -269,14 +279,16 @@ export const getTermsFields = ({
     name: 'terms.aitPercent',
     type: 'number',
     onKeyPress: allowOnlyNumber,
-    onChangeCustom: handleDecimalInputs
+    onChangeCustom: handleDecimalInputs,
+    nestedData: true
   },
   {
     label: 'AIT Amount',
     name: 'terms.aitAmount',
     type: 'number',
     onKeyPress: allowOnlyNumber,
-    onChangeCustom: handleDecimalInputs
+    onChangeCustom: handleDecimalInputs,
+    nestedData: true
   },
   {
     label: 'Guarantee / Warranty',

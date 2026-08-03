@@ -146,6 +146,8 @@ const PurchaseOrderCreateOrModify = () => {
       expectedArrivalDate: '',
       currencyId: '',
       remarks: '',
+      costHeadId: '',
+      costHeadCode: '',
       costHead: '',
       budgetBalance: '',
       discountPercent: '',
@@ -168,6 +170,8 @@ const PurchaseOrderCreateOrModify = () => {
           expectedArrivalDate: parseDateOnly(INFO.expectedArrivalDate),
           currencyId: INFO.currencyId ?? '',
           remarks: INFO.remarks ?? '',
+          costHeadId: INFO.costHeadId ?? '',
+          costHeadCode: INFO.costHeadCode ?? '',
           costHead: INFO.costHead ?? '',
           budgetBalance: INFO.budgetBalance ?? '',
           discountPercent:
@@ -197,12 +201,35 @@ const PurchaseOrderCreateOrModify = () => {
 
   const { fields, append, remove } = useFieldArray({ control, name: 'items' });
   const watchPlaceOfDeliveryId = watch('placeOfDeliveryId');
+  const watchDateOrdered = watch('dateOrdered');
+
+  const { data: financialYearRes } = useGET(
+    ACCOUNTING_API.GetFinancialYearByDate,
+    { Date: formatDate(watchDateOrdered) },
+    Boolean(watchDateOrdered)
+  );
+  const financialYearId = financialYearRes?.data?.id ?? '';
+
+  const { data: budgetHeadRes } = useGET(
+    ACCOUNTING_API.GET_BUDGET_HEAD_DROPDOWN,
+    { FinancialYearId: financialYearId },
+    Boolean(financialYearId)
+  );
+  const budgetHeadOptions = budgetHeadRes?.data ?? [];
+
+  const handleCostHeadChange = (option) => {
+    setValue('costHeadCode', option?.budgetCode ?? '');
+    setValue('costHead', option?.budgetHeadName ?? '');
+    setValue('budgetBalance', option?.totalAmount ?? '');
+  };
+
   const watchItems = watch('items');
   const watchDiscountPercent = watch('discountPercent');
   const watchDiscountAmount = watch('discountAmount');
   const watchOtherCost = watch('otherCost');
 
   const isDiscountPercentGiven = Number(watchDiscountPercent) > 0;
+  const isDiscountAmountGiven = Number(watchDiscountAmount) > 0;
 
   const getItemSubtotal = (index) => {
     const quantity = Number(watchItems?.[index]?.quantity ?? 0);
@@ -334,31 +361,31 @@ const PurchaseOrderCreateOrModify = () => {
             .filter(([key]) => key !== 'id' && key !== 'isTemplate')
             .map(([key, value]) => [key, emptyToNull(value)])
         ),
-        partialDelivery: Number(data.terms?.partialDelivery) || 0,
+        partialDelivery: emptyToNull(data.terms?.partialDelivery),
         partialDeliveryName:
           partialDeliveryOptions.find(
             (o) => o?.id === data.terms?.partialDelivery
           )?.name ?? null,
-        deliveryMode: Number(data.terms?.deliveryMode) || 0,
+        deliveryMode: emptyToNull(data.terms?.deliveryMode),
         deliveryModeName:
           deliveryModeOptions.find((o) => o?.id === data.terms?.deliveryMode)
             ?.name ?? null,
-        transportCost: Number(data.terms?.transportCost) || 0,
+        transportCost: emptyToNull(data.terms?.transportCost),
         transportCostName:
           transportCostOptions.find(
             (o) => o?.id === data.terms?.transportCost
           )?.name ?? null,
-        paymentMode: Number(data.terms?.paymentMode) || 0,
+        paymentMode: emptyToNull(data.terms?.paymentMode),
         paymentModeName:
           paymentModeOptions.find((o) => o?.id === data.terms?.paymentMode)
             ?.name ?? null,
-        vatStatus: Number(data.terms?.vatStatus) || 0,
+        vatStatus: emptyToNull(data.terms?.vatStatus),
         vatStatusName:
           vatStatusOptions.find((o) => o?.id === data.terms?.vatStatus)
             ?.name ?? null,
         vatPercent: Number(data.terms?.vatPercent) || 0,
         vatAmount: Number(data.terms?.vatAmount) || 0,
-        aitStatus: Number(data.terms?.aitStatus) || 0,
+        aitStatus: emptyToNull(data.terms?.aitStatus),
         aitStatusName:
           aitStatusOptions.find((o) => o?.id === data.terms?.aitStatus)
             ?.name ?? null,
@@ -383,9 +410,11 @@ const PurchaseOrderCreateOrModify = () => {
     supplierOptions,
     currencyOptions,
     departmentOptions,
+    budgetHeadOptions,
     placeOfDeliveryDropdownUrl:
       PURCHASE_INVENTORY_API.DROPDOWN_PLACE_OF_DELIVERY,
-    onPlaceOfDeliveryChange: handlePlaceOfDeliveryChange
+    onPlaceOfDeliveryChange: handlePlaceOfDeliveryChange,
+    onCostHeadChange: handleCostHeadChange
   }).filter(
     (field) =>
       watchPlaceOfDeliveryId ||
@@ -498,6 +527,7 @@ const PurchaseOrderCreateOrModify = () => {
                               onKeyPress={allowOnlyNumber}
                               onChangeCustom={handleDecimalInputs}
                               noBottomMargin
+                              disabled={isDiscountAmountGiven}
                             />
                           </div>
                         </div>

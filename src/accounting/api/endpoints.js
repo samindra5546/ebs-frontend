@@ -18,6 +18,7 @@ export const API = {
   GetLastYear: `${ApiPrefix}/FinancialYear/GetLastFinancialYear`,
   GetAllRetainedGL: `${ApiPrefix}/FinancialYear/GetAllRetainedGL`,
   FinancialYearForReopen: `${ApiPrefix}/FinancialYear/FinancialYearForReopen`,
+  GetFinancialYearByDate: `${ApiPrefix}/FinancialYear/GetFinancialYearByDate`,
 
   //weekend api
   AddWeekend: `${ApiPrefix}/WeekEnd/Add`, //add
@@ -568,6 +569,7 @@ export const API = {
   GET_ALL_BUDGET_WISE_AMOUNT: `${ApiPrefix}/BudgetHeadWiseAmount/GetAllBudgetWiseAmount`,
   ADD_BUDGET_WISE_AMOUNT: `${ApiPrefix}/BudgetHeadWiseAmount/Add`,
   FETCH_BUDGET_AMT: `${ApiPrefix}/BudgetHeadWiseAmount/GetTotalBudgetAmount`,
+  GET_BUDGET_HEAD_DROPDOWN: `${ApiPrefix}/BudgetHeadWiseAmount/GetBudgetHeadDropdown`,
 
   /// financial year dropdown
   DROPDOWN_FOR_BUDGET_HEAD: `${ApiPrefix}/BudgetHead/DropdownForBudgetHead`,
