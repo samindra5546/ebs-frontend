@@ -72,6 +72,10 @@ export const API = {
   UpdateCompany: `${ApiPrefix}/CompanyInformation/Update`,
   IsModuleWiseTransactionDetailsExist: `${ApiPrefix}/Transaction/IsModuleWiseTransactionDetailsExist`,
 
+  //GL Settings Api
+  GetGlSetting: `${ApiPrefix}/SettingConfiguration/Get/GlSetting`,
+  UpdateGlSetting: `${ApiPrefix}/SettingConfiguration/Update/GlSetting`,
+
   //Currency Rate Api
   AddCurrencyRate: `${ApiPrefix}/CurrencyRateInformation/Add`,
   DropdownForCurrency: `${ApiPrefix}/CurrencyInformation/GetDropdownForCurrency`,
