@@ -3,7 +3,7 @@ import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import useAccUrlPagination from '@accounting/hooks/useAccUrlPagination';
 import useExcelDownload from '@accounting/hooks/use-download-excel';
 import useGET from '@accounting/hooks/use-get.hook';
-import { orderTransactionDataWithSorting } from '@accounting/pages/ota-integration/VoucherTypeParticularMapCreate';
+import { orderTransactionDataWithSorting } from '@accounting/utils/orderTransactionData';
 import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';

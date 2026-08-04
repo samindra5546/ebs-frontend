@@ -6,7 +6,7 @@ import { getSCEIndicator } from '../../utils/constants';
 import toWords from '../../utils/numberToWordsBD';
 import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
 import TableNoDataFound from '../common/TableNoDataFound';
-import { orderTransactionDataWithSorting } from '../../pages/ota-integration/VoucherTypeParticularMapCreate';
+import { orderTransactionDataWithSorting } from '@accounting/utils/orderTransactionData';
 import { dateFormatter } from '../../utilities/acc_dateFormatter';
 import renderUnicode from '../../utilities/unicodeRenderer';
 import useAccessPermission from '../../hooks/useAccessPermission';

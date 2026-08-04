@@ -12,7 +12,7 @@ import {
   accountNameNumberMapOnView,
   formatNameWithCode
 } from '../../../utils/constants';
-import { orderTransactionDataWithSorting } from '../../ota-integration/VoucherTypeParticularMapCreate';
+import { orderTransactionDataWithSorting } from '@accounting/utils/orderTransactionData';
 import PreviewInvoiceAttachments from '../../../components/invoice/PreviewInvoiceAttachments';
 import { groupAttachmentsByRow } from '../../../components/invoice/normalizeAttachment';
 import LogTimeline from '../../../components/invoice/LogTimeline';

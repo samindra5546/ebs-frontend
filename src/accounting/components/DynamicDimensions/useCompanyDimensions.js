@@ -2,11 +2,26 @@ import { useMemo } from 'react';
 import { API } from '../../api/endpoints';
 import useGET from '../../hooks/use-get.hook';
 
+/**
+ * Module-level so the "no data yet" case is a STABLE reference.
+ *
+ * With an inline `= []` default, every render where the query has not resolved
+ * (still loading, or it errored) produced a brand-new array. That flowed through
+ * both useMemos and gave `dimensionFields` a new identity on every render — and
+ * any consumer with `dimensionFields` in a useEffect dependency array that also
+ * calls setState then re-renders forever. See VoucherTypeParticularMapCreate's
+ * `[operationVoucherTypeList, dimensionFields]` effect.
+ */
+const NO_DIMENSIONS = [];
+
 const useCompanyDimensions = ({ ordered = true } = {}) => {
-  const {
-    data: { data: availableDimensions = [] } = {},
-    isLoading: dimensionLoading
-  } = useGET(API.CompanyDimensions_DD);
+  const { data, isLoading: dimensionLoading } = useGET(
+    API.CompanyDimensions_DD
+  );
+
+  const availableDimensions = Array.isArray(data?.data)
+    ? data.data
+    : NO_DIMENSIONS;
 
   const orderedDimensions = useMemo(() => {
     if (!ordered) return availableDimensions;
