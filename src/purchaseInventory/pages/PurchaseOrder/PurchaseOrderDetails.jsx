@@ -13,14 +13,10 @@ import { getFormattedFileName } from '@accounting/utils/commonFunc';
 import { directExcelExport } from '@accounting/utils/exportToExcel';
 import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
-import toWords from '@accounting/utils/numberToWordsBD';
-import logo from '@images/logo/logo.svg';
-import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 
 import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 import styles from './PurchaseOrderDetails.module.css';
-import { getTermsFields } from './purchaseOrderDetails.constants';
 import { buildPurchaseOrderPdfContent } from './purchaseOrderDetailsPdfContent';
 
 // Show '-' for null/undefined/empty values (0 is a valid value, not "empty").
@@ -37,100 +33,24 @@ const PurchaseOrderDetails = () => {
   const { MOTHER_MENU, ACTIVE_MENU, VIEW } = BREADCRUMB_TEXT.purchaseOrder;
 
   const { data: poRes, isLoading } = useGET(
-    `${API.PURCHASE_ORDER_GET}/${id}`,
+    `${API.PURCHASE_ORDER_GET_FOR_PRINT}/${id}`,
     null,
     Boolean(id)
   );
   const INFO = poRes?.data ?? {};
 
   const items = INFO.items ?? [];
-  const terms = INFO.terms ?? {};
+  const supplier = INFO.supplier ?? {};
+  const issuingAuthority = INFO.issuingAuthority ?? {};
 
-  // The Get response doesn't return a resolved supplier name, only supplierId.
-  const supplierName = INFO.supplierName ?? null;
-
-  const { data: placeOfDeliveryRes } = useGET(
-    API.DROPDOWN_PLACE_OF_DELIVERY,
-    null,
-    true
-  );
-  const placeOfDeliveryName =
-    placeOfDeliveryRes?.data?.find((p) => p?.id === INFO.placeOfDeliveryId)
-      ?.name ?? null;
-
-  const { data: currencyRes } = useGET(
-    ACCOUNTING_API.GetDropdownForGlobalCurrencies,
-    null,
-    true
-  );
-  const currencyName =
-    currencyRes?.data?.find((c) => c?.id === INFO.currencyId)?.currencyName ??
-    null;
-
-  const { data: deliveryModeRes } = useGET(
-    API.DROPDOWN_DELIVERY_MODE,
-    null,
-    true
-  );
-  const deliveryModeOptions = deliveryModeRes?.data ?? [];
-
-  const { data: partialDeliveryRes } = useGET(
-    API.DROPDOWN_PARTIAL_DELIVERY,
-    null,
-    true
-  );
-  const partialDeliveryOptions = partialDeliveryRes?.data ?? [];
-
-  const { data: paymentModeRes } = useGET(
-    API.DROPDOWN_PAYMENT_MODE,
-    null,
-    true
-  );
-  const paymentModeOptions = paymentModeRes?.data ?? [];
-
-  const { data: transportCostRes } = useGET(
-    API.DROPDOWN_TRANSPORT_COST,
-    null,
-    true
-  );
-  const transportCostOptions = transportCostRes?.data ?? [];
-
-  const { data: vatStatusRes } = useGET(API.DROPDOWN_VAT_STATUS, null, true);
-  const vatStatusOptions = vatStatusRes?.data ?? [];
-
-  const { data: aitStatusRes } = useGET(API.DROPDOWN_AIT_STATUS, null, true);
-  const aitStatusOptions = aitStatusRes?.data ?? [];
-
-  // totalValue/grandTotal come directly from the API. There is no
-  // otherCost/top-level discountAmount field in this API — shown as 0.00.
   const totalValue = parseFloat(INFO.totalValue) || 0;
   const otherCost = parseFloat(INFO.otherCost) || 0;
   const overallDiscount = parseFloat(INFO.discountAmount) || 0;
-  const vatAmount = parseFloat(terms.vatAmount) || 0;
-  const aitAmount = parseFloat(terms.aitAmount) || 0;
+  const vatAmount = parseFloat(INFO.vatAmount) || 0;
+  const aitAmount = parseFloat(INFO.aitAmount) || 0;
   const grandTotal = parseFloat(INFO.grandTotal) || 0;
 
-  const amountInWords = grandTotal ? `${toWords.convert(grandTotal)}.` : '-';
-
-  const termsList = getTermsFields({
-    deliveryModeOptions,
-    partialDeliveryOptions,
-    paymentModeOptions,
-    transportCostOptions,
-    vatStatusOptions,
-    aitStatusOptions
-  })
-    .map(({ label, key, isAmount, formatValue }) => {
-      const raw = terms?.[key];
-      if (raw === null || raw === undefined || raw === '') return null;
-      const value = isAmount
-        ? amountFormatter(raw)
-        : formatValue
-          ? formatValue(raw)
-          : raw;
-      return { label, value };
-    })
-    .filter(Boolean);
+  const amountInWords = show(INFO.amountInWords);
 
   const fileName = getFormattedFileName(INFO.poNo || 'Purchase-Order');
 
@@ -138,8 +58,8 @@ const PurchaseOrderDetails = () => {
     buildPurchaseOrderPdfContent({
       INFO,
       items,
-      termsList,
-      supplierName,
+      supplier,
+      issuingAuthority,
       totalValue,
       otherCost,
       overallDiscount,
@@ -167,7 +87,7 @@ const PurchaseOrderDetails = () => {
       'Product Name': show(item.productName),
       Description: show(item.description),
       'Part No': '-',
-      Unit: show(item.uomName),
+      Unit: show(item.unit),
       Qty: show(item.quantity),
       'Unit Price': amountFormatter(item.unitPrice),
       Discount: amountFormatter(item.discountAmount),
@@ -231,8 +151,6 @@ const PurchaseOrderDetails = () => {
 
             <div className="card-body">
               <div className={`bg-white p-4 ${styles['print-area']}`}>
-             
-
                 <table className="table mb-3">
                   <tbody>
                     <tr>
@@ -246,24 +164,24 @@ const PurchaseOrderDetails = () => {
                 <div className="row mb-3">
                   <div className="col-6">
                     <div>Purchased Order Reference : {show(INFO.poNo)}</div>
-                    <div>Project Name : -</div>
-                    <div>Functional Head : -</div>
                     <div>Cost Head : {show(INFO.costHead)}</div>
                     <div>Requisition No : {show(INFO.requisitionNo)}</div>
                     <div>RFQ No : {show(INFO.rfqNo)}</div>
+                    <div>Delivery Address : {show(INFO.deliveryAddress)}</div>
+                    <div>Remarks : {show(INFO.remarks)}</div>
                   </div>
                   <div className="col-6">
                     <div>Date : {dateRender(INFO.dateOrdered)}</div>
-                    <div>Approved Date : {show(INFO.approvedBy)}</div>
                     <div>
                       Expected Arrival Date :{' '}
                       {dateRender(INFO.expectedArrivalDate)}
                     </div>
                     <div>Status : {show(INFO.statusName)}</div>
-                    <div>Supplier : {show(supplierName)}</div>
-                    <div>Place of Delivery : {show(placeOfDeliveryName)}</div>
-                    <div>Currency : {show(currencyName)}</div>
-                    <div>Budget Balance : {amountFormatter(INFO.budgetBalance)}</div>
+                    <div>Place of Delivery : {show(INFO.placeOfDelivery)}</div>
+                    <div>Currency : {show(INFO.currencyName)}</div>
+                    <div>
+                      Budget Balance : {amountFormatter(INFO.budgetBalance)}
+                    </div>
                   </div>
                 </div>
 
@@ -280,24 +198,30 @@ const PurchaseOrderDetails = () => {
                   </thead>
                   <tbody>
                     <tr>
-                      <td>Company Name : {show(supplierName)}</td>
-                      <td>Company Name : -</td>
+                      <td>Company Name : {show(supplier.companyName)}</td>
+                      <td>
+                        Company Name : {show(issuingAuthority.companyName)}
+                      </td>
                     </tr>
                     <tr>
-                      <td>Address : -</td>
-                      <td>Address : -</td>
+                      <td>Address : {show(supplier.address)}</td>
+                      <td>Address : {show(issuingAuthority.address)}</td>
                     </tr>
                     <tr>
-                      <td>Representative : -</td>
-                      <td>Representative : -</td>
+                      <td>Representative : {show(supplier.representative)}</td>
+                      <td>
+                        Representative : {show(issuingAuthority.representative)}
+                      </td>
                     </tr>
                     <tr>
-                      <td>Contact Number : -</td>
-                      <td>Contact Number : -</td>
+                      <td>Contact Number : {show(supplier.contactNumber)}</td>
+                      <td>
+                        Contact Number : {show(issuingAuthority.contactNumber)}
+                      </td>
                     </tr>
                     <tr>
-                      <td>Email Address : -</td>
-                      <td>Email Address : -</td>
+                      <td>Email Address : {show(supplier.email)}</td>
+                      <td>Email Address : {show(issuingAuthority.email)}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -324,12 +248,12 @@ const PurchaseOrderDetails = () => {
                   <tbody>
                     {items.length ? (
                       items.map((item, index) => (
-                        <tr key={item.id || index}>
+                        <tr key={item.slNo ?? index}>
                           <td>{index + 1}</td>
                           <td>{show(item.productName)}</td>
                           <td>{show(item.description)}</td>
                           <td>-</td>
-                          <td>{show(item.uomName)}</td>
+                          <td>{show(item.unit)}</td>
                           <td className="text-end">{show(item.quantity)}</td>
                           <td className="text-end">
                             {amountFormatter(item.unitPrice)}
@@ -375,13 +299,13 @@ const PurchaseOrderDetails = () => {
                     </tr>
                     <tr>
                       <td colSpan={8} className="text-end">
-                        VAT
+                        VAT ({show(INFO.vatPercent)}%)
                       </td>
                       <td className="text-end">{amountFormatter(vatAmount)}</td>
                     </tr>
                     <tr>
                       <td colSpan={8} className="text-end">
-                        AIT
+                        AIT ({show(INFO.aitPercent)}%)
                       </td>
                       <td className="text-end">{amountFormatter(aitAmount)}</td>
                     </tr>
@@ -397,29 +321,6 @@ const PurchaseOrderDetails = () => {
                 </table>
 
                 <div className="mb-3">In Words : {amountInWords}</div>
-
-                <table className="table mb-3">
-                  <thead>
-                    <tr>
-                      <th className="text-center">Terms and Conditions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {termsList.length ? (
-                      termsList.map((row, index) => (
-                        <tr key={row.label}>
-                          <td>
-                            {index + 1}. {row.label} : {row.value}
-                          </td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td className="text-center">-</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
 
                 <div className="d-flex justify-content-between mt-4">
                   <div>

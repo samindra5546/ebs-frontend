@@ -10,8 +10,8 @@ const dateRender = (value) => (value ? format(new Date(value), 'dd/MM/yyyy') : '
 export const buildPurchaseOrderPdfContent = ({
   INFO,
   items,
-  termsList,
-  supplierName,
+  supplier = {},
+  issuingAuthority = {},
   totalValue,
   otherCost,
   overallDiscount,
@@ -25,14 +25,19 @@ export const buildPurchaseOrderPdfContent = ({
     columns: [
       [
         { text: `Purchased Order Reference : ${show(INFO.poNo)}` },
-        { text: `Project Name : -` },
-        { text: `Functional Head : -` },
-        { text: `Cost Head : ${show(INFO.costHead)}` }
+        { text: `Cost Head : ${show(INFO.costHead)}` },
+        { text: `Requisition No : ${show(INFO.requisitionNo)}` },
+        { text: `RFQ No : ${show(INFO.rfqNo)}` },
+        { text: `Delivery Address : ${show(INFO.deliveryAddress)}` },
+        { text: `Remarks : ${show(INFO.remarks)}` }
       ],
       [
-        { text: `Requisition No : ${show(INFO.requisitionNo)}` },
         { text: `Date : ${dateRender(INFO.dateOrdered)}` },
-        { text: `Approved Date : ${show(INFO.approvedBy)}` }
+        { text: `Expected Arrival Date : ${dateRender(INFO.expectedArrivalDate)}` },
+        { text: `Status : ${show(INFO.statusName)}` },
+        { text: `Place of Delivery : ${show(INFO.placeOfDelivery)}` },
+        { text: `Currency : ${show(INFO.currencyName)}` },
+        { text: `Budget Balance : ${amountFormatter(INFO.budgetBalance)}` }
       ]
     ],
     margin: [0, 10, 0, 10]
@@ -41,19 +46,19 @@ export const buildPurchaseOrderPdfContent = ({
     columns: [
       [
         { text: "Supplier's Information", bold: true },
-        { text: `Company Name : ${show(supplierName)}` },
-        { text: `Address : -` },
-        { text: `Representative : -` },
-        { text: `Contact Number : -` },
-        { text: `Email Address : -` }
+        { text: `Company Name : ${show(supplier.companyName)}` },
+        { text: `Address : ${show(supplier.address)}` },
+        { text: `Representative : ${show(supplier.representative)}` },
+        { text: `Contact Number : ${show(supplier.contactNumber)}` },
+        { text: `Email Address : ${show(supplier.email)}` }
       ],
       [
         { text: 'Purchase Order Issuing Authority', bold: true },
-        { text: `Company Name : -` },
-        { text: `Address : -` },
-        { text: `Representative : -` },
-        { text: `Contact Number : -` },
-        { text: `Email Address : -` }
+        { text: `Company Name : ${show(issuingAuthority.companyName)}` },
+        { text: `Address : ${show(issuingAuthority.address)}` },
+        { text: `Representative : ${show(issuingAuthority.representative)}` },
+        { text: `Contact Number : ${show(issuingAuthority.contactNumber)}` },
+        { text: `Email Address : ${show(issuingAuthority.email)}` }
       ]
     ],
     margin: [0, 0, 0, 10]
@@ -79,7 +84,7 @@ export const buildPurchaseOrderPdfContent = ({
           show(item.productName),
           show(item.description),
           '-',
-          show(item.uomName),
+          show(item.unit),
           show(item.quantity),
           amountFormatter(item.unitPrice),
           amountFormatter(item.discountAmount),
@@ -99,8 +104,8 @@ export const buildPurchaseOrderPdfContent = ({
             ['Total Price', amountFormatter(totalValue)],
             ['Other Cost', amountFormatter(otherCost)],
             ['Discount', amountFormatter(overallDiscount)],
-            ['VAT', amountFormatter(vatAmount)],
-            ['AIT', amountFormatter(aitAmount)],
+            [`VAT (${show(INFO.vatPercent)}%)`, amountFormatter(vatAmount)],
+            [`AIT (${show(INFO.aitPercent)}%)`, amountFormatter(aitAmount)],
             [
               { text: 'Grand Total Price', bold: true },
               { text: amountFormatter(grandTotal), bold: true }
@@ -111,9 +116,5 @@ export const buildPurchaseOrderPdfContent = ({
       }
     ]
   },
-  { text: `In Words : ${amountInWords}`, margin: [0, 10, 0, 10] },
-  { text: 'Terms and Conditions', bold: true, margin: [0, 0, 0, 5] },
-  {
-    ol: termsList.map((row) => `${row.label} : ${row.value}`)
-  }
+  { text: `In Words : ${amountInWords}`, margin: [0, 10, 0, 10] }
 ];
