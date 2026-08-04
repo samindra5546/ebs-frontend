@@ -125,7 +125,12 @@ const GeneralLedgerReportFilter = ({
         initialFiltering?.branchIds,
         operationalBranchesOnly
       ),
-      dimensionItem: initialFiltering?.dimensionItem ?? null
+      dimensionItem: initialFiltering?.dimensionItem ?? null,
+      // Must be listed explicitly: `reqModel` is built from this object, and
+      // anything absent here reaches Forms.jsx as undefined, where its
+      // `?? false` silently forces the checkbox off regardless of what the
+      // incoming navigation state carried. Same trap as `dimensionItem` above.
+      isWithRectifyingEntries: initialFiltering?.isWithRectifyingEntries ?? false
     }),
     [documentTypesList, reconGLList, initialFiltering, incomingType]
   );
