@@ -11,6 +11,8 @@ export const FORM_TEXTS = {
   CLOSE: 'Close',
   DOWNLOAD: 'Download',
   PREVIEW: 'Preview',
-  GEN_REP: 'Generate Report'
+  GEN_REP: 'Generate Report',
+  NEXT: 'Next',
+  PREVIOUS: 'Previous'
 };
 
