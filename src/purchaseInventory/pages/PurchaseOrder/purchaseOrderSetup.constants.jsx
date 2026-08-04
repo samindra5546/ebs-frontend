@@ -189,7 +189,7 @@ export const getTermsFields = ({
     placeholder: 'Select Delivery Mode'
   },
   {
-    label: 'Contact Person (Plant)',
+    label: 'Contact Person at the Plant',
     name: 'terms.contactPersonPlant',
     type: 'text'
   },
@@ -296,7 +296,7 @@ export const getTermsFields = ({
     type: 'textarea'
   },
   {
-    label: 'Liquidated Damages',
+    label: 'Liquidated Damages (LD) clause',
     name: 'terms.liquidatedDamages',
     type: 'textarea'
   },
