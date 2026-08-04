@@ -139,6 +139,7 @@ const THIRD = 'col-12 col-sm-6 col-lg-4';
 export const buildEmployeeFormSections = ({ reconGlOptions = [] }) => [
   {
     id: 1,
+    name: 'employeeInfo',
     title: 'Employee Information',
     fields: [
       {
@@ -187,11 +188,25 @@ export const buildEmployeeFormSections = ({ reconGlOptions = [] }) => [
         type: 'datePicker',
         max: new Date(),
         col: THIRD
+      },
+      {
+        label: 'Status',
+        name: 'status',
+        type: 'status',
+        col: THIRD
+      },
+      {
+        label: 'Recon GL',
+        name: 'reconGlIds',
+        type: 'searchableMultiselectDropdown',
+        options: reconGlOptions,
+        col: 'col-12'
       }
     ]
   },
   {
     id: 2,
+    name: 'contactInfo',
     title: 'Contact Information',
     fields: [
       {
@@ -217,25 +232,6 @@ export const buildEmployeeFormSections = ({ reconGlOptions = [] }) => [
         placeholder: 'Enter Address',
         rows: 2,
         col: THIRD
-      }
-    ]
-  },
-  {
-    id: 3,
-    title: 'Recon GL Map',
-    fields: [
-      {
-        label: 'Recon GL',
-        name: 'reconGlIds',
-        type: 'searchableMultiselectDropdown',
-        options: reconGlOptions,
-        col: 'col-12 col-lg-8'
-      },
-      {
-        label: 'Status',
-        name: 'status',
-        type: 'status',
-        col: 'col-12 col-lg-4'
       }
     ]
   }

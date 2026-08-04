@@ -98,8 +98,10 @@ const Employee = () => {
     reset,
     control,
     trigger,
+    resetField,
     formState: { errors, isDirty }
   } = useForm({
+    mode: 'onChange',
     resolver: yupResolver(employeeValidationSchema),
     defaultValues: employeeInitialValues,
     values: formValues
@@ -164,6 +166,14 @@ const Employee = () => {
 
     if (isUpdating) updateEmployee({ id: selectedId, ...payload });
     else addEmployee(payload);
+  };
+
+  const clearCurrentStep = (fieldNames = []) => {
+    if (!fieldNames?.length) {
+      reset(formValues);
+      return;
+    }
+    fieldNames.forEach((fieldName) => resetField(fieldName));
   };
 
   // ------------------------------ config ------------------------------
@@ -237,7 +247,7 @@ const Employee = () => {
                 isDetailsLoading={isUpdating && isDetailsLoading}
                 trigger={trigger}
                 onSubmit={handleSubmit(onSubmit)}
-                onReset={() => reset(formValues)}
+                onReset={clearCurrentStep}
                 onClose={closeModals}
               />
             )}
