@@ -71,7 +71,8 @@ export const getHeaderFields = ({
     label: 'Requisition No',
     name: 'requisitionNo',
     type: 'text',
-    placeholder: 'Enter Requisition No'
+    placeholder: 'Enter Requisition No',
+    maxLength: 255
   },
   {
     label: 'Place of Delivery',
@@ -92,13 +93,15 @@ export const getHeaderFields = ({
     label: 'Delivery Address',
     name: 'deliveryAddress',
     type: 'text',
-    placeholder: 'Enter Delivery Address'
+    placeholder: 'Enter Delivery Address',
+    maxLength: 255
   },
   {
     label: 'RFQ',
     name: 'rfqNo',
     type: 'text',
-    placeholder: 'Enter RFQ No'
+    placeholder: 'Enter RFQ No',
+    maxLength: 255
   },
   {
     label: 'Department',
@@ -169,7 +172,12 @@ export const getTermsFields = ({
   vatStatusOptions = [],
   aitStatusOptions = []
 } = {}) => [
-  { label: 'Delivery Days', name: 'terms.deliveryDays', type: 'text' },
+  {
+    label: 'Delivery Days',
+    name: 'terms.deliveryDays',
+    type: 'text',
+    maxLength: 255
+  },
   {
     label: 'Partial Delivery',
     name: 'terms.partialDelivery',
@@ -191,12 +199,14 @@ export const getTermsFields = ({
   {
     label: 'Contact Person at the Plant',
     name: 'terms.contactPersonPlant',
-    type: 'text'
+    type: 'text',
+    maxLength: 255
   },
   {
     label: 'Place of Delivery',
     name: 'terms.placeOfDelivery',
-    type: 'text'
+    type: 'text',
+    maxLength: 255
   },
   {
     label: 'Transport Cost',
@@ -221,24 +231,28 @@ export const getTermsFields = ({
     label: 'Payment Term',
     name: 'terms.paymentTerm',
     type: 'textarea',
-    fullWidth: true
+    fullWidth: true,
+    maxLength: 255
   },
   {
     label: 'Work Completion Period',
     name: 'terms.workCompletionPeriod',
     type: 'text',
-    fullWidth: true
+    fullWidth: true,
+    maxLength: 255
   },
   {
     label: 'Scope of Service',
     name: 'terms.scopeOfService',
     type: 'textarea',
-    fullWidth: true
+    fullWidth: true,
+    maxLength: 255
   },
   {
     label: 'Service Location',
     name: 'terms.serviceLocation',
-    type: 'text'
+    type: 'text',
+    maxLength: 255
   },
   {
     label: 'VAT Status',
@@ -293,29 +307,34 @@ export const getTermsFields = ({
   {
     label: 'Guarantee / Warranty',
     name: 'terms.guaranteeWarranty',
-    type: 'textarea'
+    type: 'textarea',
+    maxLength: 255
   },
   {
     label: 'Liquidated Damages (LD) clause',
     name: 'terms.liquidatedDamages',
-    type: 'textarea'
+    type: 'textarea',
+    maxLength: 255
   },
   {
     label: 'Replacement Policy',
     name: 'terms.replacementPolicy',
-    type: 'text'
+    type: 'text',
+    maxLength: 255
   },
   {
     label: 'PO Cancellation Rights',
     name: 'terms.poCancellationRights',
     type: 'text',
-    fullWidth: true
+    fullWidth: true,
+    maxLength: 255
   },
   {
     label: 'Other Terms',
     name: 'terms.othersTerms',
     type: 'textarea',
-    fullWidth: true
+    fullWidth: true,
+    maxLength: 255
   }
 ];
 
@@ -363,6 +382,7 @@ export const getItemHeadings = ({
         errors={errors}
         type="text"
         name={`items.${getRowIndex(row)}.description`}
+        maxLength={255}
       />
     )
   },

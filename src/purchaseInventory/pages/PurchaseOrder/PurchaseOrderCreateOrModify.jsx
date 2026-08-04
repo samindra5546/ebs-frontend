@@ -133,6 +133,7 @@ const PurchaseOrderCreateOrModify = () => {
     formState: { errors }
   } = useForm({
     resolver: yupResolver(purchaseOrderCreateSchema),
+    context: { vatStatusOptions, aitStatusOptions },
     defaultValues: {
       placeOfDeliveryId: '',
       placeOfDeliveryCode: '',
@@ -438,6 +439,7 @@ const PurchaseOrderCreateOrModify = () => {
           control={control}
           errors={errors}
           {...fieldProps}
+          nestedData={field.name?.includes('.')}
           floatingLabel
         />
       </div>

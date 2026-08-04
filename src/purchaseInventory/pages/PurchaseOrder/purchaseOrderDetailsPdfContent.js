@@ -5,13 +5,15 @@ import amountFormatter from '@accounting/utils/other-text';
 // Show '-' for null/undefined/empty values (0 is a valid value, not "empty").
 const show = (value) => (value === 0 || value ? value : '-');
 
-const dateRender = (value) => (value ? format(new Date(value), 'dd/MM/yyyy') : '-');
+const dateRender = (value) =>
+  value ? format(new Date(value), 'dd/MM/yyyy') : '-';
 
 export const buildPurchaseOrderPdfContent = ({
   INFO,
   items,
   supplier = {},
   issuingAuthority = {},
+  termsList = [],
   totalValue,
   otherCost,
   overallDiscount,
@@ -33,7 +35,9 @@ export const buildPurchaseOrderPdfContent = ({
       ],
       [
         { text: `Date : ${dateRender(INFO.dateOrdered)}` },
-        { text: `Expected Arrival Date : ${dateRender(INFO.expectedArrivalDate)}` },
+        {
+          text: `Expected Arrival Date : ${dateRender(INFO.expectedArrivalDate)}`
+        },
         { text: `Status : ${show(INFO.statusName)}` },
         { text: `Place of Delivery : ${show(INFO.placeOfDelivery)}` },
         { text: `Currency : ${show(INFO.currencyName)}` },
@@ -66,13 +70,12 @@ export const buildPurchaseOrderPdfContent = ({
   {
     table: {
       headerRows: 1,
-      widths: ['auto', '*', '*', 'auto', 'auto', 'auto', 'auto', 'auto', 'auto'],
+      widths: ['auto', '*', '*', 'auto', 'auto', 'auto', 'auto', 'auto'],
       body: [
         [
           'Sl. No.',
           'Product Name',
           'Description',
-          'Part No',
           'Unit',
           'Qty',
           'Unit Price',
@@ -83,7 +86,6 @@ export const buildPurchaseOrderPdfContent = ({
           index + 1,
           show(item.productName),
           show(item.description),
-          '-',
           show(item.unit),
           show(item.quantity),
           amountFormatter(item.unitPrice),
@@ -104,8 +106,8 @@ export const buildPurchaseOrderPdfContent = ({
             ['Total Price', amountFormatter(totalValue)],
             ['Other Cost', amountFormatter(otherCost)],
             ['Discount', amountFormatter(overallDiscount)],
-            [`VAT (${show(INFO.vatPercent)}%)`, amountFormatter(vatAmount)],
-            [`AIT (${show(INFO.aitPercent)}%)`, amountFormatter(aitAmount)],
+            [`VAT`, amountFormatter(vatAmount)],
+            [`AIT`, amountFormatter(aitAmount)],
             [
               { text: 'Grand Total Price', bold: true },
               { text: amountFormatter(grandTotal), bold: true }
@@ -116,5 +118,12 @@ export const buildPurchaseOrderPdfContent = ({
       }
     ]
   },
-  { text: `In Words : ${amountInWords}`, margin: [0, 10, 0, 10] }
+  { text: `In Words : ${amountInWords}`, margin: [0, 10, 0, 10] },
+  { text: 'Terms and Conditions', bold: true, margin: [0, 0, 0, 5] },
+  {
+    table: {
+      widths: [20, 110, '*'],
+      body: termsList.map((row, index) => [index + 1, row.label, row.value])
+    }
+  }
 ];
