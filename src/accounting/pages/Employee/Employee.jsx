@@ -97,6 +97,7 @@ const Employee = () => {
     handleSubmit,
     reset,
     control,
+    trigger,
     formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(employeeValidationSchema),
@@ -234,6 +235,7 @@ const Employee = () => {
                 isDirty={isDirty}
                 isSubmitting={addInProgress || updateInProgress}
                 isDetailsLoading={isUpdating && isDetailsLoading}
+                trigger={trigger}
                 onSubmit={handleSubmit(onSubmit)}
                 onReset={() => reset(formValues)}
                 onClose={closeModals}
