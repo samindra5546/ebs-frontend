@@ -1,17 +1,7 @@
-import React, { forwardRef, useImperativeHandle, useState } from 'react';
+import { forwardRef, useImperativeHandle, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { MdCheck } from 'react-icons/md';
-import styles from './FormStepper.module.css';
 
-/**
- * Presentational multi-step form wrapper.
- *
- * Owns only the step index and how far the user has reached. It does NOT
- * create a useForm and does NOT render fields - the parent keeps ownership of
- * the form and renders each step's field grid through `renderStep`. That split
- * is what lets forms with very different field sets (Supplier, Customer,
- * Employee) share this component.
- */
 const FormStepper = forwardRef(function FormStepper(
   {
     steps = [],
@@ -24,7 +14,12 @@ const FormStepper = forwardRef(function FormStepper(
     submitLabel = 'Submit',
     clearLabel = 'Clear',
     backLabel = 'Back',
-    nextLabel = 'Next'
+    nextLabel = 'Next',
+    nextVariant = 'success',
+    submitVariant = 'success',
+    clearVariant = 'outline-danger',
+    backVariant = 'outline-secondary',
+    className = ''
   },
   ref
 ) {
@@ -32,8 +27,6 @@ const FormStepper = forwardRef(function FormStepper(
   const [maxVisitedStep, setMaxVisitedStep] = useState(0);
 
   const lastIndex = steps.length - 1;
-  // Steps can disappear between renders (conditional visibility), so never
-  // trust activeStep to still be in range.
   const safeActive = Math.min(Math.max(activeStep, 0), Math.max(lastIndex, 0));
   const currentStep = steps[safeActive];
 
@@ -57,11 +50,6 @@ const FormStepper = forwardRef(function FormStepper(
   );
 
   const handleNext = async (event) => {
-    // Next and Submit render at the same position, so React reuses one DOM
-    // node and only mutates its `type`. Advancing to the last step flips this
-    // very button to type="submit" before the browser evaluates the click's
-    // default action - which then submits the form. Cancel it synchronously,
-    // before the first await. The distinct `key`s below are the second guard.
     event?.preventDefault();
 
     const fieldNames = currentStep?.fieldNames ?? [];
@@ -74,37 +62,41 @@ const FormStepper = forwardRef(function FormStepper(
 
   const handleBack = () => setActiveStep(Math.max(safeActive - 1, 0));
 
-  // Clears only the CURRENT step's fields and stays on that step. The parent
-  // decides how - it owns the form. Passing no names would mean "everything",
-  // which is what the modal's own close handler does, not this button.
-  const handleClear = () => onClear?.(currentStep?.fieldNames ?? [], safeActive);
+  const handleClear = () =>
+    onClear?.(currentStep?.fieldNames ?? [], safeActive);
 
   if (steps.length === 0) return null;
 
   return (
-    <form onSubmit={onSubmit} noValidate>
-      <ol className={styles.header} aria-label="Form steps">
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      className={`form-stepper ${className}`.trim()}>
+      <ol className="form-stepper__header" aria-label="Form steps">
         {steps.map((step, index) => {
-          // A step counts as completed once the user has advanced past it.
           const isDone = index < maxVisitedStep;
           const isCurrent = index === safeActive;
           const isUnlocked = index <= maxVisitedStep;
 
           return (
-            <li key={step?.id ?? step?.name ?? index} className={styles.item}>
+            <li
+              key={step?.id ?? step?.name ?? index}
+              className="form-stepper__item">
               {index > 0 && (
                 <span
                   aria-hidden="true"
-                  className={`${styles.connector} ${
-                    index <= maxVisitedStep ? styles.connectorDone : ''
+                  className={`form-stepper__connector ${
+                    index <= maxVisitedStep
+                      ? 'form-stepper__connector--done'
+                      : ''
                   }`}
                 />
               )}
               <button
                 type="button"
-                className={`${styles.circle} ${isCurrent ? styles.current : ''} ${
-                  isDone && !isCurrent ? styles.done : ''
-                }`}
+                className={`form-stepper__circle ${
+                  isCurrent ? 'form-stepper__circle--current' : ''
+                } ${isDone && !isCurrent ? 'form-stepper__circle--done' : ''}`}
                 onClick={() => goToStep(index)}
                 disabled={!isUnlocked}
                 aria-label={step?.title}
@@ -112,7 +104,9 @@ const FormStepper = forwardRef(function FormStepper(
                 {isDone && !isCurrent ? <MdCheck size="1.1em" /> : index + 1}
               </button>
               <span
-                className={`${styles.label} ${isCurrent ? styles.labelActive : ''}`}>
+                className={`form-stepper__label ${
+                  isCurrent ? 'form-stepper__label--active' : ''
+                }`}>
                 {step?.title}
               </span>
             </li>
@@ -120,28 +114,30 @@ const FormStepper = forwardRef(function FormStepper(
         })}
       </ol>
 
-      <div className={styles.compact}>
+      <div className="form-stepper__compact">
         {`Step ${safeActive + 1} of ${steps.length} — ${currentStep?.title ?? ''}`}
       </div>
 
-      <div className={styles.body}>{renderStep?.(currentStep, safeActive)}</div>
+      <div className="form-stepper__body">
+        {renderStep?.(currentStep, safeActive)}
+      </div>
 
-      <div className={styles.footer}>
+      <div className="form-stepper__footer">
         <Button
           type="button"
           size="sm"
-          variant="outline-danger"
+          variant={clearVariant}
           onClick={handleClear}
           disabled={clearDisabled}>
           {clearLabel}
         </Button>
 
-        <div className={styles.footerActions}>
+        <div className="form-stepper__actions">
           {safeActive > 0 && (
             <Button
               type="button"
               size="sm"
-              variant="outline-secondary"
+              variant={backVariant}
               onClick={handleBack}>
               {backLabel}
             </Button>
@@ -152,7 +148,7 @@ const FormStepper = forwardRef(function FormStepper(
               key="stepper-next"
               type="button"
               size="sm"
-              variant="primary"
+              variant={nextVariant}
               onClick={handleNext}>
               {nextLabel}
             </Button>
@@ -161,7 +157,7 @@ const FormStepper = forwardRef(function FormStepper(
               key="stepper-submit"
               type="submit"
               size="sm"
-              variant="success"
+              variant={submitVariant}
               disabled={submitDisabled}>
               {submitLabel}
             </Button>

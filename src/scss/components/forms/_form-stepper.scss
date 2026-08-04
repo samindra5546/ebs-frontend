@@ -1,0 +1,155 @@
+@import '../../abstracts/variable';
+@import '../../abstracts/mixin';
+
+// Reusable multi-step form wizard - see src/common/components/FormStepper.
+// Global classes, not a CSS module, so any form (Supplier, Customer,
+// Employee, ...) can use the markup without importing anything.
+//
+// Track / outline colours are declared here as local custom properties rather
+// than reusing --sidebar-popup-border: in the active theme that variable is
+// rgba(255, 255, 255, 0.25), tuned for a flyout on the dark sidebar, and it is
+// invisible on a white modal. --primary is a light grey (#c2c5cc), so the
+// incomplete track has to be lighter still for a completed segment to read as
+// different.
+.form-stepper {
+  --stepper-track: rgba(0, 0, 0, 0.11);
+  --stepper-outline: rgba(0, 0, 0, 0.22);
+  --stepper-locked-text: rgba(0, 0, 0, 0.45);
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+
+    @include respond('phone') {
+      display: none;
+    }
+  }
+
+  &__item {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    text-align: center;
+  }
+
+  // Sits between this circle and the previous one. The circle is 2rem tall,
+  // so 1rem centres the line on it. Always rendered - visible from the start,
+  // only the colour changes once the step is complete.
+  &__connector {
+    position: absolute;
+    top: 1rem;
+    right: 50%;
+    left: -50%;
+    height: 0.125rem;
+    background: var(--stepper-track);
+    transition: background 0.25s ease-in-out;
+    z-index: 0;
+
+    &--done {
+      background: var(--primary);
+    }
+  }
+
+  &__circle {
+    position: relative;
+    z-index: 1;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    padding: 0;
+    border-radius: 50%;
+    border: 0.125rem solid var(--stepper-outline);
+    background: var(--card-bg);
+    color: var(--stepper-locked-text);
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      background 0.2s ease-in-out,
+      border-color 0.2s ease-in-out;
+
+    &:disabled {
+      cursor: default;
+    }
+
+    &:not(:disabled) {
+      cursor: pointer;
+    }
+
+    // --on-primary, never $white: --primary is light in this theme, so a
+    // hardcoded white glyph would be unreadable on it.
+    &--done,
+    &--current {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    &--current {
+      box-shadow: 0 0 0 0.2rem var(--rgba-primary-2);
+    }
+  }
+
+  &__label {
+    font-size: 0.75rem;
+    line-height: 1.2;
+    color: var(--table-body-text);
+    opacity: 0.7;
+    overflow-wrap: anywhere;
+
+    &--active {
+      opacity: 1;
+      font-weight: 600;
+    }
+  }
+
+  // Replaces the circle row below 576px, where labels cannot fit.
+  &__compact {
+    display: none;
+    margin-bottom: 1rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--table-body-text);
+
+    @include respond('phone') {
+      display: block;
+    }
+  }
+
+  &__body {
+    min-height: 12rem;
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 0.0625rem solid var(--stepper-outline);
+  }
+
+  &__actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+}
+
+[data-theme-version='dark'] {
+  .form-stepper {
+    --stepper-track: rgba(255, 255, 255, 0.18);
+    --stepper-outline: rgba(255, 255, 255, 0.32);
+    --stepper-locked-text: rgba(255, 255, 255, 0.55);
+  }
+}
