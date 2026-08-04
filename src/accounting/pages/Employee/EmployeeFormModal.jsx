@@ -1,12 +1,19 @@
+import FormStepper from '@/common/components/FormStepper/FormStepper';
 import SectionTitle from '@/common/components/SectionTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonModal from '@accounting/components/common/CommonModal';
 import Loading from '@accounting/components/common/Loading';
 import { FORM_TEXTS } from '@accounting/utils/formText';
-import { Button } from 'react-bootstrap';
-
 
 const toFieldProps = ({ col, ...field }) => field;
+
+const toSteps = (sections = []) =>
+  sections.map((section) => ({
+    ...section,
+    fieldNames: (section?.fields ?? [])
+      .map((field) => field?.name)
+      .filter(Boolean)
+  }));
 
 const EmployeeFormModal = ({
   isUpdating,
@@ -16,6 +23,7 @@ const EmployeeFormModal = ({
   isDirty,
   isSubmitting,
   isDetailsLoading,
+  trigger,
   onSubmit,
   onReset,
   onClose
@@ -26,16 +34,24 @@ const EmployeeFormModal = ({
     onClose={onClose}
     title={`${isUpdating ? 'Update' : 'Add'} Employee`}
     showCloseButton>
-    <form onSubmit={onSubmit}>
-      {isDetailsLoading ? (
-        <Loading />
-      ) : (
-        sections?.map((section, index) => (
-          <div key={section?.id} className={index > 0 ? 'mt-3' : ''}>
-            <SectionTitle>{section?.title}</SectionTitle>
+    <FormStepper
+      steps={toSteps(sections)}
+      trigger={trigger}
+      onSubmit={onSubmit}
+      onClear={onReset}
+      clearDisabled={isSubmitting || isDetailsLoading || !isDirty}
+      submitDisabled={isSubmitting || isDetailsLoading || !isDirty}
+      submitLabel={isUpdating ? FORM_TEXTS.UPDATE : FORM_TEXTS.SUBMIT}
+      clearLabel={FORM_TEXTS.CLEAR}
+      renderStep={(step) =>
+        isDetailsLoading ? (
+          <Loading />
+        ) : (
+          <>
+            <SectionTitle>{step?.title}</SectionTitle>
 
             <div className="row g-3">
-              {section?.fields?.map((field) => (
+              {step?.fields?.map((field) => (
                 <div className={field?.col ?? 'col-12'} key={field?.name}>
                   <CommonInputFields
                     {...toFieldProps(field)}
@@ -47,29 +63,10 @@ const EmployeeFormModal = ({
                 </div>
               ))}
             </div>
-          </div>
-        ))
-      )}
-
-      <div className="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-        <Button
-          type="reset"
-          size="sm"
-          variant="outline-danger"
-          onClick={onReset}
-          disabled={isSubmitting || isDetailsLoading || !isDirty}>
-          {FORM_TEXTS.CLEAR}
-        </Button>
-
-        <Button
-          type="submit"
-          size="sm"
-          variant="success"
-          disabled={isSubmitting || isDetailsLoading || !isDirty}>
-          {isUpdating ? FORM_TEXTS.UPDATE : FORM_TEXTS.SUBMIT}
-        </Button>
-      </div>
-    </form>
+          </>
+        )
+      }
+    />
   </CommonModal>
 );
 
