@@ -1,0 +1,455 @@
+import React from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation } from '@tanstack/react-query';
+import { Button } from 'react-bootstrap';
+import { useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { useLocation, useNavigate } from 'react-router-dom';
+
+import SectionTitle from '@/common/components/SectionTitle';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import amountFormatter from '@accounting/utils/other-text';
+
+import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
+import useDocumentWorkflowAction, {
+  isDraftDocument
+} from '@purchaseInventory/hooks/useDocumentWorkflowAction';
+import {
+  emptyToNull,
+  findOptionName,
+  parseDateOnly,
+  toDateOrNull,
+  toNumber
+} from '@purchaseInventory/Utils/documentFormHelpers';
+import grnCreateSchema from './grnCreateSchema';
+import {
+  EMPTY_ITEM,
+  EMPTY_VALUES,
+  getHeaderFields,
+  getItemActionIcons,
+  getItemHeadings
+} from './grnSetup.constants';
+
+/** One component serves create, update and view — the route carries the mode. */
+const GrnCreateOrModify = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const MODE = location.state?.mode ?? 'create';
+  const rowId = location.state?.data?.id;
+
+  const isViewMode = MODE === 'view';
+  const isUpdating = MODE === 'update';
+  const shouldLoadDetail = (isUpdating || isViewMode) && Boolean(rowId);
+
+  const { MOTHER_MENU, ACTIVE_MENU, CREATE, UPDATE, VIEW } =
+    BREADCRUMB_TEXT.grn;
+
+  const { data: detailRes } = useGET(
+    `${API.GET_GRN}/${rowId}`,
+    null,
+    shouldLoadDetail
+  );
+
+  const INFO = detailRes?.data ?? {};
+
+  const { data: departmentRes } = useGET(
+    ACCOUNTING_API.GetDropdownForDepartmentSetup,
+    null,
+    true
+  );
+  const { data: vendorRes } = useGET(API.VENDOR_DROPDOWN_GRN, null, true);
+  const { data: warehouseRes } = useGET(API.DROPDOWN_WAREHOUSE, null, true);
+  const { data: productRes } = useGET(API.PRODUCT_DROPDOWN, null, true);
+  const { data: lpoRes } = useGET(API.LPO_DROPDOWN_GRN, null, true);
+  // WarehouseLocation/Dropdown is deprecated — locations come from here now.
+  const { data: warehouseLocationRes } = useGET(
+    API.DROPDOWN_PLACE_OF_DELIVERY,
+    null,
+    true
+  );
+
+  const departmentOptions = departmentRes?.data ?? [];
+  const vendorOptions = vendorRes?.data ?? [];
+  const warehouseOptions = warehouseRes?.data ?? [];
+  const productOptions = productRes?.data ?? [];
+  const lpoOptions = lpoRes?.data ?? [];
+  const warehouseLocationOptions = warehouseLocationRes?.data ?? [];
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    setValue,
+    formState: { errors }
+  } = useForm({
+    resolver: yupResolver(grnCreateSchema),
+    defaultValues: EMPTY_VALUES,
+    values: shouldLoadDetail
+      ? {
+          mrrNo: INFO?.mrrNo ?? '',
+          receiveDate: parseDateOnly(INFO?.receiveDate),
+          lpoId: INFO?.lpoId ?? '',
+          lpoNo: INFO?.lpoNo ?? '',
+          vendorId: INFO?.vendorId ?? '',
+          vendorInvoiceNo: INFO?.vendorInvoiceNo ?? '',
+          invoiceDate: parseDateOnly(INFO?.invoiceDate),
+          challanNo: INFO?.challanNo ?? '',
+          receivingWarehouseId: INFO?.receivingWarehouseId ?? '',
+          departmentId: INFO?.departmentId ?? '',
+          qaReference: INFO?.qaReference ?? '',
+          receivedBy: INFO?.receivedBy ?? '',
+          remarks: INFO?.remarks ?? '',
+          notes: INFO?.notes ?? '',
+          items:
+            INFO?.items?.length > 0
+              ? INFO.items.map((item) => ({
+                  id: item?.id ?? null,
+                  productId: item?.productId ?? '',
+                  itemCode: item?.itemCode ?? '',
+                  description: item?.description ?? '',
+                  uomId: item?.uomId ?? '',
+                  uomName: item?.uomName ?? '',
+                  orderedQty: item?.orderedQty ?? 0,
+                  receivedQty: item?.receivedQty ?? 0,
+                  acceptedQty: item?.acceptedQty ?? 0,
+                  unitRate: item?.unitRate ?? '',
+                  batchSerial: item?.batchSerial ?? '',
+                  warehouseLocationId: item?.warehouseLocationId ?? '',
+                  lpoItemId: item?.lpoItemId ?? null
+                }))
+              : [EMPTY_ITEM]
+        }
+      : undefined
+  });
+
+  const { fields, append, remove, replace } = useFieldArray({
+    control,
+    name: 'items'
+  });
+
+  // Scoped subscription — only the item rows re-render the running totals.
+  const watchedItems = useWatch({ control, name: 'items' });
+
+  const getItemValue = (index) =>
+    toNumber(watchedItems?.[index]?.acceptedQty) *
+    toNumber(watchedItems?.[index]?.unitRate);
+
+  const getGrandTotal = () =>
+    (watchedItems ?? []).reduce(
+      (sum, _row, index) => sum + getItemValue(index),
+      0
+    );
+
+  /**
+   * PrefillFromLpo returns the LPO's header ids plus its lines. It leaves
+   * `itemCode`/`description`/`uomName` null and sends quantities as strings, so
+   * the labels are backfilled from ProductDropdown and the numbers coerced.
+   *
+   * Received/Accepted are deliberately NOT seeded from `orderedQty` — what
+   * actually arrived is the whole point of a GRN and has to be entered.
+   */
+  const applyLpoPrefill = (prefill) => {
+    if (prefill?.lpoNo) setValue('lpoNo', prefill.lpoNo);
+    if (prefill?.vendorId) {
+      setValue('vendorId', prefill.vendorId, { shouldValidate: true });
+    }
+
+    if (!prefill?.items?.length) return;
+
+    // `replace`, not `setValue('items', …)` — only the field-array API
+    // regenerates the row keys that `getRowIndex` matches on, so a plain
+    // setValue would leave the rendered rows pointing at stale indexes.
+    replace(
+      prefill.items.map((item) => {
+        const product = productOptions.find((p) => p?.id === item?.productId);
+
+        return {
+          ...EMPTY_ITEM,
+          productId: item?.productId ?? '',
+          itemCode: item?.itemCode ?? product?.sku ?? '',
+          description: item?.description ?? '',
+          uomId: item?.uomId ?? product?.uomId ?? '',
+          uomName: item?.uomName ?? product?.uomName ?? '',
+          orderedQty: toNumber(item?.orderedQty),
+          receivedQty: 0,
+          acceptedQty: 0,
+          unitRate: toNumber(item?.unitRate),
+          lpoItemId: item?.lpoItemId ?? null
+        };
+      })
+    );
+  };
+
+  const { mutate: prefillFromLpo, isLoading: prefillInProgress } = useMutation(
+    (lpoId) =>
+      accountingAxiosInstance.get(`${API.PREFILL_FROM_LPO_GRN}/${lpoId}`),
+    {
+      onSuccess: (response) => applyLpoPrefill(response?.data?.data),
+      onError: (error) =>
+        notifyError(
+          error?.response?.data?.message || 'Failed to load items from the LPO'
+        )
+    }
+  );
+
+  // `lpoNo` is a read-only mirror of the picked LPO — the payload carries both.
+  const handleLpoChange = (option) => {
+    setValue('lpoNo', option?.poNo ?? '');
+
+    // A GRN raised against an LPO has to come from that LPO's vendor, so the
+    // LPO wins over whatever was selected. Guarded on `supplierId` being
+    // present: clearing the LPO shouldn't also wipe the vendor, since a GRN can
+    // be raised without one.
+    if (option?.supplierId) {
+      // `setValue` alone doesn't revalidate (the form is onSubmit mode), so a
+      // showing "Vendor is required" error would otherwise linger.
+      setValue('vendorId', option.supplierId, { shouldValidate: true });
+    }
+
+    // Only pull lines for a fresh GRN — on edit the saved rows are the truth,
+    // and refetching would discard received/accepted quantities already keyed in.
+    if (option?.id && !isUpdating) prefillFromLpo(option.id);
+  };
+
+  const goBack = () => navigate(-1);
+
+  const onSaveSuccess = (message) => {
+    notifySuccess(
+      message ||
+        (isUpdating ? 'GRN updated successfully' : 'GRN created successfully')
+    );
+    goBack();
+  };
+
+  const onSaveError = (error) => {
+    notifyError(
+      error?.response?.data?.message ||
+        (isUpdating ? 'Failed to update GRN' : 'Failed to create GRN')
+    );
+  };
+
+  const { mutate: addGrn, isLoading: addInProgress } = usePost(
+    API.ADD_GRN,
+    onSaveSuccess,
+    onSaveError
+  );
+
+  const { mutate: updateGrn, isLoading: updateInProgress } = usePut(
+    API.UPDATE_GRN,
+    onSaveSuccess,
+    false,
+    { onError: onSaveError }
+  );
+
+  const saveInProgress = addInProgress || updateInProgress;
+
+  const { run: postGrn, isLoading: postInProgress } = useDocumentWorkflowAction({
+    endpoint: API.POST_GRN,
+    actionLabel: 'Post',
+    documentLabel: 'GRN',
+    // Status is now stale on this screen, so return to the refreshed list.
+    onSuccess: goBack
+  });
+
+  const handlePostGrn = () => postGrn({ id: rowId, documentNo: INFO?.mrrNo });
+
+  const onSubmit = (data) => {
+    const payload = {
+      mrrNo: emptyToNull(data.mrrNo?.trim()),
+      receiveDate: toDateOrNull(data.receiveDate),
+      lpoId: emptyToNull(data.lpoId),
+      lpoNo: emptyToNull(data.lpoNo?.trim()),
+      vendorId: emptyToNull(data.vendorId),
+      vendorInvoiceNo: emptyToNull(data.vendorInvoiceNo?.trim()),
+      invoiceDate: toDateOrNull(data.invoiceDate),
+      challanNo: emptyToNull(data.challanNo?.trim()),
+      receivingWarehouseId: emptyToNull(data.receivingWarehouseId),
+      departmentId: emptyToNull(data.departmentId),
+      // Denormalised on the payload — resolved from the selected option.
+      departmentName: findOptionName(departmentOptions, data.departmentId),
+      qaReference: emptyToNull(data.qaReference?.trim()),
+      receivedBy: emptyToNull(data.receivedBy?.trim()),
+      remarks: emptyToNull(data.remarks?.trim()),
+      notes: emptyToNull(data.notes?.trim()),
+      items: (data.items ?? []).map((item) => ({
+        ...(isUpdating ? { id: item?.id ?? null } : {}),
+        productId: emptyToNull(item?.productId),
+        itemCode: emptyToNull(item?.itemCode),
+        description: emptyToNull(item?.description),
+        uomId: emptyToNull(item?.uomId),
+        uomName: emptyToNull(item?.uomName),
+        orderedQty: toNumber(item?.orderedQty),
+        receivedQty: toNumber(item?.receivedQty),
+        acceptedQty: toNumber(item?.acceptedQty),
+        unitRate: toNumber(item?.unitRate),
+        batchSerial: emptyToNull(item?.batchSerial),
+        warehouseLocationId: emptyToNull(item?.warehouseLocationId),
+        lpoItemId: emptyToNull(item?.lpoItemId)
+      })),
+      ...(isUpdating ? { id: rowId } : {})
+    };
+
+    if (isUpdating) updateGrn(payload);
+    else addGrn(payload);
+  };
+
+  const headerFields = getHeaderFields({
+    vendorOptions,
+    warehouseOptions,
+    lpoOptions,
+    departmentOptions,
+    onLpoChange: handleLpoChange
+  });
+
+  const renderField = ({ fullWidth, ...field }) => {
+    // Both props are needed: text inputs and the stepper gate on `disabled`,
+    // but AccReactSelectInputController and AccDatePickerController gate on
+    // `readOnly` and ignore `disabled` entirely.
+    const isFieldLocked = Boolean(field.disabled) || isViewMode;
+
+    return (
+      <div
+        className={fullWidth ? 'col-lg-12' : 'col-12 col-md-6 col-lg-4 col-xl-3'}
+        key={field.name}>
+        <CommonInputFields
+          control={control}
+          errors={errors}
+          floatingLabel
+          {...field}
+          disabled={isFieldLocked}
+          readOnly={isFieldLocked}
+        />
+      </div>
+    );
+  };
+
+  const getRowIndex = (row) => fields.findIndex((field) => field.id === row.id);
+
+  const itemHeadings = getItemHeadings({
+    control,
+    errors,
+    productOptions,
+    warehouseLocationOptions,
+    getRowIndex,
+    getItemValue,
+    setValue,
+    disabled: isViewMode
+  });
+
+  const itemActionIcons = isViewMode
+    ? []
+    : getItemActionIcons({ append, remove, getRowIndex, fields });
+
+  let pageTitle = 'GRN / New';
+  let breadcrumbSubMenu = CREATE;
+  if (isViewMode) {
+    pageTitle = 'GRN / Details';
+    breadcrumbSubMenu = VIEW;
+  } else if (isUpdating) {
+    pageTitle = 'GRN / Update';
+    breadcrumbSubMenu = UPDATE;
+  }
+
+  return (
+    <>
+      <AccPageTitle
+        motherMenu={MOTHER_MENU}
+        activeMenu={ACTIVE_MENU}
+        subMenus={[breadcrumbSubMenu]}
+        isBack
+      />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <div className="card-header">
+              <h4 className="card-title">{pageTitle}</h4>
+            </div>
+
+            <div className="card-body">
+              <form onSubmit={handleSubmit(onSubmit)}>
+                <SectionTitle>Receive Information</SectionTitle>
+                <div className="row g-3 mb-4">
+                  {headerFields.map(renderField)}
+                </div>
+
+                <SectionTitle>Items</SectionTitle>
+                <CommonTable
+                  headings={itemHeadings}
+                  data={fields}
+                  isLoading={prefillInProgress}
+                  actionIcons={itemActionIcons}
+                  page={0}
+                  size={0}
+                  disablePagination
+                  hasScrollAnimation={false}
+                />
+
+                {typeof errors?.items?.message === 'string' && (
+                  <p className="text-danger mt-2">{errors.items.message}</p>
+                )}
+
+                <div className="d-flex justify-content-end mt-3">
+                  <div
+                    className="d-flex justify-content-between align-items-center gap-3"
+                    style={{ minWidth: '320px' }}>
+                    <strong>Total Received Value</strong>
+                    <input
+                      type="text"
+                      className="form-control text-end fw-bold"
+                      style={{ maxWidth: '160px' }}
+                      value={amountFormatter(getGrandTotal())}
+                      disabled
+                      readOnly
+                    />
+                  </div>
+                </div>
+
+                <div className="d-flex justify-content-end gap-3 mt-4 pt-3 border-top">
+                  <Button
+                    type="button"
+                    variant="outline-danger"
+                    onClick={isViewMode ? goBack : () => reset()}
+                    disabled={saveInProgress}>
+                    {isViewMode ? 'Close' : 'Clear'}
+                  </Button>
+
+                  {isViewMode && isDraftDocument(INFO?.statusName) && (
+                    <Button
+                      type="button"
+                      variant="info"
+                      onClick={handlePostGrn}
+                      disabled={postInProgress}>
+                      Post
+                    </Button>
+                  )}
+
+                  {!isViewMode && (
+                    <Button
+                      type="submit"
+                      variant="success"
+                      // Rows are mid-replacement while the LPO prefill is in flight.
+                      disabled={saveInProgress || prefillInProgress}>
+                      {isUpdating ? 'Update' : 'Save'}
+                    </Button>
+                  )}
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default GrnCreateOrModify;

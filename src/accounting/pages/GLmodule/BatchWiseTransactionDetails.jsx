@@ -6,7 +6,7 @@ import CommonTooltip from '../../components/common/CommonTooltip';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import transactionPDFMaker from '../../components/pdf/transactionPDFMaker';
 import useGET from '../../hooks/use-get.hook';
-import { orderTransactionDataWithSorting } from '../ota-integration/VoucherTypeParticularMapCreate';
+import { orderTransactionDataWithSorting } from '@accounting/utils/orderTransactionData';
 import AccPageTitle from '../../components/common/AccPageTitle';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { API } from '../../api/endpoints';

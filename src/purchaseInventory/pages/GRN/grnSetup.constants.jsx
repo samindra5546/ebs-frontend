@@ -1,0 +1,479 @@
+import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
+
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import { allowOnlyNumber, handleDecimalInputs } from '@accounting/utils/commonFunc';
+import amountFormatter from '@accounting/utils/other-text';
+
+import { applyProductToRow } from '@purchaseInventory/Utils/documentFormHelpers';
+import {
+  renderAmount,
+  renderDate,
+  renderStatusBadge
+} from '@purchaseInventory/Utils/listRenderers';
+
+export const FIELD_COL = 'col-12 col-sm-6 col-lg-4';
+
+export const EMPTY_ITEM = {
+  id: null,
+  productId: '',
+  itemCode: '',
+  description: '',
+  uomId: '',
+  uomName: '',
+  orderedQty: 0,
+  receivedQty: 0,
+  acceptedQty: 0,
+  unitRate: '',
+  batchSerial: '',
+  warehouseLocationId: '',
+  // Carried through from the linked LPO line; there is no picker for it.
+  lpoItemId: null
+};
+
+export const EMPTY_VALUES = {
+  mrrNo: '',
+  receiveDate: '',
+  lpoId: '',
+  lpoNo: '',
+  vendorId: '',
+  vendorInvoiceNo: '',
+  invoiceDate: '',
+  challanNo: '',
+  receivingWarehouseId: '',
+  departmentId: '',
+  qaReference: '',
+  receivedBy: '',
+  remarks: '',
+  notes: '',
+  items: [EMPTY_ITEM]
+};
+
+const iconCenterStyle = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: '100%',
+  height: '100%'
+};
+
+/**
+ * Column order/keys mirror the MaterialReceiveRequisition/GetAll row exactly.
+ * That response resolves `statusName` itself, so no dropdown lookup is needed
+ * here and the headings can stay a plain constant.
+ */
+export const GRN_LIST_HEADINGS = [
+  { label: 'MRR No', key: 'mrrNo' },
+  { label: 'Receive Date', key: 'receiveDate', render: renderDate },
+  { label: 'LPO No', key: 'lpoNo' },
+  { label: 'Vendor', key: 'vendorName' },
+  { label: 'Receiving Warehouse', key: 'receivingWarehouseName' },
+  {
+    label: 'Total Amount',
+    key: 'totalAmount',
+    className: 'text-end',
+    render: renderAmount
+  },
+  {
+    label: 'Status',
+    key: 'statusName',
+    className: 'text-center',
+    render: renderStatusBadge
+  },
+  // Populated once the GRN is posted; null while it is still a draft.
+  { label: 'Journal Entry No', key: 'journalEntryNo' }
+];
+
+export const getGrnSearchFields = ({
+  warehouseOptions = [],
+  vendorOptions = [],
+  statusOptions = []
+}) => [
+  {
+    label: 'Search',
+    name: 'search',
+    type: 'text',
+    placeholder: 'Search'
+  },
+  {
+    label: 'Vendor',
+    name: 'vendorId',
+    type: 'dropdown',
+    options: vendorOptions,
+    dataLabel: 'name',
+    dataValue: 'id',
+    placeholder: 'Select Vendor',
+    isSearchable: true
+  },
+  {
+    label: 'Receiving Warehouse',
+    name: 'receivingWarehouseId',
+    type: 'dropdown',
+    options: warehouseOptions,
+    dataLabel: 'name',
+    dataValue: 'id',
+    placeholder: 'Select Warehouse',
+    isSearchable: true
+  },
+  {
+    label: 'Status',
+    name: 'status',
+    type: 'dropdown',
+    options: statusOptions,
+    dataLabel: 'name',
+    dataValue: 'value',
+    placeholder: 'Select Status'
+  },
+  {
+    label: 'From Date',
+    name: 'fromDate',
+    type: 'datePicker'
+  },
+  {
+    label: 'To Date',
+    name: 'toDate',
+    type: 'datePicker'
+  }
+];
+
+export const getHeaderFields = ({
+  vendorOptions = [],
+  warehouseOptions = [],
+  lpoOptions = [],
+  departmentOptions = [],
+  onLpoChange
+}) => [
+  {
+    label: 'MRR No',
+    name: 'mrrNo',
+    type: 'text',
+    placeholder: 'Enter MRR No',
+    required: true
+  },
+  {
+    label: 'Receive Date',
+    name: 'receiveDate',
+    type: 'datePicker',
+    required: true
+  },
+  {
+    // LpoDropdown serves { id, poNo, supplierId } — labelled by `poNo`.
+    label: 'LPO',
+    name: 'lpoId',
+    type: 'searchableDropdown',
+    options: lpoOptions,
+    labelKey: 'poNo',
+    valueKey: 'id',
+    isClearable: true,
+    placeholder: 'Select LPO',
+    onChangeHandler: onLpoChange
+  },
+  {
+    label: 'LPO No',
+    name: 'lpoNo',
+    type: 'text',
+    placeholder: 'LPO No',
+    disabled: true
+  },
+  {
+    label: 'Vendor',
+    name: 'vendorId',
+    type: 'searchableDropdown',
+    options: vendorOptions,
+    labelKey: 'name',
+    valueKey: 'id',
+    isClearable: true,
+    placeholder: 'Select Vendor',
+    required: true
+  },
+  {
+    label: 'Receiving Warehouse',
+    name: 'receivingWarehouseId',
+    type: 'searchableDropdown',
+    options: warehouseOptions,
+    labelKey: 'name',
+    valueKey: 'id',
+    isClearable: true,
+    placeholder: 'Select Receiving Warehouse',
+    required: true
+  },
+  {
+    label: 'Department',
+    name: 'departmentId',
+    type: 'searchableDropdown',
+    options: departmentOptions,
+    labelKey: 'name',
+    valueKey: 'id',
+    isClearable: true,
+    placeholder: 'Select Department'
+  },
+  {
+    label: 'Vendor Invoice No',
+    name: 'vendorInvoiceNo',
+    type: 'text',
+    placeholder: 'Enter Vendor Invoice No'
+  },
+  {
+    label: 'Invoice Date',
+    name: 'invoiceDate',
+    type: 'datePicker'
+  },
+  {
+    label: 'Challan No',
+    name: 'challanNo',
+    type: 'text',
+    placeholder: 'Enter Challan No'
+  },
+  {
+    label: 'QA Reference',
+    name: 'qaReference',
+    type: 'text',
+    placeholder: 'Enter QA Reference'
+  },
+  {
+    label: 'Received By',
+    name: 'receivedBy',
+    type: 'text',
+    placeholder: 'Enter Received By'
+  },
+  {
+    label: 'Remarks',
+    name: 'remarks',
+    type: 'textarea',
+    placeholder: 'Enter Remarks',
+    rows: 2,
+    maxLength: 255,
+    fullWidth: true
+  },
+  {
+    label: 'Notes',
+    name: 'notes',
+    type: 'textarea',
+    placeholder: 'Enter Notes',
+    rows: 2,
+    maxLength: 500,
+    fullWidth: true
+  }
+];
+
+export const getItemHeadings = ({
+  control,
+  errors,
+  productOptions,
+  warehouseLocationOptions,
+  getRowIndex,
+  getItemValue,
+  setValue,
+  disabled
+}) => [
+  {
+    label: 'Product',
+    key: 'productId',
+    style: { minWidth: '200px' },
+    render: (_value, row) => {
+      const index = getRowIndex(row);
+      return (
+        <CommonInputFields
+          control={control}
+          errors={errors}
+          type="searchableDropdown"
+          name={`items.${index}.productId`}
+          options={productOptions}
+          labelKey="productName"
+          valueKey="id"
+          placeholder="Select Product"
+          required
+          isClearable
+          nestedData
+          disabled={disabled}
+          // react-select gates on `readOnly` here, not `disabled`.
+          readOnly={disabled}
+          onChangeHandler={(option) =>
+            applyProductToRow({ setValue, rowPath: `items.${index}`, option })
+          }
+        />
+      );
+    }
+  },
+  {
+    label: 'Item Code',
+    key: 'itemCode',
+    style: { minWidth: '130px' },
+    render: (_value, row) => (
+      <CommonInputFields
+        control={control}
+        errors={errors}
+        type="text"
+        name={`items.${getRowIndex(row)}.itemCode`}
+        nestedData
+        disabled
+      />
+    )
+  },
+  {
+    label: 'Description',
+    key: 'description',
+    style: { minWidth: '170px' },
+    render: (_value, row) => (
+      <CommonInputFields
+        control={control}
+        errors={errors}
+        type="text"
+        name={`items.${getRowIndex(row)}.description`}
+        nestedData
+        disabled={disabled}
+      />
+    )
+  },
+  {
+    label: 'UOM',
+    key: 'uomName',
+    style: { minWidth: '110px' },
+    render: (_value, row) => (
+      <CommonInputFields
+        control={control}
+        errors={errors}
+        type="text"
+        name={`items.${getRowIndex(row)}.uomName`}
+        nestedData
+        disabled
+      />
+    )
+  },
+  {
+    // Ordered Qty comes from the LPO; kept editable for GRNs raised without one.
+    label: 'Ordered Qty',
+    key: 'orderedQty',
+    style: { minWidth: '150px' },
+    render: (_value, row) => (
+      <CommonInputFields
+        control={control}
+        errors={errors}
+        type="quantityStepper"
+        name={`items.${getRowIndex(row)}.orderedQty`}
+        min={0}
+        allowDecimal
+        nestedData
+        disabled={disabled}
+      />
+    )
+  },
+  {
+    label: 'Received Qty',
+    key: 'receivedQty',
+    style: { minWidth: '150px' },
+    render: (_value, row) => (
+      <CommonInputFields
+        control={control}
+        errors={errors}
+        type="quantityStepper"
+        name={`items.${getRowIndex(row)}.receivedQty`}
+        min={0}
+        allowDecimal
+        nestedData
+        disabled={disabled}
+      />
+    )
+  },
+  {
+    label: 'Accepted Qty',
+    key: 'acceptedQty',
+    style: { minWidth: '150px' },
+    render: (_value, row) => (
+      <CommonInputFields
+        control={control}
+        errors={errors}
+        type="quantityStepper"
+        name={`items.${getRowIndex(row)}.acceptedQty`}
+        min={0}
+        allowDecimal
+        nestedData
+        disabled={disabled}
+      />
+    )
+  },
+  {
+    label: 'Unit Rate',
+    key: 'unitRate',
+    style: { minWidth: '110px' },
+    render: (_value, row) => (
+      <CommonInputFields
+        control={control}
+        errors={errors}
+        type="number"
+        name={`items.${getRowIndex(row)}.unitRate`}
+        placeholder="0.00"
+        onKeyPress={allowOnlyNumber}
+        onChangeCustom={handleDecimalInputs}
+        nestedData
+        disabled={disabled}
+      />
+    )
+  },
+  {
+    // Display only — the payload carries no line total.
+    label: 'Value',
+    key: 'lineValue',
+    className: 'text-end',
+    render: (_value, row) => amountFormatter(getItemValue(getRowIndex(row)))
+  },
+  {
+    label: 'Batch / Serial',
+    key: 'batchSerial',
+    style: { minWidth: '140px' },
+    render: (_value, row) => (
+      <CommonInputFields
+        control={control}
+        errors={errors}
+        type="text"
+        name={`items.${getRowIndex(row)}.batchSerial`}
+        nestedData
+        disabled={disabled}
+      />
+    )
+  },
+  {
+    label: 'Location',
+    key: 'warehouseLocationId',
+    style: { minWidth: '170px' },
+    render: (_value, row) => (
+      <CommonInputFields
+        control={control}
+        errors={errors}
+        type="searchableDropdown"
+        name={`items.${getRowIndex(row)}.warehouseLocationId`}
+        options={warehouseLocationOptions}
+        labelKey="name"
+        valueKey="id"
+        placeholder="Select Location"
+        isClearable
+        nestedData
+        disabled={disabled}
+        readOnly={disabled}
+      />
+    )
+  }
+];
+
+export const getItemActionIcons = ({ append, remove, getRowIndex, fields }) => [
+  {
+    icon: (
+      <span style={iconCenterStyle}>
+        <MdAddCircle size={16} color="white" />
+      </span>
+    ),
+    handler: () => append(EMPTY_ITEM),
+    bgColor: 'btn-success',
+    tooltip: 'Add'
+  },
+  {
+    icon: (
+      <span style={iconCenterStyle}>
+        <MdRemoveCircle size={16} color="white" />
+      </span>
+    ),
+    handler: (row) => remove(getRowIndex(row)),
+    bgColor: 'btn-danger',
+    tooltip: 'Remove',
+    disableHandler: () => fields.length < 2
+  }
+];

@@ -1,0 +1,63 @@
+import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import { checkForConfirmation } from '@accounting/utils/other-text';
+import { useMutation } from '@tanstack/react-query';
+
+/**
+ * The one-way workflow transition each inventory document has once it has been
+ * saved as a draft — Stock Requisition "Submit", GRN "Post", Stock Issue
+ * "Issue". All three are `POST <endpoint>/{id}` with no body.
+ *
+ * `usePost` can't serve these: it binds its URL when the hook is created, and
+ * the id is only known per row. So this mirrors the `useMutation` +
+ * `accountingAxiosInstance` shape already used for PURCHASE_ORDER_CHANGE_STATUS.
+ */
+const useDocumentWorkflowAction = ({
+  endpoint,
+  actionLabel,
+  documentLabel,
+  onSuccess
+}) => {
+  const { mutate, isLoading } = useMutation(
+    (id) => accountingAxiosInstance.post(`${endpoint}/${id}`),
+    {
+      onSuccess: (response) => {
+        notifySuccess(
+          response?.data?.message ||
+            `${documentLabel} ${actionLabel.toLowerCase()}ed successfully`
+        );
+        onSuccess?.();
+      },
+      onError: (error) =>
+        notifyError(
+          error?.response?.data?.message ||
+            `Failed to ${actionLabel.toLowerCase()} ${documentLabel}`
+        )
+    }
+  );
+
+  /** Confirms first — the transition is not reversible from the UI. */
+  const run = async (row) => {
+    if (!row?.id) return;
+
+    const confirmed = await checkForConfirmation({
+      msg: row?.documentNo
+        ? `Are you sure you want to ${actionLabel.toLowerCase()} "${row.documentNo}"?`
+        : `Are you sure you want to ${actionLabel.toLowerCase()} this ${documentLabel}?`
+    });
+
+    if (confirmed) mutate(row.id);
+  };
+
+  return { run, isLoading };
+};
+
+/**
+ * Draft is the only state these actions are valid from. Missing/unknown status
+ * deliberately reads as actionable so a response that doesn't carry `statusName`
+ * can't lock the button out — the backend stays the real gate.
+ */
+export const isDraftDocument = (statusName) =>
+  !statusName || String(statusName).trim().toLowerCase() === 'draft';
+
+export default useDocumentWorkflowAction;

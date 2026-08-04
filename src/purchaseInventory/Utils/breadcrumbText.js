@@ -63,6 +63,36 @@ export const BREADCRUMB_TEXT = {
     VIEW: VIEW
   },
 
+  // Stock Requisition
+  stockRequisition: {
+    MOTHER_MENU: PURCHASE_INVENTORY,
+    ACTIVE_MENU: 'Stock Requisition',
+    LIST: 'Stock Requisition List',
+    CREATE: CREATE,
+    UPDATE: UPDATE,
+    VIEW: VIEW
+  },
+
+  // GRN (Goods Received Note)
+  grn: {
+    MOTHER_MENU: PURCHASE_INVENTORY,
+    ACTIVE_MENU: 'GRN',
+    LIST: 'GRN List',
+    CREATE: CREATE,
+    UPDATE: UPDATE,
+    VIEW: VIEW
+  },
+
+  // Stock Issue
+  stockIssue: {
+    MOTHER_MENU: PURCHASE_INVENTORY,
+    ACTIVE_MENU: 'Stock Issue',
+    LIST: 'Stock Issue List',
+    CREATE: CREATE,
+    UPDATE: UPDATE,
+    VIEW: VIEW
+  },
+
   // Stock Wise Value Summary Report
   stockSummaryReport: {
     MOTHER_MENU: PURCHASE_INVENTORY,
