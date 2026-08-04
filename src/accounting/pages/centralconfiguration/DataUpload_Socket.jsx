@@ -303,17 +303,15 @@ export default function DataUpload() {
                       <CustomAttachment
                         // customStyle={{ maxHeight: '100%' }}
                         multiple={false}
+                        // Spreadsheet-only NARROWING of the project-wide
+                        // allowlist (constants/allowedFileTypes.js). The
+                        // legacy .xlt/.xlm/.xla/.xlc/.xlw and .tsv entries
+                        // were dropped with it.
                         fileType={{
-                          'application/vnd.ms-excel': [
-                            '.xls',
-                            '.xlsx',
-                            '.xlt',
-                            '.xlm',
-                            '.xla',
-                            '.xlc',
-                            '.xlw'
-                          ],
-                          'text/csv': ['.csv', '.tsv']
+                          'application/vnd.ms-excel': ['.xls', '.csv'],
+                          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
+                            ['.xlsx'],
+                          'text/csv': ['.csv']
                         }}
                         componentTextLabel="Excel File"
                         control={control}

@@ -23,11 +23,11 @@ const ImageDropzone = ({
               onChange(files[0]);
             }}
             noClick
+            // Project-wide allowlist - svg/webp removed, see
+            // src/constants/allowedFileTypes.js (svg is a stored-XSS vector).
             accept={{
-              'image/jpeg': [],
-              'image/png': [],
-              'image/webp': [],
-              'image/svg': ['.svg']
+              'image/jpeg': ['.jpeg', '.jpg'],
+              'image/png': ['.png']
             }}>
             {({ getRootProps, getInputProps, open }) => (
               <div

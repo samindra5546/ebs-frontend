@@ -5,8 +5,20 @@ import { AiOutlineCheck } from 'react-icons/ai';
 import CommonInputFields from '../../common/CommonInputFields';
 import SearchModal from '../../common/SearchModal';
 import { BiSearch } from 'react-icons/bi';
+import { getTabbables, focusCycle } from '../../../utils/focusUtils';
 
 import './__common_styles_365.css';
+
+// `onClose` is called with a reason so the caller (OverlayInput) can decide
+// where focus should land afterwards. Existing callers that declare
+// `onClose={() => ...}` simply ignore the argument, so this stays backward
+// compatible.
+export const CLOSE_REASON = {
+  // ✓ button or Enter - commit the fields and move on to the next cell.
+  CONFIRM: 'confirm',
+  // Escape - abandon, put focus back on the cell it came from.
+  ESCAPE: 'escape'
+};
 
 const OverlayContainer = ({
   targetRef,
@@ -18,6 +30,8 @@ const OverlayContainer = ({
   autoCompleteSearchModalHandler = () => null
 }) => {
   const overlayRef = useRef(null);
+  const bodyRef = useRef(null);
+  const hasAutoFocusedRef = useRef(false);
   // const [showModal, setShowModal] = useState(false);
   // const [subFieldRef, setSubFieldRef] = useState(null);
 
@@ -62,7 +76,79 @@ const OverlayContainer = ({
     };
   }, [targetRef]);
 
+  // Move focus into the popup's first field as soon as it actually renders.
+  //
+  // This portals into document.body - a DOM sibling AFTER #root - so Tab can
+  // never reach in here from the anchor cell; without this the fields are
+  // visible but unreachable by keyboard.
+  //
+  // Two non-obvious constraints:
+  //  1. It has to be keyed on `rect`, because the first render returns null
+  //     (rect is only known after the effect above runs), so there is no DOM
+  //     to focus yet on mount.
+  //  2. `rect` is also refreshed on every scroll/resize event, so it needs the
+  //     `hasAutoFocusedRef` latch - otherwise scrolling the accordion would
+  //     keep yanking focus back into the popup mid-typing.
+  //
+  // Scoped to `bodyRef` (the field grid), not the whole card, so it targets
+  // the first real input rather than the ✓ button that precedes it in the
+  // header's DOM order.
+  useEffect(() => {
+    if (!rect || hasAutoFocusedRef.current) return;
+    const [firstField] = getTabbables(bodyRef.current);
+    if (!firstField) return;
+    hasAutoFocusedRef.current = true;
+    firstField.focus();
+  }, [rect]);
+
   if (!rect) return null;
+
+  // The popup is a committed editing surface: while it's open, Tab cycles
+  // *within* it and you leave deliberately - Enter to save, Escape to abandon.
+  // (Tab must not walk out into the row, otherwise focus would land in browser
+  // chrome: nothing inside #root follows a body-level portal.)
+  const handleKeyDown = (event) => {
+    // A react-select field (e.g. S / C / E) renders its own dropdown menu
+    // under `.select__menu` (portalled to document.body, same as this popup).
+    // While that menu is open, react-select owns Escape/Enter itself - it
+    // already closes just its own menu on Escape and picks the highlighted
+    // option on Enter. Without this check, our own handlers below fired on
+    // the SAME keypress: a single Escape closed the react-select menu AND
+    // the whole popup at once, which reads as the popup randomly vanishing
+    // mid-selection instead of backing out one level at a time.
+    if (document.querySelector('.select__menu')) return;
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      onClose?.(CLOSE_REASON.ESCAPE);
+      return;
+    }
+
+    if (event.key === 'Enter') {
+      // A textarea subfield also owns Enter (newline).
+      if (event.target?.tagName === 'TEXTAREA') return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      onClose?.(CLOSE_REASON.CONFIRM);
+      return;
+    }
+
+    if (event.key !== 'Tab') return;
+
+    const items = getTabbables(overlayRef.current);
+    if (!items.length) return;
+
+    // Always drive the cycle ourselves rather than only intercepting the
+    // first/last boundary. The boundary approach leaked: react-select renders a
+    // proxy <input> that matches the tabbable selector but cannot actually take
+    // focus, so it looked like the last item, the boundary test never matched
+    // its real neighbour, and the browser's default Tab escaped to <body>.
+    // focusCycle verifies each landing and skips anything that refuses focus.
+    event.preventDefault();
+    focusCycle(items, items.indexOf(event.target), event.shiftKey ? -1 : 1);
+  };
 
   // Cap the popup so it can never run off the bottom (or top) of the
   // viewport - Card.Body scrolls internally instead once the field grid is
@@ -122,7 +208,9 @@ const OverlayContainer = ({
   };
 
   return ReactDOM.createPortal(
-    <div ref={overlayRef} style={style}>
+    // Keydown is captured on the wrapper (not a child input) so it applies to
+    // every field inside, including react-select's own search input.
+    <div ref={overlayRef} style={style} onKeyDown={handleKeyDown}>
       <Card
         className="custom-overlay-card rounded-3"
         style={{
@@ -134,7 +222,12 @@ const OverlayContainer = ({
         <div style={arrowStyle} />
         <div className="custom-overlay-card-header" style={{ flexShrink: 0 }}>
           <span>{`${label}`}</span>
-          <Button className="px-2 py-0" onClick={() => onClose?.()}>
+          <Button
+            type="button"
+            className="px-2 py-0"
+            title="Confirm"
+            aria-label="Confirm details"
+            onClick={() => onClose?.(CLOSE_REASON.CONFIRM)}>
             <AiOutlineCheck size={20} />
           </Button>
         </div>
@@ -143,6 +236,7 @@ const OverlayContainer = ({
           // style={{ padding: '0.75rem', width: '490px', overflow: 'auto' }}
           // className="d-flex gap-3"
 
+          ref={bodyRef}
           className="d-grid gap-2 p-2"
           style={{
             width: '100%',
@@ -187,6 +281,11 @@ const OverlayContainer = ({
                       dataValue: 'accountNo',
                       options: f?.options,
                       onPasteAutoFill: true,
+                      // Data-entry flow: picking an account with Enter should
+                      // carry straight on to the next field in this popup.
+                      // Scoped here rather than in AutoComplete's default so
+                      // the ~20 other autocomplete screens are unaffected.
+                      advanceFocusOnSelect: true,
                       getSelectedValue: (data) => f?.handler(data, f)
                     })}
                     {...(f?.type === 'searchableDropdown' && {

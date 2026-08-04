@@ -18,9 +18,9 @@ It is enforced in **independent layers** (defense in depth — do not remove one
 
 | Layer | Where | What it does |
 |---|---|---|
-| Live UI feedback | `Journals.jsx` (`totalAmounts`/remaining row), `MultiVoucher365.jsx` (`useEffect` on transactions) | Shows imbalance live; flags `Voucher # n : DR ≠ CR`; excludes unbalanced vouchers from grand total |
+| Live UI feedback | `Journals/` (`totalAmounts`/remaining row), `MultiVoucher365.jsx` (`useEffect` on transactions) | Shows imbalance live; flags `Voucher # n : DR ≠ CR`; excludes unbalanced vouchers from grand total |
 | Form validation | `SingleVoucherValidation.js`, `multiVoucherValidation.js` | Blocks submit unless `totalDr === totalCr` |
-| Amount-in-words gate | `Journals.jsx` `amountInWords()` | Words render **only** when balanced — an at-a-glance signal |
+| Amount-in-words gate | `Journals/` `amountInWords()` | Words render **only** when balanced — an at-a-glance signal |
 | Payload sign convention | `prepareData`/`checkCrDrAmount` (single), `mapTransactionsForApi` (batch) | Debit → `+amount`, Credit → `−amount`; backend sum of a balanced voucher must be exactly `0` |
 
 When tax exclusion is on, a **second** balance must also hold: the `isIgnore` rows must balance among themselves (`exTotalDr === exTotalCr`).
@@ -32,7 +32,7 @@ When tax exclusion is on, a **second** balance must also hold: the `isIgnore` ro
 ```
 src/accounting/pages/GLmodule/
 ├── JVentry.jsx                      # Route wrapper → renders <Journals> (create + edit by :id)
-├── Journals.jsx (in components)     # SINGLE voucher entry (the big one, ~2500 lines)
+├── Journals/ (in components)        # SINGLE voucher entry (split into index + components/hooks/logic)
 ├── Voucher365List.jsx               # BATCH list: filter, bulk post, bulk delete
 ├── BatchWiseTransactionDetails.jsx  # Drill-down: vouchers inside one batch (post/delete/print)
 ├── VoucherTypeWiseGLMapping.jsx     # Config: voucher type → GL account(s) (+ role/user scope)
@@ -40,12 +40,19 @@ src/accounting/pages/GLmodule/
 └── BranchGLCodeMap.jsx              # Container: two tabs for branch↔GL mapping
 
 src/accounting/components/GLmodule/
-├── Journals.jsx                     # SINGLE voucher entry form (used by JVentry)
+├── Journals/index.jsx               # SINGLE voucher entry form (used by JVentry). NOTE: the old
+│                                    #   monolithic Journals.jsx is now Journals.old.jsx - dead
+│                                    #   reference only; work in Journals/ (see
+│                                    #   .claude/memory/journals-split-migration.md)
+├── Journals/components/BankChequeSection.jsx  # Cheque accordion, shared with batch (see 3.9)
+├── Helpers365/chequeAllOrNone.js    # All-or-nothing cheque yup test, shared by both schemas
 ├── MultiVoucher365.jsx              # BATCH entry: parent form, add/remove vouchers, submit
 ├── Voucher365.jsx                   # One voucher's Dr/Cr table (rows, COA, recon, dimensions)
 ├── Helpers365/
 │   ├── VoucherAccordionItem.jsx     # One batch voucher's HEADER (date, type, rates, tax toggle)
-│   ├── initialConfiguration.js      # Defaults + mapTransactionsForApi (UI → API), buildMetaData
+│   ├── initialConfiguration.js      # Defaults (getToday/buildNewVoucher/buildInitialValues -
+│   │                                #   dates default to today) + mapTransactionsForApi,
+│   │                                #   buildDimensionItem (renamed from buildMetaData)
 │   ├── multiVoucherValidation.js    # Batch Yup schema (all batch rules)
 │   ├── SingleVoucherValidation.js   # Single-voucher Yup schema
 │   ├── MultiVoucherAttachment.jsx   # File picker per batch voucher
@@ -81,13 +88,13 @@ src/accounting/components/DynamicDimensions/   (shared, used by both entry forms
 
 ---
 
-## 3. Single Voucher Entry — `Journals.jsx` (used by `JVentry.jsx`)
+## 3. Single Voucher Entry — `Journals/` (used by `JVentry.jsx`)
 
 The primary double-entry interface. Creates/edits Journal Vouchers and Supplier/Customer/Bank + bank-payment vouchers.
 
 ### 3.1 Create vs Edit
 - `JVentry.jsx` reads `:id` from the URL (`useParams`). If present → **edit mode** (`hasInvoiceId`), fetched via `API.GetModuleWiseTransactionById/{id}`.
-- Edit mode hydrates the form from `invoiceEditData`: splits signed `drCrAmount` back into `drAmount`/`crAmount`, restores dimensions via `reverseMetaData`, reconstructs `accountNo`/`accName` from whichever of COA/customer/supplier/bank/recon fields is set, sets `scbId` from the matching id, and flags `isReconGL`.
+- Edit mode hydrates the form from `invoiceEditData`: splits signed `drCrAmount` back into `drAmount`/`crAmount`, restores dimensions via `reverseDimensionItem`, reconstructs `accountNo`/`accName` from whichever of COA/customer/supplier/bank/recon fields is set, sets `scbId` from the matching id, and flags `isReconGL`.
 - **Rate preservation in edit:** initial rates are cached in `initialRatesRef`; on reset/date-no-change they are restored so an API refetch can't silently overwrite the saved rate.
 
 ### 3.2 Gatekeepers
@@ -103,6 +110,16 @@ Sourced from `API.FinancialDateTransaction`:
 
 ### 3.4 Multi-currency (only when branch currency ≠ BDT)
 Computed against **USD as base**.
+
+> ⚠️ **Currently hidden.** Rate Type and the three rate fields are commented out in
+> `VoucherAccordionItem.jsx` and `CurrencyRateSection.jsx` is not rendered, with
+> `rateType`/`usdToBDTRate`/`usdToTargetRate` hardcoded to `1` in
+> `initialConfiguration.js` **and** forced to `1` again in `MultiVoucher365.jsx`'s
+> payload, pending backend rate-calculation work. Yup still requires them.
+> The planned replacement — per-branch `reportingCurrencies` driving `0..N`
+> derived rate fields instead of this fixed BDT/USD trio — is written up in
+> `.claude/memory/voucher-reporting-currency-rates.md`. Read it before un-hiding
+> this.
 
 | Field | Meaning |
 |---|---|
@@ -139,16 +156,19 @@ reconGlTypes = { Vendor: 1, Customer: 2, Bank: 3 };
 ### 3.7 Dynamic dimensions (cascading)
 - Built by `useCompanyDimensions` in tree order; rendered in the per-row "Other Info" overlay as `dimension_{id}` / `dimension_{id}_name`.
 - Selecting a parent loads its children's options; changing a parent **clears all descendants** (`clearDimensionChildren`, recursive).
-- Serialized to `metaData` via `buildMetaData` on save; restored via `reverseMetaData` on edit.
+- Serialized to `dimensionItem` via `buildDimensionItem` on save; restored via `reverseDimensionItem` on edit (renamed from `metaData`/`buildMetaData` — backend contract change).
 
 ### 3.8 Budget, tax exclusion, totals
 - Selecting an account fetches a read-only budget (informational only; not submitted; offset accounts skip it).
 - **Tax exclusion** (`isIgnore`) is permission-gated (`TaxPermission`): a voucher-level checkbox toggles all rows; toggling any row syncs the voucher flag. Excluded rows must balance among themselves.
 
-### 3.9 Bank cheque path
-- Active when `isBankPath` (bank-payment voucher type **and** `includeChequeInfo`).
-- Loads bank/branch dropdowns; cheque fields become required; `passDate > expireDate` auto-corrects `expireDate`.
-- `bankCheque.chequeAmount` is always `totalCrAmount`. When not a bank path, `bankCheque` is omitted from payload.
+### 3.9 Bank cheque path *(rewritten 2026-08-02 — see `.claude/memory/voucher-cheque-section.md`)*
+- Rendered when the voucher type is bank-payment (`isBankPath`). The old "Include Cheque Information" checkbox is **gone**, along with the `includeChequeInfo` / `checkDetailsForm` flags that used to gate it — the section is a collapsible accordion (`BankChequeSection.jsx`, shared by single and batch), **closed by default**, that auto-expands if any of its fields fails validation.
+- Collapsed content is `display: none`, so the fields are out of the tab order entirely, not merely hidden.
+- **Validation is all-or-nothing, driven by the data** (`Helpers365/chequeAllOrNone.js`): if none of the eight cheque fields holds a value the section is optional; if any does, all eight become required. An object-level yup test, not per-field `.when()` — mutual sibling references would be a cyclic dependency — raising one correctly-pathed error per missing field.
+- Loads bank/branch dropdowns; `passDate > expireDate` auto-corrects `expireDate`.
+- `bankCheque.chequeAmount` is always `totalCrAmount`. `bankCheque` is omitted from the payload (never sent as `null`) unless the voucher is a bank path **and** `hasChequeData()` — the same helper the validation uses, so the two can't disagree.
+- Cheque Pass/Expired Date start **empty** (unlike Voucher Date, which defaults to today) — a pre-filled cheque date misleads on the many bank vouchers that carry no cheque. See `.claude/memory/voucher-date-defaults.md`.
 
 ### 3.10 Templates
 - Load saved row configurations per voucher type (`API.DropDownListAccountingTemplate` → `API.GetAccountingTemplateById`); splits `drCrAmount` back to dr/cr, restores dimensions, refetches S/C/B for recon rows.
@@ -249,7 +269,7 @@ UI shows Dr/Cr per row; the backend wants signed ledger lines.
 > 2. **Recon XOR COA** — never both on one line (`chartofAccountId = null` when `reconGlId` is set, plus exactly one of supplier/customer/bank id).
 > 3. A row with neither Dr nor Cr emits **zero** lines.
 > 4. `serialNo` is sequential over **emitted** lines (batch), not UI rows.
-> 5. Dimensions serialize via `buildMetaData` (skip empty + `_name` helpers); offset dimensions use the `offset_` prefix (batch).
+> 5. Dimensions serialize via `buildDimensionItem` (skip empty + `_name` helpers); offset dimensions use the `offset_` prefix (batch).
 
 ---
 

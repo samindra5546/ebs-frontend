@@ -111,6 +111,11 @@
   max-height: calc(100vh - 16.2rem);
   overflow-y: auto;
   overflow-x: hidden;
+  /* Keeps this container's own vertical scrollbar off the cards - a classic
+     (space-reserving) scrollbar is laid out between the inner border edge and
+     the OUTER padding edge, so padding here reads as a gutter between the
+     content and the bar rather than being swallowed by it. */
+  padding-right: 0.5rem;
   /* border: 1px solid red; */
 }
 
@@ -127,8 +132,20 @@ body.multi-voucher-page-active {
   --voucher-table-font-size: 12px;
 }
 
-.multi-voucher-container,
-.multi-voucher-container * {
+/* Every rule below is prefixed with body.multi-voucher-page-active on purpose,
+   for two reasons:
+     1. Specificity. The app has several EQUAL-specificity (0,1,0) !important
+        font-size rules that also match elements in here - `.common-field-label`
+        (1rem), `.rs-custom-date-picker *` (0.9rem), `.btn-sm` (0.813rem), every
+        `.fs-N` utility. Against a bare `.multi-voucher-container *` those are a
+        tie broken only by stylesheet injection order, which for a
+        component-imported CSS file vs the SCSS bundle is not something to rely
+        on. The body prefix makes these (0,2,1) so they win outright.
+     2. It makes the page scoping explicit instead of leaning on
+        --voucher-table-font-size being undefined elsewhere - which matters for
+        the two portal selectors below, whose class names are app-wide. */
+body.multi-voucher-page-active .multi-voucher-container,
+body.multi-voucher-page-active .multi-voucher-container * {
   font-size: var(--voucher-table-font-size) !important;
 }
 
@@ -136,8 +153,8 @@ body.multi-voucher-page-active {
    app), but the font-size only ever takes effect while
    body.multi-voucher-page-active is present - everywhere else the variable
    is undefined and this rule is a no-op. */
-.select__menu-portal,
-.select__menu-portal * {
+body.multi-voucher-page-active .select__menu-portal,
+body.multi-voucher-page-active .select__menu-portal * {
   font-size: var(--voucher-table-font-size) !important;
 }
 
@@ -146,8 +163,8 @@ body.multi-voucher-page-active {
    needs the same treatment. Also shared with single voucher's EntryRow.jsx,
    but since --voucher-table-font-size is only ever defined on
    body.multi-voucher-page-active, single voucher's popup is unaffected. */
-.custom-overlay-card,
-.custom-overlay-card * {
+body.multi-voucher-page-active .custom-overlay-card,
+body.multi-voucher-page-active .custom-overlay-card * {
   font-size: var(--voucher-table-font-size) !important;
 }
 
@@ -156,12 +173,28 @@ body.multi-voucher-page-active {
   align-items: center;
 }
 
+/* The row table's horizontal scrollbar.
+
+   This used to override the height UP to 0.825rem, making it visibly chunkier
+   than every other scrollable table in the app - _ui-scrollbar.scss sets 0.5rem
+   for `.table-responsive` (and 0.4rem for the generic `*` rule). Matched to
+   that 0.5rem rather than inventing a third value, so it reads the same as the
+   container's vertical bar. */
 .custom-table-wrapper .table-responsive::-webkit-scrollbar {
-  height: 0.825rem;
+  height: 0.5rem;
 }
 
 .custom-table-wrapper .table-responsive::-webkit-scrollbar-thumb {
   cursor: pointer;
+}
+
+/* Gap between the table's bottom border and the scrollbar - the table itself
+   carries `mb-0` (react-bootstrap <Table className="mb-0">), so without this
+   the bar sits flush against the border. Padding on the scroll container rather
+   than a margin override on the table: `.mb-0` is `margin-bottom: 0 !important`
+   and would need an even more specific !important rule to beat. */
+.custom-table-wrapper .table-responsive {
+  padding-bottom: 0.5rem;
 }
 
 /* gives a subtle width boost to the Reference field */
@@ -187,3 +220,58 @@ body.multi-voucher-page-active {
   height: 1.825rem !important;
 }
 
+
+/* ---------------------------------------------------------------------------
+   Visible keyboard focus across the whole batch voucher page, single voucher's
+   entry table, and the shared details popup.
+
+   `.single-voucher-table` is added by EntryTable.jsx. Single voucher had NO
+   focus feedback on its Ex. Tax checkbox, Attachment button or the row +/-
+   buttons - same root cause as batch (the two blanket outline-strippers below),
+   just never covered because the rules were originally batch-scoped. Sharing
+   one block rather than copying it into a single-voucher stylesheet, so the two
+   can't drift apart.
+
+   Originally scoped to just .custom-table-wrapper (the row table), which left
+   every control OUTSIDE the table with no focus feedback at all - most
+   visibly the "Include Cheque Information" and header "Exclude Tax"
+   checkboxes, which sit in VoucherAccordionItem, not the table. Tabbing out
+   of Particular into those read as focus disappearing. Widened to
+   .multi-voucher-container (wraps the entire page) so every checkbox/button
+   behaves like the Ex. Tax column's does. `.custom-table-wrapper` is only
+   ever rendered inside this container (Voucher365.jsx is its sole consumer),
+   so nothing lost coverage.
+
+   Needed because focus rings are stripped app-wide by two rules that are far
+   too broad to change safely:
+     * { outline: none }                         -> src/scss/base/_reset.scss
+     .btn:hover/:focus { outline: 0 !important } -> src/scss/components/ui/_ui-button.scss
+   The second one is `!important`, so these overrides have to be too.
+
+   `:focus-visible` (not `:focus`) so a mouse click never draws a ring - only
+   keyboard/programmatic focus does. Scoped to the voucher wrapper and the
+   details card so no other screen is affected.
+
+   `.voucher-focusable` covers controls that keep their ring while
+   aria-disabled (the `-` button when a voucher is down to its last row): they
+   stay tab-reachable and visibly focused, but do nothing when activated.
+--------------------------------------------------------------------------- */
+.multi-voucher-container .btn:focus-visible,
+.multi-voucher-container .voucher-focusable:focus-visible,
+.multi-voucher-container input[type='checkbox']:focus-visible,
+.voucher-cheque-accordion .accordion-button:focus-visible,
+.single-voucher-table .btn:focus-visible,
+.single-voucher-table .voucher-focusable:focus-visible,
+.single-voucher-table input[type='checkbox']:focus-visible,
+.custom-overlay-card .btn:focus-visible {
+  outline: 2px solid var(--focus-highlight) !important;
+  outline-offset: 2px !important;
+  border-radius: 0.25rem;
+}
+
+/* Checkboxes are small; give their ring a little more room so it reads clearly
+   against the cell border / highlighted box behind it. */
+.multi-voucher-container input[type='checkbox']:focus-visible,
+.single-voucher-table input[type='checkbox']:focus-visible {
+  outline-offset: 3px !important;
+}

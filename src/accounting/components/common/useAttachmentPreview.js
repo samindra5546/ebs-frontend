@@ -1,16 +1,17 @@
 import { useState } from 'react';
+import {
+  ALLOWED_IMAGE_EXTENSIONS,
+  getFileExtension,
+  isPreviewableImage
+} from '@/constants/allowedFileTypes';
 
-export const PREVIEWABLE_IMAGE_EXTENSIONS = ['.png', '.gif', '.jpeg', '.jpg', '.svg'];
-
-const getExtension = (name = '') => {
-  const match = /\.[a-z0-9]+$/.exec(name?.toLowerCase() ?? '');
-  return match?.[0] ?? '';
-};
+// Kept as a named export for backward compatibility; the list itself is the
+// project-wide one now (svg/gif dropped - see constants/allowedFileTypes.js).
+export const PREVIEWABLE_IMAGE_EXTENSIONS = ALLOWED_IMAGE_EXTENSIONS;
 
 const classify = (name) => {
-  const ext = getExtension(name);
-  if (PREVIEWABLE_IMAGE_EXTENSIONS.includes(ext)) return 'image';
-  if (ext === '.pdf') return 'pdf';
+  if (isPreviewableImage(name)) return 'image';
+  if (getFileExtension(name) === '.pdf') return 'pdf';
   return 'other';
 };
 

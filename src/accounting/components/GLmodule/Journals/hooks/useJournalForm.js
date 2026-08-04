@@ -1,9 +1,10 @@
+import { useMemo } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useFieldArray, useForm } from 'react-hook-form';
 import formatDate from '@/accounting/utils/formatDate';
 import { singleVoucherValidation } from '@/accounting/components/GLmodule/Helpers365/SingleVoucherValidation';
 import {
-  initialValues,
+  buildInitialValues,
   reverseDimensionItem
 } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
 
@@ -38,9 +39,15 @@ export default function useJournalForm({
   invoiceEditData,
   documentTypeList
 }) {
+  // Built once per mount, NOT inline: it carries fresh Date instances for the
+  // pre-selected Voucher / Cheque dates, so a new object every render would
+  // never be deep-equal to the last and RHF's `values` option below would
+  // reset the form on every single render.
+  const createModeValues = useMemo(() => buildInitialValues(), []);
+
   const form = useForm({
     resolver: yupResolver(singleVoucherValidation),
-    defaultValues: initialValues,
+    defaultValues: createModeValues,
     values: hasInvoiceId
       ? {
           ...invoiceEditData,
@@ -111,7 +118,7 @@ export default function useJournalForm({
           usdToTargetRate: 1,
           usdToBDTRate: 1
         }
-      : initialValues
+      : createModeValues
   });
 
   const {

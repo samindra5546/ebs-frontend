@@ -72,19 +72,54 @@ const companyValidationSchema = () =>
       .transform(emptyToNull)
       .nullable()
       .required('Base currency is required'),
-    reportingCurrencies: yup.array().of(
-      yup.object({
-        code: yup.string().required('Select a currency'),
-        initialRate: yup
-          .number()
-          .transform((value, original) =>
-            original === '' || original === null ? undefined : value
-          )
-          .typeError('Rate must be a number')
-          .moreThan(0, 'Rate must be greater than 0')
-          .required('Rate is required')
+    reportingCurrencies: yup
+      .array()
+      .of(
+        yup.object({
+          code: yup.string().required('Select a currency'),
+          initialRate: yup
+            .number()
+            .transform((value, original) =>
+              original === '' || original === null ? undefined : value
+            )
+            .typeError('Rate must be a number')
+            .moreThan(0, 'Rate must be greater than 0')
+            .required('Rate is required')
+        })
+      )
+
+      .test('reporting-currency-conflicts', function (rows) {
+        const baseCode = this.parent?.baseCurrencyCode;
+        const seen = new Set();
+        const errors = [];
+
+        (rows ?? []).forEach((row, index) => {
+          const code = row?.code;
+          if (!code) return;
+
+          const path = `${this.path}[${index}].code`;
+
+          if (baseCode && code === baseCode) {
+            errors.push(
+              this.createError({
+                path,
+                message: 'Base currency cannot be a reporting currency'
+              })
+            );
+          } else if (seen.has(code)) {
+            errors.push(
+              this.createError({
+                path,
+                message: 'This currency is already added'
+              })
+            );
+          }
+
+          seen.add(code);
+        });
+
+        return errors.length ? new yup.ValidationError(errors) : true;
       })
-    )
   });
 
 export default companyValidationSchema;

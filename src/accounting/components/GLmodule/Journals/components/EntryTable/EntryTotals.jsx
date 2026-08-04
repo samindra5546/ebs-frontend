@@ -1,10 +1,9 @@
 import CommonInputFields from '@/accounting/components/common/CommonInputFields';
-import { Button } from 'react-bootstrap';
-import { MdAddCircle } from 'react-icons/md';
 
 /**
  * The footer rows of the entry table: Particular, Total, Remaining, (excluded
- * Remaining), Amount-in-words, and the add-row button.
+ * Remaining) and Amount-in-words. The add-row button no longer lives here - it
+ * sits in the last body row's Action cell (EntryRow.jsx).
  * Amount-in-words is only non-empty when Dr === Cr (handled by amountInWords()).
  */
 export default function EntryTotals({
@@ -14,10 +13,9 @@ export default function EntryTotals({
   totalAmounts,
   remainingAmounts,
   exRemainingAmounts,
-  amountInWords,
-  append,
-  rowCount,
-  journalDetailSingleRow
+  amountInWords
+  // `append` / `rowCount` / `journalDetailSingleRow` are no longer used here -
+  // the add-row button moved to EntryRow.
 }) {
   return (
     <>
@@ -78,28 +76,10 @@ export default function EntryTotals({
         {hasExcludePermission && <td></td>}
         {/* Attachment */}
         <td></td>
-        <td>
-          {/* Action */}
-          <Button
-            type="button"
-            className="p-0 m-0"
-            style={{
-              justifyContent: 'center',
-              alignItems: 'center',
-              display: 'flex'
-            }}
-            variant="none"
-            onClick={() => {
-              append({
-                ...journalDetailSingleRow,
-                serialNo: rowCount + 1
-              });
-            }}>
-            <MdAddCircle
-              style={{ width: '30px', height: '30px', color: 'green' }}
-            />
-          </Button>
-        </td>
+        {/* Action - the add-row `+` moved out of here and onto the LAST body
+            row, beside that row's `-`, so it travels down as rows are added
+            (matching batch voucher). See EntryRow.jsx. */}
+        <td></td>
       </tr>
 
       {/*------------- remaining amount -------------*/}

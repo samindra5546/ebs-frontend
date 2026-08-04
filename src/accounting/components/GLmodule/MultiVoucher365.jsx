@@ -15,11 +15,13 @@ import { Button, Col, Row } from 'react-bootstrap';
 import { MdAddCircle } from 'react-icons/md';
 import CommonTooltip from '../common/CommonTooltip';
 
+import { hasChequeData } from './Journals/config/voucherSections';
+import { blockImplicitSubmit } from '../../utils/focusUtils';
 import {
   buildAttachmentFileKey,
-  mapTransactionsForApi,
-  multiFormInitialValue,
-  newVoucher
+  buildMultiFormInitialValue,
+  buildNewVoucher,
+  mapTransactionsForApi
 } from './Helpers365/initialConfiguration';
 import {
   MAX_VOUCHERS_PER_BATCH,
@@ -76,6 +78,23 @@ const voucherAttachmentBytes = (voucher) =>
 // inside the container in the DOM.
 const BODY_CLASS = 'multi-voucher-page-active';
 
+/**
+ * Stops Enter from implicitly submitting the batch form.
+ *
+ * A single Enter anywhere in a text/number cell (Dr. Amount, Cr. Amount,
+ * Reference, ...) would otherwise fire the form's own submit and post EVERY
+ * voucher in the batch - far too destructive for a stray keystroke, and
+ * especially wrong now that Enter is a normal part of keyboard entry in this
+ * table (it commits the Account Details popup and activates the +/- buttons).
+ *
+ * Deliberately left alone:
+ *  - TEXTAREA: Enter is a newline there (Descriptions, Narration).
+ *  - BUTTON: Enter on a real button - including the actual Submit button - must
+ *    still activate it, so submitting is always an explicit action.
+ * Anything that owns Enter for its own purposes (react-select, the details
+ * popup, AutoComplete's option list) already calls stopPropagation, so the
+ * event never reaches this handler in the first place.
+ */
 const MultiVoucher365 = () => {
   // const activeBranch = getActiveBranch();
 
@@ -96,13 +115,17 @@ const MultiVoucher365 = () => {
     getValues,
     clearErrors,
     setError,
-    formState: { errors }
+    formState: { errors },
+    trigger
     // resetField,
-    // trigger
   } = useForm({
     resolver: yupResolver(multiVoucherValidation),
-    defaultValues: multiFormInitialValue
+    // Called once on mount (useForm only reads defaultValues initially), so
+    // this is the page-load date - Clear/append re-seed their own fresh one.
+    defaultValues: buildMultiFormInitialValue()
   });
+
+  // console.log(errors);
 
   const {
     fields: voucherForms,
@@ -206,12 +229,21 @@ const MultiVoucher365 = () => {
 
         moduleWiseTransactions: data?.moduleWiseTransactions?.map(
           (item = {}, voucherIndex) => {
-            // "Include Cheque Information" (VoucherAccordionItem.jsx) is
-            // only offered/rendered for Bank-payment vouchers - mirrors the
-            // single-voucher isBankPath gate in useVoucherSubmit.js.
+            // The cheque section renders (and is required) for Bank-payment
+            // vouchers - mirrors the single-voucher isBankPath gate in
+            // useVoucherSubmit.js.
+            //
+            // The `&& !!item?.includeChequeInfo` half of this condition was
+            // replaced when the "Include Cheque Information" checkbox went
+            // away: the signal is now the DATA - a bank voucher with no cheque
+            // fields filled simply has no cheque, so bankCheque is omitted
+            // rather than sent as an object full of nulls. Whatever counts as
+            // "filled" here is the same list the all-or-nothing validation uses
+            // (chequeAllOrNone.js), so the two can't disagree about whether a
+            // voucher has cheque info.
             const includesChequeInfo =
               item?.voucherCategoryCode === postingKeyTypesMap.get(3) &&
-              !!item?.includeChequeInfo;
+              hasChequeData(item);
 
             const totalCrAmount = (
               item?.moduleWiseTransactionDetails ?? []
@@ -307,7 +339,10 @@ const MultiVoucher365 = () => {
   const cleanEverything = () => {
     setVoucherBadges([]);
     setActiveOverlay(null);
-    reset();
+    // Explicit values rather than a bare reset() - reset() restores the
+    // defaultValues captured at mount, which would re-seed the page-load date
+    // instead of today's after a long-running session.
+    reset(buildMultiFormInitialValue());
   };
 
   const handleFormReset = async () => {
@@ -483,7 +518,9 @@ const MultiVoucher365 = () => {
       <AccPageTitle activeMenu={'Batch Voucher'} motherMenu={'Voucher'} />
 
       <div className="multi-voucher-container">
-        <form onSubmit={handleSubmit(submitJournal, onError)}>
+        <form
+          onSubmit={handleSubmit(submitJournal, onError)}
+          onKeyDown={blockImplicitSubmit}>
           <div className="tiles-card multi-voucher-block pt-3 px-3">
             <Row>
               {batchFields?.map((field, index) => (
@@ -568,6 +605,7 @@ const MultiVoucher365 = () => {
                   getValues={getValues}
                   setValue={setValue}
                   clearErrors={clearErrors}
+                  trigger={trigger}
                   activeOverlay={activeOverlay}
                   setActiveOverlay={setActiveOverlay}
                   dimensionFields={dimensionFields}
@@ -611,7 +649,7 @@ const MultiVoucher365 = () => {
                       );
                       return;
                     }
-                    appendVoucher(...newVoucher);
+                    appendVoucher(buildNewVoucher());
                   }}
                   disabled={journalSubmitLoading}>
                   <MdAddCircle

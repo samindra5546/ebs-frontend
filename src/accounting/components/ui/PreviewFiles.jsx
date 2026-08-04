@@ -1,6 +1,7 @@
 import React, { Fragment, useState } from 'react';
 import styles from './PreviewFiles.module.css';
 import CommonModal from '../common/CommonModal';
+import { isPreviewableImage } from '@/constants/allowedFileTypes';
 
 export default function PreviewFiles({
   files,
@@ -52,9 +53,11 @@ export default function PreviewFiles({
                     {' '}
                     .pdf
                   </div>
-                ) : file?.filePath?.endsWith(
-                    '.png' || '.gif' || '.jpeg' || '.jpg' || '.svg'
-                  ) ? (
+                ) : // Was `endsWith('.png' || '.gif' || ...)` - `||` on
+                // non-empty strings short-circuits to the FIRST one, so this
+                // only ever tested for `.png` and every .jpg/.jpeg silently
+                // fell through to the "no preview available" branch.
+                isPreviewableImage(file?.filePath) ? (
                   <img
                     className={`${styles['file-preview-style']} img-fluid`}
                     src={`${file?.baseUrl}/${file?.filePath}`}

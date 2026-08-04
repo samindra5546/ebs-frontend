@@ -19,6 +19,7 @@ import ReactDatePicker from 'react-datepicker';
 import useGET from '../../hooks/use-get.hook';
 import useClickOutside from '../../hooks/useClickOutside';
 import formatDate from '../../utils/formatDate';
+import { focusNextAfter } from '../../utils/focusUtils';
 
 import AccDatePickerController from './AccDatePickerController';
 import styles from './CommonInputFields.module.css';
@@ -1001,15 +1002,35 @@ export const AutoComplete = ({
   inputDisable,
   onPasteAutoFill = false,
   optionMaxHeight = '250px',
+  // Opt-in: after picking an option, move focus on to the next control.
+  // Off by default because AutoComplete backs ~21 different screens and
+  // auto-advancing focus would be surprising in search/filter contexts; the
+  // voucher's Account Details popup switches it on for data-entry flow.
+  advanceFocusOnSelect = false,
   ...props
 }) => {
   const elementRef = useRef(null);
   const [onFocus, setOnFocus] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const inputRef = useRef('');
+  // -1 = nothing highlighted, so Enter falls through to its normal meaning
+  // instead of silently selecting the first row.
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
+  const listRef = useRef(null);
   const handleClickOutside = () => {
     setOnFocus(false);
+    setHighlightedIndex(-1);
   };
+
+  // Keep the highlighted row scrolled into view - the list is a plain
+  // `overflow: auto` ListGroup, so arrowing past the visible window would
+  // otherwise move an invisible highlight.
+  useEffect(() => {
+    if (highlightedIndex < 0 || !listRef.current) return;
+    listRef.current
+      .querySelector(`[data-option-index="${highlightedIndex}"]`)
+      ?.scrollIntoView({ block: 'nearest' });
+  }, [highlightedIndex]);
   // console.log(inputRef.current.value)
   useClickOutside(elementRef, handleClickOutside); // Use the custom hook
 
@@ -1108,7 +1129,7 @@ export const AutoComplete = ({
           }
         }, [onUseMemo ? (value, data?.data?.length) : null]);
 
-        const handleOnChange = (selected) => {
+        const handleOnChange = async (selected) => {
           onChange(selected?.value); // Update the form field value with the selected option
           setSearchTerm(selected?.value || ''); // Update the input display value
 
@@ -1124,20 +1145,97 @@ export const AutoComplete = ({
             }
           }
           //using this func, get full object of selected option
+          // Keep the promise: the consumer's handler may be async, and may be
+          // what ENABLES the field we're about to move focus to (see below).
+          let pendingSelection;
           if (getSelectedValue) {
-            getSelectedValue(
+            pendingSelection = getSelectedValue(
               optionList?.find((item) => item?.[dataValue] === selected?.value),
               selected
             );
           }
           setOnFocus(false);
+          setHighlightedIndex(-1);
+
+          if (!advanceFocusOnSelect) return;
+
+          // Data-entry flow: committing this cell should carry on to the next
+          // control, so the user never has to reach for the mouse.
+          //
+          // The await matters. In the voucher popup, `getSelectedValue` is
+          // handleCOA_detail, which only enables the S / C / E field after
+          // `await getBudget(...)` - a network round trip - resolves and sets
+          // the recon-GL dropdown URL. Advancing synchronously looked past a
+          // field that was still disabled at that instant, so focus skipped
+          // S / C / E entirely and landed on the first dynamic dimension even
+          // though a recon GL had just been chosen. Waiting for the handler,
+          // then one frame for React to commit the now-enabled field, makes
+          // the advance see the real post-selection state.
+          try {
+            await pendingSelection;
+          } catch {
+            // The consumer's handler owns its own error reporting; a failure
+            // there must not strand focus.
+          }
+          requestAnimationFrame(() => focusNextAfter(inputRef.current));
         };
 
         const _handleInputChange = (e) => {
           const selectedValue = e.target.value;
           setSearchTerm(selectedValue);
+          // Results are about to change, so any previous highlight is stale.
+          setHighlightedIndex(-1);
           // Only update form value when selecting an option, not on typing
           // This prevents the form value from changing with each keystroke
+        };
+
+        // Keyboard operation of the options list. Previously the list was
+        // click-only: it could be opened and read, but not used from the
+        // keyboard at all, and Enter fell through to the enclosing <form>
+        // (submitting it). Arrow keys move a highlight while focus stays in
+        // the input - the standard combobox pattern, and more robust than
+        // moving DOM focus onto the rows themselves.
+        const hasOpenList = onFocus && _options?.length > 0;
+
+        const _handleKeyDown = (event) => {
+          if (event.key === 'Escape') {
+            if (!onFocus) return;
+            event.preventDefault();
+            event.stopPropagation();
+            setOnFocus(false);
+            setHighlightedIndex(-1);
+            return;
+          }
+
+          if (event.key === 'Tab') {
+            // Leave the field: close up, but let Tab do its normal thing.
+            setOnFocus(false);
+            setHighlightedIndex(-1);
+            return;
+          }
+
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            // Re-open after a previous selection/escape without retyping.
+            if (!onFocus) setOnFocus(true);
+            if (!_options?.length) return;
+            event.preventDefault();
+            const delta = event.key === 'ArrowDown' ? 1 : -1;
+            setHighlightedIndex((prev) => {
+              const count = _options.length;
+              if (prev < 0) return delta > 0 ? 0 : count - 1;
+              return (((prev + delta) % count) + count) % count;
+            });
+            return;
+          }
+
+          if (event.key === 'Enter') {
+            // Only claim Enter when a row is actually highlighted; otherwise
+            // leave it alone so surrounding behaviour is unchanged.
+            if (!hasOpenList || highlightedIndex < 0) return;
+            event.preventDefault();
+            event.stopPropagation();
+            handleOnChange(_options[highlightedIndex]);
+          }
         };
 
         useEffect(() => {
@@ -1211,8 +1309,18 @@ export const AutoComplete = ({
               type="text"
               value={searchTerm || ''}
               onChange={_handleInputChange}
+              onKeyDown={_handleKeyDown}
               name={name}
               onFocus={() => setOnFocus(true)}
+              role="combobox"
+              aria-expanded={hasOpenList}
+              aria-autocomplete="list"
+              aria-controls={`${name}-options`}
+              aria-activedescendant={
+                highlightedIndex >= 0
+                  ? `${name}-option-${highlightedIndex}`
+                  : undefined
+              }
               {...props}
             />
             <Suspense fallback={<h2>Loading...</h2>}>
@@ -1227,11 +1335,28 @@ export const AutoComplete = ({
                 }}>
                 {_options && _options.length > 0 && onFocus && dropdownRect && (
                   <ListGroup
+                    ref={listRef}
+                    id={`${name}-options`}
+                    role="listbox"
+                    // Scoped hook for the highlight colour - see
+                    // `.autocomplete-option-list` in _reset.scss. Kept off the
+                    // global `.list-group-item.active` so unrelated list groups
+                    // (e.g. the email sidebar) are untouched.
+                    className="autocomplete-option-list"
                     style={{ maxHeight: optionMaxHeight, overflow: 'auto' }}>
                     {_options.map((option, index) => (
                       <ListGroup.Item
                         key={index}
-                        onClick={(e) => handleOnChange(option)}
+                        id={`${name}-option-${index}`}
+                        data-option-index={index}
+                        role="option"
+                        aria-selected={index === highlightedIndex}
+                        active={index === highlightedIndex}
+                        // Pointer stays on mousedown-free selection via onClick;
+                        // hovering syncs the highlight so mouse and keyboard
+                        // never disagree about which row is current.
+                        onMouseEnter={() => setHighlightedIndex(index)}
+                        onClick={() => handleOnChange(option)}
                         style={{ cursor: 'pointer' }}>
                         {/* <span className="d-block fw-bold">
                           {option?.accName}

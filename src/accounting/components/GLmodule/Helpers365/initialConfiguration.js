@@ -18,9 +18,35 @@ export const singleTransaction = {
   reference: '', // row-level reference note
   budgetAmount: '0.00', // disabled
 
+  // UI-only: 'dr' | 'cr' | null. Set when `+ Row` pre-fills the balancing
+  // amount on a new row, marking that amount as a *suggestion* the user has
+  // not committed to yet - which is what keeps the opposite side editable
+  // instead of immediately locking it under the Dr-XOR-Cr rule. Cleared as
+  // soon as the user types into either amount cell. Never sent to the
+  // backend: mapTransactionsForApi whitelists fields by destructuring, so
+  // anything not named there is dropped.
+  suggestedSide: null,
+
   isIgnore: false,
   attachment: []
 };
+
+/**
+ * Today, as a fresh Date on every call.
+ *
+ * Batch Date and Voucher Date default to today, because
+ * AccDatePickerController's placeholder already *shows* today
+ * (`formatDateWithMonth(new Date())`) - so the user was being made to open the
+ * picker and click the exact date the field appeared to hold already.
+ *
+ * The cheque dates are the exception and stay empty - see buildNewVoucher().
+ *
+ * Deliberately a function, not a module-level `const today = new Date()`: a
+ * constant is evaluated once at import, so a tab left open across midnight (or
+ * a voucher appended / a form cleared hours into a session) would seed
+ * yesterday's date. Call it at the moment the value is needed.
+ */
+export const getToday = () => new Date();
 
 export const newVoucher = [
   {
@@ -63,6 +89,31 @@ export const multiFormInitialValue = {
   batchReference: '',
   moduleWiseTransactions: [...newVoucher]
 };
+
+/**
+ * One blank voucher with its Voucher Date pre-selected to today. Used for both
+ * the batch form's first voucher and every `+ Voucher` append, so a voucher
+ * added mid-session gets the current date rather than the import-time one.
+ *
+ * Cheque Pass/Expired Date are DELIBERATELY left unset. They were briefly
+ * seeded to today too, but a pre-filled cheque date reads as a real value the
+ * user has agreed to rather than a placeholder, which is misleading on the many
+ * bank vouchers that carry no cheque at all. Leaving them empty also lets them
+ * act as part of the "has the user engaged with the cheque section" signal -
+ * see CHEQUE_FIELD_NAMES in voucherSections.js.
+ */
+export const buildNewVoucher = () => ({
+  ...newVoucher[0],
+  transDate: getToday(),
+  // fresh row array - the base object's nested array is shared by reference
+  moduleWiseTransactionDetails: [{ ...singleTransaction }]
+});
+
+export const buildMultiFormInitialValue = () => ({
+  ...multiFormInitialValue,
+  batchDate: getToday(),
+  moduleWiseTransactions: [buildNewVoucher()]
+});
 
 export const buildDimensionNamesOrdered = (
   dimensionItem,
@@ -298,6 +349,13 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
 //------------------- SINGLE VOUCHER SETUP -------------------
 
 export const journalDetailSingleRow = {
+  // UI-only: 'dr' | 'cr' | null. Set when `+` pre-fills the balancing amount on
+  // a new row, marking it as a *suggestion* the user hasn't committed to - which
+  // is what keeps the opposite side editable instead of the Dr-XOR-Cr rule
+  // locking it immediately. Cleared as soon as either amount is typed into.
+  // Never reaches the backend: useVoucherSubmit.js whitelists row fields.
+  suggestedSide: null,
+
   reconGlId: null,
   cpc: '',
   drAmount: '',
@@ -386,3 +444,24 @@ export const initialValues = {
   currencyCode: branch?.currencyCode,
   isIgnore: false
 };
+
+/**
+ * Single-voucher create-mode defaults with the Voucher Date pre-selected to
+ * today - the same treatment buildNewVoucher() gives each batch voucher (and,
+ * like it, deliberately leaving the cheque dates unset). Kept as a
+ * layer over `initialValues` rather than a second copy of it, so the field
+ * shape has exactly one definition.
+ *
+ * `initialValues` itself is left with empty dates: it's still spread as a base
+ * elsewhere (useVoucherSubmit.js) and imported by the dead-but-kept
+ * Journals.old.jsx.
+ *
+ * NOTE for callers: the returned object holds fresh Date instances, so a new
+ * one is NOT deep-equal to the last. Never call this inline in a render path
+ * that RHF compares (e.g. useForm's `values` option) - memoize it once per
+ * mount, or RHF sees a changed value every render and resets in a loop.
+ */
+export const buildInitialValues = () => ({
+  ...initialValues,
+  transDate: getToday()
+});

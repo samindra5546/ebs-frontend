@@ -74,6 +74,7 @@ const VoucherAccordionItem = ({
   getValues,
   setValue,
   clearErrors,
+  trigger,
   activeOverlay,
   setActiveOverlay,
   ...rest
@@ -282,17 +283,16 @@ const VoucherAccordionItem = ({
     useAccessPermission(AccountingComponentCode.TaxPermission);
 
   // -------------------- Cheque info (bank-payment vouchers) --------------------
-  // Mirrors the single-voucher (Journals/index.jsx) "Include Cheque
-  // Information" flow, scoped per voucher. `includeChequeInfo` is a plain
-  // RHF field (not React state) so MultiVoucher365.jsx's submit handler can
-  // read it via getValues/data and decide whether to build this voucher's
-  // bankCheque payload object - see multiVoucherValidation.js/MultiVoucher365.jsx.
+  // Mirrors the single-voucher (Journals/index.jsx) flow, scoped per voucher.
+  // The old per-voucher `includeChequeInfo` RHF field is gone - cheque info is
+  // a collapsible accordion inside BankChequeSection now and always applies on
+  // the bank path, so there is no include/exclude flag for MultiVoucher365.jsx's
+  // submit handler to read. That field was never part of the payload itself
+  // (the per-voucher object there is an explicit whitelist), so no wire-level
+  // key was lost with it.
   const voucherCategoryCodeName = `${rowIndexKey}.voucherCategoryCode`;
-  const chequeInfoName = `${rowIndexKey}.includeChequeInfo`;
   const selectedDocumentType = watch(voucherCategoryCodeName);
-  const includeChequeInfo = !!watch(chequeInfoName);
-  const isBankPath =
-    selectedDocumentType === postingKeyTypesMap.get(3) && includeChequeInfo;
+  const isBankPath = selectedDocumentType === postingKeyTypesMap.get(3);
 
   const { data: bankDropOptions } = useGET(API.DROPDOWN_BANK, null, isBankPath);
 
@@ -326,11 +326,6 @@ const VoucherAccordionItem = ({
   const handleVoucherCategoryChange = (data) => {
     setValue(voucherCategoryCodeName, data?.code || '', { shouldDirty: true });
     resetChequeFromDataInformation();
-    setValue(chequeInfoName, false, { shouldDirty: true });
-  };
-
-  const handleChequeBox = (ev) => {
-    setValue(chequeInfoName, ev?.target?.checked, { shouldDirty: true });
   };
 
   // Same gate Voucher365.jsx uses to blur/disable its row table until the
@@ -640,8 +635,6 @@ const VoucherAccordionItem = ({
                     section={{ fields: chequeFields }}
                     control={control}
                     errors={errors}
-                    includeChequeInfo={includeChequeInfo}
-                    handleChequeBox={handleChequeBox}
                     passDate={watch(`${rowIndexKey}.passDate`)}
                     setValue={setValue}
                   />
@@ -696,6 +689,7 @@ const VoucherAccordionItem = ({
               currentIndex={voucherIndex}
               activeOverlay={activeOverlay}
               setActiveOverlay={setActiveOverlay}
+              trigger={trigger}
               onDeleteVoucher={() => deleteVoucher(voucherIndex)}
               canDeleteVoucher={voucherForms?.length >= 2}
               {...rest}

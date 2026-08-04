@@ -17,6 +17,7 @@ import VoucherHeaderForm from './components/VoucherHeaderForm';
 
 import { journalDetailSingleRow } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
 import { buildVoucherSections } from './config/voucherSections';
+import { blockImplicitSubmit } from '@/accounting/utils/focusUtils';
 import useCurrencyRates from './hooks/useCurrencyRates';
 import useDimensionsField from './hooks/useDimensionsField';
 import useJournalForm from './hooks/useJournalForm';
@@ -46,7 +47,9 @@ const Journals = ({
   // const [showModal, setShowModal] = useState(false);
   const [saveTempModal, setSaveTempModal] = useState(false);
   const [tempName, setTempName] = useState('');
-  const [includeChequeInfo, setIncludeChequeInfo] = useState(false);
+  // `includeChequeInfo` (the old "Include Cheque Information" checkbox) is gone -
+  // cheque info is now a collapsible accordion inside BankChequeSection, always
+  // applicable on the bank path, so there is no include/exclude state to hold.
   const [shouldResetForm, setShouldResetForm] = useState(false);
   const [activeOverlay, setActiveOverlay] = useState(null);
 
@@ -117,13 +120,18 @@ const Journals = ({
   useEffect(() => {
     if (!hasInvoiceId) return;
 
-    if (invoiceEditData?.bankCheque?.id) {
-      setValue('checkDetailsForm', 'yes');
-      setIncludeChequeInfo(true);
-    } else {
-      setValue('checkDetailsForm', '');
-      setIncludeChequeInfo(false);
-    }
+    // Both of these existed only to drive the removed checkbox: `checkDetailsForm`
+    // was the yup `.when()` key for the cheque fields (now keyed on
+    // voucherCategoryCode instead - see SingleVoucherValidation.js) and
+    // setIncludeChequeInfo toggled the section open. Commented rather than
+    // deleted so the edit-mode hydration path stays easy to restore.
+    // NOTE: `checkDetailsForm` is NOT part of the submit payload (useVoucherSubmit
+    // builds an explicit whitelist), so nothing wire-level is lost here.
+    // if (invoiceEditData?.bankCheque?.id) {
+    //   setValue('checkDetailsForm', 'yes');
+    // } else {
+    //   setValue('checkDetailsForm', '');
+    // }
     fetchAccountDetails(invoiceEditData);
   }, [hasInvoiceId, invoiceEditData, shouldResetForm]);
 
@@ -177,8 +185,9 @@ const Journals = ({
     });
 
   // -------------------- All Dropdowns --------------------
-  const isBankPath =
-    selectedDocumentType === postingKeyTypesMap.get(3) && includeChequeInfo;
+  // Bank-payment vouchers always carry cheque info now; collapsing the
+  // accordion is presentation only and must not change what gets submitted.
+  const isBankPath = selectedDocumentType === postingKeyTypesMap.get(3);
 
   const { data: { data: rateTypeOptions = [] } = {} } = useGET(
     `${API.GetDropdownForRateTypes}`
@@ -277,7 +286,6 @@ const Journals = ({
     hasInvoiceId,
     invoiceEditData,
     isBankPath,
-    includeChequeInfo,
     initialRatesRef,
     setActiveOverlay,
     setReqAttachments,
@@ -405,7 +413,6 @@ const Journals = ({
     if (field?.name === 'voucherCategoryId') {
       //chequeInfo
       resetChequeFromDataInformation();
-      setIncludeChequeInfo(false);
 
       //generalInfo
       setValue('voucherCategoryCode', data?.code || '', { shouldDirty: true });
@@ -427,10 +434,6 @@ const Journals = ({
         { shouldDirty: true }
       );
     }
-  };
-
-  const handleChequeBox = (ev) => {
-    setIncludeChequeInfo(ev?.target?.checked);
   };
 
   const handleIsIgnore = (ev) => {
@@ -462,7 +465,9 @@ const Journals = ({
 
   return (
     <div className="p-3">
-      <form onSubmit={handleSubmit(submitJournal, onInvalidSubmit)}>
+      <form
+        onSubmit={handleSubmit(submitJournal, onInvalidSubmit)}
+        onKeyDown={blockImplicitSubmit}>
         {hasSingleVoucherExcludePermission && (
           <div className="d-flex justify-content-end mb-2">
             <div
@@ -492,13 +497,13 @@ const Journals = ({
         )}
 
         {commonSections
-          ?.filter((field) => {
-            if (selectedDocumentType === postingKeyTypesMap.get(3)) {
-              return field?.name === 'chequeInfo' || true;
-            } else {
-              return field?.name !== 'chequeInfo';
-            }
-          })
+          // Cheque info only exists on the bank-payment path - same gate batch
+          // voucher applies in VoucherAccordionItem.jsx. (Was written as
+          // `field?.name === 'chequeInfo' || true`, which reads like a filter
+          // but is a tautology; every other section shows regardless.)
+          ?.filter(
+            (field) => isBankPath || field?.name !== 'chequeInfo'
+          )
           // currencyInfo is rendered together with generalInfo inside one
           // shared grid (single header row) — skip its standalone fieldset.
           ?.filter((section) => section?.name !== 'currencyInfo')
@@ -612,8 +617,6 @@ const Journals = ({
                     section={section}
                     control={control}
                     errors={errors}
-                    includeChequeInfo={includeChequeInfo}
-                    handleChequeBox={handleChequeBox}
                     passDate={passDate}
                     setValue={setValue}
                   />

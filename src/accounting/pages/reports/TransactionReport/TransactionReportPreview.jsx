@@ -63,8 +63,21 @@ const TransactionReportPreview = ({
         accessorKey: 'voucherCategoryName'
       },
       {
-        header: 'Particular',
-        accessorKey: 'genParticular',
+        // Shows the account, not the voucher narration. Combined via
+        // accessorFn (rather than a precomputed field) because this preview
+        // renders the API rows straight through with no mapping step. The
+        // explicit `id` matters: it is what column filters key on, and
+        // TransactionReport.jsx's pdfColumnValueGetters must use the same id
+        // and the same combination or a Particular filter is silently dropped
+        // from the PDF export.
+        // filter(Boolean) so a row missing either half renders "Cash" or ""
+        // instead of "Cash (undefined)".
+        header: 'Narration',
+        id: 'accName',
+        accessorFn: (row) =>
+          [row?.accName, row?.accountNo && `(${row.accountNo})`]
+            .filter(Boolean)
+            .join(' '),
         filterFn: 'customFilter'
       },
       // {
@@ -215,4 +228,3 @@ const TransactionReportPreview = ({
 };
 
 export default TransactionReportPreview;
-

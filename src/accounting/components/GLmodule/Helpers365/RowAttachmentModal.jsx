@@ -16,6 +16,11 @@ const RowAttachmentModal = ({
       show={show}
       onClose={onClose}
       showCloseButton
+      // Keyboard flow through the voucher row: Enter on the Attachment icon
+      // opens this, Escape closes it again. Opt-in per-modal so no other
+      // CommonModal consumer becomes Escape-dismissible. The backdrop stays
+      // static, so a stray click outside still can't discard the row's files.
+      closeOnEscape
       title={label}
       size="lg">
       <MultiVoucherAttachment

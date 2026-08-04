@@ -224,6 +224,10 @@ When restoring dimension selections from navigation (back/forward), two `useEffe
 @.claude/memory/voucher-particular-field-resize.md
 @.claude/memory/permission-fallback-exceptions.md
 @.claude/memory/playwright-visual-debug-setup.md
+@.claude/memory/voucher-keyboard-navigation.md
+@.claude/memory/voucher-reporting-currency-rates.md
+@.claude/memory/voucher-cheque-section.md
+@.claude/memory/voucher-date-defaults.md
 
 ## Known Limitations
 - Bootstrap utility classes (`.bg-info`, `.badge-danger`, etc.) are compile-time from `$theme-colors` — they don't respond to runtime CSS variable changes from themeMap
