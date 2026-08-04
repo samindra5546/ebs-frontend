@@ -1,3 +1,4 @@
+import { useUserContext } from '@/context/UserProvider';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useEffect, useState } from 'react';
 import { Button, Col, ProgressBar, Row } from 'react-bootstrap';
@@ -60,6 +61,9 @@ const LockDate = () => {
     // hasDownloadPermission,
     hasUpdatePermission
   } = useAccessPermission();
+
+  const { companyInfo } = useUserContext();
+  const isMultiBranch = Boolean(companyInfo?.isMultiBranch);
 
   const [searchLayout, setSearchLayout] = useState(false);
   const [showEmailModal, setShowEmailModal] = useState(false);
@@ -203,7 +207,7 @@ const LockDate = () => {
         Object.entries({
           fiscalYearId: data?.fiscalYearId,
           periodId: data?.periodId,
-          branchId: data?.branchId,
+          ...(isMultiBranch && { branchId: data?.branchId }),
           glId: data?.glId
         }).filter(
           ([, value]) => value !== null && value !== undefined && value !== ''
@@ -365,7 +369,11 @@ const LockDate = () => {
     useGET(`${GetByFinancialYearId}/${selectedYearId}`, null, !!selectedYearId);
   const canShowAdditionalFilters = Boolean(filterPeriodId);
   const { data: { data: branchList = [] } = {}, isLoading: branchLoading } =
-    useGET(API.DropdownForBranch, null, canShowAdditionalFilters);
+    useGET(
+      API.DropdownForBranch,
+      null,
+      canShowAdditionalFilters && isMultiBranch
+    );
   const { data: { data: glCodeList = [] } = {}, isLoading: glLoading } = useGET(
     `${API.GlCode}?getAll=true`,
     null,
@@ -390,7 +398,7 @@ const LockDate = () => {
     {
       fiscalYearId: searchValues?.fiscalYearId,
       periodId: searchValues?.periodId,
-      branchId: searchValues?.branchId,
+      ...(isMultiBranch && { branchId: searchValues?.branchId }),
       glId: searchValues?.glId
     },
     shouldFetch
@@ -744,19 +752,21 @@ const LockDate = () => {
 
                   {canShowAdditionalFilters && (
                     <>
-                      <Col md={4} sm={12}>
-                        <CommonInputFields
-                          label="Branch"
-                          name="branchId"
-                          type="searchableDropdown"
-                          control={filterControl}
-                          errors={filterErrors}
-                          options={branchOptions}
-                          isLoading={branchLoading}
-                          isClearable
-                          floatingLabel
-                        />
-                      </Col>
+                      {isMultiBranch && (
+                        <Col md={4} sm={12}>
+                          <CommonInputFields
+                            label="Branch"
+                            name="branchId"
+                            type="searchableDropdown"
+                            control={filterControl}
+                            errors={filterErrors}
+                            options={branchOptions}
+                            isLoading={branchLoading}
+                            isClearable
+                            floatingLabel
+                          />
+                        </Col>
+                      )}
 
                       <Col md={4} sm={12}>
                         <CommonInputFields
@@ -818,4 +828,3 @@ const LockDate = () => {
 };
 
 export default LockDate;
-
