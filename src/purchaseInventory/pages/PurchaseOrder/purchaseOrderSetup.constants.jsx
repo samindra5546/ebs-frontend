@@ -10,6 +10,7 @@ export const EMPTY_ITEM = {
   description: '',
   quantity: 1,
   uomId: '',
+  uomName: '',
   unitPrice: '',
   discountPercent: ''
 };
@@ -52,7 +53,11 @@ export const iconCenterStyle = {
 export const getHeaderFields = ({
   supplierOptions,
   currencyOptions,
-  placeOfDeliveryDropdownUrl
+  departmentOptions,
+  budgetHeadOptions,
+  placeOfDeliveryDropdownUrl,
+  onPlaceOfDeliveryChange,
+  onCostHeadChange
 }) => [
   {
     label: 'Vendor Name',
@@ -66,7 +71,8 @@ export const getHeaderFields = ({
     label: 'Requisition No',
     name: 'requisitionNo',
     type: 'text',
-    placeholder: 'Enter Requisition No'
+    placeholder: 'Enter Requisition No',
+    maxLength: 255
   },
   {
     label: 'Place of Delivery',
@@ -74,19 +80,34 @@ export const getHeaderFields = ({
     type: 'searchableDropdown',
     asyncOptionsUrl: placeOfDeliveryDropdownUrl,
     placeholder: 'Select Place of Delivery',
-    required: true
+    required: true,
+    onChangeHandler: onPlaceOfDeliveryChange
+  },
+  {
+    label: 'Place of Delivery Code',
+    name: 'placeOfDeliveryCode',
+    type: 'text',
+    disabled: true
+  },
+  {
+    label: 'Delivery Address',
+    name: 'deliveryAddress',
+    type: 'text',
+    placeholder: 'Enter Delivery Address',
+    maxLength: 255
   },
   {
     label: 'RFQ',
     name: 'rfqNo',
     type: 'text',
-    placeholder: 'Enter RFQ No'
+    placeholder: 'Enter RFQ No',
+    maxLength: 255
   },
   {
     label: 'Department',
     name: 'departmentId',
     type: 'dropdown',
-    options: [],
+    options: departmentOptions,
     dataLabel: 'name',
     dataValue: 'id',
     placeholder: 'Select Department'
@@ -104,9 +125,14 @@ export const getHeaderFields = ({
   },
   {
     label: 'Cost Head',
-    name: 'costHead',
-    type: 'text',
-    placeholder: 'Enter Cost Head'
+    name: 'costHeadId',
+    type: 'searchableDropdown',
+    options: budgetHeadOptions,
+    labelKey: 'budgetHeadName',
+    valueKey: 'budgetHeadId',
+    placeholder: 'Select Cost Head',
+    onChangeHandler: onCostHeadChange,
+    readOnly: !budgetHeadOptions?.length
   },
   {
     label: 'Currency',
@@ -122,9 +148,10 @@ export const getHeaderFields = ({
     label: 'Budget Balance',
     name: 'budgetBalance',
     type: 'number',
-    placeholder: 'Enter Budget Balance',
+    placeholder: 'Budget Balance',
     onKeyPress: allowOnlyNumber,
-    onChangeCustom: handleDecimalInputs
+    onChangeCustom: handleDecimalInputs,
+    disabled: true
   },
   {
     label: 'Remarks',
@@ -143,9 +170,16 @@ export const getTermsFields = ({
   paymentModeOptions = [],
   transportCostOptions = [],
   vatStatusOptions = [],
-  aitStatusOptions = []
+  aitStatusOptions = [],
+  isVatExcluded = false,
+  isAitExcluded = false
 } = {}) => [
-  { label: 'Delivery Days', name: 'terms.deliveryDays', type: 'text' },
+  {
+    label: 'Delivery Days',
+    name: 'terms.deliveryDays',
+    type: 'text',
+    maxLength: 255
+  },
   {
     label: 'Partial Delivery',
     name: 'terms.partialDelivery',
@@ -161,18 +195,20 @@ export const getTermsFields = ({
     type: 'dropdown',
     options: deliveryModeOptions,
     dataLabel: 'name',
-    dataValue: 'code',
+    dataValue: 'id',
     placeholder: 'Select Delivery Mode'
   },
   {
-    label: 'Contact Person (Plant)',
+    label: 'Contact Person at the Plant',
     name: 'terms.contactPersonPlant',
-    type: 'text'
+    type: 'text',
+    maxLength: 255
   },
   {
     label: 'Place of Delivery',
     name: 'terms.placeOfDelivery',
-    type: 'text'
+    type: 'text',
+    maxLength: 255
   },
   {
     label: 'Transport Cost',
@@ -189,7 +225,7 @@ export const getTermsFields = ({
     type: 'dropdown',
     options: paymentModeOptions,
     dataLabel: 'name',
-    dataValue: 'code',
+    dataValue: 'id',
     placeholder: 'Select Payment Mode',
     fullWidth: true
   },
@@ -197,24 +233,28 @@ export const getTermsFields = ({
     label: 'Payment Term',
     name: 'terms.paymentTerm',
     type: 'textarea',
-    fullWidth: true
+    fullWidth: true,
+    maxLength: 255
   },
   {
     label: 'Work Completion Period',
     name: 'terms.workCompletionPeriod',
     type: 'text',
-    fullWidth: true
+    fullWidth: true,
+    maxLength: 255
   },
   {
     label: 'Scope of Service',
     name: 'terms.scopeOfService',
     type: 'textarea',
-    fullWidth: true
+    fullWidth: true,
+    maxLength: 255
   },
   {
     label: 'Service Location',
     name: 'terms.serviceLocation',
-    type: 'text'
+    type: 'text',
+    maxLength: 255
   },
   {
     label: 'VAT Status',
@@ -230,14 +270,18 @@ export const getTermsFields = ({
     name: 'terms.vatPercent',
     type: 'number',
     onKeyPress: allowOnlyNumber,
-    onChangeCustom: handleDecimalInputs
+    onChangeCustom: handleDecimalInputs,
+    nestedData: true,
+    disabled: !isVatExcluded
   },
   {
     label: 'VAT Amount',
     name: 'terms.vatAmount',
     type: 'number',
     onKeyPress: allowOnlyNumber,
-    onChangeCustom: handleDecimalInputs
+    onChangeCustom: handleDecimalInputs,
+    nestedData: true,
+    disabled: !isVatExcluded
   },
   {
     label: 'AIT Status',
@@ -253,65 +297,86 @@ export const getTermsFields = ({
     name: 'terms.aitPercent',
     type: 'number',
     onKeyPress: allowOnlyNumber,
-    onChangeCustom: handleDecimalInputs
+    onChangeCustom: handleDecimalInputs,
+    nestedData: true,
+    disabled: !isAitExcluded
   },
   {
     label: 'AIT Amount',
     name: 'terms.aitAmount',
     type: 'number',
     onKeyPress: allowOnlyNumber,
-    onChangeCustom: handleDecimalInputs
+    onChangeCustom: handleDecimalInputs,
+    nestedData: true,
+    disabled: !isAitExcluded
   },
   {
     label: 'Guarantee / Warranty',
     name: 'terms.guaranteeWarranty',
-    type: 'textarea'
+    type: 'textarea',
+    maxLength: 255
   },
   {
-    label: 'Liquidated Damages',
+    label: 'Liquidated Damages (LD) clause',
     name: 'terms.liquidatedDamages',
-    type: 'textarea'
+    type: 'textarea',
+    maxLength: 255
   },
   {
     label: 'Replacement Policy',
     name: 'terms.replacementPolicy',
-    type: 'text'
+    type: 'text',
+    maxLength: 255
   },
   {
     label: 'PO Cancellation Rights',
     name: 'terms.poCancellationRights',
     type: 'text',
-    fullWidth: true
+    fullWidth: true,
+    maxLength: 255
   },
   {
     label: 'Other Terms',
     name: 'terms.othersTerms',
     type: 'textarea',
-    fullWidth: true
+    fullWidth: true,
+    maxLength: 255
   }
 ];
 
 export const getItemHeadings = ({
   control,
   errors,
-  uomOptions,
+  productOptions,
   getRowIndex,
-  getItemSubtotal
+  getItemSubtotal,
+  setValue
 }) => [
   {
     label: 'Product',
     key: 'productId',
     style: { minWidth: '180px' },
-    render: (_value, row) => (
-      <CommonInputFields
-        control={control}
-        errors={errors}
-        type="searchableDropdown"
-        name={`items.${getRowIndex(row)}.productId`}
-        options={[]}
-        placeholder="Select Product"
-      />
-    )
+    render: (_value, row) => {
+      const index = getRowIndex(row);
+      return (
+        <CommonInputFields
+          control={control}
+          errors={errors}
+          type="searchableDropdown"
+          name={`items.${index}.productId`}
+          options={productOptions}
+          labelKey="productName"
+          valueKey="id"
+          placeholder="Select Product"
+          required
+          nestedData
+          onChangeHandler={(option) => {
+            setValue(`items.${index}.uomId`, option?.uomId ?? '');
+            setValue(`items.${index}.uomName`, option?.uomName ?? '');
+          }}
+        />
+      );
+    }
   },
   {
     label: 'Description',
@@ -323,6 +388,7 @@ export const getItemHeadings = ({
         errors={errors}
         type="text"
         name={`items.${getRowIndex(row)}.description`}
+        maxLength={255}
       />
     )
   },
@@ -342,18 +408,15 @@ export const getItemHeadings = ({
   },
   {
     label: 'UOM',
-    key: 'uomId',
+    key: 'uomName',
     style: { minWidth: '140px' },
     render: (_value, row) => (
       <CommonInputFields
         control={control}
         errors={errors}
-        type="searchableDropdown"
-        name={`items.${getRowIndex(row)}.uomId`}
-        options={uomOptions}
-        labelKey="name"
-        valueKey="id"
-        placeholder="Select"
+        type="text"
+        name={`items.${getRowIndex(row)}.uomName`}
+        disabled
       />
     )
   },

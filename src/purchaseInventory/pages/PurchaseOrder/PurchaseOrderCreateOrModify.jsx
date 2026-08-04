@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Tab, Tabs } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
@@ -50,6 +50,13 @@ const PurchaseOrderCreateOrModify = () => {
   const { data: supplierRes } = useGET(ACCOUNTING_API.SUPPLIER_DD, null, true);
   const supplierOptions = supplierRes?.data ?? [];
 
+  const { data: departmentRes } = useGET(
+    ACCOUNTING_API.GetDropdownForDepartmentSetup,
+    null,
+    true
+  );
+  const departmentOptions = departmentRes?.data ?? [];
+
   const { data: deliveryModeRes } = useGET(
     PURCHASE_INVENTORY_API.DROPDOWN_DELIVERY_MODE,
     null,
@@ -93,18 +100,14 @@ const PurchaseOrderCreateOrModify = () => {
   const aitStatusOptions = aitStatusRes?.data ?? [];
 
   const { data: currencyRes } = useGET(
-    ACCOUNTING_API.GetDropdownForGlobalCurrencies,
+    ACCOUNTING_API.DropdownForCurrency,
     null,
     true
   );
-  const currencyOptions = (currencyRes?.data ?? []).map((c) => {
-    const code = c?.code ?? c?.currencyCode ?? c?.isoCode ?? '';
-    const name = c?.currencyName ?? c?.name ?? c?.title ?? '';
-    return {
-      ...c,
-      displayLabel: name ? `${name} (${code})` : code
-    };
-  });
+  const currencyOptions = (currencyRes?.data ?? []).map((c) => ({
+    ...c,
+    displayLabel: c?.name ? `${c.name} (${c.code})` : c?.code
+  }));
 
   const parseDateOnly = (value) => {
     if (!value) return '';
@@ -114,23 +117,28 @@ const PurchaseOrderCreateOrModify = () => {
     return new Date(Number(year), Number(month) - 1, Number(day));
   };
 
-  const { data: uomRes } = useGET(
-    PURCHASE_INVENTORY_API.DROPDOWN_UOM,
+  const { data: productRes } = useGET(
+    PURCHASE_INVENTORY_API.PRODUCT_DROPDOWN,
     null,
     true
   );
-  const uomOptions = uomRes?.data ?? [];
+  const productOptions = productRes?.data ?? [];
 
   const {
     control,
     handleSubmit,
     reset,
     watch,
+    setValue,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(purchaseOrderCreateSchema),
+    context: { vatStatusOptions, aitStatusOptions },
     defaultValues: {
       placeOfDeliveryId: '',
+      placeOfDeliveryCode: '',
+      placeOfDelivery: '',
+      deliveryAddress: '',
       requisitionNo: '',
       rfqNo: '',
       supplierId: '',
@@ -139,6 +147,8 @@ const PurchaseOrderCreateOrModify = () => {
       expectedArrivalDate: '',
       currencyId: '',
       remarks: '',
+      costHeadId: '',
+      costHeadCode: '',
       costHead: '',
       budgetBalance: '',
       discountPercent: '',
@@ -150,6 +160,9 @@ const PurchaseOrderCreateOrModify = () => {
     values: isUpdating
       ? {
           placeOfDeliveryId: INFO.placeOfDeliveryId ?? '',
+          placeOfDeliveryCode: INFO.placeOfDeliveryCode ?? '',
+          placeOfDelivery: INFO.placeOfDelivery ?? '',
+          deliveryAddress: INFO.deliveryAddress ?? '',
           requisitionNo: INFO.requisitionNo ?? '',
           rfqNo: INFO.rfqNo ?? '',
           supplierId: INFO.supplierId ?? '',
@@ -158,6 +171,8 @@ const PurchaseOrderCreateOrModify = () => {
           expectedArrivalDate: parseDateOnly(INFO.expectedArrivalDate),
           currencyId: INFO.currencyId ?? '',
           remarks: INFO.remarks ?? '',
+          costHeadId: INFO.costHeadId ?? '',
+          costHeadCode: INFO.costHeadCode ?? '',
           costHead: INFO.costHead ?? '',
           budgetBalance: INFO.budgetBalance ?? '',
           discountPercent:
@@ -172,6 +187,7 @@ const PurchaseOrderCreateOrModify = () => {
                   description: item.description ?? '',
                   quantity: item.quantity ?? 1,
                   uomId: item.uomId ?? '',
+                  uomName: item.uomName ?? '',
                   unitPrice: item.unitPrice ?? '',
                   discountPercent: item.discountPercent ?? ''
                 }))
@@ -185,12 +201,67 @@ const PurchaseOrderCreateOrModify = () => {
   });
 
   const { fields, append, remove } = useFieldArray({ control, name: 'items' });
+  const watchPlaceOfDeliveryId = watch('placeOfDeliveryId');
+  const watchDateOrdered = watch('dateOrdered');
+
+  const isStatusExcluded = (statusId, options) =>
+    options
+      .find((option) => option?.id === statusId)
+      ?.name?.trim()
+      .toLowerCase() === 'excluded';
+
+  const watchVatStatus = watch('terms.vatStatus');
+  const watchAitStatus = watch('terms.aitStatus');
+  // %/Amount fields are only enabled when their status is "Excluded" -
+  // disabled for every other status (Included, Not Applicable, none selected, ...).
+  const isVatExcluded = isStatusExcluded(watchVatStatus, vatStatusOptions);
+  const isAitExcluded = isStatusExcluded(watchAitStatus, aitStatusOptions);
+
+  // Clear VAT %/Amount the moment they become disabled (status changed away
+  // from "Excluded") - otherwise a value carried over from a previous
+  // "Excluded" selection (or from update-mode hydration) stays visible in the
+  // now-disabled field instead of reading as empty.
+  useEffect(() => {
+    if (!isVatExcluded) {
+      setValue('terms.vatPercent', '');
+      setValue('terms.vatAmount', '');
+    }
+  }, [isVatExcluded]);
+
+  useEffect(() => {
+    if (!isAitExcluded) {
+      setValue('terms.aitPercent', '');
+      setValue('terms.aitAmount', '');
+    }
+  }, [isAitExcluded]);
+
+  const { data: financialYearRes } = useGET(
+    ACCOUNTING_API.GetFinancialYearByDate,
+    { Date: formatDate(watchDateOrdered) },
+    Boolean(watchDateOrdered)
+  );
+  const financialYearId = financialYearRes?.data?.id ?? '';
+
+  const { data: budgetHeadRes } = useGET(
+    ACCOUNTING_API.GET_BUDGET_HEAD_DROPDOWN,
+    { FinancialYearId: financialYearId },
+    Boolean(financialYearId)
+  );
+  const budgetHeadOptions = budgetHeadRes?.data ?? [];
+
+  const handleCostHeadChange = (option) => {
+    setValue('costHeadCode', option?.budgetCode ?? '');
+    setValue('costHead', option?.budgetHeadName ?? '');
+    setValue('budgetBalance', option?.totalAmount ?? '');
+  };
+
   const watchItems = watch('items');
   const watchDiscountPercent = watch('discountPercent');
   const watchDiscountAmount = watch('discountAmount');
   const watchOtherCost = watch('otherCost');
 
   const isDiscountPercentGiven = Number(watchDiscountPercent) > 0;
+  const isDiscountAmountGiven = Number(watchDiscountAmount) > 0;
 
   const getItemSubtotal = (index) => {
     const quantity = Number(watchItems?.[index]?.quantity ?? 0);
@@ -215,6 +286,12 @@ const PurchaseOrderCreateOrModify = () => {
 
   const getGrandTotal = () =>
     getTotalValue() - getOverallDiscountAmount() + Number(watchOtherCost ?? 0);
+
+  const handlePlaceOfDeliveryChange = (option) => {
+    setValue('placeOfDeliveryCode', option?.code ?? '');
+    setValue('placeOfDelivery', option?.name ?? '');
+    setValue('deliveryAddress', option?.address ?? '');
+  };
 
   const fnClear = () => reset();
 
@@ -264,7 +341,12 @@ const PurchaseOrderCreateOrModify = () => {
     const payload = {
       ...(isUpdating ? { id: rowId } : {}),
       placeOfDeliveryId: emptyToNull(data.placeOfDeliveryId),
+      placeOfDeliveryCode: emptyToNull(data.placeOfDeliveryCode),
+      placeOfDelivery: emptyToNull(data.placeOfDelivery),
+      deliveryAddress: emptyToNull(data.deliveryAddress),
+      requisitionId: emptyToNull(data.requisitionId),
       requisitionNo: emptyToNull(data.requisitionNo),
+      rfqId: emptyToNull(data.rfqId),
       rfqNo: emptyToNull(data.rfqNo),
       supplierId: emptyToNull(data.supplierId),
       supplierName:
@@ -275,7 +357,13 @@ const PurchaseOrderCreateOrModify = () => {
       dateOrdered: toIsoOrNull(data.dateOrdered),
       expectedArrivalDate: toIsoOrNull(data.expectedArrivalDate),
       currencyId: emptyToNull(data.currencyId),
+      currencyCode:
+        currencyOptions.find((c) => c?.id === data?.currencyId)?.code ?? null,
+      currencyName:
+        currencyOptions.find((c) => c?.id === data?.currencyId)?.name ?? null,
       remarks: emptyToNull(data.remarks),
+      costHeadId: emptyToNull(data.costHeadId),
+      costHeadCode: emptyToNull(data.costHeadCode),
       costHead: emptyToNull(data.costHead),
       budgetBalance: Number(data.budgetBalance) || 0,
       discountPercent: isDiscountPercentGiven
@@ -288,11 +376,10 @@ const PurchaseOrderCreateOrModify = () => {
         return {
           ...(isUpdating ? { id: item.id ?? null } : {}),
           productId: emptyToNull(item.productId),
-          productName: null,
           description: emptyToNull(item.description),
           quantity: Number(item.quantity) || 0,
           uomId: emptyToNull(item.uomId),
-          uomName: uomOptions.find((u) => u?.id === item.uomId)?.name ?? null,
+          uomName: emptyToNull(item.uomName),
           unitPrice: Number(item.unitPrice) || 0,
           discountPercent: Number(item.discountPercent) || 0,
           discountAmount,
@@ -303,15 +390,37 @@ const PurchaseOrderCreateOrModify = () => {
         ...(isUpdating ? { id: data.terms?.id ?? null } : {}),
         ...Object.fromEntries(
           Object.entries(data.terms ?? {})
-            .filter(([key]) => key !== 'id')
+            .filter(([key]) => key !== 'id' && key !== 'isTemplate')
             .map(([key, value]) => [key, emptyToNull(value)])
         ),
-        partialDelivery: Number(data.terms?.partialDelivery) || 0,
-        transportCost: Number(data.terms?.transportCost) || 0,
-        vatStatus: Number(data.terms?.vatStatus) || 0,
+        partialDelivery: emptyToNull(data.terms?.partialDelivery),
+        partialDeliveryName:
+          partialDeliveryOptions.find(
+            (o) => o?.id === data.terms?.partialDelivery
+          )?.name ?? null,
+        deliveryMode: emptyToNull(data.terms?.deliveryMode),
+        deliveryModeName:
+          deliveryModeOptions.find((o) => o?.id === data.terms?.deliveryMode)
+            ?.name ?? null,
+        transportCost: emptyToNull(data.terms?.transportCost),
+        transportCostName:
+          transportCostOptions.find(
+            (o) => o?.id === data.terms?.transportCost
+          )?.name ?? null,
+        paymentMode: emptyToNull(data.terms?.paymentMode),
+        paymentModeName:
+          paymentModeOptions.find((o) => o?.id === data.terms?.paymentMode)
+            ?.name ?? null,
+        vatStatus: emptyToNull(data.terms?.vatStatus),
+        vatStatusName:
+          vatStatusOptions.find((o) => o?.id === data.terms?.vatStatus)
+            ?.name ?? null,
         vatPercent: Number(data.terms?.vatPercent) || 0,
         vatAmount: Number(data.terms?.vatAmount) || 0,
-        aitStatus: Number(data.terms?.aitStatus) || 0,
+        aitStatus: emptyToNull(data.terms?.aitStatus),
+        aitStatusName:
+          aitStatusOptions.find((o) => o?.id === data.terms?.aitStatus)
+            ?.name ?? null,
         aitPercent: Number(data.terms?.aitPercent) || 0,
         aitAmount: Number(data.terms?.aitAmount) || 0
       }
@@ -324,12 +433,25 @@ const PurchaseOrderCreateOrModify = () => {
     }
   };
 
+  const PLACE_OF_DELIVERY_DEPENDENT_FIELDS = [
+    'placeOfDeliveryCode',
+    'deliveryAddress'
+  ];
+
   const headerFields = getHeaderFields({
     supplierOptions,
     currencyOptions,
+    departmentOptions,
+    budgetHeadOptions,
     placeOfDeliveryDropdownUrl:
-      PURCHASE_INVENTORY_API.DROPDOWN_PLACE_OF_DELIVERY
-  });
+      PURCHASE_INVENTORY_API.DROPDOWN_PLACE_OF_DELIVERY,
+    onPlaceOfDeliveryChange: handlePlaceOfDeliveryChange,
+    onCostHeadChange: handleCostHeadChange
+  }).filter(
+    (field) =>
+      watchPlaceOfDeliveryId ||
+      !PLACE_OF_DELIVERY_DEPENDENT_FIELDS.includes(field.name)
+  );
 
   const termsFields = getTermsFields({
     deliveryModeOptions,
@@ -337,7 +459,9 @@ const PurchaseOrderCreateOrModify = () => {
     paymentModeOptions,
     transportCostOptions,
     vatStatusOptions,
-    aitStatusOptions
+    aitStatusOptions,
+    isVatExcluded,
+    isAitExcluded
   });
 
   const renderField = (field) => {
@@ -348,6 +472,7 @@ const PurchaseOrderCreateOrModify = () => {
           control={control}
           errors={errors}
           {...fieldProps}
+          nestedData={field.name?.includes('.')}
           floatingLabel
         />
       </div>
@@ -359,9 +484,10 @@ const PurchaseOrderCreateOrModify = () => {
   const itemHeadings = getItemHeadings({
     control,
     errors,
-    uomOptions,
+    productOptions,
     getRowIndex,
-    getItemSubtotal
+    getItemSubtotal,
+    setValue
   });
 
   const itemActionIcons = getItemActionIcons({
@@ -436,6 +562,7 @@ const PurchaseOrderCreateOrModify = () => {
                               onKeyPress={allowOnlyNumber}
                               onChangeCustom={handleDecimalInputs}
                               noBottomMargin
+                              disabled={isDiscountAmountGiven}
                             />
                           </div>
                         </div>

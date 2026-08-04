@@ -30,6 +30,18 @@ const WarehouseLocationCreateOrModify = lazy(
 const StockSummaryReport = lazy(
   () => import('./pages/StockSummaryReport/StockSummaryReport')
 );
+const StockRequisitionList = lazy(
+  () => import('./pages/StockRquisition/StockRequisitionList')
+);
+const StockRequisitionCreateOrModify = lazy(
+  () => import('./pages/StockRquisition/StockRequisitionCreateOrModify')
+);
+const GrnList = lazy(() => import('./pages/GRN/GrnList'));
+const GrnCreateOrModify = lazy(() => import('./pages/GRN/GrnCreateOrModify'));
+const StockIssueList = lazy(() => import('./pages/StockIssue/StockIssueList'));
+const StockIssueCreateOrModify = lazy(
+  () => import('./pages/StockIssue/StockIssueCreateOrModify')
+);
 
 // ## routes
 const PurchaseInventoryRoutes = [
@@ -88,6 +100,42 @@ const PurchaseInventoryRoutes = [
   {
     path: 'stock-wise-value-summary',
     element: <StockSummaryReport />
+  },
+  {
+    path: 'stock-requisition',
+    element: <StockRequisitionList />
+  },
+  {
+    path: 'stock-requisition/create',
+    element: <StockRequisitionCreateOrModify />
+  },
+  {
+    path: 'stock-requisition/update',
+    element: <StockRequisitionCreateOrModify />
+  },
+  {
+    path: 'grn',
+    element: <GrnList />
+  },
+  {
+    path: 'grn/create',
+    element: <GrnCreateOrModify />
+  },
+  {
+    path: 'grn/update',
+    element: <GrnCreateOrModify />
+  },
+  {
+    path: 'stock-issue',
+    element: <StockIssueList />
+  },
+  {
+    path: 'stock-issue/create',
+    element: <StockIssueCreateOrModify />
+  },
+  {
+    path: 'stock-issue/update',
+    element: <StockIssueCreateOrModify />
   }
 ];
 

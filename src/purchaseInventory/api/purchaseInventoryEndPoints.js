@@ -17,10 +17,6 @@ export const API = {
   UPDATE_PRODUCT: `${ApiPrefix}/Product/Update`,
   DEL_PRODUCT: `${ApiPrefix}/Product/Delete`,
   LIST_PRODUCT: `${ApiPrefix}/Product/GetAll`,
-  // NOTE: not in the endpoint list given for this feature — assumed by
-  // convention (every other module here has a Get-by-id for edit
-  // hydration, e.g. GET_WAREHOUSE/GET_UOM/GET_PRODUCT_CATEGORY). Confirm
-  // with backend.
   GET_PRODUCT: `${ApiPrefix}/Product/Get`,
   PRODUCT_DROPDOWN: `${ApiPrefix}/Product/ProductDropdown`,
 
@@ -29,6 +25,7 @@ export const API = {
   PURCHASE_ORDER_UPDATE: `${ApiPrefix}/LocalPurchaseOrder/Update`,
   PURCHASE_ORDER_LIST: `${ApiPrefix}/LocalPurchaseOrder/GetAll`,
   PURCHASE_ORDER_GET: `${ApiPrefix}/LocalPurchaseOrder/Get`,
+  PURCHASE_ORDER_GET_FOR_PRINT: `${ApiPrefix}/LocalPurchaseOrder/GetForPrint`,
   PURCHASE_ORDER_DEL: `${ApiPrefix}/LocalPurchaseOrder/Delete`,
   PURCHASE_ORDER_CHANGE_STATUS: `${ApiPrefix}/LocalPurchaseOrder/ChangeStatus`,
 
@@ -56,7 +53,7 @@ export const API = {
   DEL_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/Delete`,
   GET_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/Get`,
   LIST_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/GetAll`,
-  DROPDOWN_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/Dropdown`,
+  // DROPDOWN_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/Dropdown`,
   STATUS_DROPDOWN_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/StatusDropdown`,
 
   // Stock Report
@@ -69,5 +66,40 @@ export const API = {
   DROPDOWN_PAYMENT_MODE: `${ApiPrefix}/PurchaseCommonDropdown/PaymentModeDropdown`,
   DROPDOWN_TRANSPORT_COST: `${ApiPrefix}/PurchaseCommonDropdown/TransportCostDropdown`,
   DROPDOWN_VAT_STATUS: `${ApiPrefix}/PurchaseCommonDropdown/VatStatusDropdown`,
-  DROPDOWN_AIT_STATUS: `${ApiPrefix}/PurchaseCommonDropdown/AitStatusDropdown`
+  DROPDOWN_AIT_STATUS: `${ApiPrefix}/PurchaseCommonDropdown/AitStatusDropdown`,
+
+  //Stock Requisition
+  LIST_STOCK_REQUISITION: `${ApiPrefix}/MaterialRequisition/GetAll`,
+  ADD_STOCK_REQUISITION: `${ApiPrefix}/MaterialRequisition/Add`,
+  UPDATE_STOCK_REQUISITION: `${ApiPrefix}/MaterialRequisition/Update`,
+  GET_STOCK_REQUISITION: `${ApiPrefix}/MaterialRequisition/Get`,
+  DEL_STOCK_REQUISITION: `${ApiPrefix}/MaterialRequisition/Delete`,
+  PRIORITY_DROPDOWN_STOCK_REQUISITION: `${ApiPrefix}/MaterialRequisition/PriorityDropdown`,
+  STATUS_DROPDOWN_STOCK_REQUISITION: `${ApiPrefix}/MaterialRequisition/StatusDropdown`,
+  SUBMIT_STOCK_REQUISITION: `${ApiPrefix}/MaterialRequisition/Submit`,
+
+  //GRN
+  LIST_GRN: `${ApiPrefix}/MaterialReceiveRequisition/GetAll`,
+  ADD_GRN: `${ApiPrefix}/MaterialReceiveRequisition/Add`,
+  UPDATE_GRN: `${ApiPrefix}/MaterialReceiveRequisition/Update`,
+  GET_GRN: `${ApiPrefix}/MaterialReceiveRequisition/Get`,
+  DEL_GRN: `${ApiPrefix}/MaterialReceiveRequisition/Delete`,
+  VENDOR_DROPDOWN_GRN: `${ApiPrefix}/MaterialReceiveRequisition/VendorDropdown`,
+  LPO_DROPDOWN_GRN: `${ApiPrefix}/MaterialReceiveRequisition/LpoDropdown`,
+  STATUS_DROPDOWN_GRN: `${ApiPrefix}/MaterialReceiveRequisition/StatusDropdown`,
+  POST_GRN: `${ApiPrefix}/MaterialReceiveRequisition/Post`,
+  // Seeds the GRN header + item rows from an LPO — the lpoId is appended.
+  PREFILL_FROM_LPO_GRN: `${ApiPrefix}/MaterialReceiveRequisition/PrefillFromLpo`,
+
+  //Stock Issue
+  LIST_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/GetAll`,
+  ADD_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/Add`,
+  UPDATE_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/Update`,
+  GET_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/Get`,
+  DEL_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/Delete`,
+  MR_DROPDOWN_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/MrDropdown`,
+  STATUS_DROPDOWN_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/StatusDropdown`,
+  ISSUE_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/Issue`,
+  // Seeds the issue header + item rows from an MR — the mrId is appended.
+  PREFILL_FROM_MR_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/PrefillFromMr`
 };

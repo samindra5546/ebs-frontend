@@ -1,5 +1,5 @@
 .print-area {
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   color: #000;
 }
 
@@ -37,6 +37,17 @@
 .print-area th,
 .print-area td {
   padding: 3px 8px !important;
+}
+
+/* Section-title cells (Supplier's Information / Issuing Authority, Supply of
+   Items, table column headers, Terms and Conditions) - light gray so they
+   stand out from the plain data rows. */
+.print-area .section-header {
+  background-color: #f0f0f0 !important;
+}
+
+[data-theme-version='dark'] .print-area .section-header {
+  background-color: #2b2b2b !important;
 }
 
 @media print {

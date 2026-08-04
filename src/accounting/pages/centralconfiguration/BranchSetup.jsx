@@ -1,36 +1,40 @@
-import React, { Fragment, useState } from 'react';
-import AccPageTitle from '../../components/common/AccPageTitle';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import { Fragment, useState } from 'react';
 
-import { API } from '../../api/endpoints';
-import CommonTable from '../../components/common/CommonTable';
-import CommonTooltip from '../../components/common/CommonTooltip';
-import useGET from '../../hooks/use-get.hook';
+import { API } from '@accounting/api/endpoints';
+import CommonTable from '@accounting/components/common/CommonTable';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import useGET from '@accounting/hooks/use-get.hook';
 
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import useExcelDownload from '../../hooks/use-download-excel';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { useUserContext } from '@/context/UserProvider';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonFormLayout from '@accounting/components/common/CommonFormLayout';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonModal from '@accounting/components/common/CommonModal';
+import useDelete from '@accounting/hooks/use-delete';
+import useExcelDownload from '@accounting/hooks/use-download-excel';
+import usePost from '@accounting/hooks/use-post.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import {
+  allowOnlyIntegerNumber,
+  isEmptyObject
+} from '@accounting/utils/commonFunc';
+import { notifySuccess } from '@accounting/utils/customToast';
+import { FORM_TEXTS } from '@accounting/utils/formText';
 import {
   checkForConfirmation,
   toPositiveIntOrNull
-} from '../../utils/other-text';
-import useDelete from '../../hooks/use-delete';
-import { notifySuccess } from '../../utils/customToast';
-import { useForm } from 'react-hook-form';
-import * as yup from 'yup';
+} from '@accounting/utils/other-text';
 import { yupResolver } from '@hookform/resolvers/yup';
-import CommonInputFields from '../../components/common/CommonInputFields';
 import { Button, Col, Row } from 'react-bootstrap';
-import { allowOnlyIntegerNumber, isEmptyObject } from '../../utils/commonFunc';
-import CommonModal from '../../components/common/CommonModal';
-import usePost from '../../hooks/use-post.hook';
-import usePut from '../../hooks/use-put.hook';
-import { FORM_TEXTS } from '../../utils/formText';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import CommonFormLayout from '../../components/common/CommonFormLayout';
+import { useForm } from 'react-hook-form';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import * as yup from 'yup';
 
 const ValidationSchema = yup
   .object({
@@ -74,6 +78,9 @@ const BranchSetup = () => {
     hasAddPermission,
     hasUpdatePermission
   } = useAccessPermission();
+
+  const { companyInfo } = useUserContext();
+  const isMultiBranch = Boolean(companyInfo?.isMultiBranch);
 
   const headings = [
     { label: 'Branch Code', key: 'branchCode' },
@@ -392,7 +399,7 @@ const BranchSetup = () => {
               searchlayout={searchLayout}
               addbtn={isAdd}
               handleAdd={handleAdd}
-              disabledAdd={!hasAddPermission}
+              disabledAdd={!hasAddPermission || !isMultiBranch}
               handleExport={handleExport}
               excelIsLoading={excelLoading}
               disabledFilter={!hasViewPermission}
@@ -501,4 +508,3 @@ const BranchSetup = () => {
 };
 
 export default BranchSetup;
-

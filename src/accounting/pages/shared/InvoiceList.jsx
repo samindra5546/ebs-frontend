@@ -179,17 +179,17 @@ function getActionModalDescription(type, actionModalItem, postDataLength) {
   if (type === 'reject') {
     return (
       <>
-        Voucher <strong>{actionModalItem?.documentNumber}</strong> will be
-        sent back to the initiator (<strong>{actionModalItem?.entryBy}</strong>
-        ) for correction.
+        Voucher <strong>{actionModalItem?.documentNumber}</strong> will be sent
+        back to the initiator (<strong>{actionModalItem?.entryBy}</strong>) for
+        correction.
       </>
     );
   }
   if (type === 'bulkReject') {
     return (
       <>
-        <strong>{postDataLength}</strong> selected voucher(s) will be sent
-        back to their initiators for correction.
+        <strong>{postDataLength}</strong> selected voucher(s) will be sent back
+        to their initiators for correction.
       </>
     );
   }
@@ -773,9 +773,9 @@ export default function InvoiceList() {
     });
   };
 
-  function handleAddBtn() {
-    navigate(postingKeyConfig[pathname]?.createPath);
-  }
+  // function handleAddBtn() {
+  //   navigate(postingKeyConfig[pathname]?.createPath);
+  // }
 
   // get and show view info
   async function fetchShowInfo(apiEndpoint, rowStatus) {
@@ -1166,9 +1166,10 @@ export default function InvoiceList() {
               handleExport={handleExport}
               enableExport={isDownloadable && !searchLayout}
               excelIsLoading={excelLoading}
-              handleAdd={handleAddBtn}
+              // handleAdd={handleAddBtn}
               disabledFilter={!hasViewPermission}
-              disabledAdd={!hasAddPermission}
+              disabledAdd={true}
+              // disabledAdd={!hasAddPermission}
             />
 
             <Accordion

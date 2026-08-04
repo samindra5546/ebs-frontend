@@ -1,3 +1,4 @@
+import FormStepper from '@/common/components/FormStepper/FormStepper';
 import SectionTitle from '@/common/components/SectionTitle';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
@@ -221,6 +222,14 @@ const Customer = () => {
     reset();
   };
 
+  const clearCurrentStepHandler = (fieldNames = []) => {
+    if (!fieldNames?.length) {
+      resetFormHandler();
+      return;
+    }
+    fieldNames.forEach((fieldName) => resetField(fieldName));
+  };
+
   const initialValues = {
     accName: '',
     accountManager: '',
@@ -249,8 +258,11 @@ const Customer = () => {
     control,
     setValue,
     clearErrors,
+    trigger,
+    resetField,
     formState: { errors, isDirty }
   } = useForm({
+    mode: 'onChange',
     resolver: yupResolver(CustomerValidationSchema),
     defaultValues: initialValues,
     values: isEmptyObject(editableItem)
@@ -493,38 +505,19 @@ const Customer = () => {
               name: 'isReverseEntry',
               type: 'checkbox',
               text: 'Yes'
-            }
-      ]
-    },
-    {
-      id: 2,
-      name: 'glInfo',
-      title: 'Recon GL Map',
-      fields: [
+            },
         {
+          label: 'Recon GL Map',
           type: 'searchableMultiselectDropdown',
           name: 'reconGlIds',
           dataLabel: 'name',
           dataValue: 'id',
           options: sanitizedReconList
         }
-        // {
-        //   label: 'Recon GL Code',
-        //   type: 'autocomplete',
-        //   name: 'accountNo'
-        //   // isParentGl: true
-        // },
-        // {
-        //   label: 'GL Name',
-        //   name: 'accName',
-        //   type: 'text',
-        //   placeholder: 'GL Name',
-        //   disabled: true
-        // }
       ]
     },
     {
-      id: 3,
+      id: 2,
       name: 'paymentInfo',
       title: 'Payment Information',
       fields: [
@@ -549,7 +542,7 @@ const Customer = () => {
       ]
     },
     {
-      id: 4,
+      id: 3,
       name: 'contactInfo',
       title: 'Contact Information',
       fields: [
@@ -593,6 +586,17 @@ const Customer = () => {
       ]
     }
   ];
+
+  const visibleSteps = sections
+    .map((section) => {
+      const visibleFields = visibleFieldsOf(section);
+      return {
+        ...section,
+        visibleFields,
+        fieldNames: visibleFields.map((field) => field?.name).filter(Boolean)
+      };
+    })
+    .filter((section) => section.visibleFields.length > 0);
 
   const searchFields = [
     {
@@ -677,139 +681,107 @@ const Customer = () => {
                   title={`${isUpdating ? 'Update' : 'Add'} Customer`}
                   showCloseButton>
                   <div className="form-validation">
-                    <form
+                    <FormStepper
                       className="form-valide"
-                      action="#"
-                      method="post"
-                      onSubmit={handleSubmit(onSubmit)}>
-                      <div>
-                        {sections?.map((item, index) => {
-                          const visibleFields = visibleFieldsOf(item);
-
-                          if (!visibleFields?.length) return null;
-
-                          return (
-                            <div
-                              key={item?.id}
-                              className={index > 0 ? 'mt-3' : ''}>
-                              <SectionTitle>{item?.title}</SectionTitle>
-
-                              <div className="row g-3">
-                                {visibleFields.map((field) => (
-                                  <div
-                                    className={fieldColClass(field)}
-                                    key={field?.name}>
-                                    <div
-                                      className={`${field?.type === 'autocomplete' ? 'position-relative' : ''}`}>
-                                      <CommonInputFields
-                                        type={field?.type}
-                                        name={field?.name}
-                                        label={field?.label}
-                                        placeholder={field?.placeholder}
-                                        disabled={field?.disabled}
-                                        required={field?.required}
-                                        errors={errors}
-                                        control={control}
-                                        floatingLabel
-                                        noBottomMargin
-                                        {...(field?.type ===
-                                          'checkboxGroup' && {
-                                          dataLabel: field?.dataLabel,
-                                          dataValue: field?.dataValue,
-                                          options: field?.options,
-                                          height: 70
-                                          // setValue: setValue,
-                                          // getValue: getValues,
-                                          // isReset: isReset,
-                                          // showSearch: true,
-                                          // isLoading:
-                                          //   customerGlLoading &&
-                                          //   !!watch('chartOfParentAccountId')
-                                          //     ? true
-                                          //     : false
-                                        })}
-                                        {...(field?.type ===
-                                          'searchableMultiselectDropdown' && {
-                                          dataLabel: field?.dataLabel,
-                                          dataValue: field?.dataValue,
-                                          options: field?.options
-                                        })}
-                                        {...(field?.type === 'dropdown' && {
-                                          dataLabel: field?.dataLabel,
-                                          dataValue: field?.dataValue,
-                                          options: field?.options,
-                                          getSelectedValue: (data) =>
-                                            getSelectedValueFromDropDown(
-                                              data,
-                                              field?.name
-                                            )
-                                        })}
-                                        {...(field?.type === 'text' &&
-                                          field?.isPhone && {
-                                            onKeyPress: (e) =>
-                                              allowOnlyPhoneNumber(e)
-                                          })}
-                                        {...(field?.type === 'autocomplete' && {
-                                          placeholder: field?.isParentGl
-                                            ? 'Enter GL Code'
-                                            : 'Enter Recon GL Code',
-                                          asyncOptionsUrl:
-                                            (field?.isParentGl
-                                              ? API.ChartOfParentAccountGetByGLCodeAndTypeId
-                                              : API.GlCode) +
-                                            `?isActive=true&isReconGL=true&reconGLFor=customer&glCode=`,
-                                          getSelectedValue: getSelectedValue,
-                                          dataLabel: 'accountNo',
-                                          dataValue: 'accountNo',
-                                          onPasteAutoFill: true,
-                                          inputDisable: false
-                                        })}
-                                        {...(field?.type === 'checkbox' && {
-                                          text: field?.text
-                                        })}
-                                        //   {...field}
-                                      />
-                                      {field?.type === 'autocomplete' && (
-                                        <Button
-                                          className="position-absolute end-0 bottom-0 p-2"
-                                          variant="outline-success"
-                                          onClick={() => {
-                                            setShowModal(true);
-                                          }}>
-                                          <BiSearch size={25} />
-                                        </Button>
-                                      )}
-                                    </div>
-                                  </div>
-                                ))}
+                      steps={visibleSteps}
+                      trigger={trigger}
+                      onSubmit={handleSubmit(onSubmit)}
+                      onClear={clearCurrentStepHandler}
+                      clearDisabled={
+                        addInProgress || isCustomerUpdating || !isDirty
+                      }
+                      submitDisabled={
+                        addInProgress || isCustomerUpdating || !isDirty
+                      }
+                      submitLabel={
+                        isUpdating ? FORM_TEXTS.UPDATE : FORM_TEXTS.SUBMIT
+                      }
+                      clearLabel={FORM_TEXTS.CLEAR}
+                      renderStep={(step) => (
+                        <>
+                          <SectionTitle>{step?.title}</SectionTitle>
+                          <div className="row g-3">
+                            {step?.visibleFields?.map((field) => (
+                              <div
+                                className={fieldColClass(field)}
+                                key={field?.name}>
+                                <div
+                                  className={`${field?.type === 'autocomplete' ? 'position-relative' : ''}`}>
+                                  <CommonInputFields
+                                    type={field?.type}
+                                    name={field?.name}
+                                    label={field?.label}
+                                    placeholder={field?.placeholder}
+                                    disabled={field?.disabled}
+                                    required={field?.required}
+                                    errors={errors}
+                                    control={control}
+                                    floatingLabel
+                                    noBottomMargin
+                                    {...(field?.type === 'checkboxGroup' && {
+                                      dataLabel: field?.dataLabel,
+                                      dataValue: field?.dataValue,
+                                      options: field?.options,
+                                      height: 70
+                                    })}
+                                    {...(field?.type ===
+                                      'searchableMultiselectDropdown' && {
+                                      dataLabel: field?.dataLabel,
+                                      dataValue: field?.dataValue,
+                                      options: field?.options
+                                    })}
+                                    {...(field?.type === 'dropdown' && {
+                                      dataLabel: field?.dataLabel,
+                                      dataValue: field?.dataValue,
+                                      options: field?.options,
+                                      getSelectedValue: (data) =>
+                                        getSelectedValueFromDropDown(
+                                          data,
+                                          field?.name
+                                        )
+                                    })}
+                                    {...(field?.type === 'text' &&
+                                      field?.isPhone && {
+                                        onKeyPress: (e) =>
+                                          allowOnlyPhoneNumber(e)
+                                      })}
+                                    {...(field?.type === 'autocomplete' && {
+                                      placeholder: field?.isParentGl
+                                        ? 'Enter GL Code'
+                                        : 'Enter Recon GL Code',
+                                      asyncOptionsUrl:
+                                        (field?.isParentGl
+                                          ? API.ChartOfParentAccountGetByGLCodeAndTypeId
+                                          : API.GlCode) +
+                                        `?isActive=true&isReconGL=true&reconGLFor=customer&glCode=`,
+                                      getSelectedValue: getSelectedValue,
+                                      dataLabel: 'accountNo',
+                                      dataValue: 'accountNo',
+                                      onPasteAutoFill: true,
+                                      inputDisable: false
+                                    })}
+                                    {...(field?.type === 'checkbox' && {
+                                      text: field?.text
+                                    })}
+                                  />
+                                  {field?.type === 'autocomplete' && (
+                                    <Button
+                                      type="button"
+                                      className="position-absolute end-0 bottom-0 p-2"
+                                      variant="outline-success"
+                                      onClick={() => {
+                                        setShowModal(true);
+                                      }}>
+                                      <BiSearch size={25} />
+                                    </Button>
+                                  )}
+                                </div>
                               </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                      <div className="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-                        <Button
-                          type="reset"
-                          size="sm"
-                          variant="outline-danger"
-                          onClick={resetFormHandler}
-                          disabled={
-                            addInProgress || isCustomerUpdating || !isDirty
-                          }>
-                          {FORM_TEXTS.CLEAR}
-                        </Button>
-
-                        <Button
-                          type="submit"
-                          size="sm"
-                          variant="success"
-                          disabled={
-                            addInProgress || isCustomerUpdating || !isDirty
-                          }>
-                          {isUpdating ? FORM_TEXTS.UPDATE : FORM_TEXTS.SUBMIT}
-                        </Button>
-                      </div>
-                    </form>
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    />
                   </div>
                 </CommonModal>
 

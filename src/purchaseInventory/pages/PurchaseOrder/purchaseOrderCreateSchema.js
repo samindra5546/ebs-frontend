@@ -1,5 +1,55 @@
 import * as yup from 'yup';
 
+const hasValue = (value) => value !== '' && value !== null && value !== undefined;
+
+const isNotApplicableName = (name) =>
+  name?.trim().toLowerCase() === 'not applicable';
+
+const isExcludedName = (name) => name?.trim().toLowerCase() === 'excluded';
+
+// `optionsContextKey` names a `context.<key>` array (of {id, name}) passed to
+// yupResolver via useForm's `context` option — e.g. context.vatStatusOptions.
+// When the selected status option's name is "Not Applicable", the dependent
+// field (AIT %/Amount, Payment Mode, ...) is treated as not required, same as
+// when the status itself is empty.
+const requiredWhenStatusGiven = (statusField, label, optionsContextKey) =>
+  yup.mixed().when(statusField, {
+    is: hasValue,
+    then: (schema) =>
+      schema.test('required', `${label} is required`, function (value) {
+        const statusValue = this.parent?.[statusField];
+        const options = optionsContextKey
+          ? (this.options.context?.[optionsContextKey] ?? [])
+          : [];
+        const statusOptionName = options.find(
+          (option) => option?.id === statusValue
+        )?.name;
+        if (isNotApplicableName(statusOptionName)) return true;
+        return hasValue(value);
+      }),
+    otherwise: (schema) => schema.notRequired()
+  });
+
+// VAT %/AIT % are only required when the selected status option's name is
+// "Excluded" - any other status (or no status selected) leaves them optional.
+const requiredWhenStatusExcluded = (statusField, label, optionsContextKey) =>
+  yup.mixed().when(statusField, {
+    is: hasValue,
+    then: (schema) =>
+      schema.test('required', `${label} is required`, function (value) {
+        const statusValue = this.parent?.[statusField];
+        const options = optionsContextKey
+          ? (this.options.context?.[optionsContextKey] ?? [])
+          : [];
+        const statusOptionName = options.find(
+          (option) => option?.id === statusValue
+        )?.name;
+        if (!isExcludedName(statusOptionName)) return true;
+        return hasValue(value);
+      }),
+    otherwise: (schema) => schema.notRequired()
+  });
+
 const purchaseOrderCreateSchema = yup
   .object({
     supplierId: yup.string().trim().required('Vendor Name is required'),
@@ -19,7 +69,32 @@ const purchaseOrderCreateSchema = yup
     remarks: yup
       .string()
       .trim()
-      .max(255, 'Remarks cannot exceed 255 characters')
+      .max(255, 'Remarks cannot exceed 255 characters'),
+    items: yup
+      .array()
+      .of(
+        yup.object({
+          productId: yup.string().trim().required('Product is required')
+        })
+      )
+      .min(1, 'At least one item is required'),
+    terms: yup.object({
+      // VAT %/AIT % are required only when their status is "Excluded"; the
+      // Amount fields are not required for now.
+      vatPercent: requiredWhenStatusExcluded(
+        'vatStatus',
+        'VAT %',
+        'vatStatusOptions'
+      ),
+      vatAmount: yup.mixed().notRequired(),
+      aitPercent: requiredWhenStatusExcluded(
+        'aitStatus',
+        'AIT %',
+        'aitStatusOptions'
+      ),
+      aitAmount: yup.mixed().notRequired(),
+      paymentMode: requiredWhenStatusGiven('paymentTerm', 'Payment Mode')
+    })
   })
   .required();
 

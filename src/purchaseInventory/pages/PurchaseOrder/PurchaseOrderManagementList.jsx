@@ -90,13 +90,20 @@ const PurchaseOrderManagementList = () => {
   );
 
   const headings = [
-    { label: 'Reference', key: 'poNo' },
+    { label: 'PO No/Reference', key: 'poNo' },
     { label: 'PO Date', key: 'dateOrdered', render: dateRender },
+   
+    { label: 'Vendor', key: 'supplierName' },
     {
       label: 'Total',
       key: 'totalValue',
       className: 'text-end',
       render: totalValueRender
+    },
+     {
+      label: 'Expected Arrival Date',
+      key: 'expectedArrivalDate',
+      render: dateRender
     },
     {
       label: 'Status',
