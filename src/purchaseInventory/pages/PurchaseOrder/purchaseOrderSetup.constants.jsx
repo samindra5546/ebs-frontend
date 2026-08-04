@@ -170,7 +170,9 @@ export const getTermsFields = ({
   paymentModeOptions = [],
   transportCostOptions = [],
   vatStatusOptions = [],
-  aitStatusOptions = []
+  aitStatusOptions = [],
+  isVatExcluded = false,
+  isAitExcluded = false
 } = {}) => [
   {
     label: 'Delivery Days',
@@ -269,7 +271,8 @@ export const getTermsFields = ({
     type: 'number',
     onKeyPress: allowOnlyNumber,
     onChangeCustom: handleDecimalInputs,
-    nestedData: true
+    nestedData: true,
+    disabled: !isVatExcluded
   },
   {
     label: 'VAT Amount',
@@ -277,7 +280,8 @@ export const getTermsFields = ({
     type: 'number',
     onKeyPress: allowOnlyNumber,
     onChangeCustom: handleDecimalInputs,
-    nestedData: true
+    nestedData: true,
+    disabled: !isVatExcluded
   },
   {
     label: 'AIT Status',
@@ -294,7 +298,8 @@ export const getTermsFields = ({
     type: 'number',
     onKeyPress: allowOnlyNumber,
     onChangeCustom: handleDecimalInputs,
-    nestedData: true
+    nestedData: true,
+    disabled: !isAitExcluded
   },
   {
     label: 'AIT Amount',
@@ -302,7 +307,8 @@ export const getTermsFields = ({
     type: 'number',
     onKeyPress: allowOnlyNumber,
     onChangeCustom: handleDecimalInputs,
-    nestedData: true
+    nestedData: true,
+    disabled: !isAitExcluded
   },
   {
     label: 'Guarantee / Warranty',

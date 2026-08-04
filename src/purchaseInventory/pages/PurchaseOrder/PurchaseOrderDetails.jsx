@@ -348,24 +348,22 @@ const PurchaseOrderDetails = () => {
                 <div className="row mb-3">
                   <div className="col-6">
                     <div>Purchased Order Reference : {show(INFO.poNo)}</div>
-                    <div>Cost Head : {show(INFO.costHead)}</div>
+                      <div>Date : {dateRender(INFO.dateOrdered)}</div>
                     <div>Requisition No : {show(INFO.requisitionNo)}</div>
                     <div>RFQ No : {show(INFO.rfqNo)}</div>
                     <div>Delivery Address : {show(INFO.deliveryAddress)}</div>
-                    <div>Remarks : {show(INFO.remarks)}</div>
                   </div>
                   <div className="col-6">
-                    <div>Date : {dateRender(INFO.dateOrdered)}</div>
+                  
                     <div>
                       Expected Arrival Date :{' '}
                       {dateRender(INFO.expectedArrivalDate)}
                     </div>
-                    <div>Status : {show(INFO.statusName)}</div>
-                    <div>Place of Delivery : {show(INFO.placeOfDelivery)}</div>
-                    <div>Currency : {show(INFO.currencyName)}</div>
+                    <div>Cost Head : {show(INFO.costHead)}</div>
                     <div>
                       Budget Balance : {amountFormatter(INFO.budgetBalance)}
                     </div>
+                    <div>Currency : {show(INFO.currencyName)}</div>
                   </div>
                 </div>
 

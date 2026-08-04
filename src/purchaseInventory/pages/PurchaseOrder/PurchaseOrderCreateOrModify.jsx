@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Tab, Tabs } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
@@ -203,6 +203,37 @@ const PurchaseOrderCreateOrModify = () => {
   const { fields, append, remove } = useFieldArray({ control, name: 'items' });
   const watchPlaceOfDeliveryId = watch('placeOfDeliveryId');
   const watchDateOrdered = watch('dateOrdered');
+
+  const isStatusExcluded = (statusId, options) =>
+    options
+      .find((option) => option?.id === statusId)
+      ?.name?.trim()
+      .toLowerCase() === 'excluded';
+
+  const watchVatStatus = watch('terms.vatStatus');
+  const watchAitStatus = watch('terms.aitStatus');
+  // %/Amount fields are only enabled when their status is "Excluded" -
+  // disabled for every other status (Included, Not Applicable, none selected, ...).
+  const isVatExcluded = isStatusExcluded(watchVatStatus, vatStatusOptions);
+  const isAitExcluded = isStatusExcluded(watchAitStatus, aitStatusOptions);
+
+  // Clear VAT %/Amount the moment they become disabled (status changed away
+  // from "Excluded") - otherwise a value carried over from a previous
+  // "Excluded" selection (or from update-mode hydration) stays visible in the
+  // now-disabled field instead of reading as empty.
+  useEffect(() => {
+    if (!isVatExcluded) {
+      setValue('terms.vatPercent', '');
+      setValue('terms.vatAmount', '');
+    }
+  }, [isVatExcluded]);
+
+  useEffect(() => {
+    if (!isAitExcluded) {
+      setValue('terms.aitPercent', '');
+      setValue('terms.aitAmount', '');
+    }
+  }, [isAitExcluded]);
 
   const { data: financialYearRes } = useGET(
     ACCOUNTING_API.GetFinancialYearByDate,
@@ -428,7 +459,9 @@ const PurchaseOrderCreateOrModify = () => {
     paymentModeOptions,
     transportCostOptions,
     vatStatusOptions,
-    aitStatusOptions
+    aitStatusOptions,
+    isVatExcluded,
+    isAitExcluded
   });
 
   const renderField = (field) => {
