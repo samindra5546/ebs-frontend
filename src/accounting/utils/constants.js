@@ -39,17 +39,6 @@ export const CoaViewType = {
   List: 2
 };
 
-export const accountComboFormatOptions = [
-  { id: AccountComboFormat.Code, name: 'Code' },
-  { id: AccountComboFormat.Name, name: 'Name' },
-  { id: AccountComboFormat.CodeName, name: 'Code - Name' },
-  { id: AccountComboFormat.NameCode, name: 'Name - Code' }
-];
-
-export const coaViewOptions = [
-  { id: CoaViewType.Tree, name: 'Tree' },
-  { id: CoaViewType.List, name: 'List' }
-];
 
 export const ParticularType = {
   Common: 1,

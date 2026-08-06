@@ -506,6 +506,8 @@ export const API = {
   GetDropdownForPosTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForPosTypes`,
   GetDropdownForAccountSubTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForAccountSubTypes`,
   GetDropdownForRateTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForRateTypes`,
+  GetDropdownForAccountComboFormat: `${ApiPrefix}/CommonDropdown/GetDropdownForAccountComboFormat`,
+  GetDropdownForCoaView: `${ApiPrefix}/CommonDropdown/GetDropdownForCoaView`,
 
   //-------------------------------- Audit Status --------------------------------
   GET_ALL_SCH_LOGS: `${ApiPrefix}/SchedulerLogs/GetAll`,

@@ -11,10 +11,6 @@ import CommonInputFields, {
   Label
 } from '@accounting/components/common/CommonInputFields';
 import usePut from '@accounting/hooks/use-put.hook';
-import {
-  accountComboFormatOptions,
-  coaViewOptions
-} from '@accounting/utils/constants';
 import { notifySuccess } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
 import glSettingsValidationSchema from '../validation/gl-settings-validation-schema';
@@ -121,7 +117,7 @@ export const CreateOrUpdateGlSettings = ({
                     control={control}
                     errors={errors}
                     floatingLabel
-                    options={accountComboFormatOptions}
+                    asyncOptionsUrl={API.GetDropdownForAccountComboFormat}
                     labelKey="name"
                     valueKey="id"
                     isClearable
@@ -141,7 +137,7 @@ export const CreateOrUpdateGlSettings = ({
                     control={control}
                     errors={errors}
                     floatingLabel
-                    options={coaViewOptions}
+                    asyncOptionsUrl={API.GetDropdownForCoaView}
                     labelKey="name"
                     valueKey="id"
                     isClearable
