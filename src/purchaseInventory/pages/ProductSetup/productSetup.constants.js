@@ -105,7 +105,10 @@ export const getProductExportColumns =
     'Available in PO': yesNo(item?.availableInPo)
   });
 
-export const getProductSearchFields = ({ categoryOptions = [] }) => [
+export const getProductSearchFields = ({
+  categoryOptions = [],
+  warehouseOptions = []
+}) => [
   {
     label: 'Search',
     name: 'search',
@@ -121,6 +124,16 @@ export const getProductSearchFields = ({ categoryOptions = [] }) => [
     valueKey: 'id',
     isClearable: true,
     placeholder: 'Select Category'
+  },
+  {
+    label: 'Warehouse',
+    name: 'warehouseId',
+    type: 'searchableDropdown',
+    options: warehouseOptions,
+    labelKey: 'name',
+    valueKey: 'id',
+    isClearable: true,
+    placeholder: 'Select Warehouse'
   },
   {
     label: 'Available in SO',

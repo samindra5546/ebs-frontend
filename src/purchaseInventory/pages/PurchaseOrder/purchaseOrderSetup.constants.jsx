@@ -116,7 +116,10 @@ export const getHeaderFields = ({
     label: 'Date Ordered',
     name: 'dateOrdered',
     type: 'datePicker',
-    required: true
+    required: true,
+    // Blocks future dates in the picker; the schema enforces the same rule for
+    // values that arrive any other way (edit-mode hydration, pasted input).
+    max: new Date()
   },
   {
     label: 'Expected Arrival Date',

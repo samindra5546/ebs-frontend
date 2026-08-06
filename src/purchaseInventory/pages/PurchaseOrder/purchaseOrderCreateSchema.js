@@ -65,7 +65,18 @@ const purchaseOrderCreateSchema = yup
         'required',
         'Date Ordered is required',
         (value) => value !== null && value !== undefined && value !== ''
-      ),
+      )
+      // Compared against the END of today so a date picked for today always
+      // passes — the picker returns local midnight, but a value carrying a
+      // time-of-day would otherwise fail against a plain `new Date()`.
+      .test('not-in-future', 'Date Ordered cannot be in the future', (value) => {
+        if (!hasValue(value)) return true;
+
+        const endOfToday = new Date();
+        endOfToday.setHours(23, 59, 59, 999);
+
+        return new Date(value) <= endOfToday;
+      }),
     remarks: yup
       .string()
       .trim()

@@ -74,6 +74,12 @@ const ProductManagementInfo = () => {
     hasViewPermission
   );
 
+  const { data: { data: warehouseOptions = [] } = {} } = useGET(
+    API.DROPDOWN_WAREHOUSE,
+    null,
+    hasViewPermission
+  );
+
   // categoryId on a product row is a bare GUID — the list response has no
   // categoryName of its own, so map it to a display name using the same
   // dropdown already fetched for the Category filter.
@@ -170,7 +176,10 @@ const ProductManagementInfo = () => {
     }
   ];
 
-  const searchFields = getProductSearchFields({ categoryOptions });
+  const searchFields = getProductSearchFields({
+    categoryOptions,
+    warehouseOptions
+  });
   const headings = getProductListHeadings(categoryOptionsById);
   const exportColumns = getProductExportColumns(categoryOptionsById);
 
