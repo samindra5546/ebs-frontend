@@ -14,11 +14,16 @@ import usePut from '@accounting/hooks/use-put.hook';
 import amountFormatter from '@accounting/utils/other-text';
 import formatDate from '@accounting/utils/formatDate';
 import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
-import { allowOnlyNumber, handleDecimalInputs } from '@accounting/utils/commonFunc';
+import {
+  allowOnlyNumber,
+  handleDecimalInputs
+} from '@accounting/utils/commonFunc';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 
 import { API as PURCHASE_INVENTORY_API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
+import useDocumentWorkflowAction from '@purchaseInventory/hooks/useDocumentWorkflowAction';
+import { PURCHASE_ORDER_STATUS } from './purchaseOrderStatus';
 import purchaseOrderCreateSchema from './purchaseOrderCreateSchema';
 import {
   EMPTY_ITEM,
@@ -329,6 +334,31 @@ const PurchaseOrderCreateOrModify = () => {
 
   const saveInProgress = addInProgress || updateInProgress;
 
+  /**
+   * POST ChangeStatus/{id} with { status: 3 } — the same endpoint the list page
+   * drives from its status chip, reached here via the "Confirm Order" button.
+   */
+  const { run: confirmOrder, isLoading: confirmInProgress } =
+    useDocumentWorkflowAction({
+      endpoint: PURCHASE_INVENTORY_API.PURCHASE_ORDER_CHANGE_STATUS,
+      actionLabel: 'confirm',
+      pastTenseLabel: 'confirmed',
+      documentLabel: 'Purchase Order',
+      body: { status: PURCHASE_ORDER_STATUS.CONFIRMED },
+      // The status shown on this screen is stale now, so go back to the list.
+      onSuccess: () => navigate(-1)
+    });
+
+  const handleConfirmOrder = () =>
+    confirmOrder({ id: rowId, documentNo: INFO?.poNo });
+
+  // Only an existing, not-yet-confirmed order can be confirmed — there is no id
+  // to act on before the first save.
+  const canConfirmOrder =
+    isUpdating &&
+    Boolean(rowId) &&
+    INFO?.status !== PURCHASE_ORDER_STATUS.CONFIRMED;
+
   const toIsoOrNull = (value) => {
     const formatted = formatDate(value);
     return formatted || null;
@@ -404,23 +434,22 @@ const PurchaseOrderCreateOrModify = () => {
             ?.name ?? null,
         transportCost: emptyToNull(data.terms?.transportCost),
         transportCostName:
-          transportCostOptions.find(
-            (o) => o?.id === data.terms?.transportCost
-          )?.name ?? null,
+          transportCostOptions.find((o) => o?.id === data.terms?.transportCost)
+            ?.name ?? null,
         paymentMode: emptyToNull(data.terms?.paymentMode),
         paymentModeName:
           paymentModeOptions.find((o) => o?.id === data.terms?.paymentMode)
             ?.name ?? null,
         vatStatus: emptyToNull(data.terms?.vatStatus),
         vatStatusName:
-          vatStatusOptions.find((o) => o?.id === data.terms?.vatStatus)
-            ?.name ?? null,
+          vatStatusOptions.find((o) => o?.id === data.terms?.vatStatus)?.name ??
+          null,
         vatPercent: Number(data.terms?.vatPercent) || 0,
         vatAmount: Number(data.terms?.vatAmount) || 0,
         aitStatus: emptyToNull(data.terms?.aitStatus),
         aitStatusName:
-          aitStatusOptions.find((o) => o?.id === data.terms?.aitStatus)
-            ?.name ?? null,
+          aitStatusOptions.find((o) => o?.id === data.terms?.aitStatus)?.name ??
+          null,
         aitPercent: Number(data.terms?.aitPercent) || 0,
         aitAmount: Number(data.terms?.aitAmount) || 0
       }
@@ -633,15 +662,21 @@ const PurchaseOrderCreateOrModify = () => {
                 </Tabs>
 
                 <div className="d-flex justify-content-center gap-3 mt-4">
-                  <Button
+                  {/* <Button
                     type="button"
                     variant="secondary"
                     className="d-inline-flex align-items-center gap-2">
                     <MdOutlineEmail size={18} /> Send by Email
-                  </Button>
-                  <Button type="button" variant="secondary">
-                    Confirm Order
-                  </Button>
+                  </Button> */}
+                  {canConfirmOrder && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={handleConfirmOrder}
+                      disabled={confirmInProgress || saveInProgress}>
+                      Confirm Order
+                    </Button>
+                  )}
                   <Button type="button" variant="danger" onClick={fnClear}>
                     Cancel
                   </Button>

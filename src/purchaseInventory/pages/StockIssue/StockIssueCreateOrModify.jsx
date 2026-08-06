@@ -96,7 +96,6 @@ const StockIssueCreateOrModify = () => {
     defaultValues: EMPTY_VALUES,
     values: shouldLoadDetail
       ? {
-          miNo: INFO?.miNo ?? '',
           issueDate: parseDateOnly(INFO?.issueDate),
           againstMrId: INFO?.againstMrId ?? '',
           fromWarehouseId: INFO?.fromWarehouseId ?? '',
@@ -231,6 +230,7 @@ const StockIssueCreateOrModify = () => {
     useDocumentWorkflowAction({
       endpoint: API.ISSUE_STOCK_ISSUE,
       actionLabel: 'Issue',
+      pastTenseLabel: 'issued',
       documentLabel: 'Stock Issue',
       // Status is now stale on this screen, so return to the refreshed list.
       onSuccess: goBack
@@ -241,7 +241,9 @@ const StockIssueCreateOrModify = () => {
 
   const onSubmit = (data) => {
     const payload = {
-      miNo: emptyToNull(data.miNo?.trim()),
+      // Backend-generated: the key stays in the contract, the value is always
+      // null — there is no input for it.
+      miNo: null,
       issueDate: toDateOrNull(data.issueDate),
       againstMrId: emptyToNull(data.againstMrId),
       fromWarehouseId: emptyToNull(data.fromWarehouseId),

@@ -29,7 +29,6 @@ export const EMPTY_ITEM = {
 };
 
 export const EMPTY_VALUES = {
-  miNo: '',
   issueDate: '',
   againstMrId: '',
   fromWarehouseId: '',
@@ -139,13 +138,8 @@ export const getHeaderFields = ({
   requisitionOptions = [],
   onMrChange
 }) => [
-  {
-    label: 'MI No',
-    name: 'miNo',
-    type: 'text',
-    placeholder: 'Enter MI No',
-    required: true
-  },
+  // `miNo` has no field here — the backend generates it. The payload still
+  // carries the key (as null); the list column shows the generated value.
   {
     label: 'Issue Date',
     name: 'issueDate',

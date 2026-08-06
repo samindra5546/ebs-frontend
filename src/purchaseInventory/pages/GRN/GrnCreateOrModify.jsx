@@ -70,32 +70,25 @@ const GrnCreateOrModify = () => {
   const { data: warehouseRes } = useGET(API.DROPDOWN_WAREHOUSE, null, true);
   const { data: productRes } = useGET(API.PRODUCT_DROPDOWN, null, true);
   const { data: lpoRes } = useGET(API.LPO_DROPDOWN_GRN, null, true);
-  // WarehouseLocation/Dropdown is deprecated — locations come from here now.
-  const { data: warehouseLocationRes } = useGET(
-    API.DROPDOWN_PLACE_OF_DELIVERY,
-    null,
-    true
-  );
 
   const departmentOptions = departmentRes?.data ?? [];
   const vendorOptions = vendorRes?.data ?? [];
   const warehouseOptions = warehouseRes?.data ?? [];
   const productOptions = productRes?.data ?? [];
   const lpoOptions = lpoRes?.data ?? [];
-  const warehouseLocationOptions = warehouseLocationRes?.data ?? [];
 
   const {
     control,
     handleSubmit,
     reset,
     setValue,
+    getValues,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(grnCreateSchema),
     defaultValues: EMPTY_VALUES,
     values: shouldLoadDetail
       ? {
-          mrrNo: INFO?.mrrNo ?? '',
           receiveDate: parseDateOnly(INFO?.receiveDate),
           lpoId: INFO?.lpoId ?? '',
           lpoNo: INFO?.lpoNo ?? '',
@@ -138,6 +131,37 @@ const GrnCreateOrModify = () => {
 
   // Scoped subscription — only the item rows re-render the running totals.
   const watchedItems = useWatch({ control, name: 'items' });
+
+  /**
+   * Bins belong to one warehouse, so the list is scoped to the receiving
+   * warehouse rather than fetched globally — `WarehouseLocation/Dropdown/{id}`.
+   * Disabled until a warehouse is chosen, so the query never fires with an
+   * undefined id.
+   */
+  const receivingWarehouseId = useWatch({
+    control,
+    name: 'receivingWarehouseId'
+  });
+
+  const { data: warehouseLocationRes } = useGET(
+    `${API.DROPDOWN_WAREHOUSE_LOCATION}/${receivingWarehouseId}`,
+    null,
+    Boolean(receivingWarehouseId)
+  );
+
+  const warehouseLocationOptions = warehouseLocationRes?.data ?? [];
+
+  /**
+   * A bin picked under the previous warehouse does not exist under the new one,
+   * so every row's bin is cleared. Note this also fires when the same warehouse
+   * is re-selected — react-select emits onChange either way — which clears bins
+   * unnecessarily but never submits a bin belonging to another warehouse.
+   */
+  const handleReceivingWarehouseChange = () => {
+    (getValues('items') ?? []).forEach((_row, index) => {
+      setValue(`items.${index}.warehouseLocationId`, '');
+    });
+  };
 
   const getItemValue = (index) =>
     toNumber(watchedItems?.[index]?.acceptedQty) *
@@ -255,6 +279,7 @@ const GrnCreateOrModify = () => {
   const { run: postGrn, isLoading: postInProgress } = useDocumentWorkflowAction({
     endpoint: API.POST_GRN,
     actionLabel: 'Post',
+    pastTenseLabel: 'posted',
     documentLabel: 'GRN',
     // Status is now stale on this screen, so return to the refreshed list.
     onSuccess: goBack
@@ -264,7 +289,9 @@ const GrnCreateOrModify = () => {
 
   const onSubmit = (data) => {
     const payload = {
-      mrrNo: emptyToNull(data.mrrNo?.trim()),
+      // Backend-generated: the key stays in the contract, the value is always
+      // null — there is no input for it.
+      mrrNo: null,
       receiveDate: toDateOrNull(data.receiveDate),
       lpoId: emptyToNull(data.lpoId),
       lpoNo: emptyToNull(data.lpoNo?.trim()),
@@ -307,7 +334,8 @@ const GrnCreateOrModify = () => {
     warehouseOptions,
     lpoOptions,
     departmentOptions,
-    onLpoChange: handleLpoChange
+    onLpoChange: handleLpoChange,
+    onReceivingWarehouseChange: handleReceivingWarehouseChange
   });
 
   const renderField = ({ fullWidth, ...field }) => {
@@ -342,7 +370,8 @@ const GrnCreateOrModify = () => {
     getRowIndex,
     getItemValue,
     setValue,
-    disabled: isViewMode
+    disabled: isViewMode,
+    hasReceivingWarehouse: Boolean(receivingWarehouseId)
   });
 
   const itemActionIcons = isViewMode

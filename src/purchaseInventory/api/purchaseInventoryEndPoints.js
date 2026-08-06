@@ -53,7 +53,8 @@ export const API = {
   DEL_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/Delete`,
   GET_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/Get`,
   LIST_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/GetAll`,
-  // DROPDOWN_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/Dropdown`,
+  // Locations (bins) for ONE warehouse — the warehouseId is appended.
+  DROPDOWN_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/Dropdown`,
   STATUS_DROPDOWN_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/StatusDropdown`,
 
   // Stock Report

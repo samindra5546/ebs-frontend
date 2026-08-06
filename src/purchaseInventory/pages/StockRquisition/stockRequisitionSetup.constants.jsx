@@ -22,7 +22,6 @@ export const EMPTY_ITEM = {
 };
 
 export const EMPTY_VALUES = {
-  mrNo: '',
   mrDate: '',
   requestedBy: '',
   departmentId: '',
@@ -121,13 +120,8 @@ export const getHeaderFields = ({
   warehouseOptions = [],
   priorityOptions = []
 }) => [
-  {
-    label: 'MR No',
-    name: 'mrNo',
-    type: 'text',
-    placeholder: 'Enter MR No',
-    required: true
-  },
+  // `mrNo` has no field here — the backend generates it. The payload still
+  // carries the key (as null); the list column shows the generated value.
   {
     label: 'MR Date',
     name: 'mrDate',

@@ -5,12 +5,7 @@ const isFilled = (value) =>
 
 const stockRequisitionCreateSchema = yup
   .object({
-    mrNo: yup
-      .string()
-      .trim()
-      .max(50, 'MR No cannot exceed 50 characters')
-      .required('MR No is required'),
-
+    // No `mrNo` rule — backend-generated, so there is no input to validate.
     mrDate: yup
       .mixed()
       .nullable()

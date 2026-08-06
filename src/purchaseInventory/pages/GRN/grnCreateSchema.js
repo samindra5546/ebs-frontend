@@ -5,12 +5,7 @@ const isFilled = (value) =>
 
 const grnCreateSchema = yup
   .object({
-    mrrNo: yup
-      .string()
-      .trim()
-      .max(50, 'MRR No cannot exceed 50 characters')
-      .required('MRR No is required'),
-
+    // No `mrrNo` rule — backend-generated, so there is no input to validate.
     receiveDate: yup
       .mixed()
       .nullable()

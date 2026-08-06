@@ -5,12 +5,12 @@ import * as yup from 'yup';
 const emptyToUndefined = (value, originalValue) =>
   originalValue === '' || originalValue === null ? undefined : value;
 
-const optionalNumber = () =>
+const optionalNumber = (label = 'Value') =>
   yup
     .number()
     .transform(emptyToUndefined)
-    .typeError('Must be a number')
-    .min(0, 'Cannot be negative')
+    .typeError(`${label} must be a number`)
+    .min(0, `${label} cannot be negative`)
     .nullable();
 
 const productManagementAddSchema = yup
@@ -21,29 +21,14 @@ const productManagementAddSchema = yup
     categoryId: yup.string().required('Category is required'),
     imageUrl: yup.string().nullable(),
     uomId: yup.string().required('Unit of Measurement is required'),
-    basePrice: yup
-      .number()
-      .transform(emptyToUndefined)
-      .typeError('Base Price must be a number')
-      .required('Base Price is required')
-      .min(0, 'Base Price cannot be negative'),
-    salePrice: yup
-      .number()
-      .transform(emptyToUndefined)
-      .typeError('Sale Price must be a number')
-      .required('Sale Price is required')
-      .min(0, 'Sale Price cannot be negative'),
-    reorderQty: yup
-      .number()
-      .transform(emptyToUndefined)
-      .typeError('Reorder Qty must be a number')
-      .required('Reorder Qty is required')
-      .min(0, 'Reorder Qty cannot be negative'),
-    minOrderQty: optionalNumber(),
-    maxOrderQty: optionalNumber(),
+    basePrice: optionalNumber('Base Price'),
+    salePrice: optionalNumber('Sale Price'),
+    reorderQty: optionalNumber('Reorder Qty'),
+    minOrderQty: optionalNumber('Min Order Qty'),
+    maxOrderQty: optionalNumber('Max Order Qty'),
     serialPrefix: yup.string().nullable(),
-    serialLength: optionalNumber(),
-    serialStartFrom: optionalNumber(),
+    serialLength: optionalNumber('Serial Length'),
+    serialStartFrom: optionalNumber('Serial Start From'),
     isRawMaterial: yup.boolean().default(false),
     isFinishedGoods: yup.boolean().default(false),
     isAsset: yup.boolean().default(false),

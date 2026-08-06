@@ -89,7 +89,6 @@ const StockRequisitionCreateOrModify = () => {
     defaultValues: EMPTY_VALUES,
     values: shouldLoadDetail
       ? {
-          mrNo: INFO?.mrNo ?? '',
           mrDate: parseDateOnly(INFO?.mrDate),
           requestedBy: INFO?.requestedBy ?? '',
           departmentId: INFO?.departmentId ?? '',
@@ -156,6 +155,7 @@ const StockRequisitionCreateOrModify = () => {
     useDocumentWorkflowAction({
       endpoint: API.SUBMIT_STOCK_REQUISITION,
       actionLabel: 'Submit',
+      pastTenseLabel: 'submitted',
       documentLabel: 'Stock Requisition',
       // Status is now stale on this screen, so return to the refreshed list.
       onSuccess: goBack
@@ -166,7 +166,9 @@ const StockRequisitionCreateOrModify = () => {
 
   const onSubmit = (data) => {
     const payload = {
-      mrNo: emptyToNull(data.mrNo?.trim()),
+      // Backend-generated: the key stays in the contract, the value is always
+      // null — there is no input for it.
+      mrNo: null,
       mrDate: toDateOrNull(data.mrDate),
       requestedBy: emptyToNull(data.requestedBy?.trim()),
       departmentId: emptyToNull(data.departmentId),

@@ -155,6 +155,7 @@ const StockIssueList = () => {
     useDocumentWorkflowAction({
       endpoint: API.ISSUE_STOCK_ISSUE,
       actionLabel: 'Issue',
+      pastTenseLabel: 'issued',
       documentLabel: 'Stock Issue',
       onSuccess: refetch
     });
