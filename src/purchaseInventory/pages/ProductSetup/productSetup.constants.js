@@ -57,6 +57,24 @@ export const getProductListHeadings = (categoryOptionsById = {}) => [
     render: (value) => Number(value ?? 0).toFixed(2)
   },
   {
+    label: 'On Hand',
+    key: 'onHandQty',
+    className: 'text-end',
+    render: (value) => Number(value ?? 0).toFixed(2)
+  },
+  {
+    label: 'Reserved',
+    key: 'reservedQty',
+    className: 'text-end',
+    render: (value) => Number(value ?? 0).toFixed(2)
+  },
+  {
+    label: 'Available',
+    key: 'availableQty',
+    className: 'text-end',
+    render: (value) => Number(value ?? 0).toFixed(2)
+  },
+  {
     label: 'Available in SO',
     key: 'availableInSo',
     className: 'text-center',
@@ -80,11 +98,17 @@ export const getProductExportColumns =
     'Base Price': Number(item?.basePrice ?? 0).toFixed(2),
     'Sale Price': Number(item?.salePrice ?? 0).toFixed(2),
     'Reorder Qty': Number(item?.reorderQty ?? 0).toFixed(2),
+    'On Hand': Number(item?.onHandQty ?? 0).toFixed(2),
+    Reserved: Number(item?.reservedQty ?? 0).toFixed(2),
+    Available: Number(item?.availableQty ?? 0).toFixed(2),
     'Available in SO': yesNo(item?.availableInSo),
     'Available in PO': yesNo(item?.availableInPo)
   });
 
-export const getProductSearchFields = ({ categoryOptions = [] }) => [
+export const getProductSearchFields = ({
+  categoryOptions = [],
+  warehouseOptions = []
+}) => [
   {
     label: 'Search',
     name: 'search',
@@ -100,6 +124,16 @@ export const getProductSearchFields = ({ categoryOptions = [] }) => [
     valueKey: 'id',
     isClearable: true,
     placeholder: 'Select Category'
+  },
+  {
+    label: 'Warehouse',
+    name: 'warehouseId',
+    type: 'searchableDropdown',
+    options: warehouseOptions,
+    labelKey: 'name',
+    valueKey: 'id',
+    isClearable: true,
+    placeholder: 'Select Warehouse'
   },
   {
     label: 'Available in SO',
