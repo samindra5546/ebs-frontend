@@ -19,7 +19,11 @@ import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 
 import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
-import { getColumns, PDF_HEADER, PDF_COLUMN_WIDTHS } from './stockSummaryReport.config';
+import {
+  getColumns,
+  PDF_HEADER,
+  PDF_COLUMN_WIDTHS
+} from './stockSummaryReport.config';
 
 const StockSummaryPreview = ({ params = {} }) => {
   const { hasViewPermission } = useAccessPermission();
@@ -65,20 +69,20 @@ const StockSummaryPreview = ({ params = {} }) => {
 
   // Row action — controller endpoint isn't built yet, so this just logs the
   // row for now; will be wired up to a real stock-history view later.
-  const handleHistory = (item) => {
-    // eslint-disable-next-line no-console
-    console.log('Stock history for:', item);
-  };
+  // const handleHistory = (item) => {
+  //   // eslint-disable-next-line no-console
+  //   console.log('Stock history for:', item);
+  // };
 
-  const actionIcons = [
-    {
-      icon: <FaList color="white" size={14} />,
-      handler: handleHistory,
-      bgColor: 'btn-success',
-      tooltip: 'History',
-      isShow: () => true
-    }
-  ];
+  // const actionIcons = [
+  //   {
+  //     icon: <FaList color="white" size={14} />,
+  //     handler: handleHistory,
+  //     bgColor: 'btn-success',
+  //     tooltip: 'History',
+  //     isShow: () => true
+  //   }
+  // ];
 
   const printPdf = () => {
     const header = PDF_HEADER.map((text) => ({
@@ -238,7 +242,7 @@ const StockSummaryPreview = ({ params = {} }) => {
         setSize={setSize}
         totalPages={data?.data?.totalPages}
         totalRecords={data?.data?.totalRecords}
-        actionIcons={actionIcons}
+        // actionIcons={actionIcons}
         onFilteredDataChange={handleFilteredDataChange}
         showColFilter={false}
         isHeaderSticky={true}

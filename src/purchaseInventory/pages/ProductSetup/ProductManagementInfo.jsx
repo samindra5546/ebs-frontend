@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { MdEdit, MdDelete, MdRemoveRedEye } from 'react-icons/md';
-import { BsFiletypePdf } from 'react-icons/bs';
+import { BsFiletypePdf, BsGrid3X3GapFill, BsListUl } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 
@@ -25,11 +25,14 @@ import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 import ProductFormModal from './ProductFormModal';
+import ProductTiles from './ProductTiles';
 import {
   getProductExportColumns,
   getProductListHeadings,
   getProductSearchFields
 } from './productSetup.constants';
+
+const VIEW_MODE = { LIST: 'list', TILES: 'tiles' };
 
 const ProductManagementInfo = () => {
   const {
@@ -43,6 +46,10 @@ const ProductManagementInfo = () => {
   const { MOTHER_MENU, ACTIVE_MENU, LIST } = BREADCRUMB_TEXT.productManagement;
 
   const [searchLayout, setSearchLayout] = useState(false);
+  const [viewMode, setViewMode] = useState(VIEW_MODE.LIST);
+
+  const isListView = viewMode === VIEW_MODE.LIST;
+
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
@@ -186,6 +193,9 @@ const ProductManagementInfo = () => {
       'Base Price',
       'Sale Price',
       'Reorder Qty',
+      'On Hand',
+      'Reserved',
+      'Available',
       'Available in SO',
       'Available in PO'
     ].map((text) => ({ text, bold: true, fillColor: '#eeeeee' }));
@@ -201,7 +211,9 @@ const ProductManagementInfo = () => {
             fontSize: 8,
             table: {
               headerRows: 1,
-              widths: ['*', '*', '*', '*', '*', '*', '*', '*', '*'],
+              // One '*' per header — must stay in lockstep with the header
+              // array above (now 12 columns).
+              widths: Array(12).fill('*'),
               body: [header, ...rows]
             },
             layout: { hLineColor: 'gray', vLineColor: 'gray' }
@@ -233,29 +245,55 @@ const ProductManagementInfo = () => {
               disabledAdd={!hasAddPermission}
             />
 
-            {hasDownloadPermission && (
-              <div className="d-flex justify-content-end gap-2 mt-3 me-3">
-                <CommonTooltip text={'PDF'}>
-                  <button
-                    type="button"
-                    onClick={printPdf}
-                    className="btn btn-success shadow sharp me-1"
-                    disabled={isLoading}>
-                    <BsFiletypePdf className="fs-3" />
-                  </button>
-                </CommonTooltip>
+            <div className="d-flex justify-content-end align-items-center gap-2 mt-3 me-3">
+              <CommonTooltip text={'List'}>
+                <button
+                  type="button"
+                  onClick={() => setViewMode(VIEW_MODE.LIST)}
+                  aria-pressed={isListView}
+                  className={`btn shadow sharp ${
+                    isListView ? 'btn-primary' : 'btn-outline-primary'
+                  }`}>
+                  <BsListUl className="fs-3" />
+                </button>
+              </CommonTooltip>
 
-                <CommonTooltip text={'Excel'}>
-                  <button
-                    type="button"
-                    onClick={handleExportExcel}
-                    className="btn btn-info shadow sharp me-1"
-                    disabled={isLoading || excelLoading}>
-                    <SiMicrosoftexcel className="fs-3" />
-                  </button>
-                </CommonTooltip>
-              </div>
-            )}
+              <CommonTooltip text={'Tiles'}>
+                <button
+                  type="button"
+                  onClick={() => setViewMode(VIEW_MODE.TILES)}
+                  aria-pressed={!isListView}
+                  className={`btn shadow sharp me-1 ${
+                    isListView ? 'btn-outline-primary' : 'btn-primary'
+                  }`}>
+                  <BsGrid3X3GapFill className="fs-3" />
+                </button>
+              </CommonTooltip>
+
+              {hasDownloadPermission && (
+                <>
+                  <CommonTooltip text={'PDF'}>
+                    <button
+                      type="button"
+                      onClick={printPdf}
+                      className="btn btn-success shadow sharp me-1"
+                      disabled={isLoading}>
+                      <BsFiletypePdf className="fs-3" />
+                    </button>
+                  </CommonTooltip>
+
+                  <CommonTooltip text={'Excel'}>
+                    <button
+                      type="button"
+                      onClick={handleExportExcel}
+                      className="btn btn-info shadow sharp me-1"
+                      disabled={isLoading || excelLoading}>
+                      <SiMicrosoftexcel className="fs-3" />
+                    </button>
+                  </CommonTooltip>
+                </>
+              )}
+            </div>
 
             {searchLayout && hasViewPermission && (
               <CommonFilterFields
@@ -267,7 +305,9 @@ const ProductManagementInfo = () => {
             )}
 
             <div className="card-body">
-              {hasViewPermission ? (
+              {!hasViewPermission && <UnauthorizedError />}
+
+              {hasViewPermission && isListView && (
                 <CommonTable
                   headings={headings}
                   data={data?.data}
@@ -279,8 +319,21 @@ const ProductManagementInfo = () => {
                   setSize={setSize}
                   refetch={refetch}
                 />
-              ) : (
-                <UnauthorizedError />
+              )}
+
+              {hasViewPermission && !isListView && (
+                <ProductTiles
+                  products={productRows}
+                  isLoading={isLoading}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  totalPages={data?.data?.totalPages}
+                  // Tiles have no room for the action column, so the whole tile
+                  // opens the row — Edit when allowed, otherwise read-only View.
+                  onOpen={hasUpdatePermission ? handleEdit : handleView}
+                />
               )}
             </div>
           </div>
