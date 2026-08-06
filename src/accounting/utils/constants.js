@@ -26,20 +26,6 @@ export const reconGlTypes = {
   Employee: 6
 };
 
-// GL Settings — mirrors backend enums AccountComboFormat / CoaViewType
-export const AccountComboFormat = {
-  Code: 1,
-  Name: 2,
-  CodeName: 3,
-  NameCode: 4
-};
-
-export const CoaViewType = {
-  Tree: 1,
-  List: 2
-};
-
-
 export const ParticularType = {
   Common: 1,
   Supplier: 2,
