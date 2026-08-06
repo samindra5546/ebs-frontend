@@ -42,6 +42,8 @@ export const BREADCRUMB_TEXT = {
 
     COMPANY_TXT: 'Company Setup',
 
+    GL_SETTINGS_TXT: 'GL Settings',
+
     PERIOD_TXT: 'Period',
     PERIOD_LIST_TXT: 'Period List',
     PERIOD_CREATE_TXT: 'Period / Create',

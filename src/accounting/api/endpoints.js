@@ -73,6 +73,10 @@ export const API = {
   UpdateCompany: `${ApiPrefix}/CompanyInformation/Update`,
   IsModuleWiseTransactionDetailsExist: `${ApiPrefix}/Transaction/IsModuleWiseTransactionDetailsExist`,
 
+  //GL Settings Api
+  GetGlSetting: `${ApiPrefix}/SettingConfiguration/Get/GlSetting`,
+  UpdateGlSetting: `${ApiPrefix}/SettingConfiguration/Update/GlSetting`,
+
   //Currency Rate Api
   AddCurrencyRate: `${ApiPrefix}/CurrencyRateInformation/Add`,
   DropdownForCurrency: `${ApiPrefix}/CurrencyInformation/GetDropdownForCurrency`,
@@ -502,6 +506,8 @@ export const API = {
   GetDropdownForPosTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForPosTypes`,
   GetDropdownForAccountSubTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForAccountSubTypes`,
   GetDropdownForRateTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForRateTypes`,
+  GetDropdownForAccountComboFormat: `${ApiPrefix}/CommonDropdown/GetDropdownForAccountComboFormat`,
+  GetDropdownForCoaView: `${ApiPrefix}/CommonDropdown/GetDropdownForCoaView`,
 
   //-------------------------------- Audit Status --------------------------------
   GET_ALL_SCH_LOGS: `${ApiPrefix}/SchedulerLogs/GetAll`,

@@ -3,7 +3,6 @@ import { Button } from 'react-bootstrap';
 import { MdModeEditOutline } from 'react-icons/md';
 
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
-import { defaultConfirmation } from '@/flight/helpers/swalConfirmations';
 import { API } from '@accounting/api/endpoints';
 import { CreateOrUpdateCompany } from '@accounting/components/centralconfiguration';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
@@ -12,6 +11,7 @@ import useGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import { CRUD_ACTION_TYPE } from '@accounting/utils/crudActionTypes';
+import { checkForConfirmation } from '@accounting/utils/other-text';
 
 const { CONFIG_TITLE_TXT, COMPANY_TXT } = BREADCRUMB_TEXT.config;
 
@@ -57,19 +57,17 @@ export const CompanySetup = () => {
     setFormKey((k) => k + 1);
   };
 
-  const handleEditClick = () => {
-    defaultConfirmation(
-      'Do you want to update the company information?',
-      'Yes',
-      'Cancel'
-    ).then(async (result) => {
-      if (!result.isConfirmed) return;
-
-      const { data: txnExistRes } = await checkTransactionExist();
-      setCurrencyLocked(!!txnExistRes?.data);
-
-      setViewMode(false);
+  const handleEditClick = async () => {
+    const confirmed = await checkForConfirmation({
+      msg: 'Do you want to update the company information?',
+      confirmButtonText: 'Yes'
     });
+    if (!confirmed) return;
+
+    const { data: txnExistRes } = await checkTransactionExist();
+    setCurrencyLocked(!!txnExistRes?.data);
+
+    setViewMode(false);
   };
 
   const renderCardBody = () => {
@@ -120,7 +118,7 @@ export const CompanySetup = () => {
 
               {hasViewPermission && company && effectiveViewMode && (
                 <Button
-                  variant="primary"
+                  variant="success"
                   size="sm"
                   className="d-inline-flex align-items-center gap-1"
                   onClick={handleEditClick}>
@@ -138,4 +136,3 @@ export const CompanySetup = () => {
 };
 
 export default CompanySetup;
-

@@ -11,7 +11,6 @@ import {
   CUSTOMER_MASTER,
   CUSTOMER_RECON_CONFIG,
   EMPLOYEE_MASTER,
-  general_entry_path,
   general_list_path,
   group_wise_customer_code_range_route__path,
   group_wise_supplier_code_range_route__path,
@@ -48,6 +47,9 @@ const AccTransactionLogs = lazy(
 //#region
 const CompanySetup = lazy(
   () => import('./pages/centralconfiguration/CompanySetup')
+);
+const GLSettings = lazy(
+  () => import('./pages/centralconfiguration/GLSettings')
 );
 const OtherConfig = lazy(
   () => import('./pages/centralconfiguration/OtherConfig')
@@ -385,6 +387,10 @@ const AccountingRoutes = [
   {
     path: 'company-setup',
     element: <CompanySetup />
+  },
+  {
+    path: 'general-ledger-settings',
+    element: <GLSettings />
   },
   {
     path: 'center-setup',
