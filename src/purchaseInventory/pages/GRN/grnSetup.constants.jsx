@@ -1,7 +1,10 @@
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
-import { allowOnlyNumber, handleDecimalInputs } from '@accounting/utils/commonFunc';
+import {
+  allowOnlyNumber,
+  handleDecimalInputs
+} from '@accounting/utils/commonFunc';
 import amountFormatter from '@accounting/utils/other-text';
 
 import { applyProductToRow } from '@purchaseInventory/Utils/documentFormHelpers';
@@ -31,7 +34,6 @@ export const EMPTY_ITEM = {
 };
 
 export const EMPTY_VALUES = {
-  mrrNo: '',
   receiveDate: '',
   lpoId: '',
   lpoNo: '',
@@ -140,15 +142,11 @@ export const getHeaderFields = ({
   warehouseOptions = [],
   lpoOptions = [],
   departmentOptions = [],
-  onLpoChange
+  onLpoChange,
+  onReceivingWarehouseChange
 }) => [
-  {
-    label: 'MRR No',
-    name: 'mrrNo',
-    type: 'text',
-    placeholder: 'Enter MRR No',
-    required: true
-  },
+  // `mrrNo` has no field here — the backend generates it. The payload still
+  // carries the key (as null); the list column shows the generated value.
   {
     label: 'Receive Date',
     name: 'receiveDate',
@@ -186,6 +184,8 @@ export const getHeaderFields = ({
     required: true
   },
   {
+    // Scopes the per-row Bin dropdown — changing it invalidates any bin already
+    // picked, so the handler clears them.
     label: 'Receiving Warehouse',
     name: 'receivingWarehouseId',
     type: 'searchableDropdown',
@@ -194,7 +194,8 @@ export const getHeaderFields = ({
     valueKey: 'id',
     isClearable: true,
     placeholder: 'Select Receiving Warehouse',
-    required: true
+    required: true,
+    onChangeHandler: onReceivingWarehouseChange
   },
   {
     label: 'Department',
@@ -263,7 +264,10 @@ export const getItemHeadings = ({
   getRowIndex,
   getItemValue,
   setValue,
-  disabled
+  disabled,
+  // Bins are fetched per receiving warehouse, so the column stays inert until
+  // one is chosen — otherwise the list is empty with no explanation.
+  hasReceivingWarehouse = false
 }) => [
   {
     label: 'Product',
@@ -432,7 +436,7 @@ export const getItemHeadings = ({
     )
   },
   {
-    label: 'Location',
+    label: 'Bin',
     key: 'warehouseLocationId',
     style: { minWidth: '170px' },
     render: (_value, row) => (
@@ -444,11 +448,13 @@ export const getItemHeadings = ({
         options={warehouseLocationOptions}
         labelKey="name"
         valueKey="id"
-        placeholder="Select Location"
+        placeholder={
+          hasReceivingWarehouse ? 'Select Bin' : 'Select a warehouse first'
+        }
         isClearable
         nestedData
-        disabled={disabled}
-        readOnly={disabled}
+        disabled={disabled || !hasReceivingWarehouse}
+        readOnly={disabled || !hasReceivingWarehouse}
       />
     )
   }

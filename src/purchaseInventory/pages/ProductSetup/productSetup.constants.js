@@ -178,7 +178,6 @@ export const getProductInfoFields = ({
     name: 'basePrice',
     type: 'number',
     placeholder: 'Enter Base Price',
-    required: true,
     disabled
   },
   {
@@ -186,7 +185,6 @@ export const getProductInfoFields = ({
     name: 'salePrice',
     type: 'number',
     placeholder: 'Enter Sale Price',
-    required: true,
     disabled
   },
   {
@@ -194,7 +192,6 @@ export const getProductInfoFields = ({
     name: 'reorderQty',
     type: 'number',
     placeholder: 'Enter Reorder Qty',
-    required: true,
     disabled
   },
   {

@@ -4,27 +4,35 @@ import { checkForConfirmation } from '@accounting/utils/other-text';
 import { useMutation } from '@tanstack/react-query';
 
 /**
- * The one-way workflow transition each inventory document has once it has been
+ * The workflow transition each purchase/inventory document has once it has been
  * saved as a draft — Stock Requisition "Submit", GRN "Post", Stock Issue
- * "Issue". All three are `POST <endpoint>/{id}` with no body.
+ * "Issue", Purchase Order "Confirm Order". All are `POST <endpoint>/{id}`.
  *
  * `usePost` can't serve these: it binds its URL when the hook is created, and
  * the id is only known per row. So this mirrors the `useMutation` +
  * `accountingAxiosInstance` shape already used for PURCHASE_ORDER_CHANGE_STATUS.
+ *
+ * `body` is optional — the three inventory documents send none, while
+ * ChangeStatus needs `{ status }`.
  */
 const useDocumentWorkflowAction = ({
   endpoint,
+  // Imperative verb — used in the confirm prompt and the failure message.
   actionLabel,
+  // Past participle for the success message. Passed explicitly because naive
+  // suffixing is wrong for most of these verbs ("submited", "issueed").
+  pastTenseLabel,
   documentLabel,
+  body,
   onSuccess
 }) => {
   const { mutate, isLoading } = useMutation(
-    (id) => accountingAxiosInstance.post(`${endpoint}/${id}`),
+    (id) => accountingAxiosInstance.post(`${endpoint}/${id}`, body),
     {
       onSuccess: (response) => {
         notifySuccess(
           response?.data?.message ||
-            `${documentLabel} ${actionLabel.toLowerCase()}ed successfully`
+            `${documentLabel} ${pastTenseLabel} successfully`
         );
         onSuccess?.();
       },

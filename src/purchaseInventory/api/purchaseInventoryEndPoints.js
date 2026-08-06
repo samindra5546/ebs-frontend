@@ -53,11 +53,16 @@ export const API = {
   DEL_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/Delete`,
   GET_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/Get`,
   LIST_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/GetAll`,
-  // DROPDOWN_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/Dropdown`,
+  // Locations (bins) for ONE warehouse — the warehouseId is appended.
+  DROPDOWN_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/Dropdown`,
   STATUS_DROPDOWN_WAREHOUSE_LOCATION: `${ApiPrefix}/WarehouseLocation/StatusDropdown`,
 
   // Stock Report
   STOCK_REPORT_SUMMARY: `${ApiPrefix}/StockReport/Summary`,
+
+  // Purchase Reports — both return a flat array, no pagination envelope.
+  PURCHASE_ORDER_SUMMARY_REPORT: `${ApiPrefix}/PurchaseReport/PurchaseOrderSummary`,
+  PO_VS_GRN_REPORT: `${ApiPrefix}/PurchaseReport/PoVsGrn`,
 
   // Purchase Common Dropdowns
   DROPDOWN_PLACE_OF_DELIVERY: `${ApiPrefix}/PurchaseCommonDropdown/PlaceOfDeliveryDropdown`,

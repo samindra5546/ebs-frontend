@@ -93,6 +93,20 @@ export const BREADCRUMB_TEXT = {
     VIEW: VIEW
   },
 
+  // Purchase Order Summary Report
+  purchaseOrderSummaryReport: {
+    MOTHER_MENU: PURCHASE,
+    ACTIVE_MENU: 'Purchase Order Summary Report',
+    LIST: 'Purchase Order Summary'
+  },
+
+  // PO vs GRN Report
+  poVsGrnReport: {
+    MOTHER_MENU: PURCHASE,
+    ACTIVE_MENU: 'PO vs GRN Report',
+    LIST: 'PO vs GRN'
+  },
+
   // Stock Wise Value Summary Report
   stockSummaryReport: {
     MOTHER_MENU: PURCHASE_INVENTORY,

@@ -141,6 +141,7 @@ const GrnList = () => {
   const { run: postGrn, isLoading: postInProgress } = useDocumentWorkflowAction({
     endpoint: API.POST_GRN,
     actionLabel: 'Post',
+    pastTenseLabel: 'posted',
     documentLabel: 'GRN',
     onSuccess: refetch
   });

@@ -18,6 +18,27 @@ import {
   getProductFlagFields,
   getProductInfoFields
 } from './productSetup.constants';
+
+/**
+ * Numeric payload fields, or null when there is nothing usable.
+ *
+ * `Number()` alone is not enough: the optional numeric fields reach `onSubmit`
+ * as `undefined` (yup's `emptyToUndefined` transform on an untouched input),
+ * and `Number(undefined)` is `NaN` — which `?? 0` does NOT catch, since `??`
+ * only tests null/undefined. NaN then serialises to `null` in the request body.
+ * `Number.isFinite` closes that, and rejects Infinity for good measure.
+ */
+const toNumberOrNull = (value) => {
+  if (value === '' || value === undefined || value === null) return null;
+
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? numeric : null;
+};
+
+// id-key fields (categoryId, uomId) must never submit '' - either the
+// selected id or null, matching this codebase's API payload convention.
+const toIdOrNull = (value) =>
+  value === '' || value === undefined ? null : value;
 import productManagementAddSchema from './productManagementAddSchema';
 
 const ProductFormModal = ({ show, mode, record, onClose, onSaved }) => {
@@ -114,16 +135,6 @@ const ProductFormModal = ({ show, mode, record, onClose, onSaved }) => {
 
   const inProgress = addInProgress || updateInProgress;
 
-  const toNumberOrNull = (value) =>
-    value === '' || value === undefined || value === null
-      ? null
-      : Number(value);
-
-  // id-key fields (categoryId, uomId) must never submit '' - either the
-  // selected id or null, matching this codebase's API payload convention.
-  const toIdOrNull = (value) =>
-    value === '' || value === undefined ? null : value;
-
   const onSubmit = (formData) => {
     const payload = {
       productName: formData.productName?.trim(),
@@ -133,11 +144,12 @@ const ProductFormModal = ({ show, mode, record, onClose, onSaved }) => {
       imageUrl: formData.imageUrl?.trim() ?? '',
       uomId: toIdOrNull(formData.uomId),
       uomName: selectedUomName || productDetail?.uomName || '',
-      basePrice: Number(formData.basePrice),
-      salePrice: Number(formData.salePrice),
+      // Every numeric field here is optional, so each needs the `?? 0` floor.
+      basePrice: toNumberOrNull(formData.basePrice) ?? 0,
+      salePrice: toNumberOrNull(formData.salePrice) ?? 0,
       minOrderQty: toNumberOrNull(formData.minOrderQty) ?? 0,
       maxOrderQty: toNumberOrNull(formData.maxOrderQty) ?? 0,
-      reorderQty: Number(formData.reorderQty),
+      reorderQty: toNumberOrNull(formData.reorderQty) ?? 0,
       serialPrefix: formData.serialPrefix?.trim() ?? '',
       serialLength: toNumberOrNull(formData.serialLength) ?? 0,
       serialStartFrom: toNumberOrNull(formData.serialStartFrom) ?? 0,

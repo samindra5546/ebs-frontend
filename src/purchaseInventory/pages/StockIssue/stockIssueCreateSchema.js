@@ -5,12 +5,7 @@ const isFilled = (value) =>
 
 const stockIssueCreateSchema = yup
   .object({
-    miNo: yup
-      .string()
-      .trim()
-      .max(50, 'MI No cannot exceed 50 characters')
-      .required('MI No is required'),
-
+    // No `miNo` rule — backend-generated, so there is no input to validate.
     issueDate: yup
       .mixed()
       .nullable()

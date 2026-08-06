@@ -142,6 +142,7 @@ const StockRequisitionList = () => {
     useDocumentWorkflowAction({
       endpoint: API.SUBMIT_STOCK_REQUISITION,
       actionLabel: 'Submit',
+      pastTenseLabel: 'submitted',
       documentLabel: 'Stock Requisition',
       onSuccess: refetch
     });
