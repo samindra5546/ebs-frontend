@@ -60,6 +60,22 @@ export const validateDateRange = (fromDate, toDate) => {
 };
 
 /**
+ * The purchase reports differ from the document filters: their date range is
+ * MANDATORY, not optional, so absence is an error rather than "no filter".
+ *
+ * `CommonFilterFields` has no required-field support, so this is checked when
+ * the panel submits — see the report filter components.
+ */
+export const validateRequiredDateRange = (startDate, endDate) => {
+  if (!startDate) return 'Start Date is required';
+  if (!endDate) return 'End Date is required';
+
+  return new Date(startDate) > new Date(endDate)
+    ? 'Start Date cannot be greater than End Date'
+    : null;
+};
+
+/**
  * Every document's item grid selects a product and mirrors that product's own
  * code/UoM into the row, since the payloads carry them denormalised.
  */

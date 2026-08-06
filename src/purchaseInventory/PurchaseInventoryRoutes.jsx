@@ -30,6 +30,10 @@ const WarehouseLocationCreateOrModify = lazy(
 const StockSummaryReport = lazy(
   () => import('./pages/StockSummaryReport/StockSummaryReport')
 );
+const PurchaseOrderSummaryReport = lazy(
+  () => import('./pages/PurchaseOrderSummaryReport/PurchaseOrderSummaryReport')
+);
+const PoVsGrnReport = lazy(() => import('./pages/PoVsGrnReport/PoVsGrnReport'));
 const StockRequisitionList = lazy(
   () => import('./pages/StockRquisition/StockRequisitionList')
 );
@@ -100,6 +104,14 @@ const PurchaseInventoryRoutes = [
   {
     path: 'stock-wise-value-summary',
     element: <StockSummaryReport />
+  },
+  {
+    path: 'purchase-order-summary',
+    element: <PurchaseOrderSummaryReport />
+  },
+  {
+    path: 'po-vs-grn',
+    element: <PoVsGrnReport />
   },
   {
     path: 'stock-requisition',

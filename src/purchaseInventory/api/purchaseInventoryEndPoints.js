@@ -60,6 +60,10 @@ export const API = {
   // Stock Report
   STOCK_REPORT_SUMMARY: `${ApiPrefix}/StockReport/Summary`,
 
+  // Purchase Reports — both return a flat array, no pagination envelope.
+  PURCHASE_ORDER_SUMMARY_REPORT: `${ApiPrefix}/PurchaseReport/PurchaseOrderSummary`,
+  PO_VS_GRN_REPORT: `${ApiPrefix}/PurchaseReport/PoVsGrn`,
+
   // Purchase Common Dropdowns
   DROPDOWN_PLACE_OF_DELIVERY: `${ApiPrefix}/PurchaseCommonDropdown/PlaceOfDeliveryDropdown`,
   DROPDOWN_DELIVERY_MODE: `${ApiPrefix}/PurchaseCommonDropdown/DeliveryModeDropdown`,

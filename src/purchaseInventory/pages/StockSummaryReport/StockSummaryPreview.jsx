@@ -154,10 +154,33 @@ const StockSummaryPreview = ({ params = {} }) => {
     }
   ];
 
+  /**
+   * The API sends every measure as a STRING ("500.00", "9.00"). `exportStyledXL`
+   * applies `numFmt` but — unlike the older `exportToExcel` path — never coerces
+   * the cell value, so ExcelJS writes text: left-aligned, not summable, and
+   * sorted lexicographically ("9.00" above "500.00"). Coerce here.
+   *
+   * Which columns are numeric is derived from `excelDecoration` itself, so the
+   * two can't drift apart.
+   */
+  const numericExcelKeys = excelDecoration
+    .filter((column) => column.format)
+    .map((column) => column.key);
+
+  const toExcelNumber = (value) => {
+    const numeric = parseFloat(String(value ?? '').replace(/,/g, ''));
+    return Number.isFinite(numeric) ? numeric : 0;
+  };
+
   const handleExportExcel = () => {
-    const reportRows = (data?.data?.data ?? []).filter((row) =>
-      matchesGlobalFilter(row, globalFilter)
-    );
+    const reportRows = (data?.data?.data ?? [])
+      .filter((row) => matchesGlobalFilter(row, globalFilter))
+      .map((row) => ({
+        ...row,
+        ...Object.fromEntries(
+          numericExcelKeys.map((key) => [key, toExcelNumber(row?.[key])])
+        )
+      }));
 
     exportStyledXL({
       treeData: reportRows,

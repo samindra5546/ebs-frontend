@@ -1,11 +1,13 @@
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import amountFormatter from '@accounting/utils/other-text';
 
 import { applyProductToRow } from '@purchaseInventory/Utils/documentFormHelpers';
 import {
+  renderAmount,
   renderDate,
-  renderLookupBadge
+  renderStatusBadge
 } from '@purchaseInventory/Utils/listRenderers';
 
 export const FIELD_COL = 'col-12 col-sm-6 col-lg-4';
@@ -50,21 +52,76 @@ const iconCenterStyle = {
   height: '100%'
 };
 
-export const getStockIssueListHeadings = ({ statusOptions = [] } = {}) => [
+/**
+ * Column order/keys mirror the MaterialIssue/GetAll row exactly. That response
+ * resolves `statusName` itself, so no dropdown lookup is needed here and the
+ * headings can stay a plain constant.
+ */
+export const STOCK_ISSUE_LIST_HEADINGS = [
   { label: 'MI No', key: 'miNo' },
   { label: 'Issue Date', key: 'issueDate', render: renderDate },
-  { label: 'Against MR', key: 'againstMrNo' },
+  { label: 'Against MR', key: 'mrNo' },
   { label: 'From Warehouse', key: 'fromWarehouseName' },
   { label: 'To Department', key: 'toDepartmentName' },
-  { label: 'Issued By', key: 'issuedBy' },
-  { label: 'Received By', key: 'receivedBy' },
-  { label: 'Work Order No', key: 'workOrderNo' },
+  {
+    label: 'Total Amount',
+    key: 'totalAmount',
+    className: 'text-end',
+    render: renderAmount
+  },
   {
     label: 'Status',
-    key: 'status',
+    key: 'statusName',
     className: 'text-center',
-    render: renderLookupBadge(statusOptions, 'statusName')
+    render: renderStatusBadge
   }
+];
+
+/** PDF column headers — same order as the table. */
+export const STOCK_ISSUE_PDF_HEADER = [
+  'MI No',
+  'Issue Date',
+  'Against MR',
+  'From Warehouse',
+  'To Department',
+  'Total Amount',
+  'Status'
+];
+
+// A4 landscape usable width is ~762pt. The two name columns carry the
+// unpredictable content, so they take the '*' share; the rest are fixed.
+// pdfMake accepts a plain '*' only — never a weighted '2*'.
+export const STOCK_ISSUE_PDF_COLUMN_WIDTHS = [80, 70, 90, '*', '*', 70, 60];
+
+/** One PDF body row, in STOCK_ISSUE_PDF_HEADER order. */
+export const toStockIssuePdfRow = (item) => [
+  item?.miNo ?? '',
+  renderDate(item?.issueDate),
+  item?.mrNo ?? '',
+  item?.fromWarehouseName ?? '',
+  item?.toDepartmentName ?? '',
+  amountFormatter(item?.totalAmount ?? 0),
+  item?.statusName ?? ''
+];
+
+/**
+ * Excel column defs. `totalAmount` carries a numeric `format`, which is also
+ * what flags it for string->number coercion before export — the API sends
+ * amounts as strings ("2500.00") and ExcelJS would otherwise write text.
+ */
+export const STOCK_ISSUE_EXCEL_COLUMNS = [
+  { key: 'miNo', label: 'MI No', width: 18 },
+  { key: 'issueDate', label: 'Issue Date', width: 16 },
+  { key: 'mrNo', label: 'Against MR', width: 20 },
+  { key: 'fromWarehouseName', label: 'From Warehouse', width: 24 },
+  { key: 'toDepartmentName', label: 'To Department', width: 22 },
+  {
+    key: 'totalAmount',
+    label: 'Total Amount',
+    format: '#,##0.00',
+    width: 16
+  },
+  { key: 'statusName', label: 'Status', width: 14 }
 ];
 
 export const getStockIssueSearchFields = ({
