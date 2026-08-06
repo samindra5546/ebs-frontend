@@ -22,9 +22,7 @@ export const ReportingCurrencyRepeater = ({
   const isDark = selectedTheme === 'dark';
   const mutedVariant = isDark ? 'outline-dark' : 'outline-secondary';
 
-
   const rows = useWatch({ control, name }) ?? [];
-
 
   const optionsPerRow = useMemo(
     () =>
@@ -56,7 +54,9 @@ export const ReportingCurrencyRepeater = ({
           className="d-none d-sm-flex text-muted text-uppercase mb-1 px-1 gap-2"
           style={{ fontSize: '0.72rem', letterSpacing: '0.03em' }}>
           <div className="flex-grow-1">Currency</div>
-          <div style={{ width: '9rem' }}>Initial Rate</div>
+          <div style={{ width: '9rem' }}>
+            Initial Rate {`per (${'\u0024'})`}
+          </div>
           <div style={{ width: '2.7rem' }} />
         </div>
       )}
@@ -130,4 +130,3 @@ export const ReportingCurrencyRepeater = ({
 };
 
 export default ReportingCurrencyRepeater;
-

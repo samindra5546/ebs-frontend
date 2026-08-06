@@ -4,6 +4,7 @@ import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { multiVoucherValidation } from './Helpers365/multiVoucherValidation';
 import usePost from '../../hooks/use-post.hook';
+import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import amountFormatter, {
   checkForConfirmation,
@@ -38,12 +39,13 @@ import VoucherAccordionItem from './Helpers365/VoucherAccordionItem';
 import Swal from 'sweetalert2';
 import useUploadProgressSwal from '../../utils/useUploadProgressSwal';
 import copyToClipboard from '../../utilities/AccCopyToClipBoard';
-// import { getActiveBranch } from '../../../utilities/localStorage';
+import { getActiveBranch } from '../../../utilities/localStorage';
 
 // import useDimensionOptions from '../DynamicDimensions/useDimensionOptions';
 import useCompanyDimensions from '../DynamicDimensions/useCompanyDimensions';
 import InputLoaderSkeleton from '../common/InputLoaderSkeleton';
 
+import { useUserContext } from '@/context/UserProvider';
 import './Helpers365/__common_styles_365.css';
 
 // Flat list of { fileKey, file } across every row of every voucher - one
@@ -65,6 +67,50 @@ const collectRowFiles = (moduleWiseTransactions = []) =>
 
 const voucherAttachmentBytes = (voucher) =>
   sumRowsAttachmentBytes(voucher?.moduleWiseTransactionDetails);
+
+// GetConversionRate is queried with the active branch's CurrencyId, but it
+// still answers with an ARRAY (single voucher's useCurrencyRates.js loops it
+// looking for two different currencies at once), so the branch's own row has
+// to be picked out rather than assumed to be [0].
+//
+// Rate Type is hardcoded/disabled right now, and its default is Bank - so
+// usdToTargetRateBank is the column read here. If Rate Type ever becomes a
+// real user choice again, this is where IATA has to become selectable
+// (usdToTargetRateIATA), same as handleCurrencyCategory does per voucher.
+const BRANCH_RATE_KEY = 'usdToTargetRateBank';
+
+const resolveBranchCurrencyRate = (conversionRates, activeBranch) => {
+  const rates = Array.isArray(conversionRates) ? conversionRates : [];
+  if (!rates.length) return null;
+
+  const branchCurrencyCode = activeBranch?.currencyCode?.toLowerCase();
+
+  const match =
+    rates.find((rate) => rate?.currencyId === activeBranch?.currencyId) ??
+    rates.find(
+      (rate) => rate?.currencyCode?.toLowerCase() === branchCurrencyCode
+    ) ??
+    // The endpoint was already filtered by CurrencyId, so a lone row IS the
+    // branch's rate even if the id/code didn't line up. With several rows and
+    // no match there is no way to tell which one is the branch's - send
+    // nothing rather than guess wrong.
+    (rates.length === 1 ? rates[0] : null);
+
+  const rate = parseFloat(match?.[BRANCH_RATE_KEY]);
+  return Number.isFinite(rate) ? rate : null;
+};
+
+// companyInfo.reportingCurrencies is [{ id, code, initialRate }] - renamed to
+// the payload's own { currencyId, code, rate } shape. May legitimately arrive
+// as null/[]/{}, and a plain object would throw on .map, so normalise first.
+const buildExchangeRateInfo = (reportingCurrencies) =>
+  (Array.isArray(reportingCurrencies) ? reportingCurrencies : []).map(
+    (currency) => ({
+      currencyId: currency?.id ?? null,
+      code: currency?.code ?? null,
+      rate: parseFloat(currency?.initialRate) || 0
+    })
+  );
 
 // react-select's dropdown menu is portalled to document.body
 // (menuPortalTarget, see CommonInputFields.jsx's AccReactSelectInputController)
@@ -96,7 +142,8 @@ const BODY_CLASS = 'multi-voucher-page-active';
  * event never reaches this handler in the first place.
  */
 const MultiVoucher365 = () => {
-  // const activeBranch = getActiveBranch();
+  const activeBranch = getActiveBranch();
+  const { companyInfo } = useUserContext();
 
   useEffect(() => {
     document.body.classList.add(BODY_CLASS);
@@ -126,6 +173,20 @@ const MultiVoucher365 = () => {
   });
 
   // console.log(errors);
+
+  // usdToBranchCurrencyRate is a BATCH-level payload key, so it's resolved
+  // once here against batchDate - not per voucher. (VoucherAccordionItem.jsx
+  // runs its own GetConversionRate off each voucher's transDate for the
+  // per-voucher rate fields; that one is unrelated and still TEMP-hardcoded.)
+  // batchDate is disabled in the UI and always seeded to today, but it's
+  // watched rather than read once so the query re-keys if that ever changes.
+  const batchDate = formatDate(watch('batchDate'));
+
+  const { data: { data: batchConversionRates = [] } = {} } = useGET(
+    `${API.GetConversionRate}?ConversionDate=${batchDate}&CurrencyId=${activeBranch?.currencyId}`,
+    null,
+    !!batchDate && !!activeBranch?.currencyId
+  );
 
   const {
     fields: voucherForms,
@@ -226,6 +287,14 @@ const MultiVoucher365 = () => {
       const formattedPayload = {
         ...data,
         batchDate: formatDate(data?.batchDate),
+        usdToBranchCurrencyRate: resolveBranchCurrencyRate(
+          batchConversionRates,
+          activeBranch
+        ),
+        // [{ currencyId: '8b6c9b8d-...', code: 'BDT', rate: 1.0 }, ...]
+        exchangeRateInfo: buildExchangeRateInfo(
+          companyInfo?.reportingCurrencies
+        ),
 
         moduleWiseTransactions: data?.moduleWiseTransactions?.map(
           (item = {}, voucherIndex) => {
@@ -278,6 +347,15 @@ const MultiVoucher365 = () => {
               usdToTargetRate: 1,
               rateType: 1,
               isRateModified: !!item?.isRateModified,
+
+              usdToBranchCurrencyRate: resolveBranchCurrencyRate(
+                batchConversionRates,
+                activeBranch
+              ),
+              // [{ currencyId: '8b6c9b8d-...', code: 'BDT', rate: 1.0 }, ...]
+              exchangeRateInfo: buildExchangeRateInfo(
+                companyInfo?.reportingCurrencies
+              ),
 
               moduleWiseTransactionDetails: mapTransactionsForApi(
                 item?.moduleWiseTransactionDetails,
