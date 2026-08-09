@@ -255,6 +255,27 @@ export const CustomInput = ({
   onChangeCustom,
   ...props
 }) => {
+  // A focused <input type="number"> treats the wheel as a stepper, so merely
+  // scrolling the page with the cursor over one silently rewrites whatever
+  // amount/rate sits under it - with no visible cue that it happened.
+  //
+  // Blurring is the fix rather than preventDefault(): React registers `wheel`
+  // passively at the root, so preventDefault() from a React onWheel handler is
+  // ignored outright. Dropping focus removes the state the browser needs to
+  // step the value, and leaves the page scroll itself untouched.
+  //
+  // Only fires for number inputs that are actually focused - an unfocused one
+  // never steps, so every other input is unaffected.
+  const handleWheel = (e) => {
+    if (
+      props?.type === 'number' &&
+      document.activeElement === e.currentTarget
+    ) {
+      e.currentTarget.blur();
+    }
+    props?.onWheel?.(e);
+  };
+
   return (
     <Controller
       name={name}
@@ -267,6 +288,7 @@ export const CustomInput = ({
           {...rest}
           style={props?.style}
           disabled={disabled}
+          onWheel={handleWheel}
           onChange={(e) => {
             onChangeCustom && onChangeCustom(e);
             rest.onChange(e);
