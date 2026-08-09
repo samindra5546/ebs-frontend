@@ -405,4 +405,3 @@ export const CreateOrUpdateCompany = ({
 };
 
 export default CreateOrUpdateCompany;
-
