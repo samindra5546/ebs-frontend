@@ -1,18 +1,15 @@
-import { ACCOUNTING_BASE_URL } from '@/constants/ServerEndpoints';
-import { getFileUrl } from '@/utilities/fileUrlUtils';
+import {
+  DEFAULT_LOGO_SRC,
+  buildPublicFileUrl,
+  resolveCompanyLogoSrc
+} from '@/utilities/companyBranding';
 import {
   getPublicCompanyInfo,
   setPublicCompanyInfo
 } from '@/utilities/localStorage';
 import { API } from '@accounting/api/endpoints';
 import useGET from '@accounting/hooks/use-get.hook';
-import defaultLogo from '@images/logo/logo.svg';
 import { useEffect, useMemo, useState } from 'react';
-
-const buildPublicFileUrl = (fileInfo) =>
-  fileInfo?.filePath
-    ? getFileUrl(ACCOUNTING_BASE_URL, fileInfo.filePath, true)
-    : '';
 
 /**
  * @param {{ fetch?: boolean }} options - `fetch: true` allows the network call
@@ -38,8 +35,8 @@ const useCompanyBranding = ({ fetch = false } = {}) => {
     () => ({
       companyInfo,
       companyName: companyInfo?.name ?? '',
-      logoSrc: buildPublicFileUrl(companyInfo?.logoUrl) || defaultLogo,
-      defaultLogoSrc: defaultLogo,
+      logoSrc: resolveCompanyLogoSrc(companyInfo),
+      defaultLogoSrc: DEFAULT_LOGO_SRC,
       faviconSrc: buildPublicFileUrl(companyInfo?.faviconUrl),
       website: companyInfo?.website ?? '',
       address: companyInfo?.address ?? ''
@@ -51,7 +48,7 @@ const useCompanyBranding = ({ fetch = false } = {}) => {
     const image = event.currentTarget;
     if (image.dataset.logoFallbackApplied) return;
     image.dataset.logoFallbackApplied = 'true';
-    image.src = defaultLogo;
+    image.src = DEFAULT_LOGO_SRC;
   };
 
   return {
