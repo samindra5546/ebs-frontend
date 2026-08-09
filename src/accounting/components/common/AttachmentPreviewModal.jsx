@@ -5,7 +5,7 @@ import CommonModal from './CommonModal';
 // used by the row-wise attachment tile (batch and single voucher); url/kind
 // come from useAttachmentPreview.
 const AttachmentPreviewModal = ({ show, onClose, url, kind }) => (
-  <CommonModal show={show} onClose={onClose} showCloseButton>
+  <CommonModal show={show} onClose={onClose} showCloseButton size="md" >
     {kind === 'pdf' ? (
       <embed
         src={url}
