@@ -44,6 +44,19 @@ import { parseToIntOrNull } from '@accounting/utils/other-text';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
+/**
+ * Required marker for the New Map table headers.
+ *
+ * The header is the only label those cells have — `fieldsInsideTable`'s
+ * `required` flag is never passed to `CommonInputFields` here, so an asterisk
+ * on the input itself has nothing to attach to.
+ */
+const RequiredMark = ({ title = 'Required' }) => (
+  <span className="text-danger ms-1" title={title}>
+    *
+  </span>
+);
+
 const VoucherTypeParticularMapCreate = () => {
   const { hasAddPermission } = useAccessPermission();
 
@@ -76,7 +89,19 @@ const VoucherTypeParticularMapCreate = () => {
   const voucherTypeParticularItemSchema = yup.object().shape({
     accountCode: yup.string().trim().required('Required field'),
     chartOfAccountId: yup.string().trim().required('Select a chart of account'),
-    payloadProperty: yup.string().trim().required('Required field'),
+    amountProperty: yup.string().trim().required('Required field'),
+    // Optional on its own, but mandatory once the row's Identifier Required
+    // checkbox is on — there is nothing to identify the row by otherwise.
+    identifierProperty: yup
+      .string()
+      .trim()
+      .nullable()
+      .when('isIdentifierRequired', {
+        is: true,
+        then: (schema) =>
+          schema.required('Required when Identifier Required is checked'),
+        otherwise: (schema) => schema.nullable()
+      }),
     isDebit: yup.boolean(),
     isIdentifierRequired: yup.boolean(),
     defaultValue: yup
@@ -134,7 +159,8 @@ const VoucherTypeParticularMapCreate = () => {
       isReceivedFromPayload: false,
       defaultValue: null,
       accountCode: '',
-      payloadProperty: ''
+      amountProperty: '',
+      identifierProperty: ''
     });
   };
 
@@ -461,7 +487,13 @@ const VoucherTypeParticularMapCreate = () => {
     isDebit: !!item?.isDebit,
     isIdentifierRequired: !!item?.isIdentifierRequired,
     defaultValue: item?.defaultValue || null,
-    payloadProperty: item?.payloadProperty?.trim() || null,
+    amountProperty: item?.amountProperty?.trim() || null,
+    // Only meaningful when the row requires an identifier. Forced to null
+    // otherwise, so a value typed before the box was unchecked can never be
+    // submitted — the UI clears it too, this is the guarantee at the wire.
+    identifierProperty: item?.isIdentifierRequired
+      ? item?.identifierProperty?.trim() || null
+      : null,
     reconGLFor: parseToIntOrNull(item?.reconGLFor),
     dimensionItem: buildDimensionItem(item)
   });
@@ -547,7 +579,16 @@ const VoucherTypeParticularMapCreate = () => {
       label: 'Identifier Required',
       name: 'isIdentifierRequired',
       type: 'checkbox',
-      styles: { maxWidth: '120px' }
+      styles: { maxWidth: '120px' },
+      // Unchecking must not leave a stale identifier behind — the field is
+      // about to be disabled, so the user could no longer clear it themselves.
+      onCheckedChange: (checked, index) => {
+        if (!checked) {
+          setValue(`voucherParticularListDtos[${index}].identifierProperty`, '', {
+            shouldValidate: true
+          });
+        }
+      }
     },
     {
       label: 'Default Value',
@@ -558,12 +599,23 @@ const VoucherTypeParticularMapCreate = () => {
         watch(`voucherParticularListDtos.${index}.defaultValueOptions`) || []
     },
     {
-      label: 'Payload Property',
-      name: 'payloadProperty',
+      label: 'Amount Property',
+      name: 'amountProperty',
       type: 'text',
-      placeholder: 'Enter payload property',
+      placeholder: 'Enter amount property',
       required: true,
       styles: { minWidth: '160px' }
+    },
+    {
+      label: 'Identifier Property',
+      name: 'identifierProperty',
+      type: 'text',
+      placeholder: 'Enter identifier property',
+      styles: { minWidth: '160px' },
+      // Per-row, so `disabled` is a function of the row index rather than a
+      // flat boolean — only usable once that row's Identifier Required is on.
+      disabled: (index) =>
+        !watch(`voucherParticularListDtos[${index}].isIdentifierRequired`)
     }
   ];
 
@@ -586,16 +638,17 @@ const VoucherTypeParticularMapCreate = () => {
       key: dim.displayFieldNameKey
     })),
     {
-      label: 'Identifier Required',
-      key: 'isIdentifierRequired',
-      render: (v) => (v ? '🟢 Yes' : '🟤 No')
-    },
-    {
       label: 'Is Debit',
       key: 'isDebit',
       render: (v) => (v ? 'Debit' : 'Credit')
     },
-    { label: 'Payload Property', key: 'payloadProperty' }
+    {
+      label: 'Identifier Required',
+      key: 'isIdentifierRequired',
+      render: (v) => (v ? '🟢 Yes' : '🟤 No')
+    },
+    { label: 'Amount Property', key: 'amountProperty' },
+    { label: 'Identifier Property', key: 'identifierProperty' }
   ];
 
   const actionIcons = [
@@ -769,15 +822,27 @@ const VoucherTypeParticularMapCreate = () => {
                     responsive>
                     <thead className="thead-primary">
                       <tr className="bg-primary">
+                        {/* Code is auto-filled from Chart of Account and is
+                            disabled, so it carries no marker of its own. */}
                         <th>Code</th>
-                        <th>Chart of Account</th>
+                        <th>
+                          Chart of Account
+                          <RequiredMark />
+                        </th>
                         {dimensionFields.map((dim) => (
                           <th key={dim?.id}>{dim?.label}</th>
                         ))}
                         <th>Is Debit</th>
-                        <th>Identifier</th>
+                        <th>Identifier Required</th>
                         <th>Default Value</th>
-                        <th>Payload Property</th>
+                        <th>
+                          Amount Property
+                          <RequiredMark />
+                        </th>
+                        <th>
+                          Identifier Property
+                          <RequiredMark title="Required when Identifier Required is checked" />
+                        </th>
                         <th></th>
                       </tr>
                     </thead>
@@ -796,7 +861,13 @@ const VoucherTypeParticularMapCreate = () => {
                                     type={field?.type}
                                     placeholder={field.placeholder}
                                     noBottomMargin
-                                    disabled={field?.disabled}
+                                    // `disabled` may be a per-row predicate
+                                    // (Identifier Property) or a flat boolean.
+                                    disabled={
+                                      typeof field?.disabled === 'function'
+                                        ? field.disabled(index)
+                                        : field?.disabled
+                                    }
                                     key={
                                       field?.name === 'defaultValue'
                                         ? `default-${index}-${optionsVersion[index] || 0}`
@@ -822,12 +893,16 @@ const VoucherTypeParticularMapCreate = () => {
                                               : field?.options?.length)
                                         }
                                       : {
-                                          // onChange: (fieldValue) =>
-                                          //   handleCheckboxField(
-                                          //     fieldValue,
-                                          //     field?.name,
-                                          //     index
-                                          //   ),
+                                          // CustomCheckbox forwards the new
+                                          // boolean to `onChange`; only the
+                                          // Identifier Required box defines one.
+                                          onChange: field?.onCheckedChange
+                                            ? (checked) =>
+                                                field.onCheckedChange(
+                                                  checked,
+                                                  index
+                                                )
+                                            : undefined,
                                           text:
                                             field?.type === 'checkbox'
                                               ? watch(
