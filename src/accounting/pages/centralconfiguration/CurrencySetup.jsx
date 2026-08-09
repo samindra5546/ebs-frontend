@@ -1,29 +1,32 @@
+// --- third-party packages ---
 import React, { Fragment, useState } from 'react';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
-
-import AccPageTitle from '../../components/common/AccPageTitle'
-import { notifySuccess } from '@accounting/utils/customToast';
-
-// import { RiCheckboxCircleLine, RiCloseCircleFill } from 'react-icons/ri';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { API } from '../../api/endpoints';
-import { CreateorUpdateCurrency } from '../../components/centralconfiguration';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import CommonTable from '../../components/common/CommonTable';
-import CommonTooltip from '../../components/common/CommonTooltip';
-import useDelete from '../../hooks/use-delete';
-import useExcelDownload from '../../hooks/use-download-excel';
-import useGET from '../../hooks/use-get.hook';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import useIsSearching from '../../hooks/useIsSearching';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
 import { toast } from 'react-toastify';
-import renderUnicode from '../../utilities/unicodeRenderer';
-import CurrencyList from '../../utils/CurrencyList.json';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import { CreateorUpdateCurrency } from '@accounting/components/centralconfiguration';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import useDelete from '@accounting/hooks/use-delete';
+import useExcelDownload from '@accounting/hooks/use-download-excel';
+import useGET from '@accounting/hooks/use-get.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { CRUD_ACTION_TYPE } from '@accounting/utils/crudActionTypes';
+import CurrencyList from '@accounting/utils/CurrencyList.json';
+import { notifySuccess } from '@accounting/utils/customToast';
+import renderUnicode from '@accounting/utilities/unicodeRenderer';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { useUserContext } from '@/context/UserProvider';
+import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
 
 const {
   CONFIG_TITLE_TXT,
@@ -47,6 +50,11 @@ const CurrencySetup = () => {
     hasDownloadPermission,
     hasUpdatePermission
   } = useAccessPermission();
+
+  // Multi-currency gates the whole of CRUD — a single-currency company can
+  // view its currency list but must not add, edit or delete entries.
+  const { companyInfo } = useUserContext();
+  const isMultiCurrency = Boolean(companyInfo?.isMultiCurrency);
 
   //table heading
   const headings = [
@@ -158,21 +166,26 @@ const CurrencySetup = () => {
     }
   };
 
-
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
       bgColor: 'btn-warning',
-      tooltip: 'Edit',
-      componentCode: AccountingComponentCode.Update
+      tooltip: isMultiCurrency
+        ? 'Edit'
+        : 'Multi-currency is disabled for this company',
+      componentCode: AccountingComponentCode.Update,
+      disableHandler: () => !isMultiCurrency
     },
     {
       icon: <MdDelete color="white" size={16} />,
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete',
-      componentCode: AccountingComponentCode.Delete
+      tooltip: isMultiCurrency
+        ? 'Delete'
+        : 'Multi-currency is disabled for this company',
+      componentCode: AccountingComponentCode.Delete,
+      disableHandler: () => !isMultiCurrency
     }
   ];
 
@@ -221,20 +234,24 @@ const CurrencySetup = () => {
               searchlayout={searchLayout}
               disabledFilter={!hasViewPermission}
               addbtn={addBtn}
-              disabledAdd={!hasAddPermission}
+              disabledAdd={!hasAddPermission || !isMultiCurrency}
               handleExport={handleExport}
               enableExport={hasDownloadPermission}
               excelIsLoading={excelLoading}
             />
 
-            {addBtn && (hasAddPermission || hasUpdatePermission) && (
-              <CreateorUpdateCurrency
-                closebtn={handleCloseForm}
-                edititem={editItem}
-                title={title}
-                refetch={refetch}
-              />
-            )}
+            {/* Last line of defence — the Add button and row actions are
+                already gated, this covers any other path that sets addBtn. */}
+            {addBtn &&
+              isMultiCurrency &&
+              (hasAddPermission || hasUpdatePermission) && (
+                <CreateorUpdateCurrency
+                  closebtn={handleCloseForm}
+                  edititem={editItem}
+                  title={title}
+                  refetch={refetch}
+                />
+              )}
 
             {searchLayout && hasViewPermission && (
               <CommonFilterFields
@@ -270,4 +287,3 @@ const CurrencySetup = () => {
 };
 
 export default CurrencySetup;
-

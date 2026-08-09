@@ -1,8 +1,9 @@
-import { useEffect } from 'react';
 import {
   setPdfCompany,
   setPdfCompanyLogo
-} from '../accounting/utilities/pdfCompanyStore';
+} from '@/accounting/utilities/pdfCompanyStore';
+import { useEffect, useMemo } from 'react';
+import { resolveCompanyLogoSrc } from '../utilities/companyBranding';
 
 const LOGO_MAX_PX = 420;
 
@@ -48,7 +49,10 @@ const useSyncPdfCompany = (companyInfo) => {
     setPdfCompany(companyInfo ?? null);
   }, [companyInfo]);
 
-  const logoUrl = companyInfo?.logoUrl?.url ?? null;
+  const logoUrl = useMemo(
+    () => resolveCompanyLogoSrc(companyInfo),
+    [companyInfo]
+  );
 
   useEffect(() => {
     if (!logoUrl) {
@@ -61,7 +65,10 @@ const useSyncPdfCompany = (companyInfo) => {
     const encodeLogo = async () => {
       try {
         const response = await fetch(logoUrl);
-        if (!response.ok) return;
+        if (!response.ok) {
+          if (!cancelled) setPdfCompanyLogo(null);
+          return;
+        }
 
         const blob = await response.blob();
         const dataUrl = await readBlobAsDataUrl(blob);

@@ -6,6 +6,7 @@ const MODULE_STORAGE_KEY = '___MS98qmd__dsrhg3q44h';
 const SUBMODULE_STORAGE_KEY = '___MS98qsmd__dsfb5w4g5';
 const ACTIVE_MENU_STORAGE_KEY = '___MS98qam__dtr3qgq43';
 const LAST_FCM_TOKEN_SYNC_DATE = '___FM57hty__sy49fuj30';
+const PUBLIC_COMPANY_INFO_KEY = '___CI44pub__cmp7q2wz1';
 export const B_KEY = '___TX21nrt__re43wqhbt__iifd';
 
 //#region Access Token storage
@@ -111,6 +112,20 @@ export const getActiveBranch = () => {
 
 export const setActiveBranch = (branch) => {
   return localStorage.setItem(B_KEY, encryptData(branch));
+};
+//#endregion
+
+//#region Public company information (branding) storage
+export const getPublicCompanyInfo = () => {
+  const storedValue = localStorage.getItem(PUBLIC_COMPANY_INFO_KEY);
+  const decrypted = decryptData(storedValue);
+  return decrypted && typeof decrypted === 'object' ? decrypted : null;
+};
+
+export const setPublicCompanyInfo = (__cmp) => {
+  if (__cmp) {
+    localStorage.setItem(PUBLIC_COMPANY_INFO_KEY, encryptData(__cmp));
+  }
 };
 //#endregion
 

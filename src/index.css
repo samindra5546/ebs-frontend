@@ -21,6 +21,73 @@ tfoot th {
 }
 
 /* index.css */
+
+/*
+ * CommonTooltip's bubble. Portalled to <body> and positioned inline by the
+ * component, so this rule carries appearance only — no positioning, or it would
+ * fight the computed coordinates.
+ *
+ * `width: max-content` keeps short labels on one line while `max-width` (set
+ * inline) lets long ones wrap at a readable width instead of at the anchor's
+ * column width.
+ */
+.common-tooltip-floating {
+  position: fixed;
+  z-index: 2000;
+  width: max-content;
+  padding: 5px 10px;
+  border: 0.5px solid #fff;
+  border-radius: 4px;
+  background-color: var(--primary);
+  color: var(--on-primary);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 25%);
+}
+
+/*
+ * Caret pointing back at the anchor. Two stacked triangles, same trick the
+ * old .custom-tooltip-* rules used: the outer one is the white border, the
+ * inner one (1px further in) is the fill, so the arrow keeps the bubble's
+ * border. The bubble is centred on the anchor, so 50% is the anchor's centre.
+ */
+.common-tooltip-floating::before,
+.common-tooltip-floating::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  margin-left: -6px;
+}
+
+/* Bubble sits ABOVE the anchor -> caret on its bottom edge, pointing down. */
+.common-tooltip-floating--above::before {
+  bottom: -7px;
+  border-top: 7px solid #fff;
+}
+
+.common-tooltip-floating--above::after {
+  bottom: -5px;
+  border-top: 6px solid var(--primary);
+}
+
+/* Bubble sits BELOW the anchor -> caret on its top edge, pointing up. */
+.common-tooltip-floating--below::before {
+  top: -7px;
+  border-bottom: 7px solid #fff;
+}
+
+.common-tooltip-floating--below::after {
+  top: -5px;
+  border-bottom: 6px solid var(--primary);
+}
+
 /* index.css */
 .custom-tooltip-top {
   position: absolute;

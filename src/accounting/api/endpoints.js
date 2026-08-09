@@ -70,6 +70,7 @@ export const API = {
   GetDropdownForGlobalCurrencies: `${ApiPrefix}/CurrencyInformation/GetDropdownForGlobalCurrencies`,
   AddCompany: `${ApiPrefix}/CompanyInformation/Add`,
   getallCompany: `${ApiPrefix}/CompanyInformation/GetAll`,
+  getallCompanyPublic: `${ApiPrefix}/CompanyInformation/GetAllPublic`,
   UpdateCompany: `${ApiPrefix}/CompanyInformation/Update`,
   IsModuleWiseTransactionDetailsExist: `${ApiPrefix}/Transaction/IsModuleWiseTransactionDetailsExist`,
 
