@@ -287,14 +287,14 @@ const MultiVoucher365 = () => {
       const formattedPayload = {
         ...data,
         batchDate: formatDate(data?.batchDate),
-        usdToBranchCurrencyRate: resolveBranchCurrencyRate(
-          batchConversionRates,
-          activeBranch
-        ),
-        // [{ currencyId: '8b6c9b8d-...', code: 'BDT', rate: 1.0 }, ...]
-        exchangeRateInfo: buildExchangeRateInfo(
-          companyInfo?.reportingCurrencies
-        ),
+        // usdToBranchCurrencyRate: resolveBranchCurrencyRate(
+        //   batchConversionRates,
+        //   activeBranch
+        // ),
+        // // [{ currencyId: '8b6c9b8d-...', code: 'BDT', rate: 1.0 }, ...]
+        // exchangeRateInfo: buildExchangeRateInfo(
+        //   companyInfo?.reportingCurrencies
+        // ),
 
         moduleWiseTransactions: data?.moduleWiseTransactions?.map(
           (item = {}, voucherIndex) => {
