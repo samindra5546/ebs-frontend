@@ -29,7 +29,7 @@ export const ADDRESS_TEXT_FIELDS = [
 ];
 
 export const LOGO_FORMATS = ['png', 'jpg', 'jpeg', 'webp'];
-export const FAVICON_FORMATS = ['png', 'jpg', 'jpeg', 'ico'];
+export const FAVICON_FORMATS = ['png', 'jpg', 'jpeg'];
 
 export const IMAGE_UPLOAD_FIELDS = [
   {
