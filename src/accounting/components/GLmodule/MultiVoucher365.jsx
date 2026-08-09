@@ -31,6 +31,7 @@ import {
   mbToBytes,
   sumRowsAttachmentBytes
 } from './Helpers365/batchVoucherConfig';
+import { buildRatePayload } from './Helpers365/rateInformation';
 import { notifyError } from '../../utils/customToast';
 
 import errorMessageHandler from '../../hooks/errorMessageHandler';
@@ -67,50 +68,6 @@ const collectRowFiles = (moduleWiseTransactions = []) =>
 
 const voucherAttachmentBytes = (voucher) =>
   sumRowsAttachmentBytes(voucher?.moduleWiseTransactionDetails);
-
-// GetConversionRate is queried with the active branch's CurrencyId, but it
-// still answers with an ARRAY (single voucher's useCurrencyRates.js loops it
-// looking for two different currencies at once), so the branch's own row has
-// to be picked out rather than assumed to be [0].
-//
-// Rate Type is hardcoded/disabled right now, and its default is Bank - so
-// usdToTargetRateBank is the column read here. If Rate Type ever becomes a
-// real user choice again, this is where IATA has to become selectable
-// (usdToTargetRateIATA), same as handleCurrencyCategory does per voucher.
-const BRANCH_RATE_KEY = 'usdToTargetRateBank';
-
-const resolveBranchCurrencyRate = (conversionRates, activeBranch) => {
-  const rates = Array.isArray(conversionRates) ? conversionRates : [];
-  if (!rates.length) return null;
-
-  const branchCurrencyCode = activeBranch?.currencyCode?.toLowerCase();
-
-  const match =
-    rates.find((rate) => rate?.currencyId === activeBranch?.currencyId) ??
-    rates.find(
-      (rate) => rate?.currencyCode?.toLowerCase() === branchCurrencyCode
-    ) ??
-    // The endpoint was already filtered by CurrencyId, so a lone row IS the
-    // branch's rate even if the id/code didn't line up. With several rows and
-    // no match there is no way to tell which one is the branch's - send
-    // nothing rather than guess wrong.
-    (rates.length === 1 ? rates[0] : null);
-
-  const rate = parseFloat(match?.[BRANCH_RATE_KEY]);
-  return Number.isFinite(rate) ? rate : null;
-};
-
-// companyInfo.reportingCurrencies is [{ id, code, initialRate }] - renamed to
-// the payload's own { currencyId, code, rate } shape. May legitimately arrive
-// as null/[]/{}, and a plain object would throw on .map, so normalise first.
-const buildExchangeRateInfo = (reportingCurrencies) =>
-  (Array.isArray(reportingCurrencies) ? reportingCurrencies : []).map(
-    (currency) => ({
-      currencyId: currency?.id ?? null,
-      code: currency?.code ?? null,
-      rate: parseFloat(currency?.initialRate) || 0
-    })
-  );
 
 // react-select's dropdown menu is portalled to document.body
 // (menuPortalTarget, see CommonInputFields.jsx's AccReactSelectInputController)
@@ -348,14 +305,14 @@ const MultiVoucher365 = () => {
               rateType: 1,
               isRateModified: !!item?.isRateModified,
 
-              usdToBranchCurrencyRate: resolveBranchCurrencyRate(
-                batchConversionRates,
-                activeBranch
-              ),
-              // [{ currencyId: '8b6c9b8d-...', code: 'BDT', rate: 1.0 }, ...]
-              exchangeRateInfo: buildExchangeRateInfo(
-                companyInfo?.reportingCurrencies
-              ),
+              // Batch voucher is create-only, so there's never a saved
+              // rateInformation to carry forward - the edit branch of
+              // buildRatePayload only ever fires for single voucher.
+              ...buildRatePayload({
+                conversionRates: batchConversionRates,
+                activeBranch,
+                reportingCurrencies: companyInfo?.reportingCurrencies
+              }),
 
               moduleWiseTransactionDetails: mapTransactionsForApi(
                 item?.moduleWiseTransactionDetails,
