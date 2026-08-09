@@ -3,8 +3,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import logo from '../../../images/logo/logo.svg';
-
 import { Navigate } from 'react-router-dom';
 import { useUserContext } from '../../../context/UserProvider';
 import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow';
@@ -12,6 +10,7 @@ import mutationToaster from '../../../flight/helpers/mutationToaster';
 import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
 import { clearLocalStorage } from '../../../utilities/localStorage';
 import CopyrightNotice from '../../components/CopyrightNotice';
+import AuthBrandLogo from '@/common/components/AuthBrandLogo';
 
 // change password form schema
 const defaultPasswordChangeSchema = yup
@@ -87,7 +86,7 @@ const ChangeDefaultPassword = () => {
             <div className="login-form style-2">
               <div className="card-body">
                 <div className="logo-header">
-                  <img src={logo} alt="brand-logo" className="w-80" />
+                  <AuthBrandLogo />
                 </div>
                 <form
                   className=" dz-form pb-3"

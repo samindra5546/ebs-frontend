@@ -2,8 +2,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import logo from '../../../images/logo/logo.svg';
-
 import { Navigate } from 'react-router-dom';
 import { useUserContext } from '../../../context/UserProvider';
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
@@ -12,6 +10,7 @@ import { handleNumberInput } from '../../../flight/helpers/utilities';
 import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
 import { clearLocalStorage } from '../../../utilities/localStorage';
 import CopyrightNotice from '../../components/CopyrightNotice';
+import AuthBrandLogo from '@/common/components/AuthBrandLogo';
 
 // change password form schema
 const otpSchema = yup
@@ -80,7 +79,7 @@ const SetupAuthenticator = () => {
             <div className="login-form style-2">
               <div className="card-body">
                 <div className="logo-header">
-                  <img src={logo} alt="brand-logo" className="w-80" />
+                  <AuthBrandLogo />
                 </div>
                 {qrCodeLoading ? (
                   <CustomLoading fullscreen={false} />
