@@ -1,21 +1,24 @@
-import AccPageTitle from '@accounting/components/common/AccPageTitle';
+// --- third-party packages ---
 import { Fragment, useState } from 'react';
+import { Button, Col, Row } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as yup from 'yup';
 
+// --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
-import CommonTable from '@accounting/components/common/CommonTable';
-import CommonTooltip from '@accounting/components/common/CommonTooltip';
-import useGET from '@accounting/hooks/use-get.hook';
-
-import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
-import { useUserContext } from '@/context/UserProvider';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
 import CommonFormLayout from '@accounting/components/common/CommonFormLayout';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonModal from '@accounting/components/common/CommonModal';
+import CommonTable from '@accounting/components/common/CommonTable';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import useDelete from '@accounting/hooks/use-delete';
 import useExcelDownload from '@accounting/hooks/use-download-excel';
+import useGET from '@accounting/hooks/use-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
 import usePut from '@accounting/hooks/use-put.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
@@ -30,11 +33,11 @@ import {
   checkForConfirmation,
   toPositiveIntOrNull
 } from '@accounting/utils/other-text';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { Button, Col, Row } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
-import { MdDelete, MdModeEditOutline } from 'react-icons/md';
-import * as yup from 'yup';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { useUserContext } from '@/context/UserProvider';
 
 const ValidationSchema = yup
   .object({
@@ -360,20 +363,28 @@ const BranchSetup = () => {
     if (id && confirmation) DeleteAccount(id);
   };
 
+  // Multi-branch gates the whole of CRUD, not just Add — a single-branch
+  // company must not be able to edit or delete its one branch either.
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleUpdate,
       bgColor: 'btn-warning',
-      tooltip: 'Edit',
-      componentCode: AccountingComponentCode.Update
+      tooltip: isMultiBranch
+        ? 'Edit'
+        : 'Multi-branch is disabled for this company',
+      componentCode: AccountingComponentCode.Update,
+      disableHandler: () => !isMultiBranch
     },
     {
       icon: <MdDelete color="white" size={16} />,
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete',
-      componentCode: AccountingComponentCode.Delete
+      tooltip: isMultiBranch
+        ? 'Delete'
+        : 'Multi-branch is disabled for this company',
+      componentCode: AccountingComponentCode.Delete,
+      disableHandler: () => !isMultiBranch
     }
   ];
 
@@ -433,7 +444,11 @@ const BranchSetup = () => {
               )}
             </div>
 
+            {/* `isMultiBranch` belongs here too: the Add button and the row
+                actions are already gated, but this is the last line of defence
+                for any other path that flips isAdd/isUpdating. */}
             {(isAdd || isUpdating) &&
+              isMultiBranch &&
               (hasAddPermission || hasUpdatePermission) && (
                 <CommonModal show={true} size={'xl'}>
                   <CommonFormLayout
