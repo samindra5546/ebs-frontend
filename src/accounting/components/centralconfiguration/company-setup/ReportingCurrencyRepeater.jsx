@@ -1,5 +1,5 @@
 import get from 'lodash/get';
-import { useContext, useMemo } from 'react';
+import { useContext, useEffect, useMemo, useRef } from 'react';
 import { Button } from 'react-bootstrap';
 import { useFieldArray, useWatch } from 'react-hook-form';
 import { MdAdd, MdClose } from 'react-icons/md';
@@ -16,7 +16,7 @@ export const ReportingCurrencyRepeater = ({
   errors,
   disabled = false
 }) => {
-  const { fields, append, remove } = useFieldArray({ control, name });
+  const { fields, append, remove, replace } = useFieldArray({ control, name });
 
   const { selectedTheme } = useContext(ThemeContext);
   const isDark = selectedTheme === 'dark';
@@ -24,22 +24,87 @@ export const ReportingCurrencyRepeater = ({
 
   const rows = useWatch({ control, name }) ?? [];
 
+  // Whichever code this block last pinned as the base row. Needed because the
+  // base row is OWNED by the Base Currency dropdown: when that changes or is
+  // cleared, the row it put here has to go with it, and the outgoing code is
+  // no longer readable from props by then.
+  const pinnedBaseRef = useRef(null);
+
+  // Every company reports in its own base currency, so the base currency is
+  // ALWAYS the first reporting currency - added automatically the moment one
+  // is picked, and neither removable nor changeable from this block. Only its
+  // rate is entered here, which is why reportingCurrencies can never come
+  // back empty while a base currency is selected.
+  useEffect(() => {
+    const current = rows ?? [];
+    const previousBase = pinnedBaseRef.current;
+
+    // Base changed or was cleared - drop the row this block auto-added for
+    // the outgoing one. Leaving it behind would silently turn it into an
+    // ordinary reporting currency the user never asked for.
+    const withoutPrevious =
+      previousBase && previousBase !== baseCurrencyCode
+        ? current.filter((row) => row?.code !== previousBase)
+        : current;
+
+    let desired = withoutPrevious;
+
+    if (baseCurrencyCode) {
+      // Carry the rate over if the user had already added this currency as an
+      // ordinary reporting row before making it the base - retyping it would
+      // be a pointless loss of input.
+      const existing = withoutPrevious.find(
+        (row) => row?.code === baseCurrencyCode
+      );
+
+      desired = [
+        { code: baseCurrencyCode, initialRate: existing?.initialRate ?? '' },
+        ...withoutPrevious.filter((row) => row?.code !== baseCurrencyCode)
+      ];
+    }
+
+    pinnedBaseRef.current = baseCurrencyCode || null;
+
+    // rows changes on every rate keystroke, so bail out unless something
+    // actually differs - replace() remounts every row and would steal focus
+    // mid-typing.
+    const isUnchanged =
+      current.length === desired.length &&
+      desired.every(
+        (row, index) =>
+          row.code === current[index]?.code &&
+          String(row.initialRate ?? '') ===
+            String(current[index]?.initialRate ?? '')
+      );
+
+    if (!isUnchanged) replace(desired);
+  }, [baseCurrencyCode, rows, replace]);
+
+  // Row 0 holds the base currency once one is selected.
+  const isBaseRow = (index) =>
+    index === 0 && !!baseCurrencyCode && rows[0]?.code === baseCurrencyCode;
+
   const optionsPerRow = useMemo(
     () =>
       fields.map((_, index) =>
         currencyOptions.map((option) => ({
           ...option,
+          // The base currency is no longer excluded outright - it occupies
+          // row 0, so the generic "already used by another row" rule below is
+          // what keeps it from being picked twice.
           disabled:
             option?.disabled ||
-            (!!baseCurrencyCode && option?.code === baseCurrencyCode) ||
             rows.some(
               (row, rowIndex) =>
                 rowIndex !== index && !!row?.code && row.code === option?.code
             )
         }))
       ),
-    [fields, currencyOptions, baseCurrencyCode, rows]
+    [fields, currencyOptions, rows]
   );
+
+  const listError =
+    get(errors, `${name}.message`) ?? get(errors, `${name}.root.message`);
 
   return (
     <div className="border rounded p-2 p-sm-3">
@@ -47,7 +112,8 @@ export const ReportingCurrencyRepeater = ({
         <div
           className="text-muted text-center py-2"
           style={{ fontSize: '0.85rem' }}>
-          No reporting currency added yet. Click “Add Currency” to add one.
+          Select a base currency above — it is added here automatically. Click
+          “Add Currency” for any additional reporting currency.
         </div>
       ) : (
         <div
@@ -64,6 +130,9 @@ export const ReportingCurrencyRepeater = ({
       {fields.map((field, index) => {
         const codeError = get(errors, `${name}.${index}.code`)?.message;
         const rateError = get(errors, `${name}.${index}.initialRate`)?.message;
+        // The base currency row is driven by the Base Currency dropdown - its
+        // currency can't be changed or removed from here, only its rate.
+        const isBase = isBaseRow(index);
 
         return (
           <div
@@ -78,10 +147,15 @@ export const ReportingCurrencyRepeater = ({
                 valueKey="code"
                 placeholder="Select currency"
                 hideErrorMessage
-                isClearable
-                readOnly={disabled}
+                isClearable={!isBase}
+                readOnly={isBase}
                 optionMaxWidth="300px"
               />
+              {isBase && (
+                <p className="text-muted m-0 fs-6">
+                  Base currency — added automatically.
+                </p>
+              )}
               {codeError && <p className="text-danger m-0 fs-6">{codeError}</p>}
             </div>
 
@@ -99,21 +173,23 @@ export const ReportingCurrencyRepeater = ({
 
             <Button
               type="button"
-              variant={disabled ? mutedVariant : 'outline-danger'}
+              variant={disabled || isBase ? mutedVariant : 'outline-danger'}
               className="d-inline-flex align-items-center justify-content-center flex-shrink-0 p-0"
               style={{
                 width: '2.7rem',
                 height: '2.7rem',
-                cursor: disabled ? 'not-allowed' : 'pointer'
+                cursor: disabled || isBase ? 'not-allowed' : 'pointer'
               }}
-              title="Remove"
-              disabled={disabled}
+              title={isBase ? 'The base currency cannot be removed' : 'Remove'}
+              disabled={disabled || isBase}
               onClick={() => remove(index)}>
               <MdClose size={18} />
             </Button>
           </div>
         );
       })}
+
+      {listError && <p className="text-danger m-0 mt-1 fs-6">{listError}</p>}
 
       <Button
         type="button"
