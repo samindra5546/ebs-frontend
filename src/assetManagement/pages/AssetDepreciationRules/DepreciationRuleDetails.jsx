@@ -150,7 +150,7 @@ const DepreciationRuleDetails = () => {
                         label="Asset Group"
                         value={INFO?.assetGroupName}
                       />
-                      <PropRow label="Fiscal Year" value={fiscalYearName} />
+                      <PropRow label="Financial Year" value={fiscalYearName} />
                       <PropRow label="Status" value={statusBadge} />
                     </div>
                   </div>
@@ -240,4 +240,3 @@ const DepreciationRuleDetails = () => {
 };
 
 export default DepreciationRuleDetails;
-

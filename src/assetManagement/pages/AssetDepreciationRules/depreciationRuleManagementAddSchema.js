@@ -30,7 +30,7 @@ const depreciationRuleManagementAddSchema = yup
   .object({
     ruleName: yup.string().trim().required('Rule Name is required'),
     assetGroupId: yup.string().required('Asset Group is required'),
-    fiscalYearId: yup.string().required('Fiscal Year is required'),
+    financialYearId: yup.string().required('Financial Year is required'),
     postingType: yup
       .number()
       .transform(emptyToUndefined)
@@ -59,4 +59,3 @@ const depreciationRuleManagementAddSchema = yup
   .required();
 
 export default depreciationRuleManagementAddSchema;
-

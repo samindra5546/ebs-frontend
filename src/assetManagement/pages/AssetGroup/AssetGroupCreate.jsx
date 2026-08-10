@@ -212,7 +212,14 @@ const AssetGroupCreate = () => {
 
     return {
       parentAssetGroupId: node?.assetGroupParentId ?? null,
-      chartOfParentAccountId: node?.chartOfParentAccountId ?? null,
+      // A parent group IS the chart-of-account parent, so it sends its own id
+      // here - identical to its assetGlAccId below. The backend sources the
+      // two from different tables (parent vs child), which is why the same
+      // value has to travel under both keys rather than one being derived.
+      // A leaf keeps pointing at whatever parent the tree gave it.
+      chartOfParentAccountId: !isLeaf
+        ? node.id
+        : (node?.chartOfParentAccountId ?? null),
       assetGroupCode: isLeaf
         ? formValues[`assetGroupCode_${node.id}`] || null
         : null,
@@ -220,7 +227,10 @@ const AssetGroupCreate = () => {
       isParentGroup: !isLeaf,
       isActive: true,
       levelNo: node.accLevel,
-      chartOfAccountId: node.id,
+      // The Chart-of-Account node this group maps to. Sent as assetGlAccId -
+      // the payload key differs from the tree's own `chartOfAccountId`
+      // naming, so don't "correct" it back to match the source data.
+      assetGlAccId: node.id,
       assetType: isLeaf ? (formValues[`assetType_${node.id}`] ?? null) : null,
       description: isLeaf ? formValues[`description_${node.id}`] || null : null,
       depreciationExpenseAccId: isLeaf

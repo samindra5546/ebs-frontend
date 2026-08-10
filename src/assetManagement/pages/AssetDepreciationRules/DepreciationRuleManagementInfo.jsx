@@ -44,14 +44,14 @@ const DepreciationRuleManagementInfo = () => {
     hasViewPermission
   );
 
-  const { data: fiscalYearRes } = useGET(
+  const { data: financialYearRes } = useGET(
     API.FINANCIAL_YEAR_DROPDOWN,
     null,
     hasViewPermission
   );
 
   const assetGroupOptions = assetGroupRes?.data ?? [];
-  const fiscalYearOptions = fiscalYearRes?.data ?? [];
+  const financialYearOptions = financialYearRes?.data ?? [];
 
   const statusRender = (value) =>
     value === false ? (
@@ -71,7 +71,7 @@ const DepreciationRuleManagementInfo = () => {
     { label: 'Method', key: 'depreciationMethodName' },
     { label: 'Useful Life', key: 'usefulLife', className: 'text-center' },
     { label: 'Posting Type', key: 'postingTypeName' },
-    { label: 'Fiscal Year', key: 'fiscalYearName' },
+    { label: 'Financial Year', key: 'fiscalYearName' },
     {
       label: 'Status',
       key: 'isActive',
@@ -110,31 +110,27 @@ const DepreciationRuleManagementInfo = () => {
       placeholder: 'Select Asset Group'
     },
     {
-      label: 'Fiscal Year',
-      name: 'FiscalYearId',
+      label: 'Financial Year',
+      name: 'FinancialYearId',
       type: 'dropdown',
-      options: fiscalYearOptions,
+      options: financialYearOptions,
       dataLabel: 'name',
       dataValue: 'id',
-      placeholder: 'Select Fiscal Year'
+      placeholder: 'Select Financial Year'
     }
   ];
 
   const isSearching = useIsSearching(searchValues);
 
   const { data, isLoading, refetch } = useGET(
-    API.LIST +
-      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    API.LIST + `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
     hasViewPermission
   );
 
   return (
     <>
-      <AccPageTitle
-        motherMenu={MOTHER_MENU}
-        activeMenu={ACTIVE_MENU}
-      />
+      <AccPageTitle motherMenu={MOTHER_MENU} activeMenu={ACTIVE_MENU} />
 
       <div className="row">
         <div className="col-lg-12">
@@ -186,4 +182,3 @@ const DepreciationRuleManagementInfo = () => {
 };
 
 export default DepreciationRuleManagementInfo;
-

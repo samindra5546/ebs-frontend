@@ -59,7 +59,7 @@ const DepreciationRuleCreateOrModify = () => {
   // asyncOptionsUrl would use the accounting instance, so we fetch here and
   // pass the results as static options).
   const { data: assetGroupRes } = useGET(API.ASSET_GROUP_DROPDOWN, null, true);
-  const { data: fiscalYearRes } = useGET(
+  const { data: financialYearRes } = useGET(
     API.FINANCIAL_YEAR_DROPDOWN,
     null,
     true
@@ -76,7 +76,7 @@ const DepreciationRuleCreateOrModify = () => {
   );
 
   const assetGroupOptions = assetGroupRes?.data ?? [];
-  const fiscalYearOptions = fiscalYearRes?.data ?? [];
+  const financialYearOptions = financialYearRes?.data ?? [];
   const postingTypeOptions = postingTypeRes?.data ?? [];
   const methodOptions = methodRes?.data ?? [];
 
@@ -93,10 +93,9 @@ const DepreciationRuleCreateOrModify = () => {
   } = useForm({
     resolver: yupResolver(depreciationRuleManagementAddSchema),
     defaultValues: {
-      ruleCode: '',
       ruleName: '',
       assetGroupId: '',
-      fiscalYearId: '',
+      financialYearId: '',
       depreciationMethodId: '',
       methodFormula: '',
       postingType: '',
@@ -150,16 +149,18 @@ const DepreciationRuleCreateOrModify = () => {
     setFormula(nextFormula);
     setValue('methodFormula', nextFormula);
 
-    // Clear out any variable field that's no longer active for the newly
-    // selected method's formula, so a stale value (e.g. Useful Life left over
-    // from Straight Line) can't linger and get submitted once Reducing
-    // Balance is selected instead.
+    // Null out any variable field that's no longer active for the newly
+    // selected method's formula, so a stale value (e.g. Depreciation Rate left
+    // over from Reducing Balance) can't linger behind a hidden input and come
+    // back the moment a method using that token is picked again.
+    // buildVariableFieldsPayload drops inactive keys regardless, so this is
+    // about the form's own state rather than the payload.
     const variableFieldNames = DEPRECIATION_METHOD_VARIABLE_FIELDS.map(
       ({ name }) => name
     );
     variableFieldNames.forEach((name) => {
       if (!isVariableFieldActive(name, nextFormula)) {
-        setValue(name, '');
+        setValue(name, null);
       }
     });
 
@@ -192,13 +193,17 @@ const DepreciationRuleCreateOrModify = () => {
   );
 
   // Only the variable field(s) actually active for the selected method's
-  // formula get a real value — the rest go in as null rather than whatever
-  // stale number happens to still sit in that RHF field.
+  // formula reach the payload at all — an inactive one is OMITTED, not sent
+  // as null. Straight Line's formula uses UsefulLife only, so a rule created
+  // with it carries no depreciationRate key whatsoever, and vice versa for
+  // Reducing Balance. Pairs with handleMethodChange, which nulls the field in
+  // the form the moment the method changes, so no stale number can survive
+  // even if its key later becomes active again.
   const buildVariableFieldsPayload = (data) =>
     DEPRECIATION_METHOD_VARIABLE_FIELDS.reduce((acc, { name }) => {
-      acc[name] = isVariableFieldActive(name, data.methodFormula)
-        ? Number(data[name])
-        : null;
+      if (isVariableFieldActive(name, data.methodFormula)) {
+        acc[name] = Number(data[name]);
+      }
       return acc;
     }, {});
 
@@ -206,7 +211,7 @@ const DepreciationRuleCreateOrModify = () => {
     const payload = {
       ruleName: data.ruleName?.trim(),
       assetGroupId: data.assetGroupId,
-      fiscalYearId: data.fiscalYearId,
+      financialYearId: data.financialYearId,
       depreciationMethodId: data.depreciationMethodId,
       postingType: Number(data.postingType),
       ...buildVariableFieldsPayload(data),
@@ -214,16 +219,14 @@ const DepreciationRuleCreateOrModify = () => {
       isActive: !!data.isActive
     };
 
-    const ruleCode = data.ruleCode?.trim();
-    AddRule({ ...(ruleCode ? { ruleCode } : {}), ...payload });
+    AddRule(payload);
   };
 
   const fnClear = () => {
     reset({
-      ruleCode: '',
       ruleName: '',
       assetGroupId: '',
-      fiscalYearId: '',
+      financialYearId: '',
       depreciationMethodId: '',
       methodFormula: '',
       postingType: '',
@@ -236,13 +239,10 @@ const DepreciationRuleCreateOrModify = () => {
     setFormula('');
   };
 
+  // No Rule Code field: the backend generates it. It's read-only data that
+  // only shows up after creation (the list's "Rule ID" column and the details
+  // page) - there is nothing for the user to enter here.
   const ruleDetailsFields = [
-    {
-      label: 'Rule Code',
-      name: 'ruleCode',
-      type: 'text',
-      placeholder: 'Enter Rule Code'
-    },
     {
       label: 'Rule Name',
       name: 'ruleName',
@@ -262,13 +262,13 @@ const DepreciationRuleCreateOrModify = () => {
       getSelectedValue: handleAssetGroupChange
     },
     {
-      label: 'Fiscal Year',
-      name: 'fiscalYearId',
+      label: 'Financial Year',
+      name: 'financialYearId',
       type: 'dropdown',
-      options: fiscalYearOptions,
+      options: financialYearOptions,
       dataLabel: 'name',
       dataValue: 'id',
-      placeholder: 'Select fiscal year',
+      placeholder: 'Select financial year',
       required: true
     },
     {
@@ -457,4 +457,3 @@ const DepreciationRuleCreateOrModify = () => {
 };
 
 export default DepreciationRuleCreateOrModify;
-
