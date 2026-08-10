@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Tab, Tabs } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
@@ -34,9 +34,15 @@ import {
   getItemHeadings
 } from './purchaseOrderSetup.constants';
 
+const TAB_SECTION_TITLE = {
+  products: 'Purchase Order Products',
+  terms: 'Terms & Condition'
+};
+
 const PurchaseOrderCreateOrModify = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [activeItemTab, setActiveItemTab] = useState('products');
 
   const MODE = location.state?.mode;
   const isUpdating = MODE === 'update';
@@ -607,10 +613,15 @@ const PurchaseOrderCreateOrModify = () => {
                 <SectionTitle>Purchase Order Information</SectionTitle>
                 <div className="row g-3 mb-3">{headerFields.map(renderField)}</div>
 
-                <Tabs defaultActiveKey="products" className="mb-3 mt-3">
+                <SectionTitle className="mt-4">
+                  {TAB_SECTION_TITLE[activeItemTab]}
+                </SectionTitle>
+                <Tabs
+                  activeKey={activeItemTab}
+                  onSelect={(key) => setActiveItemTab(key)}
+                  className="mb-4">
                   <Tab eventKey="products" title="Products">
-                    <SectionTitle>Product Details</SectionTitle>
-                    <div className="mb-4">
+                    <div >
                       <CommonTable
                         headings={itemHeadings}
                         data={fields}
@@ -712,8 +723,6 @@ const PurchaseOrderCreateOrModify = () => {
 
                   <Tab eventKey="terms" title="Terms & Condition">
                     <div className="row g-3 mb-3">
-                <SectionTitle>Terms & Condition</SectionTitle>
-
                       {termsFields.map(renderField)}
                     </div>
                   </Tab>
