@@ -607,9 +607,9 @@ const PurchaseOrderCreateOrModify = () => {
                 <SectionTitle>Purchase Order Information</SectionTitle>
                 <div className="row g-3 mb-3">{headerFields.map(renderField)}</div>
 
-                    <SectionTitle>Product Details</SectionTitle>
                 <Tabs defaultActiveKey="products" className="mb-3 mt-3">
                   <Tab eventKey="products" title="Products">
+                    <SectionTitle>Product Details</SectionTitle>
                     <div className="mb-4">
                       <CommonTable
                         headings={itemHeadings}
@@ -712,6 +712,8 @@ const PurchaseOrderCreateOrModify = () => {
 
                   <Tab eventKey="terms" title="Terms & Condition">
                     <div className="row g-3 mb-3">
+                <SectionTitle>Terms & Condition</SectionTitle>
+
                       {termsFields.map(renderField)}
                     </div>
                   </Tab>
