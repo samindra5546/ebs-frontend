@@ -21,5 +21,7 @@ export const buildPublicFileUrl = (fileInfo) =>
  *
  * @param {object|null} companyInfo - a company record from either endpoint.
  */
-export const resolveCompanyLogoSrc = (companyInfo) =>
-  buildPublicFileUrl(companyInfo?.logoUrl) || DEFAULT_LOGO_SRC;
+// export const resolveCompanyLogoSrc = (companyInfo) =>
+//   buildPublicFileUrl(companyInfo?.logoUrl) || DEFAULT_LOGO_SRC;
+
+export const resolveCompanyLogoSrc = (companyInfo) => DEFAULT_LOGO_SRC;
