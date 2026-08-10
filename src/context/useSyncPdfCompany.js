@@ -7,7 +7,6 @@ import {
   readCachedPdfLogo,
   writeCachedPdfLogo
 } from '@/accounting/utilities/pdfLogoCache';
-import axios from 'axios';
 import { useEffect, useMemo } from 'react';
 import { resolveCompanyLogoForPdf } from '../utilities/companyBranding';
 
@@ -21,6 +20,19 @@ const readBlobAsDataUrl = (blob) =>
     reader.readAsDataURL(blob);
   });
 
+/**
+ * Downscale an already-decoded image to a PNG data URL — the only shape pdfmake
+ * can embed (see `isEmbeddableImage` in pdfCompanyHeader.js).
+ *
+ * Takes a **data URL**, not a remote URL: the bytes are fetched separately (see
+ * loadLogoDataUrl) because the logo lives behind an authenticated endpoint that
+ * an `<img src>` cannot reach. Feeding the Image a data URL also side-steps
+ * canvas tainting entirely — no `crossOrigin` handshake, and no dependency on
+ * the file server sending CORS headers — so `toDataURL` can't throw.
+ *
+ * Resolves `null` on any failure (decode, zero dimensions, no 2d context) —
+ * never rejects.
+ */
 const toSafePngDataUrl = (dataUrl) =>
   new Promise((resolve) => {
     const image = new Image();
@@ -51,30 +63,21 @@ const toSafePngDataUrl = (dataUrl) =>
   });
 
 /**
- * Resolves a logo source to a data URL, picking the transport it needs.
+ * Download the company logo and hand back its bytes as a data URL.
  *
  * `/api/File/Download` only answers to a request carrying the Bearer token, and
- * only accountingAxiosInstance attaches it (see tokenInterceptorInjection) - a
- * `fetch` cannot, which is why this is no longer a fetch. The bundled fallback
- * deliberately uses plain axios: routing a decorative same-origin asset through
- * the authenticated instance would expose it to that instance's 401 handler,
- * which clears storage and reloads the app.
+ * only accountingAxiosInstance attaches it (see tokenInterceptorInjection).
+ * Neither a `fetch` nor an `<img src>` can authenticate, so either would
+ * silently yield no logo — that is why the file is pulled as a blob rather than
+ * loaded straight into an Image.
  *
- * `responseType: 'blob'` is REQUIRED - without it axios decodes the body as text
+ * `responseType: 'blob'` is REQUIRED. Without it axios decodes the body as text
  * and a PNG arrives as mangled UTF-8, which then fails inside FileReader with no
  * obvious cause. Note there is also no `response.ok` to test the way `fetch` had
  * one: axios rejects on non-2xx, so a 401/404 surfaces as a thrown error.
  */
-const loadLogoDataUrl = async ({ src, isProtected, signal }) => {
-  // Vite inlines assets under its 4KB limit, and logo.svg is ~1.1KB - so in a
-  // production build the bundled fallback arrives here as a `data:` URI rather
-  // than a URL. It is already the encoded bytes, so there is nothing to fetch;
-  // requesting it would also be unreliable, since axios's browser adapter is
-  // XHR and XHR support for the data: scheme varies by browser.
-  if (src.startsWith('data:')) return src;
-
-  const client = isProtected ? accountingAxiosInstance : axios;
-  const { data: blob } = await client.get(src, {
+const loadLogoDataUrl = async (src, signal) => {
+  const { data: blob } = await accountingAxiosInstance.get(src, {
     responseType: 'blob',
     signal
   });
@@ -90,7 +93,10 @@ const useSyncPdfCompany = (companyInfo) => {
   // Destructured into primitives on purpose: the effect below must re-run when
   // the logo actually changes, not every time React Query hands back a fresh
   // `companyInfo` object reference for identical data.
-  const { src, isProtected, cacheKey } = useMemo(
+  //
+  // `src` is empty when the company has no logo configured — a report shows the
+  // company's own logo or none, never the bundled house logo.
+  const { src, cacheKey } = useMemo(
     () => resolveCompanyLogoForPdf(companyInfo),
     [companyInfo]
   );
@@ -101,9 +107,9 @@ const useSyncPdfCompany = (companyInfo) => {
       return undefined;
     }
 
-    // Survives page loads, so the first report of a session doesn't wait on a
-    // download plus a decode/downscale/re-encode. Keyed on the stored file
-    // path, so a newly uploaded logo misses and refetches.
+    // Survives page loads, so the first report of a session doesn't wait on an
+    // authenticated download plus a decode/downscale/re-encode. Keyed on the
+    // stored file path, so a newly uploaded logo misses and re-fetches.
     const cached = readCachedPdfLogo(cacheKey);
     if (cached) {
       setPdfCompanyLogo(cached);
@@ -117,17 +123,10 @@ const useSyncPdfCompany = (companyInfo) => {
 
     const encodeLogo = async () => {
       try {
-        const dataUrl = await loadLogoDataUrl({
-          src,
-          isProtected,
-          signal: controller.signal
-        });
+        const dataUrl = await loadLogoDataUrl(src, controller.signal);
 
-        // Still needed even though we already hold the bytes: this scales down
-        // to LOGO_MAX_PX (keeping the PDF small) and converts SVG/WebP to the
-        // PNG that pdfmake's `image` node accepts. Going via a data URL rather
-        // than pointing an <img> at the URL is also what keeps the canvas
-        // untainted, so toDataURL() can't throw a SecurityError.
+        // Scales down to LOGO_MAX_PX (keeping the PDF small) and converts
+        // SVG/WebP to the PNG that pdfmake's `image` node accepts.
         const safeDataUrl = await toSafePngDataUrl(dataUrl);
         if (cancelled) return;
 
@@ -145,7 +144,7 @@ const useSyncPdfCompany = (companyInfo) => {
       cancelled = true;
       controller.abort();
     };
-  }, [src, isProtected, cacheKey]);
+  }, [src, cacheKey]);
 };
 
 export default useSyncPdfCompany;

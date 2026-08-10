@@ -33,6 +33,42 @@ export const ALLOWED_FILE_EXTENSIONS = [
 export const ALLOWED_IMAGE_EXTENSIONS = ['.png', '.jpeg', '.jpg'];
 
 /**
+ * Raster-only tier for dedicated image uploaders (company logo / favicon).
+ * Wider than ALLOWED_FILE_TYPES, which continues to govern attachments. `svg`
+ * is excluded here for the same reason it is excluded above.
+ */
+export const IMAGE_UPLOAD_MIME_BY_EXT = {
+  png: ['image/png'],
+  jpg: ['image/jpeg'],
+  jpeg: ['image/jpeg'],
+  webp: ['image/webp'],
+  gif: ['image/gif'],
+  ico: ['image/x-icon', 'image/vnd.microsoft.icon']
+};
+
+export const DEFAULT_IMAGE_UPLOAD_FORMATS = ['png', 'jpg', 'jpeg'];
+
+export const resolveImageUploadFormats = (formats) => {
+  const supported = [
+    ...new Set(
+      (formats ?? [])
+        .map((ext) => String(ext).toLowerCase())
+        .filter((ext) => IMAGE_UPLOAD_MIME_BY_EXT[ext])
+    )
+  ];
+
+  return supported.length ? supported : DEFAULT_IMAGE_UPLOAD_FORMATS;
+};
+
+export const buildImageUploadAccept = (formats) =>
+  resolveImageUploadFormats(formats).reduce((accept, ext) => {
+    IMAGE_UPLOAD_MIME_BY_EXT[ext].forEach((mime) => {
+      accept[mime] = [...new Set([...(accept[mime] ?? []), `.${ext}`])];
+    });
+    return accept;
+  }, {});
+
+/**
  * react-dropzone `accept` map.
  *
  * MIME types are enumerated exactly rather than using `image/*`, which would

@@ -1,6 +1,5 @@
 import {
   DEFAULT_LOGO_SRC,
-  buildPublicFileUrl,
   resolveCompanyLogoSrc
 } from '@/utilities/companyBranding';
 import {
@@ -37,7 +36,14 @@ const useCompanyBranding = ({ fetch = false } = {}) => {
       companyName: companyInfo?.name ?? '',
       logoSrc: resolveCompanyLogoSrc(companyInfo),
       defaultLogoSrc: DEFAULT_LOGO_SRC,
-      faviconSrc: buildPublicFileUrl(companyInfo?.faviconUrl),
+      // Raw file record — `{ id, filePath, fileName }` — not a usable link.
+      // Nothing consumes it yet, so no URL is built for it: a public link would
+      // be wrong now that company files sit behind the protected
+      // `/api/File/Download`, and whatever eventually renders the favicon has
+      // to decide how to authenticate for it. Named `favicon`, not
+      // `faviconSrc`, so it can't be mistaken for something assignable to a
+      // `<link href>`.
+      favicon: companyInfo?.faviconUrl ?? null,
       website: companyInfo?.website ?? '',
       address: companyInfo?.address ?? ''
     }),
