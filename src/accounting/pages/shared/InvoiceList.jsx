@@ -905,6 +905,8 @@ export default function InvoiceList() {
       return [viewIcon, approveIcon, rejectIcon];
     }
 
+    // An already-reversed voucher is settled history - it can't be reversed a
+    // second time, edited, or deleted. Only View stays available.
     return [
       viewIcon,
       {
@@ -912,14 +914,16 @@ export default function InvoiceList() {
         handler: (item) => handleReverseEntry(item),
         bgColor: 'btn-secondary',
         tooltip: 'Reverse Entry',
-        isShow: () => isPosted && !isChecker
+        isShow: ({ original: item }) =>
+          isPosted && !isChecker && !item?.isReversed
       },
       {
         icon: <MdModeEditOutline color="white" size={16} />,
         handler: (item) => editHandler(item),
         bgColor: 'btn-warning',
         tooltip: 'Edit',
-        isShow: ({ original: item }) => userData?.id === item?.createdBy,
+        isShow: ({ original: item }) =>
+          userData?.id === item?.createdBy && !item?.isReversed,
         componentCode: Update
       },
       {
@@ -928,7 +932,9 @@ export default function InvoiceList() {
         bgColor: 'btn-danger',
         tooltip: 'Delete',
         isShow: ({ original: item }) =>
-          key === unPostedTab && userData?.id === item?.createdBy,
+          key === unPostedTab &&
+          userData?.id === item?.createdBy &&
+          !item?.isReversed,
         componentCode: Delete
       }
     ];
