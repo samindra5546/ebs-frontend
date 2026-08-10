@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BsArrowLeft } from 'react-icons/bs';
 
@@ -7,14 +7,6 @@ import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 
 import { API } from '@assetManagement/api/endPoint';
 import useGET from '@assetManagement/hooks/use-get.hook';
-import assetManagementAxiosInstance from '@assetManagement/Utils/assetManagementAxiosInstance';
-
-const EMPTY_ACCOUNTS = {
-  depreciationExpense: '',
-  accumulatedDepreciation: '',
-  gainLoss: '',
-  revaluationReserve: ''
-};
 
 // "Account Name (Account Code)" — empty when the name is null so the row
 // can be hidden entirely.
@@ -49,54 +41,42 @@ const DepreciationRuleDetails = () => {
     true
   );
 
-  const [accountInfo, setAccountInfo] = useState(EMPTY_ACCOUNTS);
+  // Asset-Group-derived account names. Fetched via useGET rather than a
+  // useEffect + raw axios call, because React Query dedupes by query key: the
+  // effect version fired the request TWICE under StrictMode, since its `ignore`
+  // flag only suppressed the second setState — the second network call still
+  // went out. The id is in the key, so switching rules caches per asset group.
+  const { data: assetGroupRes } = useGET(
+    `${API.ASSET_GROUP_GET}/${INFO?.assetGroupId}`,
+    null,
+    Boolean(INFO?.assetGroupId)
+  );
 
-  // Load the Asset-Group-derived account names (StrictMode-safe: the `ignore`
-  // flag stops the second dev invocation from setting state, and errors are
-  // swallowed so no duplicate toast can fire).
-  useEffect(() => {
-    let ignore = false;
-    const loadAccounts = async () => {
-      if (!INFO?.assetGroupId) return;
+  // Derived rather than held in state, so there is nothing to synchronise. An
+  // absent or failed fetch leaves `detail` empty, and formatAccount maps a
+  // missing name to '' — which is already what the rows below treat as "hide",
+  // so this needs no explicit empty/error branch.
+  const accountInfo = useMemo(() => {
+    const detail = assetGroupRes?.data ?? {};
 
-      try {
-        const response = await assetManagementAxiosInstance.get(
-          `${API.ASSET_GROUP_GET}/${INFO.assetGroupId}`
-        );
-
-        if (ignore) return;
-
-        const detail = response?.data?.data ?? {};
-
-        setAccountInfo({
-          depreciationExpense: formatAccount(
-            detail?.depreciationExpenseAccName,
-            detail?.depreciationExpenseAccCode
-          ),
-          accumulatedDepreciation: formatAccount(
-            detail?.accumulatedDepreciationAccName,
-            detail?.accumulatedDepreciationAccCode
-          ),
-          gainLoss: formatAccount(
-            detail?.gainLossAccName,
-            detail?.gainLossAccCode
-          ),
-          revaluationReserve: formatAccount(
-            detail?.revaluationReserveAccName,
-            detail?.revaluationReserveAccCode
-          )
-        });
-      } catch {
-        if (!ignore) setAccountInfo(EMPTY_ACCOUNTS);
-      }
+    return {
+      depreciationExpense: formatAccount(
+        detail?.depreciationExpenseAccName,
+        detail?.depreciationExpenseAccCode
+      ),
+      accumulatedDepreciation: formatAccount(
+        detail?.accumulatedDepreciationAccName,
+        detail?.accumulatedDepreciationAccCode
+      ),
+      gainLoss: formatAccount(detail?.gainLossAccName, detail?.gainLossAccCode),
+      revaluationReserve: formatAccount(
+        detail?.revaluationReserveAccName,
+        detail?.revaluationReserveAccCode
+      )
     };
-    loadAccounts();
-    return () => {
-      ignore = true;
-    };
-  }, [INFO?.assetGroupId]);
+  }, [assetGroupRes]);
 
-  const fiscalYearName = INFO?.fiscalYearName ?? '-';
+  const fiscalYearName = INFO?.financialYearName ?? '-';
   const postingTypeName = INFO?.postingTypeName ?? '-';
 
   const formula = useMemo(
@@ -194,7 +174,7 @@ const DepreciationRuleDetails = () => {
               </div>
 
               {/* Depreciation Method */}
-              <div className="row">
+              {/* <div className="row">
                 <div className="col-lg-12">
                   <div className="card border shadow-none mb-0">
                     <div className="card-header py-3">
@@ -230,7 +210,7 @@ const DepreciationRuleDetails = () => {
                     </div>
                   </div>
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>

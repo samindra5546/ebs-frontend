@@ -80,7 +80,17 @@ export const ReportingCurrencyRepeater = ({
     if (!isUnchanged) replace(desired);
   }, [baseCurrencyCode, rows, replace]);
 
-  // Row 0 holds the base currency once one is selected.
+  // Row 0 holds the base currency once one is selected. All three conditions
+  // are needed - `index === 0` alone is only true once the effect above has
+  // settled:
+  //  - `baseCurrencyCode` may be empty, because "Add Currency" works before a
+  //    base is picked. That row 0 is an ordinary row the user must still be
+  //    able to edit and remove.
+  //  - `rows[0]?.code` must actually BE the base. `rows` comes from useWatch and
+  //    the effect runs after render, so on the render where the base has just
+  //    changed (or just arrived via reset() in edit mode) row 0 still holds the
+  //    previous currency. Without this check that stale row would render locked,
+  //    with no remove button and a "Base currency" hint under the wrong code.
   const isBaseRow = (index) =>
     index === 0 && !!baseCurrencyCode && rows[0]?.code === baseCurrencyCode;
 
@@ -130,8 +140,17 @@ export const ReportingCurrencyRepeater = ({
       {fields.map((field, index) => {
         const codeError = get(errors, `${name}.${index}.code`)?.message;
         const rateError = get(errors, `${name}.${index}.initialRate`)?.message;
-        // The base currency row is driven by the Base Currency dropdown - its
-        // currency can't be changed or removed from here, only its rate.
+        // Row 0 is owned by the Base Currency dropdown: its currency select is
+        // read-only and it gets no remove button, because it is the one
+        // reporting currency every company must have. Only its rate is entered
+        // here, like any other row's.
+        //
+        // The read-only part is load-bearing, not just cosmetic. If the select
+        // were editable, changing it would leave no row carrying
+        // baseCurrencyCode, and the pin effect looks the base's rate up by
+        // exactly that code - so it would re-pin the base with an EMPTY rate
+        // while the rate the user typed walked off with the currency they
+        // picked. Locking the select removes that path entirely.
         const isBase = isBaseRow(index);
 
         return (
@@ -148,7 +167,7 @@ export const ReportingCurrencyRepeater = ({
                 placeholder="Select currency"
                 hideErrorMessage
                 isClearable={!isBase}
-                readOnly={isBase}
+                readOnly={isBase || disabled}
                 optionMaxWidth="300px"
               />
               {isBase && (
@@ -171,20 +190,34 @@ export const ReportingCurrencyRepeater = ({
               {rateError && <p className="text-danger m-0 fs-6">{rateError}</p>}
             </div>
 
-            <Button
-              type="button"
-              variant={disabled || isBase ? mutedVariant : 'outline-danger'}
-              className="d-inline-flex align-items-center justify-content-center flex-shrink-0 p-0"
-              style={{
-                width: '2.7rem',
-                height: '2.7rem',
-                cursor: disabled || isBase ? 'not-allowed' : 'pointer'
-              }}
-              title={isBase ? 'The base currency cannot be removed' : 'Remove'}
-              disabled={disabled || isBase}
-              onClick={() => remove(index)}>
-              <MdClose size={18} />
-            </Button>
+            {isBase ? (
+              // No remove control at all for the base currency - it is the
+              // minimum requirement, not something the user opted into, so a
+              // greyed-out button would only invite a click that can't work.
+              // The spacer keeps this row's Currency/Rate columns lined up with
+              // the rows that do have one; only needed in the side-by-side
+              // layout, hence d-none below the sm breakpoint.
+              <div
+                className="d-none d-sm-block flex-shrink-0"
+                style={{ width: '2.7rem' }}
+                aria-hidden="true"
+              />
+            ) : (
+              <Button
+                type="button"
+                variant={disabled ? mutedVariant : 'outline-danger'}
+                className="d-inline-flex align-items-center justify-content-center flex-shrink-0 p-0"
+                style={{
+                  width: '2.7rem',
+                  height: '2.7rem',
+                  cursor: disabled ? 'not-allowed' : 'pointer'
+                }}
+                title="Remove"
+                disabled={disabled}
+                onClick={() => remove(index)}>
+                <MdClose size={18} />
+              </Button>
+            )}
           </div>
         );
       })}
