@@ -71,7 +71,7 @@ const DepreciationRuleManagementInfo = () => {
     { label: 'Method', key: 'depreciationMethodName' },
     { label: 'Useful Life', key: 'usefulLife', className: 'text-center' },
     { label: 'Posting Type', key: 'postingTypeName' },
-    { label: 'Financial Year', key: 'fiscalYearName' },
+    { label: 'Financial Year', key: 'financialYearName' },
     {
       label: 'Status',
       key: 'isActive',
