@@ -30,8 +30,7 @@ import {
   EMPTY_TERMS,
   getHeaderFields,
   getTermsFields,
-  getItemHeadings,
-  getItemActionIcons
+  getItemHeadings
 } from './purchaseOrderSetup.constants';
 
 const PurchaseOrderCreateOrModify = () => {
@@ -209,6 +208,42 @@ const PurchaseOrderCreateOrModify = () => {
   const watchPlaceOfDeliveryId = watch('placeOfDeliveryId');
   const watchDateOrdered = watch('dateOrdered');
 
+  const getNextDay = (date) => {
+    const nextDay = new Date(date);
+    nextDay.setDate(nextDay.getDate() + 1);
+    return nextDay;
+  };
+
+  // Expected Arrival Date must be strictly after Date of Order - the day
+  // Date of Order itself is picked on (and everything before it) is disabled.
+  const minExpectedArrivalDate = watchDateOrdered
+    ? getNextDay(watchDateOrdered)
+    : undefined;
+
+  const watchExpectedArrivalDate = watch('expectedArrivalDate');
+
+  // Whenever Date of Order is picked/changed, default Expected Arrival Date
+  // to the next day - unless it's already been manually set to something
+  // later and still valid, in which case leave the user's own choice alone.
+  useEffect(() => {
+    if (!watchDateOrdered) return;
+
+    const startOfDateOrdered = new Date(watchDateOrdered);
+    startOfDateOrdered.setHours(0, 0, 0, 0);
+
+    const startOfExpectedArrival = watchExpectedArrivalDate
+      ? (() => {
+          const d = new Date(watchExpectedArrivalDate);
+          d.setHours(0, 0, 0, 0);
+          return d;
+        })()
+      : null;
+
+    if (!startOfExpectedArrival || startOfExpectedArrival <= startOfDateOrdered) {
+      setValue('expectedArrivalDate', getNextDay(watchDateOrdered));
+    }
+  }, [watchDateOrdered]);
+
   const isStatusExcluded = (statusId, options) =>
     options
       .find((option) => option?.id === statusId)
@@ -368,6 +403,25 @@ const PurchaseOrderCreateOrModify = () => {
     value === '' || value === undefined ? null : value;
 
   const onSubmit = (data) => {
+    // A product referenced by this PO can be deleted/deactivated after the
+    // PO was created - it then silently drops out of `productOptions` (the
+    // live dropdown) while the row still carries that now-orphaned id. A Set
+    // gives an O(1) membership check per item instead of an O(items*options)
+    // `.find`/`.some` scan, so this stays cheap even with a large catalogue.
+    const activeProductIds = new Set(
+      productOptions.map((option) => option?.id)
+    );
+    const deletedProductCount = (data.items ?? []).filter(
+      (item) => item?.productId && !activeProductIds.has(item.productId)
+    ).length;
+
+    if (deletedProductCount > 0) {
+      notifyError(
+        `${deletedProductCount} product${deletedProductCount > 1 ? 's' : ''} in this Purchase Order ${deletedProductCount > 1 ? 'have' : 'has'} been deleted or deactivated. Please select a valid product before saving.`
+      );
+      return;
+    }
+
     const payload = {
       ...(isUpdating ? { id: rowId } : {}),
       placeOfDeliveryId: emptyToNull(data.placeOfDeliveryId),
@@ -475,7 +529,8 @@ const PurchaseOrderCreateOrModify = () => {
     placeOfDeliveryDropdownUrl:
       PURCHASE_INVENTORY_API.DROPDOWN_PLACE_OF_DELIVERY,
     onPlaceOfDeliveryChange: handlePlaceOfDeliveryChange,
-    onCostHeadChange: handleCostHeadChange
+    onCostHeadChange: handleCostHeadChange,
+    minExpectedArrivalDate
   }).filter(
     (field) =>
       watchPlaceOfDeliveryId ||
@@ -516,14 +571,11 @@ const PurchaseOrderCreateOrModify = () => {
     productOptions,
     getRowIndex,
     getItemSubtotal,
-    setValue
-  });
-
-  const itemActionIcons = getItemActionIcons({
+    setValue,
     append,
     remove,
-    getRowIndex,
-    fields
+    fields,
+    watchItems
   });
 
   return (
@@ -559,7 +611,6 @@ const PurchaseOrderCreateOrModify = () => {
                       headings={itemHeadings}
                       data={fields}
                       isLoading={false}
-                      actionIcons={itemActionIcons}
                       page={0}
                       size={0}
                       disablePagination

@@ -1,3 +1,4 @@
+import { Button } from 'react-bootstrap';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
@@ -43,14 +44,6 @@ export const EMPTY_TERMS = {
   othersTerms: ''
 };
 
-export const iconCenterStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: '100%',
-  height: '100%'
-};
-
 export const getHeaderFields = ({
   supplierOptions,
   currencyOptions,
@@ -58,7 +51,8 @@ export const getHeaderFields = ({
   budgetHeadOptions,
   placeOfDeliveryDropdownUrl,
   onPlaceOfDeliveryChange,
-  onCostHeadChange
+  onCostHeadChange,
+  minExpectedArrivalDate
 }) => [
   {
     label: 'Vendor Name',
@@ -127,7 +121,8 @@ export const getHeaderFields = ({
   {
     label: 'Expected Arrival Date',
     name: 'expectedArrivalDate',
-    type: 'datePicker'
+    type: 'datePicker',
+    min: minExpectedArrivalDate
   },
   {
     label: 'Cost Head',
@@ -191,7 +186,8 @@ export const getTermsFields = ({
   {
     label: 'Partial Delivery',
     name: 'terms.partialDelivery',
-    type: 'dropdown',
+    type: 'searchableDropdown',
+    isClearable: true,
     options: partialDeliveryOptions,
     dataLabel: 'name',
     dataValue: 'id',
@@ -200,9 +196,10 @@ export const getTermsFields = ({
   {
     label: 'Delivery Mode',
     name: 'terms.deliveryMode',
-    type: 'dropdown',
+    type: 'searchableDropdown',
     options: deliveryModeOptions,
     dataLabel: 'name',
+    isClearable: true,
     dataValue: 'id',
     placeholder: 'Select Delivery Mode'
   },
@@ -221,17 +218,19 @@ export const getTermsFields = ({
   {
     label: 'Transport Cost',
     name: 'terms.transportCost',
-    type: 'dropdown',
+    type: 'searchableDropdown',
     options: transportCostOptions,
     dataLabel: 'name',
     dataValue: 'id',
-    placeholder: 'Select Transport Cost'
+    placeholder: 'Select Transport Cost',
+    isClearable: true
   },
   {
     label: 'Payment Mode',
     name: 'terms.paymentMode',
-    type: 'dropdown',
+    type: 'searchableDropdown',
     options: paymentModeOptions,
+    isClearable: true,
     dataLabel: 'name',
     dataValue: 'id',
     placeholder: 'Select Payment Mode',
@@ -267,11 +266,12 @@ export const getTermsFields = ({
   {
     label: 'VAT Status',
     name: 'terms.vatStatus',
-    type: 'dropdown',
+    type: 'searchableDropdown',
     options: vatStatusOptions,
     dataLabel: 'name',
     dataValue: 'id',
-    placeholder: 'Select VAT Status'
+    placeholder: 'Select VAT Status',
+    isClearable: true
   },
   {
     label: 'VAT %',
@@ -294,11 +294,12 @@ export const getTermsFields = ({
   {
     label: 'AIT Status',
     name: 'terms.aitStatus',
-    type: 'dropdown',
+    type: 'searchableDropdown',
     options: aitStatusOptions,
     dataLabel: 'name',
     dataValue: 'id',
-    placeholder: 'Select AIT Status'
+    placeholder: 'Select AIT Status',
+    isClearable: true
   },
   {
     label: 'AIT %',
@@ -358,7 +359,11 @@ export const getItemHeadings = ({
   productOptions,
   getRowIndex,
   getItemSubtotal,
-  setValue
+  setValue,
+  append,
+  remove,
+  fields,
+  watchItems
 }) => [
   {
     label: 'Product',
@@ -366,13 +371,27 @@ export const getItemHeadings = ({
     style: { minWidth: '180px' },
     render: (_value, row) => {
       const index = getRowIndex(row);
+
+      // A product already picked in another row can't be picked again -
+      // disable it in every other row's dropdown (still shown, just inert),
+      // while leaving it selectable in the row it's currently chosen in.
+      const selectedElsewhere = new Set(
+        (watchItems ?? [])
+          .filter((item, itemIndex) => itemIndex !== index && item?.productId)
+          .map((item) => item.productId)
+      );
+      const rowProductOptions = productOptions.map((option) => ({
+        ...option,
+        disabled: selectedElsewhere.has(option?.id)
+      }));
+
       return (
         <CommonInputFields
           control={control}
           errors={errors}
           type="searchableDropdown"
           name={`items.${index}.productId`}
-          options={productOptions}
+          options={rowProductOptions}
           labelKey="productName"
           valueKey="id"
           placeholder="Select Product"
@@ -390,7 +409,7 @@ export const getItemHeadings = ({
   {
     label: 'Description',
     key: 'description',
-    style: { minWidth: '160px' },
+    style: { minWidth: '160px', maxWidth: '160px' },
     render: (_value, row) => (
       <CommonInputFields
         control={control}
@@ -404,7 +423,7 @@ export const getItemHeadings = ({
   {
     label: 'Quantity',
     key: 'quantity',
-    style: { minWidth: '100px' },
+    style: { minWidth: '110px', maxWidth: '110px' },
     render: (_value, row) => (
       <CommonInputFields
         control={control}
@@ -418,7 +437,7 @@ export const getItemHeadings = ({
   {
     label: 'UOM',
     key: 'uomName',
-    style: { minWidth: '140px' },
+    style: { minWidth: '90px', maxWidth: '90px' },
     render: (_value, row) => (
       <CommonInputFields
         control={control}
@@ -432,7 +451,7 @@ export const getItemHeadings = ({
   {
     label: 'Unit Price',
     key: 'unitPrice',
-    style: { minWidth: '110px' },
+    style: { minWidth: '85px', maxWidth: '85px' },
     render: (_value, row) => (
       <CommonInputFields
         control={control}
@@ -450,7 +469,7 @@ export const getItemHeadings = ({
   {
     label: 'Discount %',
     key: 'discountPercent',
-    style: { minWidth: '100px' },
+    style: { minWidth: '75px', maxWidth: '75px' },
     render: (_value, row) => (
       <CommonInputFields
         control={control}
@@ -467,6 +486,7 @@ export const getItemHeadings = ({
     label: 'Discount Amt',
     key: 'discountAmount',
     className: 'text-end',
+    style: { fontSize: '1rem' },
     render: (_value, row) =>
       amountFormatter(getItemSubtotal(getRowIndex(row)).discountAmount)
   },
@@ -474,31 +494,54 @@ export const getItemHeadings = ({
     label: 'Subtotal',
     key: 'subtotal',
     className: 'text-end',
+    style: { fontSize: '1rem' },
     render: (_value, row) =>
       amountFormatter(getItemSubtotal(getRowIndex(row)).subtotal)
-  }
-];
-
-export const getItemActionIcons = ({ append, remove, getRowIndex, fields }) => [
-  {
-    icon: (
-      <span style={iconCenterStyle}>
-        <MdAddCircle size={16} color="white" />
-      </span>
-    ),
-    handler: () => append(EMPTY_ITEM),
-    bgColor: 'btn-success',
-    tooltip: 'Add'
   },
   {
-    icon: (
-      <span style={iconCenterStyle}>
-        <MdRemoveCircle size={16} color="white" />
-      </span>
-    ),
-    handler: (row) => remove(getRowIndex(row)),
-    bgColor: 'btn-danger',
-    tooltip: 'Remove',
-    disableHandler: () => fields.length < 2
+    label: 'Action',
+    key: 'action',
+    className: 'text-center',
+    style: { minWidth: '5.5rem' },
+    render: (_value, row) => {
+      const index = getRowIndex(row);
+      const canRemove = fields.length > 1;
+
+      // Can't have more rows than there are products to fill them with -
+      // an empty row doesn't "use up" a product yet, so the row COUNT
+      // itself (not just how many are already selected) has to be capped,
+      // otherwise empty trailing rows can outnumber the available products
+      // with no way to ever fill them in.
+      const canAdd = !productOptions?.length || fields.length < productOptions.length;
+
+      return (
+        <div className="d-flex gap-2 align-items-center justify-content-center">
+          <Button
+            type="button"
+            className="p-0"
+            variant="none"
+            title="Add"
+            disabled={!canAdd}
+            onClick={() => canAdd && append(EMPTY_ITEM)}>
+            <MdAddCircle size={28} style={{ color: canAdd ? 'green' : 'gray' }} />
+          </Button>
+
+          <Button
+            type="button"
+            className="p-0"
+            variant="none"
+            title="Remove"
+            onClick={() => canRemove && remove(index)}>
+            <MdRemoveCircle
+              style={{
+                width: '2rem',
+                height: '2rem',
+                color: canRemove ? 'red' : 'gray'
+              }}
+            />
+          </Button>
+        </div>
+      );
+    }
   }
 ];

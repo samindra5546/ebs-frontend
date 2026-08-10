@@ -183,20 +183,29 @@ const PurchaseOrderManagementList = () => {
     if (confirmed) changePurchaseOrderStatus({ id: item.id, status: nextStatus });
   };
 
+  // Once a PO is Approved, Edit/Delete/Change-Status are no longer valid
+  // actions - hidden (not just disabled) via CommonTable's isShow, which
+  // swaps in a same-size blank disabled button so the Action column's width
+  // never changes across rows.
+  const isApprovedStatus = (item) =>
+    item?.statusName?.trim().toLowerCase() === 'approved';
+
   const actionIcons = [
     {
       icon: <BsEye color="white" size={16} />,
       handler: handleDetails,
       bgColor: 'btn-success',
       tooltip: 'Details',
-      componentCode: AccountingComponentCode.View
+      componentCode: AccountingComponentCode.View,
+      isShow: () => true
     },
     {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
       bgColor: 'btn-warning',
       tooltip: 'Edit',
-      componentCode: AccountingComponentCode.Update
+      componentCode: AccountingComponentCode.Update,
+      isShow: (item) => !isApprovedStatus(item)
     },
     {
       icon: <MdDelete color="white" size={16} />,
@@ -204,7 +213,8 @@ const PurchaseOrderManagementList = () => {
       bgColor: 'btn-danger',
       tooltip: 'Delete',
       componentCode: AccountingComponentCode.Delete,
-      disableHandler: (item) => deletingId === item?.id
+      disableHandler: (item) => deletingId === item?.id,
+      isShow: (item) => !isApprovedStatus(item)
     },
     {
       icon: (item) => {
@@ -239,7 +249,8 @@ const PurchaseOrderManagementList = () => {
       tooltip: 'Change Status',
       componentCode: AccountingComponentCode.Update,
       disableHandler: (item) =>
-        item?.status === PURCHASE_ORDER_STATUS.CONFIRMED
+        item?.status === PURCHASE_ORDER_STATUS.CONFIRMED,
+      isShow: (item) => !isApprovedStatus(item)
     }
   ];
 
@@ -324,6 +335,7 @@ const PurchaseOrderManagementList = () => {
                   size={size}
                   setSize={setSize}
                   refetch={refetch}
+                  checkPermission
                   enableSearch={false}/>
                 </div>
               ) : (
