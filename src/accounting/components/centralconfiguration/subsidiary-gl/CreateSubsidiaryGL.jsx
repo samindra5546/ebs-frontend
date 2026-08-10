@@ -20,8 +20,14 @@ import {
 } from '@accounting/utils/commonFunc';
 import { notifySuccess } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
+import { useUserContext } from '@/context/UserProvider';
 
 const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
+  // "Account For" is only a real choice for a multi-branch company. With a
+  // single branch there is nothing to consolidate or make virtual, so the
+  // field is locked to 'all'.
+  const { companyInfo } = useUserContext();
+  const isMultiBranchAllowed = !!companyInfo?.isMultiBranch;
   const [showModal, setShowModal] = useState(false);
   const [showReconFor, setShowReconFor] = useState(false);
   const [fetchedId, setFetchedId] = useState('');
@@ -97,6 +103,18 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
       ...(isPrivate ? { isPrivateGL: true } : {})
     }
   });
+
+  // `companyInfo` arrives asynchronously, so the field can be editable for the
+  // first render or two. Force the value rather than trusting the 'all'
+  // default: a selection made in that window would otherwise stick, invisibly,
+  // inside a field that has since become disabled. Deliberately NOT
+  // `shouldDirty` - this is a system-imposed value, and dirtiness is what
+  // enables the Reset/Save buttons.
+  useEffect(() => {
+    if (!isMultiBranchAllowed) {
+      setValue('branchConsolidation', 'all');
+    }
+  }, [isMultiBranchAllowed, setValue]);
 
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -388,7 +406,9 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
       label: 'Account For',
       name: 'branchConsolidation',
       type: 'dropdown',
-      disabled: false,
+      // Editable only for a multi-branch company; otherwise locked to the
+      // 'all' default that the effect above also enforces on the value.
+      disabled: !isMultiBranchAllowed,
       placeholder: 'Select Consolidation',
       required: true,
       options: [
