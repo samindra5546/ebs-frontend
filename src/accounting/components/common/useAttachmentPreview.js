@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import accountingAxiosInstance from '@/accounting/utils/accountingAxiosInstance';
 import {
-  ALLOWED_IMAGE_EXTENSIONS,
   getFileExtension,
   isPreviewableImage
 } from '@/constants/allowedFileTypes';
 
 // Kept as a named export for backward compatibility; the list itself is the
 // project-wide one now (svg/gif dropped - see constants/allowedFileTypes.js).
-export const PREVIEWABLE_IMAGE_EXTENSIONS = ALLOWED_IMAGE_EXTENSIONS;
+export { ALLOWED_IMAGE_EXTENSIONS as PREVIEWABLE_IMAGE_EXTENSIONS } from '@/constants/allowedFileTypes';
 
 const classify = (name) => {
   if (isPreviewableImage(name)) return 'image';
