@@ -619,7 +619,8 @@ const PurchaseOrderCreateOrModify = () => {
                 <Tabs
                   activeKey={activeItemTab}
                   onSelect={(key) => setActiveItemTab(key)}
-                  className="mb-4">
+                  className="mb-4"
+                  style={{ borderBottom: 'none' }}>
                   <Tab eventKey="products" title="Products">
                     <div >
                       <CommonTable
