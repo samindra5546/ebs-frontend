@@ -3,6 +3,7 @@ import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import amountFormatter from '@accounting/utils/other-text';
 import { allowOnlyNumber, handleDecimalInputs } from '@accounting/utils/commonFunc';
+import { is } from 'date-fns/locale';
 
 export const EMPTY_ITEM = {
   id: null,
@@ -65,7 +66,8 @@ export const getHeaderFields = ({
     type: 'searchableDropdown',
     options: supplierOptions,
     placeholder: 'Select Vendor',
-    required: true
+    required: true,
+    isClearable: true
   },
   {
     label: 'Requisition No',
@@ -81,6 +83,8 @@ export const getHeaderFields = ({
     asyncOptionsUrl: placeOfDeliveryDropdownUrl,
     placeholder: 'Select Place of Delivery',
     required: true,
+        isClearable: true,
+
     onChangeHandler: onPlaceOfDeliveryChange
   },
   {
@@ -106,19 +110,18 @@ export const getHeaderFields = ({
   {
     label: 'Department',
     name: 'departmentId',
-    type: 'dropdown',
+    type: 'searchableDropdown',
     options: departmentOptions,
     dataLabel: 'name',
     dataValue: 'id',
+    isClearable: true,
     placeholder: 'Select Department'
   },
   {
-    label: 'Date Ordered',
+    label: 'Date of Order',
     name: 'dateOrdered',
     type: 'datePicker',
     required: true,
-    // Blocks future dates in the picker; the schema enforces the same rule for
-    // values that arrive any other way (edit-mode hydration, pasted input).
     max: new Date()
   },
   {
@@ -134,6 +137,7 @@ export const getHeaderFields = ({
     labelKey: 'budgetHeadName',
     valueKey: 'budgetHeadId',
     placeholder: 'Select Cost Head',
+    isClearable: true,
     onChangeHandler: onCostHeadChange,
     readOnly: !budgetHeadOptions?.length
   },
@@ -145,7 +149,8 @@ export const getHeaderFields = ({
     labelKey: 'displayLabel',
     valueKey: 'id',
     placeholder: 'Select Currency',
-    required: true
+    required: true,
+    isClearable: true
   },
   {
     label: 'Budget Balance',
@@ -373,6 +378,7 @@ export const getItemHeadings = ({
           placeholder="Select Product"
           required
           nestedData
+          isClearable
           onChangeHandler={(option) => {
             setValue(`items.${index}.uomId`, option?.uomId ?? '');
             setValue(`items.${index}.uomName`, option?.uomName ?? '');
@@ -436,6 +442,8 @@ export const getItemHeadings = ({
         placeholder="0.00"
         onKeyPress={allowOnlyNumber}
         onChangeCustom={handleDecimalInputs}
+        required
+        nestedData
       />
     )
   },

@@ -111,7 +111,7 @@ const PurchaseOrderCreateOrModify = () => {
   );
   const currencyOptions = (currencyRes?.data ?? []).map((c) => ({
     ...c,
-    displayLabel: c?.name ? `${c.name} (${c.code})` : c?.code
+    displayLabel: c?.code ?? c?.name
   }));
 
   const parseDateOnly = (value) => {

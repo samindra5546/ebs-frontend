@@ -90,7 +90,7 @@ const PurchaseOrderManagementList = () => {
   );
 
   const headings = [
-    { label: 'PO No/Reference', key: 'poNo' },
+    { label: 'PO No', key: 'poNo' },
     { label: 'PO Date', key: 'dateOrdered', render: dateRender },
    
     { label: 'Vendor', key: 'supplierName' },
@@ -258,7 +258,8 @@ const PurchaseOrderManagementList = () => {
       dataLabel: 'name',
       dataValue: 'id',
       placeholder: 'Select Vendor',
-      isSearchable: true
+      isSearchable: true,
+    isClearable: true,
     },
     {
       label: 'Requisition No',

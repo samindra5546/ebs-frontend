@@ -85,7 +85,12 @@ const purchaseOrderCreateSchema = yup
       .array()
       .of(
         yup.object({
-          productId: yup.string().trim().required('Product is required')
+          productId: yup.string().trim().required('Product is required'),
+          unitPrice: yup
+            .number()
+            .typeError('Unit Price is required')
+            .required('Unit Price is required')
+            .moreThan(0, 'Unit Price must be greater than 0')
         })
       )
       .min(1, 'At least one item is required'),
