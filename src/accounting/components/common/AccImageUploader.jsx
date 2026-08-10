@@ -1,18 +1,12 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Controller } from 'react-hook-form';
 import { MdClose, MdCloudUpload } from 'react-icons/md';
-
-// Only the formats the project allows anywhere (see
-// src/constants/allowedFileTypes.js). svg/gif/webp/ico/bmp were removed - svg
-// especially, since it is XML that can carry <script>. A caller passing
-// `formats={['svg']}` now resolves to nothing rather than silently re-admitting
-// it, so the ban can't be worked around from a prop.
-const MIME_BY_EXT = {
-  png: 'image/png',
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg'
-};
+import {
+  DEFAULT_IMAGE_UPLOAD_FORMATS,
+  buildImageUploadAccept,
+  resolveImageUploadFormats
+} from '@/constants/allowedFileTypes';
 
 const bytesToMb = (bytes) => (bytes / (1024 * 1024)).toFixed(2);
 
@@ -30,7 +24,8 @@ const bytesToMb = (bytes) => (bytes / (1024 * 1024)).toFixed(2);
  * @param {string} [props.label]
  * @param {boolean} [props.required]
  * @param {string[]} [props.formats] - accepted extensions, e.g. ['png','jpg'].
- *   Limited to the project allowlist; anything else resolves to no MIME type.
+ *   Limited to IMAGE_UPLOAD_MIME_BY_EXT; unsupported entries are dropped, and a
+ *   list resolving to none falls back to DEFAULT_IMAGE_UPLOAD_FORMATS.
  * @param {number} [props.maxSizeInMb]
  * @param {string} [props.recommendedSize] - e.g. '240 × 80 px', shown as a hint
  * @param {boolean} [props.disabled]
@@ -40,18 +35,24 @@ export const AccImageUploader = ({
   name,
   label,
   required = false,
-  formats = ['png', 'jpg', 'jpeg'],
+  formats = DEFAULT_IMAGE_UPLOAD_FORMATS,
   maxSizeInMb = 2,
   recommendedSize,
   disabled = false
 }) => {
-  const accept = formats.reduce((acc, ext) => {
-    const mime = MIME_BY_EXT[ext.toLowerCase()];
-    if (mime) acc[mime] = [...(acc[mime] || []), `.${ext.toLowerCase()}`];
-    return acc;
-  }, {});
+  const acceptedFormats = useMemo(
+    () => resolveImageUploadFormats(formats),
+    [formats]
+  );
 
-  const formatsLabel = formats.map((f) => f.toUpperCase()).join(', ');
+  const accept = useMemo(
+    () => buildImageUploadAccept(acceptedFormats),
+    [acceptedFormats]
+  );
+
+  const formatsLabel = acceptedFormats
+    .map((ext) => ext.toUpperCase())
+    .join(', ');
 
   return (
     <Controller
