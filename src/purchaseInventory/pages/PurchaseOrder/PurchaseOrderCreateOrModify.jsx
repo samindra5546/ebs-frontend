@@ -8,6 +8,7 @@ import { MdOutlineEmail } from 'react-icons/md';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonTable from '@accounting/components/common/CommonTable';
+import SectionTitle from '@/common/components/SectionTitle';
 import useGET from '@accounting/hooks/use-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
 import usePut from '@accounting/hooks/use-put.hook';
@@ -121,7 +122,7 @@ const PurchaseOrderCreateOrModify = () => {
     return new Date(Number(year), Number(month) - 1, Number(day));
   };
 
-  const { data: productRes } = useGET(
+  const { data: productRes, isFetching: productLoading } = useGET(
     PURCHASE_INVENTORY_API.PRODUCT_DROPDOWN,
     null,
     true
@@ -403,23 +404,22 @@ const PurchaseOrderCreateOrModify = () => {
     value === '' || value === undefined ? null : value;
 
   const onSubmit = (data) => {
-    // A product referenced by this PO can be deleted/deactivated after the
-    // PO was created - it then silently drops out of `productOptions` (the
-    // live dropdown) while the row still carries that now-orphaned id. A Set
-    // gives an O(1) membership check per item instead of an O(items*options)
-    // `.find`/`.some` scan, so this stays cheap even with a large catalogue.
-    const activeProductIds = new Set(
-      productOptions.map((option) => option?.id)
-    );
-    const deletedProductCount = (data.items ?? []).filter(
-      (item) => item?.productId && !activeProductIds.has(item.productId)
-    ).length;
 
-    if (deletedProductCount > 0) {
-      notifyError(
-        `${deletedProductCount} product${deletedProductCount > 1 ? 's' : ''} in this Purchase Order ${deletedProductCount > 1 ? 'have' : 'has'} been deleted or deactivated. Please select a valid product before saving.`
+  
+    if (!productLoading) {
+      const activeProductIds = new Set(
+        productOptions.map((option) => option?.id)
       );
-      return;
+      const deletedProductCount = (data.items ?? []).filter(
+        (item) => item?.productId && !activeProductIds.has(item.productId)
+      ).length;
+
+      if (deletedProductCount > 0) {
+        notifyError(
+          `${deletedProductCount} product${deletedProductCount > 1 ? 's' : ''} in this Purchase Order ${deletedProductCount > 1 ? 'have' : 'has'} been deleted or deactivated. Please select a new product or remove the row for a valid product before saving.`
+        );
+        return;
+      }
     }
 
     const payload = {
@@ -569,6 +569,7 @@ const PurchaseOrderCreateOrModify = () => {
     control,
     errors,
     productOptions,
+    productLoading,
     getRowIndex,
     getItemSubtotal,
     setValue,
@@ -603,19 +604,23 @@ const PurchaseOrderCreateOrModify = () => {
 
             <div className="card-body">
               <form onSubmit={handleSubmit(onSubmit)}>
-                <div className="row">{headerFields.map(renderField)}</div>
+                <SectionTitle>Purchase Order Information</SectionTitle>
+                <div className="row g-3 mb-3">{headerFields.map(renderField)}</div>
 
+                    <SectionTitle>Product Details</SectionTitle>
                 <Tabs defaultActiveKey="products" className="mb-3 mt-3">
                   <Tab eventKey="products" title="Products">
-                    <CommonTable
-                      headings={itemHeadings}
-                      data={fields}
-                      isLoading={false}
-                      page={0}
-                      size={0}
-                      disablePagination
-                      hasScrollAnimation={false}
-                    />
+                    <div className="mb-4">
+                      <CommonTable
+                        headings={itemHeadings}
+                        data={fields}
+                        isLoading={false}
+                        page={0}
+                        size={0}
+                        disablePagination
+                        hasScrollAnimation={false}
+                      />
+                    </div>
 
                     <div className="d-flex justify-content-end">
                       <div style={{ minWidth: '320px' }}>
@@ -706,7 +711,7 @@ const PurchaseOrderCreateOrModify = () => {
                   </Tab>
 
                   <Tab eventKey="terms" title="Terms & Condition">
-                    <div className="row mt-3">
+                    <div className="row g-3 mb-3">
                       {termsFields.map(renderField)}
                     </div>
                   </Tab>

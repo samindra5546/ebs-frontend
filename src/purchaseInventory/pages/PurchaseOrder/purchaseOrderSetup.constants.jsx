@@ -357,6 +357,7 @@ export const getItemHeadings = ({
   control,
   errors,
   productOptions,
+  productLoading,
   getRowIndex,
   getItemSubtotal,
   setValue,
@@ -511,8 +512,12 @@ export const getItemHeadings = ({
       // an empty row doesn't "use up" a product yet, so the row COUNT
       // itself (not just how many are already selected) has to be capped,
       // otherwise empty trailing rows can outnumber the available products
-      // with no way to ever fill them in.
-      const canAdd = !productOptions?.length || fields.length < productOptions.length;
+      // with no way to ever fill them in. While the product dropdown is
+      // still loading, `productOptions` is empty too - don't block Add in
+      // that window, only once it's genuinely confirmed to be empty.
+      const canAdd = productLoading
+        ? true
+        : productOptions.length > 0 && fields.length < productOptions.length;
 
       return (
         <div className="d-flex gap-2 align-items-center justify-content-center">
