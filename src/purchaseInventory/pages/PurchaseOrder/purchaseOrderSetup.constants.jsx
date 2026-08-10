@@ -438,7 +438,7 @@ export const getItemHeadings = ({
   {
     label: 'UOM',
     key: 'uomName',
-    style: { minWidth: '90px', maxWidth: '90px' },
+    style: { minWidth: '90px', maxWidth: '120px' },
     render: (_value, row) => (
       <CommonInputFields
         control={control}
@@ -452,7 +452,7 @@ export const getItemHeadings = ({
   {
     label: 'Unit Price',
     key: 'unitPrice',
-    style: { minWidth: '85px', maxWidth: '85px' },
+    style: { minWidth: '85px', maxWidth: '95px' },
     render: (_value, row) => (
       <CommonInputFields
         control={control}
@@ -470,7 +470,7 @@ export const getItemHeadings = ({
   {
     label: 'Discount %',
     key: 'discountPercent',
-    style: { minWidth: '75px', maxWidth: '75px' },
+    style: { minWidth: '75px', maxWidth: '85px' },
     render: (_value, row) => (
       <CommonInputFields
         control={control}
