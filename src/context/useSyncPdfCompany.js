@@ -3,21 +3,24 @@ import {
   setPdfCompanyLogo
 } from '@/accounting/utilities/pdfCompanyStore';
 import { useEffect, useMemo } from 'react';
-import { resolveCompanyLogoSrc } from '../utilities/companyBranding';
+import { buildPublicFileUrl } from '../utilities/companyBranding';
 
 const LOGO_MAX_PX = 420;
 
-const readBlobAsDataUrl = (blob) =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => resolve(reader.result);
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
-
-const toSafePngDataUrl = (dataUrl) =>
+/**
+ * Load an image and hand back a downscaled PNG data URL — the only shape
+ * pdfmake can embed (see `isEmbeddableImage` in pdfCompanyHeader.js).
+ *
+ * The browser does the download as a plain image load, so this needs no fetch,
+ * axios or React Query. `crossOrigin = 'anonymous'` is what makes the pixels
+ * readable: without it the canvas is tainted and `toDataURL` throws.
+ *
+ * Resolves `null` on any failure (network, CORS, decode) — never rejects.
+ */
+const toSafePngDataUrl = (src) =>
   new Promise((resolve) => {
     const image = new Image();
+    image.crossOrigin = 'anonymous';
 
     image.onload = () => {
       const { width, height } = image;
@@ -41,16 +44,32 @@ const toSafePngDataUrl = (dataUrl) =>
     };
 
     image.onerror = () => resolve(null);
-    image.src = dataUrl;
+    image.src = src;
   });
+
+const logoEncodeCache = new Map();
+
+const encodeLogo = (logoUrl) => {
+  if (!logoEncodeCache.has(logoUrl)) {
+    const pending = toSafePngDataUrl(logoUrl).then((dataUrl) => {
+      if (!dataUrl) logoEncodeCache.delete(logoUrl);
+      return dataUrl;
+    });
+
+    logoEncodeCache.set(logoUrl, pending);
+  }
+
+  return logoEncodeCache.get(logoUrl);
+};
 
 const useSyncPdfCompany = (companyInfo) => {
   useEffect(() => {
     setPdfCompany(companyInfo ?? null);
   }, [companyInfo]);
 
+
   const logoUrl = useMemo(
-    () => resolveCompanyLogoSrc(companyInfo),
+    () => buildPublicFileUrl(companyInfo?.logoUrl),
     [companyInfo]
   );
 
@@ -62,25 +81,9 @@ const useSyncPdfCompany = (companyInfo) => {
 
     let cancelled = false;
 
-    const encodeLogo = async () => {
-      try {
-        const response = await fetch(logoUrl);
-        if (!response.ok) {
-          if (!cancelled) setPdfCompanyLogo(null);
-          return;
-        }
-
-        const blob = await response.blob();
-        const dataUrl = await readBlobAsDataUrl(blob);
-        const safeDataUrl = await toSafePngDataUrl(dataUrl);
-
-        if (!cancelled) setPdfCompanyLogo(safeDataUrl);
-      } catch {
-        if (!cancelled) setPdfCompanyLogo(null);
-      }
-    };
-
-    encodeLogo();
+    encodeLogo(logoUrl).then((safeDataUrl) => {
+      if (!cancelled) setPdfCompanyLogo(safeDataUrl);
+    });
 
     return () => {
       cancelled = true;
