@@ -1,4 +1,6 @@
-export const FIELD_COL = 'col-12 col-sm-6 col-lg-4';
+// 4 fields per row on large screens (was 3) - purely a density change, it
+// packs each section into fewer rows without touching any field config.
+export const FIELD_COL = 'col-12 col-sm-6 col-lg-3';
 
 export const EMPTY_VALUES = {
   productName: '',
@@ -155,7 +157,7 @@ export const getProductSearchFields = ({
   }
 ];
 
-export const getProductInfoFields = ({
+export const getProductBasicFields = ({
   categoryOptions = [],
   uomOptions = [],
   onUomChange = () => {},
@@ -199,7 +201,7 @@ export const getProductInfoFields = ({
     required: true,
     getSelectedValue: onUomChange,
     readOnly: disabled
-  },
+  }
   // {
   //   label: 'Image URL',
   //   name: 'imageUrl',
@@ -207,6 +209,9 @@ export const getProductInfoFields = ({
   //   placeholder: 'Enter Image URL',
   //   disabled
   // },
+];
+
+export const getProductPricingFields = ({ disabled = false } = {}) => [
   {
     label: 'Base Price',
     name: 'basePrice',
@@ -241,7 +246,10 @@ export const getProductInfoFields = ({
     type: 'quantityStepper',
     placeholder: 'Enter Max Order Qty',
     disabled
-  },
+  }
+];
+
+export const getProductSerialFields = ({ disabled = false } = {}) => [
   {
     label: 'Serial Prefix',
     name: 'serialPrefix',

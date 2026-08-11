@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonModal from '@accounting/components/common/CommonModal';
+import SectionTitle from '@/common/components/SectionTitle';
 import useGET from '@accounting/hooks/use-get.hook';
 import useLazyGet from '@accounting/hooks/use-lazy-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
@@ -15,8 +16,10 @@ import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 import {
   EMPTY_VALUES,
   FIELD_COL,
+  getProductBasicFields,
   getProductFlagFields,
-  getProductInfoFields
+  getProductPricingFields,
+  getProductSerialFields
 } from './productSetup.constants';
 
 /**
@@ -35,11 +38,14 @@ const toNumberOrNull = (value) => {
   return Number.isFinite(numeric) ? numeric : null;
 };
 
-// id-key fields (categoryId, uomId) must never submit '' - either the
-// selected id or null, matching this codebase's API payload convention.
 const toIdOrNull = (value) =>
   value === '' || value === undefined ? null : value;
 import productManagementAddSchema from './productManagementAddSchema';
+
+const SECTION_TITLE_STYLE = {
+  marginBottom: '0.5rem',
+  paddingBottom: '0.25rem'
+};
 
 const ProductFormModal = ({ show, mode, record, onClose, onSaved }) => {
   const isViewMode = mode === 'view';
@@ -167,12 +173,18 @@ const ProductFormModal = ({ show, mode, record, onClose, onSaved }) => {
     }
   };
 
-  const productInfoFields = getProductInfoFields({
+  const productBasicFields = getProductBasicFields({
     categoryOptions,
     uomOptions,
     onUomChange: handleUomChange,
     disabled: isViewMode
   });
+
+  const productPricingFields = getProductPricingFields({
+    disabled: isViewMode
+  });
+
+  const productSerialFields = getProductSerialFields({ disabled: isViewMode });
 
   const productFlagFields = getProductFlagFields({ disabled: isViewMode });
 
@@ -189,9 +201,7 @@ const ProductFormModal = ({ show, mode, record, onClose, onSaved }) => {
   );
 
   const renderFlagField = (field) => (
-    <div
-      className="col-12 col-sm-6 col-lg-4 d-flex align-items-center"
-      key={field.name}>
+    <div className="d-flex align-items-center" key={field.name}>
       <CommonInputFields
         control={control}
         errors={errors}
@@ -217,10 +227,13 @@ const ProductFormModal = ({ show, mode, record, onClose, onSaved }) => {
       showCloseButton>
       <form onSubmit={handleSubmit(onSubmit)}>
         <fieldset disabled={isViewMode} className="border-0 p-0 m-0">
-          <div className="row g-3 mb-3">
-            {productInfoFields.map(renderField)}
+          <SectionTitle style={SECTION_TITLE_STYLE}>
+            Basic Information
+          </SectionTitle>
+          <div className="row g-2 mb-2">
+            {productBasicFields.map(renderField)}
 
-            <div className="col-12">
+            <div className="col-12 col-lg-6">
               <CommonInputFields
                 control={control}
                 errors={errors}
@@ -235,12 +248,27 @@ const ProductFormModal = ({ show, mode, record, onClose, onSaved }) => {
             </div>
           </div>
 
-          <div className="row g-3 mb-3">
+          <SectionTitle style={SECTION_TITLE_STYLE}>
+            Pricing &amp; Quantity
+          </SectionTitle>
+          <div className="row g-2 mb-2">
+            {productPricingFields.map(renderField)}
+          </div>
+
+          <SectionTitle style={SECTION_TITLE_STYLE}>
+            Product Serial
+          </SectionTitle>
+          <div className="row g-2 mb-2">
+            {productSerialFields.map(renderField)}
+          </div>
+
+          <SectionTitle style={SECTION_TITLE_STYLE}>Product Type</SectionTitle>
+          <div className="d-flex flex-wrap gap-3">
             {productFlagFields.map(renderFlagField)}
           </div>
         </fieldset>
 
-        <div className="d-flex justify-content-end gap-3 pt-3 border-top">
+        <div className="d-flex justify-content-end gap-2 pt-2 mt-2 border-top">
           {isViewMode ? (
             <Button type="button" variant="outline-danger" onClick={onClose}>
               Close
