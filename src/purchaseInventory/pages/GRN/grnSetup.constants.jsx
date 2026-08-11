@@ -155,23 +155,23 @@ export const getHeaderFields = ({
   },
   {
     // LpoDropdown serves { id, poNo, supplierId } — labelled by `poNo`.
-    label: 'LPO',
+    label: 'PO',
     name: 'lpoId',
     type: 'searchableDropdown',
     options: lpoOptions,
     labelKey: 'poNo',
     valueKey: 'id',
     isClearable: true,
-    placeholder: 'Select LPO',
+    placeholder: 'Select PO',
     onChangeHandler: onLpoChange
   },
-  {
-    label: 'LPO No',
-    name: 'lpoNo',
-    type: 'text',
-    placeholder: 'LPO No',
-    disabled: true
-  },
+  // {
+  //   label: 'LPO No',
+  //   name: 'lpoNo',
+  //   type: 'text',
+  //   placeholder: 'LPO No',
+  //   disabled: true
+  // },
   {
     label: 'Vendor',
     name: 'vendorId',
@@ -344,7 +344,7 @@ export const getItemHeadings = ({
     )
   },
   {
-    // Ordered Qty comes from the LPO; kept editable for GRNs raised without one.
+    // Ordered Qty comes from the LPO; always read-only.
     label: 'Ordered Qty',
     key: 'orderedQty',
     style: { minWidth: '150px' },
@@ -357,7 +357,7 @@ export const getItemHeadings = ({
         min={0}
         allowDecimal
         nestedData
-        disabled={disabled}
+        disabled
       />
     )
   },

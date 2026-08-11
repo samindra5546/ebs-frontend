@@ -40,19 +40,26 @@ const grnCreateSchema = yup
           receivedQty: yup
             .number()
             .typeError('Received Qty must be a number')
-            .moreThan(0, 'Received Qty must be greater than 0')
-            .required('Received Qty is required'),
+            .required('Received Qty is required')
+            // Cannot receive more than what was ordered on the LPO.
+            .test(
+              'not-above-ordered',
+              'Received Qty cannot exceed Ordered Qty',
+              (value, context) =>
+                !isFilled(value) ||
+                Number(value) <= Number(context.parent?.orderedQty ?? 0)
+            ),
           acceptedQty: yup
             .number()
             .typeError('Accepted Qty must be a number')
             .min(0, 'Accepted Qty cannot be negative')
-            // Accepting more than was received is never valid.
+            // Checked against Ordered Qty only — never against Received Qty.
             .test(
-              'not-above-received',
-              'Accepted Qty cannot exceed Received Qty',
+              'not-above-ordered',
+              'Accepted Qty cannot exceed Ordered Qty',
               (value, context) =>
                 !isFilled(value) ||
-                Number(value) <= Number(context.parent?.receivedQty ?? 0)
+                Number(value) <= Number(context.parent?.orderedQty ?? 0)
             )
         })
       )
