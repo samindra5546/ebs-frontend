@@ -9,11 +9,6 @@ import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 import depreciationRuleManagementAddSchema from './depreciationRuleManagementAddSchema';
-import {
-  DEPRECIATION_METHOD_VARIABLE_FIELDS,
-  getActiveVariableFields,
-  isVariableFieldActive
-} from './depreciationMethodVariableFields';
 
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 
@@ -88,7 +83,6 @@ const DepreciationRuleCreateOrModify = () => {
     handleSubmit,
     reset,
     setValue,
-    trigger,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(depreciationRuleManagementAddSchema),
@@ -99,9 +93,6 @@ const DepreciationRuleCreateOrModify = () => {
       depreciationMethodId: '',
       methodFormula: '',
       postingType: '',
-      usefulLife: '',
-      depreciationRate: '',
-      residualValue: '',
       isActive: true
     }
   });
@@ -144,32 +135,15 @@ const DepreciationRuleCreateOrModify = () => {
     fetchAssetGroupAccounts(option?.id);
   };
 
+  // The method's formula is display-only now: shown under the dropdown as
+  // "Calculation Formula" and kept in `methodFormula` as a record of what was
+  // chosen. It no longer decides which inputs render, because Useful Life,
+  // Depreciation Rate and Residual Value were removed from this form - so
+  // there is nothing left to clear or revalidate when the method changes.
   const handleMethodChange = (option) => {
     const nextFormula = option?.formula ?? '';
     setFormula(nextFormula);
     setValue('methodFormula', nextFormula);
-
-    // Null out any variable field that's no longer active for the newly
-    // selected method's formula, so a stale value (e.g. Depreciation Rate left
-    // over from Reducing Balance) can't linger behind a hidden input and come
-    // back the moment a method using that token is picked again.
-    // buildVariableFieldsPayload drops inactive keys regardless, so this is
-    // about the form's own state rather than the payload.
-    const variableFieldNames = DEPRECIATION_METHOD_VARIABLE_FIELDS.map(
-      ({ name }) => name
-    );
-    variableFieldNames.forEach((name) => {
-      if (!isVariableFieldActive(name, nextFormula)) {
-        setValue(name, null);
-      }
-    });
-
-    // methodFormula changing flips which variable field's yup .when() branch
-    // is active, but RHF doesn't auto-revalidate dependents of a field set
-    // via setValue — trigger both explicitly so the error state (e.g. "Useful
-    // Life is required" disappearing, "Depreciation Rate is required"
-    // appearing) updates immediately instead of waiting for the next submit.
-    trigger(variableFieldNames);
   };
 
   // The backend wraps errors in an HTTP 200 (e.g. { statusCode: 404, ... }),
@@ -192,21 +166,10 @@ const DepreciationRuleCreateOrModify = () => {
     onSuccess
   );
 
-  // Only the variable field(s) actually active for the selected method's
-  // formula reach the payload at all — an inactive one is OMITTED, not sent
-  // as null. Straight Line's formula uses UsefulLife only, so a rule created
-  // with it carries no depreciationRate key whatsoever, and vice versa for
-  // Reducing Balance. Pairs with handleMethodChange, which nulls the field in
-  // the form the moment the method changes, so no stale number can survive
-  // even if its key later becomes active again.
-  const buildVariableFieldsPayload = (data) =>
-    DEPRECIATION_METHOD_VARIABLE_FIELDS.reduce((acc, { name }) => {
-      if (isVariableFieldActive(name, data.methodFormula)) {
-        acc[name] = Number(data[name]);
-      }
-      return acc;
-    }, {});
-
+  // usefulLife / depreciationRate / residualValue are deliberately absent:
+  // this page only captures which depreciation method applies, so none of the
+  // three is entered here and none is sent. The keys are omitted entirely
+  // rather than sent as null.
   const onSubmit = (data) => {
     const payload = {
       ruleName: data.ruleName?.trim(),
@@ -214,8 +177,6 @@ const DepreciationRuleCreateOrModify = () => {
       financialYearId: data.financialYearId,
       depreciationMethodId: data.depreciationMethodId,
       postingType: Number(data.postingType),
-      ...buildVariableFieldsPayload(data),
-      residualValue: Number(data.residualValue),
       isActive: !!data.isActive
     };
 
@@ -230,9 +191,6 @@ const DepreciationRuleCreateOrModify = () => {
       depreciationMethodId: '',
       methodFormula: '',
       postingType: '',
-      usefulLife: '',
-      depreciationRate: '',
-      residualValue: '',
       isActive: true
     });
     setAccountInfo(EMPTY_ACCOUNTS);
@@ -299,31 +257,6 @@ const DepreciationRuleCreateOrModify = () => {
     placeholder: 'Select method',
     required: true,
     getSelectedValue: handleMethodChange
-  };
-
-  // Which variable field(s) render depends entirely on the selected method's
-  // formula (see depreciationMethodVariableFields.js) — e.g. Useful Life for
-  // Straight Line, Depreciation Rate (in %) for Reducing Balance. A future
-  // method automatically gets the right field as long as its formula reuses
-  // an existing token.
-  const activeVariableFields = getActiveVariableFields(formula).map(
-    (field) => ({
-      label: field.label,
-      name: field.name,
-      type: 'number',
-      placeholder: field.placeholder,
-      required: true,
-      className: 'text-start'
-    })
-  );
-
-  const residualValueField = {
-    label: 'Residual Value',
-    name: 'residualValue',
-    type: 'number',
-    placeholder: 'Enter Residual Value',
-    required: true,
-    className: 'text-start'
   };
 
   const renderField = (field) => (
@@ -420,17 +353,6 @@ const DepreciationRuleCreateOrModify = () => {
                           <span className="fw-bold">{formula}</span>
                         </div>
                       )}
-
-                      <div className="row">
-                        {activeVariableFields.map((field) => (
-                          <div className="col-lg-6" key={field.name}>
-                            {renderField(field)}
-                          </div>
-                        ))}
-                        <div className="col-lg-6">
-                          {renderField(residualValueField)}
-                        </div>
-                      </div>
                     </div>
                   </div>
                 </div>
