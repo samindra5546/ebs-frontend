@@ -952,27 +952,29 @@ const TrialBalanceReportPreview = ({ params }) => {
       {Object.values(queryParams).length > 0 ? (
         <div className="rounded">
           <div className="d-flex justify-content-end gap-2 mb-3">
-            <CommonTooltip text={'Print'}>
-              <button
-                onClick={() => printPDF(docDef)}
-                className={`btn btn-success shadow sharp me-1`}
-                disabled={isLoading || trialBalanceDataLoading}>
-                <BsPrinter className="fs-3" />
-              </button>
-            </CommonTooltip>
-
-            {/* PDF download is summary-only. Print and Excel are unaffected,
-                and docDef is still built for the details view so Print keeps
-                working. */}
+            {/* Print and PDF are both summary-only - they render the same
+                pdfMake docDef, just to a print dialog vs. a download. Excel is
+                unaffected and stays available on both views. */}
             {reportType !== 'details' && (
-              <CommonTooltip text={'PDF'}>
-                <button
-                  onClick={() => downloadPdf(docDef, titleText)}
-                  className={`btn btn-success shadow sharp me-1`}
-                  disabled={isLoading || trialBalanceDataLoading}>
-                  <BsFiletypePdf className="fs-3" />
-                </button>
-              </CommonTooltip>
+              <>
+                <CommonTooltip text={'Print'}>
+                  <button
+                    onClick={() => printPDF(docDef)}
+                    className={`btn btn-success shadow sharp me-1`}
+                    disabled={isLoading || trialBalanceDataLoading}>
+                    <BsPrinter className="fs-3" />
+                  </button>
+                </CommonTooltip>
+
+                <CommonTooltip text={'PDF'}>
+                  <button
+                    onClick={() => downloadPdf(docDef, titleText)}
+                    className={`btn btn-success shadow sharp me-1`}
+                    disabled={isLoading || trialBalanceDataLoading}>
+                    <BsFiletypePdf className="fs-3" />
+                  </button>
+                </CommonTooltip>
+              </>
             )}
 
             <CommonTooltip text={'Excel'}>
