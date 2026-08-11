@@ -77,6 +77,29 @@ const purchaseOrderCreateSchema = yup
 
         return new Date(value) <= endOfToday;
       }),
+    // Must fall strictly after Date of Order - same day as Date of Order (or
+    // earlier) is rejected, mirroring the picker's own `min` restriction.
+    expectedArrivalDate: yup
+      .mixed()
+      .nullable()
+      .test(
+        'after-date-ordered',
+        'Expected Arrival Date must be after Date of Order',
+        function (value) {
+          if (!hasValue(value)) return true;
+
+          const dateOrdered = this.parent?.dateOrdered;
+          if (!hasValue(dateOrdered)) return true;
+
+          const startOfDateOrdered = new Date(dateOrdered);
+          startOfDateOrdered.setHours(0, 0, 0, 0);
+
+          const startOfExpectedArrival = new Date(value);
+          startOfExpectedArrival.setHours(0, 0, 0, 0);
+
+          return startOfExpectedArrival > startOfDateOrdered;
+        }
+      ),
     remarks: yup
       .string()
       .trim()
@@ -85,7 +108,12 @@ const purchaseOrderCreateSchema = yup
       .array()
       .of(
         yup.object({
-          productId: yup.string().trim().required('Product is required')
+          productId: yup.string().trim().required('Product is required'),
+          unitPrice: yup
+            .number()
+            .typeError('Unit Price is required')
+            .required('Unit Price is required')
+            .moreThan(0, 'Unit Price must be greater than 0')
         })
       )
       .min(1, 'At least one item is required'),

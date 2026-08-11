@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
+import { Badge } from 'react-bootstrap';
 import { format } from 'date-fns';
 import {
   MdDelete,
@@ -85,12 +86,22 @@ const PurchaseOrderManagementList = () => {
 
   const totalValueRender = (value) => `BDT ${amountFormatter(value)}`;
 
+  // Same badge convention as the voucher-list status column - a plain
+  // react-bootstrap Badge colored per status, no custom hex/inline styles.
+  const statusBadgeVariant = {
+    [PURCHASE_ORDER_STATUS.DRAFT]: 'secondary',
+    [PURCHASE_ORDER_STATUS.PENDING]: 'warning',
+    [PURCHASE_ORDER_STATUS.CONFIRMED]: 'success'
+  };
+
   const statusRender = (value, item) => (
-    <span className="badge bg-secondary">{item?.statusName ?? value}</span>
+    <Badge className="badge-md" bg={statusBadgeVariant[value] ?? 'secondary'}>
+      {item?.statusName ?? PURCHASE_ORDER_STATUS_LABEL[value] ?? value}
+    </Badge>
   );
 
   const headings = [
-    { label: 'PO No/Reference', key: 'poNo' },
+    { label: 'PO No', key: 'poNo' },
     { label: 'PO Date', key: 'dateOrdered', render: dateRender },
    
     { label: 'Vendor', key: 'supplierName' },
@@ -183,20 +194,29 @@ const PurchaseOrderManagementList = () => {
     if (confirmed) changePurchaseOrderStatus({ id: item.id, status: nextStatus });
   };
 
+  // Once a PO is Approved, Edit/Delete/Change-Status are no longer valid
+  // actions - hidden (not just disabled) via CommonTable's isShow, which
+  // swaps in a same-size blank disabled button so the Action column's width
+  // never changes across rows.
+  const isApprovedStatus = (item) =>
+    item?.statusName?.trim().toLowerCase() === 'approved';
+
   const actionIcons = [
     {
       icon: <BsEye color="white" size={16} />,
       handler: handleDetails,
       bgColor: 'btn-success',
       tooltip: 'Details',
-      componentCode: AccountingComponentCode.View
+      componentCode: AccountingComponentCode.View,
+      isShow: () => true
     },
     {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
       bgColor: 'btn-warning',
       tooltip: 'Edit',
-      componentCode: AccountingComponentCode.Update
+      componentCode: AccountingComponentCode.Update,
+      isShow: (item) => !isApprovedStatus(item)
     },
     {
       icon: <MdDelete color="white" size={16} />,
@@ -204,7 +224,8 @@ const PurchaseOrderManagementList = () => {
       bgColor: 'btn-danger',
       tooltip: 'Delete',
       componentCode: AccountingComponentCode.Delete,
-      disableHandler: (item) => deletingId === item?.id
+      disableHandler: (item) => deletingId === item?.id,
+      isShow: (item) => !isApprovedStatus(item)
     },
     {
       icon: (item) => {
@@ -239,7 +260,8 @@ const PurchaseOrderManagementList = () => {
       tooltip: 'Change Status',
       componentCode: AccountingComponentCode.Update,
       disableHandler: (item) =>
-        item?.status === PURCHASE_ORDER_STATUS.CONFIRMED
+        item?.status === PURCHASE_ORDER_STATUS.CONFIRMED,
+      isShow: (item) => !isApprovedStatus(item)
     }
   ];
 
@@ -258,7 +280,8 @@ const PurchaseOrderManagementList = () => {
       dataLabel: 'name',
       dataValue: 'id',
       placeholder: 'Select Vendor',
-      isSearchable: true
+      isSearchable: true,
+    isClearable: true,
     },
     {
       label: 'Requisition No',
@@ -323,6 +346,7 @@ const PurchaseOrderManagementList = () => {
                   size={size}
                   setSize={setSize}
                   refetch={refetch}
+                  checkPermission
                   enableSearch={false}/>
                 </div>
               ) : (

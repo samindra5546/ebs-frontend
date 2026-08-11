@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Tab, Tabs } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
@@ -8,6 +8,7 @@ import { MdOutlineEmail } from 'react-icons/md';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonTable from '@accounting/components/common/CommonTable';
+import SectionTitle from '@/common/components/SectionTitle';
 import useGET from '@accounting/hooks/use-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
 import usePut from '@accounting/hooks/use-put.hook';
@@ -30,13 +31,18 @@ import {
   EMPTY_TERMS,
   getHeaderFields,
   getTermsFields,
-  getItemHeadings,
-  getItemActionIcons
+  getItemHeadings
 } from './purchaseOrderSetup.constants';
+
+const TAB_SECTION_TITLE = {
+  products: 'Purchase Order Products',
+  terms: 'Terms & Condition'
+};
 
 const PurchaseOrderCreateOrModify = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [activeItemTab, setActiveItemTab] = useState('products');
 
   const MODE = location.state?.mode;
   const isUpdating = MODE === 'update';
@@ -111,7 +117,7 @@ const PurchaseOrderCreateOrModify = () => {
   );
   const currencyOptions = (currencyRes?.data ?? []).map((c) => ({
     ...c,
-    displayLabel: c?.name ? `${c.name} (${c.code})` : c?.code
+    displayLabel: c?.code ?? c?.name
   }));
 
   const parseDateOnly = (value) => {
@@ -122,7 +128,7 @@ const PurchaseOrderCreateOrModify = () => {
     return new Date(Number(year), Number(month) - 1, Number(day));
   };
 
-  const { data: productRes } = useGET(
+  const { data: productRes, isFetching: productLoading } = useGET(
     PURCHASE_INVENTORY_API.PRODUCT_DROPDOWN,
     null,
     true
@@ -208,6 +214,42 @@ const PurchaseOrderCreateOrModify = () => {
   const { fields, append, remove } = useFieldArray({ control, name: 'items' });
   const watchPlaceOfDeliveryId = watch('placeOfDeliveryId');
   const watchDateOrdered = watch('dateOrdered');
+
+  const getNextDay = (date) => {
+    const nextDay = new Date(date);
+    nextDay.setDate(nextDay.getDate() + 1);
+    return nextDay;
+  };
+
+  // Expected Arrival Date must be strictly after Date of Order - the day
+  // Date of Order itself is picked on (and everything before it) is disabled.
+  const minExpectedArrivalDate = watchDateOrdered
+    ? getNextDay(watchDateOrdered)
+    : undefined;
+
+  const watchExpectedArrivalDate = watch('expectedArrivalDate');
+
+  // Whenever Date of Order is picked/changed, default Expected Arrival Date
+  // to the next day - unless it's already been manually set to something
+  // later and still valid, in which case leave the user's own choice alone.
+  useEffect(() => {
+    if (!watchDateOrdered) return;
+
+    const startOfDateOrdered = new Date(watchDateOrdered);
+    startOfDateOrdered.setHours(0, 0, 0, 0);
+
+    const startOfExpectedArrival = watchExpectedArrivalDate
+      ? (() => {
+          const d = new Date(watchExpectedArrivalDate);
+          d.setHours(0, 0, 0, 0);
+          return d;
+        })()
+      : null;
+
+    if (!startOfExpectedArrival || startOfExpectedArrival <= startOfDateOrdered) {
+      setValue('expectedArrivalDate', getNextDay(watchDateOrdered));
+    }
+  }, [watchDateOrdered]);
 
   const isStatusExcluded = (statusId, options) =>
     options
@@ -368,6 +410,24 @@ const PurchaseOrderCreateOrModify = () => {
     value === '' || value === undefined ? null : value;
 
   const onSubmit = (data) => {
+
+  
+    if (!productLoading) {
+      const activeProductIds = new Set(
+        productOptions.map((option) => option?.id)
+      );
+      const deletedProductCount = (data.items ?? []).filter(
+        (item) => item?.productId && !activeProductIds.has(item.productId)
+      ).length;
+
+      if (deletedProductCount > 0) {
+        notifyError(
+          `${deletedProductCount} product${deletedProductCount > 1 ? 's' : ''} in this Purchase Order ${deletedProductCount > 1 ? 'have' : 'has'} been deleted or deactivated. Please select a new product or remove the row for a valid product before saving.`
+        );
+        return;
+      }
+    }
+
     const payload = {
       ...(isUpdating ? { id: rowId } : {}),
       placeOfDeliveryId: emptyToNull(data.placeOfDeliveryId),
@@ -475,7 +535,8 @@ const PurchaseOrderCreateOrModify = () => {
     placeOfDeliveryDropdownUrl:
       PURCHASE_INVENTORY_API.DROPDOWN_PLACE_OF_DELIVERY,
     onPlaceOfDeliveryChange: handlePlaceOfDeliveryChange,
-    onCostHeadChange: handleCostHeadChange
+    onCostHeadChange: handleCostHeadChange,
+    minExpectedArrivalDate
   }).filter(
     (field) =>
       watchPlaceOfDeliveryId ||
@@ -514,16 +575,14 @@ const PurchaseOrderCreateOrModify = () => {
     control,
     errors,
     productOptions,
+    productLoading,
     getRowIndex,
     getItemSubtotal,
-    setValue
-  });
-
-  const itemActionIcons = getItemActionIcons({
+    setValue,
     append,
     remove,
-    getRowIndex,
-    fields
+    fields,
+    watchItems
   });
 
   return (
@@ -551,20 +610,29 @@ const PurchaseOrderCreateOrModify = () => {
 
             <div className="card-body">
               <form onSubmit={handleSubmit(onSubmit)}>
-                <div className="row">{headerFields.map(renderField)}</div>
+                <SectionTitle>Purchase Order Information</SectionTitle>
+                <div className="row g-3 mb-3">{headerFields.map(renderField)}</div>
 
-                <Tabs defaultActiveKey="products" className="mb-3 mt-3">
+                <SectionTitle className="mt-4">
+                  {TAB_SECTION_TITLE[activeItemTab]}
+                </SectionTitle>
+                <Tabs
+                  activeKey={activeItemTab}
+                  onSelect={(key) => setActiveItemTab(key)}
+                  className="mb-4"
+                  style={{ borderBottom: 'none' }}>
                   <Tab eventKey="products" title="Products">
-                    <CommonTable
-                      headings={itemHeadings}
-                      data={fields}
-                      isLoading={false}
-                      actionIcons={itemActionIcons}
-                      page={0}
-                      size={0}
-                      disablePagination
-                      hasScrollAnimation={false}
-                    />
+                    <div >
+                      <CommonTable
+                        headings={itemHeadings}
+                        data={fields}
+                        isLoading={false}
+                        page={0}
+                        size={0}
+                        disablePagination
+                        hasScrollAnimation={false}
+                      />
+                    </div>
 
                     <div className="d-flex justify-content-end">
                       <div style={{ minWidth: '320px' }}>
@@ -655,7 +723,7 @@ const PurchaseOrderCreateOrModify = () => {
                   </Tab>
 
                   <Tab eventKey="terms" title="Terms & Condition">
-                    <div className="row mt-3">
+                    <div className="row g-3 mb-3">
                       {termsFields.map(renderField)}
                     </div>
                   </Tab>
