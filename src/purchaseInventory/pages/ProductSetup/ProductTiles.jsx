@@ -1,3 +1,4 @@
+import { MdEdit, MdRemoveRedEye } from 'react-icons/md';
 import Select from 'react-select';
 
 import ReactPagination from '@/flight/components/SharedLayouts/ReactPagination';
@@ -8,10 +9,6 @@ const PAGE_SIZE_OPTIONS = [10, 20, 50, 100, 500, 1000].map((value) => ({
   label: String(value)
 }));
 
-/**
- * Deterministic per-product colour for the letter avatar, so the same product
- * always gets the same swatch instead of flickering between renders.
- */
 const AVATAR_COLORS = [
   '#8e44ad',
   '#2980b9',
@@ -31,9 +28,10 @@ const avatarColor = (seed = '') => {
 
 const firstLetter = (name = '') => String(name).trim().charAt(0).toUpperCase();
 
-/** Image when the product has one, otherwise a coloured initial. */
+const toAmount = (value) => Number(value ?? 0).toFixed(2);
+
 const ProductThumb = ({ product }) => {
-  const size = '3.25rem';
+  const size = '2.5rem';
 
   if (product?.imageUrl) {
     return (
@@ -64,7 +62,7 @@ const ProductThumb = ({ product }) => {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        fontSize: '1.35rem',
+        fontSize: '1.05rem',
         fontWeight: 600,
         lineHeight: 1
       }}>
@@ -73,32 +71,72 @@ const ProductThumb = ({ product }) => {
   );
 };
 
-const ProductTile = ({ product, onOpen }) => (
+const TileRow = ({ label, children }) => (
+  <div className="d-flex justify-content-between gap-2 small">
+    <span className="text-muted">{label}</span>
+    <span className="fw-semibold text-end" style={{ overflowWrap: 'anywhere' }}>
+      {children}
+    </span>
+  </div>
+);
+
+const ActionIcon = ({ title, color, onClick, children }) => (
   <button
     type="button"
-    onClick={() => onOpen?.(product)}
-    className="card h-100 w-100 text-start p-3 border"
-    style={{ background: 'var(--card-bg)', cursor: 'pointer' }}>
-    <div className="d-flex gap-3 align-items-start">
-      <ProductThumb product={product} />
+    title={title}
+    aria-label={title}
+    onClick={onClick}
+    className="border-0 bg-transparent p-0 d-flex align-items-center"
+    style={{ color, lineHeight: 1, cursor: 'pointer' }}>
+    {children}
+  </button>
+);
 
-      <div style={{ minWidth: 0, flex: '1 1 auto' }}>
-        {/* Product names run long, so wrap rather than truncate. */}
-        <div className="fw-semibold" style={{ overflowWrap: 'anywhere' }}>
-          {product?.productName ?? '-'}
+const ProductTile = ({ product, onEdit, onView, canEdit }) => (
+  <div className="card h-100 mb-0 border">
+    <div className="card-body p-3 d-flex flex-column gap-2">
+      <div className="d-flex gap-2 align-items-start">
+        <ProductThumb product={product} />
+
+        <div style={{ minWidth: 0, flex: '1 1 auto' }}>
+          {/* Product names run long, so wrap rather than truncate. */}
+          <div className="fw-semibold" style={{ overflowWrap: 'anywhere' }}>
+            {product?.productName ?? '-'}
+          </div>
+
+          {product?.sku && (
+            <div className="text-muted small">[{product.sku}]</div>
+          )}
         </div>
 
-        {product?.sku && (
-          <div className="text-muted small mt-1">[{product.sku}]</div>
-        )}
+        <div className="d-flex gap-2 flex-shrink-0">
+          <ActionIcon
+            title="View"
+            color="var(--primary)"
+            onClick={() => onView?.(product)}>
+            <MdRemoveRedEye size={16} />
+          </ActionIcon>
 
-        <div className="small mt-1">
-          On hand: {Number(product?.onHandQty ?? 0).toFixed(2)}{' '}
-          {product?.uomName ?? ''}
+          {canEdit && (
+            <ActionIcon
+              title="Edit"
+              color="var(--warning)"
+              onClick={() => onEdit?.(product)}>
+              <MdEdit size={16} />
+            </ActionIcon>
+          )}
         </div>
       </div>
+
+      <div className="d-flex flex-column gap-1 mt-1">
+        <TileRow label="On hand">
+          {toAmount(product?.onHandQty)} {product?.uomName ?? ''}
+        </TileRow>
+        <TileRow label="Available">{toAmount(product?.availableQty)}</TileRow>
+        <TileRow label="Sale price">{toAmount(product?.salePrice)}</TileRow>
+      </div>
     </div>
-  </button>
+  </div>
 );
 
 const ProductTiles = ({
@@ -109,7 +147,9 @@ const ProductTiles = ({
   size,
   setSize,
   totalPages,
-  onOpen
+  onEdit,
+  onView,
+  canEdit = false
 }) => {
   if (isLoading) {
     return <div className="text-center py-5 text-muted">Loading...</div>;
@@ -124,7 +164,12 @@ const ProductTiles = ({
           <div
             className="col-12 col-sm-6 col-lg-4 col-xl-3"
             key={product?.id ?? product?.sku}>
-            <ProductTile product={product} onOpen={onOpen} />
+            <ProductTile
+              product={product}
+              onEdit={onEdit}
+              onView={onView}
+              canEdit={canEdit}
+            />
           </div>
         ))}
       </div>
