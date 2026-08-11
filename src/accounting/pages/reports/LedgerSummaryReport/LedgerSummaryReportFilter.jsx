@@ -300,7 +300,7 @@ const LedgerSummaryReportFilter = ({
                               floatingLabel={true}
                               noBottomMargin={true}
                             />
-                            <Button
+                            {/* <Button
                               className="position-absolute p-2"
                               variant="outline-success"
                               style={{
@@ -311,7 +311,7 @@ const LedgerSummaryReportFilter = ({
                                 size={25}
                                 onClick={() => setShowModal(true)}
                               />
-                            </Button>
+                            </Button> */}
                           </div>
                         ) : (
                           <CommonInputFields
@@ -422,16 +422,15 @@ const LedgerSummaryReportFilter = ({
         </div>
       </form>
 
-      <SearchModal
+      {/* <SearchModal
         show={showModal}
         onClose={handleCloseModal}
         size={'lg'}
         criteria={GLType}
         getItemFromParentGlTable={getItemFromParentGlTable}
-      />
+      /> */}
     </>
   );
 };
 
 export default LedgerSummaryReportFilter;
-

@@ -51,6 +51,23 @@ const formatDrCr = (dr, cr) => {
   return '0.00';
 };
 
+/**
+ * Strips `dimensionItem` from a request body unless it actually carries a value.
+ *
+ * `mapFormToModel` backfills every key missing from the form with its default
+ * from `reqModel`, and each reqModel here declares `dimensionItem: ''`. The
+ * backend 500s on an empty-string dimensionItem but is perfectly happy when the
+ * key is absent, so it has to go rather than be sent blank.
+ *
+ * Shared by BOTH request paths - the on-screen table and the export/print fetch.
+ * The export path used to omit this guard, which is why the table worked while
+ * PDF/Print/Excel failed on exactly the same filters.
+ */
+const withoutEmptyDimensionItem = ({ dimensionItem, ...rest }) => ({
+  ...rest,
+  ...(dimensionItem ? { dimensionItem } : {})
+});
+
 const LedgerReportGeneralPreview = ({ params = {} }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [documentId, setDocumentId] = useState('');
@@ -115,10 +132,10 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
     const response = await accountingAxiosInstance.post(
       selectedAccountMapping.get(selectedAccountType)?.url,
-      {
+      withoutEmptyDimensionItem({
         ...modelMappedData,
         referenceCode: modelMappedData?.referenceCode?.toString()
-      }
+      })
     );
 
     const data = response?.data?.data;
@@ -300,12 +317,12 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         selectedAccountMapping.get(selectedAccountType)?.reqModel
       );
 
-      const { dimensionItem, ...restModel } = modelMappedData;
-      filterPageWith({
-        ...restModel,
-        referenceCode: restModel?.referenceCode?.toString(),
-        ...(dimensionItem ? { dimensionItem } : {})
-      });
+      filterPageWith(
+        withoutEmptyDimensionItem({
+          ...modelMappedData,
+          referenceCode: modelMappedData?.referenceCode?.toString()
+        })
+      );
     }
   }, [queryParams, pageNumber, pageSize]);
 
