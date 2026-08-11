@@ -22,15 +22,6 @@ import {
   getProductSerialFields
 } from './productSetup.constants';
 
-/**
- * Numeric payload fields, or null when there is nothing usable.
- *
- * `Number()` alone is not enough: the optional numeric fields reach `onSubmit`
- * as `undefined` (yup's `emptyToUndefined` transform on an untouched input),
- * and `Number(undefined)` is `NaN` — which `?? 0` does NOT catch, since `??`
- * only tests null/undefined. NaN then serialises to `null` in the request body.
- * `Number.isFinite` closes that, and rejects Infinity for good measure.
- */
 const toNumberOrNull = (value) => {
   if (value === '' || value === undefined || value === null) return null;
 
@@ -69,9 +60,6 @@ const ProductFormModal = ({ show, mode, record, onClose, onSaved }) => {
     show
   );
 
-  // uomName travels alongside uomId in the submit payload — captured from
-  // the dropdown selection rather than typed, same convention as
-  // WarehouseFormModal's selectedBranch -> branchName derivation.
   const [selectedUomName, setSelectedUomName] = useState('');
   const handleUomChange = (option) => setSelectedUomName(option?.name ?? '');
 
