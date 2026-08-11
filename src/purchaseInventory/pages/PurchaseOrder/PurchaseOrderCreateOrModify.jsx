@@ -555,9 +555,14 @@ const PurchaseOrderCreateOrModify = () => {
   });
 
   const renderField = (field) => {
-    const { fullWidth, ...fieldProps } = field;
+    const { fullWidth, colClassName, ...fieldProps } = field;
     return (
-      <div className={fullWidth ? 'col-lg-12' : 'col-lg-6'} key={field.name}>
+      <div
+        className={
+          colClassName ??
+          (fullWidth ? 'col-lg-12' : 'col-12 col-md-6 col-lg-4 col-xl-3')
+        }
+        key={field.name}>
         <CommonInputFields
           control={control}
           errors={errors}
@@ -611,7 +616,7 @@ const PurchaseOrderCreateOrModify = () => {
             <div className="card-body">
               <form onSubmit={handleSubmit(onSubmit)}>
                 <SectionTitle>Purchase Order Information</SectionTitle>
-                <div className="row g-3 mb-3">{headerFields.map(renderField)}</div>
+                <div className="row g-3 mb-4">{headerFields.map(renderField)}</div>
 
                 <SectionTitle className="mt-4">
                   {TAB_SECTION_TITLE[activeItemTab]}
@@ -723,7 +728,7 @@ const PurchaseOrderCreateOrModify = () => {
                   </Tab>
 
                   <Tab eventKey="terms" title="Terms & Condition">
-                    <div className="row g-3 mb-3">
+                    <div className="row g-3 mb-4">
                       {termsFields.map(renderField)}
                     </div>
                   </Tab>
