@@ -339,9 +339,9 @@ const ProductManagementInfo = () => {
                   size={size}
                   setSize={setSize}
                   totalPages={data?.data?.totalPages}
-                  // Tiles have no room for the action column, so the whole tile
-                  // opens the row — Edit when allowed, otherwise read-only View.
-                  onOpen={hasUpdatePermission ? handleEdit : handleView}
+                  onView={handleView}
+                  onEdit={handleEdit}
+                  canEdit={hasUpdatePermission}
                 />
               )}
             </div>
