@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonModal from '@accounting/components/common/CommonModal';
+import InputLoaderSkeleton from '@accounting/components/common/InputLoaderSkeleton';
 import useGET from '@accounting/hooks/use-get.hook';
 import useLazyGet from '@accounting/hooks/use-lazy-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
@@ -14,58 +15,72 @@ import SectionTitle from '@/common/components/SectionTitle';
 
 import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 import {
+  ACCOUNT_FIELD_NAMES,
   EMPTY_VALUES,
   FIELD_COL,
   getProductCategoryInfoFields
 } from './productCategorySetup.constants';
 import productCategoryManagementAddSchema from './productCategoryManagementAddSchema';
 
-const ProductCategoryFormModal = ({
-  show,
-  mode,
-  record,
-  onClose,
-  onSaved
-}) => {
+const ProductCategoryFormModal = ({ show, mode, record, onClose, onSaved }) => {
   const isViewMode = mode === 'view';
   const isUpdating = mode === 'update' || mode === 'view';
 
-  const { data: categoryDetailRes } = useLazyGet(
-    `${API.GET_PRODUCT_CATEGORY}/${record?.id}`,
-    isUpdating ? record?.id : undefined
-  );
+  const { data: categoryDetailRes, isLoading: categoryDetailLoading } =
+    useLazyGet(
+      `${API.GET_PRODUCT_CATEGORY}/${record?.id}`,
+      isUpdating ? record?.id : undefined
+    );
   const categoryDetail = categoryDetailRes?.data ?? {};
 
-  const { data: { data: parentCategoryOptions = [] } = {} } = useGET(
-    API.PRODUCT_CATEGORY_PATH_DROPDOWN,
-    null,
-    show
-  );
+  const {
+    data: { data: parentCategoryOptions = [] } = {},
+    isLoading: parentCategoriesLoading
+  } = useGET(API.PRODUCT_CATEGORY_DROPDOWN, null, show);
 
-  const { data: { data: costingMethodOptions = [] } = {} } = useGET(
-    API.COSTING_METHOD_DROPDOWN,
-    null,
-    show
-  );
+  const {
+    data: { data: costingMethodOptions = [] } = {},
+    isLoading: costingMethodsLoading
+  } = useGET(API.COSTING_METHOD_DROPDOWN, null, show);
 
-  const { data: { data: inventoryValuationMethodOptions = [] } = {} } =
-    useGET(API.INVENTORY_VALUATION_METHOD_DROPDOWN, null, show);
+  const {
+    data: { data: inventoryValuationMethodOptions = [] } = {},
+    isLoading: inventoryValuationMethodsLoading
+  } = useGET(API.INVENTORY_VALUATION_METHOD_DROPDOWN, null, show);
 
   // GL account picker shared by all 4 account fields — fetched once, on the
   // accounting instance (cross-module, same pattern as AssetGroupCreate.jsx).
-  const { data: { data: glCodeList = [] } = {} } = useGET(
-    `${ACCOUNTING_API.GlCode}?getAll=true&isActive=true`,
-    null,
-    show
-  );
+  const { data: { data: glCodeList = [] } = {}, isLoading: glAccountsLoading } =
+    useGET(`${ACCOUNTING_API.GlCode}?getAll=true&isActive=true`, null, show);
   const glAccountOptions = glCodeList.map((item) => ({
     id: item?.id,
     name: `${item?.accName} (${item?.accountNo})`
   }));
 
+  // A react-select can only render a LABEL for a value once its option list has
+  // arrived - given just an id it matches nothing and the field paints blank, so
+  // an update/view opened before the dropdowns resolve looks like it lost the
+  // saved Parent Category, Costing Method and GL accounts. Hold the fields back
+  // until every list, and the record itself, is in.
+  //
+  // ADD mode is deliberately not gated: nothing needs resolving there, so making
+  // the user wait on five queries before typing a name would be a pointless delay.
+  //
+  // `isLoading`, not `isFetching`: isFetching also goes true for background
+  // refetches, which would flash the skeleton back over a form mid-edit.
+  const isHydrating =
+    isUpdating &&
+    (categoryDetailLoading ||
+      parentCategoriesLoading ||
+      costingMethodsLoading ||
+      inventoryValuationMethodsLoading ||
+      glAccountsLoading);
+
   const {
     control,
     handleSubmit,
+    setValue,
+    watch,
     formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(productCategoryManagementAddSchema),
@@ -85,6 +100,26 @@ const ProductCategoryFormModal = ({
         }
       : EMPTY_VALUES
   });
+
+  // A Parent Category being selected is what makes this a CHILD: its four GL
+  // accounts are inherited from the parent and resolved by the backend, so they
+  // are neither editable nor required here.
+  const isChild = Boolean(watch('parentCategoryId'));
+
+  // Clear any accounts the user had already picked before choosing a parent -
+  // otherwise those values would sit invisibly behind now-disabled fields and
+  // still be submitted.
+  //
+  // Wired to the Parent Category dropdown's own onChangeHandler rather than an
+  // effect on `isChild`, because onChangeHandler fires ONLY on real user
+  // selection. An effect would also run on edit-mode hydration and wipe the
+  // accounts loaded for an existing child before they could ever be seen.
+  const handleParentCategoryChange = (option) => {
+    if (!option?.id) return;
+    ACCOUNT_FIELD_NAMES.forEach((fieldName) =>
+      setValue(fieldName, null, { shouldDirty: true })
+    );
+  };
 
   const onSuccess = (message) => {
     notifySuccess(
@@ -111,8 +146,12 @@ const ProductCategoryFormModal = ({
     onError
   );
 
-  const { mutate: updateProductCategory, isLoading: updateInProgress } =
-    usePut(API.UPDATE_PRODUCT_CATEGORY, onSuccess, false, { onError });
+  const { mutate: updateProductCategory, isLoading: updateInProgress } = usePut(
+    API.UPDATE_PRODUCT_CATEGORY,
+    onSuccess,
+    false,
+    { onError }
+  );
 
   const inProgress = addInProgress || updateInProgress;
 
@@ -127,10 +166,26 @@ const ProductCategoryFormModal = ({
       parentCategoryId: toIdOrNull(formData.parentCategoryId),
       costingMethod: Number(formData.costingMethod),
       inventoryValuationMethod: Number(formData.inventoryValuationMethod),
-      incomeAccountId: toIdOrNull(formData.incomeAccountId),
-      expenseAccountId: toIdOrNull(formData.expenseAccountId),
-      stockAccountId: toIdOrNull(formData.stockAccountId),
-      stockVariationAccountId: toIdOrNull(formData.stockVariationAccountId)
+      // A child's accounts are the parent's, resolved backend-side - send null
+      // rather than whatever the form happens to hold. handleParentCategoryChange
+      // already clears them, so this is the belt to that braces: it makes the
+      // payload correct from the data alone, independent of when the clearing
+      // ran, and matches how the schema decides to require them.
+      ...(isChild
+        ? {
+            incomeAccountId: null,
+            expenseAccountId: null,
+            stockAccountId: null,
+            stockVariationAccountId: null
+          }
+        : {
+            incomeAccountId: toIdOrNull(formData.incomeAccountId),
+            expenseAccountId: toIdOrNull(formData.expenseAccountId),
+            stockAccountId: toIdOrNull(formData.stockAccountId),
+            stockVariationAccountId: toIdOrNull(
+              formData.stockVariationAccountId
+            )
+          })
     };
 
     if (mode === 'update') {
@@ -146,7 +201,9 @@ const ProductCategoryFormModal = ({
     inventoryValuationMethodOptions,
     glAccountOptions,
     excludeCategoryId: record?.id,
-    disabled: isViewMode
+    disabled: isViewMode,
+    isChild,
+    onParentCategoryChange: handleParentCategoryChange
   });
 
   const renderField = (field) => (
@@ -186,21 +243,25 @@ const ProductCategoryFormModal = ({
       title={modalTitle}
       showCloseButton>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <fieldset disabled={isViewMode} className="border-0 p-0 m-0">
-          <div className="row g-3 mb-3">
-            {categoryFields.map(renderField)}
-          </div>
+        {isHydrating ? (
+          <InputLoaderSkeleton count={8} lg={12} xl={12} />
+        ) : (
+          <fieldset disabled={isViewMode} className="border-0 p-0 m-0">
+            <div className="row g-3 mb-3">
+              {categoryFields.map(renderField)}
+            </div>
 
-          <SectionTitle>Inventory Valuation</SectionTitle>
-          <div className="row g-3 my-3">
-            {inventoryValuationFields.map(renderField)}
-          </div>
+            <SectionTitle>Inventory Valuation</SectionTitle>
+            <div className="row g-3 my-3">
+              {inventoryValuationFields.map(renderField)}
+            </div>
 
-          <SectionTitle>Account Properties</SectionTitle>
-          <div className="row g-3 my-3">
-            {accountPropertyFields.map(renderField)}
-          </div>
-        </fieldset>
+            <SectionTitle>Account Properties</SectionTitle>
+            <div className="row g-3 my-3">
+              {accountPropertyFields.map(renderField)}
+            </div>
+          </fieldset>
+        )}
 
         <div className="d-flex justify-content-end gap-3 pt-3 border-top">
           {isViewMode ? (
@@ -219,7 +280,7 @@ const ProductCategoryFormModal = ({
               <Button
                 type="submit"
                 variant="success"
-                disabled={inProgress || !isDirty}>
+                disabled={inProgress || isHydrating || !isDirty}>
                 {mode === 'update' ? 'Update' : 'Save'}
               </Button>
             </>

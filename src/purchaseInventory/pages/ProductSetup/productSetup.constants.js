@@ -182,7 +182,11 @@ export const getProductInfoFields = ({
     name: 'categoryId',
     type: 'searchableDropdown',
     options: categoryOptions,
-    labelKey: 'categoryName',
+    // `path`, because ProductFormModal feeds this from
+    // ProductCategory/PathDropdown ({ id, path }). getProductSearchFields'
+    // Category field is fed from the flat Dropdown instead and keeps
+    // `categoryName` - the two builders must not be assumed interchangeable.
+    labelKey: 'path',
     valueKey: 'id',
     placeholder: 'Select Category',
     required: true,

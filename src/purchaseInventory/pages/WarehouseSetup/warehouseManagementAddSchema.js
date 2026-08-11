@@ -5,9 +5,11 @@ import * as yup from 'yup';
 const emptyToUndefined = (value, originalValue) =>
   originalValue === '' || originalValue === null ? undefined : value;
 
+// `code` has no rule here - the Warehouse Code is backend-generated, so it is
+// neither entered nor submitted. Leaving a `.required()` on it would have made
+// the form permanently unsubmittable once the input was removed.
 const warehouseManagementAddSchema = yup
   .object({
-    code: yup.string().trim().required('Warehouse Code is required'),
     name: yup.string().trim().required('Warehouse Name is required'),
     warehouseType: yup
       .number()
@@ -18,11 +20,14 @@ const warehouseManagementAddSchema = yup
     inCharge: yup.string().nullable(),
     phone: yup.string().nullable(),
     address: yup.string().nullable(),
+    // Optional. transform() still maps '' / null to undefined so an untouched
+    // dropdown doesn't cast to NaN and trip typeError.
     status: yup
       .number()
       .transform(emptyToUndefined)
-      .typeError('Status is required')
-      .required('Status is required'),
+      .typeError('Status must be a number')
+      .nullable()
+      .notRequired(),
     remarks: yup.string().nullable()
   })
   .required();
