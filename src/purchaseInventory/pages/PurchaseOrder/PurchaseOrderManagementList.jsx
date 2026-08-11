@@ -194,12 +194,12 @@ const PurchaseOrderManagementList = () => {
     if (confirmed) changePurchaseOrderStatus({ id: item.id, status: nextStatus });
   };
 
-  // Once a PO is Approved, Edit/Delete/Change-Status are no longer valid
+  // Once a PO is Confirmed, Edit/Delete/Change-Status are no longer valid
   // actions - hidden (not just disabled) via CommonTable's isShow, which
   // swaps in a same-size blank disabled button so the Action column's width
   // never changes across rows.
-  const isApprovedStatus = (item) =>
-    item?.statusName?.trim().toLowerCase() === 'approved';
+  const isConfirmedStatus = (item) =>
+    item?.statusName?.trim().toLowerCase() === 'confirmed';
 
   const actionIcons = [
     {
@@ -216,7 +216,7 @@ const PurchaseOrderManagementList = () => {
       bgColor: 'btn-warning',
       tooltip: 'Edit',
       componentCode: AccountingComponentCode.Update,
-      isShow: (item) => !isApprovedStatus(item)
+      isShow: (item) => !isConfirmedStatus(item)
     },
     {
       icon: <MdDelete color="white" size={16} />,
@@ -225,7 +225,7 @@ const PurchaseOrderManagementList = () => {
       tooltip: 'Delete',
       componentCode: AccountingComponentCode.Delete,
       disableHandler: (item) => deletingId === item?.id,
-      isShow: (item) => !isApprovedStatus(item)
+      isShow: (item) => !isConfirmedStatus(item)
     },
     {
       icon: (item) => {
@@ -261,7 +261,7 @@ const PurchaseOrderManagementList = () => {
       componentCode: AccountingComponentCode.Update,
       disableHandler: (item) =>
         item?.status === PURCHASE_ORDER_STATUS.CONFIRMED,
-      isShow: (item) => !isApprovedStatus(item)
+      isShow: (item) => !isConfirmedStatus(item)
     }
   ];
 
