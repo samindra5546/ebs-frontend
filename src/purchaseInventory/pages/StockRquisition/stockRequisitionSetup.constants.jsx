@@ -34,6 +34,14 @@ export const EMPTY_VALUES = {
   items: [EMPTY_ITEM]
 };
 
+/**
+ * MR Date is always today — never editable — so it's a factory (called at
+ * mount/Clear time), not a frozen module-level Date, so a tab left open
+ * across midnight still gets the correct day. See buildInitialValues-style
+ * builders in the GLmodule voucher forms for the same pattern.
+ */
+export const buildEmptyValues = () => ({ ...EMPTY_VALUES, mrDate: new Date() });
+
 const iconCenterStyle = {
   display: 'flex',
   alignItems: 'center',
@@ -123,10 +131,12 @@ export const getHeaderFields = ({
   // `mrNo` has no field here — the backend generates it. The payload still
   // carries the key (as null); the list column shows the generated value.
   {
+    // Always today, always locked — see `buildEmptyValues`.
     label: 'MR Date',
     name: 'mrDate',
     type: 'datePicker',
-    required: true
+    required: true,
+    disabled: true
   },
   {
     label: 'Required By',

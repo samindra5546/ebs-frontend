@@ -9,7 +9,6 @@ import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow
 import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
 import mutationToaster from '../../../flight/helpers/mutationToaster';
 import { handleNumberInput } from '../../../flight/helpers/utilities';
-import logo from '../../../images/logo/logo.svg';
 import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
 import {
   clearLocalStorage,
@@ -18,6 +17,7 @@ import {
 } from '../../../utilities/localStorage';
 import { validateEmail } from '../../../utilities/validationUtils';
 import CopyrightNotice from '../../components/CopyrightNotice';
+import AuthBrandLogo from '@/common/components/AuthBrandLogo';
 
 //login schema
 const login_schema = yup
@@ -138,7 +138,7 @@ const Login = () => {
             <div className="login-form style-2">
               <div className="card-body">
                 <div className="logo-header">
-                  <img src={logo} alt="brand-logo" className='w-80'/>
+                  <AuthBrandLogo fetch />
                 </div>
                 {!otpSecret ? (
                   <form

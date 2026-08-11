@@ -4,30 +4,32 @@ import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { FaList, FaRegListAlt } from 'react-icons/fa';
 
-import { dateFormatter } from '../../../utilities/acc_dateFormatter';
-import CommonTooltip from '../../../components/common/CommonTooltip';
-import useGET from '../../../hooks/use-get.hook';
-import { API } from '../../../api/endpoints';
-import { exportStyledXL } from '../../../utils/exportXL';
+import pdfMake from 'pdfmake/build/pdfmake.js';
 
-import amountFormatter from '../../../utils/other-text';
-import formatTransaction from '../transactionHelper';
-
-import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
-import { REPORT_PRIMARY_BG, REPORT_PRIMARY_TEXT } from '../../../utils/reportTheme';
+import { API } from '@accounting/api/endpoints';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import DimensionBreakdownTable from '@accounting/components/common/DimensionBreakdownTable';
+import useGET from '@accounting/hooks/use-get.hook';
+import useReportNavigation from '@accounting/hooks/useReportNavigation';
+import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
+import { gl_summary_report_path } from '@accounting/utilities/pathName';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
 import {
   getFormattedFileName,
   withoutEmptyValues
-} from '../../../utils/commonFunc';
-import useReportNavigation from '../../../hooks/useReportNavigation';
-import { gl_summary_report_path } from '../../../utilities/pathName';
-import formatDate from '../../../utils/formatDate';
-import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
-import DataTable from '../../../components/common/DataTable/DataTable';
-import DimensionBreakdownTable from '../../../components/common/DimensionBreakdownTable';
+} from '@accounting/utils/commonFunc';
+import { exportStyledXL } from '@accounting/utils/exportXL';
+import formatDate from '@accounting/utils/formatDate';
+import amountFormatter from '@accounting/utils/other-text';
+import {
+  REPORT_PRIMARY_BG,
+  REPORT_PRIMARY_TEXT
+} from '@accounting/utils/reportTheme';
 
-import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../../../utilities/vfs_fonts';
+import formatTransaction from '../transactionHelper';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -697,8 +699,8 @@ const TrialBalanceReportPreview = ({ params }) => {
             widths:
               reportType === 'details'
                 ? detailColWidths
-                // Rescaled for portrait (was ['*', 85, 85, 85, 85]).
-                : ['*', 57, 57, 57, 57],
+                : // Rescaled for portrait (was ['*', 85, 85, 85, 85]).
+                  ['*', 57, 57, 57, 57],
             body: reportType === 'details' ? detailTableBody : tableBody
           },
           layout: {
@@ -911,7 +913,7 @@ const TrialBalanceReportPreview = ({ params }) => {
         navigateTo(gl_summary_report_path, {
           targetFilterKey: 'glSummaryReportPageFilter',
           targetFilters: {
-            ...queryParams,          // carries dimensionItem (dimensions), branchIds, currencyCode, dates, flags
+            ...queryParams, // carries dimensionItem (dimensions), branchIds, currencyCode, dates, flags
             accountNumber: item?.accountNo,
             accTypeId: item?.accTypeId,
             accountName: item?.accountName,
@@ -950,28 +952,30 @@ const TrialBalanceReportPreview = ({ params }) => {
       {Object.values(queryParams).length > 0 ? (
         <div className="rounded">
           <div className="d-flex justify-content-end gap-2 mb-3">
-            <CommonTooltip text={'Print'}>
-              <button
-                onClick={() => printPDF(docDef)}
-                className={`btn btn-success shadow sharp me-1`}
-                disabled={isLoading || trialBalanceDataLoading}>
-                <BsPrinter className="fs-3" />
-              </button>
-            </CommonTooltip>
+            {/* Print and PDF are both summary-only - they render the same
+                pdfMake docDef, just to a print dialog vs. a download. Excel is
+                unaffected and stays available on both views. */}
+            {reportType !== 'details' && (
+              <>
+                <CommonTooltip text={'Print'}>
+                  <button
+                    onClick={() => printPDF(docDef)}
+                    className={`btn btn-success shadow sharp me-1`}
+                    disabled={isLoading || trialBalanceDataLoading}>
+                    <BsPrinter className="fs-3" />
+                  </button>
+                </CommonTooltip>
 
-            <CommonTooltip text={'PDF'}>
-              <button
-                onClick={() =>
-                  downloadPdf(
-                    docDef,
-                    reportType === 'details' ? detailsTitleText : titleText
-                  )
-                }
-                className={`btn btn-success shadow sharp me-1`}
-                disabled={isLoading || trialBalanceDataLoading}>
-                <BsFiletypePdf className="fs-3" />
-              </button>
-            </CommonTooltip>
+                <CommonTooltip text={'PDF'}>
+                  <button
+                    onClick={() => downloadPdf(docDef, titleText)}
+                    className={`btn btn-success shadow sharp me-1`}
+                    disabled={isLoading || trialBalanceDataLoading}>
+                    <BsFiletypePdf className="fs-3" />
+                  </button>
+                </CommonTooltip>
+              </>
+            )}
 
             <CommonTooltip text={'Excel'}>
               <button
@@ -1087,4 +1091,3 @@ const TrialBalanceReportPreview = ({ params }) => {
 };
 
 export default TrialBalanceReportPreview;
-

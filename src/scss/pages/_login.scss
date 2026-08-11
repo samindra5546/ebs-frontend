@@ -1,17 +1,17 @@
+// Single knob for the auth-screen brand logo size (see AuthBrandLogo.jsx). The
+// placeholder that reserves space while the company logo loads must stay equal
+// to this, or the layout shifts when the real logo swaps in.
+$auth-brand-logo-max-height: 4.5rem;
+
 .login-panel {
   background-color: #ffffff;
   height: 100vh;
-  // Flex items default to min-width: auto and won't shrink below their content's
-  // intrinsic width. The OTP button is a fixed 200px, so on a ~50%-width tablet
-  // column the panel would refuse to shrink and push the row past 100vw (X scroll).
-  // min-width: 0 lets it shrink; overflow-x: hidden clips any remaining spill.
   min-width: 0;
   overflow-x: hidden;
-  overflow-y: auto; // was `scroll` — only show the scrollbar when content overflows
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
 
-  // Let inputs inside flex rows (password, OTP) shrink instead of forcing width.
   .form-control {
     min-width: 0;
   }
@@ -24,15 +24,42 @@
   .logo-header {
     margin-bottom: 2rem;
 
+    // Scoped to the `.auth-brand-logo` class that AuthBrandLogo.jsx emits.
+    // Deliberately NOT a bare `img` selector (nothing else inside .logo-header,
+    // e.g. .logo-white, is touched) and deliberately NOT the project's existing
+    // `.brand-logo` class, which nav-header / sidebar / page-auth already style.
+    .auth-brand-logo {
+      // The logo is company-configurable now, so it can be an image of any
+      // intrinsic size. Cap both axes and let it scale down proportionally,
+      // or a large upload blows out the panel.
+      max-width: 100%;
+      max-height: $auth-brand-logo-max-height;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+
+      // Fade in only once the browser has decoded it, so a slow company logo
+      // never pops in half-drawn.
+      opacity: 0;
+      transition: opacity 0.25s ease-in;
+
+      &.is-visible {
+        opacity: 1;
+      }
+
+      // Holds the same height while the public company call resolves, so
+      // nothing below it shifts when the real logo arrives.
+      &.auth-brand-logo--placeholder {
+        height: $auth-brand-logo-max-height;
+      }
+    }
+
     .logo-white {
       margin-left: 0.625rem;
     }
   }
 
   .login-form {
-    // flex-grow already fills the available height; a 600px floor only ever ADDS
-    // height beyond the viewport on short (laptop) screens, overflowing the 100vh
-    // panel → the persistent Y scrollbar. min-height: 0 lets it fit any viewport.
     flex-grow: 1;
     min-height: 0;
     display: flex;
@@ -81,11 +108,6 @@
   }
 }
 
-// Safety net against horizontal scroll. Use `clip`, NOT `hidden`: per the CSS
-// overflow spec, `overflow-x: hidden` promotes `overflow-y: visible` to `auto`,
-// which turned this wrapper into a vertical scroll container. `clip` guards the
-// X axis without affecting Y (and the panel's min-width: 0 already prevents the
-// overflow, so this is just belt-and-suspenders).
 .login-style3 {
   overflow-x: clip;
 }

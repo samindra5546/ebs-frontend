@@ -19,11 +19,14 @@ const warehouseLocationManagementAddSchema = yup
       .typeError('Capacity must be a number')
       .nullable(),
     capacityUomId: yup.string().nullable(),
+    // Optional. transform() still maps '' / null to undefined so an untouched
+    // dropdown doesn't cast to NaN and trip typeError.
     status: yup
       .number()
       .transform(emptyToUndefined)
-      .typeError('Status is required')
-      .required('Status is required'),
+      .typeError('Status must be a number')
+      .nullable()
+      .notRequired(),
     remarks: yup.string().nullable()
   })
   .required();

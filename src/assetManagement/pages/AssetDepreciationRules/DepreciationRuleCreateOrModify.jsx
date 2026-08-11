@@ -9,11 +9,6 @@ import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 import depreciationRuleManagementAddSchema from './depreciationRuleManagementAddSchema';
-import {
-  DEPRECIATION_METHOD_VARIABLE_FIELDS,
-  getActiveVariableFields,
-  isVariableFieldActive
-} from './depreciationMethodVariableFields';
 
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 
@@ -59,7 +54,7 @@ const DepreciationRuleCreateOrModify = () => {
   // asyncOptionsUrl would use the accounting instance, so we fetch here and
   // pass the results as static options).
   const { data: assetGroupRes } = useGET(API.ASSET_GROUP_DROPDOWN, null, true);
-  const { data: fiscalYearRes } = useGET(
+  const { data: financialYearRes } = useGET(
     API.FINANCIAL_YEAR_DROPDOWN,
     null,
     true
@@ -76,7 +71,7 @@ const DepreciationRuleCreateOrModify = () => {
   );
 
   const assetGroupOptions = assetGroupRes?.data ?? [];
-  const fiscalYearOptions = fiscalYearRes?.data ?? [];
+  const financialYearOptions = financialYearRes?.data ?? [];
   const postingTypeOptions = postingTypeRes?.data ?? [];
   const methodOptions = methodRes?.data ?? [];
 
@@ -88,21 +83,16 @@ const DepreciationRuleCreateOrModify = () => {
     handleSubmit,
     reset,
     setValue,
-    trigger,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(depreciationRuleManagementAddSchema),
     defaultValues: {
-      ruleCode: '',
       ruleName: '',
       assetGroupId: '',
-      fiscalYearId: '',
+      financialYearId: '',
       depreciationMethodId: '',
       methodFormula: '',
       postingType: '',
-      usefulLife: '',
-      depreciationRate: '',
-      residualValue: '',
       isActive: true
     }
   });
@@ -145,30 +135,15 @@ const DepreciationRuleCreateOrModify = () => {
     fetchAssetGroupAccounts(option?.id);
   };
 
+  // The method's formula is display-only now: shown under the dropdown as
+  // "Calculation Formula" and kept in `methodFormula` as a record of what was
+  // chosen. It no longer decides which inputs render, because Useful Life,
+  // Depreciation Rate and Residual Value were removed from this form - so
+  // there is nothing left to clear or revalidate when the method changes.
   const handleMethodChange = (option) => {
     const nextFormula = option?.formula ?? '';
     setFormula(nextFormula);
     setValue('methodFormula', nextFormula);
-
-    // Clear out any variable field that's no longer active for the newly
-    // selected method's formula, so a stale value (e.g. Useful Life left over
-    // from Straight Line) can't linger and get submitted once Reducing
-    // Balance is selected instead.
-    const variableFieldNames = DEPRECIATION_METHOD_VARIABLE_FIELDS.map(
-      ({ name }) => name
-    );
-    variableFieldNames.forEach((name) => {
-      if (!isVariableFieldActive(name, nextFormula)) {
-        setValue(name, '');
-      }
-    });
-
-    // methodFormula changing flips which variable field's yup .when() branch
-    // is active, but RHF doesn't auto-revalidate dependents of a field set
-    // via setValue — trigger both explicitly so the error state (e.g. "Useful
-    // Life is required" disappearing, "Depreciation Rate is required"
-    // appearing) updates immediately instead of waiting for the next submit.
-    trigger(variableFieldNames);
   };
 
   // The backend wraps errors in an HTTP 200 (e.g. { statusCode: 404, ... }),
@@ -191,58 +166,41 @@ const DepreciationRuleCreateOrModify = () => {
     onSuccess
   );
 
-  // Only the variable field(s) actually active for the selected method's
-  // formula get a real value — the rest go in as null rather than whatever
-  // stale number happens to still sit in that RHF field.
-  const buildVariableFieldsPayload = (data) =>
-    DEPRECIATION_METHOD_VARIABLE_FIELDS.reduce((acc, { name }) => {
-      acc[name] = isVariableFieldActive(name, data.methodFormula)
-        ? Number(data[name])
-        : null;
-      return acc;
-    }, {});
-
+  // usefulLife / depreciationRate / residualValue are deliberately absent:
+  // this page only captures which depreciation method applies, so none of the
+  // three is entered here and none is sent. The keys are omitted entirely
+  // rather than sent as null.
   const onSubmit = (data) => {
     const payload = {
       ruleName: data.ruleName?.trim(),
       assetGroupId: data.assetGroupId,
-      fiscalYearId: data.fiscalYearId,
+      financialYearId: data.financialYearId,
       depreciationMethodId: data.depreciationMethodId,
       postingType: Number(data.postingType),
-      ...buildVariableFieldsPayload(data),
-      residualValue: Number(data.residualValue),
       isActive: !!data.isActive
     };
 
-    const ruleCode = data.ruleCode?.trim();
-    AddRule({ ...(ruleCode ? { ruleCode } : {}), ...payload });
+    AddRule(payload);
   };
 
   const fnClear = () => {
     reset({
-      ruleCode: '',
       ruleName: '',
       assetGroupId: '',
-      fiscalYearId: '',
+      financialYearId: '',
       depreciationMethodId: '',
       methodFormula: '',
       postingType: '',
-      usefulLife: '',
-      depreciationRate: '',
-      residualValue: '',
       isActive: true
     });
     setAccountInfo(EMPTY_ACCOUNTS);
     setFormula('');
   };
 
+  // No Rule Code field: the backend generates it. It's read-only data that
+  // only shows up after creation (the list's "Rule ID" column and the details
+  // page) - there is nothing for the user to enter here.
   const ruleDetailsFields = [
-    {
-      label: 'Rule Code',
-      name: 'ruleCode',
-      type: 'text',
-      placeholder: 'Enter Rule Code'
-    },
     {
       label: 'Rule Name',
       name: 'ruleName',
@@ -262,13 +220,13 @@ const DepreciationRuleCreateOrModify = () => {
       getSelectedValue: handleAssetGroupChange
     },
     {
-      label: 'Fiscal Year',
-      name: 'fiscalYearId',
+      label: 'Financial Year',
+      name: 'financialYearId',
       type: 'dropdown',
-      options: fiscalYearOptions,
+      options: financialYearOptions,
       dataLabel: 'name',
       dataValue: 'id',
-      placeholder: 'Select fiscal year',
+      placeholder: 'Select financial year',
       required: true
     },
     {
@@ -299,31 +257,6 @@ const DepreciationRuleCreateOrModify = () => {
     placeholder: 'Select method',
     required: true,
     getSelectedValue: handleMethodChange
-  };
-
-  // Which variable field(s) render depends entirely on the selected method's
-  // formula (see depreciationMethodVariableFields.js) — e.g. Useful Life for
-  // Straight Line, Depreciation Rate (in %) for Reducing Balance. A future
-  // method automatically gets the right field as long as its formula reuses
-  // an existing token.
-  const activeVariableFields = getActiveVariableFields(formula).map(
-    (field) => ({
-      label: field.label,
-      name: field.name,
-      type: 'number',
-      placeholder: field.placeholder,
-      required: true,
-      className: 'text-start'
-    })
-  );
-
-  const residualValueField = {
-    label: 'Residual Value',
-    name: 'residualValue',
-    type: 'number',
-    placeholder: 'Enter Residual Value',
-    required: true,
-    className: 'text-start'
   };
 
   const renderField = (field) => (
@@ -420,17 +353,6 @@ const DepreciationRuleCreateOrModify = () => {
                           <span className="fw-bold">{formula}</span>
                         </div>
                       )}
-
-                      <div className="row">
-                        {activeVariableFields.map((field) => (
-                          <div className="col-lg-6" key={field.name}>
-                            {renderField(field)}
-                          </div>
-                        ))}
-                        <div className="col-lg-6">
-                          {renderField(residualValueField)}
-                        </div>
-                      </div>
                     </div>
                   </div>
                 </div>
@@ -457,4 +379,3 @@ const DepreciationRuleCreateOrModify = () => {
 };
 
 export default DepreciationRuleCreateOrModify;
-

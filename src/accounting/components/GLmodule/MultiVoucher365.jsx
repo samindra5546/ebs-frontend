@@ -4,6 +4,7 @@ import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { multiVoucherValidation } from './Helpers365/multiVoucherValidation';
 import usePost from '../../hooks/use-post.hook';
+import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import amountFormatter, {
   checkForConfirmation,
@@ -30,6 +31,7 @@ import {
   mbToBytes,
   sumRowsAttachmentBytes
 } from './Helpers365/batchVoucherConfig';
+import { buildRatePayload } from './Helpers365/rateInformation';
 import { notifyError } from '../../utils/customToast';
 
 import errorMessageHandler from '../../hooks/errorMessageHandler';
@@ -38,12 +40,13 @@ import VoucherAccordionItem from './Helpers365/VoucherAccordionItem';
 import Swal from 'sweetalert2';
 import useUploadProgressSwal from '../../utils/useUploadProgressSwal';
 import copyToClipboard from '../../utilities/AccCopyToClipBoard';
-// import { getActiveBranch } from '../../../utilities/localStorage';
+import { getActiveBranch } from '../../../utilities/localStorage';
 
 // import useDimensionOptions from '../DynamicDimensions/useDimensionOptions';
 import useCompanyDimensions from '../DynamicDimensions/useCompanyDimensions';
 import InputLoaderSkeleton from '../common/InputLoaderSkeleton';
 
+import { useUserContext } from '@/context/UserProvider';
 import './Helpers365/__common_styles_365.css';
 
 // Flat list of { fileKey, file } across every row of every voucher - one
@@ -96,7 +99,8 @@ const BODY_CLASS = 'multi-voucher-page-active';
  * event never reaches this handler in the first place.
  */
 const MultiVoucher365 = () => {
-  // const activeBranch = getActiveBranch();
+  const activeBranch = getActiveBranch();
+  const { companyInfo } = useUserContext();
 
   useEffect(() => {
     document.body.classList.add(BODY_CLASS);
@@ -126,6 +130,20 @@ const MultiVoucher365 = () => {
   });
 
   // console.log(errors);
+
+  // usdToBranchCurrencyRate is a BATCH-level payload key, so it's resolved
+  // once here against batchDate - not per voucher. (VoucherAccordionItem.jsx
+  // runs its own GetConversionRate off each voucher's transDate for the
+  // per-voucher rate fields; that one is unrelated and still TEMP-hardcoded.)
+  // batchDate is disabled in the UI and always seeded to today, but it's
+  // watched rather than read once so the query re-keys if that ever changes.
+  const batchDate = formatDate(watch('batchDate'));
+
+  const { data: { data: batchConversionRates = [] } = {} } = useGET(
+    `${API.GetConversionRate}?ConversionDate=${batchDate}&CurrencyId=${activeBranch?.currencyId}`,
+    null,
+    !!batchDate && !!activeBranch?.currencyId
+  );
 
   const {
     fields: voucherForms,
@@ -226,6 +244,14 @@ const MultiVoucher365 = () => {
       const formattedPayload = {
         ...data,
         batchDate: formatDate(data?.batchDate),
+        // usdToBranchCurrencyRate: resolveBranchCurrencyRate(
+        //   batchConversionRates,
+        //   activeBranch
+        // ),
+        // // [{ currencyId: '8b6c9b8d-...', code: 'BDT', rate: 1.0 }, ...]
+        // exchangeRateInfo: buildExchangeRateInfo(
+        //   companyInfo?.reportingCurrencies
+        // ),
 
         moduleWiseTransactions: data?.moduleWiseTransactions?.map(
           (item = {}, voucherIndex) => {
@@ -278,6 +304,15 @@ const MultiVoucher365 = () => {
               usdToTargetRate: 1,
               rateType: 1,
               isRateModified: !!item?.isRateModified,
+
+              // Batch voucher is create-only, so there's never a saved
+              // rateInformation to carry forward - the edit branch of
+              // buildRatePayload only ever fires for single voucher.
+              ...buildRatePayload({
+                conversionRates: batchConversionRates,
+                activeBranch,
+                reportingCurrencies: companyInfo?.reportingCurrencies
+              }),
 
               moduleWiseTransactionDetails: mapTransactionsForApi(
                 item?.moduleWiseTransactionDetails,

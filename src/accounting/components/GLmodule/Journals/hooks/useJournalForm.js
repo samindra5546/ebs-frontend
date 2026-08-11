@@ -7,19 +7,31 @@ import {
   buildInitialValues,
   reverseDimensionItem
 } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
+import { getFileUrl } from '@/utilities/fileUrlUtils';
+import { ACCOUNTING_BASE_URL } from '@/constants/ServerEndpoints';
 
 // Each row's existing (already-uploaded) attachments come back as
 // {id, moduleWiseTransactionMasterId, moduleWiseTransactionDetailsId,
-// isIgnore, fileUrl, size} - stamped isExisting so the row-wise attachment UI
-// can tell them apart from a freshly picked local file (which has a real
-// File object under `.file` instead of a `.url`). `size` (bytes) is carried
-// through so the per-voucher attachment cap accounts for what's already
-// uploaded, not just newly-picked files - see sumRowsAttachmentBytes.
+// isIgnore, fileName, filePath, size} - stamped isExisting so the row-wise
+// attachment UI can tell them apart from a freshly picked local file (which
+// has a real File object under `.file` instead of a `.url`). `size` (bytes)
+// is carried through so the per-voucher attachment cap accounts for what's
+// already uploaded, not just newly-picked files - see sumRowsAttachmentBytes.
+// GetModuleWiseTransactionById does NOT return `fileUrl` - only `filePath` -
+// so the viewable/downloadable URL is built here via getFileUrl (private/
+// `Download` variant, since this is an authenticated edit view). `fileUrl`
+// is kept as a fallback in case some other caller of this same shape ever
+// does provide a ready-made URL.
 const mapExistingAttachments = (attachments = []) =>
   (attachments ?? []).map((att) => ({
     isExisting: true,
     id: att?.id,
-    url: att?.fileUrl,
+    url:
+      att?.fileUrl ||
+      (att?.filePath
+        ? getFileUrl(ACCOUNTING_BASE_URL, att.filePath, false)
+        : ''),
+    fileName: att?.fileName,
     isIgnore: att?.isIgnore,
     size: att?.size ?? 0
   }));

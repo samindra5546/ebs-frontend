@@ -85,6 +85,8 @@ export const formatNameWithCode = (name, code) => {
 };
 
 export const getSCEIndicator = (transaction = {}) => {
+  if (transaction?.partyName) return `${transaction?.partyName ?? ''} `;
+
   const type = postingKeyTypesMap?.get(transaction?.postingKeyType);
 
   if (type === 'Bank' || type === 'Gateway')

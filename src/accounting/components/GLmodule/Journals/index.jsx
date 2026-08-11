@@ -208,6 +208,7 @@ const Journals = ({
   );
 
   const {
+    conversionRate,
     isRateLoaded,
     isRateTypeSelected,
     initialRatesRef,
@@ -287,6 +288,11 @@ const Journals = ({
     invoiceEditData,
     isBankPath,
     initialRatesRef,
+    // usdToBranchCurrencyRate / exchangeRateInfo - the same GetConversionRate
+    // rows useCurrencyRates already loaded for this voucher's transDate, so
+    // the submit builder doesn't fire a second identical query.
+    activeBranch,
+    conversionRates: conversionRate,
     setActiveOverlay,
     setReqAttachments,
     setTempName,
@@ -501,9 +507,7 @@ const Journals = ({
           // voucher applies in VoucherAccordionItem.jsx. (Was written as
           // `field?.name === 'chequeInfo' || true`, which reads like a filter
           // but is a tautology; every other section shows regardless.)
-          ?.filter(
-            (field) => isBankPath || field?.name !== 'chequeInfo'
-          )
+          ?.filter((field) => isBankPath || field?.name !== 'chequeInfo')
           // currencyInfo is rendered together with generalInfo inside one
           // shared grid (single header row) — skip its standalone fieldset.
           ?.filter((section) => section?.name !== 'currencyInfo')

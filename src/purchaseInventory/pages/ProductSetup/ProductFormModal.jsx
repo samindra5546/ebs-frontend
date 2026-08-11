@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonModal from '@accounting/components/common/CommonModal';
+import SectionTitle from '@/common/components/SectionTitle';
 import useGET from '@accounting/hooks/use-get.hook';
 import useLazyGet from '@accounting/hooks/use-lazy-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
@@ -15,19 +16,12 @@ import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 import {
   EMPTY_VALUES,
   FIELD_COL,
+  getProductBasicFields,
   getProductFlagFields,
-  getProductInfoFields
+  getProductPricingFields,
+  getProductSerialFields
 } from './productSetup.constants';
 
-/**
- * Numeric payload fields, or null when there is nothing usable.
- *
- * `Number()` alone is not enough: the optional numeric fields reach `onSubmit`
- * as `undefined` (yup's `emptyToUndefined` transform on an untouched input),
- * and `Number(undefined)` is `NaN` — which `?? 0` does NOT catch, since `??`
- * only tests null/undefined. NaN then serialises to `null` in the request body.
- * `Number.isFinite` closes that, and rejects Infinity for good measure.
- */
 const toNumberOrNull = (value) => {
   if (value === '' || value === undefined || value === null) return null;
 
@@ -35,11 +29,14 @@ const toNumberOrNull = (value) => {
   return Number.isFinite(numeric) ? numeric : null;
 };
 
-// id-key fields (categoryId, uomId) must never submit '' - either the
-// selected id or null, matching this codebase's API payload convention.
 const toIdOrNull = (value) =>
   value === '' || value === undefined ? null : value;
 import productManagementAddSchema from './productManagementAddSchema';
+
+const SECTION_TITLE_STYLE = {
+  marginBottom: '0.5rem',
+  paddingBottom: '0.25rem'
+};
 
 const ProductFormModal = ({ show, mode, record, onClose, onSaved }) => {
   const isViewMode = mode === 'view';
@@ -51,8 +48,12 @@ const ProductFormModal = ({ show, mode, record, onClose, onSaved }) => {
   );
   const productDetail = productDetailRes?.data ?? {};
 
+  // PathDropdown, not Dropdown: picking a product's category needs the full
+  // breadcrumb to disambiguate same-named leaves under different parents. The
+  // list's own search panel (ProductManagementInfo) still uses the flat
+  // Dropdown - see getProductSearchFields.
   const { data: { data: categoryOptions = [] } = {} } = useGET(
-    API.PRODUCT_CATEGORY_DROPDOWN,
+    API.PRODUCT_CATEGORY_PATH_DROPDOWN,
     null,
     show
   );
@@ -63,9 +64,6 @@ const ProductFormModal = ({ show, mode, record, onClose, onSaved }) => {
     show
   );
 
-  // uomName travels alongside uomId in the submit payload — captured from
-  // the dropdown selection rather than typed, same convention as
-  // WarehouseFormModal's selectedBranch -> branchName derivation.
   const [selectedUomName, setSelectedUomName] = useState('');
   const handleUomChange = (option) => setSelectedUomName(option?.name ?? '');
 
@@ -167,12 +165,18 @@ const ProductFormModal = ({ show, mode, record, onClose, onSaved }) => {
     }
   };
 
-  const productInfoFields = getProductInfoFields({
+  const productBasicFields = getProductBasicFields({
     categoryOptions,
     uomOptions,
     onUomChange: handleUomChange,
     disabled: isViewMode
   });
+
+  const productPricingFields = getProductPricingFields({
+    disabled: isViewMode
+  });
+
+  const productSerialFields = getProductSerialFields({ disabled: isViewMode });
 
   const productFlagFields = getProductFlagFields({ disabled: isViewMode });
 
@@ -189,9 +193,7 @@ const ProductFormModal = ({ show, mode, record, onClose, onSaved }) => {
   );
 
   const renderFlagField = (field) => (
-    <div
-      className="col-12 col-sm-6 col-lg-4 d-flex align-items-center"
-      key={field.name}>
+    <div className="d-flex align-items-center" key={field.name}>
       <CommonInputFields
         control={control}
         errors={errors}
@@ -217,10 +219,13 @@ const ProductFormModal = ({ show, mode, record, onClose, onSaved }) => {
       showCloseButton>
       <form onSubmit={handleSubmit(onSubmit)}>
         <fieldset disabled={isViewMode} className="border-0 p-0 m-0">
-          <div className="row g-3 mb-3">
-            {productInfoFields.map(renderField)}
+          <SectionTitle style={SECTION_TITLE_STYLE}>
+            Basic Information
+          </SectionTitle>
+          <div className="row g-2 mb-2">
+            {productBasicFields.map(renderField)}
 
-            <div className="col-12">
+            <div className="col-12 col-lg-6">
               <CommonInputFields
                 control={control}
                 errors={errors}
@@ -235,12 +240,27 @@ const ProductFormModal = ({ show, mode, record, onClose, onSaved }) => {
             </div>
           </div>
 
-          <div className="row g-3 mb-3">
+          <SectionTitle style={SECTION_TITLE_STYLE}>
+            Pricing &amp; Quantity
+          </SectionTitle>
+          <div className="row g-2 mb-2">
+            {productPricingFields.map(renderField)}
+          </div>
+
+          <SectionTitle style={SECTION_TITLE_STYLE}>
+            Product Serial
+          </SectionTitle>
+          <div className="row g-2 mb-2">
+            {productSerialFields.map(renderField)}
+          </div>
+
+          <SectionTitle style={SECTION_TITLE_STYLE}>Product Type</SectionTitle>
+          <div className="d-flex flex-wrap gap-3">
             {productFlagFields.map(renderFlagField)}
           </div>
         </fieldset>
 
-        <div className="d-flex justify-content-end gap-3 pt-3 border-top">
+        <div className="d-flex justify-content-end gap-2 pt-2 mt-2 border-top">
           {isViewMode ? (
             <Button type="button" variant="outline-danger" onClick={onClose}>
               Close

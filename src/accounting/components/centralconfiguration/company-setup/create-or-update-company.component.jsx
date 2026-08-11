@@ -13,7 +13,8 @@ import CommonInputFields, {
 } from '@accounting/components/common/CommonInputFields';
 import usePost from '@accounting/hooks/use-post.hook';
 import usePut from '@accounting/hooks/use-put.hook';
-import { getAttachmentUrl } from '@accounting/utils/attachmentUrl';
+import { ACCOUNTING_BASE_URL } from '@/constants/ServerEndpoints';
+import { getFileUrl } from '@/utilities/fileUrlUtils';
 import { CRUD_ACTION_TYPE } from '@accounting/utils/crudActionTypes';
 import { notifySuccess, notifyWarning } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
@@ -84,8 +85,12 @@ export const CreateOrUpdateCompany = ({
       reset({
         name: editItem?.name || '',
         code: editItem?.code || '',
-        logo: getAttachmentUrl(editItem?.logoUrl) || null,
-        favicon: getAttachmentUrl(editItem?.faviconUrl) || null,
+        logo: editItem?.logoUrl?.filePath
+          ? getFileUrl(ACCOUNTING_BASE_URL, editItem.logoUrl.filePath, true)
+          : null,
+        favicon: editItem?.faviconUrl?.filePath
+          ? getFileUrl(ACCOUNTING_BASE_URL, editItem.faviconUrl.filePath, true)
+          : null,
         address: editItem?.address || '',
         district: editItem?.district || '',
         division: editItem?.division || '',
@@ -400,4 +405,3 @@ export const CreateOrUpdateCompany = ({
 };
 
 export default CreateOrUpdateCompany;
-

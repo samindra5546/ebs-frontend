@@ -70,8 +70,15 @@ const ExistingAttachmentRow = ({
   onRemove,
   showTaxColumn
 }) => {
-  const { kind, displayName, isOpen, close, handleTrigger } =
-    useAttachmentPreview({ url, fileName });
+  const {
+    kind,
+    displayName,
+    isOpen,
+    isLoading,
+    close,
+    handleTrigger,
+    url: previewUrl
+  } = useAttachmentPreview({ url, fileName });
   const ext = extFromName(displayName);
 
   return (
@@ -84,8 +91,9 @@ const ExistingAttachmentRow = ({
           type="button"
           className="btn btn-link p-0 text-start text-decoration-none"
           onClick={handleTrigger}
+          disabled={isLoading}
           title="Preview / Download">
-          {displayName}
+          {isLoading ? 'Loading...' : displayName}
         </button>{' '}
         {size && <span className="text-muted fs-12">({size})</span>}
       </td>
@@ -104,7 +112,7 @@ const ExistingAttachmentRow = ({
       </td>
 
       {isOpen && (
-        <AttachmentPreviewModal show={isOpen} onClose={close} url={url} kind={kind} />
+        <AttachmentPreviewModal show={isOpen} onClose={close} url={previewUrl} kind={kind} />
       )}
     </tr>
   );

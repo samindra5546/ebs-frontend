@@ -88,7 +88,15 @@ const companyValidationSchema = () =>
         })
       )
 
-      .test('reporting-currency-conflicts', function (rows) {
+      .min(1, 'At least one reporting currency is required')
+
+      // The base currency is now REQUIRED to be a reporting currency rather
+      // than forbidden from being one: every company reports in its own base
+      // currency, so ReportingCurrencyRepeater pins it as the first row the
+      // moment one is picked. This is the safety net for that - it can only
+      // fail if the base was selected and the pinned row was somehow lost.
+      // Duplicate detection is unchanged.
+      .test('reporting-currency-rules', function (rows) {
         const baseCode = this.parent?.baseCurrencyCode;
         const seen = new Set();
         const errors = [];
@@ -97,19 +105,10 @@ const companyValidationSchema = () =>
           const code = row?.code;
           if (!code) return;
 
-          const path = `${this.path}[${index}].code`;
-
-          if (baseCode && code === baseCode) {
+          if (seen.has(code)) {
             errors.push(
               this.createError({
-                path,
-                message: 'Base currency cannot be a reporting currency'
-              })
-            );
-          } else if (seen.has(code)) {
-            errors.push(
-              this.createError({
-                path,
+                path: `${this.path}[${index}].code`,
                 message: 'This currency is already added'
               })
             );
@@ -117,6 +116,15 @@ const companyValidationSchema = () =>
 
           seen.add(code);
         });
+
+        if (baseCode && !seen.has(baseCode)) {
+          errors.push(
+            this.createError({
+              path: this.path,
+              message: 'The base currency must be added as a reporting currency'
+            })
+          );
+        }
 
         return errors.length ? new yup.ValidationError(errors) : true;
       })

@@ -10,4 +10,3 @@ const AssetDepreciationRulesList = () => {
 };
 
 export default AssetDepreciationRulesList;
-

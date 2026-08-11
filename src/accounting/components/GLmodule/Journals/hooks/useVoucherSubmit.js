@@ -21,6 +21,8 @@ import {
   buildDimensionItem,
   buildInitialValues
 } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
+import { buildRatePayload } from '@/accounting/components/GLmodule/Helpers365/rateInformation';
+import { useUserContext } from '@/context/UserProvider';
 import { hasChequeData } from '../config/voucherSections';
 import { checkCrDrAmount } from '../logic/checkCrDrAmount';
 import { SUBMIT_MESSAGES } from '../logic/validationMessages';
@@ -42,6 +44,8 @@ export default function useVoucherSubmit({
   invoiceEditData,
   isBankPath,
   initialRatesRef,
+  activeBranch,
+  conversionRates,
   setActiveOverlay,
   setReqAttachments,
   setTempName,
@@ -51,6 +55,12 @@ export default function useVoucherSubmit({
 }) {
   const [deletedIds, setDeletedIds] = useState(['']);
   const isResettingRef = useRef(false);
+
+  // companyInfo.reportingCurrencies is [{ id, code, initialRate }] - the
+  // source for exchangeRateInfo on a NEW voucher, and the only place a saved
+  // currency's id can be recovered from when editing (the master returns its
+  // saved rates by code alone). See rateInformation.js.
+  const { companyInfo } = useUserContext();
 
   const files = useWatch({ control, name: 'files' });
   const _deletedIds = deletedIds?.filter((id) => id !== '');
@@ -318,6 +328,23 @@ export default function useVoucherSubmit({
         usdToTargetRate: 1,
         rateType: 1,
         isRateModified: !!data?.isRateModified,
+
+        // usdToBranchCurrencyRate + exchangeRateInfo, same two keys the batch
+        // voucher sends (MultiVoucher365.jsx) - shared builder so the two
+        // can't drift.
+        //
+        // On UPDATE the master's own saved rateInformation wins, so re-saving
+        // an old voucher can't silently re-book it at today's rate. On create
+        // there is none, and it falls through to the live GetConversionRate
+        // rows + the company's reporting currencies.
+        ...buildRatePayload({
+          savedRateInformation: hasInvoiceId
+            ? invoiceEditData?.rateInformation
+            : null,
+          conversionRates,
+          activeBranch,
+          reportingCurrencies: companyInfo?.reportingCurrencies
+        }),
 
         // Voucher-wide, not per-row - attachment ids are globally unique, so
         // the backend doesn't need them grouped by row, just one flat list

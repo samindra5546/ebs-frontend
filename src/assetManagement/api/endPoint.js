@@ -20,7 +20,7 @@ export const API = {
 
   //Asset Registration CRUD
   ASSET_REGISTRATION_LIST: `${ApiPrefix}/AssetRegistration/GetAll`,
-  ASSET_REGISTRATION_REGISTER: `${ApiPrefix}/AssetRegistration/Register`,
+  ASSET_REGISTRATION_REGISTER: `${ApiPrefix}/AssetRegistration/Add`,
   ASSET_REGISTRATION_GET: `${ApiPrefix}/AssetRegistration/Get`,
   ASSET_REGISTRATION_UPDATE: `${ApiPrefix}/AssetRegistration/Update`,
   ASSET_REGISTRATION_GET_ASSET_DETAIL_COST: `${ApiPrefix}/AssetRegistration/GetAssetDetailCost`,
@@ -46,4 +46,3 @@ export const API = {
   DEPRECIATION_SCHEDULER_SUBMIT: `${ApiPrefix}/DepreciationScheduler/Submit`,
   DEPRECIATION_SCHEDULER_RUN_HISTORY_LIST: `${ApiPrefix}/DepreciationScheduler/GetAll`
 };
-
