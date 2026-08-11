@@ -19,7 +19,10 @@ import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
 import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
-import { WAREHOUSE_LIST_HEADINGS, getWarehouseSearchFields } from './warehouseSetup.constants';
+import {
+  WAREHOUSE_LIST_HEADINGS,
+  getWarehouseSearchFields
+} from './warehouseSetup.constants';
 
 const WarehouseList = () => {
   const navigate = useNavigate();
@@ -104,7 +107,7 @@ const WarehouseList = () => {
 
   const handleDelete = async (item) => {
     const confirmed = await checkForConfirmation({
-      msg: 'You want to delete this warehouse, you won\'t be able to revert this!',
+      msg: "You want to delete this warehouse, you won't be able to revert this!",
       isWarning: true
     });
     if (confirmed) deleteWarehouse(item?.id);

@@ -67,7 +67,8 @@ const WarehouseCreateOrModify = () => {
     defaultValues: EMPTY_VALUES,
     values: isUpdating
       ? {
-          code: warehouseDetail?.code ?? '',
+          // `code` is not hydrated - there is no Warehouse Code input to fill,
+          // the backend owns that value.
           name: warehouseDetail?.name ?? '',
           warehouseType: warehouseDetail?.warehouseType ?? '',
           branchId: warehouseDetail?.branchId ?? '',
@@ -122,7 +123,7 @@ const WarehouseCreateOrModify = () => {
     );
 
     const payload = {
-      code: formData.code?.trim(),
+      // `code` is omitted entirely - the backend generates the Warehouse Code.
       name: formData.name?.trim(),
       warehouseType: Number(formData.warehouseType),
       branchId: formData.branchId,
@@ -130,7 +131,13 @@ const WarehouseCreateOrModify = () => {
       inCharge: formData.inCharge?.trim() ?? '',
       phone: formData.phone?.trim() ?? '',
       address: formData.address?.trim() ?? '',
-      status: Number(formData.status),
+      // Status is optional now. Number('') is 0, and 0 may well be a real
+      // status value from the dropdown - send null for "not chosen" so the
+      // backend can't read an unselected field as a deliberate choice.
+      status:
+        formData.status === '' || formData.status == null
+          ? null
+          : Number(formData.status),
       remarks: formData.remarks?.trim() ?? ''
     };
 

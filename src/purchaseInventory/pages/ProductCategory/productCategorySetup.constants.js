@@ -98,7 +98,11 @@ export const getProductCategoryInfoFields = ({
     options: parentCategoryOptions.filter(
       (opt) => opt?.id !== excludeCategoryId
     ),
-    labelKey: 'path',
+    // `categoryName`, not `path`: the options come from ProductCategory/Dropdown,
+    // which returns { id, categoryName } - the same shape ProductSetup's Category
+    // field uses. `path` only exists on the PathDropdown response, and reading it
+    // from these options would render every row blank.
+    labelKey: 'categoryName',
     valueKey: 'id',
     isClearable: true,
     placeholder: 'Select Parent Category',
@@ -115,7 +119,8 @@ export const getProductCategoryInfoFields = ({
     valueKey: 'value',
     placeholder: 'Select Costing Method',
     required: true,
-    readOnly: disabled
+    readOnly: disabled,
+    isClearable: true
   },
   {
     label: 'Inventory Valuation Method',
@@ -126,7 +131,8 @@ export const getProductCategoryInfoFields = ({
     valueKey: 'value',
     placeholder: 'Select Inventory Valuation Method',
     required: true,
-    readOnly: disabled
+    readOnly: disabled,
+    isClearable: true
   },
   {
     label: 'Income Account',
@@ -138,7 +144,8 @@ export const getProductCategoryInfoFields = ({
     placeholder: 'Select Income Account',
     required: !isChild,
     readOnly: disabled || isChild,
-    optionMaxWidth: '400px'
+    optionMaxWidth: '400px',
+    isClearable: true
   },
   {
     label: 'Expense Account',
@@ -150,7 +157,8 @@ export const getProductCategoryInfoFields = ({
     placeholder: 'Select Expense Account',
     required: !isChild,
     readOnly: disabled || isChild,
-    optionMaxWidth: '400px'
+    optionMaxWidth: '400px',
+    isClearable: true
   },
   {
     label: 'Stock Account',
@@ -162,7 +170,8 @@ export const getProductCategoryInfoFields = ({
     placeholder: 'Select Stock Account',
     required: !isChild,
     readOnly: disabled || isChild,
-    optionMaxWidth: '400px'
+    optionMaxWidth: '400px',
+    isClearable: true
   },
   {
     label: 'Stock Variation Account',
@@ -174,6 +183,7 @@ export const getProductCategoryInfoFields = ({
     placeholder: 'Select Stock Variation Account',
     required: !isChild,
     readOnly: disabled || isChild,
-    optionMaxWidth: '400px'
+    optionMaxWidth: '400px',
+    isClearable: true
   }
 ];

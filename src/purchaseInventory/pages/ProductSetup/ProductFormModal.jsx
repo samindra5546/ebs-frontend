@@ -51,8 +51,12 @@ const ProductFormModal = ({ show, mode, record, onClose, onSaved }) => {
   );
   const productDetail = productDetailRes?.data ?? {};
 
+  // PathDropdown, not Dropdown: picking a product's category needs the full
+  // breadcrumb to disambiguate same-named leaves under different parents. The
+  // list's own search panel (ProductManagementInfo) still uses the flat
+  // Dropdown - see getProductSearchFields.
   const { data: { data: categoryOptions = [] } = {} } = useGET(
-    API.PRODUCT_CATEGORY_DROPDOWN,
+    API.PRODUCT_CATEGORY_PATH_DROPDOWN,
     null,
     show
   );

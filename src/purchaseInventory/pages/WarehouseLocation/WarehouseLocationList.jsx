@@ -96,7 +96,7 @@ const WarehouseLocationList = () => {
 
   const handleDelete = async (item) => {
     const confirmed = await checkForConfirmation({
-      msg: 'You want to delete this warehouse location, you won\'t be able to revert this!',
+      msg: "You want to delete this warehouse location, you won't be able to revert this!",
       isWarning: true
     });
     if (confirmed) deleteWarehouseLocation(item?.id);

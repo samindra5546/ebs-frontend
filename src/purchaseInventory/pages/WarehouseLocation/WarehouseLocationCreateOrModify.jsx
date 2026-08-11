@@ -122,7 +122,13 @@ const WarehouseLocationCreateOrModify = () => {
       bin: formData.bin?.trim() ?? '',
       capacity: Number(formData.capacity) || 0,
       capacityUomId: formData.capacityUomId || null,
-      status: Number(formData.status),
+      // Status is optional now. Number('') is 0, and 0 may well be a real
+      // status value from the dropdown - send null for "not chosen" so the
+      // backend can't read an unselected field as a deliberate choice.
+      status:
+        formData.status === '' || formData.status == null
+          ? null
+          : Number(formData.status),
       remarks: formData.remarks?.trim() ?? ''
     };
 

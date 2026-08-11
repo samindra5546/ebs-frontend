@@ -36,7 +36,7 @@ const ProductCategoryFormModal = ({ show, mode, record, onClose, onSaved }) => {
   const {
     data: { data: parentCategoryOptions = [] } = {},
     isLoading: parentCategoriesLoading
-  } = useGET(API.PRODUCT_CATEGORY_PATH_DROPDOWN, null, show);
+  } = useGET(API.PRODUCT_CATEGORY_DROPDOWN, null, show);
 
   const {
     data: { data: costingMethodOptions = [] } = {},
