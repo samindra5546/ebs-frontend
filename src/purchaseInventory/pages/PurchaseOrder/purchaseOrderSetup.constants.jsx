@@ -216,6 +216,8 @@ export const getTermsFields = ({
     maxLength: 255
   },
   {
+    // Row-mate is Place of Delivery only, then Payment Mode forces a wrap -
+    // stretched to fill the rest of that row instead of leaving it empty.
     label: 'Transport Cost',
     name: 'terms.transportCost',
     type: 'searchableDropdown',
@@ -223,7 +225,8 @@ export const getTermsFields = ({
     dataLabel: 'name',
     dataValue: 'id',
     placeholder: 'Select Transport Cost',
-    isClearable: true
+    isClearable: true,
+    colClassName: 'col-12 col-md-6 col-lg-8 col-xl-9'
   },
   {
     label: 'Payment Mode',
@@ -311,30 +314,39 @@ export const getTermsFields = ({
     disabled: !isAitExcluded
   },
   {
+    // Row-mates are AIT Status + AIT % only now that Guarantee/Warranty moved
+    // to its own row - stretched at xl to fill the rest of that row.
     label: 'AIT Amount',
     name: 'terms.aitAmount',
     type: 'number',
     onKeyPress: allowOnlyNumber,
     onChangeCustom: handleDecimalInputs,
     nestedData: true,
-    disabled: !isAitExcluded
+    disabled: !isAitExcluded,
+    colClassName: 'col-12 col-md-6 col-lg-4 col-xl-6'
   },
   {
+    // Own row, not shared with Liquidated Damages/Replacement Policy.
     label: 'Guarantee / Warranty',
     name: 'terms.guaranteeWarranty',
     type: 'textarea',
+    fullWidth: true,
     maxLength: 255
   },
   {
+    // Own row, not shared with Replacement Policy.
     label: 'Liquidated Damages (LD) clause',
     name: 'terms.liquidatedDamages',
     type: 'textarea',
+    fullWidth: true,
     maxLength: 255
   },
   {
+    // Own row, not shared with Liquidated Damages.
     label: 'Replacement Policy',
     name: 'terms.replacementPolicy',
     type: 'text',
+    fullWidth: true,
     maxLength: 255
   },
   {
