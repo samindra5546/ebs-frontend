@@ -29,8 +29,8 @@ import {
 } from '@purchaseInventory/Utils/documentFormHelpers';
 import stockRequisitionCreateSchema from './stockRequisitionCreateSchema';
 import {
+  buildEmptyValues,
   EMPTY_ITEM,
-  EMPTY_VALUES,
   getHeaderFields,
   getItemActionIcons,
   getItemHeadings
@@ -86,7 +86,7 @@ const StockRequisitionCreateOrModify = () => {
     formState: { errors }
   } = useForm({
     resolver: yupResolver(stockRequisitionCreateSchema),
-    defaultValues: EMPTY_VALUES,
+    defaultValues: buildEmptyValues(),
     values: shouldLoadDetail
       ? {
           mrDate: parseDateOnly(INFO?.mrDate),
@@ -294,7 +294,9 @@ const StockRequisitionCreateOrModify = () => {
                   <Button
                     type="button"
                     variant="outline-danger"
-                    onClick={isViewMode ? goBack : () => reset()}
+                    onClick={
+                      isViewMode ? goBack : () => reset(buildEmptyValues())
+                    }
                     disabled={saveInProgress}>
                     {isViewMode ? 'Close' : 'Clear'}
                   </Button>

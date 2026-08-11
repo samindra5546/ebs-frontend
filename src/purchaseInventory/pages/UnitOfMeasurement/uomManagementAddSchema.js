@@ -1,13 +1,12 @@
 import * as yup from 'yup';
 
+// `code` has no rule here - the Code is backend-generated, so it is neither
+// entered nor submitted. Leaving a `.required()` on it would have made the form
+// permanently unsubmittable once the input was removed. The old 6-character cap
+// went with it; length is the backend's concern now.
 const uomManagementAddSchema = yup
   .object({
     name: yup.string().trim().required('Name is required'),
-    code: yup
-      .string()
-      .trim()
-      .max(6, 'Code cannot exceed 6 characters')
-      .required('Code is required'),
     description: yup.string().nullable()
   })
   .required();

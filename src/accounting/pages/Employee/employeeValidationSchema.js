@@ -1,5 +1,9 @@
 import * as yup from 'yup';
-import { MOBILE_MAX_LENGTH, NID_MAX_LENGTH } from './employeeConfig';
+import {
+  MOBILE_MAX_LENGTH,
+  NID_MAX_LENGTH,
+  NID_MIN_LENGTH
+} from './employeeConfig';
 
 const employeeValidationSchema = yup
   .object({
@@ -20,6 +24,7 @@ const employeeValidationSchema = yup
       .string()
       .trim()
       .max(NID_MAX_LENGTH, `Maximum ${NID_MAX_LENGTH} digits allowed`)
+      .min(NID_MIN_LENGTH, `Minimum ${NID_MIN_LENGTH} digits required`)
       .required('NID is mandatory'),
 
     designation: yup.string().trim().max(100, 'Maximum 100 characters allowed'),

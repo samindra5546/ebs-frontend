@@ -38,7 +38,8 @@ const UomFormModal = ({ show, mode, record, onClose, onSaved }) => {
     values: isUpdating
       ? {
           name: uomDetail?.name ?? '',
-          code: uomDetail?.code ?? '',
+          // `code` is not hydrated - there is no Code input to fill, the
+          // backend owns that value.
           description: uomDetail?.description ?? ''
         }
       : EMPTY_VALUES
@@ -81,7 +82,7 @@ const UomFormModal = ({ show, mode, record, onClose, onSaved }) => {
   const onSubmit = (formData) => {
     const payload = {
       name: formData.name?.trim(),
-      code: formData.code?.trim(),
+      // `code` is omitted entirely - the backend generates it.
       description: formData.description?.trim() ?? ''
     };
 

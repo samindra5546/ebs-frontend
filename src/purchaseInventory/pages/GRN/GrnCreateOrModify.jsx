@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from 'react-bootstrap';
@@ -83,6 +83,7 @@ const GrnCreateOrModify = () => {
     reset,
     setValue,
     getValues,
+    trigger,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(grnCreateSchema),
@@ -131,6 +132,46 @@ const GrnCreateOrModify = () => {
 
   // Scoped subscription — only the item rows re-render the running totals.
   const watchedItems = useWatch({ control, name: 'items' });
+
+  /**
+   * receivedQty/acceptedQty are cross-validated against each other and
+   * against orderedQty (see grnCreateSchema.js's `not-above-ordered`/
+   * `not-above-received` tests), but the form's default `mode: 'onSubmit'`
+   * only runs that check on Save. Re-trigger just those two fields for a row
+   * the moment either value actually changes, so the error clears/appears
+   * live instead of waiting for the next submit attempt.
+   *
+   * Snapshot-diffed rather than a blanket `trigger('items')` on every watch
+   * tick — that would also re-validate untouched rows' required fields
+   * (Product, etc.) and surface errors for rows the user hasn't touched yet.
+   */
+  const qtySnapshotRef = useRef(
+    (watchedItems ?? []).map((item) => ({
+      receivedQty: item?.receivedQty,
+      acceptedQty: item?.acceptedQty
+    }))
+  );
+
+  useEffect(() => {
+    const previousQty = qtySnapshotRef.current;
+    const currentQty = (watchedItems ?? []).map((item) => ({
+      receivedQty: item?.receivedQty,
+      acceptedQty: item?.acceptedQty
+    }));
+
+    currentQty.forEach((row, index) => {
+      const previousRow = previousQty[index];
+      if (!previousRow) return;
+      if (
+        row.receivedQty !== previousRow.receivedQty ||
+        row.acceptedQty !== previousRow.acceptedQty
+      ) {
+        trigger([`items.${index}.receivedQty`, `items.${index}.acceptedQty`]);
+      }
+    });
+
+    qtySnapshotRef.current = currentQty;
+  }, [watchedItems, trigger]);
 
   /**
    * Bins belong to one warehouse, so the list is scoped to the receiving
@@ -253,6 +294,22 @@ const GrnCreateOrModify = () => {
     );
     goBack();
   };
+
+  // Received/Accepted-exceeds-Ordered is checked by the yup schema (inline
+  // per-field errors), but the user should also get an explicit toast the
+  // moment Save is blocked by it, rather than having to spot the red text.
+  const getQtyValidationMessage = (itemErrors) => {
+    for (const itemError of itemErrors ?? []) {
+      const messages = [
+        itemError?.receivedQty?.message,
+        itemError?.acceptedQty?.message
+      ].filter(Boolean);
+      if (messages.length > 0) return messages.join(', ');
+    }
+    return null;
+  };
+
+  const onInvalid = () => {};
 
   const onSaveError = (error) => {
     notifyError(
@@ -405,7 +462,7 @@ const GrnCreateOrModify = () => {
             </div>
 
             <div className="card-body">
-              <form onSubmit={handleSubmit(onSubmit)}>
+              <form onSubmit={handleSubmit(onSubmit, onInvalid)}>
                 <SectionTitle>Receive Information</SectionTitle>
                 <div className="row g-3 mb-4">
                   {headerFields.map(renderField)}

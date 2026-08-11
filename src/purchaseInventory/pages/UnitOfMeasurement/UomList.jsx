@@ -86,8 +86,7 @@ const UomList = () => {
 
   const onDeleteError = (error) => {
     notifyError(
-      error?.response?.data?.message ||
-        'Failed to delete unit of measurement'
+      error?.response?.data?.message || 'Failed to delete unit of measurement'
     );
   };
 
@@ -99,7 +98,7 @@ const UomList = () => {
 
   const handleDelete = async (item) => {
     const confirmed = await checkForConfirmation({
-      msg: 'You want to delete this unit of measurement, you won\'t be able to revert this!',
+      msg: "You want to delete this unit of measurement, you won't be able to revert this!",
       isWarning: true
     });
     if (confirmed) deleteUom(item?.id);

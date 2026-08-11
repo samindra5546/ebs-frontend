@@ -1,5 +1,16 @@
 export const FIELD_COL = 'col-12';
 
+// The four GL account fields, which behave as one group: a child category
+// inherits all of them from its parent (the backend resolves them), so they are
+// required for a parent and disabled/cleared for a child. Kept as a list so the
+// modal can clear them without repeating the names.
+export const ACCOUNT_FIELD_NAMES = [
+  'incomeAccountId',
+  'expenseAccountId',
+  'stockAccountId',
+  'stockVariationAccountId'
+];
+
 export const EMPTY_VALUES = {
   categoryName: '',
   parentCategoryId: null,
@@ -54,13 +65,22 @@ export const PRODUCT_CATEGORY_COLUMNS = [
   }
 ];
 
+/**
+ * @param {boolean} isChild - a Parent Category is selected, so this category is
+ *   a child. Its four GL accounts come from the parent and are resolved by the
+ *   backend, so they render disabled and stop being required.
+ * @param {Function} onParentCategoryChange - fires on user selection only (not
+ *   on edit-mode hydration), so the modal can clear any accounts already picked.
+ */
 export const getProductCategoryInfoFields = ({
   parentCategoryOptions = [],
   costingMethodOptions = [],
   inventoryValuationMethodOptions = [],
   glAccountOptions = [],
   excludeCategoryId,
-  disabled = false
+  disabled = false,
+  isChild = false,
+  onParentCategoryChange = () => {}
 }) => [
   {
     label: 'Category Name',
@@ -78,11 +98,17 @@ export const getProductCategoryInfoFields = ({
     options: parentCategoryOptions.filter(
       (opt) => opt?.id !== excludeCategoryId
     ),
-    labelKey: 'path',
+    // `categoryName`, not `path`: the options come from ProductCategory/Dropdown,
+    // which returns { id, categoryName } - the same shape ProductSetup's Category
+    // field uses. `path` only exists on the PathDropdown response, and reading it
+    // from these options would render every row blank.
+    labelKey: 'categoryName',
     valueKey: 'id',
     isClearable: true,
     placeholder: 'Select Parent Category',
-    readOnly: disabled
+    readOnly: disabled,
+    // Selecting/clearing a parent flips whether the account fields apply.
+    onChangeHandler: onParentCategoryChange
   },
   {
     label: 'Costing Method',
@@ -93,7 +119,8 @@ export const getProductCategoryInfoFields = ({
     valueKey: 'value',
     placeholder: 'Select Costing Method',
     required: true,
-    readOnly: disabled
+    readOnly: disabled,
+    isClearable: true
   },
   {
     label: 'Inventory Valuation Method',
@@ -104,7 +131,8 @@ export const getProductCategoryInfoFields = ({
     valueKey: 'value',
     placeholder: 'Select Inventory Valuation Method',
     required: true,
-    readOnly: disabled
+    readOnly: disabled,
+    isClearable: true
   },
   {
     label: 'Income Account',
@@ -114,8 +142,10 @@ export const getProductCategoryInfoFields = ({
     labelKey: 'name',
     valueKey: 'id',
     placeholder: 'Select Income Account',
-    required: true,
-    readOnly: disabled
+    required: !isChild,
+    readOnly: disabled || isChild,
+    optionMaxWidth: '400px',
+    isClearable: true
   },
   {
     label: 'Expense Account',
@@ -125,8 +155,10 @@ export const getProductCategoryInfoFields = ({
     labelKey: 'name',
     valueKey: 'id',
     placeholder: 'Select Expense Account',
-    required: true,
-    readOnly: disabled
+    required: !isChild,
+    readOnly: disabled || isChild,
+    optionMaxWidth: '400px',
+    isClearable: true
   },
   {
     label: 'Stock Account',
@@ -136,8 +168,10 @@ export const getProductCategoryInfoFields = ({
     labelKey: 'name',
     valueKey: 'id',
     placeholder: 'Select Stock Account',
-    required: true,
-    readOnly: disabled
+    required: !isChild,
+    readOnly: disabled || isChild,
+    optionMaxWidth: '400px',
+    isClearable: true
   },
   {
     label: 'Stock Variation Account',
@@ -147,7 +181,9 @@ export const getProductCategoryInfoFields = ({
     labelKey: 'name',
     valueKey: 'id',
     placeholder: 'Select Stock Variation Account',
-    required: true,
-    readOnly: disabled
+    required: !isChild,
+    readOnly: disabled || isChild,
+    optionMaxWidth: '400px',
+    isClearable: true
   }
 ];

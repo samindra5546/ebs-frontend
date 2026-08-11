@@ -6,6 +6,7 @@ import { booleanOptions } from '@accounting/utils/constants';
 import formatDate from '@accounting/utils/formatDate';
 
 export const NID_MAX_LENGTH = 20;
+export const NID_MIN_LENGTH = 10;
 export const MOBILE_MAX_LENGTH = 15;
 
 const parseDateOnly = (value) => {

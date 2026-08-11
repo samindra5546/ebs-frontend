@@ -129,7 +129,8 @@ export const getWarehouseLocationInfoFields = ({
     dataLabel: 'name',
     dataValue: 'value',
     placeholder: 'Select Status',
-    required: true,
+    // Optional - left unset it submits as null, not 0 (0 could be a real
+    // status value, so it must not stand in for "not chosen").
     disabled
   }
 ];
