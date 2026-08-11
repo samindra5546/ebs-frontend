@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
+import { Badge } from 'react-bootstrap';
 import { format } from 'date-fns';
 import {
   MdDelete,
@@ -85,8 +86,18 @@ const PurchaseOrderManagementList = () => {
 
   const totalValueRender = (value) => `BDT ${amountFormatter(value)}`;
 
+  // Same badge convention as the voucher-list status column - a plain
+  // react-bootstrap Badge colored per status, no custom hex/inline styles.
+  const statusBadgeVariant = {
+    [PURCHASE_ORDER_STATUS.DRAFT]: 'secondary',
+    [PURCHASE_ORDER_STATUS.PENDING]: 'warning',
+    [PURCHASE_ORDER_STATUS.CONFIRMED]: 'success'
+  };
+
   const statusRender = (value, item) => (
-    <span className="badge bg-secondary">{item?.statusName ?? value}</span>
+    <Badge className="badge-md" bg={statusBadgeVariant[value] ?? 'secondary'}>
+      {item?.statusName ?? PURCHASE_ORDER_STATUS_LABEL[value] ?? value}
+    </Badge>
   );
 
   const headings = [
