@@ -229,24 +229,19 @@ const PurchaseOrderCreateOrModify = () => {
 
   const watchExpectedArrivalDate = watch('expectedArrivalDate');
 
-  // Whenever Date of Order is picked/changed, default Expected Arrival Date
-  // to the next day - unless it's already been manually set to something
-  // later and still valid, in which case leave the user's own choice alone.
+  // Expected Arrival Date is optional - it should never be auto-filled just
+  // because Date of Order was picked. Only correct it when a value already
+  // set by the user becomes invalid (on/before the new Date of Order).
   useEffect(() => {
-    if (!watchDateOrdered) return;
+    if (!watchDateOrdered || !watchExpectedArrivalDate) return;
 
     const startOfDateOrdered = new Date(watchDateOrdered);
     startOfDateOrdered.setHours(0, 0, 0, 0);
 
-    const startOfExpectedArrival = watchExpectedArrivalDate
-      ? (() => {
-          const d = new Date(watchExpectedArrivalDate);
-          d.setHours(0, 0, 0, 0);
-          return d;
-        })()
-      : null;
+    const startOfExpectedArrival = new Date(watchExpectedArrivalDate);
+    startOfExpectedArrival.setHours(0, 0, 0, 0);
 
-    if (!startOfExpectedArrival || startOfExpectedArrival <= startOfDateOrdered) {
+    if (startOfExpectedArrival <= startOfDateOrdered) {
       setValue('expectedArrivalDate', getNextDay(watchDateOrdered));
     }
   }, [watchDateOrdered]);

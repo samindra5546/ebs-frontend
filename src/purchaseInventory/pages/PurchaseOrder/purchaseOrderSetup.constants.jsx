@@ -62,30 +62,7 @@ export const getHeaderFields = ({
     required: true,
     isClearable: true
   },
-  {
-    label: 'Place of Delivery',
-    name: 'placeOfDeliveryId',
-    type: 'searchableDropdown',
-    asyncOptionsUrl: placeOfDeliveryDropdownUrl,
-    placeholder: 'Select Place of Delivery',
-    required: true,
-        isClearable: true,
-
-    onChangeHandler: onPlaceOfDeliveryChange
-  },
-  {
-    label: 'Place of Delivery Code',
-    name: 'placeOfDeliveryCode',
-    type: 'text',
-    disabled: true
-  },
-  {
-    label: 'Delivery Address',
-    name: 'deliveryAddress',
-    type: 'text',
-    placeholder: 'Enter Delivery Address',
-    maxLength: 255
-  },
+ 
   {
     label: 'Requisition No',
     name: 'requisitionNo',
@@ -110,17 +87,7 @@ export const getHeaderFields = ({
     isClearable: true,
     placeholder: 'Select Department'
   },
-  {
-    label: 'Currency',
-    name: 'currencyId',
-    type: 'searchableDropdown',
-    options: currencyOptions,
-    labelKey: 'displayLabel',
-    valueKey: 'id',
-    placeholder: 'Select Currency',
-    required: true,
-    isClearable: true
-  },
+  
   {
     label: 'Date of Order',
     name: 'dateOrdered',
@@ -158,6 +125,41 @@ export const getHeaderFields = ({
     min: minExpectedArrivalDate
   },
   {
+    label: 'Currency',
+    name: 'currencyId',
+    type: 'searchableDropdown',
+    options: currencyOptions,
+    labelKey: 'displayLabel',
+    valueKey: 'id',
+    placeholder: 'Select Currency',
+    required: true,
+    isClearable: true
+  },
+   {
+    label: 'Place of Delivery',
+    name: 'placeOfDeliveryId',
+    type: 'searchableDropdown',
+    asyncOptionsUrl: placeOfDeliveryDropdownUrl,
+    placeholder: 'Select Place of Delivery',
+    required: true,
+        isClearable: true,
+
+    onChangeHandler: onPlaceOfDeliveryChange
+  },
+  {
+    label: 'Place of Delivery Code',
+    name: 'placeOfDeliveryCode',
+    type: 'text',
+    disabled: true
+  },
+  {
+    label: 'Delivery Address',
+    name: 'deliveryAddress',
+    type: 'text',
+    placeholder: 'Enter Delivery Address',
+    maxLength: 255
+  },
+  {
     label: 'Remarks',
     name: 'remarks',
     type: 'textarea',
@@ -183,7 +185,7 @@ export const getTermsFields = ({
     name: 'terms.deliveryDays',
     type: 'text',
     maxLength: 255,
-    colClassName: 'col-6'
+    colClassName: 'col-12 col-md-6 col-lg-3'
   },
   {
     label: 'Partial Delivery',
@@ -194,7 +196,7 @@ export const getTermsFields = ({
     dataLabel: 'name',
     dataValue: 'id',
     placeholder: 'Select Partial Delivery',
-    colClassName: 'col-6'
+    colClassName: 'col-12 col-md-6 col-lg-3'
   },
   {
     label: 'Delivery Mode',
@@ -205,14 +207,14 @@ export const getTermsFields = ({
     isClearable: true,
     dataValue: 'id',
     placeholder: 'Select Delivery Mode',
-    colClassName: 'col-6'
+    colClassName: 'col-12 col-md-6 col-lg-3'
   },
   {
     label: 'Contact Person at the Plant',
     name: 'terms.contactPersonPlant',
     type: 'text',
     maxLength: 255,
-    colClassName: 'col-6'
+    colClassName: 'col-12 col-md-6 col-lg-3'
   },
   {
     label: 'Transport Cost',
@@ -223,7 +225,7 @@ export const getTermsFields = ({
     dataValue: 'id',
     placeholder: 'Select Transport Cost',
     isClearable: true,
-    colClassName: 'col-6'
+    colClassName: 'col-12 col-md-6 col-lg-4'
   },
   {
     label: 'Payment Mode',
@@ -234,35 +236,35 @@ export const getTermsFields = ({
     dataLabel: 'name',
     dataValue: 'id',
     placeholder: 'Select Payment Mode',
-    colClassName: 'col-6'
-  },
-  {
-    label: 'Payment Term',
-    name: 'terms.paymentTerm',
-    type: 'textarea',
-    fullWidth: true,
-    maxLength: 255
+    colClassName: 'col-12 col-md-6 col-lg-4'
   },
   {
     label: 'Work Completion Period',
     name: 'terms.workCompletionPeriod',
     type: 'text',
-    fullWidth: true,
-    maxLength: 255
+    maxLength: 255,
+    colClassName: 'col-12 col-md-6 col-lg-4'
+  },
+  {
+    label: 'Payment Term',
+    name: 'terms.paymentTerm',
+    type: 'textarea',
+    maxLength: 255,
+    colClassName: 'col-12 col-md-6'
   },
   {
     label: 'Scope of Service',
     name: 'terms.scopeOfService',
     type: 'textarea',
-    fullWidth: true,
-    maxLength: 255
+    maxLength: 255,
+    colClassName: 'col-12 col-md-6'
   },
   {
     label: 'Service Location',
     name: 'terms.serviceLocation',
     type: 'text',
     maxLength: 255,
-    colClassName: 'col-6'
+    colClassName: 'col-12 col-md-6 col-lg-3'
   },
   {
     label: 'VAT Status',
@@ -273,7 +275,7 @@ export const getTermsFields = ({
     dataValue: 'id',
     placeholder: 'Select VAT Status',
     isClearable: true,
-    colClassName: 'col-6'
+    colClassName: 'col-12 col-md-6 col-lg-3'
   },
   {
     label: 'VAT %',
@@ -283,7 +285,7 @@ export const getTermsFields = ({
     onChangeCustom: handleDecimalInputs,
     nestedData: true,
     disabled: !isVatExcluded,
-    colClassName: 'col-6'
+    colClassName: 'col-12 col-md-6 col-lg-3'
   },
   {
     label: 'VAT Amount',
@@ -293,7 +295,7 @@ export const getTermsFields = ({
     onChangeCustom: handleDecimalInputs,
     nestedData: true,
     disabled: !isVatExcluded,
-    colClassName: 'col-6'
+    colClassName: 'col-12 col-md-6 col-lg-3'
   },
   {
     label: 'AIT Status',
@@ -304,7 +306,7 @@ export const getTermsFields = ({
     dataValue: 'id',
     placeholder: 'Select AIT Status',
     isClearable: true,
-    colClassName: 'col-6'
+    colClassName: 'col-12 col-md-6 col-lg-3'
   },
   {
     label: 'AIT %',
@@ -314,7 +316,7 @@ export const getTermsFields = ({
     onChangeCustom: handleDecimalInputs,
     nestedData: true,
     disabled: !isAitExcluded,
-    colClassName: 'col-6'
+    colClassName: 'col-12 col-md-6 col-lg-3'
   },
   {
     label: 'AIT Amount',
@@ -324,28 +326,28 @@ export const getTermsFields = ({
     onChangeCustom: handleDecimalInputs,
     nestedData: true,
     disabled: !isAitExcluded,
-    colClassName: 'col-6'
-  },
-  {
-    label: 'Guarantee / Warranty',
-    name: 'terms.guaranteeWarranty',
-    type: 'textarea',
-    maxLength: 255,
-    colClassName: 'col-6'
-  },
-  {
-    label: 'Liquidated Damages (LD) clause',
-    name: 'terms.liquidatedDamages',
-    type: 'textarea',
-    maxLength: 255,
-    colClassName: 'col-6'
+    colClassName: 'col-12 col-md-6 col-lg-3'
   },
   {
     label: 'Replacement Policy',
     name: 'terms.replacementPolicy',
     type: 'text',
     maxLength: 255,
-    colClassName: 'col-6'
+    colClassName: 'col-12 col-md-6 col-lg-3'
+  },
+  {
+    label: 'Guarantee / Warranty',
+    name: 'terms.guaranteeWarranty',
+    type: 'textarea',
+    maxLength: 255,
+    colClassName: 'col-12 col-md-6'
+  },
+  {
+    label: 'Liquidated Damages (LD) clause',
+    name: 'terms.liquidatedDamages',
+    type: 'textarea',
+    maxLength: 255,
+    colClassName: 'col-12 col-md-6'
   },
   {
     label: 'PO Cancellation Rights',
