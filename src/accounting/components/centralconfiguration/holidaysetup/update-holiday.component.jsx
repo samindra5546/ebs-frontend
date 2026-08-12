@@ -22,7 +22,7 @@ export const UpdateHoliday = ({ items, refetch, closebtn }) => {
   const [endDate, setEndDate] = useState(new Date(items?.holidayEndDate));
   const [noOfDays, setNoOfDays] = useState(items?.noOfDays || 0);
 
-  console.log('No Of Days ', noOfDays);
+  // console.log('No Of Days ', noOfDays);
 
   // Get fetch dropdown for Financial Year.....
   const { data: fiscaldata, isLoading: fiscalLoading } = useGET(
@@ -88,10 +88,10 @@ export const UpdateHoliday = ({ items, refetch, closebtn }) => {
         holidayEndDate: formatDate(endDate),
         noOfDays: noOfDays
       };
-      console.log('Payload', payload);
+      // console.log('Payload', payload);
 
       const response = await updateHoliday(payload);
-      console.log(response);
+      // console.log(response);
     } catch (error) {
       console.error('Error submitting the form ', error);
     }

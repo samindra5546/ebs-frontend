@@ -17,7 +17,7 @@ function useUploadSocket_(sessionId, accessToken, startConnection) {
     );
 
     ws.onopen = () => {
-      console.log('Connected');
+      // console.log('Connected');
 
       // handshaking
       ws.send(

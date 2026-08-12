@@ -8,11 +8,12 @@ export const EMPTY_VALUES = {
 
 export const PARTNER_GROUP_LIST_HEADINGS = [
   { label: 'Name', className: '', key: 'name' },
-  { label: 'Partner Type', className: '', key: 'partnerType' },
+  { label: 'Partner Type', className: '', key: 'partnerTypeName' },
   { label: 'Parent Group', className: '', key: 'parentGroupName' }
 ];
 
-export const getPartnerGroupSearchFields = ({ partnerTypeOptions = [] }) => [
+// Takes no options: both filters are free text, so nothing to feed in.
+export const PARTNER_GROUP_SEARCH_FIELDS = [
   {
     label: 'Name',
     name: 'name',

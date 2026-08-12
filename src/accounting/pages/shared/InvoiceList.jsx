@@ -17,6 +17,7 @@ import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import {
   BsArrowCounterclockwise,
   BsBan,
+  BsChatLeftText,
   BsCheckAll,
   BsEye,
   BsShieldCheck,
@@ -31,6 +32,7 @@ import { useUserContext } from '../../../context/UserProvider';
 import { API } from '../../api/endpoints';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonModal from '../../components/common/CommonModal';
+import Loading from '../../components/common/Loading';
 import ViewPostedUnPostedInvoiceDetails from '../../components/invoice/ViewPostedUnPostedInvoiceDetails';
 import errorMessageHandler from '../../hooks/errorMessageHandler';
 import {
@@ -223,6 +225,7 @@ export default function InvoiceList() {
     PostTransaction,
     BulkDelete,
     RejectVoucher,
+    RejectVoucherComment,
     ApproveVoucher,
     ProcessReversedVoucher
   } = API;
@@ -320,6 +323,19 @@ export default function InvoiceList() {
   const [columnFilters, setColumnFilters] = useState([]);
   const [globalFilter, setGlobalFilter] = useState('');
   const [reverseEntryVoucher, setReverseEntryVoucher] = useState(null);
+
+  // Voucher whose rejection history is on screen - holds the row, so the modal
+  // can title itself with the voucher number while the request is in flight.
+  const [rejectCommentVoucher, setRejectCommentVoucher] = useState(null);
+
+  const {
+    data: { data: rejectComments = [] } = {},
+    isLoading: rejectCommentsLoading
+  } = useGET(
+    RejectVoucherComment,
+    { transactionNo: rejectCommentVoucher?.documentNumber },
+    Boolean(rejectCommentVoucher?.documentNumber)
+  );
 
   //#endregion
 
@@ -521,12 +537,14 @@ export default function InvoiceList() {
         // Backs the "Particular" column - see postedColumns above. Built with
         // filter(Boolean) rather than a template literal so a row missing
         // either half renders "Cash" or "" instead of "Cash (undefined)".
-        data: dataFromAPI?.data?.data?.map(({ accName, accountNo, ...rest }) => ({
-          ...rest,
-          accName: [accName, accountNo && `(${accountNo})`]
-            .filter(Boolean)
-            .join(' ')
-        }))
+        data: dataFromAPI?.data?.data?.map(
+          ({ accName, accountNo, ...rest }) => ({
+            ...rest,
+            accName: [accName, accountNo && `(${accountNo})`]
+              .filter(Boolean)
+              .join(' ')
+          })
+        )
       }
     };
   }, [dataFromAPI]);
@@ -875,6 +893,18 @@ export default function InvoiceList() {
   };
 
   const actionIcons = useMemo(() => {
+    // Only meaningful on the un-posted tab filtered to Rejected: that is the
+    // one state where a voucher HAS review comments explaining why it came
+    // back. Gated on tab + filter alone, not on role - the maker needs the
+    // reason to fix it, and the checker to see what was already said.
+    const rejectCommentIcon = {
+      icon: <BsChatLeftText color="white" size={16} />,
+      handler: (item) => setRejectCommentVoucher(item),
+      bgColor: 'btn-dark',
+      tooltip: 'Rejection Reason',
+      isShow: () => key === unPostedTab && status === ActionTypeNames.Rejected
+    };
+
     const viewIcon = {
       icon: <BsEye color="white" size={16} />,
       handler: ({ id, status }) => handleView(id, status),
@@ -902,13 +932,14 @@ export default function InvoiceList() {
           status === ActionTypeNames.Pending ||
           status === ActionTypeNames.Approved
       };
-      return [viewIcon, approveIcon, rejectIcon];
+      return [viewIcon, rejectCommentIcon, approveIcon, rejectIcon];
     }
 
     // An already-reversed voucher is settled history - it can't be reversed a
     // second time, edited, or deleted. Only View stays available.
     return [
       viewIcon,
+      rejectCommentIcon,
       {
         icon: <BsArrowCounterclockwise color="white" size={16} />,
         handler: (item) => handleReverseEntry(item),
@@ -1409,6 +1440,41 @@ export default function InvoiceList() {
         onClose={handleCloseReverseEntryModal}
         onConfirm={handleConfirmReverseEntry}
       />
+
+      {/* Rejection Reason Modal */}
+      <CommonModal
+        show={!!rejectCommentVoucher}
+        onClose={() => setRejectCommentVoucher(null)}
+        showCloseButton
+        closeOnEscape
+        title={`Rejection Reason - ${rejectCommentVoucher?.documentNumber ?? ''}`}>
+        {rejectCommentsLoading ? (
+          <Loading />
+        ) : rejectComments?.length > 0 ? (
+          // Newest first: the API returns them in review order, and the most
+          // recent rejection is the one the maker has to act on.
+          <div className="d-flex flex-column gap-2">
+            {rejectComments.map((comment, index) => (
+              <div
+                key={`${comment?.reviewDate}-${comment?.reviewTime}-${index}`}
+                className="border rounded p-3">
+                <p className="mb-2 fs-5">{comment?.reviewComment || '-'}</p>
+                <div className="d-flex flex-wrap justify-content-between gap-2 text-muted fs-6">
+                  <span>{comment?.reviewedBy || '-'}</span>
+                  <span>
+                    {dateFormatter(comment?.reviewDate)}
+                    {comment?.reviewTime ? ` ${comment.reviewTime}` : ''}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-muted text-center mb-0 py-3">
+            No rejection comment found for this voucher.
+          </p>
+        )}
+      </CommonModal>
     </Fragment>
   );
 }

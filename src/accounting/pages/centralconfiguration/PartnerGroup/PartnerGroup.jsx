@@ -27,10 +27,9 @@ import { notifySuccess } from '@accounting/utils/customToast';
 
 import {
   EMPTY_VALUES,
-  FIELD_COL,
   PARTNER_GROUP_LIST_HEADINGS,
-  getPartnerGroupInfoFields,
-  getPartnerGroupSearchFields
+  PARTNER_GROUP_SEARCH_FIELDS,
+  getPartnerGroupInfoFields
 } from './partnerGroupSetup.constants';
 import partnerGroupValidationSchema from './partnerGroupValidationSchema';
 
@@ -60,19 +59,29 @@ const PartnerGroup = () => {
     hasViewPermission
   );
 
-  const { data: { data: parentGroupOptions = [] } = {} } = useGET(
-    API.PARTNER_GROUP_DROPDOWN,
-    null,
-    canOpenForm
-  );
+  const {
+    data: { data: parentGroupOptions = [] } = {},
+    refetch: refetchParentGroups
+  } = useGET(API.PARTNER_GROUP_DROPDOWN, null, canOpenForm);
 
-  const handleEdit = (item) => {
+  // Every saved group becomes a candidate parent, so this list goes stale the
+  // moment one is added, renamed or deleted - React Query would otherwise serve
+  // the copy cached when the page loaded. Refreshed on OPEN rather than on
+  // submit so it also picks up changes made by someone else since page load;
+  // because the query stays enabled from page load, the cached options render
+  // immediately and are replaced in-place, so no label ever blanks out.
+  const openModal = () => {
+    refetchParentGroups();
     setIsAdd(true);
-    setIsUpdating(true);
-    setEditableItem(item);
   };
 
-  const handleAddBtn = () => setIsAdd(true);
+  const handleEdit = (item) => {
+    setIsUpdating(true);
+    setEditableItem(item);
+    openModal();
+  };
+
+  const handleAddBtn = () => openModal();
 
   const modalClose = () => {
     setIsAdd(false);
@@ -150,8 +159,6 @@ const PartnerGroup = () => {
     parentGroupOptions,
     excludeGroupId: editableItem?.id
   });
-
-  const searchFields = getPartnerGroupSearchFields({ partnerTypeOptions });
 
   const actionIcons = [
     {
@@ -243,7 +250,7 @@ const PartnerGroup = () => {
             {/*...................... Filter Component ......................*/}
             {searchLayout && hasViewPermission && (
               <CommonFilterFields
-                fields={searchFields}
+                fields={PARTNER_GROUP_SEARCH_FIELDS}
                 getSearchFieldsValue={setSearchValues}
                 searchValues={searchValues}
                 refetch={refetch}
