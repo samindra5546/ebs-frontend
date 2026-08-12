@@ -70,7 +70,7 @@ const DatabaseAuditLogViewer = ({
         activeKey={activeAccordionTabs}
         alwaysOpen>
         {logData?.data?.length ? (
-          logData.data.map((log, idx) => (
+          logData?.data?.map((log, idx) => (
             <Accordion.Item
               eventKey={idx + 1}
               key={log.id}

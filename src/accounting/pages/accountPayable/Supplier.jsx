@@ -158,7 +158,7 @@ const Supplier = () => {
     isAdd || searchLayout ? true : false
   );
 
-  const sanitizedReconList = reconGLList?.data.map((item) => ({
+  const sanitizedReconList = reconGLList?.data?.map((item) => ({
     label: `(${item?.code}) ${item?.name}`,
     value: item?.id
   }));

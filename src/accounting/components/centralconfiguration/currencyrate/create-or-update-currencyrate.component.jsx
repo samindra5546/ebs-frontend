@@ -71,7 +71,7 @@ const CreateOrUpdateCurrencyRate = () => {
   useEffect(() => {
     if (data?.data?.length > 0) {
       replace(
-        data.data.map((curr) => ({
+        data?.data?.map((curr) => ({
           branchName: curr?.branchName,
           currencyCode: curr?.currencyCode,
           branchId: curr?.branchId,
@@ -325,4 +325,3 @@ const CreateOrUpdateCurrencyRate = () => {
 };
 
 export default CreateOrUpdateCurrencyRate;
-

@@ -751,7 +751,7 @@ const IntegratedDataView = ({ data, refetch }) => {
 
   return (
     <div ref={containerRef} style={{ overflowX: 'auto' }}>
-      {data.map((node) => (
+      {data?.map((node) => (
         <TreeNode
           key={getRandomId()}
           node={node}
