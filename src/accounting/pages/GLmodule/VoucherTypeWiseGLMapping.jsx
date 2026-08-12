@@ -537,8 +537,8 @@ const VoucherTypeWiseGLMapping = () => {
   };
 
   const headings = [
-    { label: 'GL Code', className: '', key: 'accountCode' },
-    { label: 'GL Name', className: '', key: 'accountName' },
+    { label: 'GL Code', className: '', key: 'chartOfAccountNo' },
+    { label: 'GL Name', className: '', key: 'chartofAccountName' },
     {
       label: 'Voucher Type',
       className: '',
