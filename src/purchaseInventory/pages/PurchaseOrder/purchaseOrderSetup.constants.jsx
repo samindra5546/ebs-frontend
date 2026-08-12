@@ -24,7 +24,6 @@ export const EMPTY_TERMS = {
   partialDelivery: '',
   deliveryMode: '',
   contactPersonPlant: '',
-  placeOfDelivery: '',
   transportCost: '',
   paymentMode: '',
   paymentTerm: '',
@@ -64,13 +63,6 @@ export const getHeaderFields = ({
     isClearable: true
   },
   {
-    label: 'Requisition No',
-    name: 'requisitionNo',
-    type: 'text',
-    placeholder: 'Enter Requisition No',
-    maxLength: 255
-  },
-  {
     label: 'Place of Delivery',
     name: 'placeOfDeliveryId',
     type: 'searchableDropdown',
@@ -95,6 +87,13 @@ export const getHeaderFields = ({
     maxLength: 255
   },
   {
+    label: 'Requisition No',
+    name: 'requisitionNo',
+    type: 'text',
+    placeholder: 'Enter Requisition No',
+    maxLength: 255
+  },
+  {
     label: 'RFQ',
     name: 'rfqNo',
     type: 'text',
@@ -112,18 +111,24 @@ export const getHeaderFields = ({
     placeholder: 'Select Department'
   },
   {
+    label: 'Currency',
+    name: 'currencyId',
+    type: 'searchableDropdown',
+    options: currencyOptions,
+    labelKey: 'displayLabel',
+    valueKey: 'id',
+    placeholder: 'Select Currency',
+    required: true,
+    isClearable: true
+  },
+  {
     label: 'Date of Order',
     name: 'dateOrdered',
     type: 'datePicker',
     required: true,
     max: new Date()
   },
-  {
-    label: 'Expected Arrival Date',
-    name: 'expectedArrivalDate',
-    type: 'datePicker',
-    min: minExpectedArrivalDate
-  },
+  
   {
     label: 'Cost Head',
     name: 'costHeadId',
@@ -137,17 +142,6 @@ export const getHeaderFields = ({
     readOnly: !budgetHeadOptions?.length
   },
   {
-    label: 'Currency',
-    name: 'currencyId',
-    type: 'searchableDropdown',
-    options: currencyOptions,
-    labelKey: 'displayLabel',
-    valueKey: 'id',
-    placeholder: 'Select Currency',
-    required: true,
-    isClearable: true
-  },
-  {
     label: 'Budget Balance',
     name: 'budgetBalance',
     type: 'number',
@@ -155,6 +149,13 @@ export const getHeaderFields = ({
     onKeyPress: allowOnlyNumber,
     onChangeCustom: handleDecimalInputs,
     disabled: true
+  },
+  
+  {
+    label: 'Expected Arrival Date',
+    name: 'expectedArrivalDate',
+    type: 'datePicker',
+    min: minExpectedArrivalDate
   },
   {
     label: 'Remarks',
@@ -181,7 +182,8 @@ export const getTermsFields = ({
     label: 'Delivery Days',
     name: 'terms.deliveryDays',
     type: 'text',
-    maxLength: 255
+    maxLength: 255,
+    colClassName: 'col-6'
   },
   {
     label: 'Partial Delivery',
@@ -191,7 +193,8 @@ export const getTermsFields = ({
     options: partialDeliveryOptions,
     dataLabel: 'name',
     dataValue: 'id',
-    placeholder: 'Select Partial Delivery'
+    placeholder: 'Select Partial Delivery',
+    colClassName: 'col-6'
   },
   {
     label: 'Delivery Mode',
@@ -201,23 +204,17 @@ export const getTermsFields = ({
     dataLabel: 'name',
     isClearable: true,
     dataValue: 'id',
-    placeholder: 'Select Delivery Mode'
+    placeholder: 'Select Delivery Mode',
+    colClassName: 'col-6'
   },
   {
     label: 'Contact Person at the Plant',
     name: 'terms.contactPersonPlant',
     type: 'text',
-    maxLength: 255
+    maxLength: 255,
+    colClassName: 'col-6'
   },
   {
-    label: 'Place of Delivery',
-    name: 'terms.placeOfDelivery',
-    type: 'text',
-    maxLength: 255
-  },
-  {
-    // Row-mate is Place of Delivery only, then Payment Mode forces a wrap -
-    // stretched to fill the rest of that row instead of leaving it empty.
     label: 'Transport Cost',
     name: 'terms.transportCost',
     type: 'searchableDropdown',
@@ -226,7 +223,7 @@ export const getTermsFields = ({
     dataValue: 'id',
     placeholder: 'Select Transport Cost',
     isClearable: true,
-    colClassName: 'col-12 col-md-6 col-lg-8 col-xl-9'
+    colClassName: 'col-6'
   },
   {
     label: 'Payment Mode',
@@ -237,7 +234,7 @@ export const getTermsFields = ({
     dataLabel: 'name',
     dataValue: 'id',
     placeholder: 'Select Payment Mode',
-    fullWidth: true
+    colClassName: 'col-6'
   },
   {
     label: 'Payment Term',
@@ -264,7 +261,8 @@ export const getTermsFields = ({
     label: 'Service Location',
     name: 'terms.serviceLocation',
     type: 'text',
-    maxLength: 255
+    maxLength: 255,
+    colClassName: 'col-6'
   },
   {
     label: 'VAT Status',
@@ -274,7 +272,8 @@ export const getTermsFields = ({
     dataLabel: 'name',
     dataValue: 'id',
     placeholder: 'Select VAT Status',
-    isClearable: true
+    isClearable: true,
+    colClassName: 'col-6'
   },
   {
     label: 'VAT %',
@@ -283,7 +282,8 @@ export const getTermsFields = ({
     onKeyPress: allowOnlyNumber,
     onChangeCustom: handleDecimalInputs,
     nestedData: true,
-    disabled: !isVatExcluded
+    disabled: !isVatExcluded,
+    colClassName: 'col-6'
   },
   {
     label: 'VAT Amount',
@@ -292,7 +292,8 @@ export const getTermsFields = ({
     onKeyPress: allowOnlyNumber,
     onChangeCustom: handleDecimalInputs,
     nestedData: true,
-    disabled: !isVatExcluded
+    disabled: !isVatExcluded,
+    colClassName: 'col-6'
   },
   {
     label: 'AIT Status',
@@ -302,7 +303,8 @@ export const getTermsFields = ({
     dataLabel: 'name',
     dataValue: 'id',
     placeholder: 'Select AIT Status',
-    isClearable: true
+    isClearable: true,
+    colClassName: 'col-6'
   },
   {
     label: 'AIT %',
@@ -311,11 +313,10 @@ export const getTermsFields = ({
     onKeyPress: allowOnlyNumber,
     onChangeCustom: handleDecimalInputs,
     nestedData: true,
-    disabled: !isAitExcluded
+    disabled: !isAitExcluded,
+    colClassName: 'col-6'
   },
   {
-    // Row-mates are AIT Status + AIT % only now that Guarantee/Warranty moved
-    // to its own row - stretched at xl to fill the rest of that row.
     label: 'AIT Amount',
     name: 'terms.aitAmount',
     type: 'number',
@@ -323,31 +324,28 @@ export const getTermsFields = ({
     onChangeCustom: handleDecimalInputs,
     nestedData: true,
     disabled: !isAitExcluded,
-    colClassName: 'col-12 col-md-6 col-lg-4 col-xl-6'
+    colClassName: 'col-6'
   },
   {
-    // Own row, not shared with Liquidated Damages/Replacement Policy.
     label: 'Guarantee / Warranty',
     name: 'terms.guaranteeWarranty',
     type: 'textarea',
-    fullWidth: true,
-    maxLength: 255
+    maxLength: 255,
+    colClassName: 'col-6'
   },
   {
-    // Own row, not shared with Replacement Policy.
     label: 'Liquidated Damages (LD) clause',
     name: 'terms.liquidatedDamages',
     type: 'textarea',
-    fullWidth: true,
-    maxLength: 255
+    maxLength: 255,
+    colClassName: 'col-6'
   },
   {
-    // Own row, not shared with Liquidated Damages.
     label: 'Replacement Policy',
     name: 'terms.replacementPolicy',
     type: 'text',
-    fullWidth: true,
-    maxLength: 255
+    maxLength: 255,
+    colClassName: 'col-6'
   },
   {
     label: 'PO Cancellation Rights',

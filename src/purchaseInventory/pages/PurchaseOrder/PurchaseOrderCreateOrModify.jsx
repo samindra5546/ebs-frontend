@@ -439,22 +439,12 @@ const PurchaseOrderCreateOrModify = () => {
       rfqId: emptyToNull(data.rfqId),
       rfqNo: emptyToNull(data.rfqNo),
       supplierId: emptyToNull(data.supplierId),
-      supplierName:
-        supplierOptions.find((s) => s?.id === data?.supplierId)?.name ?? null,
-      supplierCode:
-        supplierOptions.find((s) => s?.id === data?.supplierId)?.code ?? null,
       departmentId: emptyToNull(data.departmentId),
       dateOrdered: toIsoOrNull(data.dateOrdered),
       expectedArrivalDate: toIsoOrNull(data.expectedArrivalDate),
       currencyId: emptyToNull(data.currencyId),
-      currencyCode:
-        currencyOptions.find((c) => c?.id === data?.currencyId)?.code ?? null,
-      currencyName:
-        currencyOptions.find((c) => c?.id === data?.currencyId)?.name ?? null,
       remarks: emptyToNull(data.remarks),
       costHeadId: emptyToNull(data.costHeadId),
-      costHeadCode: emptyToNull(data.costHeadCode),
-      costHead: emptyToNull(data.costHead),
       budgetBalance: Number(data.budgetBalance) || 0,
       discountPercent: isDiscountPercentGiven
         ? Number(data.discountPercent)
