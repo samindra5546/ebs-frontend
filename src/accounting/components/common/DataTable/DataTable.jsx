@@ -281,7 +281,8 @@ const DataTable = ({
     // field, so they can't be matched by key like accessorKey columns above.
     const searchableAccessorFnColumns = columnsList?.filter(
       (col) =>
-        col?.enableGlobalFilter !== false && typeof col?.accessorFn === 'function'
+        col?.enableGlobalFilter !== false &&
+        typeof col?.accessorFn === 'function'
     );
 
     if (
@@ -444,7 +445,7 @@ const DataTable = ({
             </tr>
           </thead>
           <tbody>
-            {data.map((item, rowIndex) => (
+            {data?.map((item, rowIndex) => (
               <tr key={rowIndex}>
                 {columns.map((col, colIndex) => (
                   <td

@@ -82,7 +82,7 @@ const BudgetHeadWiseAmountCreate = () => {
   // Populate table when GET changes
   useEffect(() => {
     if (budgetHeadsResp?.data?.length) {
-      const rows = budgetHeadsResp.data.map((r) => ({
+      const rows = budgetHeadsResp?.data?.map((r) => ({
         budgetHeadId: r.budgetHeadId,
         amount: '',
         remarks: ''

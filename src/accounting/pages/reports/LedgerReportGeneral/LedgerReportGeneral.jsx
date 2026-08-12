@@ -5,17 +5,17 @@ import {
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-import useGET from '../../../hooks/use-get.hook';
-import { API } from '../../../api/endpoints';
-import useReportNavigation from '../../../hooks/useReportNavigation';
-import { isEmptyObject } from '../../../utils/commonFunc';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import useGET from '@accounting/hooks/use-get.hook';
+import { API } from '@accounting/api/endpoints';
+import useReportNavigation from '@accounting/hooks/useReportNavigation';
+import { isEmptyObject } from '@accounting/utils/commonFunc';
 import LedgerReportGeneralPreview from './LedgerReportGeneralPreview';
 import GeneralLedgerReportFilter from './GeneralLedgerReportFilter';
-import AccPageTitle from '../../../components/common/AccPageTitle';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import useBranches from '../useBranches';
 import { getPreselectedBranchArrOptions } from '../transactionHelper';
-import { getActiveBranch } from '../../../../utilities/localStorage';
+import { getActiveBranch } from '@/utilities/localStorage';
 
 const LedgerReportGeneral = () => {
   const {
@@ -136,4 +136,3 @@ const LedgerReportGeneral = () => {
 };
 
 export default LedgerReportGeneral;
-

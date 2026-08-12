@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { API } from '../../../api/endpoints';
+import { API } from '@accounting/api/endpoints';
 import {
   Accordion,
   AccordionBody,
@@ -9,22 +9,22 @@ import {
   Col,
   Row
 } from 'react-bootstrap';
-import CommonInputFields from '../../../components/common/CommonInputFields';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import { useForm } from 'react-hook-form';
-import useGET from '../../../hooks/use-get.hook';
+import useGET from '@accounting/hooks/use-get.hook';
 import { yupResolver } from '@hookform/resolvers/yup';
-import formatDate from '../../../utils/formatDate';
-import { getActiveBranch } from '../../../../utilities/localStorage';
-import { useUserContext } from '../../../../context/UserProvider';
-import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions';
-import useDimensionOptions from '../../../components/DynamicDimensions/useDimensionOptions';
+import formatDate from '@accounting/utils/formatDate';
+import { getActiveBranch } from '@/utilities/localStorage';
+import { useUserContext } from '@/context/UserProvider';
+import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions';
+import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions';
 import {
   dimensionResolver,
   reverseDimensionItem
-} from '../../../components/GLmodule/Helpers365/initialConfiguration';
-import InputLoaderSkeleton from '../../../components/common/InputLoaderSkeleton';
+} from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
+import InputLoaderSkeleton from '@accounting/components/common/InputLoaderSkeleton';
 import useBranches from '../useBranches';
-// import { isEmptyObject } from '../../../utils/commonFunc';
+// import { isEmptyObject } from '@accounting/utils/commonFunc';
 import * as yup from 'yup';
 
 const Forms = ({
@@ -128,7 +128,7 @@ const Forms = ({
   });
 
   //dynamic currency
-  const { currencyOptions } = useDynamicCurrencyOptions({
+  const { currencyOptions, toPayloadCurrency } = useDynamicCurrencyOptions({
     watch,
     setValue
   });
@@ -240,7 +240,8 @@ const Forms = ({
       const initialFormValues = {
         ...initialFormValue,
         ...resolvedDimensions,
-        isWithRectifyingEntries: initialFormValue?.isWithRectifyingEntries ?? false,
+        isWithRectifyingEntries:
+          initialFormValue?.isWithRectifyingEntries ?? false,
         ...(allDocumentTypes?.length > 0
           ? { documentTypeIds: allDocumentTypes }
           : {}),
@@ -276,7 +277,8 @@ const Forms = ({
           : [
               { label: activeBranch?.branchName, value: activeBranch?.branchId }
             ],
-        isWithRectifyingEntries: initialFormValue?.isWithRectifyingEntries ?? false,
+        isWithRectifyingEntries:
+          initialFormValue?.isWithRectifyingEntries ?? false,
         ...(allDocumentTypes?.length > 0
           ? { documentTypeIds: allDocumentTypes }
           : {}),
@@ -313,6 +315,8 @@ const Forms = ({
       )?.id,
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate),
+      // Branch base currency => null ("as booked"); see toReportPayloadCurrency.
+      currencyCode: toPayloadCurrency(data?.currencyCode),
       // documentTypeIds: data?.documentTypeIds?.map((item) => item?.value),
       // reconGlIds: data?.reconGlIds?.map((item) => item?.value),
       oppositeAccountId:
@@ -534,4 +538,3 @@ const Forms = ({
 };
 
 export default Forms;
-

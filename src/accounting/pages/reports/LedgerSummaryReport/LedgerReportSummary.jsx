@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import useGET from '../../../hooks/use-get.hook';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
+import useGET from '@accounting/hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import {
   Accordion,
   AccordionBody,
@@ -9,10 +9,10 @@ import {
 } from 'react-bootstrap';
 import LedgerSummaryReportFilter from './LedgerSummaryReportFilter';
 import LedgerReportSummaryPreview from './LedgerReportSummaryPreview';
-import AccPageTitle from '../../../components/common/AccPageTitle';
-import useReportNavigation from '../../../hooks/useReportNavigation';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import useReportNavigation from '@accounting/hooks/useReportNavigation';
 import useBranches from '../useBranches';
-import useCompanyDimensions from '../../../components/DynamicDimensions/useCompanyDimensions';
+import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
 
 const LedgerReportSummary = () => {
   const { operationalBranchesOnly } = useBranches();
@@ -88,7 +88,7 @@ const LedgerReportSummary = () => {
           name: 'isWithRectifyingEntries',
           label: 'Rectifying Entries',
           falseLabel: 'Without Rectifying Entries',
-          trueLabel: 'With Rectifying Entries',
+          trueLabel: 'With Rectifying Entries'
         }
       ]
     }
@@ -194,4 +194,3 @@ const LedgerReportSummary = () => {
 };
 
 export default LedgerReportSummary;
-

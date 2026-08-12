@@ -19,6 +19,8 @@ export const BREADCRUMB_TEXT = {
 
     DIM_TXT: 'Dimension Setup',
     PARTY_TYPE_SETUP: 'Party Type Setup',
+    PARTNER_GROUP: 'Partner Group',
+    PARTNER_GROUP_LIST: 'Partner Group List',
     OTHER_CONFIG: 'Other Configuration',
 
     BRANCH_TXT: 'Branch',

@@ -1,9 +1,9 @@
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-import { postingKeyTypes } from '../../../utils/constants';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { postingKeyTypes } from '@accounting/utils/constants';
 
 import GeneralReportDetails from './GeneralReportDetails';
-import AccPageTitle from '../../../components/common/AccPageTitle';
-import useReportNavigation from '../../../hooks/useReportNavigation';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import useReportNavigation from '@accounting/hooks/useReportNavigation';
 
 const SupplierWiseSummaryReport = () => {
   const {
@@ -33,4 +33,3 @@ const SupplierWiseSummaryReport = () => {
 };
 
 export default SupplierWiseSummaryReport;
-

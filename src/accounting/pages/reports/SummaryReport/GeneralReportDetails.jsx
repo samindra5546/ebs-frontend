@@ -5,29 +5,35 @@ import {
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import GeneralFilters from '../FilterComponents/GeneralFilters';
-import { getFormattedFileName, isEmptyObject } from '../../../utils/commonFunc';
-import { API } from '../../../api/endpoints';
-import useGET from '../../../hooks/use-get.hook';
-import formatDate from '../../../utils/formatDate';
-import CommonTooltip from '../../../components/common/CommonTooltip';
+import GeneralFilters from '@accounting/pages/reports/FilterComponents/GeneralFilters';
+import {
+  getFormattedFileName,
+  isEmptyObject
+} from '@accounting/utils/commonFunc';
+import { API } from '@accounting/api/endpoints';
+import useGET from '@accounting/hooks/use-get.hook';
+import formatDate from '@accounting/utils/formatDate';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { useSearchParams } from 'react-router-dom';
-import useReportNavigation from '../../../hooks/useReportNavigation';
-import usePost from '../../../hooks/use-post.hook';
-import amountFormatter from '../../../utils/other-text';
+import useReportNavigation from '@accounting/hooks/useReportNavigation';
+import usePost from '@accounting/hooks/use-post.hook';
+import amountFormatter from '@accounting/utils/other-text';
 import formatTransaction from '../transactionHelper';
 import { FaList, FaRegListAlt } from 'react-icons/fa';
-import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
-import { REPORT_PRIMARY_BG, REPORT_PRIMARY_TEXT } from '../../../utils/reportTheme';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import {
+  REPORT_PRIMARY_BG,
+  REPORT_PRIMARY_TEXT
+} from '@accounting/utils/reportTheme';
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../../../utilities/vfs_fonts';
-import { dateFormatter } from '../../../utilities/acc_dateFormatter';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import { SiMicrosoftexcel } from 'react-icons/si';
-import DataTable from '../../../components/common/DataTable/DataTable';
-import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
-import { exportStyledXL } from '../../../utils/exportXL';
-import { getActiveBranch } from '../../../../utilities/localStorage';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
+import { exportStyledXL } from '@accounting/utils/exportXL';
+import { getActiveBranch } from '@/utilities/localStorage';
 
 const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   const {
@@ -542,30 +548,30 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   const tablePDFRows = tableRows.data
     ?.filter((row) => matchesGlobalFilter(row, globalFilter))
     ?.map((row) => {
-    const {
-      accountNumber = '',
-      accountName = '',
-      code = '',
-      openingBalance,
-      debitAmount,
-      creditAmount,
-      closingBalance,
-      accTypeId = null
-    } = row;
+      const {
+        accountNumber = '',
+        accountName = '',
+        code = '',
+        openingBalance,
+        debitAmount,
+        creditAmount,
+        closingBalance,
+        accTypeId = null
+      } = row;
 
-    const format = (value) => formatTransaction(accTypeId, value).amount;
-    const tnsType = (value) =>
-      formatTransaction(accTypeId, value).transactionType;
+      const format = (value) => formatTransaction(accTypeId, value).amount;
+      const tnsType = (value) =>
+        formatTransaction(accTypeId, value).transactionType;
 
-    return {
-      accountNumber,
-      accountName: `${accountName}`,
-      debitAmount: amountFormatter(debitAmount) || '0.00',
-      creditAmount: amountFormatter(creditAmount) || '0.00',
-      closingBalance: `${format(closingBalance) || '0.00'} ${tnsType(closingBalance)}`,
-      openingBalance: `${format(openingBalance) || '0.00'} ${tnsType(openingBalance)}`
-    };
-  });
+      return {
+        accountNumber,
+        accountName: `${accountName}`,
+        debitAmount: amountFormatter(debitAmount) || '0.00',
+        creditAmount: amountFormatter(creditAmount) || '0.00',
+        closingBalance: `${format(closingBalance) || '0.00'} ${tnsType(closingBalance)}`,
+        openingBalance: `${format(openingBalance) || '0.00'} ${tnsType(openingBalance)}`
+      };
+    });
 
   const renderSummaryRow = (label, dataKey) => [
     {
@@ -968,4 +974,3 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
 };
 
 export default GeneralReportDetails;
-

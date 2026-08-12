@@ -8,30 +8,30 @@ import {
   Col,
   Row
 } from 'react-bootstrap';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import CommonInputFields from '../../components/common/CommonInputFields';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import { useForm } from 'react-hook-form';
-import formatDate from '../../utils/formatDate';
-import { API } from '../../api/endpoints';
-import useGET from '../../hooks/use-get.hook';
+import formatDate from '@accounting/utils/formatDate';
+import { API } from '@accounting/api/endpoints';
+import useGET from '@accounting/hooks/use-get.hook';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import CommonTooltip from '../../components/common/CommonTooltip';
-import AccPageTitle from '../../components/common/AccPageTitle';
-import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import { formatDateWithMonth } from '@accounting/utilities/acc_dateFormatter';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { Fragment } from 'react';
-import amountFormatter from '../../utils/other-text';
-import { ReportType } from '../../utils/constants';
-import { createDocDef } from '../../utilities/pdfBaseConfiguration';
-import { FORM_TEXTS } from '../../utils/formText';
+import amountFormatter from '@accounting/utils/other-text';
+import { ReportType } from '@accounting/utils/constants';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { FORM_TEXTS } from '@accounting/utils/formText';
 
 //pdfMake
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../../utilities/vfs_fonts';
-import { getFormattedFileName } from '../../utils/commonFunc';
-// import { useUserContext } from '../../../context/UserProvider';
-// import { getActiveBranch } from '../../../utilities/localStorage';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+import { getFormattedFileName } from '@accounting/utils/commonFunc';
+// import { useUserContext } from '@/context/UserProvider';
+// import { getActiveBranch } from '@/utilities/localStorage';
 
 const BalanceSheet = () => {
   const { REPORT_TITLE_TXT, BAL_SHEET_TXT } = BREADCRUMB_TEXT.report;
@@ -883,4 +883,3 @@ const CashFlowTable = ({ financialReportCaptions, setLastItemId }) => {
 };
 
 export default BalanceSheet;
-

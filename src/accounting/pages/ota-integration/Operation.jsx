@@ -1,31 +1,77 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import * as yup from 'yup';
-import AccPageTitle from '../../components/common/AccPageTitle';
+
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
+
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonModal from '@accounting/components/common/CommonModal';
+import CommonTable from '@accounting/components/common/CommonTable';
+import useDelete from '@accounting/hooks/use-delete';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { isEmptyObject } from '@accounting/utils/commonFunc';
 import { notifySuccess } from '@accounting/utils/customToast';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import CommonModal from '../../components/common/CommonModal';
-import CommonTable from '../../components/common/CommonTable';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
-//CRUD HOOKS
-import { API } from '../../api/endpoints';
-import useDelete from '../../hooks/use-delete';
-import useGET from '../../hooks/use-get.hook';
-import usePost from '../../hooks/use-post.hook';
-import usePut from '../../hooks/use-put.hook';
-import useIsSearching from '../../hooks/useIsSearching';
+const FIELD_COL = 'col-12 col-lg-6';
 
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import CommonInputFields from '../../components/common/CommonInputFields';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { isEmptyObject } from '../../utils/commonFunc';
-import styles from '../chequeManagement/common.module.css';
+// Static list - hoisted out of the component so it isn't rebuilt every render.
+const SERVICE_DROPDOWN = [
+  { name: 'Flight', id: 1 },
+  { name: 'Tour', id: 2 },
+  { name: 'Visa', id: 3 },
+  { name: 'TravelInsurance', id: 4 },
+  { name: 'GroupFare', id: 5 },
+  { name: 'MeetAndGreet', id: 6 },
+  { name: 'Hotel', id: 7 },
+  { name: 'Umrah', id: 8 },
+  { name: 'CashOnDelivery', id: 9 }
+];
+
+const TABLE_HEADINGS = [
+  { label: 'Operation Name', className: '', key: 'operationName' },
+  { label: 'Operation Code', className: '', key: 'operationCode' },
+  { label: 'Service Name', className: '', key: 'serviceName' },
+  { label: 'Transaction Date', className: '', key: 'transactionDate' },
+  { label: 'Voucher Type', className: '', key: 'voucherCategoryName' }
+];
+
+const INITIAL_VALUES = {
+  operationName: '',
+  operationCode: '',
+  serviceId: '',
+  transactionDate: '',
+  voucherCategoryId: null
+};
+
+// Hoisted: it depends on nothing from the component, so rebuilding it on every
+// render only churned the resolver.
+const operationAddSchema = yup
+  .object({
+    operationName: yup.string().trim().required('Operation name is required'),
+    operationCode: yup.string().trim().required('Operation code is required'),
+    serviceId: yup.string().trim().required('Service name is required'),
+    transactionDate: yup
+      .string()
+      .trim()
+      .required('Transaction date is required'),
+    // Optional by design - a operation may not be tied to a voucher type.
+    voucherCategoryId: yup.string().nullable()
+  })
+  .required();
 
 const Operation = () => {
   const {
@@ -34,14 +80,6 @@ const Operation = () => {
     // hasDownloadPermission,
     hasUpdatePermission
   } = useAccessPermission();
-
-  const operationAddSchema = yup
-    .object({
-      operationName: yup.string().trim().required('Operation name is required'),
-      operationCode: yup.string().trim().required('Operation code is required'),
-      serviceId: yup.string().trim().required('Service name is required')
-    })
-    .required();
 
   const { OPERATION, INTEGRATION_TITLE_TXT, OPERATION_LIST } =
     BREADCRUMB_TEXT.otaIntegration;
@@ -54,50 +92,16 @@ const Operation = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
 
-  const ServiceDropDown = [
-    {
-      name: 'Flight',
-      id: 1
-    },
-    {
-      name: 'Tour',
-      id: 2
-    },
-    {
-      name: 'Visa',
-      id: 3
-    },
-    {
-      name: 'TravelInsurance',
-      id: 4
-    },
-    {
-      name: 'GroupFare',
-      id: 5
-    },
-    {
-      name: 'MeetAndGreet',
-      id: 6
-    },
-    {
-      name: 'Hotel',
-      id: 7
-    },
-    {
-      name: 'Umrah',
-      id: 8
-    },
-    {
-      name: 'CashOnDelivery',
-      id: 9
-    }
-  ];
+  const canOpenForm = hasAddPermission || hasUpdatePermission;
 
-  const headings = [
-    { label: 'Operation Name', className: '', key: 'operationName' },
-    { label: 'Operation Code', className: '', key: 'operationCode' },
-    { label: 'Service Name', className: '', key: 'serviceName' }
-  ];
+  // Fetched with the page rather than on modal open: a react-select can only
+  // render a LABEL for a value once its options exist, so loading these lazily
+  // would leave an edited record's Voucher Type looking blank for a moment.
+  const { data: { data: voucherCategoryOptions = [] } = {} } = useGET(
+    API.DOCUMENT_TYPES_DD,
+    null,
+    canOpenForm
+  );
 
   const handleEdit = (data) => {
     setIsAdd(true);
@@ -115,12 +119,6 @@ const Operation = () => {
     setEditableItem({});
   };
 
-  const initialValues = {
-    operationName: '',
-    operationCode: '',
-    serviceId: ''
-  };
-
   const {
     handleSubmit,
     reset,
@@ -128,13 +126,15 @@ const Operation = () => {
     formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(operationAddSchema),
-    defaultValues: initialValues,
+    defaultValues: INITIAL_VALUES,
     values: isEmptyObject(editableItem)
-      ? initialValues
+      ? INITIAL_VALUES
       : {
           operationName: editableItem?.operationName,
           operationCode: editableItem?.operationCode,
-          serviceId: editableItem?.serviceId?.toString()
+          serviceId: editableItem?.serviceId?.toString(),
+          transactionDate: editableItem?.transactionDate ?? '',
+          voucherCategoryId: editableItem?.voucherCategoryId ?? null
         }
   });
 
@@ -146,26 +146,20 @@ const Operation = () => {
   };
 
   //Create Operation
-  const addOpsEndPint = API.ADD_OPERATION;
   const { mutate: AddOperation, isLoading: addOperationInProgress } = usePost(
-    addOpsEndPint,
+    API.ADD_OPERATION,
     onSuccess
   );
 
   //Update Operation
-  const opsUpdateEndpoint = API.UPDATE_OPERATION;
   const { mutate: UpdateOperation, isLoading: updateOperationInProgress } =
-    usePut(opsUpdateEndpoint, onSuccess);
+    usePut(API.UPDATE_OPERATION, onSuccess);
 
   //Delete Operation
-  const opsDeleteEndpoint = API.DEL_OPERATION;
-  const { mutate, isLoading: Loading } = useDelete(
-    opsDeleteEndpoint,
-    onSuccess
-  );
+  const { mutate } = useDelete(API.DEL_OPERATION, onSuccess);
 
   const handleDelete = (item) => {
-    let id = item?.id;
+    const id = item?.id;
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
@@ -176,11 +170,14 @@ const Operation = () => {
   };
 
   const onSubmit = (data) => {
-    data.id = editableItem?.id;
-
     const payload = {
-      ...data,
-      serviceId: parseInt(data?.serviceId)
+      id: editableItem?.id,
+      operationName: data?.operationName?.trim(),
+      operationCode: data?.operationCode?.trim(),
+      serviceId: parseInt(data?.serviceId),
+      transactionDate: data?.transactionDate?.trim(),
+      // id-key convention: never submit '' - either the selected id or null.
+      voucherCategoryId: data?.voucherCategoryId || null
     };
 
     if (isUpdating) {
@@ -192,6 +189,53 @@ const Operation = () => {
 
   // clear form data
   const fnClear = () => reset();
+
+  // One definition per field, rendered by the same mapper below - the labels,
+  // required markers and error text all come from CommonInputFields'
+  // CustomFieldLayout, so no per-field markup is repeated.
+  const operationFormFields = [
+    {
+      label: 'Operation Name',
+      name: 'operationName',
+      type: 'text',
+      placeholder: 'New Operation',
+      required: true
+    },
+    {
+      label: 'Operation Code',
+      name: 'operationCode',
+      type: 'text',
+      placeholder: 'Operation Code',
+      required: true
+    },
+    {
+      label: 'Service Name',
+      name: 'serviceId',
+      type: 'dropdown',
+      placeholder: 'Please Select A Service',
+      options: SERVICE_DROPDOWN,
+      dataLabel: 'name',
+      dataValue: 'id',
+      required: true
+    },
+    {
+      label: 'Transaction Date',
+      name: 'transactionDate',
+      type: 'text',
+      placeholder: 'Enter Transaction Date',
+      required: true
+    },
+    {
+      label: 'Voucher Type',
+      name: 'voucherCategoryId',
+      type: 'searchableDropdown',
+      placeholder: 'Select Voucher Type',
+      options: voucherCategoryOptions,
+      labelKey: 'name',
+      valueKey: 'id',
+      isClearable: true
+    }
+  ];
 
   const searchFields = [
     {
@@ -211,7 +255,7 @@ const Operation = () => {
       name: 'serviceId',
       type: 'dropdown',
       placeholder: 'Enter Service Name',
-      options: ServiceDropDown,
+      options: SERVICE_DROPDOWN,
       dataLabel: 'name',
       dataValue: 'id'
     }
@@ -239,12 +283,14 @@ const Operation = () => {
   const isSearching = useIsSearching(searchValues);
 
   // Get all operation list
-  const { data, isLoading, isError, error, refetch } = useGET(
+  const { data, isLoading, refetch } = useGET(
     API.OPERATION_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
     hasViewPermission
   );
+
+  const inProgress = addOperationInProgress || updateOperationInProgress;
 
   return (
     <>
@@ -265,110 +311,42 @@ const Operation = () => {
               // enableExport={hasDownloadPermission}
             />
             {/*...................... Modal Form ......................*/}
-            {isAdd && (hasAddPermission || hasUpdatePermission) && (
-              <CommonModal show={true}>
-                <div>
-                  <div className="d-flex justify-content-between">
-                    <h3>{`${isUpdating ? 'Update' : 'Add'} Operation Info`}</h3>
-                    <div
-                      onClick={modalClose}
-                      className={styles.hoverEffectPointer}>
-                      <MdClose size={16} />
-                    </div>
+            {isAdd && canOpenForm && (
+              // Title and the close (X) button come from CommonModal itself -
+              // the hand-rolled header row and MdClose div this replaced were
+              // duplicating what showCloseButton already renders.
+              <CommonModal
+                show={true}
+                onClose={modalClose}
+                showCloseButton
+                title={`${isUpdating ? 'Update' : 'Add'} Operation Info`}>
+                <form onSubmit={handleSubmit(onSubmit)}>
+                  {operationFormFields.map((field) => (
+                    <CommonInputFields
+                      key={field.name}
+                      control={control}
+                      errors={errors}
+                      {...field}
+                    />
+                  ))}
+
+                  <div className="d-flex justify-content-end gap-3 mt-4">
+                    <Button
+                      type="reset"
+                      variant="danger"
+                      onClick={fnClear}
+                      disabled={inProgress || !isDirty}>
+                      Reset
+                    </Button>
+
+                    <Button
+                      type="submit"
+                      variant="success"
+                      disabled={inProgress || !isDirty}>
+                      Save
+                    </Button>
                   </div>
-
-                  <form onSubmit={handleSubmit(onSubmit)}>
-                    <>
-                      {/* operation name */}
-                      <div className="form-group row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-operationName">
-                          Operation Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-
-                        <div className="col-lg-12">
-                          <CommonInputFields
-                            className={'form-control mb-0'}
-                            type={'text'}
-                            control={control}
-                            name={'operationName'}
-                            placeholder="New Operation"
-                            errors={errors}
-                          />
-                        </div>
-                      </div>
-
-                      {/* operation-code */}
-                      <div className="form-group row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-operationCode">
-                          Operation Code
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <CommonInputFields
-                            control={control}
-                            name={'operationCode'}
-                            type="text"
-                            errors={errors}
-                            placeholder={'Operation Code'}
-                          />
-                        </div>
-                      </div>
-
-                      {/* service name */}
-                      <div className="form-group row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-serviceId">
-                          Service Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-
-                        <div className="col-lg-12">
-                          <CommonInputFields
-                            placeholder={'Please Select A Service'}
-                            control={control}
-                            name={'serviceId'}
-                            type={'dropdown'}
-                            dataLabel={'name'}
-                            dataValue={'id'}
-                            options={ServiceDropDown || []}
-                            errors={errors}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="d-flex justify-content-end gap-3 mt-4">
-                        <button
-                          type="reset"
-                          className="btn btn-danger"
-                          onClick={fnClear}
-                          disabled={
-                            addOperationInProgress ||
-                            updateOperationInProgress ||
-                            !isDirty
-                          }>
-                          Reset
-                        </button>
-
-                        <button
-                          type="submit"
-                          className="btn btn-success"
-                          disabled={
-                            addOperationInProgress ||
-                            updateOperationInProgress ||
-                            !isDirty
-                          }>
-                          Save
-                        </button>
-                      </div>
-                    </>{' '}
-                  </form>
-                </div>
+                </form>
               </CommonModal>
             )}
 
@@ -385,7 +363,7 @@ const Operation = () => {
             <div className="card-body">
               {hasViewPermission ? (
                 <CommonTable
-                  headings={headings}
+                  headings={TABLE_HEADINGS}
                   data={data?.data}
                   isLoading={isLoading}
                   actionIcons={actionIcons}

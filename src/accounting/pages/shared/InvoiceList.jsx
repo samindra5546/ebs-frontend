@@ -521,7 +521,7 @@ export default function InvoiceList() {
         // Backs the "Particular" column - see postedColumns above. Built with
         // filter(Boolean) rather than a template literal so a row missing
         // either half renders "Cash" or "" instead of "Cash (undefined)".
-        data: dataFromAPI.data.data.map(({ accName, accountNo, ...rest }) => ({
+        data: dataFromAPI?.data?.data?.map(({ accName, accountNo, ...rest }) => ({
           ...rest,
           accName: [accName, accountNo && `(${accountNo})`]
             .filter(Boolean)

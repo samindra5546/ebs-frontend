@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import CreateFinancialReport from './CreateFinancialReport';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import {
   Accordion,
   AccordionBody,
@@ -9,10 +9,10 @@ import {
 } from 'react-bootstrap';
 import FinancialReportPreview from './FinancialReportPreview';
 import { useLocation } from 'react-router-dom';
-import { useUserContext } from '../../../../context/UserProvider';
-import { getActiveBranch } from '../../../../utilities/localStorage';
-import AccPageTitle from '../../../components/common/AccPageTitle';
-import useCompanyDimensions from '../../../components/DynamicDimensions/useCompanyDimensions';
+import { useUserContext } from '@/context/UserProvider';
+import { getActiveBranch } from '@/utilities/localStorage';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
 
 // Breadcrumb text
 const { REPORT_TITLE_TXT, FINANCE_TXT } = BREADCRUMB_TEXT.report;
@@ -232,4 +232,3 @@ function FinancialReport() {
 }
 
 export default FinancialReport;
-

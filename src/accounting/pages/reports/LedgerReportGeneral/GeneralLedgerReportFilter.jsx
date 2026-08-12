@@ -1,14 +1,14 @@
 import React, { useState, useMemo } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
-import { postingKeyTypes } from '../../../utils/constants';
+import { postingKeyTypes } from '@accounting/utils/constants';
 import Forms from './Forms';
-import useGET from '../../../hooks/use-get.hook';
-import { API } from '../../../api/endpoints';
-import { isEmptyObject } from '../../../utils/commonFunc';
+import useGET from '@accounting/hooks/use-get.hook';
+import { API } from '@accounting/api/endpoints';
+import { isEmptyObject } from '@accounting/utils/commonFunc';
 import useBranches from '../useBranches';
 import { getPreselectedBranchArrOptions } from '../transactionHelper';
-import { getActiveBranch } from '../../../../utilities/localStorage';
-import useCompanyDimensions from '../../../components/DynamicDimensions/useCompanyDimensions';
+import { getActiveBranch } from '@/utilities/localStorage';
+import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
 
 const GeneralLedgerReportFilter = ({
   setFields = () => null,
@@ -130,7 +130,8 @@ const GeneralLedgerReportFilter = ({
       // anything absent here reaches Forms.jsx as undefined, where its
       // `?? false` silently forces the checkbox off regardless of what the
       // incoming navigation state carried. Same trap as `dimensionItem` above.
-      isWithRectifyingEntries: initialFiltering?.isWithRectifyingEntries ?? false
+      isWithRectifyingEntries:
+        initialFiltering?.isWithRectifyingEntries ?? false
     }),
     [documentTypesList, reconGLList, initialFiltering, incomingType]
   );
@@ -422,12 +423,18 @@ const GeneralLedgerReportFilter = ({
           title={accountTypeMap?.get(postingKeyTypes?.Vendor)?.tabTitle}>
           <Forms
             key={currentType + '-' + documentTypesList.length}
-            sections={[supplerSection, dateRangeSection, otherInformationSection]}
+            sections={[
+              supplerSection,
+              dateRangeSection,
+              otherInformationSection
+            ]}
             setFields={setFields}
             currentType={currentType}
             dimensionFields={dimensionFields}
             dimensionLoading={dimensionLoading}
-            initialFormValue={accountTypeMap?.get(postingKeyTypes?.Vendor)?.reqModel}
+            initialFormValue={
+              accountTypeMap?.get(postingKeyTypes?.Vendor)?.reqModel
+            }
           />
         </Tab>
         <Tab
@@ -435,12 +442,18 @@ const GeneralLedgerReportFilter = ({
           title={accountTypeMap?.get(postingKeyTypes?.Customer)?.tabTitle}>
           <Forms
             key={currentType + '-' + documentTypesList.length}
-            sections={[customerSection, dateRangeSection, otherInformationSection]}
+            sections={[
+              customerSection,
+              dateRangeSection,
+              otherInformationSection
+            ]}
             setFields={setFields}
             currentType={currentType}
             dimensionFields={dimensionFields}
             dimensionLoading={dimensionLoading}
-            initialFormValue={accountTypeMap?.get(postingKeyTypes?.Customer)?.reqModel}
+            initialFormValue={
+              accountTypeMap?.get(postingKeyTypes?.Customer)?.reqModel
+            }
           />
         </Tab>
 
@@ -468,4 +481,3 @@ const GeneralLedgerReportFilter = ({
 };
 
 export default GeneralLedgerReportFilter;
-

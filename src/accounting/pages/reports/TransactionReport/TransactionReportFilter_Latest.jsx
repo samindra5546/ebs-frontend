@@ -193,7 +193,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     defaultValues: initialValues
   });
 
-  const { currencyOptions } = useDynamicCurrencyOptions({
+  const { currencyOptions, toPayloadCurrency } = useDynamicCurrencyOptions({
     watch,
     setValue
   });
@@ -229,6 +229,9 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       ...data,
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate),
+      // The branch's own base currency means "as booked" and goes out as null;
+      // anything else is a real conversion target - see toReportPayloadCurrency.
+      currencyCode: toPayloadCurrency(data?.currencyCode),
       voucherCategoryIds: data?.voucherCategoryIds
         ?.map((item) => item.value)
         ?.join(','),

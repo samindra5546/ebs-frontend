@@ -15,7 +15,7 @@ export const DataTable = ({ title, headers, data }) => (
       </tbody>
       <tbody>
         <tr className="data">
-          {data.map((item, index) => (
+          {data?.map((item, index) => (
             <td key={index + 1}>{item}</td>
           ))}
         </tr>

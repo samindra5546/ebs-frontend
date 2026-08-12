@@ -2,8 +2,8 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import React, { useMemo, useRef, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import formatDate from '../../../utils/formatDate';
-import CommonInputFields from '../../../components/common/CommonInputFields';
+import formatDate from '@accounting/utils/formatDate';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import {
   Accordion,
   AccordionBody,
@@ -13,9 +13,9 @@ import {
   Col,
   Row
 } from 'react-bootstrap';
-import { API } from '../../../api/endpoints';
-import useGET from '../../../hooks/use-get.hook';
-import { isEmptyObject } from '../../../utils/commonFunc';
+import { API } from '@accounting/api/endpoints';
+import useGET from '@accounting/hooks/use-get.hook';
+import { isEmptyObject } from '@accounting/utils/commonFunc';
 
 const ActivityReportFilter = ({
   setFields,
@@ -432,4 +432,3 @@ const ActivityReportFilter = ({
 };
 
 export default ActivityReportFilter;
-

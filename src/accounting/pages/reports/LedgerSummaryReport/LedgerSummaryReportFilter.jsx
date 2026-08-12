@@ -4,17 +4,17 @@ import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
 import { useLocation } from 'react-router-dom';
-import { API } from '../../../api/endpoints.js';
-import useDimensionOptions from '../../../components/DynamicDimensions/useDimensionOptions.js';
-import { dimensionResolver } from '../../../components/GLmodule/Helpers365/initialConfiguration.js';
-import LedgerReportSchema from '../../../components/centralconfiguration/validation/ledger-report-validation-schema.js';
-import CommonInputFields from '../../../components/common/CommonInputFields.jsx';
-import InputLoaderSkeleton from '../../../components/common/InputLoaderSkeleton.jsx';
-import SearchModal from '../../../components/common/SearchModal.jsx';
-import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions.js';
-import { isEmptyObject } from '../../../utils/commonFunc.js';
-import { FORM_TEXTS } from '../../../utils/formText.js';
-import formatDate from '../../../utils/formatDate.js';
+import { API } from '@accounting/api/endpoints.js';
+import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions.js';
+import { dimensionResolver } from '@accounting/components/GLmodule/Helpers365/initialConfiguration.js';
+import LedgerReportSchema from '@accounting/components/centralconfiguration/validation/ledger-report-validation-schema.js';
+import CommonInputFields from '@accounting/components/common/CommonInputFields.jsx';
+import InputLoaderSkeleton from '@accounting/components/common/InputLoaderSkeleton.jsx';
+import SearchModal from '@accounting/components/common/SearchModal.jsx';
+import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions.js';
+import { isEmptyObject } from '@accounting/utils/commonFunc.js';
+import { FORM_TEXTS } from '@accounting/utils/formText.js';
+import formatDate from '@accounting/utils/formatDate.js';
 import { getPreselectedBranchArrOptions } from '../transactionHelper.js';
 import useBranches from '../useBranches.js';
 
@@ -91,9 +91,17 @@ const LedgerSummaryReportFilter = ({
         filtering?.isWithRectifyingEntries || false,
         { shouldDirty: true }
       );
-      setValue('currencyCode', filtering?.currencyCode || '', {
-        shouldDirty: true
-      });
+      // Only restore a currency that actually arrived. The branch base currency
+      // now leaves as `null` (see toReportPayloadCurrency) and withoutEmptyValues
+      // strips it from the navigation envelope, so an incoming filter legitimately
+      // has no currencyCode - the old `|| ''` blanked the radio in that case, and
+      // Currency is required. Leaving it untouched keeps the branch-currency
+      // default, which is exactly what the null meant.
+      if (filtering?.currencyCode) {
+        setValue('currencyCode', filtering.currencyCode, {
+          shouldDirty: true
+        });
+      }
       if (preSelectedBranches?.length > 0) {
         setValue('branchIds', preSelectedBranches, { shouldDirty: true });
       }
@@ -146,7 +154,7 @@ const LedgerSummaryReportFilter = ({
     }
   });
 
-  const { currencyOptions } = useDynamicCurrencyOptions({
+  const { currencyOptions, toPayloadCurrency } = useDynamicCurrencyOptions({
     watch,
     setValue
   });
@@ -184,7 +192,8 @@ const LedgerSummaryReportFilter = ({
       isIgnoreClosingYear: data?.isIgnoreClosingYear,
       isIgnoreZero: data?.isIgnoreZero,
       isWithRectifyingEntries: data?.isWithRectifyingEntries,
-      currencyCode: data?.currencyCode,
+      // Branch base currency => null ("as booked"); see toReportPayloadCurrency.
+      currencyCode: toPayloadCurrency(data?.currencyCode),
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate),
       branchIds: data?.branchIds?.map((b) => b?.value)?.join(',')
