@@ -339,6 +339,13 @@ export const API = {
   OPERATION_LIST: `${ApiPrefix}/Operation/GetAll`,
   UPDATE_OPERATION: `${ApiPrefix}/Operation/Update`,
   DEL_OPERATION: `${ApiPrefix}/Operation/Delete`,
+
+  //-------------------------------- Partner Group --------------------------------
+  PARTNER_GROUP_LIST: `${ApiPrefix}/PartnerGroup/GetAll`,
+  ADD_PARTNER_GROUP: `${ApiPrefix}/PartnerGroup/Add`,
+  UPDATE_PARTNER_GROUP: `${ApiPrefix}/PartnerGroup/Update`,
+  DEL_PARTNER_GROUP: `${ApiPrefix}/PartnerGroup/Delete`,
+  PARTNER_GROUP_DROPDOWN: `${ApiPrefix}/PartnerGroup/DropdownForPartnerGroup`,
   DROPDOWN_OPERATION: `${ApiPrefix}/Operation/DropdownForOperations`,
 
   //Voucher Type

@@ -60,6 +60,9 @@ const DimensionSetup = lazy(
 const PartyTypeSetup = lazy(
   () => import('./pages/centralconfiguration/PartyTypeSetup')
 );
+const PartnerGroup = lazy(
+  () => import('./pages/centralconfiguration/PartnerGroup/PartnerGroup')
+);
 const FiscalYearSetup = lazy(
   () => import('./pages/centralconfiguration/FiscalYearSetup')
 );
@@ -403,6 +406,10 @@ const AccountingRoutes = [
   {
     path: 'party-type-setup',
     element: <PartyTypeSetup />
+  },
+  {
+    path: 'partner-group',
+    element: <PartnerGroup />
   },
   {
     path: 'private-general-ledger',
