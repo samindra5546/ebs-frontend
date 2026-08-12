@@ -625,4 +625,3 @@ export const API = {
   DashboardProfitAndLoss: `${ApiPrefix}/Dashboard/GetProfitAndLossSummary`,
   DashboardExpenseBreakdown: `${ApiPrefix}/Dashboard/GetExpenseBreakdown`
 };
-
