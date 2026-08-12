@@ -2,17 +2,17 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import formatDate from '../../../utils/formatDate';
-import { FORM_TEXTS } from '../../../utils/formText';
-import CommonInputFields from '../../../components/common/CommonInputFields';
-import { isEmptyObject } from '../../../utils/commonFunc';
-import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions';
+import formatDate from '@accounting/utils/formatDate';
+import { FORM_TEXTS } from '@accounting/utils/formText';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import { isEmptyObject } from '@accounting/utils/commonFunc';
+import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions';
 import TrialBalanceReportSchema from './trialBalanceValidationSchema';
 import useBranches from '../useBranches';
 import { getPreselectedBranchArrOptions } from '../transactionHelper';
-import useDimensionOptions from '../../../components/DynamicDimensions/useDimensionOptions';
-import { dimensionResolver } from '../../../components/GLmodule/Helpers365/initialConfiguration';
-import InputLoaderSkeleton from '../../../components/common/InputLoaderSkeleton';
+import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions';
+import { dimensionResolver } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
+import InputLoaderSkeleton from '@accounting/components/common/InputLoaderSkeleton';
 
 const { GEN_REP, CLEAR } = FORM_TEXTS;
 
@@ -52,7 +52,7 @@ const TrialBalanceReportFilter = ({
     }
   });
 
-  const { currencyOptions } = useDynamicCurrencyOptions({
+  const { currencyOptions, toPayloadCurrency } = useDynamicCurrencyOptions({
     watch,
     setValue
   });
@@ -119,6 +119,8 @@ const TrialBalanceReportFilter = ({
       ...data,
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate),
+      // Branch base currency => null ("as booked"); see toReportPayloadCurrency.
+      currencyCode: toPayloadCurrency(data?.currencyCode),
       branchIds: data?.branchIds?.map((b) => b?.value)?.join(',')
     };
     const dimensionData = dimensionResolver(data)?.[0];
@@ -266,4 +268,3 @@ const TrialBalanceReportFilter = ({
 };
 
 export default TrialBalanceReportFilter;
-

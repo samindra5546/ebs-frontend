@@ -5,15 +5,15 @@ import {
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import { API } from '../../../api/endpoints';
-import useGET from '../../../hooks/use-get.hook';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-import { postingKeyTypes } from '../../../utils/constants';
-import GeneralFilters from '../FilterComponents/GeneralFilters';
+import { API } from '@accounting/api/endpoints';
+import useGET from '@accounting/hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { postingKeyTypes } from '@accounting/utils/constants';
+import GeneralFilters from '@accounting/pages/reports/FilterComponents/GeneralFilters';
 import SupplierLedgerReportPreview from './SupplierLedgerReportPreview';
-import { isEmptyObject } from '../../../utils/commonFunc';
-import AccPageTitle from '../../../components/common/AccPageTitle';
-import useReportNavigation from '../../../hooks/useReportNavigation';
+import { isEmptyObject } from '@accounting/utils/commonFunc';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import useReportNavigation from '@accounting/hooks/useReportNavigation';
 
 const {
   report: { SUP_LEDGER_TXT, SUP_LEDGER_FILTER_TXT, SUP_LEDGER_PREVIEW_TXT },
@@ -25,8 +25,11 @@ const SupplierLedgerReport = () => {
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
 
-  const { myFilters: filteringParams, isDeepNavigation, goBack } =
-    useReportNavigation('supplierLedgerFilter');
+  const {
+    myFilters: filteringParams,
+    isDeepNavigation,
+    goBack
+  } = useReportNavigation('supplierLedgerFilter');
 
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
@@ -225,4 +228,3 @@ const SupplierLedgerReport = () => {
 };
 
 export default SupplierLedgerReport;
-

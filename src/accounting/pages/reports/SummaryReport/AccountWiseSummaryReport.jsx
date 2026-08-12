@@ -1,8 +1,8 @@
 import React, { useRef } from 'react';
-import { postingKeyTypes } from '../../../utils/constants';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
+import { postingKeyTypes } from '@accounting/utils/constants';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import GeneralReportDetails from './GeneralReportDetails';
-import AccPageTitle from '../../../components/common/AccPageTitle';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 const AccountWiseSummaryReport = () => {
@@ -48,4 +48,3 @@ const AccountWiseSummaryReport = () => {
 };
 
 export default AccountWiseSummaryReport;
-

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import CreateLedgerReport from '../../components/reports/create-ledger-report';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import CreateLedgerReport from '@accounting/components/reports/create-ledger-report';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import {
   Accordion,
   AccordionBody,
@@ -8,8 +8,8 @@ import {
   AccordionItem
 } from 'react-bootstrap';
 import LedgerReportPreview from './LedgerReportPreview';
-import useReportNavigation from '../../hooks/useReportNavigation';
-import AccPageTitle from '../../components/common/AccPageTitle';
+import useReportNavigation from '@accounting/hooks/useReportNavigation';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
 
 const { REPORT_TITLE_TXT, LEDGER_TXT } = BREADCRUMB_TEXT.report;
 
@@ -181,4 +181,3 @@ const fields = [
 ];
 
 export default LedgerReport;
-

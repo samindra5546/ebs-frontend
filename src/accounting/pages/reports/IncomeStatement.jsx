@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
-import AccPageTitle from '../../components/common/AccPageTitle';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import {
   Accordion,
   AccordionBody,
@@ -9,29 +9,29 @@ import {
   Col,
   Row
 } from 'react-bootstrap';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import CommonInputFields from '../../components/common/CommonInputFields';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import { useForm } from 'react-hook-form';
-import formatDate from '../../utils/formatDate';
-import { API } from '../../api/endpoints';
-import useGET from '../../hooks/use-get.hook';
+import formatDate from '@accounting/utils/formatDate';
+import { API } from '@accounting/api/endpoints';
+import useGET from '@accounting/hooks/use-get.hook';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import CommonTooltip from '../../components/common/CommonTooltip';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
 // import { SiMicrosoftexcel } from 'react-icons/si';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { Fragment } from 'react';
-import amountFormatter from '../../utils/other-text';
+import amountFormatter from '@accounting/utils/other-text';
 
-import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
-import { ReportType } from '../../utils/constants';
-import { createDocDef } from '../../utilities/pdfBaseConfiguration';
-import { FORM_TEXTS } from '../../utils/formText';
+import { formatDateWithMonth } from '@accounting/utilities/acc_dateFormatter';
+import { ReportType } from '@accounting/utils/constants';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { FORM_TEXTS } from '@accounting/utils/formText';
 
 //pdfMake
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../../utilities/vfs_fonts';
-import { getFormattedFileName } from '../../utils/commonFunc';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+import { getFormattedFileName } from '@accounting/utils/commonFunc';
 
 const IncomeStatement = () => {
   const { REPORT_TITLE_TXT, INCOME_STMT_TXT } = BREADCRUMB_TEXT.report;
@@ -471,7 +471,10 @@ const IncomeStatement = () => {
 
   return (
     <>
-      <AccPageTitle activeMenu={INCOME_STMT_TXT} motherMenu={REPORT_TITLE_TXT} />
+      <AccPageTitle
+        activeMenu={INCOME_STMT_TXT}
+        motherMenu={REPORT_TITLE_TXT}
+      />
 
       <div className="row">
         <div className="col-lg-12">
@@ -841,4 +844,3 @@ const CashFlowTable = ({ financialReportCaptions, setLastItemId }) => {
 };
 
 export default IncomeStatement;
-

@@ -1,8 +1,8 @@
-import AccPageTitle from '../../../components/common/AccPageTitle';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import GeneralReportDetails from './GeneralReportDetails';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-import { postingKeyTypes } from '../../../utils/constants';
-import useReportNavigation from '../../../hooks/useReportNavigation';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { postingKeyTypes } from '@accounting/utils/constants';
+import useReportNavigation from '@accounting/hooks/useReportNavigation';
 
 const CustomerWiseSummaryReport = () => {
   const {
@@ -10,7 +10,9 @@ const CustomerWiseSummaryReport = () => {
     accReceivable: { TITLE_TEXT }
   } = BREADCRUMB_TEXT;
 
-  const { isDeepNavigation, goBack } = useReportNavigation('indicatorWiseReportFilter');
+  const { isDeepNavigation, goBack } = useReportNavigation(
+    'indicatorWiseReportFilter'
+  );
 
   return (
     <>
@@ -30,4 +32,3 @@ const CustomerWiseSummaryReport = () => {
 };
 
 export default CustomerWiseSummaryReport;
-

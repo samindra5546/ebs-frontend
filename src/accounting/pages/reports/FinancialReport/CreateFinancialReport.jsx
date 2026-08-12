@@ -1,16 +1,18 @@
 import React, { useEffect } from 'react';
 import { Button, Col, Row, Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import formatDate from '../../../utils/formatDate';
-import { FORM_TEXTS } from '../../../utils/formText';
-import CommonInputFields from '../../../components/common/CommonInputFields';
+import formatDate from '@accounting/utils/formatDate';
+import { FORM_TEXTS } from '@accounting/utils/formText';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
 // import { notifyError } from '@accounting/utils/customToast';
-import { getActiveBranch } from '../../../../utilities/localStorage';
-import { useUserContext } from '../../../../context/UserProvider';
-import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions';
-import useDimensionOptions from '../../../components/DynamicDimensions/useDimensionOptions';
-import { dimensionResolver } from '../../../components/GLmodule/Helpers365/initialConfiguration';
-import InputLoaderSkeleton from '../../../components/common/InputLoaderSkeleton';
+import { getActiveBranch } from '@/utilities/localStorage';
+import { useUserContext } from '@/context/UserProvider';
+import useDynamicCurrencyOptions, {
+  toReportPayloadCurrency
+} from '@accounting/hooks/useDynamicCurrencyOptions';
+import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions';
+import { dimensionResolver } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
+import InputLoaderSkeleton from '@accounting/components/common/InputLoaderSkeleton';
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import { BSvalidationSchema, ISvalidationSchema } from './Validation';
@@ -201,7 +203,11 @@ const CreateFinancialReport = ({
           ? JSON.stringify({ ...dimensionData })
           : null,
 
-        currencyCode: data?.currencyCode,
+        // Branch base currency => null ("as booked"); see toReportPayloadCurrency.
+        currencyCode: toReportPayloadCurrency(
+          data?.currencyCode,
+          activeBranch?.currencyCode
+        ),
         branchIds: data?.branchIds?.map((b) => b?.value)?.join(',')
       };
     } else {
@@ -212,7 +218,11 @@ const CreateFinancialReport = ({
         isIgnoreClosingYear: data?.isIgnoreClosingYear,
         isIgnoreZero: data?.isIgnoreZero,
 
-        currencyCode: data?.currencyCode,
+        // Branch base currency => null ("as booked"); see toReportPayloadCurrency.
+        currencyCode: toReportPayloadCurrency(
+          data?.currencyCode,
+          activeBranch?.currencyCode
+        ),
         branchIds: data?.branchIds?.map((b) => b?.value)?.join(',')
       };
     }
@@ -528,4 +538,3 @@ const CreateFinancialReport = ({
 };
 
 export default CreateFinancialReport;
-

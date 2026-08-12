@@ -3,26 +3,23 @@ import { Table } from 'react-bootstrap';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { useLocation } from 'react-router-dom';
-import AccPageTitle from '../../components/common/AccPageTitle';
-import {
-  dateFormatter,
-  formatDatewithMonth
-} from '../../../utilities/dateFormatter';
-// import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
-import { API } from '../../api/endpoints';
-import CommonTooltip from '../../components/common/CommonTooltip';
-import useGET from '../../hooks/use-get.hook';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { exportToExcel } from '../../utils/exportToExcel';
-import { FORM_TEXTS } from '../../utils/formText';
-import TableDataLoader from '../../components/common/TableDataLoader';
-import TableNoDataFound from '../../components/common/TableNoDataFound';
-import amountFormatter from '../../utils/other-text';
-import { createDocDef } from '../../utilities/pdfBaseConfiguration';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import { dateFormatter, formatDatewithMonth } from '@/utilities/dateFormatter';
+// import { exportPdfAndSaveAsync } from '@/utilities/exportPdfUtils';
+import { API } from '@accounting/api/endpoints';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import useGET from '@accounting/hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { exportToExcel } from '@accounting/utils/exportToExcel';
+import { FORM_TEXTS } from '@accounting/utils/formText';
+import TableDataLoader from '@accounting/components/common/TableDataLoader';
+import TableNoDataFound from '@accounting/components/common/TableNoDataFound';
+import amountFormatter from '@accounting/utils/other-text';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
 
 //pdfMake
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../../utilities/vfs_fonts';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 
 const { REPORT_TITLE_TXT, CASHFLOW_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
 
@@ -391,4 +388,3 @@ const CashFlowReportPreview = () => {
 };
 
 export default CashFlowReportPreview;
-
