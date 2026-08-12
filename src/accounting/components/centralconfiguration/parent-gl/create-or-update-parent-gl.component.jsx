@@ -13,14 +13,41 @@ import {
   ParentGlValidationSchemaAdd,
   ParentGlValidationSchemaEdit
 } from '@accounting/components/centralconfiguration/validation/parent-gl-validation-schema';
+import useGET from '@accounting/hooks/use-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
 import usePut from '@accounting/hooks/use-put.hook';
 import { allowOnlyIntegerNumber } from '@accounting/utils/commonFunc';
 import { notifySuccess } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
 
+// Used when GL Settings has no usable parentLength - see accountNoMaxLength
+// below. Matches the limit that was hardcoded here before it became dynamic.
+const FALLBACK_ACCOUNT_NO_MAX_LENGTH = 4;
+
 const CreateOrUpdateParentGL = ({ closeBtn, editItem, refetch, setEditFn }) => {
   const [showModal, setShowModal] = useState(false);
+
+  // The account-no input's cap is configuration, not a constant. Only fetched
+  // in add mode, since the length-restricted input below is the `!editItem`
+  // branch - React Query shares this with the GL Settings page's own query.
+  const { data: { data: glSetting } = {} } = useGET(
+    API.GetGlSetting,
+    null,
+    !editItem
+  );
+
+  // `parentLength - 1` because the parent GL code's first character is rendered
+  // as the InputGroup prefix, so the user only types the remaining digits.
+  //
+  // parentLength comes back as 0 until an admin configures it (and undefined
+  // while the request is in flight), which would compute to -1 or NaN and lock
+  // the field outright. Fall back to the previous hardcoded 4 in that case
+  // rather than blocking input.
+  const configuredMaxLength = Number(glSetting?.parentLength) - 1;
+  const accountNoMaxLength =
+    Number.isFinite(configuredMaxLength) && configuredMaxLength > 0
+      ? configuredMaxLength
+      : FALLBACK_ACCOUNT_NO_MAX_LENGTH;
 
   const {
     handleSubmit,
@@ -150,79 +177,79 @@ const CreateOrUpdateParentGL = ({ closeBtn, editItem, refetch, setEditFn }) => {
 
   return (
     <div className="card-body">
-      <div className="form-validation">
-        <form onSubmit={handleSubmit(_handleSubmit)}>
-          <Row>
-            {fields?.map((field) =>
-              field?.name === 'accountNo' && !editItem ? (
-                <Col xs={12} sm={6} key={field?.name}>
-                  <CustomFieldLayout
+      <form onSubmit={handleSubmit(_handleSubmit)}>
+        <Row>
+          {fields?.map((field) =>
+            field?.name === 'accountNo' && !editItem ? (
+              <Col xs={12} sm={6} key={field?.name}>
+                <CustomFieldLayout
+                  label={field?.label}
+                  errors={errors}
+                  type={field?.type}
+                  name={field?.name}
+                  required={field?.required}>
+                  <Controller
+                    name={field?.name}
+                    control={control}
+                    render={({ field: { value, onChange, ...rest } }) => (
+                      <InputGroup className="mb-3">
+                        <InputGroup.Text>
+                          {watch('accParent')?.split('')[0]}
+                        </InputGroup.Text>
+                        <Form.Control
+                          value={value}
+                          maxLength={accountNoMaxLength}
+                          onKeyPress={allowOnlyIntegerNumber}
+                          onChange={(e) => {
+                            if (e.target.value.length > accountNoMaxLength) {
+                              e.preventDefault();
+                              return;
+                            }
+                            onChange(e);
+                            control.setError(field?.name, null);
+                          }}
+                        />
+                      </InputGroup>
+                    )}
+                  />
+                </CustomFieldLayout>
+              </Col>
+            ) : (
+              <Col xs={12} sm={6} key={field?.name}>
+                <div className="position-relative">
+                  <CommonInputFields
                     label={field?.label}
                     errors={errors}
                     type={field?.type}
                     name={field?.name}
-                    required={field?.required}>
-                    <Controller
-                      name={field?.name}
-                      control={control}
-                      render={({ field: { value, onChange, ...rest } }) => (
-                        <InputGroup className="mb-3">
-                          <InputGroup.Text>
-                            {watch('accParent')?.split('')[0]}
-                          </InputGroup.Text>
-                          <Form.Control
-                            value={value}
-                            onKeyPress={allowOnlyIntegerNumber}
-                            onChange={(e) => {
-                              if (e.target.value.length > 4) {
-                                e.preventDefault();
-                                return;
-                              }
-                              onChange(e);
-                              control.setError(field?.name, null);
-                            }}
-                          />
-                        </InputGroup>
-                      )}
-                    />
-                  </CustomFieldLayout>
-                </Col>
-              ) : (
-                <Col xs={12} sm={6} key={field?.name}>
-                  <div className="position-relative">
-                    <CommonInputFields
-                      label={field?.label}
-                      errors={errors}
-                      type={field?.type}
-                      name={field?.name}
-                      control={control}
-                      {...(field?.type === 'autocomplete' && {
-                        onUseMemo: false
-                      })}
-                      {...field}
-                      {...(field?.name === 'accountNo'
+                    control={control}
+                    {...(field?.type === 'autocomplete' && {
+                      onUseMemo: false
+                    })}
+                    {...field}
+                    {...(field?.name === 'accountNo'
+                      ? {
+                          getSelectedValue: getSelectedValueAutoCom
+                        }
+                      : field?.name === 'accParent' &&
+                          editItem?.accTypeId &&
+                          editItem?.currencyInformationId
                         ? {
-                            getSelectedValue: getSelectedValueAutoCom
+                            asyncOptionsUrl:
+                              API.ChartOfParentAccountGetByGLCodeAndTypeId +
+                              `?isActive=true&typeId=${editItem?.accTypeId}&currencyInformationId=${editItem?.currencyInformationId}&glCode=`,
+                            getSelectedValue: getSelectedValueParentGlName
                           }
-                        : field?.name === 'accParent' &&
-                            editItem?.accTypeId &&
-                            editItem?.currencyInformationId
+                        : field?.name === 'accParent'
                           ? {
                               asyncOptionsUrl:
                                 API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                                `?isActive=true&typeId=${editItem?.accTypeId}&currencyInformationId=${editItem?.currencyInformationId}&glCode=`,
+                                `?isActive=true&glCode=`,
                               getSelectedValue: getSelectedValueParentGlName
                             }
-                          : field?.name === 'accParent'
-                            ? {
-                                asyncOptionsUrl:
-                                  API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                                  `?isActive=true&glCode=`,
-                                getSelectedValue: getSelectedValueParentGlName
-                              }
-                            : null)}
-                    />
-                    {/* {field?.name === 'accParent' && (
+                          : null)}
+                  />
+                  {/* {field?.name === 'accParent' && (
                       <Button
                         className="position-absolute top-0 p-2"
                         variant="outline-success"
@@ -235,32 +262,31 @@ const CreateOrUpdateParentGL = ({ closeBtn, editItem, refetch, setEditFn }) => {
                         />
                       </Button>
                     )} */}
-                  </div>
-                </Col>
-              )
-            )}
-          </Row>
+                </div>
+              </Col>
+            )
+          )}
+        </Row>
 
-          <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-            <button
-              type="reset"
-              className="btn btn-danger mt-2"
-              onClick={fnClear}
-              disabled={!isDirty || isSubmitting}>
-              {CLEAR}
-            </button>
+        <div className="d-flex align-items-center justify-content-center gap-3">
+          <Button
+            type="reset"
+            variant="danger"
+            onClick={fnClear}
+            disabled={!isDirty || isSubmitting}>
+            {CLEAR}
+          </Button>
 
-            <Button
-              type="submit"
-              variant="primary"
-              className="mt-2"
-              disabled={!isDirty || isSubmitting}>
-              {editItem?.id ? UPDATE : SUBMIT}
-            </Button>
-          </div>
-        </form>
+          <Button
+            type="submit"
+            variant="success"
+            disabled={!isDirty || isSubmitting}>
+            {editItem?.id ? UPDATE : SUBMIT}
+          </Button>
+        </div>
+      </form>
 
-        {/* <SearchModal
+      {/* <SearchModal
           show={showModal}
           onClose={handleCloseModal}
           size={'lg'}
@@ -268,7 +294,6 @@ const CreateOrUpdateParentGL = ({ closeBtn, editItem, refetch, setEditFn }) => {
           getItemFromParentGlTable={getItemFromParentGlTable}
           status={true}
         /> */}
-      </div>
     </div>
   );
 };
@@ -285,7 +310,6 @@ const fields = [
     placeholder: 'Enter Parent GL code',
     required: true
   },
-
   {
     label: 'GL Code',
     name: 'accountNo',
@@ -313,7 +337,6 @@ const fields = [
     placeholder: 'Enter GL name',
     required: true
   },
-
   {
     label: 'Account Type',
     name: 'accTypeId',
