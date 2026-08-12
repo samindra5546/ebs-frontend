@@ -50,6 +50,30 @@ const withBranchCurrency = (options, branchCurrency) => {
 };
 
 /**
+ * Converts a selected currency into what a REPORT REQUEST should carry.
+ *
+ * The branch's own base currency means "no conversion - report as booked", which
+ * the backend expects as `null` rather than a code. Any other currency is a real
+ * conversion target and travels as its code.
+ *
+ * Keyed on the VALUE, not on whether the user touched the radio: selecting BDT
+ * explicitly on a BDT branch means the same thing as leaving it defaulted, so
+ * both send null.
+ *
+ * Deliberately NOT applied to the radio option values themselves - the group
+ * still needs a real string per option to render a selection and to satisfy the
+ * `currencyCode` required rule. This is a payload-boundary conversion only.
+ *
+ * Exported standalone so non-form callers (report previews, export builders) can
+ * apply the same rule without a useForm instance.
+ */
+export const toReportPayloadCurrency = (code, branchBaseCurrency) => {
+  if (!code) return null;
+
+  return code.toLowerCase() === branchBaseCurrency?.toLowerCase() ? null : code;
+};
+
+/**
  * Currency radio options for every report filter, derived from the company's
  * reporting currencies rather than a hardcoded BDT/USD pair.
  *
@@ -63,7 +87,11 @@ const withBranchCurrency = (options, branchCurrency) => {
  * @param {Function} params.setValue   - setValue() from the same useForm instance
  * @param {string}   [params.branchField='branchIds']
  * @param {string}   [params.currencyField='currencyCode']
- * @returns {{ currencyOptions: Array<{value: string, label: string}> }}
+ * @returns {{
+ *   currencyOptions: Array<{value: string, label: string}>,
+ *   branchBaseCurrency: string|undefined,
+ *   toPayloadCurrency: (code: string) => string|null
+ * }}
  */
 export default function useDynamicCurrencyOptions({
   watch,
@@ -143,5 +171,11 @@ export default function useDynamicCurrencyOptions({
     }
   }, [consolidatedOptions]);
 
-  return { currencyOptions };
+  const branchBaseCurrency = activeBranch?.currencyCode;
+
+  // Bound to this branch's base currency - see toReportPayloadCurrency.
+  const toPayloadCurrency = (code) =>
+    toReportPayloadCurrency(code, branchBaseCurrency);
+
+  return { currencyOptions, branchBaseCurrency, toPayloadCurrency };
 }

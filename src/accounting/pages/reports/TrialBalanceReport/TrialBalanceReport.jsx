@@ -5,14 +5,14 @@ import {
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import useGET from '../../../hooks/use-get.hook';
-import useReportNavigation from '../../../hooks/useReportNavigation';
-import AccPageTitle from '../../../components/common/AccPageTitle';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
+import useGET from '@accounting/hooks/use-get.hook';
+import useReportNavigation from '@accounting/hooks/useReportNavigation';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import TrialBalanceReportPreview from './TrialBalanceReportPreview';
 import TrialBalanceReportFilter from './TrialBalanceReportFilter';
 import useBranches from '../useBranches';
-import useCompanyDimensions from '../../../components/DynamicDimensions/useCompanyDimensions';
+import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
 
 const { REPORT_TITLE_TXT, TRIAL_BALANCE_TXT } = BREADCRUMB_TEXT.report;
 
@@ -21,9 +21,8 @@ const TrialBalanceReport = () => {
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
 
-  const { myFilters: trialBalanceReportPageFilter, resolvedDimensions } = useReportNavigation(
-    'trialBalanceReportPageFilter'
-  );
+  const { myFilters: trialBalanceReportPageFilter, resolvedDimensions } =
+    useReportNavigation('trialBalanceReportPageFilter');
 
   const { operationalBranchesOnly } = useBranches();
   const { dimensionFields, dimensionLoading } = useCompanyDimensions();
@@ -199,4 +198,3 @@ const TrialBalanceReport = () => {
 };
 
 export default TrialBalanceReport;
-

@@ -5,30 +5,33 @@ import {
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import AccPageTitle from '../../components/common/AccPageTitle';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
 
-import useGET from '../../hooks/use-get.hook';
-import { API } from '../../api/endpoints';
-import usePost from '../../hooks/use-post.hook';
-import { getFormattedFileName, isEmptyObject } from '../../utils/commonFunc';
-import formatDate from '../../utils/formatDate';
+import useGET from '@accounting/hooks/use-get.hook';
+import { API } from '@accounting/api/endpoints';
+import usePost from '@accounting/hooks/use-post.hook';
+import {
+  getFormattedFileName,
+  isEmptyObject
+} from '@accounting/utils/commonFunc';
+import formatDate from '@accounting/utils/formatDate';
 import { useSearchParams } from 'react-router-dom';
-import useReportNavigation from '../../hooks/useReportNavigation';
-import CommonTooltip from '../../components/common/CommonTooltip';
+import useReportNavigation from '@accounting/hooks/useReportNavigation';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
-import { createDocDef } from '../../utilities/pdfBaseConfiguration';
-import { dateFormatter } from '../../utilities/acc_dateFormatter';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../../utilities/vfs_fonts';
-import amountFormatter from '../../utils/other-text';
-import ActivityReportFilter from './FilterComponents/ActivityReportFilter';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+import amountFormatter from '@accounting/utils/other-text';
+import ActivityReportFilter from '@accounting/pages/reports/FilterComponents/ActivityReportFilter';
 import { SiMicrosoftexcel } from 'react-icons/si';
-import DataTable from '../../components/common/DataTable/DataTable';
-import { exportStyledXL } from '../../utils/exportXL';
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
-import { getActiveBranch } from '../../../utilities/localStorage';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import { exportStyledXL } from '@accounting/utils/exportXL';
+import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
+import { getActiveBranch } from '@/utilities/localStorage';
 
 const SupplierWiseBalance = () => {
   const {
@@ -674,24 +677,24 @@ const SupplierWiseBalance = () => {
       allData?.records
         ?.filter((item) => matchesRawGlobalFilter(item, globalFilter))
         ?.map((item) => {
-        const temp = {
-          supplierName: item?.accountName,
-          agencyCode: item?.code
-        };
+          const temp = {
+            supplierName: item?.accountName,
+            agencyCode: item?.code
+          };
 
-        if (item?.reconGlWiseBalances?.length > 0) {
-          item?.reconGlWiseBalances?.forEach((itemBalance) => {
-            const balance = parseFloat(itemBalance?.balance);
-            temp[getKeyForIndicator(itemBalance)] = Math.abs(balance);
+          if (item?.reconGlWiseBalances?.length > 0) {
+            item?.reconGlWiseBalances?.forEach((itemBalance) => {
+              const balance = parseFloat(itemBalance?.balance);
+              temp[getKeyForIndicator(itemBalance)] = Math.abs(balance);
 
-            if (!itemBalance?.reconGlId) return;
-            if (balance >= 0)
-              temp[`${getKeyForIndicator(itemBalance)}Type`] = 'Dr.';
-            else temp[`${getKeyForIndicator(itemBalance)}Type`] = 'Cr.';
-          });
-        }
-        return temp;
-      }) || [];
+              if (!itemBalance?.reconGlId) return;
+              if (balance >= 0)
+                temp[`${getKeyForIndicator(itemBalance)}Type`] = 'Dr.';
+              else temp[`${getKeyForIndicator(itemBalance)}Type`] = 'Cr.';
+            });
+          }
+          return temp;
+        }) || [];
 
     const grandTotalObj = dynamicColumnDecoration?.reduce((acc, item) => {
       acc[item?.key] = item?.grandTotal === 0 ? '0.00' : item?.grandTotal || '';
@@ -838,4 +841,3 @@ const SupplierWiseBalance = () => {
 };
 
 export default SupplierWiseBalance;
-

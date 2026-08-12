@@ -17,13 +17,13 @@ import {
 } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import { API } from '../../../api/endpoints';
-import CommonInputFields from '../../../components/common/CommonInputFields';
-import useGET from '../../../hooks/use-get.hook';
-import { isEmptyObject } from '../../../utils/commonFunc';
-import formatDate from '../../../utils/formatDate';
+import { API } from '@accounting/api/endpoints';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import useGET from '@accounting/hooks/use-get.hook';
+import { isEmptyObject } from '@accounting/utils/commonFunc';
+import formatDate from '@accounting/utils/formatDate';
 import { useLocation } from 'react-router-dom';
-import { postingKeyTypes } from '../../../utils/constants';
+import { postingKeyTypes } from '@accounting/utils/constants';
 
 const GeneralFilters = ({
   sections,
@@ -508,4 +508,3 @@ const GeneralFilters = ({
 };
 
 export default GeneralFilters;
-

@@ -5,15 +5,15 @@ import {
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import AccPageTitle from '../../../components/common/AccPageTitle';
-import { API } from '../../../api/endpoints';
-import useGET from '../../../hooks/use-get.hook';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-import { postingKeyTypes } from '../../../utils/constants';
-import GeneralFilters from '../FilterComponents/GeneralFilters';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import { API } from '@accounting/api/endpoints';
+import useGET from '@accounting/hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { postingKeyTypes } from '@accounting/utils/constants';
+import GeneralFilters from '@accounting/pages/reports/FilterComponents/GeneralFilters';
 import CustomerLedgerReportPreview from './CustomerLedgerReportPreview';
-import { isEmptyObject } from '../../../utils/commonFunc';
-import useReportNavigation from '../../../hooks/useReportNavigation';
+import { isEmptyObject } from '@accounting/utils/commonFunc';
+import useReportNavigation from '@accounting/hooks/useReportNavigation';
 
 const {
   report: { CUST_LEDGER_TXT, CUST_LEDGER_FILTER_TXT, CUST_LEDGER_PREVIEW_TXT },
@@ -25,8 +25,11 @@ const CustomerLedgerReport = () => {
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
 
-  const { myFilters: filteringParams, isDeepNavigation, goBack } =
-    useReportNavigation('customerLedgerFilter');
+  const {
+    myFilters: filteringParams,
+    isDeepNavigation,
+    goBack
+  } = useReportNavigation('customerLedgerFilter');
 
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
@@ -231,4 +234,3 @@ const CustomerLedgerReport = () => {
 };
 
 export default CustomerLedgerReport;
-

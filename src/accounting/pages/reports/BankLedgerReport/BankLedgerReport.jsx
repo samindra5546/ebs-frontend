@@ -5,13 +5,13 @@ import {
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import AccPageTitle from '../../../components/common/AccPageTitle';
-import { API } from '../../../api/endpoints';
-import useGET from '../../../hooks/use-get.hook';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-import GeneralFilters from '../FilterComponents/GeneralFilters';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import { API } from '@accounting/api/endpoints';
+import useGET from '@accounting/hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import GeneralFilters from '@accounting/pages/reports/FilterComponents/GeneralFilters';
 import BankLedgerReportPreview from './BankLedgerReportPreview';
-import { isEmptyObject } from '../../../utils/commonFunc';
+import { isEmptyObject } from '@accounting/utils/commonFunc';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 const {
@@ -187,4 +187,3 @@ const BankLedgerReport = () => {
 };
 
 export default BankLedgerReport;
-

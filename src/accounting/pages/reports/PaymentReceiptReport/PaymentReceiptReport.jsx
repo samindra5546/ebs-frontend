@@ -11,14 +11,14 @@ import {
 } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import { useUserContext } from '../../../../context/UserProvider';
-import { getActiveBranch } from '../../../../utilities/localStorage';
-import AccPageTitle from '../../../components/common/AccPageTitle';
-import CommonInputFields from '../../../components/common/CommonInputFields';
-import useDynamicCurrencyOptions from '../../../hooks/useDynamicCurrencyOptions';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-import formatDate from '../../../utils/formatDate';
-import { FORM_TEXTS } from '../../../utils/formText';
+import { useUserContext } from '@/context/UserProvider';
+import { getActiveBranch } from '@/utilities/localStorage';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import formatDate from '@accounting/utils/formatDate';
+import { FORM_TEXTS } from '@accounting/utils/formText';
 import useBranches from '../useBranches';
 import PaymentReceiptReportPreview from './PaymentReceiptReportPreview';
 
@@ -92,7 +92,7 @@ const PaymentReceiptReport = () => {
     );
   };
 
-  const { currencyOptions } = useDynamicCurrencyOptions({
+  const { currencyOptions, toPayloadCurrency } = useDynamicCurrencyOptions({
     watch,
     setValue
   });
@@ -117,6 +117,8 @@ const PaymentReceiptReport = () => {
       ...data,
       toDate: formatDate(data?.toDate) ?? '',
       fromDate: formatDate(data?.fromDate) ?? '',
+      // Branch base currency => null ("as booked"); see toReportPayloadCurrency.
+      currencyCode: toPayloadCurrency(data?.currencyCode),
       branchIds: data?.branchIds?.map((b) => b?.value)?.join(',')
     };
     // console.log(formData);

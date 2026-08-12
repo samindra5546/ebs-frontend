@@ -4,15 +4,18 @@ import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { useNavigate, useLocation } from 'react-router-dom';
 
-import { API } from '../../../api/endpoints';
-import CommonTooltip from '../../../components/common/CommonTooltip';
-import useGET from '../../../hooks/use-get.hook';
-import amountFormatter from '../../../utils/other-text';
+import { API } from '@accounting/api/endpoints';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import useGET from '@accounting/hooks/use-get.hook';
+import amountFormatter from '@accounting/utils/other-text';
 import formatTransaction from '../transactionHelper';
 import { FaList } from 'react-icons/fa';
-import formatDate from '../../../utils/formatDate';
-import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
-import { REPORT_PRIMARY_BG, REPORT_PRIMARY_TEXT } from '../../../utils/reportTheme';
+import formatDate from '@accounting/utils/formatDate';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import {
+  REPORT_PRIMARY_BG,
+  REPORT_PRIMARY_TEXT
+} from '@accounting/utils/reportTheme';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -24,18 +27,18 @@ import { REPORT_PRIMARY_BG, REPORT_PRIMARY_TEXT } from '../../../utils/reportThe
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../../../utilities/vfs_fonts';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 import {
   getFormattedFileName,
   withoutEmptyValues
-} from '../../../utils/commonFunc';
-import { gl_summary_report_path } from '../../../utilities/pathName';
-import { formatDateWithMonth } from '../../../utilities/acc_dateFormatter';
-import DataTable from '../../../components/common/DataTable/DataTable';
-import { exportStyledXL } from '../../../utils/exportXL';
+} from '@accounting/utils/commonFunc';
+import { gl_summary_report_path } from '@accounting/utilities/pathName';
+import { formatDateWithMonth } from '@accounting/utilities/acc_dateFormatter';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import { exportStyledXL } from '@accounting/utils/exportXL';
 import useBranches from '../useBranches';
-import { getActiveBranch } from '../../../../utilities/localStorage';
-import { useUserContext } from '../../../../context/UserProvider';
+import { getActiveBranch } from '@/utilities/localStorage';
+import { useUserContext } from '@/context/UserProvider';
 
 const FinancialReportPreview = ({ params = {} }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -776,4 +779,3 @@ const FinancialReportPreview = ({ params = {} }) => {
 };
 
 export default FinancialReportPreview;
-

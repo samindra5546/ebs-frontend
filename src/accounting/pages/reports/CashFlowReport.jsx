@@ -1,7 +1,7 @@
 import React from 'react';
-import CreateCashFlowReport from '../../components/reports/CreateCashFlowReport';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import AccPageTitle from '../../components/common/AccPageTitle';
+import CreateCashFlowReport from '@accounting/components/reports/CreateCashFlowReport';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
 
 const { CASHFLOW_TXT, REPORT_TITLE_TXT } = BREADCRUMB_TEXT.report;
 
@@ -19,4 +19,3 @@ function CashFlowReport() {
   );
 }
 export default CashFlowReport;
-
