@@ -1,13 +1,12 @@
-import React from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
 import { BsArrowLeft } from 'react-icons/bs';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonTable from '@accounting/components/common/CommonTable';
-import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
-import ASSET_TYPE_OPTIONS from '@assetManagement/Utils/asset_type';
-import ASSET_STATUS_OPTIONS from '@assetManagement/Utils/asset_status';
 import formatDate from '@accounting/utils/formatDate';
+import ASSET_STATUS_OPTIONS from '@assetManagement/Utils/asset_status';
+import ASSET_TYPE_OPTIONS from '@assetManagement/Utils/asset_type';
+import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 
 import { API } from '@assetManagement/api/endPoint';
 import useGET from '@assetManagement/hooks/use-get.hook';
@@ -95,19 +94,13 @@ const AssetRegistrationDetails = () => {
                       value={INFO.serialOrModelNo}
                     />
                     <PropRow label="Model" value={INFO.model} />
-                    <PropRow
-                      label="Specification"
-                      value={INFO.specification}
-                    />
+                    <PropRow label="Specification" value={INFO.specification} />
                     <PropRow
                       label="Asset Type"
                       value={optionLabel(ASSET_TYPE_OPTIONS, INFO.assetType)}
                     />
                     <PropRow label="Brand" value={INFO.brand} />
-                    <PropRow
-                      label="Asset Group"
-                      value={INFO.assetGroupName}
-                    />
+                    <PropRow label="Asset Group" value={INFO.assetGroupName} />
                     <PropRow label="Remarks" value={INFO.remarks} />
                     <PropRow
                       label="Current Status"
@@ -213,10 +206,7 @@ const AssetRegistrationDetails = () => {
                           label="Total Other Cost"
                           value={INFO.totalOtherCost}
                         />
-                        <PropRow
-                          label="Total Cost"
-                          value={INFO.totalCost}
-                        />
+                        <PropRow label="Total Cost" value={INFO.totalCost} />
                       </div>
                       <div className="col-lg-6">
                         <PropRow

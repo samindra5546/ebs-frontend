@@ -1,5 +1,5 @@
-import ASSET_TYPE_OPTIONS from '../../../Utils/asset_type';
 import ASSET_STATUS_OPTIONS from '../../../Utils/asset_status';
+import ASSET_TYPE_OPTIONS from '../../../Utils/asset_type';
 import formatAmountInput from '../../../Utils/formatAmountInput';
 
 export const buildBasicInfoFields = ({
@@ -147,9 +147,9 @@ export const buildFinancialInfoFields = () => [
 
 export const buildPurchaseInfoFields = ({
   supplierOptions,
-  handleSupplierChange,
-  paymentModeOptions,
-  paymentGlOptions
+  handleSupplierChange
+  // paymentModeOptions,
+  // paymentGlOptions
 }) => [
   {
     label: 'Supplier',
@@ -178,31 +178,35 @@ export const buildPurchaseInfoFields = ({
     label: 'Warranty Expiry Date',
     name: 'warrantyExpiryDate',
     type: 'datePicker'
-  },
-  {
-    label: 'Payment Amount',
-    name: 'paymentAmount',
-    type: 'number',
-    placeholder: 'Enter Payment Amount'
-  },
-  {
-    label: 'Payment Mode',
-    name: 'paymentMode',
-    type: 'dropdown',
-    options: paymentModeOptions,
-    dataLabel: 'name',
-    dataValue: 'value',
-    placeholder: 'Select'
-  },
-  {
-    label: 'GL Name & Code',
-    name: 'paymentGlId',
-    type: 'searchableDropdown',
-    options: paymentGlOptions,
-    labelKey: 'displayLabel',
-    valueKey: 'id',
-    placeholder: 'Select'
   }
+  // Payment fields are parked, not dropped. Leading commas below keep this
+  // block uncommentable as-is. Re-enabling them also means restoring the
+  // matching defaultValues / payload keys and the two option fetches in
+  // AssetRegistrationCreate.jsx (all commented out there too).
+  //   ,{
+  //     label: 'Payment Amount',
+  //     name: 'paymentAmount',
+  //     type: 'number',
+  //     placeholder: 'Enter Payment Amount'
+  //   },
+  //   {
+  //     label: 'Payment Mode',
+  //     name: 'paymentMode',
+  //     type: 'dropdown',
+  //     options: paymentModeOptions,
+  //     dataLabel: 'name',
+  //     dataValue: 'value',
+  //     placeholder: 'Select'
+  //   },
+  //   {
+  //     label: 'GL Name & Code',
+  //     name: 'paymentGlId',
+  //     type: 'searchableDropdown',
+  //     options: paymentGlOptions,
+  //     labelKey: 'displayLabel',
+  //     valueKey: 'id',
+  //     placeholder: 'Select'
+  //   }
 ];
 
 export const depreciationStartDateField = {

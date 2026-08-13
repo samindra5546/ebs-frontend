@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
+// useMemo is only needed by the commented-out paymentGlOptions block below.
+import { useEffect, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { useNavigate } from 'react-router-dom';
 import { BsArrowLeft } from 'react-icons/bs';
+import { useNavigate } from 'react-router-dom';
 
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
@@ -14,19 +15,19 @@ import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import useLoadingToast from '@accounting/utils/useLoadingToast';
 
 //CRUD HOOKS
-import { API } from '@assetManagement/api/endPoint';
-import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
-import useGET from '@assetManagement/hooks/use-get.hook';
-import useAccountingGET from '@accounting/hooks/use-get.hook';
-import usePost from '@assetManagement/hooks/use-post.hook';
-import assetManagementAxiosInstance from '@assetManagement/Utils/assetManagementAxiosInstance';
-import { getSCEIndicator } from '@accounting/utils/constants';
-import transactionPDFMaker from '@accounting/components/pdf/transactionPDFMaker';
 import { useUserContext } from '@/context/UserProvider';
 import { getActiveBranch } from '@/utilities/localStorage';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
+import transactionPDFMaker from '@accounting/components/pdf/transactionPDFMaker';
+import useAccountingGET from '@accounting/hooks/use-get.hook';
+import { getSCEIndicator } from '@accounting/utils/constants';
+import { API } from '@assetManagement/api/endPoint';
+import useGET from '@assetManagement/hooks/use-get.hook';
+import usePost from '@assetManagement/hooks/use-post.hook';
+import assetManagementAxiosInstance from '@assetManagement/Utils/assetManagementAxiosInstance';
 
-import ReadOnlyField from './components/ReadOnlyField';
 import AssetRegistrationVoucherPreviewModal from './components/AssetRegistrationVoucherPreviewModal';
+import ReadOnlyField from './components/ReadOnlyField';
 import {
   buildBasicInfoFields,
   buildFinancialInfoFields,
@@ -34,8 +35,9 @@ import {
   depreciationStartDateField
 } from './utils/assetRegistrationFields';
 
-const nameCode = (name, code) =>
-  name && code ? `${name} (${code})` : name || code || '';
+// Only used by the commented-out paymentGlOptions block below.
+// const nameCode = (name, code) =>
+//   name && code ? `${name} (${code})` : name || code || '';
 
 const PREVIEW_NARRATION = 'Capitalization of newly registered fixed asset';
 
@@ -56,7 +58,8 @@ const AssetRegistrationCreate = () => {
   const navigate = useNavigate();
   const { userData } = useUserContext();
 
-  const { MOTHER_MENU, ACTIVE_MENU, CREATE } = BREADCRUMB_TEXT.assetRegistration;
+  const { MOTHER_MENU, ACTIVE_MENU, CREATE } =
+    BREADCRUMB_TEXT.assetRegistration;
 
   const [selectedAssetType, setSelectedAssetType] = useState('');
   const [glInfo, setGlInfo] = useState(EMPTY_GL_INFO);
@@ -73,12 +76,14 @@ const AssetRegistrationCreate = () => {
     Boolean(selectedAssetType)
   );
 
-  const { data: paymentModeRes } = useGET(
-    API.ASSET_REGISTRATION_PAYMENT_MODE_DROPDOWN,
-    null,
-    true
-  );
-  const paymentModeOptions = paymentModeRes?.data ?? [];
+  // Payment Mode field is commented out in buildPurchaseInfoFields - the
+  // dropdown fetch would otherwise fire on every visit for nothing.
+  // const { data: paymentModeRes } = useGET(
+  //   API.ASSET_REGISTRATION_PAYMENT_MODE_DROPDOWN,
+  //   null,
+  //   true
+  // );
+  // const paymentModeOptions = paymentModeRes?.data ?? [];
   const assetGroupOptions = assetGroupRes?.data ?? [];
 
   const { data: supplierRes } = useAccountingGET(
@@ -88,21 +93,22 @@ const AssetRegistrationCreate = () => {
   );
   const supplierOptions = supplierRes?.data ?? [];
 
-  const { data: glCodeRes } = useAccountingGET(
-    `${ACCOUNTING_API.GlCode}?getAll=true&isActive=true`,
-    null,
-    true
-  );
-  const paymentGlOptions = useMemo(
-    () =>
-      (glCodeRes?.data ?? []).map((gl) => ({
-        ...gl,
-        displayLabel: nameCode(gl.accName, gl.accountNo)
-      })),
-    [glCodeRes]
-  );
+  // GL Name & Code field is commented out in buildPurchaseInfoFields - this
+  // pulled the whole unpaginated chart of accounts on every visit for nothing.
+  // const { data: glCodeRes } = useAccountingGET(
+  //   `${ACCOUNTING_API.GlCode}?getAll=true&isActive=true`,
+  //   null,
+  //   true
+  // );
+  // const paymentGlOptions = useMemo(
+  //   () =>
+  //     (glCodeRes?.data ?? []).map((gl) => ({
+  //       ...gl,
+  //       displayLabel: nameCode(gl.accName, gl.accountNo)
+  //     })),
+  //   [glCodeRes]
+  // );
 
- 
   const activeBranch = getActiveBranch();
 
   const {
@@ -136,10 +142,10 @@ const AssetRegistrationCreate = () => {
       purchaseOrderOrInvoiceNo: '',
       purchaseDate: '',
       warrantyExpiryDate: '',
-      paymentAmount: '',
-      paymentMode: '',
-      depreciationStartDate: '',
-      paymentGlId: ''
+      // paymentAmount: '',
+      // paymentMode: '',
+      depreciationStartDate: ''
+      // paymentGlId: ''
     }
   });
 
@@ -158,7 +164,7 @@ const AssetRegistrationCreate = () => {
         payableGlNameAndCode: detail?.payableGlNameAndCode ?? ''
       });
     } catch {
-      notifyError('Failed to load GL Name & Code for this Asset Group');
+      notifyError('Failed to load Asset GL Name & Code for this Asset Group');
       setGlInfo(EMPTY_GL_INFO);
     }
   };
@@ -207,7 +213,6 @@ const AssetRegistrationCreate = () => {
     setDepreciationInfo(EMPTY_DEPRECIATION_INFO);
     setSelectedSupplier(null);
   };
-
 
   const numberOfAsset = watch('numberOfAsset');
   const costPricePerUnit = watch('costPricePerUnit');
@@ -283,15 +288,15 @@ const AssetRegistrationCreate = () => {
       tds: Number(data.tds),
       vds: Number(data.vds),
       salvageValue: Number(data.salvageValue),
-      paymentMode: toNumberOrNull(data.paymentMode),
+      // paymentMode: toNumberOrNull(data.paymentMode),
       dateOfAcquisition: toIsoOrNull(data.dateOfAcquisition),
       depreciationStartDate: toIsoOrNull(data.depreciationStartDate),
       supplierId: toValueOrNull(data.supplierId),
       purchaseOrderOrInvoiceNo: data.purchaseOrderOrInvoiceNo,
       purchaseDate: toIsoOrNull(data.purchaseDate),
-      warrantyExpiryDate: toIsoOrNull(data.warrantyExpiryDate),
-      paymentAmount: Number(data.paymentAmount),
-      paymentGlId: toValueOrNull(data.paymentGlId)
+      warrantyExpiryDate: toIsoOrNull(data.warrantyExpiryDate)
+      // paymentAmount: Number(data.paymentAmount),
+      // paymentGlId: toValueOrNull(data.paymentGlId)
     };
 
     setPendingPayload(payload);
@@ -367,9 +372,9 @@ const AssetRegistrationCreate = () => {
 
   const purchaseInfoFields = buildPurchaseInfoFields({
     supplierOptions,
-    handleSupplierChange,
-    paymentModeOptions,
-    paymentGlOptions
+    handleSupplierChange
+    // paymentModeOptions,
+    // paymentGlOptions
   });
 
   const renderField = (field) => (
@@ -412,7 +417,7 @@ const AssetRegistrationCreate = () => {
                       <h5 className="mb-4">Basic Info</h5>
                       {basicInfoFields.map(renderField)}
                       <ReadOnlyField
-                        label="GL Name & Code"
+                        label="Asset GL Name & Code"
                         value={glInfo.glNameAndCode}
                         placeholder="Select Asset Group to auto-fill"
                       />
