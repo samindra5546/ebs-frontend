@@ -311,7 +311,7 @@ const AssetRegistrationCreate = () => {
   const onSubmit = (data) => {
     const payload = withoutEmptyValues({
       assetName: data.assetName?.trim(),
-      assetCodePrefix: data.assetCodePrefix?.trim(),
+      // assetCodePrefix: data.assetCodePrefix?.trim(),
       numberOfAsset: data.numberOfAsset === '' ? 1 : Number(data.numberOfAsset),
       serialOrModelNo: data.serialOrModelNo,
       assetType: toNumberOrNull(data.assetType),
