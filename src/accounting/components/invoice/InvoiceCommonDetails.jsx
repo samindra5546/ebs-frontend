@@ -13,6 +13,7 @@ import useAccessPermission from '../../hooks/useAccessPermission';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 
 import './InvoiceCommonDetails.css';
+import { useUserContext } from '@/context/UserProvider';
 
 // This theme's --success/--info (#144bab / #1564b5) are both similarly deep
 // blue, so the usual Bootstrap .table-info/.table-success contextual row
@@ -103,6 +104,8 @@ const InvoiceCommonDetails = ({
     }
     return '';
   }
+  const { companyInfo } = useUserContext();
+  const isMultiCurrency = Boolean(companyInfo?.isMultiCurrency);
 
   const { hasPermission: shouldShowTaxColumn } = useAccessPermission(
     AccountingComponentCode.TaxPermission
@@ -278,7 +281,7 @@ const InvoiceCommonDetails = ({
 
           <tr>
             <td colSpan="3">
-              <button
+            {isMultiCurrency &&  <button
                 type="button"
                 onClick={() => setShowConversions((v) => !v)}
                 className="d-flex align-items-center justify-content-center border-0"
@@ -298,7 +301,7 @@ const InvoiceCommonDetails = ({
                 }
                 title={showConversions ? 'Hide' : 'Show'}>
                 {showConversions ? <MdRemove size={14} /> : <MdAdd size={14} />}
-              </button>
+              </button>}
             </td>
             <td className="text-end">Total Amount :</td>
             <td className="text-end">
