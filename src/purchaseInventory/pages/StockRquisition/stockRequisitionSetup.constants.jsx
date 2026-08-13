@@ -162,8 +162,7 @@ export const getHeaderFields = ({
     labelKey: 'name',
     valueKey: 'id',
     isClearable: true,
-    placeholder: 'Select Department',
-    required: true
+    placeholder: 'Select Department'
   },
   {
     label: 'Requested By',

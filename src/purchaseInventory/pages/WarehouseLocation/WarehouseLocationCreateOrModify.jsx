@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
@@ -56,6 +56,8 @@ const WarehouseLocationCreateOrModify = () => {
   const {
     control,
     handleSubmit,
+    setValue,
+    getValues,
     formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(warehouseLocationManagementAddSchema),
@@ -77,6 +79,18 @@ const WarehouseLocationCreateOrModify = () => {
         }
       : EMPTY_VALUES
   });
+
+  // Default the Status dropdown to "Active" on create - statusOptions load
+  // asynchronously, so this can't be baked into EMPTY_VALUES at mount time.
+  useEffect(() => {
+    if (MODE !== 'create' || !statusOptions?.length) return;
+    if (getValues('status') !== '') return;
+
+    const activeOption = statusOptions.find(
+      (option) => option?.name?.trim()?.toLowerCase() === 'active'
+    );
+    if (activeOption) setValue('status', activeOption.value);
+  }, [MODE, statusOptions, getValues, setValue]);
 
   const goBack = () => navigate(-1);
 
