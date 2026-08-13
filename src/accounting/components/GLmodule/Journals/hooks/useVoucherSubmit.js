@@ -43,9 +43,9 @@ export default function useVoucherSubmit({
   hasInvoiceId,
   invoiceEditData,
   isBankPath,
-  initialRatesRef,
   activeBranch,
   conversionRates,
+  rateTypeCode,
   setActiveOverlay,
   setReqAttachments,
   setTempName,
@@ -56,10 +56,12 @@ export default function useVoucherSubmit({
   const [deletedIds, setDeletedIds] = useState(['']);
   const isResettingRef = useRef(false);
 
-  // companyInfo.reportingCurrencies is [{ id, code, initialRate }] - the
-  // source for exchangeRateInfo on a NEW voucher, and the only place a saved
-  // currency's id can be recovered from when editing (the master returns its
-  // saved rates by code alone). See rateInformation.js.
+  // companyInfo.reportingCurrencies is
+  // [{ id, code, initialBankRate, initialIATARate }] - the currency list behind
+  // exchangeRateInfo on a NEW voucher, and the only place a saved currency's id
+  // can be recovered from when editing (the master returns its saved rates by
+  // code alone). companyInfo.hasIATARate decides whether Rate Type is even a
+  // choice. See rateInformation.js.
   const { companyInfo } = useUserContext();
 
   const files = useWatch({ control, name: 'files' });
@@ -79,13 +81,11 @@ export default function useVoucherSubmit({
     isResettingRef.current = true;
 
     if (hasInvoiceId) {
+      // reset() restores the edit payload, and useVoucherRateFields.js re-seeds
+      // `rates` from the master's own rateInformation right after (its "rates
+      // is empty" trigger) - so the voucher comes back at the rates it was
+      // booked at, without this hook holding a copy of them.
       reset();
-      if (initialRatesRef.current) {
-        setValue('rateType', initialRatesRef.current.rateType);
-        setValue('isRateModified', initialRatesRef.current.isRateModified);
-        setValue('usdToTargetRate', initialRatesRef.current.usdToTargetRate);
-        setValue('usdToBDTRate', initialRatesRef.current.usdToBDTRate);
-      }
       setShouldResetForm((prev) => !prev);
     } else {
       // buildInitialValues() (not the plain initialValues object) so the
@@ -314,24 +314,12 @@ export default function useVoucherSubmit({
         paymentMode: data?.paymentMode || null,
         referenceCode: data?.referenceCode || null,
 
-        // TEMP: hardcoded to 1 pending backend rate-calculation work - Rate
-        // Type and the rate fields are hidden from the UI
-        // (Journals/index.jsx no longer renders <CurrencyRateSection>) and
-        // their form values are already hardcoded to 1 elsewhere too, but
-        // forcing it again here guarantees the payload independently of
-        // form state, matching MultiVoucher365.jsx's batch-voucher
-        // equivalent. REVERT: restore parseFloat(data?.usdToBDTRate) /
-        // parseFloat(data?.usdToTargetRate) /
-        // toPositiveIntOrNull(data?.rateType) once the backend is ready and
-        // the hidden fields are re-enabled.
-        usdToBDTRate: 1,
-        usdToTargetRate: 1,
-        rateType: 1,
+        rateType: data?.rateType ?? null,
         isRateModified: !!data?.isRateModified,
 
-        // usdToBranchCurrencyRate + exchangeRateInfo, same two keys the batch
-        // voucher sends (MultiVoucher365.jsx) - shared builder so the two
-        // can't drift.
+        // usdToBranchCurrencyRate + exchangeRateInfo + the legacy
+        // usdToTargetRate/usdToBDTRate pair, the same keys the batch voucher
+        // sends (MultiVoucher365.jsx) - shared builder so the two can't drift.
         //
         // On UPDATE the master's own saved rateInformation wins, so re-saving
         // an old voucher can't silently re-book it at today's rate. On create
@@ -343,7 +331,9 @@ export default function useVoucherSubmit({
             : null,
           conversionRates,
           activeBranch,
-          reportingCurrencies: companyInfo?.reportingCurrencies
+          reportingCurrencies: companyInfo?.reportingCurrencies,
+          rateValues: data?.rates,
+          rateTypeCode
         }),
 
         // Voucher-wide, not per-row - attachment ids are globally unique, so

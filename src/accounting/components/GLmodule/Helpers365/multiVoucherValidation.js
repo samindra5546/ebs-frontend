@@ -1,5 +1,6 @@
 import * as yup from 'yup';
 import { chequeAllOrNoneTest } from './chequeAllOrNone';
+import { ratesSchema } from './ratesValidation';
 
 // Cheque fields carry no `required()` of their own - whether they are mandatory
 // depends on their siblings, which is decided by the per-voucher object-level
@@ -17,17 +18,10 @@ export const multiVoucherValidation = yup.object({
     .of(
       yup
         .object({
-          usdToTargetRate: yup
-            .number()
-            .typeError('Rate must be a number')
-            .moreThan(0, 'Rate must be greater than 0')
-            .required('Rate is required'),
-
-          usdToBDTRate: yup
-            .number()
-            .typeError('Rate must be a number')
-            .moreThan(0, 'Rate must be greater than 0')
-            .required('Rate is required'),
+          // One entry per reporting currency, keyed by currency id - replaces
+          // the old fixed usdToTargetRate/usdToBDTRate pair. See
+          // ratesValidation.js.
+          rates: ratesSchema(),
 
           genParticular: yup.string().trim().required('Particular is required'),
 

@@ -1,60 +1,88 @@
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { BiInfoCircle } from 'react-icons/bi';
 import CommonInputFields from '@/accounting/components/common/CommonInputFields';
-import { allowOnlyNumber, handleDecimalInputs } from '@/accounting/utils/commonFunc';
+import {
+  allowOnlyNumber,
+  handleDecimalInputs
+} from '@/accounting/utils/commonFunc';
+import { rateFieldName } from '@/accounting/components/GLmodule/Helpers365/rateInformation';
 
 /**
- * Rate information: rate type + USD→target / USD→BDT / derived target→BDT.
+ * Rate information for the single voucher: Rate Type plus one "1 USD = X" input
+ * per reporting currency.
+ *
+ * There is no static field config behind this any more - which currencies show
+ * up, and whether Rate Type is a choice at all, come from company setup via
+ * useVoucherRateFields.js. The batch voucher renders the same three pieces
+ * inline in VoucherAccordionItem.jsx; keep the two in step.
+ *
  * Editing a rate flags `isRateModified` (audit) and shows the red info icon.
  */
 export default function CurrencyRateSection({
-  section,
   control,
   errors,
   watch,
-  setValue,
-  getHelpingText,
-  handleCurrencyCategory
+  isRateLoaded,
+  rateTypeOptions,
+  showRateType,
+  rateCurrencies,
+  transDate,
+  handleRateTypeChange,
+  handleRateEdited,
+  getHelpingText
 }) {
   return (
     <>
-      {section?.fields
-        ?.filter((field) => !field?.stopRender)
-        ?.map((field) => (
-          <div
-            key={field?.name}
-            style={{ flex: '1 1 200px', minWidth: '200px' }}>
-            <CommonInputFields
-              errors={errors}
-              control={control}
-              type={field?.type}
-              name={field?.name}
-              label={field?.label}
-              placeholder={field?.placeholder}
-              disabled={field?.disabled}
-              required={field?.required}
-              floatingLabel={field?.floatingLabel}
-              noBottomMargin={true}
-              {...((field?.name === 'usdToBDTRate' ||
-                field?.name === 'usdToTargetRate') && {
-                helpingText: getHelpingText(field),
-                onKeyPress: (e) => allowOnlyNumber(e),
-                onChangeCustom: (e) => {
-                  if (field?.name) setValue('isRateModified', true);
-                  handleDecimalInputs(e);
-                }
-              })}
-              {...(field?.type === 'searchableDropdown' && {
-                labelKey: field?.dataLabel,
-                valueKey: field?.dataValue,
-                options: field?.options,
-                isClearable: field.isClearable,
-                readOnly: field?.disabled,
-                onChangeHandler: handleCurrencyCategory
-              })}
-            />
-          </div>
-        ))}
+      {/* Only a choice when the company maintains separate IATA rates -
+          otherwise useVoucherRateFields.js pins the voucher to Bank. */}
+      {showRateType && (
+        <div style={{ flex: '1 1 200px', minWidth: '200px' }}>
+          <CommonInputFields
+            label="Rate Type"
+            floatingLabel
+            noBottomMargin
+            errors={errors}
+            control={control}
+            type="searchableDropdown"
+            name="rateType"
+            options={rateTypeOptions}
+            // Never clearable - a voucher is always Bank or IATA,
+            // never neither.
+            isClearable={false}
+            required
+            readOnly={!isRateLoaded || !transDate}
+            onChangeHandler={handleRateTypeChange}
+          />
+        </div>
+      )}
+
+      {/* One per reporting currency. USD is excluded (every rate is quoted per
+          dollar, so "1 USD = USD" is a fixed 1); the branch's own currency is in
+          here and editable like the rest. */}
+      {rateCurrencies?.map((currency) => (
+        <div key={currency?.id} style={{ flex: '1 1 200px', minWidth: '200px' }}>
+          <CommonInputFields
+            label={`1 USD = ${currency?.code ?? ''}`}
+            floatingLabel
+            noBottomMargin
+            errors={errors}
+            control={control}
+            type="text"
+            placeholder="Auto Fill"
+            name={rateFieldName(currency.id)}
+            nestedData
+            required
+            disabled={!isRateLoaded}
+            helpingText={getHelpingText(currency)}
+            onKeyPress={(e) => allowOnlyNumber(e)}
+            onChangeCustom={(e) => {
+              handleRateEdited();
+              handleDecimalInputs(e);
+            }}
+          />
+        </div>
+      ))}
+
       {!!watch('isRateModified') && (
         <div
           className="d-flex align-items-center mt-4"

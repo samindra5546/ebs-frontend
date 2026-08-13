@@ -1,6 +1,7 @@
 import * as yup from 'yup';
 import { postingKeyTypes } from '../../../utils/constants';
 import { chequeAllOrNoneTest } from './chequeAllOrNone';
+import { ratesSchema } from './ratesValidation';
 import { VALIDATION_MESSAGES as M } from '../Journals/logic/validationMessages';
 
 // Cheque fields carry no `required()` of their own - whether they are mandatory
@@ -10,17 +11,9 @@ const chequeField = () => yup.string().nullable();
 
 export const singleVoucherValidation = yup
   .object({
-    usdToBDTRate: yup
-      .number()
-      .typeError(M.rate.typeError)
-      .moreThan(0, M.rate.moreThanZero)
-      .required(M.rate.required),
-
-    usdToTargetRate: yup
-      .number()
-      .typeError(M.rate.typeError)
-      .moreThan(0, M.rate.moreThanZero)
-      .required(M.rate.required),
+    // One entry per reporting currency, keyed by currency id - replaces the
+    // old fixed usdToTargetRate/usdToBDTRate pair. See ratesValidation.js.
+    rates: ratesSchema(),
 
     transDate: yup
       .date()
