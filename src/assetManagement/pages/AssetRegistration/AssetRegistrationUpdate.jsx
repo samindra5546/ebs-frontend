@@ -102,6 +102,11 @@ const AssetRegistrationUpdate = () => {
     return `${year}-${month}-${day}T00:00:00.000Z`;
   };
 
+  const hasStoredValue = (name) => {
+    const value = INFO[name];
+    return value !== null && value !== undefined && value !== '';
+  };
+
   const onSubmit = (data) => {
     const payload = {
       id,
@@ -112,11 +117,17 @@ const AssetRegistrationUpdate = () => {
       specification: toValueOrNull(data.specification),
       remarks: toValueOrNull(data.remarks),
       currentStatus: toValueOrNull(data.currentStatus),
-      salvageValue: toNumberOrNull(data.salvageValue),
-      usefulLife: toIntegerOrNull(data.usefulLife),
-      depreciationRate: toNumberOrNull(data.depreciationRate),
       purchaseOrderOrInvoiceNo: toValueOrNull(data.purchaseOrderOrInvoiceNo),
-      purchaseDate: toIsoOrNull(data.purchaseDate)
+      purchaseDate: toIsoOrNull(data.purchaseDate),
+      ...(hasStoredValue('salvageValue') && {
+        salvageValue: toNumberOrNull(data.salvageValue)
+      }),
+      ...(hasStoredValue('usefulLife') && {
+        usefulLife: toIntegerOrNull(data.usefulLife)
+      }),
+      ...(hasStoredValue('depreciationRate') && {
+        depreciationRate: toNumberOrNull(data.depreciationRate)
+      })
     };
 
     UpdateAsset(payload);
@@ -188,24 +199,26 @@ const AssetRegistrationUpdate = () => {
       type: 'datePicker',
       required: true
     },
-    {
-      label: 'Salvage Value / Per Asset',
-      name: 'salvageValue',
-      type: 'number',
-      placeholder: 'Enter Salvage Value / Per Asset'
-    },
-    {
-      label: 'Useful Life',
-      name: 'usefulLife',
-      type: 'number',
-      placeholder: 'Enter Useful Life'
-    },
-    {
-      label: 'Depreciation Rate (in %)',
-      name: 'depreciationRate',
-      type: 'number',
-      placeholder: 'Enter Depreciation Rate (in %)'
-    }
+    ...[
+      {
+        label: 'Salvage Value / Per Asset',
+        name: 'salvageValue',
+        type: 'number',
+        placeholder: 'Enter Salvage Value / Per Asset'
+      },
+      {
+        label: 'Useful Life',
+        name: 'usefulLife',
+        type: 'number',
+        placeholder: 'Enter Useful Life'
+      },
+      {
+        label: 'Depreciation Rate (in %)',
+        name: 'depreciationRate',
+        type: 'number',
+        placeholder: 'Enter Depreciation Rate (in %)'
+      }
+    ].filter((field) => hasStoredValue(field.name))
   ];
 
   const splitAt = Math.ceil(fields.length / 2);

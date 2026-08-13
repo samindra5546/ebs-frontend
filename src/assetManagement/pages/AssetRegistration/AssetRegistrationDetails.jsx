@@ -131,10 +131,6 @@ const AssetRegistrationDetails = () => {
                     <PropRow label="TDS" value={INFO.tds} />
                     <PropRow label="VDS" value={INFO.vds} />
                     <PropRow
-                      label="Salvage Value / Per Asset"
-                      value={INFO.salvageValue}
-                    />
-                    <PropRow
                       label="Date of Acquisition"
                       value={formatDate(INFO.dateOfAcquisition)}
                     />
@@ -155,11 +151,15 @@ const AssetRegistrationDetails = () => {
                       label="Warranty Expiry Date"
                       value={formatDate(INFO.warrantyExpiryDate)}
                     />
-                    <PropRow
+                    {/* Payment Amount / Payment Mode are parked - the create
+                        form no longer captures them, so they would always
+                        render as "-". Restore alongside the commented-out
+                        fields in utils/assetRegistrationFields.js. */}
+                    {/* <PropRow
                       label="Payment Amount"
                       value={INFO.paymentAmount}
                     />
-                    <PropRow label="Payment Mode" value={INFO.paymentMode} />
+                    <PropRow label="Payment Mode" value={INFO.paymentMode} /> */}
                   </div>
                 </div>
               </div>
@@ -175,11 +175,20 @@ const AssetRegistrationDetails = () => {
                           label="Depreciation Method"
                           value={INFO.depreciationMethodName}
                         />
+                        <PropRow label="Useful Life" value={INFO.usefulLife} />
+                        <PropRow
+                          label="Salvage Value / Per Asset"
+                          value={INFO.salvageValue}
+                        />
                       </div>
                       <div className="col-lg-6">
                         <PropRow
                           label="Depreciation Start Date"
                           value={formatDate(INFO.depreciationStartDate)}
+                        />
+                        <PropRow
+                          label="Depreciation Rate (in %)"
+                          value={INFO.depreciationRate}
                         />
                       </div>
                     </div>
