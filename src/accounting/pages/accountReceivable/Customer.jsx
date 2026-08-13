@@ -358,11 +358,20 @@ const Customer = () => {
   };
 
   //all drop downs
-  const { data: customerGroupOptions } = useGET(API.CUSTOMER_GROUPS_DD);
+  // const { data: customerGroupOptions } = useGET(API.CUSTOMER_GROUPS_DD);
+  // Customer groups are now Partner Groups scoped to partnerType 2 (Customer).
+  const { data: customerGroupOptions } = useGET(API.PARTNER_GROUP_DROPDOWN, {
+    partnerType: 2
+  });
 
+  // const { data: GrDropDown } = useGET(
+  //   API.CUSTOMER_GROUPS_DD,
+  //   null,
+  //   isAdd ? true : false
+  // );
   const { data: GrDropDown } = useGET(
-    API.CUSTOMER_GROUPS_DD,
-    null,
+    API.PARTNER_GROUP_DROPDOWN,
+    { partnerType: 2 },
     isAdd ? true : false
   );
   const GroupsDropDown =

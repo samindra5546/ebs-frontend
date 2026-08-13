@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
@@ -50,19 +50,28 @@ const PartnerGroup = () => {
 
   const canOpenForm = hasAddPermission || hasUpdatePermission;
 
-  // Both dropdowns load with the page rather than on modal open: a react-select
-  // can only render a LABEL once its options exist, so fetching them lazily
-  // would leave an edited record's Partner Type / Parent Group looking blank.
+  // Partner Type options load only once the modal is actually open - not on
+  // page render, but still available immediately for both Add and Edit
+  // (rather than waiting on a dropdown click), so an edited record's Partner
+  // Type label is never blank.
   const { data: { data: partnerTypeOptions = [] } = {} } = useGET(
     API.RECON_GL_FOR_DD,
     null,
-    hasViewPermission
+    hasViewPermission && isAdd
   );
 
+  // `useForm` lives here at the top level, outside the modal's conditional
+  // render, so it never unmounts when the modal closes - whatever the user
+  // typed/selected persists in RHF's internal state. The `values` option only
+  // re-syncs the form when ITS OWN computed value changes; two back-to-back
+  // Add sessions both resolve to the very same `EMPTY_VALUES` reference, so
+  // RHF sees "nothing changed" and never resets - leaving stale field values
+  // visible the next time the modal opens. Force a real reset on every close.
   const modalClose = () => {
     setIsAdd(false);
     setIsUpdating(false);
     setEditableItem({});
+    reset(EMPTY_VALUES);
   };
 
   const {
@@ -99,12 +108,17 @@ const PartnerGroup = () => {
   );
 
   // Every saved group becomes a candidate parent, so this list goes stale the
-  // moment one is added, renamed or deleted. Refreshed on OPEN rather than on
-  // submit so it also picks up changes made by someone else since page load.
-  const openModal = () => {
-    refetchParentGroups();
-    setIsAdd(true);
-  };
+  // moment one is added, renamed or deleted. Refreshed whenever a Partner Type
+  // becomes selected (covers both a user picking one in Add mode, and the form
+  // hydrating with an existing value in Edit mode) - never fires with no type
+  // selected, since the query itself stays disabled (`Boolean(selectedPartnerType)`
+  // above) until then.
+  useEffect(() => {
+    if (canOpenForm && selectedPartnerType) refetchParentGroups();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedPartnerType]);
+
+  const openModal = () => setIsAdd(true);
 
   const handleEdit = (item) => {
     setIsUpdating(true);

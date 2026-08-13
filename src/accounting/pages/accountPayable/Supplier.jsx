@@ -353,12 +353,21 @@ const Supplier = () => {
   );
 
   //all drop downs
-  const { data: groupDropDown } = useGET(API.SUPPLIER_GROUPS_DD);
+  // const { data: groupDropDown } = useGET(API.SUPPLIER_GROUPS_DD);
+  // Supplier groups are now Partner Groups scoped to partnerType 1 (Supplier/Vendor).
+  const { data: groupDropDown } = useGET(API.PARTNER_GROUP_DROPDOWN, {
+    partnerType: 1
+  });
 
   //----------------------------- groups -----------------------------
+  // const { data: GrDropDown } = useGET(
+  //   API.SUPPLIER_GROUPS_DD,
+  //   null,
+  //   isAdd ? true : false
+  // );
   const { data: GrDropDown } = useGET(
-    API.SUPPLIER_GROUPS_DD,
-    null,
+    API.PARTNER_GROUP_DROPDOWN,
+    { partnerType: 1 },
     isAdd ? true : false
   );
   const GroupsDropDown =
