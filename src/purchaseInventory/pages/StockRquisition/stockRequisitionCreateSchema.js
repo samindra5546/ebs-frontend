@@ -16,7 +16,7 @@ const stockRequisitionCreateSchema = yup
       .trim()
       .required('Issuing Warehouse is required'),
 
-    departmentId: yup.string().trim().required('Department is required'),
+    departmentId: yup.string().trim(),
 
     // The dropdown stores a raw int, so `mixed` + a presence test rather than
     // `number().required()` — an empty selection is `''`, which trips typeError.

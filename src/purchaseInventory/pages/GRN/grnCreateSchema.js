@@ -11,12 +11,16 @@ const grnCreateSchema = yup
       .nullable()
       .test('required', 'Receive Date is required', isFilled),
 
+    lpoId: yup.string().trim().required('PO is required'),
+
     vendorId: yup.string().trim().required('Vendor is required'),
 
     receivingWarehouseId: yup
       .string()
       .trim()
       .required('Receiving Warehouse is required'),
+
+    receivedBy: yup.string().trim().required('Received By is required'),
 
     vendorInvoiceNo: yup
       .string()
@@ -28,7 +32,10 @@ const grnCreateSchema = yup
       .trim()
       .max(50, 'Challan No cannot exceed 50 characters'),
 
-    remarks: yup.string().trim().max(255, 'Remarks cannot exceed 255 characters'),
+    remarks: yup
+      .string()
+      .trim()
+      .max(255, 'Remarks cannot exceed 255 characters'),
 
     notes: yup.string().trim().max(500, 'Notes cannot exceed 500 characters'),
 
@@ -41,6 +48,7 @@ const grnCreateSchema = yup
             .number()
             .typeError('Received Qty must be a number')
             .required('Received Qty is required')
+            .min(1, 'Received Qty must be at least 1')
             // Cannot receive more than what was ordered on the LPO.
             .test(
               'not-above-ordered',
@@ -52,7 +60,8 @@ const grnCreateSchema = yup
           acceptedQty: yup
             .number()
             .typeError('Accepted Qty must be a number')
-            .min(0, 'Accepted Qty cannot be negative')
+            .required('Accepted Qty is required')
+            .min(1, 'Accepted Qty must be at least 1')
             // Checked against Ordered Qty only — never against Received Qty.
             .test(
               'not-above-ordered',

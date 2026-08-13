@@ -11,6 +11,8 @@ const stockIssueCreateSchema = yup
       .nullable()
       .test('required', 'Issue Date is required', isFilled),
 
+    againstMrId: yup.string().trim().required('Against MR is required'),
+
     fromWarehouseId: yup
       .string()
       .trim()

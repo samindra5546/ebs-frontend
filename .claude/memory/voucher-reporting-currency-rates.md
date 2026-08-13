@@ -1,97 +1,224 @@
-# Voucher Currency Rates — planned reporting-currency model (not yet built)
+# Voucher Currency Rates — dynamic reporting-currency model (BUILT 2026-08-13)
 
-Design the user described 2026-08-02 for when the TEMP-hidden rate fields are
-re-enabled. **Nothing here is implemented** — the rate block is still commented
-out in `VoucherAccordionItem.jsx` (batch) and `CurrencyRateSection.jsx` is not
-rendered by `Journals/index.jsx` (single), with `rateType`/`usdToBDTRate`/
-`usdToTargetRate` hardcoded to `1` in `initialConfiguration.js` and forced to `1`
-again in `MultiVoucher365.jsx`'s payload. Recorded so the design isn't
-re-derived. Read with [[batch-voucher-drcr-redesign]] and
-[[voucher-keyboard-navigation]].
+Supersedes the "planned, not built" version of this file. The rate block is
+live again in **both** forms, driven entirely by company setup. Read with
+[[batch-voucher-drcr-redesign]] and [[voucher-keyboard-navigation]].
 
-## Source of truth: the company/branch block
+## Files
+| File | Role |
+|---|---|
+| `Helpers365/rateInformation.js` | pure helpers + `buildRatePayload` (shared by both submit builders) |
+| `Helpers365/useVoucherRateFields.js` | **new** — the React side, shared by both forms |
+| `Helpers365/ratesValidation.js` | **new** — `ratesSchema()`, the dynamic yup rule |
+| `Helpers365/VoucherAccordionItem.jsx` | batch: renders the fields inline |
+| `Journals/components/CurrencyRateSection.jsx` | single: same three pieces, own component |
+| `MultiVoucher365.jsx` / `Journals/hooks/useVoucherSubmit.js` | payload |
+| `Helpers365/initialConfiguration.js` | `rateType: DEFAULT_RATE_TYPE_ID`, `rates: {}` |
 
-Company info provider → branches. Each branch carries:
+`Journals/hooks/useCurrencyRates.js` was **deleted** — `useVoucherRateFields`
+replaces it for both forms. `voucherSections.js` no longer builds a
+`currencyRateSection`; that param block was removed from `buildVoucherSections`.
+
+## Company setup is the source of truth
 
 ```jsonc
 {
-  "id": "987178d4-…", "name": "Cartup", "code": "MCL001",
-  "isMultiCurrency": true, "isMultiBranch": true,
-  "baseCurrencyId": "471cf48c-c449-442e-9bc6-ca1ae8b60844",
-  "baseCurrencyCode": "USD",
+  "isMultiCurrency": true,                   // does this company TRANSACT in >1 currency?
+  "hasIATARate": true,                       // NEW — is Rate Type a real choice?
+  "baseCurrencyId": "fd0a5062-…", "baseCurrencyCode": "BDT",
   "reportingCurrencies": [
-    { "id": "d271965d-…", "code": "BDT", "initialRate": "122.64" },
-    { "id": "f74e743f-…", "code": "INR", "initialRate": "0.87" }
+    { "id": "fd0a5062-…", "code": "BDT",
+      "initialBankRate": "0.00000",          // NEW — was a single `initialRate`
+      "initialIATARate": "0.00000" }
   ]
 }
 ```
 
-## The rule
+**`initialRate` → `initialBankRate`/`initialIATARate` was a live regression**,
+not just a doc drift: `rateInformation.js` still read `currency.initialRate`, so
+`exchangeRateInfo` was shipping `rate: 0` for every currency on both submit
+paths. Fixed, with the pre-split `initialRate` kept as a fallback (same as
+`create-or-update-company.component.jsx` does).
 
-Render one rate field per reporting currency **whose code/id differs from the
-branch's base currency**. A reporting currency equal to the base currency
-renders nothing (base→base has no rate). So the field count is `0..N`, derived
-per active branch — not a fixed set.
+## The rules
 
-`initialRate` seeds the field, i.e. rate inputs are **auto-filled on arrival**;
-editing one is the exception, not the norm.
+0. **`isMultiCurrency: false` hides the entire rate block** — no Rate Type, no
+   inputs — but the rates are still resolved and still submitted. Such a branch
+   does not transact in other currencies, it only *reports* in them, so there is
+   nothing for the operator to decide. The hook returns an empty
+   `rateCurrencies` (a module-level `NO_RATE_FIELDS` constant, not a fresh `[]`,
+   which would re-fire every effect that depends on it), so neither entry form
+   needs its own check.
+   - **Unresolvable rates are then OMITTED from `rates`, not written as `''`.**
+     With the inputs on screen, `''` is right — the input stays controlled and
+     validation flags it. Hidden, a required-error on a field nobody can see
+     deadlocks submission with no way out — the same trap the old TEMP
+     hardcoded-`1`s existed to dodge. Omitted keys just fall through to
+     `buildRatePayload`'s own fallback chain.
+1. **Rate Type** renders only when `hasIATARate` **and** `isMultiCurrency`. Otherwise company setup mirrors
+   the IATA column onto the Bank one, so there is nothing to choose and the hook
+   pins the voucher to Bank.
+2. **One rate input per reporting currency except USD.** Every rate in this
+   system is quoted *per US dollar* — company setup stores them that way and
+   `GetConversionRate` answers that way — so USD's own row is the fixed identity
+   `1 USD = 1 USD` and never gets a field (`isBaseConversionCurrency`).
+3. **The branch's own currency is in that list and is EDITABLE**, exactly like
+   the rest — it is quoted per dollar too. A branch currency that is *not* in the
+   reporting list is appended, since its rate is still needed for
+   `usdToBranchCurrencyRate`.
+   - Two earlier drafts got this wrong and are worth not re-deriving: excluding
+     by `baseCurrencyId` (it is the *branch*, not the company base), and
+     rendering the branch rate as a **disabled** reference field (corrected by
+     the user 2026-08-13 — it is a real, editable rate).
+4. **Rate Type is never empty** — `isClearable={false}` in both forms, Bank by
+   default. Bank or IATA, never neither.
+5. Values are raw **USD-based**, straight from `GetConversionRate`'s
+   `usdToTargetRateBank` / `usdToTargetRateIATA`. No branch-relative derivation —
+   the old `targetToBdt` field is gone.
 
-## Failsafes
+`BRANCH_RATE_KEY`, the module constant pinned to Bank, is gone; the column is
+now `rateColumnFor(rateTypeCode)`.
 
-`reportingCurrencies` may be `null`, `[]`, or `{}` — practically it always has at
-least one entry, but all three must be survivable. `{}` is the dangerous one:
-`.map`/`.filter` throw on a plain object. Normalise once at the edge:
+## Field naming: ONE `rates` object, not flat `rate_<guid>` siblings
+
 ```js
-const list = Array.isArray(branch?.reportingCurrencies) ? branch.reportingCurrencies : [];
+rates: { '<currencyId>': '166.00000', … }   // RATES_FIELD in rateInformation.js
+rateFieldName(currencyId, namePrefix)       // 'rates.<guid>' / 'moduleWiseTransactions.0.rates.<guid>'
 ```
+The currency set changes at runtime (different branch, company setup edited). A
+nested object is replaced wholesale by one `setValue`, dropping keys that no
+longer apply; flat siblings would linger in form state and be picked up by both
+validation and the payload builder as phantom currencies. GUIDs carry no `.` or
+`[`, so they are safe lodash/RHF path segments.
 
-Exclude the base currency by **`id` vs `baseCurrencyId`** (GUIDs), not by code —
-codes vary in case and aren't guaranteed unique. See [[api-payload-guards]] on
-the int→GUID migration: never use numeric comparisons on these.
+**`nestedData` is required on every rate field** — without it `CustomFieldLayout`
+does a flat `errors?.[name]` lookup and a dotted path never matches. Same trap as
+the cheque fields ([[voucher-cheque-section]]).
 
-## Why this HELPS the tab-order problem
+## `ratesSchema()` — and the yup trap that made empty rates pass
 
-The current commented block always renders 3 rate fields and leans on `disabled`
-+ a hardcoded `isActiveBranchCurrencyBDT` to keep them out of the way. Under the
-derived model:
+`yup.lazy((value) => yup.object(shapeFromKeys(value)))`. Dynamic keys can't be
+declared statically, and the keys present in `rates` are exactly the currencies
+the form rendered.
 
-- **A branch with no non-base reporting currency renders no rate inputs at all**
-  → zero tab stops, no `disabled` gymnastics. Not-rendered beats disabled.
-- `tabIndex={-1}` on the auto-filled rate inputs (the recommended fix for the
-  "extra Tab" complaint) is a **per-field prop applied inside the `.map()`** —
-  completely independent of how many currencies a branch has.
-- **`focusUtils` needs no change.** `getTabbables` queries live DOM on every
-  call and `focusNextAfter` uses `indexOf` on that fresh list — nothing anywhere
-  hardcodes a field count or position, so a variable number of rate inputs is
-  already handled.
+**The field is `yup.mixed()` with one hand-rolled test, deliberately — NOT
+`number().transform('' → undefined).required()`.** yup's object cast **omits any
+key whose own cast returns `undefined`**, and the lazy re-resolves its shape from
+the *cast* value — so a `number()` field that transforms `''` away deletes its own
+key before the shape is rebuilt, and an empty rate validates as if the currency
+were never there. Caught only by running it: standalone `ratesSchema().validate()`
+reported the error correctly, and the identical value nested one level inside
+`yup.object({ rates })` returned VALID. **If this ever gets "cleaned up" back to
+`yup.number()`, empty rates stop being caught.**
 
-**The one thing that must be deliberate: render order.** Tab order is DOM order,
-so the derived list needs a stable ordering (preserve the API array order, or
-sort by code) — otherwise the tab path reshuffles between refetches and feels
-random to a keyboard user.
+Verified against yup 1.7.1: empty → "Rate is required"; `0` → "must be greater
+than 0"; `abc` → "must be a number"; `{}` → valid (no reporting currencies);
+batch paths come out as `moduleWiseTransactions[1].rates.<guid>`.
 
-## What this breaks / needs, beyond tab order
+Replaced the old static `usdToTargetRate`/`usdToBDTRate` rules in **both**
+`SingleVoucherValidation.js` and `multiVoucherValidation.js`.
 
-- **Field names become dynamic.** Today they're fixed keys (`rateType`,
-  `usdToTargetRate`, `usdToBDTRate`, `targetToBdt`). With `0..N` currencies they
-  have to be per-currency, e.g. `rate_<currencyId>`. This codebase already has
-  exactly this pattern for `dimension_<guid>` — mirror it, including a
-  build/reverse pair like `buildDimensionItem`/`reverseDimensionItem`
-  ([[dynamic-dimensions-cross-report]]).
-- **Yup can't declare dynamic keys statically.** Same situation as the cheque
-  all-or-nothing rule — use `yup.lazy()` or an object-level test that raises one
-  correctly-pathed error per missing rate (see `chequeAllOrNone.js` for the
-  multi-error pattern that works in yup 1.x).
-- **`isActiveBranchCurrencyBDT` disappears.** The commented block hardcodes BDT
-  in labels (`1 USD = BDT`) and in two render conditions; under this model
-  labels become `1 {baseCurrencyCode} = {reportingCode}` and the conditions are
-  just "is this reporting currency the base one".
-- **The active branch doesn't carry this data yet.** `getActiveBranch()`
-  (localStorage, `src/utilities/localStorage.js`) exposes `currencyCode` /
-  `currencyId` / `branchId`; `baseCurrencyId` / `baseCurrencyCode` /
-  `reportingCurrencies` currently only exist on the company-setup side
-  (`components/centralconfiguration/company-setup/`). The provider has to expose
-  them before any of the above can be derived.
-- Apply in **both** places — `VoucherAccordionItem.jsx` (batch) and
-  `CurrencyRateSection.jsx` / `VoucherHeaderForm.jsx` (single) hold independent
-  copies of these fields.
+## Payload
+
+`buildRatePayload` is the single entry point for both builders and returns
+**two** keys:
+```js
+{
+  usdToBranchCurrencyRate,   // the branch's own rate
+  exchangeRateInfo           // [{ currencyId, code, rate }] — EVERY reporting currency, branch included
+}
+```
+`rateType` is now the real selected id (was hardcoded `1`); `isRateModified` is
+real.
+
+**`usdToTargetRate` / `usdToBDTRate` are OBSOLETE** (user instruction,
+2026-08-13) — no longer sent by either path. Redundant now: the branch's rate is
+`usdToBranchCurrencyRate` and every currency is in `exchangeRateInfo`.
+**Commented, not deleted**, in three places, all in `rateInformation.js`: the
+`buildLegacyRates` helper itself and the `...buildLegacyRates(...)` spread in
+*each* of buildRatePayload's two return branches (create and saved/edit).
+Uncommenting all three restores them for single voucher (create AND edit) and
+batch at once, since both builders spread the same result — there is nothing to
+change at the call sites, which only carry a pointer comment.
+
+Resolution order per currency: **the form's own value** → the live conversion row
+→ the company seed → 0. Preferring the form value means the payload can never
+disagree with what was on screen.
+
+`usdToBranchCurrencyRate` follows the same chain and then falls back to **the
+branch's own entry in the `exchangeRateInfo` just built** — taken from there
+rather than re-resolved, so the two can't disagree. They did before: on a date
+with no conversion rows at all, `exchangeRateInfo` fell back to the company seed
+while `usdToBranchCurrencyRate` came back `null` and the legacy pair collapsed
+to 1.
+
+`MultiVoucher365.jsx`'s batch-level `GetConversionRate` (keyed on `batchDate`) is
+now **fallback only** — each voucher's real rates come from its own `rates`
+object, auto-filled off its own `transDate`.
+
+## Rate type is stored as an ID only
+
+Both the entry form and the submit builder have to translate it back through
+`GetDropdownForRateTypes`, via `resolveRateTypeCode(options, id)` (matches on the
+option NAME containing "iata", not on the id — ids are backend data).
+`MultiVoucher365.jsx` fetches that list too; same React Query key as the
+per-voucher hook, so it is one request regardless of voucher count.
+
+### `rateType` arrives as a STRING on edit — coerced in three places
+The master returns `"rateType": "1"`. Left alone that caused two problems, one
+visible and one silent:
+- **payload**: shipped as a string where the API wants a number;
+- **silent reset**: `option.id === rateType` is `1 === '1'` → false → the hook
+  reads it as "not a valid selection" and pins the voucher back to **Bank**, so
+  reopening a saved IATA voucher quietly downgraded it.
+
+Fixed at each boundary with `toPositiveIntOrNull` (`utils/other-text.js`, and it
+was already imported-but-unused in both submit files):
+`useJournalForm.js` on hydration, `useVoucherSubmit.js` and `MultiVoucher365.jsx`
+on submit. Plus `isSameRateTypeId` (`String(a) === String(b)`) as a backstop in
+`resolveRateTypeCode` and the hook's own validity check, so a stray string can
+never cause a silent reset again.
+
+Note `toPositiveIntOrNull` maps `0`/`''`/`'abc'`/`'1.5'` → `null`, which is the
+wanted behaviour: there is no rate-type id `0`.
+
+## Hook behaviour worth knowing
+
+- **Auto-fill** runs on rate-type change, date change, and when rates load. Held
+  back while `isRateModified` (a hand edit) — but a **third trigger, "is `rates`
+  currently empty", overrides that**: RHF's `values` option re-runs a full reset
+  whenever the edit payload changes, which silently drops everything `setValue`
+  wrote. Without the empty check the rate fields come back blank after a reset
+  and never refill.
+- **Edit mode** seeds from `rateInformation.currencyRates` (which carries
+  `{ code, rate }` and **no currencyId** — ids are recovered from the reporting
+  list by code). Saved rates win **only while the voucher still carries the date
+  it was booked on**; move the date and the live rates take over.
+  `useVoucherSubmit.js`'s `initialRatesRef` restore is gone — `reset()` plus the
+  hook's own re-seed covers it.
+- Changing Rate Type clears `isRateModified` (every value came from the source
+  again, so leaving it set would mis-report them as hand-edited).
+
+## Tab order
+
+Better than the old fixed block, not worse: USD never renders a field, and Rate
+Type only appears when `hasIATARate`. A company whose reporting list is USD-only
+renders no rate inputs at all. `focusUtils` needed no
+change — it queries live DOM every call and hardcodes no field count. The one
+thing that must stay deliberate is **render order**, since tab order is DOM
+order: the currency list is used in the order company setup returned it.
+
+The separate "extra Tab before Cheque Information" issue is the Particular
+resize handle, unrelated — see [[voucher-keyboard-navigation]]; still unfixed.
+
+## Not done / open
+- A JSX comment (`{/* */}`) is **not valid in attribute position** — it fails
+  the esbuild transform, not eslint, so it only surfaces at build time. Use `//`
+  inside the attribute list instead (as the `isClearable` note does).
+- `GLMODULE-BUSINESS-LOGIC.md` still documents the old three-field
+  USD→target/USD→BDT/target→BDT model and the TEMP hardcoded `1`s (lines ~98,
+  116, 126-132, 185). Stale.
+- Batch voucher remains **create-only**, so `buildRatePayload`'s saved/edit
+  branch only ever fires for single voucher.
+- `initialConfiguration.js`'s `mapTransactionsForApi` and the row-level payload
+  are untouched by any of this — rates are voucher-level only.

@@ -18,7 +18,7 @@ import VoucherHeaderForm from './components/VoucherHeaderForm';
 import { journalDetailSingleRow } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
 import { buildVoucherSections } from './config/voucherSections';
 import { blockImplicitSubmit } from '@/accounting/utils/focusUtils';
-import useCurrencyRates from './hooks/useCurrencyRates';
+import useVoucherRateFields from '@/accounting/components/GLmodule/Helpers365/useVoucherRateFields';
 import useDimensionsField from './hooks/useDimensionsField';
 import useJournalForm from './hooks/useJournalForm';
 import useReconDropdown from './hooks/useReconDropdown';
@@ -29,6 +29,7 @@ import useVoucherTemplates from './hooks/useVoucherTemplates';
 import useAccessPermission from '@/accounting/hooks/useAccessPermission';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import { getActiveBranch } from '@/utilities/localStorage';
+import { useUserContext } from '@/context/UserProvider';
 import useVoucherTotals from './hooks/useVoucherTotals';
 
 const Journals = ({
@@ -39,8 +40,7 @@ const Journals = ({
   resetInvoiceEditData = async () => {}
 }) => {
   const activeBranch = getActiveBranch();
-  const isActiveBranchCurrencyBDT =
-    activeBranch?.currencyCode?.toLowerCase() === 'bdt';
+  const { companyInfo } = useUserContext();
 
   // const [reqID, setReqID] = useState('');
   const [reqAttachments, setReqAttachments] = useState([]);
@@ -189,10 +189,6 @@ const Journals = ({
   // accordion is presentation only and must not change what gets submitted.
   const isBankPath = selectedDocumentType === postingKeyTypesMap.get(3);
 
-  const { data: { data: rateTypeOptions = [] } = {} } = useGET(
-    `${API.GetDropdownForRateTypes}`
-  );
-
   //bank dropdown
   const { data: bankDropOptions } = useGET(API.DROPDOWN_BANK, null, isBankPath);
 
@@ -207,21 +203,29 @@ const Journals = ({
     isBankPath && !!watch('bankId')
   );
 
+  // Rate Type + one rate input per reporting currency, all derived from
+  // company setup (hasIATARate, reportingCurrencies) rather than a hardcoded
+  // USD/BDT pair. Shared with batch voucher - see useVoucherRateFields.js.
+  // On edit the master's own saved rates win while the voucher still carries
+  // the date it was booked on, so re-saving can't re-book it at today's rate.
   const {
-    conversionRate,
+    conversionRates,
     isRateLoaded,
-    isRateTypeSelected,
-    initialRatesRef,
-    handleCurrencyCategory,
+    rateTypeOptions,
+    showRateType,
+    rateTypeCode,
+    rateCurrencies,
+    handleRateTypeChange,
+    handleRateEdited,
     getHelpingText
-  } = useCurrencyRates({
-    control,
+  } = useVoucherRateFields({
     watch,
     setValue,
-    hasInvoiceId,
-    invoiceEditData,
+    transDate: watch('transDate'),
     activeBranch,
-    isActiveBranchCurrencyBDT
+    companyInfo,
+    savedRateInformation: hasInvoiceId ? invoiceEditData?.rateInformation : null,
+    savedTransDate: invoiceEditData?.transDate
   });
 
   // -------------------- Templates --------------------
@@ -287,12 +291,12 @@ const Journals = ({
     hasInvoiceId,
     invoiceEditData,
     isBankPath,
-    initialRatesRef,
     // usdToBranchCurrencyRate / exchangeRateInfo - the same GetConversionRate
-    // rows useCurrencyRates already loaded for this voucher's transDate, so
+    // rows useVoucherRateFields already loaded for this voucher's transDate, so
     // the submit builder doesn't fire a second identical query.
     activeBranch,
-    conversionRates: conversionRate,
+    conversionRates,
+    rateTypeCode,
     setActiveOverlay,
     setReqAttachments,
     setTempName,
@@ -362,11 +366,6 @@ const Journals = ({
 
   const { commonSections, centerSetupSection } = buildVoucherSections({
     documentTypeList,
-    rateTypeOptions,
-    isRateLoaded,
-    isRateTypeSelected,
-    activeBranch,
-    isActiveBranchCurrencyBDT,
     bankDropOptions,
     branchDropOptions,
     dimensionFields,
@@ -532,31 +531,20 @@ const Journals = ({
                     setValue={setValue}
                   />
 
-                  {/* TEMP: hidden pending backend rate-calculation work.
-                      Rate Type + the 3 rate fields (all of
-                      currencyRateSection - see voucherSections.js) are
-                      hardcoded to 1 via initialConfiguration.js's
-                      initialValues, useJournalForm.js's edit-mode
-                      hydration, and useCurrencyRates.js's resets, so
-                      validation (SingleVoucherValidation.js) still passes
-                      with this section hidden. useVoucherSubmit.js's final
-                      payload also hardcodes these independently. REVERT:
-                      uncomment this block and restore the null
-                      defaults/hydration/resets and the real payload
-                      calculation once the backend is ready.
-
                   <CurrencyRateSection
-                    section={commonSections?.find(
-                      (s) => s?.name === 'currencyInfo'
-                    )}
                     control={control}
                     errors={errors}
                     watch={watch}
-                    setValue={setValue}
+                    isRateLoaded={isRateLoaded}
+                    rateTypeOptions={rateTypeOptions}
+                    showRateType={showRateType}
+                    rateCurrencies={rateCurrencies}
+                    transDate={watch('transDate')}
+                    handleRateTypeChange={handleRateTypeChange}
+                    handleRateEdited={handleRateEdited}
                     getHelpingText={getHelpingText}
-                    handleCurrencyCategory={handleCurrencyCategory}
                   />
-                  */}
+
                 </div>
               )}
 

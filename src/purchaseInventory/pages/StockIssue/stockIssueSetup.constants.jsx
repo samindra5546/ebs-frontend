@@ -23,7 +23,7 @@ export const EMPTY_ITEM = {
   // Read-only, supplied by PrefillFromMr. Shown to the issuer but never
   // submitted — the payload has no `availableQty`.
   availableQty: '',
-  issuedQty: 0,
+  issuedQty: 1,
   batchSerial: '',
   warehouseLocationId: '',
   // Carried through from the linked MR line; there is no picker for it.
@@ -214,6 +214,7 @@ export const getHeaderFields = ({
     valueKey: 'id',
     isClearable: true,
     placeholder: 'Select Requisition',
+    required: true,
     onChangeHandler: onMrChange
   },
   {
@@ -377,7 +378,7 @@ export const getItemHeadings = ({
         min={0}
         allowDecimal
         nestedData
-        disabled={disabled}
+        disabled
       />
     )
   },
@@ -408,7 +409,7 @@ export const getItemHeadings = ({
         errors={errors}
         type="quantityStepper"
         name={`items.${getRowIndex(row)}.issuedQty`}
-        min={0}
+        min={1}
         allowDecimal
         nestedData
         disabled={disabled}

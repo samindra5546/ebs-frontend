@@ -31,7 +31,10 @@ import {
   mbToBytes,
   sumRowsAttachmentBytes
 } from './Helpers365/batchVoucherConfig';
-import { buildRatePayload } from './Helpers365/rateInformation';
+import {
+  buildRatePayload,
+  resolveRateTypeCode
+} from './Helpers365/rateInformation';
 import { notifyError } from '../../utils/customToast';
 
 import errorMessageHandler from '../../hooks/errorMessageHandler';
@@ -131,18 +134,25 @@ const MultiVoucher365 = () => {
 
   // console.log(errors);
 
-  // usdToBranchCurrencyRate is a BATCH-level payload key, so it's resolved
-  // once here against batchDate - not per voucher. (VoucherAccordionItem.jsx
-  // runs its own GetConversionRate off each voucher's transDate for the
-  // per-voucher rate fields; that one is unrelated and still TEMP-hardcoded.)
-  // batchDate is disabled in the UI and always seeded to today, but it's
-  // watched rather than read once so the query re-keys if that ever changes.
+  // Fallback rates only. Each voucher's real rates live in its own `rates`
+  // object, auto-filled by useVoucherRateFields.js from a GetConversionRate
+  // call keyed on that voucher's own transDate - these batch-date rows are
+  // just what buildRatePayload falls back to for a currency whose field came
+  // up empty. batchDate is disabled in the UI and always seeded to today, but
+  // it's watched rather than read once so the query re-keys if that changes.
   const batchDate = formatDate(watch('batchDate'));
 
   const { data: { data: batchConversionRates = [] } = {} } = useGET(
     `${API.GetConversionRate}?ConversionDate=${batchDate}&CurrencyId=${activeBranch?.currencyId}`,
     null,
     !!batchDate && !!activeBranch?.currencyId
+  );
+
+  // Each voucher stores only its rateType ID, so the submit builder needs the
+  // option list to translate that back into a Bank/IATA column. Same query key
+  // the per-voucher hook uses, so React Query serves it from cache.
+  const { data: { data: rateTypeOptions = [] } = {} } = useGET(
+    API.GetDropdownForRateTypes
   );
 
   const {
@@ -291,27 +301,34 @@ const MultiVoucher365 = () => {
               paymentMode: item?.paymentMode || '',
               voucherId: voucherIndex + 1, // used to track attachment-voucher relation from frontend
 
-              // TEMP: hardcoded to 1 pending backend rate-calculation work -
-              // Rate Type and the rate fields are hidden from the UI
-              // (VoucherAccordionItem.jsx) and their form values are already
-              // hardcoded to 1 there too, but forcing it again here
-              // guarantees the payload independently of form state. REVERT:
-              // restore parseFloat(item?.usdToBDTRate) /
-              // parseFloat(item?.usdToTargetRate) /
-              // toPositiveIntOrNull(item?.rateType) once the backend is
-              // ready and the hidden fields are re-enabled.
-              usdToBDTRate: 1,
-              usdToTargetRate: 1,
-              rateType: 1,
+              // Coerced to a number for the same reason single voucher does
+              // it (useVoucherSubmit.js) - batch is create-only so its value
+              // comes straight off the dropdown, but the two payloads must not
+              // differ in type for the same key.
+              rateType: toPositiveIntOrNull(item?.rateType),
               isRateModified: !!item?.isRateModified,
 
+              // usdToBranchCurrencyRate + exchangeRateInfo, both from this
+              // voucher's own `rates` object (auto-filled by
+              // useVoucherRateFields.js from the Bank or IATA column per its
+              // Rate Type).
+              //
+              // The legacy usdToTargetRate/usdToBDTRate pair used to come out
+              // of here too - now obsolete, commented (not deleted) inside
+              // buildRatePayload/buildLegacyRates in rateInformation.js.
+              //
               // Batch voucher is create-only, so there's never a saved
               // rateInformation to carry forward - the edit branch of
               // buildRatePayload only ever fires for single voucher.
               ...buildRatePayload({
                 conversionRates: batchConversionRates,
                 activeBranch,
-                reportingCurrencies: companyInfo?.reportingCurrencies
+                reportingCurrencies: companyInfo?.reportingCurrencies,
+                rateValues: item?.rates,
+                rateTypeCode: resolveRateTypeCode(
+                  rateTypeOptions,
+                  item?.rateType
+                )
               }),
 
               moduleWiseTransactionDetails: mapTransactionsForApi(
