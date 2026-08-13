@@ -30,6 +30,31 @@ import useDimensionOptions from '../DynamicDimensions/useDimensionOptions';
 import './Helpers365/__common_styles_365.css';
 import styles from './Journals.module.css';
 
+/**
+ * Which recon-GL party types have a counterparty (S/C/E) dropdown, and where
+ * each one loads its options from.
+ *
+ * This map is the SINGLE source for both questions - "does this type have a
+ * dropdown" and "which URL". They used to be answered separately: the URL
+ * builder knew Vendor/Customer/Bank while the callers gated on a hardcoded
+ * `reconGLType > 0 && < 4` range. Employee is 6, so it fell outside that range
+ * and its dropdown could never open even once a URL existed for it. Adding a
+ * type here now enables it everywhere at once.
+ */
+const RECON_DROPDOWN_URL = {
+  [reconGlTypes.Vendor]: (reconGlId) =>
+    `${API.SUPPLIER_DD}?reconGlId=${reconGlId}&hasReconGL=true&active=true`,
+  [reconGlTypes.Customer]: (reconGlId) =>
+    `${API.CUSTOMER_DD}?reconGlId=${reconGlId}&hasReconGL=true&active=true`,
+  [reconGlTypes.Bank]: (reconGlId) =>
+    `${API.DROPDOWN_ACCOUNT}?reconGlId=${reconGlId}`,
+  [reconGlTypes.Employee]: (reconGlId) =>
+    `${API.EMPLOYEE_DD}?reconGlId=${reconGlId}`
+};
+
+const hasReconDropdown = (reconGLType) =>
+  Boolean(RECON_DROPDOWN_URL[parseInt(reconGLType)]);
+
 function Voucher365({
   control,
   errors,
@@ -358,24 +383,10 @@ function Voucher365({
 
   const setDropdownURL = (reconGLType, reconGlId) => {
     const type = parseInt(reconGLType) || null;
+    const url =
+      type && reconGlId ? RECON_DROPDOWN_URL[type]?.(reconGlId) : null;
 
-    if (!!type && reconGlId) {
-      if (type === reconGlTypes.Vendor)
-        setReconGLdropDownURL({
-          url: `${API.SUPPLIER_DD}?reconGlId=${reconGlId}&hasReconGL=true&active=true`,
-          type
-        });
-      if (type === reconGlTypes.Customer)
-        setReconGLdropDownURL({
-          url: `${API.CUSTOMER_DD}?reconGlId=${reconGlId}&hasReconGL=true&active=true`,
-          type
-        });
-      if (type === reconGlTypes.Bank)
-        setReconGLdropDownURL({
-          url: `${API.DROPDOWN_ACCOUNT}?reconGlId=${reconGlId}`,
-          type
-        });
-    } else setReconGLdropDownURL(null);
+    setReconGLdropDownURL(url ? { url, type } : null);
   };
 
   const documentDate = formatDate(
@@ -477,7 +488,7 @@ function Voucher365({
     // itself sees as a change event, and setValue isn't one unless asked.
     setValue(`${formIndex}chartofAccountId`, coaId, { shouldValidate: true });
 
-    if (parseInt(reconGLType) > 0 && parseInt(reconGLType) < 4) {
+    if (hasReconDropdown(reconGLType)) {
       setDropdownURL(reconGLType, coaId);
       setValue(`${formIndex}reconGlId`, coaId);
       setValue(`${formIndex}reconGLType`, reconGLType || null);
@@ -520,7 +531,7 @@ function Voucher365({
     // itself sees as a change event, and setValue isn't one unless asked.
     setValue(`${formIndex}chartofAccountId`, coaId, { shouldValidate: true });
 
-    if (parseInt(reconGLType) > 0 && parseInt(reconGLType) < 4) {
+    if (hasReconDropdown(reconGLType)) {
       setDropdownURL(reconGLType, coaId);
       setValue(`${formIndex}reconGlId`, coaId);
       setValue(`${formIndex}reconGLType`, reconGLType || null);

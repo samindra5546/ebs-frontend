@@ -27,10 +27,9 @@ import { notifySuccess } from '@accounting/utils/customToast';
 
 import {
   EMPTY_VALUES,
-  FIELD_COL,
   PARTNER_GROUP_LIST_HEADINGS,
-  getPartnerGroupInfoFields,
-  getPartnerGroupSearchFields
+  PARTNER_GROUP_SEARCH_FIELDS,
+  getPartnerGroupInfoFields
 } from './partnerGroupSetup.constants';
 import partnerGroupValidationSchema from './partnerGroupValidationSchema';
 
@@ -60,20 +59,6 @@ const PartnerGroup = () => {
     hasViewPermission
   );
 
-  const { data: { data: parentGroupOptions = [] } = {} } = useGET(
-    API.PARTNER_GROUP_DROPDOWN,
-    null,
-    canOpenForm
-  );
-
-  const handleEdit = (item) => {
-    setIsAdd(true);
-    setIsUpdating(true);
-    setEditableItem(item);
-  };
-
-  const handleAddBtn = () => setIsAdd(true);
-
   const modalClose = () => {
     setIsAdd(false);
     setIsUpdating(false);
@@ -84,6 +69,8 @@ const PartnerGroup = () => {
     handleSubmit,
     reset,
     control,
+    setValue,
+    watch,
     formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(partnerGroupValidationSchema),
@@ -96,6 +83,45 @@ const PartnerGroup = () => {
           parentGroupId: editableItem?.parentGroupId ?? null
         }
   });
+
+  // Parent candidates are scoped to the chosen Partner Type - a customer group
+  // can't sit under a supplier group. `partnerType` is part of the query key, so
+  // React Query refetches (and caches) per type on its own.
+  const selectedPartnerType = watch('partnerType');
+
+  const {
+    data: { data: parentGroupOptions = [] } = {},
+    refetch: refetchParentGroups
+  } = useGET(
+    API.PARTNER_GROUP_DROPDOWN,
+    { partnerType: selectedPartnerType },
+    canOpenForm && Boolean(selectedPartnerType)
+  );
+
+  // Every saved group becomes a candidate parent, so this list goes stale the
+  // moment one is added, renamed or deleted. Refreshed on OPEN rather than on
+  // submit so it also picks up changes made by someone else since page load.
+  const openModal = () => {
+    refetchParentGroups();
+    setIsAdd(true);
+  };
+
+  const handleEdit = (item) => {
+    setIsUpdating(true);
+    setEditableItem(item);
+    openModal();
+  };
+
+  const handleAddBtn = () => openModal();
+
+  // Switching Partner Type invalidates whatever parent was chosen - it belonged
+  // to the previous type's list. Wired to the field's own onChangeHandler, which
+  // fires ONLY on real user selection: an effect on `selectedPartnerType` would
+  // also run during edit-mode hydration and wipe the saved parent before it
+  // could ever be seen.
+  const handlePartnerTypeChange = () => {
+    setValue('parentGroupId', null, { shouldDirty: true });
+  };
 
   const fnClear = () => reset();
 
@@ -148,10 +174,10 @@ const PartnerGroup = () => {
   const partnerGroupInfoFields = getPartnerGroupInfoFields({
     partnerTypeOptions,
     parentGroupOptions,
-    excludeGroupId: editableItem?.id
+    excludeGroupId: editableItem?.id,
+    onPartnerTypeChange: handlePartnerTypeChange,
+    hasPartnerType: Boolean(selectedPartnerType)
   });
-
-  const searchFields = getPartnerGroupSearchFields({ partnerTypeOptions });
 
   const actionIcons = [
     {
@@ -243,7 +269,7 @@ const PartnerGroup = () => {
             {/*...................... Filter Component ......................*/}
             {searchLayout && hasViewPermission && (
               <CommonFilterFields
-                fields={searchFields}
+                fields={PARTNER_GROUP_SEARCH_FIELDS}
                 getSearchFieldsValue={setSearchValues}
                 searchValues={searchValues}
                 refetch={refetch}

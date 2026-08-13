@@ -29,6 +29,17 @@ const imageField = (label, formats) =>
         !(value instanceof File) || formats.includes(fileExtension(value))
     );
 
+// Both reporting-currency rates share one rule; only the label differs.
+const rateField = (label) =>
+  yup
+    .number()
+    .transform((value, original) =>
+      original === '' || original === null ? undefined : value
+    )
+    .typeError(`${label} must be a number`)
+    .moreThan(0, `${label} must be greater than 0`)
+    .required(`${label} is required`);
+
 const companyValidationSchema = () =>
   yup.object({
     name: yup
@@ -67,6 +78,7 @@ const companyValidationSchema = () =>
       .url('Enter a valid URL (e.g. https://www.example.com)'),
     isMultiCurrency: yup.boolean(),
     isMultiBranch: yup.boolean(),
+    hasIATARate: yup.boolean(),
     baseCurrencyCode: yup
       .string()
       .transform(emptyToNull)
@@ -77,14 +89,11 @@ const companyValidationSchema = () =>
       .of(
         yup.object({
           code: yup.string().required('Select a currency'),
-          initialRate: yup
-            .number()
-            .transform((value, original) =>
-              original === '' || original === null ? undefined : value
-            )
-            .typeError('Rate must be a number')
-            .moreThan(0, 'Rate must be greater than 0')
-            .required('Rate is required')
+          initialBankRate: rateField('Bank rate'),
+          // Always validated, even when "Has IATA Rate" is off: the repeater
+          // mirrors the Bank figure into this field rather than leaving it
+          // blank, so there is always a real number here to check.
+          initialIATARate: rateField('IATA rate')
         })
       )
 

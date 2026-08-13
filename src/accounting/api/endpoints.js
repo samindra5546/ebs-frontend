@@ -139,6 +139,7 @@ export const API = {
   GetAllReviewTransaction: `${ApiPrefix}/Transaction/GetAllReviewList?`,
   PostTransaction: `${ApiPrefix}/Transaction/VoucherPosting`,
   RejectVoucher: `${ApiPrefix}/Transaction/RejectVoucher`,
+  RejectVoucherComment: `${ApiPrefix}/Transaction/RejectVoucherComment`,
   ApproveVoucher: `${ApiPrefix}/Transaction/ApproveVoucher`,
   ProcessReversedVoucher: `${ApiPrefix}/Transaction/ProcessReversedVoucher`,
   ToggleIgnore: `${ApiPrefix}/Transaction/ToggleIgnore`,
@@ -474,6 +475,7 @@ export const API = {
   ADD_EMPLOYEE: `${ApiPrefix}/Employee/Add`,
   UPDATE_EMPLOYEE: `${ApiPrefix}/Employee/Update`,
   DELETE_EMPLOYEE: `${ApiPrefix}/Employee/Delete`,
+  EMPLOYEE_DD: `${ApiPrefix}/Employee/DropdownForEmployee`,
 
   CUSTOMER_RECON_GL_MAP: `${ApiPrefix}/CustomerReconGlMap/GetCustomerReconGls`,
   CUSTOMER_RECON_GL_ADD: `${ApiPrefix}/CustomerReconGlMap/CustomerReconGlMap`,

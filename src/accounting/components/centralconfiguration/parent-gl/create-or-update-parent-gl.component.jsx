@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm } from 'react-hook-form';
 import { Button, Col, Form, InputGroup, Row } from 'react-bootstrap';
@@ -10,6 +10,7 @@ import CommonInputFields, {
 } from '@accounting/components/common/CommonInputFields';
 // import SearchModal from '@accounting/components/common/SearchModal';
 import {
+  FALLBACK_PARENT_GL_LENGTH,
   ParentGlValidationSchemaAdd,
   ParentGlValidationSchemaEdit
 } from '@accounting/components/centralconfiguration/validation/parent-gl-validation-schema';
@@ -20,34 +21,40 @@ import { allowOnlyIntegerNumber } from '@accounting/utils/commonFunc';
 import { notifySuccess } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
 
-// Used when GL Settings has no usable parentLength - see accountNoMaxLength
-// below. Matches the limit that was hardcoded here before it became dynamic.
-const FALLBACK_ACCOUNT_NO_MAX_LENGTH = 4;
-
 const CreateOrUpdateParentGL = ({ closeBtn, editItem, refetch, setEditFn }) => {
   const [showModal, setShowModal] = useState(false);
 
-  // The account-no input's cap is configuration, not a constant. Only fetched
-  // in add mode, since the length-restricted input below is the `!editItem`
-  // branch - React Query shares this with the GL Settings page's own query.
-  const { data: { data: glSetting } = {} } = useGET(
-    API.GetGlSetting,
-    null,
-    !editItem
-  );
+  // The GL code length is configuration, not a constant. Fetched in BOTH modes
+  // now: edit validates the full code too, so its rule needs the same number.
+  // React Query shares this with the GL Settings page's own query.
+  const { data: { data: glSetting } = {} } = useGET(API.GetGlSetting);
 
-  // `parentLength - 1` because the parent GL code's first character is rendered
-  // as the InputGroup prefix, so the user only types the remaining digits.
+  // Single source for the input cap AND the validation rules below, so the
+  // message can never quote a different number than the field enforces.
   //
   // parentLength comes back as 0 until an admin configures it (and undefined
-  // while the request is in flight), which would compute to -1 or NaN and lock
-  // the field outright. Fall back to the previous hardcoded 4 in that case
-  // rather than blocking input.
-  const configuredMaxLength = Number(glSetting?.parentLength) - 1;
-  const accountNoMaxLength =
-    Number.isFinite(configuredMaxLength) && configuredMaxLength > 0
-      ? configuredMaxLength
-      : FALLBACK_ACCOUNT_NO_MAX_LENGTH;
+  // while the request is in flight); `> 1` rejects both, plus any value too
+  // small to leave room for the prefix character. Falling back beats deriving
+  // a 0/-1 cap that would lock the field outright.
+  const configuredLength = Number(glSetting?.parentLength);
+  const parentGlLength =
+    Number.isFinite(configuredLength) && configuredLength > 1
+      ? configuredLength
+      : FALLBACK_PARENT_GL_LENGTH;
+
+  // The parent code's first character is rendered as the InputGroup prefix, so
+  // the user types the remaining digits.
+  const accountNoMaxLength = parentGlLength - 1;
+
+  // Memoised because useForm re-reads its resolver on every render - rebuilding
+  // the schema inline would hand it a new object each time.
+  const validationSchema = useMemo(
+    () =>
+      editItem
+        ? ParentGlValidationSchemaEdit(parentGlLength)
+        : ParentGlValidationSchemaAdd(parentGlLength),
+    [editItem, parentGlLength]
+  );
 
   const {
     handleSubmit,
@@ -58,9 +65,7 @@ const CreateOrUpdateParentGL = ({ closeBtn, editItem, refetch, setEditFn }) => {
     formState: { errors, isDirty },
     setError
   } = useForm({
-    resolver: yupResolver(
-      editItem ? ParentGlValidationSchemaEdit : ParentGlValidationSchemaAdd
-    ),
+    resolver: yupResolver(validationSchema),
     defaultValues: {
       accParent: '',
       accParentName: '',

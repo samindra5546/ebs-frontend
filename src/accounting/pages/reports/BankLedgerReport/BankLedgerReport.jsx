@@ -27,7 +27,7 @@ const BankLedgerReport = () => {
   const stepCounter = locationState.current?.stepCounter ?? 0;
   const goBackRoute = locationState.current?.goBackRoute ?? [];
   const filteringParams = allFilters?.bankLedgerFilter;
-  console.log(locationState);
+  // console.log(locationState);
 
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);

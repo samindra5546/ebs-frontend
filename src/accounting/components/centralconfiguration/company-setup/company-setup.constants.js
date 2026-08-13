@@ -1,6 +1,10 @@
 export const HALF_COL = 'col-12 col-lg-6';
 export const FIELD_COL = 'col-12 col-sm-6';
 
+// The three Currency & Branch switches share one row - FIELD_COL's half-width
+// would push the third onto a line of its own.
+export const SWITCH_COL = 'col-12 col-sm-4';
+
 export const CURRENCY_LOCKED_PREFIX = 'base currency';
 
 export const IDENTITY_FIELDS = [
@@ -93,6 +97,7 @@ export const DEFAULT_VALUES = {
   website: '',
   isMultiCurrency: false,
   isMultiBranch: false,
+  hasIATARate: false,
   baseCurrencyCode: '',
   reportingCurrencies: []
 };

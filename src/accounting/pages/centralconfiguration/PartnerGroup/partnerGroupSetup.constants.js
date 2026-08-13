@@ -8,11 +8,12 @@ export const EMPTY_VALUES = {
 
 export const PARTNER_GROUP_LIST_HEADINGS = [
   { label: 'Name', className: '', key: 'name' },
-  { label: 'Partner Type', className: '', key: 'partnerType' },
+  { label: 'Partner Type', className: '', key: 'partnerTypeName' },
   { label: 'Parent Group', className: '', key: 'parentGroupName' }
 ];
 
-export const getPartnerGroupSearchFields = ({ partnerTypeOptions = [] }) => [
+// Takes no options: both filters are free text, so nothing to feed in.
+export const PARTNER_GROUP_SEARCH_FIELDS = [
   {
     label: 'Name',
     name: 'name',
@@ -32,11 +33,16 @@ export const getPartnerGroupSearchFields = ({ partnerTypeOptions = [] }) => [
  * @param {Array} parentGroupOptions  - PartnerGroup/DropdownForPartnerGroup
  * @param {string} excludeGroupId     - the record being edited; a group can't be
  *                                      its own parent
+ * @param {Function} onPartnerTypeChange - fires on user selection only, so the
+ *                                      page can clear the now-invalid parent
+ * @param {boolean} hasPartnerType    - a type is selected, so parents can load
  */
 export const getPartnerGroupInfoFields = ({
   partnerTypeOptions = [],
   parentGroupOptions = [],
-  excludeGroupId
+  excludeGroupId,
+  onPartnerTypeChange = () => {},
+  hasPartnerType = false
 }) => [
   {
     label: 'Name',
@@ -54,7 +60,10 @@ export const getPartnerGroupInfoFields = ({
     valueKey: 'id',
     placeholder: 'Select Partner Type',
     required: true,
-    isClearable: true
+    isClearable: true,
+    // Drives which parent groups are offered - see the page's
+    // handlePartnerTypeChange.
+    onChangeHandler: onPartnerTypeChange
   },
   {
     label: 'Parent Group',
@@ -62,9 +71,15 @@ export const getPartnerGroupInfoFields = ({
     type: 'searchableDropdown',
     // Only meaningful in update mode - a group can't be its own parent.
     options: parentGroupOptions.filter((opt) => opt?.id !== excludeGroupId),
+    // The candidate list is scoped by Partner Type, so there is nothing to
+    // choose from until one is picked. Locked rather than left empty, which
+    // would read as "no groups exist".
+    readOnly: !hasPartnerType,
+    placeholder: hasPartnerType
+      ? 'Select Parent Group'
+      : 'Select a Partner Type first',
     labelKey: 'name',
     valueKey: 'id',
-    placeholder: 'Select Parent Group',
     isClearable: true
   }
 ];
