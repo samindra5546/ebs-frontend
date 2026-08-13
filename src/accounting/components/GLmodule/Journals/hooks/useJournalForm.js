@@ -8,6 +8,7 @@ import {
   reverseDimensionItem
 } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
 import { DEFAULT_RATE_TYPE_ID } from '@/accounting/components/GLmodule/Helpers365/rateInformation';
+import { toPositiveIntOrNull } from '@/accounting/utils/other-text';
 import { getFileUrl } from '@/utilities/fileUrlUtils';
 import { ACCOUNTING_BASE_URL } from '@/constants/ServerEndpoints';
 
@@ -126,7 +127,13 @@ export default function useJournalForm({
           // keyed by code with no currency id, so recovering the ids needs the
           // company's reporting-currency list. useVoucherRateFields.js owns
           // that and seeds `rates` itself.
-          rateType: invoiceEditData?.rateType ?? DEFAULT_RATE_TYPE_ID,
+          // Coerced: the master returns this as a STRING ("1"). Left as one it
+          // fails the dropdown's strict `option.id === rateType` match in
+          // useVoucherRateFields.js, which reads as "not a valid selection" and
+          // silently resets a saved IATA voucher back to Bank.
+          rateType:
+            toPositiveIntOrNull(invoiceEditData?.rateType) ??
+            DEFAULT_RATE_TYPE_ID,
           isRateModified: !!invoiceEditData?.isRateModified
         }
       : createModeValues

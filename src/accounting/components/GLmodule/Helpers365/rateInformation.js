@@ -1,8 +1,10 @@
 /**
  * Shared, pure helpers for the voucher payload's rate keys
- * (`usdToBranchCurrencyRate`, `exchangeRateInfo`, and the legacy
- * `usdToTargetRate`/`usdToBDTRate` pair) and for the dynamic per-currency rate
- * fields both entry forms render.
+ * (`usdToBranchCurrencyRate` + `exchangeRateInfo`) and for the dynamic
+ * per-currency rate fields both entry forms render.
+ *
+ * The legacy `usdToTargetRate`/`usdToBDTRate` pair is obsolete as of 2026-08-13
+ * and no longer sent - kept commented, see buildLegacyRates.
  *
  * Both submit paths need them and they must agree, so they live here rather
  * than in either one - MultiVoucher365.jsx (batch, create-only) and
@@ -58,6 +60,21 @@ export const toRateTypeCode = (option) =>
     : RATE_TYPE_CODE.BANK;
 
 /**
+ * Loose id comparison, deliberately.
+ *
+ * A saved voucher comes back with `rateType` as a STRING ("1") while the
+ * dropdown's own options carry numbers, and `1 === '1'` is false - which reads
+ * as "no such option" and silently resets the voucher to Bank. Both call sites
+ * coerce at their own boundary (useJournalForm.js on hydration,
+ * useVoucherSubmit.js/MultiVoucher365.jsx on submit); this is the backstop so a
+ * stray string can never cause a silent reset again.
+ */
+export const isSameRateTypeId = (a, b) =>
+  a !== undefined && a !== null && b !== undefined && b !== null
+    ? String(a) === String(b)
+    : false;
+
+/**
  * A stored rateType ID -> its column code, via the dropdown's own options.
  *
  * Only the id is kept in form state, so both the entry form and the submit
@@ -66,8 +83,8 @@ export const toRateTypeCode = (option) =>
  * which is also the value every voucher defaults to.
  */
 export const resolveRateTypeCode = (rateTypeOptions, rateTypeId) => {
-  const selected = asArray(rateTypeOptions).find(
-    (option) => option?.id === rateTypeId
+  const selected = asArray(rateTypeOptions).find((option) =>
+    isSameRateTypeId(option?.id, rateTypeId)
   );
 
   return selected ? toRateTypeCode(selected) : RATE_TYPE_CODE.BANK;
@@ -310,29 +327,41 @@ export const buildSavedExchangeRateInfo = (
 };
 
 /**
- * The legacy flat pair the API still takes alongside exchangeRateInfo.
+ * OBSOLETE (2026-08-13) - `usdToTargetRate` / `usdToBDTRate` are no longer sent
+ * by either submit path. `usdToBranchCurrencyRate` carries the branch's own rate
+ * and `exchangeRateInfo` carries every currency, so this flat pair (a leftover
+ * from the fixed USD/BDT two-field UI) is redundant.
  *
- * `usdToTargetRate` is by definition the branch's own rate; `usdToBDTRate` is
+ * Kept commented rather than deleted, per instruction, along with the two
+ * `...buildLegacyRates(...)` spreads in buildRatePayload below - uncommenting
+ * all three restores both keys on single voucher (create AND edit) and batch at
+ * once, since both builders spread the same buildRatePayload result.
+ *
+ * `usdToTargetRate` was by definition the branch's own rate; `usdToBDTRate` was
  * BDT's entry when BDT is one of the reporting currencies, and the branch rate
- * itself otherwise (which is what the old two-field UI collapsed to whenever
- * the branch WAS BDT). Both floor at 1 rather than null - a missing rate must
- * not silently book a voucher at zero.
+ * itself otherwise (what the old two-field UI collapsed to whenever the branch
+ * WAS BDT). Both floored at 1 rather than null, so a missing rate could not
+ * silently book a voucher at zero.
  */
-const buildLegacyRates = (branchRate, exchangeRateInfo) => {
-  const bdt = asArray(exchangeRateInfo).find((entry) =>
-    sameCode(entry?.code, 'bdt')
-  );
-
-  return {
-    usdToTargetRate: branchRate > 0 ? branchRate : 1,
-    usdToBDTRate: bdt?.rate > 0 ? bdt.rate : branchRate > 0 ? branchRate : 1
-  };
-};
+// const buildLegacyRates = (branchRate, exchangeRateInfo) => {
+//   const bdt = asArray(exchangeRateInfo).find((entry) =>
+//     sameCode(entry?.code, 'bdt')
+//   );
+//
+//   return {
+//     usdToTargetRate: branchRate > 0 ? branchRate : 1,
+//     usdToBDTRate: bdt?.rate > 0 ? bdt.rate : branchRate > 0 ? branchRate : 1
+//   };
+// };
 
 /**
  * The single entry point both submit builders call - returns every rate key of
  * the voucher payload, sourced from the saved master in edit mode and from the
  * form/live API otherwise.
+ *
+ * Two keys now: `usdToBranchCurrencyRate` + `exchangeRateInfo`. The legacy
+ * `usdToTargetRate`/`usdToBDTRate` pair is obsolete and commented out - see
+ * buildLegacyRates.
  *
  * @param {object|null} savedRateInformation invoiceEditData?.rateInformation - falsy on create
  * @param {Array}  conversionRates   GetConversionRate response rows
@@ -369,8 +398,9 @@ export const buildRatePayload = ({
 
     return {
       usdToBranchCurrencyRate: branchRate,
-      exchangeRateInfo,
-      ...buildLegacyRates(branchRate, exchangeRateInfo)
+      exchangeRateInfo
+      // OBSOLETE - see buildLegacyRates above.
+      // ...buildLegacyRates(branchRate, exchangeRateInfo)
     };
   }
 
@@ -409,7 +439,8 @@ export const buildRatePayload = ({
 
   return {
     usdToBranchCurrencyRate: branchRate,
-    exchangeRateInfo,
-    ...buildLegacyRates(branchRate, exchangeRateInfo)
+    exchangeRateInfo
+    // OBSOLETE - see buildLegacyRates above.
+    // ...buildLegacyRates(branchRate, exchangeRateInfo)
   };
 };

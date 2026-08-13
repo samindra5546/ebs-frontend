@@ -314,12 +314,20 @@ export default function useVoucherSubmit({
         paymentMode: data?.paymentMode || null,
         referenceCode: data?.referenceCode || null,
 
-        rateType: data?.rateType ?? null,
+        // Coerced: the master returns rateType as a STRING ("1") on edit, and
+        // the API expects a number. See the same guard in useJournalForm.js -
+        // this one covers the payload, that one keeps the dropdown's own
+        // id-matching working.
+        rateType: toPositiveIntOrNull(data?.rateType),
         isRateModified: !!data?.isRateModified,
 
-        // usdToBranchCurrencyRate + exchangeRateInfo + the legacy
-        // usdToTargetRate/usdToBDTRate pair, the same keys the batch voucher
-        // sends (MultiVoucher365.jsx) - shared builder so the two can't drift.
+        // usdToBranchCurrencyRate + exchangeRateInfo, the same keys the batch
+        // voucher sends (MultiVoucher365.jsx) - shared builder so the two
+        // can't drift.
+        //
+        // The legacy usdToTargetRate/usdToBDTRate pair used to come out of here
+        // too, on create AND edit - now obsolete, commented (not deleted)
+        // inside buildRatePayload/buildLegacyRates in rateInformation.js.
         //
         // On UPDATE the master's own saved rateInformation wins, so re-saving
         // an old voucher can't silently re-book it at today's rate. On create

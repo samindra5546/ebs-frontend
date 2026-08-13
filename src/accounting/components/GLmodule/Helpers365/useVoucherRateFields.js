@@ -12,6 +12,7 @@ import {
   isBranchCurrency,
   resolveBranchCurrencyRate,
   resolveCurrencyRate,
+  isSameRateTypeId,
   resolveRateTypeCode,
   toRateTypeCode
 } from './rateInformation';
@@ -121,12 +122,14 @@ export default function useVoucherRateFields({
   useEffect(() => {
     if (!rateTypeOptions?.length) return;
 
-    const isValidSelection = rateTypeOptions.some(
-      (option) => option?.id === rateTypeId
+    // Loose comparison - a saved voucher's rateType arrives as a string. See
+    // isSameRateTypeId.
+    const isValidSelection = rateTypeOptions.some((option) =>
+      isSameRateTypeId(option?.id, rateTypeId)
     );
 
     if (hasIATARate && isValidSelection) return;
-    if (rateTypeId === bankRateTypeId) return;
+    if (isSameRateTypeId(rateTypeId, bankRateTypeId)) return;
 
     setValue(fieldName('rateType'), bankRateTypeId);
   }, [rateTypeOptions, hasIATARate, rateTypeId, bankRateTypeId]);

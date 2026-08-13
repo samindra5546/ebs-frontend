@@ -120,19 +120,26 @@ Replaced the old static `usdToTargetRate`/`usdToBDTRate` rules in **both**
 
 ## Payload
 
-`buildRatePayload` is the single entry point for both builders and now returns
-**four** keys, not two:
+`buildRatePayload` is the single entry point for both builders and returns
+**two** keys:
 ```js
 {
   usdToBranchCurrencyRate,   // the branch's own rate
-  exchangeRateInfo,          // [{ currencyId, code, rate }] — EVERY reporting currency, branch included
-  usdToTargetRate,           // legacy: === branch rate
-  usdToBDTRate               // legacy: BDT's entry, or the branch rate when BDT isn't reporting
+  exchangeRateInfo           // [{ currencyId, code, rate }] — EVERY reporting currency, branch included
 }
 ```
 `rateType` is now the real selected id (was hardcoded `1`); `isRateModified` is
-real. The legacy pair is kept so nothing breaks backend-side — drop it only once
-the backend confirms `exchangeRateInfo` is sufficient.
+real.
+
+**`usdToTargetRate` / `usdToBDTRate` are OBSOLETE** (user instruction,
+2026-08-13) — no longer sent by either path. Redundant now: the branch's rate is
+`usdToBranchCurrencyRate` and every currency is in `exchangeRateInfo`.
+**Commented, not deleted**, in three places, all in `rateInformation.js`: the
+`buildLegacyRates` helper itself and the `...buildLegacyRates(...)` spread in
+*each* of buildRatePayload's two return branches (create and saved/edit).
+Uncommenting all three restores them for single voucher (create AND edit) and
+batch at once, since both builders spread the same result — there is nothing to
+change at the call sites, which only carry a pointer comment.
 
 Resolution order per currency: **the form's own value** → the live conversion row
 → the company seed → 0. Preferring the form value means the payload can never
@@ -156,6 +163,24 @@ Both the entry form and the submit builder have to translate it back through
 option NAME containing "iata", not on the id — ids are backend data).
 `MultiVoucher365.jsx` fetches that list too; same React Query key as the
 per-voucher hook, so it is one request regardless of voucher count.
+
+### `rateType` arrives as a STRING on edit — coerced in three places
+The master returns `"rateType": "1"`. Left alone that caused two problems, one
+visible and one silent:
+- **payload**: shipped as a string where the API wants a number;
+- **silent reset**: `option.id === rateType` is `1 === '1'` → false → the hook
+  reads it as "not a valid selection" and pins the voucher back to **Bank**, so
+  reopening a saved IATA voucher quietly downgraded it.
+
+Fixed at each boundary with `toPositiveIntOrNull` (`utils/other-text.js`, and it
+was already imported-but-unused in both submit files):
+`useJournalForm.js` on hydration, `useVoucherSubmit.js` and `MultiVoucher365.jsx`
+on submit. Plus `isSameRateTypeId` (`String(a) === String(b)`) as a backstop in
+`resolveRateTypeCode` and the hook's own validity check, so a stray string can
+never cause a silent reset again.
+
+Note `toPositiveIntOrNull` maps `0`/`''`/`'abc'`/`'1.5'` → `null`, which is the
+wanted behaviour: there is no rate-type id `0`.
 
 ## Hook behaviour worth knowing
 
@@ -195,6 +220,5 @@ resize handle, unrelated — see [[voucher-keyboard-navigation]]; still unfixed.
   116, 126-132, 185). Stale.
 - Batch voucher remains **create-only**, so `buildRatePayload`'s saved/edit
   branch only ever fires for single voucher.
-- Whether the backend still wants the legacy `usdToTargetRate`/`usdToBDTRate`
-  pair alongside `exchangeRateInfo` was never confirmed — they are sent for
-  safety.
+- `initialConfiguration.js`'s `mapTransactionsForApi` and the row-level payload
+  are untouched by any of this — rates are voucher-level only.

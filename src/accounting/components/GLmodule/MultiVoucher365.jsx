@@ -301,13 +301,21 @@ const MultiVoucher365 = () => {
               paymentMode: item?.paymentMode || '',
               voucherId: voucherIndex + 1, // used to track attachment-voucher relation from frontend
 
-              rateType: item?.rateType ?? null,
+              // Coerced to a number for the same reason single voucher does
+              // it (useVoucherSubmit.js) - batch is create-only so its value
+              // comes straight off the dropdown, but the two payloads must not
+              // differ in type for the same key.
+              rateType: toPositiveIntOrNull(item?.rateType),
               isRateModified: !!item?.isRateModified,
 
-              // usdToBranchCurrencyRate + exchangeRateInfo + the legacy
-              // usdToTargetRate/usdToBDTRate pair, all from this voucher's own
-              // `rates` object (auto-filled by useVoucherRateFields.js from the
-              // Bank or IATA column per its Rate Type).
+              // usdToBranchCurrencyRate + exchangeRateInfo, both from this
+              // voucher's own `rates` object (auto-filled by
+              // useVoucherRateFields.js from the Bank or IATA column per its
+              // Rate Type).
+              //
+              // The legacy usdToTargetRate/usdToBDTRate pair used to come out
+              // of here too - now obsolete, commented (not deleted) inside
+              // buildRatePayload/buildLegacyRates in rateInformation.js.
               //
               // Batch voucher is create-only, so there's never a saved
               // rateInformation to carry forward - the edit branch of
