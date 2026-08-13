@@ -20,6 +20,10 @@ import useBranches from '../useBranches';
 
 const { CLEAR, GEN_REP } = FORM_TEXTS;
 
+// Default for the details report's ViewType - matches VIEW_TYPE_OPTIONS in
+// FinancialReport.jsx, which supplies the dropdown's choices.
+const DEFAULT_VIEW_TYPE = 'Monthly';
+
 const CreateFinancialReport = ({
   BSfields = [],
   ISfields = [],
@@ -59,6 +63,13 @@ const CreateFinancialReport = ({
 
       isIgnoreClosingYear: false,
       isIgnoreZero: true,
+      // Balance Sheet only: which of the two BS reports to run, and (details
+      // only) the ViewType the month-wise endpoint expects.
+      reportView: 'summary',
+      // Pre-selected rather than left empty: View Type is required on the
+      // details report, and Monthly is the default the endpoint's own sample
+      // uses. Saves a mandatory click for the common case.
+      viewType: DEFAULT_VIEW_TYPE,
 
       reportType: 'BS',
       currencyCode: isActiveBranchConsolidated
@@ -70,6 +81,21 @@ const CreateFinancialReport = ({
     }
   });
 
+  // Details adds a pageable month-wise table and needs a ViewType; summary is
+  // the existing report and has neither.
+  const isBSDetails = watchBS('reportView') === 'details';
+
+  // Switching to Details hides Comparative Year, so drop any date already typed
+  // there. Left behind it would still reach the payload and still be checked by
+  // the schema's "comparative must be before current" rule - failing submit
+  // against a field the user can no longer see, let alone correct.
+  //
+  // On the radio's own callback rather than an effect: it fires only on user
+  // interaction, so returning from a saved filter can't wipe a valid date.
+  const handleBSReportViewChange = (value) => {
+    if (value === 'details') setValueBS('previousToDate', '');
+  };
+
   const { currencyOptions: bsCurrencyOptions } = useDynamicCurrencyOptions({
     watch: watchBS,
     setValue: setValueBS
@@ -80,6 +106,8 @@ const CreateFinancialReport = ({
     setValueBS('previousToDate', '');
     setValueBS('reportType', 'BS');
     setValueBS('isIgnoreZero', true);
+    setValueBS('reportView', 'summary');
+    setValueBS('viewType', DEFAULT_VIEW_TYPE);
     setValueBS('isIgnoreClosingYear', false);
     setValueBS(
       'currencyCode',
@@ -121,6 +149,8 @@ const CreateFinancialReport = ({
       isIgnoreClosingYear: false,
       isIgnoreZero: true,
       reportType: 'IS',
+      reportView: 'summary',
+      viewType: DEFAULT_VIEW_TYPE,
 
       currencyCode: isActiveBranchConsolidated
         ? 'bdt'
@@ -130,6 +160,19 @@ const CreateFinancialReport = ({
         : [{ label: activeBranch?.branchName, value: activeBranch?.branchId }]
     }
   });
+
+  const isISDetails = watchIS('reportView') === 'details';
+
+  // Details has no comparative column, so its dates would otherwise linger in
+  // state - reaching the payload and still being range-checked by the schema
+  // against inputs the user can no longer see. Same reasoning as the Balance
+  // Sheet's handler, and likewise on the radio's own callback so returning to a
+  // saved filter cannot wipe valid dates.
+  const handleISReportViewChange = (value) => {
+    if (value !== 'details') return;
+    setValueIS('previousFromDate', '');
+    setValueIS('previousToDate', '');
+  };
 
   const { currencyOptions: isCurrencyOptions } = useDynamicCurrencyOptions({
     watch: watchIS,
@@ -183,18 +226,35 @@ const CreateFinancialReport = ({
         ? availableBranches
         : [{ label: activeBranch?.branchName, value: activeBranch?.branchId }]
     );
+    setValueIS('reportView', 'summary');
+    setValueIS('viewType', DEFAULT_VIEW_TYPE);
   };
   //#endregion
 
   const prepareParams = (data) => {
+    // Hoisted above the branch: both reports carry dimensions now (Balance
+    // Sheet's Others fieldset gained them), and a `const` inside the IS block
+    // was not in scope for the BS one.
+    const dimensionData = dimensionResolver(data)?.[0];
+
     if (data?.reportType === 'IS') {
-      const dimensionData = dimensionResolver(data)?.[0];
+      const isDetails = data?.reportView === 'details';
 
       return {
         currentToDate: formatDate(data?.currentToDate) ?? '',
         currentFromDate: formatDate(data?.currentFromDate) ?? '',
-        previousToDate: formatDate(data?.previousToDate) ?? '',
-        previousFromDate: formatDate(data?.previousFromDate) ?? '',
+        // Comparative Year is summary-only - the details report has no column
+        // for it, so the keys are omitted rather than sent empty.
+        ...(isDetails
+          ? {}
+          : {
+              previousToDate: formatDate(data?.previousToDate) ?? '',
+              previousFromDate: formatDate(data?.previousFromDate) ?? ''
+            }),
+
+        // Picks the endpoint in FinancialReportPreview.
+        reportView: data?.reportView ?? 'summary',
+        ...(isDetails && { ViewType: data?.viewType || null }),
 
         isIgnoreClosingYear: data?.isIgnoreClosingYear,
         isIgnoreZero: data?.isIgnoreZero,
@@ -211,12 +271,31 @@ const CreateFinancialReport = ({
         branchIds: data?.branchIds?.map((b) => b?.value)?.join(',')
       };
     } else {
+      const isDetails = data?.reportView === 'details';
+
       return {
         currentToDate: formatDate(data?.currentToDate) ?? '',
-        previousToDate: formatDate(data?.previousToDate) ?? '',
+        // Comparative Year is a summary-only concept - the details report has
+        // no column to put it in, so the key is omitted rather than sent empty.
+        ...(isDetails
+          ? {}
+          : { previousToDate: formatDate(data?.previousToDate) ?? '' }),
 
         isIgnoreClosingYear: data?.isIgnoreClosingYear,
         isIgnoreZero: data?.isIgnoreZero,
+
+        // The Balance Sheet now has two reports; the preview picks its endpoint
+        // from this. Summary keeps the existing shape exactly.
+        reportView: data?.reportView ?? 'summary',
+
+        dimensionItem: Object.keys(dimensionData ?? {}).length
+          ? JSON.stringify({ ...dimensionData })
+          : null,
+
+        // `ViewType` (Monthly | Actual) is a details-only query param on
+        // BalanceSheetMonthWiseDetails - omitted entirely on summary rather
+        // than sent empty.
+        ...(isDetails && { ViewType: data?.viewType || null }),
 
         // Branch base currency => null ("as booked"); see toReportPayloadCurrency.
         currencyCode: toReportPayloadCurrency(
@@ -337,11 +416,17 @@ const CreateFinancialReport = ({
 
                   <Row>
                     {item?.options
-                      ?.filter((field) =>
-                        field?.name === 'branchIds'
-                          ? isActiveBranchConsolidated
-                          : true
-                      )
+                      ?.filter((field) => {
+                        if (field?.name === 'branchIds')
+                          return isActiveBranchConsolidated;
+                        // ViewType belongs to the details report only.
+                        if (field?.name === 'viewType') return isBSDetails;
+                        // The month-wise details report has no comparative
+                        // column, so there is nothing to compare against.
+                        if (field?.name === 'previousToDate')
+                          return !isBSDetails;
+                        return true;
+                      })
                       ?.map((field, index) => (
                         <Col
                           key={index}
@@ -365,9 +450,28 @@ const CreateFinancialReport = ({
                               text: field?.text
                             })}
                             {...(field?.type === 'radioGroup' && {
-                              options: bsCurrencyOptions,
-                              dataLabel: field?.dataLabel,
-                              dataValue: field?.dataValue
+                              // Only the Currency radio is fed from the dynamic
+                              // reporting-currency list; Report Type declares
+                              // its own options and must not inherit them.
+                              options:
+                                field?.name === 'currencyCode'
+                                  ? bsCurrencyOptions
+                                  : field?.options,
+                              dataLabel: field?.dataLabel ?? 'label',
+                              dataValue: field?.dataValue ?? 'value',
+                              ...(field?.name === 'reportView' && {
+                                onChangeCallback: handleBSReportViewChange
+                              })
+                            })}
+                            {...(field?.type === 'searchableDropdown' && {
+                              // This branch was missing: every field type here
+                              // forwards its own props, so without it a
+                              // searchableDropdown reached the control with no
+                              // `options` and rendered an empty list.
+                              options: field?.options,
+                              labelKey: field?.labelKey ?? 'name',
+                              valueKey: field?.valueKey ?? 'id',
+                              isClearable: field?.isClearable ?? false
                             })}
                             {...(field?.type ===
                               'searchableMultiselectDropdown' && {
@@ -378,6 +482,36 @@ const CreateFinancialReport = ({
                             })}
                           />
                         </Col>
+                      ))}
+
+                    {/* Dynamic dimension fields — skeleton while loading */}
+                    {item?.containsDimensions &&
+                      (dimensionLoading ? (
+                        <InputLoaderSkeleton
+                          count={dimensionFields?.length || 4}
+                          xl={4}
+                          lg={6}
+                        />
+                      ) : (
+                        dimensionFields?.map((field, index) => (
+                          <Col key={index} xl={4} md={6}>
+                            <CommonInputFields
+                              name={field?.name}
+                              label={field?.label}
+                              type={field?.type}
+                              errors={errorsBS}
+                              control={controlBS}
+                              isClearable
+                              options={getOptions(
+                                field?.id,
+                                watchBS(`dimension_${field?.parentId}`)
+                              )}
+                              onChangeHandler={(data) =>
+                                searchableDropdownHandler(field, data)
+                              }
+                            />
+                          </Col>
+                        ))
                       ))}
                   </Row>
                 </fieldset>
@@ -413,7 +547,11 @@ const CreateFinancialReport = ({
         <div className="form-validation ">
           <form onSubmit={handleSubmitIS(_handleSubmit)}>
             <Row>
-              {ISfields.map((item, index) => (
+              {ISfields.filter(
+                // The details report has no comparative column, so the whole
+                // fieldset goes rather than just its inputs.
+                (item) => !(isISDetails && item?.name === 'comparativeYear')
+              ).map((item, index) => (
                 <Col key={index} xl={item?.name === 'Others' ? 12 : 6}>
                   <fieldset
                     key={item?.index}
@@ -430,13 +568,14 @@ const CreateFinancialReport = ({
                     <Row>
                       {/* Static fields */}
                       {item?.options
-                        ?.filter((field) =>
-                          field?.isDynamic
-                            ? false
-                            : field?.name === 'branchIds'
-                              ? isActiveBranchConsolidated
-                              : true
-                        )
+                        ?.filter((field) => {
+                          if (field?.isDynamic) return false;
+                          if (field?.name === 'branchIds')
+                            return isActiveBranchConsolidated;
+                          // ViewType belongs to the details report only.
+                          if (field?.name === 'viewType') return isISDetails;
+                          return true;
+                        })
                         ?.map((field, index) => (
                           <Col
                             key={index}
@@ -461,9 +600,28 @@ const CreateFinancialReport = ({
                                 text: field?.text
                               })}
                               {...(field?.type === 'radioGroup' && {
-                                options: isCurrencyOptions,
-                                dataLabel: field?.dataLabel,
-                                dataValue: field?.dataValue
+                                // Only the Currency radio is fed from the
+                                // dynamic reporting-currency list; Report Type
+                                // declares its own options and must not inherit
+                                // them.
+                                options:
+                                  field?.name === 'currencyCode'
+                                    ? isCurrencyOptions
+                                    : field?.options,
+                                dataLabel: field?.dataLabel ?? 'label',
+                                dataValue: field?.dataValue ?? 'value',
+                                ...(field?.name === 'reportView' && {
+                                  onChangeCallback: handleISReportViewChange
+                                })
+                              })}
+                              {...(field?.type === 'searchableDropdown' && {
+                                // Same missing branch the BS renderer had: a
+                                // searchableDropdown reached the control with no
+                                // `options` and rendered an empty list.
+                                options: field?.options,
+                                labelKey: field?.labelKey ?? 'name',
+                                valueKey: field?.valueKey ?? 'id',
+                                isClearable: field?.isClearable ?? false
                               })}
                               {...(field?.type ===
                                 'searchableMultiselectDropdown' && {

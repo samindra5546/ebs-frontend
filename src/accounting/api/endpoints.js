@@ -214,6 +214,8 @@ export const API = {
 
   GetIncomeStatementReport: `${ApiPrefix}/Report/IncomeStatement`,
   GetBalanceSheetReport: `${ApiPrefix}/Report/BalanceSheet`,
+  GetBalanceSheetMonthWiseDetails: `${ApiPrefix}/Report/BalanceSheetMonthWiseDetails`,
+  GetIncomeStatementMonthWiseDetails: `${ApiPrefix}/Report/IncomeStatementMonthWiseDetails`,
   GetTransactionReport: `${ApiPrefix}/Transaction/GetModuleWiseTransactionDetails`,
   GetPaymentReceipt: `${ApiPrefix}/Report/PaymentReceipt`,
 
