@@ -1,4 +1,10 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
@@ -35,10 +41,51 @@ import {
 import { gl_summary_report_path } from '@accounting/utilities/pathName';
 import { formatDateWithMonth } from '@accounting/utilities/acc_dateFormatter';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
+
+// TEMP mock responses - see USE_DETAILS_MOCK below.
+import detailsActualMock from './Details_actual.json';
+import detailsMonthlyMock from './Details_monthly.json';
 import { exportStyledXL } from '@accounting/utils/exportXL';
 import useBranches from '../useBranches';
 import { getActiveBranch } from '@/utilities/localStorage';
 import { useUserContext } from '@/context/UserProvider';
+
+// TEMP (backend not ready): serve the month-wise details report from the two
+// sample responses committed next to this file instead of calling
+// BalanceSheetMonthWiseDetails. Flip to false to go back to the live request -
+// nothing else needs changing, the endpoint and its param mapping are already
+// wired below.
+//
+// REVERT: set USE_DETAILS_MOCK = false and delete the two imports plus
+// Details_monthly.json / Details_actual.json.
+const USE_DETAILS_MOCK = true;
+
+// Row keys for the month columns are full English month names, and the report
+// runs on the FISCAL year - so the order comes from the response's own
+// fyFromDate rather than January-first.
+const CALENDAR_MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December'
+];
+
+const buildFiscalMonths = (fyFromDate) => {
+  const startMonth = fyFromDate ? new Date(fyFromDate).getMonth() : 0;
+  if (Number.isNaN(startMonth)) return CALENDAR_MONTHS;
+
+  return CALENDAR_MONTHS.slice(startMonth).concat(
+    CALENDAR_MONTHS.slice(0, startMonth)
+  );
+};
 
 const FinancialReportPreview = ({ params = {} }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -94,13 +141,153 @@ const FinancialReportPreview = ({ params = {} }) => {
 
   const queryParams = withoutEmptyValues(params);
 
-  const { data, isLoading: financialDataLoading } = useGET(
+  // The Balance Sheet has two reports behind one filter; `reportView` is set by
+  // CreateFinancialReport and is what picks the endpoint here.
+  const isBSDetails =
+    queryParams?.reportType === 'BS' && queryParams?.reportView === 'details';
+
+  // Details is server-paginated (the summary is not), so it owns its own page
+  // state rather than sharing anything with the summary view.
+  const [detailsPage, setDetailsPage] = useState(1);
+  const [detailsSize, setDetailsSize] = useState(10);
+
+  // BalanceSheetMonthWiseDetails names its params differently from the summary
+  // report, so they are mapped rather than passed through: AsOfDate is the BS
+  // filter's own "As On Date" (currentToDate).
+  const detailsParams = {
+    AsOfDate: queryParams?.currentToDate,
+    BranchIds: queryParams?.branchIds,
+    ViewType: queryParams?.ViewType,
+    IsWithRectifyingEntries: Boolean(queryParams?.isWithRectifyingEntries),
+    PageNumber: detailsPage,
+    PageSize: detailsSize
+  };
+
+  const summaryEndpoint =
     queryParams?.reportType === 'BS'
       ? API.GetBalanceSheetReport
-      : API.GetIncomeStatementReport,
-    queryParams,
-    Boolean(Object.values(queryParams).length)
+      : API.GetIncomeStatementReport;
+
+  // TEMP: details reads a committed sample instead of calling the API.
+  const isDetailsMocked = isBSDetails && USE_DETAILS_MOCK;
+
+  const { data, isFetching: financialDataLoading } = useGET(
+    isBSDetails ? API.GetBalanceSheetMonthWiseDetails : summaryEndpoint,
+    isBSDetails ? detailsParams : queryParams,
+    // The summary request is untouched; only the details one is held back.
+    Boolean(Object.values(queryParams).length) && !isDetailsMocked
   );
+
+  // Back to page 1 whenever the filter itself changes - otherwise a new filter
+  // asks for page 4 of a result set that may only have one page.
+  useEffect(() => {
+    setDetailsPage(1);
+  }, [
+    queryParams?.ViewType,
+    queryParams?.currentToDate,
+    queryParams?.branchIds
+  ]);
+
+  // Which sample stands in for the response is chosen by the same ViewType the
+  // real request would have sent, so switching Monthly/Actual still changes what
+  // renders.
+  const detailsMock =
+    queryParams?.ViewType === 'Actual' ? detailsActualMock : detailsMonthlyMock;
+
+  const detailsData = isBSDetails
+    ? (isDetailsMocked ? detailsMock : data)?.data
+    : null;
+
+  // The one source of the details report's month columns, shared by the table,
+  // the PDF and the Excel export - three places that must agree on both which
+  // months appear and in what order.
+  const detailsMonthKeys = useMemo(() => {
+    if (!isBSDetails) return [];
+
+    return buildFiscalMonths(detailsData?.fyFromDate).filter((month) =>
+      // Only months the response actually carries - a mid-year report has no
+      // key for the months it hasn't reached.
+      (detailsData?.rows ?? []).some((row) => month in (row ?? {}))
+    );
+  }, [isBSDetails, detailsData]);
+
+  // Particulars + Opening Balance + months + Full Year, in render order.
+  const detailsAmountKeys = useMemo(
+    () => ['openingBalance', ...detailsMonthKeys, 'fullYear'],
+    [detailsMonthKeys]
+  );
+
+  const detailsAmountLabels = useMemo(
+    () => ['Opening Balance', ...detailsMonthKeys, 'Full Year'],
+    [detailsMonthKeys]
+  );
+
+  const detailsColumns = useMemo(() => {
+    if (!isBSDetails) return [];
+
+    const amountCell = (info) => {
+      const value = info.getValue();
+      return value === null || value === undefined
+        ? ''
+        : amountFormatter(value);
+    };
+
+    const monthColumns = detailsMonthKeys.map((month) => ({
+      header: month,
+      accessorKey: month,
+      enableSorting: false,
+      enableColumnFilter: false,
+      meta: { align: 'right' },
+      cell: amountCell
+    }));
+
+    return [
+      // Dedicated expand/collapse column. DataTable's tree mode always takes
+      // over the FIRST column's header and cell for the chevron toggle, so
+      // keeping it separate is what lets Particulars render as a normal,
+      // properly-headered (and sortable) column - same shape as
+      // TrialBalanceReportPreview's expandableColumn.
+      {
+        header: 'SL',
+        accessorKey: 'sl',
+        size: 20,
+        enableSorting: false,
+        enableGlobalFilter: false,
+        enableColumnFilter: false
+      },
+      {
+        header: 'Particulars',
+        accessorKey: 'accountName',
+        cell: ({ getValue, row }) => (
+          <span
+            style={
+              row?.original?.isParent?.toLowerCase() === 'p'
+                ? { fontWeight: '600' }
+                : {}
+            }>
+            {getValue()}
+          </span>
+        )
+      },
+      {
+        header: 'Opening Balance',
+        accessorKey: 'openingBalance',
+        enableSorting: false,
+        enableColumnFilter: false,
+        meta: { align: 'right' },
+        cell: amountCell
+      },
+      ...monthColumns,
+      {
+        header: 'Full Year',
+        accessorKey: 'fullYear',
+        enableSorting: false,
+        enableColumnFilter: false,
+        meta: { align: 'right' },
+        cell: amountCell
+      }
+    ];
+  }, [isBSDetails, detailsData]);
 
   const formatRange = (fromDate, toDate) => {
     if (fromDate && toDate) {
@@ -231,7 +418,7 @@ const FinancialReportPreview = ({ params = {} }) => {
     const decoration = [
       {
         key: 'accountName',
-        label: 'Account Name',
+        label: 'Particulars',
         bold: (row) => row.isParent?.toUpperCase() === 'P',
         fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
         bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
@@ -326,20 +513,46 @@ const FinancialReportPreview = ({ params = {} }) => {
       }
     ];
 
+    // The details report has its own column set (Particulars + Opening Balance +
+    // the fiscal months + Full Year) and its own row source, so it needs its own
+    // decoration rather than the summary's two-balance one. exportStyledXL walks
+    // `subTrees` itself, which is exactly what these rows nest under.
+    const detailsDecoration = [
+      {
+        key: 'accountName',
+        label: 'Particulars',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 40
+      },
+      ...detailsAmountKeys.map((key, index) => ({
+        key,
+        label: detailsAmountLabels[index],
+        render: (row) => Number(row?.[key] ?? 0),
+        format: '#,##0.00',
+        bold: (row) => row.isParent?.toUpperCase() === 'P',
+        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        width: 18
+      }))
+    ];
+
     exportStyledXL({
       topHeaders: topHeaders,
-      treeData: exportData,
+      treeData: isBSDetails ? (detailsData?.rows ?? []) : exportData,
       filename: getFormattedFileName(titleText),
-      decorationStyle: decoration,
+      decorationStyle: isBSDetails ? detailsDecoration : decoration,
       showSequence: true,
-      extraRow: queryParams?.reportType === 'IS' ? grantTotalRow : [],
+      extraRow:
+        !isBSDetails && queryParams?.reportType === 'IS' ? grantTotalRow : [],
       setIsLoading
     });
   };
 
   const tableColumns = [
     {
-      text: 'Account Information',
+      text: 'Particulars',
       bold: true,
       alignment: 'center',
       color: REPORT_PRIMARY_TEXT,
@@ -434,13 +647,54 @@ const FinancialReportPreview = ({ params = {} }) => {
     return dataRow.flat();
   };
 
-  let tableBody = [
-    tableColumns,
-    // ...tableRows.map((item) => Object.values(item)),
-    ...pdfTableDataRows(exportData, 0)
-  ];
+  // Details PDF: one cell per shared amount key, so the export can never drift
+  // from the on-screen columns. Indentation stands in for the tree, since a
+  // pdfmake table has no expand/collapse.
+  const pdfDetailsRows = (items, level = 0) =>
+    (items ?? []).flatMap((item) => {
+      const isParentRow = item?.isParent?.toLowerCase() === 'p';
 
-  if (queryParams?.reportType === 'IS') {
+      // No `border` override, unlike the summary's borderless style: with up to
+      // fifteen columns a reader needs gridlines to track a row across the page.
+      // pdfmake draws all four sides by default, coloured by the table's own
+      // hLineColor/vLineColor.
+      const row = [
+        {
+          text: `${'    '.repeat(level)}${item?.accountName ?? ''}`,
+          bold: isParentRow
+        },
+        ...detailsAmountKeys.map((key) => ({
+          text:
+            item?.[key] === null || item?.[key] === undefined
+              ? ''
+              : amountFormatter(item[key]),
+          alignment: 'right',
+          bold: isParentRow
+        }))
+      ];
+
+      return [row, ...pdfDetailsRows(item?.subTrees, level + 1)];
+    });
+
+  const detailsHeaderRow = ['Particulars', ...detailsAmountLabels].map(
+    (label) => ({
+      text: label,
+      bold: true,
+      alignment: 'center',
+      color: REPORT_PRIMARY_TEXT,
+      fillColor: REPORT_PRIMARY_BG
+    })
+  );
+
+  let tableBody = isBSDetails
+    ? [detailsHeaderRow, ...pdfDetailsRows(detailsData?.rows)]
+    : [
+        tableColumns,
+        // ...tableRows.map((item) => Object.values(item)),
+        ...pdfTableDataRows(exportData, 0)
+      ];
+
+  if (!isBSDetails && queryParams?.reportType === 'IS') {
     tableBody.push([
       {
         text: `Net Profit / Loss :`,
@@ -472,6 +726,10 @@ const FinancialReportPreview = ({ params = {} }) => {
 
   const docDef = createDocDef(
     {
+      // Landscape for the details report: it carries up to twelve month columns
+      // plus Opening Balance and Full Year, which portrait cannot fit. The
+      // summary's two amount columns stay portrait.
+      pageOrientation: isBSDetails ? 'landscape' : 'portrait',
       content: [
         {
           fontSize: 8,
@@ -511,7 +769,11 @@ const FinancialReportPreview = ({ params = {} }) => {
           fontSize: 8,
           table: {
             headerRows: 1,
-            widths: ['*', 85, 85],
+            // Details has a variable number of amount columns, so the widths
+            // array has to match it cell-for-cell or pdfmake throws.
+            widths: isBSDetails
+              ? ['*', ...detailsAmountKeys.map(() => 'auto')]
+              : ['*', 85, 85],
             body: tableBody
           },
           layout: {
@@ -549,7 +811,7 @@ const FinancialReportPreview = ({ params = {} }) => {
         enableColumnFilter: false
       },
       {
-        header: 'Account Information',
+        header: 'Particulars',
         accessorKey: 'accountName',
         cell: ({ getValue, row }) => {
           const { isParent } = row?.original ?? {};
@@ -724,47 +986,65 @@ const FinancialReportPreview = ({ params = {} }) => {
               </thead>
             </Table>
 
-            <DataTable
-              isLoading={financialDataLoading}
-              columns={columns}
-              data={dataArr}
-              footerRows={
-                queryParams?.reportType === 'BS'
-                  ? []
-                  : [
-                      {
-                        sl: '',
-                        accountName: 'Net Profit / Loss :',
-                        parentAccountBalance:
-                          data?.data?.presentDifference >= 0
-                            ? `${amountFormatter(data?.data?.presentDifference ?? 0)} Dr.`
-                            : `${amountFormatter(
-                                Math.abs(data?.data?.presentDifference ?? 0)
-                              )} Cr.`,
-                        preParentAccountBalance:
-                          data?.data?.pastDifference >= 0
-                            ? `${amountFormatter(data?.data?.pastDifference ?? 0)} Dr.`
-                            : `${amountFormatter(
-                                Math.abs(data?.data?.pastDifference) ?? 0
-                              )} Cr.`
-                      }
-                    ]
-              }
-              isTree={true}
-              childKey="subTrees"
-              actionIcons={actionIcons}
-              isHeaderSticky={true}
-              isFooterSticky={true}
-              onFilteredDataChange={handleFilteredDataChange}
-              showColFilter={false}
-              canPaginate={false}
-              {...(comeBackIdentity
-                ? {
-                    highlightValue: comeBackIdentity,
-                    highlightKey: 'accountNo'
-                  }
-                : null)}
-            />
+            {isBSDetails ? (
+              <DataTable
+                isLoading={financialDataLoading}
+                columns={detailsColumns}
+                data={detailsData?.rows ?? []}
+                isTree={true}
+                childKey="subTrees"
+                isHeaderSticky={true}
+                showColFilter={false}
+                page={detailsPage}
+                setPage={setDetailsPage}
+                size={detailsSize}
+                setSize={setDetailsSize}
+                totalPages={detailsData?.totalPages}
+                totalRecords={detailsData?.totalRecords}
+              />
+            ) : (
+              <DataTable
+                isLoading={financialDataLoading}
+                columns={columns}
+                data={dataArr}
+                footerRows={
+                  queryParams?.reportType === 'BS'
+                    ? []
+                    : [
+                        {
+                          sl: '',
+                          accountName: 'Net Profit / Loss :',
+                          parentAccountBalance:
+                            data?.data?.presentDifference >= 0
+                              ? `${amountFormatter(data?.data?.presentDifference ?? 0)} Dr.`
+                              : `${amountFormatter(
+                                  Math.abs(data?.data?.presentDifference ?? 0)
+                                )} Cr.`,
+                          preParentAccountBalance:
+                            data?.data?.pastDifference >= 0
+                              ? `${amountFormatter(data?.data?.pastDifference ?? 0)} Dr.`
+                              : `${amountFormatter(
+                                  Math.abs(data?.data?.pastDifference) ?? 0
+                                )} Cr.`
+                        }
+                      ]
+                }
+                isTree={true}
+                childKey="subTrees"
+                actionIcons={actionIcons}
+                isHeaderSticky={true}
+                isFooterSticky={true}
+                onFilteredDataChange={handleFilteredDataChange}
+                showColFilter={false}
+                canPaginate={false}
+                {...(comeBackIdentity
+                  ? {
+                      highlightValue: comeBackIdentity,
+                      highlightKey: 'accountNo'
+                    }
+                  : null)}
+              />
+            )}
           </div>
         </div>
       ) : (
