@@ -1,5 +1,5 @@
-import ASSET_TYPE_OPTIONS from '../../../Utils/asset_type';
 import ASSET_STATUS_OPTIONS from '../../../Utils/asset_status';
+import ASSET_TYPE_OPTIONS from '../../../Utils/asset_type';
 import formatAmountInput from '../../../Utils/formatAmountInput';
 
 export const buildBasicInfoFields = ({
@@ -20,9 +20,10 @@ export const buildBasicInfoFields = ({
     label: 'Asset Code',
     name: 'assetCodePrefix',
     type: 'text',
-    placeholder: 'Enter Asset Code',
+    placeholder: 'Select Asset Group to auto-fill',
     required: true,
-    maxLength: 3
+    maxLength: 3,
+    disabled: true
   },
   {
     label: 'Number of Asset',
@@ -48,7 +49,7 @@ export const buildBasicInfoFields = ({
     name: 'specification',
     type: 'textarea',
     placeholder: 'Enter Specification',
-    maxLength: 255
+    maxLength: 1000
   },
   {
     label: 'Asset Type',
@@ -88,7 +89,7 @@ export const buildBasicInfoFields = ({
     name: 'remarks',
     type: 'textarea',
     placeholder: 'Enter Remarks',
-    maxLength: 255
+    maxLength: 1000
   },
   {
     label: 'Current Status',
@@ -132,12 +133,6 @@ export const buildFinancialInfoFields = () => [
     placeholder: 'Enter VDS'
   },
   {
-    label: 'Salvage Value / Per Asset',
-    name: 'salvageValue',
-    type: 'number',
-    placeholder: 'Enter Salvage Value / Per Asset'
-  },
-  {
     label: 'Date of Acquisition',
     name: 'dateOfAcquisition',
     type: 'datePicker',
@@ -147,9 +142,9 @@ export const buildFinancialInfoFields = () => [
 
 export const buildPurchaseInfoFields = ({
   supplierOptions,
-  handleSupplierChange,
-  paymentModeOptions,
-  paymentGlOptions
+  handleSupplierChange
+  // paymentModeOptions,
+  // paymentGlOptions
 }) => [
   {
     label: 'Supplier',
@@ -178,31 +173,35 @@ export const buildPurchaseInfoFields = ({
     label: 'Warranty Expiry Date',
     name: 'warrantyExpiryDate',
     type: 'datePicker'
-  },
-  {
-    label: 'Payment Amount',
-    name: 'paymentAmount',
-    type: 'number',
-    placeholder: 'Enter Payment Amount'
-  },
-  {
-    label: 'Payment Mode',
-    name: 'paymentMode',
-    type: 'dropdown',
-    options: paymentModeOptions,
-    dataLabel: 'name',
-    dataValue: 'value',
-    placeholder: 'Select'
-  },
-  {
-    label: 'GL Name & Code',
-    name: 'paymentGlId',
-    type: 'searchableDropdown',
-    options: paymentGlOptions,
-    labelKey: 'displayLabel',
-    valueKey: 'id',
-    placeholder: 'Select'
   }
+  // Payment fields are parked, not dropped. Leading commas below keep this
+  // block uncommentable as-is. Re-enabling them also means restoring the
+  // matching defaultValues / payload keys and the two option fetches in
+  // AssetRegistrationCreate.jsx (all commented out there too).
+  //   ,{
+  //     label: 'Payment Amount',
+  //     name: 'paymentAmount',
+  //     type: 'number',
+  //     placeholder: 'Enter Payment Amount'
+  //   },
+  //   {
+  //     label: 'Payment Mode',
+  //     name: 'paymentMode',
+  //     type: 'dropdown',
+  //     options: paymentModeOptions,
+  //     dataLabel: 'name',
+  //     dataValue: 'value',
+  //     placeholder: 'Select'
+  //   },
+  //   {
+  //     label: 'GL Name & Code',
+  //     name: 'paymentGlId',
+  //     type: 'searchableDropdown',
+  //     options: paymentGlOptions,
+  //     labelKey: 'displayLabel',
+  //     valueKey: 'id',
+  //     placeholder: 'Select'
+  //   }
 ];
 
 export const depreciationStartDateField = {

@@ -31,13 +31,18 @@ const AssetRegistrationUpdate = () => {
   );
   const INFO = assetRes?.data ?? {};
 
-
   const parseDateOnly = (value) => {
     if (!value) return '';
     const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
     if (!match) return value;
     const [, year, month, day] = match;
     return new Date(Number(year), Number(month) - 1, Number(day));
+  };
+
+  const toFormNumber = (value) => {
+    if (value === null || value === undefined || value === '') return '';
+    const num = Number(value);
+    return Number.isNaN(num) ? '' : num;
   };
 
   const {
@@ -54,7 +59,9 @@ const AssetRegistrationUpdate = () => {
       specification: INFO.specification ?? '',
       remarks: INFO.remarks ?? '',
       currentStatus: INFO.currentStatus ?? '',
-      salvageValue: INFO.salvageValue ?? '',
+      salvageValue: toFormNumber(INFO.salvageValue),
+      usefulLife: toFormNumber(INFO.usefulLife),
+      depreciationRate: toFormNumber(INFO.depreciationRate),
       purchaseOrderOrInvoiceNo: INFO.purchaseOrderOrInvoiceNo ?? '',
       purchaseDate: parseDateOnly(INFO.purchaseDate)
     }
@@ -73,10 +80,17 @@ const AssetRegistrationUpdate = () => {
   const toValueOrNull = (value) =>
     value === '' || value === undefined ? null : value;
 
-  // Anchors to the picked calendar date (not `.toISOString()`, which shifts
-  // the date backward whenever local time is ahead of UTC - e.g. BDT is
-  // UTC+6, so a local midnight pick would otherwise serialize to 18:00 the
-  // previous day and read back as the wrong date).
+  const toNumberOrNull = (value) => {
+    if (value === '' || value === null || value === undefined) return null;
+    const num = Number(value);
+    return Number.isNaN(num) ? null : num;
+  };
+
+  const toIntegerOrNull = (value) => {
+    const num = toNumberOrNull(value);
+    return num === null ? null : Math.trunc(num);
+  };
+
   const toIsoOrNull = (value) => {
     if (!value) return null;
     const date = new Date(value);
@@ -86,6 +100,11 @@ const AssetRegistrationUpdate = () => {
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}T00:00:00.000Z`;
+  };
+
+  const hasStoredValue = (name) => {
+    const value = INFO[name];
+    return value !== null && value !== undefined && value !== '';
   };
 
   const onSubmit = (data) => {
@@ -98,10 +117,17 @@ const AssetRegistrationUpdate = () => {
       specification: toValueOrNull(data.specification),
       remarks: toValueOrNull(data.remarks),
       currentStatus: toValueOrNull(data.currentStatus),
-      salvageValue:
-        data.salvageValue === '' ? null : Number(data.salvageValue),
       purchaseOrderOrInvoiceNo: toValueOrNull(data.purchaseOrderOrInvoiceNo),
-      purchaseDate: toIsoOrNull(data.purchaseDate)
+      purchaseDate: toIsoOrNull(data.purchaseDate),
+      ...(hasStoredValue('salvageValue') && {
+        salvageValue: toNumberOrNull(data.salvageValue)
+      }),
+      ...(hasStoredValue('usefulLife') && {
+        usefulLife: toIntegerOrNull(data.usefulLife)
+      }),
+      ...(hasStoredValue('depreciationRate') && {
+        depreciationRate: toNumberOrNull(data.depreciationRate)
+      })
     };
 
     UpdateAsset(payload);
@@ -113,37 +139,43 @@ const AssetRegistrationUpdate = () => {
       name: 'assetName',
       type: 'text',
       placeholder: 'Enter Asset Name',
-      required: true
+      required: true,
+      maxLength: 200
     },
     {
       label: 'Asset Serial No / Model No',
       name: 'serialOrModelNo',
       type: 'text',
-      placeholder: 'Enter Serial No / Model No'
+      placeholder: 'Enter Serial No / Model No',
+      maxLength: 100
     },
     {
       label: 'Brand',
       name: 'brand',
       type: 'text',
-      placeholder: 'Enter Brand'
+      placeholder: 'Enter Brand',
+      maxLength: 100
     },
     {
       label: 'Model',
       name: 'model',
       type: 'text',
-      placeholder: 'Enter Model'
+      placeholder: 'Enter Model',
+      maxLength: 100
     },
     {
       label: 'Specification',
       name: 'specification',
       type: 'textarea',
-      placeholder: 'Enter Specification'
+      placeholder: 'Enter Specification',
+      maxLength: 1000
     },
     {
       label: 'Remarks',
       name: 'remarks',
       type: 'textarea',
-      placeholder: 'Enter Remarks'
+      placeholder: 'Enter Remarks',
+      maxLength: 1000
     },
     {
       label: 'Current Status',
@@ -155,24 +187,41 @@ const AssetRegistrationUpdate = () => {
       placeholder: 'Select'
     },
     {
-      label: 'Salvage Value / Per Asset',
-      name: 'salvageValue',
-      type: 'number',
-      placeholder: 'Enter Salvage Value / Per Asset'
-    },
-    {
       label: 'Purchase Order No / Invoice No',
       name: 'purchaseOrderOrInvoiceNo',
       type: 'text',
-      placeholder: 'Enter Purchase Order No / Invoice No'
+      placeholder: 'Enter Purchase Order No / Invoice No',
+      maxLength: 100
     },
     {
       label: 'Purchase Date',
       name: 'purchaseDate',
       type: 'datePicker',
       required: true
-    }
+    },
+    ...[
+      {
+        label: 'Salvage Value / Per Asset',
+        name: 'salvageValue',
+        type: 'number',
+        placeholder: 'Enter Salvage Value / Per Asset'
+      },
+      {
+        label: 'Useful Life',
+        name: 'usefulLife',
+        type: 'number',
+        placeholder: 'Enter Useful Life'
+      },
+      {
+        label: 'Depreciation Rate (in %)',
+        name: 'depreciationRate',
+        type: 'number',
+        placeholder: 'Enter Depreciation Rate (in %)'
+      }
+    ].filter((field) => hasStoredValue(field.name))
   ];
+
+  const splitAt = Math.ceil(fields.length / 2);
 
   const renderField = (field) => (
     <CommonInputFields
@@ -208,15 +257,16 @@ const AssetRegistrationUpdate = () => {
             <div className="card-body">
               <form onSubmit={handleSubmit(onSubmit)}>
                 <div className="row">
-                  <div className="col-lg-6">{fields.slice(0, 5).map(renderField)}</div>
-                  <div className="col-lg-6">{fields.slice(5).map(renderField)}</div>
+                  <div className="col-lg-6">
+                    {fields.slice(0, splitAt).map(renderField)}
+                  </div>
+                  <div className="col-lg-6">
+                    {fields.slice(splitAt).map(renderField)}
+                  </div>
                 </div>
 
                 <div className="d-flex justify-content-center gap-3 mt-4">
-                  <Button
-                    type="submit"
-                    variant="success"
-                    disabled={inProgress}>
+                  <Button type="submit" variant="success" disabled={inProgress}>
                     Update
                   </Button>
                 </div>

@@ -20,6 +20,8 @@ const ASSET_TYPE_OPTIONS = [
   { label: 'Intangible', value: 2 }
 ];
 
+const ASSET_GROUP_CODE_MAX_LENGTH = 3;
+
 const nameCode = (name, code) =>
   name && code ? `${name} (${code})` : name || code || '';
 
@@ -295,6 +297,19 @@ const AssetGroupCreate = () => {
           isIncomplete = true;
         }
       });
+      // Safety net for a value that never went through the capped input
+      // (form reset/rehydration), since maxLength only guards typing/paste.
+      const code = formValues[`assetGroupCode_${node.id}`];
+      if (
+        typeof code === 'string' &&
+        code.trim().length > ASSET_GROUP_CODE_MAX_LENGTH
+      ) {
+        fieldErrors[`assetGroupCode_${node.id}`] = {
+          message: `Asset Group Code cannot exceed ${ASSET_GROUP_CODE_MAX_LENGTH} characters`
+        };
+        isIncomplete = true;
+      }
+
       if (isIncomplete) {
         incompleteRowNames.push(nameCode(node.accName, node.accountNo));
       }
@@ -416,7 +431,7 @@ const AssetGroupCreate = () => {
                                 noBottomMargin
                                 type="text"
                                 name={`assetGroupCode_${node.id}`}
-                                maxLength={20}
+                                maxLength={ASSET_GROUP_CODE_MAX_LENGTH}
                                 disabled={node.IsMapped}
                                 placeholder="Enter Code"
                               />
