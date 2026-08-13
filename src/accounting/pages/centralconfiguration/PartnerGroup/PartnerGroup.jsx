@@ -59,17 +59,48 @@ const PartnerGroup = () => {
     hasViewPermission
   );
 
+  const modalClose = () => {
+    setIsAdd(false);
+    setIsUpdating(false);
+    setEditableItem({});
+  };
+
+  const {
+    handleSubmit,
+    reset,
+    control,
+    setValue,
+    watch,
+    formState: { errors, isDirty }
+  } = useForm({
+    resolver: yupResolver(partnerGroupValidationSchema),
+    defaultValues: EMPTY_VALUES,
+    values: isEmptyObject(editableItem)
+      ? EMPTY_VALUES
+      : {
+          name: editableItem?.name ?? '',
+          partnerType: editableItem?.partnerType ?? '',
+          parentGroupId: editableItem?.parentGroupId ?? null
+        }
+  });
+
+  // Parent candidates are scoped to the chosen Partner Type - a customer group
+  // can't sit under a supplier group. `partnerType` is part of the query key, so
+  // React Query refetches (and caches) per type on its own.
+  const selectedPartnerType = watch('partnerType');
+
   const {
     data: { data: parentGroupOptions = [] } = {},
     refetch: refetchParentGroups
-  } = useGET(API.PARTNER_GROUP_DROPDOWN, null, canOpenForm);
+  } = useGET(
+    API.PARTNER_GROUP_DROPDOWN,
+    { partnerType: selectedPartnerType },
+    canOpenForm && Boolean(selectedPartnerType)
+  );
 
   // Every saved group becomes a candidate parent, so this list goes stale the
-  // moment one is added, renamed or deleted - React Query would otherwise serve
-  // the copy cached when the page loaded. Refreshed on OPEN rather than on
-  // submit so it also picks up changes made by someone else since page load;
-  // because the query stays enabled from page load, the cached options render
-  // immediately and are replaced in-place, so no label ever blanks out.
+  // moment one is added, renamed or deleted. Refreshed on OPEN rather than on
+  // submit so it also picks up changes made by someone else since page load.
   const openModal = () => {
     refetchParentGroups();
     setIsAdd(true);
@@ -83,28 +114,14 @@ const PartnerGroup = () => {
 
   const handleAddBtn = () => openModal();
 
-  const modalClose = () => {
-    setIsAdd(false);
-    setIsUpdating(false);
-    setEditableItem({});
+  // Switching Partner Type invalidates whatever parent was chosen - it belonged
+  // to the previous type's list. Wired to the field's own onChangeHandler, which
+  // fires ONLY on real user selection: an effect on `selectedPartnerType` would
+  // also run during edit-mode hydration and wipe the saved parent before it
+  // could ever be seen.
+  const handlePartnerTypeChange = () => {
+    setValue('parentGroupId', null, { shouldDirty: true });
   };
-
-  const {
-    handleSubmit,
-    reset,
-    control,
-    formState: { errors, isDirty }
-  } = useForm({
-    resolver: yupResolver(partnerGroupValidationSchema),
-    defaultValues: EMPTY_VALUES,
-    values: isEmptyObject(editableItem)
-      ? EMPTY_VALUES
-      : {
-          name: editableItem?.name ?? '',
-          partnerType: editableItem?.partnerType ?? '',
-          parentGroupId: editableItem?.parentGroupId ?? null
-        }
-  });
 
   const fnClear = () => reset();
 
@@ -157,7 +174,9 @@ const PartnerGroup = () => {
   const partnerGroupInfoFields = getPartnerGroupInfoFields({
     partnerTypeOptions,
     parentGroupOptions,
-    excludeGroupId: editableItem?.id
+    excludeGroupId: editableItem?.id,
+    onPartnerTypeChange: handlePartnerTypeChange,
+    hasPartnerType: Boolean(selectedPartnerType)
   });
 
   const actionIcons = [
