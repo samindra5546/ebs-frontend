@@ -746,6 +746,8 @@ const LedgerReportPreview = ({ params = {} }) => {
           handleClose={handleClose}
           id={transactionId}
           status={'both'}
+          // General omits this when it matches the active branch's currency.
+          currencyCode={queryParams?.currencyCode}
         />
       )}
     </div>

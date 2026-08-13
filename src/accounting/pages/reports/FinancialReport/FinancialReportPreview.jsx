@@ -168,20 +168,27 @@ const FinancialReportPreview = ({ params = {} }) => {
   const [detailsPage, setDetailsPage] = useState(1);
   const [detailsSize, setDetailsSize] = useState(10);
 
-  // The month-wise endpoints name their params differently from the summary
-  // reports, so they are mapped rather than passed through - and differently
-  // from each other: the Balance Sheet is a point in time (AsOfDate, from the
-  // filter's own "As On Date"), the Income Statement a range (FromDate/ToDate).
+  // Both details endpoints take the filter's OWN date keys, exactly as their
+  // summary counterparts do - nothing is renamed. The only difference is that
+  // the Income Statement is a date range while the Balance Sheet is a single
+  // point in time and so has no from-date.
   const detailsParams = {
+    currentToDate: queryParams?.currentToDate,
     ...(isBalanceSheet
-      ? { AsOfDate: queryParams?.currentToDate }
-      : {
-          FromDate: queryParams?.currentFromDate,
-          ToDate: queryParams?.currentToDate
-        }),
+      ? {}
+      : { currentFromDate: queryParams?.currentFromDate }),
     BranchIds: queryParams?.branchIds,
+    // Same key and same value the summary request sends. The filter already
+    // omits it when the active branch's own currency is selected (see
+    // toReportPayloadCurrency), so undefined here means "as booked" and axios
+    // drops the param.
+    currencyCode: queryParams?.currencyCode,
     ViewType: queryParams?.ViewType,
-    IsWithRectifyingEntries: Boolean(queryParams?.isWithRectifyingEntries),
+    // Not in use yet. Neither filter collects isWithRectifyingEntries, so this
+    // only ever sent a hardcoded false - worse than omitting it. REVERT: add the
+    // checkbox to the Balance Sheet / Income Statement "Others" fieldset (Trial
+    // Balance has one to copy), then uncomment.
+    // IsWithRectifyingEntries: Boolean(queryParams?.isWithRectifyingEntries),
     PageNumber: detailsPage,
     PageSize: detailsSize
   };
@@ -212,7 +219,8 @@ const FinancialReportPreview = ({ params = {} }) => {
     queryParams?.ViewType,
     queryParams?.currentFromDate,
     queryParams?.currentToDate,
-    queryParams?.branchIds
+    queryParams?.branchIds,
+    queryParams?.currencyCode
   ]);
 
   // Which sample stands in for the response. The Balance Sheet has one per

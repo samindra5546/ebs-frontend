@@ -26,7 +26,8 @@ const TransactionReportPreview = ({
   handleExport,
   handlePdfDownload,
   onFilteredDataChange,
-  totalRecords: totalRecordsProp
+  totalRecords: totalRecordsProp,
+  currencyCode
 }) => {
   const [showInSinglePage, setShowInSinglePage] = useState(PDFoptions[0]);
   const [transactionId, setTransactionId] = useState('');
@@ -221,6 +222,8 @@ const TransactionReportPreview = ({
           handleClose={() => setShow(false)}
           id={transactionId}
           status={'both'}
+          // General omits this when it matches the active branch's currency.
+          currencyCode={currencyCode}
         />
       )}
     </>

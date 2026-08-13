@@ -16,12 +16,32 @@ import { orderTransactionDataWithSorting } from '@accounting/utils/orderTransact
 import PreviewInvoiceAttachments from '../../../components/invoice/PreviewInvoiceAttachments';
 import { groupAttachmentsByRow } from '../../../components/invoice/normalizeAttachment';
 import LogTimeline from '../../../components/invoice/LogTimeline';
+import { getActiveBranch } from '@/utilities/localStorage';
+import { toReportPayloadCurrency } from '@accounting/hooks/useDynamicCurrencyOptions';
 
-const General = ({ show, handleClose, id }) => {
+const General = ({ show, handleClose, id, currencyCode }) => {
   const reportRef = useRef();
 
+  const activeBranch = getActiveBranch();
+
+  // The branch's own currency means "as booked" - the backend converts nothing
+  // and expects no currencyCode at all, so the param is OMITTED rather than sent.
+  // Any other currency is a real conversion target and travels as its code. Same
+  // rule the report filters apply (see toReportPayloadCurrency), applied here
+  // too so it holds however the caller passed the value.
+  const payloadCurrency = toReportPayloadCurrency(
+    currencyCode,
+    activeBranch?.currencyCode
+  );
+
+  console.log(payloadCurrency)
+
   const { data: { data: transactionReportDetailsData = {} } = {}, isLoading } =
-    useGET(`${API.GetModuleWiseTransactionById}/${id}`, null, !!id);
+    useGET(
+      `${API.GetModuleWiseTransactionById}/${id}`,
+      payloadCurrency ? { currencyCode: payloadCurrency } : null,
+      !!id
+    );
 
   const { dimensionFields } = useCompanyDimensions();
 

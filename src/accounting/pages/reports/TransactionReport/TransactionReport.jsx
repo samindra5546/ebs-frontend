@@ -457,6 +457,13 @@ const TransactionReport = () => {
   const handleAccordion0Toggle = () => setIsAccordion0Open(!isAccordion0Open);
   const handleAccordion1Toggle = () => setIsAccordion1Open(!isAccordion1Open);
 
+  // Currency the filter actually asked for, read back off the submitted query
+  // string. The filter omits this key entirely when the branch's own currency is
+  // selected (see toReportPayloadCurrency + buildQueryString dropping nulls), so
+  // absent here means "as booked" - which is exactly what General expects.
+  const selectedCurrencyCode =
+    new URLSearchParams(query).get('currencyCode') ?? undefined;
+
   const handleSetQuery = (newQuery) => {
     setQuery(newQuery);
     setHasSubmittedFilter(true);
@@ -652,6 +659,7 @@ const TransactionReport = () => {
                       totalRecords={
                         transactionReportsDataFromAPI?.data?.totalRecords
                       }
+                      currencyCode={selectedCurrencyCode}
                     />
                   )}
                 </AccordionBody>
