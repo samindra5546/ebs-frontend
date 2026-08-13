@@ -20,9 +20,10 @@ export const buildBasicInfoFields = ({
     label: 'Asset Code',
     name: 'assetCodePrefix',
     type: 'text',
-    placeholder: 'Enter Asset Code',
+    placeholder: 'Select Asset Group to auto-fill',
     required: true,
-    maxLength: 3
+    maxLength: 3,
+    disabled: true
   },
   {
     label: 'Number of Asset',
@@ -48,7 +49,7 @@ export const buildBasicInfoFields = ({
     name: 'specification',
     type: 'textarea',
     placeholder: 'Enter Specification',
-    maxLength: 255
+    maxLength: 1000
   },
   {
     label: 'Asset Type',
@@ -88,7 +89,7 @@ export const buildBasicInfoFields = ({
     name: 'remarks',
     type: 'textarea',
     placeholder: 'Enter Remarks',
-    maxLength: 255
+    maxLength: 1000
   },
   {
     label: 'Current Status',
@@ -130,12 +131,6 @@ export const buildFinancialInfoFields = () => [
     name: 'vds',
     type: 'number',
     placeholder: 'Enter VDS'
-  },
-  {
-    label: 'Salvage Value / Per Asset',
-    name: 'salvageValue',
-    type: 'number',
-    placeholder: 'Enter Salvage Value / Per Asset'
   },
   {
     label: 'Date of Acquisition',

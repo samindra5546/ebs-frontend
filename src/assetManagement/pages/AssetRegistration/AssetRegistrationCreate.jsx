@@ -20,6 +20,7 @@ import { getActiveBranch } from '@/utilities/localStorage';
 import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import transactionPDFMaker from '@accounting/components/pdf/transactionPDFMaker';
 import useAccountingGET from '@accounting/hooks/use-get.hook';
+import { withoutEmptyValues } from '@accounting/utils/commonFunc';
 import { getSCEIndicator } from '@accounting/utils/constants';
 import { API } from '@assetManagement/api/endPoint';
 import useGET from '@assetManagement/hooks/use-get.hook';
@@ -34,6 +35,10 @@ import {
   buildPurchaseInfoFields,
   depreciationStartDateField
 } from './utils/assetRegistrationFields';
+import {
+  ALL_METHOD_FIELD_NAMES,
+  buildDepreciationMethodFields
+} from './utils/depreciationMethodFields';
 
 // Only used by the commented-out paymentGlOptions block below.
 // const nameCode = (name, code) =>
@@ -51,7 +56,8 @@ const EMPTY_GL_INFO = {
 };
 const EMPTY_DEPRECIATION_INFO = {
   depreciationMethodId: '',
-  depreciationMethodName: ''
+  depreciationMethodName: '',
+  depreciationMethodCode: ''
 };
 
 const AssetRegistrationCreate = () => {
@@ -137,6 +143,9 @@ const AssetRegistrationCreate = () => {
       tds: '',
       vds: '',
       salvageValue: '',
+      usefulLife: '',
+      depreciationRate: '',
+      depreciationMethodCode: '',
       dateOfAcquisition: '',
       supplierId: '',
       purchaseOrderOrInvoiceNo: '',
@@ -148,6 +157,11 @@ const AssetRegistrationCreate = () => {
       // paymentGlId: ''
     }
   });
+
+  const applyAssetCode = (assetGroupCode) => {
+    const code = assetGroupCode ?? '';
+    setValue('assetCodePrefix', code, code ? { shouldValidate: true } : {});
+  };
 
   const fetchGlByGroup = async (assetGroupId) => {
     try {
@@ -163,10 +177,22 @@ const AssetRegistrationCreate = () => {
         payableGlName: detail?.payableGlName ?? '',
         payableGlNameAndCode: detail?.payableGlNameAndCode ?? ''
       });
+      applyAssetCode(detail?.assetGroupCode);
     } catch {
       notifyError('Failed to load Asset GL Name & Code for this Asset Group');
       setGlInfo(EMPTY_GL_INFO);
+      applyAssetCode('');
     }
+  };
+
+  const applyMethodCode = (code) => {
+    setValue('depreciationMethodCode', code ?? '');
+    ALL_METHOD_FIELD_NAMES.forEach((name) => setValue(name, ''));
+  };
+
+  const clearDepreciationMethod = () => {
+    setDepreciationInfo(EMPTY_DEPRECIATION_INFO);
+    applyMethodCode('');
   };
 
   const fetchDepreciationByGroup = async (assetGroupId) => {
@@ -177,25 +203,32 @@ const AssetRegistrationCreate = () => {
       const detail = response?.data?.data ?? {};
       setDepreciationInfo({
         depreciationMethodId: detail?.depreciationMethodId ?? '',
-        depreciationMethodName: detail?.depreciationMethodName ?? ''
+        depreciationMethodName: detail?.depreciationMethodName ?? '',
+        depreciationMethodCode: detail?.depreciationMethodCode ?? ''
       });
+      applyMethodCode(detail?.depreciationMethodCode ?? '');
     } catch {
       notifyError('Failed to load Depreciation Method for this Asset Group');
-      setDepreciationInfo(EMPTY_DEPRECIATION_INFO);
+      clearDepreciationMethod();
     }
+  };
+
+  const clearGlInfo = () => {
+    setGlInfo(EMPTY_GL_INFO);
+    applyAssetCode('');
   };
 
   const handleAssetTypeChange = (option) => {
     setSelectedAssetType(option?.value ?? '');
     setValue('assetGroupId', '');
-    setGlInfo(EMPTY_GL_INFO);
-    setDepreciationInfo(EMPTY_DEPRECIATION_INFO);
+    clearGlInfo();
+    clearDepreciationMethod();
   };
 
   const handleAssetGroupChange = (option) => {
     if (!option?.id) {
-      setGlInfo(EMPTY_GL_INFO);
-      setDepreciationInfo(EMPTY_DEPRECIATION_INFO);
+      clearGlInfo();
+      clearDepreciationMethod();
       return;
     }
     fetchGlByGroup(option.id);
@@ -270,8 +303,13 @@ const AssetRegistrationCreate = () => {
   const toValueOrNull = (value) =>
     value === '' || value === undefined ? null : value;
 
+  const toIntegerOrNull = (value) => {
+    const num = toNumberOrNull(value);
+    return num === null ? null : Math.trunc(num);
+  };
+
   const onSubmit = (data) => {
-    const payload = {
+    const payload = withoutEmptyValues({
       assetName: data.assetName?.trim(),
       assetCodePrefix: data.assetCodePrefix?.trim(),
       numberOfAsset: data.numberOfAsset === '' ? 1 : Number(data.numberOfAsset),
@@ -285,9 +323,11 @@ const AssetRegistrationCreate = () => {
       currentStatus: toNumberOrNull(data.currentStatus),
       costPricePerUnit: Number(data.costPricePerUnit),
       costOfPurchase: Number(data.costOfPurchase),
-      tds: Number(data.tds),
-      vds: Number(data.vds),
-      salvageValue: Number(data.salvageValue),
+      tds: toNumberOrNull(data.tds),
+      vds: toNumberOrNull(data.vds),
+      salvageValue: toNumberOrNull(data.salvageValue),
+      usefulLife: toIntegerOrNull(data.usefulLife),
+      depreciationRate: toNumberOrNull(data.depreciationRate),
       // paymentMode: toNumberOrNull(data.paymentMode),
       dateOfAcquisition: toIsoOrNull(data.dateOfAcquisition),
       depreciationStartDate: toIsoOrNull(data.depreciationStartDate),
@@ -297,7 +337,7 @@ const AssetRegistrationCreate = () => {
       warrantyExpiryDate: toIsoOrNull(data.warrantyExpiryDate)
       // paymentAmount: Number(data.paymentAmount),
       // paymentGlId: toValueOrNull(data.paymentGlId)
-    };
+    });
 
     setPendingPayload(payload);
     setShowPreview(true);
@@ -376,6 +416,10 @@ const AssetRegistrationCreate = () => {
     // paymentModeOptions,
     // paymentGlOptions
   });
+
+  const depreciationMethodFields = buildDepreciationMethodFields(
+    depreciationInfo.depreciationMethodCode
+  );
 
   const renderField = (field) => (
     <CommonInputFields
@@ -459,6 +503,11 @@ const AssetRegistrationCreate = () => {
                         <div className="col-lg-6">
                           {renderField(depreciationStartDateField)}
                         </div>
+                        {depreciationMethodFields.map((field) => (
+                          <div className="col-lg-6" key={field.name}>
+                            {renderField(field)}
+                          </div>
+                        ))}
                       </div>
                     </div>
                   </div>
