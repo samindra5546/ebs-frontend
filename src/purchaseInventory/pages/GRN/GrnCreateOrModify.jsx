@@ -31,8 +31,8 @@ import {
 } from '@purchaseInventory/Utils/documentFormHelpers';
 import grnCreateSchema from './grnCreateSchema';
 import {
+  buildGrnEmptyValues,
   EMPTY_ITEM,
-  EMPTY_VALUES,
   getHeaderFields,
   getItemActionIcons,
   getItemHeadings
@@ -87,7 +87,7 @@ const GrnCreateOrModify = () => {
     formState: { errors }
   } = useForm({
     resolver: yupResolver(grnCreateSchema),
-    defaultValues: EMPTY_VALUES,
+    defaultValues: buildGrnEmptyValues(),
     values: shouldLoadDetail
       ? {
           receiveDate: parseDateOnly(INFO?.receiveDate),
@@ -245,8 +245,8 @@ const GrnCreateOrModify = () => {
           uomId: item?.uomId ?? product?.uomId ?? '',
           uomName: item?.uomName ?? product?.uomName ?? '',
           orderedQty: toNumber(item?.orderedQty),
-          receivedQty: 0,
-          acceptedQty: 0,
+          receivedQty: 1,
+          acceptedQty: 1,
           unitRate: toNumber(item?.unitRate),
           lpoItemId: item?.lpoItemId ?? null
         };
@@ -359,7 +359,7 @@ const GrnCreateOrModify = () => {
       receivingWarehouseId: emptyToNull(data.receivingWarehouseId),
       departmentId: emptyToNull(data.departmentId),
       // Denormalised on the payload — resolved from the selected option.
-      departmentName: findOptionName(departmentOptions, data.departmentId),
+      // departmentName: findOptionName(departmentOptions, data.departmentId),
       qaReference: emptyToNull(data.qaReference?.trim()),
       receivedBy: emptyToNull(data.receivedBy?.trim()),
       remarks: emptyToNull(data.remarks?.trim()),
@@ -370,7 +370,7 @@ const GrnCreateOrModify = () => {
         itemCode: emptyToNull(item?.itemCode),
         description: emptyToNull(item?.description),
         uomId: emptyToNull(item?.uomId),
-        uomName: emptyToNull(item?.uomName),
+        // uomName: emptyToNull(item?.uomName),
         orderedQty: toNumber(item?.orderedQty),
         receivedQty: toNumber(item?.receivedQty),
         acceptedQty: toNumber(item?.acceptedQty),
@@ -504,7 +504,9 @@ const GrnCreateOrModify = () => {
                   <Button
                     type="button"
                     variant="outline-danger"
-                    onClick={isViewMode ? goBack : () => reset()}
+                    onClick={
+                      isViewMode ? goBack : () => reset(buildGrnEmptyValues())
+                    }
                     disabled={saveInProgress}>
                     {isViewMode ? 'Close' : 'Clear'}
                   </Button>

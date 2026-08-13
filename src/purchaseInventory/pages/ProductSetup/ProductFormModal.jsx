@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
@@ -64,8 +63,6 @@ const ProductFormModal = ({ show, mode, record, onClose, onSaved }) => {
     show
   );
 
-  const [selectedUomName, setSelectedUomName] = useState('');
-  const handleUomChange = (option) => setSelectedUomName(option?.name ?? '');
 
   const {
     control,
@@ -141,7 +138,6 @@ const ProductFormModal = ({ show, mode, record, onClose, onSaved }) => {
       categoryId: toIdOrNull(formData.categoryId),
       imageUrl: formData.imageUrl?.trim() ?? '',
       uomId: toIdOrNull(formData.uomId),
-      uomName: selectedUomName || productDetail?.uomName || '',
       // Every numeric field here is optional, so each needs the `?? 0` floor.
       basePrice: toNumberOrNull(formData.basePrice) ?? 0,
       salePrice: toNumberOrNull(formData.salePrice) ?? 0,
@@ -168,7 +164,6 @@ const ProductFormModal = ({ show, mode, record, onClose, onSaved }) => {
   const productBasicFields = getProductBasicFields({
     categoryOptions,
     uomOptions,
-    onUomChange: handleUomChange,
     disabled: isViewMode
   });
 

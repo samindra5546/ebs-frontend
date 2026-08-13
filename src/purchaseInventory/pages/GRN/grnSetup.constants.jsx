@@ -24,8 +24,8 @@ export const EMPTY_ITEM = {
   uomId: '',
   uomName: '',
   orderedQty: 0,
-  receivedQty: 0,
-  acceptedQty: 0,
+  receivedQty: 1,
+  acceptedQty: 1,
   unitRate: '',
   batchSerial: '',
   warehouseLocationId: '',
@@ -49,6 +49,17 @@ export const EMPTY_VALUES = {
   notes: '',
   items: [EMPTY_ITEM]
 };
+
+/**
+ * Receive Date is always today - a factory, not a frozen constant, so a
+ * tab left open across midnight (or a Clear reset later in the session)
+ * still seeds the date the button/mount actually happened, not the date
+ * the module was first imported.
+ */
+export const buildGrnEmptyValues = () => ({
+  ...EMPTY_VALUES,
+  receiveDate: new Date()
+});
 
 const iconCenterStyle = {
   display: 'flex',
@@ -148,10 +159,12 @@ export const getHeaderFields = ({
   // `mrrNo` has no field here — the backend generates it. The payload still
   // carries the key (as null); the list column shows the generated value.
   {
+    // Always today - never user-editable, see buildGrnEmptyValues.
     label: 'Receive Date',
     name: 'receiveDate',
     type: 'datePicker',
-    required: true
+    required: true,
+    disabled: true
   },
   {
     // LpoDropdown serves { id, poNo, supplierId } — labelled by `poNo`.
@@ -163,6 +176,7 @@ export const getHeaderFields = ({
     valueKey: 'id',
     isClearable: true,
     placeholder: 'Select PO',
+    required: true,
     onChangeHandler: onLpoChange
   },
   // {
@@ -234,7 +248,8 @@ export const getHeaderFields = ({
     label: 'Received By',
     name: 'receivedBy',
     type: 'text',
-    placeholder: 'Enter Received By'
+    placeholder: 'Enter Received By',
+    required: true
   },
   {
     label: 'Remarks',
@@ -371,7 +386,7 @@ export const getItemHeadings = ({
         errors={errors}
         type="quantityStepper"
         name={`items.${getRowIndex(row)}.receivedQty`}
-        min={0}
+        min={1}
         allowDecimal
         nestedData
         disabled={disabled}
@@ -388,7 +403,7 @@ export const getItemHeadings = ({
         errors={errors}
         type="quantityStepper"
         name={`items.${getRowIndex(row)}.acceptedQty`}
-        min={0}
+        min={1}
         allowDecimal
         nestedData
         disabled={disabled}
@@ -409,7 +424,7 @@ export const getItemHeadings = ({
         onKeyPress={allowOnlyNumber}
         onChangeCustom={handleDecimalInputs}
         nestedData
-        disabled={disabled}
+        disabled
       />
     )
   },
