@@ -84,8 +84,14 @@ const DETAILS_META_KEYS = new Set([
   'level'
 ]);
 
-// Opening Balance leads and Full Year trails, but only when the report actually
-// has them - Income Statement carries no openingBalance.
+// Current Month / Previous Month lead and Full Year trails, in the same order
+// the API itself returns them, with the derived period columns in between. Each
+// is included only when the row actually carries it, so a response missing one
+// simply renders one fewer column rather than a blank one.
+//
+// `openingBalance` is deliberately NOT here: it stays in DETAILS_META_KEYS (so
+// it can never leak in as a period column either) and is dropped from the
+// Balance Sheet details view entirely.
 const buildDetailsAmountKeys = (rows) => {
   const first = rows?.[0] ?? {};
   const periodKeys = Object.keys(first).filter(
@@ -93,14 +99,16 @@ const buildDetailsAmountKeys = (rows) => {
   );
 
   return [
-    ...('openingBalance' in first ? ['openingBalance'] : []),
+    ...('currentMonth' in first ? ['currentMonth'] : []),
+    ...('previousMonth' in first ? ['previousMonth'] : []),
     ...periodKeys,
     ...('fullYear' in first ? ['fullYear'] : [])
   ];
 };
 
 const DETAILS_AMOUNT_LABELS = {
-  openingBalance: 'Opening Balance',
+  currentMonth: 'Current Month',
+  previousMonth: 'Previous Month',
   fullYear: 'Full Year'
 };
 
@@ -296,8 +304,9 @@ const FinancialReportPreview = ({ params = {} }) => {
           </span>
         )
       },
-      // Opening Balance / periods / Full Year all come from the one derived key
-      // list, so the table can never disagree with the PDF or Excel export.
+      // Current Month / Previous Month / periods / Full Year all come from the
+      // one derived key list, so the table can never disagree with the PDF or
+      // Excel export.
       ...amountColumns
     ];
   }, [isDetailsView, detailsAmountKeys, detailsAmountLabels]);
@@ -508,10 +517,11 @@ const FinancialReportPreview = ({ params = {} }) => {
       }
     ];
 
-    // The details report has its own column set (Particulars + Opening Balance +
-    // the fiscal months + Full Year) and its own row source, so it needs its own
-    // decoration rather than the summary's two-balance one. exportStyledXL walks
-    // `subTrees` itself, which is exactly what these rows nest under.
+    // The details report has its own column set (Particulars + Current Month +
+    // Previous Month + the periods + Full Year) and its own row source, so it
+    // needs its own decoration rather than the summary's two-balance one.
+    // exportStyledXL walks `subTrees` itself, which is exactly what these rows
+    // nest under.
     const detailsDecoration = [
       {
         key: 'accountName',
