@@ -1,4 +1,5 @@
 import { getActiveBranch } from '../../../../utilities/localStorage';
+import { DEFAULT_RATE_TYPE_ID } from './rateInformation';
 
 const branch = getActiveBranch();
 
@@ -62,15 +63,14 @@ export const newVoucher = [
     requisitionNo: null,
     currencyCode: branch?.currencyCode,
 
-    // TEMP: hardcoded to 1 pending backend rate-calculation work - the Rate
-    // Type / rate fields are hidden in VoucherAccordionItem.jsx so the user
-    // never fills these, but yup validation (multiVoucherValidation.js) is
-    // deliberately left requiring them. REVERT: restore null once the
-    // backend is ready and the hidden fields are re-enabled.
-    usdToBDTRate: 1,
-    usdToTargetRate: 1,
-    rateType: 1,
+    // Rate Type defaults to Bank; useVoucherRateFields.js remaps this to the
+    // real Bank id once GetDropdownForRateTypes resolves, and pins it there
+    // when the company has no IATA rates. `rates` is keyed by currency id and
+    // auto-filled from GetConversionRate - see rateInformation.js's RATES_FIELD
+    // for why it is one object rather than flat per-currency fields.
+    rateType: DEFAULT_RATE_TYPE_ID,
     isRateModified: false,
+    rates: {},
 
     // baseCurrency: null,
     // periodId: null,
@@ -428,17 +428,11 @@ export const initialValues = {
   templateId: null,
   voucherCategoryId: null,
 
-  // TEMP: hardcoded to 1 pending backend rate-calculation work - Rate Type
-  // and the rate fields are hidden in single voucher too (Journals/index.jsx
-  // no longer renders <CurrencyRateSection>), but yup validation
-  // (SingleVoucherValidation.js) is deliberately left requiring them.
-  // REVERT: restore null here, in useJournalForm.js's edit-mode hydration,
-  // and in useCurrencyRates.js's resets, once the backend is ready and
-  // <CurrencyRateSection> is re-enabled.
-  usdToBDTRate: 1,
-  usdToTargetRate: 1,
-  rateType: 1,
+  // Same shape as each batch voucher's own defaults above - see the note
+  // there. Both forms share useVoucherRateFields.js, so they must agree.
+  rateType: DEFAULT_RATE_TYPE_ID,
   isRateModified: false,
+  rates: {},
 
   transDate: '',
   currencyCode: branch?.currencyCode,

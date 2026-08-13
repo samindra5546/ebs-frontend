@@ -271,12 +271,19 @@ the `onKeyDown` for mouse-only resize. Whatever is chosen must go in **both**
 `VoucherAccordionItem.jsx` and single voucher's `VoucherHeaderForm.jsx`, which
 hold separate copies of the handle.
 
-### Tab order once the rate fields return
-See [[voucher-reporting-currency-rates]]. Short version: the existing gating
-already means Rate Type is skipped until rates load + a date is picked, the two
-auto-filled rate inputs are skipped until a Rate Type is chosen, and
-`1 <branch ccy> = BDT` is permanently `disabled` so never a stop — net +2 stops
-on a BDT branch, +3 otherwise, and only on vouchers that use a rate type. The
-recommendation was `tabIndex={-1}` on the auto-filled rate inputs (visible and
-mouse-editable, out of the typing path) plus putting the rate cluster before
-Particular in DOM order.
+### Tab order now that the rate fields are back (2026-08-13)
+The rate block is live again, but dynamic — see [[voucher-reporting-currency-rates]].
+Net effect on tab order is smaller than the old fixed three-field version: Rate
+Type only renders when the company has IATA rates, the branch's own reference
+field is `disabled` (never a stop), and a company whose only reporting currency
+is its branch's renders **no** rate inputs at all. So it is +1 stop per extra
+reporting currency, +1 more if Rate Type is offered.
+
+`focusUtils` needed no change — `getTabbables` queries live DOM on every call and
+`focusNextAfter` uses `indexOf` on that fresh list, so a variable number of rate
+inputs is already handled. The one thing that must stay deliberate is **render
+order**, since tab order is DOM order.
+
+The `tabIndex={-1}`-on-rate-inputs idea from the earlier plan was **not**
+applied — the inputs are genuinely editable now, so keeping them in the tab
+sequence is correct.

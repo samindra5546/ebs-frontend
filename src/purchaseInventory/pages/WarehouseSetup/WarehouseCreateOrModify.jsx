@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
@@ -61,6 +61,8 @@ const WarehouseCreateOrModify = () => {
   const {
     control,
     handleSubmit,
+    setValue,
+    getValues,
     formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(warehouseManagementAddSchema),
@@ -80,6 +82,18 @@ const WarehouseCreateOrModify = () => {
         }
       : EMPTY_VALUES
   });
+
+  // Default the Status dropdown to "Active" on create - statusOptions load
+  // asynchronously, so this can't be baked into EMPTY_VALUES at mount time.
+  useEffect(() => {
+    if (MODE !== 'create' || !statusOptions?.length) return;
+    if (getValues('status') !== '') return;
+
+    const activeOption = statusOptions.find(
+      (option) => option?.name?.trim()?.toLowerCase() === 'active'
+    );
+    if (activeOption) setValue('status', activeOption.value);
+  }, [MODE, statusOptions, getValues, setValue]);
 
   const goBack = () => navigate(-1);
 
@@ -127,7 +141,7 @@ const WarehouseCreateOrModify = () => {
       name: formData.name?.trim(),
       warehouseType: Number(formData.warehouseType),
       branchId: formData.branchId,
-      branchName: selectedBranch?.name ?? '',
+      // branchName: selectedBranch?.name ?? '',
       inCharge: formData.inCharge?.trim() ?? '',
       phone: formData.phone?.trim() ?? '',
       address: formData.address?.trim() ?? '',

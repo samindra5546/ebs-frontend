@@ -65,4 +65,3 @@ export const ISvalidationSchema = yup
       ) &&
         !(new Date(values.previousToDate) >= new Date(values.currentFromDate)))
   );
-

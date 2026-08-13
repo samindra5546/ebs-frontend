@@ -7,6 +7,8 @@ import {
   buildInitialValues,
   reverseDimensionItem
 } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
+import { DEFAULT_RATE_TYPE_ID } from '@/accounting/components/GLmodule/Helpers365/rateInformation';
+import { toPositiveIntOrNull } from '@/accounting/utils/other-text';
 import { getFileUrl } from '@/utilities/fileUrlUtils';
 import { ACCOUNTING_BASE_URL } from '@/constants/ServerEndpoints';
 
@@ -120,15 +122,19 @@ export default function useJournalForm({
           passDate: invoiceEditData?.bankCheque?.passDate || null,
           expireDate: invoiceEditData?.bankCheque?.expireDate || null,
 
-          // TEMP: hardcoded to 1 pending backend rate-calculation work -
-          // rather than restoring the voucher's real saved rate (which may
-          // be null/missing while that work is pending), same as
-          // initialConfiguration.js's initialValues. REVERT once the
-          // backend is ready.
-          rateType: 1,
-          isRateModified: false,
-          usdToTargetRate: 1,
-          usdToBDTRate: 1
+          // The per-currency `rates` object is NOT hydrated here: the master
+          // returns its saved rates under `rateInformation.currencyRates`,
+          // keyed by code with no currency id, so recovering the ids needs the
+          // company's reporting-currency list. useVoucherRateFields.js owns
+          // that and seeds `rates` itself.
+          // Coerced: the master returns this as a STRING ("1"). Left as one it
+          // fails the dropdown's strict `option.id === rateType` match in
+          // useVoucherRateFields.js, which reads as "not a valid selection" and
+          // silently resets a saved IATA voucher back to Bank.
+          rateType:
+            toPositiveIntOrNull(invoiceEditData?.rateType) ??
+            DEFAULT_RATE_TYPE_ID,
+          isRateModified: !!invoiceEditData?.isRateModified
         }
       : createModeValues
   });

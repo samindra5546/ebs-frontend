@@ -164,7 +164,7 @@ const StockIssueCreateOrModify = () => {
         uomName: item?.uomName ?? '',
         requestedQty: toNumber(item?.requestedQty),
         availableQty: item?.availableQty ?? '',
-        issuedQty: 0,
+        issuedQty: 1,
         mrItemId: item?.mrItemId ?? null
       }))
     );
@@ -249,7 +249,7 @@ const StockIssueCreateOrModify = () => {
       fromWarehouseId: emptyToNull(data.fromWarehouseId),
       toDepartmentId: emptyToNull(data.toDepartmentId),
       // Denormalised on the payload — resolved from the selected option.
-      toDepartmentName: findOptionName(departmentOptions, data.toDepartmentId),
+      // toDepartmentName: findOptionName(departmentOptions, data.toDepartmentId),
       issuedBy: emptyToNull(data.issuedBy?.trim()),
       receivedBy: emptyToNull(data.receivedBy?.trim()),
       aircraftReg: emptyToNull(data.aircraftReg?.trim()),
@@ -262,7 +262,7 @@ const StockIssueCreateOrModify = () => {
         itemCode: emptyToNull(item?.itemCode),
         description: emptyToNull(item?.description),
         uomId: emptyToNull(item?.uomId),
-        uomName: emptyToNull(item?.uomName),
+        // uomName: emptyToNull(item?.uomName),
         requestedQty: toNumber(item?.requestedQty),
         issuedQty: toNumber(item?.issuedQty),
         batchSerial: emptyToNull(item?.batchSerial),

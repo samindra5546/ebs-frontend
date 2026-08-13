@@ -173,7 +173,7 @@ const StockRequisitionCreateOrModify = () => {
       requestedBy: emptyToNull(data.requestedBy?.trim()),
       departmentId: emptyToNull(data.departmentId),
       // Denormalised on the payload — resolved from the selected option.
-      departmentName: findOptionName(departmentOptions, data.departmentId),
+      // departmentName: findOptionName(departmentOptions, data.departmentId),
       issuingWarehouseId: emptyToNull(data.issuingWarehouseId),
       requiredBy: toDateOrNull(data.requiredBy),
       priority: toNumericId(data.priority),
@@ -186,7 +186,7 @@ const StockRequisitionCreateOrModify = () => {
         itemCode: emptyToNull(item?.itemCode),
         description: emptyToNull(item?.description),
         uomId: emptyToNull(item?.uomId),
-        uomName: emptyToNull(item?.uomName),
+        // uomName: emptyToNull(item?.uomName),
         requestedQty: toNumber(item?.requestedQty),
         remarks: emptyToNull(item?.remarks)
       })),

@@ -139,11 +139,6 @@ export function buildChequeFields({
  */
 export function buildVoucherSections({
   documentTypeList,
-  rateTypeOptions,
-  isRateLoaded,
-  isRateTypeSelected,
-  activeBranch,
-  isActiveBranchCurrencyBDT,
   bankDropOptions,
   branchDropOptions,
   dimensionFields,
@@ -212,58 +207,10 @@ export function buildVoucherSections({
     }
   ];
 
-  const currencyRateSection = [
-    {
-      id: 2,
-      name: 'currencyInfo',
-      title: 'Rate Information',
-      showLegend: true,
-      fields: [
-        {
-          label: 'Rate Type',
-          name: 'rateType',
-          type: 'searchableDropdown',
-          options: rateTypeOptions,
-          floatingLabel: true,
-          disabled: !isRateLoaded,
-          stopRender: false,
-          required: true
-        },
-        {
-          label: `1 USD = ${activeBranch?.currencyCode || '[Branch Currency]'}`,
-          name: 'usdToTargetRate',
-          type: 'text',
-          placeholder: 'Auto Fill',
-          floatingLabel: true,
-          disabled: !isRateTypeSelected,
-          stopRender: false,
-          highLightKey: 'toTargetHighlightText',
-          required: true
-        },
-        {
-          label: `1 USD = BDT`,
-          name: 'usdToBDTRate',
-          type: 'text',
-          placeholder: 'Auto Fill',
-          disabled: !isRateTypeSelected,
-          floatingLabel: true,
-          stopRender: isActiveBranchCurrencyBDT,
-          highLightKey: 'toBDThighlightText',
-          required: true
-        },
-        {
-          label: `1 ${activeBranch?.currencyCode || '[Branch Currency]'} = BDT`,
-          name: 'targetToBdt',
-          type: 'text',
-          placeholder: 'Auto Fill',
-          disabled: true,
-          floatingLabel: true,
-          stopRender: isActiveBranchCurrencyBDT,
-          required: true
-        }
-      ]
-    }
-  ];
+  // The Rate Information block is no longer a static field config: which
+  // currencies get an input, and whether Rate Type is offered at all, are
+  // derived at runtime from company setup. CurrencyRateSection.jsx builds its
+  // own fields from useVoucherRateFields.js instead - see rateInformation.js.
 
   const centerSetupSection = [
     {
@@ -287,7 +234,6 @@ export function buildVoucherSections({
 
   const commonSections = [
     ...generalSection,
-    ...currencyRateSection,
     {
       id: 3,
       name: 'templateSelection',

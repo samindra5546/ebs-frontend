@@ -27,11 +27,14 @@ export const flattenTree = (
 
     // sequence property (if enabled) — must use the same key that will later be part of `headerKeys`
     if (showSequence) {
+      // A tree can legitimately contain rows with no account number - the
+      // Income Statement's computed rows ("Gross Profit") are one - so the
+      // sequence has to tolerate null instead of calling .split on it.
       row[seqKey] = parentSeq
-        ? `${parentSeq} > ${item.accountNo}`
-        : item.accountNo;
+        ? `${parentSeq} > ${item?.accountNo ?? ''}`
+        : (item?.accountNo ?? '');
       row['isParent'] = item?.isParent;
-      row['level'] = row[seqKey].split('>').length - 1;
+      row['level'] = String(row[seqKey] ?? '').split('>').length - 1;
     }
 
     // use decoration[].key as the actual object keys
@@ -493,4 +496,3 @@ export const exportStyledXL = async ({
 
 // horizontal: 'left' | 'center' | 'right' | 'fill' | 'justify' | 'centerContinuous' | 'distributed';
 // vertical: 'top' | 'middle' | 'bottom' | 'distributed' | 'justify';
-

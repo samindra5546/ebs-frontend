@@ -5,7 +5,6 @@ import Voucher365 from '../Voucher365';
 import CommonInputFields from '../../common/CommonInputFields';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
-import formatDate from '../../../utils/formatDate';
 import { getActiveBranch } from '../../../../utilities/localStorage';
 import {
   allowOnlyNumber,
@@ -13,11 +12,12 @@ import {
 } from '../../../utils/commonFunc';
 import { fnMaxValueDate, fnMinValueDate } from './VoucherCommonFunction';
 import { BiInfoCircle } from 'react-icons/bi';
-import { dateFormatter } from '../../../utilities/acc_dateFormatter';
 import useAccessPermission from '../../../hooks/useAccessPermission';
 import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
-import { useWatch } from 'react-hook-form';
 import { postingKeyTypesMap } from '../../../utils/constants';
+import { useUserContext } from '@/context/UserProvider';
+import useVoucherRateFields from './useVoucherRateFields';
+import { rateFieldName } from './rateInformation';
 import BankChequeSection from '../Journals/components/BankChequeSection';
 import { buildChequeFields } from '../Journals/config/voucherSections';
 import styles from '../Journals.module.css';
@@ -80,8 +80,7 @@ const VoucherAccordionItem = ({
   ...rest
 }) => {
   const activeBranch = getActiveBranch();
-  const isActiveBranchCurrencyBDT =
-    activeBranch?.currencyCode?.toLowerCase() === 'bdt';
+  const { companyInfo } = useUserContext();
 
   // Only used by the tag section, commented out below.
   // const [badgeText, setBadgeText] = useState('');
@@ -134,18 +133,30 @@ const VoucherAccordionItem = ({
 
   const { data: yearInfo } = useGET(API.FinancialDateTransaction);
 
-  const selectedTransactionDate = formatDate(
-    getValues(rowIndexKey)['transDate']
-  );
+  // Watched, not read once via getValues: the rate fields below have to refill
+  // when the user changes this voucher's date.
+  const selectedTransactionDate = watch(`${rowIndexKey}.transDate`);
 
-  const { data: { data: currencyRateData = [] } = {} } = useGET(
-    `${API.GetConversionRate}?ConversionDate=${selectedTransactionDate}&currencyId=${activeBranch?.currencyId}`,
-    null,
-    !!selectedTransactionDate && !!activeBranch?.branchId
-  );
-
-  const isRateLoaded = !!currencyRateData?.length > 0;
-  const isRateTypeSelected = watch(`${rowIndexKey}.rateType`);
+  // Rate Type + one rate input per reporting currency, all derived from
+  // company setup (hasIATARate, reportingCurrencies) rather than a hardcoded
+  // USD/BDT pair. Shared with single voucher - see useVoucherRateFields.js.
+  // Batch voucher is create-only, so there is never a saved rateInformation.
+  const {
+    isRateLoaded,
+    rateTypeOptions,
+    showRateType,
+    rateCurrencies,
+    handleRateTypeChange,
+    handleRateEdited,
+    getHelpingText
+  } = useVoucherRateFields({
+    watch,
+    setValue,
+    namePrefix: `${rowIndexKey}.`,
+    transDate: selectedTransactionDate,
+    activeBranch,
+    companyInfo
+  });
 
   // Voucher-wide "Select All (Exclude From Tax)" - a frontend-only
   // convenience toggle for checking/unchecking every row's own Ex. Tax
@@ -169,114 +180,6 @@ const VoucherAccordionItem = ({
         );
       });
     }
-  };
-
-  const handleCurrencyCategory = (selected) => {
-    if (!isRateLoaded) return;
-
-    const isBank = selected?.name?.toLowerCase() === 'bank';
-    const targetKey = isBank ? 'usdToTargetRateBank' : 'usdToTargetRateIATA';
-
-    const branchCurrency = activeBranch?.currencyCode?.toLowerCase();
-
-    let usdToBdtRate;
-    let usdToTargetRate;
-
-    for (const rate of currencyRateData || []) {
-      const code = rate?.currencyCode?.toLowerCase();
-
-      if (code === 'bdt') {
-        usdToBdtRate = rate?.[targetKey];
-      }
-
-      if (code === branchCurrency) {
-        usdToTargetRate = rate?.[targetKey];
-      }
-
-      if (usdToBdtRate && usdToTargetRate) break;
-    }
-
-    setValue(`${rowIndexKey}.usdToBDTRate`, usdToBdtRate);
-    setValue(`${rowIndexKey}.usdToTargetRate`, usdToTargetRate);
-
-    const bdt = parseFloat(usdToBdtRate);
-    const target = parseFloat(usdToTargetRate);
-
-    setValue(
-      `${rowIndexKey}.targetToBdt`,
-      bdt > 0 && target > 0 ? (bdt / target).toFixed(4) : ''
-    );
-  };
-
-  // TEMP (pending backend rate-calculation work): Rate Type and the 3 rate
-  // fields are hidden from the UI below, so they can never be refilled by
-  // the user - reset to the same hardcoded 1 used everywhere else for them
-  // instead of null, or changing the voucher date would wipe them back to
-  // null and fail yup validation with no way for the user to recover.
-  // REVERT: once the backend is ready, restore the null resets below, the
-  // `newVoucher` defaults in initialConfiguration.js, the real payload
-  // calculation in MultiVoucher365.jsx, and re-enable the 4 commented-out
-  // fields further down in this file.
-  const resetCurrencyFields = () => {
-    setValue(`${rowIndexKey}.rateType`, 1);
-    setValue(`${rowIndexKey}.usdToTargetRate`, 1);
-    setValue(`${rowIndexKey}.usdToBDTRate`, 1);
-    setValue(`${rowIndexKey}.targetToBdt`, 1);
-    setValue(`${rowIndexKey}.isRateModified`, false);
-  };
-
-  //resetting all currency field on selectedTransactionDate change
-  useEffect(() => {
-    resetCurrencyFields();
-  }, [selectedTransactionDate]);
-
-  const targetRate = useWatch({
-    control,
-    name: `${rowIndexKey}.usdToTargetRate`
-  });
-  const bdtRate = useWatch({ control, name: `${rowIndexKey}.usdToBDTRate` });
-
-  //setting usdToBDTRate
-  useEffect(() => {
-    if (isActiveBranchCurrencyBDT && targetRate > 0) {
-      setValue(`${rowIndexKey}.usdToBDTRate`, targetRate);
-    }
-  }, [targetRate, isActiveBranchCurrencyBDT]);
-
-  //setting targetToBdt
-  useEffect(() => {
-    if (bdtRate > 0 && targetRate > 0) {
-      const calculated = (bdtRate / targetRate).toFixed(4);
-      setValue(`${rowIndexKey}.targetToBdt`, calculated);
-    } else setValue(`${rowIndexKey}.targetToBdt`, null);
-  }, [targetRate, bdtRate]);
-
-  const getHelpingText = (field) => {
-    if (!isRateLoaded) return;
-
-    const isBDTField = field === 'usdToBDTRate';
-
-    let foundObj;
-
-    if (isBDTField) {
-      foundObj = currencyRateData?.find(
-        (item) => item?.currencyCode?.toLowerCase() === 'bdt'
-      );
-    } else {
-      foundObj = currencyRateData?.find(
-        (item) => item?.currencyCode?.toLowerCase() !== 'bdt'
-      );
-
-      if (!foundObj) {
-        foundObj = currencyRateData?.find(
-          (item) => item?.currencyCode?.toLowerCase() === 'bdt'
-        );
-      }
-    }
-
-    return foundObj?.isFallbackRate
-      ? `Available rate from ${dateFormatter(foundObj?.conversionDate)}`
-      : null;
   };
 
   const { hasPermission: hasMultiVoucherExcludePermission } =
@@ -514,103 +417,62 @@ const VoucherAccordionItem = ({
                   />
                 </div>
 
-                {/* TEMP: Rate Type + the 3 rate fields hidden pending backend
-                    rate-calculation work. Validation is deliberately left
-                    untouched (multiVoucherValidation.js) - resetCurrencyFields
-                    above and initialConfiguration.js's newVoucher defaults
-                    hardcode these to 1 so the user never sees them and
-                    nothing blocks submission. The final submit payload
-                    (MultiVoucher365.jsx) also hardcodes them to 1
-                    independently, as a second guarantee. REVERT: uncomment
-                    this block, restore the null resets/defaults, and restore
-                    the real payload calculation once the backend is ready.
-
-                {/!*------------- Rate type -------------*!/}
-                <div style={{ flex: '1 1 160px', minWidth: '160px' }}>
-                  <CommonInputFields
-                    label={`Rate Type`}
-                    floatingLabel
-                    noBottomMargin
-                    errors={errors}
-                    control={control}
-                    type={'searchableDropdown'}
-                    name={`${rowIndexKey}.rateType`}
-                    asyncOptionsUrl={`${API.GetDropdownForRateTypes}`}
-                    isClearable
-                    nestedData
-                    required
-                    readOnly={!isRateLoaded || !selectedTransactionDate}
-                    onChangeHandler={handleCurrencyCategory}
-                  />
-                </div>
-
-                {/!*------------- 1 USD = Target -------------*!/}
-                <div style={{ flex: '1 1 160px', minWidth: '160px' }}>
-                  <CommonInputFields
-                    label={`1 USD = ${activeBranch?.currencyCode}`}
-                    floatingLabel
-                    noBottomMargin
-                    errors={errors}
-                    control={control}
-                    type={'text'}
-                    placeholder={'Auto-filled'}
-                    name={`${rowIndexKey}.usdToTargetRate`}
-                    onKeyPress={allowOnlyNumber}
-                    onChangeCustom={(e) => {
-                      setValue(`${rowIndexKey}.isRateModified`, true);
-                      handleDecimalInputs(e);
-                    }}
-                    nestedData
-                    required
-                    disabled={!isRateTypeSelected}
-                    helpingText={getHelpingText('usdToTargetRate')}
-                  />
-                </div>
-
-                {/!*------------- 1 USD = BDT -------------*!/}
-                {!isActiveBranchCurrencyBDT && (
+                {/*------------- Rate type -------------
+                    Only a choice when the company maintains separate IATA
+                    rates. Otherwise company setup mirrors the IATA column onto
+                    the Bank one, so there is nothing to pick between and
+                    useVoucherRateFields.js pins the voucher to Bank. */}
+                {showRateType && (
                   <div style={{ flex: '1 1 160px', minWidth: '160px' }}>
                     <CommonInputFields
-                      label={`1 USD = BDT`}
+                      label={`Rate Type`}
+                      floatingLabel
+                      noBottomMargin
+                      errors={errors}
+                      control={control}
+                      type={'searchableDropdown'}
+                      name={`${rowIndexKey}.rateType`}
+                      options={rateTypeOptions}
+                      // Never clearable - a voucher is always Bank or IATA,
+                      // never neither.
+                      isClearable={false}
+                      nestedData
+                      required
+                      readOnly={!isRateLoaded || !selectedTransactionDate}
+                      onChangeHandler={handleRateTypeChange}
+                    />
+                  </div>
+                )}
+
+                {/*------------- One rate per reporting currency -------------
+                    Derived from company setup. USD is excluded (every rate is
+                    quoted per dollar, so "1 USD = USD" is a fixed 1), and the
+                    branch's own currency is in here and editable like the rest. */}
+                {rateCurrencies.map((currency) => (
+                  <div
+                    key={currency?.id}
+                    style={{ flex: '1 1 160px', minWidth: '160px' }}>
+                    <CommonInputFields
+                      label={`1 USD = ${currency?.code ?? ''}`}
                       floatingLabel
                       noBottomMargin
                       errors={errors}
                       control={control}
                       type={'text'}
                       placeholder={'Auto-filled'}
-                      name={`${rowIndexKey}.usdToBDTRate`}
+                      name={rateFieldName(currency.id, `${rowIndexKey}.`)}
                       onKeyPress={allowOnlyNumber}
                       onChangeCustom={(e) => {
-                        setValue(`${rowIndexKey}.isRateModified`, true);
+                        handleRateEdited();
                         handleDecimalInputs(e);
                       }}
                       nestedData
                       required
-                      disabled={!isRateTypeSelected}
-                      helpingText={getHelpingText('usdToBDTRate')}
+                      disabled={!isRateLoaded}
+                      helpingText={getHelpingText(currency)}
                     />
                   </div>
-                )}
-
-                {/!*------------- 1 Target = BDT -------------*!/}
-                {!isActiveBranchCurrencyBDT && (
-                  <div style={{ flex: '1 1 160px', minWidth: '160px' }}>
-                    <CommonInputFields
-                      label={`1 ${activeBranch?.currencyCode} = BDT`}
-                      floatingLabel
-                      noBottomMargin
-                      errors={errors}
-                      control={control}
-                      type={'text'}
-                      placeholder={'Auto-filled'}
-                      name={`${rowIndexKey}.targetToBdt`}
-                      nestedData
-                      required
-                      disabled
-                    />
-                  </div>
-                )}
-                */}
+                ))}
 
                 {!!watch(`${rowIndexKey}.isRateModified`) && (
                   <div
