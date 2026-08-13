@@ -8,11 +8,26 @@ import { ThemeContext } from '@/context/ThemeContext';
 import { CustomInput } from '@accounting/components/common/CommonInputFields';
 import AccReactSelectInputController from '@accounting/components/common/FormController/AccReactSelectInputController';
 
+// Two rate columns now, so each is narrower than the single one it replaced.
+const RATE_COL_WIDTH = '8rem';
+
+// Both rate fields on a row, in payload order. Named once so the pin effect's
+// change-detection and the IATA mirror can't fall out of step with the inputs.
+const RATE_FIELDS = ['initialBankRate', 'initialIATARate'];
+
 export const ReportingCurrencyRepeater = ({
   control,
+  // From the same useForm as `control`. The IATA mirror writes per FIELD rather
+  // than replace()-ing the array, because replace() remounts every row and would
+  // steal focus while the user is typing.
+  setValue,
   name = 'reportingCurrencies',
   currencyOptions = [],
   baseCurrencyCode = '',
+  // Company-level "Has IATA Rate" switch. Off means the two rates are the same
+  // figure, so the IATA column mirrors Bank and is locked; on means they are
+  // independently entered.
+  hasIATARate = false,
   errors,
   disabled = false
 }) => {
@@ -58,7 +73,11 @@ export const ReportingCurrencyRepeater = ({
       );
 
       desired = [
-        { code: baseCurrencyCode, initialRate: existing?.initialRate ?? '' },
+        {
+          code: baseCurrencyCode,
+          initialBankRate: existing?.initialBankRate ?? '',
+          initialIATARate: existing?.initialIATARate ?? ''
+        },
         ...withoutPrevious.filter((row) => row?.code !== baseCurrencyCode)
       ];
     }
@@ -73,12 +92,36 @@ export const ReportingCurrencyRepeater = ({
       desired.every(
         (row, index) =>
           row.code === current[index]?.code &&
-          String(row.initialRate ?? '') ===
-            String(current[index]?.initialRate ?? '')
+          RATE_FIELDS.every(
+            (rateField) =>
+              String(row[rateField] ?? '') ===
+              String(current[index]?.[rateField] ?? '')
+          )
       );
 
     if (!isUnchanged) replace(desired);
   }, [baseCurrencyCode, rows, replace]);
+
+  // With no separate IATA rate, the two figures are by definition the same, so
+  // the locked IATA input tracks whatever is typed into Bank. Mirrored into FORM
+  // STATE rather than only at submit time, so the user can see the value that
+  // will be sent instead of a blank disabled box - and so the IATA field
+  // satisfies its own validation rule without a special case.
+  //
+  // Not reversed when the switch is turned ON: the mirrored figure is a
+  // perfectly good starting point, and clearing it would throw away input.
+  useEffect(() => {
+    if (hasIATARate || !setValue) return;
+
+    (rows ?? []).forEach((row, index) => {
+      const bank = row?.initialBankRate ?? '';
+      if (String(row?.initialIATARate ?? '') === String(bank)) return;
+
+      setValue(`${name}.${index}.initialIATARate`, bank, {
+        shouldDirty: true
+      });
+    });
+  }, [hasIATARate, rows, name, setValue]);
 
   // Row 0 holds the base currency once one is selected. All three conditions
   // are needed - `index === 0` alone is only true once the effect above has
@@ -130,8 +173,11 @@ export const ReportingCurrencyRepeater = ({
           className="d-none d-sm-flex text-muted text-uppercase mb-1 px-1 gap-2"
           style={{ fontSize: '0.72rem', letterSpacing: '0.03em' }}>
           <div className="flex-grow-1">Currency</div>
-          <div style={{ width: '9rem' }}>
-            Initial Rate {`per (${'\u0024'})`}
+          <div style={{ width: RATE_COL_WIDTH }} className="text-center">
+            Initial Bank Rate {`per (${'\u0024'})`}
+          </div>
+          <div style={{ width: RATE_COL_WIDTH }} className="text-center">
+            Initial IATA Rate {`per (${'\u0024'})`}
           </div>
           <div style={{ width: '2.7rem' }} />
         </div>
@@ -139,7 +185,14 @@ export const ReportingCurrencyRepeater = ({
 
       {fields.map((field, index) => {
         const codeError = get(errors, `${name}.${index}.code`)?.message;
-        const rateError = get(errors, `${name}.${index}.initialRate`)?.message;
+        const bankRateError = get(
+          errors,
+          `${name}.${index}.initialBankRate`
+        )?.message;
+        const iataRateError = get(
+          errors,
+          `${name}.${index}.initialIATARate`
+        )?.message;
         // Row 0 is owned by the Base Currency dropdown: its currency select is
         // read-only and it gets no remove button, because it is the one
         // reporting currency every company must have. Only its rate is entered
@@ -178,16 +231,35 @@ export const ReportingCurrencyRepeater = ({
               {codeError && <p className="text-danger m-0 fs-6">{codeError}</p>}
             </div>
 
-            <div style={{ width: '9rem' }} className="flex-shrink-0">
+            <div style={{ width: RATE_COL_WIDTH }} className="flex-shrink-0">
               <CustomInput
                 control={control}
-                name={`${name}.${index}.initialRate`}
+                name={`${name}.${index}.initialBankRate`}
                 type="number"
                 placeholder="0.00"
                 disabled={disabled}
                 style={{ textAlign: 'right', minHeight: '2.7rem' }}
               />
-              {rateError && <p className="text-danger m-0 fs-6">{rateError}</p>}
+              {bankRateError && (
+                <p className="text-danger m-0 fs-6">{bankRateError}</p>
+              )}
+            </div>
+
+            <div style={{ width: RATE_COL_WIDTH }} className="flex-shrink-0">
+              <CustomInput
+                control={control}
+                name={`${name}.${index}.initialIATARate`}
+                type="number"
+                placeholder="0.00"
+                // Locked while the company has no separate IATA rate - the
+                // mirror effect keeps it showing the Bank figure, so the user
+                // can see what will be submitted rather than an empty box.
+                disabled={disabled || !hasIATARate}
+                style={{ textAlign: 'right', minHeight: '2.7rem' }}
+              />
+              {iataRateError && (
+                <p className="text-danger m-0 fs-6">{iataRateError}</p>
+              )}
             </div>
 
             {isBase ? (
@@ -231,7 +303,9 @@ export const ReportingCurrencyRepeater = ({
         className="d-inline-flex align-items-center gap-1 mt-1"
         style={{ cursor: disabled ? 'not-allowed' : 'pointer' }}
         disabled={disabled}
-        onClick={() => append({ code: '', initialRate: '' })}>
+        onClick={() =>
+          append({ code: '', initialBankRate: '', initialIATARate: '' })
+        }>
         <MdAdd size={18} /> Add Currency
       </Button>
     </div>

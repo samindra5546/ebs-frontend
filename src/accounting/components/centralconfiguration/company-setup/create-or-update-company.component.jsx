@@ -28,6 +28,7 @@ import {
   HALF_COL,
   IDENTITY_FIELDS,
   IMAGE_UPLOAD_FIELDS,
+  SWITCH_COL,
   TEXT_FIELD_MAP
 } from './company-setup.constants';
 import ReportingCurrencyRepeater from './ReportingCurrencyRepeater';
@@ -71,6 +72,7 @@ export const CreateOrUpdateCompany = ({
     handleSubmit,
     reset,
     control,
+    setValue,
     watch,
     formState: { errors, isDirty }
   } = useForm({
@@ -79,6 +81,7 @@ export const CreateOrUpdateCompany = ({
   });
 
   const selectedBaseCode = watch('baseCurrencyCode');
+  const hasIATARate = watch('hasIATARate');
 
   useEffect(() => {
     if (isEdit && editItem?.id) {
@@ -103,6 +106,7 @@ export const CreateOrUpdateCompany = ({
         website: editItem?.website || '',
         isMultiCurrency: editItem?.isMultiCurrency ?? false,
         isMultiBranch: editItem?.isMultiBranch ?? false,
+        hasIATARate: editItem?.hasIATARate ?? false,
         baseCurrencyCode: editItem?.baseCurrencyCode || '',
         reportingCurrencies: (
           editItem?.reportingCurrencies ||
@@ -110,7 +114,20 @@ export const CreateOrUpdateCompany = ({
           []
         ).map((r) => ({
           code: r?.code ?? r?.Code ?? '',
-          initialRate: r?.initialRate ?? r?.InitialRate ?? ''
+          // `initialRate` is the pre-split shape: a record saved before the
+          // Bank/IATA columns existed carries one figure that was both.
+          initialBankRate:
+            r?.initialBankRate ??
+            r?.InitialBankRate ??
+            r?.initialRate ??
+            r?.InitialRate ??
+            '',
+          initialIATARate:
+            r?.initialIATARate ??
+            r?.InitialIATARate ??
+            r?.initialRate ??
+            r?.InitialRate ??
+            ''
         }))
       });
     }
@@ -157,6 +174,7 @@ export const CreateOrUpdateCompany = ({
 
     formData.append('IsMultiCurrency', data.isMultiCurrency ? 'true' : 'false');
     formData.append('IsMultiBranch', data.isMultiBranch ? 'true' : 'false');
+    formData.append('HasIATARate', data.hasIATARate ? 'true' : 'false');
 
     if (data.baseCurrencyCode) {
       formData.append('BaseCurrencyCode', data.baseCurrencyCode);
@@ -166,9 +184,28 @@ export const CreateOrUpdateCompany = ({
     if (data.favicon instanceof File)
       formData.append('FaviconUrl', data.favicon);
 
+    // Shape: [{ Id, Code, InitialBankRate, InitialIATARate }]. `Id` is the
+    // CURRENCY id, which the repeater doesn't store - it keeps only the code -
+    // so it is resolved back from the currency master list here.
+    //
+    // With "Has IATA Rate" off the two rates are the same figure; the repeater
+    // already mirrors Bank into IATA in form state, and the `?? bankRate`
+    // fallback covers a row that somehow never went through that effect.
     const reporting = (data.reportingCurrencies || [])
       .filter((r) => r?.code)
-      .map((r) => ({ code: r.code, initialRate: Number(r.initialRate) }));
+      .map((r) => {
+        const bankRate = Number(r.initialBankRate);
+        const iataRate = data.hasIATARate
+          ? Number(r.initialIATARate)
+          : bankRate;
+
+        return {
+          Id: currencyOptions.find((c) => c?.code === r.code)?.id ?? null,
+          Code: r.code,
+          InitialBankRate: bankRate,
+          InitialIATARate: Number.isFinite(iataRate) ? iataRate : bankRate
+        };
+      });
     formData.append('ReportingCurrencyCodes', JSON.stringify(reporting));
 
     return formData;
@@ -176,6 +213,11 @@ export const CreateOrUpdateCompany = ({
 
   const onSubmit = (data) => {
     const formData = buildFormData(data);
+
+    // console.log('formattedPayload', formData);
+    // for (const [key, value] of formData.entries()) {
+    //   console.log(key, value);
+    // }
 
     if (isEdit) {
       formData.append('Id', editItem?.id);
@@ -238,7 +280,7 @@ export const CreateOrUpdateCompany = ({
               <section className={HALF_COL}>
                 <SectionTitle>Currency &amp; Branch Settings</SectionTitle>
                 <div className="row g-3">
-                  <div className={FIELD_COL}>
+                  <div className={SWITCH_COL}>
                     <CustomCheckbox
                       name="isMultiCurrency"
                       control={control}
@@ -247,11 +289,20 @@ export const CreateOrUpdateCompany = ({
                       disabled={currencyLocked}
                     />
                   </div>
-                  <div className={FIELD_COL}>
+                  <div className={SWITCH_COL}>
                     <CustomCheckbox
                       name="isMultiBranch"
                       control={control}
                       text="Multi Branch"
+                      type="switch"
+                      disabled={currencyLocked}
+                    />
+                  </div>
+                  <div className={SWITCH_COL}>
+                    <CustomCheckbox
+                      name="hasIATARate"
+                      control={control}
+                      text="Has IATA Rate"
                       type="switch"
                       disabled={currencyLocked}
                     />
@@ -280,6 +331,8 @@ export const CreateOrUpdateCompany = ({
                     <Label label="Reporting Currency" />
                     <ReportingCurrencyRepeater
                       control={control}
+                      setValue={setValue}
+                      hasIATARate={hasIATARate}
                       name="reportingCurrencies"
                       currencyOptions={currencyOptions}
                       baseCurrencyCode={selectedBaseCode}
