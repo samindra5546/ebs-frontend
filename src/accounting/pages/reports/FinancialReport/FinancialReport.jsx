@@ -17,17 +17,17 @@ import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCo
 // Breadcrumb text
 const { REPORT_TITLE_TXT, FINANCE_TXT } = BREADCRUMB_TEXT.report;
 
-// Balance Sheet renders either the existing summary or the new month-wise
-// details report. Deliberately NOT called `reportType` - that name already means
+// Both tabs render either the existing summary or the month-wise details
+// report. Deliberately NOT called `reportType` - that name already means
 // BS-vs-IS on this page (see _handleSubmit).
-const BS_REPORT_VIEW_OPTIONS = [
+const REPORT_VIEW_OPTIONS = [
   { label: 'Summary Report', value: 'summary' },
   { label: 'Details Report', value: 'details' }
 ];
 
 // Sent as the `ViewType` query param, so the values are the literal strings
 // BalanceSheetMonthWiseDetails expects.
-const BS_VIEW_TYPE_OPTIONS = [
+const VIEW_TYPE_OPTIONS = [
   { id: 'Monthly', name: 'Monthly' },
   { id: 'Actual', name: 'Actual' }
 ];
@@ -78,6 +78,35 @@ function FinancialReport() {
 
   const ISfields = [
     {
+      id: 7,
+      name: 'reportView',
+      title: 'Report Type',
+      options: [
+        {
+          type: 'radioGroup',
+          name: 'reportView',
+          options: REPORT_VIEW_OPTIONS
+        },
+        {
+          // Details only - CreateFinancialReport filters this row out for the
+          // summary view.
+          label: 'View Type',
+          name: 'viewType',
+          type: 'searchableDropdown',
+          options: VIEW_TYPE_OPTIONS,
+          placeholder: 'Select View Type',
+          isRequired: true,
+          isClearable: true
+        }
+      ]
+    },
+    {
+      id: 10,
+      name: 'branchCurrency',
+      title: 'Branch & Currency',
+      options: branchCurrencyFields
+    },
+    {
       id: 8,
       name: 'dateRange',
       title: 'Current Year',
@@ -100,7 +129,10 @@ function FinancialReport() {
     },
     {
       id: 9,
-      name: 'dateRange',
+      // Named distinctly (not the shared 'dateRange') so CreateFinancialReport
+      // can drop this whole fieldset on the details report, which has no
+      // comparative column.
+      name: 'comparativeYear',
       title: 'Comparative Year',
       options: [
         {
@@ -123,8 +155,6 @@ function FinancialReport() {
       title: 'Others',
       containsDimensions: true,
       options: [
-        ...dimensionFields,
-        ...branchCurrencyFields,
         {
           type: 'checkbox',
           name: 'isIgnoreZero',
@@ -169,7 +199,7 @@ function FinancialReport() {
         {
           type: 'radioGroup',
           name: 'reportView',
-          options: BS_REPORT_VIEW_OPTIONS
+          options: REPORT_VIEW_OPTIONS
         },
         {
           // Details only - CreateFinancialReport filters this row out for the
@@ -178,7 +208,7 @@ function FinancialReport() {
           label: 'View Type',
           name: 'viewType',
           type: 'searchableDropdown',
-          options: BS_VIEW_TYPE_OPTIONS,
+          options: VIEW_TYPE_OPTIONS,
           placeholder: 'Select View Type',
           isRequired: true,
           isClearable: true

@@ -45,6 +45,7 @@ import DataTable from '@accounting/components/common/DataTable/DataTable';
 // TEMP mock responses - see USE_DETAILS_MOCK below.
 import detailsActualMock from './Details_actual.json';
 import detailsMonthlyMock from './Details_monthly.json';
+import incomeStatementDetailsMock from './sample.json';
 import { exportStyledXL } from '@accounting/utils/exportXL';
 import useBranches from '../useBranches';
 import { getActiveBranch } from '@/utilities/localStorage';
@@ -60,31 +61,47 @@ import { useUserContext } from '@/context/UserProvider';
 // Details_monthly.json / Details_actual.json.
 const USE_DETAILS_MOCK = true;
 
-// Row keys for the month columns are full English month names, and the report
-// runs on the FISCAL year - so the order comes from the response's own
-// fyFromDate rather than January-first.
-const CALENDAR_MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December'
-];
+// Everything on a details row that is NOT a period column. The period columns
+// are derived by ELIMINATION rather than from the dates, because the two reports
+// label them differently - Balance Sheet returns bare fiscal month names
+// ("July"), Income Statement returns month+year ("January 2026"). Object key
+// order is the API's own chronological order, so it needs no sorting.
+const DETAILS_META_KEYS = new Set([
+  'accountId',
+  'accountNo',
+  'accountName',
+  'parentAccountNo',
+  'accTypeId',
+  'levelId',
+  'isParent',
+  'rowKind',
+  'openingBalance',
+  'currentMonth',
+  'previousMonth',
+  'fullYear',
+  'subTrees',
+  'sl',
+  'level'
+]);
 
-const buildFiscalMonths = (fyFromDate) => {
-  const startMonth = fyFromDate ? new Date(fyFromDate).getMonth() : 0;
-  if (Number.isNaN(startMonth)) return CALENDAR_MONTHS;
-
-  return CALENDAR_MONTHS.slice(startMonth).concat(
-    CALENDAR_MONTHS.slice(0, startMonth)
+// Opening Balance leads and Full Year trails, but only when the report actually
+// has them - Income Statement carries no openingBalance.
+const buildDetailsAmountKeys = (rows) => {
+  const first = rows?.[0] ?? {};
+  const periodKeys = Object.keys(first).filter(
+    (key) => !DETAILS_META_KEYS.has(key)
   );
+
+  return [
+    ...('openingBalance' in first ? ['openingBalance'] : []),
+    ...periodKeys,
+    ...('fullYear' in first ? ['fullYear'] : [])
+  ];
+};
+
+const DETAILS_AMOUNT_LABELS = {
+  openingBalance: 'Opening Balance',
+  fullYear: 'Full Year'
 };
 
 const FinancialReportPreview = ({ params = {} }) => {
@@ -141,21 +158,27 @@ const FinancialReportPreview = ({ params = {} }) => {
 
   const queryParams = withoutEmptyValues(params);
 
-  // The Balance Sheet has two reports behind one filter; `reportView` is set by
+  // Both tabs have two reports behind one filter; `reportView` is set by
   // CreateFinancialReport and is what picks the endpoint here.
-  const isBSDetails =
-    queryParams?.reportType === 'BS' && queryParams?.reportView === 'details';
+  const isBalanceSheet = queryParams?.reportType === 'BS';
+  const isDetailsView = queryParams?.reportView === 'details';
 
   // Details is server-paginated (the summary is not), so it owns its own page
   // state rather than sharing anything with the summary view.
   const [detailsPage, setDetailsPage] = useState(1);
   const [detailsSize, setDetailsSize] = useState(10);
 
-  // BalanceSheetMonthWiseDetails names its params differently from the summary
-  // report, so they are mapped rather than passed through: AsOfDate is the BS
-  // filter's own "As On Date" (currentToDate).
+  // The month-wise endpoints name their params differently from the summary
+  // reports, so they are mapped rather than passed through - and differently
+  // from each other: the Balance Sheet is a point in time (AsOfDate, from the
+  // filter's own "As On Date"), the Income Statement a range (FromDate/ToDate).
   const detailsParams = {
-    AsOfDate: queryParams?.currentToDate,
+    ...(isBalanceSheet
+      ? { AsOfDate: queryParams?.currentToDate }
+      : {
+          FromDate: queryParams?.currentFromDate,
+          ToDate: queryParams?.currentToDate
+        }),
     BranchIds: queryParams?.branchIds,
     ViewType: queryParams?.ViewType,
     IsWithRectifyingEntries: Boolean(queryParams?.isWithRectifyingEntries),
@@ -163,17 +186,20 @@ const FinancialReportPreview = ({ params = {} }) => {
     PageSize: detailsSize
   };
 
-  const summaryEndpoint =
-    queryParams?.reportType === 'BS'
-      ? API.GetBalanceSheetReport
-      : API.GetIncomeStatementReport;
+  const summaryEndpoint = isBalanceSheet
+    ? API.GetBalanceSheetReport
+    : API.GetIncomeStatementReport;
+
+  const detailsEndpoint = isBalanceSheet
+    ? API.GetBalanceSheetMonthWiseDetails
+    : API.GetIncomeStatementMonthWiseDetails;
 
   // TEMP: details reads a committed sample instead of calling the API.
-  const isDetailsMocked = isBSDetails && USE_DETAILS_MOCK;
+  const isDetailsMocked = isDetailsView && USE_DETAILS_MOCK;
 
   const { data, isFetching: financialDataLoading } = useGET(
-    isBSDetails ? API.GetBalanceSheetMonthWiseDetails : summaryEndpoint,
-    isBSDetails ? detailsParams : queryParams,
+    isDetailsView ? detailsEndpoint : summaryEndpoint,
+    isDetailsView ? detailsParams : queryParams,
     // The summary request is untouched; only the details one is held back.
     Boolean(Object.values(queryParams).length) && !isDetailsMocked
   );
@@ -184,46 +210,39 @@ const FinancialReportPreview = ({ params = {} }) => {
     setDetailsPage(1);
   }, [
     queryParams?.ViewType,
+    queryParams?.currentFromDate,
     queryParams?.currentToDate,
     queryParams?.branchIds
   ]);
 
-  // Which sample stands in for the response is chosen by the same ViewType the
-  // real request would have sent, so switching Monthly/Actual still changes what
-  // renders.
-  const detailsMock =
-    queryParams?.ViewType === 'Actual' ? detailsActualMock : detailsMonthlyMock;
+  // Which sample stands in for the response. The Balance Sheet has one per
+  // ViewType so switching Monthly/Actual still changes what renders; the Income
+  // Statement only has a Monthly sample, so both view types show it.
+  const detailsMock = !isBalanceSheet
+    ? incomeStatementDetailsMock
+    : queryParams?.ViewType === 'Actual'
+      ? detailsActualMock
+      : detailsMonthlyMock;
 
-  const detailsData = isBSDetails
+  const detailsData = isDetailsView
     ? (isDetailsMocked ? detailsMock : data)?.data
     : null;
 
   // The one source of the details report's month columns, shared by the table,
   // the PDF and the Excel export - three places that must agree on both which
   // months appear and in what order.
-  const detailsMonthKeys = useMemo(() => {
-    if (!isBSDetails) return [];
-
-    return buildFiscalMonths(detailsData?.fyFromDate).filter((month) =>
-      // Only months the response actually carries - a mid-year report has no
-      // key for the months it hasn't reached.
-      (detailsData?.rows ?? []).some((row) => month in (row ?? {}))
-    );
-  }, [isBSDetails, detailsData]);
-
-  // Particulars + Opening Balance + months + Full Year, in render order.
   const detailsAmountKeys = useMemo(
-    () => ['openingBalance', ...detailsMonthKeys, 'fullYear'],
-    [detailsMonthKeys]
+    () => (isDetailsView ? buildDetailsAmountKeys(detailsData?.rows) : []),
+    [isDetailsView, detailsData]
   );
 
   const detailsAmountLabels = useMemo(
-    () => ['Opening Balance', ...detailsMonthKeys, 'Full Year'],
-    [detailsMonthKeys]
+    () => detailsAmountKeys.map((key) => DETAILS_AMOUNT_LABELS[key] ?? key),
+    [detailsAmountKeys]
   );
 
   const detailsColumns = useMemo(() => {
-    if (!isBSDetails) return [];
+    if (!isDetailsView) return [];
 
     const amountCell = (info) => {
       const value = info.getValue();
@@ -232,9 +251,9 @@ const FinancialReportPreview = ({ params = {} }) => {
         : amountFormatter(value);
     };
 
-    const monthColumns = detailsMonthKeys.map((month) => ({
-      header: month,
-      accessorKey: month,
+    const amountColumns = detailsAmountKeys.map((key, index) => ({
+      header: detailsAmountLabels[index],
+      accessorKey: key,
       enableSorting: false,
       enableColumnFilter: false,
       meta: { align: 'right' },
@@ -269,25 +288,11 @@ const FinancialReportPreview = ({ params = {} }) => {
           </span>
         )
       },
-      {
-        header: 'Opening Balance',
-        accessorKey: 'openingBalance',
-        enableSorting: false,
-        enableColumnFilter: false,
-        meta: { align: 'right' },
-        cell: amountCell
-      },
-      ...monthColumns,
-      {
-        header: 'Full Year',
-        accessorKey: 'fullYear',
-        enableSorting: false,
-        enableColumnFilter: false,
-        meta: { align: 'right' },
-        cell: amountCell
-      }
+      // Opening Balance / periods / Full Year all come from the one derived key
+      // list, so the table can never disagree with the PDF or Excel export.
+      ...amountColumns
     ];
-  }, [isBSDetails, detailsData]);
+  }, [isDetailsView, detailsAmountKeys, detailsAmountLabels]);
 
   const formatRange = (fromDate, toDate) => {
     if (fromDate && toDate) {
@@ -397,24 +402,6 @@ const FinancialReportPreview = ({ params = {} }) => {
   const exportData = filterFinancialTree(dataArr, globalFilter);
 
   const handleExportExcel = () => {
-    const topHeaders = [
-      [
-        {
-          title: `${
-            (queryParams?.reportType === 'BS'
-              ? 'Statement of Financial Position '
-              : 'Statement of Profit or Loss and Other Comprehensive Income for the period from ') +
-            currentYearDateRange
-          }`,
-          colspan: 6,
-          align: 'center',
-          fontSize: 12,
-          bold: true
-        }
-      ],
-      []
-    ];
-
     const decoration = [
       {
         key: 'accountName',
@@ -538,14 +525,49 @@ const FinancialReportPreview = ({ params = {} }) => {
       }))
     ];
 
+    // Must span every column the sheet actually has, or the title cell stops
+    // reading as a header band: details carries Particulars + one cell per
+    // derived amount key (up to fifteen), the summary its five decoration
+    // columns plus the Account Sequence one that showSequence adds.
+    const excelColCount = isDetailsView
+      ? 1 + detailsAmountKeys.length
+      : decoration.length + 1;
+
+    // Title, then the date range, then a blank spacer row - the same three-row
+    // shape TrialBalanceReportPreview uses.
+    const topHeaders = [
+      [
+        {
+          title: isBalanceSheet
+            ? 'Statement of Financial Position'
+            : 'Statement of Profit or Loss and Other Comprehensive Income',
+          colspan: excelColCount,
+          align: 'center',
+          fontSize: 12,
+          bold: true
+        }
+      ],
+      [
+        {
+          title: currentYearDateRange,
+          colspan: excelColCount,
+          align: 'center',
+          fontSize: 10
+        }
+      ],
+      []
+    ];
+
     exportStyledXL({
       topHeaders: topHeaders,
-      treeData: isBSDetails ? (detailsData?.rows ?? []) : exportData,
+      treeData: isDetailsView ? (detailsData?.rows ?? []) : exportData,
       filename: getFormattedFileName(titleText),
-      decorationStyle: isBSDetails ? detailsDecoration : decoration,
-      showSequence: true,
+      decorationStyle: isDetailsView ? detailsDecoration : decoration,
+      // No account-number sequence on details: its computed rows (Gross Profit,
+      // Net Profit) have no accountNo to build one from.
+      showSequence: !isDetailsView,
       extraRow:
-        !isBSDetails && queryParams?.reportType === 'IS' ? grantTotalRow : [],
+        !isDetailsView && queryParams?.reportType === 'IS' ? grantTotalRow : [],
       setIsLoading
     });
   };
@@ -686,7 +708,7 @@ const FinancialReportPreview = ({ params = {} }) => {
     })
   );
 
-  let tableBody = isBSDetails
+  let tableBody = isDetailsView
     ? [detailsHeaderRow, ...pdfDetailsRows(detailsData?.rows)]
     : [
         tableColumns,
@@ -694,7 +716,7 @@ const FinancialReportPreview = ({ params = {} }) => {
         ...pdfTableDataRows(exportData, 0)
       ];
 
-  if (!isBSDetails && queryParams?.reportType === 'IS') {
+  if (!isDetailsView && queryParams?.reportType === 'IS') {
     tableBody.push([
       {
         text: `Net Profit / Loss :`,
@@ -729,7 +751,7 @@ const FinancialReportPreview = ({ params = {} }) => {
       // Landscape for the details report: it carries up to twelve month columns
       // plus Opening Balance and Full Year, which portrait cannot fit. The
       // summary's two amount columns stay portrait.
-      pageOrientation: isBSDetails ? 'landscape' : 'portrait',
+      pageOrientation: isDetailsView ? 'landscape' : 'portrait',
       content: [
         {
           fontSize: 8,
@@ -771,7 +793,7 @@ const FinancialReportPreview = ({ params = {} }) => {
             headerRows: 1,
             // Details has a variable number of amount columns, so the widths
             // array has to match it cell-for-cell or pdfmake throws.
-            widths: isBSDetails
+            widths: isDetailsView
               ? ['*', ...detailsAmountKeys.map(() => 'auto')]
               : ['*', 85, 85],
             body: tableBody
@@ -986,7 +1008,7 @@ const FinancialReportPreview = ({ params = {} }) => {
               </thead>
             </Table>
 
-            {isBSDetails ? (
+            {isDetailsView ? (
               <DataTable
                 isLoading={financialDataLoading}
                 columns={detailsColumns}
