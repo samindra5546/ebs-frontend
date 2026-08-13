@@ -289,7 +289,10 @@ const Supplier = () => {
       reconGlIds: data?.reconGlIds.map((i) => i.value),
       name: data?.name ?? '',
       chequeName: data?.chequeName ?? '',
-      groupId: parseInt(data?.groupId) > 0 ? parseInt(data?.groupId) : null,
+      // groupId is now a Partner Group GUID, not an int PK - parseInt would
+      // always yield NaN/null here (see [[api-payload-guards]]'s int-ID ->
+      // GUID migration note).
+      groupId: data?.groupId || null,
       reconGlId: data?.chartOfParentAccountId ?? null,
       bankAccountId: data?.bankAccountId ?? null,
       address: data?.address ?? '',
@@ -353,12 +356,27 @@ const Supplier = () => {
   );
 
   //all drop downs
-  const { data: groupDropDown } = useGET(API.SUPPLIER_GROUPS_DD);
+  // const { data: groupDropDown } = useGET(API.SUPPLIER_GROUPS_DD);
+  // Supplier groups are now Partner Groups scoped to partnerType 1 (Supplier/Vendor).
+  // This shares its query key with the modal's own GrDropDown fetch below, so
+  // leaving it unconditioned would fire the request on every page load even
+  // though the modal's fetch is gated - only fetch once the search filter or
+  // the Add/Update modal is actually open.
+  const { data: groupDropDown } = useGET(
+    API.PARTNER_GROUP_DROPDOWN,
+    { partnerType: 1 },
+    isAdd || searchLayout
+  );
 
   //----------------------------- groups -----------------------------
-  const { data: GrDropDown } = useGET(
-    API.SUPPLIER_GROUPS_DD,
-    null,
+  // const { data: GrDropDown } = useGET(
+  //   API.SUPPLIER_GROUPS_DD,
+  //   null,
+  //   isAdd ? true : false
+  // );
+  const { data: GrDropDown, refetch: refetchGroupsDropDown } = useGET(
+    API.PARTNER_GROUP_DROPDOWN,
+    { partnerType: 1 },
     isAdd ? true : false
   );
   const GroupsDropDown =
@@ -368,6 +386,38 @@ const Supplier = () => {
           id: gr.id
         }))
       : [];
+
+  // Same list, reshaped to react-select's {value, label} contract for the
+  // Group field's creatable dropdown (AccCreatableSelectInputController
+  // doesn't support the dataLabel/dataValue convention the plain `dropdown`
+  // type uses).
+  const groupCreatableOptions = GroupsDropDown.map((gr) => ({
+    value: gr.id,
+    label: gr.name
+  }));
+
+  // "Create" on the Group field means actually persisting a new Partner
+  // Group (scoped to partnerType 1, same as the rest of this page) rather
+  // than just storing the typed text locally - a typed name with no real id
+  // would fail the backend's groupId FK. On success, select the new group and
+  // refresh the list so it shows up as a real option from then on.
+  const onGroupCreateSuccess = (message, data) => {
+    notifySuccess(message);
+    refetchGroupsDropDown();
+    if (data?.id) setValue('groupId', data.id, { shouldDirty: true });
+  };
+
+  const { mutate: addPartnerGroup, isLoading: addGroupInProgress } = usePost(
+    API.ADD_PARTNER_GROUP,
+    onGroupCreateSuccess
+  );
+
+  const handleCreateGroup = (inputValue) => {
+    const name = inputValue?.trim();
+    if (!name || addGroupInProgress) return;
+
+    addPartnerGroup({ name, partnerType: 1, parentGroupId: null });
+  };
   //----------------------------- payment terms -----------------------------
   const { data: PaymentTerms } = useGET(
     API.PAYMENT_TERMS_DD,
@@ -638,11 +688,13 @@ const Supplier = () => {
         {
           label: 'Group',
           name: 'groupId',
-          type: 'dropdown',
-          placeholder: 'Select Group',
-          options: GroupsDropDown,
-          dataLabel: 'name',
-          dataValue: 'id',
+          // Creatable: typing a name with no match offers "Create <name>",
+          // which actually persists a new Partner Group (partnerType 1) -
+          // see handleCreateGroup/onGroupCreateSuccess above.
+          type: 'creatableSearchableDropdown',
+          placeholder: 'Select or create a Group',
+          options: groupCreatableOptions,
+          onCreateOption: handleCreateGroup,
           required: true
         },
         {
@@ -1045,6 +1097,11 @@ const Supplier = () => {
                                     })}
                                     {...(field?.type === 'checkbox' && {
                                       text: field?.text
+                                    })}
+                                    {...(field?.type ===
+                                      'creatableSearchableDropdown' && {
+                                      options: field?.options,
+                                      onCreateOption: field?.onCreateOption
                                     })}
                                   />
                                   {field?.type === 'autocomplete' && (
