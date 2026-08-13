@@ -421,6 +421,11 @@ const AssetRegistrationCreate = () => {
                         value={glInfo.glNameAndCode}
                         placeholder="Select Asset Group to auto-fill"
                       />
+                      <ReadOnlyField
+                        label="Payable GL Name & Code"
+                        value={glInfo.payableGlNameAndCode}
+                        placeholder="Select Asset Group to auto-fill"
+                      />
                     </div>
                   </div>
 
