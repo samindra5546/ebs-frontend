@@ -59,7 +59,7 @@ import { useUserContext } from '@/context/UserProvider';
 //
 // REVERT: set USE_DETAILS_MOCK = false and delete the two imports plus
 // Details_monthly.json / Details_actual.json.
-const USE_DETAILS_MOCK = true;
+const USE_DETAILS_MOCK = false;
 
 // Everything on a details row that is NOT a period column. The period columns
 // are derived by ELIMINATION rather than from the dates, because the two reports
