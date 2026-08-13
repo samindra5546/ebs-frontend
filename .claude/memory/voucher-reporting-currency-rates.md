@@ -23,6 +23,7 @@ replaces it for both forms. `voucherSections.js` no longer builds a
 
 ```jsonc
 {
+  "isMultiCurrency": true,                   // does this company TRANSACT in >1 currency?
   "hasIATARate": true,                       // NEW — is Rate Type a real choice?
   "baseCurrencyId": "fd0a5062-…", "baseCurrencyCode": "BDT",
   "reportingCurrencies": [
@@ -41,7 +42,20 @@ paths. Fixed, with the pre-split `initialRate` kept as a fallback (same as
 
 ## The rules
 
-1. **Rate Type** renders only when `hasIATARate`. Otherwise company setup mirrors
+0. **`isMultiCurrency: false` hides the entire rate block** — no Rate Type, no
+   inputs — but the rates are still resolved and still submitted. Such a branch
+   does not transact in other currencies, it only *reports* in them, so there is
+   nothing for the operator to decide. The hook returns an empty
+   `rateCurrencies` (a module-level `NO_RATE_FIELDS` constant, not a fresh `[]`,
+   which would re-fire every effect that depends on it), so neither entry form
+   needs its own check.
+   - **Unresolvable rates are then OMITTED from `rates`, not written as `''`.**
+     With the inputs on screen, `''` is right — the input stays controlled and
+     validation flags it. Hidden, a required-error on a field nobody can see
+     deadlocks submission with no way out — the same trap the old TEMP
+     hardcoded-`1`s existed to dodge. Omitted keys just fall through to
+     `buildRatePayload`'s own fallback chain.
+1. **Rate Type** renders only when `hasIATARate` **and** `isMultiCurrency`. Otherwise company setup mirrors
    the IATA column onto the Bank one, so there is nothing to choose and the hook
    pins the voucher to Bank.
 2. **One rate input per reporting currency except USD.** Every rate in this
@@ -123,6 +137,13 @@ the backend confirms `exchangeRateInfo` is sufficient.
 Resolution order per currency: **the form's own value** → the live conversion row
 → the company seed → 0. Preferring the form value means the payload can never
 disagree with what was on screen.
+
+`usdToBranchCurrencyRate` follows the same chain and then falls back to **the
+branch's own entry in the `exchangeRateInfo` just built** — taken from there
+rather than re-resolved, so the two can't disagree. They did before: on a date
+with no conversion rows at all, `exchangeRateInfo` fell back to the company seed
+while `usdToBranchCurrencyRate` came back `null` and the legacy pair collapsed
+to 1.
 
 `MultiVoucher365.jsx`'s batch-level `GetConversionRate` (keyed on `batchDate`) is
 now **fallback only** — each voucher's real rates come from its own `rates`

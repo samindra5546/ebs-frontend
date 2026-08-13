@@ -374,15 +374,6 @@ export const buildRatePayload = ({
     };
   }
 
-  // The branch's own rate has no input of its own (it is shown read-only), but
-  // it still travels in the form's `rates` object - prefer that over re-reading
-  // the API rows so the payload can never disagree with what was on screen.
-  const enteredBranchRate = toNumber(rateValues?.[activeBranch?.currencyId]);
-
-  const branchRate =
-    (enteredBranchRate > 0 ? enteredBranchRate : null) ??
-    resolveBranchCurrencyRate(conversionRates, activeBranch, rateTypeCode);
-
   // [{ currencyId: '8b6c9b8d-...', code: 'BDT', rate: 122 }, ...]
   const exchangeRateInfo = buildExchangeRateInfo({
     reportingCurrencies,
@@ -391,6 +382,30 @@ export const buildRatePayload = ({
     activeBranch,
     rateTypeCode
   });
+
+  // The branch's own rate travels in the form's `rates` object - prefer that
+  // over re-reading the API rows so the payload can never disagree with what
+  // was on screen. On a single-currency company there is no input, so `rates`
+  // may not carry it and the live rows answer instead.
+  const enteredBranchRate = toNumber(rateValues?.[activeBranch?.currencyId]);
+
+  // Last resort: the branch's own entry in the list just built. Taking it from
+  // there rather than re-resolving means usdToBranchCurrencyRate and
+  // exchangeRateInfo can't disagree - which they did when the date had no
+  // conversion rows at all, since only buildExchangeRateInfo fell back to the
+  // company's configured seed.
+  const branchEntryRate = toNumber(
+    exchangeRateInfo.find(
+      (entry) =>
+        (entry?.currencyId && entry.currencyId === activeBranch?.currencyId) ||
+        sameCode(entry?.code, activeBranch?.currencyCode)
+    )?.rate
+  );
+
+  const branchRate =
+    (enteredBranchRate > 0 ? enteredBranchRate : null) ??
+    resolveBranchCurrencyRate(conversionRates, activeBranch, rateTypeCode) ??
+    (branchEntryRate > 0 ? branchEntryRate : null);
 
   return {
     usdToBranchCurrencyRate: branchRate,

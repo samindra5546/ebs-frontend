@@ -16,6 +16,10 @@ import {
   toRateTypeCode
 } from './rateInformation';
 
+// Stable empty array - returned as `rateCurrencies` on a single-currency
+// company. A fresh [] each render would re-fire every effect that depends on it.
+const NO_RATE_FIELDS = [];
+
 /**
  * Owns a single voucher's currency rates - shared by BOTH entry forms.
  *
@@ -67,16 +71,30 @@ export default function useVoucherRateFields({
   const hasIATARate = !!companyInfo?.hasIATARate;
   const isRateLoaded = conversionRates?.length > 0;
 
+  // A single-currency company's branch doesn't TRANSACT in other currencies, it
+  // only reports in them - so it gets no rate UI at all (no Rate Type, no
+  // inputs). The rates are still resolved and still submitted; the operator
+  // simply never sees or edits them.
+  const isMultiCurrency = !!companyInfo?.isMultiCurrency;
+
   const reportingCurrencies = companyInfo?.reportingCurrencies;
 
   /**
-   * Currencies with an input - reporting list minus USD, branch's own included
-   * and editable. See buildRateCurrencies.
+   * Every currency that needs a RATE - reporting list minus USD, branch's own
+   * included. See buildRateCurrencies. This is the list the payload is built
+   * from, whether or not any of it is on screen.
    */
-  const rateCurrencies = useMemo(
+  const allRateCurrencies = useMemo(
     () => buildRateCurrencies(reportingCurrencies, activeBranch),
     [reportingCurrencies, activeBranch?.currencyId, activeBranch?.currencyCode]
   );
+
+  /**
+   * The subset that gets an INPUT - the same list, or nothing at all on a
+   * single-currency company. Returned to the callers, so neither entry form
+   * needs its own isMultiCurrency check.
+   */
+  const rateCurrencies = isMultiCurrency ? allRateCurrencies : NO_RATE_FIELDS;
 
   const rateTypeId = watch(fieldName('rateType'));
   const isRateModified = !!watch(fieldName('isRateModified'));
@@ -113,9 +131,9 @@ export default function useVoucherRateFields({
     setValue(fieldName('rateType'), bankRateTypeId);
   }, [rateTypeOptions, hasIATARate, rateTypeId, bankRateTypeId]);
 
-  /** Every rendered currency's rate for a given rate type, ready for setValue. */
+  /** Every currency's rate for a given rate type, ready for setValue. */
   const buildRateValues = (code) =>
-    rateCurrencies.reduce((values, currency) => {
+    allRateCurrencies.reduce((values, currency) => {
       // The branch's own row goes through resolveBranchCurrencyRate rather than
       // a plain per-currency lookup - only it handles the "one unmatched row
       // must be the branch's" case that GetConversionRate can produce.
@@ -123,9 +141,17 @@ export default function useVoucherRateFields({
         ? resolveBranchCurrencyRate(conversionRates, activeBranch, code)
         : resolveCurrencyRate(conversionRates, currency, code);
 
-      // '' rather than null so the input stays controlled when a currency has
-      // no rate for this date and no company seed either.
-      values[currency.id] = rate ?? '';
+      if (rate > 0) {
+        values[currency.id] = rate;
+        return values;
+      }
+
+      // Nothing usable resolved. With the inputs on screen, keep the key: ''
+      // keeps the input controlled and lets validation flag it, and the user
+      // can type a rate. With the inputs HIDDEN there is no way to fix it, so
+      // writing the key would deadlock submission behind a required-error on a
+      // field nobody can see - omit it and let buildRatePayload fall back.
+      if (isMultiCurrency) values[currency.id] = rate ?? '';
       return values;
     }, {});
 
@@ -170,7 +196,7 @@ export default function useVoucherRateFields({
 
     // The master stores the branch's own rate under its own key, not in
     // currencyRates - fold it back in so its input is populated too.
-    const branchId = rateCurrencies.find((currency) =>
+    const branchId = allRateCurrencies.find((currency) =>
       isBranchCurrency(currency, activeBranch)
     )?.id;
 
@@ -181,7 +207,13 @@ export default function useVoucherRateFields({
     seededDateRef.current = savedDate;
     setValue(fieldName(RATES_FIELD), values);
     setValue(fieldName('isRateModified'), false);
-  }, [usesSavedRates, savedDate, reportingCurrencies, rateCurrencies, hasRates]);
+  }, [
+    usesSavedRates,
+    savedDate,
+    reportingCurrencies,
+    allRateCurrencies,
+    hasRates
+  ]);
 
   /**
    * Changing the voucher date invalidates whatever was on screen - clear the
@@ -208,7 +240,7 @@ export default function useVoucherRateFields({
   }, [
     conversionRates,
     rateTypeCode,
-    rateCurrencies,
+    allRateCurrencies,
     isRateLoaded,
     isRateModified,
     usesSavedRates,
@@ -268,8 +300,9 @@ export default function useVoucherRateFields({
     isRateLoaded,
     rateTypeOptions,
     // Rate Type is only a choice when the company actually maintains IATA
-    // rates; otherwise the Bank column is the only one with distinct values.
-    showRateType: hasIATARate,
+    // rates AND transacts in more than one currency; otherwise the Bank column
+    // is the only one with distinct values, or there is no rate UI at all.
+    showRateType: hasIATARate && isMultiCurrency,
     rateTypeCode,
     rateCurrencies,
     handleRateTypeChange,
