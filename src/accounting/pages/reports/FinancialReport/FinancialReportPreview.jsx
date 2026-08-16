@@ -8,20 +8,20 @@ import React, {
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import { API } from '@accounting/api/endpoints';
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import useGET from '@accounting/hooks/use-get.hook';
-import amountFormatter from '@accounting/utils/other-text';
-import formatTransaction from '../transactionHelper';
-import { FaList } from 'react-icons/fa';
-import formatDate from '@accounting/utils/formatDate';
 import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import formatDate from '@accounting/utils/formatDate';
+import amountFormatter from '@accounting/utils/other-text';
 import {
   REPORT_PRIMARY_BG,
   REPORT_PRIMARY_TEXT
 } from '@accounting/utils/reportTheme';
+import { FaList } from 'react-icons/fa';
+import formatTransaction from '../transactionHelper';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -32,24 +32,24 @@ import {
 // window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
 
-import pdfMake from 'pdfmake/build/pdfmake.js';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import { formatDateWithMonth } from '@accounting/utilities/acc_dateFormatter';
+import { gl_summary_report_path } from '@accounting/utilities/pathName';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 import {
   getFormattedFileName,
   withoutEmptyValues
 } from '@accounting/utils/commonFunc';
-import { gl_summary_report_path } from '@accounting/utilities/pathName';
-import { formatDateWithMonth } from '@accounting/utilities/acc_dateFormatter';
-import DataTable from '@accounting/components/common/DataTable/DataTable';
+import pdfMake from 'pdfmake/build/pdfmake.js';
 
 // TEMP mock responses - see USE_DETAILS_MOCK below.
+import { useUserContext } from '@/context/UserProvider';
+import { getActiveBranch } from '@/utilities/localStorage';
+import { exportStyledXL } from '@accounting/utils/exportXL';
+import useBranches from '../useBranches';
 import detailsActualMock from './Details_actual.json';
 import detailsMonthlyMock from './Details_monthly.json';
 import incomeStatementDetailsMock from './sample.json';
-import { exportStyledXL } from '@accounting/utils/exportXL';
-import useBranches from '../useBranches';
-import { getActiveBranch } from '@/utilities/localStorage';
-import { useUserContext } from '@/context/UserProvider';
 
 // TEMP (backend not ready): serve the month-wise details report from the two
 // sample responses committed next to this file instead of calling
@@ -166,37 +166,25 @@ const FinancialReportPreview = ({ params = {} }) => {
 
   const queryParams = withoutEmptyValues(params);
 
-  // Both tabs have two reports behind one filter; `reportView` is set by
-  // CreateFinancialReport and is what picks the endpoint here.
   const isBalanceSheet = queryParams?.reportType === 'BS';
   const isDetailsView = queryParams?.reportView === 'details';
 
-  // Details is server-paginated (the summary is not), so it owns its own page
-  // state rather than sharing anything with the summary view.
   const [detailsPage, setDetailsPage] = useState(1);
   const [detailsSize, setDetailsSize] = useState(10);
 
-  // Both details endpoints take the filter's OWN date keys, exactly as their
-  // summary counterparts do - nothing is renamed. The only difference is that
-  // the Income Statement is a date range while the Balance Sheet is a single
-  // point in time and so has no from-date.
   const detailsParams = {
     currentToDate: queryParams?.currentToDate,
     ...(isBalanceSheet
       ? {}
       : { currentFromDate: queryParams?.currentFromDate }),
     BranchIds: queryParams?.branchIds,
-    // Same key and same value the summary request sends. The filter already
-    // omits it when the active branch's own currency is selected (see
-    // toReportPayloadCurrency), so undefined here means "as booked" and axios
-    // drops the param.
     currencyCode: queryParams?.currencyCode,
     ViewType: queryParams?.ViewType,
-    // Not in use yet. Neither filter collects isWithRectifyingEntries, so this
-    // only ever sent a hardcoded false - worse than omitting it. REVERT: add the
-    // checkbox to the Balance Sheet / Income Statement "Others" fieldset (Trial
-    // Balance has one to copy), then uncomment.
     // IsWithRectifyingEntries: Boolean(queryParams?.isWithRectifyingEntries),
+    isIgnoreZero: queryParams?.isIgnoreZero,
+    ...(isBalanceSheet
+      ? {}
+      : { isIgnoreClosingYear: queryParams?.isIgnoreClosingYear }),
     PageNumber: detailsPage,
     PageSize: detailsSize
   };
@@ -228,7 +216,9 @@ const FinancialReportPreview = ({ params = {} }) => {
     queryParams?.currentFromDate,
     queryParams?.currentToDate,
     queryParams?.branchIds,
-    queryParams?.currencyCode
+    queryParams?.currencyCode,
+    queryParams?.isIgnoreZero,
+    queryParams?.isIgnoreClosingYear
   ]);
 
   // Which sample stands in for the response. The Balance Sheet has one per
