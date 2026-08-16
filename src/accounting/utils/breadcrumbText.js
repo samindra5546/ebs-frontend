@@ -242,7 +242,9 @@ export const BREADCRUMB_TEXT = {
   employee: {
     TITLE_TEXT: 'Employee Module',
     EMPLOYEE_TITLE_TEXT: 'Employee',
-    EMPLOYEE_LIST: 'Employee List'
+    EMPLOYEE_LIST: 'Employee List',
+    EMPLOYEE_RECON_TITLE_TEXT: 'Employee Recon GL Config',
+    EMPLOYEE_RECON_LIST: 'Employee Recon GL Config List'
   },
 
   // periodical process
