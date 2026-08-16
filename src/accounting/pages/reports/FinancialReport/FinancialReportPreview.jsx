@@ -182,8 +182,6 @@ const FinancialReportPreview = ({ params = {} }) => {
     ViewType: queryParams?.ViewType,
     // IsWithRectifyingEntries: Boolean(queryParams?.isWithRectifyingEntries),
     isIgnoreZero: queryParams?.isIgnoreZero,
-    // Income Statement only - the Balance Sheet has no Ignore Year Closing
-    // checkbox, so it must not send the key at all.
     ...(isBalanceSheet
       ? {}
       : { isIgnoreClosingYear: queryParams?.isIgnoreClosingYear }),
