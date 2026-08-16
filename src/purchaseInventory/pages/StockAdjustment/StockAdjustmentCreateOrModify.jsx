@@ -15,6 +15,9 @@ import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 
 import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
+import useDocumentWorkflowAction, {
+  isDraftDocument
+} from '@purchaseInventory/hooks/useDocumentWorkflowAction';
 import {
   emptyToNull,
   parseDateOnly,
@@ -142,6 +145,27 @@ const StockAdjustmentCreateOrModify = () => {
 
   const saveInProgress = addInProgress || updateInProgress;
 
+  /**
+   * POST StockAdjustment/Post/{id} — the same endpoint the list page's Post
+   * action icon calls. Only reachable here on the update screen for an
+   * existing, still-Draft record.
+   */
+  const { run: postStockAdjustment, isLoading: postInProgress } =
+    useDocumentWorkflowAction({
+      endpoint: API.POST_STOCK_ADJUSTMENT,
+      actionLabel: 'Post',
+      pastTenseLabel: 'posted',
+      documentLabel: 'Stock Adjustment',
+      // The status shown on this screen is stale now, so go back to the list.
+      onSuccess: goBack
+    });
+
+  const handlePost = () =>
+    postStockAdjustment({ id: rowId, documentNo: INFO?.referenceNo });
+
+  const canPost =
+    isUpdating && Boolean(rowId) && isDraftDocument(INFO?.statusName);
+
   const onSubmit = (data) => {
     const payload = {
       adjustmentDate: toDateOrNull(data.adjustmentDate),
@@ -254,6 +278,15 @@ const StockAdjustmentCreateOrModify = () => {
                 )}
 
                 <div className="d-flex justify-content-end gap-3 mt-4 pt-3 border-top">
+                    {canPost && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={handlePost}
+                      disabled={postInProgress || saveInProgress}>
+                      Post
+                    </Button>
+                  )}
                   <Button
                     type="button"
                     variant="outline-danger"
@@ -265,6 +298,8 @@ const StockAdjustmentCreateOrModify = () => {
                     disabled={saveInProgress}>
                     {isViewMode ? 'Close' : 'Clear'}
                   </Button>
+
+                
 
                   {!isViewMode && (
                     <Button
