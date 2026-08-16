@@ -31,6 +31,7 @@ export const CUSTOMER_RECON_CONFIG = 'customer-recon-gl-config';
 
 //employee
 export const EMPLOYEE_MASTER = 'employee-master';
+export const EMPLOYEE_RECON_CONFIG = 'employee-recon-gl-config';
 
 //cheque management
 export const CHEQUE_MODIFY_CREATE = 'create';
@@ -47,4 +48,3 @@ export const general_list_path = '/voucher-list';
 
 export const gl_summary_report_path = '/ledger-report-summary';
 export const trial_balance_path = '/trail-balance-report';
-

@@ -479,6 +479,10 @@ export const API = {
   DELETE_EMPLOYEE: `${ApiPrefix}/Employee/Delete`,
   EMPLOYEE_DD: `${ApiPrefix}/Employee/DropdownForEmployee`,
 
+  EMPLOYEE_RECON_GL_MAP: `${ApiPrefix}/EmployeeReconGlMap/GetEmployeeReconGls`,
+  EMPLOYEE_RECON_GL_ADD: `${ApiPrefix}/EmployeeReconGlMap/EmployeeReconGlMap`,
+  EMPLOYEE_RECON_GL_MAP_LIST: `${ApiPrefix}/EmployeeReconGlMap/GetPaginatedReconGlMaps`,
+
   CUSTOMER_RECON_GL_MAP: `${ApiPrefix}/CustomerReconGlMap/GetCustomerReconGls`,
   CUSTOMER_RECON_GL_ADD: `${ApiPrefix}/CustomerReconGlMap/CustomerReconGlMap`,
   CUSTOMER_RECON_GL_MAP_LIST: `${ApiPrefix}/CustomerReconGlMap/GetPaginatedReconGlMaps`,
