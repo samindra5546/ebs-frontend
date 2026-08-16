@@ -388,6 +388,10 @@ export default function useVoucherSubmit({
               details.reconGlFor === reconGlTypes.Vendor ? details.scbId : null,
             bankAccountId:
               details.reconGlFor === reconGlTypes.Bank ? details.scbId : null,
+            employeeId:
+              details.reconGlFor === reconGlTypes.Employee
+                ? details.scbId
+                : null,
 
             reconGlId: details?.reconGlId || null,
 

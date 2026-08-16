@@ -11,6 +11,7 @@ export const singleTransaction = {
   customerId: null,
   supplierId: null,
   bankAccountId: null,
+  employeeId: null,
   reconGlId: null, // coa -> reconGlId
   drCrAmount: 0,
   drAmount: null,
@@ -244,6 +245,7 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
       supplierId,
       customerId,
       bankAccountId,
+      employeeId,
       accountParticular,
       reference,
 
@@ -255,6 +257,7 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
       offset_supplierId,
       offset_customerId,
       offset_bankAccountId,
+      offset_employeeId,
       offset_accountParticular,
 
       isIgnore = false
@@ -277,7 +280,20 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
     );
     const hasDrAmount = !!safeNum(drAmount);
 
-    const getAccountFields = (reconId, coaId, supId, custId, bankId) => {
+    // Recon XOR Chart of Account: a recon row sends its party id and no COA,
+    // a plain row sends the COA and no party ids.
+    //
+    // Named rather than positional: every argument here is a nullable id of
+    // the same shape, so a positional call site gives nothing away if two are
+    // transposed. Adding Employee as a sixth made that a real risk.
+    const getAccountFields = ({
+      reconId,
+      coaId,
+      supId,
+      custId,
+      bankId,
+      empId
+    }) => {
       const hasRecon = !!reconId;
 
       return {
@@ -285,19 +301,21 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
         chartofAccountId: hasRecon ? null : coaId,
         supplierId: hasRecon ? supId : null,
         customerId: hasRecon ? custId : null,
-        bankAccountId: hasRecon ? bankId : null
+        bankAccountId: hasRecon ? bankId : null,
+        employeeId: hasRecon ? empId : null
       };
     };
 
     // ---- Case 1: Dr amount exists ----
     if (safeNum(drAmount)) {
-      const accountFields = getAccountFields(
-        reconGlId,
-        chartofAccountId,
-        supplierId,
-        customerId,
-        bankAccountId
-      );
+      const accountFields = getAccountFields({
+        reconId: reconGlId,
+        coaId: chartofAccountId,
+        supId: supplierId,
+        custId: customerId,
+        bankId: bankAccountId,
+        empId: employeeId
+      });
 
       mapped.push({
         serialNo: mapped.length + 1,
@@ -317,13 +335,14 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
 
     // ---- Case 2: Cr amount exists ----
     if (safeNum(crAmount)) {
-      const accountFields = getAccountFields(
-        offset_reconGlId,
-        offset_chartofAccountId,
-        offset_supplierId,
-        offset_customerId,
-        offset_bankAccountId
-      );
+      const accountFields = getAccountFields({
+        reconId: offset_reconGlId,
+        coaId: offset_chartofAccountId,
+        supId: offset_supplierId,
+        custId: offset_customerId,
+        bankId: offset_bankAccountId,
+        empId: offset_employeeId
+      });
 
       mapped.push({
         serialNo: mapped.length + 1,
@@ -391,6 +410,10 @@ export const journalDetailSingleRow = {
   bankAccountCode: '',
   bankAccountName: '',
   bankAccountId: null,
+
+  employeeCode: '',
+  employeeName: '',
+  employeeId: null,
 
   isIgnore: false
 };

@@ -11,6 +11,9 @@ export const getReconGlDropdownUrl = (item) => {
   if (item.customerId) {
     return `${API.CUSTOMER_DD}?reconGlId=${item.reconGlId}&hasReconGL=true&active=true`;
   }
+  if (item.employeeId) {
+    return `${API.EMPLOYEE_DD}?reconGlId=${item.reconGlId}&hasReconGL=true&active=true`;
+  }
   if (item.bankAccountId) {
     return `${API.DROPDOWN_ACCOUNT}?reconGlId=${item.reconGlId}`;
   }

@@ -325,7 +325,8 @@ function Voucher365({
     const fieldMap = {
       [reconGlTypes.Vendor]: 'supplierId',
       [reconGlTypes.Customer]: 'customerId',
-      [reconGlTypes.Bank]: 'bankAccountId'
+      [reconGlTypes.Bank]: 'bankAccountId',
+      [reconGlTypes.Employee]: 'employeeId'
     };
 
     Object.entries(fieldMap).forEach(([key, targetField]) => {
