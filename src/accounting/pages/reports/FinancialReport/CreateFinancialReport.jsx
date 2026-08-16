@@ -281,7 +281,10 @@ const CreateFinancialReport = ({
           ? {}
           : { previousToDate: formatDate(data?.previousToDate) ?? '' }),
 
-        isIgnoreClosingYear: data?.isIgnoreClosingYear,
+        // `isIgnoreClosingYear` is Income Statement only - BSfields has no
+        // Ignore Year Closing checkbox, so the Balance Sheet could only ever
+        // have sent the untouched default. Omitted rather than sent as a
+        // hardcoded false.
         isIgnoreZero: data?.isIgnoreZero,
 
         // The Balance Sheet now has two reports; the preview picks its endpoint
@@ -419,10 +422,7 @@ const CreateFinancialReport = ({
                       ?.filter((field) => {
                         if (field?.name === 'branchIds')
                           return isActiveBranchConsolidated;
-                        // ViewType belongs to the details report only.
                         if (field?.name === 'viewType') return isBSDetails;
-                        // The month-wise details report has no comparative
-                        // column, so there is nothing to compare against.
                         if (field?.name === 'previousToDate')
                           return !isBSDetails;
                         return true;
