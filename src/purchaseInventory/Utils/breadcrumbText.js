@@ -112,6 +112,16 @@ export const BREADCRUMB_TEXT = {
     MOTHER_MENU: PURCHASE_INVENTORY,
     ACTIVE_MENU: 'Stock Wise Value Summary Report',
     LIST: 'Stock Wise Value Summary'
+  },
+
+  // Stock Adjustment
+  stockAdjustment: {
+    MOTHER_MENU: PURCHASE_INVENTORY,
+    ACTIVE_MENU: 'Stock Adjustment',
+    LIST: 'Stock Adjustment List',
+    CREATE: CREATE,
+    UPDATE: UPDATE,
+    VIEW: VIEW
   }
 };
 

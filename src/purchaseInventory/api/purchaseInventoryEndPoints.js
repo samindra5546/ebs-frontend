@@ -106,5 +106,15 @@ export const API = {
   STATUS_DROPDOWN_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/StatusDropdown`,
   ISSUE_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/Issue`,
   // Seeds the issue header + item rows from an MR — the mrId is appended.
-  PREFILL_FROM_MR_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/PrefillFromMr`
+  PREFILL_FROM_MR_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/PrefillFromMr`,
+
+  //Stock Adjustment
+  LIST_STOCK_ADJUSTMENT: `${ApiPrefix}/StockAdjustment/GetAll`,
+  ADD_STOCK_ADJUSTMENT: `${ApiPrefix}/StockAdjustment/Add`,
+  UPDATE_STOCK_ADJUSTMENT: `${ApiPrefix}/StockAdjustment/Update`,
+  GET_STOCK_ADJUSTMENT: `${ApiPrefix}/StockAdjustment/Get`,
+  DEL_STOCK_ADJUSTMENT: `${ApiPrefix}/StockAdjustment/Delete`,
+  ADJUSTMENT_TYPE_DROPDOWN_STOCK_ADJUSTMENT: `${ApiPrefix}/StockAdjustment/AdjustmentTypeDropdown`,
+  // Draft -> Posted.
+  POST_STOCK_ADJUSTMENT: `${ApiPrefix}/StockAdjustment/Post`
 };
