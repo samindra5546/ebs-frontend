@@ -365,6 +365,10 @@ const VoucherAccordionItem = ({
                     type={'searchableDropdown'}
                     name={`${rowIndexKey}.voucherCategoryId`}
                     asyncOptionsUrl={`${API.DOCUMENT_TYPES_DD}`}
+                    // Defers the DOCUMENT_TYPES_DD fetch until the dropdown is
+                    // actually opened (no call on page/accordion mount), and
+                    // re-fetches on every subsequent open.
+                    isRefresh
                     isClearable
                     nestedData
                     required

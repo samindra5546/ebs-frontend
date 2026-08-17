@@ -1,4 +1,4 @@
-import React, { Fragment, useMemo } from 'react';
+import React, { Fragment, useMemo, useState } from 'react';
 import { Controller } from 'react-hook-form';
 import Select, { components as reactSelectComponents } from 'react-select';
 import { FixedSizeList as List } from 'react-window';
@@ -33,12 +33,26 @@ const AccReactSelectInputController = ({
   onInputChange = () => {},
   onChangeHandler = () => {},
   optionMaxWidth = '200px',
-  asyncOptionsUrl = null
+  asyncOptionsUrl = null,
+  // When true, clicking the dropdown re-fetches asyncOptionsUrl instead of
+  // reusing whatever React Query already has cached for that query key.
+  isRefresh = false
 }) => {
-  const { data, isLoading: asyncLoading } = useGET(
+  // isRefresh also defers the FIRST fetch until the dropdown is actually
+  // opened, not just re-fetches on later opens - otherwise every row that
+  // mounts with isRefresh (e.g. a table's default empty row on page load)
+  // would fire its asyncOptionsUrl request immediately, before the user ever
+  // touches it. Non-isRefresh consumers are unaffected: hasOpenedOnce starts
+  // `true` for them, so `shouldFetchAsync` behaves exactly as before (fetch
+  // as soon as asyncOptionsUrl is present).
+  const [hasOpenedOnce, setHasOpenedOnce] = useState(!isRefresh);
+  const shouldFetchAsync =
+    Boolean(asyncOptionsUrl) && (!isRefresh || hasOpenedOnce);
+
+  const { data, isLoading: asyncLoading, refetch } = useGET(
     asyncOptionsUrl,
     null,
-    Boolean(asyncOptionsUrl)
+    shouldFetchAsync
   );
 
   const _options =
@@ -99,6 +113,14 @@ const AccReactSelectInputController = ({
               getOptionLabel={(option) => option?.[labelKey]}
               getOptionValue={(option) => option?.[valueKey]}
               onInputChange={onInputChange}
+              onMenuOpen={() => {
+                if (!isRefresh || !asyncOptionsUrl) return;
+                // First open: flip shouldFetchAsync true and let React Query
+                // fire the now-enabled query itself. Later opens: force a
+                // real re-fetch instead of serving the cached result.
+                if (!hasOpenedOnce) setHasOpenedOnce(true);
+                else refetch();
+              }}
               classNamePrefix="select"
               styles={reactSelectStyles}
               placeholder={
