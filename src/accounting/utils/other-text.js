@@ -7,7 +7,6 @@ export const ERROR_RESPONSE_MSG_FALLBACK_TEXT =
 export const INVALID_TRANSACTION_NUMBER_TEXT =
   'Transaction Number is not valid.';
 
-
 const LAKH_CRORE_CURRENCIES = new Set(['bdt', 'inr']);
 const DEFAULT_AMOUNT_LOCALE = 'en-US';
 const LAKH_CRORE_AMOUNT_LOCALE = 'en-IN';
@@ -32,6 +31,18 @@ const amountFormatter = (amt) => {
     maximumFractionDigits: 2,
     minimumFractionDigits: 2
   }).format(formattedAmt);
+};
+
+export const formatAmountWhileTyping = (amt) => {
+  if (amt === null || amt === undefined || amt === '') return '';
+
+  const [integerPart = '', ...decimalParts] = String(amt).split('.');
+  const groupedInteger =
+    integerPart && !Number.isNaN(Number(integerPart))
+      ? amountFormatter(integerPart).split('.')[0]
+      : integerPart;
+
+  return `${groupedInteger}${decimalParts.length ? '.' : ''}${decimalParts.join('')}`;
 };
 
 export const parseAmountToNumber = (amt) => {
@@ -75,4 +86,3 @@ export const toPositiveIntOrNull = (value) => {
 };
 
 export default amountFormatter;
-

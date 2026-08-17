@@ -874,9 +874,9 @@ function Voucher365({
                         id={`${accessor(index)}.drAmount`}
                         placeholder={'0.00'}
                         control={control}
+                        groupSeparatedAmount
                         onChangeCustom={handleDrCrInput(index, 'dr')}
                         disabled={drDisabled}
-                        // onKeyPress={allowOnlyNumber}
                       />
 
                       {rowErrorMessage &&
@@ -904,9 +904,10 @@ function Voucher365({
                         id={`${accessor(index)}.crAmount`}
                         placeholder={'0.00'}
                         control={control}
+                        // Display only - see the Dr. amount cell above.
+                        groupSeparatedAmount
                         onChangeCustom={handleDrCrInput(index, 'cr')}
                         disabled={crDisabled}
-                        // onKeyPress={allowOnlyNumber}
                       />
 
                       {rowErrorMessage &&
