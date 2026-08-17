@@ -26,6 +26,7 @@ import {
   allowOnlyPhoneNumber,
   isEmptyObject
 } from '@accounting/utils/commonFunc';
+import { postingKeyTypes } from '@accounting/utils/constants';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -368,7 +369,7 @@ const Supplier = () => {
   // the Add/Update modal is actually open.
   const { data: groupDropDown } = useGET(
     API.PARTNER_GROUP_DROPDOWN,
-    { partnerType: 1 },
+    { partnerType: postingKeyTypes.Vendor },
     isAdd || searchLayout
   );
 
@@ -380,7 +381,7 @@ const Supplier = () => {
   // );
   const { data: GrDropDown, refetch: refetchGroupsDropDown } = useGET(
     API.PARTNER_GROUP_DROPDOWN,
-    { partnerType: 1 },
+    { partnerType: postingKeyTypes.Vendor },
     isAdd ? true : false
   );
   const GroupsDropDown =
@@ -447,7 +448,11 @@ const Supplier = () => {
     if (!name || addGroupInProgress) return;
 
     pendingGroupActionRef.current = 'select';
-    addPartnerGroup({ name, partnerType: 1, parentGroupId: null });
+    addPartnerGroup({
+      name,
+      partnerType: postingKeyTypes.Vendor,
+      parentGroupId: null
+    });
   };
 
   const handleCreateAndEditGroup = (inputValue) => {
@@ -468,7 +473,7 @@ const Supplier = () => {
     pendingGroupActionRef.current = 'createAndEdit';
     addPartnerGroup({
       name: pendingGroupName,
-      partnerType: 1,
+      partnerType: postingKeyTypes.Vendor,
       parentGroupId: null
     });
     setPendingGroupName('');
