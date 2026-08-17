@@ -95,10 +95,10 @@ export const CreateOrUpdateGlSettings = ({
               <div className="row g-3">
                 <div className={FIELD_COL}>
                   <CommonInputFields
-                    label="Parent Layer"
+                    label="Parent Length"
                     name="parentLength"
                     type="number"
-                    placeholder="Enter parent layer"
+                    placeholder="Enter parent Length"
                     required
                     control={control}
                     errors={errors}
