@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Accordion, OverlayTrigger, Tooltip, useAccordionButton } from 'react-bootstrap';
+import {
+  Accordion,
+  Col,
+  OverlayTrigger,
+  Row,
+  Tooltip,
+  useAccordionButton
+} from 'react-bootstrap';
 import { MdAdd, MdClose, MdRemove } from 'react-icons/md';
 import Voucher365 from '../Voucher365';
 import CommonInputFields from '../../common/CommonInputFields';
@@ -95,6 +102,13 @@ const VoucherAccordionItem = ({
   const [particularWidth, setParticularWidth] = useState(PARTICULAR_MAX_WIDTH);
   const dragState = useRef({ startX: 0, startWidth: 0 });
 
+  // Latched the first time the user drags (or arrow-keys) the handle. Until
+  // then the field takes its width from its own grid column - 50% of the row
+  // at lg+, full width below - rather than from `particularWidth`, so the
+  // responsive layout is what shows by default and the dragged width is
+  // strictly an opt-in override. See the `.voucher-particular-col` rule.
+  const [isParticularResized, setIsParticularResized] = useState(false);
+
   const stopResizingParticular = () => {
     document.removeEventListener('mousemove', handleParticularResize);
     document.removeEventListener('mouseup', stopResizingParticular);
@@ -111,6 +125,7 @@ const VoucherAccordionItem = ({
 
   const startResizingParticular = (e) => {
     e.preventDefault();
+    setIsParticularResized(true);
     dragState.current = { startX: e.clientX, startWidth: particularWidth };
     document.addEventListener('mousemove', handleParticularResize);
     document.addEventListener('mouseup', stopResizingParticular);
@@ -120,9 +135,11 @@ const VoucherAccordionItem = ({
     const step = 20;
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
+      setIsParticularResized(true);
       setParticularWidth((w) => Math.max(w - step, PARTICULAR_MIN_WIDTH));
     } else if (e.key === 'ArrowRight') {
       e.preventDefault();
+      setIsParticularResized(true);
       setParticularWidth((w) => Math.min(w + step, PARTICULAR_MAX_WIDTH));
     }
   };
@@ -236,7 +253,8 @@ const VoucherAccordionItem = ({
   // "Select All" row-toggle checkbox are both scoped to this voucher's rows,
   // so they must be equally unusable until then.
   const canShowRowActions =
-    !!watch(`${rowIndexKey}.transDate`) && !!watch(`${rowIndexKey}.voucherCategoryId`);
+    !!watch(`${rowIndexKey}.transDate`) &&
+    !!watch(`${rowIndexKey}.voucherCategoryId`);
   const blurWrapperClass = `${styles['table-container']} ${
     !canShowRowActions ? styles['blur'] : ''
   }`;
@@ -320,13 +338,19 @@ const VoucherAccordionItem = ({
               //   // gridTemplateColumns: `repeat(auto-fit, minmax(600px, 1fr))`
               // }}
             >
-              <div
-                id="c1"
-                className="d-flex flex-wrap gap-2"
-                // border: '1px solid red'
-              >
+              {/*------------- Row 1: the always-present fields -------------
+                  lg and up: Voucher Date and Voucher Type share the left half
+                  (3 + 3 of 12), Particular takes the remaining half. Below lg
+                  each is full width, so a long Particular can never squeeze
+                  the two controls next to it.
+
+                  Kept separate from the rate row below because that row's
+                  field count is driven by company setup - letting the two
+                  share one wrapping flex row meant a second reporting currency
+                  could pull Particular up onto the rate line. */}
+              <Row className="g-2">
                 {/*------------- Date -------------*/}
-                <div style={{ flex: '1 1 160px', minWidth: '160px' }}>
+                <Col xs={12} lg={3}>
                   <CommonInputFields
                     label={`Voucher Date`}
                     floatingLabel
@@ -352,10 +376,10 @@ const VoucherAccordionItem = ({
                     // onDateSelect={handleDocumentDate}
                     required
                   />
-                </div>
+                </Col>
 
                 {/*------------- voucher category / type -------------*/}
-                <div style={{ flex: '1 1 160px', minWidth: '160px' }}>
+                <Col xs={12} lg={3}>
                   <CommonInputFields
                     label={`Voucher Type`}
                     floatingLabel
@@ -374,16 +398,21 @@ const VoucherAccordionItem = ({
                     required
                     onChangeHandler={handleVoucherCategoryChange}
                   />
-                </div>
+                </Col>
 
-                {/*------------- Particular -------------*/}
-                <div
-                  style={{
-                    flex: `0 0 ${particularWidth}px`,
-                    minWidth: `${PARTICULAR_MIN_WIDTH}px`,
-                    maxWidth: '100%',
-                    position: 'relative'
-                  }}>
+                {/*------------- Particular -------------
+                    Half the row at lg+, full width below it. The drag handle
+                    below still works, but only once the user actually drags:
+                    `is-resized` swaps the column's 50% for the dragged width,
+                    and only from lg up (see __common_styles_365.css) so the
+                    "everything is full width on small screens" rule holds. */}
+                <Col
+                  xs={12}
+                  lg={6}
+                  className={`voucher-particular-col position-relative${
+                    isParticularResized ? ' is-resized' : ''
+                  }`}
+                  style={{ '--particular-width': `${particularWidth}px` }}>
                   <CommonInputFields
                     label={`Particular`}
                     floatingLabel
@@ -419,80 +448,97 @@ const VoucherAccordionItem = ({
                       zIndex: 2
                     }}
                   />
-                </div>
+                </Col>
+              </Row>
 
-                {/*------------- Rate type -------------
-                    Only a choice when the company maintains separate IATA
-                    rates. Otherwise company setup mirrors the IATA column onto
-                    the Bank one, so there is nothing to pick between and
-                    useVoucherRateFields.js pins the voucher to Bank. */}
-                {showRateType && (
-                  <div style={{ flex: '1 1 160px', minWidth: '160px' }}>
-                    <CommonInputFields
-                      label={`Rate Type`}
-                      floatingLabel
-                      noBottomMargin
-                      errors={errors}
-                      control={control}
-                      type={'searchableDropdown'}
-                      name={`${rowIndexKey}.rateType`}
-                      options={rateTypeOptions}
-                      // Never clearable - a voucher is always Bank or IATA,
-                      // never neither.
-                      isClearable={false}
-                      nestedData
-                      required
-                      readOnly={!isRateLoaded || !selectedTransactionDate}
-                      onChangeHandler={handleRateTypeChange}
-                    />
-                  </div>
-                )}
+              {/*------------- Row 2: the conditional rate fields -------------
+                  How many columns land here is decided by company setup, not
+                  by this file: Rate Type only when the company keeps IATA
+                  rates, then one input per reporting currency. So the row is
+                  a plain responsive grid that wraps - same column steps as the
+                  cheque section below it, so the two read as one stack - and
+                  is skipped entirely when it would be empty (a company that
+                  only reports in USD, or a single-currency branch). */}
+              {(showRateType ||
+                rateCurrencies?.length > 0 ||
+                !!watch(`${rowIndexKey}.isRateModified`)) && (
+                <Row className="g-2">
+                  {/*------------- Rate type -------------
+                      Only a choice when the company maintains separate IATA
+                      rates. Otherwise company setup mirrors the IATA column
+                      onto the Bank one, so there is nothing to pick between
+                      and useVoucherRateFields.js pins the voucher to Bank. */}
+                  {showRateType && (
+                    <Col xs={12} sm={6} lg={4} xl={3} xxl={2}>
+                      <CommonInputFields
+                        label={`Rate Type`}
+                        floatingLabel
+                        noBottomMargin
+                        errors={errors}
+                        control={control}
+                        type={'searchableDropdown'}
+                        name={`${rowIndexKey}.rateType`}
+                        options={rateTypeOptions}
+                        // Never clearable - a voucher is always Bank or IATA,
+                        // never neither.
+                        isClearable={false}
+                        nestedData
+                        required
+                        readOnly={!isRateLoaded || !selectedTransactionDate}
+                        onChangeHandler={handleRateTypeChange}
+                      />
+                    </Col>
+                  )}
 
-                {/*------------- One rate per reporting currency -------------
-                    Derived from company setup. USD is excluded (every rate is
-                    quoted per dollar, so "1 USD = USD" is a fixed 1), and the
-                    branch's own currency is in here and editable like the rest. */}
-                {rateCurrencies.map((currency) => (
-                  <div
-                    key={currency?.id}
-                    style={{ flex: '1 1 160px', minWidth: '160px' }}>
-                    <CommonInputFields
-                      label={`1 USD = ${currency?.code ?? ''}`}
-                      floatingLabel
-                      noBottomMargin
-                      errors={errors}
-                      control={control}
-                      type={'text'}
-                      placeholder={'Auto-filled'}
-                      name={rateFieldName(currency.id, `${rowIndexKey}.`)}
-                      onKeyPress={allowOnlyNumber}
-                      onChangeCustom={(e) => {
-                        handleRateEdited();
-                        handleDecimalInputs(e);
-                      }}
-                      nestedData
-                      required
-                      disabled={!isRateLoaded}
-                      helpingText={getHelpingText(currency)}
-                    />
-                  </div>
-                ))}
+                  {/*------------- One rate per reporting currency -------------
+                      Derived from company setup. USD is excluded (every rate is
+                      quoted per dollar, so "1 USD = USD" is a fixed 1), and the
+                      branch's own currency is in here and editable like the
+                      rest. */}
+                  {rateCurrencies.map((currency) => (
+                    <Col
+                      key={currency?.id}
+                      xs={12}
+                      sm={6}
+                      lg={4}
+                      xl={3}
+                      xxl={2}>
+                      <CommonInputFields
+                        label={`1 USD = ${currency?.code ?? ''}`}
+                        floatingLabel
+                        noBottomMargin
+                        errors={errors}
+                        control={control}
+                        type={'text'}
+                        placeholder={'Auto-filled'}
+                        name={rateFieldName(currency.id, `${rowIndexKey}.`)}
+                        onKeyPress={allowOnlyNumber}
+                        onChangeCustom={(e) => {
+                          handleRateEdited();
+                          handleDecimalInputs(e);
+                        }}
+                        nestedData
+                        required
+                        disabled={!isRateLoaded}
+                        helpingText={getHelpingText(currency)}
+                      />
+                    </Col>
+                  ))}
 
-                {!!watch(`${rowIndexKey}.isRateModified`) && (
-                  <div
-                    className="d-flex align-items-center mt-2"
-                    style={{ flex: '0 0 auto' }}>
-                    <OverlayTrigger
-                      overlay={
-                        <Tooltip className="custom-tooltip-style">
-                          Currency rate modified
-                        </Tooltip>
-                      }>
-                      <BiInfoCircle color="red" size={26} />
-                    </OverlayTrigger>
-                  </div>
-                )}
-              </div>
+                  {!!watch(`${rowIndexKey}.isRateModified`) && (
+                    <Col xs="auto" className="d-flex align-items-center">
+                      <OverlayTrigger
+                        overlay={
+                          <Tooltip className="custom-tooltip-style">
+                            Currency rate modified
+                          </Tooltip>
+                        }>
+                        <BiInfoCircle color="red" size={26} />
+                      </OverlayTrigger>
+                    </Col>
+                  )}
+                </Row>
+              )}
 
               {/*------------- Cheque info (bank-payment vouchers) -------------*/}
               {selectedDocumentType === postingKeyTypesMap.get(3) && (
