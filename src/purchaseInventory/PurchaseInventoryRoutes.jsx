@@ -46,6 +46,12 @@ const StockIssueList = lazy(() => import('./pages/StockIssue/StockIssueList'));
 const StockIssueCreateOrModify = lazy(
   () => import('./pages/StockIssue/StockIssueCreateOrModify')
 );
+const StockAdjustmentList = lazy(
+  () => import('./pages/StockAdjustment/StockAdjustmentList')
+);
+const StockAdjustmentCreateOrModify = lazy(
+  () => import('./pages/StockAdjustment/StockAdjustmentCreateOrModify')
+);
 
 // ## routes
 const PurchaseInventoryRoutes = [
@@ -148,6 +154,18 @@ const PurchaseInventoryRoutes = [
   {
     path: 'stock-issue/update',
     element: <StockIssueCreateOrModify />
+  },
+  {
+    path: 'stock-adjustment',
+    element: <StockAdjustmentList />
+  },
+  {
+    path: 'stock-adjustment/create',
+    element: <StockAdjustmentCreateOrModify />
+  },
+  {
+    path: 'stock-adjustment/update',
+    element: <StockAdjustmentCreateOrModify />
   }
 ];
 
