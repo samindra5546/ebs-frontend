@@ -1,4 +1,5 @@
 import CommonInputFields from '@/accounting/components/common/CommonInputFields';
+import amountFormatter from '@/accounting/utils/other-text';
 
 /**
  * The footer rows of the entry table: Particular, Total, Remaining, (excluded
@@ -47,22 +48,24 @@ export default function EntryTotals({
         <td className="p-1">
           <CommonInputFields
             errors={errors}
-            type={'number'}
+            type={'text'}
+            style={{ textAlign: 'right' }}
             name={`totalDrAmount`}
             control={control}
             disabled={true}
-            value={totalAmounts().totalDrAmount}
+            value={amountFormatter(totalAmounts().totalDrAmount)}
             noBottomMargin
           />
         </td>
         <td className="p-1">
           <CommonInputFields
             errors={errors}
-            type={'number'}
+            type={'text'}
+            style={{ textAlign: 'right' }}
             name={`totalCrAmount`}
             control={control}
             disabled={true}
-            value={totalAmounts().totalCrAmount}
+            value={amountFormatter(totalAmounts().totalCrAmount)}
             noBottomMargin
           />
         </td>
