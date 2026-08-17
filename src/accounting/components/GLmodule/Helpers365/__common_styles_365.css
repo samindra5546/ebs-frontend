@@ -41,7 +41,8 @@
   border-bottom: 0.0625rem solid #cecece;
 }
 
-[data-theme-version='dark'] .multi-voucher-header.multi-voucher-header-expanded {
+[data-theme-version='dark']
+  .multi-voucher-header.multi-voucher-header-expanded {
   border-bottom-color: rgba(255, 255, 255, 0.1);
 }
 
@@ -220,7 +221,6 @@ body.multi-voucher-page-active .custom-overlay-card * {
   height: 1.825rem !important;
 }
 
-
 /* ---------------------------------------------------------------------------
    Visible keyboard focus across the whole batch voucher page, single voucher's
    entry table, and the shared details popup.
@@ -274,4 +274,29 @@ body.multi-voucher-page-active .custom-overlay-card * {
 .multi-voucher-container input[type='checkbox']:focus-visible,
 .single-voucher-table input[type='checkbox']:focus-visible {
   outline-offset: 3px !important;
+}
+
+/* ---------------------------------------------------------------------------
+   Particular field: drag-to-resize as an opt-in override
+
+   The field normally takes its width from its own grid column - half the row
+   from lg up, full width below - so the responsive layout is what shows by
+   default. `is-resized` is latched the first time the user drags (or
+   arrow-keys) the handle, and swaps that 50% for the dragged width.
+
+   Deliberately scoped to lg and up: below that breakpoint every field in the
+   row is full width by design, and a fixed px width there would reintroduce
+   exactly the horizontal squeeze the column layout exists to prevent.
+
+   Both `flex-basis` and `width` are set because Bootstrap's `.col-lg-6`
+   declares both (`flex: 0 0 auto; width: 50%`) - override only one and the
+   other still decides the box. No `!important` required: this selector is
+   (0,2,0) against `.col-lg-6`'s (0,1,0).
+--------------------------------------------------------------------------- */
+@media (min-width: 992px) {
+  .voucher-particular-col.is-resized {
+    flex: 0 0 var(--particular-width);
+    width: var(--particular-width);
+    max-width: 100%;
+  }
 }
