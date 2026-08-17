@@ -30,14 +30,18 @@ import { booleanOptions } from '@accounting/utils/constants';
 import { notifySuccess } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useMemo, useRef, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
 import { FaEye } from 'react-icons/fa';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const Customer = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const {
     hasViewPermission,
     hasAddPermission,
@@ -402,9 +406,35 @@ const Customer = () => {
   // than just storing the typed text locally - a typed name with no real id
   // would fail the backend's customerGroupId FK. On success, select the new
   // group and refresh the list so it shows up as a real option from then on.
+  //
+  // "Create and Edit" persists the same way but does NOT select it here -
+  // instead it takes the newly-created group's id and navigates to the
+  // Partner Group page with that id, where the full edit form opens for it.
+  // pendingGroupActionRef tracks which of the two menu rows triggered the
+  // create, since both share the same usePost mutation/onSuccess.
+  const pendingGroupActionRef = useRef('select');
+
+  // "Create and Edit" asks for confirmation first, since it discards
+  // whatever is currently filled in on this Customer form - the typed group
+  // name is held here until the user confirms via the modal below.
+  const [showCreateAndEditConfirm, setShowCreateAndEditConfirm] =
+    useState(false);
+  const [pendingGroupName, setPendingGroupName] = useState('');
+
   const onGroupCreateSuccess = (message, data) => {
     notifySuccess(message);
     refetchGroupsDropDown();
+
+    if (pendingGroupActionRef.current === 'createAndEdit') {
+      pendingGroupActionRef.current = 'select';
+      if (data?.id) {
+        navigate('/partner-group', {
+          state: { openEditForGroupId: data.id, from: location.pathname }
+        });
+      }
+      return;
+    }
+
     if (data?.id) setValue('customerGroupId', data.id, { shouldDirty: true });
   };
 
@@ -417,7 +447,32 @@ const Customer = () => {
     const name = inputValue?.trim();
     if (!name || addGroupInProgress) return;
 
+    pendingGroupActionRef.current = 'select';
     addPartnerGroup({ name, partnerType: 2, parentGroupId: null });
+  };
+
+  const handleCreateAndEditGroup = (inputValue) => {
+    const name = inputValue?.trim();
+    if (!name || addGroupInProgress) return;
+
+    setPendingGroupName(name);
+    setShowCreateAndEditConfirm(true);
+  };
+
+  const cancelCreateAndEditGroup = () => {
+    setShowCreateAndEditConfirm(false);
+    setPendingGroupName('');
+  };
+
+  const confirmCreateAndEditGroup = () => {
+    setShowCreateAndEditConfirm(false);
+    pendingGroupActionRef.current = 'createAndEdit';
+    addPartnerGroup({
+      name: pendingGroupName,
+      partnerType: 2,
+      parentGroupId: null
+    });
+    setPendingGroupName('');
   };
 
   //----------------------------- payment terms -----------------------------
@@ -512,6 +567,7 @@ const Customer = () => {
           placeholder: 'Select or create a Group',
           options: groupCreatableOptions,
           onCreateOption: handleCreateGroup,
+          onCreateAndEdit: handleCreateAndEditGroup,
           required: true
         },
         {
@@ -728,7 +784,12 @@ const Customer = () => {
                   size={'xl'}
                   onClose={modalClose}
                   title={`${isUpdating ? 'Update' : 'Add'} Customer`}
-                  showCloseButton>
+                  showCloseButton
+                  style={
+                    showCreateAndEditConfirm
+                      ? { filter: 'blur(4px)', pointerEvents: 'none' }
+                      : undefined
+                  }>
                   <div className="form-validation">
                     <FormStepper
                       className="form-valide"
@@ -815,7 +876,8 @@ const Customer = () => {
                                     {...(field?.type ===
                                       'creatableSearchableDropdown' && {
                                       options: field?.options,
-                                      onCreateOption: field?.onCreateOption
+                                      onCreateOption: field?.onCreateOption,
+                                      onCreateAndEdit: field?.onCreateAndEdit
                                     })}
                                   />
                                   {field?.type === 'autocomplete' && (
@@ -861,6 +923,35 @@ const Customer = () => {
                   customQuery="&isReconGL=true&reconGLFor=customer"
                   status={true}
                 />
+
+                {/*............ Create and Edit Group confirmation ............*/}
+                <CommonModal
+                  show={showCreateAndEditConfirm}
+                  onClose={cancelCreateAndEditGroup}
+                  showCloseButton
+                  title="Create and Edit Group">
+                  <p className="mb-4">
+                    This Customer will not be created. You will be redirected
+                    to Partner Group to edit the new group. Do you want to
+                    continue?
+                  </p>
+
+                  <div className="d-flex justify-content-end gap-3">
+                    <Button
+                      type="button"
+                      variant="danger"
+                      onClick={cancelCreateAndEditGroup}>
+                      No, cancel
+                    </Button>
+
+                    <Button
+                      type="button"
+                      variant="success"
+                      onClick={confirmCreateAndEditGroup}>
+                      Yes, continue
+                    </Button>
+                  </div>
+                </CommonModal>
               </>
             )}
 

@@ -77,24 +77,32 @@ export default function useJournalForm({
                 item?.customerCode ||
                 item?.supplierCode ||
                 item?.bankAccountNo ||
+                item?.employeeCode ||
                 item?.reconGlNo,
               accName:
                 item?.chartofAccountName ||
                 item?.customerName ||
                 item?.supplierName ||
-                item?.bankAccountName,
+                item?.bankAccountName ||
+                item?.employeeName,
               type: item?.postingKeyType || null,
               reconGlId: item?.reconGlId || null,
+              // Exactly one party id is ever set on a recon row, so this reads
+              // as "whichever one the row is linked to". Employee (recon type
+              // 6) has to be in this chain or an employee-linked row reopens
+              // with an empty S / C / E field and silently submits null.
               scbId:
                 item?.customerId ||
                 item?.supplierId ||
                 item?.bankAccountId ||
+                item?.employeeId ||
                 null,
               isReconGl: !!(item?.reconGlId && item?.reconGlName),
               chartofAccountId:
                 item?.customerId ||
                 item?.supplierId ||
                 item?.bankAccountId ||
+                item?.employeeId ||
                 null,
               drAmount:
                 parseFloat(item?.drCrAmount) > 0

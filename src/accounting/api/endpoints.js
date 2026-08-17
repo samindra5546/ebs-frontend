@@ -349,6 +349,7 @@ export const API = {
   UPDATE_PARTNER_GROUP: `${ApiPrefix}/PartnerGroup/Update`,
   DEL_PARTNER_GROUP: `${ApiPrefix}/PartnerGroup/Delete`,
   PARTNER_GROUP_DROPDOWN: `${ApiPrefix}/PartnerGroup/DropdownForPartnerGroup`,
+  PARTNER_GROUP_GET_BY_ID: `${ApiPrefix}/PartnerGroup/Get`,
   DROPDOWN_OPERATION: `${ApiPrefix}/Operation/DropdownForOperations`,
 
   //Voucher Type
@@ -478,6 +479,10 @@ export const API = {
   UPDATE_EMPLOYEE: `${ApiPrefix}/Employee/Update`,
   DELETE_EMPLOYEE: `${ApiPrefix}/Employee/Delete`,
   EMPLOYEE_DD: `${ApiPrefix}/Employee/DropdownForEmployee`,
+
+  EMPLOYEE_RECON_GL_MAP: `${ApiPrefix}/EmployeeReconGlMap/GetEmployeeReconGls`,
+  EMPLOYEE_RECON_GL_ADD: `${ApiPrefix}/EmployeeReconGlMap/EmployeeReconGlMap`,
+  EMPLOYEE_RECON_GL_MAP_LIST: `${ApiPrefix}/EmployeeReconGlMap/GetPaginatedReconGlMaps`,
 
   CUSTOMER_RECON_GL_MAP: `${ApiPrefix}/CustomerReconGlMap/GetCustomerReconGls`,
   CUSTOMER_RECON_GL_ADD: `${ApiPrefix}/CustomerReconGlMap/CustomerReconGlMap`,

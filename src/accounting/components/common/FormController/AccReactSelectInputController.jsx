@@ -1,6 +1,6 @@
 import React, { Fragment, useMemo } from 'react';
 import { Controller } from 'react-hook-form';
-import Select from 'react-select';
+import Select, { components as reactSelectComponents } from 'react-select';
 import { FixedSizeList as List } from 'react-window';
 import CreatableSelect from 'react-select/creatable';
 import useGET from '../../../hooks/use-get.hook';
@@ -158,7 +158,12 @@ export const AccCreatableSelectInputController = ({
   isClearable = true,
   onInputChange = () => {},
   onChangeHandler = () => {},
-  onCreateOption = () => {}
+  onCreateOption = () => {},
+  // Optional - when provided, an extra "Create and Edit" row renders below
+  // the list (and below react-select's own native "Create ..." row) for
+  // whatever the user has typed. Left undefined, this component's menu is
+  // unchanged - only Supplier/Customer's Group field opts in.
+  onCreateAndEdit = null
 }) => {
   return (
     <Controller
@@ -181,6 +186,40 @@ export const AccCreatableSelectInputController = ({
           onChangeHandler(option);
         };
 
+        // Appends one extra clickable row after react-select's own menu
+        // content, only while the typed text doesn't already match an
+        // existing option - mirrors the same condition react-select uses
+        // internally to decide whether to show its own "Create ..." row.
+        // onMouseDown + preventDefault (not onClick) fires before the
+        // input's own blur would otherwise close the menu first.
+        const CreateAndEditMenuList = (menuListProps) => {
+          const inputValue = menuListProps?.selectProps?.inputValue?.trim();
+          const hasExactMatch = options.some(
+            (opt) => opt?.label?.toLowerCase() === inputValue?.toLowerCase()
+          );
+
+          return (
+            <reactSelectComponents.MenuList {...menuListProps}>
+              {menuListProps.children}
+              {inputValue && !hasExactMatch && (
+                <div
+                  className="select-create-and-edit-option"
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    onCreateAndEdit(inputValue);
+                  }}
+                  style={{
+                    padding: '0.5rem 0.75rem',
+                    cursor: 'pointer',
+                    borderTop: '0.0625rem solid var(--sidebar-popup-border)'
+                  }}>
+                  Create and Edit &quot;{inputValue}&quot;
+                </div>
+              )}
+            </reactSelectComponents.MenuList>
+          );
+        };
+
         return (
           <Fragment>
             <CreatableSelect
@@ -193,6 +232,9 @@ export const AccCreatableSelectInputController = ({
               onChange={handleSelectChange}
               onCreateOption={onCreateOption}
               onInputChange={onInputChange}
+              components={
+                onCreateAndEdit ? { MenuList: CreateAndEditMenuList } : undefined
+              }
             />
 
             {!hideErrorMessage && !!error && (

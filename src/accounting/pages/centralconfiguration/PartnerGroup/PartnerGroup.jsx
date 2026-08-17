@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
@@ -17,6 +18,7 @@ import CommonModal from '@accounting/components/common/CommonModal';
 import CommonTable from '@accounting/components/common/CommonTable';
 import useDelete from '@accounting/hooks/use-delete';
 import useGET from '@accounting/hooks/use-get.hook';
+import useLazyGet from '@accounting/hooks/use-lazy-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
 import usePut from '@accounting/hooks/use-put.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
@@ -39,6 +41,9 @@ const PartnerGroup = () => {
 
   const { hasViewPermission, hasAddPermission, hasUpdatePermission } =
     useAccessPermission();
+
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const [isAdd, setIsAdd] = useState(false);
   const [editableItem, setEditableItem] = useState({});
@@ -127,6 +132,49 @@ const PartnerGroup = () => {
   };
 
   const handleAddBtn = () => openModal();
+
+  // "Create and Edit" on the Supplier/Customer Group field navigates here
+  // with the newly-created group's id in router state. Fetch the full
+  // record by id and open the same edit modal a row-level Edit click would,
+  // then clear the router state so a refresh/back doesn't reopen it.
+  //
+  // Captured into its own local state ONCE at mount, rather than read live
+  // from location.state on every render - the state-clearing effect below
+  // flips location.state to null as soon as it runs (immediately on mount,
+  // well before the fetch resolves), which would otherwise change
+  // useLazyGet's query key mid-flight (id -> null) and disable the query,
+  // orphaning the in-flight request under a query key nothing reads from
+  // anymore.
+  const [pendingGroupId, setPendingGroupId] = useState(
+    location.state?.openEditForGroupId ?? null
+  );
+
+  // Whatever route sent us here (e.g. Supplier/Customer) - captured once at
+  // mount for the same reason as pendingGroupId above: the state-clearing
+  // effect below wipes location.state right after mount, so a value read
+  // live from it would disappear before the back arrow ever got a chance to
+  // use it.
+  const [pendingBackRoute] = useState(location.state?.from ?? null);
+
+  useEffect(() => {
+    if (location.state?.openEditForGroupId || location.state?.from) {
+      navigate(location.pathname, { replace: true, state: null });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const { data: pendingGroupData } = useLazyGet(
+    pendingGroupId ? `${API.PARTNER_GROUP_GET_BY_ID}/${pendingGroupId}` : null,
+    pendingGroupId
+  );
+
+  useEffect(() => {
+    if (pendingGroupId && pendingGroupData?.data) {
+      handleEdit(pendingGroupData.data);
+      setPendingGroupId(null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingGroupData]);
 
   // Switching Partner Type invalidates whatever parent was chosen - it belonged
   // to the previous type's list. Wired to the field's own onChangeHandler, which
@@ -225,7 +273,14 @@ const PartnerGroup = () => {
 
   return (
     <>
-      <AccPageTitle motherMenu={CONFIG_TITLE_TXT} activeMenu={PARTNER_GROUP} />
+      <AccPageTitle
+        motherMenu={CONFIG_TITLE_TXT}
+        activeMenu={PARTNER_GROUP}
+        isBack={!!pendingBackRoute}
+        isBackCallback={
+          pendingBackRoute ? () => navigate(pendingBackRoute) : null
+        }
+      />
 
       <div className="row">
         <div className="col-lg-12">
