@@ -16,6 +16,7 @@ import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import { singleTransaction } from './Helpers365/initialConfiguration';
 import { reconGlTypes } from '../../utils/constants';
+import amountFormatter from '../../utils/other-text';
 
 import RowAttachmentModal from './Helpers365/RowAttachmentModal';
 import usePost from '../../hooks/use-post.hook';
@@ -1210,11 +1211,12 @@ function Voucher365({
             <td className="p-1">
               <CommonInputFields
                 // errors={errors}
-                type={'number'}
+                type={'text'}
+                style={{ textAlign: 'right' }}
                 name={`${rowIndexKey}.totalDrAmount`}
                 control={control}
                 disabled={true}
-                value={totalDrCrAmount()?.totalDrAmount}
+                value={amountFormatter(totalDrCrAmount()?.totalDrAmount)}
                 noBottomMargin
                 // nestedData={true}
               />
@@ -1223,11 +1225,12 @@ function Voucher365({
             <td className="p-1">
               <CommonInputFields
                 // errors={errors}
-                type={'number'}
+                type={'text'}
+                style={{ textAlign: 'right' }}
                 name={`${rowIndexKey}.totalCrAmount`}
                 control={control}
                 disabled={true}
-                value={totalDrCrAmount()?.totalCrAmount}
+                value={amountFormatter(totalDrCrAmount()?.totalCrAmount)}
                 noBottomMargin
                 // nestedData={true}
               />

@@ -142,6 +142,9 @@ const MultiVoucher365 = () => {
   // it's watched rather than read once so the query re-keys if that changes.
   const batchDate = formatDate(watch('batchDate'));
 
+  // Raw value stays in the form; only its rendering is group-separated.
+  const batchGrandTotal = watch('batchGrandTotal');
+
   const { data: { data: batchConversionRates = [] } = {} } = useGET(
     `${API.GetConversionRate}?ConversionDate=${batchDate}&CurrencyId=${activeBranch?.currencyId}`,
     null,
@@ -597,7 +600,10 @@ const MultiVoucher365 = () => {
                     placeholder={field?.placeholder}
                     disabled={field?.disabled}
                     {...(field?.name === 'batchGrandTotal' && {
-                      style: { textAlign: 'right' }
+                      style: { textAlign: 'right' },
+                      value: batchGrandTotal
+                        ? amountFormatter(batchGrandTotal)
+                        : ''
                     })}
                     {...(field?.type === 'datePicker' && {
                       readOnly: field?.disabled
