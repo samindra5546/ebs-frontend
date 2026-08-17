@@ -16,6 +16,7 @@ import {
 import { API } from '@accounting/api/endpoints';
 import useGET from '@accounting/hooks/use-get.hook';
 import { isEmptyObject } from '@accounting/utils/commonFunc';
+import { postingKeyTypes } from '@accounting/utils/constants';
 
 const ActivityReportFilter = ({
   setFields,
@@ -29,7 +30,12 @@ const ActivityReportFilter = ({
 
   //--------------- only for Supplier ---------------
   //#region
-  const { data: GrDropDown } = useGET(API.SUPPLIER_GROUPS_DD, null, isSupplier);
+  // const { data: GrDropDown } = useGET(API.SUPPLIER_GROUPS_DD, null, isSupplier);
+  const { data: GrDropDown } = useGET(
+    `${API.PARTNER_GROUP_DROPDOWN}?partnerType=${postingKeyTypes.Vendor}`,
+    null,
+    isSupplier
+  );
   const GroupsDropDown =
     GrDropDown?.data?.length > 0
       ? GrDropDown?.data?.map((gr) => ({
@@ -56,7 +62,25 @@ const ActivityReportFilter = ({
 
   //   --------------- only for Customer ---------------
   //#region
-  const { data: CustomersList } = useGET(API.CUSTOMER_DD, null, !isSupplier);
+  const { data: CustomerGrDropDown } = useGET(
+    `${API.PARTNER_GROUP_DROPDOWN}?partnerType=${postingKeyTypes.Customer}`,
+    null,
+    !isSupplier
+  );
+  const CustomerGroupsDropDown =
+    CustomerGrDropDown?.data?.length > 0
+      ? CustomerGrDropDown?.data?.map((gr) => ({
+          name: `${gr.name}`,
+          id: gr.id
+        }))
+      : [];
+
+  const customerListURL = selectedGroup
+    ? `${API.CUSTOMER_DD}?groupIds=${selectedGroup}`
+    : `${API.CUSTOMER_DD}`;
+
+  // const { data: CustomersList } = useGET(API.CUSTOMER_DD, null, !isSupplier);
+  const { data: CustomersList } = useGET(customerListURL, null, !isSupplier);
   const CustomersDropDown = useMemo(() => {
     return (
       CustomersList?.data?.map((item) => ({
@@ -105,6 +129,15 @@ const ActivityReportFilter = ({
               }
             ]
           : [
+              {
+                type: 'searchableDropdown',
+                name: 'groupId',
+                label: 'Group',
+                //   required: true,
+                options: CustomerGroupsDropDown,
+                floatingLabel: true,
+                isClearable: true
+              },
               {
                 type: 'accCustomSearchableMultiselectDropdown',
                 // type: 'searchableMultiselectDropdown',
@@ -226,7 +259,11 @@ const ActivityReportFilter = ({
   useEffect(() => {
     const multiSelectDropdownFields = sections
       ?.flatMap((section) => section?.fields)
-      ?.filter((field) => field?.type === 'searchableMultiselectDropdown');
+      ?.filter(
+        (field) =>
+          field?.type === 'searchableMultiselectDropdown' ||
+          field?.type === 'accCustomSearchableMultiselectDropdown'
+      );
 
     if (!isEmptyObject(filteringParams)) {
       const commonSPGL = TransactionTypeDropDown?.filter((item) =>
@@ -300,6 +337,25 @@ const ActivityReportFilter = ({
                     xl={12}
                     xxl={12}>
                     <CommonInputFields
+                      // AccCustomMultiselectController (behind
+                      // accCustomSearchableMultiselectDropdown) only computes
+                      // its "select all"/preselection default ONCE per mount,
+                      // internally - it doesn't re-apply that default when its
+                      // options change later (e.g. narrowing CustomersDropDown
+                      // after picking a Group). Since that component isn't
+                      // RHF-controlled (no `control`/`name` wiring), setValue
+                      // alone can't force its visible checkboxes to update.
+                      // Forcing a remount via `key` on Group change makes it
+                      // recompute its default selection fresh against the new
+                      // option set, without touching the shared component.
+                      // Only affects this field type - every other field's key
+                      // is unchanged (`field?.name`, same as before), so
+                      // Supplier's fields never remount from this.
+                      key={
+                        field?.type === 'accCustomSearchableMultiselectDropdown'
+                          ? `${field?.name}-${selectedGroup ?? 'all'}`
+                          : field?.name
+                      }
                       errors={errors}
                       control={control}
                       type={field?.type}
