@@ -22,11 +22,26 @@ const ActivityReportFilter = ({
   setFields,
   filteringParams,
   isSupplier = true,
-  TransactionTypeDropDown = []
+  TransactionTypeDropDown = [],
+  onPaymentModeChange
 }) => {
   const multiSelectClearAllRef = useRef(null);
 
   const [selectedGroup, setSelectedGroup] = useState(null);
+
+  //--------------- Payment Mode (Account Sub Types) ---------------
+  //#region
+  const { data: PaymentModeData } = useGET(API.GetDropdownForAccountSubTypes);
+  const PaymentModeDropDown = useMemo(() => {
+    return (
+      PaymentModeData?.data?.map((item) => ({
+        label: `${item?.name}`,
+        value: item?.id
+      })) ?? []
+    );
+  }, [PaymentModeData]);
+  //#endregion
+  //--------------- Payment Mode (Account Sub Types) ---------------
 
   //--------------- only for Supplier ---------------
   //#region
@@ -100,6 +115,13 @@ const ActivityReportFilter = ({
       title: 'General Selection',
       showLegend: true,
       fields: [
+        {
+          type: 'searchableMultiselectDropdown',
+          name: 'paymentModeIds',
+          label: 'Payment Mode',
+          options: PaymentModeDropDown,
+          floatingLabel: true
+        },
         {
           type: 'searchableMultiselectDropdown',
           name: 'reconGlIds',
@@ -257,15 +279,28 @@ const ActivityReportFilter = ({
   });
 
   useEffect(() => {
+    // paymentModeIds is a user-driven filter (not "select all by default"
+    // like the rest) - it must be excluded here, or every re-fetch of
+    // TransactionTypeDropDown triggered BY a payment mode selection would
+    // re-run this effect and force paymentModeIds back to "all selected".
     const multiSelectDropdownFields = sections
       ?.flatMap((section) => section?.fields)
       ?.filter(
         (field) =>
-          field?.type === 'searchableMultiselectDropdown' ||
-          field?.type === 'accCustomSearchableMultiselectDropdown'
+          (field?.type === 'searchableMultiselectDropdown' ||
+            field?.type === 'accCustomSearchableMultiselectDropdown') &&
+          field?.name !== 'paymentModeIds'
       );
 
     if (!isEmptyObject(filteringParams)) {
+      const commonPaymentModes = PaymentModeDropDown?.filter((item) =>
+        filteringParams?.paymentModeIds?.includes(item?.value)
+      );
+      setValue('paymentModeIds', commonPaymentModes);
+      onPaymentModeChange?.(
+        commonPaymentModes?.map((item) => item?.value) ?? []
+      );
+
       const commonSPGL = TransactionTypeDropDown?.filter((item) =>
         filteringParams?.reconGlIds?.includes(item?.value)
       );
@@ -296,7 +331,12 @@ const ActivityReportFilter = ({
         clearErrors(multiSelectDropdownFields[i]?.name);
       }
     }
-  }, [SuppliersDropDown, TransactionTypeDropDown, CustomersDropDown]);
+  }, [
+    SuppliersDropDown,
+    TransactionTypeDropDown,
+    CustomersDropDown,
+    PaymentModeDropDown
+  ]);
 
   const handleFormReset = () => {
     reset({ ...initialValues });
@@ -314,6 +354,10 @@ const ActivityReportFilter = ({
 
   const handleSearchableDropdown = (data, field) => {
     setSelectedGroup(data?.id);
+  };
+
+  const handlePaymentModeChange = (data) => {
+    onPaymentModeChange?.(data?.map((item) => item?.value) ?? []);
   };
 
   // const handleSearchableMultiselectDropdown = (data, field) => {
@@ -387,10 +431,13 @@ const ActivityReportFilter = ({
                       })}
                       {...(field?.type === 'searchableMultiselectDropdown' && {
                         options:
-                          field?.options?.length > 0 ? field?.options : []
+                          field?.options?.length > 0 ? field?.options : [],
                         // : optionsDecider(field?.name),
                         // onChangeCustom: (data) =>
                         //   handleSearchableMultiselectDropdown(data, field)
+                        ...(field?.name === 'paymentModeIds' && {
+                          onChangeCustom: handlePaymentModeChange
+                        })
                       })}
                       {...(field?.type ===
                         'accCustomSearchableMultiselectDropdown' && {
