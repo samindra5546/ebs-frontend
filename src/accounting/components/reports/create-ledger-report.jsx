@@ -185,7 +185,7 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
                                     required={field?.required}
                                   />
 
-                                  <Button
+                                  {/* <Button
                                     className="position-absolute top-0 p-2"
                                     variant="outline-success"
                                     style={{ right: 0 }}>
@@ -195,7 +195,7 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
                                         setShowModal(true);
                                       }}
                                     />
-                                  </Button>
+                                  </Button> */}
                                 </>
                               ) : (
                                 <CommonInputFields

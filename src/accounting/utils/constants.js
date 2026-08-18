@@ -43,7 +43,10 @@ export const postingKeyTypesMap = new Map([
   [2, 'Customer'],
   [3, 'Bank'],
   [4, 'GL'],
-  [5, 'Gateway']
+  [5, 'Gateway'],
+  // Employee was absent, so every `.get(6)` returned undefined - which showed
+  // up as a blank/"undefined" type label on GL Indicator and Posting Key.
+  [6, 'Employee']
 ]);
 
 export const ChartOfAccounts = {
@@ -74,7 +77,11 @@ export const accountNameNumberMapOnView = new Map([
     postingKeyTypes?.GL,
     { accNo: 'chartOfAccountNo', accName: 'chartofAccountName' }
   ],
-  [postingKeyTypes?.Vendor, { accNo: 'supplierCode', accName: 'supplierName' }]
+  [postingKeyTypes?.Vendor, { accNo: 'supplierCode', accName: 'supplierName' }],
+  [
+    postingKeyTypes?.Employee,
+    { accNo: 'employeeCode', accName: 'employeeName' }
+  ]
 ]);
 
 export const formatNameWithCode = (name, code) => {

@@ -120,6 +120,16 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
         tableLabel: 'Account Name',
         filterSelectionLabel: 'Account',
         filterKey: 'bankLedgerFilter'
+      },
+      // No `forwardPath`/`filterKey`: there is no Employee Ledger report, so
+      // the Ledger action stays hidden for this type (see actionIcons below).
+      // The Activity action does apply - it drills into Employee Activity.
+      6: {
+        dropDownListEndPoint: API.EMPLOYEE_DD,
+        balancePath: '/employee-wise-balance',
+        tableLabel: 'Employee Name',
+        filterSelectionLabel: 'Employees',
+        balanceFilterKey: 'employeeWiseBalanceFilter'
       }
     }),
     []
@@ -308,32 +318,32 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
         }
       ]
     },
-    {
-      id: 2,
-      name: 'coaInfo',
-      title: 'Chart of Accounts Information',
-      showLegend: true,
-      fields: [
-        {
-          type: 'text',
-          name: 'coaName',
-          label: 'Account Name',
-          required: false,
-          disabled: true,
-          floatingLabel: true,
-          placeholder: 'Select GL Indicator'
-        },
-        {
-          type: 'text',
-          name: 'coaNumber',
-          label: 'Account Number',
-          required: false,
-          disabled: true,
-          floatingLabel: true,
-          placeholder: 'Select GL Indicator'
-        }
-      ]
-    },
+    // {
+    //   id: 2,
+    //   name: 'coaInfo',
+    //   title: 'Chart of Accounts Information',
+    //   showLegend: true,
+    //   fields: [
+    //     {
+    //       type: 'text',
+    //       name: 'coaName',
+    //       label: 'Account Name',
+    //       required: false,
+    //       disabled: true,
+    //       floatingLabel: true,
+    //       placeholder: 'Select GL Indicator'
+    //     },
+    //     {
+    //       type: 'text',
+    //       name: 'coaNumber',
+    //       label: 'Account Number',
+    //       required: false,
+    //       disabled: true,
+    //       floatingLabel: true,
+    //       placeholder: 'Select GL Indicator'
+    //     }
+    //   ]
+    // },
     {
       id: 3,
       name: 'generalInfo3',
@@ -530,9 +540,10 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       rightClickHandler: handleRightClick,
       bgColor: 'btn-success',
       tooltip: 'Activity',
-      isShow: () => {
-        return parseInt(postingKeyType) === 1 || parseInt(postingKeyType) === 2;
-      }
+      // Every type that has a `balancePath` above - Supplier, Customer and now
+      // Employee. Bank (3) has none, so it stays hidden there.
+      isShow: () =>
+        Boolean(generalType?.[parseInt(postingKeyType)]?.balancePath)
     }
   ];
 

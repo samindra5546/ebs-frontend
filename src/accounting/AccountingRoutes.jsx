@@ -240,6 +240,12 @@ const SupplierWiseBalance = lazy(
 const SupplierWiseSummaryReport = lazy(
   () => import('./pages/reports/SummaryReport/SupplierWiseSummaryReport')
 );
+const EmployeeWiseBalance = lazy(
+  () => import('./pages/reports/EmployeeWiseBalance/EmployeeWiseBalance')
+);
+const EmployeeWiseSummaryReport = lazy(
+  () => import('./pages/reports/SummaryReport/EmployeeWiseSummaryReport')
+);
 const PaymentReceiptReport = lazy(
   () => import('./pages/reports/PaymentReceiptReport/PaymentReceiptReport')
 );
@@ -736,6 +742,14 @@ const AccountingRoutes = [
   {
     path: 'customer-wise-summary-report',
     element: <CustomerWiseSummaryReport />
+  },
+  {
+    path: 'employee-wise-balance',
+    element: <EmployeeWiseBalance />
+  },
+  {
+    path: 'employee-wise-summary-report',
+    element: <EmployeeWiseSummaryReport />
   },
   {
     path: 'payment-receipt-report',

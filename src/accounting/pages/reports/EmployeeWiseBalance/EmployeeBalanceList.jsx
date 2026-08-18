@@ -1,0 +1,492 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { BsFiletypePdf } from 'react-icons/bs';
+import { SiMicrosoftexcel } from 'react-icons/si';
+import pdfMake from 'pdfmake/build/pdfmake.js';
+
+import { API } from '@accounting/api/endpoints';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import usePost from '@accounting/hooks/use-post.hook';
+import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
+import {
+  getFormattedFileName,
+  isEmptyObject
+} from '@accounting/utils/commonFunc';
+import { exportStyledXL } from '@accounting/utils/exportXL';
+import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+
+import {
+  buildFooterRows,
+  buildRows,
+  getKeyForIndicator,
+  rollupHeader,
+  selectVisibleBalances,
+  sortRollupsLast,
+  toTableFooterRows
+} from './employeeBalanceColumns';
+
+/**
+ * Result table for the Employee Activity Report, plus its PDF/Excel exports.
+ *
+ * Owns the request so the page shell stays declarative: it is handed `params`
+ * and reports back through `onLoaded` / `onDrillDown`. Every column beyond the
+ * three fixed ones is derived at runtime - see employeeBalanceColumns.js, which
+ * all three outputs (table, PDF, Excel) share so they cannot disagree.
+ */
+
+// Search is matched against the row's own flat fields rather than a fixed key
+// list, because the column set is dynamic - the same set DataTable's global
+// search considers (everything except nested arrays/objects).
+const matchesGlobalFilter = (item, search) => {
+  if (!search?.trim()) return true;
+  const needle = search.trim().toLowerCase();
+  return Object.values(item ?? {}).some((value) => {
+    if (value === null || value === undefined || typeof value === 'object')
+      return false;
+    return value.toString().toLowerCase().includes(needle);
+  });
+};
+
+// The full-export refetch returns RAW API records (accountName / code /
+// reconGlWiseBalances), a different shape from the transformed on-screen rows,
+// so it needs its own matcher - otherwise a filtered export silently ignores
+// whatever the user typed in the search box.
+const matchesRawGlobalFilter = (item, search) => {
+  if (!search?.trim()) return true;
+  const needle = search.trim().toLowerCase();
+  if (item?.accountName?.toLowerCase()?.includes(needle)) return true;
+  if (item?.code?.toLowerCase()?.includes(needle)) return true;
+  return (item?.reconGlWiseBalances ?? []).some((balance) =>
+    balance?.balance?.toString().toLowerCase().includes(needle)
+  );
+};
+
+const EmployeeBalanceList = ({
+  params,
+  page,
+  size,
+  onPageChange,
+  onPageSizeChange,
+  reconGlOptions = [],
+  titleText,
+  highlightValue,
+  onLoaded,
+  onDrillDown,
+  onLoadingChange
+}) => {
+  const [globalFilter, setGlobalFilter] = useState('');
+  const [isExcelDownloading, setIsExcelDownloading] = useState(false);
+
+  const [dynamicColumns, setDynamicColumns] = useState([]);
+  const [pageTotals, setPageTotals] = useState([]);
+  const [tableRows, setTableRows] = useState({
+    data: [],
+    totalPages: 1,
+    totalRecords: 1
+  });
+
+  const handleFilteredDataChange = useCallback((_data, _filters, search) => {
+    setGlobalFilter(search ?? '');
+  }, []);
+
+  const subTitleDateRange = `Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`;
+
+  const reconGlLabel = (code) =>
+    reconGlOptions?.find((item) => item?.code === code)?.label ?? null;
+
+  const fixedColumns = useMemo(
+    () => [
+      {
+        header: 'SL',
+        accessorKey: 'sl',
+        size: 50,
+        cell: ({ row }) => row.index + 1 + size * (page - 1),
+        enableSorting: false,
+        enableGlobalFilter: false,
+        enableColumnFilter: false
+      },
+      {
+        header: 'Employee Name',
+        accessorKey: 'employeeName',
+        size: 200,
+        minSize: 150
+      },
+      {
+        header: 'Employee Code',
+        accessorKey: 'employeeCode',
+        size: 150,
+        minSize: 120
+      }
+    ],
+    [page, size]
+  );
+
+  /**
+   * A balance cell is a drill-down link only for a Balance Sheet recon GL -
+   * a P&L figure has no employee-wise ledger to open.
+   */
+  const BalanceCell = ({ value, row, balance }) => {
+    const isDrillable =
+      value !== '-' &&
+      row?.reconGlWiseBalances?.find(
+        (item) => item?.reconGlId === balance?.reconGlId
+      )?.statementType === 'BS';
+
+    if (!isDrillable) return <span>{value}</span>;
+
+    return (
+      <button
+        type="button"
+        className="border-0 bg-transparent p-0"
+        style={{
+          textDecoration: 'underline',
+          cursor: 'pointer',
+          color: '#0056b3'
+        }}
+        onClick={() => onDrillDown?.(row, balance?.reconGlName)}>
+        {value}
+      </button>
+    );
+  };
+
+  const onSuccess = (_message, response) => {
+    const apiData = response?.data;
+
+    const visibleBalances = selectVisibleBalances(
+      apiData?.grandTotalBalance,
+      params?.reconGlIds
+    );
+
+    // Each column carries its own grand total in `value` - the footer's
+    // "Grand Total" row reads it straight back off the column definition.
+    const columns = visibleBalances
+      .map((balance) => ({
+        header: balance?.reconGlId
+          ? reconGlLabel(balance?.reconGlNo)
+          : rollupHeader(balance?.reconGlName),
+        accessorKey: getKeyForIndicator(balance),
+        value: balance?.balance,
+        glID: balance?.reconGlId,
+        minSize:
+          parseInt(reconGlLabel(balance?.reconGlNo)?.length * 7, 10) || 50,
+        meta: { align: 'right' },
+        cell: ({ getValue, row }) => (
+          <BalanceCell
+            value={getValue()}
+            row={row?.original}
+            balance={balance}
+          />
+        )
+      }))
+      .sort(sortRollupsLast);
+
+    setDynamicColumns(columns);
+
+    const pageWiseMap = new Map(
+      (apiData?.pageWiseBalance ?? []).map((item) => [
+        getKeyForIndicator(item),
+        item?.balance
+      ])
+    );
+
+    setPageTotals(
+      columns.map((column) => ({
+        key: column?.accessorKey,
+        value: pageWiseMap.get(column?.accessorKey) ?? ''
+      }))
+    );
+
+    setTableRows({
+      data: buildRows(apiData?.accountWiseBalanceDetails),
+      totalPages: response?.totalPages || 1,
+      totalRecords: response?.totalRecords || 1
+    });
+
+    onLoaded?.();
+  };
+
+  const { mutate: filterPageWith, isLoading: dataLoading } = usePost(
+    API.GetEmployeeWiseBalance,
+    onSuccess
+  );
+
+  useEffect(() => {
+    if (!isEmptyObject(params)) filterPageWith(params);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params]);
+
+  useEffect(() => {
+    onLoadingChange?.(dataLoading);
+  }, [dataLoading, onLoadingChange]);
+
+  const tableColumns = useMemo(
+    () => [...fixedColumns, ...dynamicColumns],
+    [fixedColumns, dynamicColumns]
+  );
+
+  // Header/body/footer for the PDF, and the footer the on-screen table shows.
+  // Recomputed when the search box changes so an export always reflects what is
+  // visible - the gap that made downloads disagree with the screen elsewhere.
+  const { pdfColumns, pdfRows, pdfFooter, tableFooterRows } = useMemo(() => {
+    const columnsWithoutSL = tableColumns.filter(
+      (column) => column?.accessorKey !== 'sl'
+    );
+
+    const header = columnsWithoutSL.map((column) => ({
+      text: column?.header,
+      key: column?.accessorKey,
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#14a5ab',
+      border: [false, false, false, false]
+    }));
+
+    const body = (tableRows?.data ?? [])
+      .filter((row) => matchesGlobalFilter(row, globalFilter))
+      .map((row) =>
+        header.map((column) => ({
+          text: row[column?.key],
+          alignment: /balance|total/i.test(column?.key) ? 'right' : 'left'
+        }))
+      );
+
+    const footer = buildFooterRows(columnsWithoutSL, pageTotals);
+
+    return {
+      pdfColumns: header,
+      pdfRows: body,
+      pdfFooter: footer,
+      tableFooterRows: toTableFooterRows(footer)
+    };
+  }, [tableColumns, tableRows, pageTotals, globalFilter]);
+
+  const printPDF = () => {
+    const docDef = createDocDef(
+      {
+        pageOrientation: 'landscape',
+        content: [
+          {
+            fontSize: 8,
+            table: {
+              widths: ['*', 85, 85],
+              body: [
+                [
+                  {
+                    text: titleText,
+                    colSpan: 3,
+                    alignment: 'center',
+                    style: 'header'
+                  },
+                  {},
+                  {}
+                ],
+                [
+                  { text: subTitleDateRange, colSpan: 3, alignment: 'right' },
+                  {},
+                  {}
+                ]
+              ]
+            },
+            layout: {
+              hLineColor: (i, node) =>
+                i === 0 || i === node.table.body.length ? 'black' : 'gray',
+              vLineColor: (i, node) =>
+                i === 0 || i === node.table.widths.length ? 'black' : 'gray'
+            }
+          },
+          { text: '.', color: '#fff' },
+          {
+            fontSize: 8,
+            table: {
+              headerRows: 1,
+              widths: Array.from({ length: pdfColumns?.length }, (_, index) =>
+                index === 0 ? '*' : 60
+              ),
+              body: [pdfColumns, ...pdfRows, ...pdfFooter]
+            },
+            layout: { hLineColor: 'gray', vLineColor: 'gray' }
+          }
+        ]
+      },
+      titleText
+    );
+
+    pdfMake
+      .createPdf(docDef, undefined, undefined, vfs_fonts)
+      .download(`${getFormattedFileName(titleText)}.pdf`);
+  };
+
+  /**
+   * Excel covers the WHOLE result, not just the page on screen, so anything
+   * beyond one page is refetched with pageSize = totalRecords.
+   */
+  const getAllRecords = async () => {
+    if (isEmptyObject(params)) return [];
+    const { data = [], totalRecords = 1 } = tableRows;
+
+    if (totalRecords <= params?.pageSize) return data;
+
+    try {
+      const response = await accountingAxiosInstance.post(
+        API.GetEmployeeWiseBalance,
+        { ...params, pageNumber: 1, pageSize: totalRecords }
+      );
+      return response?.data?.data?.data?.accountWiseBalanceDetails ?? [];
+    } catch (error) {
+      console.error(error);
+      return [];
+    }
+  };
+
+  const handleExportExcel = async () => {
+    setIsExcelDownloading(true);
+    const records = await getAllRecords();
+
+    // A recon GL column becomes TWO spreadsheet columns - the number, then its
+    // Dr./Cr. side - so the amount stays a real number that Excel can total,
+    // instead of the "1,234.00 Dr." text the screen shows. The roll-ups are
+    // already one-sided and stay single columns.
+    const decoration = dynamicColumns.flatMap((column) => {
+      const amount = {
+        key: column?.accessorKey,
+        label: column?.header,
+        grandTotal: Math.abs(parseFloat(column?.value)),
+        format: '#,##0.00'
+      };
+
+      if (!column?.glID) return [amount];
+
+      return [
+        amount,
+        {
+          key: `${column?.accessorKey}Type`,
+          label: '',
+          grandTotal: parseFloat(column?.value) >= 0 ? 'Dr.' : 'Cr.'
+        }
+      ];
+    });
+
+    const fixedDecoration = [
+      { key: 'employeeName', label: 'Employee Name', width: 30 },
+      { key: 'employeeCode', label: 'Employee Code', width: 20 }
+    ];
+    const fullDecoration = [...fixedDecoration, ...decoration];
+
+    const rows = records
+      .filter((item) => matchesRawGlobalFilter(item, globalFilter))
+      .map((item) => {
+        const row = {
+          employeeName: item?.accountName,
+          employeeCode: item?.code
+        };
+
+        (item?.reconGlWiseBalances ?? []).forEach((balance) => {
+          const key = getKeyForIndicator(balance);
+          const value = parseFloat(balance?.balance);
+          row[key] = Math.abs(value);
+          if (balance?.reconGlId)
+            row[`${key}Type`] = value >= 0 ? 'Dr.' : 'Cr.';
+        });
+
+        return row;
+      });
+
+    const grandTotalRow = [
+      {
+        ...decoration.reduce((acc, item) => {
+          acc[item.key] =
+            item?.grandTotal === 0 ? '0.00' : item?.grandTotal || '';
+          return acc;
+        }, {}),
+        employeeCode: 'Grand Total: '
+      }
+    ];
+
+    const topHeaders = [
+      [
+        {
+          title: titleText,
+          colspan: fullDecoration.length,
+          align: 'center',
+          fontSize: 12,
+          bold: true
+        }
+      ],
+      [
+        {
+          title: subTitleDateRange,
+          colspan: fullDecoration.length,
+          fontSize: 10,
+          align: 'right'
+        }
+      ],
+      []
+    ];
+
+    exportStyledXL({
+      topHeaders,
+      treeData: rows,
+      filename: getFormattedFileName(titleText) || '',
+      decorationStyle: fullDecoration,
+      extraRow: grandTotalRow,
+      setIsExcelDownloading
+    });
+  };
+
+  return (
+    <>
+      <div className="d-flex justify-content-end gap-2 mb-3">
+        {!isEmptyObject(params) && (
+          <>
+            <CommonTooltip text="PDF">
+              <button
+                type="button"
+                onClick={printPDF}
+                className="btn btn-success shadow sharp me-1"
+                disabled={dataLoading || isExcelDownloading}>
+                <BsFiletypePdf className="fs-3" />
+              </button>
+            </CommonTooltip>
+
+            <CommonTooltip text="Excel">
+              <button
+                type="button"
+                onClick={handleExportExcel}
+                className="btn btn-info shadow sharp me-1"
+                disabled={dataLoading || isExcelDownloading}>
+                <SiMicrosoftexcel className="fs-3" />
+              </button>
+            </CommonTooltip>
+          </>
+        )}
+      </div>
+
+      <div className="my-3 text-end pe-1">{subTitleDateRange}</div>
+
+      <DataTable
+        isLoading={dataLoading}
+        columns={tableColumns}
+        data={tableRows?.data ?? []}
+        page={page}
+        size={size}
+        setPage={onPageChange}
+        setSize={onPageSizeChange}
+        totalPages={tableRows?.totalPages}
+        totalRecords={tableRows?.totalRecords}
+        footerRows={tableFooterRows?.length > 0 ? tableFooterRows : []}
+        onFilteredDataChange={handleFilteredDataChange}
+        showColFilter={false}
+        isHeaderSticky={true}
+        isFooterSticky={true}
+        {...(highlightValue
+          ? { highlightValue, highlightKey: 'accountId' }
+          : null)}
+      />
+    </>
+  );
+};
+
+export default EmployeeBalanceList;

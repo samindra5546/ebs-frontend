@@ -246,6 +246,7 @@ export const API = {
 
   //Supplier balance
   GetSupplierWiseBalance: `${ApiPrefix}/Report/SupplierWiseBalance`,
+  GetEmployeeWiseBalance: `${ApiPrefix}/Report/EmployeeWiseBalance`,
   ReconGlWiseBalance: `${ApiPrefix}/Report/ReconGlWiseBalance`,
   ReconGlWiseBalanceExcel: `${ApiPrefix}/Report/ReconGlWiseBalanceExcel`,
 

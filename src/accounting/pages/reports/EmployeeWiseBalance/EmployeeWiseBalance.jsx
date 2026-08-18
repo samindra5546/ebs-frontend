@@ -1,0 +1,252 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Accordion,
+  AccordionBody,
+  AccordionHeader,
+  AccordionItem
+} from 'react-bootstrap';
+import { useSearchParams } from 'react-router-dom';
+
+import { getActiveBranch } from '@/utilities/localStorage';
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import useGET from '@accounting/hooks/use-get.hook';
+import useReportNavigation from '@accounting/hooks/useReportNavigation';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { isEmptyObject } from '@accounting/utils/commonFunc';
+import { postingKeyTypes } from '@accounting/utils/constants';
+import formatDate from '@accounting/utils/formatDate';
+
+import EmployeeBalanceFilter from './EmployeeBalanceFilter';
+import EmployeeBalanceList from './EmployeeBalanceList';
+
+const DEFAULT_PAGE = 1;
+const DEFAULT_SIZE = 20;
+
+/**
+ * Employee Activity Report - page shell.
+ *
+ * Deliberately thin: it owns only the query params, the paging and the two
+ * accordions. The filter form and the result table (with its dynamic columns
+ * and exports) are separate components, so neither has to know about the
+ * other's internals - unlike the Supplier/Customer equivalents, which are
+ * single ~850-line files.
+ */
+const EmployeeWiseBalance = () => {
+  const {
+    myFilters: hostFilterParams,
+    rowIdentity: comeBackIdentity,
+    isDeepNavigation,
+    navigateTo,
+    goBack
+  } = useReportNavigation('employeeWiseBalanceFilter');
+
+  const {
+    report: { EMPLOYEE_BAL_TXT },
+    employee: { TITLE_TEXT }
+  } = BREADCRUMB_TEXT;
+
+  const [isFilterOpen, setIsFilterOpen] = useState(true);
+  const [isResultOpen, setIsResultOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const [page, setPage] = useState(DEFAULT_PAGE);
+  const [size, setSize] = useState(DEFAULT_SIZE);
+  const [params, setParams] = useState({});
+
+  const activeBranch = getActiveBranch();
+
+  // Recon GLs configured for Employee (reconGlFor = 6) in the active branch.
+  // Lives here rather than in the filter because the result table needs the
+  // same list to label its dynamic columns.
+  const { data: reconGLList } = useGET(
+    `${API.SP_CODE_DD}?reconGlFor=${postingKeyTypes.Employee}&branchIds=${activeBranch?.branchId}`,
+    null,
+    !!activeBranch?.branchId
+  );
+
+  const reconGlOptions = useMemo(
+    () =>
+      reconGLList?.data?.map((item) => ({
+        label: `${item?.name} (${item?.code})`,
+        value: item?.id,
+        code: item?.code
+      })) ?? [],
+    [reconGLList]
+  );
+
+  const applyIncomingParams = (incoming) => {
+    setParams(incoming);
+    setPage(incoming?.pageNumber ?? DEFAULT_PAGE);
+    setSize(incoming?.pageSize ?? DEFAULT_SIZE);
+  };
+
+  // Arrived by drilling in from the Employee Wise Summary Report.
+  useEffect(() => {
+    if (!isEmptyObject(hostFilterParams)) applyIncomingParams(hostFilterParams);
+  }, [hostFilterParams]);
+
+  // Arrived via the summary report's right-click "open in new tab", which
+  // encodes the filters into the URL instead of router state. Guarded: `data`
+  // is absent on a normal visit, and JSON.parse('null') yields null rather than
+  // throwing, so both need checking before use.
+  const [queryParams] = useSearchParams();
+  useEffect(() => {
+    const encoded = queryParams.get('data');
+    if (!encoded) return;
+
+    try {
+      const parsed = JSON.parse(decodeURIComponent(encoded));
+      if (parsed && !isEmptyObject(parsed)) applyIncomingParams(parsed);
+    } catch (error) {
+      console.error('Unreadable filter data in URL', error);
+    }
+  }, [queryParams]);
+
+  const handleFilterSubmit = ({
+    toDate = '',
+    fromDate = '',
+    accountIds = [],
+    reconGlIds = [],
+    isIgnoreZero = true
+  }) => {
+    setPage(DEFAULT_PAGE);
+    setSize(DEFAULT_SIZE);
+    setParams({
+      toDate: formatDate(toDate),
+      fromDate: formatDate(fromDate),
+      accountIds: accountIds?.map((item) => item.value),
+      reconGlIds: reconGlIds?.map((item) => item.value),
+      isIgnoreZero,
+      pageSize: DEFAULT_SIZE,
+      pageNumber: DEFAULT_PAGE
+    });
+  };
+
+  // Paging changes `params`, which is what the list watches - so a page change
+  // is a refetch, not a client-side slice.
+  const handlePageChange = (pageNumber) => {
+    setParams((prev) => ({ ...prev, pageNumber }));
+    setPage(pageNumber);
+  };
+
+  const handlePageSizeChange = (pageSize) => {
+    setParams((prev) => ({ ...prev, pageSize }));
+    setSize(pageSize);
+  };
+
+  const handleResultsLoaded = () => {
+    setIsFilterOpen(false);
+    setIsResultOpen(true);
+  };
+
+  /**
+   * A balance cell drills through to the General Ledger report for that
+   * employee, scoped to the recon GL that was clicked. A roll-up column
+   * ("Total Dr"/"Total Cr") carries its contributing ids in brackets inside its
+   * own name, so clicking one opens the ledger for all of them at once.
+   */
+  const handleDrillDown = (row, reconGlName) => {
+    let reconGlIds = [];
+
+    if (reconGlName?.toLowerCase()?.startsWith('total')) {
+      const match = reconGlName?.match(/\[(.*?)\]/);
+      reconGlIds = match ? match[1].split(',').map(Number) : [];
+    } else {
+      const found = row?.reconGlWiseBalances?.find(
+        (item) => item?.reconGlName === reconGlName
+      )?.reconGlId;
+      reconGlIds = found !== undefined ? [found] : [];
+    }
+
+    navigateTo('/general-ledger-report', {
+      targetFilterKey: 'generalLedgerReportFilter',
+      targetFilters: {
+        employeeId: row?.accountId,
+        employeeName: row?.accountName,
+        employeeNumber: row?.code,
+        accountNumber: row?.code,
+        documentTypeIds: [],
+        reconGlIds,
+        fromDate: params?.fromDate,
+        toDate: params?.toDate,
+        filteringAccountType: postingKeyTypes.Employee
+      },
+      selfFilters: params,
+      selfRowIdentity: row?.accountId
+    });
+  };
+
+  const filteringParams = !isEmptyObject(params)
+    ? {
+        ...params,
+        fromDate: params?.fromDate || '',
+        toDate: params?.toDate || ''
+      }
+    : undefined;
+
+  return (
+    <>
+      <AccPageTitle
+        activeMenu={EMPLOYEE_BAL_TXT}
+        motherMenu={TITLE_TEXT}
+        pageContent={EMPLOYEE_BAL_TXT}
+        {...(isDeepNavigation ? { isBackCallback: goBack } : {})}
+      />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card p-2 mb-3">
+            <Accordion activeKey={isFilterOpen ? '0' : null}>
+              <AccordionItem eventKey="0">
+                <AccordionHeader
+                  onClick={() => !isLoading && setIsFilterOpen(!isFilterOpen)}>
+                  <span className="fs-5 fw-bold">
+                    {EMPLOYEE_BAL_TXT} Filters
+                  </span>
+                </AccordionHeader>
+                <AccordionBody>
+                  <EmployeeBalanceFilter
+                    setFields={handleFilterSubmit}
+                    reconGlOptions={reconGlOptions}
+                    filteringParams={filteringParams}
+                  />
+                </AccordionBody>
+              </AccordionItem>
+            </Accordion>
+          </div>
+        </div>
+
+        <div className="col-lg-12">
+          <div className="card p-2 mb-3">
+            <Accordion activeKey={isResultOpen ? '0' : null}>
+              <AccordionItem eventKey="0">
+                <AccordionHeader
+                  onClick={() => !isLoading && setIsResultOpen(!isResultOpen)}>
+                  <span className="fs-5 fw-bold">{EMPLOYEE_BAL_TXT}</span>
+                </AccordionHeader>
+                <AccordionBody>
+                  <EmployeeBalanceList
+                    params={params}
+                    page={page}
+                    size={size}
+                    onPageChange={handlePageChange}
+                    onPageSizeChange={handlePageSizeChange}
+                    reconGlOptions={reconGlOptions}
+                    titleText={EMPLOYEE_BAL_TXT}
+                    highlightValue={comeBackIdentity}
+                    onLoaded={handleResultsLoaded}
+                    onLoadingChange={setIsLoading}
+                    onDrillDown={handleDrillDown}
+                  />
+                </AccordionBody>
+              </AccordionItem>
+            </Accordion>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default EmployeeWiseBalance;

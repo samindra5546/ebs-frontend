@@ -322,168 +322,164 @@ const ActivityReportFilter = ({
   // };
 
   return (
-    <div className="p-3">
-      <form onSubmit={handleSubmit(submitForm)}>
-        <Row>
-          {sections?.map((section) => {
-            const dynamicInputFields = (
-              <Row>
-                {section?.fields?.map((field) => (
-                  <Col
-                    key={field?.name}
-                    xs={12}
-                    sm={12}
-                    lg={12}
-                    xl={12}
-                    xxl={12}>
-                    <CommonInputFields
-                      // AccCustomMultiselectController (behind
-                      // accCustomSearchableMultiselectDropdown) only computes
-                      // its "select all"/preselection default ONCE per mount,
-                      // internally - it doesn't re-apply that default when its
-                      // options change later (e.g. narrowing CustomersDropDown
-                      // after picking a Group). Since that component isn't
-                      // RHF-controlled (no `control`/`name` wiring), setValue
-                      // alone can't force its visible checkboxes to update.
-                      // Forcing a remount via `key` on Group change makes it
-                      // recompute its default selection fresh against the new
-                      // option set, without touching the shared component.
-                      // Only affects this field type - every other field's key
-                      // is unchanged (`field?.name`, same as before), so
-                      // Supplier's fields never remount from this.
-                      key={
-                        field?.type === 'accCustomSearchableMultiselectDropdown'
-                          ? `${field?.name}-${selectedGroup ?? 'all'}`
-                          : field?.name
-                      }
-                      errors={errors}
-                      control={control}
-                      type={field?.type}
-                      name={field?.name}
-                      label={field?.label}
-                      placeholder={field?.placeholder}
-                      disabled={field?.disabled}
-                      required={field?.required}
-                      floatingLabel={field?.floatingLabel}
-                      noBottomMargin={field?.noBottomMargin}
-                      {...(field?.type === 'datePicker' && {
-                        readOnly: field?.disabled,
-                        canEdit: true
-                        // min:
-                        //   field?.name === 'toDate' ? new Date(fromDate) : ''
-                      })}
-                      {...(field?.type === 'checkbox' && {
-                        text: field?.text
-                      })}
-                      {...(field?.type === 'searchableDropdown' && {
-                        isClearable: field?.isClearable,
-                        labelKey: field?.dataLabel,
-                        valueKey: field?.dataValue,
-                        optionMaxWidth: '400px',
-                        options:
-                          field?.options?.length > 0 ? field?.options : [],
-                        onChangeHandler: (data) =>
-                          handleSearchableDropdown(data, field)
-                      })}
-                      {...(field?.type === 'searchableMultiselectDropdown' && {
-                        options:
-                          field?.options?.length > 0 ? field?.options : []
-                        // : optionsDecider(field?.name),
-                        // onChangeCustom: (data) =>
-                        //   handleSearchableMultiselectDropdown(data, field)
-                      })}
-                      {...(field?.type ===
-                        'accCustomSearchableMultiselectDropdown' && {
-                        propOptions:
-                          field?.options?.length > 0 ? field?.options : [],
-                        ref: multiSelectClearAllRef,
-                        dataValue: 'value',
-                        dataLabel: 'label',
-                        onChangeCustom: (data) => {
-                          // console.log(data);
-                          setValue('accountIds', data);
-                        },
-                        asyncUrl: `${API.CUSTOMER_DD}`,
+    <form onSubmit={handleSubmit(submitForm)}>
+      <Row>
+        {sections?.map((section) => {
+          const dynamicInputFields = (
+            <Row>
+              {section?.fields?.map((field) => (
+                <Col
+                  key={field?.name}
+                  // xs={12} sm={12} lg={12} xl={12} xxl={12}
+                  sm={12}
+                  md={6}>
+                  <CommonInputFields
+                    // AccCustomMultiselectController (behind
+                    // accCustomSearchableMultiselectDropdown) only computes
+                    // its "select all"/preselection default ONCE per mount,
+                    // internally - it doesn't re-apply that default when its
+                    // options change later (e.g. narrowing CustomersDropDown
+                    // after picking a Group). Since that component isn't
+                    // RHF-controlled (no `control`/`name` wiring), setValue
+                    // alone can't force its visible checkboxes to update.
+                    // Forcing a remount via `key` on Group change makes it
+                    // recompute its default selection fresh against the new
+                    // option set, without touching the shared component.
+                    // Only affects this field type - every other field's key
+                    // is unchanged (`field?.name`, same as before), so
+                    // Supplier's fields never remount from this.
+                    key={
+                      field?.type === 'accCustomSearchableMultiselectDropdown'
+                        ? `${field?.name}-${selectedGroup ?? 'all'}`
+                        : field?.name
+                    }
+                    errors={errors}
+                    control={control}
+                    type={field?.type}
+                    name={field?.name}
+                    label={field?.label}
+                    placeholder={field?.placeholder}
+                    disabled={field?.disabled}
+                    required={field?.required}
+                    floatingLabel={field?.floatingLabel}
+                    noBottomMargin={field?.noBottomMargin}
+                    {...(field?.type === 'datePicker' && {
+                      readOnly: field?.disabled,
+                      canEdit: true
+                      // min:
+                      //   field?.name === 'toDate' ? new Date(fromDate) : ''
+                    })}
+                    {...(field?.type === 'checkbox' && {
+                      text: field?.text
+                    })}
+                    {...(field?.type === 'searchableDropdown' && {
+                      isClearable: field?.isClearable,
+                      labelKey: field?.dataLabel,
+                      valueKey: field?.dataValue,
+                      optionMaxWidth: '400px',
+                      options: field?.options?.length > 0 ? field?.options : [],
+                      onChangeHandler: (data) =>
+                        handleSearchableDropdown(data, field)
+                    })}
+                    {...(field?.type === 'searchableMultiselectDropdown' && {
+                      options: field?.options?.length > 0 ? field?.options : []
+                      // : optionsDecider(field?.name),
+                      // onChangeCustom: (data) =>
+                      //   handleSearchableMultiselectDropdown(data, field)
+                    })}
+                    {...(field?.type ===
+                      'accCustomSearchableMultiselectDropdown' && {
+                      propOptions:
+                        field?.options?.length > 0 ? field?.options : [],
+                      ref: multiSelectClearAllRef,
+                      dataValue: 'value',
+                      dataLabel: 'label',
+                      onChangeCustom: (data) => {
+                        // console.log(data);
+                        setValue('accountIds', data);
+                      },
+                      asyncUrl: `${API.CUSTOMER_DD}`,
 
-                        ...(!isEmptyObject(filteringParams)
-                          ? {
-                              preselectedIds:
-                                CustomersDropDown?.filter((item) =>
-                                  filteringParams?.accountIds?.includes(
-                                    item?.value
-                                  )
-                                )?.map((item) => item?.value) || [],
-                              isAllPreselected: false
-                            }
-                          : {
-                              preselectedIds: [],
-                              isAllPreselected: true
-                            })
-                      })}
-                    />
-                  </Col>
-                ))}
-              </Row>
-            );
-            return (
-              <Col
-                key={section?.name}
-                xs={section?.expand || 12}
-                sm={section?.expand || 12}
-                lg={section?.expand || 6}
-                xl={section?.expand || 6}
-                xxl={section?.expand || 4}>
-                {section?.isAccordion ? (
-                  <Accordion defaultActiveKey={['0']}>
-                    <AccordionItem eventKey="0">
-                      <AccordionHeader>
-                        <span className="fs-5 fw-bold">{section?.title}</span>
-                      </AccordionHeader>
-                      <AccordionBody>{dynamicInputFields}</AccordionBody>
-                    </AccordionItem>
-                  </Accordion>
-                ) : (
-                  <fieldset
-                    key={section?.name}
-                    className={`${section?.showLegend ? 'border rounded' : null}`}
-                    style={
-                      section?.showLegend
+                      ...(!isEmptyObject(filteringParams)
                         ? {
-                            padding: '0.825rem',
-                            marginBottom: '0.825rem'
+                            preselectedIds:
+                              CustomersDropDown?.filter((item) =>
+                                filteringParams?.accountIds?.includes(
+                                  item?.value
+                                )
+                              )?.map((item) => item?.value) || [],
+                            isAllPreselected: false
                           }
-                        : undefined
-                    }>
-                    {section?.showLegend && (
-                      <legend className="float-none w-auto fs-4 fw-bold">
-                        {section?.title}
-                      </legend>
-                    )}
-                    {dynamicInputFields}
-                  </fieldset>
-                )}
-              </Col>
-            );
-          })}
-        </Row>
+                        : {
+                            preselectedIds: [],
+                            isAllPreselected: true
+                          })
+                    })}
+                  />
+                </Col>
+              ))}
+            </Row>
+          );
+          return (
+            <Col
+              key={section?.name}
+              // xs={section?.expand || 12}
+              // sm={section?.expand || 12}
+              // lg={section?.expand || 6}
+              // xl={section?.expand || 6}
+              // xxl={section?.expand || 4}
+              lg={section?.expand || 12}
+              xl={section?.expand || 6}>
+              {section?.isAccordion ? (
+                <Accordion defaultActiveKey={['0']}>
+                  <AccordionItem eventKey="0">
+                    <AccordionHeader>
+                      <span className="fs-5 fw-bold">{section?.title}</span>
+                    </AccordionHeader>
+                    <AccordionBody>{dynamicInputFields}</AccordionBody>
+                  </AccordionItem>
+                </Accordion>
+              ) : (
+                <fieldset
+                  key={section?.name}
+                  className={`${section?.showLegend ? 'border rounded' : null}`}
+                  style={
+                    section?.showLegend
+                      ? {
+                          padding: '0.825rem',
+                          marginBottom: '0.825rem'
+                        }
+                      : undefined
+                  }>
+                  {section?.showLegend && (
+                    <legend className="float-none w-auto fs-4 fw-bold">
+                      {section?.title}
+                    </legend>
+                  )}
+                  {dynamicInputFields}
+                </fieldset>
+              )}
+            </Col>
+          );
+        })}
+      </Row>
 
-        {errors?.['']?.message && (
-          <p className="text-danger m-0 ps-2 text-center">
-            {errors?.['']?.message}
-          </p>
-        )}
+      {errors?.['']?.message && (
+        <p className="text-danger m-0 ps-2 text-center">
+          {errors?.['']?.message}
+        </p>
+      )}
 
-        <div className="d-flex align-items-center justify-content-center gap-3 mt-3">
-          <Button type="button" variant="danger" onClick={handleFormReset}>
-            Clear
-          </Button>
+      <div className="d-flex align-items-center justify-content-center gap-3 mt-3">
+        <Button type="button" variant="danger" onClick={handleFormReset}>
+          Clear
+        </Button>
 
-          <Button type="submit" variant="success">
-            Preview
-          </Button>
-        </div>
-      </form>
-    </div>
+        <Button type="submit" variant="success">
+          Preview
+        </Button>
+      </div>
+    </form>
   );
 };
 

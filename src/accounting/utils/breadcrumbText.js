@@ -187,6 +187,8 @@ export const BREADCRUMB_TEXT = {
 
     BANK_LEDGER_TXT: 'Bank Ledger Report',
     BANK_ACC_SUM_REP: 'Bank Account Wise Summary Report',
+
+    EMP_SUM_REP: 'Employee Wise Summary Report',
     BANK_LEDGER_FILTER_TXT: 'Bank Ledger Report Filters',
     BANK_LEDGER_PREVIEW_TXT: 'Bank Ledger Report Preview',
 
@@ -194,6 +196,7 @@ export const BREADCRUMB_TEXT = {
     BAL_SHEET_TXT: 'Balance Sheet',
     SUPPLIER_BAL_TXT: 'Supplier Activity Report',
     CUSTOMER_BAL_TXT: 'Customer Activity Report',
+    EMPLOYEE_BAL_TXT: 'Employee Activity Report',
     BUDGET_REPORT_TXT: 'Budget Report',
 
     PR_REPORT: 'Payment Receipt Report',

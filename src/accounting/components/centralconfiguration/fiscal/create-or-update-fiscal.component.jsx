@@ -281,7 +281,7 @@ export const CreateOrUpdateFiscal = ({ data, id, closeBtn, refetch }) => {
                       inputDisable={true}
                     />
 
-                    <Button
+                    {/* <Button
                       className="position-absolute top-0 p-2"
                       variant="outline-success"
                       style={{
@@ -297,7 +297,7 @@ export const CreateOrUpdateFiscal = ({ data, id, closeBtn, refetch }) => {
                           setShowModal(true);
                         }}
                       />
-                    </Button>
+                    </Button> */}
                   </div>
 
                   {errors && (
@@ -352,7 +352,7 @@ export const CreateOrUpdateFiscal = ({ data, id, closeBtn, refetch }) => {
         </div>
       </form>
 
-      <SearchModal
+      {/* <SearchModal
         show={showModal}
         onClose={handleCloseModal}
         size={'lg'}
@@ -360,7 +360,7 @@ export const CreateOrUpdateFiscal = ({ data, id, closeBtn, refetch }) => {
         showHeadOffice={true}
         status={true}
         getItemFromParentGlTable={getItemFromParentGlTable}
-      />
+      /> */}
     </div>
   );
 };
@@ -391,4 +391,3 @@ const fields = [
     floatingLabel: true
   }
 ];
-

@@ -259,7 +259,7 @@ const ReportBuilderTableColForm = ({
                           noBottomMargin
                         />
 
-                        <Button
+                        {/* <Button
                           className="position-absolute p-2"
                           variant="outline-success"
                           style={{ right: 0, top: '2rem' }}
@@ -271,7 +271,7 @@ const ReportBuilderTableColForm = ({
                             );
                           }}>
                           <BiSearch size={25} />
-                        </Button>
+                        </Button> */}
                       </div>
 
                       <div>

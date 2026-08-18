@@ -285,7 +285,7 @@ export const CreateorUpdateGlMapping = () =>
                           getSelectedValue={handleAutoCompleteChange}
                           // onPasteAutoFill={true}
                         />
-                        <Button
+                        {/* <Button
                           className="position-absolute top-0 p-2"
                           variant="outline-success"
                           style={{ right: 0 }}>
@@ -295,7 +295,7 @@ export const CreateorUpdateGlMapping = () =>
                               setShowModal(true);
                             }}
                           />
-                        </Button>
+                        </Button> */}
                       </div>
                     </div>
                   </div>
