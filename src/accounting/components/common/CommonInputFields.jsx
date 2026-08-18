@@ -2,6 +2,7 @@ import {
   forwardRef,
   Suspense,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState
@@ -20,6 +21,7 @@ import useGET from '../../hooks/use-get.hook';
 import useClickOutside from '../../hooks/useClickOutside';
 import formatDate from '../../utils/formatDate';
 import { focusNextAfter } from '../../utils/focusUtils';
+import { formatAmountWhileTyping } from '../../utils/other-text';
 
 import AccDatePickerController from './AccDatePickerController';
 import styles from './CommonInputFields.module.css';
@@ -247,12 +249,41 @@ const CommonInputFields = forwardRef(
 
 CommonInputFields.displayName = 'CommonInputFields';
 
+const AMOUNT_CHAR_PATTERN = /[\d.]/;
+
+const countAmountChars = (text = '') =>
+  [...text].filter((char) => AMOUNT_CHAR_PATTERN.test(char)).length;
+
+const restoreAmountCaret = (input, amountCharsBeforeCaret) => {
+  if (!input || document.activeElement !== input) return;
+
+  if (amountCharsBeforeCaret <= 0) {
+    input.setSelectionRange(0, 0);
+    return;
+  }
+
+  const { value } = input;
+  let seen = 0;
+  let caret = value.length;
+
+  for (let i = 0; i < value.length; i += 1) {
+    if (AMOUNT_CHAR_PATTERN.test(value[i])) seen += 1;
+    if (seen === amountCharsBeforeCaret) {
+      caret = i + 1;
+      break;
+    }
+  }
+
+  input.setSelectionRange(caret, caret);
+};
+
 export const CustomInput = ({
   name,
   control,
   rules,
   disabled,
   onChangeCustom,
+  groupSeparatedAmount = false,
   ...props
 }) => {
   // A focused <input type="number"> treats the wheel as a stepper, so merely
@@ -276,6 +307,17 @@ export const CustomInput = ({
     props?.onWheel?.(e);
   };
 
+  // Only ever holds anything while groupSeparatedAmount is on, so for every
+  // other consumer the effect below is a single null check per render.
+  const pendingAmountCaretRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const pending = pendingAmountCaretRef.current;
+    if (!pending) return;
+    pendingAmountCaretRef.current = null;
+    restoreAmountCaret(pending.input, pending.amountCharsBeforeCaret);
+  });
+
   return (
     <Controller
       name={name}
@@ -283,13 +325,34 @@ export const CustomInput = ({
       render={({ field: { value, ...rest } }) => (
         <Form.Control
           autoComplete="off"
-          value={value ?? ''}
+          value={
+            groupSeparatedAmount
+              ? formatAmountWhileTyping(value)
+              : (value ?? '')
+          }
           {...props}
           {...rest}
           style={props?.style}
           disabled={disabled}
           onWheel={handleWheel}
           onChange={(e) => {
+            const input = e.target;
+            // Read BEFORE onChangeCustom - it rewrites e.target.value in place,
+            // which already moves the caret. Only computed for the opt-in
+            // branch; every other consumer skips this entirely.
+            const amountCharsBeforeCaret = groupSeparatedAmount
+              ? countAmountChars(
+                  input.value.slice(
+                    0,
+                    input.selectionStart ?? input.value.length
+                  )
+                )
+              : 0;
+
+            if (groupSeparatedAmount) {
+              pendingAmountCaretRef.current = { input, amountCharsBeforeCaret };
+            }
+
             onChangeCustom && onChangeCustom(e);
             rest.onChange(e);
             control.setError(name, null);

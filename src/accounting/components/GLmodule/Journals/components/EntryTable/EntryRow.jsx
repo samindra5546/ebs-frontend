@@ -155,12 +155,11 @@ export default function EntryRow({
             type={'text'}
             style={{ textAlign: 'right' }}
             name={`${base}.drAmount`}
-            // Stable id so the post-append effect can focus this exact cell
-            // when it pre-fills a balancing Dr amount.
             id={`${base}.drAmount`}
             disabled={drDisabled}
             control={control}
             onKeyPress={allowOnlyNumber}
+            groupSeparatedAmount
             onChangeCustom={handleAmountChange('dr')}
           />
         </div>
@@ -181,6 +180,7 @@ export default function EntryRow({
             disabled={crDisabled}
             control={control}
             onKeyPress={allowOnlyNumber}
+            groupSeparatedAmount
             onChangeCustom={handleAmountChange('cr')}
           />
         </div>

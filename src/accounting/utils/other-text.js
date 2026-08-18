@@ -1,3 +1,4 @@
+import { getActiveBranch } from '@/utilities/localStorage';
 import Swal from 'sweetalert2';
 
 export const ERROR_RESPONSE_MSG_FALLBACK_TEXT =
@@ -6,6 +7,18 @@ export const ERROR_RESPONSE_MSG_FALLBACK_TEXT =
 export const INVALID_TRANSACTION_NUMBER_TEXT =
   'Transaction Number is not valid.';
 
+const LAKH_CRORE_CURRENCIES = new Set(['bdt', 'inr']);
+const DEFAULT_AMOUNT_LOCALE = 'en-US';
+const LAKH_CRORE_AMOUNT_LOCALE = 'en-IN';
+
+const getAmountLocale = () => {
+  const currencyCode = getActiveBranch()?.currencyCode?.toLowerCase();
+
+  return LAKH_CRORE_CURRENCIES.has(currencyCode)
+    ? LAKH_CRORE_AMOUNT_LOCALE
+    : DEFAULT_AMOUNT_LOCALE;
+};
+
 const amountFormatter = (amt) => {
   // Check if amt is a valid number
   const validAmount = typeof amt === 'number' ? amt : parseFloat(amt);
@@ -13,11 +26,23 @@ const amountFormatter = (amt) => {
   // If validAmount is NaN, default to 0
   const formattedAmt = isNaN(validAmount) ? 0 : validAmount.toFixed(2);
 
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat(getAmountLocale(), {
     style: 'decimal',
     maximumFractionDigits: 2,
     minimumFractionDigits: 2
   }).format(formattedAmt);
+};
+
+export const formatAmountWhileTyping = (amt) => {
+  if (amt === null || amt === undefined || amt === '') return '';
+
+  const [integerPart = '', ...decimalParts] = String(amt).split('.');
+  const groupedInteger =
+    integerPart && !Number.isNaN(Number(integerPart))
+      ? amountFormatter(integerPart).split('.')[0]
+      : integerPart;
+
+  return `${groupedInteger}${decimalParts.length ? '.' : ''}${decimalParts.join('')}`;
 };
 
 export const parseAmountToNumber = (amt) => {
@@ -61,4 +86,3 @@ export const toPositiveIntOrNull = (value) => {
 };
 
 export default amountFormatter;
-
