@@ -144,8 +144,13 @@ const SupplierWiseBalance = () => {
 
   const activeBranch = getActiveBranch();
 
+  const [selectedPaymentModes, setSelectedPaymentModes] = useState([]);
+  const accountSubTypesQuery = selectedPaymentModes?.length
+    ? selectedPaymentModes.map((id) => `&accountSubTypes=${id}`).join('')
+    : '';
+
   const { data: reconGLList } = useGET(
-    `${API.SP_CODE_DD}?reconGlFor=1&branchIds=${activeBranch?.branchId}`,
+    `${API.SP_CODE_DD}?reconGlFor=1&branchIds=${activeBranch?.branchId}${accountSubTypesQuery}`,
     null,
     !!activeBranch?.branchId
   );
@@ -754,6 +759,7 @@ const SupplierWiseBalance = () => {
                   <ActivityReportFilter
                     setFields={setQuery}
                     TransactionTypeDropDown={TransactionTypeDropDown}
+                    onPaymentModeChange={setSelectedPaymentModes}
                     {...(!isEmptyObject(hostFilterParams) && {
                       filteringParams: {
                         ...hostFilterParams,
