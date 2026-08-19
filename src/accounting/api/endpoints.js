@@ -622,6 +622,7 @@ export const API = {
   UpdateCompanyDimensionsItems: `${ApiPrefix}/CompanyDimensionItems/Update`,
   DeleteCompanyDimensionsItems: `${ApiPrefix}/CompanyDimensionItems/Delete`,
   CompanyDimensionsItems_DD: `${ApiPrefix}/CompanyDimensionItems/DropdownForDimensionItems`,
+  CompanyDimensionItemsMapping: `${ApiPrefix}/CompanyDimensionItems/CompanyDimensionItemsMapping`,
 
   //-------------------------------- Party Setup --------------------------------
   Control_Acc_DD: `${ApiPrefix}/ChartofAccount/DropdownForControlAccount`,

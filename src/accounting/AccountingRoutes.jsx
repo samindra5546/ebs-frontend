@@ -61,6 +61,12 @@ const DimensionSetup = lazy(
 const DimensionItemSetup = lazy(
   () => import('./pages/DimensionItems/DimensionItemSetup')
 );
+const DimensionItemMapping = lazy(
+  () => import('./pages/DimensionItemsMapping/DimensionItemMapping')
+);
+const DimensionItemMappingModify = lazy(
+  () => import('./pages/DimensionItemsMapping/DimensionItemMappingModify')
+);
 const PartyTypeSetup = lazy(
   () => import('./pages/centralconfiguration/PartyTypeSetup')
 );
@@ -419,6 +425,14 @@ const AccountingRoutes = [
   {
     path: 'dimension-item-setup',
     element: <DimensionItemSetup />
+  },
+  {
+    path: 'dimension-item-mapping',
+    element: <DimensionItemMapping />
+  },
+  {
+    path: 'dimension-item-mapping/modify',
+    element: <DimensionItemMappingModify />
   },
   {
     path: 'party-type-setup',

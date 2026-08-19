@@ -18,6 +18,14 @@ import { BsChevronRight, BsChevronDown } from 'react-icons/bs';
  * getLabel          fn        (row) => display string for any row
  *                             Default: row.accountName ?? row.name
  * rootColumnHeader  string    Header text for the root column (default: 'Account Name')
+ * includeRootInDimensions bool When true the ROOT rows are themselves dimension
+ *                             rows (e.g. a dimension-item mapping tree, whose
+ *                             top level is already an SBU/Department/... node)
+ *                             rather than a separate entity such as an account.
+ *                             The dimension-column scan then starts at the roots
+ *                             and no separate root label column is rendered.
+ *                             Default false - Trial Balance et al. keep a
+ *                             dedicated 'Account Name' root column.
  * columns           array     Fixed right columns: [{ key, header, align? }]
  *                             e.g. [{ key:'totalDrAmount', header:'Total Dr' }]
  * footerRows        array     Optional total rows rendered as <tfoot>
@@ -34,6 +42,7 @@ const DimensionBreakdownTable = ({
   dimensionKey = 'dimensionName',
   getLabel = (row) => row?.accountName ?? row?.name,
   rootColumnHeader = 'Account Name',
+  includeRootInDimensions = false,
   columns = [],
   footerRows = [],
   defaultAllExpanded = false,
@@ -50,9 +59,10 @@ const DimensionBreakdownTable = ({
         walk(node?.[childrenKey]);
       }
     };
-    for (const root of data) walk(root?.[childrenKey]);
+    if (includeRootInDimensions) walk(data);
+    else for (const root of data) walk(root?.[childrenKey]);
     return [...seen.keys()];
-  }, [data, childrenKey, dimensionKey]);
+  }, [data, childrenKey, dimensionKey, includeRootInDimensions]);
 
   // ── 2. Pre-walk the tree to collect IDs of all expandable rows ───────────
   const allExpandableIds = useMemo(() => {
@@ -127,23 +137,26 @@ const DimensionBreakdownTable = ({
       return (
         <Fragment key={rowId}>
           <tr>
-            {/* Root column — only root-level rows fill this */}
-            <td style={{ minWidth: '12rem' }}>
-              {isRoot && (
-                <span
-                  className="d-flex align-items-center"
-                  style={{ paddingLeft: `${indentPx}px` }}>
-                  {expander}
+            {/* Root column — only root-level rows fill this. Skipped
+                entirely when the roots are dimension rows themselves. */}
+            {!includeRootInDimensions && (
+              <td style={{ minWidth: '12rem' }}>
+                {isRoot && (
                   <span
-                    style={{
-                      fontWeight: hasChildren ? 600 : 400,
-                      color: 'var(--table-body-text)'
-                    }}>
-                    {label}
+                    className="d-flex align-items-center"
+                    style={{ paddingLeft: `${indentPx}px` }}>
+                    {expander}
+                    <span
+                      style={{
+                        fontWeight: hasChildren ? 600 : 400,
+                        color: 'var(--table-body-text)'
+                      }}>
+                      {label}
+                    </span>
                   </span>
-                </span>
-              )}
-            </td>
+                )}
+              </td>
+            )}
 
             {/* One column per discovered dimension */}
             {dimensionColumns.map((dim) => (
@@ -153,7 +166,11 @@ const DimensionBreakdownTable = ({
                     className="d-flex align-items-center"
                     style={{ paddingLeft: `${indentPx}px` }}>
                     {expander}
-                    <span style={{ color: 'var(--table-body-text)' }}>
+                    <span
+                      style={{
+                        fontWeight: hasChildren ? 600 : 400,
+                        color: 'var(--table-body-text)'
+                      }}>
                       {label}
                     </span>
                   </span>
@@ -225,7 +242,7 @@ const DimensionBreakdownTable = ({
           style={{ fontSize: '0.85rem' }}>
           <thead className="thead-primary">
             <tr>
-              <th>{rootColumnHeader}</th>
+              {!includeRootInDimensions && <th>{rootColumnHeader}</th>}
               {dimensionColumns.map((dim) => (
                 <th key={dim}>{dim}</th>
               ))}
@@ -246,7 +263,10 @@ const DimensionBreakdownTable = ({
               {footerRows.map((row, i) => (
                 <tr key={i}>
                   <td
-                    colSpan={1 + dimensionColumns.length}
+                    colSpan={
+                      (includeRootInDimensions ? 0 : 1) +
+                      dimensionColumns.length
+                    }
                     style={{
                       textAlign: row?.alignment ?? 'right',
                       fontWeight: 'bold',
@@ -257,8 +277,13 @@ const DimensionBreakdownTable = ({
                   {columns.map((col) => (
                     <td
                       key={col.key}
-                      className={col.align === 'left' ? 'text-start' : 'text-end'}
-                      style={{ fontWeight: 'bold', color: 'var(--table-body-text)' }}>
+                      className={
+                        col.align === 'left' ? 'text-start' : 'text-end'
+                      }
+                      style={{
+                        fontWeight: 'bold',
+                        color: 'var(--table-body-text)'
+                      }}>
                       {col.render
                         ? col.render(row?.[col.key], row)
                         : (row?.[col.key] ?? '')}
@@ -275,4 +300,3 @@ const DimensionBreakdownTable = ({
 };
 
 export default DimensionBreakdownTable;
-
