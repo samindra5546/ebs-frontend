@@ -56,11 +56,18 @@ const EmployeeWiseBalance = () => {
 
   const activeBranch = getActiveBranch();
 
+  // Payment Mode (Account Sub Types) selection narrows the Recon GL list,
+  // same cascade as Supplier/Customer Activity Report.
+  const [selectedPaymentModes, setSelectedPaymentModes] = useState([]);
+  const accountSubTypesQuery = selectedPaymentModes?.length
+    ? selectedPaymentModes.map((id) => `&accountSubTypes=${id}`).join('')
+    : '';
+
   // Recon GLs configured for Employee (reconGlFor = 6) in the active branch.
   // Lives here rather than in the filter because the result table needs the
   // same list to label its dynamic columns.
   const { data: reconGLList } = useGET(
-    `${API.SP_CODE_DD}?reconGlFor=${postingKeyTypes.Employee}&branchIds=${activeBranch?.branchId}`,
+    `${API.SP_CODE_DD}?reconGlFor=${postingKeyTypes.Employee}&branchIds=${activeBranch?.branchId}${accountSubTypesQuery}`,
     null,
     !!activeBranch?.branchId
   );
@@ -210,6 +217,7 @@ const EmployeeWiseBalance = () => {
                     setFields={handleFilterSubmit}
                     reconGlOptions={reconGlOptions}
                     filteringParams={filteringParams}
+                    onPaymentModeChange={setSelectedPaymentModes}
                   />
                 </AccordionBody>
               </AccordionItem>

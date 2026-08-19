@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
@@ -8,6 +8,7 @@ import { API } from '@accounting/api/endpoints';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import useGET from '@accounting/hooks/use-get.hook';
 import { isEmptyObject } from '@accounting/utils/commonFunc';
+import { postingKeyTypes } from '@accounting/utils/constants';
 import formatDate from '@accounting/utils/formatDate';
 import { FORM_TEXTS } from '@accounting/utils/formText';
 
@@ -17,18 +18,20 @@ import { FORM_TEXTS } from '@accounting/utils/formText';
  * A dedicated component rather than another branch inside
  * ActivityReportFilter: that one is driven by an `isSupplier` BOOLEAN, so every
  * field is written twice (once per side) and a third party type cannot be
- * expressed without turning each of those pairs into a three-way. Employee also
- * genuinely differs - there is no Group dropdown, because Partner Groups only
- * exist for Supplier and Customer (partnerType 1 and 2).
+ * expressed without turning each of those pairs into a three-way. Payment Mode
+ * and Group here mirror the Supplier/Customer cascade, keyed on
+ * postingKeyTypes.Employee (6) instead of Vendor(1)/Customer(2).
  */
 const validationSchema = yup
   .object()
   .shape({
+    paymentModeIds: yup.mixed(),
     reconGlIds: yup
       .array()
       .nullable()
       .min(1, 'Select at least one option')
       .default([]),
+    groupId: yup.mixed(),
     accountIds: yup
       .array()
       .nullable()
@@ -49,11 +52,45 @@ const INITIAL_VALUES = { isIgnoreZero: true };
 const EmployeeBalanceFilter = ({
   setFields,
   filteringParams,
-  reconGlOptions = []
+  reconGlOptions = [],
+  onPaymentModeChange
 }) => {
   const multiSelectClearAllRef = useRef(null);
 
-  const { data: employeeList } = useGET(API.EMPLOYEE_DD, null, true);
+  const [selectedGroup, setSelectedGroup] = useState(null);
+
+  //--------------- Payment Mode (Account Sub Types) ---------------
+  const { data: PaymentModeData } = useGET(API.GetDropdownForAccountSubTypes);
+  const PaymentModeDropDown = useMemo(
+    () =>
+      PaymentModeData?.data?.map((item) => ({
+        label: `${item?.name}`,
+        value: item?.id
+      })) ?? [],
+    [PaymentModeData]
+  );
+  //--------------- Payment Mode (Account Sub Types) ---------------
+
+  //--------------- Group (partnerType = Employee) ---------------
+  const { data: GrDropDown } = useGET(
+    `${API.PARTNER_GROUP_DROPDOWN}?partnerType=${postingKeyTypes.Employee}`,
+    null,
+    true
+  );
+  const GroupsDropDown =
+    GrDropDown?.data?.length > 0
+      ? GrDropDown?.data?.map((gr) => ({
+          name: `${gr.name}`,
+          id: gr.id
+        }))
+      : [];
+
+  const employeeListURL = selectedGroup
+    ? `${API.EMPLOYEE_DD}?groupIds=${selectedGroup}`
+    : API.EMPLOYEE_DD;
+  //--------------- Group (partnerType = Employee) ---------------
+
+  const { data: employeeList } = useGET(employeeListURL, null, true);
 
   const employeeOptions = useMemo(
     () =>
@@ -64,45 +101,79 @@ const EmployeeBalanceFilter = ({
     [employeeList]
   );
 
-  const fields = useMemo(
+  // Section/fieldset layout matches ActivityReportFilter.jsx (Supplier/
+  // Customer Activity Report) exactly - "General Selection" + "Date Range",
+  // same field order, same fieldset+legend chrome - so all three Activity
+  // Report filters look identical, differing only in which dropdowns they
+  // carry (Employee has no Suppliers/Customers-specific quirks).
+  const sections = useMemo(
     () => [
       {
-        type: 'searchableMultiselectDropdown',
-        name: 'reconGlIds',
-        label: 'Recon GL',
-        options: reconGlOptions,
-        required: true,
-        floatingLabel: true
+        name: 'generalInfo',
+        title: 'General Selection',
+        showLegend: true,
+        fields: [
+          {
+            type: 'searchableMultiselectDropdown',
+            name: 'paymentModeIds',
+            label: 'Payment Mode',
+            options: PaymentModeDropDown,
+            floatingLabel: true
+          },
+          {
+            type: 'searchableMultiselectDropdown',
+            name: 'reconGlIds',
+            label: 'Recon GL',
+            options: reconGlOptions,
+            required: true,
+            floatingLabel: true
+          },
+          {
+            type: 'searchableDropdown',
+            name: 'groupId',
+            label: 'Group',
+            options: GroupsDropDown,
+            floatingLabel: true,
+            isClearable: true
+          },
+          {
+            type: 'searchableMultiselectDropdown',
+            name: 'accountIds',
+            label: 'Employees',
+            options: employeeOptions,
+            required: true,
+            floatingLabel: true
+          },
+          {
+            type: 'checkbox',
+            name: 'isIgnoreZero',
+            text: 'Ignore Zero Balance'
+          }
+        ]
       },
       {
-        type: 'searchableMultiselectDropdown',
-        name: 'accountIds',
-        label: 'Employees',
-        options: employeeOptions,
-        required: true,
-        floatingLabel: true
-      },
-      {
-        type: 'checkbox',
-        name: 'isIgnoreZero',
-        text: 'Ignore Zero Balance'
-      },
-      {
-        label: 'From Date',
-        name: 'fromDate',
-        type: 'datePicker',
-        required: true,
-        floatingLabel: true
-      },
-      {
-        label: 'To Date',
-        name: 'toDate',
-        type: 'datePicker',
-        required: true,
-        floatingLabel: true
+        name: 'generalInfo3',
+        title: 'Date Range',
+        showLegend: true,
+        fields: [
+          {
+            label: 'From Date',
+            name: 'fromDate',
+            type: 'datePicker',
+            required: true,
+            floatingLabel: true
+          },
+          {
+            label: 'To Date',
+            name: 'toDate',
+            type: 'datePicker',
+            required: true,
+            floatingLabel: true
+          }
+        ]
       }
     ],
-    [reconGlOptions, employeeOptions]
+    [reconGlOptions, employeeOptions, PaymentModeDropDown, GroupsDropDown]
   );
 
   const {
@@ -126,7 +197,16 @@ const EmployeeBalanceFilter = ({
   //  - arriving clean - preselect every option, so the report is one click from
   //    running instead of making the user tick a list first.
   //
-  // Keyed on the option arrays because both dropdowns load asynchronously; the
+  // paymentModeIds is deliberately NEVER touched by this effect, in EITHER
+  // branch. It's a user-driven, client-side-only cascade filter (see
+  // EmployeeWiseBalance.jsx) that is never included in filteringParams (same
+  // as ActivityReportFilter's setQuery/setFields) - so restoring it "from
+  // filteringParams" can only ever compute back to [] and wipe out whatever
+  // the user just picked. That wipe used to fire on every recon-GL refetch
+  // triggered BY a payment mode change (reconGlOptions is a dependency below),
+  // making a selection look like it "selects then instantly deselects."
+  //
+  // Keyed on the option arrays because all dropdowns load asynchronously; the
   // ids cannot be matched to options until they arrive.
   useEffect(() => {
     if (!isEmptyObject(filteringParams)) {
@@ -151,11 +231,18 @@ const EmployeeBalanceFilter = ({
     setValue('reconGlIds', reconGlOptions);
     setValue('accountIds', employeeOptions);
     clearErrors(['reconGlIds', 'accountIds']);
+    // filteringParams is deliberately NOT a dependency here - it never
+    // carries paymentModeIds (same as ActivityReportFilter's setQuery), so
+    // re-running this effect after every submit would wipe the just-selected
+    // Payment Mode back to []. Only the async-loaded option lists should
+    // retrigger the restore/preselect.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reconGlOptions, employeeOptions, filteringParams]);
+  }, [reconGlOptions, employeeOptions, PaymentModeDropDown]);
 
   const handleFormReset = () => {
     reset({ ...INITIAL_VALUES });
+    setSelectedGroup(null);
+    onPaymentModeChange?.([]);
     multiSelectClearAllRef.current?.clearAll();
   };
 
@@ -167,49 +254,86 @@ const EmployeeBalanceFilter = ({
     });
   };
 
+  const handleGroupChange = (data) => {
+    setSelectedGroup(data?.id);
+  };
+
+  const handlePaymentModeChange = (data) => {
+    onPaymentModeChange?.(data?.map((item) => item?.value) ?? []);
+  };
+
   return (
-    <div className="p-3">
-      <form onSubmit={handleSubmit(submitForm)}>
-        <Row className="g-2">
-          {fields?.map((field) => (
-            <Col key={field?.name} xs={12} md={6} xl={4}>
-              <CommonInputFields
-                errors={errors}
-                control={control}
-                type={field?.type}
-                name={field?.name}
-                label={field?.label}
-                required={field?.required}
-                floatingLabel={field?.floatingLabel}
-                {...(field?.type === 'datePicker' && { canEdit: true })}
-                {...(field?.type === 'checkbox' && { text: field?.text })}
-                {...(field?.type === 'searchableMultiselectDropdown' && {
-                  options: field?.options?.length > 0 ? field?.options : []
-                })}
-              />
-            </Col>
-          ))}
-        </Row>
+    <form onSubmit={handleSubmit(submitForm)}>
+      <Row>
+        {sections?.map((section) => (
+          <Col key={section?.name} lg={12} xl={6}>
+            <fieldset
+              className={`${section?.showLegend ? 'border rounded' : null}`}
+              style={
+                section?.showLegend
+                  ? { padding: '0.825rem', marginBottom: '0.825rem' }
+                  : undefined
+              }>
+              {section?.showLegend && (
+                <legend className="float-none w-auto fs-4 fw-bold">
+                  {section?.title}
+                </legend>
+              )}
+              <Row>
+                {section?.fields?.map((field) => (
+                  <Col key={field?.name} sm={12} md={6}>
+                    <CommonInputFields
+                      errors={errors}
+                      control={control}
+                      type={field?.type}
+                      name={field?.name}
+                      label={field?.label}
+                      required={field?.required}
+                      floatingLabel={field?.floatingLabel}
+                      {...(field?.type === 'datePicker' && { canEdit: true })}
+                      {...(field?.type === 'checkbox' && {
+                        text: field?.text
+                      })}
+                      {...(field?.type === 'searchableDropdown' && {
+                        isClearable: field?.isClearable,
+                        options:
+                          field?.options?.length > 0 ? field?.options : [],
+                        onChangeHandler: handleGroupChange
+                      })}
+                      {...(field?.type === 'searchableMultiselectDropdown' && {
+                        options:
+                          field?.options?.length > 0 ? field?.options : [],
+                        ...(field?.name === 'paymentModeIds' && {
+                          onChangeCustom: handlePaymentModeChange
+                        })
+                      })}
+                    />
+                  </Col>
+                ))}
+              </Row>
+            </fieldset>
+          </Col>
+        ))}
+      </Row>
 
-        {/* The from/to comparison is a schema-level .test(), so its message
-            lands on the root path rather than on either date field - it has to
-            be rendered explicitly or it never appears. */}
-        {errors?.['']?.message && (
-          <p className="text-danger m-0 ps-2 text-center">
-            {errors?.['']?.message}
-          </p>
-        )}
+      {/* The from/to comparison is a schema-level .test(), so its message
+          lands on the root path rather than on either date field - it has to
+          be rendered explicitly or it never appears. */}
+      {errors?.['']?.message && (
+        <p className="text-danger m-0 ps-2 text-center">
+          {errors?.['']?.message}
+        </p>
+      )}
 
-        <div className="d-flex align-items-center justify-content-center gap-3 mt-3">
-          <Button type="button" variant="danger" onClick={handleFormReset}>
-            {FORM_TEXTS.CLEAR}
-          </Button>
-          <Button type="submit" variant="success">
-            {FORM_TEXTS.PREVIEW}
-          </Button>
-        </div>
-      </form>
-    </div>
+      <div className="d-flex align-items-center justify-content-center gap-3 mt-3">
+        <Button type="button" variant="danger" onClick={handleFormReset}>
+          {FORM_TEXTS.CLEAR}
+        </Button>
+        <Button type="submit" variant="success">
+          {FORM_TEXTS.PREVIEW}
+        </Button>
+      </div>
+    </form>
   );
 };
 
