@@ -9,6 +9,11 @@ import { API } from '../../../api/endpoints';
 import CommonTooltip from '../../../components/common/CommonTooltip';
 import DataTable from '../../../components/common/DataTable/DataTable';
 import useGET from '../../../hooks/use-get.hook';
+import {
+  resolveDisplayCurrency,
+  withCurrencyInFileName,
+  withCurrencyInTitle
+} from '../../../hooks/useDynamicCurrencyOptions';
 import useReportNavigation from '../../../hooks/useReportNavigation';
 import { dateFormatter } from '../../../utilities/acc_dateFormatter';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
@@ -26,6 +31,7 @@ import {
   REPORT_PRIMARY_TEXT
 } from '../../../utils/reportTheme';
 import formatTransaction from '../transactionHelper';
+import useBranches from '../useBranches';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
@@ -36,6 +42,8 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
   const { rowIdentity: comeBackIdentity, navigateTo } = useReportNavigation(
     'glSummaryReportPageFilter'
   );
+
+  const { activeBranch } = useBranches();
 
   const reportRef = useRef();
   const [isLoading, setIsLoading] = useState(false);
@@ -155,7 +163,13 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     [getCurrentBalance, queryParams]
   );
 
-  const titleText = 'General Ledger Summary Report';
+  const displayCurrency = resolveDisplayCurrency(
+    queryParams?.currencyCode,
+    activeBranch?.currencyCode
+  );
+  const baseTitleText = 'General Ledger Summary Report';
+  const titleText = withCurrencyInTitle(baseTitleText, displayCurrency);
+  const exportFileName = withCurrencyInFileName(baseTitleText, displayCurrency);
   const subTitleAccNo = `Account No: ${queryParams?.['accountNumber'] || ''}`;
   const subTitleAccName = `Account Name: ${queryParams?.['accountName'] || ''}`;
   const subTitleDateRange = `Date Range: ${dateFormatter(queryParams?.fromDate) || ''} - ${dateFormatter(queryParams?.toDate) || ''}`;
@@ -272,7 +286,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     exportStyledXL({
       topHeaders: topHeaders,
       treeData: exportData || [],
-      filename: getFormattedFileName(titleText) || '',
+      filename: getFormattedFileName(exportFileName) || '',
       decorationStyle: decoration,
       extraRow: grandTotalRow,
       setIsLoading
@@ -656,7 +670,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
 
             <CommonTooltip text={'PDF'}>
               <button
-                onClick={() => printPDF(docDef, LEDGER_SUM_TXT)}
+                onClick={() => printPDF(docDef, exportFileName)}
                 className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
                 <BsFiletypePdf className="fs-3" />
