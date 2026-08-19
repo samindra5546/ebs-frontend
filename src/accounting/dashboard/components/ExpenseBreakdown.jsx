@@ -1,3 +1,4 @@
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import { useExpenseBreakdown } from '@accounting/dashboard/api/useDashboardData';
 import {
   DEFAULT_PL_PERIOD,
@@ -35,6 +36,16 @@ const formatCompactMoney = (val, currency) => {
   return formatMoney(val, currency);
 };
 
+/**
+ * Full, comma-grouped amount for the hover bubble - or '' when the compact form
+ * already IS the full figure (values under 1K), so no tooltip is shown.
+ */
+const amountTooltip = (val, currency) => {
+  if (val == null) return '';
+  const full = formatMoney(val, currency);
+  return formatCompactMoney(val, currency) === full ? '' : full;
+};
+
 const ExpenseBreakdown = () => {
   const [filter, setFilter] = useState(DEFAULT_PL_PERIOD);
 
@@ -55,14 +66,30 @@ const ExpenseBreakdown = () => {
       legend: { show: false },
       stroke: { width: 0 },
       tooltip: {
-        y: { formatter: (val) => formatCompactMoney(val, currency) }
+        y: {
+          // The series carries magnitudes (see `series` below), so read the real
+          // signed amount back off the row to keep the tooltip consistent with
+          // the list below. For pie/donut ApexCharts calls this formatter as
+          // formatter(value, { ...w, seriesIndex: i }).
+          formatter: (val, opts) => {
+            const row = rows[opts?.seriesIndex];
+            return formatCompactMoney(row ? row.amount : val, currency);
+          }
+        }
       }
     }),
     [rows, currency]
   );
 
-  const series = rows.map((r) => r.amount);
-  const hasData = rows.length > 0 && series.some((amount) => amount !== 0);
+  /**
+   * ApexCharts clamps negative pie values to zero (`Utils.negToZero`) before it
+   * computes slice angles, so a series of negative amounts makes the total 0,
+   * every angle 0, and the chart renders blank. Expenses come back negative by
+   * the API's sign convention, so the pie is fed MAGNITUDES while the row list
+   * and the total keep the signed values exactly as returned.
+   */
+  const series = useMemo(() => rows.map((r) => Math.abs(r.amount)), [rows]);
+  const hasData = series.some((amount) => amount > 0);
 
   if (isLoading) return <PieCardSkeleton />;
 
@@ -140,15 +167,24 @@ const ExpenseBreakdown = () => {
                       {row.label}
                     </span>
                   </div>
-                  <span
-                    className="fw-semibold flex-shrink-0 ms-2"
-                    style={{
-                      fontSize: '0.82rem',
-                      minWidth: '6rem',
-                      textAlign: 'right'
-                    }}>
-                    {formatCompactMoney(row.amount, currency)}
-                  </span>
+                  {/* The row shows an abbreviated amount (8.00M BDT), so the
+                      exact figure is offered on hover - same tooltip component
+                      the table action buttons use. `text` is left empty when
+                      the amount was not abbreviated, which CommonTooltip
+                      treats as "no bubble" rather than repeating itself.
+                      flex-shrink-0 has to stay on the FLEX ITEM (now the
+                      wrapper), or a long label squeezes the amount. */}
+                  <div
+                    className="flex-shrink-0 ms-2"
+                    style={{ minWidth: '6rem' }}>
+                    <CommonTooltip text={amountTooltip(row.amount, currency)}>
+                      <span
+                        className="fw-semibold d-block text-end"
+                        style={{ fontSize: '0.82rem' }}>
+                        {formatCompactMoney(row.amount, currency)}
+                      </span>
+                    </CommonTooltip>
+                  </div>
                 </div>
               ))}
             </div>
