@@ -12,11 +12,13 @@ const DEFAULT_AMOUNT_LOCALE = 'en-US';
 const LAKH_CRORE_AMOUNT_LOCALE = 'en-IN';
 
 const getAmountLocale = () => {
-  const currencyCode = getActiveBranch()?.currencyCode?.toLowerCase();
+  // const currencyCode = getActiveBranch()?.currencyCode?.toLowerCase();
 
-  return LAKH_CRORE_CURRENCIES.has(currencyCode)
-    ? LAKH_CRORE_AMOUNT_LOCALE
-    : DEFAULT_AMOUNT_LOCALE;
+  // return LAKH_CRORE_CURRENCIES.has(currencyCode)
+  //   ? LAKH_CRORE_AMOUNT_LOCALE
+  //   : DEFAULT_AMOUNT_LOCALE;
+
+  return DEFAULT_AMOUNT_LOCALE;
 };
 
 const amountFormatter = (amt) => {
