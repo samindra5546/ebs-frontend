@@ -279,10 +279,14 @@ const ActivityReportFilter = ({
   });
 
   useEffect(() => {
-    // paymentModeIds is a user-driven filter (not "select all by default"
-    // like the rest) - it must be excluded here, or every re-fetch of
-    // TransactionTypeDropDown triggered BY a payment mode selection would
-    // re-run this effect and force paymentModeIds back to "all selected".
+    // paymentModeIds is deliberately NEVER touched by this effect, in EITHER
+    // branch. It's a user-driven, client-side-only cascade filter that is
+    // never included in filteringParams (setQuery/setFields never carries
+    // it through to the backend) - so restoring it "from filteringParams"
+    // can only ever compute back to [] and wipe out whatever the user just
+    // picked. That wipe used to fire on every recon-GL refetch triggered BY
+    // a payment mode change (TransactionTypeDropDown is a dependency below),
+    // making a selection look like it "selects then instantly deselects."
     const multiSelectDropdownFields = sections
       ?.flatMap((section) => section?.fields)
       ?.filter(
@@ -293,14 +297,6 @@ const ActivityReportFilter = ({
       );
 
     if (!isEmptyObject(filteringParams)) {
-      const commonPaymentModes = PaymentModeDropDown?.filter((item) =>
-        filteringParams?.paymentModeIds?.includes(item?.value)
-      );
-      setValue('paymentModeIds', commonPaymentModes);
-      onPaymentModeChange?.(
-        commonPaymentModes?.map((item) => item?.value) ?? []
-      );
-
       const commonSPGL = TransactionTypeDropDown?.filter((item) =>
         filteringParams?.reconGlIds?.includes(item?.value)
       );
