@@ -140,12 +140,13 @@ const EmployeeBalanceList = ({
       <button
         type="button"
         className="border-0 bg-transparent p-0"
-        style={{
-          textDecoration: 'underline',
-          cursor: 'pointer',
-          color: '#0056b3'
-        }}
-        onClick={() => onDrillDown?.(row, balance?.reconGlName)}>
+        // style={{
+        //   textDecoration: 'underline',
+        //   cursor: 'pointer',
+        //   color: '#0056b3'
+        // }}
+        
+        onClick={() => {}}>
         {value}
       </button>
     );
