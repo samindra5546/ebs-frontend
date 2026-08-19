@@ -18,6 +18,7 @@ export const BREADCRUMB_TEXT = {
     CONFIG_TITLE_TXT: 'Central Configuration',
 
     DIM_TXT: 'Dimension Setup',
+    DIM_ITEM_TXT: 'Dimension Item Setup',
     PARTY_TYPE_SETUP: 'Party Type Setup',
     PARTNER_GROUP: 'Partner Group',
     PARTNER_GROUP_LIST: 'Partner Group List',

@@ -58,6 +58,9 @@ const OtherConfig = lazy(
 const DimensionSetup = lazy(
   () => import('./pages/centralconfiguration/DimensionSetup')
 );
+const DimensionItemSetup = lazy(
+  () => import('./pages/DimensionItems/DimensionItemSetup')
+);
 const PartyTypeSetup = lazy(
   () => import('./pages/centralconfiguration/PartyTypeSetup')
 );
@@ -412,6 +415,10 @@ const AccountingRoutes = [
   {
     path: 'dimension-setup',
     element: <DimensionSetup />
+  },
+  {
+    path: 'dimension-item-setup',
+    element: <DimensionItemSetup />
   },
   {
     path: 'party-type-setup',
