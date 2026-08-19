@@ -2,21 +2,22 @@
 //   dateFormatterUTC,
 //   formatDatewithMonth
 // } from '../../../utilities/dateFormatter';
+import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 import toWords from '../../utils/numberToWordsBD';
 import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
-import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../../utilities/vfs_fonts';
-import { getFormattedFileName } from '../../utils/commonFunc';
 import {
   dateFormatter,
   formatDateWithMonth
 } from '../../utilities/acc_dateFormatter';
+import { vfs_fonts } from '../../utilities/vfs_fonts';
+import { getFormattedFileName } from '../../utils/commonFunc';
 // import renderUnicode from '../../utilities/unicodeRenderer';
 
 const readCssVar = (name, fallback) => {
-  if (typeof window === 'undefined' || !document?.documentElement) return fallback;
+  if (typeof window === 'undefined' || !document?.documentElement)
+    return fallback;
   const value = getComputedStyle(document.documentElement)
     .getPropertyValue(name)
     .trim();
@@ -142,7 +143,11 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
     }) => {
       const combinedAccName = [
         chartofAccountName,
-        ...(dimensionNamesOrdered ?? [departmentSetupName, airportName, posName])
+        ...(dimensionNamesOrdered ?? [
+          departmentSetupName,
+          airportName,
+          posName
+        ])
       ]
         .filter(Boolean)
         .join('  ->  ');
@@ -208,46 +213,46 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
         alignment: 'right'
       },
       {}
-    ],
-    [
-      {
-        text: `Converted to USD (${amountFormatter(usdConversionRate)}):`, //\u0024
-        colSpan: 4,
-        alignment: 'right'
-      },
-      {},
-      {},
-      {},
-      {
-        text: amountFormatter(totalInUSD || 0),
-        alignment: 'right'
-      },
-      {
-        text: amountFormatter(totalInUSD || 0),
-        alignment: 'right'
-      },
-      {}
-    ],
-    [
-      {
-        // text: `Converted to BDT (৳ ${amountFormatter(bdtConversionRate)}):`,
-        text: `Converted to BDT (${amountFormatter(bdtConversionRate)}):`, //\u09F3
-        colSpan: 4,
-        alignment: 'right'
-      },
-      {},
-      {},
-      {},
-      {
-        text: amountFormatter(totalInBDT || 0),
-        alignment: 'right'
-      },
-      {
-        text: amountFormatter(totalInBDT || 0),
-        alignment: 'right'
-      },
-      {}
     ]
+    // [
+    //   {
+    //     text: `Converted to USD (${amountFormatter(usdConversionRate)}):`, //\u0024
+    //     colSpan: 4,
+    //     alignment: 'right'
+    //   },
+    //   {},
+    //   {},
+    //   {},
+    //   {
+    //     text: amountFormatter(totalInUSD || 0),
+    //     alignment: 'right'
+    //   },
+    //   {
+    //     text: amountFormatter(totalInUSD || 0),
+    //     alignment: 'right'
+    //   },
+    //   {}
+    // ],
+    // [
+    //   {
+    //     // text: `Converted to BDT (৳ ${amountFormatter(bdtConversionRate)}):`,
+    //     text: `Converted to BDT (${amountFormatter(bdtConversionRate)}):`, //\u09F3
+    //     colSpan: 4,
+    //     alignment: 'right'
+    //   },
+    //   {},
+    //   {},
+    //   {},
+    //   {
+    //     text: amountFormatter(totalInBDT || 0),
+    //     alignment: 'right'
+    //   },
+    //   {
+    //     text: amountFormatter(totalInBDT || 0),
+    //     alignment: 'right'
+    //   },
+    //   {}
+    // ]
   ];
 
   const docDef = createDocDef(
@@ -382,4 +387,3 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
 };
 
 export default transactionPDFMaker;
-
