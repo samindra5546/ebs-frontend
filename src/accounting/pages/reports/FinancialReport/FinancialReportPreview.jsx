@@ -45,6 +45,11 @@ import pdfMake from 'pdfmake/build/pdfmake.js';
 // TEMP mock responses - see USE_DETAILS_MOCK below.
 import { useUserContext } from '@/context/UserProvider';
 import { getActiveBranch } from '@/utilities/localStorage';
+import {
+  resolveDisplayCurrency,
+  withCurrencyInFileName,
+  withCurrencyInTitle
+} from '@accounting/hooks/useDynamicCurrencyOptions';
 import { exportStyledXL } from '@accounting/utils/exportXL';
 import useBranches from '../useBranches';
 import detailsActualMock from './Details_actual.json';
@@ -404,7 +409,24 @@ const FinancialReportPreview = ({ params = {} }) => {
     );
   }, []);
 
-  const titleText = 'Financial Report';
+  const displayCurrency = resolveDisplayCurrency(
+    queryParams?.currencyCode,
+    getActiveBranch()?.currencyCode
+  );
+  const titleText = withCurrencyInTitle('Financial Report', displayCurrency);
+  const exportFileName = withCurrencyInFileName(
+    'Financial Report',
+    displayCurrency
+  );
+  const statementTitle = withCurrencyInTitle(
+    isBalanceSheet
+      ? 'Statement of Financial Position'
+      : 'Statement of Profit or Loss and Other Comprehensive Income',
+    displayCurrency
+  );
+  const statementHeading = isBalanceSheet
+    ? `${statementTitle} ${currentYearDateRange}`
+    : `${statementTitle} for the period from ${currentYearDateRange}`;
   const dataArr = data?.data?.chartofAccountTree || [];
   const exportData = filterFinancialTree(dataArr, globalFilter);
 
@@ -546,9 +568,7 @@ const FinancialReportPreview = ({ params = {} }) => {
     const topHeaders = [
       [
         {
-          title: isBalanceSheet
-            ? 'Statement of Financial Position'
-            : 'Statement of Profit or Loss and Other Comprehensive Income',
+          title: statementTitle,
           colspan: excelColCount,
           align: 'center',
           fontSize: 12,
@@ -569,7 +589,7 @@ const FinancialReportPreview = ({ params = {} }) => {
     exportStyledXL({
       topHeaders: topHeaders,
       treeData: isDetailsView ? (detailsData?.rows ?? []) : exportData,
-      filename: getFormattedFileName(titleText),
+      filename: getFormattedFileName(exportFileName),
       decorationStyle: isDetailsView ? detailsDecoration : decoration,
       // No account-number sequence on details: its computed rows (Gross Profit,
       // Net Profit) have no accountNo to build one from.
@@ -768,12 +788,7 @@ const FinancialReportPreview = ({ params = {} }) => {
             body: [
               [
                 {
-                  text: `${
-                    (queryParams?.reportType === 'BS'
-                      ? 'Statement of Financial Position '
-                      : 'Statement of Profit or Loss and Other Comprehensive Income for the period from ') +
-                    currentYearDateRange
-                  }`,
+                  text: statementHeading,
                   colSpan: 3,
                   alignment: 'center',
                   style: 'header'
@@ -984,7 +999,7 @@ const FinancialReportPreview = ({ params = {} }) => {
               <button
                 onClick={() =>
                   // exportPdfAndSaveAsync(reportRef, titleText)
-                  printPDF(docDef, titleText)
+                  printPDF(docDef, exportFileName)
                 }
                 className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || financialDataLoading}>
@@ -1007,10 +1022,7 @@ const FinancialReportPreview = ({ params = {} }) => {
               <thead className="thead-primary">
                 <tr className="fs-4 fw-bold text-center">
                   <td className="text-center">
-                    {(queryParams?.reportType === 'BS'
-                      ? 'Statement of Financial Position '
-                      : 'Statement of Profit or Loss and Other Comprehensive Income for the period from ') +
-                      currentYearDateRange}
+                    {statementHeading}
                   </td>
                 </tr>
               </thead>
