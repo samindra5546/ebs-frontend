@@ -245,6 +245,18 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
   const accParentWatch = watch('accParent');
   const accNoWatch = watch('accNo');
 
+  /**
+   * The leading '000' is the branch segment of a sub-GL code, so it belongs to
+   * a MULTI-BRANCH company only. A single-branch company's code is just
+   * parent + GL, with no branch segment to pad.
+   *
+   * Composed once and reused for both the lookup and the submitted `accountNo`:
+   * they were two separate concatenations before, which is exactly how a
+   * mismatch creeps in - querying one format while saving another would store a
+   * code the backend never resolved.
+   */
+  const glCodePrefix = isMultiBranchAllowed ? '000' : '';
+
   const getActualGlCode = async () => {
     if (
       !accParentWatch ||
@@ -258,21 +270,25 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
       return;
     }
 
+    const composedAccountNo = glCodePrefix + accParentWatch + accNoWatch;
+
     const res = await accountingAxiosInstance.get(
-      API.GetActualSubGLCode + '000' + accParentWatch + accNoWatch
+      API.GetActualSubGLCode + composedAccountNo
     );
 
     if (res?.data) {
-      setValue('accountNo', '000' + accParentWatch + accNoWatch, {
-        shouldDirty: true
-      });
+      setValue('accountNo', composedAccountNo, { shouldDirty: true });
       setValue('actualAccountNo', res?.data, { shouldDirty: true });
     }
   };
 
+  // `isMultiBranchAllowed` is a real dependency, not decoration: `companyInfo`
+  // arrives asynchronously (same caveat as the branchConsolidation effect
+  // above), so a code typed before it lands would otherwise keep whichever
+  // prefix was in force at that moment and never be recomputed.
   useEffect(() => {
     getActualGlCode();
-  }, [accParentWatch, accNoWatch]);
+  }, [accParentWatch, accNoWatch, isMultiBranchAllowed]);
 
   // form text
   const { CLEAR, SUBMIT } = FORM_TEXTS;
