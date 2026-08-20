@@ -73,6 +73,15 @@ export const toReportPayloadCurrency = (code, branchBaseCurrency) => {
   return code.toLowerCase() === branchBaseCurrency?.toLowerCase() ? null : code;
 };
 
+export const resolveDisplayCurrency = (payloadCurrencyCode, branchBaseCurrency) =>
+  (payloadCurrencyCode || branchBaseCurrency || '').toUpperCase();
+
+export const withCurrencyInTitle = (title, currencyCode) =>
+  currencyCode ? `${title} (${currencyCode})` : title;
+
+export const withCurrencyInFileName = (title, currencyCode) =>
+  currencyCode ? `${title} In ${currencyCode}` : title;
+
 /**
  * Currency radio options for every report filter, derived from the company's
  * reporting currencies rather than a hardcoded BDT/USD pair.

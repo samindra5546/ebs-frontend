@@ -18,6 +18,12 @@ import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import { CustomOverlay } from '@accounting/components/common/DataTable/TableHelpers';
 import usePost from '@accounting/hooks/use-post.hook';
+import {
+  resolveDisplayCurrency,
+  withCurrencyInFileName,
+  withCurrencyInTitle
+} from '@accounting/hooks/useDynamicCurrencyOptions';
+import useBranches from '@accounting/pages/reports/useBranches';
 import General from '@accounting/pages/reports/Details/General';
 import formatTransaction from '@accounting/pages/reports/transactionHelper';
 import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
@@ -89,6 +95,8 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
   }, []);
 
   const reportRef = useRef();
+
+  const { activeBranch } = useBranches();
 
   const queryParams = params;
   const selectedAccountType = parseInt(queryParams?.filteringAccountType) || 0;
@@ -474,8 +482,14 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     [postingKeyTypes.GL]: 'General Ledger Report Details',
     [postingKeyTypes.Vendor]: 'Supplier Report Details'
   };
-  const titleText =
+  const baseTitleText =
     titleTextByAccountType[selectedAccountType] || 'Customer Report Details';
+  const displayCurrency = resolveDisplayCurrency(
+    queryParams?.currencyCode,
+    activeBranch?.currencyCode
+  );
+  const titleText = withCurrencyInTitle(baseTitleText, displayCurrency);
+  const exportFileName = withCurrencyInFileName(baseTitleText, displayCurrency);
 
   // Mirrors each filterable column's own value (accessorKey or accessorFn)
   // so exports can be matched the same way DataTable matches them on screen.
@@ -665,7 +679,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       await exportStyledXL({
         topHeaders,
         treeData: excelData,
-        filename: getFormattedFileName(titleText),
+        filename: getFormattedFileName(exportFileName),
         decorationStyle: decoration,
         extraRow: [grandTotalRow],
         setIsLoading
@@ -941,7 +955,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       );
 
       if (print) printPDFprint(docDef);
-      else printPDF(docDef, titleText);
+      else printPDF(docDef, exportFileName);
     } catch (err) {
       toast.error(err?.message || 'Failed to print PDF');
     } finally {

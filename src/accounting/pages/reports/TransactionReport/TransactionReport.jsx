@@ -1,9 +1,8 @@
 import { API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import useAccUrlPagination from '@accounting/hooks/useAccUrlPagination';
 import useExcelDownload from '@accounting/hooks/use-download-excel';
 import useGET from '@accounting/hooks/use-get.hook';
-import { orderTransactionDataWithSorting } from '@accounting/utils/orderTransactionData';
+import useAccUrlPagination from '@accounting/hooks/useAccUrlPagination';
 import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
@@ -14,6 +13,7 @@ import {
   postingKeyTypesMap
 } from '@accounting/utils/constants';
 import toWords from '@accounting/utils/numberToWordsBD';
+import { orderTransactionDataWithSorting } from '@accounting/utils/orderTransactionData';
 import amountFormatter, {
   parseAmountToNumber
 } from '@accounting/utils/other-text';
@@ -264,43 +264,43 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                     style: 'number'
                   },
                   {}
-                ],
-                [
-                  {
-                    text: `Converted to USD (${amountFormatter(master?.moduleWiseTransactionResponseDetailsDto?.[0]?.usdConversionRate)}):`, //\u0024,
-                    style: 'number',
-                    colSpan: 3
-                  },
-                  {},
-                  {},
-                  {
-                    text: amountFormatter(master?.totalInUSD) ?? '',
-                    style: 'number'
-                  },
-                  {
-                    text: amountFormatter(master?.totalInUSD) ?? '',
-                    style: 'number'
-                  },
-                  {}
-                ],
-                [
-                  {
-                    text: `Converted to BDT (${amountFormatter(master?.moduleWiseTransactionResponseDetailsDto?.[0]?.bdtConversionRate)}):`, //\u09F3
-                    style: 'number',
-                    colSpan: 3
-                  },
-                  {},
-                  {},
-                  {
-                    text: amountFormatter(master?.totalInBDT) ?? '',
-                    style: 'number'
-                  },
-                  {
-                    text: amountFormatter(master?.totalInBDT) ?? '',
-                    style: 'number'
-                  },
-                  {}
                 ]
+                // [
+                //   {
+                //     text: `Converted to USD (${amountFormatter(master?.moduleWiseTransactionResponseDetailsDto?.[0]?.usdConversionRate)}):`, //\u0024,
+                //     style: 'number',
+                //     colSpan: 3
+                //   },
+                //   {},
+                //   {},
+                //   {
+                //     text: amountFormatter(master?.totalInUSD) ?? '',
+                //     style: 'number'
+                //   },
+                //   {
+                //     text: amountFormatter(master?.totalInUSD) ?? '',
+                //     style: 'number'
+                //   },
+                //   {}
+                // ],
+                // [
+                //   {
+                //     text: `Converted to BDT (${amountFormatter(master?.moduleWiseTransactionResponseDetailsDto?.[0]?.bdtConversionRate)}):`, //\u09F3
+                //     style: 'number',
+                //     colSpan: 3
+                //   },
+                //   {},
+                //   {},
+                //   {
+                //     text: amountFormatter(master?.totalInBDT) ?? '',
+                //     style: 'number'
+                //   },
+                //   {
+                //     text: amountFormatter(master?.totalInBDT) ?? '',
+                //     style: 'number'
+                //   },
+                //   {}
+                // ]
               ],
               lineWidth: 0.2,
               lineHeight: 0.2

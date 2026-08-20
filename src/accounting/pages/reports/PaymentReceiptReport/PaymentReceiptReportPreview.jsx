@@ -6,6 +6,12 @@ import { API } from '../../../api/endpoints';
 import CommonTooltip from '../../../components/common/CommonTooltip';
 import DataTable from '../../../components/common/DataTable/DataTable';
 import useGET from '../../../hooks/use-get.hook';
+import {
+  resolveDisplayCurrency,
+  withCurrencyInFileName,
+  withCurrencyInTitle
+} from '../../../hooks/useDynamicCurrencyOptions';
+import useBranches from '../useBranches';
 import { dateFormatter } from '../../../utilities/acc_dateFormatter';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
@@ -17,6 +23,8 @@ import {
 } from '../../../utils/reportTheme';
 
 const PaymentReceiptReportPreview = ({ params = {} }) => {
+  const { activeBranch } = useBranches();
+
   const {
     data: {
       data: {
@@ -94,8 +102,13 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
     paymentGlobalFilter
   );
 
-  const selectedCurrencyText = `(${params?.currencyCode?.toUpperCase()})`;
-  const grandTotalText = `Grand Total ${selectedCurrencyText}: `;
+  const displayCurrency = resolveDisplayCurrency(
+    params?.currencyCode,
+    activeBranch?.currencyCode
+  );
+  const selectedCurrencyText = displayCurrency ? ` (${displayCurrency})` : '';
+  const amountColumnText = `Amount${selectedCurrencyText}`;
+  const grandTotalText = `Grand Total${selectedCurrencyText}: `;
 
   const columns = useMemo(
     () => [
@@ -123,7 +136,7 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
         size: 200
       },
       {
-        header: `Amount ${selectedCurrencyText}`,
+        header: amountColumnText,
         accessorKey: 'amount',
         cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
         enableColumnFilter: true,
@@ -133,7 +146,7 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
         meta: { align: 'right' }
       }
     ],
-    [selectedCurrencyText]
+    [amountColumnText]
   );
 
   const flattenTreeRows = (items = [], level = 0) => {
@@ -176,7 +189,9 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
     return rows;
   };
 
-  const titleText = 'Payment Receipt Report';
+  const baseTitleText = 'Payment Receipt Report';
+  const titleText = withCurrencyInTitle(baseTitleText, displayCurrency);
+  const exportFileName = withCurrencyInFileName(baseTitleText, displayCurrency);
   const subTitleDateRange = `${dateFormatter(params?.fromDate) || ''} To ${dateFormatter(params?.toDate) || ''}`;
 
   const tableColumns = [
@@ -189,7 +204,7 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
       border: [false, false, false, false]
     },
     {
-      text: `Amount ${selectedCurrencyText}`,
+      text: amountColumnText,
       bold: true,
       alignment: 'center',
       color: REPORT_PRIMARY_TEXT,
@@ -205,7 +220,7 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
       border: [false, false, false, false]
     },
     {
-      text: `Amount ${selectedCurrencyText}`,
+      text: amountColumnText,
       bold: true,
       alignment: 'center',
       color: REPORT_PRIMARY_TEXT,
@@ -321,7 +336,7 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
 
             <CommonTooltip text={'PDF'}>
               <button
-                onClick={() => printPDF(docDef, titleText)}
+                onClick={() => printPDF(docDef, exportFileName)}
                 className={`btn btn-success shadow sharp me-1`}
                 disabled={prDataLoading}>
                 <BsFiletypePdf className="fs-3" />

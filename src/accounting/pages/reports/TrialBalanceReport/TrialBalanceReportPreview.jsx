@@ -11,6 +11,11 @@ import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import DimensionBreakdownTable from '@accounting/components/common/DimensionBreakdownTable';
 import useGET from '@accounting/hooks/use-get.hook';
+import {
+  resolveDisplayCurrency,
+  withCurrencyInFileName,
+  withCurrencyInTitle
+} from '@accounting/hooks/useDynamicCurrencyOptions';
 import useReportNavigation from '@accounting/hooks/useReportNavigation';
 import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import { gl_summary_report_path } from '@accounting/utilities/pathName';
@@ -30,6 +35,7 @@ import {
 } from '@accounting/utils/reportTheme';
 
 import formatTransaction from '../transactionHelper';
+import useBranches from '../useBranches';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -46,6 +52,8 @@ const TrialBalanceReportPreview = ({ params }) => {
   const { rowIdentity: comeBackIdentity, navigateTo } = useReportNavigation(
     'trialBalanceReportPageFilter'
   );
+
+  const { activeBranch } = useBranches();
 
   const queryParams = withoutEmptyValues(params);
 
@@ -111,8 +119,23 @@ const TrialBalanceReportPreview = ({ params }) => {
   // const gtClosingBalance = data?.data?.gtClosingBalance || null;
   // const gtOpeningBalance = data?.data?.gtOpeningBalance || null;
 
-  const titleText = 'Trial Balance Report';
-  const detailsTitleText = 'Trial Balance Detail Report';
+  const displayCurrency = resolveDisplayCurrency(
+    queryParams?.currencyCode,
+    activeBranch?.currencyCode
+  );
+  const titleText = withCurrencyInTitle('Trial Balance Report', displayCurrency);
+  const detailsTitleText = withCurrencyInTitle(
+    'Trial Balance Details Report',
+    displayCurrency
+  );
+  const exportFileName = withCurrencyInFileName(
+    'Trial Balance Report',
+    displayCurrency
+  );
+  const detailsExportFileName = withCurrencyInFileName(
+    'Trial Balance Details Report',
+    displayCurrency
+  );
   const subTitleDateRange = `${dateFormatter(queryParams?.fromDate) || ''} To ${dateFormatter(queryParams?.toDate) || ''}`;
 
   // download excel file
@@ -360,7 +383,7 @@ const TrialBalanceReportPreview = ({ params }) => {
           []
         ],
         treeData: flatDetailRows,
-        filename: getFormattedFileName(detailsTitleText),
+        filename: getFormattedFileName(detailsExportFileName),
         decorationStyle: detailDecoration,
         showSequence: false,
         extraRow: [detailGrandTotalRow],
@@ -372,7 +395,7 @@ const TrialBalanceReportPreview = ({ params }) => {
     exportStyledXL({
       topHeaders: topHeaders,
       treeData: summaryExportData,
-      filename: getFormattedFileName(titleText),
+      filename: getFormattedFileName(exportFileName),
       decorationStyle: summaryDecoration,
       showSequence: accType !== 'c',
       extraRow: summaryGrantTotalRow,
@@ -968,7 +991,7 @@ const TrialBalanceReportPreview = ({ params }) => {
 
                 <CommonTooltip text={'PDF'}>
                   <button
-                    onClick={() => downloadPdf(docDef, titleText)}
+                    onClick={() => downloadPdf(docDef, exportFileName)}
                     className={`btn btn-success shadow sharp me-1`}
                     disabled={isLoading || trialBalanceDataLoading}>
                     <BsFiletypePdf className="fs-3" />
@@ -992,8 +1015,7 @@ const TrialBalanceReportPreview = ({ params }) => {
               <thead className="thead-primary">
                 <tr className="fs-4 fw-bold text-center">
                   <td className="text-center">
-                    Trial Balance{reportType === 'details' ? ' Details' : ''}{' '}
-                    Report
+                    {reportType === 'details' ? detailsTitleText : titleText}
                   </td>
                 </tr>
                 <tr className="fs-4 fw-bold text-center">
