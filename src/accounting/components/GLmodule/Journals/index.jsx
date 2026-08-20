@@ -97,7 +97,8 @@ const Journals = ({
   const { form, transactionRow, append, remove, replace } = useJournalForm({
     hasInvoiceId,
     invoiceEditData,
-    documentTypeList
+    documentTypeList,
+    financialPeriod: yearInfo?.data
   });
   const {
     handleSubmit,
@@ -224,7 +225,9 @@ const Journals = ({
     transDate: watch('transDate'),
     activeBranch,
     companyInfo,
-    savedRateInformation: hasInvoiceId ? invoiceEditData?.rateInformation : null,
+    savedRateInformation: hasInvoiceId
+      ? invoiceEditData?.rateInformation
+      : null,
     savedTransDate: invoiceEditData?.transDate
   });
 
@@ -529,6 +532,7 @@ const Journals = ({
                     refOptions={refOptions}
                     setRefOptions={setRefOptions}
                     setValue={setValue}
+                    isEditMode={hasInvoiceId}
                   />
 
                   <CurrencyRateSection
@@ -544,7 +548,6 @@ const Journals = ({
                     handleRateEdited={handleRateEdited}
                     getHelpingText={getHelpingText}
                   />
-
                 </div>
               )}
 

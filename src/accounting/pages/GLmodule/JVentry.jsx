@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { API } from '../../api/endpoints';
 import Journals from '../../components/GLmodule/Journals/index.jsx';
@@ -6,6 +6,10 @@ import useGET from '../../hooks/use-get.hook';
 // import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import AccPageTitle from '../../components/common/AccPageTitle';
 import { isEmptyObject } from '../../utils/commonFunc';
+import {
+  isPostedVoucher,
+  postedVoucherBlockedAlert
+} from '../../components/GLmodule/Helpers365/postedVoucherGuard';
 
 const JVentry = () => {
   // const {
@@ -68,6 +72,30 @@ const JVentry = () => {
     setInitialData(invoiceEditData?.data ?? {});
   }, [invoiceEditData]);
 
+  /**
+   * The voucher list routes a POSTED row to the narration-only modal, never
+   * here - so the only way to reach this full editor with posted data is by
+   * typing or sharing the URL (`/voucher-list/<posted-id>`). The backend
+   * refuses such an update, but nothing on the frontend used to: the form
+   * mounted fully editable, letting someone change amounts and only find out
+   * on submit.
+   *
+   * Read straight off the fetched response rather than `initialData`, which is
+   * one render behind (it is populated by the effect above).
+   */
+  const isPosted = isPostedVoucher(invoiceEditData?.data);
+  const postedAlertShown = useRef(false);
+
+  useEffect(() => {
+    if (!isPosted || postedAlertShown.current) return;
+
+    // Latched: the alert is a one-way exit, and any re-render (or a refetch)
+    // must not stack a second dialog on top of it.
+    postedAlertShown.current = true;
+
+    postedVoucherBlockedAlert().then(handleBackNavigation);
+  }, [isPosted]);
+
   const resetInvoiceData = (isEdit) => {
     setInitialData({});
     // navigate(whatIsMyPath(pathname));
@@ -86,14 +114,19 @@ const JVentry = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <Journals
-              invoiceDataRefetch={invoiceDataRefetch}
-              // getMenuName={getMenuName}
-              hasInvoiceId={!!invoiceId}
-              invoiceEditDataLoading={invoiceEditDataLoading}
-              invoiceEditData={initialData}
-              resetInvoiceEditData={resetInvoiceData}
-            />
+            {/* Not merely disabled - the editor is never mounted for a
+                posted voucher, so there is no form holding ledger-committed
+                values for anything to interact with. */}
+            {!isPosted && (
+              <Journals
+                invoiceDataRefetch={invoiceDataRefetch}
+                // getMenuName={getMenuName}
+                hasInvoiceId={!!invoiceId}
+                invoiceEditDataLoading={invoiceEditDataLoading}
+                invoiceEditData={initialData}
+                resetInvoiceEditData={resetInvoiceData}
+              />
+            )}
           </div>
         </div>
       </div>

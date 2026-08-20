@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { useWatch } from 'react-hook-form';
 import CommonInputFields from '@/accounting/components/common/CommonInputFields';
 import {
+  fnIsVoucherDateAllowed,
   fnMaxValueDate,
   fnMinValueDate
 } from '@/accounting/components/GLmodule/Helpers365/VoucherCommonFunction';
@@ -30,10 +32,35 @@ export default function VoucherHeaderForm({
   handleVoucherCategoryChange,
   refOptions,
   setRefOptions,
-  setValue
+  setValue,
+  isEditMode = false
 }) {
   const [particularWidth, setParticularWidth] = useState(PARTICULAR_MAX_WIDTH);
   const dragState = useRef({ startX: 0, startWidth: 0 });
+
+  const transDate = useWatch({ control, name: 'transDate' });
+
+  /**
+   * Voucher Date is seeded to today, but today is not necessarily a day this
+   * company may post on - with weekend or holiday transactions disallowed the
+   * picker refuses today while the field still shows it. Once the financial
+   * period rules load, clear any date the picker itself would reject and let the
+   * user choose from the calendar rather than substituting one for them.
+   *
+   * Skipped while editing: a saved voucher's date must survive as recorded even
+   * if the calendar rules have changed since it was posted. Mirrors the same
+   * correction in VoucherAccordionItem.jsx (batch voucher), which is
+   * create-only and so needs no such guard.
+   */
+  useEffect(() => {
+    if (isEditMode) return;
+
+    const transactionData = yearInfo?.data;
+    if (!transactionData || !transDate) return;
+    if (fnIsVoucherDateAllowed(transDate, transactionData)) return;
+
+    setValue('transDate', null);
+  }, [isEditMode, yearInfo, transDate, setValue]);
 
   const stopResizingParticular = () => {
     document.removeEventListener('mousemove', handleParticularResize);
@@ -108,7 +135,10 @@ export default function VoucherHeaderForm({
                       maxWidth: '100%',
                       position: 'relative'
                     }
-                  : { flex: `1 1 ${FIELD_MIN_WIDTH}px`, minWidth: `${FIELD_MIN_WIDTH}px` }
+                  : {
+                      flex: `1 1 ${FIELD_MIN_WIDTH}px`,
+                      minWidth: `${FIELD_MIN_WIDTH}px`
+                    }
               }>
               <CommonInputFields
                 errors={errors}

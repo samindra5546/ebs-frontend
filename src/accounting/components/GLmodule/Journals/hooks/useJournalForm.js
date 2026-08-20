@@ -3,6 +3,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useFieldArray, useForm } from 'react-hook-form';
 import formatDate from '@/accounting/utils/formatDate';
 import { singleVoucherValidation } from '@/accounting/components/GLmodule/Helpers365/SingleVoucherValidation';
+import { VOUCHER_DATE_CONTEXT_KEY } from '@/accounting/components/GLmodule/Helpers365/voucherDateAllowed';
 import {
   buildInitialValues,
   reverseDimensionItem
@@ -51,7 +52,12 @@ const mapExistingAttachments = (attachments = []) =>
 export default function useJournalForm({
   hasInvoiceId,
   invoiceEditData,
-  documentTypeList
+  documentTypeList,
+  // `yearInfo.data` from API.FinancialDateTransaction. Published as RHF form
+  // context so the transDate yup rule can reject blocked weekends/holidays;
+  // RHF refreshes context every render, so this working while the query is
+  // still in flight is expected (the rule fails open until it lands).
+  financialPeriod = null
 }) {
   // Built once per mount, NOT inline: it carries fresh Date instances for the
   // pre-selected Voucher / Cheque dates, so a new object every render would
@@ -61,6 +67,7 @@ export default function useJournalForm({
 
   const form = useForm({
     resolver: yupResolver(singleVoucherValidation),
+    context: { [VOUCHER_DATE_CONTEXT_KEY]: financialPeriod },
     defaultValues: createModeValues,
     values: hasInvoiceId
       ? {

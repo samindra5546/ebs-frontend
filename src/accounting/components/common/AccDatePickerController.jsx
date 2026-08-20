@@ -144,7 +144,15 @@ const parseDefaultInputValue = (fieldValue) => {
 //   return false;
 // };
 
-const handleDateDisable = (min, max, date, weekEnds, holidays) => {
+/**
+ * The single source of truth for "can this date be picked": min/max range plus
+ * the concrete weekend and holiday dates the financial-period API returns.
+ *
+ * Exported so callers that need to SEED a date (rather than let the user pick
+ * one) can ask the same question the picker asks, instead of reimplementing the
+ * rule and drifting from it. See fnNearestAllowedVoucherDate.
+ */
+export const handleDateDisable = (min, max, date, weekEnds, holidays) => {
   const dayNameToIndex = {
     Sun: 0,
     Mon: 1,

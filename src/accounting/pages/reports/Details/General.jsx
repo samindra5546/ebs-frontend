@@ -34,7 +34,7 @@ const General = ({ show, handleClose, id, currencyCode }) => {
     activeBranch?.currencyCode
   );
 
-  console.log(payloadCurrency)
+  // console.log(payloadCurrency)
 
   const { data: { data: transactionReportDetailsData = {} } = {}, isLoading } =
     useGET(

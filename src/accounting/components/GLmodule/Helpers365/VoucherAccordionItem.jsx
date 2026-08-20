@@ -17,7 +17,11 @@ import {
   allowOnlyNumber,
   handleDecimalInputs
 } from '../../../utils/commonFunc';
-import { fnMaxValueDate, fnMinValueDate } from './VoucherCommonFunction';
+import {
+  fnIsVoucherDateAllowed,
+  fnMaxValueDate,
+  fnMinValueDate
+} from './VoucherCommonFunction';
 import { BiInfoCircle } from 'react-icons/bi';
 import useAccessPermission from '../../../hooks/useAccessPermission';
 import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
@@ -150,9 +154,41 @@ const VoucherAccordionItem = ({
 
   const { data: yearInfo } = useGET(API.FinancialDateTransaction);
 
+  const transDateName = `${rowIndexKey}.transDate`;
+
   // Watched, not read once via getValues: the rate fields below have to refill
   // when the user changes this voucher's date.
-  const selectedTransactionDate = watch(`${rowIndexKey}.transDate`);
+  const selectedTransactionDate = watch(transDateName);
+
+  /**
+   * Voucher Date is seeded to today (initialConfiguration's getToday), but today
+   * is not necessarily a day this company may post on: with weekend or holiday
+   * transactions disallowed, the picker refuses today while the field still
+   * displays it - so nothing on screen flags it and only the backend rejects it.
+   *
+   * The financial-period rules arrive asynchronously, so the seeded value is
+   * re-checked once they land and CLEARED if the picker would not accept it.
+   * `fnIsVoucherDateAllowed` asks the picker's own predicate, so this can never
+   * disagree with what the calendar greys out.
+   *
+   * Cleared, not substituted: choosing a different posting date is the user's
+   * call, not the system's. An empty field keeps the row table blurred and lets
+   * required-validation ask for a date, instead of the voucher looking ready
+   * with a value nobody chose.
+   *
+   * Only ever clears a value the picker rejects - a date the user picked is
+   * valid by construction, so their choice is never discarded.
+   */
+  useEffect(() => {
+    const transactionData = yearInfo?.data;
+    if (!transactionData) return;
+
+    const currentDate = getValues(transDateName);
+    if (!currentDate || fnIsVoucherDateAllowed(currentDate, transactionData))
+      return;
+
+    setValue(transDateName, null);
+  }, [yearInfo, transDateName, getValues, setValue]);
 
   // Rate Type + one rate input per reporting currency, all derived from
   // company setup (hasIATARate, reportingCurrencies) rather than a hardcoded

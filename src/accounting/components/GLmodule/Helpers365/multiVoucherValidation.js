@@ -1,6 +1,7 @@
 import * as yup from 'yup';
 import { chequeAllOrNoneTest } from './chequeAllOrNone';
 import { ratesSchema } from './ratesValidation';
+import { voucherDateAllowed } from './voucherDateAllowed';
 
 // Cheque fields carry no `required()` of their own - whether they are mandatory
 // depends on their siblings, which is decided by the per-voucher object-level
@@ -25,10 +26,15 @@ export const multiVoucherValidation = yup.object({
 
           genParticular: yup.string().trim().required('Particular is required'),
 
-          transDate: yup
-            .date()
-            .transform((value) => (isNaN(value) ? undefined : value))
-            .required('Voucher Date is required'),
+          // See voucherDateAllowed.js - also rejects blocked weekends/
+          // holidays and out-of-period dates, which a TYPED entry can slip past
+          // the calendar with.
+          transDate: voucherDateAllowed(
+            yup
+              .date()
+              .transform((value) => (isNaN(value) ? undefined : value))
+              .required('Voucher Date is required')
+          ),
 
           voucherCategoryId: yup.mixed().required('Voucher Type is required'),
           rateType: yup.mixed().required('Rate type is required'),

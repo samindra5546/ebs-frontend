@@ -2,6 +2,7 @@ import * as yup from 'yup';
 import { postingKeyTypes } from '../../../utils/constants';
 import { chequeAllOrNoneTest } from './chequeAllOrNone';
 import { ratesSchema } from './ratesValidation';
+import { voucherDateAllowed } from './voucherDateAllowed';
 import { VALIDATION_MESSAGES as M } from '../Journals/logic/validationMessages';
 
 // Cheque fields carry no `required()` of their own - whether they are mandatory
@@ -15,10 +16,15 @@ export const singleVoucherValidation = yup
     // old fixed usdToTargetRate/usdToBDTRate pair. See ratesValidation.js.
     rates: ratesSchema(),
 
-    transDate: yup
-      .date()
-      .transform((value) => (isNaN(value) ? undefined : value))
-      .required(M.transDate),
+    // voucherDateAllowed also rejects blocked weekends/holidays and dates
+    // outside the period - the picker can be TYPED into, so the calendar's own
+    // greying-out is not enough. See voucherDateAllowed.js.
+    transDate: voucherDateAllowed(
+      yup
+        .date()
+        .transform((value) => (isNaN(value) ? undefined : value))
+        .required(M.transDate)
+    ),
 
     rateType: yup.string().required(M.rateType),
     voucherCategoryId: yup.string().required(M.voucherCategory),

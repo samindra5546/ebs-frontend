@@ -3,6 +3,7 @@ import AccPageTitle from '../common/AccPageTitle';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { multiVoucherValidation } from './Helpers365/multiVoucherValidation';
+import { VOUCHER_DATE_CONTEXT_KEY } from './Helpers365/voucherDateAllowed';
 import usePost from '../../hooks/use-post.hook';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
@@ -113,6 +114,12 @@ const MultiVoucher365 = () => {
   const [activeOverlay, setActiveOverlay] = useState(null);
   const { dimensionFields, dimensionLoading } = useCompanyDimensions();
 
+  // Same query key as each VoucherAccordionItem's own call, so this is served
+  // from the React Query cache - one request no matter how many vouchers. Read
+  // here because the yup resolver lives at this level: the per-voucher
+  // transDate rule needs the period's weekends/holidays as form context.
+  const { data: yearInfo } = useGET(API.FinancialDateTransaction);
+
   const {
     handleSubmit,
     control,
@@ -127,6 +134,7 @@ const MultiVoucher365 = () => {
     // resetField,
   } = useForm({
     resolver: yupResolver(multiVoucherValidation),
+    context: { [VOUCHER_DATE_CONTEXT_KEY]: yearInfo?.data },
     // Called once on mount (useForm only reads defaultValues initially), so
     // this is the page-load date - Clear/append re-seed their own fresh one.
     defaultValues: buildMultiFormInitialValue()
