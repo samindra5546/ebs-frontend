@@ -93,5 +93,17 @@ export const buildDimensionItemSearchFields = ({
     dataValue: 'id'
   },
   { label: 'Name', name: 'name', type: 'text', placeholder: 'Enter name' },
-  { label: 'Code', name: 'code', type: 'text', placeholder: 'Enter code' }
+  { label: 'Code', name: 'code', type: 'text', placeholder: 'Enter code' },
+  {
+    label: 'Contact Info',
+    name: 'contactInfo',
+    type: 'text',
+    placeholder: 'Enter contact info'
+  },
+  {
+    label: 'Address',
+    name: 'address',
+    type: 'text',
+    placeholder: 'Enter address'
+  }
 ];
