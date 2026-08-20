@@ -1071,7 +1071,15 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         </div>
       )}
       {!!documentId && (
-        <General show={show} handleClose={handleClose} id={documentId} />
+        <General
+          show={show}
+          handleClose={handleClose}
+          id={documentId}
+          // General itself omits this when it matches the active branch's
+          // currency (see toReportPayloadCurrency) - same pattern used by
+          // TransactionReportPreview.jsx.
+          currencyCode={queryParams?.currencyCode}
+        />
       )}
     </>
   );
