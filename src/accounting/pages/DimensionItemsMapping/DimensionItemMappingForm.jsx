@@ -157,8 +157,21 @@ const DimensionItemMappingForm = ({
   const isBusy = saveInProgress || dimensionLoading || isTreeLoading;
   const rootDimensionLabel = dimensionFields[0]?.label ?? 'Dimension';
 
-  const renderNodes = (nodes, depth, parentPath) =>
-    (nodes ?? []).map((node, index) => {
+  const renderNodes = (nodes, depth, parentPath) => {
+    /**
+     * Items already taken by a SIBLING at this level. An item may appear once
+     * per parent, so the exclusion set is scoped to the sibling group - the
+     * same City is still selectable under a different Department.
+     *
+     * Built once per group here rather than per option: `nodes` is already in
+     * hand, so this is one pass over the siblings, and react-select only calls
+     * `isOptionDisabled` while a menu is actually open.
+     */
+    const takenBySiblings = new Set(
+      (nodes ?? []).map((sibling) => sibling?.itemId).filter(Boolean)
+    );
+
+    return (nodes ?? []).map((node, index) => {
       const path = [...parentPath, index];
       const dimension = dimensionFields[depth];
       const isInvalid =
@@ -195,6 +208,14 @@ const DimensionItemMappingForm = ({
                       onChange={(option) => handleSelect(path, option)}
                       getOptionLabel={optionLabel}
                       getOptionValue={(option) => option?.id}
+                      // Stops a duplicate being picked in the first place,
+                      // instead of accepting it and reporting it afterwards.
+                      // The row's OWN current value is never disabled, or it
+                      // would grey out its own selection.
+                      isOptionDisabled={(option) =>
+                        option?.id !== node?.itemId &&
+                        takenBySiblings.has(option?.id)
+                      }
                       placeholder={`Select ${dimension?.label}`}
                       isClearable
                     />
@@ -239,6 +260,7 @@ const DimensionItemMappingForm = ({
         </Fragment>
       );
     });
+  };
 
   if (!dimensionLoading && !dimensionFields.length) {
     return (
