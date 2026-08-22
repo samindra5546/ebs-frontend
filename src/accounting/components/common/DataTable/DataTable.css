@@ -90,10 +90,18 @@ td,
   border: 1px solid var(--rgba-primary-2);
   border-radius: 0.75rem;
   padding: 0.5rem;
-  min-width: 150px;
+  /* Wide enough for a real column label on one line (recon-GL names carry a
+     bracketed account number), capped so it can't sprawl across the report. */
+  min-width: 12rem;
+  max-width: 24rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   display: none;
   color: var(--table-body-text);
+}
+
+/* Each entry is one row; the panel scrolls rather than the labels wrapping. */
+.column-toggle-panel label {
+  cursor: pointer;
 }
 
 .column-toggle-panel.show {

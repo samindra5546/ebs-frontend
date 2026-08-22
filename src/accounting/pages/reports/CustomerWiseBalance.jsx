@@ -1,5 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import {
+  REPORT_PRIMARY_BG,
+  REPORT_PRIMARY_TEXT
+} from '@accounting/utils/reportTheme';
 import AccPageTitle from '../../components/common/AccPageTitle';
 import {
   Accordion,
@@ -524,8 +528,12 @@ const CustomerWiseBalance = () => {
       key: item?.accessorKey,
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#14a5ab',
+      // Sourced from the active theme's light variant rather than hardcoded:
+      // '#14a5ab' was the pre-rebrand teal, so these headers kept the old brand
+      // colour after --primary changed. REPORT_PRIMARY_TEXT is contrast-derived
+      // from the background, so the label stays readable whatever it becomes.
+      color: REPORT_PRIMARY_TEXT,
+      fillColor: REPORT_PRIMARY_BG,
       border: [false, false, false, false]
     }));
 

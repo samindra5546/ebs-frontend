@@ -4,6 +4,10 @@ import { SiMicrosoftexcel } from 'react-icons/si';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 
 import { API } from '@accounting/api/endpoints';
+import {
+  REPORT_PRIMARY_BG,
+  REPORT_PRIMARY_TEXT
+} from '@accounting/utils/reportTheme';
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import usePost from '@accounting/hooks/use-post.hook';
@@ -145,7 +149,7 @@ const EmployeeBalanceList = ({
         //   cursor: 'pointer',
         //   color: '#0056b3'
         // }}
-        
+
         onClick={() => {}}>
         {value}
       </button>
@@ -240,8 +244,12 @@ const EmployeeBalanceList = ({
       key: column?.accessorKey,
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#14a5ab',
+      // Sourced from the active theme's light variant rather than hardcoded:
+      // '#14a5ab' was the pre-rebrand teal, so these headers kept the old brand
+      // colour after --primary changed. REPORT_PRIMARY_TEXT is contrast-derived
+      // from the background, so the label stays readable whatever it becomes.
+      color: REPORT_PRIMARY_TEXT,
+      fillColor: REPORT_PRIMARY_BG,
       border: [false, false, false, false]
     }));
 

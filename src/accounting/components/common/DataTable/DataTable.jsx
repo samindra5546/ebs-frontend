@@ -766,8 +766,14 @@ const DataTable = ({
 
                 <div
                   className={`column-toggle-panel ${showOptions ? 'show' : ''}`}
+                  // maxHeight, not a fixed height: reports whose columns are
+                  // built from the API (recon-GL activity reports, financial
+                  // details) can list a dozen-plus columns, and a hard 13rem box
+                  // showed roughly one of them - the rest read as "missing"
+                  // rather than "scroll for more". Now the panel is as tall as
+                  // it needs to be and only scrolls once it runs out of room.
                   style={{
-                    height: '13rem',
+                    maxHeight: '20rem',
                     overflow: 'auto'
                   }}>
                   <div className="px-1 border-bottom border-black">
@@ -793,12 +799,17 @@ const DataTable = ({
                             checked={column.getIsVisible()}
                             onChange={column.getToggleVisibilityHandler()}
                           />
-                          {column.getContext
-                            ? flexRender(
-                                column.columnDef.header,
-                                column.getContext()
-                              )
-                            : getColumnLabel(column)}
+                          {/* nowrap: a column label like "Cash For Supplier
+                              (11103006)" wrapped onto three lines, so only one
+                              or two entries fitted on screen at a time. */}
+                          <span className="text-nowrap">
+                            {column.getContext
+                              ? flexRender(
+                                  column.columnDef.header,
+                                  column.getContext()
+                                )
+                              : getColumnLabel(column)}
+                          </span>
                         </label>
                       </div>
                     ))}

@@ -6,6 +6,10 @@ import {
   AccordionItem
 } from 'react-bootstrap';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import {
+  REPORT_PRIMARY_BG,
+  REPORT_PRIMARY_TEXT
+} from '@accounting/utils/reportTheme';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 
 import useGET from '@accounting/hooks/use-get.hook';
@@ -504,8 +508,12 @@ const SupplierWiseBalance = () => {
       bold: true,
       alignment: 'center',
       // alignment: /^.*balance.*$/i.test(item?.label) ? 'right' : 'center',
-      color: '#fff',
-      fillColor: '#14a5ab',
+      // Sourced from the active theme's light variant rather than hardcoded:
+      // '#14a5ab' was the pre-rebrand teal, so these headers kept the old brand
+      // colour after --primary changed. REPORT_PRIMARY_TEXT is contrast-derived
+      // from the background, so the label stays readable whatever it becomes.
+      color: REPORT_PRIMARY_TEXT,
+      fillColor: REPORT_PRIMARY_BG,
       border: [false, false, false, false]
     }));
 
