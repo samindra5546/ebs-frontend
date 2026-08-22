@@ -13,7 +13,8 @@ import SubParentGlValidationSchema from '@accounting/components/centralconfigura
 import usePost from '@accounting/hooks/use-post.hook';
 import useGET from '@accounting/hooks/use-get.hook';
 // import usePut from '@accounting/hooks/use-put.hook';
-import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
+// Only consumer was the GetActualSubGLCode lookup below, now commented out.
+// import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
 import {
   allowOnlyIntegerNumber,
   allowOnlyIntegerNumberWithPasting
@@ -67,6 +68,26 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
     Boolean(fetchedId)
   );
 
+  /**
+   * GetSubsidiryDigitSuggation returns the next free code for this parent (e.g.
+   * "001"), and its LENGTH is the GL-code width this parent accepts. The user
+   * may keep the suggested digits or clear them and type their own, but not
+   * extend past that width - so the cap is derived from the suggestion rather
+   * than the old hardcoded 6.
+   *
+   * There are no fixed bounds any more - the schema's old .min(3)/.max(6) are
+   * commented out and replaced by an exact-length rule fed from this same
+   * number, so the input cap and validation are one decision rather than two
+   * that can disagree.
+   *
+   * String()-coerced because `.length` on a numeric response would be
+   * undefined. `undefined` (not 0) when there is no suggestion yet: a 0 cap
+   * would make the field impossible to type in, whereas undefined leaves both
+   * `maxLength` and `slice` uncapped until a parent GL is chosen.
+   */
+  const suggestedAccNo = String(data?.data ?? '');
+  const accNoMaxLength = suggestedAccNo.length || undefined;
+
   // All Function
   const {
     handleSubmit,
@@ -77,6 +98,10 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
     formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(SubParentGlValidationSchema),
+    // Read by the schema's accNo exact-length test. RHF re-assigns
+    // `control._options` on every render, so this refreshes as soon as the
+    // digit suggestion resolves rather than being frozen at mount.
+    context: { accNoLength: suggestedAccNo.length },
     defaultValues: {
       accNo: '',
       accName: '',
@@ -87,7 +112,10 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
       accTypeId: '',
       accCurrCode: '',
       accStatus: true,
-      actualAccountNo: '',
+      // Dropped from the payload - see the commented 'Actual GL Code' field
+      // below. Left out of defaultValues so the key never reaches `formData`,
+      // which is a plain `{...data}` spread.
+      // actualAccountNo: '',
       allowManualTransaction: true,
       allowAutoTransaction: true,
       branchConsolidation: 'all',
@@ -130,6 +158,7 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
   useEffect(() => {
     setValue('accNo', data?.data, { shouldDirty: true });
   }, [data]);
+
   const parentGlCode = watch('accParent');
 
   useEffect(() => {
@@ -250,12 +279,15 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
    * a MULTI-BRANCH company only. A single-branch company's code is just
    * parent + GL, with no branch segment to pad.
    *
-   * Composed once and reused for both the lookup and the submitted `accountNo`:
-   * they were two separate concatenations before, which is exactly how a
-   * mismatch creeps in - querying one format while saving another would store a
-   * code the backend never resolved.
+   * Defined once and reused by both the submitted `accountNo` and the prefix
+   * chip shown in front of the GL Code input, so what the user reads can never
+   * disagree with what is saved. (It also fed the GetActualSubGLCode lookup
+   * before that was commented out.)
    */
   const glCodePrefix = isMultiBranchAllowed ? '000' : '';
+
+  // What the GL Code input shows as its leading, non-editable segment.
+  const glCodeDisplayPrefix = `${glCodePrefix}${accParentWatch ?? ''}`;
 
   const getActualGlCode = async () => {
     if (
@@ -266,20 +298,26 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
       accNoWatch.length > 6
     ) {
       setValue('accountNo', '', { shouldDirty: true });
-      setValue('actualAccountNo', '', { shouldDirty: true });
+      // setValue('actualAccountNo', '', { shouldDirty: true });
       return;
     }
 
     const composedAccountNo = glCodePrefix + accParentWatch + accNoWatch;
+    setValue('accountNo', composedAccountNo, { shouldDirty: true });
 
-    const res = await accountingAxiosInstance.get(
-      API.GetActualSubGLCode + composedAccountNo
-    );
+    // const res = await accountingAxiosInstance.get(
+    //   API.GetActualSubGLCode + composedAccountNo
+    // );
 
-    if (res?.data) {
-      setValue('accountNo', composedAccountNo, { shouldDirty: true });
-      setValue('actualAccountNo', res?.data, { shouldDirty: true });
-    }
+    // The lookup above is commented out because its only product was
+    // actualAccountNo, which is no longer sent. `accountNo` is composed purely
+    // from the prefix + parent + GL code, so it no longer waits on (or is
+    // gated by) a round trip. Restoring the lookup means restoring the
+    // `if (res?.data)` guard around the setValue as well.
+    // if (res?.data) {
+    //   setValue('accountNo', composedAccountNo, { shouldDirty: true });
+    //   setValue('actualAccountNo', res?.data, { shouldDirty: true });
+    // }
   };
 
   // `isMultiBranchAllowed` is a real dependency, not decoration: `companyInfo`
@@ -318,12 +356,23 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
       required: false,
       disabled: true
     },
+    // `actualAccountNo` is no longer required by the backend, so the read-only
+    // display of it is hidden. Commented, not deleted - the value is still
+    // returned by API.GetActualSubGLCode if it is ever wanted back.
+    // {
+    //   label: 'Actual GL Code',
+    //   name: 'actualAccountNo',
+    //   type: 'text',
+    //   placeholder: 'GL code',
+    //   disabled: true,
+    //   required: true
+    // },
     {
-      label: 'Actual GL Code',
-      name: 'actualAccountNo',
+      label: 'GL Name',
+      name: 'accName',
       type: 'text',
-      placeholder: 'GL code',
-      disabled: true,
+      placeholder: 'Enter GL Name',
+      // disabled: true,
       required: true
     },
     {
@@ -336,14 +385,6 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
       dataLabel: 'name',
       dataValue: 'id',
       disabled: true
-    },
-    {
-      label: 'GL Name',
-      name: 'accName',
-      type: 'text',
-      placeholder: 'Enter GL Name',
-      // disabled: true,
-      required: true
     },
     {
       label: 'Currency',
@@ -485,20 +526,28 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
                       control={control}
                       render={({ field: { value, onChange, ...rest } }) => (
                         <InputGroup className="mb-3">
-                          <InputGroup.Text>
-                            000
-                            {watch('accParent') ? watch('accParent') : ''}
-                          </InputGroup.Text>
+                          {/* Same prefix the submitted accountNo is built
+                              from, so what the user sees in front of the input
+                              is exactly what gets saved - a single-branch
+                              company has no '000' branch segment. Hidden
+                              entirely when there is nothing to show yet,
+                              rather than rendering an empty chip. */}
+                          {glCodeDisplayPrefix && (
+                            <InputGroup.Text>
+                              {glCodeDisplayPrefix}
+                            </InputGroup.Text>
+                          )}
                           <Form.Control
                             value={value}
                             type="text"
                             inputMode="numeric"
                             onKeyDown={allowOnlyIntegerNumber}
                             onPaste={allowOnlyIntegerNumberWithPasting}
+                            maxLength={accNoMaxLength}
                             onChange={(e) => {
                               const input = e.target.value
                                 .replace(/\D/g, '')
-                                .slice(0, 6);
+                                .slice(0, accNoMaxLength);
                               e.target.value = input;
                               onChange(e);
                               control.setError(field?.name, null);

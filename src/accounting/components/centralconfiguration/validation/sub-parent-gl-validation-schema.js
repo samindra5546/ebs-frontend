@@ -1,18 +1,49 @@
 import * as yup from 'yup';
 const SubParentGlValidationSchema = yup
   .object({
-    actualAccountNo: yup
-      .string()
-      .required('Actual GL code is required')
-      .matches(/^[0-9]*$/, 'only number allowed'),
-    // .max(12, 'Maximum 12 digits allowed')
-    // .min(8, 'Minimum 8 digits required'),
+    // `actualAccountNo` is no longer sent to the backend, so the field is gone
+    // from the form - a `required()` on a key nothing populates would block
+    // every submit. Commented rather than deleted: restoring the field means
+    // restoring this rule with it.
+    // actualAccountNo: yup
+    //   .string()
+    //   .required('Actual GL code is required')
+    //   .matches(/^[0-9]*$/, 'only number allowed'),
+    // // .max(12, 'Maximum 12 digits allowed')
+    // // .min(8, 'Minimum 8 digits required'),
     accNo: yup
       .string()
       .required('GL code is required')
       .matches(/^[0-9]*$/, 'only number allowed')
-      .max(6, 'Enter maximum 6 numbers')
-      .min(3, 'Enter minimum 3 numbers'),
+      // Fixed 3..6 bounds replaced by the exact-length rule below: the width is
+      // not a constant, it is whatever GetSubsidiryDigitSuggation returns for
+      // the chosen parent. Commented rather than deleted.
+      // .max(6, 'Enter maximum 6 numbers')
+      // .min(3, 'Enter minimum 3 numbers'),
+      .test(
+        'accNo-matches-suggested-length',
+        'Invalid GL code length',
+        function validateAccNoLength(value) {
+          // Published by the form as RHF context - see CreateSubsidiaryGL's
+          // `useForm({ context })`. yupResolver overwrites its own
+          // `options.context` with whatever RHF hands it, so the useForm
+          // option is the only one that reaches here.
+          const expectedLength = this.options?.context?.accNoLength;
+
+          // No suggestion yet (no parent GL picked, or the query is still in
+          // flight) - nothing to measure against, so fail open. `required()`
+          // already owns the empty case, so don't report twice.
+          if (!expectedLength || !value) return true;
+
+          if (value.length === expectedLength) return true;
+
+          return this.createError({
+            message: `GL code must be exactly ${expectedLength} digit${
+              expectedLength > 1 ? 's' : ''
+            }`
+          });
+        }
+      ),
     accName: yup.string().trim().required('General Ledger is required'),
     branchConsolidation: yup
       .string()
@@ -100,4 +131,3 @@ export const SubParentGlValidationSchemaForUpdate = yup
   })
 
   .required();
-
