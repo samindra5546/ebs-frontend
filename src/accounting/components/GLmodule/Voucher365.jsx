@@ -544,15 +544,48 @@ function Voucher365({
     }
   };
 
+  /**
+   * `Name (Account Number)` in one option, since the popup no longer shows the
+   * number and the name as two separate searchable fields.
+   *
+   * Pre-computed onto each option rather than passed as a formatter, because
+   * AccReactSelectInputController takes a `labelKey` (a single field name) and
+   * has no render hook - the same workaround AssetGroupCreate uses for its GL
+   * dropdowns. Searching therefore matches on the combined string, so typing
+   * either the name or the number finds the account.
+   */
+  const glOptions = useMemo(
+    () =>
+      (allGLs ?? []).map((gl) => ({
+        ...gl,
+        displayLabel: gl?.accountNo
+          ? `${gl?.accName ?? ''} (${gl?.accountNo})`
+          : (gl?.accName ?? '')
+      })),
+    [allGLs]
+  );
+
   const accountSubFields = useMemo(
     () => [
       {
+        // Label stays "Account Number" even though the option text carries the
+        // name too - that is what operators look for.
         label: 'Account Number',
         name: 'accNumber',
-        type: 'autocomplete',
-        placeholder: 'Enter Number',
+        // Was 'autocomplete', but it only ever behaved as a picker: every
+        // selection routes through handleCOA_detail and free text was never
+        // accepted. searchableDropdown is what it actually is.
+        type: 'searchableDropdown',
+        placeholder: 'Select account',
         required: true,
-        options: allGLs?.length > 0 ? allGLs : [],
+        options: glOptions,
+        // Stored value stays the account NUMBER, exactly as the autocomplete
+        // stored it, so nothing downstream of this field changes.
+        dataLabel: 'displayLabel',
+        dataValue: 'accountNo',
+        // Own row in the popup: the merged "Name (Number)" text is far wider
+        // than a third of the grid.
+        fullWidth: true,
         handler: handleCOA_detail,
         displayFieldNameKey: 'accName',
         displayOrder: 2,
@@ -565,6 +598,14 @@ function Voucher365({
         placeholder: 'Auto-filled',
         disabled: true,
         required: true,
+        // Kept in the field list but NOT rendered: it only repeated the name
+        // already shown in Account Number's "Name (Account Number)" option
+        // text. It cannot simply be removed, because OverlayInput reads
+        // `displayFieldNameKey` off every subField to build the row's Account
+        // Details summary - dropping this entry took the account NUMBER out of
+        // that breadcrumb. `hidden` keeps it feeding the summary (and the
+        // clear-all reset) while staying off screen.
+        hidden: true,
         displayFieldNameKey: 'accNumber',
         displayOrder: 7,
         placeholderLabel: 'Account Number'
@@ -583,7 +624,7 @@ function Voucher365({
       },
       ...dimensionFields
     ],
-    [reconGLdropDownURL, allGLs, isSuccess]
+    [reconGLdropDownURL, glOptions, isSuccess]
   );
 
   // Only used by the "Other Info" OverlayInput, currently commented out below.

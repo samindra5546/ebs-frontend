@@ -13,6 +13,11 @@ import './__common_styles_365.css';
 // where focus should land afterwards. Existing callers that declare
 // `onClose={() => ...}` simply ignore the argument, so this stays backward
 // compatible.
+// One source for the popup's width: the wrapper, the scrolling body and the
+// arrow's right-edge clamp all read it, and they drifted apart when it was
+// three literals.
+const POPUP_WIDTH = 600;
+
 export const CLOSE_REASON = {
   // ✓ button or Enter - commit the fields and move on to the next cell.
   CONFIRM: 'confirm',
@@ -176,7 +181,12 @@ const OverlayContainer = ({
     top: openUp ? 'auto' : rect.bottom + 4,
     bottom: openUp ? viewportHeight - rect.top + 4 : 'auto',
     zIndex: 100,
-    maxWidth: '550px',
+    // An explicit width, not just a cap: `position: fixed` with maxWidth alone
+    // shrink-wraps to content, so the popup was only ever as wide as its
+    // widest field needed - the 600px never took effect. maxWidth now only
+    // guards against a viewport narrower than the popup.
+    width: POPUP_WIDTH,
+    maxWidth: 'calc(100vw - 1rem)',
     maxHeight,
     display: 'flex',
     flexDirection: 'column'
@@ -193,7 +203,9 @@ const OverlayContainer = ({
   const anchorCenter = rect.left + rect.width / 2 - popupLeft;
   const arrowLeft = Math.min(
     Math.max(anchorCenter, ARROW_EDGE_MARGIN),
-    550 - ARROW_EDGE_MARGIN
+    // Was hardcoded 550 - a stale copy of the old popup width, which clamped
+    // the arrow short of the right edge once the popup grew.
+    POPUP_WIDTH - ARROW_EDGE_MARGIN
   );
   const arrowStyle = {
     position: 'absolute',
@@ -203,8 +215,14 @@ const OverlayContainer = ({
     borderLeft: `${ARROW_SIZE}px solid transparent`,
     borderRight: `${ARROW_SIZE}px solid transparent`,
     ...(openUp
-      ? { bottom: -ARROW_SIZE, borderTop: `${ARROW_SIZE}px solid var(--card-bg)` }
-      : { top: -ARROW_SIZE, borderBottom: `${ARROW_SIZE}px solid var(--primary)` })
+      ? {
+          bottom: -ARROW_SIZE,
+          borderTop: `${ARROW_SIZE}px solid var(--card-bg)`
+        }
+      : {
+          top: -ARROW_SIZE,
+          borderBottom: `${ARROW_SIZE}px solid var(--primary)`
+        })
   };
 
   return ReactDOM.createPortal(
@@ -240,76 +258,88 @@ const OverlayContainer = ({
           className="d-grid gap-2 p-2"
           style={{
             width: '100%',
-            maxWidth: '550px',
+            maxWidth: POPUP_WIDTH,
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+            // Fixed 3 columns rather than auto-fit: a field marked fullWidth
+            // spans '1 / -1', and with auto-fit the track count varies with the
+            // container width, so "the rest in 3 columns" would not hold.
+            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
             overflowY: 'auto',
             // Per-axis overflow spec quirk: leaving overflow-x at its default
             // 'visible' while overflow-y is 'auto' silently promotes X to
             // 'auto' too (see css-layout-viewport-gotchas.md #3) - the
             // vertical scrollbar then eats into the content width, so the
-            // 3-column field grid (already near the 550px cap) no longer
+            // 3-column field grid (already near the POPUP_WIDTH cap) no longer
             // fits and a horizontal scrollbar appears as well. Pin X shut.
             overflowX: 'hidden',
             minHeight: 0
           }}>
-          {fields.map((f) => (
-            <div
-              key={f.name}
-              style={{
-                gridColumn: f?.type === 'textarea' ? '1 / -1' : 'auto'
-                // border: '1px solid red'
-              }}
-              // style={{ width: '100%' }}
-            >
-              {
-                <div className="position-relative">
-                  <CommonInputFields
-                    errors={errors}
-                    control={control}
-                    type={f?.type}
-                    name={f?.name}
-                    label={f?.label}
-                    placeholder={f?.placeholder}
-                    disabled={f?.disabled}
-                    required={f?.required}
-                    floatingLabel={true}
-                    noBottomMargin={true}
-                    nestedData={true}
-                    {...(f?.type === 'autocomplete' && {
-                      dataLabel: 'accountNo',
-                      dataValue: 'accountNo',
-                      options: f?.options,
-                      onPasteAutoFill: true,
-                      // Data-entry flow: picking an account with Enter should
-                      // carry straight on to the next field in this popup.
-                      // Scoped here rather than in AutoComplete's default so
-                      // the ~20 other autocomplete screens are unaffected.
-                      advanceFocusOnSelect: true,
-                      getSelectedValue: (data) => f?.handler(data, f)
-                    })}
-                    {...(f?.type === 'searchableDropdown' && {
-                      labelKey: f?.dataLabel,
-                      valueKey: f?.dataValue,
-                      options: f?.options,
-                      readOnly: f?.disabled,
-                      asyncOptionsUrl: f?.asyncOptionsUrl,
-                      isClearable: true,
-                      onChangeHandler: (data) => f?.handler(data, f)
-                    })}
-                    {...(f?.type === 'datePicker' && {
-                      canEdit: true // allow keyboard input
-                      //   weekEnds: !yearInfo?.data?.weekendTransAllowed
-                      //     ? yearInfo?.data?.weekends
-                      //     : '',
-                      //   holidays: !yearInfo?.data?.holidayTransAllowed
-                      //     ? yearInfo?.data?.holidays
-                      // : '',
-                      //   min: fnMinValueDate(yearInfo?.data),
-                      // max: new Date()
-                    })}
-                  />
-                  {/* {f?.type === 'autocomplete' && (
+          {/* `hidden` fields stay in `fields` so OverlayInput can still read
+              their displayFieldNameKey for the row summary and the clear-all
+              reset - they just render nothing. */}
+          {fields
+            ?.filter((f) => !f?.hidden)
+            ?.map((f) => (
+              <div
+                key={f.name}
+                style={{
+                  gridColumn:
+                    f?.fullWidth || f?.type === 'textarea' ? '1 / -1' : 'auto'
+                  // border: '1px solid red'
+                }}
+                // style={{ width: '100%' }}
+              >
+                {
+                  <div className="position-relative">
+                    <CommonInputFields
+                      errors={errors}
+                      control={control}
+                      type={f?.type}
+                      name={f?.name}
+                      label={f?.label}
+                      placeholder={f?.placeholder}
+                      disabled={f?.disabled}
+                      required={f?.required}
+                      floatingLabel={true}
+                      noBottomMargin={true}
+                      nestedData={true}
+                      {...(f?.type === 'autocomplete' && {
+                        dataLabel: 'accountNo',
+                        dataValue: 'accountNo',
+                        options: f?.options,
+                        onPasteAutoFill: true,
+                        // Data-entry flow: picking an account with Enter should
+                        // carry straight on to the next field in this popup.
+                        // Scoped here rather than in AutoComplete's default so
+                        // the ~20 other autocomplete screens are unaffected.
+                        advanceFocusOnSelect: true,
+                        getSelectedValue: (data) => f?.handler(data, f)
+                      })}
+                      {...(f?.type === 'searchableDropdown' && {
+                        labelKey: f?.dataLabel,
+                        valueKey: f?.dataValue,
+                        // Default 200px truncated "Name (Account Number)" mid
+                        // word; per-field overridable if one ever needs more.
+                        optionMaxWidth: f?.optionMaxWidth ?? '400px',
+                        options: f?.options,
+                        readOnly: f?.disabled,
+                        asyncOptionsUrl: f?.asyncOptionsUrl,
+                        isClearable: true,
+                        onChangeHandler: (data) => f?.handler(data, f)
+                      })}
+                      {...(f?.type === 'datePicker' && {
+                        canEdit: true // allow keyboard input
+                        //   weekEnds: !yearInfo?.data?.weekendTransAllowed
+                        //     ? yearInfo?.data?.weekends
+                        //     : '',
+                        //   holidays: !yearInfo?.data?.holidayTransAllowed
+                        //     ? yearInfo?.data?.holidays
+                        // : '',
+                        //   min: fnMinValueDate(yearInfo?.data),
+                        // max: new Date()
+                      })}
+                    />
+                    {/* {f?.type === 'autocomplete' && (
                     <Button
                       className="position-absolute p-2 custom-btn-bg"
                       variant="outline-success"
@@ -323,10 +353,10 @@ const OverlayContainer = ({
                       />
                     </Button>
                   )} */}
-                </div>
-              }
-            </div>
-          ))}
+                  </div>
+                }
+              </div>
+            ))}
 
           {/* <SearchModal
             show={showModal}

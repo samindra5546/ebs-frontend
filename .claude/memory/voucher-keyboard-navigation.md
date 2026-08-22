@@ -96,6 +96,20 @@ rows. Highlight is `scrollIntoView({block:'nearest'})`'d and synced on hover.
 Enter is only claimed when a row is actually highlighted (`highlightedIndex >= 0`).
 
 ### `advanceFocusOnSelect` is opt-in — and must `await` the handler
+
+> **DORMANT for the voucher popup as of 2026-08-22.** Account Number switched
+> from `type: 'autocomplete'` to `'searchableDropdown'` (see
+> [[batch-voucher-drcr-redesign]]), and it was the popup's **only** autocomplete
+> — the `descriptionFields` ones are commented out. So
+> `OverlayContainer`'s `f?.type === 'autocomplete'` branch, and this whole
+> focus-advance path with it, is now unreachable from the voucher popup.
+> **Consequence: picking an account no longer advances focus to the next field**
+> — `AccReactSelectInputController` has no equivalent of
+> `advanceFocusOnSelect`. Everything below still describes `AutoComplete`
+> correctly for its other ~20 consumers, and is the reference if the advance is
+> ever reimplemented for react-select (note the `await` reasoning transfers: the
+> S / C / E enable still happens after `await getBudget(...)`).
+
 `AutoComplete` backs ~21 screens, so auto-advancing focus is off by default and
 enabled only for autocompletes inside `OverlayContainer` (the voucher popup).
 

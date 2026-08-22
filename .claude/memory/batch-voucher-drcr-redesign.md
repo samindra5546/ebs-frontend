@@ -279,3 +279,92 @@ validates only that field name and hits the identical ancestor problem.
   gutter rather than being swallowed. (Verified in-browser for the geometry;
   headless Chromium uses overlay scrollbars so the bar's final position within
   that gutter wasn't observable.)
+
+## Account Details popup redesign (2026-08-22)
+
+`Voucher365.jsx`'s `accountSubFields` + `Helpers365/OverlayContainer.jsx`.
+**Presentational only — the payload is byte-identical**, see the proof at the end.
+
+### Account Number is a searchableDropdown now, not an autocomplete
+It only ever *behaved* as a picker (every selection routes through
+`handleCOA_detail`; free text was never accepted), so the control now matches:
+
+```js
+type: 'searchableDropdown',
+options: glOptions,          // allGLs + a computed displayLabel
+dataLabel: 'displayLabel',   // "Account Name (Account Number)"
+dataValue: 'accountNo',      // stored value UNCHANGED
+fullWidth: true,
+```
+
+`glOptions` pre-computes `displayLabel` onto each option because
+`AccReactSelectInputController` takes a `labelKey` (one field name) and has no
+render hook — same workaround as [[asset-group-create-tree-mapping]]'s GL
+dropdowns. Bonus: react-select searches the combined string, so typing either
+the name **or** the number finds the account.
+
+The stored value stays the account NUMBER: the controller's
+`handleSelectChange` does `onChange(option?.[valueKey] ?? null)`, and its
+`selectedOption` memo resolves a stored value back through
+`availableDropdownList.find(o => o[valueKey] === value)[labelKey]`, so a saved
+row still renders as "Name (Number)". `handleCOA_detail(option, field)` receives
+the same object from `onChangeHandler` that it used to get from
+`getSelectedValue` — including `null` on clear.
+
+**Lost in the swap:** the Enter-advances-to-next-field behaviour, which was an
+`AutoComplete`-only opt-in. See [[voucher-keyboard-navigation]].
+
+### `hidden: true` — Account Name stays in the field list, off screen
+Account Name became redundant once the dropdown showed the name. It was briefly
+**commented out entirely, and that broke the row's Account Details breadcrumb**:
+`OverlayInput`'s `displayValue()`/`placeholderText()` walk every subField and
+read its `displayFieldNameKey`, and this entry's was `'accNumber'` — i.e. it was
+the only thing putting the account NUMBER into the cell summary. It also feeds
+the clear-all reset.
+
+So it is kept in `accountSubFields` with `hidden: true`, and
+`OverlayContainer` renders `fields?.filter((f) => !f?.hidden)`. **Any subField
+that should stop rendering but keep working must use `hidden`, not deletion.**
+
+### Grid: `fullWidth` + a fixed 3 columns
+`gridTemplateColumns` went from `repeat(auto-fit, minmax(160px, 1fr))` to
+`repeat(3, minmax(0, 1fr))`, and `gridColumn` honours
+`f?.fullWidth || f?.type === 'textarea'` → `'1 / -1'`. auto-fit had to go: its
+track count varies with container width, so "one full-width row then 3 columns"
+could not hold. Account Number is already first in the array, so `fullWidth`
+alone makes it row one.
+
+### `maxWidth` never enforced a width — `POPUP_WIDTH`
+The popup wrapper is `position: fixed` with only `maxWidth`, so it
+**shrink-wrapped to content** and the cap was never reached. Fixed with an
+explicit `width: POPUP_WIDTH` plus `maxWidth: 'calc(100vw - 1rem)'` as the
+narrow-viewport guard only.
+
+`POPUP_WIDTH = 600` is one module constant because the width was **three
+literals that drifted**: the arrow's right-edge clamp was still
+`550 - ARROW_EDGE_MARGIN`, so the caret could not reach the right side of the
+widened popup. Wrapper, scrolling body and arrow clamp all read the constant now.
+
+`optionMaxWidth: f?.optionMaxWidth ?? '400px'` on the searchableDropdown branch —
+the controller's 200px default truncated "Accrued-Internet Charge (10021…".
+
+### ⚠️ Inserting a module constant split an `export`
+Adding `POPUP_WIDTH` above `export const CLOSE_REASON` produced
+`export` + comment + `const POPUP_WIDTH`, which silently **exported POPUP_WIDTH
+and left CLOSE_REASON unexported** — while `OverlayInput.jsx` imports it, so
+`reason === CLOSE_REASON.CONFIRM` would throw on every popup close. **ESLint
+cannot see this** (it does not resolve imports) and it lints clean. Check
+`grep -n "^export"` after inserting anything near an export.
+
+### Why the payload cannot change (verified, not assumed)
+- **Rows**: `mapTransactionsForApi` destructures a **fixed whitelist**;
+  `accNumber`/`accName`/`displayLabel` are not in it.
+- **Per voucher**: built from explicit named keys, never `...item`.
+- **Root**: `formattedPayload = { ...data, ... }` IS a raw spread — the one place
+  a stray key could leak — but no new *form-state* keys were added. `displayLabel`
+  lives on option objects only, and `fullWidth`/`hidden`/`dataLabel`/`dataValue`/
+  `optionMaxWidth` are field CONFIG, not form values.
+- `buildDimensionItem` iterates row keys but filters to `dimension_*`; none added.
+- Confirmed by grep: all four new identifiers appear only in `Voucher365.jsx`'s
+  field config and `OverlayContainer.jsx`'s render — none in either submit
+  builder.
