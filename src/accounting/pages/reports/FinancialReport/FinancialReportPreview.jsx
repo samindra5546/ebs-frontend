@@ -117,6 +117,37 @@ const DETAILS_AMOUNT_LABELS = {
   fullYear: 'Full Year'
 };
 
+/**
+ * Details amounts follow the same Dr./Cr. convention the summary report uses:
+ * the MAGNITUDE plus a side marker, never a signed number.
+ *
+ * One helper for the table, the PDF and the Excel string column, so the three
+ * can't drift - the amount keys are already shared for exactly that reason.
+ *
+ *   null / undefined / ''  -> ''      (a month the row does not carry stays blank)
+ *   0                      -> '0.00'  (no side; formatTransaction returns '')
+ *   1234.5                 -> '1,234.50 Dr.'
+ *   -1234.5                -> '1,234.50 Cr.'
+ *
+ * The zero case is why the marker is appended conditionally rather than
+ * interpolated unconditionally as the summary's inline template does - that
+ * leaves a dangling separator on every zero row, and details reports are mostly
+ * zeros in the months a company has not reached yet.
+ *
+ * Amounts arrive as STRINGS from this endpoint ('0.00000'), hence the explicit
+ * Number() - and hence the null check happening first, since Number(null) is 0.
+ */
+const formatDetailsAmount = (accTypeId, value) => {
+  if (value === null || value === undefined || value === '') return '';
+
+  const { amount, transactionType } = formatTransaction(
+    accTypeId,
+    Number(value)
+  );
+
+  return transactionType ? `${amount} ${transactionType}` : amount;
+};
+
 const FinancialReportPreview = ({ params = {} }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
@@ -255,12 +286,8 @@ const FinancialReportPreview = ({ params = {} }) => {
   const detailsColumns = useMemo(() => {
     if (!isDetailsView) return [];
 
-    const amountCell = (info) => {
-      const value = info.getValue();
-      return value === null || value === undefined
-        ? ''
-        : amountFormatter(value);
-    };
+    const amountCell = (info) =>
+      formatDetailsAmount(info?.row?.original?.accTypeId, info.getValue());
 
     const amountColumns = detailsAmountKeys.map((key, index) => ({
       header: detailsAmountLabels[index],
@@ -543,24 +570,45 @@ const FinancialReportPreview = ({ params = {} }) => {
         bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
         width: 40
       },
-      ...detailsAmountKeys.map((key, index) => ({
-        key,
-        label: detailsAmountLabels[index],
-        render: (row) => Number(row?.[key] ?? 0),
-        format: '#,##0.00',
-        bold: (row) => row.isParent?.toUpperCase() === 'P',
-        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
-        width: 18
-      }))
+      // Two cells per period, exactly as the summary sheet does it for its own
+      // balances: the magnitude stays a real number (so Excel can still sum and
+      // format it) and the Dr./Cr. side rides in its own narrow column beside
+      // it. Encoding "1,234.50 Cr." as one string would turn every amount into
+      // text and break arithmetic in the sheet.
+      ...detailsAmountKeys.flatMap((key, index) => [
+        {
+          key,
+          label: detailsAmountLabels[index],
+          render: (row) => Math.abs(Number(row?.[key] ?? 0)),
+          format: '#,##0.00',
+          bold: (row) => row.isParent?.toUpperCase() === 'P',
+          fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+          bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+          width: 18
+        },
+        {
+          key: `${key}TransactionType`,
+          label: ' ',
+          render: (row) =>
+            formatTransaction(row?.accTypeId, Number(row?.[key] ?? 0))
+              .transactionType,
+          bold: (row) => row.isParent?.toUpperCase() === 'P',
+          fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
+          bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+          width: 6
+        }
+      ])
     ];
 
     // Must span every column the sheet actually has, or the title cell stops
     // reading as a header band: details carries Particulars + one cell per
     // derived amount key (up to fifteen), the summary its five decoration
     // columns plus the Account Sequence one that showSequence adds.
+    // Details now emits TWO cells per amount key (value + Dr./Cr. side), so the
+    // title band has to span twice the period count or it stops reading as a
+    // header.
     const excelColCount = isDetailsView
-      ? 1 + detailsAmountKeys.length
+      ? 1 + detailsAmountKeys.length * 2
       : decoration.length + 1;
 
     // Title, then the date range, then a blank spacer row - the same three-row
@@ -714,10 +762,7 @@ const FinancialReportPreview = ({ params = {} }) => {
           bold: isParentRow
         },
         ...detailsAmountKeys.map((key) => ({
-          text:
-            item?.[key] === null || item?.[key] === undefined
-              ? ''
-              : amountFormatter(item[key]),
+          text: formatDetailsAmount(item?.accTypeId, item?.[key]),
           alignment: 'right',
           bold: isParentRow
         }))
@@ -1021,9 +1066,7 @@ const FinancialReportPreview = ({ params = {} }) => {
             <Table className="table-hover table-responsive">
               <thead className="thead-primary">
                 <tr className="fs-4 fw-bold text-center">
-                  <td className="text-center">
-                    {statementHeading}
-                  </td>
+                  <td className="text-center">{statementHeading}</td>
                 </tr>
               </thead>
             </Table>
