@@ -23,7 +23,20 @@
 
 .form-control {
   background: $white;
-  color: $dark;
+  // Entered data must read as data, not as a hint. This was `$dark`, which is
+  // #6e6e6e - and Bootstrap's default $input-placeholder-color is #6c757d, two
+  // shades away, so a typed value and the placeholder it replaced rendered in
+  // visually identical grey. rsuite's DatePicker and react-select looked right
+  // only because neither uses .form-control (they carry their own
+  // .rs-custom-date-picker / .select__single-value colours).
+  //
+  // The placeholder is deliberately left on Bootstrap's default muted grey -
+  // now that values are near-black there is real separation, and #6c757d still
+  // clears WCAG AA on white (4.68:1) where a lighter hint colour would not.
+  //
+  // Dark mode is unaffected: [data-theme-version='dark'] .form-control already
+  // sets $white with its own rgba placeholder, and outranks this on specificity.
+  color: var(--table-body-text, #212529);
   line-height: 2.4;
   font-size: 1rem;
   height: 3rem;
