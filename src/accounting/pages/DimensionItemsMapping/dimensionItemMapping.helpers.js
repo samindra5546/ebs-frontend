@@ -1,73 +1,56 @@
 /**
- * Dimension Item Mapping — tree <-> flat-row conversions.
+ * Dimension Item Mapping — editor tree <-> API tree.
  *
- * The API speaks a NESTED tree (one node per dimension level, chained through
- * `children`), but a mapping is far easier to edit as FLAT rows where each row
- * is one full root-to-leaf path:
+ * The mapping is edited AS A TREE, mirroring the shape the API already speaks:
+ * a parent is chosen once and its children hang beneath it.
  *
- *   tree                          rows (one per leaf path)
- *   SBU Foodi                     [Foodi, Sales,     Dhaka  ]
- *     Dept Sales                  [Foodi, Sales,     Khulna ]
- *       City Dhaka                [Foodi, HR,        Shylet ]
- *       City Khulna
- *     Dept HR
- *       City Shylet
+ *   SBU Foodi                <- picked once
+ *     Dept Sales
+ *       City Dhaka
+ *       City Bhola
+ *     Dept Marketing
+ *       City Rangpur
  *
- * `flattenMappingTree` goes tree -> rows (prefill), `buildMappingTree` goes
- * rows -> tree (submit payload). Both are pure so they can be unit-checked
- * against a real API response without rendering anything.
+ * (An earlier version edited flat rows, one per root-to-leaf path, which forced
+ * the user to re-pick "Foodi > Sales" on every single City. The payload is
+ * unchanged either way - only the editing model differs.)
+ *
+ * Editor node shape - deliberately minimal, since a node's DIMENSION is implied
+ * by its depth and everything else is re-derived at submit time:
+ *   { nodeId: string, itemId: guid|null, children: [...] }
+ *
+ * `nodeId` is a client-only React key. It exists because `itemId` starts null
+ * and may repeat, so neither it nor the array index is a stable identity while
+ * rows are being added and removed.
  */
-
-// RHF field name for a dimension column - same `dimension_<guid>` convention
-// useCompanyDimensions/dimensionResolver already use elsewhere in the app.
-export const dimensionFieldName = (dimensionId) => `dimension_${dimensionId}`;
 
 export const CHILDREN_KEY = 'children';
 
-/**
- * One empty editor row: every dimension column present but unselected.
- */
-export const buildEmptyMappingRow = (dimensionFields = []) =>
-  dimensionFields.reduce(
-    (row, dimension) => ({
-      ...row,
-      [dimensionFieldName(dimension?.id)]: null
-    }),
-    {}
-  );
-
-/**
- * Tree -> flat rows. Walks every root-to-leaf path; a path that stops short of
- * the deepest dimension simply leaves the remaining columns null, so a
- * partially-mapped branch survives the round trip instead of being dropped.
- */
-export const flattenMappingTree = (tree = [], dimensionFields = []) => {
-  const rows = [];
-  const emptyRow = buildEmptyMappingRow(dimensionFields);
-
-  const walk = (nodes, pathSoFar) => {
-    if (!Array.isArray(nodes) || nodes.length === 0) {
-      // Leaf reached - emit the accumulated path as one row.
-      if (Object.keys(pathSoFar).length > 0) {
-        rows.push({ ...emptyRow, ...pathSoFar });
-      }
-      return;
-    }
-
-    nodes.forEach((node) => {
-      if (!node?.dimensionId || !node?.id) return;
-
-      walk(node?.[CHILDREN_KEY], {
-        ...pathSoFar,
-        [dimensionFieldName(node.dimensionId)]: node.id
-      });
-    });
-  };
-
-  walk(tree, {});
-
-  return rows;
+let nodeIdCounter = 0;
+const nextNodeId = () => {
+  nodeIdCounter += 1;
+  return `node-${nodeIdCounter}`;
 };
+
+export const buildEmptyMappingNode = () => ({
+  nodeId: nextNodeId(),
+  itemId: null,
+  [CHILDREN_KEY]: []
+});
+
+/**
+ * API tree -> editor tree. Keeps only what the editor needs; `code`/`name`/
+ * `levelNo`/`parentId` are all re-derived on submit, so carrying them here
+ * would just be state that can go stale.
+ */
+export const toEditorTree = (apiTree = []) =>
+  (apiTree ?? [])
+    .filter((node) => node?.id)
+    .map((node) => ({
+      nodeId: nextNodeId(),
+      itemId: node.id,
+      [CHILDREN_KEY]: toEditorTree(node?.[CHILDREN_KEY])
+    }));
 
 /**
  * Every `id -> { name, code }` we can resolve, merged from two sources so the
@@ -107,92 +90,128 @@ export const buildDimensionItemLookup = ({
 };
 
 /**
- * Flat rows -> nested tree payload.
+ * Editor tree -> API payload. Depth supplies `dimensionId`/`dimensionName`/
+ * `levelNo`; the recursion supplies `parentId`/`parentName`.
  *
- * Rows sharing a prefix collapse into the same ancestor nodes (that is the
- * whole point - two City rows under one Department produce ONE Department
- * node with two children), which is why nodes are looked up by id among the
- * current siblings before a new one is created.
- *
- * A row is walked only while its columns are filled: the first empty column
- * ends that path, so a half-filled row contributes its filled prefix rather
- * than a node with a null id.
+ * Nodes with no item selected are skipped along with their subtree - a child
+ * cannot be expressed without its parent, and submit-time validation blocks
+ * this case anyway, so this is only a belt-and-braces guard.
  */
-export const buildMappingTree = ({
-  rows = [],
+export const buildMappingPayload = ({
+  editorTree = [],
   dimensionFields = [],
   itemLookup = new Map()
 } = {}) => {
-  const roots = [];
+  const walk = (nodes, depth, parent) => {
+    const dimension = dimensionFields[depth];
+    if (!dimension) return [];
 
-  rows.forEach((row) => {
-    let siblings = roots;
-    let parent = null;
+    return (nodes ?? [])
+      .filter((node) => node?.itemId)
+      .map((node) => {
+        const item = itemLookup.get(node.itemId) ?? {};
 
-    for (let level = 0; level < dimensionFields.length; level += 1) {
-      const dimension = dimensionFields[level];
-      const itemId = row?.[dimensionFieldName(dimension?.id)];
-
-      if (!itemId) break;
-
-      let node = siblings.find((sibling) => sibling?.id === itemId);
-
-      if (!node) {
-        const item = itemLookup.get(itemId) ?? {};
-
-        node = {
-          id: itemId,
+        const payloadNode = {
+          id: node.itemId,
           code: item?.code ?? null,
           name: item?.name ?? null,
           dimensionId: dimension?.id,
           // `label` is the human dimension name on useCompanyDimensions'
           // dimensionFields. Deliberately NOT falling back to `name` there -
-          // that field holds the RHF path (`dimension_<guid>`), not a label.
+          // that field holds the RHF-style path (`dimension_<guid>`).
           dimensionName: dimension?.label ?? dimension?.dimensionName ?? null,
-          levelNo: level + 1,
+          levelNo: depth + 1,
           parentId: parent?.id ?? null,
           parentName: parent?.name ?? null,
           [CHILDREN_KEY]: []
         };
 
-        siblings.push(node);
-      }
+        payloadNode[CHILDREN_KEY] = walk(
+          node?.[CHILDREN_KEY],
+          depth + 1,
+          payloadNode
+        );
 
-      parent = node;
-      siblings = node[CHILDREN_KEY];
-    }
-  });
+        return payloadNode;
+      });
+  };
 
-  return roots;
+  return walk(editorTree, 0, null);
 };
 
-/**
- * A row's identity for duplicate detection: its selections in dimension order.
- * Rows with no selection at all are ignored by callers, not keyed as ''.
+/* ── path-based immutable updates ─────────────────────────────────────────────
+ * A path is an array of child indices, e.g. [1, 0] = second root's first child.
  */
-export const mappingRowKey = (row = {}, dimensionFields = []) =>
-  dimensionFields
-    .map((dimension) => row?.[dimensionFieldName(dimension?.id)] ?? '')
-    .join('|');
 
-/**
- * 1-based row numbers whose full combination repeats. Only the SECOND and
- * later occurrences are reported, so the message points at the rows the user
- * needs to change rather than at the original.
- */
-export const findDuplicateMappingRows = (rows = [], dimensionFields = []) => {
-  const seen = new Map();
-  const duplicates = [];
+export const mapNodeAtPath = (nodes = [], path = [], fn) => {
+  const [head, ...rest] = path;
 
-  rows.forEach((row, index) => {
-    const key = mappingRowKey(row, dimensionFields);
-
-    // Untouched row - not a duplicate of anything yet.
-    if (!key.replace(/\|/g, '')) return;
-
-    if (seen.has(key)) duplicates.push(index + 1);
-    else seen.set(key, index + 1);
+  return nodes.map((node, index) => {
+    if (index !== head) return node;
+    if (!rest.length) return fn(node);
+    return {
+      ...node,
+      [CHILDREN_KEY]: mapNodeAtPath(node?.[CHILDREN_KEY], rest, fn)
+    };
   });
+};
 
-  return duplicates;
+export const removeNodeAtPath = (nodes = [], path = []) => {
+  const [head, ...rest] = path;
+
+  if (!rest.length) return nodes.filter((_, index) => index !== head);
+
+  return nodes.map((node, index) =>
+    index !== head
+      ? node
+      : {
+          ...node,
+          [CHILDREN_KEY]: removeNodeAtPath(node?.[CHILDREN_KEY], rest)
+        }
+  );
+};
+
+export const appendChildAtPath = (nodes = [], path = []) =>
+  path.length
+    ? mapNodeAtPath(nodes, path, (node) => ({
+        ...node,
+        [CHILDREN_KEY]: [
+          ...(node?.[CHILDREN_KEY] ?? []),
+          buildEmptyMappingNode()
+        ]
+      }))
+    : [...nodes, buildEmptyMappingNode()];
+
+/* ── validation ──────────────────────────────────────────────────────────────
+ * The tree shape makes the old flat-row rules unnecessary: a gap is impossible
+ * (a child only exists under a parent) and "root required" is automatic. What
+ * remains is per-node.
+ */
+
+/**
+ * @returns {{ unselected: Set<string>, duplicates: Set<string> }} nodeIds
+ *   - unselected: no dimension item chosen yet
+ *   - duplicates: a SIBLING already uses the same item, i.e. the same
+ *     combination twice. Only the 2nd+ occurrence is flagged, so the message
+ *     points at the row to change rather than at the original.
+ */
+export const validateMappingTree = (editorTree = []) => {
+  const unselected = new Set();
+  const duplicates = new Set();
+
+  const walk = (nodes) => {
+    const seen = new Set();
+
+    (nodes ?? []).forEach((node) => {
+      if (!node?.itemId) unselected.add(node?.nodeId);
+      else if (seen.has(node.itemId)) duplicates.add(node?.nodeId);
+      else seen.add(node.itemId);
+
+      walk(node?.[CHILDREN_KEY]);
+    });
+  };
+
+  walk(editorTree);
+
+  return { unselected, duplicates };
 };

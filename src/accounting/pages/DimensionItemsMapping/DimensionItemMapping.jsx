@@ -27,11 +27,14 @@ const DimensionItemMapping = () => {
   const { hasViewPermission, hasAddPermission, hasUpdatePermission } =
     useAccessPermission();
 
-  const {
-    data: mappingResponse,
-    isLoading,
-    refetch
-  } = useGET(CompanyDimensionItemsMapping, null, hasViewPermission);
+  // No manual refresh control on this page (the filter is disabled, and
+  // accountingQueryClient's refetchOnMount reloads the saved mapping whenever
+  // the user comes back from the modify screen), so `refetch` is not taken.
+  const { data: mappingResponse, isLoading } = useGET(
+    CompanyDimensionItemsMapping,
+    null,
+    hasViewPermission
+  );
 
   const mappingTree = useMemo(
     () => mappingResponse?.data ?? [],
