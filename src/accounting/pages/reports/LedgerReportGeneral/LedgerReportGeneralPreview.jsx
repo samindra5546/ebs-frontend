@@ -459,14 +459,17 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         },
         filterFn: 'customFilter'
       },
-      {
-        header: 'Curr',
-        accessorKey: 'currency',
-        size: 40,
-        enableSorting: false,
-        filterFn: 'customFilter',
-        enableColumnFilter: false
-      },
+      // Currency column hidden on request - kept (commented) in all four
+      // places it exists so the column can be restored as a set: here, the
+      // Excel decoration, and the PDF header / data row / width.
+      // {
+      //   header: 'Curr',
+      //   accessorKey: 'currency',
+      //   size: 40,
+      //   enableSorting: false,
+      //   filterFn: 'customFilter',
+      //   enableColumnFilter: false
+      // },
       {
         header: 'Particular',
         accessorKey: 'narration',
@@ -651,7 +654,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           align: 'right'
         },
         { key: 'cumulativeType', label: ' ' },
-        { key: 'currency', label: 'Curr' },
+        // { key: 'currency', label: 'Curr' },
         { key: 'narration', label: 'Particular', width: 80 }
       ];
 
@@ -764,13 +767,13 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         fillColor: REPORT_PRIMARY_BG,
         color: REPORT_PRIMARY_TEXT
       },
-      {
-        text: 'Curr',
-        bold: true,
-        alignment: 'center',
-        fillColor: REPORT_PRIMARY_BG,
-        color: REPORT_PRIMARY_TEXT
-      },
+      // {
+      //   text: 'Curr',
+      //   bold: true,
+      //   alignment: 'center',
+      //   fillColor: REPORT_PRIMARY_BG,
+      //   color: REPORT_PRIMARY_TEXT
+      // },
       {
         text: 'Particular',
         bold: true,
@@ -818,7 +821,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           text: runAmount ? `${runAmount} ${runType}` : '',
           alignment: 'right'
         },
-        { text: item.currency || '', alignment: 'center' },
+        // { text: item.currency || '', alignment: 'center' },
         { text: item.narration || '', alignment: 'left' }
       ];
     });
@@ -843,7 +846,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       { text: footerRows[0].crAmount, alignment: 'right', bold: true },
       { text: footerRows[0].currentBal, alignment: 'right', bold: true },
       { text: '', alignment: 'right' },
-      { text: '', alignment: 'center' },
+      // { text: '', alignment: 'center' }, // was the Curr column
       { text: '', alignment: 'left' }
     ];
 
@@ -941,10 +944,11 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
               fontSize: 8,
               table: {
                 headerRows: 1,
-                // 12 entries - must match the tableColumns header count. The
+                // 11 entries - must match the tableColumns header count. The
                 // 4th slot is the Particular (accName) column added after
-                // Recon GL.
-                widths: [40, 40, 50, 50, '*', '*', 60, 60, 70, 70, 20, 100],
+                // Recon GL. Was 12 before the Curr column (width 20, between
+                // Cumulative Balance and Particular) was commented out.
+                widths: [40, 40, 50, 50, '*', '*', 60, 60, 70, 70, 100],
                 body: tableBody
               },
               layout: { hLineColor: 'gray', vLineColor: 'gray' }
