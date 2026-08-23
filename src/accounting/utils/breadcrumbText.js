@@ -223,6 +223,7 @@ export const BREADCRUMB_TEXT = {
     MAPPING_TXT: 'Branch Wise GL Code Mapping',
 
     VOUCHER_TYPE_WISE_GL_MAPPING: 'Voucher Type Wise GL Mapping',
+    VOUCHER_ACCESS_CONTROL: 'Voucher Access Control',
     LOCK_DATE: 'Lock Date'
   },
 

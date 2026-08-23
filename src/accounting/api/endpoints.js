@@ -609,6 +609,19 @@ export const API = {
   GetVoucherTypeWiseGlMapAdd: `${ApiPrefix}/VoucherTypeWiseGlMap/Add`,
   GetVoucherTypeWiseGlMapUpdate: `${ApiPrefix}/VoucherTypeWiseGlMap/Update`,
 
+  //-------------------------------- Voucher Access Control (GlAccess) --------------------------------
+  // One GET/PUT pair per tab of the Voucher Access Control page. Each pair is
+  // its own backend resource, not three views of one - the tabs share no data.
+  // Voucher Type Wise tab
+  GetGlByVoucherType: `${ApiPrefix}/GlAccess/GetGlByVoucherType`,
+  UpdateGlByVoucherType: `${ApiPrefix}/GlAccess/UpdateGlByVoucherType`,
+  // Role Wise tab
+  GetGlByVoucherTypeForRole: `${ApiPrefix}/GlAccess/GetGlByVoucherTypeForRole`,
+  UpdateGlByVoucherTypeForRole: `${ApiPrefix}/GlAccess/UpdateGlByVoucherTypeForRole`,
+  // User Wise tab
+  GetGlByRoleForUser: `${ApiPrefix}/GlAccess/GetGlByRoleForUser`,
+  UpdateGlByRoleForUser: `${ApiPrefix}/GlAccess/UpdateGlByRoleForUser`,
+
   //-------------------------------- Dimension Setup --------------------------------
   GetCompanyDimensions: `${ApiPrefix}/CompanyDimensions/GetAll`,
   AddCompanyDimensions: `${ApiPrefix}/CompanyDimensions/Add`,
