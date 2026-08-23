@@ -1,4 +1,5 @@
 import { B_KEY, getActiveBranch } from '@/utilities/localStorage';
+import amountFormatter from '@accounting/utils/other-text';
 import { endOfMonth, format, startOfMonth, subDays, subMonths } from 'date-fns';
 
 // Dashboard API date format (MM-DD-YYYY).
@@ -94,8 +95,14 @@ export const getCurrencyCode = () => {
 
 export const formatMoney = (val, currency = getCurrencyCode()) => {
   if (val == null) return '—';
-  const amount = val.toLocaleString('en-BD');
-  return `${amount} ${currency || DEFAULT_CURRENCY_CODE}`;
+
+  // Delegates to the app-wide amountFormatter rather than formatting here.
+  // This used to be a bare `val.toLocaleString('en-BD')`, which pinned its own
+  // locale and took toLocaleString's default 0-3 fraction digits - so dashboard
+  // figures rendered as "1,234 BDT" / "1,234.567 BDT" while the rest of the app
+  // showed "1,234.00" / "1,234.57", and changes to amountFormatter's locale
+  // could never reach the dashboard at all.
+  return `${amountFormatter(val)} ${currency || DEFAULT_CURRENCY_CODE}`;
 };
 
 const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
