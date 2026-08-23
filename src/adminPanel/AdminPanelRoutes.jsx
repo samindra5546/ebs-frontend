@@ -72,6 +72,9 @@ const PaymentGatewayRequestLog = lazy(
 const JSONToXMLConversion = lazy(
   () => import('./pages/JSONToXMLConversion.jsx')
 );
+const VoucherPostingMode = lazy(
+  () => import('./pages/VoucherPostingMode.jsx')
+);
 //#endregion
 
 const AdminPanelRoutes = [
@@ -282,6 +285,10 @@ const AdminPanelRoutes = [
   {
     path: 'point-of-contact',
     element: <PointOfContact />
+  },
+  {
+    path: 'voucher-posting-mode',
+    element: <VoucherPostingMode />
   },
   {
     path: '/b2c-user-list',
