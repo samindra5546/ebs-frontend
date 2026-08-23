@@ -38,8 +38,8 @@ const CopyrightNotice = ({ variant = 'auth' }) =>
   ) : (
     <div className="col-lg-12 text-center copyright-notice">
       <span>
-        © Copyright by <UsbMatrixBrand className="text-primary fw-bold" />. All
-        rights reserved.
+        {/* © Copyright by <UsbMatrixBrand className="text-primary fw-bold" />. All */}
+        © Copyright by USB-Matrix. All rights reserved.
       </span>
     </div>
   );
