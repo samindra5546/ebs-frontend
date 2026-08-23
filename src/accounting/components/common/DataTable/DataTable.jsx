@@ -118,6 +118,8 @@ const DataTable = ({
   highlightKey = 'id',
 
   onFilteredDataChange = null,
+  defaultHiddenColumns = null,
+  onVisibleColumnsChange = null,
   rowClassName = null,
   isExpanded = false,
 
@@ -385,6 +387,40 @@ const DataTable = ({
     // debugHeaders: true,
     // debugColumns: true
   });
+
+  // Columns a consumer wants to start UNCHECKED (e.g. an activity report
+  // hiding every recon GL whose grand total is zero). Applied as a default,
+  // not a lock: once applied, the user's own toggles own the state until the
+  // column set or the requested default set actually changes.
+  //
+  // Keyed on the SIGNATURES rather than the arrays themselves - the pages
+  // rebuild both on every response, so an identity-based dep would re-apply
+  // the default on each refetch and silently undo whatever the user checked
+  // back on. Note TanStack treats a column absent from `columnVisibility` as
+  // visible, so this can be computed from props alone, before the table has
+  // registered anything.
+  const hiddenSignature = (defaultHiddenColumns ?? []).join('|');
+  const columnIdSignature = columnsList
+    .map((col) => col?.accessorKey ?? col?.id)
+    .join('|');
+
+  useEffect(() => {
+    if (!defaultHiddenColumns) return;
+
+    setColumnVisibility(
+      Object.fromEntries(defaultHiddenColumns.map((id) => [id, false]))
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hiddenSignature, columnIdSignature]);
+
+  // Report the visible column ids out, so exports (PDF/Excel) can render the
+  // same set the screen shows instead of the full column list.
+  useEffect(() => {
+    if (!onVisibleColumnsChange) return;
+
+    onVisibleColumnsChange(table.getVisibleLeafColumns().map((col) => col.id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [columnVisibility, columnIdSignature, onVisibleColumnsChange]);
 
   useEffect(() => {
     if (!onFilteredDataChange || !dataList || dataList.length === 0) return;

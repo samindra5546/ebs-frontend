@@ -31,6 +31,11 @@ import { SiMicrosoftexcel } from 'react-icons/si';
 import DataTable from '../../components/common/DataTable/DataTable';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { exportStyledXL } from '../../utils/exportXL';
+import {
+  filterByVisibleKeys,
+  getZeroTotalColumnKeys,
+  resolveFooterLabelKey
+} from '@accounting/utils/activityReportColumns';
 import { notifyError } from '../../utils/customToast';
 import Swal from 'sweetalert2';
 
@@ -62,6 +67,19 @@ const CustomerWiseBalance = () => {
 
   const handleFilteredDataChange = useCallback((_data, _filters, search) => {
     setGlobalFilter(search ?? '');
+  }, []);
+
+  // Recon GL columns with a zero grand total start unchecked - the response
+  // carries every recon GL the filter asked for, and most periods leave a lot
+  // of them empty. The user can check them back on from the settings panel.
+  const [hiddenColumnKeys, setHiddenColumnKeys] = useState([]);
+
+  // What the settings panel currently has checked. `null` until DataTable
+  // first reports - see filterByVisibleKeys.
+  const [visibleColumnKeys, setVisibleColumnKeys] = useState(null);
+
+  const handleVisibleColumnsChange = useCallback((keys) => {
+    setVisibleColumnKeys(keys);
   }, []);
 
   // Columns here are built dynamically from the API response (recon GL
@@ -291,6 +309,7 @@ const CustomerWiseBalance = () => {
       });
 
     setTableColumn([...fixedColumns, ...sortedDynamicColumns]);
+    setHiddenColumnKeys(getZeroTotalColumnKeys(sortedDynamicColumns));
 
     //------------------------------ page total calculation ------------------------------
     const pageWiseMap = new Map(
@@ -519,9 +538,11 @@ const CustomerWiseBalance = () => {
   };
 
   useEffect(() => {
-    const tableColumnWithoutSL = tableColumn?.filter(
-      (col) => col?.accessorKey !== 'sl'
-    );
+    // Export the columns the screen is showing, not the full column set.
+    const tableColumnWithoutSL = filterByVisibleKeys(
+      tableColumn,
+      visibleColumnKeys
+    )?.filter((col) => col?.accessorKey !== 'sl');
 
     const tempPDFcol = tableColumnWithoutSL?.map((item) => ({
       text: item?.header,
@@ -548,19 +569,44 @@ const CustomerWiseBalance = () => {
         return eachRow;
       });
 
-    const transformedFooter = getTotalRows(tableColumnWithoutSL, pageTotal);
+    // The page totals must be narrowed to the visible columns too, not just
+    // the columns: getTotalRows derives the "Sub Total:" label's colSpan from
+    // the keys present in ONE list but not the other, so a hidden column left
+    // in the totals would be counted as a label column and the footer row
+    // would carry more cells than the table has columns.
+    const visiblePageTotal = filterByVisibleKeys(
+      pageTotal,
+      visibleColumnKeys,
+      (item) => item?.key
+    );
+
+    const transformedFooter = getTotalRows(
+      tableColumnWithoutSL,
+      visiblePageTotal
+    );
     setPdfColumn(tempPDFcol);
     setPdfRow(tempPDFrow);
     setPdfTotal(transformedFooter);
-    setUiTabFooter(prepareUItableFooter(transformedFooter));
-  }, [tableColumn, tableRows, globalFilter]);
+    setUiTabFooter(
+      prepareUItableFooter(
+        transformedFooter,
+        resolveFooterLabelKey(
+          ['agencyCode', 'customerName'],
+          tableColumnWithoutSL
+        )
+      )
+    );
+  }, [tableColumn, tableRows, globalFilter, visibleColumnKeys]);
 
-  const prepareUItableFooter = (dataArray) => {
+  // `labelKey` is resolved from the columns still visible rather than pinned to
+  // agencyCode - that column can itself be unchecked, and the label would then
+  // be written under a key the table no longer renders.
+  const prepareUItableFooter = (dataArray, labelKey) => {
     return dataArray.map((rowArr) => {
       const obj = {};
       rowArr.forEach((cell, idx) => {
         if (idx === 0 && cell?.text) {
-          obj.agencyCode = cell?.text;
+          if (labelKey) obj[labelKey] = cell?.text;
         } else if (cell?.accessorKey) {
           obj[cell.accessorKey] = cell?.text;
         }
@@ -670,43 +716,46 @@ const CustomerWiseBalance = () => {
     const allData = await getAllData();
     Swal.close();
 
+    const exportColumns = filterByVisibleKeys(
+      tableColumn,
+      visibleColumnKeys
+    )?.filter((dt) => dt?.accessorKey !== 'sl');
+
     const dynamicColumnDecoration =
-      tableColumn
-        ?.filter((dt) => dt?.accessorKey !== 'sl')
-        ?.flatMap((item) => {
-          let temp = [];
-          if (item?.glID) {
-            temp = [
-              {
-                key: item?.accessorKey,
-                label: item?.header,
-                grandTotal: Math.abs(parseFloat(item?.value)),
-                format: '#,##0.00'
-                // width: 30
-              },
-              {
-                key: `${item?.accessorKey}Type`,
-                label: '',
-                grandTotal: parseFloat(item?.value) >= 0 ? 'Dr.' : 'Cr.'
-              }
-            ];
-          } else {
-            temp = [
-              {
-                key: item?.accessorKey,
-                label: item?.header,
-                grandTotal: Math.abs(parseFloat(item?.value)),
-                format:
-                  item?.accessorKey === 'TotalDr' ||
-                  item?.accessorKey === 'TotalCr'
-                    ? '#,##0.00'
-                    : undefined
-                // width: 30
-              }
-            ];
-          }
-          return temp;
-        }) || [];
+      exportColumns?.flatMap((item) => {
+        let temp = [];
+        if (item?.glID) {
+          temp = [
+            {
+              key: item?.accessorKey,
+              label: item?.header,
+              grandTotal: Math.abs(parseFloat(item?.value)),
+              format: '#,##0.00'
+              // width: 30
+            },
+            {
+              key: `${item?.accessorKey}Type`,
+              label: '',
+              grandTotal: parseFloat(item?.value) >= 0 ? 'Dr.' : 'Cr.'
+            }
+          ];
+        } else {
+          temp = [
+            {
+              key: item?.accessorKey,
+              label: item?.header,
+              grandTotal: Math.abs(parseFloat(item?.value)),
+              format:
+                item?.accessorKey === 'TotalDr' ||
+                item?.accessorKey === 'TotalCr'
+                  ? '#,##0.00'
+                  : undefined
+              // width: 30
+            }
+          ];
+        }
+        return temp;
+      }) || [];
 
     const dynamicXLrows =
       allData?.records
@@ -735,7 +784,16 @@ const CustomerWiseBalance = () => {
       acc[item?.key] = item?.grandTotal === 0 ? '0.00' : item?.grandTotal || '';
       return acc;
     }, {});
-    const grandTotalRow = [{ ...grandTotalObj, agencyCode: 'Grand Total: ' }];
+    const footerLabelKey = resolveFooterLabelKey(
+      ['agencyCode', 'customerName'],
+      exportColumns
+    );
+    const grandTotalRow = [
+      {
+        ...grandTotalObj,
+        ...(footerLabelKey ? { [footerLabelKey]: 'Grand Total: ' } : {})
+      }
+    ];
 
     const topHeaders = [
       [
@@ -823,11 +881,18 @@ const CustomerWiseBalance = () => {
                   <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
                     {!isEmptyObject(params) && (
                       <>
+                        {/* Every column can be unchecked from the settings
+                            panel, and an export with no columns is a pdfmake /
+                            ExcelJS error rather than an empty file. */}
                         <CommonTooltip text={'PDF'}>
                           <button
                             onClick={() => printPDF(docDef, titleText)}
                             className={`btn btn-success shadow sharp me-1`}
-                            disabled={dataLoading || isExcelDownloading}>
+                            disabled={
+                              dataLoading ||
+                              isExcelDownloading ||
+                              !pdfColumn?.length
+                            }>
                             <BsFiletypePdf className="fs-3" />
                           </button>
                         </CommonTooltip>
@@ -836,7 +901,11 @@ const CustomerWiseBalance = () => {
                           <button
                             onClick={handleExportExcel}
                             className={`btn btn-info shadow sharp me-1`}
-                            disabled={dataLoading || isExcelDownloading}>
+                            disabled={
+                              dataLoading ||
+                              isExcelDownloading ||
+                              !pdfColumn?.length
+                            }>
                             <SiMicrosoftexcel className="fs-3" />
                           </button>
                         </CommonTooltip>
@@ -860,6 +929,8 @@ const CustomerWiseBalance = () => {
                       totalRecords={tableRows?.totalRecords}
                       footerRows={uiTabFooter?.length > 0 ? uiTabFooter : []}
                       onFilteredDataChange={handleFilteredDataChange}
+                      defaultHiddenColumns={hiddenColumnKeys}
+                      onVisibleColumnsChange={handleVisibleColumnsChange}
                       showColFilter={false}
                       isHeaderSticky={true}
                       isFooterSticky={true}

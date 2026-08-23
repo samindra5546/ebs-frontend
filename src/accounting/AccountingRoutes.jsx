@@ -284,6 +284,9 @@ const BatchWiseTransactionDetails = lazy(
 const VoucherTypeWiseGLMapping = lazy(
   () => import('./pages/GLmodule/VoucherTypeWiseGLMapping')
 );
+const VoucherAccessControl = lazy(
+  () => import('./pages/GLmodule/VoucherAccessControl')
+);
 const LockDate = lazy(() => import('./pages/GLmodule/LockDate'));
 //#endregion
 
@@ -790,7 +793,8 @@ const AccountingRoutes = [
   },
   {
     path: 'voucher-type-wise-gl-mapping',
-    element: <VoucherTypeWiseGLMapping />
+    // element: <VoucherTypeWiseGLMapping />
+    element: <VoucherAccessControl />
   },
   {
     path: 'lock-date',

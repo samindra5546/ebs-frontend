@@ -150,13 +150,21 @@ export const FOOTER_LABEL_KEY = 'employeeCode';
  * label columns actually exist - and when they don't, an index check silently
  * writes the first AMOUNT into the label slot and drops that amount's own
  * column from the footer.
+ *
+ * `labelKey` overrides where the label lands - the default column can itself be
+ * unchecked in the table's settings panel, and the label would then be written
+ * under a key the table no longer renders. Passing null drops the label rather
+ * than parking it on an amount column.
  */
-export const toTableFooterRows = (footerRows = []) =>
+export const toTableFooterRows = (
+  footerRows = [],
+  labelKey = FOOTER_LABEL_KEY
+) =>
   footerRows.map((cells) => {
     const row = {};
     cells.forEach((cell) => {
       if (cell?.accessorKey) row[cell.accessorKey] = cell.text;
-      else if (cell?.text) row[FOOTER_LABEL_KEY] = cell.text;
+      else if (cell?.text && labelKey) row[labelKey] = cell.text;
     });
     return row;
   });

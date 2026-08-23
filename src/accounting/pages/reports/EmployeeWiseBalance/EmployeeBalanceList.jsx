@@ -17,6 +17,11 @@ import {
   isEmptyObject
 } from '@accounting/utils/commonFunc';
 import { exportStyledXL } from '@accounting/utils/exportXL';
+import {
+  filterByVisibleKeys,
+  getZeroTotalColumnKeys,
+  resolveFooterLabelKey
+} from '@accounting/utils/activityReportColumns';
 import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
@@ -93,6 +98,19 @@ const EmployeeBalanceList = ({
 
   const handleFilteredDataChange = useCallback((_data, _filters, search) => {
     setGlobalFilter(search ?? '');
+  }, []);
+
+  // Recon GL columns with a zero grand total start unchecked - the response
+  // carries every recon GL the filter asked for, and most periods leave a lot
+  // of them empty. The user can check them back on from the settings panel.
+  const [hiddenColumnKeys, setHiddenColumnKeys] = useState([]);
+
+  // What the settings panel currently has checked. `null` until DataTable
+  // first reports - see filterByVisibleKeys.
+  const [visibleColumnKeys, setVisibleColumnKeys] = useState(null);
+
+  const handleVisibleColumnsChange = useCallback((keys) => {
+    setVisibleColumnKeys(keys);
   }, []);
 
   const subTitleDateRange = `Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`;
@@ -188,6 +206,7 @@ const EmployeeBalanceList = ({
       .sort(sortRollupsLast);
 
     setDynamicColumns(columns);
+    setHiddenColumnKeys(getZeroTotalColumnKeys(columns));
 
     const pageWiseMap = new Map(
       (apiData?.pageWiseBalance ?? []).map((item) => [
@@ -235,9 +254,11 @@ const EmployeeBalanceList = ({
   // Recomputed when the search box changes so an export always reflects what is
   // visible - the gap that made downloads disagree with the screen elsewhere.
   const { pdfColumns, pdfRows, pdfFooter, tableFooterRows } = useMemo(() => {
-    const columnsWithoutSL = tableColumns.filter(
-      (column) => column?.accessorKey !== 'sl'
-    );
+    // Export the columns the screen is showing, not the full column set.
+    const columnsWithoutSL = filterByVisibleKeys(
+      tableColumns,
+      visibleColumnKeys
+    ).filter((column) => column?.accessorKey !== 'sl');
 
     const header = columnsWithoutSL.map((column) => ({
       text: column?.header,
@@ -262,15 +283,32 @@ const EmployeeBalanceList = ({
         }))
       );
 
-    const footer = buildFooterRows(columnsWithoutSL, pageTotals);
+    // The page totals must be narrowed to the visible columns too, not just the
+    // columns: buildFooterRows derives the "Sub Total:" label's colSpan from the
+    // keys present in ONE list but not the other, so a hidden column left in the
+    // totals would be counted as a label column and the footer row would carry
+    // more cells than the table has columns.
+    const visiblePageTotals = filterByVisibleKeys(
+      pageTotals,
+      visibleColumnKeys,
+      (item) => item?.key
+    );
+
+    const footer = buildFooterRows(columnsWithoutSL, visiblePageTotals);
 
     return {
       pdfColumns: header,
       pdfRows: body,
       pdfFooter: footer,
-      tableFooterRows: toTableFooterRows(footer)
+      tableFooterRows: toTableFooterRows(
+        footer,
+        resolveFooterLabelKey(
+          ['employeeCode', 'employeeName'],
+          columnsWithoutSL
+        )
+      )
     };
-  }, [tableColumns, tableRows, pageTotals, globalFilter]);
+  }, [tableColumns, tableRows, pageTotals, globalFilter, visibleColumnKeys]);
 
   const printPDF = () => {
     const docDef = createDocDef(
@@ -358,7 +396,10 @@ const EmployeeBalanceList = ({
     // Dr./Cr. side - so the amount stays a real number that Excel can total,
     // instead of the "1,234.00 Dr." text the screen shows. The roll-ups are
     // already one-sided and stay single columns.
-    const decoration = dynamicColumns.flatMap((column) => {
+    const decoration = filterByVisibleKeys(
+      dynamicColumns,
+      visibleColumnKeys
+    ).flatMap((column) => {
       const amount = {
         key: column?.accessorKey,
         label: column?.header,
@@ -378,10 +419,14 @@ const EmployeeBalanceList = ({
       ];
     });
 
-    const fixedDecoration = [
-      { key: 'employeeName', label: 'Employee Name', width: 30 },
-      { key: 'employeeCode', label: 'Employee Code', width: 20 }
-    ];
+    const fixedDecoration = filterByVisibleKeys(
+      [
+        { key: 'employeeName', label: 'Employee Name', width: 30 },
+        { key: 'employeeCode', label: 'Employee Code', width: 20 }
+      ],
+      visibleColumnKeys,
+      (column) => column?.key
+    );
     const fullDecoration = [...fixedDecoration, ...decoration];
 
     const rows = records
@@ -403,6 +448,13 @@ const EmployeeBalanceList = ({
         return row;
       });
 
+    // The label cannot be pinned to employeeCode - the user may have unchecked
+    // it, and it would then be written under a key no column matches.
+    const footerLabelKey = resolveFooterLabelKey(
+      ['employeeCode', 'employeeName'],
+      filterByVisibleKeys(fixedColumns, visibleColumnKeys)
+    );
+
     const grandTotalRow = [
       {
         ...decoration.reduce((acc, item) => {
@@ -410,7 +462,7 @@ const EmployeeBalanceList = ({
             item?.grandTotal === 0 ? '0.00' : item?.grandTotal || '';
           return acc;
         }, {}),
-        employeeCode: 'Grand Total: '
+        ...(footerLabelKey ? { [footerLabelKey]: 'Grand Total: ' } : {})
       }
     ];
 
@@ -450,12 +502,17 @@ const EmployeeBalanceList = ({
       <div className="d-flex justify-content-end gap-2 mb-3">
         {!isEmptyObject(params) && (
           <>
+            {/* Every column can be unchecked from the settings panel, and
+                an export with no columns is a pdfmake / ExcelJS error rather
+                than an empty file. */}
             <CommonTooltip text="PDF">
               <button
                 type="button"
                 onClick={printPDF}
                 className="btn btn-success shadow sharp me-1"
-                disabled={dataLoading || isExcelDownloading}>
+                disabled={
+                  dataLoading || isExcelDownloading || !pdfColumns?.length
+                }>
                 <BsFiletypePdf className="fs-3" />
               </button>
             </CommonTooltip>
@@ -465,7 +522,9 @@ const EmployeeBalanceList = ({
                 type="button"
                 onClick={handleExportExcel}
                 className="btn btn-info shadow sharp me-1"
-                disabled={dataLoading || isExcelDownloading}>
+                disabled={
+                  dataLoading || isExcelDownloading || !pdfColumns?.length
+                }>
                 <SiMicrosoftexcel className="fs-3" />
               </button>
             </CommonTooltip>
@@ -487,6 +546,8 @@ const EmployeeBalanceList = ({
         totalRecords={tableRows?.totalRecords}
         footerRows={tableFooterRows?.length > 0 ? tableFooterRows : []}
         onFilteredDataChange={handleFilteredDataChange}
+        defaultHiddenColumns={hiddenColumnKeys}
+        onVisibleColumnsChange={handleVisibleColumnsChange}
         showColFilter={false}
         isHeaderSticky={true}
         isFooterSticky={true}
