@@ -25,6 +25,7 @@ export const BREADCRUMB_TEXT = {
     PARTNER_GROUP: 'Partner Group',
     PARTNER_GROUP_LIST: 'Partner Group List',
     OTHER_CONFIG: 'Other Configuration',
+    AMOUNT_SEPARATOR_TXT: 'Amount Separator',
 
     BRANCH_TXT: 'Branch',
     BRANCH_LIST_TXT: 'Branches List',

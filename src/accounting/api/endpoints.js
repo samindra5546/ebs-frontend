@@ -78,6 +78,10 @@ export const API = {
   GetGlSetting: `${ApiPrefix}/SettingConfiguration/Get/GlSetting`,
   UpdateGlSetting: `${ApiPrefix}/SettingConfiguration/Update/GlSetting`,
 
+  GetAmountSeparatorDropdown: `${ApiPrefix}/SettingConfiguration/Get/AmountSeparatorDropdown`,
+  GetAmountSeparator: `${ApiPrefix}/SettingConfiguration/Get/AmountSeparator`,
+  PatchAmountSeparator: `${ApiPrefix}/SettingConfiguration/Patch/AmountSeparator`,
+
   //Currency Rate Api
   AddCurrencyRate: `${ApiPrefix}/CurrencyRateInformation/Add`,
   DropdownForCurrency: `${ApiPrefix}/CurrencyInformation/GetDropdownForCurrency`,

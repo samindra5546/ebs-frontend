@@ -10,6 +10,7 @@ import {
 import { API } from '../accounting/api/endpoints';
 import useGET from '../accounting/hooks/use-get.hook';
 import { getActiveBranch, setActiveBranch } from '../utilities/localStorage';
+import useSyncAmountSeparator from './useSyncAmountSeparator';
 import useSyncPdfCompany from './useSyncPdfCompany';
 
 const UserContext = createContext();
@@ -60,6 +61,8 @@ const UserProvider = ({ children }) => {
   const companyInfo = companyRes?.data?.[0] ?? null;
 
   useSyncPdfCompany(companyInfo);
+
+  useSyncAmountSeparator(!userLoading && Boolean(userData?.id));
 
   const authorizedRoutes = useMemo(
     () => new Set(authorizedMenus.map((item) => item.frontendRoute)),
