@@ -78,6 +78,11 @@ export const API = {
   GetGlSetting: `${ApiPrefix}/SettingConfiguration/Get/GlSetting`,
   UpdateGlSetting: `${ApiPrefix}/SettingConfiguration/Update/GlSetting`,
 
+  //Voucher Posting Mode dropdown
+  VoucherPostingModeDropdown: `${ApiPrefix}/SettingConfiguration/Get/VoucherPostingModeDropdown`,
+  GetVoucherPostingMode: `${ApiPrefix}/SettingConfiguration/Get/VoucherPostingMode`,
+  PatchVoucherPostingMode: `${ApiPrefix}/SettingConfiguration/Patch/VoucherPostingMode`,
+
   //Currency Rate Api
   AddCurrencyRate: `${ApiPrefix}/CurrencyRateInformation/Add`,
   DropdownForCurrency: `${ApiPrefix}/CurrencyInformation/GetDropdownForCurrency`,
