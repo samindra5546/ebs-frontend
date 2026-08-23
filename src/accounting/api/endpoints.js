@@ -81,6 +81,10 @@ export const API = {
   GetAmountSeparatorDropdown: `${ApiPrefix}/SettingConfiguration/Get/AmountSeparatorDropdown`,
   GetAmountSeparator: `${ApiPrefix}/SettingConfiguration/Get/AmountSeparator`,
   PatchAmountSeparator: `${ApiPrefix}/SettingConfiguration/Patch/AmountSeparator`,
+  //Voucher Posting Mode dropdown
+  VoucherPostingModeDropdown: `${ApiPrefix}/SettingConfiguration/Get/VoucherPostingModeDropdown`,
+  GetVoucherPostingMode: `${ApiPrefix}/SettingConfiguration/Get/VoucherPostingMode`,
+  PatchVoucherPostingMode: `${ApiPrefix}/SettingConfiguration/Patch/VoucherPostingMode`,
 
   //Currency Rate Api
   AddCurrencyRate: `${ApiPrefix}/CurrencyRateInformation/Add`,
