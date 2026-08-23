@@ -20,7 +20,8 @@ const ProfileMenu = () => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
-  const { userData } = useUserContext();
+  const { userData, companyInfo } = useUserContext();
+  const isMultiBranch = Boolean(companyInfo?.isMultiBranch);
   const {
     branches,
     // isMultiBranchModule,
@@ -148,7 +149,12 @@ const ProfileMenu = () => {
           {
             // isMultiBranchModule &&
 
-            branches?.length > 1 && (
+            // Both conditions are needed and neither implies the other: the
+            // company must be configured for multiple branches AT ALL, and
+            // this user must actually be assigned more than one to switch
+            // between. A single-branch company can still have stale branch
+            // rows, and a multi-branch company can have users tied to one.
+            isMultiBranch && branches?.length > 1 && (
               <Dropdown.Item
                 className="dropdown-item ai-icon ms-1 d-flex align-items-center"
                 onClick={(e) => {
