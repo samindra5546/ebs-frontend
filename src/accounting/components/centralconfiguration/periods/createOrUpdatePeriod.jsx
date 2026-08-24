@@ -117,9 +117,15 @@ const PeriodForm = ({ closeBtn, currentItem, title, refetch, options }) => {
     handleReset();
   };
 
-  const { mutate } = usePost(API.AddPeriod, onSuccess);
+  const { mutate, isLoading: addInProgress } = usePost(
+    API.AddPeriod,
+    onSuccess
+  );
 
-  const { mutate: PeriodUpdate } = usePut(API.updatePeriod, onSuccess);
+  const { mutate: PeriodUpdate, isLoading: updateInProgress } = usePut(
+    API.updatePeriod,
+    onSuccess
+  );
 
   const onSubmit = (data) => {
     const formData = {
@@ -195,7 +201,7 @@ const PeriodForm = ({ closeBtn, currentItem, title, refetch, options }) => {
             <button
               type="submit"
               className="btn btn-success mt-2"
-              disabled={!isDirty}>
+              disabled={!isDirty || addInProgress || updateInProgress}>
               {title === CRUD_ACTION_TYPE.UPDATE
                 ? FORM_TEXTS.UPDATE
                 : FORM_TEXTS.SUBMIT}
@@ -439,4 +445,3 @@ const CreateOrUpdatePeriod = () => {
 };
 
 export default CreateOrUpdatePeriod;
-

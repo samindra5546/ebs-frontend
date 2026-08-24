@@ -30,110 +30,112 @@ const AccountCodeSetup = () => {
     refetch();
   };
 
-  const { mutate } = usePut(API.SET_ACC_CODE, onSuccess);
+  const { mutate, isLoading: updateInProgress } = usePut(
+    API.SET_ACC_CODE,
+    onSuccess
+  );
 
   const handleUpdate = () => {
     mutate(postData);
   };
 
-  const columns = useMemo(() => [
-    {
-      header: '',
-      accessorKey: 'id',
-      size: 50,
-      cell: ({ getValue, row }) => {
-        const id = getValue();
-        const originalCode = row.original?.accountCode ?? '';
-        const isSelected = postData.some(
-          (p) => p.chartOfAccountId === id
-        );
+  const columns = useMemo(
+    () => [
+      {
+        header: '',
+        accessorKey: 'id',
+        size: 50,
+        cell: ({ getValue, row }) => {
+          const id = getValue();
+          const originalCode = row.original?.accountCode ?? '';
+          const isSelected = postData.some((p) => p.chartOfAccountId === id);
 
-        return (
-          <Form.Check
-            checked={isSelected}
-            onChange={(e) => {
-              const checked = e.target.checked;
+          return (
+            <Form.Check
+              checked={isSelected}
+              onChange={(e) => {
+                const checked = e.target.checked;
 
-              if (checked) {
-                setPostData((prev) => [
-                  ...prev,
-                  { chartOfAccountId: id, accountCode: originalCode }
-                ]);
-              } else {
-                setPostData((prev) =>
-                  prev.filter((p) => p.chartOfAccountId !== id)
-                );
-              }
-            }}
-          />
-        );
+                if (checked) {
+                  setPostData((prev) => [
+                    ...prev,
+                    { chartOfAccountId: id, accountCode: originalCode }
+                  ]);
+                } else {
+                  setPostData((prev) =>
+                    prev.filter((p) => p.chartOfAccountId !== id)
+                  );
+                }
+              }}
+            />
+          );
+        },
+        enableSorting: false,
+        enableColumnFilter: false
       },
-      enableSorting: false,
-      enableColumnFilter: false
-    },
-    {
-      header: 'Code',
-      accessorKey: 'accountCode',
-      size: 150,
-      cell: ({ getValue, row }) => {
-        const id = row.original?.id;
-        const originalCode = getValue() ?? '';
-        const selectedItem = postData.find(
-          (p) => p.chartOfAccountId === id
-        );
+      {
+        header: 'Code',
+        accessorKey: 'accountCode',
+        size: 150,
+        cell: ({ getValue, row }) => {
+          const id = row.original?.id;
+          const originalCode = getValue() ?? '';
+          const selectedItem = postData.find((p) => p.chartOfAccountId === id);
 
-        const fieldValue = selectedItem
-          ? selectedItem.accountCode
-          : originalCode;
+          const fieldValue = selectedItem
+            ? selectedItem.accountCode
+            : originalCode;
 
-        return (
-          <Form.Control
-            autoComplete="off"
-            maxLength={10}
-            placeholder="Code"
-            disabled={!selectedItem}
-            value={fieldValue}
-            onChange={(e) => {
-              const newValue = e.target.value;
+          return (
+            <Form.Control
+              autoComplete="off"
+              maxLength={10}
+              placeholder="Code"
+              disabled={!selectedItem}
+              value={fieldValue}
+              onChange={(e) => {
+                const newValue = e.target.value;
 
-              setPostData((prev) =>
-                prev.map((p) =>
-                  p.chartOfAccountId === id
-                    ? { ...p, accountCode: newValue }
-                    : p
-                )
-              );
-            }}
-          />
-        );
+                setPostData((prev) =>
+                  prev.map((p) =>
+                    p.chartOfAccountId === id
+                      ? { ...p, accountCode: newValue }
+                      : p
+                  )
+                );
+              }}
+            />
+          );
+        }
+      },
+      { header: 'Name', accessorKey: 'accName' },
+      { header: 'Number', accessorKey: 'accountNo' },
+      { header: 'Type', accessorKey: 'accTypeName' },
+      {
+        header: 'Is Recon GL',
+        accessorKey: 'isReconGL',
+        meta: { align: 'center' },
+        cell: ({ getValue }) =>
+          getValue() ? (
+            <Badge bg="success" pill>
+              Yes
+            </Badge>
+          ) : (
+            <Badge bg="danger" pill>
+              No
+            </Badge>
+          )
+      },
+      {
+        header: 'Status',
+        accessorKey: 'accStatus',
+        meta: { align: 'center' },
+        cell: ({ getValue }) =>
+          getValue() ? <span>🟢 Active</span> : <span>🔴 Inactive</span>
       }
-    },
-    { header: 'Name', accessorKey: 'accName' },
-    { header: 'Number', accessorKey: 'accountNo' },
-    { header: 'Type', accessorKey: 'accTypeName' },
-    {
-      header: 'Is Recon GL',
-      accessorKey: 'isReconGL',
-      meta: { align: 'center' },
-      cell: ({ getValue }) =>
-        getValue() ? (
-          <Badge bg="success" pill>
-            Yes
-          </Badge>
-        ) : (
-          <Badge bg="danger" pill>
-            No
-          </Badge>
-        )
-    },
-    {
-      header: 'Status',
-      accessorKey: 'accStatus',
-      meta: { align: 'center' },
-      cell: ({ getValue }) =>
-        getValue() ? <span>🟢 Active</span> : <span>🔴 Inactive</span>
-    }
-  ], [postData]);
+    ],
+    [postData]
+  );
 
   return (
     <>
@@ -145,7 +147,7 @@ const AccountCodeSetup = () => {
         <div className="col-12">
           <div className="card p-3">
             <div className="card-body">
-            <DataTable
+              <DataTable
                 columns={columns}
                 data={glList}
                 isLoading={isLoading}
@@ -169,7 +171,10 @@ const AccountCodeSetup = () => {
                 Reset
               </Button>
 
-              <Button variant="primary" onClick={handleUpdate}>
+              <Button
+                variant="primary"
+                onClick={handleUpdate}
+                disabled={updateInProgress}>
                 Update
               </Button>
             </div>

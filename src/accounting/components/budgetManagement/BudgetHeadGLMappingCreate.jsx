@@ -111,7 +111,10 @@ export default function BudgetGLMappingForm() {
       );
   };
 
-  const { mutate } = usePost(API.ADD_BUDGET_GL_MAPPING, onSuccess);
+  const { mutate, isLoading: saveInProgress } = usePost(
+    API.ADD_BUDGET_GL_MAPPING,
+    onSuccess
+  );
 
   // ----- Form setup -----
   const defaultValues = {
@@ -501,7 +504,7 @@ export default function BudgetGLMappingForm() {
               <div className="w-100 d-flex justify-content-center">
                 <Button
                   type="submit"
-                  disabled={!canSubmit}
+                  disabled={!canSubmit || saveInProgress}
                   title={
                     !canSubmit
                       ? 'Add or delete at least one mapping before submitting'
@@ -517,4 +520,3 @@ export default function BudgetGLMappingForm() {
     </Fragment>
   );
 }
-
