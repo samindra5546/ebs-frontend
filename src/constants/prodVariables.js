@@ -23,7 +23,7 @@ export const PROD_AUTH_ADMIN_BASE_URL = 'http://10.70.57.91:4002';
 
 export const PROD_ACCOUNTING_BASE_URL = 'http://10.70.57.91:4001';
 
-export const PROD_REQUISITION_BASE_URL = 'http://10.70.57.91:4003';
+export const PROD_REQUISITION_BASE_URL = 'http://10.70.57.91:4103';
 
 export const PROD_ASSET_MGMT_BASE_URL = 'http://10.70.57.91:4001';
 // export const PROD_ASSET_MGMT_BASE_URL = 'http://192.168.61.26:5302';
