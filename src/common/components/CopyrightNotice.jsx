@@ -33,7 +33,8 @@ export const UsbMatrixBrand = ({ className = '' }) => {
 const CopyrightNotice = ({ variant = 'auth' }) =>
   variant === 'footer' ? (
     <p>
-      Copyright © Designed &amp; Developed by <UsbMatrixBrand />
+      {/* Copyright © Designed &amp; Developed by <UsbMatrixBrand /> */}
+      Copyright © Designed &amp; Developed by USB-Matrix.
     </p>
   ) : (
     <div className="col-lg-12 text-center copyright-notice">
