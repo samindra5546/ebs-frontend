@@ -42,7 +42,6 @@ import {
 } from '@accounting/utils/commonFunc';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 
-// TEMP mock responses - see USE_DETAILS_MOCK below.
 import { useUserContext } from '@/context/UserProvider';
 import { getActiveBranch } from '@/utilities/localStorage';
 import {
@@ -52,19 +51,6 @@ import {
 } from '@accounting/hooks/useDynamicCurrencyOptions';
 import { exportStyledXL } from '@accounting/utils/exportXL';
 import useBranches from '../useBranches';
-import detailsActualMock from './Details_actual.json';
-import detailsMonthlyMock from './Details_monthly.json';
-import incomeStatementDetailsMock from './sample.json';
-
-// TEMP (backend not ready): serve the month-wise details report from the two
-// sample responses committed next to this file instead of calling
-// BalanceSheetMonthWiseDetails. Flip to false to go back to the live request -
-// nothing else needs changing, the endpoint and its param mapping are already
-// wired below.
-//
-// REVERT: set USE_DETAILS_MOCK = false and delete the two imports plus
-// Details_monthly.json / Details_actual.json.
-const USE_DETAILS_MOCK = false;
 
 // Everything on a details row that is NOT a period column. The period columns
 // are derived by ELIMINATION rather than from the dates, because the two reports
@@ -233,14 +219,10 @@ const FinancialReportPreview = ({ params = {} }) => {
     ? API.GetBalanceSheetMonthWiseDetails
     : API.GetIncomeStatementMonthWiseDetails;
 
-  // TEMP: details reads a committed sample instead of calling the API.
-  const isDetailsMocked = isDetailsView && USE_DETAILS_MOCK;
-
   const { data, isFetching: financialDataLoading } = useGET(
     isDetailsView ? detailsEndpoint : summaryEndpoint,
     isDetailsView ? detailsParams : queryParams,
-    // The summary request is untouched; only the details one is held back.
-    Boolean(Object.values(queryParams).length) && !isDetailsMocked
+    Boolean(Object.values(queryParams).length)
   );
 
   // Back to page 1 whenever the filter itself changes - otherwise a new filter
@@ -257,18 +239,7 @@ const FinancialReportPreview = ({ params = {} }) => {
     queryParams?.isIgnoreClosingYear
   ]);
 
-  // Which sample stands in for the response. The Balance Sheet has one per
-  // ViewType so switching Monthly/Actual still changes what renders; the Income
-  // Statement only has a Monthly sample, so both view types show it.
-  const detailsMock = !isBalanceSheet
-    ? incomeStatementDetailsMock
-    : queryParams?.ViewType === 'Actual'
-      ? detailsActualMock
-      : detailsMonthlyMock;
-
-  const detailsData = isDetailsView
-    ? (isDetailsMocked ? detailsMock : data)?.data
-    : null;
+  const detailsData = isDetailsView ? data?.data : null;
 
   // The one source of the details report's month columns, shared by the table,
   // the PDF and the Excel export - three places that must agree on both which
