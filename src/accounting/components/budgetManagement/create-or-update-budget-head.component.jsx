@@ -110,7 +110,10 @@ export const CreateOrUpdateBudgetHead = ({
                 {FORM_TEXTS.CLEAR}
               </Button>
 
-              <Button type="submit" variant="success" disabled={!isDirty}>
+              <Button
+                type="submit"
+                variant="success"
+                disabled={!isDirty || isLoading || Isloading}>
                 {title === CRUD_ACTION_TYPE.UPDATE
                   ? FORM_TEXTS.UPDATE
                   : FORM_TEXTS.SUBMIT}
@@ -122,4 +125,3 @@ export const CreateOrUpdateBudgetHead = ({
     </div>
   );
 };
-

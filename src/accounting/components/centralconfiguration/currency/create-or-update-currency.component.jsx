@@ -69,7 +69,10 @@ export const CreateorUpdateCurrency = ({
   const currencyApiEndpoint = API.AddCurrency;
   const { mutate, isLoading } = usePost(currencyApiEndpoint, onSuccess);
 
-  const { mutate: CurrencyUpdate } = usePut(API.UpdateCurrency, onSuccess);
+  const { mutate: CurrencyUpdate, isLoading: isCurrencyUpdating } = usePut(
+    API.UpdateCurrency,
+    onSuccess
+  );
 
   const toUnicodeEscape = (str = '') =>
     [...str]
@@ -150,7 +153,13 @@ export const CreateorUpdateCurrency = ({
                 {CRUD_ACTION_TYPE.UPDATE ? FORM_TEXTS.RESET : FORM_TEXTS.CLEAR}
               </Button>
 
-              <Button type="submit" variant="success" disabled={!isDirty}>
+              <Button
+                type="submit"
+                variant="success"
+                // isDirty alone is not a submit guard - the form only resets in
+                // onSuccess, so it stays dirty (and the button enabled) for the
+                // whole request.
+                disabled={!isDirty || isLoading || isCurrencyUpdating}>
                 {title === CRUD_ACTION_TYPE.UPDATE
                   ? FORM_TEXTS.UPDATE
                   : FORM_TEXTS.SUBMIT}
@@ -216,4 +225,3 @@ const fields = [
     name: 'isActive'
   }
 ];
-

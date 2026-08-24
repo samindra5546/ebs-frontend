@@ -1,16 +1,12 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
+import { Tab, Tabs } from 'react-bootstrap';
+
 import AccPageTitle from '../../components/common/AccPageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
-import { useForm, useWatch } from 'react-hook-form';
-import { FORM_TEXTS } from '../../utils/formText';
-import { API } from '../../api/endpoints';
-import { Button, Tab, Table, Tabs } from 'react-bootstrap';
-import useGET from '../../hooks/use-get.hook';
-import CommonInputFields from '../../components/common/CommonInputFields';
-import TableLoaderSkeleton from '../../components/common/DataTable/TableHelpers';
-import usePost from '../../hooks/use-post.hook';
-import { notifySuccess } from '../../utils/customToast';
+// This page is only a tab shell - the forms, queries and mutations all live in
+// these two children. It used to hold that logic itself, which is why its
+// import list had drifted well past what it actually uses.
 import GLwiseBranchMap from '../../components/GLmodule/BranchGLMap/GLwiseBranchMap';
 import BranchWiseGLMap from '../../components/GLmodule/BranchGLMap/BranchWiseGLMap';
 

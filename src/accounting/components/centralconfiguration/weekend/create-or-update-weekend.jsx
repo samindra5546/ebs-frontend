@@ -57,9 +57,15 @@ export const CreateorUpdateWeekend = ({
     closebtn();
   };
 
-  const { mutate } = usePost(API.AddWeekend, onSuccess);
+  const { mutate, isLoading: addInProgress } = usePost(
+    API.AddWeekend,
+    onSuccess
+  );
 
-  const { mutate: weekendUpdate } = usePut(API.UpdateWeekend, onSuccess);
+  const { mutate: weekendUpdate, isLoading: updateInProgress } = usePut(
+    API.UpdateWeekend,
+    onSuccess
+  );
 
   const fnClear = () => {
     if (title === CRUD_ACTION_TYPE.UPDATE) {
@@ -191,7 +197,10 @@ export const CreateorUpdateWeekend = ({
             Clear
           </Button>
 
-          <Button type="submit" variant="success" disabled={!isDirty}>
+          <Button
+            type="submit"
+            variant="success"
+            disabled={!isDirty || addInProgress || updateInProgress}>
             {title === CRUD_ACTION_TYPE.UPDATE && edititem?.length > 0
               ? 'Update'
               : 'Submit'}
@@ -201,4 +210,3 @@ export const CreateorUpdateWeekend = ({
     </div>
   );
 };
-

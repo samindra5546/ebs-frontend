@@ -102,7 +102,10 @@ const CreateDayOpenClose = ({ refetch }) => {
   };
 
   const apiEndpoint = API.PostDayOpenClose;
-  const { mutate: submitDayOpenClose } = usePost(apiEndpoint, onSuccess);
+  const { mutate: submitDayOpenClose, isLoading: submitInProgress } = usePost(
+    apiEndpoint,
+    onSuccess
+  );
 
   const _handleSubmit = (data) => {
     const payload = {
@@ -193,7 +196,10 @@ const CreateDayOpenClose = ({ refetch }) => {
                 {FORM_TEXTS.CLEAR}
               </Button>
 
-              <Button type="submit" variant="success" disabled={!isDirty}>
+              <Button
+                type="submit"
+                variant="success"
+                disabled={!isDirty || submitInProgress}>
                 {FORM_TEXTS.CONFIRM}
               </Button>
             </div>
@@ -205,4 +211,3 @@ const CreateDayOpenClose = ({ refetch }) => {
 };
 
 export default CreateDayOpenClose;
-

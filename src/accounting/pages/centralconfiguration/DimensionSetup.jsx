@@ -189,7 +189,7 @@ const DimensionSetup = () => {
     setRows(newRows);
   };
 
-  const { mutate: updateDimension } = usePut(
+  const { mutate: updateDimension, isLoading: updateInProgress } = usePut(
     UpdateCompanyDimensions,
     onSuccess
   );
@@ -240,7 +240,10 @@ const DimensionSetup = () => {
     });
   };
 
-  const { mutate: addDimension } = usePost(AddCompanyDimensions, onSuccess);
+  const { mutate: addDimension, isLoading: addInProgress } = usePost(
+    AddCompanyDimensions,
+    onSuccess
+  );
 
   const saveRow = (row) => {
     const payload = {
@@ -287,7 +290,10 @@ const DimensionSetup = () => {
     {
       icon: <MdCheck size={16} />,
       handler: saveRow,
-      bgColor: 'success'
+      bgColor: 'success',
+      // The row-level save had no disableHandler, so the tick stayed clickable
+      // while its own request was still in flight.
+      disableHandler: () => addInProgress || updateInProgress
     },
     {
       icon: <MdClose size={16} />,
@@ -308,9 +314,7 @@ const DimensionSetup = () => {
               <button
                 type="button"
                 onClick={() => handleAdd(null)}
-                disabled={
-                  !hasAddPermission || rows?.some((r) => !r?.parentId)
-                }
+                disabled={!hasAddPermission || rows?.some((r) => !r?.parentId)}
                 className="btn btn-success btn-sm">
                 + Root
               </button>
