@@ -76,9 +76,7 @@ const TOTAL_LENGTH_MIN = 7;
 const TOTAL_LENGTH_MAX = 22;
 
 // A row's real length isn't always `row.length` as typed - locked segments
-// (Voucher Type) and Financial Year (derived from its picked format code)
-// override it. Used by both the total-length check and the preview string,
-// so they can never disagree about what a segment actually contributes.
+
 const getEffectiveLength = (row) => {
   if (LOCKED_LENGTHS[row?.id] !== undefined) return LOCKED_LENGTHS[row.id];
   if (row?.id === FINANCIAL_YEAR_ID) return row?.format?.length ?? (Number(row?.length) || 0);
@@ -86,9 +84,6 @@ const getEffectiveLength = (row) => {
 };
 
 // Preview placeholder text per segment: Voucher Type shows a literal 'X'
-// per character (it's an alphabetic code, not a number), Financial Year
-// shows its actual picked format code (that code IS the date pattern, so
-// it doubles as its own preview), everything else is zero-padded.
 const getPreviewSegmentText = (row) => {
   const length = getEffectiveLength(row);
   if (row?.id === VOUCHER_TYPE_ID) return 'X'.repeat(length);
@@ -96,13 +91,7 @@ const getPreviewSegmentText = (row) => {
   return '0'.repeat(length);
 };
 
-// GetVoucherNumberFormat returns `{ id, preview, length, voucherNumberFormat: [...] }`.
-// Each item in that array is `{ id, name, length, format, isActive, order }`
-// - map it back to this page's internal row shape. Financial Year's
-// `format` comes back as a JSON string of the whole picked option
-// (`'{"code":"yy","name":"Year (2 digit)"}'`) - unwrap it to just the code,
-// which is all this page's own state needs (the name is re-looked-up from
-// `formatOptions` when building the display/submit format again).
+
 const mapApiSegmentToRow = (segment) => {
   const internalId = ID_BY_API_NAME[segment?.name] ?? segment?.name;
   const isFinancialYear = internalId === FINANCIAL_YEAR_ID;
