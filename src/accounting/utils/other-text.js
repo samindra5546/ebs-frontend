@@ -1,4 +1,4 @@
-import { getActiveBranch } from '@/utilities/localStorage';
+import { getAmountSeparator } from '@/utilities/localStorage';
 import Swal from 'sweetalert2';
 
 export const ERROR_RESPONSE_MSG_FALLBACK_TEXT =
@@ -11,7 +11,25 @@ const LAKH_CRORE_CURRENCIES = new Set(['bdt', 'inr']);
 const DEFAULT_AMOUNT_LOCALE = 'en-US';
 const LAKH_CRORE_AMOUNT_LOCALE = 'en-IN';
 
+const localeSupport = new Map();
+
+const isSupportedLocale = (code) => {
+  if (!code) return false;
+  if (!localeSupport.has(code)) {
+    try {
+      new Intl.NumberFormat(code);
+      localeSupport.set(code, true);
+    } catch {
+      localeSupport.set(code, false);
+    }
+  }
+  return localeSupport.get(code);
+};
+
 const getAmountLocale = () => {
+  const configuredCode = getAmountSeparator()?.code;
+  if (isSupportedLocale(configuredCode)) return configuredCode;
+
   // const currencyCode = getActiveBranch()?.currencyCode?.toLowerCase();
 
   // return LAKH_CRORE_CURRENCIES.has(currencyCode)

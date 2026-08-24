@@ -78,6 +78,9 @@ export const API = {
   GetGlSetting: `${ApiPrefix}/SettingConfiguration/Get/GlSetting`,
   UpdateGlSetting: `${ApiPrefix}/SettingConfiguration/Update/GlSetting`,
 
+  GetAmountSeparatorDropdown: `${ApiPrefix}/SettingConfiguration/Get/AmountSeparatorDropdown`,
+  GetAmountSeparator: `${ApiPrefix}/SettingConfiguration/Get/AmountSeparator`,
+  PatchAmountSeparator: `${ApiPrefix}/SettingConfiguration/Patch/AmountSeparator`,
   //Voucher Posting Mode dropdown
   VoucherPostingModeDropdown: `${ApiPrefix}/SettingConfiguration/Get/VoucherPostingModeDropdown`,
   GetVoucherPostingMode: `${ApiPrefix}/SettingConfiguration/Get/VoucherPostingMode`,

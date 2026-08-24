@@ -52,6 +52,9 @@ const CompanySetup = lazy(
 const GLSettings = lazy(
   () => import('./pages/centralconfiguration/GLSettings')
 );
+const AmountSeparator = lazy(
+  () => import('./pages/centralconfiguration/AmountSeparator')
+);
 const OtherConfig = lazy(
   () => import('./pages/centralconfiguration/OtherConfig')
 );
@@ -416,6 +419,10 @@ const AccountingRoutes = [
   {
     path: 'general-ledger-settings',
     element: <GLSettings />
+  },
+  {
+    path: 'amount-separator',
+    element: <AmountSeparator />
   },
   {
     path: 'center-setup',

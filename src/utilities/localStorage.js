@@ -7,6 +7,7 @@ const SUBMODULE_STORAGE_KEY = '___MS98qsmd__dsfb5w4g5';
 const ACTIVE_MENU_STORAGE_KEY = '___MS98qam__dtr3qgq43';
 const LAST_FCM_TOKEN_SYNC_DATE = '___FM57hty__sy49fuj30';
 const PUBLIC_COMPANY_INFO_KEY = '___CI44pub__cmp7q2wz1';
+const AMOUNT_SEPARATOR_KEY = '___AS31amt__sep5q8w3';
 export const B_KEY = '___TX21nrt__re43wqhbt__iifd';
 
 //#region Access Token storage
@@ -126,6 +127,32 @@ export const setPublicCompanyInfo = (__cmp) => {
   if (__cmp) {
     localStorage.setItem(PUBLIC_COMPANY_INFO_KEY, encryptData(__cmp));
   }
+};
+//#endregion
+
+//#region Amount separator storage
+let cachedAmountSeparatorRaw;
+let cachedAmountSeparator = null;
+
+export const getAmountSeparator = () => {
+  try {
+    const raw = localStorage.getItem(AMOUNT_SEPARATOR_KEY);
+    if (raw !== cachedAmountSeparatorRaw) {
+      cachedAmountSeparatorRaw = raw;
+      cachedAmountSeparator = raw ? JSON.parse(raw) : null;
+    }
+    return cachedAmountSeparator;
+  } catch {
+    return null;
+  }
+};
+
+export const setAmountSeparator = (__sep) => {
+  if (!__sep?.code) return;
+  localStorage.setItem(
+    AMOUNT_SEPARATOR_KEY,
+    JSON.stringify({ code: __sep.code, name: __sep.name ?? '' })
+  );
 };
 //#endregion
 
