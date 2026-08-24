@@ -75,6 +75,9 @@ const JSONToXMLConversion = lazy(
 const VoucherPostingMode = lazy(
   () => import('./pages/VoucherPostingMode.jsx')
 );
+const VoucherNumberFormat = lazy(
+  () => import('./pages/VoucherNumberFormat.jsx')
+);
 //#endregion
 
 const AdminPanelRoutes = [
@@ -289,6 +292,10 @@ const AdminPanelRoutes = [
   {
     path: 'voucher-posting-mode',
     element: <VoucherPostingMode />
+  },
+  {
+    path: 'voucher-number-format',
+    element: <VoucherNumberFormat />
   },
   {
     path: '/b2c-user-list',
