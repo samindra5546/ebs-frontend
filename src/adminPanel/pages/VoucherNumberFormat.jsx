@@ -440,13 +440,6 @@ const VoucherNumberFormat = () => {
                   }`}
                   value={field.value ?? ''}
                   onChange={(e) => {
-                    // Same restriction as the batch-voucher Dr/Cr amount
-                    // fields (Voucher365.jsx's handleAmountInput): a plain
-                    // character filter on a text input, not type="number" -
-                    // strips anything that isn't a digit (so '-', 'e', '.'
-                    // etc. can never even land in the field), which is what
-                    // actually stops it going negative. `type="number"`
-                    // alone still lets the browser accept a leading '-'.
                     e.target.value = e.target.value.replace(/[^\d]/g, '');
                     field.onChange(e.target.value);
                   }}
@@ -498,15 +491,13 @@ const VoucherNumberFormat = () => {
               rowIdKey="id"
             />
 
-            <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-3 mt-3 border-top">
-            
-
-              <div>
-                <span className="fw-semibold">Voucher Preview: </span>
+            <div className="d-flex flex-column gap-2 pt-3 mt-3 border-top">
+              <div className="d-flex align-items-center gap-2">
+                <span className="fw-semibold fs-5">Voucher Preview : </span>
                 <span
                   className="font-monospace fw-bold"
                   style={{
-                    fontSize: '1.25rem',
+                    fontSize: '1.8rem',
                     padding: '0.25rem 0.6rem',
                     borderRadius: '0.375rem',
                     background: 'var(--rgba-primary-1)',
@@ -516,11 +507,13 @@ const VoucherNumberFormat = () => {
                 </span>
               </div>
 
-              <div>
-                <span className="fw-semibold">Total Length: </span>
-                <span className={isTotalLengthInvalid ? 'text-danger fw-semibold' : ''}>
-                  {totalLength}
+              <div className="d-flex align-items-center gap-2">
+                <span className="fw-semibold fs-5">Total Length : </span>
+                <span
+                  className={`fs-5 fw-bold${isTotalLengthInvalid ? ' text-danger' : ''}`}>
+                  {totalLength} 
                 </span>
+                <span>(with separators)</span>
                 {isTotalLengthInvalid && (
                   <div className="text-danger small">
                     Total length must be between {TOTAL_LENGTH_MIN} and {TOTAL_LENGTH_MAX}.
