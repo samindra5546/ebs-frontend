@@ -56,7 +56,10 @@ export const CreateOrUpdatePolicy = ({ closeBtn, editItem = {}, refetch }) => {
     reset();
   };
 
-  const { mutate: PolicyUpdate } = usePut(API.UpdatePolicy, onSuccess);
+  const { mutate: PolicyUpdate, isLoading: updateInProgress } = usePut(
+    API.UpdatePolicy,
+    onSuccess
+  );
 
   const onSubmit = (data) => {
     let payload = {
@@ -115,7 +118,7 @@ export const CreateOrUpdatePolicy = ({ closeBtn, editItem = {}, refetch }) => {
           {/* <Button type="button" variant="danger" onClick={fnClear}>
               {CLEAR}
             </Button> */}
-          <Button type="submit" variant="success">
+          <Button type="submit" variant="success" disabled={updateInProgress}>
             {UPDATE}
           </Button>
         </div>

@@ -209,7 +209,10 @@ const BudgetHeadWiseAmountCreate = () => {
                   onClick={() => reset()}>
                   Clear
                 </Button>
-                <Button type="submit" className="btn btn-success ms-2">
+                <Button
+                  type="submit"
+                  className="btn btn-success ms-2"
+                  disabled={isLoading}>
                   Save
                 </Button>
               </div>
@@ -222,4 +225,3 @@ const BudgetHeadWiseAmountCreate = () => {
 };
 
 export default BudgetHeadWiseAmountCreate;
-

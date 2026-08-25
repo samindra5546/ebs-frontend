@@ -3,7 +3,7 @@
 //   formatDatewithMonth
 // } from '../../../utilities/dateFormatter';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
-import toWords from '../../utils/numberToWordsBD';
+import { convertAmountToWords } from '../../utils/numberToWordsBD';
 import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
@@ -61,7 +61,9 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
   function totalDrCrAmountInWords() {
     if (totalDrCrAmount) {
       const amountToNumber = parseAmountToNumber(totalDrCrAmount);
-      return toWords?.convert(amountToNumber);
+      // Same currency the Dr./Cr. column headers below are labelled with, so
+      // the printed words and the printed figures can never disagree.
+      return convertAmountToWords(amountToNumber, currencyInformationCode);
     }
     return '';
   }

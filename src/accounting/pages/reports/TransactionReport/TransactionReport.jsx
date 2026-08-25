@@ -12,7 +12,7 @@ import {
   formatNameWithCode,
   postingKeyTypesMap
 } from '@accounting/utils/constants';
-import toWords from '@accounting/utils/numberToWordsBD';
+import { convertAmountToWords } from '@accounting/utils/numberToWordsBD';
 import { orderTransactionDataWithSorting } from '@accounting/utils/orderTransactionData';
 import amountFormatter, {
   parseAmountToNumber
@@ -50,10 +50,12 @@ const resolveSpglPair = (item) => {
 };
 
 function generateTransactionMasterDetailsReport(data, showInSinglePage) {
-  const totalDrCrAmountInWords = (totalDrCrAmount) => {
+  // currencyCode comes from the same master record the Dr./Cr. column headers
+  // are labelled from, so the words and the figures always agree.
+  const totalDrCrAmountInWords = (totalDrCrAmount, currencyCode) => {
     if (totalDrCrAmount) {
       const amountToNumber = parseAmountToNumber(totalDrCrAmount);
-      return toWords?.convert(amountToNumber);
+      return convertAmountToWords(amountToNumber, currencyCode);
     }
     return '';
   };
@@ -318,7 +320,10 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
               body: [
                 [
                   {
-                    text: `${totalDrCrAmountInWords(master?.total)}`,
+                    text: `${totalDrCrAmountInWords(
+                      master?.total,
+                      master?.currencyInformationCode
+                    )}`,
                     colSpan: 6,
                     alignment: 'center',
                     bold: true
