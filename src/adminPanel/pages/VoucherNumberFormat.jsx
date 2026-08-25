@@ -491,7 +491,7 @@ const VoucherNumberFormat = () => {
               rowIdKey="id"
             />
 
-            <div className="d-flex flex-column gap-2 pt-3 mt-3 border-top">
+            <div className="d-flex flex-column gap-2 pt-5 mt-4">
               <div className="d-flex align-items-center gap-2">
                 <span className="fw-semibold fs-5">Voucher Preview : </span>
                 <span
