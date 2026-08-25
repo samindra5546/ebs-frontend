@@ -319,7 +319,7 @@ const VoucherNumberFormat = () => {
     {
       label: 'Label',
       key: 'label',
-      style: { width: '10rem' },
+      style: { width: '8rem' },
       render: (_, item) => {
         // Financial Year has no free-text label to edit - it's a dropdown
         // of format codes (yy / yyyy / mm-yy / ...) from
@@ -371,7 +371,7 @@ const VoucherNumberFormat = () => {
       label: 'Length',
       key: 'length',
       className: 'text-center',
-      style: { width: '9rem' },
+      style: { width: '7rem' },
       render: (_, item) => {
         // Voucher Type's length is fixed - a disabled input always showing 2.
         if (LOCKED_LENGTHS[item.id] !== undefined) {
