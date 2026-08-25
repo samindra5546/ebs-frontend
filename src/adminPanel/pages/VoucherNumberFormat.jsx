@@ -244,9 +244,6 @@ const VoucherNumberFormat = () => {
 
   // Financial Year's API `format` is a JSON string of the whole picked
   // option (`{"code":"yy","name":"Year (2 digit)"}`), not just the code -
-  // look the picked code back up in `formatOptions` for its name. Every
-  // other segment's `format` is its zero-padded/`X`-padded preview text
-  // (same helper the live preview uses, so they can't disagree).
   const buildApiFormat = (row) => {
     if (row.id !== FINANCIAL_YEAR_ID) return getPreviewSegmentText(row);
     if (!row.format) return '';
@@ -322,9 +319,7 @@ const VoucherNumberFormat = () => {
       style: { width: '8rem' },
       render: (_, item) => {
         // Financial Year has no free-text label to edit - it's a dropdown
-        // of format codes (yy / yyyy / mm-yy / ...) from
-        // VoucherNumberFormatDropdown. Picking one also drives the Length
-        // column (below) via `getSelectedValue`.
+       
         if (item.id === FINANCIAL_YEAR_ID) {
           const index = fields.findIndex((field) => field.id === item.id);
 
