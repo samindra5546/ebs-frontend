@@ -132,7 +132,7 @@ const VoucherNumberFormat = () => {
   // Guard against a non-array response (e.g. an error/placeholder payload
   // from a not-yet-implemented endpoint) so `segments` can never end up as
  
-  const { savedSegments, savedRecordId } = useMemo(() => {
+  const { savedSegments, savedRecordId, savedPreview } = useMemo(() => {
     const voucherNumberFormatResponse = data?.data ?? null;
     const segments = Array.isArray(voucherNumberFormatResponse?.voucherNumberFormat)
       ? [...voucherNumberFormatResponse.voucherNumberFormat]
@@ -143,7 +143,10 @@ const VoucherNumberFormat = () => {
       savedSegments: segments,
       // The whole-record id - round-tripped on save so the backend updates
       // the existing record instead of creating a new one.
-      savedRecordId: voucherNumberFormatResponse?.id ?? null
+      savedRecordId: voucherNumberFormatResponse?.id ?? null,
+      // The backend's own rendered preview string - shown as-is in view mode
+      // instead of the client re-derived one.
+      savedPreview: voucherNumberFormatResponse?.preview ?? null
     };
   }, [data]);
 
@@ -192,7 +195,10 @@ const VoucherNumberFormat = () => {
   // Total is the ACTUAL voucher number's character count - the rendered
   // preview string itself, hyphens included - not just a sum of segment
   // lengths, so it matches what the real voucher number will look like.
-  const voucherPreview = includedSegments.map(getPreviewSegmentText).join('-');
+  const derivedPreview = includedSegments.map(getPreviewSegmentText).join('-');
+  // View mode shows the backend's own saved preview verbatim; edit mode
+  // shows the live, re-derived one so it reacts to in-progress changes.
+  const voucherPreview = effectiveViewMode && savedPreview ? savedPreview : derivedPreview;
   const totalLength = voucherPreview.length;
   const isTotalLengthInvalid =
     totalLength < TOTAL_LENGTH_MIN || totalLength > TOTAL_LENGTH_MAX;
