@@ -10,14 +10,12 @@ import useGET from '../../accounting/hooks/use-get.hook';
 import usePatch from '../../accounting/hooks/use-patch.hook';
 import { notifySuccess } from '../../accounting/utils/customToast';
 
-const SETTINGS_ROWS = [
-  {
-    id: 1,
-    label: 'Voucher Posting Mode',
-    description:
-      'Controls how vouchers move through the posting workflow (e.g. maker-checker-approver vs maker-posting-checker).'
-  }
-];
+// Fallback shown only until the dropdown options (which carry the real,
+// per-mode `message`) have loaded at least once.
+const FALLBACK_DESCRIPTION =
+  'Controls how vouchers move through the posting workflow (e.g. maker-checker-approver vs maker-posting-checker).';
+
+const SETTINGS_ROWS = [{ id: 1, label: 'Voucher Posting Mode' }];
 
 const VoucherPostingMode = () => {
   const {
@@ -27,6 +25,15 @@ const VoucherPostingMode = () => {
   } = useGET(API.GetVoucherPostingMode, null, true);
 
   const savedMode = data?.data || null;
+
+  // Same dropdown the field itself uses, fetched here too so the
+  // description can look up the currently selected/saved mode's own
+  // `message` - the field's onChangeHandler only gives us the option at the
+  // moment of selection, not on initial load of a saved value.
+  const { data: postingModeOptionsData } = useGET(API.VoucherPostingModeDropdown, null, true);
+  const postingModeOptions = Array.isArray(postingModeOptionsData?.data)
+    ? postingModeOptionsData.data
+    : [];
 
   const [viewMode, setViewMode] = useState(true);
   const effectiveViewMode = savedMode ? viewMode : false;
@@ -97,7 +104,16 @@ const VoucherPostingMode = () => {
         />
       )
     },
-    { label: 'Description', key: 'description', className: 'text-muted' }
+    {
+      label: 'Description',
+      key: 'description',
+      className: 'text-muted',
+      render: () => {
+        const currentCode = selectedOption?.code ?? savedMode?.code ?? null;
+        const message = postingModeOptions.find((opt) => opt?.code === currentCode)?.message;
+        return message ?? FALLBACK_DESCRIPTION;
+      }
+    }
   ];
 
   return (
