@@ -131,18 +131,7 @@ const VoucherNumberFormat = () => {
 
   // Guard against a non-array response (e.g. an error/placeholder payload
   // from a not-yet-implemented endpoint) so `segments` can never end up as
-  // something CommonTable/useFieldArray can't work with. The real response
-  // is nested - `{ id, preview, length, voucherNumberFormat: [...] }` - not
-  // a flat array under `data`, so read the inner array and sort by `order`
-  // before mapping (the backend isn't guaranteed to return them pre-sorted).
-  //
-  // Memoized on `data` alone: react-query keeps the same `data` reference
-  // across renders until it actually refetches, but `.map(mapApiSegmentToRow)`
-  // builds brand-new objects every call - without this memo, `savedSegments`
-  // would be a NEW array on every render even though nothing changed, which
-  // fed a `useEffect([savedSegments, replace])` below that then fired on
-  // every render and force-`replace()`d the field array back to the loaded
-  // order - silently undoing a drag-reorder the instant it happened.
+ 
   const { savedSegments, savedRecordId } = useMemo(() => {
     const voucherNumberFormatResponse = data?.data ?? null;
     const segments = Array.isArray(voucherNumberFormatResponse?.voucherNumberFormat)
