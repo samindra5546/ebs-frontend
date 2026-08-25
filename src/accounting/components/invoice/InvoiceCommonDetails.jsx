@@ -3,7 +3,7 @@ import { Table } from 'react-bootstrap';
 import { MdAdd, MdRemove } from 'react-icons/md';
 // import { dateFormatterUTC } from '../../../utilities/dateFormatter';
 import { getSCEIndicator } from '../../utils/constants';
-import toWords from '../../utils/numberToWordsBD';
+import { convertAmountToWords } from '../../utils/numberToWordsBD';
 import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
 import TableNoDataFound from '../common/TableNoDataFound';
 import { orderTransactionDataWithSorting } from '@accounting/utils/orderTransactionData';
@@ -100,7 +100,11 @@ const InvoiceCommonDetails = ({
   function totalDrCrAmountInWords() {
     if (totalDrCrAmount) {
       const amountToNumber = parseAmountToNumber(totalDrCrAmount);
-      return toWords?.convert(amountToNumber);
+      // Spelled in the voucher's OWN currency - the same code already shown
+      // beside the Dr./Cr. amount columns above. Without it every voucher read
+      // as Taka regardless, and non-BDT amounts were also grouped in
+      // lakh/crore.
+      return convertAmountToWords(amountToNumber, currencyInformationCode);
     }
     return '';
   }

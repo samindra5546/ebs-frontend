@@ -271,7 +271,7 @@ const Journals = ({
   // -------------------- Helper Functions --------------------
   // #region
   const { totalAmounts, remainingAmounts, exRemainingAmounts, amountInWords } =
-    useVoucherTotals(transactionDetailsGlobalsList);
+    useVoucherTotals(transactionDetailsGlobalsList, activeBranch?.currencyCode);
 
   // -------------------- Submit / reset / attachments --------------------
   const {

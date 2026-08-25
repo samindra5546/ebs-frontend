@@ -1,4 +1,4 @@
-import toWords from '@/accounting/utils/numberToWordsBD';
+import { convertAmountToWords } from '@/accounting/utils/numberToWordsBD';
 
 /**
  * Derived totals for the single voucher entry table.
@@ -11,7 +11,16 @@ import toWords from '@/accounting/utils/numberToWordsBD';
  * Returned as functions (not memoised values) to preserve the original render-time
  * recompute behavior exactly.
  */
-export default function useVoucherTotals(transactionDetailsGlobalsList) {
+/**
+ * @param currencyCode the currency the rows are entered in (the active
+ *   branch's). Optional so existing callers keep working; without it the words
+ *   fall back to BDT, which is what every caller got before this was made
+ *   currency-aware.
+ */
+export default function useVoucherTotals(
+  transactionDetailsGlobalsList,
+  currencyCode
+) {
   const totalAmounts = () => {
     let totalDrAmount = 0;
     let totalCrAmount = 0;
@@ -74,8 +83,9 @@ export default function useVoucherTotals(transactionDetailsGlobalsList) {
   const amountInWords = () => {
     const totals = totalAmounts();
     if (totals.totalDrAmount === totals.totalCrAmount) {
-      return toWords.convert(
-        Math.max(totals.totalDrAmount, totals.totalCrAmount)
+      return convertAmountToWords(
+        Math.max(totals.totalDrAmount, totals.totalCrAmount),
+        currencyCode
       );
     }
     return '';
