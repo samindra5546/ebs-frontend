@@ -132,7 +132,7 @@ const VoucherNumberFormat = () => {
   // Guard against a non-array response (e.g. an error/placeholder payload
   // from a not-yet-implemented endpoint) so `segments` can never end up as
  
-  const { savedSegments, savedRecordId, savedPreview } = useMemo(() => {
+  const { savedSegments, savedRecordId, savedPreview, savedLength } = useMemo(() => {
     const voucherNumberFormatResponse = data?.data ?? null;
     const segments = Array.isArray(voucherNumberFormatResponse?.voucherNumberFormat)
       ? [...voucherNumberFormatResponse.voucherNumberFormat]
@@ -146,7 +146,10 @@ const VoucherNumberFormat = () => {
       savedRecordId: voucherNumberFormatResponse?.id ?? null,
       // The backend's own rendered preview string - shown as-is in view mode
       // instead of the client re-derived one.
-      savedPreview: voucherNumberFormatResponse?.preview ?? null
+      savedPreview: voucherNumberFormatResponse?.preview ?? null,
+      // The backend's own total length - shown as-is in view mode instead of
+      // the client re-derived one.
+      savedLength: voucherNumberFormatResponse?.length ?? null
     };
   }, [data]);
 
@@ -199,7 +202,12 @@ const VoucherNumberFormat = () => {
   // View mode shows the backend's own saved preview verbatim; edit mode
   // shows the live, re-derived one so it reacts to in-progress changes.
   const voucherPreview = effectiveViewMode && savedPreview ? savedPreview : derivedPreview;
-  const totalLength = voucherPreview.length;
+  // Only trust the API's own total length while viewing an already-saved
+  // format. Once there's no saved record (first-time setup) - or the user
+  // is editing - the total must be recalculated live from the segments the
+  // user is actively building, not a stale/absent API value.
+  const totalLength =
+    effectiveViewMode && savedLength != null ? savedLength : voucherPreview.length;
   const isTotalLengthInvalid =
     totalLength < TOTAL_LENGTH_MIN || totalLength > TOTAL_LENGTH_MAX;
 
