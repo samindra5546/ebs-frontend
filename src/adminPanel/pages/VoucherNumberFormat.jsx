@@ -245,17 +245,11 @@ const VoucherNumberFormat = () => {
     replace([...reordered, ...hidden]);
   };
 
-  // Financial Year's API `format` is a JSON string of the whole picked
-  // option - with a space after each colon and inside the braces, e.g.
-  // `{ "code": "yy", "name": "Year (2 digit)" }` - not the compact form
-  // `JSON.stringify` produces on its own, and not just the bare code.
+  // Financial Year's API `format` is just the picked option's own code
+  // string (e.g. "YY") - not a JSON envelope, not the option's name.
   const buildApiFormat = (row) => {
     if (row.id !== FINANCIAL_YEAR_ID) return getPreviewSegmentText(row);
-    if (!row.format) return '';
-    const selected = formatOptions.find((opt) => opt.code === row.format);
-    return `{ "code": ${JSON.stringify(row.format)}, "name": ${JSON.stringify(
-      selected?.name ?? ''
-    )} }`;
+    return row.format || '';
   };
 
   const onSubmit = (formValues) => {
