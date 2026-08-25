@@ -369,50 +369,30 @@ const VoucherNumberFormat = () => {
       className: 'text-center',
       style: { width: '7rem' },
       render: (_, item) => {
-        // Voucher Type's length is fixed - a disabled input always showing 2.
-        if (LOCKED_LENGTHS[item.id] !== undefined) {
-          return (
-            <input
-              type="number"
-              className="form-control form-control-sm text-center fs-5"
-              value={LOCKED_LENGTHS[item.id]}
-              disabled
-              readOnly
-            />
-          );
-        }
-
-
-        if (item.id === FINANCIAL_YEAR_ID) {
-          const index = fields.findIndex((field) => field.id === item.id);
-          return (
-            <Controller
-              name={`segments.${index}.length`}
-              control={control}
-              render={({ field }) => (
-                <input
-                  type="number"
-                  className="form-control form-control-sm text-center fs-5"
-                  value={field.value ?? ''}
-                  disabled
-                  readOnly
-                />
-              )}
-            />
-          );
-        }
-
-        if (effectiveViewMode) return <span className="fs-5">{item.length}</span>;
-
         const index = fields.findIndex((field) => field.id === item.id);
+        const isLocked = LOCKED_LENGTHS[item.id] !== undefined;
+        const isFinancialYear = item.id === FINANCIAL_YEAR_ID;
+        const isEditableLength = !isLocked && !isFinancialYear && !effectiveViewMode;
         const { min, max } = getLengthBounds(item.id);
 
+        // Every row's length shares ONE array-index-keyed RHF path
+        // (`segments.<index>.length`), and rows swap which index they sit at
+        // on every reorder. A Controller that omits `rules` (or isn't
+        // rendered as a Controller at all, as the locked rows used to be)
+        // does NOT clear a previous mount's `validate` fn at that same
+        // path - RHF's re-registration merges options rather than fully
+        // replacing them - so whichever row last had real min/max rules at
+        // this index leaves them behind for whatever row lands there next.
+        // Always registering here, with an explicit `validate` (a real
+        // no-op for locked/Financial Year rows, never just omitted),
+        // guarantees every mount fully overwrites the previous one.
         return (
           <Controller
             name={`segments.${index}.length`}
             control={control}
             rules={{
               validate: (value) => {
+                if (!isEditableLength) return true;
                 if (value === '' || value === null || value === undefined) {
                   return 'Length is required';
                 }
@@ -426,28 +406,55 @@ const VoucherNumberFormat = () => {
                 return true;
               }
             }}
-            render={({ field, fieldState }) => (
-              <div>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  className={`form-control form-control-sm text-center fs-5${
-                    fieldState.error ? ' is-invalid' : ''
-                  }`}
-                  value={field.value ?? ''}
-                  onChange={(e) => {
-                    e.target.value = e.target.value.replace(/[^\d]/g, '');
-                    field.onChange(e.target.value);
-                  }}
-                  onBlur={field.onBlur}
-                />
-                {fieldState.error && (
-                  <div className="text-danger small mt-1">
-                    {fieldState.error.message}
-                  </div>
-                )}
-              </div>
-            )}
+            render={({ field, fieldState }) => {
+              if (isLocked) {
+                return (
+                  <input
+                    type="number"
+                    className="form-control form-control-sm text-center fs-5"
+                    value={LOCKED_LENGTHS[item.id]}
+                    disabled
+                    readOnly
+                  />
+                );
+              }
+
+              if (isFinancialYear) {
+                return (
+                  <input
+                    type="number"
+                    className="form-control form-control-sm text-center fs-5"
+                    value={field.value ?? ''}
+                    placeholder="-"
+                    disabled
+                    readOnly
+                  />
+                );
+              }
+
+              if (effectiveViewMode) return <span className="fs-5">{item.length}</span>;
+
+              return (
+                <div>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    className={`form-control form-control-sm text-center fs-5${
+                      fieldState.error ? ' is-invalid' : ''
+                    }`}
+                    value={field.value ?? ''}
+                    onChange={(e) => {
+                      e.target.value = e.target.value.replace(/[^\d]/g, '');
+                      field.onChange(e.target.value);
+                    }}
+                    onBlur={field.onBlur}
+                  />
+                  {fieldState.error && (
+                    <div className="text-danger small mt-1">{fieldState.error.message}</div>
+                  )}
+                </div>
+              );
+            }}
           />
         );
       }
