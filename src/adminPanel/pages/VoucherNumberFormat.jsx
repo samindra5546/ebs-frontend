@@ -378,7 +378,7 @@ const VoucherNumberFormat = () => {
           return (
             <input
               type="number"
-              className="form-control form-control-sm text-center"
+              className="form-control form-control-sm text-center fs-5"
               value={LOCKED_LENGTHS[item.id]}
               disabled
               readOnly
@@ -386,7 +386,7 @@ const VoucherNumberFormat = () => {
           );
         }
 
-       
+
         if (item.id === FINANCIAL_YEAR_ID) {
           const index = fields.findIndex((field) => field.id === item.id);
           return (
@@ -396,7 +396,7 @@ const VoucherNumberFormat = () => {
               render={({ field }) => (
                 <input
                   type="number"
-                  className="form-control form-control-sm text-center"
+                  className="form-control form-control-sm text-center fs-5"
                   value={field.value ?? ''}
                   disabled
                   readOnly
@@ -406,7 +406,7 @@ const VoucherNumberFormat = () => {
           );
         }
 
-        if (effectiveViewMode) return <span>{item.length}</span>;
+        if (effectiveViewMode) return <span className="fs-5">{item.length}</span>;
 
         const index = fields.findIndex((field) => field.id === item.id);
         const { min, max } = getLengthBounds(item.id);
@@ -435,7 +435,7 @@ const VoucherNumberFormat = () => {
                 <input
                   type="text"
                   inputMode="numeric"
-                  className={`form-control form-control-sm text-center${
+                  className={`form-control form-control-sm text-center fs-5${
                     fieldState.error ? ' is-invalid' : ''
                   }`}
                   value={field.value ?? ''}
