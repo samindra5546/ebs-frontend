@@ -219,7 +219,7 @@ const SupplierReconGLconfig = () => {
   //transformed data
   const supplierGLlist = SupplierReconData?.data?.suppliers?.map((item) => {
     const option = {
-      label: item?.name,
+      label: item?.code ? `${item?.name} (${item?.code})` : item?.name,
       value: item?.id,
       disabled: item?.supplierReconGlMap?.isEditable === false,
       mapId: item?.supplierReconGlMap?.id
@@ -239,7 +239,7 @@ const SupplierReconGLconfig = () => {
 
     const selectedSuppliers = SupplierReconData?.data?.suppliers
       ?.map((item) => ({
-        label: item?.name,
+        label: item?.code ? `${item?.name} (${item?.code})` : item?.name,
         value: item?.id,
         isSelected: !!item?.supplierReconGlMap?.id,
         mapId: item?.supplierReconGlMap?.id
