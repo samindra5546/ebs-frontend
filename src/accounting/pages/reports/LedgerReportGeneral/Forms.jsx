@@ -179,7 +179,8 @@ const Forms = ({
     Vendor: `${API.SUPPLIER_DD}?hasReconGL=true&active=true`,
     Customer: `${API.CUSTOMER_DD}?hasReconGL=true&active=true`,
     Bank: `${API.DROPDOWN_ACCOUNT}`,
-    GL: `${API.GlCode}?isActive=true&getAll=true`
+    GL: `${API.GlCode}?isActive=true&getAll=true`,
+    Employee: `${API.EMPLOYEE_DD}?hasReconGL=true&active=true`
   };
 
   const accountType = watch('accountType');
