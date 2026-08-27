@@ -226,15 +226,17 @@ const EmployeeReconGLconfig = () => {
   };
 
   const onSubmit = (formValues) => {
+    if (!selected?.length) {
+      notifyWarning('Empty Selection');
+      return;
+    }
+
     const payload = prepareFinalData(
       initialSelectedItems,
       selected,
       formValues?.reconGlId
     );
 
-    // An empty selection is legitimate here - it means "unmap everything from
-    // this recon GL" - so the guard is on the DIFF being empty, not on the
-    // selection being empty.
     if (!payload?.addedItems?.length && !payload?.deletedItems?.length) {
       notifyWarning('No changes to submit!');
       return;
