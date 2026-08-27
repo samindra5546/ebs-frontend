@@ -86,6 +86,11 @@ export const API = {
   GetVoucherPostingMode: `${ApiPrefix}/SettingConfiguration/Get/VoucherPostingMode`,
   PatchVoucherPostingMode: `${ApiPrefix}/SettingConfiguration/Patch/VoucherPostingMode`,
 
+  //Voucher Number Format
+  VoucherNumberFormatDropdown: `${ApiPrefix}/SettingConfiguration/Get/VoucherDateFormatDropdown`,
+  GetVoucherNumberFormat: `${ApiPrefix}/SettingConfiguration/Get/VoucherNumberFormat`,
+  PatchVoucherNumberFormat: `${ApiPrefix}/SettingConfiguration/Patch/VoucherNumberFormat`,
+
   //Currency Rate Api
   AddCurrencyRate: `${ApiPrefix}/CurrencyRateInformation/Add`,
   DropdownForCurrency: `${ApiPrefix}/CurrencyInformation/GetDropdownForCurrency`,

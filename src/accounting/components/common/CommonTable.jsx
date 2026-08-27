@@ -7,6 +7,20 @@ import React, {
 } from 'react';
 import { Table } from 'react-bootstrap';
 import Select from 'react-select';
+import {
+  DndContext,
+  closestCenter,
+  PointerSensor,
+  useSensor,
+  useSensors
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+  useSortable,
+  arrayMove
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
 import ReactPagination from '../../../flight/components/SharedLayouts/ReactPagination';
 import TableLoaderSkeleton from '../../../shared/components/table/TableLoaderSkeleton';
@@ -16,6 +30,7 @@ import TableNoDataFound from './TableNoDataFound';
 import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
 import { format } from 'date-fns';
 import { BsX } from 'react-icons/bs';
+import { MdDragIndicator } from 'react-icons/md';
 import { ThemeContext } from '../../../context/ThemeContext';
 
 function CActionButton({ action, index, item, hasScrollAnimation = true }) {
@@ -45,6 +60,98 @@ function CActionButton({ action, index, item, hasScrollAnimation = true }) {
   );
 }
 
+// Shared cell markup for a data row - reused by both the plain <tr> and the
+// drag-reorderable <tr> so the two rendering paths can't drift apart.
+function TableRowCells({
+  item,
+  index,
+  page,
+  size,
+  headings,
+  actionIcons,
+  isActionSticky,
+  stickyCSS,
+  checkPermission,
+  hasScrollAnimation
+}) {
+  return (
+    <>
+      <td>{(page - 1) * size + index + 1}</td>
+      {headings?.map((heading, colIndex) => (
+        <td
+          key={colIndex}
+          className={heading.className}
+          style={{
+            ...heading.style
+          }}>
+          {heading.render ? heading.render(item[heading.key], item) : item[heading.key]}
+        </td>
+      ))}
+      {actionIcons.length > 0 && (
+        <td
+          className="sticky-col-right"
+          style={{
+            ...(isActionSticky ? { ...stickyCSS, backgroundColor: 'var(--card-bg)' } : {})
+          }}>
+          <div className="d-flex gap-1 justify-content-center">
+            {actionIcons?.map((action, actionIndex) => (
+              <Fragment key={actionIndex}>
+                {checkPermission ? (
+                  action?.isShow && action?.isShow(item) ? (
+                    <CActionButton
+                      action={action}
+                      index={actionIndex}
+                      item={item}
+                      hasScrollAnimation={hasScrollAnimation}
+                    />
+                  ) : (
+                    <button disabled className="btn btn-xs sharp me-1" />
+                  )
+                ) : (
+                  <CActionButton
+                    action={action}
+                    index={actionIndex}
+                    item={item}
+                    hasScrollAnimation={hasScrollAnimation}
+                  />
+                )}
+              </Fragment>
+            ))}
+          </div>
+        </td>
+      )}
+    </>
+  );
+}
+
+// Row used when `enableRowReorder` is on - adds a drag-handle cell and wires
+// the row up to dnd-kit's sortable machinery. Kept as its own component
+// because `useSortable` is a hook and can't be called conditionally inline
+// inside the row-mapping loop.
+function DraggableTableRow({ rowId, className, children }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
+    useSortable({ id: rowId });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1
+  };
+
+  return (
+    <tr ref={setNodeRef} style={style} className={className}>
+      <td
+        className="text-center"
+        style={{ width: '2.5rem', cursor: 'grab' }}
+        {...attributes}
+        {...listeners}>
+        <MdDragIndicator size={20} className="text-muted" />
+      </td>
+      {children}
+    </tr>
+  );
+}
+
 const CommonTable = ({
   highlightedRow = null,
   headings,
@@ -61,10 +168,29 @@ const CommonTable = ({
   checkPermission = false,
   hasScrollAnimation = true,
   showTopRow = null,
-  enableSearch = false
+  enableSearch = false,
+  enableRowReorder = false,
+  onReorder,
+  rowIdKey = 'id'
 }) => {
   const { selectedTheme } = useContext(ThemeContext);
   const isDark = selectedTheme === 'dark';
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } })
+  );
+
+  const getRowId = (item) => item?.[rowIdKey];
+
+  const handleDragEnd = ({ active, over }) => {
+    if (!over || active.id === over.id) return;
+
+    const oldIndex = filteredData.findIndex((item) => getRowId(item) === active.id);
+    const newIndex = filteredData.findIndex((item) => getRowId(item) === over.id);
+    if (oldIndex === -1 || newIndex === -1) return;
+
+    onReorder?.(arrayMove(filteredData, oldIndex, newIndex));
+  };
 
   const stickyCSS = {
     position: 'sticky',
@@ -76,7 +202,14 @@ const CommonTable = ({
   const [searchTerm, setSearchTerm] = useState('');
 
   const filteredData = useMemo(() => {
-    const targetData = data?.data || data || [];
+    // `data?.data`/`data` can arrive as a non-array (e.g. an error message
+    // string from a not-yet-implemented endpoint) - guard so a bad response
+    // shape can't blow up every consumer's `.map` call below.
+    const targetData = Array.isArray(data?.data)
+      ? data.data
+      : Array.isArray(data)
+        ? data
+        : [];
 
     if (!searchTerm) return targetData;
 
@@ -146,6 +279,7 @@ const CommonTable = ({
         {showTopRow && <tbody>{showTopRow}</tbody>}
         <thead className="thead-primary">
           <tr>
+            {enableRowReorder && <th style={{ width: '2.5rem' }} aria-hidden="true" />}
             <th
               style={{
                 width: `${(data?.data?.length ?? 1).toString().length * 10}px`
@@ -180,7 +314,40 @@ const CommonTable = ({
         ) : (
           <tbody>
             {filteredData === 0 || filteredData?.length === 0 ? (
-              <TableNoDataFound colSpan={headings?.length + 2} />
+              <TableNoDataFound
+                colSpan={headings?.length + 2 + (enableRowReorder ? 1 : 0)}
+              />
+            ) : enableRowReorder ? (
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}>
+                <SortableContext
+                  items={filteredData.map(getRowId)}
+                  strategy={verticalListSortingStrategy}>
+                  {filteredData?.map((item, index) => (
+                    <DraggableTableRow
+                      key={getRowId(item)}
+                      rowId={getRowId(item)}
+                      className={
+                        item.id === highlightedRow ? 'blink-highlight' : ''
+                      }>
+                      <TableRowCells
+                        item={item}
+                        index={index}
+                        page={page}
+                        size={size}
+                        headings={headings}
+                        actionIcons={actionIcons}
+                        isActionSticky={isActionSticky}
+                        stickyCSS={stickyCSS}
+                        checkPermission={checkPermission}
+                        hasScrollAnimation={hasScrollAnimation}
+                      />
+                    </DraggableTableRow>
+                  ))}
+                </SortableContext>
+              </DndContext>
             ) : (
               <>
                 {filteredData?.map((item, index) => (
@@ -189,63 +356,18 @@ const CommonTable = ({
                     className={
                       item.id === highlightedRow ? 'blink-highlight' : ''
                     }>
-                    <td>{(page - 1) * size + index + 1}</td>
-                    {headings?.map((heading, colIndex) => (
-                      <td
-                        key={colIndex}
-                        className={heading.className}
-                        style={{
-                          // maxWidth: '150px', // Set your desired width
-                          // wordWrap: 'break-word', // Allows long words to wrap
-                          // whiteSpace: 'normal', // Ensures content can wrap
-                          ...heading.style // Retain any other styles passed
-                        }}>
-                        {heading.render
-                          ? heading.render(item[heading.key], item)
-                          : item[heading.key]}
-                      </td>
-                    ))}
-                    {actionIcons.length > 0 && (
-                      <td
-                        className="sticky-col-right"
-                        style={{
-                          ...(isActionSticky
-                            ? {
-                                ...stickyCSS,
-                                backgroundColor: 'var(--card-bg)'
-                              }
-                            : {})
-                        }}>
-                        <div className="d-flex gap-1 justify-content-center">
-                          {actionIcons?.map((action, index) => (
-                            <Fragment key={index}>
-                              {checkPermission ? (
-                                action?.isShow && action?.isShow(item) ? (
-                                  <CActionButton
-                                    action={action}
-                                    index={index}
-                                    item={item}
-                                    hasScrollAnimation={hasScrollAnimation}
-                                  />
-                                ) : (
-                                  <button
-                                    disabled
-                                    className="btn btn-xs sharp me-1"
-                                  />
-                                )
-                              ) : (
-                                <CActionButton
-                                  action={action}
-                                  index={index}
-                                  item={item}
-                                  hasScrollAnimation={hasScrollAnimation}
-                                />
-                              )}
-                            </Fragment>
-                          ))}
-                        </div>
-                      </td>
-                    )}
+                    <TableRowCells
+                      item={item}
+                      index={index}
+                      page={page}
+                      size={size}
+                      headings={headings}
+                      actionIcons={actionIcons}
+                      isActionSticky={isActionSticky}
+                      stickyCSS={stickyCSS}
+                      checkPermission={checkPermission}
+                      hasScrollAnimation={hasScrollAnimation}
+                    />
                   </tr>
                 ))}
               </>
