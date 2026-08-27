@@ -167,7 +167,7 @@ const EmployeeReconGLconfig = () => {
   );
 
   const employeeGLlist = EmployeeReconData?.data?.employees?.map((item) => ({
-    label: item?.code ? `${item?.name} (${item?.code})` : item?.name,
+    label: `${item?.name} (${item?.code})`,
     value: item?.id,
     isDisabled: item?.employeeReconGlMap?.isEditable === false,
     mapId: item?.employeeReconGlMap?.id ?? null
@@ -178,7 +178,7 @@ const EmployeeReconGLconfig = () => {
   useEffect(() => {
     const mappedEmployees = EmployeeReconData?.data?.employees
       ?.map((item) => ({
-        label: item?.code ? `${item?.name} (${item?.code})` : item?.name,
+        label: `${item?.name} (${item?.code})`,
         value: item?.id,
         isSelected: !!item?.employeeReconGlMap?.id,
         isDisabled: item?.employeeReconGlMap?.isEditable === false,
