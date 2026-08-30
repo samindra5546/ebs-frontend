@@ -1093,6 +1093,8 @@ const FinancialReportPreview = ({ params = {} }) => {
                 onFilteredDataChange={handleFilteredDataChange}
                 showColFilter={false}
                 canPaginate={false}
+                  isExpanded
+
                 {...(comeBackIdentity
                   ? {
                       highlightValue: comeBackIdentity,
