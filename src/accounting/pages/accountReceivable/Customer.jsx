@@ -401,20 +401,6 @@ const Customer = () => {
     label: gr.name
   }));
 
-  const groupOptions =
-    editableItem?.customerGroupId &&
-    !groupCreatableOptions.some(
-      (gr) => gr.value === editableItem.customerGroupId
-    )
-      ? [
-          ...groupCreatableOptions,
-          {
-            value: editableItem.customerGroupId,
-            label: editableItem.customerGroupName
-          }
-        ]
-      : groupCreatableOptions;
-
   // "Create" on the Group field means actually persisting a new Partner
   // Group (scoped to partnerType 2, same as the rest of this page) rather
   // than just storing the typed text locally - a typed name with no real id
@@ -583,7 +569,7 @@ const Customer = () => {
           // see handleCreateGroup/onGroupCreateSuccess above.
           type: 'creatableSearchableDropdown',
           placeholder: 'Select or create a Group',
-          options: groupOptions,
+          options: groupCreatableOptions,
           onCreateOption: handleCreateGroup,
           onCreateAndEdit: handleCreateAndEditGroup,
           required: true
