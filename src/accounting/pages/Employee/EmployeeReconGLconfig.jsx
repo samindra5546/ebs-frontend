@@ -162,8 +162,7 @@ const EmployeeReconGLconfig = () => {
   } = useGET(
     `${API.EMPLOYEE_RECON_GL_MAP}?reconGlId=${selectedReconGlId}`,
     null,
-    !!selectedReconGlId,
-    true
+    !!selectedReconGlId
   );
 
   const employeeGLlist = EmployeeReconData?.data?.employees?.map((item) => ({
