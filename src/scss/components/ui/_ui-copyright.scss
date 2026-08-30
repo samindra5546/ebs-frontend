@@ -93,6 +93,8 @@
     letter-spacing: 0.02em;
     white-space: nowrap;
     color: #ffffff;
+    user-select: text;
+    cursor: text;
   }
 
   &.bs-popover-top > .popover-arrow,
