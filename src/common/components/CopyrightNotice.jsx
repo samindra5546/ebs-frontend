@@ -1,12 +1,24 @@
 import { OverlayTrigger, Popover } from 'react-bootstrap';
+import { MdSupportAgent } from 'react-icons/md';
 import useCompanyBranding from '../hooks/useCompanyBranding';
 
 const DEFAULT_COMPANY_NAME = 'USB-Matrix';
-const SUPPORT_MESSAGE = 'Support available 24x7 at @+8801313-767716';
+const SUPPORT_PHONE = '+8801313-767716';
 
 const supportPopover = (
-  <Popover id="usb-matrix-support-popover">
-    <Popover.Body>{SUPPORT_MESSAGE}</Popover.Body>
+  <Popover id="usb-matrix-support-popover" className="usb-support-popover">
+    <Popover.Body>
+      <span className="usb-support-popover__icon">
+        <MdSupportAgent size="1.5em" />
+      </span>
+      <span className="usb-support-popover__details">
+        <span className="usb-support-popover__label">
+          24x7 Support
+          <span className="usb-support-popover__status-dot" />
+        </span>
+        <span className="usb-support-popover__phone">{SUPPORT_PHONE}</span>
+      </span>
+    </Popover.Body>
   </Popover>
 );
 
