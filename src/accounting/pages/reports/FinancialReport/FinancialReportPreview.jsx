@@ -1057,6 +1057,7 @@ const FinancialReportPreview = ({ params = {} }) => {
                 setSize={setDetailsSize}
                 totalPages={detailsData?.totalPages}
                 totalRecords={detailsData?.totalRecords}
+                isExpanded
               />
             ) : (
               <DataTable
