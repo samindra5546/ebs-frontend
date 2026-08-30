@@ -219,7 +219,7 @@ const CustomerReconGLconfig = () => {
   //transformed data
   const customerGLlist = CustomerReconData?.data?.customers?.map((item) => {
     const option = {
-      label: item?.name,
+      label: `${item?.name} (${item?.code})`,
       value: item?.id,
       isDisabled: item?.customerReconGlMap?.isEditable === false,
       mapId: item?.customerReconGlMap?.id ?? null
@@ -251,7 +251,7 @@ const CustomerReconGLconfig = () => {
   useEffect(() => {
     const selectedCustomers = CustomerReconData?.data?.customers
       ?.map((item) => ({
-        label: item?.name,
+        label: `${item?.name} (${item?.code})`,
         value: item?.id,
         isSelected: !!item?.customerReconGlMap?.id,
         isDisabled: item?.customerReconGlMap?.isEditable === false,
