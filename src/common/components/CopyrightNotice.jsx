@@ -1,48 +1,68 @@
+import { useRef, useState } from 'react';
 import { OverlayTrigger, Popover } from 'react-bootstrap';
+import { MdSupportAgent } from 'react-icons/md';
 import useCompanyBranding from '../hooks/useCompanyBranding';
 
-const SUPPORT_MESSAGE = 'Support available 24x7 at @+8801313-767716';
+const DEFAULT_COMPANY_NAME = 'USB-Matrix';
+const SUPPORT_PHONE = '+8801313-767716';
 
-const supportPopover = (
-  <Popover id="usb-matrix-support-popover">
-    <Popover.Body>{SUPPORT_MESSAGE}</Popover.Body>
-  </Popover>
-);
-
-export const UsbMatrixBrand = ({ className = '' }) => {
+const CopyrightNotice = ({ dynamic = false }) => {
   const { companyName } = useCompanyBranding();
+  const [showSupport, setShowSupport] = useState(false);
+  const hideTimer = useRef(null);
+
+  const open = () => {
+    clearTimeout(hideTimer.current);
+    setShowSupport(true);
+  };
+
+  const close = () => {
+    hideTimer.current = setTimeout(() => setShowSupport(false), 250);
+  };
+
+  const displayName =
+    dynamic && companyName ? companyName : DEFAULT_COMPANY_NAME;
+
+  const supportPopover = (
+    <Popover
+      id="usb-matrix-support-popover"
+      className="usb-support-popover"
+      onMouseEnter={open}
+      onMouseLeave={close}>
+      <Popover.Body>
+        <span className="usb-support-popover__icon">
+          <MdSupportAgent size="1.5em" />
+        </span>
+        <span className="usb-support-popover__details">
+          <span className="usb-support-popover__label">
+            {'24x7 Support'}
+            <span className="usb-support-popover__status-dot" />
+          </span>
+          <span className="usb-support-popover__phone">{SUPPORT_PHONE}</span>
+        </span>
+      </Popover.Body>
+    </Popover>
+  );
 
   return (
-    <OverlayTrigger
-      trigger={['hover', 'focus']}
-      placement="top"
-      overlay={supportPopover}>
-      <span tabIndex={0} className={`usb-matrix-brand ${className}`}>
-        {companyName || 'USB-Matrix'} {new Date().getFullYear()}
-      </span>
-    </OverlayTrigger>
-  );
-};
-
-/**
- * Single source for the app copyright line.
- * variant="auth"   — centered notice used on Login / SetupAuthenticator /
- *                    ChangeDefaultPassword
- * variant="footer" — in-app footer line
- */
-const CopyrightNotice = ({ variant = 'auth' }) =>
-  variant === 'footer' ? (
-    <p>
-      {/* Copyright © Designed &amp; Developed by <UsbMatrixBrand /> */}
-      Copyright © Designed &amp; Developed by USB-Matrix.
-    </p>
-  ) : (
-    <div className="col-lg-12 text-center copyright-notice">
-      <span>
-        {/* © Copyright by <UsbMatrixBrand className="text-primary fw-bold" />. All */}
-        © Copyright by USB-Matrix. All rights reserved.
+    <div className="col-lg-12 copyright-notice">
+      <span className="copyright-notice__text">
+        Copyright © {new Date().getFullYear()}{' '}
+        <OverlayTrigger placement="top" show={showSupport} overlay={supportPopover}>
+          <span
+            tabIndex={0}
+            className="usb-matrix-brand"
+            onMouseEnter={open}
+            onMouseLeave={close}
+            onFocus={open}
+            onBlur={close}>
+            {displayName}
+          </span>
+        </OverlayTrigger>
+        . All rights reserved.
       </span>
     </div>
   );
+};
 
 export default CopyrightNotice;

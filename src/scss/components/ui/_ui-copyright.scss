@@ -1,12 +1,153 @@
-// Shared copyright brand (src/common/components/CopyrightNotice.jsx).
-// Highlights "USB-Matrix" with the theme primary color on hover/focus —
-// signals the 24x7 support popover attached to it.
+
+.copyright-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0.25rem 0;
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  color: #9b99a0;
+
+  .copyright-notice__text {
+    white-space: nowrap;
+  }
+}
+
 .usb-matrix-brand {
   cursor: help;
-  transition: color 0.2s ease-in-out;
+  font-weight: 600;
+  color: #55585f;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 0.0625rem;
+  text-underline-offset: 0.3em;
+  text-decoration-color: rgba(85, 88, 95, 0.4);
+  transition:
+    color 0.2s ease-in-out,
+    text-decoration-color 0.2s ease-in-out;
 
   &:hover,
   &:focus-visible {
+    color: var(--accent);
+    text-decoration-color: currentColor;
+  }
+}
+
+.popover.usb-support-popover {
+  --usb-support-popover-bg: #{$secondary};
+
+  min-width: auto;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--usb-support-popover-bg);
+  box-shadow: 0 0.75rem 1.75rem rgba(16, 18, 24, 0.28);
+
+  .popover-body {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    color: #ffffff;
+  }
+
+  .usb-support-popover__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.625rem;
+    background: rgba(255, 255, 255, 0.1);
     color: var(--primary);
+  }
+
+  .usb-support-popover__details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .usb-support-popover__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .usb-support-popover__status-dot {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 50%;
+    background: #4ade80;
+    animation: usb-support-pulse 2s ease-out infinite;
+  }
+
+  .usb-support-popover__phone {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    color: #ffffff;
+    user-select: text;
+    cursor: text;
+  }
+
+  &.bs-popover-top > .popover-arrow,
+  &.bs-popover-auto[data-popper-placement^='top'] > .popover-arrow {
+    &::before {
+      border-top-color: transparent;
+    }
+
+    &::after {
+      border-top-color: var(--usb-support-popover-bg);
+    }
+  }
+
+  &.bs-popover-bottom > .popover-arrow,
+  &.bs-popover-auto[data-popper-placement^='bottom'] > .popover-arrow {
+    &::before {
+      border-bottom-color: transparent;
+    }
+
+    &::after {
+      border-bottom-color: var(--usb-support-popover-bg);
+    }
+  }
+
+  @at-root [data-theme-version='dark'] & {
+    --usb-support-popover-bg: #{$dark-card};
+
+    background-color: var(--usb-support-popover-bg);
+    border: 0.0625rem solid rgba(255, 255, 255, 0.12);
+  }
+}
+
+@keyframes usb-support-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 0.5rem rgba(74, 222, 128, 0);
+  }
+}
+
+[data-theme-version='dark'] {
+  .copyright-notice {
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+  .usb-matrix-brand {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration-color: rgba(255, 255, 255, 0.35);
+
+    &:hover,
+    &:focus-visible {
+      color: #ffffff;
+    }
   }
 }
