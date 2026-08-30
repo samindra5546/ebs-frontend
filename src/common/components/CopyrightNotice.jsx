@@ -35,7 +35,7 @@ const CopyrightNotice = ({ dynamic = false }) => {
         </span>
         <span className="usb-support-popover__details">
           <span className="usb-support-popover__label">
-            24x7 Support
+            {'24x7 Support'}
             <span className="usb-support-popover__status-dot" />
           </span>
           <span className="usb-support-popover__phone">{SUPPORT_PHONE}</span>
