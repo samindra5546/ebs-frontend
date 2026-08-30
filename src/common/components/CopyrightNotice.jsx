@@ -16,8 +16,8 @@ const CopyrightNotice = ({ dynamic = false }) => {
     dynamic && companyName ? companyName : DEFAULT_COMPANY_NAME;
 
   return (
-    <div className="col-lg-12 text-center copyright-notice">
-      <span>
+    <div className="col-lg-12 copyright-notice">
+      <span className="copyright-notice__text">
         Copyright © {new Date().getFullYear()}{' '}
         <OverlayTrigger
           trigger={['hover', 'focus']}

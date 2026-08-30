@@ -1,12 +1,50 @@
-// Shared copyright brand (src/common/components/CopyrightNotice.jsx).
-// Highlights "USB-Matrix" with the theme primary color on hover/focus —
-// signals the 24x7 support popover attached to it.
+
+.copyright-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0.25rem 0;
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  color: #9b99a0;
+
+  .copyright-notice__text {
+    white-space: nowrap;
+  }
+}
+
 .usb-matrix-brand {
   cursor: help;
-  transition: color 0.2s ease-in-out;
+  font-weight: 600;
+  color: #55585f;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 0.0625rem;
+  text-underline-offset: 0.3em;
+  text-decoration-color: rgba(85, 88, 95, 0.4);
+  transition:
+    color 0.2s ease-in-out,
+    text-decoration-color 0.2s ease-in-out;
 
   &:hover,
   &:focus-visible {
-    color: var(--primary);
+    color: #2c2f35;
+    text-decoration-color: currentColor;
+  }
+}
+
+[data-theme-version='dark'] {
+  .copyright-notice {
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+  .usb-matrix-brand {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration-color: rgba(255, 255, 255, 0.35);
+
+    &:hover,
+    &:focus-visible {
+      color: #ffffff;
+    }
   }
 }
