@@ -142,10 +142,10 @@ const SupplierReconGLconfig = () => {
   };
 
   const onSubmit = (data) => {
-    if (selected?.length === 0) {
-      notifyWarning('Empty Selection');
-      return;
-    }
+    // if (selected?.length === 0) {
+    //   notifyWarning('Empty Selection');
+    //   return;
+    // }
 
     const formData = prepareFinalData(
       initialSelectedItems,
