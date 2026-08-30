@@ -28,13 +28,13 @@
 
   &:hover,
   &:focus-visible {
-    color: #2c2f35;
+    color: var(--accent);
     text-decoration-color: currentColor;
   }
 }
 
 .popover.usb-support-popover {
-  --usb-support-popover-bg: #23262e;
+  --usb-support-popover-bg: #{$secondary};
 
   min-width: auto;
   border: 0;
@@ -59,7 +59,7 @@
     height: 2.25rem;
     border-radius: 0.625rem;
     background: rgba(255, 255, 255, 0.1);
-    color: #7ee2b8;
+    color: var(--primary);
   }
 
   .usb-support-popover__details {
@@ -118,6 +118,8 @@
   }
 
   @at-root [data-theme-version='dark'] & {
+    --usb-support-popover-bg: #{$dark-card};
+
     background-color: var(--usb-support-popover-bg);
     border: 0.0625rem solid rgba(255, 255, 255, 0.12);
   }
