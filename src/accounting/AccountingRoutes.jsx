@@ -55,6 +55,7 @@ const GLSettings = lazy(
 const AmountSeparator = lazy(
   () => import('./pages/centralconfiguration/AmountSeparator')
 );
+const ReleasedVersions = lazy(() => import('./pages/ReleasedVersions'));
 const OtherConfig = lazy(
   () => import('./pages/centralconfiguration/OtherConfig')
 );
@@ -423,6 +424,10 @@ const AccountingRoutes = [
   {
     path: 'amount-separator',
     element: <AmountSeparator />
+  },
+  {
+    path: 'released-versions',
+    element: <ReleasedVersions />
   },
   {
     path: 'center-setup',

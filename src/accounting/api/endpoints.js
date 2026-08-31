@@ -622,6 +622,10 @@ export const API = {
   GetVoucherTypeWiseGlMapAdd: `${ApiPrefix}/VoucherTypeWiseGlMap/Add`,
   GetVoucherTypeWiseGlMapUpdate: `${ApiPrefix}/VoucherTypeWiseGlMap/Update`,
 
+  //-------------------------------- Released Versions --------------------------------
+  // Repository tags + their release notes, proxied by the backend from GitLab.
+  GetReleasedVersions: `${ApiPrefix}/ReleaseVersion/GetAll`,
+
   //-------------------------------- Voucher Access Control (GlAccess) --------------------------------
   // One GET/PUT pair per tab of the Voucher Access Control page. Each pair is
   // its own backend resource, not three views of one - the tabs share no data.
