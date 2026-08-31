@@ -139,11 +139,38 @@ export const AccCustomMultiselectController = forwardRef(
     }, [debouncedSearch]);
 
     // ------------ pre-selection ------------
-    const didInit = useRef(false);
+    /**
+     * Applies `preselectedIds` whenever the REQUESTED preselection changes -
+     * not once per mount, and not on every render.
+     *
+     * This used to be a hard `didInit` latch keyed on `options` alone, which
+     * meant a preselection that arrived AFTER the first options render was
+     * ignored forever. That is the normal case whenever the options and the
+     * preselection come from the same request: the parent re-renders with the
+     * new options first, the latch fires against them, and the ids that land a
+     * tick later are dropped. Symptom: the control keeps showing the previous
+     * record's selection even though the API returned the right data
+     * (SupplierReconGLconfig avoided it only because it uses a fully
+     * controlled MultiSelect instead of this component).
+     *
+     * Guarding on the requested selection rather than re-running on every
+     * `options` change is what keeps a background refetch from wiping out
+     * whatever the user has ticked since: same ids in, nothing happens.
+     */
+    const lastAppliedRef = useRef(null);
 
     useEffect(() => {
-      if (didInit.current) return;
       if (!options?.length) return;
+
+      // Sorted + stringified so it compares by VALUE - the parent rebuilds
+      // this array on every render, so an identity check would re-apply
+      // constantly and clobber the user's own edits.
+      const requestedKey = JSON.stringify({
+        all: !!isAllPreselected,
+        ids: [...(preselectedIds ?? [])].map(String).sort()
+      });
+
+      if (lastAppliedRef.current === requestedKey) return;
 
       const selectableOptions = options?.filter((opt) => !opt.isDisabled);
       const preselectedItems = isAllPreselected
@@ -152,17 +179,11 @@ export const AccCustomMultiselectController = forwardRef(
             preselectedIds.includes(opt[dataValue])
           );
 
-      // const preselectedItems = isAllPreselected
-      //   ? [...options]
-      //   : options.filter((opt) => preselectedIds.includes(opt[dataValue]));
-
-      // console.log(preselectedItems);
-
       setSelectedItems(preselectedItems);
       onChangeCustom?.(preselectedItems);
 
-      didInit.current = true;
-    }, [options]);
+      lastAppliedRef.current = requestedKey;
+    }, [options, preselectedIds, isAllPreselected]);
     // ------------ pre-selection ------------
 
     const selectableCount = filteredOptions.filter(
@@ -411,4 +432,3 @@ export const AccCustomMultiselectController = forwardRef(
 );
 
 AccCustomMultiselectController.displayName = 'AccCustomMultiselectController';
-

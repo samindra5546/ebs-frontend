@@ -226,10 +226,10 @@ const EmployeeReconGLconfig = () => {
   };
 
   const onSubmit = (formValues) => {
-    if (!selected?.length) {
-      notifyWarning('Empty Selection');
-      return;
-    }
+    // if (!selected?.length) {
+    //   notifyWarning('Empty Selection');
+    //   return;
+    // }
 
     const payload = prepareFinalData(
       initialSelectedItems,

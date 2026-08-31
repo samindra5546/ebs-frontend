@@ -260,7 +260,7 @@ export const CreateOrUpdateFiscal = ({ data, id, closeBtn, refetch }) => {
             <Col xl={6}>
               <div className="form-group row">
                 <label className="col-lg-4 col-form-label" htmlFor="fiscalyear">
-                  GL Code
+                  GL Code <span className="text-danger">*</span>
                 </label>
                 <div className="col-lg-6">
                   {/* Pass updated queryParams based on user input */}
