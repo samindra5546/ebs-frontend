@@ -102,11 +102,14 @@ export const ReportingCurrencyRepeater = ({
     if (!isUnchanged) replace(desired);
   }, [baseCurrencyCode, rows, replace]);
 
-  // With no separate IATA rate, the two figures are by definition the same, so
-  // the locked IATA input tracks whatever is typed into Bank. Mirrored into FORM
-  // STATE rather than only at submit time, so the user can see the value that
-  // will be sent instead of a blank disabled box - and so the IATA field
-  // satisfies its own validation rule without a special case.
+  // With no separate IATA rate the two figures are by definition the same, so
+  // the IATA value tracks whatever is typed into Bank.
+  //
+  // This still matters even though the IATA column is hidden in that state:
+  // the mirror writes into FORM STATE, which is what the submit builder reads
+  // and - more importantly - what `initialIATARate`'s yup rule validates. The
+  // schema checks it unconditionally, so without this a hidden field would
+  // block submission with an error that has nowhere to render.
   //
   // Not reversed when the switch is turned ON: the mirrored figure is a
   // perfectly good starting point, and clearing it would throw away input.
@@ -176,9 +179,17 @@ export const ReportingCurrencyRepeater = ({
           <div style={{ width: RATE_COL_WIDTH }} className="text-center">
             Initial Bank Rate {`per (${'\u0024'})`}
           </div>
-          <div style={{ width: RATE_COL_WIDTH }} className="text-center">
-            Initial IATA Rate {`per (${'\u0024'})`}
-          </div>
+          {/* Hidden, not just locked, when the company has no separate IATA
+              rate: the figure is by definition the Bank rate, so showing a
+              read-only duplicate of the column beside it only raises the
+              question of why there are two. The mirror effect above still
+              writes the value into form state, so what is submitted and what
+              is validated are unchanged - only the column is gone. */}
+          {hasIATARate && (
+            <div style={{ width: RATE_COL_WIDTH }} className="text-center">
+              Initial IATA Rate {`per (${'\u0024'})`}
+            </div>
+          )}
           <div style={{ width: '2.7rem' }} />
         </div>
       )}
@@ -245,22 +256,21 @@ export const ReportingCurrencyRepeater = ({
               )}
             </div>
 
-            <div style={{ width: RATE_COL_WIDTH }} className="flex-shrink-0">
-              <CustomInput
-                control={control}
-                name={`${name}.${index}.initialIATARate`}
-                type="number"
-                placeholder="0.00"
-                // Locked while the company has no separate IATA rate - the
-                // mirror effect keeps it showing the Bank figure, so the user
-                // can see what will be submitted rather than an empty box.
-                disabled={disabled || !hasIATARate}
-                style={{ textAlign: 'right', minHeight: '2.7rem' }}
-              />
-              {iataRateError && (
-                <p className="text-danger m-0 fs-6">{iataRateError}</p>
-              )}
-            </div>
+            {hasIATARate && (
+              <div style={{ width: RATE_COL_WIDTH }} className="flex-shrink-0">
+                <CustomInput
+                  control={control}
+                  name={`${name}.${index}.initialIATARate`}
+                  type="number"
+                  placeholder="0.00"
+                  disabled={disabled}
+                  style={{ textAlign: 'right', minHeight: '2.7rem' }}
+                />
+                {iataRateError && (
+                  <p className="text-danger m-0 fs-6">{iataRateError}</p>
+                )}
+              </div>
+            )}
 
             {isBase ? (
               // No remove control at all for the base currency - it is the
