@@ -2,19 +2,22 @@
 
 All application routes by module, with suggested menu names.
 
+> **Last checked against the source: 2026-08-31** (commit `beea4d041`)  
+> Regenerate after adding or removing routes - see [Keeping this current](#keeping-this-current) at the end.
+
 > Every module mounts at `path: ''` in `src/App.jsx`, so **all URLs are top-level** — there is no per-module prefix. Module grouping is a code-organisation convention only; nothing in the URL identifies the module.
 
 | Metric | Count |
 |---|---:|
-| Routes total | 224 |
-| Menu candidates | 184 |
+| Routes total | 225 |
+| Menu candidates | 185 |
 | Child screens | 40 |
 | Modules | 6 |
 
 ## Contents
 
 - [Accounting](#accounting) — 110 routes
-- [Admin Panel](#admin-panel) — 56 routes
+- [Admin Panel](#admin-panel) — 57 routes
 - [Asset Management](#asset-management) — 12 routes
 - [Purchase Inventory](#purchase-inventory) — 28 routes
 - [Requisition](#requisition) — 9 routes
@@ -150,7 +153,7 @@ All application routes by module, with suggested menu names.
 
 ## Admin Panel
 
-56 routes · 55 menu candidates · 1 child screens
+57 routes · 56 menu candidates · 1 child screens
 
 ### Menu candidates
 
@@ -209,6 +212,7 @@ All application routes by module, with suggested menu names.
 | `/flight-information` | Flight Information | `FlightInformation` |
 | `/point-of-contact` | Point Of Contact | `PointOfContact` |
 | `/voucher-posting-mode` | Voucher Posting Mode | `VoucherPostingMode` |
+| `/voucher-number-format` | Voucher Number Format | `VoucherNumberFormat` |
 | `/b2c-user-list` | B2C User List | `B2CUserList` |
 | `/` | Dashboard / Home | `B2CUserList` |
 
@@ -335,3 +339,20 @@ All application routes by module, with suggested menu names.
 - **`/b2c-user-list`** is the only absolute path in any module route file (all others are relative) and the only one using nested `children`.
 - **`/wirehouse-setup`** is spelled *wirehouse* while its component is `WarehouseList` and its sibling route is `/warehouse-location` — likely a typo, but it is the live URL.
 - Menu names are derived from the path with acronyms preserved (GL, POS, SBU, CFS, COA, PO, GRN, UOM, EMI, B2C, SMS, API). They are not cross-referenced against `breadcrumbText.js`.
+
+## Keeping this current
+
+This file is generated from the route files themselves, not maintained by hand:
+
+| Module | Route source |
+|---|---|
+| Accounting | `src/accounting/AccountingRoutes.jsx` |
+| Admin Panel | `src/adminPanel/AdminPanelRoutes.jsx` |
+| Asset Management | `src/assetManagement/AssetManagementRoutes.jsx` |
+| Purchase Inventory | `src/purchaseInventory/PurchaseInventoryRoutes.jsx` |
+| Requisition | `src/requisition/RequisitionRoutes.jsx` |
+| Security | `src/security/SecurityRoutes.jsx` |
+
+**A plain grep for `path: '...'` will under-count.** Accounting and Requisition declare roughly 40 paths as imported constants (`src/accounting/utilities/pathName.js`, `src/requisition/utils/routePathName.js`), some built with template strings, so those have to be resolved before the list is complete.
+
+When routes change, update the **Last checked** line at the top along with the table rows, so the next reader can tell at a glance whether this reflects the current code.
