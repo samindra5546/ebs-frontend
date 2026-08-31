@@ -1,23 +1,22 @@
-import React, { useMemo, useRef, useState } from 'react';
-import AccPageTitle from '../../components/common/AccPageTitle';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import DataTable from '../../components/common/DataTable/DataTable';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import { Button, Col, Row } from 'react-bootstrap';
-import CommonModal from '../../components/common/CommonModal';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import { FORM_TEXTS } from '../../utils/formText';
-import { API } from '../../api/endpoints';
+import { useMemo, useRef, useState } from 'react';
+import { Button } from 'react-bootstrap';
 import { useForm, useWatch } from 'react-hook-form';
-import useGET from '../../hooks/use-get.hook';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { API } from '../../api/endpoints';
+import AccPageTitle from '../../components/common/AccPageTitle';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonInputFields from '../../components/common/CommonInputFields';
+import CommonModal from '../../components/common/CommonModal';
+import DataTable from '../../components/common/DataTable/DataTable';
+import useGET from '../../hooks/use-get.hook';
 import usePut from '../../hooks/use-put.hook';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { FORM_TEXTS } from '../../utils/formText';
 // import useIsSearching from '../../hooks/useIsSearching';
 // import { notifyError } from '../../utils/customToast';
-import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
+import * as yup from 'yup';
 import { notifySuccess, notifyWarning } from '../../utils/customToast';
 
 const columns = [
@@ -90,24 +89,9 @@ const PartyTypeSetup = () => {
   // console.log(data?.data)
 
   const tableData = useMemo(() => {
-    return [
-      {
-        partyType: 'Vendor',
-        accounts: data?.data?.Vendor
-      },
-      {
-        partyType: 'Customer',
-        accounts: data?.data?.Customer
-      },
-      {
-        partyType: 'GL',
-        accounts: data?.data?.GL
-      },
-      {
-        partyType: 'Bank',
-        accounts: data?.data?.Bank
-      }
-    ];
+    return Object.entries(data?.data ?? {})
+      .filter(([, accounts]) => accounts?.length > 0)
+      .map(([partyType, accounts]) => ({ partyType, accounts }));
   }, [data]);
 
   const validationSchema = yup
