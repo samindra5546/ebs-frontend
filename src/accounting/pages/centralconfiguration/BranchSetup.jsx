@@ -363,30 +363,36 @@ const BranchSetup = () => {
     if (id && confirmation) DeleteAccount(id);
   };
 
-  // Multi-branch gates the whole of CRUD, not just Add — a single-branch
+  // Multi-branch gates the whole of CRUD, not just Add - a single-branch
   // company must not be able to edit or delete its one branch either.
-  const actionIcons = [
-    {
-      icon: <MdModeEditOutline color="white" size={16} />,
-      handler: handleUpdate,
-      bgColor: 'btn-warning',
-      tooltip: isMultiBranch
-        ? 'Edit'
-        : 'Multi-branch is disabled for this company',
-      componentCode: AccountingComponentCode.Update,
-      disableHandler: () => !isMultiBranch
-    },
-    {
-      icon: <MdDelete color="white" size={16} />,
-      handler: handleDelete,
-      bgColor: 'btn-danger',
-      tooltip: isMultiBranch
-        ? 'Delete'
-        : 'Multi-branch is disabled for this company',
-      componentCode: AccountingComponentCode.Delete,
-      disableHandler: () => !isMultiBranch
-    }
-  ];
+  //
+  // HIDDEN rather than disabled: on a single-branch company these rows can
+  // never become editable, so a permanently greyed-out Action column reads as
+  // a permission problem the user could get fixed, and invites them to go
+  // asking. CommonTable omits the column header and cells entirely when
+  // actionIcons is empty.
+  //
+  // Permission gating is unchanged and still applies inside this branch: each
+  // icon keeps its `componentCode`, so PermissionWrapper hides it for a user
+  // without that permission exactly as before.
+  const actionIcons = isMultiBranch
+    ? [
+        {
+          icon: <MdModeEditOutline color="white" size={16} />,
+          handler: handleUpdate,
+          bgColor: 'btn-warning',
+          tooltip: 'Edit',
+          componentCode: AccountingComponentCode.Update
+        },
+        {
+          icon: <MdDelete color="white" size={16} />,
+          handler: handleDelete,
+          bgColor: 'btn-danger',
+          tooltip: 'Delete',
+          componentCode: AccountingComponentCode.Delete
+        }
+      ]
+    : [];
 
   const handleExport = () => {
     const fileName = 'Branch List';
