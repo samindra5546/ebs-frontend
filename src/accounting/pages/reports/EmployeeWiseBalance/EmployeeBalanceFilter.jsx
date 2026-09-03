@@ -208,26 +208,24 @@ const EmployeeBalanceFilter = ({
     defaultValues: INITIAL_VALUES
   });
 
-  // Two jobs, and they are mutually exclusive:
+  // Recon GL / dates / isIgnoreZero restoration - its OWN effect, scoped to
+  // ONLY reconGlOptions (which changes when Payment Mode changes). This used
+  // to live in the same effect as the accountIds restoration below, sharing
+  // employeeOptions as a dependency too - so picking a Group (which changes
+  // employeeOptions) re-ran this block and reset Recon GL back to whatever
+  // `filteringParams` said, silently discarding any manual Recon GL edit the
+  // user had made since the last Preview. Group changes have nothing to do
+  // with Recon GL - keeping this effect scoped to its own dependency stops
+  // that cross-talk in both directions (a Payment Mode change no longer
+  // touches accountIds either, see the effect below). Mirrors
+  // ActivityReportFilter.jsx's identical split.
   //
   //  - arriving WITH filters (drilled in from the summary report, or a browser
   //    refresh that preserved location.state) - restore exactly those, mapping
   //    the stored id arrays back onto full option objects, which is the shape
-  //    the multiselects hold;
+  //    the multiselect holds;
   //  - arriving clean - preselect every option, so the report is one click from
   //    running instead of making the user tick a list first.
-  //
-  // paymentModeIds is deliberately NEVER touched by this effect, in EITHER
-  // branch. It's a user-driven, client-side-only cascade filter (see
-  // EmployeeWiseBalance.jsx) that is never included in filteringParams (same
-  // as ActivityReportFilter's setQuery/setFields) - so restoring it "from
-  // filteringParams" can only ever compute back to [] and wipe out whatever
-  // the user just picked. That wipe used to fire on every recon-GL refetch
-  // triggered BY a payment mode change (reconGlOptions is a dependency below),
-  // making a selection look like it "selects then instantly deselects."
-  //
-  // Keyed on the option arrays because all dropdowns load asynchronously; the
-  // ids cannot be matched to options until they arrive.
   useEffect(() => {
     if (!isEmptyObject(filteringParams)) {
       setValue(
@@ -236,11 +234,28 @@ const EmployeeBalanceFilter = ({
           filteringParams?.reconGlIds?.includes(item?.value)
         ) ?? []
       );
-      // See the `groupOverrideActive`/`clearActive` comment above the state
-      // declaration - this effect re-runs on every employeeOptions change
-      // (e.g. a Group change), so a plain filteringParams-based restore here
-      // would silently discard "select all"/"clear" right after either
-      // action set it.
+      setValue('isIgnoreZero', filteringParams?.isIgnoreZero);
+      setValue('fromDate', filteringParams?.fromDate);
+      setValue('toDate', filteringParams?.toDate);
+      return;
+    }
+
+    setValue('reconGlIds', reconGlOptions);
+    clearErrors('reconGlIds');
+    // filteringParams is deliberately NOT a dependency here - it never
+    // carries paymentModeIds (same as ActivityReportFilter's setQuery), so
+    // re-running this effect after every submit would wipe the just-selected
+    // Payment Mode back to []. Only the async-loaded option list should
+    // retrigger the restore/preselect.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reconGlOptions, PaymentModeDropDown]);
+
+  // accountIds (Employees) restoration - see the `groupOverrideActive`/
+  // `clearActive` comment above the state declaration. Scoped to ONLY
+  // employeeOptions (which changes on a Group change), so a Payment Mode
+  // change (reconGlOptions/PaymentModeDropDown) can no longer touch it.
+  useEffect(() => {
+    if (!isEmptyObject(filteringParams)) {
       let commonAccountIds;
       if (clearActive) {
         commonAccountIds = [];
@@ -253,22 +268,12 @@ const EmployeeBalanceFilter = ({
           ) ?? [];
       }
       setValue('accountIds', commonAccountIds);
-      setValue('isIgnoreZero', filteringParams?.isIgnoreZero);
-      setValue('fromDate', filteringParams?.fromDate);
-      setValue('toDate', filteringParams?.toDate);
       return;
     }
 
-    setValue('reconGlIds', reconGlOptions);
     setValue('accountIds', employeeOptions);
-    clearErrors(['reconGlIds', 'accountIds']);
-    // filteringParams is deliberately NOT a dependency here - it never
-    // carries paymentModeIds (same as ActivityReportFilter's setQuery), so
-    // re-running this effect after every submit would wipe the just-selected
-    // Payment Mode back to []. Only the async-loaded option lists should
-    // retrigger the restore/preselect.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reconGlOptions, employeeOptions, PaymentModeDropDown]);
+    clearErrors('accountIds');
+  }, [employeeOptions]);
 
   const handleFormReset = () => {
     reset({ ...INITIAL_VALUES });
