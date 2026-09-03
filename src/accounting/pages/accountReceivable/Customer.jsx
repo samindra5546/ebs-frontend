@@ -87,7 +87,7 @@ const Customer = () => {
         filterFn: 'customFilter'
       },
       {
-        header: 'Agency Code',
+        header: 'Customer Code',
         accessorKey: 'agencyCode',
         filterFn: 'customFilter'
       },
@@ -589,7 +589,7 @@ const Customer = () => {
           required: false
         },
         {
-          label: 'Agency Code',
+          label: 'Customer Code',
           name: 'agencyCode',
           type: 'text',
           placeholder: 'Enter Code',
@@ -610,10 +610,10 @@ const Customer = () => {
         isUpdating && editableItem?.hasReverseEntry === true
           ? {}
           : {
-              label: 'Create Supplier',
-              name: 'isReverseEntry',
-              type: 'checkbox',
-              text: 'Yes'
+              // label: 'Create Supplier',
+              // name: 'isReverseEntry',
+              // type: 'checkbox',
+              // text: 'Yes'
             },
         {
           label: 'Recon GL Map',
