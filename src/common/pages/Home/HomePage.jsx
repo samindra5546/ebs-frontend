@@ -3,8 +3,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Col, Row } from 'react-bootstrap';
 import { AI_ACCOUNTING_BASE_URL } from '../../../constants/ServerEndpoints';
 
+import { API } from '@accounting/api/endpoints';
 import { useDashboardSummary } from '@accounting/dashboard/api/useDashboardData';
-import useUnpostedVouchers from '@accounting/dashboard/api/useUnpostedVouchers';
+import useGET from '@accounting/hooks/use-get.hook';
 import DashboardFilters from '@accounting/dashboard/components/DashboardFilters';
 import {
   MetricCardSkeleton,
@@ -76,19 +77,18 @@ const HomePage = () => {
   const [filters, setFilters] = useState(null);
   const { summary, isLoading: summaryLoading } = useDashboardSummary(filters);
   const {
-    count: unpostedCount,
-    isLoading: unpostedLoading,
-    isError: unpostedError,
-    refetch: refetchUnposted
-  } = useUnpostedVouchers();
+    data: unpostedData,
+    isFetching: unpostedLoading,
+    isError: unpostedError
+  } = useGET(API.DashboardUnpostedTransactionCount, null, true, true);
+  const unpostedCount = unpostedData?.data?.count ?? 0;
 
   const queryClient = useQueryClient();
   const dashboardFetching = useIsFetching({ predicate: isDashboardQuery });
 
   const handleRefreshAll = useCallback(() => {
     queryClient.invalidateQueries({ predicate: isDashboardQuery });
-    refetchUnposted();
-  }, [queryClient, refetchUnposted]);
+  }, [queryClient]);
   
   const messagesEndRef = useRef(null);
   const [messages, setMessages] = useState([
