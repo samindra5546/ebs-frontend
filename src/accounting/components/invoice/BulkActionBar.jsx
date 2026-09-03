@@ -1,9 +1,9 @@
 import { Button } from 'react-bootstrap';
+import { BsBan, BsCheckAll } from 'react-icons/bs';
 import { MdDelete, MdLocalPostOffice } from 'react-icons/md';
-import { BsCheckAll, BsBan } from 'react-icons/bs';
 import { ActionTypeNames } from '../../utils/constants';
 
-const { Pending, Approved, Rejected } = ActionTypeNames;
+const { Pending, Approved } = ActionTypeNames;
 
 export default function BulkActionBar({
   isChecker,
@@ -26,7 +26,7 @@ export default function BulkActionBar({
   if (isChecker) {
     return (
       <>
-        {(status === Pending || status === Rejected) && (
+        {status === Pending && (
           <Button
             disabled={noneSelected}
             size="lg"
@@ -99,4 +99,3 @@ export default function BulkActionBar({
     </>
   );
 }
-

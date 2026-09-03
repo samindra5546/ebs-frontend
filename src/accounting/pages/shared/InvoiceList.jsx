@@ -919,9 +919,7 @@ export default function InvoiceList() {
         handler: (item) => handleRowApprove(item),
         bgColor: 'btn-warning',
         tooltip: 'Approve',
-        isShow: () =>
-          status === ActionTypeNames.Pending ||
-          status === ActionTypeNames.Rejected
+        isShow: () => status === ActionTypeNames.Pending
       };
       const rejectIcon = {
         icon: <BsBan color="white" size={16} />,
