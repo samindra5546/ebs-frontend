@@ -28,6 +28,25 @@ const ActivityReportFilter = ({
   const multiSelectClearAllRef = useRef(null);
 
   const [selectedGroup, setSelectedGroup] = useState(null);
+  // accountIds (Suppliers/Customers) needs to behave differently depending on
+  // WHY it's being recomputed, not just "restore from filteringParams":
+  //   - Group change -> select every account in the newly picked group.
+  //   - Clear -> empty selection (same as Recon GL/Payment Mode, which
+  //     `reset()` already empties directly).
+  //   - anything else (mount, a real Preview submit) -> restore exactly what
+  //     filteringParams says, or select-all when there's nothing to restore.
+  // Without these flags, both actions fall back to filtering the NEW account
+  // list by the OLD submitted `accountIds` - which happens to look right by
+  // coincidence sometimes and silently wrong (or empty) otherwise. Only one
+  // of the two is ever true at a time; both clear once a fresh Preview
+  // submit provides new `filteringParams` to restore from instead.
+  const [groupOverrideActive, setGroupOverrideActive] = useState(false);
+  const [clearActive, setClearActive] = useState(false);
+
+  useEffect(() => {
+    setGroupOverrideActive(false);
+    setClearActive(false);
+  }, [filteringParams]);
 
   //--------------- Payment Mode (Account Sub Types) ---------------
   //#region
@@ -301,20 +320,35 @@ const ActivityReportFilter = ({
         filteringParams?.reconGlIds?.includes(item?.value)
       );
       setValue('reconGlIds', commonSPGL);
-      let commonAccountIds = [];
 
+      // accountIds is only manually restored here for Suppliers, whose field
+      // (`searchableMultiselectDropdown`) is genuinely RHF-`Controller`-wired
+      // - this effect IS its only source of truth. Customers use
+      // `accCustomSearchableMultiselectDropdown`
+      // (AccCustomMultiselectController), which is NOT RHF-controlled: it
+      // keeps its own internal `selectedItems` state and syncs RHF itself via
+      // `onChangeCustom`, driven by the `preselectedIds`/`isAllPreselected`
+      // props computed below in the JSX (which already account for
+      // `groupOverrideActive`/`clearActive`). This effect re-runs on every
+      // SuppliersDropDown/CustomersDropDown change (e.g. a Group change) -
+      // touching `accountIds` here for Customers would silently overwrite
+      // whatever the child component just correctly set, even though the UI
+      // (driven by the child's own state) keeps showing the real selection -
+      // producing a submit-time "Select at least one option" that
+      // contradicts what's on screen.
       if (isSupplier) {
-        commonAccountIds = SuppliersDropDown?.filter((item) =>
-          filteringParams?.accountIds?.includes(item?.value)
-        );
+        let commonAccountIds;
+        if (clearActive) {
+          commonAccountIds = [];
+        } else if (groupOverrideActive) {
+          commonAccountIds = SuppliersDropDown ?? [];
+        } else {
+          commonAccountIds = SuppliersDropDown?.filter((item) =>
+            filteringParams?.accountIds?.includes(item?.value)
+          );
+        }
+        setValue('accountIds', commonAccountIds);
       }
-
-      // else {
-      //   commonAccountIds = CustomersDropDown?.filter((item) =>
-      //     filteringParams?.accountIds?.includes(item?.value)
-      //   );
-      // }
-      setValue('accountIds', commonAccountIds);
       setValue('isIgnoreZero', filteringParams?.isIgnoreZero);
       setValue('fromDate', filteringParams?.fromDate);
       setValue('toDate', filteringParams?.toDate);
@@ -336,7 +370,9 @@ const ActivityReportFilter = ({
 
   const handleFormReset = () => {
     reset({ ...initialValues });
-    multiSelectClearAllRef.current?.clearAll();
+    setSelectedGroup(null);
+    setGroupOverrideActive(false);
+    setClearActive(true);
   };
 
   const submitForm = (data) => {
@@ -350,6 +386,8 @@ const ActivityReportFilter = ({
 
   const handleSearchableDropdown = (data, field) => {
     setSelectedGroup(data?.id);
+    setGroupOverrideActive(true);
+    setClearActive(false);
   };
 
   const handlePaymentModeChange = (data) => {
@@ -382,15 +420,22 @@ const ActivityReportFilter = ({
                     // after picking a Group). Since that component isn't
                     // RHF-controlled (no `control`/`name` wiring), setValue
                     // alone can't force its visible checkboxes to update.
-                    // Forcing a remount via `key` on Group change makes it
-                    // recompute its default selection fresh against the new
-                    // option set, without touching the shared component.
-                    // Only affects this field type - every other field's key
-                    // is unchanged (`field?.name`, same as before), so
-                    // Supplier's fields never remount from this.
+                    // Forcing a remount via `key` on Group change/Clear makes
+                    // it recompute its default selection fresh against the
+                    // current option set + override flags, without touching
+                    // the shared component. Only affects this field type -
+                    // every other field's key is unchanged (`field?.name`,
+                    // same as before), so Supplier's fields never remount
+                    // from this.
                     key={
                       field?.type === 'accCustomSearchableMultiselectDropdown'
-                        ? `${field?.name}-${selectedGroup ?? 'all'}`
+                        ? `${field?.name}-${selectedGroup ?? 'all'}-${
+                            clearActive
+                              ? 'clear'
+                              : groupOverrideActive
+                                ? 'reset'
+                                : 'normal'
+                          }`
                         : field?.name
                     }
                     errors={errors}
@@ -443,20 +488,23 @@ const ActivityReportFilter = ({
                       },
                       asyncUrl: `${API.CUSTOMER_DD}`,
 
-                      ...(!isEmptyObject(filteringParams)
-                        ? {
-                            preselectedIds:
-                              CustomersDropDown?.filter((item) =>
-                                filteringParams?.accountIds?.includes(
-                                  item?.value
-                                )
-                              )?.map((item) => item?.value) || [],
-                            isAllPreselected: false
-                          }
-                        : {
-                            preselectedIds: [],
-                            isAllPreselected: true
-                          })
+                      ...(clearActive
+                        ? { preselectedIds: [], isAllPreselected: false }
+                        : !isEmptyObject(filteringParams) &&
+                            !groupOverrideActive
+                          ? {
+                              preselectedIds:
+                                CustomersDropDown?.filter((item) =>
+                                  filteringParams?.accountIds?.includes(
+                                    item?.value
+                                  )
+                                )?.map((item) => item?.value) || [],
+                              isAllPreselected: false
+                            }
+                          : {
+                              preselectedIds: [],
+                              isAllPreselected: true
+                            })
                     })}
                   />
                 </Col>
