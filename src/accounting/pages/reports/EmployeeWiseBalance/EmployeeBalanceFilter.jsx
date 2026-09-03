@@ -31,7 +31,7 @@ const validationSchema = yup
       .nullable()
       .min(1, 'Select at least one option')
       .default([]),
-    groupId: yup.mixed(),
+    groupId: yup.mixed().nullable(),
     accountIds: yup
       .array()
       .nullable()
@@ -58,6 +58,26 @@ const EmployeeBalanceFilter = ({
   const multiSelectClearAllRef = useRef(null);
 
   const [selectedGroup, setSelectedGroup] = useState(null);
+  // accountIds needs to behave differently depending on WHY it's being
+  // recomputed, not just "restore from filteringParams" - see the identical
+  // flags in ActivityReportFilter.jsx (Supplier/Customer Activity Report),
+  // which this mirrors:
+  //   - Group change -> select every employee in the newly picked group.
+  //   - Clear -> empty selection (same as Recon GL, which `reset()` already
+  //     empties directly).
+  //   - anything else (mount, a real Preview submit) -> restore exactly what
+  //     filteringParams says, or select-all when there's nothing to restore.
+  // Without these, both actions fall back to filtering the NEW employee list
+  // by the OLD submitted `accountIds` - wrong (or accidentally right) either
+  // way. Only one is ever true at a time; both clear once a fresh Preview
+  // submit provides new filteringParams to restore from instead.
+  const [groupOverrideActive, setGroupOverrideActive] = useState(false);
+  const [clearActive, setClearActive] = useState(false);
+
+  useEffect(() => {
+    setGroupOverrideActive(false);
+    setClearActive(false);
+  }, [filteringParams]);
 
   //--------------- Payment Mode (Account Sub Types) ---------------
   const { data: PaymentModeData } = useGET(API.GetDropdownForAccountSubTypes);
@@ -188,38 +208,30 @@ const EmployeeBalanceFilter = ({
     defaultValues: INITIAL_VALUES
   });
 
-  // Two jobs, and they are mutually exclusive:
+  // Recon GL / dates / isIgnoreZero restoration - its OWN effect, scoped to
+  // ONLY reconGlOptions (which changes when Payment Mode changes). This used
+  // to live in the same effect as the accountIds restoration below, sharing
+  // employeeOptions as a dependency too - so picking a Group (which changes
+  // employeeOptions) re-ran this block and reset Recon GL back to whatever
+  // `filteringParams` said, silently discarding any manual Recon GL edit the
+  // user had made since the last Preview. Group changes have nothing to do
+  // with Recon GL - keeping this effect scoped to its own dependency stops
+  // that cross-talk in both directions (a Payment Mode change no longer
+  // touches accountIds either, see the effect below). Mirrors
+  // ActivityReportFilter.jsx's identical split.
   //
   //  - arriving WITH filters (drilled in from the summary report, or a browser
   //    refresh that preserved location.state) - restore exactly those, mapping
   //    the stored id arrays back onto full option objects, which is the shape
-  //    the multiselects hold;
+  //    the multiselect holds;
   //  - arriving clean - preselect every option, so the report is one click from
   //    running instead of making the user tick a list first.
-  //
-  // paymentModeIds is deliberately NEVER touched by this effect, in EITHER
-  // branch. It's a user-driven, client-side-only cascade filter (see
-  // EmployeeWiseBalance.jsx) that is never included in filteringParams (same
-  // as ActivityReportFilter's setQuery/setFields) - so restoring it "from
-  // filteringParams" can only ever compute back to [] and wipe out whatever
-  // the user just picked. That wipe used to fire on every recon-GL refetch
-  // triggered BY a payment mode change (reconGlOptions is a dependency below),
-  // making a selection look like it "selects then instantly deselects."
-  //
-  // Keyed on the option arrays because all dropdowns load asynchronously; the
-  // ids cannot be matched to options until they arrive.
   useEffect(() => {
     if (!isEmptyObject(filteringParams)) {
       setValue(
         'reconGlIds',
         reconGlOptions?.filter((item) =>
           filteringParams?.reconGlIds?.includes(item?.value)
-        ) ?? []
-      );
-      setValue(
-        'accountIds',
-        employeeOptions?.filter((item) =>
-          filteringParams?.accountIds?.includes(item?.value)
         ) ?? []
       );
       setValue('isIgnoreZero', filteringParams?.isIgnoreZero);
@@ -229,19 +241,45 @@ const EmployeeBalanceFilter = ({
     }
 
     setValue('reconGlIds', reconGlOptions);
-    setValue('accountIds', employeeOptions);
-    clearErrors(['reconGlIds', 'accountIds']);
+    clearErrors('reconGlIds');
     // filteringParams is deliberately NOT a dependency here - it never
     // carries paymentModeIds (same as ActivityReportFilter's setQuery), so
     // re-running this effect after every submit would wipe the just-selected
-    // Payment Mode back to []. Only the async-loaded option lists should
+    // Payment Mode back to []. Only the async-loaded option list should
     // retrigger the restore/preselect.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reconGlOptions, employeeOptions, PaymentModeDropDown]);
+  }, [reconGlOptions, PaymentModeDropDown]);
+
+  // accountIds (Employees) restoration - see the `groupOverrideActive`/
+  // `clearActive` comment above the state declaration. Scoped to ONLY
+  // employeeOptions (which changes on a Group change), so a Payment Mode
+  // change (reconGlOptions/PaymentModeDropDown) can no longer touch it.
+  useEffect(() => {
+    if (!isEmptyObject(filteringParams)) {
+      let commonAccountIds;
+      if (clearActive) {
+        commonAccountIds = [];
+      } else if (groupOverrideActive) {
+        commonAccountIds = employeeOptions ?? [];
+      } else {
+        commonAccountIds =
+          employeeOptions?.filter((item) =>
+            filteringParams?.accountIds?.includes(item?.value)
+          ) ?? [];
+      }
+      setValue('accountIds', commonAccountIds);
+      return;
+    }
+
+    setValue('accountIds', employeeOptions);
+    clearErrors('accountIds');
+  }, [employeeOptions]);
 
   const handleFormReset = () => {
     reset({ ...INITIAL_VALUES });
     setSelectedGroup(null);
+    setGroupOverrideActive(false);
+    setClearActive(true);
     onPaymentModeChange?.([]);
     multiSelectClearAllRef.current?.clearAll();
   };
@@ -256,6 +294,8 @@ const EmployeeBalanceFilter = ({
 
   const handleGroupChange = (data) => {
     setSelectedGroup(data?.id);
+    setGroupOverrideActive(true);
+    setClearActive(false);
   };
 
   const handlePaymentModeChange = (data) => {
