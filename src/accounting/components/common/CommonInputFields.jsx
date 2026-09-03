@@ -1092,6 +1092,7 @@ export const AutoComplete = ({
   // auto-advancing focus would be surprising in search/filter contexts; the
   // voucher's Account Details popup switches it on for data-entry flow.
   advanceFocusOnSelect = false,
+  showSearchSpinner = false,
   ...props
 }) => {
   const elementRef = useRef(null);
@@ -1164,11 +1165,18 @@ export const AutoComplete = ({
         // Debounce the search term for API calls
         const debouncedSearchTerm = useDebounce(searchTerm, 800);
 
-        const { data, isLoading } = useGET(
+        const isAsyncSearch = !options && Boolean(asyncOptionsUrl);
+        const { data, isFetching } = useGET(
           asyncOptionsUrl + debouncedSearchTerm,
           null,
-          options ? false : Boolean(debouncedSearchTerm)
+          isAsyncSearch && Boolean(debouncedSearchTerm)
         );
+        const isSearching =
+          showSearchSpinner &&
+          isAsyncSearch &&
+          onFocus &&
+          Boolean(searchTerm) &&
+          (searchTerm !== debouncedSearchTerm || isFetching);
         const optionList = options
           ? options?.filter(
               (option) =>
@@ -1406,8 +1414,20 @@ export const AutoComplete = ({
                   ? `${name}-option-${highlightedIndex}`
                   : undefined
               }
+              aria-busy={isSearching}
               {...props}
+              style={{
+                ...props?.style,
+                ...(isSearching && { paddingRight: '2.25rem' })
+              }}
             />
+            {isSearching && (
+              <span
+                className={styles.inputSpinner}
+                role="status"
+                aria-label="Searching"
+              />
+            )}
             <Suspense fallback={<h2>Loading...</h2>}>
               <div
                 style={{
