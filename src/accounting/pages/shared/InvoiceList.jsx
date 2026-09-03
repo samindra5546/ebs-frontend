@@ -475,11 +475,28 @@ export default function InvoiceList() {
             : isPartialIgnore
               ? taxStatusConfig.partial
               : taxStatusConfig.included;
+
+          // A rejected voucher is going back to the maker to be corrected and
+          // resubmitted, so its tax status is not something to toggle from the
+          // list in the meantime - the change would be made against a voucher
+          // that is about to be edited anyway.
+          //
+          // Gated on tab + filter alone, not on role: the same reasoning holds
+          // for the checker who rejected it and the maker who has to fix it.
+          // Same condition as the Rejection Reason icon below.
+          const isRejectedUnposted =
+            key === unPostedTab && status === ActionTypeNames.Rejected;
+
           return (
             <Button
               onClick={() => handleTaxStatusToggle(row?.original)}
               variant={cfg.variant}
-              title={taxStatus ?? cfg.label}>
+              disabled={isRejectedUnposted}
+              title={
+                isRejectedUnposted
+                  ? 'Tax status cannot be changed while the voucher is rejected'
+                  : (taxStatus ?? cfg.label)
+              }>
               {cfg.icon} {cfg.label}
             </Button>
           );
@@ -491,12 +508,18 @@ export default function InvoiceList() {
         }
       }
     ],
-    [handleTaxStatusToggle]
+    [handleTaxStatusToggle, key, status]
   );
 
-  const hasBulkActions =
-    !isPosted &&
-    ((!isChecker && status !== ActionTypeNames.Rejected) || isChecker);
+  // Drives the multi-select ("All") column and the bulk action bar.
+  //
+  // Rejected vouchers have none: a rejection is final for the checker, so
+  // there is nothing left to approve in bulk, and the maker has to open each
+  // one to correct it. The checker used to be exempt from the Rejected rule
+  // (`|| isChecker`) back when a rejected voucher could be re-approved
+  // straight from the list - that is no longer allowed, and with the bulk
+  // approve button gone the column selected rows nothing could act on.
+  const hasBulkActions = !isPosted && status !== ActionTypeNames.Rejected;
 
   const handleClose = () => setShow(false);
   const handlePostalEditModalClose = () => setPostedEditModal(false);
