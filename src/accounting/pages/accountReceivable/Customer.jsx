@@ -173,7 +173,7 @@ const Customer = () => {
     ['Group', 'customerGroupName'],
     ['Name', 'customerName'],
     ['Manager Name', 'accountManager'],
-    ['Agency Code', 'agencyCode'],
+    ['Customer Code', 'agencyCode'],
     ['Status', 'status'],
 
     ['Recon GL Code', 'reconGlNo'],
@@ -729,8 +729,8 @@ const Customer = () => {
     'customerName',
     'agencyCode',
     'accountManager',
-    'status',
     'reconGlIds',
+    'status',
     'isReverseEntry'
   ];
   const topFields = TOP_FIELD_NAMES.map((name) =>

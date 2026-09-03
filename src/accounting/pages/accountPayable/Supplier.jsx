@@ -1338,7 +1338,11 @@ const Supplier = () => {
 
                       <Row>
                         {item?.fields
-                          ?.filter((f) => f?.name !== 'isReverseEntry')
+                          ?.filter(
+                            (f) =>
+                              f?.name !== 'isReverseEntry' &&
+                              Object.keys(f || {}).length > 0
+                          )
                           ?.map((field, filedIndex) => (
                             <Fragment key={filedIndex}>
                               {field?.type ===
