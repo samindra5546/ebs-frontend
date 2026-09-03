@@ -475,11 +475,28 @@ export default function InvoiceList() {
             : isPartialIgnore
               ? taxStatusConfig.partial
               : taxStatusConfig.included;
+
+          // A rejected voucher is going back to the maker to be corrected and
+          // resubmitted, so its tax status is not something to toggle from the
+          // list in the meantime - the change would be made against a voucher
+          // that is about to be edited anyway.
+          //
+          // Gated on tab + filter alone, not on role: the same reasoning holds
+          // for the checker who rejected it and the maker who has to fix it.
+          // Same condition as the Rejection Reason icon below.
+          const isRejectedUnposted =
+            key === unPostedTab && status === ActionTypeNames.Rejected;
+
           return (
             <Button
               onClick={() => handleTaxStatusToggle(row?.original)}
               variant={cfg.variant}
-              title={taxStatus ?? cfg.label}>
+              disabled={isRejectedUnposted}
+              title={
+                isRejectedUnposted
+                  ? 'Tax status cannot be changed while the voucher is rejected'
+                  : (taxStatus ?? cfg.label)
+              }>
               {cfg.icon} {cfg.label}
             </Button>
           );
@@ -491,7 +508,7 @@ export default function InvoiceList() {
         }
       }
     ],
-    [handleTaxStatusToggle]
+    [handleTaxStatusToggle, key, status]
   );
 
   const hasBulkActions =
