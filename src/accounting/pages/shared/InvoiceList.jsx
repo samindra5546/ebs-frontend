@@ -511,9 +511,15 @@ export default function InvoiceList() {
     [handleTaxStatusToggle, key, status]
   );
 
-  const hasBulkActions =
-    !isPosted &&
-    ((!isChecker && status !== ActionTypeNames.Rejected) || isChecker);
+  // Drives the multi-select ("All") column and the bulk action bar.
+  //
+  // Rejected vouchers have none: a rejection is final for the checker, so
+  // there is nothing left to approve in bulk, and the maker has to open each
+  // one to correct it. The checker used to be exempt from the Rejected rule
+  // (`|| isChecker`) back when a rejected voucher could be re-approved
+  // straight from the list - that is no longer allowed, and with the bulk
+  // approve button gone the column selected rows nothing could act on.
+  const hasBulkActions = !isPosted && status !== ActionTypeNames.Rejected;
 
   const handleClose = () => setShow(false);
   const handlePostalEditModalClose = () => setPostedEditModal(false);
