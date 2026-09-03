@@ -243,10 +243,10 @@ const ActivityReportFilter = ({
               // .required('This field is required');
               break;
             default:
-              schemaFields[field.name] = yup.mixed();
+              schemaFields[field.name] = yup.mixed().nullable();
           }
         } else {
-          schemaFields[field.name] = yup.mixed();
+          schemaFields[field.name] = yup.mixed().nullable();
         }
       });
     });
