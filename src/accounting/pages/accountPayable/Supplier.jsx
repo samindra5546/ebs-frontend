@@ -805,10 +805,10 @@ const Supplier = () => {
         isUpdating && editableItem?.hasReverseEntry === true
           ? {}
           : {
-              label: 'Create Customer',
-              name: 'isReverseEntry',
-              type: 'checkbox',
-              text: 'Yes'
+              // label: 'Create Customer',
+              // name: 'isReverseEntry',
+              // type: 'checkbox',
+              // text: 'Yes'
             },
         {
           label: 'Recon GL Map',
