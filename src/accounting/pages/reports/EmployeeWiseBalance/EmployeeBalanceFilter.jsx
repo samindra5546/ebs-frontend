@@ -31,7 +31,7 @@ const validationSchema = yup
       .nullable()
       .min(1, 'Select at least one option')
       .default([]),
-    groupId: yup.mixed(),
+    groupId: yup.mixed().nullable(),
     accountIds: yup
       .array()
       .nullable()
@@ -58,6 +58,26 @@ const EmployeeBalanceFilter = ({
   const multiSelectClearAllRef = useRef(null);
 
   const [selectedGroup, setSelectedGroup] = useState(null);
+  // accountIds needs to behave differently depending on WHY it's being
+  // recomputed, not just "restore from filteringParams" - see the identical
+  // flags in ActivityReportFilter.jsx (Supplier/Customer Activity Report),
+  // which this mirrors:
+  //   - Group change -> select every employee in the newly picked group.
+  //   - Clear -> empty selection (same as Recon GL, which `reset()` already
+  //     empties directly).
+  //   - anything else (mount, a real Preview submit) -> restore exactly what
+  //     filteringParams says, or select-all when there's nothing to restore.
+  // Without these, both actions fall back to filtering the NEW employee list
+  // by the OLD submitted `accountIds` - wrong (or accidentally right) either
+  // way. Only one is ever true at a time; both clear once a fresh Preview
+  // submit provides new filteringParams to restore from instead.
+  const [groupOverrideActive, setGroupOverrideActive] = useState(false);
+  const [clearActive, setClearActive] = useState(false);
+
+  useEffect(() => {
+    setGroupOverrideActive(false);
+    setClearActive(false);
+  }, [filteringParams]);
 
   //--------------- Payment Mode (Account Sub Types) ---------------
   const { data: PaymentModeData } = useGET(API.GetDropdownForAccountSubTypes);
@@ -216,12 +236,23 @@ const EmployeeBalanceFilter = ({
           filteringParams?.reconGlIds?.includes(item?.value)
         ) ?? []
       );
-      setValue(
-        'accountIds',
-        employeeOptions?.filter((item) =>
-          filteringParams?.accountIds?.includes(item?.value)
-        ) ?? []
-      );
+      // See the `groupOverrideActive`/`clearActive` comment above the state
+      // declaration - this effect re-runs on every employeeOptions change
+      // (e.g. a Group change), so a plain filteringParams-based restore here
+      // would silently discard "select all"/"clear" right after either
+      // action set it.
+      let commonAccountIds;
+      if (clearActive) {
+        commonAccountIds = [];
+      } else if (groupOverrideActive) {
+        commonAccountIds = employeeOptions ?? [];
+      } else {
+        commonAccountIds =
+          employeeOptions?.filter((item) =>
+            filteringParams?.accountIds?.includes(item?.value)
+          ) ?? [];
+      }
+      setValue('accountIds', commonAccountIds);
       setValue('isIgnoreZero', filteringParams?.isIgnoreZero);
       setValue('fromDate', filteringParams?.fromDate);
       setValue('toDate', filteringParams?.toDate);
@@ -242,6 +273,8 @@ const EmployeeBalanceFilter = ({
   const handleFormReset = () => {
     reset({ ...INITIAL_VALUES });
     setSelectedGroup(null);
+    setGroupOverrideActive(false);
+    setClearActive(true);
     onPaymentModeChange?.([]);
     multiSelectClearAllRef.current?.clearAll();
   };
@@ -256,6 +289,8 @@ const EmployeeBalanceFilter = ({
 
   const handleGroupChange = (data) => {
     setSelectedGroup(data?.id);
+    setGroupOverrideActive(true);
+    setClearActive(false);
   };
 
   const handlePaymentModeChange = (data) => {

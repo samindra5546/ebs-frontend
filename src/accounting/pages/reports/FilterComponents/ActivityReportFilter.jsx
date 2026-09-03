@@ -297,22 +297,28 @@ const ActivityReportFilter = ({
     defaultValues: initialValues
   });
 
+  // Recon GL / dates / isIgnoreZero restoration - deliberately its OWN
+  // effect, scoped to ONLY TransactionTypeDropDown (which changes when
+  // Payment Mode changes). It used to live in the same effect as the
+  // accountIds restoration below, sharing SuppliersDropDown/CustomersDropDown
+  // as dependencies too - so picking a Group (which changes those) re-ran
+  // this block and reset Recon GL back to whatever `filteringParams` said,
+  // silently discarding any manual Recon GL edit the user had made since the
+  // last Preview. Group changes have nothing to do with Recon GL - keeping
+  // this effect scoped to its own dependency stops that cross-talk in both
+  // directions (a Payment Mode change no longer touches accountIds either,
+  // see the effect below).
   useEffect(() => {
-    // paymentModeIds is deliberately NEVER touched by this effect, in EITHER
-    // branch. It's a user-driven, client-side-only cascade filter that is
-    // never included in filteringParams (setQuery/setFields never carries
-    // it through to the backend) - so restoring it "from filteringParams"
-    // can only ever compute back to [] and wipe out whatever the user just
-    // picked. That wipe used to fire on every recon-GL refetch triggered BY
-    // a payment mode change (TransactionTypeDropDown is a dependency below),
-    // making a selection look like it "selects then instantly deselects."
+    // Same `multiSelectDropdownFields` derivation the combined effect used
+    // to use for its select-all fallback - kept as-is, just narrowed (via the
+    // name filter) to the one field this effect owns.
     const multiSelectDropdownFields = sections
       ?.flatMap((section) => section?.fields)
       ?.filter(
         (field) =>
           (field?.type === 'searchableMultiselectDropdown' ||
             field?.type === 'accCustomSearchableMultiselectDropdown') &&
-          field?.name !== 'paymentModeIds'
+          field?.name === 'reconGlIds'
       );
 
     if (!isEmptyObject(filteringParams)) {
@@ -320,35 +326,6 @@ const ActivityReportFilter = ({
         filteringParams?.reconGlIds?.includes(item?.value)
       );
       setValue('reconGlIds', commonSPGL);
-
-      // accountIds is only manually restored here for Suppliers, whose field
-      // (`searchableMultiselectDropdown`) is genuinely RHF-`Controller`-wired
-      // - this effect IS its only source of truth. Customers use
-      // `accCustomSearchableMultiselectDropdown`
-      // (AccCustomMultiselectController), which is NOT RHF-controlled: it
-      // keeps its own internal `selectedItems` state and syncs RHF itself via
-      // `onChangeCustom`, driven by the `preselectedIds`/`isAllPreselected`
-      // props computed below in the JSX (which already account for
-      // `groupOverrideActive`/`clearActive`). This effect re-runs on every
-      // SuppliersDropDown/CustomersDropDown change (e.g. a Group change) -
-      // touching `accountIds` here for Customers would silently overwrite
-      // whatever the child component just correctly set, even though the UI
-      // (driven by the child's own state) keeps showing the real selection -
-      // producing a submit-time "Select at least one option" that
-      // contradicts what's on screen.
-      if (isSupplier) {
-        let commonAccountIds;
-        if (clearActive) {
-          commonAccountIds = [];
-        } else if (groupOverrideActive) {
-          commonAccountIds = SuppliersDropDown ?? [];
-        } else {
-          commonAccountIds = SuppliersDropDown?.filter((item) =>
-            filteringParams?.accountIds?.includes(item?.value)
-          );
-        }
-        setValue('accountIds', commonAccountIds);
-      }
       setValue('isIgnoreZero', filteringParams?.isIgnoreZero);
       setValue('fromDate', filteringParams?.fromDate);
       setValue('toDate', filteringParams?.toDate);
@@ -361,12 +338,61 @@ const ActivityReportFilter = ({
         clearErrors(multiSelectDropdownFields[i]?.name);
       }
     }
-  }, [
-    SuppliersDropDown,
-    TransactionTypeDropDown,
-    CustomersDropDown,
-    PaymentModeDropDown
-  ]);
+  }, [TransactionTypeDropDown]);
+
+  // accountIds (Suppliers/Customers) restoration - see the
+  // `groupOverrideActive`/`clearActive` comment above the state declaration.
+  //
+  // accountIds is only manually restored here for Suppliers, whose field
+  // (`searchableMultiselectDropdown`) is genuinely RHF-`Controller`-wired -
+  // this effect IS its only source of truth. Customers use
+  // `accCustomSearchableMultiselectDropdown` (AccCustomMultiselectController),
+  // which is NOT RHF-controlled: it keeps its own internal `selectedItems`
+  // state and syncs RHF itself via `onChangeCustom`, driven by the
+  // `preselectedIds`/`isAllPreselected` props computed below in the JSX
+  // (which already account for `groupOverrideActive`/`clearActive`).
+  // Touching `accountIds` here for Customers would silently overwrite
+  // whatever the child component just correctly set, even though the UI
+  // (driven by the child's own state) keeps showing the real selection -
+  // producing a submit-time "Select at least one option" that contradicts
+  // what's on screen.
+  useEffect(() => {
+    if (!isSupplier) return;
+
+    // Same `multiSelectDropdownFields` derivation the combined effect used
+    // to use for its select-all fallback - kept as-is, just narrowed (via the
+    // name filter) to the one field this effect owns.
+    const multiSelectDropdownFields = sections
+      ?.flatMap((section) => section?.fields)
+      ?.filter(
+        (field) =>
+          (field?.type === 'searchableMultiselectDropdown' ||
+            field?.type === 'accCustomSearchableMultiselectDropdown') &&
+          field?.name === 'accountIds'
+      );
+
+    if (!isEmptyObject(filteringParams)) {
+      let commonAccountIds;
+      if (clearActive) {
+        commonAccountIds = [];
+      } else if (groupOverrideActive) {
+        commonAccountIds = SuppliersDropDown ?? [];
+      } else {
+        commonAccountIds = SuppliersDropDown?.filter((item) =>
+          filteringParams?.accountIds?.includes(item?.value)
+        );
+      }
+      setValue('accountIds', commonAccountIds);
+    } else {
+      for (let i = 0; i < multiSelectDropdownFields?.length; i++) {
+        setValue(
+          multiSelectDropdownFields[i]?.name,
+          multiSelectDropdownFields[i]?.options
+        );
+        clearErrors(multiSelectDropdownFields[i]?.name);
+      }
+    }
+  }, [SuppliersDropDown, isSupplier]);
 
   const handleFormReset = () => {
     reset({ ...initialValues });
