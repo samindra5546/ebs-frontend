@@ -4,6 +4,23 @@ import { MdWarningAmber } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 import { ThemeContext } from '@/context/ThemeContext';
 import { general_list_path } from '@accounting/utilities/pathName';
+import { ActionTypeNames } from '@accounting/utils/constants';
+
+/**
+ * The voucher list opens on Maker Mode by default. This card is specifically
+ * about vouchers waiting on a CHECKER, so it deep-links to the view that
+ * actually shows them: Checker Mode / Unposted / Pending.
+ *
+ * Sent as `voucherListPreset` rather than reusing the page's existing
+ * `batchFilters` state key - that one also LOCKS the tab switcher (it is meant
+ * for drilling into one specific batch), and a user arriving from the
+ * dashboard must still be free to move between tabs and filters.
+ */
+const CHECKER_PENDING_PRESET = {
+  isChecker: true,
+  isPosted: false,
+  status: ActionTypeNames.Pending
+};
 
 const AMBER = {
   light: {
@@ -87,7 +104,11 @@ const UnpostedVoucherAlert = ({
             <button
               type="button"
               className="btn btn-warning btn-sm d-inline-flex align-items-center gap-1"
-              onClick={() => navigate(general_list_path)}>
+              onClick={() =>
+                navigate(general_list_path, {
+                  state: { voucherListPreset: CHECKER_PENDING_PRESET }
+                })
+              }>
               Click to view <IoChevronForward />
             </button>
           </div>

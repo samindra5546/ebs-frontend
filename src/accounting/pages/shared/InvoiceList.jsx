@@ -1,4 +1,11 @@
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -1122,6 +1129,12 @@ export default function InvoiceList() {
     downloadPermissionResolver();
   }, [key]);
 
+  // A preset is applied ONCE. This effect also re-runs when userData resolves
+  // (for the batchFilters branch below), and without the latch that second run
+  // would yank the user back to the preset's tab/filter after they had already
+  // clicked elsewhere.
+  const hasAppliedPresetRef = useRef(false);
+
   useEffect(() => {
     if (!isEmptyObject(state?.batchFilters)) {
       setKey(state?.batchFilters?.isPosted ? postedTab : unPostedTab);
@@ -1135,8 +1148,27 @@ export default function InvoiceList() {
       if (userData?.id) {
         setIsChecker(state?.batchFilters?.createdUserId !== userData.id);
       }
-    } else setKey(unPostedTab);
-  }, [state?.batchFilters, userData?.id]);
+      return;
+    }
+
+    // Deep link from elsewhere in the app (currently the dashboard's Unposted
+    // Voucher card) asking for a specific mode/tab/filter combination. Unlike
+    // `batchFilters` this does NOT lock the tab switcher - it only decides
+    // where the user lands.
+    const preset = state?.voucherListPreset;
+    if (!isEmptyObject(preset) && !hasAppliedPresetRef.current) {
+      hasAppliedPresetRef.current = true;
+
+      const landOnPosted = !!preset?.isPosted;
+      setKey(landOnPosted ? postedTab : unPostedTab);
+      setIsPosted(landOnPosted);
+      setIsChecker(!!preset?.isChecker);
+      if (preset?.status) setStatus(preset.status);
+      return;
+    }
+
+    if (!key) setKey(unPostedTab);
+  }, [state?.batchFilters, state?.voucherListPreset, userData?.id, key]);
 
   const handleStatusChange = (newStatus) => {
     setStatus(newStatus);
