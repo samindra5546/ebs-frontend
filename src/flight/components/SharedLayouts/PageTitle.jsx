@@ -1,14 +1,24 @@
-import { Helmet } from 'react-helmet-async';
-import { IoMdArrowRoundBack } from 'react-icons/io';
 import { useNavigate } from 'react-router-dom';
-import { useUserContext } from '../../../context/UserProvider';
+import OdooControlPanel from '../../../accounting/components/common/OdooControlPanel';
 
+// Same public props as before (`motherMenu`, `activeMenu`, `subMenus`,
+// `isBack`, `isBackCallback`), re-implemented on top of the redesign's single
+// control panel so flight/asset-management call sites keep compiling
+// untouched. Kept as its own component (rather than re-exporting
+// AccPageTitle) because the two live in different module trees and are
+// imported independently across ~213 files.
 const PageTitle = ({
   motherMenu,
   activeMenu,
   subMenus = [],
   isBack,
-  isBackCallback = null
+  isBackCallback = null,
+  primaryAction,
+  actions,
+  search,
+  pager,
+  views,
+  children
 }) => {
   const navigate = useNavigate();
   let headerTitle = `${activeMenu} - ${motherMenu}`;
@@ -27,42 +37,33 @@ const PageTitle = ({
     }
   };
 
+  const hasBack = !!isBack || !!isBackCallback;
+
+  // Crumbs are LABELS ONLY. `motherMenu` / `activeMenu` / `subMenus` are plain
+  // strings that carry no route, so there is no destination to navigate to.
+  // Omitting `onClick` makes OdooControlPanel render them as plain text (its
+  // `!isLast && crumb.onClick` branch), which is the original pre-redesign
+  // behaviour. Wiring them to `navigate(-1)` made every non-last crumb a
+  // history-back button, which ejected deep-linked users to about:blank.
+  // Back navigation stays where it always was: the `isBack` arrow below.
+  const breadcrumb = [
+    { label: motherMenu },
+    { label: activeMenu },
+    ...(subMenus ?? []).map((menu) => ({ label: menu }))
+  ];
+
   return (
-    <>
-      <Helmet>
-        <title>{headerTitle} - USB-Matrix</title>
-      </Helmet>
-      <div className="row page-titles mx-0">
-        <div className="d-flex justify-content-between align-items-center">
-          <ol className="breadcrumb">
-            <li className="breadcrumb-item active">
-              {motherMenu}
-              {/* <Link to={`/${path[path.length - 1]}`}>{motherMenu}</Link> */}
-            </li>
-            <li className="breadcrumb-item  ">
-              {/* <Link to={`/${path[path.length - 1]}`}>{activeMenu}</Link> */}
-              {activeMenu}
-            </li>
-            {!!subMenus?.length &&
-              subMenus?.map((menu, i) => (
-                <li key={i + 1} className="breadcrumb-item">
-                  {menu}
-                </li>
-              ))}
-          </ol>
-          <div>
-            {(!!isBack || !!isBackCallback) && (
-              <IoMdArrowRoundBack
-                className="text-secondary"
-                size={26}
-                style={{ cursor: 'pointer' }}
-                onClick={handleNavigateBack}
-              />
-            )}
-          </div>
-        </div>
-      </div>
-    </>
+    <OdooControlPanel
+      documentTitle={`${headerTitle} - USB-Matrix`}
+      breadcrumb={breadcrumb}
+      onBack={hasBack ? handleNavigateBack : undefined}
+      primaryAction={primaryAction}
+      actions={actions}
+      search={search}
+      pager={pager}
+      views={views}>
+      {children}
+    </OdooControlPanel>
   );
 };
 

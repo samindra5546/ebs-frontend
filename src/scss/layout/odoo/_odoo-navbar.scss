@@ -1,0 +1,551 @@
+/////////////////////////////////////////////////
+// Odoo navbar (46px) + systray + menu dropdowns
+/////////////////////////////////////////////////
+
+.odoo-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--odoo-navbar-h, 46px);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0 8px 0 4px;
+  background-color: var(--card-bg);
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-main);
+  font-size: 0.95rem;
+}
+
+.odoo-navbar-left {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0; // flex items don't shrink below content without this
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.odoo-navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 10px;
+  font-weight: 500;
+  color: var(--text-main);
+  text-decoration: none;
+  white-space: nowrap;
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  &:hover,
+  &:focus {
+    color: var(--primary);
+    text-decoration: none;
+  }
+}
+
+.odoo-navbar-menus {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    height: 0;
+  }
+}
+
+.odoo-navbar-menu-skeleton {
+  height: 0.85rem;
+  flex-shrink: 0;
+}
+
+.odoo-navbar-menu-wrapper {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.odoo-navbar-menu {
+  border: 0;
+  background: transparent;
+  color: var(--text-main);
+  font-size: inherit;
+  font-weight: 400;
+  line-height: 1;
+  padding: 6px 10px;
+  border-radius: var(--odoo-radius, 4px);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--btn-secondary-bg);
+  }
+
+  &--active {
+    color: var(--primary);
+    font-weight: 500;
+  }
+}
+
+/////////////////////////////////////////////////
+// Systray
+/////////////////////////////////////////////////
+
+// `flex-direction: row` is NOT redundant, and the two-class selector is
+// deliberate. This <ul> carries `navbar-nav` as well (ProfileMenu is a
+// react-bootstrap Dropdown rendered into it), and Bootstrap's
+// `.navbar-nav { flex-direction: column }` has the same specificity as a
+// single-class rule here — so whichever stylesheet loads last would win.
+// Leaving `flex-direction` undeclared let Bootstrap stack the systray
+// VERTICALLY: an 82px-tall systray in a 46px navbar, with the profile icon
+// rendering below the navbar entirely. The `.odoo-navbar-systray.navbar-nav`
+// selector settles it on specificity rather than load order.
+.odoo-navbar-systray,
+.odoo-navbar-systray.navbar-nav {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 2px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex-shrink: 0;
+
+  > li {
+    display: flex;
+    align-items: center;
+  }
+
+  // The reused ProfileMenu renders a react-bootstrap Dropdown as an <li> with
+  // the template's .nav-item/.nav-link classes; normalise it into the systray
+  // without touching that component.
+  // `!important` here is REQUIRED, not sloppiness. The template's own
+  // `.header-nav-toggle` (src/scss/layout/header/_header-right.scss) declares
+  // `height: 2.5rem !important` + `padding: unset !important` +
+  // `margin: unset !important` for the OLD 5rem header, and an `!important`
+  // declaration beats a non-important one regardless of specificity. At the
+  // 14px root font (>1600px) that made the profile button 35px tall next to
+  // the 30px theme toggle — the reported misalignment. Matching `!important`
+  // is the only thing that wins; the non-important properties above/below
+  // are already won on specificity alone.
+  // See .claude/memory/css-layout-viewport-gotchas.md item 10.
+  .nav-link.header-nav-toggle {
+    padding: 0 !important;
+    margin: 0 !important;
+    height: 30px !important;
+    width: 30px;
+    min-width: 30px;
+    // react-bootstrap's Dropdown.Toggle also renders a `btn` class, so
+    // `_odoo-buttons.scss`'s `.btn { min-height: var(--odoo-btn-h, 33px) }`
+    // applied and pinned this to 33px — min-height beats height, so the
+    // `height: 30px` above was silently losing. 33px is the correct height
+    // for a real form button, but this is a 30px systray icon button and has
+    // to match `.odoo-icon-btn` beside it.
+    min-height: 30px;
+    aspect-ratio: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--odoo-radius, 4px);
+    color: var(--text-main);
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+
+    &:after {
+      display: none;
+    }
+
+    &:hover {
+      background-color: var(--btn-secondary-bg);
+    }
+  }
+
+  // ONE glyph size for every systray icon button. The profile glyph was
+  // pinned at a fixed size while the theme-toggle icons followed the
+  // inherited font-size, so they disagreed by 1.4–3.3px depending on the
+  // root-font tier. Sizing them from the same rule (and letting the
+  // react-icons default of 1em apply) keeps them equal at every tier.
+  .odoo-icon-btn svg,
+  .nav-link.header-nav-toggle svg {
+    font-size: 1.15rem;
+  }
+}
+
+.odoo-systray-branch {
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 8px;
+  margin-right: 4px;
+  font-size: 0.9em;
+  white-space: nowrap;
+  max-width: 18rem;
+  overflow: hidden;
+
+  .odoo-systray-branch-name {
+    color: var(--text-muted);
+    text-transform: capitalize;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .odoo-systray-branch-currency {
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+}
+
+/////////////////////////////////////////////////
+// Shared icon button (systray, pager, view switcher, actions cog)
+/////////////////////////////////////////////////
+
+.odoo-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  min-width: 30px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--text-main);
+  border-radius: var(--odoo-radius, 4px);
+  cursor: pointer;
+  line-height: 1;
+
+  &:hover:not(:disabled) {
+    background-color: var(--btn-secondary-bg);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  &--active {
+    background-color: var(--btn-secondary-bg);
+    color: var(--primary);
+  }
+
+  // `* { outline: none }` in base/_reset.scss and `.btn:focus { outline: 0
+  // !important }` in _ui-button.scss both strip focus rings app-wide, so this
+  // needs !important to land at all. :focus-visible so a mouse click doesn't
+  // draw it.
+  &:focus-visible {
+    outline: none !important;
+    box-shadow: var(--focus-ring) !important;
+  }
+}
+
+/////////////////////////////////////////////////
+// Dropdown menus (navbar menus + actions cog)
+/////////////////////////////////////////////////
+
+// EVERY level of this menu is `position: fixed`, root dropdown included.
+//
+// `absolute` is still clipped by an ancestor's `overflow`, and this navbar has
+// three such ancestors: `.odoo-navbar-left { overflow: hidden }` (only
+// navbar-tall), `.odoo-navbar-menus { overflow-x: auto }` (load-bearing — it
+// lets many root menus scroll horizontally), and, for nested levels, the
+// parent `.odoo-dropdown-menu { overflow-y: auto }`. Only `fixed` escapes all
+// three. See .claude/memory/css-layout-viewport-gotchas.md items 5 and 8.
+//
+// `top`/`left`/`right`/`bottom`/`max-height` are therefore set INLINE from a
+// measured rect in OdooMenuDropdown.jsx — no static offset can be correct for
+// a fixed element. The `--tray` variant below reverts to static for mobile.
+.odoo-dropdown-menu {
+  position: fixed;
+  z-index: 1030;
+  // Keep wheel scrolling inside this menu rather than chaining to whichever
+  // scrollable ancestor is still above it in the DOM.
+  overscroll-behavior: contain;
+  min-width: 13rem;
+  max-width: 22rem;
+  max-height: 70vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 8px 0;
+  list-style: none;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--odoo-radius, 4px);
+  box-shadow: var(--dropdown-shadow);
+
+  // `--root` and `--nested` are behavioural markers only: both inherit
+  // `position: fixed` and their geometry from the base rule above, set inline
+  // from a measured rect. Deliberately no positional CSS here — a static
+  // offset on either would fight the measured values.
+
+  &--tray {
+    position: static;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    padding: 4px 0;
+  }
+}
+
+.odoo-dropdown-branch {
+  position: relative;
+}
+
+.odoo-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 6px 16px;
+  color: var(--text-main);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background-color: var(--btn-secondary-bg);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &--danger {
+    color: var(--danger);
+  }
+
+  &:focus-visible {
+    outline: none !important;
+    box-shadow: inset var(--focus-ring) !important;
+  }
+}
+
+.odoo-dropdown-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  flex-shrink: 0;
+  font-size: 1.05rem;
+  color: var(--text-muted);
+}
+
+.odoo-dropdown-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.odoo-dropdown-caret {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+/////////////////////////////////////////////////
+// < 1024px: burger tray
+/////////////////////////////////////////////////
+
+.odoo-navbar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  border: 0;
+  padding: 0;
+  background-color: rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
+
+.odoo-navbar-tray {
+  position: fixed;
+  top: var(--odoo-navbar-h, 46px);
+  left: 0;
+  bottom: 0;
+  width: min(20rem, 85vw);
+  z-index: 6;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 0;
+  background-color: var(--card-bg);
+  border-right: 1px solid var(--border-color);
+  box-shadow: var(--dropdown-shadow);
+
+  // Nested flyouts would be clipped by this scroll container, so nested
+  // levels render inline (static) instead of as fixed popups.
+  //
+  // `!important` is needed on the geometry: MenuBranch sets `top`/`left`/
+  // `bottom`/`max-height` INLINE from a measured rect (required for the
+  // desktop fixed flyout), and a normal stylesheet declaration cannot beat an
+  // inline one — but an `!important` author declaration can. Without this the
+  // measured `max-height` would clamp the tray's inline submenus.
+  .odoo-dropdown-menu {
+    position: static !important;
+    max-width: none;
+    max-height: none !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    padding: 0 0 0 1rem;
+  }
+}
+
+/////////////////////////////////////////////////
+// Full-screen app grid (home menu)
+/////////////////////////////////////////////////
+
+.odoo-app-grid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1040;
+  display: flex;
+  flex-direction: column;
+  background-color: rgba(21, 20, 26, 0.96);
+  color: #fff;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.odoo-app-grid-toolbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 8px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.odoo-app-grid-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 28rem;
+  padding: 4px 10px;
+  border-radius: var(--odoo-radius, 4px);
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #fff;
+
+  input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 0.95rem;
+
+    &::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+  }
+}
+
+.odoo-app-grid-close {
+  margin-left: auto;
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background-color: rgba(255, 255, 255, 0.15);
+  }
+}
+
+.odoo-app-grid-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.odoo-app-grid-section + .odoo-app-grid-section {
+  margin-top: 2rem;
+}
+
+.odoo-app-grid-heading {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.odoo-app-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0.75rem;
+  max-width: 62rem;
+  margin: 0 auto;
+}
+
+.odoo-app-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--odoo-radius, 4px);
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+
+  &--active {
+    border-color: rgba(255, 255, 255, 0.45);
+    background-color: rgba(255, 255, 255, 0.14);
+  }
+
+  &:focus-visible {
+    outline: none !important;
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.45) !important;
+  }
+}
+
+.odoo-app-tile-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--odoo-radius, 4px);
+  background-color: var(--primary);
+  color: var(--on-primary);
+
+  i {
+    font-size: 1.5rem;
+  }
+}
+
+.odoo-app-tile-label {
+  font-size: 0.9rem;
+  line-height: 1.25;
+  text-align: center;
+  word-break: break-word;
+}
+
+.odoo-app-grid-empty {
+  text-align: center;
+  color: rgba(255, 255, 255, 0.6);
+  margin: 0;
+}

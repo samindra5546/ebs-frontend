@@ -1,0 +1,76 @@
+/////////////////////////////////////////////////
+// Odoo shell — geometry
+/////////////////////////////////////////////////
+// Everything here is scoped to `#main-wrapper.odoo-shell`, which is only
+// applied when SHELL_VARIANT === 'odoo' (src/constants/shellVariant.js). The
+// sidebar shell's own geometry rules are untouched and stay live under the
+// 'sidebar' variant.
+//
+// UNIT NOTE (intentional deviation, see report): the chrome metrics below are
+// px, not rem. They are fixed-size chrome (Odoo's own measured values) and are
+// referenced through ONE custom property each, so no clearance calculation
+// ever mixes units — the rule from
+// .claude/memory/css-layout-viewport-gotchas.md item 1 is respected by
+// construction: `padding-top` and `calc(100vh - X)` read the SAME variable.
+
+.odoo-shell {
+  // The chrome metrics themselves live on :root in abstracts/_bs-custom.scss
+  // so portalled UI can read them; only shell-specific geometry is here.
+  --odoo-cp-gutter: 1.875rem; // must equal .container-fluid's own side padding
+
+  // No sidebar under this shell: drop the reserved left gutter that
+  // _sidebar-global.scss / _header-global.scss add, and swap the fixed-header
+  // clearance for the navbar's own height.
+  .content-body {
+    margin-left: 0;
+    padding-top: var(--odoo-navbar-h);
+    transition: none;
+
+    .container-fluid {
+      // Same variable on both sides of the math — cannot drift.
+      min-height: calc(100vh - var(--odoo-navbar-h)) !important;
+      padding-top: 1rem;
+    }
+  }
+
+  // The old sidebar/nav-header/header chrome is never rendered under this
+  // shell, but belt-and-braces in case a stray consumer mounts one.
+  .deznav,
+  .nav-header,
+  > .header {
+    display: none;
+  }
+}
+
+// `[data-header-position='fixed']` (set by ThemeContext on <body>) applies
+// `.content-body { padding-top: 5rem }` with a laptop override. Beat it with
+// the same attribute selector so specificity matches and the navbar height
+// wins at every breakpoint.
+body[data-header-position='fixed'] #main-wrapper.odoo-shell .content-body {
+  padding-top: var(--odoo-navbar-h);
+
+  @include respond('laptop') {
+    padding-top: var(--odoo-navbar-h);
+  }
+
+  @include respond('tab-land') {
+    padding-top: var(--odoo-navbar-h);
+  }
+}
+
+body[data-header-position='fixed']
+  #main-wrapper.odoo-shell
+  .content-body
+  .container-fluid {
+  min-height: calc(100vh - var(--odoo-navbar-h)) !important;
+
+  @include respond('laptop') {
+    min-height: calc(100vh - var(--odoo-navbar-h)) !important;
+  }
+}
+
+// Body background: the page ground is deliberately distinct from --card-bg so
+// sheets/cards pop (CLAUDE.md, --body-bg).
+.odoo-shell {
+  background-color: var(--body-bg);
+}

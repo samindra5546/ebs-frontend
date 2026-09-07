@@ -3,7 +3,9 @@ import { Helmet } from 'react-helmet-async';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import NavigationPanels from '../common/components/NavigationPanels';
 import Footer from '../common/components/NavigationPanels/Footer';
+import OdooShell from '../common/components/OdooShell';
 import UnauthorizedError from '../common/pages/Error/UnauthorizedError';
+import { isOdooShell } from '../constants/shellVariant';
 import ConfigurationProvider from '../context/ConfigurationProvider';
 import { ThemeContext } from '../context/ThemeContext';
 import { useUserContext } from '../context/UserProvider';
@@ -18,7 +20,6 @@ const AuthorizedOutlet = () => {
     isActionValidForUser
   } = useUserContext();
   const { pathname } = useLocation();
-  const companyName = useUserContext()?.userData?.companyName ?? 'USB-Matrix';
 
   if (!userFound) {
     return <Navigate to={'/login'} state={{ authSuccessRedirect: pathname }} />;
@@ -34,12 +35,19 @@ const AuthorizedOutlet = () => {
 
   const isPathAuthorizedForUser = isActionValidForUser(pathname);
 
+  // Single seam for the app shell. `SHELL_VARIANT` in
+  // src/constants/shellVariant.js selects which one mounts; 'sidebar' renders
+  // the original NavHeader + Header + SideBar chrome completely unchanged.
+  const useOdooShell = isOdooShell();
+  const sidebarWrapperClass = menuToggle ? ' menu-toggle ' : ' ';
+  const wrapperClass = useOdooShell ? 'odoo-shell' : sidebarWrapperClass;
+
   return (
-    <div id="main-wrapper" className={` ${menuToggle ? 'menu-toggle' : ''} `}>
+    <div id="main-wrapper" className={wrapperClass}>
       <Helmet>
         <title>USB-Matrix - Admin</title>
       </Helmet>
-      <NavigationPanels />
+      {useOdooShell ? <OdooShell /> : <NavigationPanels />}
       <div className="content-body">
         <div className="container-fluid">
           <div key={pathname} className="outlet-container">
