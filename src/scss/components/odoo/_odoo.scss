@@ -1,0 +1,6 @@
+// Odoo-pattern component layer. Imported LAST from _components.scss so it
+// wins same-specificity ties against the template's own component styles.
+@import './odoo-buttons';
+@import './odoo-forms';
+@import './odoo-tables';
+@import './odoo-modal';

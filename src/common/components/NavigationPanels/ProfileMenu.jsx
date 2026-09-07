@@ -122,7 +122,12 @@ const ProfileMenu = () => {
       <Dropdown as="li" className="nav-item dropdown">
         <Dropdown.Toggle
           className="nav-link i-false c-pointer header-nav-toggle"
-          variant="">
+          variant=""
+          // Icon-only control: without this it has no accessible name at all
+          // (the skill forbids unnamed icon buttons, and CommonTooltip is
+          // visual-only — it adds no aria linkage). Applies to both shells.
+          aria-label="User menu"
+          title="User menu">
           <FaUserAlt />
         </Dropdown.Toggle>
         <Dropdown.Menu

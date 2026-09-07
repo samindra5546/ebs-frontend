@@ -1,0 +1,67 @@
+/////////////////////////////////////////////////
+// Odoo modals
+/////////////////////////////////////////////////
+// Skill §"Modal and Confirmation Rules": centered, white, radius 4px, 650px
+// wide for confirmations, header title + close ✕, footer affirmative-first.
+//
+// Modals render into a portal at document.body, so these rules are global
+// (they cannot be scoped under `#main-wrapper.odoo-shell`).
+
+.modal-content {
+  border-radius: var(--odoo-radius, 4px);
+  border: 0;
+  background-color: var(--card-bg);
+  color: var(--text-main);
+  box-shadow: var(--dropdown-shadow);
+}
+
+.modal-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-color);
+  align-items: center;
+
+  .modal-title {
+    font-size: 1.15rem;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+}
+
+.modal-body {
+  padding: 16px;
+}
+
+.modal-footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border-color);
+  gap: 0.5rem;
+
+  // Affirmative first, dismiss second. Bootstrap's default is
+  // `justify-content: flex-end`, which visually reverses source order when
+  // buttons are authored affirmative-first; left-align so DOM order == read
+  // order and the primary action sits first.
+  justify-content: flex-start;
+
+  > * {
+    margin: 0;
+  }
+}
+
+// Confirmations are 650px. `md` is react-bootstrap's default size and is what
+// every CommonModal caller that passes no `size` gets, so that is the one
+// mapped to the confirmation width.
+.modal-dialog.modal-md,
+.modal-dialog:not([class*='modal-sm']):not([class*='modal-lg']):not(
+    [class*='modal-xl']
+  ):not(.modal-fullscreen) {
+  max-width: 650px;
+}
+
+@include custommq($max: 42.5rem) {
+  .modal-dialog.modal-md,
+  .modal-dialog:not([class*='modal-sm']):not([class*='modal-lg']):not(
+      [class*='modal-xl']
+    ):not(.modal-fullscreen) {
+    max-width: calc(100% - 1rem);
+  }
+}

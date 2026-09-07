@@ -160,6 +160,7 @@ const DataTable = ({
                 }}
                 onClick={table.getToggleAllRowsExpandedHandler()}>
                 <button
+                  type="button"
                   style={{
                     cursor: 'pointer',
                     border: 'none',
@@ -189,6 +190,7 @@ const DataTable = ({
                 <div style={{ paddingLeft: `${row.depth * 1}rem` }}>
                   {!isLeaf && row.getCanExpand() ? (
                     <button
+                      type="button"
                       onClick={row.getToggleExpandedHandler()}
                       style={{
                         cursor: 'pointer',
@@ -767,7 +769,12 @@ const DataTable = ({
   }, [dataList]);
 
   return (
+    // `.odoo-table-wrap` scopes the redesign's table rules (41px rows, 40px
+    // header on --body-bg, zebra-free, hover, selected row) to this component.
+    // It declares no overflow of its own — the containerRef div below already
+    // owns the scroll container, and a second one would break sticky headers.
     <div
+      className="odoo-table-wrap"
     // id="table-container"
     // style={
     //   {
@@ -791,6 +798,10 @@ const DataTable = ({
                 ref={toggleWrapperRef}
                 className="column-toggle-wrapper position-relative">
                 <button
+                  type="button"
+                  aria-label="Column visibility"
+                  title="Column visibility"
+                  aria-expanded={showOptions}
                   onClick={() => setShowOptions((prev) => !prev)}
                   className="btn shadow sharp"
                   style={{
@@ -858,16 +869,22 @@ const DataTable = ({
               <Fragment>
                 {isColFilter ? (
                   <button
+                    type="button"
+                    aria-label="Close column filters"
+                    title="Close column filters"
                     onClick={() => {
                       setIsColFilter(false);
                       setColumnFilters([]);
                     }}
                     className="btn shadow sharp"
-                    style={{ backgroundColor: 'var(--danger)', color: '#fff' }}>
+                    style={{ backgroundColor: 'var(--danger)', color: 'var(--on-danger)' }}>
                     <AiOutlineClose className="common-action-icon" />
                   </button>
                 ) : (
                   <button
+                    type="button"
+                    aria-label="Filter columns"
+                    title="Filter columns"
                     onClick={() => {
                       setIsColFilter(true);
                       setGlobalFilter('');

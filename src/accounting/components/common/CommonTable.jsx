@@ -46,6 +46,7 @@ function CActionButton({ action, index, item, hasScrollAnimation = true }) {
             hasScrollAnimation ? scrollToTopOnAction() : '';
           }}
           type="button"
+          aria-label={action?.tooltip}
           className={`btn shadow btn-xs sharp me-1 ${action?.bgColor}`}
           style={{
             backgroundColor: action?.bgColor
@@ -261,7 +262,7 @@ const CommonTable = ({
               )}
             </div>
             <button
-              className="btn btn-success"
+              className="btn btn-secondary"
               onClick={() => setSearchTerm(inputValue)}>
               Search
             </button>
@@ -269,7 +270,12 @@ const CommonTable = ({
         </div>
       )}
 
-      <Table
+      {/* `.odoo-table-wrap` scopes the redesign's table rules (41px rows,
+          40px header on --body-bg, zebra-free, hover, selected row) to the
+          two shared list components only. It adds no scroll container of its
+          own — `responsive` below already provides overflow-x. */}
+      <div className="odoo-table-wrap">
+        <Table
         // borderless
         {...(isDark && { borderless: true })}
         responsive
@@ -330,7 +336,9 @@ const CommonTable = ({
                       key={getRowId(item)}
                       rowId={getRowId(item)}
                       className={
-                        item.id === highlightedRow ? 'blink-highlight' : ''
+                        item.id === highlightedRow
+                          ? 'blink-highlight odoo-row-selected'
+                          : ''
                       }>
                       <TableRowCells
                         item={item}
@@ -354,7 +362,9 @@ const CommonTable = ({
                   <tr
                     key={index}
                     className={
-                      item.id === highlightedRow ? 'blink-highlight' : ''
+                      item.id === highlightedRow
+                        ? 'blink-highlight odoo-row-selected'
+                        : ''
                     }>
                     <TableRowCells
                       item={item}
@@ -375,7 +385,8 @@ const CommonTable = ({
             {children}
           </tbody>
         )}
-      </Table>
+        </Table>
+      </div>
 
       {!searchTerm && filteredData.length > 0 && !disablePagination && (
         <div className="d-flex gap-2 justify-content-between align-items-center pt-4">

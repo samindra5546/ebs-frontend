@@ -1,0 +1,170 @@
+/////////////////////////////////////////////////
+// Odoo data tables
+/////////////////////////////////////////////////
+// Scoped to `.odoo-table-wrap`, the wrapper `CommonTable` and `DataTable`
+// render around their (real, semantic) `<table>`. Scoping keeps every other
+// table in the app — including the voucher-entry tables under
+// GLmodule/, which are explicitly out of scope — untouched.
+//
+// Rules applied (skill §"Data Table Rules"):
+//   header 40px, background = page bg, 1px bottom border, no text-transform
+//   rows 41px, zebra-free, hover highlight, selected row --table-selected-bg
+//   monetary/numeric right-aligned, long text ellipsised, overflow-x: auto
+
+.odoo-table-wrap {
+  width: 100%;
+  // Deliberately NO overflow declaration here. Both consumers already own a
+  // horizontal scroll container — react-bootstrap's `.table-responsive`
+  // (CommonTable) and DataTable's own `overflow: auto` containerRef div — and
+  // nesting a second scroller inside them produces two scrollbars for one
+  // table. Adding `overflow-x` here would also silently promote `overflow-y`
+  // to `auto` (see .claude/memory/css-layout-viewport-gotchas.md item 3) and
+  // break DataTable's sticky header.
+
+  > .table,
+  .table {
+    margin-bottom: 0;
+    color: var(--table-body-text);
+    border-color: var(--border-color);
+    --bs-table-bg: transparent;
+
+    > thead > tr > th {
+      height: var(--odoo-header-row-h, 40px);
+      padding: 8px 5px;
+      vertical-align: middle;
+      font-size: 1rem;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: normal;
+      white-space: nowrap;
+      background-color: var(--body-bg);
+      color: var(--text-main);
+      border-bottom: 1px solid var(--border-color);
+      border-top: 0;
+    }
+
+    > tbody > tr {
+      // No zebra striping.
+      background-color: transparent;
+
+      > td {
+        height: var(--odoo-row-h, 41px);
+        padding: 8px 5px;
+        vertical-align: middle;
+        font-size: 1rem;
+        border-bottom: 1px solid var(--border-color);
+        border-top: 0;
+        max-width: 22rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      &:hover > td {
+        background-color: var(--rgba-primary-1);
+      }
+
+      &.odoo-row-selected > td,
+      &.selected-row > td {
+        background-color: var(--table-selected-bg);
+      }
+    }
+  }
+
+  // Monetary / numeric columns right-aligned. Consumers already tag these
+  // with Bootstrap's own utilities or the shared `.text-end`/`.text-right`
+  // heading className, so honour all of them.
+  .table > thead > tr > th.text-end,
+  .table > tbody > tr > td.text-end,
+  .table > thead > tr > th.odoo-num,
+  .table > tbody > tr > td.odoo-num {
+    text-align: right;
+  }
+}
+
+/////////////////////////////////////////////////
+// Empty-state helper (o_view_nocontent equivalent)
+/////////////////////////////////////////////////
+
+.odoo-nocontent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 2.5rem 1rem;
+  text-align: center;
+}
+
+.odoo-nocontent-cta {
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.odoo-nocontent-hint {
+  font-size: 1rem;
+  color: var(--text-muted);
+  max-width: 32rem;
+  margin: 0;
+}
+
+/////////////////////////////////////////////////
+// Status pill badges
+/////////////////////////////////////////////////
+// Skill §"Status Badge Rules": pill (border-radius 800px), 0.85em, weight 500,
+// white text on a semantic background.
+
+.badge {
+  border-radius: 800px;
+  font-size: 0.85em;
+  font-weight: 500;
+  padding: 0.35em 0.7em;
+}
+
+.odoo-badge {
+  display: inline-block;
+  border-radius: 800px;
+  font-size: 0.85em;
+  font-weight: 500;
+  line-height: 1.4;
+  padding: 0.35em 0.7em;
+  color: #fff;
+  background-color: var(--btn-secondary-bg);
+  white-space: nowrap;
+
+  &--success {
+    background-color: var(--badge-success-bg);
+  }
+
+  &--warning {
+    background-color: var(--badge-warning-bg);
+  }
+
+  &--danger {
+    background-color: var(--badge-danger-bg);
+  }
+
+  &--info {
+    background-color: var(--badge-info-bg);
+  }
+
+  &--muted {
+    background-color: var(--btn-secondary-bg);
+    color: var(--btn-secondary-text);
+  }
+}
+
+/////////////////////////////////////////////////
+// Selection banner ("N selected")
+/////////////////////////////////////////////////
+
+.odoo-selection-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 4px 8px;
+  border-radius: var(--odoo-radius, 4px);
+  background-color: var(--table-selected-bg);
+  color: var(--text-main);
+  font-size: 1rem;
+}

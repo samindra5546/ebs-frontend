@@ -63,6 +63,7 @@ export function ActionButton({ action, index, item, containerRef }) {
           //   // scrollToTopOnAction();
           // }}
           ref={buttonRef}
+          aria-label={action?.tooltip}
           onClick={handleLeftClick}
           onContextMenu={!!action?.canRightClick ? handleRightClick : null}
           className={`btn shadow btn-xs sharp me-1 ${action?.bgColor}`}

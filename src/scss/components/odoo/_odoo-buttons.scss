@@ -1,0 +1,93 @@
+/////////////////////////////////////////////////
+// Odoo buttons
+/////////////////////////////////////////////////
+// Height 33px, radius 4px, 14px/500 label (skill §"Spacing and Sizing" +
+// §"Button Rules"). The semantic variants themselves already read
+// var(--primary) / var(--danger) etc. from _ui-button.scss, so they pick up
+// the Odoo palette from the tokens with no per-variant edits here.
+
+.btn {
+  min-height: var(--odoo-btn-h, 33px);
+  padding: 5px 10px;
+  border-radius: var(--odoo-radius, 4px);
+  font-weight: 500;
+  line-height: 1.5;
+
+  @include respond('laptop') {
+    padding: 5px 10px;
+  }
+
+  // `.btn:hover/:focus/:active { outline: 0 !important; box-shadow: none
+  // !important }` in _ui-button.scss strips the focus ring app-wide, so
+  // restoring it needs !important too. :focus-visible keeps mouse clicks
+  // ring-free while keyboard focus is always visible (skill: never suppress).
+  &:focus-visible {
+    outline: none !important;
+    box-shadow: var(--focus-ring) !important;
+  }
+}
+
+.btn-sm,
+.btn-group-sm > .btn {
+  min-height: 28px;
+  padding: 3px 8px;
+  border-radius: var(--odoo-radius, 4px);
+}
+
+.btn-lg,
+.btn-group-lg > .btn {
+  min-height: 38px;
+  padding: 7px 14px;
+  border-radius: var(--odoo-radius, 4px);
+}
+
+// Secondary = every labelled action that isn't THE primary one.
+.btn-secondary,
+.btn.btn-secondary {
+  background-color: var(--btn-secondary-bg);
+  border-color: var(--btn-secondary-bg);
+  color: var(--btn-secondary-text);
+
+  &:hover,
+  &:focus,
+  &:active {
+    background-color: var(--btn-secondary-bg);
+    border-color: var(--border-color);
+    color: var(--btn-secondary-text);
+  }
+}
+
+// Link buttons are teal.
+.btn-link,
+.btn.btn-link {
+  color: var(--accent);
+  text-decoration: none;
+  border-color: transparent;
+  background-color: transparent;
+
+  &:hover,
+  &:focus {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+}
+
+a {
+  color: var(--accent);
+}
+
+// Bootstrap's `.btn-xs.sharp` icon buttons (CommonTable / DataTable row
+// actions) — keep them square and compact but give them the shared radius.
+.btn.btn-xs.sharp {
+  min-height: 26px;
+  padding: 0;
+  border-radius: var(--odoo-radius, 4px);
+}
+
+// Odoo control-panel button: label + optional leading icon on one baseline.
+.odoo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+}

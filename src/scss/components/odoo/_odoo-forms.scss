@@ -1,0 +1,331 @@
+/////////////////////////////////////////////////
+// Odoo form fields — underline style
+/////////////////////////////////////////////////
+// Skill rule: "Inputs are underline-style: transparent background, no box
+// border; a 1px bottom border appears on hover/focus/invalid."
+//
+// Implemented purely in CSS on the shared classes so `CommonInputFields.jsx`
+// (135 consumers) needs no prop/behaviour change at all — its labels already
+// sit left of the field in a 2-column grid via `CustomFieldLayout`, and its
+// validation still runs on save only (nothing here adds per-keystroke checks).
+//
+// Loaded last in components/_components.scss so these win ties against
+// _form-basic.scss / _form-react-select.scss / _ui-react-suits.scss.
+
+$odoo-field-h: 33px;
+
+@mixin odoo-underline-field {
+  background-color: transparent;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  transition:
+    border-color 0.12s ease-in-out,
+    box-shadow 0.12s ease-in-out;
+}
+
+@mixin odoo-underline-field-active {
+  border-bottom-color: var(--border-color);
+  box-shadow: none;
+}
+
+/////////////////////////////////////////////////
+// Bootstrap inputs / selects / textareas
+/////////////////////////////////////////////////
+
+.form-control,
+.form-select {
+  @include odoo-underline-field;
+
+  min-height: $odoo-field-h;
+  height: auto;
+  padding: 5px 4px;
+  line-height: 1.5;
+  font-size: 1rem;
+  color: var(--text-main);
+
+  &:hover:not(:disabled):not([readonly]) {
+    @include odoo-underline-field-active;
+  }
+
+  &:focus {
+    background-color: transparent;
+    border-color: transparent;
+    border-bottom: 1px solid var(--primary);
+    box-shadow: none;
+    outline: none;
+  }
+
+  &::placeholder {
+    color: var(--text-muted);
+  }
+}
+
+// Bootstrap's caret is an inline data-URI `background-image` on .form-select;
+// the reset above deliberately leaves `background-image` alone so the caret
+// survives. Only make room for it.
+.form-select {
+  padding-right: 1.75rem;
+  background-position: right 0.25rem center;
+}
+
+textarea.form-control {
+  min-height: calc(#{$odoo-field-h} * 2);
+}
+
+.form-control:disabled,
+.form-control[readonly],
+.form-select:disabled {
+  background-color: transparent;
+  color: var(--text-muted);
+  border-bottom-color: transparent;
+  opacity: 1;
+}
+
+// Invalid = red bottom border only (no box, no glow). Covers Bootstrap's own
+// `.is-invalid` and the `aria-invalid` RSuite/react-select variants.
+.form-control.is-invalid,
+.form-select.is-invalid,
+.form-control[aria-invalid='true'],
+.form-select[aria-invalid='true'] {
+  border: 0;
+  border-bottom: 1px solid var(--field-invalid-border);
+  background-image: none;
+  box-shadow: none;
+
+  &:focus {
+    border-bottom-color: var(--field-invalid-border);
+    box-shadow: none;
+  }
+}
+
+/////////////////////////////////////////////////
+// react-select
+/////////////////////////////////////////////////
+
+.select__control {
+  min-height: $odoo-field-h !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+
+  &:hover {
+    border-bottom-color: var(--border-color) !important;
+  }
+
+  &--is-focused {
+    border-bottom-color: var(--primary) !important;
+    box-shadow: none !important;
+  }
+
+  &--is-disabled {
+    background-color: transparent !important;
+    border-bottom-color: transparent !important;
+  }
+
+  .select__placeholder {
+    color: var(--text-muted);
+  }
+
+  .select__indicator-separator {
+    display: none;
+  }
+
+  .select__value-container {
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+
+  .select__indicator {
+    padding: 4px;
+  }
+}
+
+.select__menu {
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--odoo-radius, 4px) !important;
+  box-shadow: var(--dropdown-shadow) !important;
+}
+
+// Removable tag pills (multi-select) — fully rounded, per skill "Tag chips".
+.select__multi-value {
+  border-radius: 800px !important;
+  background-color: var(--btn-secondary-bg) !important;
+
+  .select__multi-value__label {
+    color: var(--btn-secondary-text) !important;
+  }
+
+  .select__multi-value__remove:hover {
+    background-color: var(--badge-danger-bg) !important;
+    color: #fff !important;
+    border-radius: 800px;
+  }
+}
+
+/////////////////////////////////////////////////
+// RSuite date pickers
+/////////////////////////////////////////////////
+
+.rs-custom-date-picker,
+.rs-custom-date-picker-date {
+  .rs-input-group {
+    background-color: transparent !important;
+    border: 0 !important;
+    border-bottom: 1px solid transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    min-height: $odoo-field-h;
+
+    &:hover {
+      border-bottom-color: var(--border-color) !important;
+    }
+
+    &.rs-input-group-focus,
+    &:focus-within {
+      border-bottom-color: var(--primary) !important;
+      box-shadow: none !important;
+      outline: none !important;
+    }
+  }
+
+  .rs-input,
+  .rs-picker-toggle {
+    background-color: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    color: var(--text-main);
+  }
+
+  .rs-input-group-addon {
+    background-color: transparent !important;
+    border: 0 !important;
+    color: var(--text-muted);
+  }
+}
+
+.rs-picker-popup {
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--odoo-radius, 4px) !important;
+  box-shadow: var(--dropdown-shadow) !important;
+}
+
+/////////////////////////////////////////////////
+// Checkboxes / radios — teal accent when checked
+/////////////////////////////////////////////////
+
+.form-check-input {
+  border-color: var(--border-color);
+
+  &:checked {
+    background-color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  &:focus-visible {
+    outline: none !important;
+    border-color: var(--accent);
+    box-shadow: var(--focus-ring) !important;
+  }
+}
+
+// Native controls used directly (CommonInputFields renders several plain
+// <input type="checkbox"> / <input type="radio"> without .form-check-input).
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--accent);
+
+  &:focus-visible {
+    outline: none !important;
+    box-shadow: var(--focus-ring) !important;
+  }
+}
+
+/////////////////////////////////////////////////
+// Labels
+/////////////////////////////////////////////////
+
+.common-field-label {
+  font-weight: 500;
+  color: var(--text-main);
+  margin-bottom: 0;
+}
+
+/////////////////////////////////////////////////
+// Focus ring for every remaining interactive control
+/////////////////////////////////////////////////
+// `* { outline: none }` (base/_reset.scss) kills the native ring app-wide, so
+// this must be !important. :focus-visible so mouse clicks stay quiet.
+
+a:focus-visible,
+button:focus-visible,
+[role='button']:focus-visible,
+[tabindex]:not([tabindex='-1']):focus-visible,
+summary:focus-visible {
+  outline: none !important;
+  box-shadow: var(--focus-ring) !important;
+}
+
+/////////////////////////////////////////////////
+// Dark mode
+/////////////////////////////////////////////////
+// `layout/version-dark/_dark-global.scss` is imported LAST from main.scss and
+// carries `[data-theme-version='dark'] .form-control { background-color:
+// $d-bg; border-color: $d-border; }` at specificity (0,2,0) — which would beat
+// the underline reset above and put boxed inputs back in dark mode. Prefixing
+// with the `body` type selector makes these (0,2,1), so they win regardless of
+// import order. (`data-theme-version` is set on <body> by
+// themeMap.js's applyTheme.)
+
+body[data-theme-version='dark'] {
+  .form-control,
+  .form-select {
+    background-color: transparent;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    color: var(--text-main);
+
+    &::placeholder {
+      color: var(--text-muted);
+    }
+
+    &:hover:not(:disabled):not([readonly]) {
+      border-bottom-color: var(--border-color);
+    }
+
+    &:focus {
+      background-color: transparent;
+      border-bottom: 1px solid var(--primary);
+      box-shadow: none;
+    }
+
+    &:disabled,
+    &[readonly] {
+      background-color: transparent !important;
+      border-color: transparent;
+      color: var(--text-muted);
+    }
+  }
+
+  .form-control.is-invalid,
+  .form-select.is-invalid,
+  .form-control[aria-invalid='true'],
+  .form-select[aria-invalid='true'] {
+    border: 0;
+    border-bottom: 1px solid var(--field-invalid-border);
+  }
+
+  .modal-content {
+    background: var(--card-bg);
+    color: var(--text-main);
+    border: 0;
+  }
+
+  .odoo-facet {
+    background-color: var(--btn-secondary-bg);
+    color: var(--btn-secondary-text);
+  }
+}

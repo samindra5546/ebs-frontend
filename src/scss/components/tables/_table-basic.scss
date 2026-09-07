@@ -261,7 +261,10 @@
 
   .thead-child th {
     background-color: var(--accent);
-    color: $white;
+    // var(--on-accent), not $white: this is a solid themed background, so
+    // the text color has to be derived from it (same rule as --on-primary).
+    // Hardcoded white passed only because accent happens to be dark.
+    color: var(--on-accent);
   }
 
   .thead-info th {

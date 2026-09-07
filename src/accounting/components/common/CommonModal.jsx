@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { Modal } from 'react-bootstrap';
 
 const CommonModal = ({
@@ -18,21 +18,43 @@ const CommonModal = ({
   // explicitly want keyboard dismissal pass this.
   closeOnEscape = false
 }) => {
+  // Confirmation dialogs get initial focus on their primary (affirmative)
+  // action, per the design rules. A modal that contains real form fields is
+  // deliberately left alone — stealing focus onto a submit button there would
+  // be a behaviour regression, not an improvement.
+  const focusPrimaryIfConfirmation = useCallback((dialogNode) => {
+    const dialog = dialogNode?.closest?.('.modal') ?? dialogNode;
+    if (!dialog) return;
+    const hasFormFields = dialog.querySelector(
+      'input:not([type="hidden"]), textarea, select, [contenteditable="true"]'
+    );
+    if (hasFormFields) return;
+    dialog.querySelector('.btn-primary:not(:disabled)')?.focus();
+  }, []);
+
+  const hasHeader = !!showCloseButton || !!title;
+
   return (
     <Modal
       className={className}
       show={show}
       onHide={onClose}
       size={size ? size : 'md'}
+      role="dialog"
       aria-labelledby="contained-modal-title-vcenter"
       centered
       keyboard={closeOnEscape}
       backdrop="static"
       style={style}
+      onEntered={focusPrimaryIfConfirmation}
       fullscreen={fullscreen}>
-      {showCloseButton && (
+      {hasHeader && (
         <Modal.Header closeButton={showCloseButton}>
-          {title && <Modal.Title>{title}</Modal.Title>}
+          {title && (
+            <Modal.Title id="contained-modal-title-vcenter">
+              {title}
+            </Modal.Title>
+          )}
         </Modal.Header>
       )}
       <Modal.Body className={bodyClassName}>{children}</Modal.Body>

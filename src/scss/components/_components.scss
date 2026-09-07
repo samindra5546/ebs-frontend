@@ -8,3 +8,6 @@
 @import './tables/table';
 @import './uploader/uploader';
 @import './preview/preview';
+
+// Must stay LAST — see src/scss/components/odoo/_odoo.scss
+@import './odoo/odoo';
