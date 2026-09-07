@@ -199,7 +199,7 @@ export default function RequisitionCreateOrUpdate({
 
     const requisitionType = toPositiveIntOrNull(data?.requisitionType);
     const priority = toPositiveIntOrNull(data?.priority) || 0;
-    const departmentId = toPositiveIntOrNull(data?.departmentId);
+    const departmentId = data?.departmentId ?? null;
     const totalAmount = getTotalAmount();
     const successful_approval_msg = 'Successfully send for Approval';
 
