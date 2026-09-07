@@ -126,7 +126,7 @@ const Configuration = () => {
     .required();
 
   const userSchema = yup.object().shape({
-    value: yup.number().min(1).required('Please select user')
+    value: yup.string().required('Please select user')
   });
 
   const UserBranchMapSchema = yup
@@ -181,7 +181,7 @@ const Configuration = () => {
     } else {
       const payload = data?.userId?.map((user) => ({
         userType: parseInt(data?.userType),
-        userId: parseInt(user?.id)
+        userId: user?.id
       }));
       createMap(payload);
     }
