@@ -18,13 +18,16 @@ import useCompanyDimensions from '../../DynamicDimensions/useCompanyDimensions';
 import useDimensionOptions from '../../DynamicDimensions/useDimensionOptions';
 import InputLoaderSkeleton from '../../common/InputLoaderSkeleton';
 import { dimensionResolver } from '../../GLmodule/Helpers365/initialConfiguration';
+import { useUserContext } from '../../../../context/UserProvider';
 
 function InvoiceListFilters({
   currentTab,
   getSearchValues = () => null,
-  voucherTypesData = []
+  voucherTypesData = [],
+  isChecker = false
 }) {
   const { GetDropdownForUsers, DATA_SOURCES_DD } = API;
+  const { userData } = useUserContext();
 
   const location = useLocation();
   const { state = {} } = location || {};
@@ -37,11 +40,14 @@ function InvoiceListFilters({
     [];
 
   const { data: { data: usersData = [] } = {} } = useGET(GetDropdownForUsers);
+  const loggedInUserId = userData?.id?.toString();
   const userDropDown =
-    usersData?.map((item) => ({
-      name: item?.name,
-      id: item?.id?.toString()
-    })) || [];
+    usersData
+      ?.filter((item) => item?.id?.toString() !== loggedInUserId)
+      ?.map((item) => ({
+        name: item?.name,
+        id: item?.id?.toString()
+      })) || [];
 
   const { data: { data: dataSourceOptions = [] } = {} } =
     useGET(DATA_SOURCES_DD);
@@ -113,14 +119,18 @@ function InvoiceListFilters({
       dataValue: 'id',
       options: dataSourceDropdown
     },
-    {
-      type: 'searchableDropdown',
-      name: 'userId',
-      label: 'User',
-      dataLabel: 'name',
-      dataValue: 'id',
-      options: userDropDown
-    },
+    ...(isChecker
+      ? [
+          {
+            type: 'searchableDropdown',
+            name: 'userId',
+            label: 'User',
+            dataLabel: 'name',
+            dataValue: 'id',
+            options: userDropDown
+          }
+        ]
+      : []),
     {
       type: 'text',
       name: 'narration',
@@ -231,6 +241,10 @@ function InvoiceListFilters({
     userHasSetDatesRef.current = false;
     reset(initialValues);
   };
+
+  useEffect(() => {
+    if (!isChecker) setValue('userId', null);
+  }, [isChecker]);
 
   const hasInitialized = useRef(false);
   const hasMounted = useRef({ prev: null, curr: null });

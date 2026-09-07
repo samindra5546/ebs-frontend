@@ -1277,6 +1277,7 @@ export default function InvoiceList() {
                     currentTab={key}
                     getSearchValues={getSearchValues}
                     voucherTypesData={voucherIdsData?.data ?? []}
+                    isChecker={isChecker}
                   />
                 </AccordionBody>
               </AccordionItem>
