@@ -20,9 +20,13 @@ $charade: #23252f;
 /////////////////////////
 $d-ctd: #ddd;
 $d-ctl: #828690;
-$d-border: #2a0a11;
-$d-bg: #110e15;
-$dark-card: #211720;
+// Dark structural colors. MUST stay in sync with themeMap.js's `default.dark`
+// --border-color / --body-bg / --card-bg (see CLAUDE.md "Known Limitations"):
+// $dark-card backs real Bootstrap .card in dark mode and $d-bg is mirrored as
+// the dark page background for popovers/dropdowns/accordions.
+$d-border: #3c3e4b;
+$d-bg: #1b1d26;
+$dark-card: #262a36;
 $dark_bg_lighter: #411d2b;
 $d-accent: #430e18;
 

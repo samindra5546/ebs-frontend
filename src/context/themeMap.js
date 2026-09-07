@@ -80,7 +80,7 @@ export function getReadableTextColor(hex) {
 }
 
 function generateDerivedColors(colors) {
-  const { primary, secondary, success, info, warning, danger } = colors;
+  const { primary, secondary, accent, success, info, warning, danger } = colors;
   const pRgb = hexToRgb(primary);
   const sRgb = hexToRgb(secondary);
   const derived = {};
@@ -111,6 +111,25 @@ function generateDerivedColors(colors) {
   // (buttons, badges) — recomputes automatically if primary changes again.
   derived['--on-primary'] = getReadableTextColor(primary);
 
+  // Same guarantee for a solid --accent background. Needed because
+  // `_table-basic.scss`'s `.thead-child th` (the expanded-row sub-table
+  // header) pairs `background-color: var(--accent)` with what used to be a
+  // hardcoded `$white` — fine while accent is dark, silently invisible the
+  // moment accent becomes a light color, with nothing to catch it.
+  derived['--on-accent'] = getReadableTextColor(accent);
+
+  // And for a solid --danger background: `DataTable.jsx`'s close-filters
+  // button sets `backgroundColor: var(--danger)` inline and used to hardcode
+  // `#fff` beside it.
+  //
+  // NO visual change at present — --danger is currently mode-independent
+  // (#D23F3A, 52.5% lightness) so this derives #ffffff in both modes, the
+  // same 4.65:1 the hardcode gave. It is purely defensive: the PREVIOUS dark
+  // --danger was #F3438F at 60.8% lightness, where white text managed only
+  // 3.49:1 — i.e. the moment anyone reintroduces a light danger tone, the
+  // hardcode silently degrades and this does not.
+  derived['--on-danger'] = getReadableTextColor(danger);
+
   return derived;
 }
 
@@ -120,13 +139,14 @@ export const themeMap = {
   default: {
     label: 'Default',
     light: {
-      '--primary': '#c2c5cc',
+      // --- Odoo palette (see .claude/skills/odo-skill.md "Colour and Design Token Rules") ---
+      '--primary': '#714B67',
       '--secondary': '#053148',
-      '--accent': '#333333',
-      '--success': '#144bab',
-      '--info': '#1564b5',
-      '--warning': '#ffbb33',
-      '--danger': '#b2192c',
+      '--accent': '#017E84',
+      '--success': '#008818',
+      '--info': '#0180A5',
+      '--warning': '#9A6B01',
+      '--danger': '#D23F3A',
       '--light': '#f3f3f3',
       '--nav-headbg': '#141414',
       '--sidebar-bg': '#141414',
@@ -146,17 +166,41 @@ export const themeMap = {
       '--table-highlight-bg': 'rgba(244, 244, 20, 0.4)',
       '--table-row-muted-bg': '#f8f9fa',
       '--card-bg': '#ffffff',
-      '--body-bg': '#dddddd',
-      '--focus-highlight': '#144bab'
+      '--body-bg': '#F9FAFB',
+      '--focus-highlight': '#714B67',
+
+      // --- Odoo structural tokens (new concepts this app previously lacked;
+      // added rather than repurposing --secondary/--light, which are brand
+      // colors wired into unrelated UI) ---
+      '--border-color': '#D8DADD',
+      '--text-main': '#111827',
+      '--text-muted': 'rgba(55, 65, 81, 0.76)',
+      '--btn-secondary-bg': '#E7E9ED',
+      '--btn-secondary-text': '#111827',
+      '--table-selected-bg': '#D1ECF1',
+      '--badge-success-bg': '#28A745',
+      '--badge-warning-bg': '#E99D00',
+      '--badge-danger-bg': '#D44C59',
+      '--badge-info-bg': '#17A2B8',
+      '--field-invalid-border': '#D44C59',
+      '--focus-ring': '0 0 0 4px rgba(113, 75, 103, 0.5)',
+      '--dropdown-shadow': '0 8px 16px rgba(0, 0, 0, 0.15)'
     },
     dark: {
-      '--primary': '#c2c5cc',
+      // --- Odoo dark palette ---
+      // Only --primary has a distinct dark value (skill §"Colour and Design
+      // Token Rules" gives #6B3E66). Every other semantic color is kept
+      // MODE-INDEPENDENT, per CLAUDE.md's "brand colors apply
+      // mode-independently" convention — the previous dark values had drifted
+      // into greys (--success/--info were both #828690) which made status
+      // semantics unreadable in dark mode.
+      '--primary': '#6B3E66',
       '--secondary': '#828690',
-      '--accent': '#333333',
-      '--success': '#828690',
-      '--info': '#828690',
-      '--warning': 'rgba(255, 193, 7, 0.25)',
-      '--danger': '#F3438F',
+      '--accent': '#017E84',
+      '--success': '#008818',
+      '--info': '#0180A5',
+      '--warning': '#9A6B01',
+      '--danger': '#D23F3A',
       '--light': '#f3f3f3',
       '--nav-headbg': '#141414',
       '--sidebar-bg': '#141414',
@@ -175,9 +219,24 @@ export const themeMap = {
       '--table-body-text': '#ddd',
       '--table-highlight-bg': 'rgba(255, 193, 7, 0.25)',
       '--table-row-muted-bg': 'rgba(255, 255, 255, 0.05)',
-      '--card-bg': '#211720',
-      '--body-bg': '#110e15',
-      '--focus-highlight': '#F3438F'
+      '--card-bg': '#262A36',
+      '--body-bg': '#1B1D26',
+      '--focus-highlight': '#9A6C92',
+
+      // --- Odoo structural tokens (dark variant) ---
+      '--border-color': '#3C3E4B',
+      '--text-main': '#E4E4E4',
+      '--text-muted': 'rgba(228, 228, 228, 0.72)',
+      '--btn-secondary-bg': '#343846',
+      '--btn-secondary-text': '#E4E4E4',
+      '--table-selected-bg': '#254651',
+      '--badge-success-bg': '#28A745',
+      '--badge-warning-bg': '#E99D00',
+      '--badge-danger-bg': '#D44C59',
+      '--badge-info-bg': '#17A2B8',
+      '--field-invalid-border': '#D44C59',
+      '--focus-ring': '0 0 0 4px rgba(154, 108, 146, 0.5)',
+      '--dropdown-shadow': '0 8px 16px rgba(0, 0, 0, 0.45)'
     }
   },
 
@@ -270,6 +329,7 @@ export function applyTheme(themeId, mode) {
   const derived = generateDerivedColors({
     primary: variant['--primary'],
     secondary: variant['--secondary'],
+    accent: variant['--accent'],
     success: variant['--success'],
     info: variant['--info'],
     warning: variant['--warning'],

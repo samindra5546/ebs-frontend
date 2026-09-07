@@ -96,13 +96,18 @@ $colors: map.merge(
 );
 
 // new
-$primary: #c2c5cc !default;
-$accent: #333333 !default;
+// Compile-time mirror of themeMap.js's `default.light` semantic colors. These
+// feed Bootstrap's own $theme-colors map, so Bootstrap-native generated
+// utilities (.text-primary, .bg-primary, color-contrast()) only pick up the
+// Odoo palette if these stay in sync with themeMap.js. See CLAUDE.md
+// "Changing --primary (or other semantic theme colors)".
+$primary: #714b67 !default;
+$accent: #017e84 !default;
 $secondary: #053148 !default;
-$success: #144bab !default;
-$info: #1564b5 !default;
-$warning: #ffbb33 !default;
-$danger: #b2192c !default;
+$success: #008818 !default;
+$info: #0180a5 !default;
+$warning: #9a6b01 !default;
+$danger: #d23f3a !default;
 $light: #f3f3f3 !default;
 $dark: #6e6e6e;
 $brand: #db0011;
@@ -125,6 +130,11 @@ $info-tint: #eef4fa;
   --primary-dark: #{color.adjust($primary, $lightness: -30%)};
   // Readable text/icon color for elements with a solid --primary background.
   --on-primary: #{if(lightness($primary) > 60%, #212529, #ffffff)};
+  // Compile-time mirror of themeMap's --on-accent, same contrast rule as
+  // --on-primary above. Keeps a solid var(--accent) background readable
+  // without hardcoding a text color next to it.
+  --on-accent: #{if(lightness($accent) > 60%, #212529, #ffffff)};
+  --on-danger: #{if(lightness($danger) > 60%, #212529, #ffffff)};
   --rgba-primary-1: #{rgba($primary, 0.1)};
   --rgba-primary-2: #{rgba($primary, 0.2)};
   --rgba-primary-3: #{rgba($primary, 0.3)};
@@ -147,6 +157,36 @@ $info-tint: #eef4fa;
   --font-family-title: #{$font-family-base};
   --title: #{$headings-color};
   --toastify-icon-color-success: #{$success} !important;
+
+  // --- Odoo structural tokens: compile-time defaults ---
+  // themeMap.js's applyTheme() sets these inline on <html> at runtime and
+  // therefore wins; these exist so the stylesheet is self-consistent before
+  // JS boots and for any theme variant that doesn't declare them.
+  --border-color: #d8dadd;
+  --text-main: #111827;
+  --text-muted: #{rgba(#374151, 0.76)};
+  --btn-secondary-bg: #e7e9ed;
+  --btn-secondary-text: #111827;
+  --table-selected-bg: #d1ecf1;
+  --badge-success-bg: #28a745;
+  --badge-warning-bg: #e99d00;
+  --badge-danger-bg: #d44c59;
+  --badge-info-bg: #17a2b8;
+  --field-invalid-border: #d44c59;
+  --focus-ring: 0 0 0 4px #{rgba($primary, 0.5)};
+  --dropdown-shadow: 0 8px 16px #{rgba(#000, 0.15)};
+
+  // --- Odoo chrome metrics ---
+  // Deliberately px, not rem: these are fixed-size chrome reproducing Odoo's
+  // own measured values, and every clearance calculation that uses one reads
+  // the SAME custom property on both sides, so no calculation mixes units.
+  // Declared on :root (not only on .odoo-shell) so portalled UI — modals,
+  // react-select menus, RSuite popups, all children of <body> — sees them too.
+  --odoo-navbar-h: 46px;
+  --odoo-radius: 4px;
+  --odoo-btn-h: 33px;
+  --odoo-row-h: 41px;
+  --odoo-header-row-h: 40px;
 }
 
 $theme-colors: () !default;
