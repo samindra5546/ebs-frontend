@@ -1,11 +1,11 @@
 import * as yup from 'yup';
 
 const notifySchema = yup.object().shape({
-  value: yup.number().min(1).required('Notify email is required')
+  value: yup.string().required('Notify email is required')
 });
 
 const approvedBySchema = yup.object().shape({
-  value: yup.number().min(1).required('Approved email is required')
+  value: yup.string().required('Approved email is required')
 });
 
 const requisitionDetailsSchema = yup.object().shape({
