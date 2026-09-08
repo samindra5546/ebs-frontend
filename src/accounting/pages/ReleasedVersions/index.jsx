@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { API } from '@accounting/api/endpoints';
@@ -9,25 +10,60 @@ import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 
 import ReleaseCard from './ReleaseCard';
-import { sortByNewest } from './releaseHelpers';
-import releaseSample from './releaseSample.json';
+
+import './releasedVersions.css';
+
+import { groupByNamespace } from './releaseHelpers';
 
 /**
- * TEMPORARY (endpoint not built yet): render the committed sample payload
- * instead of calling GetReleasedVersions, so the page can be reviewed before
- * the backend exists.
+ * Local development can read the release history straight from GitLab, so the
+ * page is usable before the backend endpoint exists.
  *
- * REVERT when the endpoint is live: set this to false, then delete the flag,
- * the `releaseSample` import and releaseSample.json. Nothing else changes -
- * the request below is already wired and its params are correct.
+ * `import.meta.env.DEV` is NOT a convenience here, it is the security boundary.
+ * Vite INLINES every referenced `import.meta.env.VITE_*` into the built
+ * JavaScript (.env says so itself, and it is observable: the accounting base
+ * URL is a literal in the shipped bundle today). A bare reference to
+ * VITE_GIT_TOKEN would therefore ship a GitLab personal access token to every
+ * browser that loads the app, readable from devtools by anyone.
  *
- * This is the same shape of stand-in that was just removed from
- * FinancialReportPreview after outliving its purpose. While it is on the query
- * is disabled, so nothing hits the network; once the flag is false the JSON
- * tree-shakes out of the production bundle. It will not remove itself though -
- * it needs deleting, not just switching off.
+ * Because `import.meta.env.DEV` is replaced with the literal `false` in a
+ * production build, everything guarded by GIT_API_ENABLED becomes dead code
+ * and is dropped before the token is ever emitted. Keep that guard: reading
+ * these two variables outside it re-introduces the leak.
+ *
+ * In any non-dev build the page falls back to GetReleasedVersions, unchanged.
  */
-const USE_SAMPLE_DATA = true;
+const GIT_TAGS_URL = import.meta.env.DEV
+  ? import.meta.env.VITE_PROJECT_REPO
+  : undefined;
+const GIT_TOKEN = import.meta.env.DEV
+  ? import.meta.env.VITE_GIT_TOKEN
+  : undefined;
+
+const GIT_API_ENABLED = Boolean(GIT_TAGS_URL && GIT_TOKEN);
+
+/**
+ * GitLab's own tags response - a bare array, where the backend wraps its
+ * payload in `{ data: [...] }`. Same per-tag shape either way, which is why
+ * ReleaseCard needs no branching.
+ *
+ * Deliberately plain `fetch`, not the app's axios instance: that one carries
+ * the accounting base URL and attaches this app's auth headers, neither of
+ * which belongs on a request to GitLab.
+ */
+const fetchGitTags = async () => {
+  const response = await fetch(GIT_TAGS_URL, {
+    headers: { 'PRIVATE-TOKEN': GIT_TOKEN }
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `GitLab returned ${response.status} for the tag list. Check VITE_PROJECT_REPO and VITE_GIT_TOKEN.`
+    );
+  }
+
+  return response.json();
+};
 
 const { CONFIG_TITLE_TXT, RELEASED_VERSIONS_TXT } = BREADCRUMB_TEXT.config;
 
@@ -40,21 +76,39 @@ const { CONFIG_TITLE_TXT, RELEASED_VERSIONS_TXT } = BREADCRUMB_TEXT.config;
 const ReleasedVersions = () => {
   const { hasViewPermission } = useAccessPermission();
 
+  // Both queries are always declared - hooks cannot be called conditionally -
+  // and exactly one of them is ever enabled.
+  const gitTags = useQuery(['released-versions', 'gitlab'], fetchGitTags, {
+    enabled: hasViewPermission && GIT_API_ENABLED,
+    refetchOnWindowFocus: false
+  });
+
   // isFetching, not isLoading: React Query v4 keeps isLoading true forever on
   // a disabled query with nothing cached, which would strand the page in a
-  // spinner for a user without view permission.
-  const { data, isFetching, isError, error } = useGET(
+  // spinner for a user without view permission - or whenever the GitLab path
+  // is the active one.
+  const backend = useGET(
     API.GetReleasedVersions,
     null,
-    // Not requested at all while the sample stands in for it.
-    hasViewPermission && !USE_SAMPLE_DATA
+    hasViewPermission && !GIT_API_ENABLED
   );
 
-  // Sorted here rather than trusting the API's order - see sortByNewest.
-  const releases = useMemo(
-    () => sortByNewest(USE_SAMPLE_DATA ? releaseSample : (data?.data ?? [])),
-    [data]
+  const isFetching = GIT_API_ENABLED ? gitTags.isFetching : backend.isFetching;
+  const isError = GIT_API_ENABLED ? gitTags.isError : backend.isError;
+  const error = GIT_API_ENABLED ? gitTags.error : backend.error;
+
+  // Grouped by namespace, because tags here are per deployment stream - see
+  // groupByNamespace. Sorting happens inside it rather than trusting either
+  // source's order.
+  const groups = useMemo(
+    () =>
+      groupByNamespace(
+        GIT_API_ENABLED ? (gitTags.data ?? []) : (backend.data?.data ?? [])
+      ),
+    [gitTags.data, backend.data]
   );
+
+  const releaseCount = groups.reduce((n, g) => n + g.releases.length, 0);
 
   if (!hasViewPermission) {
     return (
@@ -89,7 +143,7 @@ const ReleasedVersions = () => {
                 </div>
               )}
 
-              {!isFetching && !isError && releases.length === 0 && (
+              {!isFetching && !isError && releaseCount === 0 && (
                 <div className="text-center text-muted py-5">
                   No released versions have been published yet.
                 </div>
@@ -97,14 +151,31 @@ const ReleasedVersions = () => {
 
               {!isFetching &&
                 !isError &&
-                releases.map((tag, index) => (
-                  <ReleaseCard
-                    // `name` is the tag and is unique per repository; the index
-                    // is only a fallback for a malformed row.
-                    key={tag?.name ?? tag?.target ?? index}
-                    tag={tag}
-                    isLatest={index === 0}
-                  />
+                groups.map(({ namespace, releases }) => (
+                  <div key={namespace ?? '__none'} className="release-group">
+                    <div className="release-group__header">
+                      <h6 className="release-group__name">
+                        {namespace ?? 'Other releases'}
+                      </h6>
+                      <span className="release-group__count">
+                        {releases.length}
+                      </span>
+                    </div>
+
+                    {releases.map((tag, index) => (
+                      <ReleaseCard
+                        // `name` is the tag and is unique per repository; the
+                        // index is only a fallback for a malformed row.
+                        key={tag?.name ?? tag?.target ?? index}
+                        tag={tag}
+                        // Latest WITHIN its stream, not across all of them -
+                        // two streams ship independently, so the newest
+                        // usbleather release is still current even when some
+                        // other stream shipped more recently.
+                        isLatest={index === 0}
+                      />
+                    ))}
+                  </div>
                 ))}
             </div>
           </div>
