@@ -813,7 +813,7 @@ const Customer = () => {
             onCreateAndEdit: field?.onCreateAndEdit
           })}
         />
-        {field?.type === 'autocomplete' && (
+        {/* {field?.type === 'autocomplete' && (
           <Button
             type="button"
             className="position-absolute end-0 bottom-0 p-2"
@@ -823,7 +823,7 @@ const Customer = () => {
             }}>
             <BiSearch size={25} />
           </Button>
-        )}
+        )} */}
       </div>
     </div>
   );
