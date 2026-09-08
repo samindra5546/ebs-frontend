@@ -17,7 +17,7 @@
     }
   }
   .breadcrumb-item + .breadcrumb-item::before {
-    color: var(--primary);
+    color: var(--breadcrumb-active-text);
   }
 }
 
@@ -36,14 +36,14 @@
 
     .breadcrumb li {
       &.active {
-        color: #fff;
+        color: var(--breadcrumb-active-text);
         a {
-          color: #fff;
+          color: var(--breadcrumb-active-text);
         }
       }
     }
     .breadcrumb .breadcrumb-item + .breadcrumb-item::before {
-      color: #fff;
+      color: var(--breadcrumb-active-text);
     }
   }
 
@@ -84,18 +84,23 @@
         }
       }
 
+      // --breadcrumb-active-text, NOT var(--primary): primary is a light grey
+      // since the rebrand and scored 1.73:1 against the white .page-titles
+      // bar, so the motherMenu crumb was effectively invisible in light mode.
+      // The token is themed per light/dark variant, which is why the dark
+      // override below no longer names a colour of its own.
       &.active {
-        color: var(--primary);
+        color: var(--breadcrumb-active-text);
         font-weight: 600;
         a {
-          color: var(--primary);
+          color: var(--breadcrumb-active-text);
         }
       }
     }
 
     .breadcrumb-item + .breadcrumb-item {
       &:before {
-        color: var(--primary);
+        color: var(--breadcrumb-active-text);
       }
     }
 

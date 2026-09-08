@@ -184,6 +184,7 @@ export const themeMap = {
       '--table-row-muted-bg': '#f8f9fa',
       '--card-bg': '#ffffff',
       '--body-bg': '#dddddd',
+      '--breadcrumb-active-text': '#053148',
       '--focus-highlight': '#144bab'
     },
     dark: {
@@ -214,6 +215,7 @@ export const themeMap = {
       '--table-row-muted-bg': 'rgba(255, 255, 255, 0.05)',
       '--card-bg': '#211720',
       '--body-bg': '#110e15',
+      '--breadcrumb-active-text': '#ffffff',
       '--focus-highlight': '#F3438F'
     }
   },
@@ -247,6 +249,7 @@ export const themeMap = {
       '--table-highlight-bg': 'rgba(244, 244, 20, 0.4)',
       '--table-row-muted-bg': '#f8f9fa',
       '--card-bg': '#ffffff',
+      '--breadcrumb-active-text': '#023e8a',
       '--focus-highlight': '#0077b6'
     },
     dark: {
@@ -276,6 +279,7 @@ export const themeMap = {
       '--table-highlight-bg': 'rgba(255, 193, 7, 0.25)',
       '--table-row-muted-bg': 'rgba(255, 255, 255, 0.05)',
       '--card-bg': '#03071e',
+      '--breadcrumb-active-text': '#ffffff',
       '--focus-highlight': '#F3438F'
     }
   }
