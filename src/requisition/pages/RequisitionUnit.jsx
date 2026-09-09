@@ -3,23 +3,27 @@ import { MdModeEditOutline, MdClose, MdDelete } from 'react-icons/md';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
 
-import styles from './common.module.css';
-import PageTitle from '../components/PageTitle';
-import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
-import CommonTable from '../../accounting/components/common/CommonTable';
-import CommonModal from '../../accounting/components/common/CommonModal';
-import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
-import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
-import { notifyError, notifySuccess } from '../../accounting/utils/customToast';
-import { checkForConfirmation } from '../../accounting/utils/other-text';
-import { API } from '../api/endpoints';
-import useIsSearching from '../../accounting/hooks/useIsSearching';
-import useGET from '../hooks/useGet';
-import unitInfoSchema from '../validation/unitInfoSchema';
-import requisitionAPI from '../helpers/requisitionAPI';
-import useAccessPermission from '../../accounting/hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../constants/PermissionComponentCode';
-import UnauthorizedError from '../../common/pages/Error/UnauthorizedError';
+import CommonTable from '@accounting/components/common/CommonTable';
+import CommonModal from '@accounting/components/common/CommonModal';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { notifySuccess } from '@accounting/utils/customToast';
+import { checkForConfirmation } from '@accounting/utils/other-text';
+
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+
+import styles from '@requisition/pages/common.module.css';
+import PageTitle from '@requisition/components/PageTitle';
+import { BREADCRUMB_TEXT } from '@requisition/utils/breadcrumb-text';
+import { API } from '@requisition/api/endpoints';
+import useGET from '@requisition/hooks/useGet';
+import usePost from '@requisition/hooks/usePost';
+import usePut from '@requisition/hooks/usePut';
+import useDelete from '@requisition/hooks/useDelete';
+import unitInfoSchema from '@requisition/validation/unitInfoSchema';
 
 const RequisitionUnit = () => {
   const { hasViewPermission, hasAddPermission, hasUpdatePermission } =
@@ -75,42 +79,39 @@ const RequisitionUnit = () => {
     }
   });
 
-  const onSuccess = (message) => {
+  const onMutationSuccess = (message) => {
     notifySuccess(message);
     modalClose();
     refetch();
     fnClear();
   };
 
+  // Get all unit list
+  const isSearching = useIsSearching(searchValues);
+  const { data, isLoading, refetch } = useGET({
+    apiEndpoint:
+      API.UNIT_LIST + `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    queryParams: searchValues,
+    isEnable: hasViewPermission
+  });
+
   // Create Unit
-  const AddUnit = async (payload) => {
-    try {
-      const resp = await requisitionAPI.post(API.CREATE_UNIT_URL, payload);
-      onSuccess(resp?.data?.message);
-    } catch (error) {
-      notifyError(error?.response?.data?.message);
-    }
-  };
+  const { mutate: addUnit, isLoading: addInProgress } = usePost({
+    endpoint: API.CREATE_UNIT_URL,
+    onSuccess: onMutationSuccess
+  });
 
   // Update Unit
-  const updateUnit = async (payload) => {
-    try {
-      const resp = await requisitionAPI.put(API.UPDATE_UNIT_URL, payload);
-      onSuccess(resp?.data?.message);
-    } catch (error) {
-      notifyError(error?.response?.data?.message);
-    }
-  };
+  const { mutate: updateUnit, isLoading: updateInProgress } = usePut({
+    endpoint: API.UPDATE_UNIT_URL,
+    onSuccess: onMutationSuccess
+  });
 
   // Delete Unit
-  const deleteUnit = async (id) => {
-    try {
-      const resp = await requisitionAPI.delete(`${API.DELETE_UNIT_URL}/${id}`);
-      onSuccess(resp?.data?.message);
-    } catch (error) {
-      notifyError(error?.response?.data?.message);
-    }
-  };
+  const { mutate: deleteUnit } = useDelete({
+    endpoint: API.DELETE_UNIT_URL,
+    onSuccess: onMutationSuccess
+  });
 
   const handleDelete = async (item) => {
     if (!item?.id) return;
@@ -131,7 +132,7 @@ const RequisitionUnit = () => {
       modifiedObject.id = editableItem?.id;
       updateUnit(modifiedObject);
     } else {
-      AddUnit(modifiedObject);
+      addUnit(modifiedObject);
     }
   };
 
@@ -170,17 +171,6 @@ const RequisitionUnit = () => {
       componentCode: AccountingComponentCode.Delete
     }
   ];
-
-  // check is in searching mode or not
-  const isSearching = useIsSearching(searchValues);
-
-  // Get all unit list
-  const { data, isLoading, refetch } = useGET({
-    apiEndpoint:
-      API.UNIT_LIST + `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    queryParams: searchValues,
-    isEnable: hasViewPermission
-  });
 
   return (
     <>
@@ -247,7 +237,10 @@ const RequisitionUnit = () => {
                           Reset
                         </button>
 
-                        <button type="submit" className="btn btn-success">
+                        <button
+                          type="submit"
+                          className="btn btn-success"
+                          disabled={addInProgress || updateInProgress}>
                           {isUpdating ? 'Update' : 'Save'}
                         </button>
                       </div>
