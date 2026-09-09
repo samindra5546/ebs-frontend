@@ -1,461 +1,215 @@
-import React, { useState, useEffect } from 'react';
-import { Controller, useForm } from 'react-hook-form';
-import AccReactSelectInputController from '../../accounting/components/common/FormController/AccReactSelectInputController';
+// External
+import { useEffect, useMemo } from 'react';
+import { Col, Row } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
 
-// API Imports
-import { API } from '../api/endpoints';
-import useGET from '../hooks/useGet';
-// import requisitionAPI from '../helpers/requisitionAPI';
-import CommonInputFields from '../../accounting/components/common/CommonInputFields';
-import { getCurrentDate } from '../../utilities/dateFormatter';
-import AccDatePickerController from '../../accounting/components/common/AccDatePickerController';
+// Shared / accounting
+import { getCurrentDate } from '@/utilities/dateFormatter';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+
+// Requisition-internal
+import { API } from '@requisition/api/endpoints';
+import useGET from '@requisition/hooks/useGet';
+
+/** Drop keys the user left blank so they never reach the query string. */
+const trimEmptyValues = (obj) => {
+  const cleaned = { ...obj };
+  Object.keys(cleaned).forEach((key) => {
+    if (cleaned[key] === '') delete cleaned[key];
+  });
+  return cleaned;
+};
+
+/** `{ id, name }` is what AccReactSelectInputController expects by default
+ * (labelKey 'name', valueKey 'id'), so every source is mapped into that shape. */
+const toOptions = (rows) =>
+  rows?.map((item) => ({ id: item?.id, name: item?.name })) ?? [];
+
+const toUserOptions = (rows) =>
+  rows?.map((item) => ({
+    id: item?.id,
+    name: `${item?.name}<${item?.email}>`
+  })) ?? [];
 
 const RequisitionFilter = ({ setSearchValues, userApprovers = [] }) => {
-  // const [isLoading, setIsLoading] = useState(false);
-  const trimEmptyValues = (obj) => {
-    for (let key in obj) {
-      if (obj[key] === '') {
-        delete obj[key];
-      }
-    }
-    return obj;
-  };
+  const { handleSubmit, setValue, reset, control, watch } = useForm();
 
-  // submit form
-  const { handleSubmit, setValue, reset, control, watch } = useForm({
-    // defaultValues: {
-    //   CreatedDateFrom: getCurrentDate(new Date()) ?? '',
-    //   CreatedDateTo: getCurrentDate(new Date()) ?? ''
-    // }
-  });
+  /**
+   * A stable empty object rather than `formState: { errors }`.
+   *
+   * This form has no resolver, so `errors` can never hold a real message - but
+   * `CommonInputFields`' text inputs call `control.setError(name, null)` on
+   * every keystroke, and RHF broadcasts that to every `formState.errors`
+   * reader. Subscribing here would re-render all eleven fields per character.
+   * If validation is ever added to this filter, swap this for the real
+   * `formState` and scope it per field (see RequisitionFormField.jsx).
+   */
+  const errors = useMemo(() => ({}), []);
 
   useEffect(() => {
     setValue('CreatedDateFrom', getCurrentDate());
     setValue('CreatedDateTo', getCurrentDate());
   }, []);
 
-  // GET Requisition Report
-  // const fetchApiData = async (query) => {
-  //   try {
-  //     const response = await requisitionAPI.get(
-  //       `${API.GET_REQUISITION_REPORT}?${query}`
-  //     );
-  //     setIsLoading(false);
-  //     return response.data;
-  //   } catch (error) {
-  //     setIsLoading(false);
-  //     throw new Error('Error fetching data from API');
-  //   }
-  // };
-
-  // const _handleView = (data) => {
-  //   const searchParams = new URLSearchParams({
-  //     ...data
-  //   });
-
-  //   // console.log(`/trail-balance-report/preview?${searchParams.toString()}`);
-  //   window.open(
-  //     `/requisition-reports/preview?${searchParams.toString()}`,
-  //     '_blank'
-  //   );
-  // };
-
-  // const _handleView = (data) => {
-  //   const searchParams = new URLSearchParams({
-  //     ...data
-  //   });
-
-  //   const previewUrl = `/requisition-reports/preview?${searchParams.toString()}`;
-
-  //   // Try to open the window with a specific name
-  //   const existingWindow = window.open(previewUrl, 'previewWindow');
-
-  //   if (existingWindow) existingWindow.focus();
-  // };
-
-  // onSubmit
-  const onSubmit = async (data) => {
-    const newData = trimEmptyValues(data);
-    setSearchValues(newData);
-  };
-
-  // User list
+  // Dropdown sources
   const { data: userDropdownData } = useGET({
     apiEndpoint: API.GET_USER_DROPDOWN__URL
   });
-
-  // Approver list
-  // const { data: userApprovers } = useGET({
-  //   apiEndpoint: API.GET_APPROVER_USERS
-  // });
-
-  // Status list
   const { data: statusDropdownData } = useGET({
     apiEndpoint: API.GET_REQUISITION_STATUS_DROPDOWN__URL
   });
-
-  // Requisition Type list
   const { data: requisitionTypeDropdownData } = useGET({
     apiEndpoint: API.GET_REQUISITION_TYPE_DROPDOWN__URL
   });
-
-  // useEffect(() => {
-  //   if (watch('CreatedDateFrom')) {
-  //     setValue('CreatedDateTo', watch('CreatedDateFrom'));
-  //   }
-  // }, [watch('CreatedDateFrom')]);
   const { data: requisitionDeptData } = useGET({
     apiEndpoint: API.DROPDOWN_FOR_DEP
   });
+
+  const createdDateFrom = watch('CreatedDateFrom');
+  const requiredDateFrom = watch('RequiredDateFrom');
+
+  // A "to" date must never precede its "from" - drag it along when it would.
   useEffect(() => {
-    if (new Date(watch('CreatedDateFrom')) > new Date(watch('CreatedDateTo'))) {
-      setValue('CreatedDateTo', watch('CreatedDateFrom'));
+    if (new Date(createdDateFrom) > new Date(watch('CreatedDateTo'))) {
+      setValue('CreatedDateTo', createdDateFrom);
     }
-  }, [watch('CreatedDateFrom')]);
+  }, [createdDateFrom]);
+
   useEffect(() => {
-    if (
-      new Date(watch('RequiredDateFrom')) > new Date(watch('RequiredDateTo'))
-    ) {
-      setValue('RequiredDateTo', watch('RequiredDateFrom'));
+    if (new Date(requiredDateFrom) > new Date(watch('RequiredDateTo'))) {
+      setValue('RequiredDateTo', requiredDateFrom);
     }
-  }, [watch('RequiredDateFrom')]);
+  }, [requiredDateFrom]);
+
+  /**
+   * One declarative list instead of eleven hand-written label/input blocks.
+   * `CommonInputFields` supplies the label column, the input and the error slot,
+   * so the markup below is a single Row/Col loop - the same shape the
+   * accounting report filters use (TransactionReportFilter_Latest.jsx).
+   */
+  const fields = useMemo(
+    () => [
+      {
+        type: 'searchableDropdown',
+        name: 'CreatedBy',
+        label: 'Request By',
+        isClearable: true,
+        options: toUserOptions(userDropdownData?.data)
+      },
+      {
+        type: 'searchableDropdown',
+        name: 'ApprovedBy',
+        label: 'Approved By',
+        isClearable: true,
+        options: toUserOptions(userApprovers?.data)
+      },
+      {
+        type: 'text',
+        name: 'Subject',
+        label: 'Subject',
+        placeholder: 'Subject Name'
+      },
+      {
+        type: 'searchableDropdown',
+        name: 'Department',
+        label: 'Department',
+        isClearable: true,
+        options: toOptions(requisitionDeptData?.data)
+      },
+      {
+        type: 'text',
+        name: 'RequisitionCode',
+        label: 'Request ID',
+        placeholder: 'Request ID'
+      },
+      {
+        type: 'searchableDropdown',
+        name: 'Status',
+        label: 'Status',
+        isClearable: true,
+        options: toOptions(statusDropdownData?.data)
+      },
+      {
+        type: 'datePicker',
+        name: 'RequiredDateFrom',
+        label: 'Required From Date',
+        dateOnly: true,
+        canEdit: true
+      },
+      {
+        type: 'datePicker',
+        name: 'RequiredDateTo',
+        label: 'Required To Date',
+        dateOnly: true,
+        canEdit: true,
+        min: new Date(requiredDateFrom)
+      },
+      {
+        type: 'datePicker',
+        name: 'CreatedDateFrom',
+        label: 'Created From Date',
+        dateOnly: true,
+        canEdit: true
+      },
+      {
+        type: 'datePicker',
+        name: 'CreatedDateTo',
+        label: 'Created To Date',
+        dateOnly: true,
+        canEdit: true,
+        min: new Date(createdDateFrom)
+      },
+      {
+        type: 'searchableDropdown',
+        name: 'RequisitionType',
+        label: 'Requisition Type',
+        isClearable: true,
+        options: toOptions(requisitionTypeDropdownData?.data)
+      }
+    ],
+    [
+      userDropdownData,
+      userApprovers,
+      requisitionDeptData,
+      statusDropdownData,
+      requisitionTypeDropdownData,
+      requiredDateFrom,
+      createdDateFrom
+    ]
+  );
+
+  const onSubmit = (data) => setSearchValues(trimEmptyValues(data));
+
+  const handleClear = () => {
+    reset();
+    setValue('CreatedDateFrom', getCurrentDate());
+    setValue('CreatedDateTo', getCurrentDate());
+  };
+
   return (
-    <>
-      <div className="form-validation">
-        <form className="form-valid row " onSubmit={handleSubmit(onSubmit)}>
-          {/* Request By */}
-          <div className="col-xl-6 form-group mb-3 row">
-            <div className="col-xl-4">
-              <label
-                className="col-form-label fs-5"
-                htmlFor={`input-CreatedBy`}>
-                Request By
-              </label>
-            </div>
-            <div className="col-xl-8">
-              <AccReactSelectInputController
-                isClearable={true}
-                control={control}
-                options={
-                  userDropdownData?.data?.map((item) => ({
-                    id: item.id,
-                    name: `${item.name}<${item.email}>`
-                  })) ?? []
-                }
-                name="CreatedBy"
-                //   onInputChange={setTransactionId}
-              />
-            </div>
-          </div>
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <Row>
+        {fields.map((field) => (
+          // lg 6 / xl 4 / xxl 3 - the accounting report-filter standard.
+          <Col key={field?.name} lg={6} xl={4} xxl={4}>
+            <CommonInputFields control={control} errors={errors} {...field} />
+          </Col>
+        ))}
+      </Row>
 
-          {/* Approved By */}
-          <div className="col-xl-6 form-group mb-3 row">
-            <div className="col-xl-4">
-              <label
-                className="col-form-label fs-5"
-                htmlFor={`input-ApprovedBy`}>
-                Approved By
-              </label>
-            </div>
-            <div className="col-xl-8">
-              <AccReactSelectInputController
-                isClearable={true}
-                control={control}
-                options={
-                  userApprovers?.data?.map((item) => ({
-                    id: item.id,
-                    name: `${item.name}<${item.email}>`
-                  })) ?? []
-                }
-                name="ApprovedBy"
-                //   onInputChange={setTransactionId}
-              />
-            </div>
-          </div>
-
-          {/* Subject Name */}
-          <div className="col-xl-6 form-group mb-3 row">
-            <div className="col-xl-4">
-              <label className="col-form-label fs-5" htmlFor={`input-Subject`}>
-                Subject
-              </label>
-            </div>
-            <div className="col-xl-8">
-              <Controller
-                control={control}
-                name={'Subject'}
-                defaultValue={''}
-                render={({ field: { value, ...field } }) => (
-                  <>
-                    <input
-                      type="text"
-                      className="form-control"
-                      id={`Subject`}
-                      placeholder="Subject Name"
-                      {...field}
-                      value={value ?? ''}
-                      // readOnly
-                    />
-                  </>
-                )}
-              />
-            </div>
-          </div>
-
-          {/* Department Name */}
-          <div className="col-xl-6 form-group mb-3 row">
-            <div className="col-xl-4">
-              <label
-                className="col-form-label fs-5"
-                htmlFor={`input-Department`}>
-                Department
-              </label>
-            </div>
-            <div className="col-xl-8">
-              <AccReactSelectInputController
-                isClearable={true}
-                control={control}
-                options={
-                  requisitionDeptData?.data?.map((item) => ({
-                    id: item.id,
-                    name: `${item.name}`
-                  })) ?? []
-                }
-                name="Department"
-              />
-            </div>
-
-            {/* <div className="col-xl-8">
-              <Controller
-                control={control}
-                name={'Department'}
-                defaultValue={''}
-                render={({ field: { value, ...field } }) => (
-                  <>
-                    <input
-                      type="text"
-                      className="form-control"
-                      id={`Department`}
-                      placeholder="Department Name"
-                      {...field}
-                      value={value ?? ''}
-                    />
-                  </>
-                )}
-              />
-            </div> */}
-          </div>
-
-          {/* Request ID */}
-          <div className="col-xl-6 form-group mb-3 row">
-            <div className="col-xl-4">
-              <label
-                className="col-form-label fs-5"
-                htmlFor={`input-RequisitionCode`}>
-                Request ID
-              </label>
-            </div>
-            <div className="col-xl-8">
-              <Controller
-                control={control}
-                name={'RequisitionCode'}
-                defaultValue={''}
-                render={({ field: { value, ...field } }) => (
-                  <>
-                    <input
-                      type="text"
-                      className="form-control"
-                      id={`RequisitionCode`}
-                      placeholder="Request ID"
-                      {...field}
-                      value={value ?? ''}
-                    />
-                  </>
-                )}
-              />
-            </div>
-          </div>
-
-          {/* Status */}
-          <div className="col-xl-6 form-group mb-3 row">
-            <div className="col-xl-4">
-              <label className="col-form-label fs-5" htmlFor={`input-Status`}>
-                Status
-              </label>
-            </div>
-            <div className="col-xl-8">
-              <AccReactSelectInputController
-                isClearable={true}
-                control={control}
-                options={
-                  statusDropdownData?.data?.map((item) => ({
-                    id: item.id,
-                    name: `${item.name}`
-                  })) ?? []
-                }
-                name="Status"
-              />
-            </div>
-          </div>
-
-          {/* Required Date From*/}
-          <div className="col-xl-6 form-group row">
-            <div className="col-xl-4">
-              <label
-                className="col-form-label fs-5"
-                htmlFor={`input-RequiredDateFrom`}>
-                Required From Date
-              </label>
-            </div>
-            <div className="col-xl-8 mb-3">
-              <div>
-                <AccDatePickerController
-                  control={control}
-                  name="RequiredDateFrom"
-                  // onDateSelect={(data) => console.log(data)}
-                  dateOnly
-                  canEdit
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Required Date To*/}
-          <div className="col-xl-6 form-group row">
-            <div className="col-xl-4">
-              <label
-                className="col-form-label fs-5"
-                htmlFor={`input-RequiredDateTo`}>
-                Required To Date
-              </label>
-            </div>
-            <div className="col-xl-8">
-              <div>
-                {/* <CommonInputFields
-                  type="date"
-                  placeholder="Select to date"
-                  name="RequiredDateTo"
-                  control={control}
-                /> */}
-                <AccDatePickerController
-                  control={control}
-                  name="RequiredDateTo"
-                  // onDateSelect={(data) => console.log(data)}
-                  dateOnly
-                  canEdit
-                  min={new Date(watch('RequiredDateFrom'))}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* From Date*/}
-          <div className="col-xl-6 form-group row">
-            <div className="col-xl-4">
-              <label
-                className="col-form-label fs-5"
-                htmlFor={`input-CreatedDateFrom`}>
-                Created From Date
-              </label>
-            </div>
-            <div className="col-xl-8">
-              <div>
-                {/* <CommonInputFields
-                  type="date"
-                  placeholder="Select from date"
-                  name="CreatedDateFrom"
-                  control={control}
-                /> */}
-                <AccDatePickerController
-                  control={control}
-                  name="CreatedDateFrom"
-                  // onDateSelect={(data) => console.log(data)}
-                  dateOnly
-                  canEdit
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* To Date*/}
-          <div className="col-xl-6 form-group row mb-3">
-            <div className="col-xl-4">
-              <label
-                className="col-form-label fs-5"
-                htmlFor={`input-CreatedDateTo`}>
-                Created To Date
-              </label>
-            </div>
-            <div className="col-xl-8">
-              <div>
-                {/* <CommonInputFields
-                  type="date"
-                  placeholder="Select to date"
-                  name="CreatedDateTo"
-                  control={control}
-                  minDate={new Date(watch('CreatedDateFrom'))}
-                /> */}
-                <AccDatePickerController
-                  control={control}
-                  name="CreatedDateTo"
-                  // onDateSelect={(data) => console.log(data)}
-                  dateOnly
-                  canEdit
-                  min={new Date(watch('CreatedDateFrom'))}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Requisition Type */}
-          <div className="col-xl-6 form-group mb-3 row">
-            <div className="col-xl-4">
-              <label
-                className="col-form-label fs-5"
-                htmlFor={`input-RequisitionType`}>
-                Requisition Type
-              </label>
-            </div>
-            <div className="col-xl-8">
-              <AccReactSelectInputController
-                isClearable={true}
-                control={control}
-                //   options={transactionList}requisitionTypeDropdownData
-                options={
-                  requisitionTypeDropdownData?.data?.map((item) => ({
-                    id: item.id,
-                    name: `${item.name}`
-                  })) ?? []
-                }
-                name="RequisitionType"
-                //   onInputChange={setTransactionId}
-              />
-            </div>
-          </div>
-
-          {/* action button  */}
-          <div className="col-xl-12 form-group mb-3">
-            <div className="d-flex align-items-center  flex-wrap gap-2 ">
-              <button type="submit" className="btn btn-success px-3">
-                Search
-              </button>
-              <button
-                type="button"
-                className="btn btn-danger px-3"
-                onClick={() => {
-                  reset();
-                  setValue('CreatedDateFrom', getCurrentDate());
-                  setValue('CreatedDateTo', getCurrentDate());
-                }}>
-                Clear
-              </button>
-            </div>
-          </div>
-        </form>
+      <div className="d-flex align-items-center flex-wrap gap-2">
+        <button type="submit" className="btn btn-success px-3">
+          Search
+        </button>
+        <button
+          type="button"
+          className="btn btn-danger px-3"
+          onClick={handleClear}>
+          Clear
+        </button>
       </div>
-    </>
+    </form>
   );
 };
 
 export default RequisitionFilter;
-

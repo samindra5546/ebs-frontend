@@ -70,7 +70,6 @@ import {
 } from '../../utilities/pathName';
 import { ActionTypeNames, getSCEIndicator } from '../../utils/constants';
 import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
-import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
 
 import { getActiveBranch } from '../../../utilities/localStorage';
 import AccPageTitle from '../../components/common/AccPageTitle';
@@ -869,7 +868,7 @@ export default function InvoiceList() {
 
       setCreatedById(response?.data?.data?.createdBy);
     } catch (error) {
-      axiosErrorHandler(error);
+      errorMessageHandler(error);
     }
   }
 

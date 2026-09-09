@@ -1,31 +1,37 @@
-import { useFieldArray, useForm, Controller } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
-import RequisitionSchema from '../../validation/requisition-schema';
-import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
+// External
 import { Fragment, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
-// import Select from 'react-select';
-import CommonTable from '../../../accounting/components/common/CommonTable';
+import { Controller, useFieldArray, useForm } from 'react-hook-form';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
+import { yupResolver } from '@hookform/resolvers/yup';
+import pdfMake from 'pdfmake/build/pdfmake.js';
+
+// Shared / accounting
+import { formatDateWithTime12H } from '@/utilities/dateFormatter';
+import { getActiveBranch } from '@/utilities/localStorage';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import Loading from '@accounting/components/common/Loading';
+import PreviewFiles from '@accounting/components/ui/PreviewFiles';
 import {
   allowOnlyIntegerNumber,
   getFormattedFileName
-} from '../../../accounting/utils/commonFunc';
-import { formatDateWithTime12H } from '../../../utilities/dateFormatter';
-import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
-// import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
-import formatDate from '../../../accounting/utils/formatDate';
-import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
-import CommonTooltip from '../../../accounting/components/common/CommonTooltip';
-import styles from './itemDescription.module.css';
-import amountFormatter from '../../../accounting/utils/other-text';
+} from '@accounting/utils/commonFunc';
+import formatDate from '@accounting/utils/formatDate';
+import amountFormatter from '@accounting/utils/other-text';
+
+// Requisition-internal
 import getDefinition, {
   convertToString
-} from '../../helpers/pdfDocumentDefinition';
-import Loader from '../../../flight/components/SharedLayouts/Loader';
+} from '@requisition/helpers/pdfDocumentDefinition';
+import { vfs_fonts } from '@requisition/helpers/vfs_fonts';
+import RequisitionSchema from '@requisition/validation/requisition-schema';
 
-//pdfMake
-import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../../helpers/vfs_fonts';
+import styles from './itemDescription.module.css';
+
+// pdfMake needs its font table wired up at module load, before any definition
+// is built - these are side effects, so they must stay BELOW the imports.
 pdfMake.vfs = vfs_fonts;
 
 pdfMake.fonts = {
@@ -62,6 +68,21 @@ function RequisitionView({
   notifyToList,
   isDataLoading
 }) {
+  /**
+   * Currency follows the ACTIVE BRANCH, not a hardcoded BDT / id 1.
+   *
+   * `getActiveBranch()` rather than `useBranchContext()`: BranchProvider wraps
+   * only the header/sidebar in NavigationPanels, not the routed page tree.
+   * Same source the create/update and approval screens use, so all three agree.
+   *
+   * NOTE the id is a GUID - the requisition service types
+   * RequisitionDetailAddDto.currencyInformationId as `string uuid`, so the
+   * literal `1` this replaced was an integer going into a uuid field.
+   */
+  const activeBranch = getActiveBranch();
+  const branchCurrencyId = activeBranch?.currencyId ?? null;
+  const branchCurrencyCode = activeBranch?.currencyCode ?? '';
+
   const createUpdateCardHeaderRef = useRef(null);
 
   const [isEditing] = useState(requisitionId ? true : false);
@@ -131,10 +152,10 @@ function RequisitionView({
               quantity: '',
               unitPrice: '',
               amount: 0,
-              currencyInformationId: 1
+              currencyInformationId: branchCurrencyId
             }
           ],
-          totalAmountCurrency: 'BDT'
+          totalAmountCurrency: branchCurrencyCode
         },
     values: isEditing
       ? _requisitionData
@@ -146,10 +167,10 @@ function RequisitionView({
               quantity: '',
               unitPrice: '',
               amount: 0,
-              currencyInformationId: 1
+              currencyInformationId: branchCurrencyId
             }
           ],
-          totalAmountCurrency: 'BDT'
+          totalAmountCurrency: branchCurrencyCode
         }
   });
 
@@ -189,7 +210,7 @@ function RequisitionView({
   return (
     <div ref={createUpdateCardHeaderRef} className="card-body">
       {isDataLoading ? (
-        <Loader />
+        <Loading />
       ) : (
         <>
           <div className="d-flex justify-content-end p-3 gap-2">
@@ -246,7 +267,7 @@ function RequisitionView({
                       formField?.name === 'notifyTo' ? (
                         <div className="form-group mb-3 row mb-3">
                           <label
-                            className="col-lg-4 col-form-label mt-0 fs-5"
+                            className="col-lg-4 col-form-label mt-0 fs-5 text-end pe-0 text-break"
                             htmlFor={formField?.name}>
                             {formField?.label}
 
@@ -300,7 +321,7 @@ function RequisitionView({
                           <div className="col-xl-12">
                             <div className="form-group row">
                               <label
-                                className="col-lg-2 col-form-label fs-5"
+                                className="col-lg-2 col-form-label fs-5 text-end pe-0 text-break"
                                 htmlFor={formField?.name}>
                                 Subject
                               </label>
@@ -333,7 +354,7 @@ function RequisitionView({
                             {/* contentBody */}
                             <div className="form-group mb-3 row">
                               <label
-                                className="col-lg-2 col-form-label fs-5"
+                                className="col-lg-2 col-form-label fs-5 text-end pe-0 text-break"
                                 htmlFor={formField?.name}>
                                 Details
                               </label>
@@ -365,7 +386,7 @@ function RequisitionView({
                             isolation: 'isolate'
                           }}>
                           <label
-                            className="col-lg-2 col-form-label mt-0"
+                            className="col-lg-2 col-form-label mt-0 text-end pe-0 text-break"
                             htmlFor={formField?.name}>
                             {formField?.label}
                           </label>
@@ -581,15 +602,10 @@ function RequisitionView({
                             className="form-control"
                             type="text"
                             disabled
-                            value={'BDT'}
+                            value={branchCurrencyCode}
                             style={{
                               transform: 'translateY(-8px)'
                             }}
-                          />
-                          <input
-                            name={`requisitionDetails.${index}.currencyInformationId`}
-                            value={1}
-                            type="hidden"
                           /> */}
                               <div
                                 className={`${styles['__custom-form-control']}`}>
@@ -626,7 +642,7 @@ function RequisitionView({
                             className="form-control"
                             type="text"
                             disabled
-                            value={'BDT'}
+                            value={branchCurrencyCode}
                             style={{
                               transform: 'translateY(-8px)'
                             }}

@@ -1,11 +1,8 @@
 import React, { useState } from 'react';
 import { MdModeEditOutline, MdDelete, MdClose } from 'react-icons/md';
-import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
-import {
-  notifySuccess,
-  notifyError
-} from '../../flight/components/SharedLayouts/Toaster';
-import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
+import { notifySuccess } from '@accounting/utils/customToast';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
 
 import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
@@ -20,8 +17,10 @@ import * as yup from 'yup';
 
 //CRUD HOOKS
 import { API } from '../api/endpoints';
+import useDelete from '../hooks/useDelete';
 import useGET from '../hooks/useGet';
-import requisitionAPI from '../helpers/requisitionAPI';
+import usePost from '../hooks/usePost';
+import usePut from '../hooks/usePut';
 import useIsSearching from '../../accounting/hooks/useIsSearching';
 
 import styles from './common.module.css';
@@ -54,15 +53,12 @@ const Configuration = () => {
     setIsAdd(true);
   };
 
-  //Delete Map
-  const deleteMap = async (id) => {
-    try {
-      const resp = await requisitionAPI.delete(`${API.DELETE_MAP}/${id}`);
-      onSuccess(resp?.data?.message);
-    } catch (error) {
-      notifyError(error?.response?.data?.message);
-    }
-  };
+  // CRUD via the module hooks - see DepartmentInfo.jsx for why the hand-rolled
+  // try/catch + notifyError versions were dropped.
+  const { mutate: deleteMap, isLoading: deleteInProgress } = useDelete({
+    endpoint: API.DELETE_MAP,
+    onSuccess
+  });
 
   const modalClose = () => {
     setIsAdd(false);
@@ -153,25 +149,18 @@ const Configuration = () => {
     reset({ userId: null });
   };
 
-  //Create Map
-  const createMap = async (payload) => {
-    try {
-      const resp = await requisitionAPI.post(`${API.ADD_NEW_MAP}`, payload);
-      onSuccess(resp?.data?.message);
-    } catch (error) {
-      notifyError(error?.response?.data?.message);
-    }
-  };
+  const { mutate: createMap, isLoading: createInProgress } = usePost({
+    endpoint: API.ADD_NEW_MAP,
+    onSuccess
+  });
 
-  //Update Map
-  const updateMap = async (payload) => {
-    try {
-      const resp = await requisitionAPI.put(`${API.UPDATE_MAP}`, payload);
-      onSuccess(resp?.data?.message);
-    } catch (error) {
-      notifyError(error?.response?.data?.message);
-    }
-  };
+  const { mutate: updateMap, isLoading: updateInProgress } = usePut({
+    endpoint: API.UPDATE_MAP,
+    onSuccess
+  });
+
+  // Guards the Save/Update button against a double submission.
+  const isSaving = createInProgress || updateInProgress || deleteInProgress;
 
   const onSubmit = (data) => {
     if (isUpdating) {
@@ -257,7 +246,7 @@ const Configuration = () => {
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         motherMenu={REQUISITION_TITLE__TXT}
         activeMenu={REQUISITION_CONFIG}
       />
@@ -384,7 +373,10 @@ const Configuration = () => {
                               Reset
                             </button>
 
-                            <button type="submit" className="btn btn-success">
+                            <button
+                              type="submit"
+                              className="btn btn-success"
+                              disabled={isSaving}>
                               Save
                             </button>
                           </div>
@@ -513,8 +505,7 @@ const Configuration = () => {
                             <button
                               type="submit"
                               className="btn btn-success"
-                              //   disabled={updateMapInProgress}
-                            >
+                              disabled={isSaving}>
                               Update
                             </button>
                           </div>
