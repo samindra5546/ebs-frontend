@@ -16,7 +16,7 @@ import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
 import styles from '@requisition/pages/common.module.css';
-import PageTitle from '@requisition/components/PageTitle';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import { BREADCRUMB_TEXT } from '@requisition/utils/breadcrumb-text';
 import { API } from '@requisition/api/endpoints';
 import useGET from '@requisition/hooks/useGet';
@@ -174,7 +174,7 @@ const RequisitionUnit = () => {
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         motherMenu={REQUISITION_TITLE__TXT}
         activeMenu={REQUISITION_UNIT}
       />
