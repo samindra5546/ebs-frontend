@@ -340,10 +340,13 @@ function RequisitionDashboard() {
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
+      // No `replace: true` here. It swapped the dashboard OUT of the history
+      // stack for the update URL, so both the page-title back arrow and the
+      // browser's own Back button skipped straight past the dashboard to
+      // whatever preceded it. The View and Approval actions below always
+      // pushed normally - this was the odd one out.
       handler: (item) =>
-        navigate(`${REQUISITION_CREATION__ROUTE_PATH}/${item?.id}`, {
-          replace: true
-        }),
+        navigate(`${REQUISITION_CREATION__ROUTE_PATH}/${item?.id}`),
       bgColor: 'btn-warning',
       tooltip: 'Edit',
       disableHandler: (item) => {

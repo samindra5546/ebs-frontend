@@ -617,8 +617,21 @@ function RequisitionView({
                       })}
                       {/* total amount row */}
                       <tr className="item-center">
+                        {/*
+                        Column bookkeeping. 7 columns in the head (SL, Item
+                        Description, Quantity, Unit, Unit Price, Total Price,
+                        Currency) and 7 cells per body row - this screen is
+                        read-only, so unlike the create/update table there is
+                        no trailing action cell. The total row must account
+                        for 7 as well:
+                        span 5 (SL..Unit Price) + amount + currency
+                        The leading span was 4, one short, so the amount
+                        rendered under Unit Price and the currency under
+                        Total Price. Same bug as
+                        RequisitionDetailsTotalRow.jsx had.
+                        */}
                         {/* total amount title */}
-                        <td colSpan={4} className="text-end">
+                        <td colSpan={5} className="text-end">
                           <p className="fs-4 fw-medium p-1">Grand Total:</p>
                         </td>
 

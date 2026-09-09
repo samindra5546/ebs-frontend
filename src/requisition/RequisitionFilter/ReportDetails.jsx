@@ -206,9 +206,15 @@ const ReportDetails = () => {
                           </CommonTooltip>
                         </div>
                         {/* table */}
-                        <Table className={`table-responsive table-bordered`}>
-                          <thead className="thead-white "></thead>
-                          <thead>
+                        {/* `responsive` is the PROP, not a className: react-bootstrap wraps
+                            the table in a <div class="table-responsive">, which is what makes
+                            the horizontal scroll container. As a className it landed on the
+                            <table> itself and did nothing of the sort. */}
+                        <Table responsive className="table-bordered">
+                          {/* Data rows belong in <tbody>. Two <thead>s (the
+                              first one empty) is invalid, and <td> cells do
+                              not belong in a thead either. */}
+                          <tbody>
                             <tr>
                               <td className="p-2">
                                 <span className="fw-bolder">
@@ -282,21 +288,24 @@ const ReportDetails = () => {
                                 {item.totalAmount}
                               </td>
                             </tr>
-                          </thead>
+                          </tbody>
                         </Table>
-                        <Table className={`table-responsive table-bordered`}>
+                        <Table responsive className="table-bordered">
+                          {/* One <thead> for the caption row, one <tbody> for
+                              the content - it was two <thead>s, both holding
+                              <td>s. */}
                           <thead>
                             <tr>
                               <td className="fw-bolder">Details</td>
                             </tr>
                           </thead>
-                          <thead>
+                          <tbody>
                             <tr>
                               <td className="p-2">
                                 {renderHTMLContent(item?.remarks ?? '')}
                               </td>
                             </tr>
-                          </thead>
+                          </tbody>
                         </Table>
                       </div>
                     ))}
