@@ -4,7 +4,6 @@ import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import { allowOnlyNumber } from '@accounting/utils/commonFunc';
-import { fnFixTwoDecimal } from '@accounting/utils/inputNumberValidator';
 import amountFormatter, {
   parseAmountToNumber
 } from '@accounting/utils/other-text';
@@ -108,13 +107,18 @@ const RequisitionDetailRow = memo(function RequisitionDetailRow({
 
         {/* quantity */}
         <td className="">
+          {/* Same control Purchase Order uses for its quantity cell
+              (purchaseOrderSetup.constants.jsx): type 'quantityStepper' with
+              min 1. It brings +/- buttons, clamps on blur and writes a real
+              Number into form state rather than the input's string, so
+              `allowOnlyNumber`/`fnFixTwoDecimal` are no longer needed - the
+              stepper sanitises input itself. */}
           <CommonInputFields
             control={control}
-            type={'number'}
+            type={'quantityStepper'}
             name={`requisitionDetails.${index}.quantity`}
             errors={errors}
-            onKeyPress={allowOnlyNumber}
-            onChangeCustom={fnFixTwoDecimal}
+            min={1}
           />
 
           {errors?.requisitionDetails && (

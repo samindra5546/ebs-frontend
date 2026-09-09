@@ -24,7 +24,22 @@ function RequisitionCreation() {
   const { userData } = useUserContext();
   const { id: rId } = useParams();
 
-  const [requisitionId, setRequisitionId] = useState(rId);
+  /**
+   * Derived from the route, NOT `useState(rId)`.
+   *
+   * `/requisition-creation` and `/requisition-creation/:id` render this same
+   * component, and react-router does not key routes by pathname - so the
+   * instance is reused and a `useState` initialiser never re-runs. Verified in
+   * a browser: navigating from `/:id` to the id-less route left `useParams().id`
+   * undefined while the state still held the old id, so the page stayed in
+   * UPDATE mode showing the previous requisition. Browser Back hit the same
+   * trap, not just the header's Add button.
+   *
+   * The `setRequisitionId` that used to come with it was dead - it was passed
+   * down but no child ever destructured it - so there is nothing to preserve
+   * by keeping this in state.
+   */
+  const requisitionId = rId;
   const [setEditReqId] = useState(requisitionId);
 
   const navigate = useNavigate();
@@ -111,9 +126,14 @@ function RequisitionCreation() {
     {
       type: 'text',
       name: 'subject',
-      // label: 'Subject',
+      label: 'Subject',
       placeholder: 'Subject',
-      required: true
+      required: true,
+      // Subject renders full width while its neighbours are half width, so the
+      // default 4/12 label column would sit twice as far right as theirs. 2/12
+      // of a full-width row ends where 4/12 of a half-width row does, which is
+      // also what the hand-written `col-lg-2` labels on Details/Attachment use.
+      labelCol: 2
     },
     // RequisitionType
     {
@@ -206,17 +226,30 @@ function RequisitionCreation() {
                   ? REQUISITION_UPDATE__TXT
                   : REQUISITION_CREATION__TXT
               }
+              // `disabledAdd` HIDES the button in CommonCardHeader (it renders
+              // on `!disabledAdd`), it does not grey it out. True in both modes:
+              // pointless while creating, and unwanted on update - a new
+              // requisition is started from the Dashboard/sidebar instead.
+              //
+              // `handleAdd` stays even though nothing can call it while the
+              // button is hidden: CommonCardHeader's onClick is a bare
+              // `handleAdd()`, so flipping this flag back without it would
+              // throw. This keeps re-enabling a one-word change.
               handleAdd={() => navigate(REQUISITION_CREATION__ROUTE_PATH)}
-              disabledAdd={Boolean(!requisitionId)}
+              disabledAdd={true}
               disabledFilter={true}
-              showCardBadge={Boolean(!requisitionId)}
+              // Inverted before: the badge shows the requisition's STATUS,
+              // which only exists once there is a requisition to load - yet it
+              // was gated on `!requisitionId`, so it appeared only while
+              // creating (where it could read nothing but 'N/A') and was hidden
+              // on update, the one screen where the status is real.
+              showCardBadge={Boolean(requisitionId)}
               badgeContent={requisitionData?.data?.statusName ?? 'N/A'}
             />
 
             <RequisitionCreateOrUpdate
               formFields={FORM_FIELDS}
               requisitionId={requisitionId}
-              setRequisitionId={setRequisitionId}
               requisitionData={requisitionData?.data}
               requisitionDropdownList={requisitionDropdownList}
               approversList={allApprovers}

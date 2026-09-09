@@ -1,5 +1,5 @@
-import { Fragment, useState } from 'react';
-import PageTitle from './../../flight/components/SharedLayouts/PageTitle';
+import { Fragment } from 'react';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
 import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
 import RequisitionViewComponent from '../components/requisition-view/RequisitionView';
@@ -11,7 +11,22 @@ import { useParams } from 'react-router-dom';
 function RequisitionView() {
   const { id: rId } = useParams();
 
-  const [requisitionId, setRequisitionId] = useState(rId);
+  /**
+   * Derived from the route, NOT `useState(rId)`.
+   *
+   * `/requisition-creation` and `/requisition-creation/:id` render this same
+   * component, and react-router does not key routes by pathname - so the
+   * instance is reused and a `useState` initialiser never re-runs. Verified in
+   * a browser: navigating from `/:id` to the id-less route left `useParams().id`
+   * undefined while the state still held the old id, so the page stayed in
+   * UPDATE mode showing the previous requisition. Browser Back hit the same
+   * trap, not just the header's Add button.
+   *
+   * The `setRequisitionId` that used to come with it was dead - it was passed
+   * down but no child ever destructured it - so there is nothing to preserve
+   * by keeping this in state.
+   */
+  const requisitionId = rId;
 
   const { REQUISITION_TITLE__TXT, REQUISITION_VIEW__TXT } = BREADCRUMB_TEXT;
 
@@ -181,7 +196,7 @@ function RequisitionView() {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         motherMenu={REQUISITION_TITLE__TXT}
         activeMenu={REQUISITION_VIEW__TXT}
       />
@@ -204,7 +219,6 @@ function RequisitionView() {
               requisitionDropdownList={requisitionDropdownList}
               approverList={approversUsers}
               notifyToList={notifyToUsers}
-              setRequisitionId={setRequisitionId}
               isDataLoading = {requisitionLoading}
             />
           </div>

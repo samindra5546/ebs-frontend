@@ -1,33 +1,36 @@
-import { useFieldArray, useForm, Controller } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
-import RequisitionSchema from '../../validation/requisition-schema';
-import CommonInputFields, {
-  Label
-} from '../../../accounting/components/common/CommonInputFields';
+// External
 import { Fragment, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
-import { API } from '../../api/endpoints';
-import Select from 'react-select';
-import CommonTable from '../../../accounting/components/common/CommonTable';
-import { allowOnlyIntegerNumber } from '../../../accounting/utils/commonFunc';
-import {
-  notifyError,
-  notifySuccess
-} from '../../../flight/components/SharedLayouts/Toaster';
-import requisitionAPI from '../../helpers/requisitionAPI';
-import axiosErrorHandler from '../../helpers/axiosErrorHandler';
-import { formatDateWithTime12H } from '../../../utilities/dateFormatter';
+import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import { REQUISITION_DASHBOARD__ROUTE_PATH } from './../../utils/routePathName';
-import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
-import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
-import formatDate from '../../../accounting/utils/formatDate';
-import { useUserContext } from '../../../context/UserProvider';
-import useGET from '../../hooks/useGet';
-import amountFormatter from '../../../accounting/utils/other-text';
-import useAccessPermission from '../../../accounting/hooks/useAccessPermission';
-import { RequisitionComponentCode } from '../../../constants/PermissionComponentCode';
-import Loader from '../../../flight/components/SharedLayouts/Loader';
+import Select from 'react-select';
+import { yupResolver } from '@hookform/resolvers/yup';
+
+// Shared / accounting
+import RichTextEditorController from '@/common/components/FormComponents/RichTextEditorController';
+import { RequisitionComponentCode } from '@/constants/PermissionComponentCode';
+import { useUserContext } from '@/context/UserProvider';
+import { formatDateWithTime12H } from '@/utilities/dateFormatter';
+import { getActiveBranch } from '@/utilities/localStorage';
+import CommonInputFields, {
+  Label
+} from '@accounting/components/common/CommonInputFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import Loading from '@accounting/components/common/Loading';
+import PreviewFiles from '@accounting/components/ui/PreviewFiles';
+import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import { allowOnlyIntegerNumber } from '@accounting/utils/commonFunc';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import formatDate from '@accounting/utils/formatDate';
+import amountFormatter from '@accounting/utils/other-text';
+
+// Requisition-internal
+import { API } from '@requisition/api/endpoints';
+import useGET from '@requisition/hooks/useGet';
+import usePut from '@requisition/hooks/usePut';
+import { REQUISITION_DASHBOARD__ROUTE_PATH } from '@requisition/utils/routePathName';
+import RequisitionSchema from '@requisition/validation/requisition-schema';
 
 const headings = [
   {
@@ -57,6 +60,21 @@ export default function RequisitionApprovalCreate({
   notifyToList,
   isDataLoading
 }) {
+  /**
+   * Currency follows the ACTIVE BRANCH, not a hardcoded BDT / id 1.
+   *
+   * `getActiveBranch()` rather than `useBranchContext()`: BranchProvider wraps
+   * only the header/sidebar in NavigationPanels, not the routed page tree.
+   * Same source the create/update form uses, so all three screens agree.
+   *
+   * NOTE the id is a GUID - the requisition service types
+   * RequisitionDetailAddDto.currencyInformationId as `string uuid`, so the
+   * literal `1` this replaced was an integer going into a uuid field.
+   */
+  const activeBranch = getActiveBranch();
+  const branchCurrencyId = activeBranch?.currencyId ?? null;
+  const branchCurrencyCode = activeBranch?.currencyCode ?? '';
+
   const { hasPermission: hasStatusUpdatePermission } = useAccessPermission(
     RequisitionComponentCode.UpdateStatus
   );
@@ -150,10 +168,10 @@ export default function RequisitionApprovalCreate({
               unit: '',
               unitPrice: '',
               amount: 0,
-              currencyInformationId: 1
+              currencyInformationId: branchCurrencyId
             }
           ],
-          totalAmountCurrency: 'BDT'
+          totalAmountCurrency: branchCurrencyCode
         },
     values: isEditing
       ? _requisitionData
@@ -165,10 +183,10 @@ export default function RequisitionApprovalCreate({
               unit: '',
               unitPrice: '',
               amount: 0,
-              currencyInformationId: 1
+              currencyInformationId: branchCurrencyId
             }
           ],
-          totalAmountCurrency: 'BDT'
+          totalAmountCurrency: branchCurrencyCode
         }
   });
 
@@ -199,10 +217,7 @@ export default function RequisitionApprovalCreate({
           id: parseInt(approverRemarksID)
         };
 
-        await requisitionAPI.put(
-          API.APPROVE_STATUS_REQUISITION__URL,
-          userInputData
-        );
+        await submitApprovalStatus(userInputData);
 
         if (approvalStatus === 3) {
           notifySuccess('Requisition is Rejected');
@@ -217,10 +232,24 @@ export default function RequisitionApprovalCreate({
         navigate(REQUISITION_DASHBOARD__ROUTE_PATH);
       } catch (error) {
         setIsCreateLoading(false);
-        axiosErrorHandler(error);
+        errorMessageHandler(error);
       }
     } else notifyError('You are not a valid approver!');
   }
+
+  /**
+   * PUT through the module's usePut instead of a bare requisitionAPI call.
+   *
+   * `mutateAsync`, not `mutate`: the caller awaits this and then branches its
+   * success message on `approvalStatus` before resetting and navigating, so the
+   * sequencing has to stay at the call site. `onError` is a deliberate no-op
+   * for the same reason - the caller's own catch already reports and clears its
+   * loading flag, and letting the hook report too would show two errors.
+   */
+  const { mutateAsync: submitApprovalStatus } = usePut({
+    endpoint: API.APPROVE_STATUS_REQUISITION__URL,
+    onError: () => {}
+  });
 
   // reset form
   function handleReset() {
@@ -228,7 +257,7 @@ export default function RequisitionApprovalCreate({
       approvedBy: '',
       notifyTo: null,
       files: null,
-      totalAmountCurrency: 'BDT',
+      totalAmountCurrency: branchCurrencyCode,
       requisitionDetails: [
         {
           itemDescription: '',
@@ -236,7 +265,7 @@ export default function RequisitionApprovalCreate({
           unit: '',
           unitPrice: '',
           amount: '',
-          currencyInformationId: 1
+          currencyInformationId: branchCurrencyId
         }
       ]
     });
@@ -290,7 +319,7 @@ export default function RequisitionApprovalCreate({
   return (
     <div ref={createUpdateCardHeaderRef} className="card-body">
       {isDataLoading ? (
-        <Loader />
+        <Loading />
       ) : (
         <div className="form-validation">
           <form
@@ -312,7 +341,7 @@ export default function RequisitionApprovalCreate({
                     formField?.name === 'notifyTo' ? (
                       <div className="form-group mb-3 row mb-3">
                         <label
-                          className="col-lg-4 col-form-label mt-0"
+                          className="col-lg-4 col-form-label mt-0 text-end pe-0 text-break"
                           htmlFor={formField?.name}>
                           {formField?.label}
 
@@ -358,7 +387,7 @@ export default function RequisitionApprovalCreate({
                         <div className="col-xl-12">
                           <div className="form-group row">
                             <label
-                              className="col-lg-2 col-form-label"
+                              className="col-lg-2 col-form-label text-end pe-0 text-break"
                               htmlFor={formField?.name}>
                               Subject
                             </label>
@@ -391,7 +420,7 @@ export default function RequisitionApprovalCreate({
                           {/* contentBody */}
                           <div className="form-group mb-3 row">
                             <label
-                              className="col-lg-2 col-form-label"
+                              className="col-lg-2 col-form-label text-end pe-0 text-break"
                               htmlFor={formField?.name}>
                               Details
                             </label>
@@ -412,7 +441,7 @@ export default function RequisitionApprovalCreate({
                           isolation: 'isolate'
                         }}>
                         <label
-                          className="col-lg-2 col-form-label mt-0"
+                          className="col-lg-2 col-form-label mt-0 text-end pe-0 text-break"
                           htmlFor={formField?.name}>
                           {formField?.label}
                         </label>
@@ -600,15 +629,10 @@ export default function RequisitionApprovalCreate({
                               className="form-control"
                               type="text"
                               disabled
-                              value={'BDT'}
+                              value={branchCurrencyCode}
                               style={{
                                 transform: 'translateY(-8px)'
                               }}
-                            />
-                            <input
-                              name={`requisitionDetails.${index}.currencyInformationId`}
-                              value={1}
-                              type="hidden"
                             />
                           </td>
                         </tr>
@@ -639,7 +663,7 @@ export default function RequisitionApprovalCreate({
                           className="form-control"
                           type="text"
                           disabled
-                          value={'BDT'}
+                          value={branchCurrencyCode}
                           style={{
                             transform: 'translateY(-8px)'
                           }}

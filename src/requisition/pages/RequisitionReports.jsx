@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
-import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import RequisitionFilter from '../RequisitionFilter/RequisitionFilter';
 import CommonTooltip from '../../accounting/components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
@@ -169,7 +169,7 @@ const RequisitionReports = () => {
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         activeMenu={REQUISITION_REPORTS_TXT}
         motherMenu={REQUISITION_TITLE__TXT}
         pageContent={REQUISITION_REPORTS_TXT}

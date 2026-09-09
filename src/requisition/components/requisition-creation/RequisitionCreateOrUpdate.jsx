@@ -22,8 +22,9 @@ import { toPositiveIntOrNull } from '@accounting/utils/other-text';
 
 // Requisition-internal
 import { API } from '@requisition/api/endpoints';
-import requisitionAPI from '@requisition/helpers/requisitionAPI';
 import useGET from '@requisition/hooks/useGet';
+import usePost from '@requisition/hooks/usePost';
+import usePut from '@requisition/hooks/usePut';
 import { REQUISITION_DASHBOARD__ROUTE_PATH } from '@requisition/utils/routePathName';
 import RequisitionSchema from '@requisition/validation/requisition-schema';
 
@@ -205,6 +206,48 @@ export default function RequisitionCreateOrUpdate({
    * Do not reintroduce `formState: { errors }` on the useForm() above.
    */
 
+  /**
+   * Every request in this flow goes through the module hooks now, not bare
+   * `requisitionAPI` calls.
+   *
+   * `mutateAsync` throughout, because the flow is sequenced: create/update the
+   * requisition, read the new id off the response, then upload attachments
+   * against it. `onError` is a deliberate no-op on all five - `onSubmit`
+   * already owns the try/catch blocks (which also clear `isCreateLoading` and
+   * decide whether to navigate), so letting the hooks report as well would
+   * surface two errors for one failure.
+   *
+   * Two PUT hooks rather than one with a computed endpoint: a hook's endpoint
+   * is fixed at call time, and the update path picks between Send-For-Approval
+   * and plain Update per submission.
+   */
+  const { mutateAsync: sendForApproval } = usePut({
+    endpoint: API.SEND_FOR_APPROVAL__URL,
+    onError: () => {}
+  });
+
+  const { mutateAsync: updateRequisition } = usePut({
+    endpoint: API.UPDATE_REQUISITION__URL,
+    onError: () => {}
+  });
+
+  const { mutateAsync: createRequisition } = usePost({
+    endpoint: API.CREATE_REQUISITION__URL,
+    onError: () => {}
+  });
+
+  const { mutateAsync: updateAttachment } = usePost({
+    endpoint: API.UPDATE_REQUISITION_ATTACHMENT__URL,
+    isMultipart: true,
+    onError: () => {}
+  });
+
+  const { mutateAsync: createAttachment } = usePost({
+    endpoint: API.CREATE_REQUISITION_ATTACHMENT__URL,
+    isMultipart: true,
+    onError: () => {}
+  });
+
   // submit form
   async function onSubmit(data) {
     const _notifyTo = data?.notifyTo?.map((n) => ({
@@ -253,10 +296,7 @@ export default function RequisitionCreateOrUpdate({
             : {})
         };
 
-        await requisitionAPI.put(
-          isSendForApproval
-            ? API.SEND_FOR_APPROVAL__URL
-            : API.UPDATE_REQUISITION__URL,
+        await (isSendForApproval ? sendForApproval : updateRequisition)(
           requisitionInputDataUpdate
         );
 
@@ -283,15 +323,7 @@ export default function RequisitionCreateOrUpdate({
 
           if (_deletedIds?.length > 0 || data?.files?.length > 0) {
             try {
-              await requisitionAPI.post(
-                API.UPDATE_REQUISITION_ATTACHMENT__URL,
-                formData,
-                {
-                  headers: {
-                    'Content-Type': 'multipart/form-data'
-                  }
-                }
-              );
+              await updateAttachment(formData);
 
               notifySuccess('Requisition Attachment Updated Successfully');
 
@@ -337,17 +369,9 @@ export default function RequisitionCreateOrUpdate({
         // send for approval --
         let createRequisitionResponse;
 
-        if (isSendForApproval) {
-          createRequisitionResponse = await requisitionAPI.put(
-            API.SEND_FOR_APPROVAL__URL,
-            requisitionInputData
-          );
-        } else {
-          createRequisitionResponse = await requisitionAPI.post(
-            API.CREATE_REQUISITION__URL,
-            requisitionInputData
-          );
-        }
+        createRequisitionResponse = isSendForApproval
+          ? await sendForApproval(requisitionInputData)
+          : await createRequisition(requisitionInputData);
 
         const requisitionData = createRequisitionResponse?.data?.data ?? {};
 
@@ -373,10 +397,7 @@ export default function RequisitionCreateOrUpdate({
 
             formData.append('requisitionId', requisitionData?.id);
 
-            const createAttachmentResponse = await requisitionAPI.post(
-              API.CREATE_REQUISITION_ATTACHMENT__URL,
-              formData
-            );
+            const createAttachmentResponse = await createAttachment(formData);
 
             notifySuccess(
               'Attachment: ',

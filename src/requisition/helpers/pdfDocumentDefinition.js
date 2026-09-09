@@ -1,3 +1,9 @@
+import { getActiveBranch } from '@/utilities/localStorage';
+import {
+  REPORT_PRIMARY_BG,
+  REPORT_PRIMARY_TEXT
+} from '@accounting/utils/reportTheme';
+
 import amountFormatter from '../../accounting/utils/other-text';
 import {
   formatDateWithTime12H,
@@ -32,6 +38,21 @@ const getTotalAmount = (dataArr) =>
     }
   }, 0);
 
+/**
+ * The currency code to print.
+ *
+ * The requisition API exposes NO currency code - `currencyInformationId` is the
+ * only currency field on its DTOs and it is a `uuid`. The previous
+ * `currencyInformationId === 1 ? 'BDT' : currencyInformationId` therefore could
+ * never match and printed the raw GUID in the Cur. column.
+ *
+ * `totalAmountCurrency` is preferred in case a read endpoint ever returns one
+ * (it is not on the Add/Update DTOs, so today it is absent); otherwise the
+ * active branch's code, which is what the entry form itself now displays.
+ */
+const resolveCurrencyCode = (dataArr) =>
+  dataArr?.totalAmountCurrency || getActiveBranch()?.currencyCode || '';
+
 const getDefinition = (apiData) => {
   const dataArr = apiData ?? {};
 
@@ -41,19 +62,17 @@ const getDefinition = (apiData) => {
       text: 'SL',
       bold: true,
       alignment: 'center',
-      color: '#fff',
+      color: REPORT_PRIMARY_TEXT,
       colSpan: 1,
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
+      fillColor: REPORT_PRIMARY_BG
     },
     {
       text: 'Item Description',
       bold: true,
       alignment: 'center',
-      color: '#fff',
+      color: REPORT_PRIMARY_TEXT,
       colSpan: 4,
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
+      fillColor: REPORT_PRIMARY_BG
     },
     {},
     {},
@@ -62,48 +81,43 @@ const getDefinition = (apiData) => {
       text: 'Qty.',
       bold: true,
       alignment: 'center',
-      color: '#fff',
+      color: REPORT_PRIMARY_TEXT,
       colSpan: 1,
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
+      fillColor: REPORT_PRIMARY_BG
     },
     {
       text: 'Unit',
       bold: true,
       alignment: 'center',
-      color: '#fff',
+      color: REPORT_PRIMARY_TEXT,
       colSpan: 1,
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
+      fillColor: REPORT_PRIMARY_BG
     },
     {
       text: 'Unit Price',
       bold: true,
       alignment: 'center',
-      color: '#fff',
+      color: REPORT_PRIMARY_TEXT,
       colSpan: 2,
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
+      fillColor: REPORT_PRIMARY_BG
     },
     {},
     {
       text: 'Total Price',
       bold: true,
       alignment: 'center',
-      color: '#fff',
+      color: REPORT_PRIMARY_TEXT,
       colSpan: 2,
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
+      fillColor: REPORT_PRIMARY_BG
     },
     {},
     {
       text: 'Cur.',
       bold: true,
       alignment: 'center',
-      color: '#fff',
+      color: REPORT_PRIMARY_TEXT,
       colSpan: 1,
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
+      fillColor: REPORT_PRIMARY_BG
     }
   ];
 
@@ -112,7 +126,6 @@ const getDefinition = (apiData) => {
       (
         {
           amount,
-          currencyInformationId,
           itemDescription,
           quantity,
           unit,
@@ -136,7 +149,7 @@ const getDefinition = (apiData) => {
           colSpan: 1,
           alignment: 'right'
         },
-        { text: unit ?? '', colSpan: 1 },
+        { text: unit ?? '', colSpan: 1, alignment: 'center' },
         {
           text: amountFormatter(unitPrice) ?? '',
           colSpan: 2,
@@ -151,7 +164,7 @@ const getDefinition = (apiData) => {
         {},
         {
           text:
-            currencyInformationId === 1 ? 'BDT' : currencyInformationId ?? '',
+            resolveCurrencyCode(dataArr),
           colSpan: 1
         }
       ]
@@ -251,20 +264,18 @@ const getDefinition = (apiData) => {
       text: 'Review Date',
       bold: true,
       alignment: 'center',
-      color: '#fff',
+      color: REPORT_PRIMARY_TEXT,
       colSpan: 2,
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
+      fillColor: REPORT_PRIMARY_BG
     },
     {},
     {
       text: 'Name',
       bold: true,
       alignment: 'center',
-      color: '#fff',
+      color: REPORT_PRIMARY_TEXT,
       colSpan: 3,
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
+      fillColor: REPORT_PRIMARY_BG
     },
     {},
     {},
@@ -272,20 +283,18 @@ const getDefinition = (apiData) => {
       text: 'Mail',
       bold: true,
       alignment: 'center',
-      color: '#fff',
+      color: REPORT_PRIMARY_TEXT,
       colSpan: 2,
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
+      fillColor: REPORT_PRIMARY_BG
     },
     {},
     {
       text: 'Remarks',
       bold: true,
       alignment: 'center',
-      color: '#fff',
+      color: REPORT_PRIMARY_TEXT,
       colSpan: 3,
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
+      fillColor: REPORT_PRIMARY_BG
     },
     {},
     {},
@@ -293,10 +302,9 @@ const getDefinition = (apiData) => {
       text: 'Status',
       bold: true,
       alignment: 'center',
-      color: '#fff',
+      color: REPORT_PRIMARY_TEXT,
       colSpan: 2,
-      fillColor: '#9568ff',
-      border: [false, false, false, false]
+      fillColor: REPORT_PRIMARY_BG
     },
     {}
   ];
@@ -616,11 +624,7 @@ const getDefinition = (apiData) => {
                   {},
                   {
                     text:
-                      dataArr?.requisitionDetails?.[0].currencyInformationId ===
-                      1
-                        ? 'BDT'
-                        : dataArr?.requisitionDetails?.[0]
-                            .currencyInformationId ?? '',
+                      resolveCurrencyCode(dataArr),
                     colSpan: 1
                   }
                 ]
@@ -718,19 +722,17 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
           text: 'SL',
           bold: true,
           alignment: 'center',
-          color: '#fff',
+          color: REPORT_PRIMARY_TEXT,
           colSpan: 1,
-          fillColor: '#9568ff',
-          border: [false, false, false, false]
+          fillColor: REPORT_PRIMARY_BG
         },
         {
           text: 'Item Description',
           bold: true,
           alignment: 'center',
-          color: '#fff',
+          color: REPORT_PRIMARY_TEXT,
           colSpan: 4,
-          fillColor: '#9568ff',
-          border: [false, false, false, false]
+          fillColor: REPORT_PRIMARY_BG
         },
         {},
         {},
@@ -739,48 +741,43 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
           text: 'Qty.',
           bold: true,
           alignment: 'center',
-          color: '#fff',
+          color: REPORT_PRIMARY_TEXT,
           colSpan: 1,
-          fillColor: '#9568ff',
-          border: [false, false, false, false]
+          fillColor: REPORT_PRIMARY_BG
         },
         {
           text: 'Unit',
           bold: true,
           alignment: 'center',
-          color: '#fff',
+          color: REPORT_PRIMARY_TEXT,
           colSpan: 1,
-          fillColor: '#9568ff',
-          border: [false, false, false, false]
+          fillColor: REPORT_PRIMARY_BG
         },
         {
           text: 'Unit Price',
           bold: true,
           alignment: 'center',
-          color: '#fff',
+          color: REPORT_PRIMARY_TEXT,
           colSpan: 2,
-          fillColor: '#9568ff',
-          border: [false, false, false, false]
+          fillColor: REPORT_PRIMARY_BG
         },
         {},
         {
           text: 'Total Price',
           bold: true,
           alignment: 'center',
-          color: '#fff',
+          color: REPORT_PRIMARY_TEXT,
           colSpan: 2,
-          fillColor: '#9568ff',
-          border: [false, false, false, false]
+          fillColor: REPORT_PRIMARY_BG
         },
         {},
         {
           text: 'Cur.',
           bold: true,
           alignment: 'center',
-          color: '#fff',
+          color: REPORT_PRIMARY_TEXT,
           colSpan: 1,
-          fillColor: '#9568ff',
-          border: [false, false, false, false]
+          fillColor: REPORT_PRIMARY_BG
         }
       ];
 
@@ -789,8 +786,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
           (
             {
               amount,
-              currencyInformationId,
-              itemDescription,
+                  itemDescription,
               quantity,
               unit,
               unitPrice
@@ -813,7 +809,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
               colSpan: 1,
               alignment: 'right'
             },
-            { text: unit ?? '', colSpan: 1 },
+            { text: unit ?? '', colSpan: 1, alignment: 'center' },
             {
               text: amountFormatter(unitPrice) ?? '',
               colSpan: 2,
@@ -828,9 +824,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
             {},
             {
               text:
-                currencyInformationId === 1
-                  ? 'BDT'
-                  : currencyInformationId ?? '',
+                resolveCurrencyCode(dataArr),
               colSpan: 1
             }
           ]
@@ -851,20 +845,18 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
           text: 'Review Date',
           bold: true,
           alignment: 'center',
-          color: '#fff',
+          color: REPORT_PRIMARY_TEXT,
           colSpan: 2,
-          fillColor: '#9568ff',
-          border: [false, false, false, false]
+          fillColor: REPORT_PRIMARY_BG
         },
         {},
         {
           text: 'Name',
           bold: true,
           alignment: 'center',
-          color: '#fff',
+          color: REPORT_PRIMARY_TEXT,
           colSpan: 3,
-          fillColor: '#9568ff',
-          border: [false, false, false, false]
+          fillColor: REPORT_PRIMARY_BG
         },
         {},
         {},
@@ -872,20 +864,18 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
           text: 'Mail',
           bold: true,
           alignment: 'center',
-          color: '#fff',
+          color: REPORT_PRIMARY_TEXT,
           colSpan: 2,
-          fillColor: '#9568ff',
-          border: [false, false, false, false]
+          fillColor: REPORT_PRIMARY_BG
         },
         {},
         {
           text: 'Remarks',
           bold: true,
           alignment: 'center',
-          color: '#fff',
+          color: REPORT_PRIMARY_TEXT,
           colSpan: 3,
-          fillColor: '#9568ff',
-          border: [false, false, false, false]
+          fillColor: REPORT_PRIMARY_BG
         },
         {},
         {},
@@ -893,10 +883,9 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
           text: 'Status',
           bold: true,
           alignment: 'center',
-          color: '#fff',
+          color: REPORT_PRIMARY_TEXT,
           colSpan: 2,
-          fillColor: '#9568ff',
-          border: [false, false, false, false]
+          fillColor: REPORT_PRIMARY_BG
         },
         {}
       ];
@@ -1216,11 +1205,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
                       {},
                       {
                         text:
-                          dataArr?.requisitionDetails?.[0]
-                            .currencyInformationId === 1
-                            ? 'BDT'
-                            : dataArr?.requisitionDetails?.[0]
-                                .currencyInformationId ?? '',
+                          resolveCurrencyCode(dataArr),
                         colSpan: 1
                       }
                     ]

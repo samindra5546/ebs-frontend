@@ -1,11 +1,12 @@
 import { Fragment, useState } from 'react';
-import PageTitle from './../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
 import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
 import DashboardQuickInfo from '../components/requisition-dashboard/DashboardQuickInfo';
 import CommonTable from '../../accounting/components/common/CommonTable';
 import { MdApproval, MdDelete, MdModeEditOutline } from 'react-icons/md';
 import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
+import useDelete from '../hooks/useDelete';
 import useGET from '../hooks/useGet';
 import { API } from '../api/endpoints';
 import { formatDateWithTime12H } from '../../utilities/dateFormatter';
@@ -25,12 +26,8 @@ import st from './common.module.css';
 import { STATUS_CODE_REF, STATUS_NAME_REF } from '../utils/statusNameCode';
 import getDefinition from '../helpers/pdfDocumentDefinition';
 // import CommonTooltip from '../../accounting/components/common/CommonTooltip';
-import requisitionAPI from '../helpers/requisitionAPI';
-import {
-  notifyError,
-  notifySuccess
-} from '../../flight/components/SharedLayouts/Toaster';
-import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
+import { notifySuccess } from '@accounting/utils/customToast';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
 import amountFormatter from '../../accounting/utils/other-text';
 import formatDate from '../../accounting/utils/formatDate';
 
@@ -101,16 +98,10 @@ function RequisitionDashboard() {
     setApproversListModal(false);
   };
 
-  const deleteDraftedInfo = async (id) => {
-    try {
-      const resp = await requisitionAPI.delete(
-        `${API.DELETE_REQUISTION_DRAFTED}/${id}`
-      );
-      onSuccess(resp?.data?.message);
-    } catch (error) {
-      notifyError(error?.response?.data?.message);
-    }
-  };
+  const { mutate: deleteDraftedInfo } = useDelete({
+    endpoint: API.DELETE_REQUISTION_DRAFTED,
+    onSuccess
+  });
 
   const handleDelete = (id) => {
     if (id) {
@@ -611,7 +602,7 @@ function RequisitionDashboard() {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         motherMenu={REQUISITION_TITLE__TXT}
         activeMenu={REQUISITION_DASHBOARD__TXT}
       />
