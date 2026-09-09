@@ -208,13 +208,13 @@ export default function RequisitionApprovalCreate({
     )[0]?.id;
 
     // console.log(approverRemarksID);
-    if (approverRemarksID > 0) {
+    if (approverRemarksID) {
       try {
         const userInputData = {
-          requisitionId: parseInt(data?.id),
+          requisitionId: data?.id,
           status: approvalStatus,
           remarks: data?.approverRemarks || 'Approved',
-          id: parseInt(approverRemarksID)
+          id: approverRemarksID
         };
 
         await submitApprovalStatus(userInputData);
