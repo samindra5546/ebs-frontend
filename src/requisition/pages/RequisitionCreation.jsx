@@ -12,7 +12,10 @@ import { API } from '@requisition/api/endpoints';
 import RequisitionCreateOrUpdate from '@requisition/components/requisition-creation/RequisitionCreateOrUpdate';
 import useGET from '@requisition/hooks/useGet';
 import { BREADCRUMB_TEXT } from '@requisition/utils/breadcrumb-text';
-import { REQUISITION_CREATION__ROUTE_PATH } from '@requisition/utils/routePathName';
+import {
+  REQUISITION_CREATION__ROUTE_PATH,
+  REQUISITION_DASHBOARD__ROUTE_PATH
+} from '@requisition/utils/routePathName';
 
 const {
   REQUISITION_TITLE__TXT,
@@ -215,12 +218,24 @@ function RequisitionCreation() {
         activeMenu={
           requisitionId ? REQUISITION_UPDATE__TXT : REQUISITION_CREATION__TXT
         }
-        // Update mode only: you arrive here from somewhere (the Dashboard list,
-        // usually), so there is a meaningful place to go back to. Creating is
-        // reached directly from the menu, where a back arrow would just leave
-        // the module. AccPageTitle's default handler is navigate(-1), which
-        // returns wherever the user actually came from.
+        // Update mode only: creating is reached straight from the menu, where
+        // a back arrow would just walk the user out of the module.
         isBack={Boolean(requisitionId)}
+        // Explicit destination rather than AccPageTitle's default navigate(-1).
+        // The dashboard's Edit action is the ONLY way into update mode, so the
+        // origin is always the dashboard - and going there by name also holds
+        // up when there is no history to step back through (a bookmarked or
+        // refreshed /requisition-creation/:id), where navigate(-1) would leave
+        // the app entirely.
+        //
+        // Null in create mode on purpose: AccPageTitle renders the arrow on
+        // `!!isBack || !!isBackCallback`, so a non-null callback here would put
+        // the arrow back on the create screen.
+        isBackCallback={
+          requisitionId
+            ? () => navigate(REQUISITION_DASHBOARD__ROUTE_PATH)
+            : null
+        }
       />
 
       <div className="row">
