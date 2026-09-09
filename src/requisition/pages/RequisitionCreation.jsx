@@ -1,13 +1,18 @@
+// External
 import { Fragment, useState } from 'react';
-import PageTitle from './../../flight/components/SharedLayouts/PageTitle';
-import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
-import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
-import RequisitionCreateOrUpdate from '../components/requisition-creation/RequisitionCreateOrUpdate';
-import useGET from '../hooks/useGet';
-import { API } from '../api/endpoints';
-import { useParams, useNavigate } from 'react-router-dom';
-import { useUserContext } from './../../context/UserProvider';
-import { REQUISITION_CREATION__ROUTE_PATH } from '../utils/routePathName';
+import { useNavigate, useParams } from 'react-router-dom';
+
+// Shared / accounting
+import { useUserContext } from '@/context/UserProvider';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+
+// Requisition-internal
+import { API } from '@requisition/api/endpoints';
+import RequisitionCreateOrUpdate from '@requisition/components/requisition-creation/RequisitionCreateOrUpdate';
+import useGET from '@requisition/hooks/useGet';
+import { BREADCRUMB_TEXT } from '@requisition/utils/breadcrumb-text';
+import { REQUISITION_CREATION__ROUTE_PATH } from '@requisition/utils/routePathName';
 
 const {
   REQUISITION_TITLE__TXT,
@@ -185,7 +190,7 @@ function RequisitionCreation() {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         motherMenu={REQUISITION_TITLE__TXT}
         activeMenu={
           requisitionId ? REQUISITION_UPDATE__TXT : REQUISITION_CREATION__TXT
