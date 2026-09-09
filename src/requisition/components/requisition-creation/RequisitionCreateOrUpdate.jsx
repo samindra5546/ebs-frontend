@@ -278,7 +278,7 @@ export default function RequisitionCreateOrUpdate({
       // Updating
       try {
         const requisitionInputDataUpdate = {
-          id: toPositiveIntOrNull(requisitionId),
+          id: (requisitionId),
           requisitionCode: data?.requisitionCode,
           requisitionDate: getCurrentDateTime(data?.requisitionDate) || null,
           requisitionType,
@@ -319,7 +319,7 @@ export default function RequisitionCreateOrUpdate({
           for (let i = 0; i < _deletedIds?.length; i++) {
             formData.append('deletedId', String(_deletedIds[i]));
           }
-          formData.append('requisitionId', toPositiveIntOrNull(data?.id));
+          formData.append('requisitionId', (data?.id));
 
           if (_deletedIds?.length > 0 || data?.files?.length > 0) {
             try {
