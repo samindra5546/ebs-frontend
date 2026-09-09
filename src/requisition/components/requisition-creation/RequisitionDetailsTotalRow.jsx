@@ -59,8 +59,19 @@ const RequisitionDetailsTotalRow = memo(function RequisitionDetailsTotalRow({
 
   return (
       <tr className="item-center">
+        {/*
+          Column bookkeeping. The header declares 7 columns (SL, Item
+          Description, Quantity, Unit, Unit Price, Total Price, Currency) while
+          every body row renders 8 cells - the 8th is the unheadered +/- action
+          cell. This row has to account for 8 as well:
+            span 5 (SL..Unit Price) + amount (Total Price) + currency + spacer
+          The leading span was 4, one short, so the amount rendered in the Unit
+          Price column and the currency under Total Price - the whole row sat
+          one column left of its headings. Pre-existing; carried over verbatim
+          when this row was extracted out of RequisitionCreateOrUpdate.
+        */}
         {/* total amount title */}
-        <td colSpan={4} className="text-end">
+        <td colSpan={5} className="text-end">
           <p className="fs-4 fw-medium p-1">Grand Total:</p>
         </td>
 
@@ -99,6 +110,10 @@ const RequisitionDetailsTotalRow = memo(function RequisitionDetailsTotalRow({
             }}
           />
         </td>
+
+        {/* action column - unheadered in the thead, but present on every body
+            row, so the total row needs it to stay in step. */}
+        <td style={{ width: '100px' }} />
       </tr>
   );
 });
