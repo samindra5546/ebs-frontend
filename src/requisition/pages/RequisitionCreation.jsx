@@ -215,6 +215,12 @@ function RequisitionCreation() {
         activeMenu={
           requisitionId ? REQUISITION_UPDATE__TXT : REQUISITION_CREATION__TXT
         }
+        // Update mode only: you arrive here from somewhere (the Dashboard list,
+        // usually), so there is a meaningful place to go back to. Creating is
+        // reached directly from the menu, where a back arrow would just leave
+        // the module. AccPageTitle's default handler is navigate(-1), which
+        // returns wherever the user actually came from.
+        isBack={Boolean(requisitionId)}
       />
 
       <div className="row">

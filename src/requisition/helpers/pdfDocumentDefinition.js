@@ -713,7 +713,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
         // margin: [5, 10, 5, 10]
       }
     },
-    content: allItems?.map((item) => {
+    content: allItems?.map((item, index) => {
       const dataArr = item ?? {};
 
       // requisition items
@@ -1232,7 +1232,23 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
                 ? [approverRemarksColumns, ...approverRemarksRows]
                 : [[]]
           },
-          pageBreak: showInSinglePage === 'yes' ? 'after' : 'avoid',
+          /**
+           * No page break after the LAST requisition.
+           *
+           * `dynamicContent` ends with three `{ text: '.', color: '#fff' }`
+           * spacers AFTER this table, so an unconditional 'after' pushed those
+           * onto a fresh page - which for the final requisition is a page
+           * holding nothing but invisible dots, i.e. the blank trailing page.
+           *
+           * Same guard TransactionReport.jsx uses for its own multi-document
+           * export.
+           */
+          pageBreak:
+            showInSinglePage === 'yes'
+              ? allItems?.length === index + 1
+                ? 'avoid'
+                : 'after'
+              : 'avoid',
           layout: {
             hLineColor: 'gray',
             vLineColor: 'gray'
