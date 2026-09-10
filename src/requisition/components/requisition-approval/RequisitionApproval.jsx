@@ -429,6 +429,11 @@ export default function RequisitionApprovalCreate({
                                 control={control}
                                 name={formField?.name}
                                 isReadOnly
+                                // The requester's `remarks`, authored in Jodit
+                                // and stored verbatim by the API. Safe to
+                                // sanitise here: the approval payload submits
+                                // `approverRemarks`, never this field.
+                                sanitizeValue
                               />
                             </div>
                           </div>
