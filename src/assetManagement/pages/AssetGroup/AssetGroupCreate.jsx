@@ -172,7 +172,7 @@ const AssetGroupCreate = () => {
     );
 
     return {
-      parentAssetGroupId: parentNode?.assetGroupParentId ?? null,
+      parentAssetGroupId: parentNode?.assetGroupId ?? null,
       chartOfParentAccountId: !isLeaf
         ? node.id
         : (node?.chartOfParentAccountId ?? null),
