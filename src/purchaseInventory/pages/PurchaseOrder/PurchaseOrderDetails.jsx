@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { format } from 'date-fns';
+import { format } from '@/shared/utils/dateFns';
 import { BsArrowLeft, BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import pdfMake from 'pdfmake/build/pdfmake.js';

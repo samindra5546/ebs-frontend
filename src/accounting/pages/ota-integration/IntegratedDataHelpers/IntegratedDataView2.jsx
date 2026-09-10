@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { cloneDeep } from 'lodash';
+import cloneDeep from 'lodash/cloneDeep';
 import CommonTooltip from '../../../components/common/CommonTooltip';
 import {
   ServicesColumn,

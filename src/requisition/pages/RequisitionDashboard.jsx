@@ -37,7 +37,7 @@ import { RequisitionComponentCode } from '../../constants/PermissionComponentCod
 
 //pdfMake
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../helpers/vfs_fonts';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 import { getFormattedFileName } from '../../accounting/utils/commonFunc';
 
 pdfMake.vfs = vfs_fonts;

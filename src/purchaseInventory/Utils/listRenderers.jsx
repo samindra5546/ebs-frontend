@@ -1,5 +1,5 @@
 import amountFormatter from '@accounting/utils/other-text';
-import { format } from 'date-fns';
+import { format } from '@/shared/utils/dateFns';
 
 /**
  * Shared `render` helpers for the purchase & inventory document lists

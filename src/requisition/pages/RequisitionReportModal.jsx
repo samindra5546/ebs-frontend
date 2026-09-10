@@ -9,7 +9,7 @@ import getDefinition from '../helpers/pdfDocumentDefinition';
 import amountFormatter from '../../accounting/utils/other-text';
 
 import pdfMake from 'pdfmake/build/pdfmake';
-import { vfs_fonts } from '../helpers/vfs_fonts';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 import { getFormattedFileName } from '../../accounting/utils/commonFunc';
 
 pdfMake.vfs = vfs_fonts;

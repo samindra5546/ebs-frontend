@@ -12,7 +12,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { FaChevronDown, FaChevronUp } from 'react-icons/fa';
 import { AiOutlineClose } from 'react-icons/ai';
 import useClickOutside from '../../hooks/useClickOutside';
-import { debounce } from 'lodash';
+import debounce from 'lodash/debounce';
 import { BeatLoader } from 'react-spinners';
 
 export const AccCustomMultiselectController = forwardRef(

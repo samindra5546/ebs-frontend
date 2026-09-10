@@ -25,13 +25,11 @@ import amountFormatter from '@accounting/utils/other-text';
 import getDefinition, {
   convertToString
 } from '@requisition/helpers/pdfDocumentDefinition';
-import { vfs_fonts } from '@requisition/helpers/vfs_fonts';
 import RequisitionSchema from '@requisition/validation/requisition-schema';
 
-import styles from './itemDescription.module.css';
-
-// pdfMake needs its font table wired up at module load, before any definition
-// is built - these are side effects, so they must stay BELOW the imports.
+//pdfMake
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 pdfMake.vfs = vfs_fonts;
 
 pdfMake.fonts = {
