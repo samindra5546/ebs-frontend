@@ -886,6 +886,10 @@ function Voucher365({
                           handleCOAfromSearchModal
                         }
                       />
+
+                      {rowErrorMessage && rowErrorType === 'recon-field' && (
+                        <ErrorUI data={rowErrorMessage} />
+                      )}
                     </div>
                   </td>
 
@@ -933,7 +937,8 @@ function Voucher365({
 
                       {rowErrorMessage &&
                         rowErrorType !== 'offset-cr-link' &&
-                        rowErrorType !== 'offset-recon-field' && (
+                        rowErrorType !== 'offset-recon-field' &&
+                        rowErrorType !== 'recon-field' && (
                           <ErrorUI data={rowErrorMessage} />
                         )}
                     </div>
@@ -964,7 +969,8 @@ function Voucher365({
 
                       {rowErrorMessage &&
                         rowErrorType !== 'chart-dr-link' &&
-                        rowErrorType !== 'recon-field' && (
+                        rowErrorType !== 'recon-field' &&
+                        rowErrorType !== 'offset-recon-field' && (
                           <ErrorUI data={rowErrorMessage} />
                         )}
                     </div>
@@ -1024,6 +1030,11 @@ function Voucher365({
                           handleCOAfromSearchModal
                         }
                       />
+
+                      {rowErrorMessage &&
+                        rowErrorType === 'offset-recon-field' && (
+                          <ErrorUI data={rowErrorMessage} />
+                        )}
                     </div>
                   </td>
 
