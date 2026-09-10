@@ -1,6 +1,6 @@
 # API Endpoint Inventory
 
-> **Last checked against the source: 2026-08-31** (commit `beea4d041`)  
+> **Last checked against the source: 2026-09-08** (commit `25875261f`)  
 > Sections 1-4 are generated from each module's endpoint-constants file. Sections 5-9 are hand-maintained - see [Keeping this current](#keeping-this-current).
 
 Every axios/react-query call site in `src/`, cross-referenced against its axios instance and base URL (`src/constants/ServerEndpoints.js`, `src/constants/prodVariables.js`, and each module's own axiosInstance/QueryClient).
@@ -15,10 +15,10 @@ Every axios/react-query call site in `src/`, cross-referenced against its axios 
 
 | Module | Endpoints | Source file |
 |---|---:|---|
-| Accounting | 472 | `src/accounting/api/endpoints.js` |
+| Accounting | 474 | `src/accounting/api/endpoints.js` |
 | Asset Management | 27 | `src/assetManagement/api/endPoint.js` |
 | Requisition | 32 | `src/requisition/api/endpoints.js` |
-| **Total (centralized)** | **531** | |
+| **Total (centralized)** | **533** | |
 
 ---
 
@@ -86,17 +86,17 @@ Every axios/react-query call site in `src/`, cross-referenced against its axios 
 | 53 | `getallCompanyPublic` | `api/CompanyInformation/GetAllPublic` |
 | 54 | `UpdateCompany` | `api/CompanyInformation/Update` |
 | 55 | `IsModuleWiseTransactionDetailsExist` | `api/Transaction/IsModuleWiseTransactionDetailsExist` |
-| 56 | `GetGlSetting` | `api/SettingConfiguration/Get/GlSetting` |
-| 57 | `UpdateGlSetting` | `api/SettingConfiguration/Update/GlSetting` |
-| 58 | `GetAmountSeparatorDropdown` | `api/SettingConfiguration/Get/AmountSeparatorDropdown` |
-| 59 | `GetAmountSeparator` | `api/SettingConfiguration/Get/AmountSeparator` |
-| 60 | `PatchAmountSeparator` | `api/SettingConfiguration/Patch/AmountSeparator` |
-| 61 | `VoucherPostingModeDropdown` | `api/SettingConfiguration/Get/VoucherPostingModeDropdown` |
-| 62 | `GetVoucherPostingMode` | `api/SettingConfiguration/Get/VoucherPostingMode` |
-| 63 | `PatchVoucherPostingMode` | `api/SettingConfiguration/Patch/VoucherPostingMode` |
-| 64 | `VoucherNumberFormatDropdown` | `api/SettingConfiguration/Get/VoucherDateFormatDropdown` |
-| 65 | `GetVoucherNumberFormat` | `api/SettingConfiguration/Get/VoucherNumberFormat` |
-| 66 | `PatchVoucherNumberFormat` | `api/SettingConfiguration/Patch/VoucherNumberFormat` |
+| 56 | `GetGlSetting` | `api/SettingConfiguration/GlSetting` |
+| 57 | `UpdateGlSetting` | `api/SettingConfiguration/GlSetting` |
+| 58 | `GetAmountSeparatorDropdown` | `api/SettingConfiguration/AmountSeparatorDropdown` |
+| 59 | `GetAmountSeparator` | `api/SettingConfiguration/AmountSeparator` |
+| 60 | `PatchAmountSeparator` | `api/SettingConfiguration/AmountSeparator` |
+| 61 | `VoucherPostingModeDropdown` | `api/SettingConfiguration/VoucherPostingModeDropdown` |
+| 62 | `GetVoucherPostingMode` | `api/SettingConfiguration/VoucherPostingMode` |
+| 63 | `PatchVoucherPostingMode` | `api/SettingConfiguration/VoucherPostingMode` |
+| 64 | `VoucherNumberFormatDropdown` | `api/SettingConfiguration/VoucherDateFormatDropdown` |
+| 65 | `GetVoucherNumberFormat` | `api/SettingConfiguration/VoucherNumberFormat` |
+| 66 | `PatchVoucherNumberFormat` | `api/SettingConfiguration/VoucherNumberFormat` |
 | 67 | `AddCurrencyRate` | `api/CurrencyRateInformation/Add` |
 | 68 | `DropdownForCurrency` | `api/CurrencyInformation/GetDropdownForCurrency` |
 | 69 | `GetallCurrencyRate` | `api/CurrencyRateInformation/GetAll?` |
@@ -473,36 +473,38 @@ Every axios/react-query call site in `src/`, cross-referenced against its axios 
 | 440 | `GetVoucherTypeWiseGlMapDelete` | `api/VoucherTypeWiseGlMap/Delete` |
 | 441 | `GetVoucherTypeWiseGlMapAdd` | `api/VoucherTypeWiseGlMap/Add` |
 | 442 | `GetVoucherTypeWiseGlMapUpdate` | `api/VoucherTypeWiseGlMap/Update` |
-| 443 | `GetGlByVoucherType` | `api/GlAccess/GetGlByVoucherType` |
-| 444 | `UpdateGlByVoucherType` | `api/GlAccess/UpdateGlByVoucherType` |
-| 445 | `GetGlByVoucherTypeForRole` | `api/GlAccess/GetGlByVoucherTypeForRole` |
-| 446 | `UpdateGlByVoucherTypeForRole` | `api/GlAccess/UpdateGlByVoucherTypeForRole` |
-| 447 | `GetGlByRoleForUser` | `api/GlAccess/GetGlByRoleForUser` |
-| 448 | `UpdateGlByRoleForUser` | `api/GlAccess/UpdateGlByRoleForUser` |
-| 449 | `GetCompanyDimensions` | `api/CompanyDimensions/GetAll` |
-| 450 | `AddCompanyDimensions` | `api/CompanyDimensions/Add` |
-| 451 | `UpdateCompanyDimensions` | `api/CompanyDimensions/Update` |
-| 452 | `DeleteCompanyDimensions` | `api/CompanyDimensions/Delete` |
-| 453 | `CompanyDimensions_DD` | `api/CompanyDimensions/DropdownForDimensions` |
-| 454 | `GetCompanyDimensionsItems` | `api/CompanyDimensionItems/GetAll` |
-| 455 | `AddCompanyDimensionsItems` | `api/CompanyDimensionItems/Add` |
-| 456 | `UpdateCompanyDimensionsItems` | `api/CompanyDimensionItems/Update` |
-| 457 | `DeleteCompanyDimensionsItems` | `api/CompanyDimensionItems/Delete` |
-| 458 | `CompanyDimensionsItems_DD` | `api/CompanyDimensionItems/DropdownForDimensionItems` |
-| 459 | `CompanyDimensionItemsMapping` | `api/CompanyDimensionItems/CompanyDimensionItemsMapping` |
-| 460 | `Control_Acc_DD` | `api/ChartofAccount/DropdownForControlAccount` |
-| 461 | `PartyTypewiseReconGLMapping` | `api/ChartofAccount/PartyTypewiseReconGLMapping` |
-| 462 | `PartyTypewiseChartOfAccounts` | `api/ChartofAccount/PartyTypewiseChartOfAccounts` |
-| 463 | `GetMonthWiseGLLock` | `api/MonthWiseGLLock/GetAll` |
-| 464 | `AddMonthWiseGLLock` | `api/MonthWiseGLLock/BulkAdd` |
-| 465 | `UpdateMonthWiseGLLock` | `api/MonthWiseGLLock/UpdateLockDate` |
-| 466 | `SendEmail` | `api/MonthWiseGLLock/SendEmail` |
-| 467 | `HistoryById` | `api/MonthWiseGLLock/HistoryById` |
-| 468 | `UpdateMailApproved` | `api/MonthWiseGLLock/UpdateMailApproved` |
-| 469 | `DashboardFinancialSummary` | `api/Dashboard/GetFinancialSummary` |
-| 470 | `DashboardRevenueVsExpense` | `api/Dashboard/GetRevenueVSExpenseSummary` |
-| 471 | `DashboardProfitAndLoss` | `api/Dashboard/GetProfitAndLossSummary` |
-| 472 | `DashboardExpenseBreakdown` | `api/Dashboard/GetExpenseBreakdown` |
+| 443 | `GetReleasedVersions` | `api/ReleaseVersion/GetAll` |
+| 444 | `GetGlByVoucherType` | `api/GlAccess/GetGlByVoucherType` |
+| 445 | `UpdateGlByVoucherType` | `api/GlAccess/UpdateGlByVoucherType` |
+| 446 | `GetGlByVoucherTypeForRole` | `api/GlAccess/GetGlByVoucherTypeForRole` |
+| 447 | `UpdateGlByVoucherTypeForRole` | `api/GlAccess/UpdateGlByVoucherTypeForRole` |
+| 448 | `GetGlByRoleForUser` | `api/GlAccess/GetGlByRoleForUser` |
+| 449 | `UpdateGlByRoleForUser` | `api/GlAccess/UpdateGlByRoleForUser` |
+| 450 | `GetCompanyDimensions` | `api/CompanyDimensions/GetAll` |
+| 451 | `AddCompanyDimensions` | `api/CompanyDimensions/Add` |
+| 452 | `UpdateCompanyDimensions` | `api/CompanyDimensions/Update` |
+| 453 | `DeleteCompanyDimensions` | `api/CompanyDimensions/Delete` |
+| 454 | `CompanyDimensions_DD` | `api/CompanyDimensions/DropdownForDimensions` |
+| 455 | `GetCompanyDimensionsItems` | `api/CompanyDimensionItems/GetAll` |
+| 456 | `AddCompanyDimensionsItems` | `api/CompanyDimensionItems/Add` |
+| 457 | `UpdateCompanyDimensionsItems` | `api/CompanyDimensionItems/Update` |
+| 458 | `DeleteCompanyDimensionsItems` | `api/CompanyDimensionItems/Delete` |
+| 459 | `CompanyDimensionsItems_DD` | `api/CompanyDimensionItems/DropdownForDimensionItems` |
+| 460 | `CompanyDimensionItemsMapping` | `api/CompanyDimensionItems/CompanyDimensionItemsMapping` |
+| 461 | `Control_Acc_DD` | `api/ChartofAccount/DropdownForControlAccount` |
+| 462 | `PartyTypewiseReconGLMapping` | `api/ChartofAccount/PartyTypewiseReconGLMapping` |
+| 463 | `PartyTypewiseChartOfAccounts` | `api/ChartofAccount/PartyTypewiseChartOfAccounts` |
+| 464 | `GetMonthWiseGLLock` | `api/MonthWiseGLLock/GetAll` |
+| 465 | `AddMonthWiseGLLock` | `api/MonthWiseGLLock/BulkAdd` |
+| 466 | `UpdateMonthWiseGLLock` | `api/MonthWiseGLLock/UpdateLockDate` |
+| 467 | `SendEmail` | `api/MonthWiseGLLock/SendEmail` |
+| 468 | `HistoryById` | `api/MonthWiseGLLock/HistoryById` |
+| 469 | `UpdateMailApproved` | `api/MonthWiseGLLock/UpdateMailApproved` |
+| 470 | `DashboardFinancialSummary` | `api/Dashboard/GetFinancialSummary` |
+| 471 | `DashboardRevenueVsExpense` | `api/Dashboard/GetRevenueVSExpenseSummary` |
+| 472 | `DashboardProfitAndLoss` | `api/Dashboard/GetProfitAndLossSummary` |
+| 473 | `DashboardExpenseBreakdown` | `api/Dashboard/GetExpenseBreakdown` |
+| 474 | `DashboardUnpostedTransactionCount` | `api/Dashboard/GetUnpostedTransactionCount` |
 
 ## 2. Asset Management
 
@@ -1113,6 +1115,28 @@ Uses the **Accounting** base URL and `accountingQueryClient` directly - it has n
   hubs/import?access_token=...  (plain WebSocket, accounting/hooks/useSocket_plainWS.js)
   Same hub path, two different client implementations - confirm only one is actually
   wired into a live component before assuming both are needed server-side.
+
+8.8 SAME URL UNDER TWO CONSTANT NAMES *ON PURPOSE* - do NOT apply 8.5's advice here
+------------------------------------------------------------------------------------------
+  SettingConfiguration is REST-shaped: the backend dropped the verb segment from these
+  routes (2026-09-08 - it was api/SettingConfiguration/Get/GlSetting, now
+  api/SettingConfiguration/GlSetting), so a read and its write share ONE url and are
+  told apart by the HTTP METHOD. Four pairs now look like 8.5-style duplicate aliases
+  in this table but are not - dropping either half breaks that screen:
+
+    api/SettingConfiguration/GlSetting           GET GetGlSetting / PUT   UpdateGlSetting
+    api/SettingConfiguration/AmountSeparator     GET GetAmountSeparator / PATCH PatchAmountSeparator
+    api/SettingConfiguration/VoucherPostingMode  GET GetVoucherPostingMode / PATCH PatchVoucherPostingMode
+    api/SettingConfiguration/VoucherNumberFormat GET GetVoucherNumberFormat / PATCH PatchVoucherNumberFormat
+
+  Verified against the service's own swagger (/swagger/v1/swagger.json): those 4 paths
+  expose exactly those method pairs, and the 3 *Dropdown routes are GET only. Note
+  GlSetting is PUT, not PATCH, unlike the other three.
+
+  Also confirmed there: VoucherNumberFormatDropdown really does point at
+  api/SettingConfiguration/VoucherDateFormatDropdown. The Number-vs-Date mismatch is
+  in the CONSTANT NAME only - there is no VoucherNumberFormatDropdown route. Do not
+  'correct' the path.
 
 ==========================================================================================
 9. DEAD / ORPHANED CODE FOUND DURING THIS AUDIT (not 'consumed', excluded from counts above)

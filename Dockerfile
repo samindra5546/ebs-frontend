@@ -1,5 +1,5 @@
 # Build stage
-FROM node:20-alpine AS builder
+FROM node:24.21-alpine AS builder
 WORKDIR /app
 
 # Install dependencies
@@ -8,7 +8,9 @@ RUN yarn install --frozen-lockfile
 
 # Copy project files and build
 COPY . .
-RUN NODE_OPTIONS="--max-old-space-size=4096" yarn build
+# Heap cap lives in package.json's "build" script; an inline NODE_OPTIONS
+# there overrides any value set here, so keep it in one place.
+RUN yarn build
 
 # Run stage
 FROM nginx:alpine

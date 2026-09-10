@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { API } from '../api/endpoints';
 import useGET from '../hooks/useGet';
@@ -7,14 +7,14 @@ import { Table } from 'react-bootstrap';
 import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
 import CommonTooltip from '../../accounting/components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
-import PageTitle from '../components/PageTitle';
+import AccPageTitle from '../../accounting/components/common/AccPageTitle';
 import getDefinition, {
   getMultipleDefinition
 } from '../helpers/pdfDocumentDefinition';
 
 //pdfMake
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../helpers/vfs_fonts';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 import { getFormattedFileName } from '../../accounting/utils/commonFunc';
 
 pdfMake.vfs = vfs_fonts;
@@ -25,8 +25,30 @@ pdfMake.fonts = {
   }
 };
 
+/**
+ * Same two options accounting's TransactionReportPreview offers, kept as plain
+ * values because this control is a native <select>, not react-select.
+ */
+const PDF_PAGE_OPTIONS = [
+  { label: 'One report per page', value: 'yes' },
+  { label: 'Multiple report per page', value: 'no' }
+];
+
 const ReportDetails = () => {
   const { REQUISITION_TITLE__TXT, REQUISITION_REPORTS_TXT } = BREADCRUMB_TEXT;
+
+  /**
+   * Owned here, not by the page title.
+   *
+   * This used to live inside requisition's own PageTitle (`isPdf` +
+   * `downloadPdf`), which is the only thing that component had over
+   * AccPageTitle. Accounting puts the same control in the report's own content
+   * toolbar instead (TransactionReportPreview.jsx), keeping the page title to
+   * breadcrumb + back arrow - so it moves here and that component goes away.
+   */
+  const [showInSinglePage, setShowInSinglePage] = useState(
+    PDF_PAGE_OPTIONS[0].value
+  );
 
   const location = useLocation();
   // Access search parameters from the location object
@@ -115,13 +137,38 @@ const ReportDetails = () => {
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         activeMenu={`${REQUISITION_REPORTS_TXT}`}
         motherMenu={REQUISITION_TITLE__TXT}
         subMenus={['Results']}
-        isPdf
-        downloadPdf={downloadMultiplePdf}
       />
+
+      {/* PDF controls - same right-aligned toolbar shape accounting's report
+          previews use, above the content rather than in the page title. */}
+      <div className="d-flex justify-content-end align-items-center gap-2 mb-3">
+        <select
+          className="form-select w-auto"
+          id="is-all-content-in-single-page"
+          name="is-all-content-in-single-page"
+          value={showInSinglePage}
+          onChange={(e) => setShowInSinglePage(e?.target?.value)}>
+          {PDF_PAGE_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+
+        <CommonTooltip text={'PDF'}>
+          <button
+            type="button"
+            className="btn btn-success shadow sharp"
+            onClick={() => downloadMultiplePdf(showInSinglePage)}
+            disabled={isLoading || !(data?.data?.length > 0)}>
+            <BsFiletypePdf className="fs-3" />
+          </button>
+        </CommonTooltip>
+      </div>
 
       <div className="row">
         <div className="col-lg-12">
@@ -159,9 +206,15 @@ const ReportDetails = () => {
                           </CommonTooltip>
                         </div>
                         {/* table */}
-                        <Table className={`table-responsive table-bordered`}>
-                          <thead className="thead-white "></thead>
-                          <thead>
+                        {/* `responsive` is the PROP, not a className: react-bootstrap wraps
+                            the table in a <div class="table-responsive">, which is what makes
+                            the horizontal scroll container. As a className it landed on the
+                            <table> itself and did nothing of the sort. */}
+                        <Table responsive className="table-bordered">
+                          {/* Data rows belong in <tbody>. Two <thead>s (the
+                              first one empty) is invalid, and <td> cells do
+                              not belong in a thead either. */}
+                          <tbody>
                             <tr>
                               <td className="p-2">
                                 <span className="fw-bolder">
@@ -235,21 +288,24 @@ const ReportDetails = () => {
                                 {item.totalAmount}
                               </td>
                             </tr>
-                          </thead>
+                          </tbody>
                         </Table>
-                        <Table className={`table-responsive table-bordered`}>
+                        <Table responsive className="table-bordered">
+                          {/* One <thead> for the caption row, one <tbody> for
+                              the content - it was two <thead>s, both holding
+                              <td>s. */}
                           <thead>
                             <tr>
                               <td className="fw-bolder">Details</td>
                             </tr>
                           </thead>
-                          <thead>
+                          <tbody>
                             <tr>
                               <td className="p-2">
                                 {renderHTMLContent(item?.remarks ?? '')}
                               </td>
                             </tr>
-                          </thead>
+                          </tbody>
                         </Table>
                       </div>
                     ))}

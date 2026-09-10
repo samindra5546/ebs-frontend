@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { startOfToday } from 'date-fns';
+import { startOfToday } from '@/shared/utils/dateFns';
 import moment from 'moment';
 import React, { useState } from 'react';
 import { CardTitle } from 'react-bootstrap';

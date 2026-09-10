@@ -999,29 +999,34 @@ const FinancialReportPreview = ({ params = {} }) => {
       {Object.values(queryParams).length > 0 ? (
         <div className="bg-white rounded">
           <div className="d-flex justify-content-end gap-2 mb-2 me-3">
-            <CommonTooltip text={'Print'}>
-              <button
-                onClick={() =>
-                  // exportPdfAndSaveAsync(reportRef, 'Trial Balance Preview')
-                  printPDFprint(docDef, titleText)
-                }
-                className={`btn btn-success shadow sharp me-1`}
-                disabled={isLoading || financialDataLoading}>
-                <BsPrinter className="fs-3" />
-              </button>
-            </CommonTooltip>
+           
+            {!isDetailsView && (
+              <>
+                <CommonTooltip text={'Print'}>
+                  <button
+                    onClick={() =>
+                      // exportPdfAndSaveAsync(reportRef, 'Trial Balance Preview')
+                      printPDFprint(docDef, titleText)
+                    }
+                    className={`btn btn-success shadow sharp me-1`}
+                    disabled={isLoading || financialDataLoading}>
+                    <BsPrinter className="fs-3" />
+                  </button>
+                </CommonTooltip>
 
-            <CommonTooltip text={'PDF'}>
-              <button
-                onClick={() =>
-                  // exportPdfAndSaveAsync(reportRef, titleText)
-                  printPDF(docDef, exportFileName)
-                }
-                className={`btn btn-success shadow sharp me-1`}
-                disabled={isLoading || financialDataLoading}>
-                <BsFiletypePdf className="fs-3" />
-              </button>
-            </CommonTooltip>
+                <CommonTooltip text={'PDF'}>
+                  <button
+                    onClick={() =>
+                      // exportPdfAndSaveAsync(reportRef, titleText)
+                      printPDF(docDef, exportFileName)
+                    }
+                    className={`btn btn-success shadow sharp me-1`}
+                    disabled={isLoading || financialDataLoading}>
+                    <BsFiletypePdf className="fs-3" />
+                  </button>
+                </CommonTooltip>
+              </>
+            )}
 
             <CommonTooltip text={'Excel'}>
               <button

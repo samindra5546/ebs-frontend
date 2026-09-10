@@ -7,7 +7,7 @@ import usePost from '../../../hooks/use-post.hook';
 
 import { MdRemoveCircle } from 'react-icons/md';
 
-import { format } from 'date-fns';
+import { format } from '@/shared/utils/dateFns';
 import { Button, Table } from 'react-bootstrap';
 import { BiSearch } from 'react-icons/bi';
 // import { useUserContext } from '../../../../context/UserProvider';

@@ -3,6 +3,7 @@ const USER__BASE_API_URL = `${ApiPrefix}/User`;
 const DEPT_BASE_API_URL = `${ApiPrefix}/Department`;
 const CURRENCY_INFORMATION__BASE_API_URL = `${ApiPrefix}/CurrencyInformation`;
 const REQUISITION__BASE_API_URL = `${ApiPrefix}/requisition`;
+const UNIT_BASE_API_URL = `${ApiPrefix}/Unit`;
 
 export const API = {
   // -- user --
@@ -65,6 +66,12 @@ export const API = {
   DEPARTMENT_DOWNLOAD: `${DEPT_BASE_API_URL}/DepartmentExportExcel`,
 
   DROPDOWN_FOR_UNIT: `${REQUISITION__BASE_API_URL}/DropdownForUnit`,
-  DELETE_REQUISTION_DRAFTED: `${REQUISITION__BASE_API_URL}/Delete`
+  DELETE_REQUISTION_DRAFTED: `${REQUISITION__BASE_API_URL}/Delete`,
+
+  // --- Unit ---
+  UNIT_LIST: `${UNIT_BASE_API_URL}/GetAll`,
+  CREATE_UNIT_URL: `${UNIT_BASE_API_URL}/Add`,
+  UPDATE_UNIT_URL: `${UNIT_BASE_API_URL}/Update`,
+  DELETE_UNIT_URL: `${UNIT_BASE_API_URL}/Delete`
 };
 

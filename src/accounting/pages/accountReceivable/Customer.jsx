@@ -1,5 +1,7 @@
-import FormStepper from '@/common/components/FormStepper/FormStepper';
-import SectionTitle from '@/common/components/SectionTitle';
+// Stepper design replaced by top fields + tabs (see below) - kept commented
+// in case the step-by-step flow needs to come back.
+// import FormStepper from '@/common/components/FormStepper/FormStepper';
+// import SectionTitle from '@/common/components/SectionTitle';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
@@ -31,7 +33,7 @@ import { notifySuccess } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Fragment, useMemo, useRef, useState } from 'react';
-import { Button, Col, Row } from 'react-bootstrap';
+import { Button, Col, Row, Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
 import { FaEye } from 'react-icons/fa';
@@ -61,6 +63,7 @@ const Customer = () => {
   const [size, setSize] = useState(20);
   const [showModal, setShowModal] = useState(false);
   const [isView, setIsView] = useState(false);
+  const [activeTab, setActiveTab] = useState('paymentInfo');
 
   const isSearching = useIsSearching(searchValues);
   const activeBranch = getActiveBranch();
@@ -87,7 +90,7 @@ const Customer = () => {
         filterFn: 'customFilter'
       },
       {
-        header: 'Agency Code',
+        header: 'Customer Code',
         accessorKey: 'agencyCode',
         filterFn: 'customFilter'
       },
@@ -170,7 +173,7 @@ const Customer = () => {
     ['Group', 'customerGroupName'],
     ['Name', 'customerName'],
     ['Manager Name', 'accountManager'],
-    ['Agency Code', 'agencyCode'],
+    ['Customer Code', 'agencyCode'],
     ['Status', 'status'],
 
     ['Recon GL Code', 'reconGlNo'],
@@ -215,6 +218,7 @@ const Customer = () => {
     setIsUpdating(false);
     setIsView(false);
     setEditableItem({});
+    setActiveTab('paymentInfo');
     resetFormHandler();
   };
 
@@ -226,13 +230,17 @@ const Customer = () => {
     reset();
   };
 
-  const clearCurrentStepHandler = (fieldNames = []) => {
-    if (!fieldNames?.length) {
-      resetFormHandler();
-      return;
-    }
-    fieldNames.forEach((fieldName) => resetField(fieldName));
-  };
+  // The stepper's Clear button used to clear only the step the user was
+  // looking at. With tabs, Clear now resets the whole form via
+  // resetFormHandler - kept commented rather than deleted in case
+  // per-step/per-tab clearing needs to come back.
+  // const clearCurrentStepHandler = (fieldNames = []) => {
+  //   if (!fieldNames?.length) {
+  //     resetFormHandler();
+  //     return;
+  //   }
+  //   fieldNames.forEach((fieldName) => resetField(fieldName));
+  // };
 
   const initialValues = {
     accName: '',
@@ -262,8 +270,8 @@ const Customer = () => {
     control,
     setValue,
     clearErrors,
-    trigger,
-    resetField,
+    // trigger, resetField - only used by the old stepper flow, see
+    // clearCurrentStepHandler above
     formState: { errors, isDirty }
   } = useForm({
     mode: 'onChange',
@@ -589,7 +597,7 @@ const Customer = () => {
           required: false
         },
         {
-          label: 'Agency Code',
+          label: 'Customer Code',
           name: 'agencyCode',
           type: 'text',
           placeholder: 'Enter Code',
@@ -610,10 +618,10 @@ const Customer = () => {
         isUpdating && editableItem?.hasReverseEntry === true
           ? {}
           : {
-              label: 'Create Supplier',
-              name: 'isReverseEntry',
-              type: 'checkbox',
-              text: 'Yes'
+              // label: 'Create Supplier',
+              // name: 'isReverseEntry',
+              // type: 'checkbox',
+              // text: 'Yes'
             },
         {
           label: 'Recon GL Map',
@@ -656,12 +664,6 @@ const Customer = () => {
       title: 'Contact Information',
       fields: [
         {
-          label: 'Address',
-          name: 'address',
-          type: 'textarea',
-          placeholder: 'Enter Address'
-        },
-        {
           label: 'City',
           name: 'city',
           type: 'text',
@@ -691,21 +693,140 @@ const Customer = () => {
           name: 'zoneName',
           type: 'text',
           placeholder: 'Enter Zone Name'
+        },
+        {
+          label: 'Address',
+          name: 'address',
+          type: 'textarea',
+          placeholder: 'Enter Address'
         }
       ]
     }
   ];
 
-  const visibleSteps = sections
-    .map((section) => {
-      const visibleFields = visibleFieldsOf(section);
-      return {
-        ...section,
-        visibleFields,
-        fieldNames: visibleFields.map((field) => field?.name).filter(Boolean)
-      };
-    })
-    .filter((section) => section.visibleFields.length > 0);
+  // Stepper is no longer used (design changed to top fields + tabs, see
+  // below) - kept commented rather than deleted along with the FormStepper
+  // usage itself, in case the step-by-step flow needs to come back.
+  // const visibleSteps = sections
+  //   .map((section) => {
+  //     const visibleFields = visibleFieldsOf(section);
+  //     return {
+  //       ...section,
+  //       visibleFields,
+  //       fieldNames: visibleFields.map((field) => field?.name).filter(Boolean)
+  //     };
+  //   })
+  //   .filter((section) => section.visibleFields.length > 0);
+
+  // Top-of-modal fields (always visible, not part of any tab) - the same
+  // fields the old "Customer Information" step showed, in display order,
+  // including the "Create Supplier" checkbox (isReverseEntry).
+  const customerInfoSection = sections.find(
+    (section) => section?.name === 'customerInfo'
+  );
+  const TOP_FIELD_NAMES = [
+    'customerGroupId',
+    'customerName',
+    'agencyCode',
+    'accountManager',
+    'reconGlIds',
+    'status',
+    'isReverseEntry'
+  ];
+  const topFields = TOP_FIELD_NAMES.map((name) =>
+    customerInfoSection?.fields?.find((field) => field?.name === name)
+  ).filter(Boolean);
+
+  // The remaining sections (Payment / Contact) now render as tabs instead
+  // of stepper steps.
+  const tabSections = sections.filter(
+    (section) => section?.name !== 'customerInfo'
+  );
+
+  // Shared field-render block - was previously inlined once inside
+  // FormStepper's renderStep; extracted so both the always-visible top
+  // fields and the tab fields can reuse the exact same rendering logic.
+  // `colClassOverride` lets the top area / tabs force a strict 3-per-row
+  // grid regardless of `fieldColClass`'s type-based sizing (e.g. Recon GL
+  // Map, a searchableMultiselectDropdown, would otherwise always take
+  // col-12).
+  const renderField = (field, colClassOverride) => (
+    <div
+      className={colClassOverride ?? fieldColClass(field)}
+      key={field?.name}>
+      <div
+        className={`${field?.type === 'autocomplete' ? 'position-relative' : ''}`}>
+        <CommonInputFields
+          type={field?.type}
+          name={field?.name}
+          label={field?.label}
+          placeholder={field?.placeholder}
+          disabled={field?.disabled}
+          required={field?.required}
+          errors={errors}
+          control={control}
+          floatingLabel
+          noBottomMargin
+          {...(field?.type === 'checkboxGroup' && {
+            dataLabel: field?.dataLabel,
+            dataValue: field?.dataValue,
+            options: field?.options,
+            height: 70
+          })}
+          {...(field?.type === 'searchableMultiselectDropdown' && {
+            dataLabel: field?.dataLabel,
+            dataValue: field?.dataValue,
+            options: field?.options
+          })}
+          {...(field?.type === 'dropdown' && {
+            dataLabel: field?.dataLabel,
+            dataValue: field?.dataValue,
+            options: field?.options,
+            getSelectedValue: (data) =>
+              getSelectedValueFromDropDown(data, field?.name)
+          })}
+          {...(field?.type === 'text' &&
+            field?.isPhone && {
+              onKeyPress: (e) => allowOnlyPhoneNumber(e)
+            })}
+          {...(field?.type === 'autocomplete' && {
+            placeholder: field?.isParentGl
+              ? 'Enter GL Code'
+              : 'Enter Recon GL Code',
+            asyncOptionsUrl:
+              (field?.isParentGl
+                ? API.ChartOfParentAccountGetByGLCodeAndTypeId
+                : API.GlCode) +
+              `?isActive=true&isReconGL=true&reconGLFor=customer&glCode=`,
+            getSelectedValue: getSelectedValue,
+            dataLabel: 'accountNo',
+            dataValue: 'accountNo',
+            onPasteAutoFill: true,
+            inputDisable: false
+          })}
+          {...(field?.type === 'checkbox' && {
+            text: field?.text
+          })}
+          {...(field?.type === 'creatableSearchableDropdown' && {
+            options: field?.options,
+            onCreateOption: field?.onCreateOption,
+            onCreateAndEdit: field?.onCreateAndEdit
+          })}
+        />
+        {/* {field?.type === 'autocomplete' && (
+          <Button
+            type="button"
+            className="position-absolute end-0 bottom-0 p-2"
+            variant="outline-success"
+            onClick={() => {
+              setShowModal(true);
+            }}>
+            <BiSearch size={25} />
+          </Button>
+        )} */}
+      </div>
+    </div>
+  );
 
   const searchFields = [
     {
@@ -795,113 +916,58 @@ const Customer = () => {
                       : undefined
                   }>
                   <div className="form-validation">
-                    <FormStepper
-                      className="form-valide"
-                      steps={visibleSteps}
-                      trigger={trigger}
-                      onSubmit={handleSubmit(onSubmit)}
-                      onClear={clearCurrentStepHandler}
-                      clearDisabled={
-                        addInProgress || isCustomerUpdating || !isDirty
-                      }
-                      submitDisabled={
-                        addInProgress || isCustomerUpdating || !isDirty
-                      }
-                      submitLabel={
-                        isUpdating ? FORM_TEXTS.UPDATE : FORM_TEXTS.SUBMIT
-                      }
-                      clearLabel={FORM_TEXTS.CLEAR}
-                      renderStep={(step) => (
-                        <>
-                          <SectionTitle>{step?.title}</SectionTitle>
-                          <div className="row g-3">
-                            {step?.visibleFields?.map((field) => (
-                              <div
-                                className={fieldColClass(field)}
-                                key={field?.name}>
-                                <div
-                                  className={`${field?.type === 'autocomplete' ? 'position-relative' : ''}`}>
-                                  <CommonInputFields
-                                    type={field?.type}
-                                    name={field?.name}
-                                    label={field?.label}
-                                    placeholder={field?.placeholder}
-                                    disabled={field?.disabled}
-                                    required={field?.required}
-                                    errors={errors}
-                                    control={control}
-                                    floatingLabel
-                                    noBottomMargin
-                                    {...(field?.type === 'checkboxGroup' && {
-                                      dataLabel: field?.dataLabel,
-                                      dataValue: field?.dataValue,
-                                      options: field?.options,
-                                      height: 70
-                                    })}
-                                    {...(field?.type ===
-                                      'searchableMultiselectDropdown' && {
-                                      dataLabel: field?.dataLabel,
-                                      dataValue: field?.dataValue,
-                                      options: field?.options
-                                    })}
-                                    {...(field?.type === 'dropdown' && {
-                                      dataLabel: field?.dataLabel,
-                                      dataValue: field?.dataValue,
-                                      options: field?.options,
-                                      getSelectedValue: (data) =>
-                                        getSelectedValueFromDropDown(
-                                          data,
-                                          field?.name
-                                        )
-                                    })}
-                                    {...(field?.type === 'text' &&
-                                      field?.isPhone && {
-                                        onKeyPress: (e) =>
-                                          allowOnlyPhoneNumber(e)
-                                      })}
-                                    {...(field?.type === 'autocomplete' && {
-                                      placeholder: field?.isParentGl
-                                        ? 'Enter GL Code'
-                                        : 'Enter Recon GL Code',
-                                      asyncOptionsUrl:
-                                        (field?.isParentGl
-                                          ? API.ChartOfParentAccountGetByGLCodeAndTypeId
-                                          : API.GlCode) +
-                                        `?isActive=true&isReconGL=true&reconGLFor=customer&glCode=`,
-                                      getSelectedValue: getSelectedValue,
-                                      dataLabel: 'accountNo',
-                                      dataValue: 'accountNo',
-                                      onPasteAutoFill: true,
-                                      inputDisable: false
-                                    })}
-                                    {...(field?.type === 'checkbox' && {
-                                      text: field?.text
-                                    })}
-                                    {...(field?.type ===
-                                      'creatableSearchableDropdown' && {
-                                      options: field?.options,
-                                      onCreateOption: field?.onCreateOption,
-                                      onCreateAndEdit: field?.onCreateAndEdit
-                                    })}
-                                  />
-                                  {field?.type === 'autocomplete' && (
-                                    <Button
-                                      type="button"
-                                      className="position-absolute end-0 bottom-0 p-2"
-                                      variant="outline-success"
-                                      onClick={() => {
-                                        setShowModal(true);
-                                      }}>
-                                      <BiSearch size={25} />
-                                    </Button>
-                                  )}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </>
-                      )}
-                    />
+                    <form onSubmit={handleSubmit(onSubmit)}>
+                      <div className="row g-3 mb-3">
+                        {topFields.map((field) =>
+                          renderField(field, 'col-12 col-md-4')
+                        )}
+                      </div>
+
+                      <Tabs
+                        activeKey={activeTab}
+                        onSelect={(selectedTab) =>
+                          setActiveTab(selectedTab ?? tabSections[0]?.name)
+                        }
+                        className="mb-3">
+                        {tabSections.map((section) => (
+                          <Tab
+                            key={section?.id}
+                            eventKey={section?.name}
+                            title={section?.title}>
+                            <div className="row g-3">
+                              {visibleFieldsOf(section).map((field) =>
+                                renderField(
+                                  field,
+                                  field?.type === 'textarea'
+                                    ? 'col-12'
+                                    : 'col-12 col-md-4'
+                                )
+                              )}
+                            </div>
+                          </Tab>
+                        ))}
+                      </Tabs>
+
+                      <div className="d-flex justify-content-end gap-3 mt-3">
+                        <Button
+                          type="button"
+                          variant="danger"
+                          disabled={
+                            addInProgress || isCustomerUpdating || !isDirty
+                          }
+                          onClick={resetFormHandler}>
+                          {FORM_TEXTS.CLEAR}
+                        </Button>
+                        <Button
+                          type="submit"
+                          variant="success"
+                          disabled={
+                            addInProgress || isCustomerUpdating || !isDirty
+                          }>
+                          {isUpdating ? FORM_TEXTS.UPDATE : FORM_TEXTS.SUBMIT}
+                        </Button>
+                      </div>
+                    </form>
                   </div>
                 </CommonModal>
 

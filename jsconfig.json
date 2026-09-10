@@ -5,7 +5,8 @@
       "@images/*": ["./src/images/*"],
       "@accounting/*": ["./src/accounting/*"],
       "@assetManagement/*": ["./src/assetManagement/*"],
-      "@purchaseInventory/*": ["./src/purchaseInventory/*"]
+      "@purchaseInventory/*": ["./src/purchaseInventory/*"],
+      "@requisition/*": ["./src/requisition/*"]
     },
     "jsx": "react-jsx",
     "module": "esnext",

@@ -1,4 +1,4 @@
-import { format } from 'date-fns';
+import { format } from '@/shared/utils/dateFns';
 
 import amountFormatter from '@accounting/utils/other-text';
 

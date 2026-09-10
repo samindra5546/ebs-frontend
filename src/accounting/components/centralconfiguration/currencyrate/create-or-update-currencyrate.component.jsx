@@ -5,6 +5,10 @@ import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { notifySuccess } from '@accounting/utils/customToast';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
+import useIATARate, {
+  BANK_RATE_FIELD,
+  IATA_RATE_FIELD
+} from '@accounting/hooks/useIATARate';
 import usePost from '../../../hooks/use-post.hook';
 
 import CommonInputFields from '../../common/CommonInputFields';
@@ -51,7 +55,39 @@ const CreateOrUpdateCurrencyRate = () => {
     name: 'rates'
   });
 
+  const { showIATARate } = useIATARate();
+
+  // Must equal the number of <th> rendered below: SL, USD, Currency Code,
+  // Conversion Date, Bank Rate (+ IATA Rate). Full-width rows span it.
+  const columnCount = showIATARate ? 6 : 5;
+
   const selectedDate = useWatch({ control, name: 'conversionDate' });
+
+  const watchedRates = useWatch({ control, name: 'rates' });
+
+  /**
+   * With no separate IATA rate the two figures are by definition the same, so
+   * the hidden IATA value tracks whatever is typed into Bank.
+   *
+   * This is not cosmetic - the submit filter below keeps a row only when
+   * `bank > 0 && iata > 0`. Hiding the input without mirroring would leave IATA
+   * at its "0.00" seed, so EVERY row would be silently dropped from the payload
+   * and the save would appear to do nothing. Mirroring also keeps the request
+   * byte-identical: `usdToTargetRateIATA` still goes out, carrying the Bank
+   * figure, exactly as company setup already sends it.
+   */
+  useEffect(() => {
+    if (showIATARate) return;
+
+    (watchedRates ?? []).forEach((row, index) => {
+      const bank = row?.[BANK_RATE_FIELD] ?? '';
+      if (String(row?.[IATA_RATE_FIELD] ?? '') === String(bank)) return;
+
+      setValue(`rates.${index}.${IATA_RATE_FIELD}`, bank, {
+        shouldDirty: true
+      });
+    });
+  }, [showIATARate, watchedRates, setValue]);
   const previousDate = useWatch({ control, name: 'sameAsPrevious' });
 
   const convertedParams = useMemo(() => {
@@ -222,7 +258,9 @@ const CreateOrUpdateCurrencyRate = () => {
                       <th className="text-center">Currency Code</th>
                       <th className="text-center">Conversion Date</th>
                       <th className="text-center">Bank Rate</th>
-                      <th className="text-center">IATA Rate</th>
+                      {showIATARate && (
+                        <th className="text-center">IATA Rate</th>
+                      )}
                     </tr>
                   </thead>
 
@@ -262,25 +300,27 @@ const CreateOrUpdateCurrencyRate = () => {
                                   nestedData
                                 />
                               </td>
-                              <td>
-                                <CommonInputFields
-                                  type="text"
-                                  name={`rates.${index}.usdToTargetRateIATA`}
-                                  control={control}
-                                  noBottomMargin
-                                  placeholder="0.00000"
-                                  onKeyPress={allowOnlyNumber}
-                                  onChangeCustom={handleDecimalInputs}
-                                  errors={errors}
-                                  nestedData
-                                />
-                              </td>
+                              {showIATARate && (
+                                <td>
+                                  <CommonInputFields
+                                    type="text"
+                                    name={`rates.${index}.usdToTargetRateIATA`}
+                                    control={control}
+                                    noBottomMargin
+                                    placeholder="0.00000"
+                                    onKeyPress={allowOnlyNumber}
+                                    onChangeCustom={handleDecimalInputs}
+                                    errors={errors}
+                                    nestedData
+                                  />
+                                </td>
+                              )}
                             </tr>
                           ))}
                           {errors.rates?.root?.message && (
                             <tr>
                               <td
-                                colSpan={6}
+                                colSpan={columnCount}
                                 className="text-center text-danger">
                                 {errors.rates?.root?.message}
                               </td>
@@ -289,7 +329,7 @@ const CreateOrUpdateCurrencyRate = () => {
                         </>
                       ) : (
                         <TableNoDataFound
-                          colSpan={6}
+                          colSpan={columnCount}
                           title="No data added yet"
                           messageType="primary"
                         />
