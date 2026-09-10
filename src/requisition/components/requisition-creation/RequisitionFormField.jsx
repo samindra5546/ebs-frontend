@@ -48,8 +48,7 @@ const RequisitionFormField = memo(function RequisitionFormField({
           : 'col-xs-12 col-lg-6'
       }>
       <div>
-        {formField?.name === 'approvedBy' ||
-        formField?.name === 'notifyTo' ? (
+        {formField?.name === 'approvedBy' || formField?.name === 'notifyTo' ? (
           <div
             className="form-group mb-3 row"
             // style={{ border: '1px solid red' }}
@@ -84,9 +83,7 @@ const RequisitionFormField = memo(function RequisitionFormField({
                 )}
               />
               {errors?.[formField?.name] && (
-                <p className="text-danger m-0">
-                  Please Select User
-                </p>
+                <p className="text-danger m-0">Please Select User</p>
               )}
             </div>
           </div>
@@ -159,6 +156,7 @@ const RequisitionFormField = memo(function RequisitionFormField({
               {...(formField?.type === 'searchableDropdown' && {
                 options: formField?.options,
                 isClearable: true,
+                optionMaxWidth: '400px',
                 onChangeHandler: (data) => {
                   if (formField?.name === 'departmentId')
                     setValue('department', data?.name ?? '');

@@ -41,10 +41,15 @@ export const resolveOptionLabel = (options, value, fallbackName) => {
   return match?.name ?? '-';
 };
 
-export const renderLookupBadge =
-  (options, nameKey) =>
-  (value, item) => (
+export const renderLookupBadge = (options, nameKey) => {
+  // Named rather than a bare arrow so react/display-name can resolve a name.
+  // This is a CommonTable `render(value, item)` callback, not a component -
+  // it is invoked as a function, never mounted as JSX.
+  const renderBadge = (value, item) => (
     <span className="badge bg-secondary">
       {resolveOptionLabel(options, value, item?.[nameKey])}
     </span>
   );
+
+  return renderBadge;
+};

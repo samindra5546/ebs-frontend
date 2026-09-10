@@ -26,9 +26,9 @@ import getDefinition, {
   convertToString
 } from '@requisition/helpers/pdfDocumentDefinition';
 import RequisitionSchema from '@requisition/validation/requisition-schema';
+import styles from './itemDescription.module.css';
 
-//pdfMake
-import pdfMake from 'pdfmake/build/pdfmake.js';
+// pdfMake font table, wired up at module load
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 pdfMake.vfs = vfs_fonts;
 

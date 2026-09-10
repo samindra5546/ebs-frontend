@@ -373,7 +373,7 @@ const PurchaseOrderDetails = () => {
                       <th
                         className={`text-center ${styles['section-header']}`}
                         colSpan={1}>
-                        Supplier's Information
+                        Supplier&apos;s Information
                       </th>
                       <th
                         className={`text-center ${styles['section-header']}`}
