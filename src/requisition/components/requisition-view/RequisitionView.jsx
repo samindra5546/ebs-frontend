@@ -26,6 +26,7 @@ import getDefinition, {
   convertToString
 } from '@requisition/helpers/pdfDocumentDefinition';
 import RequisitionSchema from '@requisition/validation/requisition-schema';
+import sanitizeRichText from '@/shared/utils/sanitizeRichText';
 import styles from './itemDescription.module.css';
 
 // pdfMake font table, wired up at module load
@@ -364,7 +365,9 @@ function RequisitionView({
                             /> */}
                                 <div
                                   dangerouslySetInnerHTML={{
-                                    __html: getValues(formField?.name)
+                                    __html: sanitizeRichText(
+                                      getValues(formField?.name)
+                                    )
                                   }}
                                   className="p-3"
                                   style={{

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import sanitizeRichText from '@/shared/utils/sanitizeRichText';
 import { useLocation } from 'react-router-dom';
 import { API } from '../api/endpoints';
 import useGET from '../hooks/useGet';
@@ -98,7 +99,7 @@ const ReportDetails = () => {
         return (
           <div
             dangerouslySetInnerHTML={{
-              __html: modifiedHtmlString
+              __html: sanitizeRichText(modifiedHtmlString)
             }}></div>
         );
       }
@@ -106,7 +107,7 @@ const ReportDetails = () => {
       return (
         <div
           dangerouslySetInnerHTML={{
-            __html: remarks
+            __html: sanitizeRichText(remarks)
           }}></div>
       );
     }

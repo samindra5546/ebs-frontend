@@ -11,6 +11,24 @@ export default function PreviewFiles({
 }) {
   const [openModal, setOpenModal] = useState(false);
   const [modalFileSrc, setModalFileSrc] = useState('');
+  // Ids whose <img> failed to load. An attachment URL can be unreachable
+  // (private bucket, expired link, moved object); without this the browser
+  // paints its own broken-image glyph inside the 150x150 tile, which reads as
+  // the component being broken. Falling back to the download tile at least
+  // names the file and offers the link.
+  const [failedIds, setFailedIds] = useState([]);
+
+  const markFailed = (id) =>
+    setFailedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+
+  const fileUrl = (file) => `${file?.baseUrl}/${file?.filePath}`;
+
+  // Some endpoints send `fileName`, others only `filePath` (e.g. requisition
+  // attachments) - derive a label either way so no tile is left unlabelled.
+  const displayName = (file) =>
+    file?.fileName ||
+    file?.filePath?.split('/')?.pop()?.split('?')?.[0] ||
+    '';
 
   const openModalHandler = (fileUrl) => {
     setOpenModal(true);
@@ -47,9 +65,7 @@ export default function PreviewFiles({
                     // src={`${file?.baseUrl}/${file?.filePath}`}
                     // alt={file?.createdDate}
                     // type="application/pdf"
-                    onClick={() =>
-                      openModalHandler(`${file?.baseUrl}/${file?.filePath}`)
-                    }>
+                    onClick={() => openModalHandler(fileUrl(file))}>
                     {' '}
                     .pdf
                   </div>
@@ -57,25 +73,27 @@ export default function PreviewFiles({
                 // non-empty strings short-circuits to the FIRST one, so this
                 // only ever tested for `.png` and every .jpg/.jpeg silently
                 // fell through to the "no preview available" branch.
-                isPreviewableImage(file?.filePath) ? (
+                isPreviewableImage(file?.filePath) &&
+                  !failedIds.includes(file?.id) ? (
                   <img
                     className={`${styles['file-preview-style']} img-fluid`}
-                    src={`${file?.baseUrl}/${file?.filePath}`}
-                    alt={file?.createdDate}
-                    onClick={() =>
-                      openModalHandler(`${file?.baseUrl}/${file?.filePath}`)
-                    }></img>
+                    src={fileUrl(file)}
+                    alt={displayName(file) || 'attachment'}
+                    onError={() => markFailed(file?.id)}
+                    onClick={() => openModalHandler(fileUrl(file))}></img>
                 ) : (
                   <Fragment>
                     <a
                       className={`${styles['file-preview-style']} ${styles['xlc-bg']} img-fluid d-flex justify-content-center align-items-center text-center`}
-                      href={`${file?.baseUrl}/${file?.filePath}`}>
+                      href={fileUrl(file)}
+                      target="_blank"
+                      rel="noopener noreferrer">
                       There is no preview available. <br />
                       Click To Download.
                     </a>
-                    {file?.fileName && (
+                    {!!displayName(file) && (
                       <span
-                        title={file?.fileName}
+                        title={displayName(file)}
                         style={{
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
@@ -86,9 +104,9 @@ export default function PreviewFiles({
                           backgroundColor: 'transparent',
                           transition: 'background-color 0.2s ease-in-out'
                         }}>
-                        {file?.fileName?.length > 22
-                          ? `${file?.fileName?.slice(0, 22)}...`
-                          : file?.fileName}
+                        {displayName(file)?.length > 22
+                          ? `${displayName(file)?.slice(0, 22)}...`
+                          : displayName(file)}
                       </span>
                     )}
                   </Fragment>
