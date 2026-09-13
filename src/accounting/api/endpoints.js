@@ -646,6 +646,9 @@ export const API = {
   // User Wise tab
   GetGlByRoleForUser: `${ApiPrefix}/GlAccess/GetGlByRoleForUser`,
   UpdateGlByRoleForUser: `${ApiPrefix}/GlAccess/UpdateGlByRoleForUser`,
+  // Shared by the Role Wise and User Wise tabs - whether a voucher type has
+  // any GL mapped to it at all, gating the Role/User fields on both.
+  HasGlMappedForVoucherType: `${ApiPrefix}/GlAccess/HasGlMappedForVoucherType`,
 
   //-------------------------------- Dimension Setup --------------------------------
   GetCompanyDimensions: `${ApiPrefix}/CompanyDimensions/GetAll`,
