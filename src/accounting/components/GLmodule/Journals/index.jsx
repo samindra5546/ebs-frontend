@@ -7,7 +7,7 @@ import { postingKeyTypesMap } from '@/accounting/utils/constants';
 // import RequisitionUseGet from '@/requisition/hooks/useGet';
 // import { useLocation } from 'react-router-dom';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import BankChequeSection from './components/BankChequeSection';
 import styles from '../Journals.module.css';
 import CurrencyRateSection from './components/CurrencyRateSection';
@@ -16,6 +16,7 @@ import FormActions from './components/FormActions';
 import VoucherHeaderForm from './components/VoucherHeaderForm';
 
 import { journalDetailSingleRow } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
+import { VOUCHER_RULE_ERROR_KEY } from '@/accounting/components/GLmodule/Helpers365/SingleVoucherValidation';
 import { buildVoucherSections } from './config/voucherSections';
 import { blockImplicitSubmit } from '@/accounting/utils/focusUtils';
 import useVoucherRateFields from '@/accounting/components/GLmodule/Helpers365/useVoucherRateFields';
@@ -108,7 +109,7 @@ const Journals = ({
     setValue,
     getValues,
     clearErrors,
-    formState: { errors, isDirty },
+    formState: { errors, isDirty, isSubmitted },
     trigger
   } = form;
 
@@ -138,6 +139,37 @@ const Journals = ({
 
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
   const selectedDocumentType = watch('voucherCategoryCode');
+
+  // The voucher-wide balance rules (total positive, Dr === Cr, excluded
+  // Dr === Cr) run over every row at once, so - unlike the per-field rules -
+  // there is no single field name RHF can clear them at: it only ever
+  // sets/unsets at the exact name it revalidated. Without this the inline
+  // message would appear on submit and then never go away, however the user
+  // fixed the totals. Re-validating the message's own key clears it and puts
+  // it back if the voucher is unbalanced again.
+  //
+  // Twin of the effect in Voucher365.jsx - see the long comment there for why
+  // it is an effect (CommonInputFields fires onChangeCustom BEFORE committing
+  // the value, and yup snapshots synchronously) and why both gates matter.
+  const arrayRuleInputs = useMemo(
+    () =>
+      (transactionDetailsGlobalsList ?? [])
+        .map(
+          (row) =>
+            `${row?.drAmount ?? ''}|${row?.crAmount ?? ''}|${row?.isIgnore ? 1 : 0}`
+        )
+        .join(','),
+    [transactionDetailsGlobalsList]
+  );
+  const lastArrayRuleInputs = useRef(arrayRuleInputs);
+
+  useEffect(() => {
+    if (lastArrayRuleInputs.current === arrayRuleInputs) return;
+    lastArrayRuleInputs.current = arrayRuleInputs;
+    if (!isSubmitted) return;
+    trigger(VOUCHER_RULE_ERROR_KEY);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [arrayRuleInputs, isSubmitted]);
 
   // Deleting a whole row must not silently drop that row's existing
   // attachments - once `remove(index)` splices the row out of
@@ -181,6 +213,8 @@ const Journals = ({
       setValue,
       getValues,
       clearErrors,
+      trigger,
+      isSubmitted,
       setReqUrl,
       setCurrentIndex
     });

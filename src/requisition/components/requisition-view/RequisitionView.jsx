@@ -13,7 +13,7 @@ import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonTable from '@accounting/components/common/CommonTable';
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import Loading from '@accounting/components/common/Loading';
-import PreviewFiles from '@accounting/components/ui/PreviewFiles';
+import RequisitionPreviewFiles from '@requisition/components/common/RequisitionPreviewFiles';
 import {
   allowOnlyIntegerNumber,
   getFormattedFileName
@@ -394,7 +394,7 @@ function RequisitionView({
 
                           <div className="col-lg-10 overflow-hidden">
                             {/* previews_files */}
-                            <PreviewFiles
+                            <RequisitionPreviewFiles
                               hideDeleteBtn={true}
                               files={requisitionData?.requisitionAttachments}
                             />

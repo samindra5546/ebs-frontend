@@ -4,7 +4,7 @@ import Select from 'react-select';
 
 import RichTextEditorController from '@/common/components/FormComponents/RichTextEditorController';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
-import PreviewFiles from '@accounting/components/ui/PreviewFiles';
+import RequisitionPreviewFiles from '@requisition/components/common/RequisitionPreviewFiles';
 
 import CustomAttachment from '@requisition/components/custom/CustomAttachment';
 
@@ -133,7 +133,7 @@ const RequisitionFormField = memo(function RequisitionFormField({
               />
 
               {/* previews_files */}
-              <PreviewFiles
+              <RequisitionPreviewFiles
                 deletedIds={deletedIds}
                 setDeletedIds={onDeletedIdsChange}
                 files={requisitionAttachments}

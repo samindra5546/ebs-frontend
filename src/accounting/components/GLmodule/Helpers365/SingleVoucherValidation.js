@@ -10,6 +10,31 @@ import { VALIDATION_MESSAGES as M } from '../Journals/logic/validationMessages';
 // chequeAllOrNoneTest at the bottom of this schema. See chequeAllOrNone.js.
 const chequeField = () => yup.string().nullable();
 
+/**
+ * Key the voucher-wide (array-level) rules are reported under - the single
+ * voucher twin of multiVoucherValidation.js's VOUCHER_RULE_ERROR_KEY.
+ *
+ * NOT a form field; nothing registers or submits it. An error raised ON the row
+ * array REPLACES that node in the resolver's output, wiping every per-row error
+ * underneath it, so these need a path of their own.
+ */
+export const VOUCHER_RULE_ERROR_KEY = 'rowsValidation';
+
+/**
+ * `this.path` inside these tests is the row array
+ * (`transactionDetailsGlobals`); the error goes to `rowsValidation` instead.
+ */
+const voucherRuleError = (ctx, message) =>
+  ctx.createError({
+    path: `${ctx.path.replace(/transactionDetailsGlobals$/, VOUCHER_RULE_ERROR_KEY)}`,
+    message
+  });
+
+const sumRows = (rows, key) =>
+  (rows ?? []).reduce((sum, row) => sum + (parseFloat(row?.[key]) || 0), 0);
+
+const equal = (a, b) => parseFloat(a.toFixed(2)) === parseFloat(b.toFixed(2));
+
 export const singleVoucherValidation = yup
   .object({
     // One entry per reporting currency, keyed by currency id - replaces the
@@ -94,6 +119,27 @@ export const singleVoucherValidation = yup
           return true;
         })
     )
+    // Balance was enforced only by toasts in useVoucherSubmit.js, i.e. after
+    // pressing Submit/Update, while batch voucher showed it inline on the
+    // totals row. These three make single voucher behave the same way; the
+    // toasts they replace have been removed from the submit hook.
+    .test('total-positive', function (rows = []) {
+      if (sumRows(rows, 'drAmount') > 0 && sumRows(rows, 'crAmount') > 0)
+        return true;
+      return voucherRuleError(this, M.totalMustBePositive);
+    })
+    .test('balanced-entry', function (rows = []) {
+      if (equal(sumRows(rows, 'drAmount'), sumRows(rows, 'crAmount')))
+        return true;
+      return voucherRuleError(this, M.drCrMustBeEqual);
+    })
+    .test('balanced-excluded-entry', function (rows = []) {
+      const excluded = (rows ?? []).filter((row) => row?.isIgnore);
+      if (!excluded.length) return true;
+      if (equal(sumRows(excluded, 'drAmount'), sumRows(excluded, 'crAmount')))
+        return true;
+      return voucherRuleError(this, M.excludedDrCrMustBeEqual);
+    })
   })
   .test(chequeAllOrNoneTest(M.requiredField))
   .required();

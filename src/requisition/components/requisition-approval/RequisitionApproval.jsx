@@ -17,7 +17,7 @@ import CommonInputFields, {
 } from '@accounting/components/common/CommonInputFields';
 import CommonTable from '@accounting/components/common/CommonTable';
 import Loading from '@accounting/components/common/Loading';
-import PreviewFiles from '@accounting/components/ui/PreviewFiles';
+import RequisitionPreviewFiles from '@requisition/components/common/RequisitionPreviewFiles';
 import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { allowOnlyIntegerNumber } from '@accounting/utils/commonFunc';
@@ -453,7 +453,7 @@ export default function RequisitionApprovalCreate({
 
                         <div className="col-lg-10 overflow-hidden">
                           {/* previews_files */}
-                          <PreviewFiles
+                          <RequisitionPreviewFiles
                             hideDeleteBtn={true}
                             files={requisitionData?.requisitionAttachments}
                           />

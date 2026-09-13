@@ -1,5 +1,5 @@
 import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { useFieldArray, useWatch } from 'react-hook-form';
+import { useFieldArray, useFormState, useWatch } from 'react-hook-form';
 import CommonInputFields from '../common/CommonInputFields';
 import { Button, Table } from 'react-bootstrap';
 
@@ -11,10 +11,16 @@ import {
   MdDelete
 } from 'react-icons/md';
 import OverlayInput from './Helpers365/OverlayInput';
+import {
+  buildReconDropdownUrl,
+  hasReconDropdown
+} from './Helpers365/reconDropdownUrl';
+import useNoMappedReconAccountAlert from './Helpers365/useNoMappedReconAccountAlert';
 import CommonTooltip from '../common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import { singleTransaction } from './Helpers365/initialConfiguration';
+import { VOUCHER_RULE_ERROR_KEY } from './Helpers365/multiVoucherValidation';
 import { reconGlTypes } from '../../utils/constants';
 import amountFormatter from '../../utils/other-text';
 
@@ -30,31 +36,6 @@ import useDimensionOptions from '../DynamicDimensions/useDimensionOptions';
 
 import './Helpers365/__common_styles_365.css';
 import styles from './Journals.module.css';
-
-/**
- * Which recon-GL party types have a counterparty (S/C/E) dropdown, and where
- * each one loads its options from.
- *
- * This map is the SINGLE source for both questions - "does this type have a
- * dropdown" and "which URL". They used to be answered separately: the URL
- * builder knew Vendor/Customer/Bank while the callers gated on a hardcoded
- * `reconGLType > 0 && < 4` range. Employee is 6, so it fell outside that range
- * and its dropdown could never open even once a URL existed for it. Adding a
- * type here now enables it everywhere at once.
- */
-const RECON_DROPDOWN_URL = {
-  [reconGlTypes.Vendor]: (reconGlId) =>
-    `${API.SUPPLIER_DD}?reconGlId=${reconGlId}&hasReconGL=true&active=true`,
-  [reconGlTypes.Customer]: (reconGlId) =>
-    `${API.CUSTOMER_DD}?reconGlId=${reconGlId}&hasReconGL=true&active=true`,
-  [reconGlTypes.Bank]: (reconGlId) =>
-    `${API.DROPDOWN_ACCOUNT}?reconGlId=${reconGlId}`,
-  [reconGlTypes.Employee]: (reconGlId) =>
-    `${API.EMPLOYEE_DD}?reconGlId=${reconGlId}`
-};
-
-const hasReconDropdown = (reconGLType) =>
-  Boolean(RECON_DROPDOWN_URL[parseInt(reconGLType)]);
 
 function Voucher365({
   control,
@@ -114,6 +95,10 @@ function Voucher365({
     }
   }, [glLoadFailed, glLoadError]);
 
+  // Declared up here because handleCOA_detail and the voucher-wide
+  // revalidation effect further down both close over it.
+  const { isSubmitted } = useFormState({ control });
+
   const [reconGLdropDownURL, setReconGLdropDownURL] = useState(null);
   const [attachmentModalRow, setAttachmentModalRow] = useState(null);
 
@@ -129,6 +114,14 @@ function Voucher365({
       id: gl?.id,
       name: `${gl?.name} (${gl?.code})`
     })) || [];
+
+  // A recon account with nothing mapped to it leaves the S/C/E control empty
+  // but still required - tell the user instead of letting them hunt for it.
+  useNoMappedReconAccountAlert({
+    url: reconGLdropDownURL?.url,
+    isSuccess,
+    optionCount: availableReconGLs.length
+  });
 
   const {
     fields: transactionRow,
@@ -283,22 +276,6 @@ function Voucher365({
       setValue(`${accessor(index)}.suggestedSide`, null);
     }
 
-    // Row-level yup tests ('dr-or-cr', 'chart-dr-link', 'offset-cr-link') attach
-    // their error to the ROW OBJECT path, not to a field. RHF's per-field
-    // revalidation only ever clears errors at or below the changed field's own
-    // name, so it never touches the row node - "Dr or Cr amount is required"
-    // stayed on screen after a valid amount was typed, until the next submit.
-    // Re-validating the row itself is what clears it (and correctly puts it
-    // back if the amount is emptied again).
-    //
-    // Guarded on there actually being a row error on screen: trigger() runs the
-    // whole resolver, and doing that on every keystroke of every row in a
-    // 50-voucher batch is not free.
-    const rowError =
-      errors?.moduleWiseTransactions?.[currentIndex]
-        ?.moduleWiseTransactionDetails?.[index];
-    if (rowError?.message) trigger(accessor(index));
-
     if (index === 0 && transactionRow.length === 1) return;
 
     if (parseFloat(e.target.value) > 0) {
@@ -385,8 +362,7 @@ function Voucher365({
 
   const setDropdownURL = (reconGLType, reconGlId) => {
     const type = parseInt(reconGLType) || null;
-    const url =
-      type && reconGlId ? RECON_DROPDOWN_URL[type]?.(reconGlId) : null;
+    const url = buildReconDropdownUrl(type, reconGlId);
 
     setReconGLdropDownURL(url ? { url, type } : null);
   };
@@ -504,9 +480,22 @@ function Voucher365({
     } else {
       setDropdownURL();
       setValue(`${formIndex}reconGlId`, null);
+      // reconGLType is what the S/C/E-required rule keys off, so leaving it set
+      // after switching to a NON-recon account kept demanding an S/C/E account
+      // that the (now empty, readOnly) control could no longer provide - an
+      // error with no way to satisfy it.
+      setValue(`${formIndex}reconGLType`, null);
     }
     setValue(`${formIndex}reconAccountName`, null);
     reconTypeHandler(`${formIndex}scbId`);
+
+    // Both branches just rewrote scbId/reconGLType with bare setValues, which
+    // re-run no validation. The S/C/E error lives on scbId while the field the
+    // user actually changed is the account number, so nothing would otherwise
+    // clear it. Gated on isSubmitted: before the first submit no errors are on
+    // screen and forcing validation here would invent one for a party the user
+    // has not been asked for yet.
+    if (isSubmitted) trigger(`${formIndex}scbId`);
   };
 
   const handleCOAfromSearchModal = async (selectedItem, field) => {
@@ -550,8 +539,13 @@ function Voucher365({
     } else {
       setDropdownURL();
       setValue(`${formIndex}reconGlId`, null);
+      // See handleCOA_detail: a stale reconGLType keeps the S/C/E-required
+      // rule alive against a control that can no longer offer anything.
+      setValue(`${formIndex}reconGLType`, null);
     }
     reconTypeHandler(`${formIndex}scbId`);
+
+    if (isSubmitted) trigger(`${formIndex}scbId`);
   };
 
   /**
@@ -740,13 +734,69 @@ function Voucher365({
     else addRowBtnRef.current?.focus();
   }, [transactionRow.length]);
 
+  // Voucher-wide rule failures (balance, excluded balance, row exclusivity,
+  // extra rows). They are reported under a sibling key rather than on the row
+  // array, so that they no longer wipe the per-row errors underneath - see
+  // VOUCHER_RULE_ERROR_KEY in multiVoucherValidation.js.
   const totalMisMatchError =
-    errors?.moduleWiseTransactions?.[currentIndex]?.moduleWiseTransactionDetails
+    errors?.moduleWiseTransactions?.[currentIndex]?.[VOUCHER_RULE_ERROR_KEY]
       ?.message;
 
-  const ErrorUI = ({ data = '' }) => {
-    return <small className="text-danger form-text tex-wrap">{data}</small>;
-  };
+  // The voucher-wide rules ('balanced-entry', 'balanced-excluded-entry',
+  // 'single-row-side-exclusive', 'no-extra-rows-when-single-voucher') run over
+  // every row at once, and any amount in any row can satisfy them - so unlike
+  // the per-row rules there is no single field name for RHF to clear them at.
+  // RHF's per-field revalidation only ever sets/unsets at the exact name it
+  // revalidated, so nothing the user typed ever reached them and the message
+  // survived every edit until the next submit: balancing the voucher left
+  // "Total Debit and Credit amounts must be equal" sitting on screen.
+  //
+  // Re-validating the error's own path is what clears it. Never the details
+  // array: a field-array name routes through updateFieldArrayRootError, which
+  // moves the message to `.root` where totalMisMatchError can no longer see it.
+  // This key is not a field-array, so it takes the plain set/unset branch and
+  // can only ever touch this one message - every other error in the voucher,
+  // and every other voucher, is left alone.
+  //
+  // An effect rather than a call inside the change handler, because
+  // CommonInputFields fires onChangeCustom BEFORE committing the value to RHF
+  // and yup snapshots values synchronously - validating from there reads the
+  // pre-keystroke value and lands one character behind. The effect runs after
+  // the commit.
+  //
+  // Gated on isSubmitted so it costs nothing during normal data entry: this
+  // form is mode:'onSubmit', so before the first submit RHF itself validates
+  // nothing on change either. After a submit it switches to revalidate-on-
+  // change, and this keeps the voucher-wide message in step with the per-field
+  // ones - it clears as soon as the voucher balances and comes back if the
+  // user unbalances it again. Guarding on "the message is currently on screen"
+  // instead would be cheaper, but then it could only ever clear, never
+  // re-appear, which is out of step with every other error on the form.
+  const voucherRows = watch(`${rowIndexKey}.moduleWiseTransactionDetails`);
+  const arrayRuleInputs = useMemo(
+    () =>
+      (voucherRows ?? [])
+        .map(
+          (row) =>
+            `${row?.drAmount ?? ''}|${row?.crAmount ?? ''}|${row?.isIgnore ? 1 : 0}`
+        )
+        .join(','),
+    [voucherRows]
+  );
+
+  // Only react to a real change in what the voucher-wide rules READ. Without
+  // this, isSubmitted flipping on a failed submit would fire this effect in
+  // every voucher at once - 50 full resolver runs for a 50-voucher batch, all
+  // of them redundant since the submit just produced fresh errors.
+  const lastArrayRuleInputs = useRef(arrayRuleInputs);
+
+  useEffect(() => {
+    if (lastArrayRuleInputs.current === arrayRuleInputs) return;
+    lastArrayRuleInputs.current = arrayRuleInputs;
+    if (!isSubmitted) return;
+    trigger(`${rowIndexKey}.${VOUCHER_RULE_ERROR_KEY}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [arrayRuleInputs, isSubmitted, rowIndexKey]);
 
   const rowExcludedFromTax = () => {
     const currentRows = getValues(
@@ -791,15 +841,6 @@ function Voucher365({
             // Only the last row carries the `+` add-row button.
             const isLastRow = index === transactionRow.length - 1;
 
-            const currentError =
-              errors?.moduleWiseTransactions?.[currentIndex]
-                ?.moduleWiseTransactionDetails?.[index] ?? {};
-
-            const {
-              message: rowErrorMessage = null,
-              type: rowErrorType = null
-            } = currentError;
-
             // Row 1 is exempt only while it's the lone row; every row is
             // Dr-XOR-Cr otherwise - whichever side has no amount also has
             // its Account Details/Descriptions disabled.
@@ -841,7 +882,11 @@ function Voucher365({
                         inputRef={isLastRow ? lastRowAccDetailsRef : null}
                         control={control}
                         errors={errors}
-                        errorCheckingKeys={['chartofAccountId']}
+                        // scbId carries the re-pathed `recon-field` error.
+                        // OverlayInput renders errorMessages[0], so
+                        // chartofAccountId stays first: with no account picked
+                        // the S/C/E question is moot.
+                        errorCheckingKeys={['chartofAccountId', 'scbId']}
                         getValues={getValues}
                         resetField={setValue}
                         watch={watch}
@@ -886,10 +931,6 @@ function Voucher365({
                           handleCOAfromSearchModal
                         }
                       />
-
-                      {rowErrorMessage && rowErrorType === 'recon-field' && (
-                        <ErrorUI data={rowErrorMessage} />
-                      )}
                     </div>
                   </td>
 
@@ -932,15 +973,22 @@ function Voucher365({
                         control={control}
                         groupSeparatedAmount
                         onChangeCustom={handleDrCrInput(index, 'dr')}
+                        // RHF only sets/unsets errors at the exact name it just
+                        // revalidated, so every rule this field drives but does
+                        // NOT live on has to be listed here or its message goes
+                        // stale. `dr-or-cr` sits on drAmount yet is satisfied by
+                        // either side, and `chartofAccountId` becomes required
+                        // the moment a Dr amount exists. RHF runs deps AFTER the
+                        // value is committed, which is what makes this correct
+                        // where an onChangeCustom trigger was not.
+                        rules={{
+                          deps: [
+                            `${accessor(index)}.crAmount`,
+                            `${accessor(index)}.chartofAccountId`
+                          ]
+                        }}
                         disabled={drDisabled}
                       />
-
-                      {rowErrorMessage &&
-                        rowErrorType !== 'offset-cr-link' &&
-                        rowErrorType !== 'offset-recon-field' &&
-                        rowErrorType !== 'recon-field' && (
-                          <ErrorUI data={rowErrorMessage} />
-                        )}
                     </div>
                   </td>
 
@@ -964,15 +1012,16 @@ function Voucher365({
                         // Display only - see the Dr. amount cell above.
                         groupSeparatedAmount
                         onChangeCustom={handleDrCrInput(index, 'cr')}
+                        // See the Dr. amount cell above - offset_chartofAccountId
+                        // is this side's equivalent of chartofAccountId.
+                        rules={{
+                          deps: [
+                            `${accessor(index)}.drAmount`,
+                            `${accessor(index)}.offset_chartofAccountId`
+                          ]
+                        }}
                         disabled={crDisabled}
                       />
-
-                      {rowErrorMessage &&
-                        rowErrorType !== 'chart-dr-link' &&
-                        rowErrorType !== 'recon-field' &&
-                        rowErrorType !== 'offset-recon-field' && (
-                          <ErrorUI data={rowErrorMessage} />
-                        )}
                     </div>
                   </td>
 
@@ -986,7 +1035,11 @@ function Voucher365({
                         rowHeight={3}
                         control={control}
                         errors={errors}
-                        errorCheckingKeys={['offset_chartofAccountId']}
+                        // See the Dr leg above.
+                        errorCheckingKeys={[
+                          'offset_chartofAccountId',
+                          'offset_scbId'
+                        ]}
                         clearReset={true}
                         getValues={getValues}
                         resetField={setValue}
@@ -1030,11 +1083,6 @@ function Voucher365({
                           handleCOAfromSearchModal
                         }
                       />
-
-                      {rowErrorMessage &&
-                        rowErrorType === 'offset-recon-field' && (
-                          <ErrorUI data={rowErrorMessage} />
-                        )}
                     </div>
                   </td>
 

@@ -282,21 +282,13 @@ export default function useVoucherSubmit({
   const submitJournal = async (data) => {
     function submitHandler(data) {
       if (!checkAccountNames(data)) return;
-      const total = totalAmounts();
 
-      if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
-        toast.error(SUBMIT_MESSAGES.totalMustBePositive);
-        return;
-      }
-      if (total?.totalDrAmount !== total?.totalCrAmount) {
-        toast.error(SUBMIT_MESSAGES.drCrMustBeEqual);
-        return;
-      }
-
-      if (total?.exTotalDrAmount !== total?.exTotalCrAmount) {
-        toast.error(SUBMIT_MESSAGES.excludedDrCrMustBeEqual);
-        return;
-      }
+      // The three balance checks that used to live here (total must be
+      // positive, Dr === Cr, excluded Dr === excluded Cr) are yup rules now -
+      // see SingleVoucherValidation.js. They render inline on the totals row
+      // like batch voucher instead of firing a toast after the user has
+      // already pressed Submit/Update, and being in the resolver means this
+      // handler is never even reached while any of them fails.
 
       const payload = {
         id: invoiceEditData?.id,

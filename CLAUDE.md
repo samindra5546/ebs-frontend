@@ -228,6 +228,7 @@ When restoring dimension selections from navigation (back/forward), two `useEffe
 @.claude/memory/playwright-visual-debug-setup.md
 @.claude/memory/voucher-keyboard-navigation.md
 @.claude/memory/voucher-reporting-currency-rates.md
+@.claude/memory/voucher-validation-error-paths.md
 @.claude/memory/voucher-cheque-section.md
 @.claude/memory/voucher-date-defaults.md
 
