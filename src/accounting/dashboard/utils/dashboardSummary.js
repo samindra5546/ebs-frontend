@@ -1,6 +1,6 @@
 import { B_KEY, getActiveBranch } from '@/utilities/localStorage';
 import formatTransaction from '@accounting/pages/reports/transactionHelper';
-import { endOfMonth, format, startOfMonth, subDays, subMonths } from 'date-fns';
+import { endOfMonth, format, startOfMonth, subDays, subMonths } from '@/shared/utils/dateFns';
 
 // Dashboard API date format (MM-DD-YYYY).
 const API_DATE_FORMAT = 'MM-dd-yyyy';

@@ -1,35 +1,37 @@
-import { useFieldArray, useForm, Controller } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
-import RequisitionSchema from '../../validation/requisition-schema';
-import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
-import { Fragment, useEffect, useState } from 'react';
+// External
+import { Fragment, useCallback, useState } from 'react';
 import { Table } from 'react-bootstrap';
-import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
-import { API } from '../../api/endpoints';
-import Select from 'react-select';
-import CustomAttachment from '../custom/CustomAttachment';
-import CommonTable from '../../../accounting/components/common/CommonTable';
-import { allowOnlyNumber } from './../../../accounting/utils/commonFunc';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-import requisitionAPI from '../../helpers/requisitionAPI';
-// import axiosErrorHandler from '../../helpers/axiosErrorHandler';
-import errorMessageHandler from '../../../accounting/hooks/errorMessageHandler';
+import { useFieldArray, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import { REQUISITION_DASHBOARD__ROUTE_PATH } from '../../utils/routePathName';
+import { yupResolver } from '@hookform/resolvers/yup';
+
+// Shared / accounting
+import { RequisitionComponentCode } from '@/constants/PermissionComponentCode';
 import {
   formatDateWithTime12H,
   getCurrentDateTime
-} from '../../../utilities/dateFormatter';
-import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
-import formatDate from '../../../accounting/utils/formatDate';
-import { fnFixTwoDecimal } from '../../../accounting/utils/inputNumberValidator';
-import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
-import useGET from '../../hooks/useGet';
-// import AccDatePickerController from '../../../accounting/components/common/AccDatePickerController';
-import useAccessPermission from '../../../accounting/hooks/useAccessPermission';
-import { RequisitionComponentCode } from '../../../constants/PermissionComponentCode';
-import Loader from '../../../flight/components/SharedLayouts/Loader';
-import { toPositiveIntOrNull } from '../../../accounting/utils/other-text';
+} from '@/utilities/dateFormatter';
+import { getActiveBranch } from '@/utilities/localStorage';
+import CommonTable from '@accounting/components/common/CommonTable';
+import Loading from '@accounting/components/common/Loading';
+import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import { notifySuccess } from '@accounting/utils/customToast';
+import formatDate from '@accounting/utils/formatDate';
+import { toPositiveIntOrNull } from '@accounting/utils/other-text';
+
+// Requisition-internal
+import { API } from '@requisition/api/endpoints';
+import useGET from '@requisition/hooks/useGet';
+import usePost from '@requisition/hooks/usePost';
+import usePut from '@requisition/hooks/usePut';
+import { REQUISITION_DASHBOARD__ROUTE_PATH } from '@requisition/utils/routePathName';
+import RequisitionSchema from '@requisition/validation/requisition-schema';
+
+import RequisitionDetailRow from './RequisitionDetailRow';
+import RequisitionFormField from './RequisitionFormField';
+import RequisitionDetailsTotalRow from './RequisitionDetailsTotalRow';
+import { sumDetailAmounts } from './requisitionAmountInput';
 
 const headings = [
   {
@@ -58,10 +60,45 @@ export default function RequisitionCreateOrUpdate({
     hasUpdatePermission
   } = useAccessPermission(RequisitionComponentCode.SendForApproval);
 
+  /**
+   * Currency follows the ACTIVE BRANCH instead of a hardcoded BDT / id 1.
+   *
+   * `getActiveBranch()` (localStorage) rather than `useBranchContext()`:
+   * BranchProvider wraps only the header/sidebar in NavigationPanels, not the
+   * routed page tree, so the context is not reachable from here. Accounting's
+   * own pages read the branch the same way.
+   *
+   * NOTE the id is a GUID. The requisition service types
+   * RequisitionDetailAddDto.currencyInformationId as `string uuid`, so the
+   * literal `1` this replaced was an integer going into a uuid field.
+   */
+  const activeBranch = getActiveBranch();
+  const branchCurrencyId = activeBranch?.currencyId ?? null;
+  const branchCurrencyCode = activeBranch?.currencyCode ?? '';
+
+  // One empty detail row, so the four places that seed one cannot drift apart.
+  // useCallback is load-bearing, not decoration: `appendDetailRow` below is
+  // passed to the memo'd RequisitionDetailRow, so a fresh identity here on
+  // every render would break the memo and re-render every row per keystroke.
+  const buildEmptyDetailRow = useCallback(
+    () => ({
+      itemDescription: '',
+      quantity: '',
+      unitPrice: '',
+      unit: '',
+      amount: '',
+      currencyInformationId: branchCurrencyId
+    }),
+    [branchCurrencyId]
+  );
+
   const [isEditing] = useState(requisitionId ? true : false);
   const [deletedIds, setDeletedIds] = useState(['']);
 
-  const storeDeletedIds = (newDeleteId) => {
+  // useCallback is load-bearing: this is passed to the memo'd
+  // RequisitionFormField, so a fresh identity per render would re-render every
+  // field on every keystroke.
+  const storeDeletedIds = useCallback((newDeleteId) => {
     setDeletedIds((prevState) => {
       if (prevState?.includes(newDeleteId)) {
         return [...prevState];
@@ -69,7 +106,7 @@ export default function RequisitionCreateOrUpdate({
         return [...prevState, newDeleteId];
       }
     });
-  };
+  }, []);
 
   const _deletedIds = deletedIds?.filter((id) => id !== '');
 
@@ -128,9 +165,7 @@ export default function RequisitionCreateOrUpdate({
     control,
     handleSubmit,
     setValue,
-    reset,
-    watch,
-    formState: { errors }
+    reset
   } = useForm({
     resolver: yupResolver(RequisitionSchema),
     defaultValues: isEditing
@@ -138,50 +173,79 @@ export default function RequisitionCreateOrUpdate({
         ? _requisitionData
         : {
             ..._requisitionData,
-            requisitionDetails: [
-              {
-                itemDescription: '',
-                quantity: '',
-                unitPrice: '',
-                unit: '',
-                amount: '',
-                currencyInformationId: 1
-              }
-            ]
+            requisitionDetails: [buildEmptyDetailRow()]
           }
       : {
           requisitionDate: getCurrentDateTime(),
           remarks: '',
           subject: '',
           department: '',
-          requisitionDetails: [
-            {
-              itemDescription: '',
-              quantity: '',
-              unitPrice: '',
-              unit: '',
-              amount: '',
-              currencyInformationId: 1
-            }
-          ],
-          totalAmountCurrency: 'BDT'
+          requisitionDetails: [buildEmptyDetailRow()],
+          totalAmountCurrency: branchCurrencyCode
         },
     values:
       isEditing && _requisitionData?.requisitionDetails?.length > 0
         ? _requisitionData
         : {
             ..._requisitionData,
-            requisitionDetails: [
-              {
-                itemDescription: '',
-                quantity: '',
-                unitPrice: '',
-                unit: '',
-                amount: '',
-                currencyInformationId: 1
-              }
-            ]
+            requisitionDetails: [buildEmptyDetailRow()]
           }
+  });
+
+  /**
+   * This component deliberately has NO formState/errors subscription.
+   *
+   * `CommonInputFields` calls `control.setError(name, null)` on every
+   * keystroke and RHF broadcasts it to every `formState.errors` reader, so any
+   * subscription here re-renders the entire form (field grid, rich-text
+   * editor, approver CommonTable, attachment previews) on every character
+   * typed anywhere. Errors are read where they are displayed instead:
+   * RequisitionFormField and RequisitionDetailRow each call
+   * `useFormState({ name })` scoped to their own field.
+   *
+   * Do not reintroduce `formState: { errors }` on the useForm() above.
+   */
+
+  /**
+   * Every request in this flow goes through the module hooks now, not bare
+   * `requisitionAPI` calls.
+   *
+   * `mutateAsync` throughout, because the flow is sequenced: create/update the
+   * requisition, read the new id off the response, then upload attachments
+   * against it. `onError` is a deliberate no-op on all five - `onSubmit`
+   * already owns the try/catch blocks (which also clear `isCreateLoading` and
+   * decide whether to navigate), so letting the hooks report as well would
+   * surface two errors for one failure.
+   *
+   * Two PUT hooks rather than one with a computed endpoint: a hook's endpoint
+   * is fixed at call time, and the update path picks between Send-For-Approval
+   * and plain Update per submission.
+   */
+  const { mutateAsync: sendForApproval } = usePut({
+    endpoint: API.SEND_FOR_APPROVAL__URL,
+    onError: () => {}
+  });
+
+  const { mutateAsync: updateRequisition } = usePut({
+    endpoint: API.UPDATE_REQUISITION__URL,
+    onError: () => {}
+  });
+
+  const { mutateAsync: createRequisition } = usePost({
+    endpoint: API.CREATE_REQUISITION__URL,
+    onError: () => {}
+  });
+
+  const { mutateAsync: updateAttachment } = usePost({
+    endpoint: API.UPDATE_REQUISITION_ATTACHMENT__URL,
+    isMultipart: true,
+    onError: () => {}
+  });
+
+  const { mutateAsync: createAttachment } = usePost({
+    endpoint: API.CREATE_REQUISITION_ATTACHMENT__URL,
+    isMultipart: true,
+    onError: () => {}
   });
 
   // submit form
@@ -199,8 +263,8 @@ export default function RequisitionCreateOrUpdate({
 
     const requisitionType = toPositiveIntOrNull(data?.requisitionType);
     const priority = toPositiveIntOrNull(data?.priority) || 0;
-    const departmentId = toPositiveIntOrNull(data?.departmentId);
-    const totalAmount = getTotalAmount();
+    const departmentId = data?.departmentId ?? null;
+    const totalAmount = sumDetailAmounts(data?.requisitionDetails);
     const successful_approval_msg = 'Successfully send for Approval';
 
     const requisitionDetails = data?.requisitionDetails?.filter(
@@ -214,7 +278,7 @@ export default function RequisitionCreateOrUpdate({
       // Updating
       try {
         const requisitionInputDataUpdate = {
-          id: toPositiveIntOrNull(requisitionId),
+          id: (requisitionId),
           requisitionCode: data?.requisitionCode,
           requisitionDate: getCurrentDateTime(data?.requisitionDate) || null,
           requisitionType,
@@ -232,10 +296,7 @@ export default function RequisitionCreateOrUpdate({
             : {})
         };
 
-        await requisitionAPI.put(
-          isSendForApproval
-            ? API.SEND_FOR_APPROVAL__URL
-            : API.UPDATE_REQUISITION__URL,
+        await (isSendForApproval ? sendForApproval : updateRequisition)(
           requisitionInputDataUpdate
         );
 
@@ -258,19 +319,11 @@ export default function RequisitionCreateOrUpdate({
           for (let i = 0; i < _deletedIds?.length; i++) {
             formData.append('deletedId', String(_deletedIds[i]));
           }
-          formData.append('requisitionId', toPositiveIntOrNull(data?.id));
+          formData.append('requisitionId', (data?.id));
 
           if (_deletedIds?.length > 0 || data?.files?.length > 0) {
             try {
-              await requisitionAPI.post(
-                API.UPDATE_REQUISITION_ATTACHMENT__URL,
-                formData,
-                {
-                  headers: {
-                    'Content-Type': 'multipart/form-data'
-                  }
-                }
-              );
+              await updateAttachment(formData);
 
               notifySuccess('Requisition Attachment Updated Successfully');
 
@@ -316,17 +369,9 @@ export default function RequisitionCreateOrUpdate({
         // send for approval --
         let createRequisitionResponse;
 
-        if (isSendForApproval) {
-          createRequisitionResponse = await requisitionAPI.put(
-            API.SEND_FOR_APPROVAL__URL,
-            requisitionInputData
-          );
-        } else {
-          createRequisitionResponse = await requisitionAPI.post(
-            API.CREATE_REQUISITION__URL,
-            requisitionInputData
-          );
-        }
+        createRequisitionResponse = isSendForApproval
+          ? await sendForApproval(requisitionInputData)
+          : await createRequisition(requisitionInputData);
 
         const requisitionData = createRequisitionResponse?.data?.data ?? {};
 
@@ -352,10 +397,7 @@ export default function RequisitionCreateOrUpdate({
 
             formData.append('requisitionId', requisitionData?.id);
 
-            const createAttachmentResponse = await requisitionAPI.post(
-              API.CREATE_REQUISITION_ATTACHMENT__URL,
-              formData
-            );
+            const createAttachmentResponse = await createAttachment(formData);
 
             notifySuccess(
               'Attachment: ',
@@ -384,17 +426,8 @@ export default function RequisitionCreateOrUpdate({
       approvedBy: '',
       notifyTo: null,
       files: null,
-      totalAmountCurrency: 'BDT',
-      requisitionDetails: [
-        {
-          itemDescription: '',
-          quantity: '',
-          unitPrice: '',
-          unit: '',
-          amount: '',
-          currencyInformationId: 1
-        }
-      ]
+      totalAmountCurrency: branchCurrencyCode,
+      requisitionDetails: [buildEmptyDetailRow()]
     });
   }
 
@@ -403,39 +436,29 @@ export default function RequisitionCreateOrUpdate({
     name: 'requisitionDetails'
   });
 
-  // other functions
-  const watchRequisitionDetails = watch('requisitionDetails');
-  useEffect(() => {
-    setValue('watchRequisitionDetails');
-  }, []);
+  /**
+   * `watch('requisitionDetails')` used to live here. It subscribed this whole
+   * component to every change in the field array, so one keystroke in one row
+   * re-rendered the parent AND every row. The subscription now lives inside
+   * RequisitionDetailRow (its own two numeric fields) and
+   * RequisitionDetailsTotalRow (the array, for the total) - see the note in
+   * RequisitionDetailRow.jsx.
+   *
+   * Also removed: `useEffect(() => setValue('watchRequisitionDetails'), [])`,
+   * which set a form field literally named "watchRequisitionDetails" to
+   * undefined. It fed nothing and is not a payload key.
+   */
 
-  function getTotalAmount() {
-    const totalAmount = watchRequisitionDetails?.reduce(
-      (amount, requisitionList) => {
-        const numericValue = Number(requisitionList?.amount);
-        const totalAmount = isNaN(numericValue)
-          ? amount
-          : amount + numericValue;
-        return totalAmount;
-      },
-      0
-    );
-
-    return totalAmount ?? 0;
-  }
-
-  function getItemCost(index) {
-    const quantity = Number(watchRequisitionDetails[index]?.quantity ?? 0);
-    const unitPrice = Number(watchRequisitionDetails[index]?.unitPrice ?? 0);
-    const amount = quantity * unitPrice;
-    setValue(`requisitionDetails[${index}].amount`, amount ?? 0);
-    return amount ?? 0;
-  }
+  // Stable across renders so RequisitionDetailRow's memo actually holds.
+  const appendDetailRow = useCallback(
+    () => append(buildEmptyDetailRow()),
+    [append, buildEmptyDetailRow]
+  );
 
   return (
     <div className="card-body">
       {isDataLoading ? (
-        <Loader />
+        <Loading />
       ) : (
         <div className="form-validation">
           <form
@@ -443,137 +466,18 @@ export default function RequisitionCreateOrUpdate({
             encType={'multipart/form-data'}>
             <div className="row p-0 m-0">
               {formFields?.map((formField) => (
-                <div
+                <RequisitionFormField
                   key={formField?.name}
-                  className={
-                    formField?.name === 'attachment' ||
-                    formField?.name === 'subject' ||
-                    formField?.name === 'remarks'
-                      ? 'col-xs-12'
-                      : 'col-xs-12 col-lg-6'
-                  }>
-                  <div>
-                    {formField?.name === 'approvedBy' ||
-                    formField?.name === 'notifyTo' ? (
-                      <div
-                        className="form-group mb-3 row"
-                        // style={{ border: '1px solid red' }}
-                      >
-                        <label
-                          className="col-lg-4 col-form-label mt-0 fs-5 text-end pe-0"
-                          htmlFor={formField?.name}>
-                          {formField?.label}
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-
-                        <div className="col-lg-8">
-                          <Controller
-                            className="form-control"
-                            style={{
-                              border: '1px solid #FFFFFF'
-                            }}
-                            name={formField?.name}
-                            {...register(formField?.name, {
-                              required: true
-                            })}
-                            control={control}
-                            render={({ field }) => (
-                              <Select
-                                className="fs-5"
-                                placeholder={`Select ${formField?.label}`}
-                                closeMenuOnSelect={false}
-                                isMulti={true}
-                                options={formField?.options}
-                                {...field}
-                              />
-                            )}
-                          />
-                          {errors?.[formField?.name] && (
-                            <p className="text-danger m-0">
-                              Please Select User
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    ) : formField?.name === 'remarks' ? (
-                      <div
-                        className="form-group mb-3 row mb-3"
-                        style={{
-                          isolation: 'isolate'
-                        }}>
-                        <div className="col-xl-12">
-                          {/* contentBody */}
-                          <div className="form-group mb-3 row">
-                            <label
-                              className="col-lg-2 col-form-label fs-5 text-end pe-0"
-                              htmlFor={formField?.name}>
-                              Details
-                            </label>
-                            <div className="col-xl-10">
-                              <RichTextEditorController
-                                control={control}
-                                name={formField?.name}
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    ) : formField?.name === 'attachment' ? (
-                      <div
-                        className="form-group mb-3 row mb-3"
-                        style={{
-                          isolation: 'isolate'
-                        }}>
-                        <label
-                          className="col-lg-2 col-form-label mt-0 fs-5 text-end pe-0"
-                          htmlFor={formField?.name}>
-                          {formField?.label}
-                        </label>
-
-                        <div className="col-lg-10 overflow-hidden">
-                          <CustomAttachment
-                            control={control}
-                            multiple={true}
-                            lengthInfo={`(Width: 250px X Height: 250px)`}
-                            aspectRatioInfo={'100/100'}
-                            registerName={'files'}
-                            // registerPath={(v) => setValue(`files.path`, v?.path)}
-                          />
-
-                          {/* previews_files */}
-                          <PreviewFiles
-                            deletedIds={deletedIds}
-                            setDeletedIds={storeDeletedIds}
-                            files={requisitionData?.requisitionAttachments}
-                          />
-                        </div>
-                      </div>
-                    ) : (
-                      <div
-                      // style={{ border: '1px solid red' }}
-                      >
-                        <CommonInputFields
-                          control={control}
-                          errors={errors}
-                          {...formField}
-                          {...(formField?.type === 'datePicker' && {
-                            readOnly: formField?.disabled,
-                            canEdit: true,
-                            min: new Date()
-                          })}
-                          {...(formField?.type === 'searchableDropdown' && {
-                            options: formField?.options,
-                            isClearable: true,
-                            onChangeHandler: (data) => {
-                              if (formField?.name === 'departmentId')
-                                setValue('department', data?.name ?? '');
-                            }
-                          })}
-                        />
-                      </div>
-                    )}
-                  </div>
-                </div>
+                  formField={formField}
+                  control={control}
+                  register={register}
+                  setValue={setValue}
+                  deletedIds={deletedIds}
+                  onDeletedIdsChange={storeDeletedIds}
+                  requisitionAttachments={
+                    requisitionData?.requisitionAttachments
+                  }
+                />
               ))}
             </div>
 
@@ -596,221 +500,25 @@ export default function RequisitionCreateOrUpdate({
                 </thead>
 
                 <tbody>
-                  {fields.map((item, index) => {
-                    return (
-                      <tr key={item.id}>
-                        <td
-                          style={{
-                            maxWidth: '3rem',
-                            whiteSpace: 'nowrap',
-                            marginTop: '-20px',
-                            transform: 'translateY(-8px)'
-                          }}>
-                          {index + 1}
-                        </td>
+                  {fields.map((item, index) => (
+                    <RequisitionDetailRow
+                      key={item.id}
+                      control={control}
+                      index={index}
+                      setValue={setValue}
+                      unitOptions={requisitionDropdownUnit?.data}
+                      branchCurrencyCode={branchCurrencyCode}
+                      canRemove={fields.length > 1}
+                      onRemove={remove}
+                      onAppend={appendDetailRow}
+                    />
+                  ))}
 
-                        {/* item description */}
-                        <td>
-                          <CommonInputFields
-                            control={control}
-                            type={'text'}
-                            name={`requisitionDetails.${index}.itemDescription`}
-                            errors={errors}
-                          />
-
-                          {errors?.requisitionDetails && (
-                            <div className="text-danger">
-                              {
-                                errors?.requisitionDetails[index]
-                                  ?.itemDescription?.message
-                              }
-                            </div>
-                          )}
-                        </td>
-
-                        {/* quantity */}
-                        <td className="">
-                          <CommonInputFields
-                            control={control}
-                            type={'number'}
-                            name={`requisitionDetails.${index}.quantity`}
-                            errors={errors}
-                            onKeyPress={allowOnlyNumber}
-                            onChangeCustom={fnFixTwoDecimal}
-                          />
-
-                          {errors?.requisitionDetails && (
-                            <div className="text-danger">
-                              {
-                                errors?.requisitionDetails[index]?.quantity
-                                  ?.message
-                              }
-                            </div>
-                          )}
-                        </td>
-
-                        {/* unit */}
-                        <td className="">
-                          <CommonInputFields
-                            control={control}
-                            type={'dropdown'}
-                            name={`requisitionDetails.${index}.unit`}
-                            errors={errors}
-                            options={requisitionDropdownUnit?.data}
-                            dataLabel="name"
-                            dataValue="name"
-                            placeholder="Select"
-                            // onKeyPress={allowOnlyNumber}
-                            // onChangeCustom={fnFixTwoDecimal}
-                          />
-
-                          {errors?.requisitionDetails && (
-                            <div className="text-danger">
-                              {errors?.requisitionDetails[index]?.unit?.message}
-                            </div>
-                          )}
-                        </td>
-
-                        {/* unit cost */}
-                        <td className="">
-                          <CommonInputFields
-                            control={control}
-                            type={'number'}
-                            name={`requisitionDetails.${index}.unitPrice`}
-                            errors={errors}
-                            onKeyPress={allowOnlyNumber}
-                            onChangeCustom={fnFixTwoDecimal}
-                          />
-
-                          {errors?.requisitionDetails && (
-                            <div className="text-danger">
-                              {
-                                errors?.requisitionDetails[index]?.unitPrice
-                                  ?.message
-                              }
-                            </div>
-                          )}
-                        </td>
-
-                        {/* amount */}
-                        <td className="">
-                          <CommonInputFields
-                            control={control}
-                            type={'number'}
-                            name={`requisitionDetails.${index}.amount`}
-                            errors={errors}
-                            onKeyPress={allowOnlyNumber}
-                            onChangeCustom={fnFixTwoDecimal}
-                            disabled
-                            value={getItemCost(index)}
-                          />
-
-                          {errors?.requisitionDetails && (
-                            <div className="text-danger">
-                              {
-                                errors?.requisitionDetails[index]?.amount
-                                  ?.message
-                              }
-                            </div>
-                          )}
-                        </td>
-
-                        {/* currency */}
-                        <td style={{ width: '200px' }}>
-                          <input
-                            className="form-control"
-                            type="text"
-                            disabled
-                            value={'BDT'}
-                            style={{
-                              transform: 'translateY(-8px)'
-                            }}
-                          />
-                          <input
-                            name={`requisitionDetails.${index}.currencyInformationId`}
-                            value={1}
-                            type="hidden"
-                          />
-                        </td>
-
-                        <td style={{ width: '100px' }}>
-                          <div
-                            className={
-                              'd-flex justify-content-center align-items-center gap-2'
-                            }
-                            style={{
-                              transform: 'translateY(-10px)'
-                            }}>
-                            <button
-                              type="button"
-                              className="bg-white"
-                              disabled={fields.length < 2}
-                              onClick={() => remove(index)}>
-                              <MdRemoveCircle
-                                style={{
-                                  fontSize: '30px',
-                                  color: fields.length < 2 ? 'gray' : 'red'
-                                }}
-                              />
-                            </button>
-
-                            <button
-                              type="button"
-                              className="bg-white"
-                              onClick={() => {
-                                append({
-                                  itemDescription: '',
-                                  amount: '',
-                                  unitPrice: '',
-                                  unit: '',
-                                  currencyInformationId: 1
-                                });
-                              }}>
-                              <MdAddCircle
-                                style={{
-                                  width: '30px',
-                                  height: '30px',
-                                  color: 'green'
-                                }}
-                              />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                  {/* total amount row */}
-                  <tr className="item-center">
-                    {/* total amount title */}
-                    <td colSpan={4} className="text-end">
-                      <p className="fs-4 fw-medium p-1">Grand Total:</p>
-                    </td>
-
-                    {/* total amount */}
-                    <td>
-                      <CommonInputFields
-                        errors={errors}
-                        type={'number'}
-                        name={`totalAmount`}
-                        control={control}
-                        disabled={true}
-                        value={getTotalAmount()?.toFixed(2)}
-                      />
-                    </td>
-
-                    {/* total amount currency */}
-                    <td>
-                      <input
-                        className="form-control"
-                        type="text"
-                        disabled
-                        value={'BDT'}
-                        style={{
-                          transform: 'translateY(-8px)'
-                        }}
-                      />
-                    </td>
-                  </tr>
+                  <RequisitionDetailsTotalRow
+                    control={control}
+                    rowCount={fields.length}
+                    branchCurrencyCode={branchCurrencyCode}
+                  />
                 </tbody>
               </Table>
               {/* ----- end requisition details table ----- */}

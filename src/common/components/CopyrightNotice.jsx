@@ -5,10 +5,12 @@ import useCompanyBranding from '../hooks/useCompanyBranding';
 
 const DEFAULT_COMPANY_NAME = 'USB-Matrix';
 const SUPPORT_PHONE = '+8801313-767716';
+const SUPPORT_AVATAR_SRC = '/images/support-agent.jpeg';
 
 const CopyrightNotice = ({ dynamic = false }) => {
   const { companyName } = useCompanyBranding();
   const [showSupport, setShowSupport] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const hideTimer = useRef(null);
 
   const open = () => {
@@ -30,14 +32,21 @@ const CopyrightNotice = ({ dynamic = false }) => {
       onMouseEnter={open}
       onMouseLeave={close}>
       <Popover.Body>
-        <span className="usb-support-popover__icon">
-          <MdSupportAgent size="1.5em" />
+        <span className="usb-support-popover__avatar">
+          {avatarFailed ? (
+            <MdSupportAgent size="1.5em" aria-hidden="true" />
+          ) : (
+            <img
+              className="usb-support-popover__avatar-img"
+              src={SUPPORT_AVATAR_SRC}
+              alt=""
+              onError={() => setAvatarFailed(true)}
+            />
+          )}
+          <span className="usb-support-popover__status-dot" />
         </span>
         <span className="usb-support-popover__details">
-          <span className="usb-support-popover__label">
-            {'24x7 Support'}
-            <span className="usb-support-popover__status-dot" />
-          </span>
+          <span className="usb-support-popover__label">{'24x7 Support'}</span>
           <span className="usb-support-popover__phone">{SUPPORT_PHONE}</span>
         </span>
       </Popover.Body>
@@ -48,7 +57,10 @@ const CopyrightNotice = ({ dynamic = false }) => {
     <div className="col-lg-12 copyright-notice">
       <span className="copyright-notice__text">
         Copyright © {new Date().getFullYear()}{' '}
-        <OverlayTrigger placement="top" show={showSupport} overlay={supportPopover}>
+        <OverlayTrigger
+          placement="top"
+          show={showSupport}
+          overlay={supportPopover}>
           <span
             tabIndex={0}
             className="usb-matrix-brand"

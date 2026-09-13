@@ -746,7 +746,7 @@ export const UpdateCOAParticularForm = ({
                   getSelectedValue={getSelectedValueSubGL}
                 />
 
-                <Button
+                {/* <Button
                   className="position-absolute"
                   variant="outline-success"
                   style={{ right: 15, top: 0, padding: 10 }}>
@@ -757,7 +757,7 @@ export const UpdateCOAParticularForm = ({
                       setActiveCategory('c');
                     }}
                   />
-                </Button>
+                </Button> */}
               </div>
             </div>
 

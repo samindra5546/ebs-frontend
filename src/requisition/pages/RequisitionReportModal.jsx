@@ -9,7 +9,7 @@ import getDefinition from '../helpers/pdfDocumentDefinition';
 import amountFormatter from '../../accounting/utils/other-text';
 
 import pdfMake from 'pdfmake/build/pdfmake';
-import { vfs_fonts } from '../helpers/vfs_fonts';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 import { getFormattedFileName } from '../../accounting/utils/commonFunc';
 
 pdfMake.vfs = vfs_fonts;
@@ -101,9 +101,16 @@ const RequisitionReportModal = ({ show, handleClose, item, status }) => {
         <Modal.Body className="pt-0" ref={reportRef}>
           {/* pdf */}
           {/* Modal Top  */}
-          <Table className={`table-responsive table-bordered`}>
-            <thead className="thead-white "></thead>
-            <thead>
+          {/* `responsive` is the PROP, not a className: react-bootstrap wraps
+              the table in a <div class="table-responsive">, which is what makes
+              the horizontal scroll container. As a className it landed on the
+              <table> itself and did nothing of the sort. */}
+          <Table responsive className="table-bordered">
+            {/* These are data rows, so <tbody>. They previously sat in a
+                second <thead> (after an empty `thead-white` one), which is two
+                invalid things at once: a table may have only one <thead>, and
+                <td> cells do not belong in it. */}
+            <tbody>
               <tr>
                 <td className="p-2">
                   <span className="fw-bolder">Requisition Code :</span>{' '}
@@ -167,19 +174,19 @@ const RequisitionReportModal = ({ show, handleClose, item, status }) => {
                   {amountFormatter(item.totalAmount)}
                 </td>
               </tr>
-            </thead>
+            </tbody>
           </Table>
 
           {item?.requisitionDetails?.length > 0 && (
-            <Table className={`table-responsive table-bordered`}>
+            <Table responsive className="table-bordered">
               <thead>
                 <tr>
                   <th colSpan={6}>
                     <h5 className="p-2">#Requisition Items</h5>
                   </th>
                 </tr>
-              </thead>
-              <thead>
+                {/* Second header row in the SAME <thead> - a table may only
+                    have one, but that one may hold several <tr>. */}
                 <tr className="bg-primary">
                   <th className="p-2" style={{ width: '5%' }}>
                     <span className="text-white fw-bolder">SL </span>{' '}
@@ -208,32 +215,37 @@ const RequisitionReportModal = ({ show, handleClose, item, status }) => {
                 </tr>
               </thead>
 
-              {item?.requisitionDetails?.map((req, index) => (
-                <tr key={req.id}>
-                  <td className="p-2">
-                    <span>{index + 1}</span>{' '}
-                  </td>
-                  <td className="p-2">
-                    <span> {req?.itemDescription ?? ''}</span>{' '}
-                  </td>
-                  <td className="p-2">
-                    <span> {req?.quantity ?? ''}</span>{' '}
-                  </td>
-                  <td className="p-2">
-                    <span> {req?.unit ?? ''}</span>{' '}
-                  </td>
-                  <td className="p-2">
-                    <span> {amountFormatter(req?.unitPrice) ?? ''}</span>{' '}
-                  </td>
-                  <td className="p-2">
-                    <span>
-                      {amountFormatter(
-                        Number(req?.quantity) * Number(req?.unitPrice)
-                      ) ?? ''}
-                    </span>
-                  </td>
-                </tr>
-              ))}
+              {/* <tbody> is required: React logs "In HTML, <tr> cannot be a
+                  child of <table>" because the browser silently inserts one,
+                  so the rendered DOM stops matching what React rendered. */}
+              <tbody>
+                {item?.requisitionDetails?.map((req, index) => (
+                  <tr key={req.id}>
+                    <td className="p-2">
+                      <span>{index + 1}</span>{' '}
+                    </td>
+                    <td className="p-2">
+                      <span> {req?.itemDescription ?? ''}</span>{' '}
+                    </td>
+                    <td className="p-2">
+                      <span> {req?.quantity ?? ''}</span>{' '}
+                    </td>
+                    <td className="p-2">
+                      <span> {req?.unit ?? ''}</span>{' '}
+                    </td>
+                    <td className="p-2">
+                      <span> {amountFormatter(req?.unitPrice) ?? ''}</span>{' '}
+                    </td>
+                    <td className="p-2">
+                      <span>
+                        {amountFormatter(
+                          Number(req?.quantity) * Number(req?.unitPrice)
+                        ) ?? ''}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
             </Table>
           )}
         </Modal.Body>

@@ -24,8 +24,15 @@ const classify = (name) => {
 // getFileUrl) - axios uses an absolute `url` as-is (ignores its own
 // baseURL) while still running the same request interceptor, so the token
 // still gets attached.
-const fetchAsObjectUrl = async (url) => {
-  const response = await accountingAxiosInstance.get(url, {
+// `client` defaults to the accounting instance. Other services (requisition,
+// asset management) expose the same `/api/File/Download` route on their own
+// host, and their axios instances are the same `axios.create({ baseURL }) +
+// tokenInterceptorInjection` pair - only the baseURL differs, which an
+// absolute `url` bypasses anyway. Passing the owning service's instance is
+// still the right call: it keeps the request attributable to that service and
+// survives either instance growing its own interceptors later.
+const fetchAsObjectUrl = async (url, client) => {
+  const response = await client.get(url, {
     responseType: 'blob'
   });
   return window.URL.createObjectURL(response.data);
@@ -54,7 +61,11 @@ const triggerDownload = (blobUrl, fileName) => {
 // URL, fetched (with auth) only once the user actually triggers a preview.
 // Consumers must render the preview modal with THIS returned `url`, not the
 // prop they passed in, or this fix has no effect.
-const useAttachmentPreview = ({ url, fileName } = {}) => {
+const useAttachmentPreview = ({
+  url,
+  fileName,
+  axiosInstance = accountingAxiosInstance
+} = {}) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [previewUrl, setPreviewUrl] = useState(null);
@@ -78,7 +89,7 @@ const useAttachmentPreview = ({ url, fileName } = {}) => {
     if (!url) return;
     setIsLoading(true);
     try {
-      const blobUrl = await fetchAsObjectUrl(url);
+      const blobUrl = await fetchAsObjectUrl(url, axiosInstance);
       revokeObjectUrl();
       objectUrlRef.current = blobUrl;
       setPreviewUrl(blobUrl);
@@ -100,7 +111,7 @@ const useAttachmentPreview = ({ url, fileName } = {}) => {
     if (!url) return;
     setIsLoading(true);
     try {
-      const blobUrl = await fetchAsObjectUrl(url);
+      const blobUrl = await fetchAsObjectUrl(url, axiosInstance);
       triggerDownload(blobUrl, displayName);
       window.URL.revokeObjectURL(blobUrl);
     } catch (err) {

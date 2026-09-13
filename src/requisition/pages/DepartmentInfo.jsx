@@ -3,31 +3,23 @@ import { MdModeEditOutline, MdClose, MdDelete } from 'react-icons/md';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
 
-//CRUD HOOKS
-// import useDelete from '../../hooks/use-delete';
-// import usePost from '../../hooks/use-post.hook';
-// import useGET from '../../hooks/use-get.hook';
-// import usePut from '../../hooks/use-put.hook';
-
 import styles from './common.module.css';
-import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
 import CommonTable from '../../accounting/components/common/CommonTable';
 import CommonModal from '../../accounting/components/common/CommonModal';
 import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
-import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
 import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
-import {
-  notifyError,
-  notifySuccess
-} from '../../flight/components/SharedLayouts/Toaster';
+import { notifySuccess } from '@accounting/utils/customToast';
 import { API } from '../api/endpoints';
 import useExcelDownload from '../hooks/useExcelDownload';
 import useIsSearching from '../../accounting/hooks/useIsSearching';
-import usePost from '../hooks/usePost';
+import useDelete from '../hooks/useDelete';
 import useGET from '../hooks/useGet';
+import usePost from '../hooks/usePost';
+import usePut from '../hooks/usePut';
 import departmentInfoSchema from '../../accounting/components/centralconfiguration/validation/departmentInfoSchema';
-import requisitionAPI from '../helpers/requisitionAPI';
 import useAccessPermission from '../../accounting/hooks/useAccessPermission';
 import { AccountingComponentCode } from '../../constants/PermissionComponentCode';
 import UnauthorizedError from '../../common/pages/Error/UnauthorizedError';
@@ -112,54 +104,34 @@ const DepartmentInfo = () => {
     fnClear();
   };
 
-  //Create Department
-  const addDepartmentEndPint = API.CREATE_DEPARTMENT_URL;
-  // const { mutate: AddDepartment, isLoading: addDepartmentInProgress } = usePost(
-  //   addDepartmentEndPint,
-  //   onSuccess
-  // );
-  const AddDepartment = async (payload) => {
-    try {
-      const resp = await requisitionAPI.post(
-        `${API.CREATE_DEPARTMENT_URL}`,
-        payload
-      );
-      onSuccess(resp?.data?.message);
-    } catch (error) {
-      notifyError(error?.response?.data?.message);
-    }
-  };
+  /**
+   * CRUD via the module hooks instead of hand-rolled axios + try/catch.
+   *
+   * These three calls were already sitting here commented out, waiting for
+   * hooks that did not exist yet (usePut/useDelete were missing and usePost's
+   * body had been commented out, so it issued no request). Each manual version
+   * repeated the same try/catch and reported errors with
+   * `notifyError(error?.response?.data?.message)`, which shows an empty toast
+   * when the response carries no message; the hooks default to accounting's
+   * `errorMessageHandler`, which falls back through the response's `data`
+   * array and then `error.message`.
+   */
+  const { mutate: AddDepartment, isLoading: addDepartmentInProgress } = usePost({
+    endpoint: API.CREATE_DEPARTMENT_URL,
+    onSuccess
+  });
 
-  //Update Department
-  const updateDepartment = async (payload) => {
-    try {
-      const resp = await requisitionAPI.put(
-        `${API.UPDATE_DEPARTMENT_URL}`,
-        payload
-      );
-      onSuccess(resp?.data?.message);
-    } catch (error) {
-      notifyError(error?.response?.data?.message);
-    }
-  };
+  const { mutate: updateDepartment, isLoading: updateDepartmentInProgress } =
+    usePut({ endpoint: API.UPDATE_DEPARTMENT_URL, onSuccess });
 
-  // Update Department
-  // const departmentUpdateEndpoint = API.UPDATE_DEPARTMENT_URL;
-  // const { mutate: updateDepartment, isLoading: updateDepartmentInProgress } =
-  //   usePut(departmentUpdateEndpoint, onSuccess);
+  const { mutate: deleteDepartment, isLoading: deleteDepartmentInProgress } =
+    useDelete({ endpoint: API.DELETE_DEPARTMENT_URL, onSuccess });
 
-  //Delete Department
-
-  const deleteDepartment = async (id) => {
-    try {
-      const resp = await requisitionAPI.delete(
-        `${API.DELETE_DEPARTMENT_URL}/${id}`
-      );
-      onSuccess(resp?.data?.message);
-    } catch (error) {
-      notifyError(error?.response?.data?.message);
-    }
-  };
+  // Guards the modal's Save/Update button against a double submission.
+  const isSaving =
+    addDepartmentInProgress ||
+    updateDepartmentInProgress ||
+    deleteDepartmentInProgress;
 
   const handleDelete = (item) => {
     let id = item?.id;
@@ -234,7 +206,7 @@ const DepartmentInfo = () => {
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         motherMenu={REQUISITION_TITLE__TXT}
         activeMenu={REQUISITION_DEPARTMENT}
       />
@@ -307,11 +279,14 @@ const DepartmentInfo = () => {
                           Reset
                         </button>
 
+                        {/* The hooks give this for free - the commented-out
+                            `disabled={isLoading}` here previously pointed at
+                            the TABLE's loading flag, not the mutation's, so it
+                            would have been wrong even if enabled. */}
                         <button
                           type="submit"
                           className="btn btn-success"
-                          // disabled={isLoading}
-                        >
+                          disabled={isSaving}>
                           {isUpdating ? 'Update' : 'Save'}
                         </button>
                       </div>

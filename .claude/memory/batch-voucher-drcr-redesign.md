@@ -256,11 +256,21 @@ Verified: submit-empty → error; type 100 → clears; **clear it again → erro
 correctly returns** (a `clearErrors` shortcut would have passed the first two
 and silently broken the third); typing into Cr works too, same shared handler.
 
-**Still latent, deliberately not fixed:** `chart-dr-link`, `offset-cr-link`,
-`recon-field`, `offset-recon-field` are also row-object-level. The
-amount-driven ones are covered by this fix; the ones cleared by picking a Chart
-of Account or recon GL are not — `setValue(..., { shouldValidate: true })`
-validates only that field name and hits the identical ancestor problem.
+> **SUPERSEDED 2026-09-13 — read [[voucher-validation-error-paths]] first.**
+> The `trigger(rowPath)` workaround described above is **gone**. All five row
+> rules now raise on a real FIELD (`this.createError({ path })`) and clear
+> natively; the four array-level rules moved to a sibling key. The note below
+> about what was "still latent" is closed out.
+
+**Was still latent, NOW FIXED (2026-09-13):** `chart-dr-link`,
+`offset-cr-link`, `recon-field`, `offset-recon-field` were also
+row-object-level. The amount-driven ones were covered by the `trigger` fix; the
+ones cleared by picking a Chart of Account or recon GL were not —
+`setValue(..., { shouldValidate: true })` validates only that field name and
+hits the identical ancestor problem. See
+[[voucher-validation-error-paths]] for the fix and for two things this note got
+wrong: the `trigger` was off by one keystroke, and `dr-or-cr` was *masking* the
+other four rather than merely coexisting with them.
 
 ## Density + scrollbars (2026-08-02)
 

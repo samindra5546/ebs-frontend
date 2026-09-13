@@ -7,7 +7,7 @@ import Holiday_Array_validationSchema from './holidayarray-validation-schema';
 
 // External Imports .....
 import { yupResolver } from '@hookform/resolvers/yup';
-import { differenceInDays } from 'date-fns';
+import { differenceInDays } from '@/shared/utils/dateFns';
 import React, { useEffect, useState } from 'react';
 import { Button, Form, Table } from 'react-bootstrap';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
-import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import RequisitionFilter from '../RequisitionFilter/RequisitionFilter';
 import CommonTooltip from '../../accounting/components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
@@ -21,7 +21,7 @@ import formatDate from '../../accounting/utils/formatDate';
 
 //pdfMake
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../helpers/vfs_fonts';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 import { getFormattedFileName } from '../../accounting/utils/commonFunc';
 
 pdfMake.vfs = vfs_fonts;
@@ -169,7 +169,7 @@ const RequisitionReports = () => {
 
   return (
     <>
-      <PageTitle
+      <AccPageTitle
         activeMenu={REQUISITION_REPORTS_TXT}
         motherMenu={REQUISITION_TITLE__TXT}
         pageContent={REQUISITION_REPORTS_TXT}

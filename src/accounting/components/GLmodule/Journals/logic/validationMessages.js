@@ -24,6 +24,14 @@ export const VALIDATION_MESSAGES = {
   accountNo: 'Required Field',
   validAccount: 'Valid Account Required',
   drOrCrRequired: 'One of Dr or Cr amount is required',
+  // Voucher-wide balance rules. These moved out of SUBMIT_MESSAGES when they
+  // stopped being submit-time toasts and became inline validation on the
+  // totals row - wording aligned with batch voucher, which shows the same
+  // three conditions (multiVoucherValidation.js). The toast copy carried an
+  // "Error!" prefix that reads wrong under a field.
+  totalMustBePositive: 'Total of Dr. or Cr. amount must be greater than zero',
+  drCrMustBeEqual: 'Total Debit and Credit amounts must be equal',
+  excludedDrCrMustBeEqual: 'Excluded Debit and Credit amounts must be equal',
   // zero-width space used to flag the paired field without showing a message
   zeroWidth: '​'
 };
@@ -44,8 +52,5 @@ export const VALIDATION_MESSAGES = {
 export const SUBMIT_MESSAGES = {
   selectValidAccountAtRows: (rows) =>
     `Select a valid Account at row(s): ${rows.join(', ')}`,
-  totalMustBePositive: 'Total of Dr. or Cr. amount must be greater than zero',
-  drCrMustBeEqual: 'Error! Dr and Cr amount must be equal.',
-  excludedDrCrMustBeEqual: 'Error! Excluded Dr and Cr amount must be equal.',
   proceedWithoutAttachment: 'You want to proceed without any attachment?'
 };

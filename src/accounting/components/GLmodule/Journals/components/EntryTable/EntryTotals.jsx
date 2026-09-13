@@ -1,5 +1,6 @@
 import CommonInputFields from '@/accounting/components/common/CommonInputFields';
 import amountFormatter from '@/accounting/utils/other-text';
+import { VOUCHER_RULE_ERROR_KEY } from '@/accounting/components/GLmodule/Helpers365/SingleVoucherValidation';
 
 /**
  * The footer rows of the entry table: Particular, Total, Remaining, (excluded
@@ -18,6 +19,12 @@ export default function EntryTotals({
   // `append` / `rowCount` / `journalDetailSingleRow` are no longer used here -
   // the add-row button moved to EntryRow.
 }) {
+  // Voucher-wide rule failures (total positive, Dr === Cr, excluded Dr === Cr).
+  // These were submit-time toasts until they became yup rules - see
+  // SingleVoucherValidation.js. Rendered here, under the totals, exactly as
+  // batch voucher does it.
+  const totalMisMatchError = errors?.[VOUCHER_RULE_ERROR_KEY]?.message;
+
   return (
     <>
       <tr>
@@ -84,6 +91,20 @@ export default function EntryTotals({
             (matching batch voucher). See EntryRow.jsx. */}
         <td></td>
       </tr>
+
+      {/* colSpans must sum to the header's column count: 4 + 2 + (6|5) = 12
+          with Ex. Tax, 11 without. See EntryTable.jsx's <th> list. */}
+      {totalMisMatchError && (
+        <tr>
+          <td colSpan={4}></td>
+          <td colSpan={2} className="text-center">
+            <small className="text-danger form-text">
+              {totalMisMatchError}
+            </small>
+          </td>
+          <td colSpan={hasExcludePermission ? 6 : 5}></td>
+        </tr>
+      )}
 
       {/*------------- remaining amount -------------*/}
       {/*

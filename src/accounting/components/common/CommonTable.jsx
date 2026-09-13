@@ -28,7 +28,7 @@ import { scrollToTopOnAction } from '../../../utilities/helperUtils';
 import CommonTooltip from './CommonTooltip';
 import TableNoDataFound from './TableNoDataFound';
 import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
-import { format } from 'date-fns';
+import { format } from '@/shared/utils/dateFns';
 import { BsX } from 'react-icons/bs';
 import { MdDragIndicator } from 'react-icons/md';
 import { ThemeContext } from '../../../context/ThemeContext';

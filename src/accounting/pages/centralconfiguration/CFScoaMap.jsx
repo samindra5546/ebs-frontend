@@ -293,7 +293,7 @@ const CashFlowTable = ({
                       dataValue={'accountNo'}
                       style={{ marginBottom: '-12px' }}
                     />
-                    <Button
+                    {/* <Button
                       className="position-absolute top-0 p-2"
                       variant="outline-success"
                       style={{ right: 0 }}
@@ -305,7 +305,7 @@ const CashFlowTable = ({
                         );
                       }}>
                       <BiSearch size={25} />
-                    </Button>
+                    </Button> */}
                   </div>
 
                   <div className="ps-3 d-flex align-items-center gap-4">
