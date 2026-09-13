@@ -490,6 +490,13 @@ function Voucher365({
     // itself sees as a change event, and setValue isn't one unless asked.
     setValue(`${formIndex}chartofAccountId`, coaId, { shouldValidate: true });
 
+    // Every account-number change invalidates whatever S/C/E party was
+    // previously picked - even when the new account is ALSO recon-linked,
+    // it's a different reconGlId, so the old supplierId/customerId/
+    // bankAccountId/employeeId no longer applies. Without this, the S/C/E
+    // dropdown visually shows nothing selected (its options list changed)
+    // while the stale party id stays in form state and gets submitted -
+    // reconTypeHandler(id=undefined) nulls scbId + every party field + code.
     if (hasReconDropdown(reconGLType)) {
       setDropdownURL(reconGLType, coaId);
       setValue(`${formIndex}reconGlId`, coaId);
@@ -497,8 +504,9 @@ function Voucher365({
     } else {
       setDropdownURL();
       setValue(`${formIndex}reconGlId`, null);
-      reconTypeHandler(`${formIndex}reconGlId`);
     }
+    setValue(`${formIndex}reconAccountName`, null);
+    reconTypeHandler(`${formIndex}scbId`);
   };
 
   const handleCOAfromSearchModal = async (selectedItem, field) => {
@@ -533,6 +541,8 @@ function Voucher365({
     // itself sees as a change event, and setValue isn't one unless asked.
     setValue(`${formIndex}chartofAccountId`, coaId, { shouldValidate: true });
 
+    // See the matching comment in handleCOA_detail - clear every S/C/E party
+    // field on every account change, recon-linked or not.
     if (hasReconDropdown(reconGLType)) {
       setDropdownURL(reconGLType, coaId);
       setValue(`${formIndex}reconGlId`, coaId);
@@ -540,8 +550,8 @@ function Voucher365({
     } else {
       setDropdownURL();
       setValue(`${formIndex}reconGlId`, null);
-      reconTypeHandler(`${formIndex}reconGlId`);
     }
+    reconTypeHandler(`${formIndex}scbId`);
   };
 
   /**
@@ -876,6 +886,10 @@ function Voucher365({
                           handleCOAfromSearchModal
                         }
                       />
+
+                      {rowErrorMessage && rowErrorType === 'recon-field' && (
+                        <ErrorUI data={rowErrorMessage} />
+                      )}
                     </div>
                   </td>
 
@@ -923,7 +937,8 @@ function Voucher365({
 
                       {rowErrorMessage &&
                         rowErrorType !== 'offset-cr-link' &&
-                        rowErrorType !== 'offset-recon-field' && (
+                        rowErrorType !== 'offset-recon-field' &&
+                        rowErrorType !== 'recon-field' && (
                           <ErrorUI data={rowErrorMessage} />
                         )}
                     </div>
@@ -954,7 +969,8 @@ function Voucher365({
 
                       {rowErrorMessage &&
                         rowErrorType !== 'chart-dr-link' &&
-                        rowErrorType !== 'recon-field' && (
+                        rowErrorType !== 'recon-field' &&
+                        rowErrorType !== 'offset-recon-field' && (
                           <ErrorUI data={rowErrorMessage} />
                         )}
                     </div>
@@ -1014,6 +1030,11 @@ function Voucher365({
                           handleCOAfromSearchModal
                         }
                       />
+
+                      {rowErrorMessage &&
+                        rowErrorType === 'offset-recon-field' && (
+                          <ErrorUI data={rowErrorMessage} />
+                        )}
                     </div>
                   </td>
 
