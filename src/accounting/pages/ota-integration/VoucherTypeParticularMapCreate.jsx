@@ -38,7 +38,11 @@ import {
   postingKeyTypes
 } from '@accounting/utils/constants';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
-import { parseToIntOrNull } from '@accounting/utils/other-text';
+import {
+  parseToIntOrNull,
+  toPositiveIntOrNull
+} from '@accounting/utils/other-text';
+import { getActiveBranch } from '@/utilities/localStorage';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
@@ -60,6 +64,19 @@ const RequiredMark = ({ title = 'Required' }) => (
 const VoucherTypeParticularMapCreate = () => {
   const { hasAddPermission } = useAccessPermission();
 
+  // `getActiveBranch()` rather than `useBranchContext()`: BranchProvider is
+  // mounted inside NavigationPanels, so pages read the branch straight from
+  // localStorage - the convention every other accounting page follows, and the
+  // same value the provider itself reads.
+  //
+  // The branch carries `currencyCode` but no symbol, which is why
+  // InvoiceCommonDetails now omits the symbol half of its "(CODE - SYMBOL)"
+  // column label when there isn't one.
+  const branchCurrencyCode =
+    getActiveBranch()?.currencyCode?.toUpperCase() ?? '';
+
+    console.log(getActiveBranch()?.currencyCode?.toUpperCase())
+
   const initialInvoiceProps = {
     isReport: true,
     transNo: 'XXXX-XXXX',
@@ -73,6 +90,25 @@ const VoucherTypeParticularMapCreate = () => {
     genParticularValue: 'XXXX XXXXX XXXXX XX XXXXXXXX',
     voucherCategoryName: 'XXXX',
     postingStatus: false
+  };
+
+  // Labels the Dr./Cr. amount columns in the preview table AND the PDF.
+  //
+  // It has to be passed as `voucherInfo`, NOT spread in at the top level.
+  // Both consumers read this field (and transNo/dates/totals/postingStatus/
+  // voucherCategoryName with it) out of a `voucherInfo` OBJECT:
+  //   InvoiceCommonDetails  top-level props are only isReport,
+  //                         disabledNarration, register, genParticularValue,
+  //                         voucherInfo, cModuleWiseTransactionDetails
+  //   transactionPDFMaker   takes only { voucherInfo, voucherDetails }
+  // so a top-level `currencyInformationCode` is silently discarded - which is
+  // why the value was correct in the component and invisible on screen.
+  //
+  // Deliberately carries ONLY the currency: `voucherInfo` was previously `{}`
+  // here, so every other key already fell back to its default. Adding just
+  // this one keeps the preview looking exactly as it does today.
+  const previewVoucherInfo = {
+    currencyInformationCode: branchCurrencyCode
   };
 
   const [deletableData, setDeletableData] = useState([]);
@@ -104,6 +140,20 @@ const VoucherTypeParticularMapCreate = () => {
       }),
     isDebit: yup.boolean(),
     isIdentifierRequired: yup.boolean(),
+    // Nullable numeric id. Same shape as `defaultValue` below - the transform
+    // returns null (never undefined) for an empty selection, because yup's
+    // object cast DROPS any key whose own cast returns undefined, which would
+    // take the field out of the payload instead of sending it as null.
+    reconciliationReportColumn: yup
+      .number()
+      .nullable()
+      .transform((value, originalValue) =>
+        originalValue === '' ||
+        originalValue === null ||
+        originalValue === undefined
+          ? null
+          : Number(originalValue)
+      ),
     defaultValue: yup
       .number()
       .nullable()
@@ -160,7 +210,8 @@ const VoucherTypeParticularMapCreate = () => {
       defaultValue: null,
       accountCode: '',
       amountProperty: '',
-      identifierProperty: ''
+      identifierProperty: '',
+      reconciliationReportColumn: null
     });
   };
 
@@ -366,6 +417,11 @@ const VoucherTypeParticularMapCreate = () => {
     `${API.GlCode}?allowedTransaction=a&getAll=true&isPrivateGl=true`
   );
 
+  // Reconciliation-report column this particular maps to. Optional: a row that
+  // does not feed the recon report simply leaves it null.
+  const { data: reconReportColResp } = useGET(`${API.RECON_REPORT_COL_DD}`);
+  const reconReportColOptions = reconReportColResp?.data ?? [];
+
   const { dimensionFields } = useCompanyDimensions();
   const { getOptions, ensureOptions } = useDimensionOptions({
     dimensions: dimensionFields
@@ -495,6 +551,18 @@ const VoucherTypeParticularMapCreate = () => {
       ? item?.identifierProperty?.trim() || null
       : null,
     reconGLFor: parseToIntOrNull(item?.reconGLFor),
+    // Nullable column mapping - null when the row does not feed the recon
+    // report. Sent on addedItems AND deletedItems, since both are built here.
+    // The GET returns this same key for the selected value (plus
+    // `reconciliationReportColumnName` for display), so the form field, the
+    // payload and the reload all share one name.
+    // toPositiveIntOrNull, not parseToIntOrNull: the ids are real numbers, and
+    // the strict helper turns anything that is not a positive integer into
+    // null rather than truncating it (parseInt('1.5') -> 1, parseInt('12abc')
+    // -> 12). There is no id 0, so rejecting it is correct.
+    reconciliationReportColumn: toPositiveIntOrNull(
+      item?.reconciliationReportColumn
+    ),
     dimensionItem: buildDimensionItem(item)
   });
 
@@ -616,6 +684,13 @@ const VoucherTypeParticularMapCreate = () => {
       // flat boolean — only usable once that row's Identifier Required is on.
       disabled: (index) =>
         !watch(`voucherParticularListDtos[${index}].isIdentifierRequired`)
+    },
+    {
+      label: 'Recon Report Col',
+      name: 'reconciliationReportColumn',
+      type: 'searchableDropdown',
+      options: reconReportColOptions,
+      styles: { minWidth: '200px' }
     }
   ];
 
@@ -648,7 +723,21 @@ const VoucherTypeParticularMapCreate = () => {
       render: (v) => (v ? '🟢 Yes' : '🟤 No')
     },
     { label: 'Amount Property', key: 'amountProperty' },
-    { label: 'Identifier Property', key: 'identifierProperty' }
+    { label: 'Identifier Property', key: 'identifierProperty' },
+    {
+      label: 'Recon Report Col',
+      // The GET ships `reconciliationReportColumnName` alongside the value, so
+      // no options lookup is needed here. The fallback covers a row that
+      // carries the value but no name (older records, or the name not yet
+      // populated) - String()-compared so an int id and a GUID both match.
+      key: 'reconciliationReportColumnName',
+      render: (v, item) =>
+        v ??
+        reconReportColOptions.find(
+          (o) => String(o?.id) === String(item?.reconciliationReportColumn)
+        )?.name ??
+        ''
+    }
   ];
 
   const actionIcons = [
@@ -674,6 +763,7 @@ const VoucherTypeParticularMapCreate = () => {
 
   const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
     ...initialInvoiceProps,
+    voucherInfo: previewVoucherInfo,
     voucherDetails:
       mappedCModuleWiseTransactionDetails?.map((item) => {
         const indicatorFields = accountNameNumberMapOnView?.get(
@@ -800,6 +890,7 @@ const VoucherTypeParticularMapCreate = () => {
 
                         <InvoiceCommonDetails
                           {...initialInvoiceProps}
+                          voucherInfo={previewVoucherInfo}
                           genParticularValue={
                             previewNarration ||
                             initialInvoiceProps.genParticularValue
@@ -843,6 +934,10 @@ const VoucherTypeParticularMapCreate = () => {
                           Identifier Property
                           <RequiredMark title="Required when Identifier Required is checked" />
                         </th>
+                        {/* This <thead> is hand-written, NOT generated from
+                            fieldsInsideTable - a new field there needs its <th>
+                            added here too or every cell after it shifts left. */}
+                        <th>Recon Report Col</th>
                         <th></th>
                       </tr>
                     </thead>
