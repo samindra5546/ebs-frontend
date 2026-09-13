@@ -66,6 +66,7 @@ export const buildRoleChangePayload = (glList = [], checkedIds = new Set()) => {
 const RoleWiseAccess = () => {
   const {
     DOCUMENT_TYPES_DD,
+    HasGlMappedForVoucherType,
     GetGlByVoucherTypeForRole,
     UpdateGlByVoucherTypeForRole
   } = API;
@@ -79,6 +80,7 @@ const RoleWiseAccess = () => {
   const {
     control,
     watch,
+    setValue,
     formState: { errors }
   } = useForm({
     defaultValues: { voucherCategoryId: null, roleId: null }
@@ -88,6 +90,27 @@ const RoleWiseAccess = () => {
   const roleId = watch('roleId');
 
   const { data: { data: voucherTypes = [] } = {} } = useGET(DOCUMENT_TYPES_DD);
+
+  // Does the selected voucher type have any GL mapped to it at all? If not,
+  // there's nothing for a role to be granted access to, so Role gets disabled.
+  // Keyed on voucherCategoryId alone, same as the User Wise tab's identical
+  // check - picking the same voucher type there reuses this cached answer
+  // instead of firing a second request for something that can't have changed.
+  const { data: mappingCheck, isFetching: isCheckingMapping } = useGET(
+    HasGlMappedForVoucherType,
+    { voucherCategoryId },
+    !!voucherCategoryId
+  );
+  // undefined (no voucher type yet, or still checking) must NOT disable -
+  // only an explicit false should.
+  const hasNoGlMapping = mappingCheck?.data === false;
+
+  // A role picked under a voucher type that turns out to have no mapping
+  // isn't a valid selection - drop it so the field doesn't sit disabled while
+  // still showing a stale choice, and so the GL fetch below doesn't fire.
+  useEffect(() => {
+    if (hasNoGlMapping) setValue('roleId', null);
+  }, [hasNoGlMapping]);
 
   // Roles come from the auth service, not the accounting one, so this is a
   // direct authAxiosInstance call rather than useGET (which is bound to the
@@ -203,8 +226,10 @@ const RoleWiseAccess = () => {
             placeholder="Select Role"
             isClearable={true}
             // Locked while editing for the same reason as the voucher type:
-            // changing it would drop the pending selection.
-            readOnly={isEditMode}
+            // changing it would drop the pending selection. Also locked while
+            // the mapping check is in flight or once it comes back false -
+            // there's nothing to grant access to.
+            readOnly={isEditMode || isCheckingMapping || hasNoGlMapping}
           />
         </Col>
 
@@ -256,7 +281,9 @@ const RoleWiseAccess = () => {
         />
       ) : (
         <div className="text-center text-muted py-5">
-          Select both a voucher type and a role to view GL access.
+          {hasNoGlMapping
+            ? 'No GL mapped for this voucher type.'
+            : 'Select both a voucher type and a role to view GL access.'}
         </div>
       )}
     </>
