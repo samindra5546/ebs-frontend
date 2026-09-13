@@ -1,5 +1,6 @@
 import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useFieldArray, useFormState, useWatch } from 'react-hook-form';
+import get from 'lodash/get';
 import CommonInputFields from '../common/CommonInputFields';
 import { Button, Table } from 'react-bootstrap';
 
@@ -98,6 +99,10 @@ function Voucher365({
   // Declared up here because handleCOA_detail and the voucher-wide
   // revalidation effect further down both close over it.
   const { isSubmitted } = useFormState({ control });
+
+  // Does a dotted field path currently hold an error? Used to keep the
+  // S/C/E revalidation clear-only (see handleCOA_detail).
+  const getRowError = (path) => get(errors, path);
 
   const [reconGLdropDownURL, setReconGLdropDownURL] = useState(null);
   const [attachmentModalRow, setAttachmentModalRow] = useState(null);
@@ -492,10 +497,16 @@ function Voucher365({
     // Both branches just rewrote scbId/reconGLType with bare setValues, which
     // re-run no validation. The S/C/E error lives on scbId while the field the
     // user actually changed is the account number, so nothing would otherwise
-    // clear it. Gated on isSubmitted: before the first submit no errors are on
-    // screen and forcing validation here would invent one for a party the user
-    // has not been asked for yet.
-    if (isSubmitted) trigger(`${formIndex}scbId`);
+    // clear it.
+    //
+    // CLEAR-ONLY. Gating on isSubmitted meant `trigger()` - which validates
+    // unconditionally - RAISED "S / C / E account is required" the instant a
+    // recon account was picked, before the user could reach the party field;
+    // isSubmitted is already true by then, since that is how the errors got on
+    // screen. Re-validating only when an error is ALREADY on that path still
+    // drops the stale error when switching to a non-recon account, but never
+    // invents one. Submit raises it normally.
+    if (getRowError(`${formIndex}scbId`)) trigger(`${formIndex}scbId`);
   };
 
   const handleCOAfromSearchModal = async (selectedItem, field) => {
@@ -545,7 +556,8 @@ function Voucher365({
     }
     reconTypeHandler(`${formIndex}scbId`);
 
-    if (isSubmitted) trigger(`${formIndex}scbId`);
+    // Clear-only - see handleCOA_detail.
+    if (getRowError(`${formIndex}scbId`)) trigger(`${formIndex}scbId`);
   };
 
   /**

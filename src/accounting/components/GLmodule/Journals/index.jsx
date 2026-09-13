@@ -214,7 +214,7 @@ const Journals = ({
       getValues,
       clearErrors,
       trigger,
-      isSubmitted,
+      errors,
       setReqUrl,
       setCurrentIndex
     });

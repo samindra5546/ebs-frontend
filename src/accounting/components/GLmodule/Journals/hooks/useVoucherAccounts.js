@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import get from 'lodash/get';
 import { API } from '@/accounting/api/endpoints';
 import useGET from '@/accounting/hooks/use-get.hook';
 import formatDate from '@/accounting/utils/formatDate';
@@ -20,7 +21,7 @@ export default function useVoucherAccounts({
   getValues,
   clearErrors,
   trigger,
-  isSubmitted,
+  errors,
   setReqUrl,
   setCurrentIndex
 }) {
@@ -56,12 +57,35 @@ export default function useVoucherAccounts({
       setValue(`${index}.scbId`, null, { shouldDirty: true });
       setValue(`${index}.scbDropdown`, [], { shouldDirty: true });
       setReqUrl(null);
-      // Same reason as the trigger at the end of this handler: clearing the
-      // account drops the S/C/E requirement, but the error sits on scbId while
-      // the field the user changed is the account number.
-      if (isSubmitted) trigger(`${index}.scbId`);
+      // Clear-only, same as the trigger at the end of this handler: clearing
+      // the account drops the S/C/E requirement, but the error sits on scbId
+      // while the field the user changed is the account number.
+      if (get(errors, `${index}.scbId`)) trigger(`${index}.scbId`);
       return;
     }
+
+    // `getSelectedValue` is NOT user-only. EntryRow passes `onPasteAutoFill`,
+    // which makes CommonInputFields fire this handler PROGRAMMATICALLY as soon
+    // as the account options load - once per row, on every edit-mode
+    // hydration. So anything destructive here has to establish that the
+    // account actually CHANGED first, or it wipes the state hydration just
+    // restored. That is exactly what happened: an unconditional
+    // `setValue(scbId, null)` blanked every saved S/C/B party a moment after
+    // it appeared, and (because the same handler sets isReconGL) left the
+    // voucher failing "S / C / E account is required" on a row nobody touched.
+    // NOT comparable on accountNo: AutoComplete's handleOnChange commits
+    // `onChange(selected.value)` BEFORE calling getSelectedValue, so by the
+    // time we run, accountNo is already the new value even on a real user
+    // pick - the comparison would never see a change.
+    //
+    // reconGlId is the reliable signal. The recon branch below sets it to the
+    // account's own chartOfAccountId, and edit hydration seeds it from the
+    // saved row, so "the row is already linked to THIS recon GL" means this
+    // call is the programmatic replay, not a new selection.
+    const previousReconGlId = getValues(`${index}.reconGlId`) || null;
+    const nextReconGlId = obj?.isReconGL ? obj?.chartOfAccountId || null : null;
+    const reconChanged =
+      String(previousReconGlId ?? '') !== String(nextReconGlId ?? '');
 
     setValue(`${index}.accountNo`, obj?.accountNo || '', { shouldDirty: true });
     setValue(`${index}.accName`, obj?.accName || '', { shouldDirty: true });
@@ -70,12 +94,14 @@ export default function useVoucherAccounts({
       shouldDirty: true
     });
 
-    // Any account change invalidates whichever S/C/E party was picked before -
-    // even for another recon account, since that is a different reconGlId and
-    // the old party is not mapped to it. Batch voucher has always done this
-    // (reconTypeHandler); single voucher did not, so the stale party stayed in
-    // form state and was submitted while the dropdown showed nothing selected.
-    setValue(`${index}.scbId`, null, { shouldDirty: true });
+    // Any REAL account change invalidates whichever S/C/E party was picked
+    // before - even for another recon account, since that is a different
+    // reconGlId and the old party is not mapped to it. Batch voucher has always
+    // done this (reconTypeHandler); single voucher did not, so the stale party
+    // stayed in form state and was submitted while the dropdown showed nothing
+    // selected. Guarded, per the note above, so a programmatic replay of the
+    // account the row already has cannot clear it.
+    if (reconChanged) setValue(`${index}.scbId`, null, { shouldDirty: true });
 
     if (obj.isReconGL) {
       setValue(`${index}.reconGlId`, obj?.chartOfAccountId || '', {
@@ -89,7 +115,21 @@ export default function useVoucherAccounts({
       // requires, i.e. a voucher that could never be submitted. The shared map
       // is now the only place party types are enumerated, so batch voucher,
       // this pick-an-account path and edit-mode hydration cannot drift again.
-      setReqUrl(buildReconDropdownUrl(obj.reconGLFor, obj.chartOfAccountId));
+      // Only (re)load the party list when the account actually changed. On
+      // hydration fetchAccountDetails has already populated every recon row's
+      // scbDropdown through its own request, so firing this as well produced a
+      // second identical call per row - visible as duplicate
+      // DropdownForEmployee / DropdownForCustomers in the network panel. It is
+      // also what made useNoMappedReconAccountAlert reachable on edit-open,
+      // contrary to the contract documented in that hook.
+      //
+      // setCurrentIndex moves WITH setReqUrl, never separately: useReconDropdown
+      // writes the query result to `${currentIndex}.scbDropdown`, so advancing
+      // the index without the url lands one row's party list on another row.
+      if (reconChanged) {
+        setCurrentIndex(index);
+        setReqUrl(buildReconDropdownUrl(obj.reconGLFor, obj.chartOfAccountId));
+      }
     } else {
       // Switching to a NON-recon account used to leave isReconGL/reconGlFor/
       // reconGlId set from the previous account, so `scbId`'s
@@ -99,17 +139,30 @@ export default function useVoucherAccounts({
       setValue(`${index}.isReconGL`, false, { shouldDirty: true });
       setValue(`${index}.reconGlFor`, '', { shouldDirty: true });
       setValue(`${index}.reconGlId`, null, { shouldDirty: true });
-      setValue(`${index}.scbDropdown`, [], { shouldDirty: true });
-      setReqUrl(null);
+      // Also gated: an ungated setReqUrl(null) here fired on every non-recon
+      // row's hydration replay, cancelling a recon row's in-flight party fetch.
+      if (reconChanged) {
+        setValue(`${index}.scbDropdown`, [], { shouldDirty: true });
+        setCurrentIndex(index);
+        setReqUrl(null);
+      }
     }
-    setCurrentIndex(index);
 
     // Every write above is a bare setValue, which re-runs no validation, and
     // the S/C/E error lives on scbId while the field the user changed is the
-    // account number - so nothing would otherwise clear it. Gated on
-    // isSubmitted: before the first submit there are no errors on screen and
-    // validating here would invent one for a party not yet asked for.
-    if (isSubmitted) trigger(`${index}.scbId`);
+    // account number - so nothing would otherwise clear it.
+    //
+    // CLEAR-ONLY. This was gated on isSubmitted, which is true from the moment
+    // the user's first Update attempt fails - i.e. exactly when errors are on
+    // screen - so `trigger()` (which validates unconditionally) RAISED
+    // "S / C / E account is required" the instant a recon account was picked,
+    // before the user could possibly reach the party field. Re-validating only
+    // when an error is ALREADY on that path keeps the intent - switching to a
+    // non-recon account drops the stale error - without ever inventing one.
+    // Submit still raises it normally. Also gated on reconChanged so a
+    // hydration replay cannot re-run the resolver once per row.
+    if (reconChanged && get(errors, `${index}.scbId`))
+      trigger(`${index}.scbId`);
   };
 
   const getItemFromParentGlTable = (item) => {
@@ -169,7 +222,8 @@ export default function useVoucherAccounts({
     }
 
     clearErrors([`${modalName}.accountNo`, `${modalName}.accName`]);
-    if (isSubmitted) trigger(`${modalName}.scbId`);
+    // Clear-only - see getSelectedValueGlName.
+    if (get(errors, `${modalName}.scbId`)) trigger(`${modalName}.scbId`);
   };
 
   return {

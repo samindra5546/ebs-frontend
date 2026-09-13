@@ -31,9 +31,14 @@ export const noMappedReconAccountAlert = () =>
  * refetch, and only after `isSuccess` - an in-flight or failed request also has
  * zero options, and neither means "nothing is mapped".
  *
- * Only covers the interactive pick-an-account path. Edit-mode hydration loads
- * these lists through its own axios calls, not this query, so reopening a saved
- * voucher never pops this.
+ * Only covers the interactive pick-an-account path - but that is a property of
+ * the CALLERS, not of this hook, and it was briefly untrue: single voucher's
+ * account handler re-fires programmatically for every row during edit-mode
+ * hydration (CommonInputFields' onPasteAutoFill effect), so it was setting the
+ * query url on open and could pop this Swal over a saved voucher. The callers
+ * now only move that url when the row's recon GL actually CHANGES, which also
+ * restores this contract. Keep that in mind before wiring a new caller:
+ * anything that sets the url on a programmatic replay will pop this.
  */
 export default function useNoMappedReconAccountAlert({
   url,
