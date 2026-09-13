@@ -6,10 +6,12 @@ import RequisitionApprovalComponent from '../components/requisition-approval/Req
 import useGET from '../hooks/useGet';
 import { API } from '../api/endpoints';
 import { useUserContext } from '../../context/UserProvider';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { REQUISITION_DASHBOARD__ROUTE_PATH } from '../utils/routePathName';
 
 function RequisitionApproval() {
   const { id: rId } = useParams();
+  const navigate = useNavigate();
 
   /**
    * Derived from the route, NOT `useState(rId)`.
@@ -200,6 +202,25 @@ function RequisitionApproval() {
       <AccPageTitle
         motherMenu={REQUISITION_TITLE__TXT}
         activeMenu={REQUISITION_APPROVAL__TXT}
+        // Only when an :id is present. This route has an id-less variant too
+        // (RequisitionRoutes.jsx registers both), reached straight from the
+        // menu, where a back arrow would just walk the user out of the module -
+        // same split as RequisitionCreation.jsx. RequisitionView needs no such
+        // guard because /view is only ever registered with an :id.
+        isBack={Boolean(requisitionId)}
+        // Explicit destination rather than AccPageTitle's default navigate(-1):
+        // the dashboard's Approve action is the only way into the :id form, and
+        // naming the destination also holds up on a bookmarked or refreshed
+        // URL, where navigate(-1) would leave the app entirely.
+        //
+        // Null without an id on purpose: AccPageTitle renders the arrow on
+        // `!!isBack || !!isBackCallback`, so a non-null callback here would put
+        // the arrow back on the id-less screen.
+        isBackCallback={
+          requisitionId
+            ? () => navigate(REQUISITION_DASHBOARD__ROUTE_PATH)
+            : null
+        }
       />
 
       <div className="row">

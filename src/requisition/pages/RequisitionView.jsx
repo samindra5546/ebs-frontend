@@ -6,10 +6,12 @@ import RequisitionViewComponent from '../components/requisition-view/Requisition
 import useGET from '../hooks/useGet';
 import { API } from '../api/endpoints';
 import { useUserContext } from '../../context/UserProvider';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { REQUISITION_DASHBOARD__ROUTE_PATH } from '../utils/routePathName';
 
 function RequisitionView() {
   const { id: rId } = useParams();
+  const navigate = useNavigate();
 
   /**
    * Derived from the route, NOT `useState(rId)`.
@@ -199,6 +201,18 @@ function RequisitionView() {
       <AccPageTitle
         motherMenu={REQUISITION_TITLE__TXT}
         activeMenu={REQUISITION_VIEW__TXT}
+        // Explicit destination rather than AccPageTitle's default navigate(-1).
+        // The dashboard's View action is the ONLY route into this page, so the
+        // origin is always the dashboard - and going there by name also holds
+        // up when there is no history to step back through (a bookmarked or
+        // refreshed /requisition/view/:id), where navigate(-1) would leave the
+        // app entirely. Same reasoning as RequisitionCreation.jsx.
+        //
+        // No `isBack` needed alongside it: AccPageTitle renders the arrow on
+        // `!!isBack || !!isBackCallback`, and unlike the creation page there is
+        // no id-less variant of this route to hide the arrow for - /view always
+        // carries an :id, so the arrow always applies.
+        isBackCallback={() => navigate(REQUISITION_DASHBOARD__ROUTE_PATH)}
       />
 
       <div className="row">
