@@ -73,10 +73,41 @@ function adjustLightness(hex, amount) {
 
 // Readable text color to place on top of a solid background color.
 // Mirrors the lightness-threshold check in _bs-custom.scss's --on-primary.
+// Keep the two in lockstep: this one exists so Bootstrap-native utilities and
+// var(--on-primary) agree, NOT because a lightness threshold is the best rule.
 export function getReadableTextColor(hex) {
   const { r, g, b } = hexToRgb(hex);
   const { l } = rgbToHsl(r, g, b);
   return l > 60 ? '#212529' : '#ffffff';
+}
+
+// WCAG relative luminance, then the standard (L1+0.05)/(L2+0.05) ratio.
+function relativeLuminance(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  const channel = (value) => {
+    const c = value / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+
+function contrastRatio(hexA, hexB) {
+  const a = relativeLuminance(hexA);
+  const b = relativeLuminance(hexB);
+  const [lighter, darker] = a > b ? [a, b] : [b, a];
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+// Picks whichever of the two text colors actually contrasts better, instead of
+// guessing from HSL lightness. The two disagree on mid-tones: the dark theme's
+// #828690 reads as "dark" to the lightness threshold (l = 53) and so would get
+// white text at 3.64:1, when #212529 gives 4.23:1. Used for --on-secondary,
+// which - unlike --on-primary - has no compile-time twin in _bs-custom.scss to
+// stay consistent with.
+function getBestContrastTextColor(hex) {
+  return contrastRatio(hex, '#ffffff') >= contrastRatio(hex, '#212529')
+    ? '#ffffff'
+    : '#212529';
 }
 
 function generateDerivedColors(colors) {
@@ -110,6 +141,12 @@ function generateDerivedColors(colors) {
   // Readable text/icon color for elements with a solid --primary background
   // (buttons, badges) — recomputes automatically if primary changes again.
   derived['--on-primary'] = getReadableTextColor(primary);
+
+  // Same idea for --secondary, so it can back a solid badge/chip. White is NOT
+  // a safe assumption: secondary is a dark navy in the light theme (#053148,
+  // 13.64:1 against white) but a mid grey in the dark one (#828690, only
+  // 3.64:1). Contrast-derived per variant, so it follows the palette.
+  derived['--on-secondary'] = getBestContrastTextColor(secondary);
 
   return derived;
 }
@@ -147,6 +184,7 @@ export const themeMap = {
       '--table-row-muted-bg': '#f8f9fa',
       '--card-bg': '#ffffff',
       '--body-bg': '#dddddd',
+      '--breadcrumb-active-text': '#053148',
       '--focus-highlight': '#144bab'
     },
     dark: {
@@ -177,6 +215,7 @@ export const themeMap = {
       '--table-row-muted-bg': 'rgba(255, 255, 255, 0.05)',
       '--card-bg': '#211720',
       '--body-bg': '#110e15',
+      '--breadcrumb-active-text': '#ffffff',
       '--focus-highlight': '#F3438F'
     }
   },
@@ -210,6 +249,7 @@ export const themeMap = {
       '--table-highlight-bg': 'rgba(244, 244, 20, 0.4)',
       '--table-row-muted-bg': '#f8f9fa',
       '--card-bg': '#ffffff',
+      '--breadcrumb-active-text': '#023e8a',
       '--focus-highlight': '#0077b6'
     },
     dark: {
@@ -239,6 +279,7 @@ export const themeMap = {
       '--table-highlight-bg': 'rgba(255, 193, 7, 0.25)',
       '--table-row-muted-bg': 'rgba(255, 255, 255, 0.05)',
       '--card-bg': '#03071e',
+      '--breadcrumb-active-text': '#ffffff',
       '--focus-highlight': '#F3438F'
     }
   }

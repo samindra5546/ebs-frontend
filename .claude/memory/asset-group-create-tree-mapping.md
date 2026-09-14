@@ -9,33 +9,27 @@
 
 Was also briefly implemented against a hypothetical `AssetGroup_Tree`-shaped response before the mistake was caught — if this page's shape changes again, verify against a real response sample before assuming, this has flip-flopped twice already.
 
-## Checkbox model: parent state is derived, never stored
-Only leaf ("C") node ids live in `checkedIds` state. A parent ("P") node's checked state is **computed on every render**, not stored:
-```js
-const isNodeChecked = (node) => {
-  if (node.isParent === 'C') return !!checkedIds[node.id];
-  const children = node.chartOfAccountTrees ?? [];
-  return children.length > 0 && children.every(isNodeChecked); // [] .every() is true - must guard length > 0
-};
-```
-This gives both cascade directions for free with no extra propagation code:
-- Checking every leaf under a parent auto-checks the parent (all-children-checked derives to true).
-- Unchecking any single one of those leaves auto-unchecks the parent again.
-- Clicking a parent's own checkbox still cascades explicitly to all its leaf descendants (`collectLeafIds` + `toggleChecked`), toggling to the opposite of the parent's current *derived* state.
+## Checkbox model: parent state is derived, never stored, never clickable (2026-09-02)
+Only leaf ("C") node ids live in `checkedIds` state. A parent ("P") row renders a **disabled** checkbox whose state is computed on every render: checked when every leaf under it is checked, `indeterminate` (via a callback ref) when only some are. `toggleChecked` early-returns for non-leaf nodes — the old click-to-cascade on parents is gone per user instruction. Mapped (`IsMapped: true`) rows render no checkbox at all.
 
-## Submission: pruned nested tree, not a flat array
-`assetGroupCode` is **never sent** — backend-generates it. `parentAssetGroupId` and `chartOfParentAccountId` are **always sent as `null`** — resolved by a separate, not-yet-built form-builder API, not by this page.
+## Submission: unmapped ancestors wrap the selected leaves (2026-09-02)
+Decided per subtree by walking down from the tree root and skipping through mapped nodes (confirmed with the user 2026-09-02 via the Intengibel Assets 12200 → 12201 → leaf example, where 12200 sits under the *mapped* root 12000 yet must still be sent):
+- **First time** — the topmost `IsMapped: false` ancestor of a selected leaf is the payload entry, with every unmapped parent below it nested through `children` down to the selected leaves. A parent goes whenever **any** descendant is selected — not only when all are. The "root" here is the first unmapped node on the way down, NOT the absolute tree root (a mid-session attempt to key it on "every ancestor from the absolute root is unmapped" was wrong and reverted).
+- **Second time** — the selected leaf's immediate parent is `IsMapped: true`: the leaf is its own flat top-level entry; no parent details are sent.
 
 ```js
-// A checked node becomes its own top-level payload entry only if its
-// nearest ancestor isn't ALSO checked - otherwise it's nested inside
-// that ancestor's own `children`.
-const collectTopLevelChecked = (nodes) =>
-  (nodes ?? []).flatMap((node) =>
-    isNodeChecked(node) ? [node] : collectTopLevelChecked(node.chartOfAccountTrees ?? [])
-  );
+const collectTopLevelEntries = (nodes, parentNode = null) =>
+  (nodes ?? []).flatMap((node) => {
+    if (!hasCheckedDescendant(node)) return [];
+    if (node.IsMapped) return collectTopLevelEntries(node.chartOfAccountTrees ?? [], node);
+    return [{ node, parentNode }];
+  });
 ```
-`buildAssetGroupNode` recurses, filtering each node's own `chartOfAccountTrees` to only its *checked* children (`.filter(isNodeChecked)`) and nesting them under `children: [...]`. Net effect: one lone checked leaf submits as `[{leaf, children: []}]`; a parent with all direct children checked auto-becomes the sole top-level entry with those children nested inside it; a parent with only some children checked stays unchecked itself, and each checked child submits as its own separate top-level entry.
+`buildAssetGroupNode(node, parentNode, formValues)` nests `chartOfAccountTrees.filter(hasCheckedDescendant)` under `children`.
+
+**`parentAssetGroupId` is always the immediate parent node's own `assetGroupParentId`** (`parentNode?.assetGroupParentId ?? null`) — explicit user rule, confirmed by the value they had hardcoded while testing (`a7ca6100…`, which is exactly the parent P node's `assetGroupParentId` for the unmapped leaves in the sample). **`null` here is a signal, not a gap**: it tells the backend the immediate parent is not mapped yet, so the backend creates/resolves it. In the sample, `Computer & Accessories` (parent 12102 unmapped, grandparent 12100 mapped) therefore ships as a flat leaf with `parentAssetGroupId: null`.
+
+`assetGroupCode` IS sent for leaves now (required text input, max 3 chars); `chartOfParentAccountId` is the node's own id for parents and the node's `chartOfParentAccountId` for leaves.
 
 Parent ("P") entries carry `isParentGroup: true` and `chartOfAccountId: node.id` (same as leaves), but `assetType`/`description`/all GL id fields are forced to `null` — there are no input cells for parent rows (no Type/GL/Description columns render when `!isLeaf`).
 

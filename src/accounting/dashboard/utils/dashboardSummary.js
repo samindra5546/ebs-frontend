@@ -1,6 +1,6 @@
 import { B_KEY, getActiveBranch } from '@/utilities/localStorage';
-import amountFormatter from '@accounting/utils/other-text';
-import { endOfMonth, format, startOfMonth, subDays, subMonths } from 'date-fns';
+import formatTransaction from '@accounting/pages/reports/transactionHelper';
+import { endOfMonth, format, startOfMonth, subDays, subMonths } from '@/shared/utils/dateFns';
 
 // Dashboard API date format (MM-DD-YYYY).
 const API_DATE_FORMAT = 'MM-dd-yyyy';
@@ -102,8 +102,14 @@ export const formatMoney = (val, currency = getCurrencyCode()) => {
   // figures rendered as "1,234 BDT" / "1,234.567 BDT" while the rest of the app
   // showed "1,234.00" / "1,234.57", and changes to amountFormatter's locale
   // could never reach the dashboard at all.
-  return `${amountFormatter(val)} ${currency || DEFAULT_CURRENCY_CODE}`;
+  const { amount, transactionType } = formatTransaction(0, Number(val));
+  return withDrCr(amount, transactionType, currency);
 };
+
+export const withDrCr = (amount, transactionType, currency) =>
+  [amount, transactionType, currency || DEFAULT_CURRENCY_CODE]
+    .filter(Boolean)
+    .join(' ');
 
 const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 

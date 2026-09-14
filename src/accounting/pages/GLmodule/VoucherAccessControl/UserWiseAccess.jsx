@@ -68,6 +68,7 @@ export const buildUserChangePayload = (glList = [], checkedIds = new Set()) => {
 const UserWiseAccess = () => {
   const {
     DOCUMENT_TYPES_DD,
+    HasGlMappedForVoucherType,
     GetDropdownForUsers,
     GetGlByRoleForUser,
     UpdateGlByRoleForUser
@@ -93,6 +94,30 @@ const UserWiseAccess = () => {
   const userId = watch('userId');
 
   const { data: { data: voucherTypes = [] } = {} } = useGET(DOCUMENT_TYPES_DD);
+
+  // Does the selected voucher type have any GL mapped to it at all? If not,
+  // there's nothing for a role/user to be granted access to, so both fields
+  // get disabled. Keyed on voucherCategoryId alone, same as the Role Wise
+  // tab's identical check - picking the same voucher type there reuses this
+  // cached answer instead of firing a second request.
+  const { data: mappingCheck, isFetching: isCheckingMapping } = useGET(
+    HasGlMappedForVoucherType,
+    { voucherCategoryId },
+    !!voucherCategoryId
+  );
+  // undefined (no voucher type yet, or still checking) must NOT disable -
+  // only an explicit false should.
+  const hasNoGlMapping = mappingCheck?.data === false;
+
+  // A role/user picked under a voucher type that turns out to have no
+  // mapping isn't a valid selection - drop both so the fields don't sit
+  // disabled while still showing a stale choice.
+  useEffect(() => {
+    if (hasNoGlMapping) {
+      setValue('roleId', null);
+      setValue('userId', null);
+    }
+  }, [hasNoGlMapping]);
 
   // Users are scoped to the selected role, so the list is both filtered by
   // roleId and gated on it - fetching unfiltered first would briefly offer
@@ -228,7 +253,9 @@ const UserWiseAccess = () => {
             options={availableRoles}
             placeholder="Select Role"
             isClearable={true}
-            readOnly={isEditMode}
+            // Also locked while the mapping check is in flight or once it
+            // comes back false - there's nothing to grant access to.
+            readOnly={isEditMode || isCheckingMapping || hasNoGlMapping}
             // A user chosen under the previous role is not necessarily in the
             // new one, and clearing the role leaves no valid user at all - so
             // the dependent field is reset on every role change, including
@@ -247,10 +274,13 @@ const UserWiseAccess = () => {
             options={userDropDown}
             placeholder={roleId ? 'Select User' : 'Select a role first'}
             isClearable={true}
-            // Disabled until a role is picked (the list is role-scoped), and
-            // while editing - changing any selector would drop the pending
-            // selection with no way to recover it.
-            readOnly={isEditMode || !roleId}
+            // Disabled until a role is picked (the list is role-scoped), while
+            // editing - changing any selector would drop the pending selection
+            // with no way to recover it - and while the mapping check is in
+            // flight or once it comes back false.
+            readOnly={
+              isEditMode || !roleId || isCheckingMapping || hasNoGlMapping
+            }
           />
         </Col>
 
@@ -298,7 +328,9 @@ const UserWiseAccess = () => {
         />
       ) : (
         <div className="text-center text-muted py-5">
-          Select a voucher type, a role and a user to view GL access.
+          {hasNoGlMapping
+            ? 'No GL mapped for this voucher type.'
+            : 'Select a voucher type, a role and a user to view GL access.'}
         </div>
       )}
     </>

@@ -1,19 +1,38 @@
-import FormStepper from '@/common/components/FormStepper/FormStepper';
-import SectionTitle from '@/common/components/SectionTitle';
+// Stepper design replaced by top fields + tabs (see below) - kept commented
+// in case the step-by-step flow needs to come back.
+// import FormStepper from '@/common/components/FormStepper/FormStepper';
+// import SectionTitle from '@/common/components/SectionTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonModal from '@accounting/components/common/CommonModal';
 import Loading from '@accounting/components/common/Loading';
 import { FORM_TEXTS } from '@accounting/utils/formText';
+import { useState } from 'react';
+import { Button, Tab, Tabs } from 'react-bootstrap';
 
 const toFieldProps = ({ col, ...field }) => field;
 
-const toSteps = (sections = []) =>
-  sections.map((section) => ({
-    ...section,
-    fieldNames: (section?.fields ?? [])
-      .map((field) => field?.name)
-      .filter(Boolean)
-  }));
+// Was previously each field's own `col` (set in employeeConfig.js). Now
+// forced to a strict 3-per-row grid regardless of that value, matching the
+// Supplier/Customer redesign - e.g. Recon GL, a
+// searchableMultiselectDropdown, is configured col-12 and would otherwise
+// always take the full row width.
+const fieldColClass = (field) =>
+  field?.type === 'textarea' ? 'col-12' : 'col-12 col-md-4';
+
+// Shared field-render block - was previously inlined once inside
+// FormStepper's renderStep; extracted so both the always-visible top
+// fields and the tab fields can reuse the exact same rendering logic.
+const renderField = (field, control, errors) => (
+  <div className={fieldColClass(field)} key={field?.name}>
+    <CommonInputFields
+      {...toFieldProps(field)}
+      control={control}
+      errors={errors}
+      floatingLabel
+      noBottomMargin
+    />
+  </div>
+);
 
 const EmployeeFormModal = ({
   isUpdating,
@@ -23,51 +42,74 @@ const EmployeeFormModal = ({
   isDirty,
   isSubmitting,
   isDetailsLoading,
-  trigger,
   onSubmit,
   onReset,
   onClose
-}) => (
-  <CommonModal
-    show={true}
-    size="lg"
-    onClose={onClose}
-    title={`${isUpdating ? 'Update' : 'Add'} Employee`}
-    showCloseButton>
-    <FormStepper
-      steps={toSteps(sections)}
-      trigger={trigger}
-      onSubmit={onSubmit}
-      onClear={onReset}
-      clearDisabled={isSubmitting || isDetailsLoading || !isDirty}
-      submitDisabled={isSubmitting || isDetailsLoading || !isDirty}
-      submitLabel={isUpdating ? FORM_TEXTS.UPDATE : FORM_TEXTS.SUBMIT}
-      clearLabel={FORM_TEXTS.CLEAR}
-      renderStep={(step) =>
-        isDetailsLoading ? (
-          <Loading />
-        ) : (
-          <>
-            <SectionTitle>{step?.title}</SectionTitle>
+}) => {
+  // First section ("Employee Information") renders as the always-visible
+  // top fields, the same way Supplier.jsx/Customer.jsx pull their first
+  // step's fields to the top. The rest render as tabs.
+  const [topSection, ...tabSections] = sections ?? [];
+  const [activeTab, setActiveTab] = useState(tabSections?.[0]?.name);
 
-            <div className="row g-3">
-              {step?.fields?.map((field) => (
-                <div className={field?.col ?? 'col-12'} key={field?.name}>
-                  <CommonInputFields
-                    {...toFieldProps(field)}
-                    control={control}
-                    errors={errors}
-                    floatingLabel
-                    noBottomMargin
-                  />
-                </div>
+  return (
+    <CommonModal
+      show={true}
+      size="xl"
+      onClose={onClose}
+      title={`${isUpdating ? 'Update' : 'Add'} Employee`}
+      showCloseButton>
+      {isDetailsLoading ? (
+        <Loading />
+      ) : (
+        <form onSubmit={onSubmit}>
+          <div className="row g-3 mb-3">
+            {topSection?.fields?.map((field) =>
+              renderField(field, control, errors)
+            )}
+          </div>
+
+          {tabSections?.length > 0 && (
+            <Tabs
+              activeKey={activeTab ?? tabSections?.[0]?.name}
+              onSelect={(selectedTab) =>
+                setActiveTab(selectedTab ?? tabSections?.[0]?.name)
+              }
+              className="mb-3">
+              {tabSections.map((section) => (
+                <Tab
+                  key={section?.id}
+                  eventKey={section?.name}
+                  title={section?.title}>
+                  <div className="row g-3">
+                    {section?.fields?.map((field) =>
+                      renderField(field, control, errors)
+                    )}
+                  </div>
+                </Tab>
               ))}
-            </div>
-          </>
-        )
-      }
-    />
-  </CommonModal>
-);
+            </Tabs>
+          )}
+
+          <div className="d-flex justify-content-end gap-3 mt-3">
+            <Button
+              type="button"
+              variant="danger"
+              disabled={isSubmitting || isDetailsLoading || !isDirty}
+              onClick={() => onReset()}>
+              {FORM_TEXTS.CLEAR}
+            </Button>
+            <Button
+              type="submit"
+              variant="success"
+              disabled={isSubmitting || isDetailsLoading || !isDirty}>
+              {isUpdating ? FORM_TEXTS.UPDATE : FORM_TEXTS.SUBMIT}
+            </Button>
+          </div>
+        </form>
+      )}
+    </CommonModal>
+  );
+};
 
 export default EmployeeFormModal;

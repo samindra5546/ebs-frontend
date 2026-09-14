@@ -254,7 +254,7 @@ export const CreateOrUpdateFiscal = ({ data, id, closeBtn, refetch }) => {
         </Row>
 
         <div className="border p-3" style={{ borderRadius: '0.625rem' }}>
-          <h6 className="mb-0">GL Code Mapping For Retail Earning</h6>
+          <h6 className="mb-0">GL Code Mapping For Retained Earnings</h6>
           <hr className="my-4" />
           <Row className="gy-3">
             <Col xl={6}>

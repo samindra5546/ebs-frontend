@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import useGET from '@/accounting/hooks/use-get.hook';
 import accountingAxiosInstance from '@/accounting/utils/accountingAxiosInstance';
-import { getReconGlDropdownUrl } from '../logic/getReconGlDropdownUrl';
+import { buildReconDropdownUrlFromRow } from '@/accounting/components/GLmodule/Helpers365/reconDropdownUrl';
+import useNoMappedReconAccountAlert from '@/accounting/components/GLmodule/Helpers365/useNoMappedReconAccountAlert';
 
 // Shares one fetch per URL across all rows in the same fetchAccountDetails call.
 const fetchCachedSCBDropdown = async (url, cache) => {
@@ -32,7 +33,19 @@ export default function useReconDropdown({ setValue, getValues }) {
   const [reqUrl, setReqUrl] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(null);
 
-  const { data: { data: scbDropdownRaw } = {} } = useGET(reqUrl, null, !!reqUrl);
+  const { data: { data: scbDropdownRaw } = {}, isSuccess } = useGET(
+    reqUrl,
+    null,
+    !!reqUrl
+  );
+
+  // Same warning batch voucher shows: a recon account with nothing mapped to it
+  // leaves the S/C/E control empty but still required.
+  useNoMappedReconAccountAlert({
+    url: reqUrl,
+    isSuccess,
+    optionCount: scbDropdownRaw?.length ?? 0
+  });
   const scbDropdownRawMapped = scbDropdownRaw?.map((i) => ({
     name: i?.code ? `${i?.name} (${i?.code})` : i?.name,
     code: i?.code,
@@ -62,7 +75,7 @@ export default function useReconDropdown({ setValue, getValues }) {
     ] of invoiceEditData.moduleWiseTransactionDetails.entries()) {
       if (!item?.reconGlId) continue;
 
-      const url = getReconGlDropdownUrl(item);
+      const url = buildReconDropdownUrlFromRow(item);
       if (!url) continue;
 
       const savedSCBDropdown = await fetchCachedSCBDropdown(url, cache);

@@ -8,6 +8,7 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import useGET from '../../hooks/use-get.hook';
 import useIsSearching from '../../hooks/useIsSearching';
 import useAccessPermission from '../../hooks/useAccessPermission';
+import useIATARate from '../../hooks/useIATARate';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 import { formatDateWithTime12H } from '../../utilities/acc_dateFormatter';
@@ -20,6 +21,7 @@ const { CONFIG_TITLE_TXT, CURRENCY_RATE_TXT, CURRENCY_RATE_LIST_TXT } =
 
 const CurrencyRate = () => {
   const { hasViewPermission, hasAddPermission } = useAccessPermission();
+  const { omitIATAColumns } = useIATARate();
 
   const navigate = useNavigate();
 
@@ -56,7 +58,11 @@ const CurrencyRate = () => {
   const [searchLayout, setSearchLayout] = useState(false);
   const [searchValues, setSearchValues] = useState({});
 
-  const headings = [
+  // The IATA column is dropped when the company quotes a single rate - it
+  // would otherwise repeat the Bank column verbatim. `omitIATAColumns` is a
+  // no-op when the company does have a separate IATA rate, so this is
+  // applied unconditionally.
+  const headings = omitIATAColumns([
     { label: 'Currency Code', key: 'currencyCode', className: 'text-center' },
     {
       label: 'Conversion Date',
@@ -78,7 +84,7 @@ const CurrencyRate = () => {
       key: 'usdToTargetRateIATA',
       className: 'w-25 text-end'
     }
-  ];
+  ]);
 
   const handleAddBtn = () => {
     navigate('set-up');
@@ -147,4 +153,3 @@ const CurrencyRate = () => {
 };
 
 export default CurrencyRate;
-

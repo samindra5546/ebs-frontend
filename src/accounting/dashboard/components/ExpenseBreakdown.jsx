@@ -4,8 +4,10 @@ import {
   DEFAULT_PL_PERIOD,
   PL_PERIOD_OPTIONS,
   formatMoney,
-  getCurrencyCode
+  getCurrencyCode,
+  withDrCr
 } from '@accounting/dashboard/utils/dashboardSummary';
+import formatTransaction from '@accounting/pages/reports/transactionHelper';
 import { useMemo, useState } from 'react';
 import ReactApexChart from 'react-apexcharts';
 import { Card } from 'react-bootstrap';
@@ -30,9 +32,16 @@ const MIN_VISIBLE_ROWS = 3;
 
 const formatCompactMoney = (val, currency) => {
   if (val == null) return '—';
-  if (Math.abs(val) >= 1_000_000)
-    return `${(val / 1_000_000).toFixed(2)}M ${currency}`;
-  if (Math.abs(val) >= 1_000) return `${(val / 1_000).toFixed(1)}K ${currency}`;
+  const { transactionType } = formatTransaction(0, Number(val));
+  const abs = Math.abs(val);
+  if (abs >= 1_000_000)
+    return withDrCr(
+      `${(abs / 1_000_000).toFixed(2)}M`,
+      transactionType,
+      currency
+    );
+  if (abs >= 1_000)
+    return withDrCr(`${(abs / 1_000).toFixed(1)}K`, transactionType, currency);
   return formatMoney(val, currency);
 };
 

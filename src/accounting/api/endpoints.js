@@ -74,22 +74,30 @@ export const API = {
   UpdateCompany: `${ApiPrefix}/CompanyInformation/Update`,
   IsModuleWiseTransactionDetailsExist: `${ApiPrefix}/Transaction/IsModuleWiseTransactionDetailsExist`,
 
-  //GL Settings Api
-  GetGlSetting: `${ApiPrefix}/SettingConfiguration/Get/GlSetting`,
-  UpdateGlSetting: `${ApiPrefix}/SettingConfiguration/Update/GlSetting`,
+  // GL Settings Api
+  //
+  // SettingConfiguration is REST-shaped: the backend dropped the verb segment
+  // from these routes (`/Get/GlSetting` -> `/GlSetting`), so a read and its
+  // write now share one URL and are told apart by the HTTP method. Verified
+  // against the service's swagger: GlSetting is GET+PUT, AmountSeparator /
+  // VoucherPostingMode / VoucherNumberFormat are GET+PATCH, and the three
+  // *Dropdown routes are GET only. The paired constants below are kept
+  // separate on purpose - the duplicate strings are not a copy-paste slip.
+  GetGlSetting: `${ApiPrefix}/SettingConfiguration/GlSetting`,
+  UpdateGlSetting: `${ApiPrefix}/SettingConfiguration/GlSetting`,
 
-  GetAmountSeparatorDropdown: `${ApiPrefix}/SettingConfiguration/Get/AmountSeparatorDropdown`,
-  GetAmountSeparator: `${ApiPrefix}/SettingConfiguration/Get/AmountSeparator`,
-  PatchAmountSeparator: `${ApiPrefix}/SettingConfiguration/Patch/AmountSeparator`,
+  GetAmountSeparatorDropdown: `${ApiPrefix}/SettingConfiguration/AmountSeparatorDropdown`,
+  GetAmountSeparator: `${ApiPrefix}/SettingConfiguration/AmountSeparator`,
+  PatchAmountSeparator: `${ApiPrefix}/SettingConfiguration/AmountSeparator`,
   //Voucher Posting Mode dropdown
-  VoucherPostingModeDropdown: `${ApiPrefix}/SettingConfiguration/Get/VoucherPostingModeDropdown`,
-  GetVoucherPostingMode: `${ApiPrefix}/SettingConfiguration/Get/VoucherPostingMode`,
-  PatchVoucherPostingMode: `${ApiPrefix}/SettingConfiguration/Patch/VoucherPostingMode`,
+  VoucherPostingModeDropdown: `${ApiPrefix}/SettingConfiguration/VoucherPostingModeDropdown`,
+  GetVoucherPostingMode: `${ApiPrefix}/SettingConfiguration/VoucherPostingMode`,
+  PatchVoucherPostingMode: `${ApiPrefix}/SettingConfiguration/VoucherPostingMode`,
 
   //Voucher Number Format
-  VoucherNumberFormatDropdown: `${ApiPrefix}/SettingConfiguration/Get/VoucherDateFormatDropdown`,
-  GetVoucherNumberFormat: `${ApiPrefix}/SettingConfiguration/Get/VoucherNumberFormat`,
-  PatchVoucherNumberFormat: `${ApiPrefix}/SettingConfiguration/Patch/VoucherNumberFormat`,
+  VoucherNumberFormatDropdown: `${ApiPrefix}/SettingConfiguration/VoucherDateFormatDropdown`,
+  GetVoucherNumberFormat: `${ApiPrefix}/SettingConfiguration/VoucherNumberFormat`,
+  PatchVoucherNumberFormat: `${ApiPrefix}/SettingConfiguration/VoucherNumberFormat`,
 
   //Currency Rate Api
   AddCurrencyRate: `${ApiPrefix}/CurrencyRateInformation/Add`,
@@ -523,6 +531,7 @@ export const API = {
   TAX_CODE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForWithholdingTaxCode`,
   SP_CODE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForReconChartOfAccounts`,
   RECON_GL_FOR_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForReconGLFor`,
+  RECON_REPORT_COL_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForReconciliationReportColumn`,
   PERIODS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPeriods`,
   POSTING_KEYS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPostingKeys`,
   DOCUMENT_TYPES_DD: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`,
@@ -638,6 +647,9 @@ export const API = {
   // User Wise tab
   GetGlByRoleForUser: `${ApiPrefix}/GlAccess/GetGlByRoleForUser`,
   UpdateGlByRoleForUser: `${ApiPrefix}/GlAccess/UpdateGlByRoleForUser`,
+  // Shared by the Role Wise and User Wise tabs - whether a voucher type has
+  // any GL mapped to it at all, gating the Role/User fields on both.
+  HasGlMappedForVoucherType: `${ApiPrefix}/GlAccess/HasGlMappedForVoucherType`,
 
   //-------------------------------- Dimension Setup --------------------------------
   GetCompanyDimensions: `${ApiPrefix}/CompanyDimensions/GetAll`,
@@ -671,5 +683,6 @@ export const API = {
   DashboardFinancialSummary: `${ApiPrefix}/Dashboard/GetFinancialSummary`,
   DashboardRevenueVsExpense: `${ApiPrefix}/Dashboard/GetRevenueVSExpenseSummary`,
   DashboardProfitAndLoss: `${ApiPrefix}/Dashboard/GetProfitAndLossSummary`,
-  DashboardExpenseBreakdown: `${ApiPrefix}/Dashboard/GetExpenseBreakdown`
+  DashboardExpenseBreakdown: `${ApiPrefix}/Dashboard/GetExpenseBreakdown`,
+  DashboardUnpostedTransactionCount: `${ApiPrefix}/Dashboard/GetUnpostedTransactionCount`
 };

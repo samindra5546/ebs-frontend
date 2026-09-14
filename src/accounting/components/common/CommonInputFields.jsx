@@ -67,6 +67,7 @@ const CommonInputFields = forwardRef(
       floatingLabel,
       nestedData,
       isWiderLabel = false,
+      labelCol,
       ...rest
     },
     ref
@@ -233,6 +234,7 @@ const CommonInputFields = forwardRef(
     return _components[type] ? (
       <CustomFieldLayout
         isWiderLabel={isWiderLabel}
+        labelCol={labelCol}
         label={label}
         required={required}
         helpingText={helpingText}
@@ -1559,8 +1561,22 @@ export const CustomFieldLayout = ({
   noBottomMargin = false,
   floatingLabel = false,
   isWiderLabel = false,
+  labelCol,
   nestedData = false
 }) => {
+  /**
+   * The label/input split is relative to whatever column this field sits in,
+   * so the same 4/8 default lands the label at a different page x-position in
+   * a full-width wrapper than in a half-width one. `labelCol` lets a
+   * full-width field opt into a narrower label column and stay aligned with
+   * the half-width fields beside it (a 6-wide column with a 4/12 label ends at
+   * the same place as a 12-wide column with a 2/12 label).
+   *
+   * Omitted, behaviour is exactly as before: 8 with isWiderLabel, else 4.
+   */
+  const labelWidth = labelCol ?? (isWiderLabel ? 8 : 4);
+  const inputWidth = 12 - labelWidth;
+
   return (
     <Form.Group className={`${noBottomMargin ? '' : 'mb-3'}`}>
       {floatingLabel ? (
@@ -1597,7 +1613,7 @@ export const CustomFieldLayout = ({
         <Row className="align-items-center">
           {label && (
             <Col
-              xs={isWiderLabel ? 8 : 4}
+              xs={labelWidth}
               className="text-end pe-0"
               style={{
                 whiteSpace: 'normal', // allow wrapping
@@ -1606,7 +1622,7 @@ export const CustomFieldLayout = ({
               <Label label={label} required={required} />
             </Col>
           )}
-          <Col xs={label ? (isWiderLabel ? 4 : 8) : 12}>
+          <Col xs={label ? inputWidth : 12}>
             <div style={{ width: '100%' }}>{children}</div>
             {helpingText && (
               <Form.Text className="text-muted">{helpingText}</Form.Text>

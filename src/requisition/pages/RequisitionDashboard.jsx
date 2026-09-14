@@ -1,11 +1,12 @@
 import { Fragment, useState } from 'react';
-import PageTitle from './../../flight/components/SharedLayouts/PageTitle';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
 import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
 import DashboardQuickInfo from '../components/requisition-dashboard/DashboardQuickInfo';
 import CommonTable from '../../accounting/components/common/CommonTable';
 import { MdApproval, MdDelete, MdModeEditOutline } from 'react-icons/md';
 import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
+import useDelete from '../hooks/useDelete';
 import useGET from '../hooks/useGet';
 import { API } from '../api/endpoints';
 import { formatDateWithTime12H } from '../../utilities/dateFormatter';
@@ -25,12 +26,8 @@ import st from './common.module.css';
 import { STATUS_CODE_REF, STATUS_NAME_REF } from '../utils/statusNameCode';
 import getDefinition from '../helpers/pdfDocumentDefinition';
 // import CommonTooltip from '../../accounting/components/common/CommonTooltip';
-import requisitionAPI from '../helpers/requisitionAPI';
-import {
-  notifyError,
-  notifySuccess
-} from '../../flight/components/SharedLayouts/Toaster';
-import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
+import { notifySuccess } from '@accounting/utils/customToast';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
 import amountFormatter from '../../accounting/utils/other-text';
 import formatDate from '../../accounting/utils/formatDate';
 
@@ -40,7 +37,7 @@ import { RequisitionComponentCode } from '../../constants/PermissionComponentCod
 
 //pdfMake
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../helpers/vfs_fonts';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 import { getFormattedFileName } from '../../accounting/utils/commonFunc';
 
 pdfMake.vfs = vfs_fonts;
@@ -101,16 +98,10 @@ function RequisitionDashboard() {
     setApproversListModal(false);
   };
 
-  const deleteDraftedInfo = async (id) => {
-    try {
-      const resp = await requisitionAPI.delete(
-        `${API.DELETE_REQUISTION_DRAFTED}/${id}`
-      );
-      onSuccess(resp?.data?.message);
-    } catch (error) {
-      notifyError(error?.response?.data?.message);
-    }
-  };
+  const { mutate: deleteDraftedInfo } = useDelete({
+    endpoint: API.DELETE_REQUISTION_DRAFTED,
+    onSuccess
+  });
 
   const handleDelete = (id) => {
     if (id) {
@@ -349,10 +340,13 @@ function RequisitionDashboard() {
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
+      // No `replace: true` here. It swapped the dashboard OUT of the history
+      // stack for the update URL, so both the page-title back arrow and the
+      // browser's own Back button skipped straight past the dashboard to
+      // whatever preceded it. The View and Approval actions below always
+      // pushed normally - this was the odd one out.
       handler: (item) =>
-        navigate(`${REQUISITION_CREATION__ROUTE_PATH}/${item?.id}`, {
-          replace: true
-        }),
+        navigate(`${REQUISITION_CREATION__ROUTE_PATH}/${item?.id}`),
       bgColor: 'btn-warning',
       tooltip: 'Edit',
       disableHandler: (item) => {
@@ -611,7 +605,7 @@ function RequisitionDashboard() {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         motherMenu={REQUISITION_TITLE__TXT}
         activeMenu={REQUISITION_DASHBOARD__TXT}
       />

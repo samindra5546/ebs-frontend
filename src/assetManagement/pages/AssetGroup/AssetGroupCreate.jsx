@@ -1,19 +1,19 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Button, Table } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
+import { useNavigate } from 'react-router-dom';
 
+import TableLoaderSkeleton from '@/shared/components/table/TableLoaderSkeleton';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
-import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import { checkForConfirmation } from '@accounting/utils/other-text';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 import { API } from '@assetManagement/api/endPoint';
 import useGET from '@assetManagement/hooks/use-get.hook';
 import usePost from '@assetManagement/hooks/use-post.hook';
-import TableLoaderSkeleton from '@/shared/components/table/TableLoaderSkeleton';
 
 const ASSET_TYPE_OPTIONS = [
   { label: 'Tangible', value: 1 },
@@ -25,8 +25,6 @@ const ASSET_GROUP_CODE_MAX_LENGTH = 3;
 const nameCode = (name, code) =>
   name && code ? `${name} (${code})` : name || code || '';
 
-// Every one of these becomes mandatory the moment its row (leaf) is checked.
-// Description is intentionally excluded - optional even on a checked row.
 const REQUIRED_LEAF_FIELDS = [
   { key: 'assetGroupCode', label: 'Asset Group Code' },
   { key: 'assetType', label: 'Type' },
@@ -37,9 +35,6 @@ const REQUIRED_LEAF_FIELDS = [
   { key: 'payableGLId', label: 'Payable GL' }
 ];
 
-// CreateAssetGroup_Tree's own accParentId is always null - the hierarchy
-// only exists via chartOfAccountTrees nesting, so the parent id has to be
-// carried down through recursion rather than read off the node itself.
 const flattenTree = (nodes, depth = 0, parentId = null, list = []) => {
   (nodes ?? []).forEach((node) => {
     list.push({ node, depth, parentId });
@@ -77,15 +72,6 @@ const AssetGroupCreate = () => {
     [glListRes]
   );
 
-  // Already-mapped ("IsMapped: true") leaf nodes come back from
-  // CreateAssetGroup_Tree already carrying their own config
-  // (assetType/depreciationExpenseAccId/etc.) - seed the per-row fields from
-  // that so the form shows the existing mapping instead of blank inputs.
-  // `values` (not `defaultValues`) because treeData/flatRows resolve
-  // asynchronously after the GET completes - `defaultValues` only applies
-  // once at mount and would miss it; `values` reactively re-populates when
-  // the reference changes (matches the convention already used elsewhere in
-  // this module, see asset-management-guide.md).
   const rowDefaultValues = useMemo(() => {
     const values = {};
     flatRows.forEach(({ node }) => {
@@ -108,23 +94,17 @@ const AssetGroupCreate = () => {
   const { control, handleSubmit, reset } = useForm({
     values: rowDefaultValues
   });
-  // Deliberately NOT a yup resolver + RHF's own formState.errors here.
-  // CommonInputFields' text/textarea inputs call `control.setError(name,
-  // null)` on every keystroke regardless of whether a resolver exists (RHF's
-  // default validation mode is 'onSubmit' anyway, so a resolver wouldn't even
-  // run per keystroke) - but that setError call still broadcasts to any
-  // component subscribed to formState.errors, so reading the real errors
-  // here would re-render this whole (large, tree-shaped) table on every
-  // keystroke in any row regardless of resolver choice. Separately, "required
-  // once checked" depends on checkedIds (plain React state, not a form
-  // value), which yup's .when() can't see without first moving checkbox
-  // state into RHF fields - a bigger restructure than this validation needs.
-  // So: a plain, manually-driven errors map instead - populated only on a
-  // submit attempt (see onSubmit) and cleared on the next interaction.
+
   const [errors, setErrors] = useState({});
 
-  // Only leaves are ever stored in checkedIds - a "P" node's checked state is
-  // always derived from its own children (see isNodeChecked), never stored.
+  const clearFieldError = (fieldName) =>
+    setErrors((prev) => {
+      if (!prev[fieldName]) return prev;
+      const next = { ...prev };
+      delete next[fieldName];
+      return next;
+    });
+
   const collectLeafIds = (node) => {
     if (node.isParent === 'C') return [node.id];
     return (node.chartOfAccountTrees ?? []).flatMap(collectLeafIds);
@@ -134,8 +114,6 @@ const AssetGroupCreate = () => {
   const toggleExpand = (id) =>
     setCollapsedIds((prev) => ({ ...prev, [id]: !prev[id] }));
 
-  // Single pass over the pre-ordered flatRows: a row is visible only if its
-  // parent is visible AND the parent isn't collapsed.
   const visibleRows = useMemo(() => {
     const childrenVisible = new Map();
     return flatRows.filter((row) => {
@@ -150,38 +128,26 @@ const AssetGroupCreate = () => {
     });
   }, [flatRows, collapsedIds]);
 
-  // Only leaves are ever stored here - a "P" node's checked state is always
-  // derived (see isNodeChecked), so it never needs its own entry.
   const [checkedIds, setCheckedIds] = useState({});
 
-  // A "P" node is checked when it HAS children and every one of its direct
-  // children is checked (recursively) - so checking every leaf under a
-  // parent auto-checks the parent, and unchecking any one of them
-  // auto-unchecks it again. No separate state to keep in sync.
+  const checkedLeafCount = (node) =>
+    collectLeafIds(node).filter((id) => checkedIds[id]).length;
+
   const isNodeChecked = (node) => {
     if (node.isParent === 'C') return !!checkedIds[node.id];
-    const children = node.chartOfAccountTrees ?? [];
-    return children.length > 0 && children.every(isNodeChecked);
+    const leafIds = collectLeafIds(node);
+    return leafIds.length > 0 && leafIds.every((id) => checkedIds[id]);
   };
 
-  // Clicking a "P" row cascades to all its leaf descendants at once - it
-  // checks them all if the group isn't fully checked yet, or unchecks them
-  // all if it already is (mirrors the group's own current derived state).
+  const hasCheckedDescendant = (node) => checkedLeafCount(node) > 0;
+
+  const isNodePartiallyChecked = (node) =>
+    node.isParent === 'P' && hasCheckedDescendant(node) && !isNodeChecked(node);
+
   const toggleChecked = (node) => {
+    if (node.isParent !== 'C') return;
     setErrors({});
-    if (node.isParent === 'P') {
-      const leafIds = collectLeafIds(node);
-      const willCheck = !isNodeChecked(node);
-      setCheckedIds((prev) => {
-        const next = { ...prev };
-        leafIds.forEach((id) => {
-          next[id] = willCheck;
-        });
-        return next;
-      });
-    } else {
-      setCheckedIds((prev) => ({ ...prev, [node.id]: !prev[node.id] }));
-    }
+    setCheckedIds((prev) => ({ ...prev, [node.id]: !prev[node.id] }));
   };
 
   const onSuccess = (message) => {
@@ -199,28 +165,14 @@ const AssetGroupCreate = () => {
     onError
   );
 
-  // parentAssetGroupId/chartOfParentAccountId now come straight off the node
-  // returned by CreateAssetGroup_Tree (assetGroupParentId/
-  // chartOfParentAccountId) instead of always being null - optional chaining
-  // since not every node is guaranteed to carry them. assetGroupCode used to
-  // be backend-generated (never sent) - the backend now validates it, so it's
-  // a required per-row text input instead (see REQUIRED_LEAF_FIELDS). Only
-  // leaf ("C") rows carry these inputs, so parent ("P") entries send null.
-  const buildAssetGroupNode = (node, formValues) => {
+  const buildAssetGroupNode = (node, parentNode, formValues) => {
     const isLeaf = node.isParent === 'C';
-    const checkedChildren = (node.chartOfAccountTrees ?? []).filter(
-      isNodeChecked
+    const includedChildren = (node.chartOfAccountTrees ?? []).filter(
+      hasCheckedDescendant
     );
 
     return {
-      parentAssetGroupId: node?.assetGroupParentId ?? null,
-      // A parent group IS the chart-of-account parent, so it sends its own id
-      // here. A leaf keeps pointing at whatever parent the tree gave it.
-      //
-      // The two id keys are mutually exclusive by row type: a parent fills
-      // this one and leaves assetGlAccId null, a leaf does the reverse. They
-      // briefly carried the same value on a parent row; that duplication is
-      // gone.
+      parentAssetGroupId: parentNode?.assetGroupId ?? null,
       chartOfParentAccountId: !isLeaf
         ? node.id
         : (node?.chartOfParentAccountId ?? null),
@@ -231,12 +183,6 @@ const AssetGroupCreate = () => {
       isParentGroup: !isLeaf,
       isActive: true,
       levelNo: node.accLevel,
-      // The Chart-of-Account node this group maps to. Leaf rows only - a
-      // parent's id already travels as chartOfParentAccountId above, so
-      // repeating it here would send the same value twice under two keys.
-      //
-      // Note the payload key differs from the tree's own `chartOfAccountId`
-      // naming, so don't "correct" it back to match the source data.
       assetGlAccId: isLeaf ? node.id : null,
       assetType: isLeaf ? (formValues[`assetType_${node.id}`] ?? null) : null,
       description: isLeaf ? formValues[`description_${node.id}`] || null : null,
@@ -255,21 +201,20 @@ const AssetGroupCreate = () => {
       payableGLId: isLeaf
         ? (formValues[`payableGLId_${node.id}`] ?? null)
         : null,
-      children: checkedChildren.map((child) =>
-        buildAssetGroupNode(child, formValues)
+      children: includedChildren.map((child) =>
+        buildAssetGroupNode(child, node, formValues)
       )
     };
   };
 
-  // A checked node only becomes its own top-level payload entry if its
-  // nearest ancestor isn't ALSO checked - otherwise it's already nested
-  // inside that ancestor's own `children` (see buildAssetGroupNode).
-  const collectTopLevelChecked = (nodes) =>
-    (nodes ?? []).flatMap((node) =>
-      isNodeChecked(node)
-        ? [node]
-        : collectTopLevelChecked(node.chartOfAccountTrees ?? [])
-    );
+  const collectTopLevelEntries = (nodes, parentNode = null) =>
+    (nodes ?? []).flatMap((node) => {
+      if (!hasCheckedDescendant(node)) return [];
+      if (node.IsMapped) {
+        return collectTopLevelEntries(node.chartOfAccountTrees ?? [], node);
+      }
+      return [{ node, parentNode }];
+    });
 
   const onSubmit = (formValues) => {
     const checkedLeafRows = flatRows.filter(
@@ -280,9 +225,6 @@ const AssetGroupCreate = () => {
       return;
     }
 
-    // Every field is mandatory the moment its row gets checked (directly or
-    // via a parent's cascade) - collect per-field messages (shown inline by
-    // CommonInputFields) plus a summary toast naming the incomplete rows.
     const fieldErrors = {};
     const incompleteRowNames = [];
 
@@ -297,8 +239,7 @@ const AssetGroupCreate = () => {
           isIncomplete = true;
         }
       });
-      // Safety net for a value that never went through the capped input
-      // (form reset/rehydration), since maxLength only guards typing/paste.
+
       const code = formValues[`assetGroupCode_${node.id}`];
       if (
         typeof code === 'string' &&
@@ -324,9 +265,9 @@ const AssetGroupCreate = () => {
     }
     setErrors({});
 
-    const topLevelNodes = collectTopLevelChecked(treeData);
-    const payload = topLevelNodes.map((node) =>
-      buildAssetGroupNode(node, formValues)
+    const payload = collectTopLevelEntries(treeData).map(
+      ({ node, parentNode }) =>
+        buildAssetGroupNode(node, parentNode, formValues)
     );
 
     // console.log(payload);
@@ -414,6 +355,12 @@ const AssetGroupCreate = () => {
                                 type="checkbox"
                                 className="form-check-input"
                                 checked={isNodeChecked(node)}
+                                disabled={!isLeaf}
+                                ref={(el) => {
+                                  if (el)
+                                    el.indeterminate =
+                                      isNodePartiallyChecked(node);
+                                }}
                                 onChange={() => toggleChecked(node)}
                               />
                             )}
@@ -431,6 +378,9 @@ const AssetGroupCreate = () => {
                                 noBottomMargin
                                 type="text"
                                 name={`assetGroupCode_${node.id}`}
+                                onChangeCustom={() =>
+                                  clearFieldError(`assetGroupCode_${node.id}`)
+                                }
                                 maxLength={ASSET_GROUP_CODE_MAX_LENGTH}
                                 disabled={node.IsMapped}
                                 placeholder="Enter Code"
@@ -445,6 +395,9 @@ const AssetGroupCreate = () => {
                                 noBottomMargin
                                 type="searchableDropdown"
                                 name={`assetType_${node.id}`}
+                                onChangeHandler={() =>
+                                  clearFieldError(`assetType_${node.id}`)
+                                }
                                 options={ASSET_TYPE_OPTIONS}
                                 labelKey="label"
                                 valueKey="value"
@@ -461,6 +414,11 @@ const AssetGroupCreate = () => {
                                 noBottomMargin
                                 type="searchableDropdown"
                                 name={`depreciationExpenseAccId_${node.id}`}
+                                onChangeHandler={() =>
+                                  clearFieldError(
+                                    `depreciationExpenseAccId_${node.id}`
+                                  )
+                                }
                                 options={glOptions}
                                 labelKey="displayLabel"
                                 valueKey="id"
@@ -477,6 +435,11 @@ const AssetGroupCreate = () => {
                                 noBottomMargin
                                 type="searchableDropdown"
                                 name={`accumulatedDepreciationAccId_${node.id}`}
+                                onChangeHandler={() =>
+                                  clearFieldError(
+                                    `accumulatedDepreciationAccId_${node.id}`
+                                  )
+                                }
                                 options={glOptions}
                                 labelKey="displayLabel"
                                 valueKey="id"
@@ -493,6 +456,9 @@ const AssetGroupCreate = () => {
                                 noBottomMargin
                                 type="searchableDropdown"
                                 name={`gainLossAccId_${node.id}`}
+                                onChangeHandler={() =>
+                                  clearFieldError(`gainLossAccId_${node.id}`)
+                                }
                                 options={glOptions}
                                 labelKey="displayLabel"
                                 valueKey="id"
@@ -509,6 +475,11 @@ const AssetGroupCreate = () => {
                                 noBottomMargin
                                 type="searchableDropdown"
                                 name={`revaluationReserveAccId_${node.id}`}
+                                onChangeHandler={() =>
+                                  clearFieldError(
+                                    `revaluationReserveAccId_${node.id}`
+                                  )
+                                }
                                 options={glOptions}
                                 labelKey="displayLabel"
                                 valueKey="id"
@@ -525,6 +496,9 @@ const AssetGroupCreate = () => {
                                 noBottomMargin
                                 type="searchableDropdown"
                                 name={`payableGLId_${node.id}`}
+                                onChangeHandler={() =>
+                                  clearFieldError(`payableGLId_${node.id}`)
+                                }
                                 options={glOptions}
                                 labelKey="displayLabel"
                                 valueKey="id"
@@ -541,6 +515,9 @@ const AssetGroupCreate = () => {
                                 noBottomMargin
                                 type="text"
                                 name={`description_${node.id}`}
+                                onChangeCustom={() =>
+                                  clearFieldError(`description_${node.id}`)
+                                }
                                 disabled={node.IsMapped}
                                 placeholder="Description"
                               />

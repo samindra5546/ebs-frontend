@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { Badge } from 'react-bootstrap';
-import { format } from 'date-fns';
+import { format } from '@/shared/utils/dateFns';
 import {
   MdDelete,
   MdModeEditOutline,

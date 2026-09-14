@@ -474,7 +474,7 @@ const GLindicator = () => {
                                 text: field?.text
                               })}
                             />
-                            {field?.type === 'autocomplete' && (
+                            {/* {field?.type === 'autocomplete' && (
                               <Button
                                 className="position-absolute top-0 p-2"
                                 variant="outline-success"
@@ -484,7 +484,7 @@ const GLindicator = () => {
                                 }}>
                                 <BiSearch size={25} />
                               </Button>
-                            )}
+                            )} */}
                           </div>
                         </div>
                       ))}

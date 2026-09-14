@@ -8,4 +8,5 @@ export const REQUISITION_VIEW__ROUTE_PATH = `${REQUISITION__BASE_ROUTE_PATH}/vie
 export const REQUISITION_REPORTS = `${REQUISITION__BASE_ROUTE_PATH}-reports`;
 export const REQUISITION_CONFIG = `notify-approver-config`;
 export const REQUISITION_DEPARTMENT = `${REQUISITION__BASE_ROUTE_PATH}-department-info`;
+export const REQUISITION_UNIT = `${REQUISITION__BASE_ROUTE_PATH}-unit`;
 

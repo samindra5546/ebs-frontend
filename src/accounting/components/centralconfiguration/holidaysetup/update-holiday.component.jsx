@@ -2,7 +2,7 @@ import { API } from '../../../api/endpoints';
 import usePut from '../../../hooks/use-put.hook';
 
 import { yupResolver } from '@hookform/resolvers/yup';
-import { differenceInDays } from 'date-fns';
+import { differenceInDays } from '@/shared/utils/dateFns';
 import React, { useState } from 'react';
 import { Form } from 'react-bootstrap';
 import DatePicker from 'react-datepicker';

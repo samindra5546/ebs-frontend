@@ -31,7 +31,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
   onApprove,
   onReject
 }) {
-  const { Pending, Approved, Rejected } = ActionTypeNames;
+  const { Pending, Approved } = ActionTypeNames;
   const voucherStatus = voucherInfo?.status;
   const transNo = voucherInfo?.documentNumber;
 
@@ -149,8 +149,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
           {/* Checker: Approve / Reject based on current status */}
           {tabKey !== 'postedTab' && isChecker && (
             <>
-              {(voucherStatus === Pending || voucherStatus === Rejected) &&
-                onApprove && (
+              {voucherStatus === Pending && onApprove && (
                   <Button variant="success" onClick={onApprove}>
                     Approve
                   </Button>

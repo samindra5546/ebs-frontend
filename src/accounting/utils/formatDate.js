@@ -1,4 +1,4 @@
-import { format, isValid } from 'date-fns';
+import { format, isValid } from '@/shared/utils/dateFns';
 
 const formatDate = (date) => {
   if (!date) return '';

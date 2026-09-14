@@ -63,10 +63,10 @@ export default function DataUpload() {
   );
 
   const excelTypes = [
-    {
-      name: 'Any',
-      id: 99999
-    },
+    // {
+    //   name: 'Any',
+    //   id: 99999
+    // },
     ...apiExcelTypes
   ];
 
