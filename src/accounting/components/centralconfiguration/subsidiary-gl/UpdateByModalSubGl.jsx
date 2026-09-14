@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useForm } from 'react-hook-form';
+import { useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
 // import { BiSearch } from 'react-icons/bi';
 
 import { API } from '@accounting/api/endpoints';
@@ -128,7 +128,8 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
       dataLabel: 'accountNo',
       dataValue: 'accountNo',
       placeholder: 'Enter Parent GL code',
-      required: true
+      required: true,
+      showSearchSpinner: true
     },
     {
       label: 'GL Name',

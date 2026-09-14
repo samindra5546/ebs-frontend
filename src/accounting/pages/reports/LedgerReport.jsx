@@ -146,7 +146,8 @@ const fields = [
         dataLabel: 'accountNo',
         dataValue: 'accountNo',
         required: true,
-        onPasteAutoFill: true
+        onPasteAutoFill: true,
+        showSearchSpinner: true
       },
       {
         label: 'Account Name',
