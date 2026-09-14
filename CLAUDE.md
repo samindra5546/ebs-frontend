@@ -36,6 +36,60 @@ src/
 └── shared/            # Shared utilities
 ```
 
+### Import Convention — module aliases + grouped, ordered import block (STANDING RULE)
+
+**Whenever you open any file for any reason** (bug fix, feature, refactor, lint pass), if its import block is not already alias-based and grouped, **convert and reorder it as part of that same edit**. This is a standing habit, not something to ask permission for each time — it stays in force until the user explicitly says to remove it. Don't launch a dedicated project-wide sweep for it either; it happens per file as files are touched, which keeps each diff small and reviewable.
+
+Reference implementation: [VoucherTypeParticularMapCreate.jsx](src/accounting/pages/ota-integration/VoucherTypeParticularMapCreate.jsx). Also converted: [CurrencySetup.jsx](src/accounting/pages/centralconfiguration/CurrencySetup.jsx), [BranchSetup.jsx](src/accounting/pages/centralconfiguration/BranchSetup.jsx), [CommonTooltip.jsx](src/accounting/components/common/CommonTooltip.jsx).
+
+**Declared aliases** — identical in `jsconfig.json` (editor/IntelliSense) and `vite.config.mjs` (build). **Both must be updated together** if an alias is ever added, or the editor and the bundler disagree:
+
+| Alias | Resolves to |
+|---|---|
+| `@accounting/*` | `src/accounting/*` |
+| `@assetManagement/*` | `src/assetManagement/*` |
+| `@purchaseInventory/*` | `src/purchaseInventory/*` |
+| `@requisition/*` | `src/requisition/*` |
+| `@images/*` | `src/images/*` |
+| `@/*` | `src/*` (catch-all — `@/common`, `@/context`, `@/constants`, `@/flight`, `@/utilities`, `@/security`, …) |
+
+`@` is listed **last** in `vite.config.mjs`'s alias object on purpose — Vite matches prefixes in declaration order, so a bare `@` above `@accounting` would swallow every module alias. Keep it last.
+
+**Group order** — one blank line between groups, each with its exact comment header. Omit a group entirely when it has no imports (never leave a bare header):
+
+```js
+// --- third-party packages ---
+import React, { useState, useEffect } from 'react';
+import { Button, Table } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { MdDelete } from 'react-icons/md';
+
+// --- @accounting module ---        <- named after the CURRENT file's own module
+import { API } from '@accounting/api/endpoints';
+import useGET from '@accounting/hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+
+// --- other modules ---             <- @/… , other @module aliases, and CSS side-effect imports
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import '@/index.css';
+
+// --- local ---                     <- only if the file has short relative imports
+import FormActions from './components/FormActions';
+import { singleTransaction } from '../Helpers365/initialConfiguration';
+```
+
+Rules within the block:
+1. **The own-module group is named after the file's own alias** — an `src/assetManagement/**` file gets `// --- @assetManagement module ---`, a requisition file `// --- @requisition module ---`, etc. A file living under `src/common`, `src/context` or another non-aliased area has **no** own-module group; those imports all fall under `other modules` (as `CommonTooltip.jsx` shows).
+2. **Sort alphabetically by import path within each group.** The third-party group leads with `react` first, then the rest alphabetically, matching the reference files.
+3. **Cross-module imports go in `other modules`, not the own-module group** — e.g. an `@assetManagement` file importing `@accounting/components/common/CommonTable` lists it under `other modules`. (Those cross-module accounting lookups are deliberate and sanctioned in the asset module — see [asset-management-guide.md](.claude/memory/asset-management-guide.md).)
+4. **Short relative paths stay relative** (user decision, 2026-09-14). An alias is for crossing a module/root boundary, not for a file's own neighbours: `./Foo`, `./components/Bar` and `../Helpers365/x` are left alone under a `// --- local ---` group. Convert only the paths that climb out to `src/` (`../../../utils/foo` → `@accounting/utils/foo`).
+5. **CSS / side-effect imports are not a separate group** — they sit at the end of `other modules` (`import '@/index.css'`). A `*.module.css` imported from the same folder belongs in `local`. Keep style imports last within their group, since CSS order is load-bearing.
+
+**Known outlier — the requisition files use an older, different grouping.** Five files — [RequisitionView.jsx](src/requisition/components/requisition-view/RequisitionView.jsx), [RequisitionApproval.jsx](src/requisition/components/requisition-approval/RequisitionApproval.jsx), [RequisitionCreateOrUpdate.jsx](src/requisition/components/requisition-creation/RequisitionCreateOrUpdate.jsx), [RequisitionFilter.jsx](src/requisition/RequisitionFilter/RequisitionFilter.jsx), [RequisitionCreation.jsx](src/requisition/pages/RequisitionCreation.jsx) — carry `// External` / `// Shared / accounting` / `// Requisition-internal`. They are already alias-based, but the **group order is inverted** — own-module last, cross-module in the middle — which is the opposite of the canonical order above. Normalize such a file to the canonical headers and order when you touch it for other reasons; don't sweep them separately. This is also the exact file set the import hazard below actually bit.
+
+**Hazard — run `npm run lint` after reordering any import block.** This has bitten the repo before (2026-09-10, cherry-picking onto `RequisitionView.jsx`): rewriting the block wholesale silently deleted `import styles from './itemDescription.module.css'`, and **`vite build` still passed** — Vite/Rollup does no undefined-variable checking in JSX, so it would have been a runtime `ReferenceError` on render. ESLint's `no-undef` was the only thing that caught it (same failure class as the `transactionReportDetailsData` bug in `.claude/memory/voucher-report-display-fixes.md`). A green build is **not** sufficient verification for an import-block change.
+
 ### Navigation Components (`src/common/components/NavigationPanels/`)
 - `index.jsx` — Main wrapper (MenuProvider + BranchProvider)
 - `NavHeader.jsx` — Logo + hamburger toggle (adds `menu-toggle` class to `#main-wrapper`)
