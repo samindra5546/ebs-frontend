@@ -50,7 +50,9 @@ function Voucher365({
   setActiveOverlay,
   dimensionFields = [],
   onDeleteVoucher,
-  canDeleteVoucher
+  canDeleteVoucher,
+  scePool = [],
+  addToScePool
 }) {
   // console.log(dimensionFields);
 
@@ -339,6 +341,13 @@ function Voucher365({
     if (label === 'S / C / E') {
       setValue(`${displayFieldNameKey}`, name);
       reconTypeHandler(fieldName, id, code);
+      // Only pool values actually picked off a recon-linked row's own
+      // dropdown - not re-pushing a value already picked from the pool on a
+      // non-recon row (addToScePool dedupes by id anyway, but this keeps the
+      // intent explicit: the pool is fed by recon rows only).
+      if (reconGLdropDownURL?.url) {
+        addToScePool?.(selectedItem);
+      }
     }
   };
 
@@ -630,10 +639,13 @@ function Voucher365({
         label: 'S / C / E',
         name: 'scbId',
         // asyncOptionsUrl: reconGLdropDownURL?.url,
-        // Enabled for both recon and non-recon accounts now. For a non-recon
-        // account there is no reconGLdropDownURL, so `availableReconGLs` is
-        // empty ([]) until the non-recon dropdown source is wired up.
-        options: availableReconGLs,
+        // Enabled for both recon and non-recon accounts. A recon-linked
+        // account still gets its own dropdown (availableReconGLs); a
+        // non-recon account has none of its own, so it offers the batch-wide
+        // pool of S/C/E values picked on recon rows elsewhere (scePool) -
+        // same item shape (id/name/code) either way, so no separate mapping
+        // is needed between the two sources.
+        options: reconGLdropDownURL?.url ? availableReconGLs : scePool,
         disabled: false,
         type: 'searchableDropdown',
         handler: searchableDropdownHandler,
@@ -645,7 +657,7 @@ function Voucher365({
       },
       ...dimensionFields
     ],
-    [reconGLdropDownURL, glOptions, isSuccess]
+    [reconGLdropDownURL, glOptions, isSuccess, scePool]
   );
 
   // Only used by the "Other Info" OverlayInput, currently commented out below.
@@ -927,6 +939,24 @@ function Voucher365({
                           //   idField: `${accessor(index)}.${subField?.idField}`
                           // })
 
+                          // accountSubFields is one shared array reused by every
+                          // row, so its scbId.options (recon list vs scePool)
+                          // reflects whichever row last touched the shared
+                          // reconGLdropDownURL - not necessarily THIS row. Only
+                          // trust availableReconGLs here when this row's own
+                          // recon selection is the one that produced that URL;
+                          // otherwise fall back to the pool.
+                          ...(subField?.label === 'S / C / E' && {
+                            options:
+                              !!reconGLdropDownURL?.url &&
+                              buildReconDropdownUrl(
+                                watch(`${accessor(index)}.reconGLType`),
+                                watch(`${accessor(index)}.reconGlId`)
+                              ) === reconGLdropDownURL?.url
+                                ? availableReconGLs
+                                : scePool
+                          }),
+
                           ...(subField?.isDynamic && {
                             options: getOptions(
                               subField?.id,
@@ -1078,6 +1108,21 @@ function Voucher365({
                           // ...(subField?.type === 'autocomplete' && {
                           //   idField: `${accessor(index)}.offset_${subField?.idField}`
                           // })
+
+                          // Same reasoning as the Dr/main leg above: only trust
+                          // availableReconGLs when THIS row's own offset recon
+                          // selection is the one currently behind the shared
+                          // reconGLdropDownURL; otherwise fall back to the pool.
+                          ...(subField?.label === 'S / C / E' && {
+                            options:
+                              !!reconGLdropDownURL?.url &&
+                              buildReconDropdownUrl(
+                                watch(`${accessor(index)}.offset_reconGLType`),
+                                watch(`${accessor(index)}.offset_reconGlId`)
+                              ) === reconGLdropDownURL?.url
+                                ? availableReconGLs
+                                : scePool
+                          }),
 
                           ...(subField?.isDynamic && {
                             options: getOptions(
