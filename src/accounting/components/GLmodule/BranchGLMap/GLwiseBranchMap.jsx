@@ -1,12 +1,12 @@
-import React, { useCallback, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Button, Col, Form, Row } from 'react-bootstrap';
-import CommonInputFields from '../../common/CommonInputFields';
 import { useForm, useWatch } from 'react-hook-form';
-import { notifySuccess } from '../../../utils/customToast';
+import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import usePost from '../../../hooks/use-post.hook';
-import { API } from '../../../api/endpoints';
+import { notifySuccess } from '../../../utils/customToast';
 import { FORM_TEXTS } from '../../../utils/formText';
+import CommonInputFields from '../../common/CommonInputFields';
 import DataTable from '../../common/DataTable/DataTable';
 
 function GLwiseBranchMap() {
@@ -91,7 +91,8 @@ function GLwiseBranchMap() {
         name: 'glCode',
         type: 'autocomplete',
         placeholder: 'Enter GL Code',
-        isRequired: true
+        isRequired: true,
+        showSearchSpinner: true
       }
     ],
     []
@@ -182,6 +183,7 @@ function GLwiseBranchMap() {
               type={item?.type}
               control={control}
               errors={errors}
+              showSearchSpinner={item?.showSearchSpinner}
               {...(item?.type === 'autocomplete' && {
                 placeholder: 'Enter GL Code',
                 asyncOptionsUrl:
@@ -266,4 +268,3 @@ function GLwiseBranchMap() {
 }
 
 export default GLwiseBranchMap;
-
