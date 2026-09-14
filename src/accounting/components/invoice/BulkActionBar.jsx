@@ -66,7 +66,8 @@ export default function BulkActionBar({
     <>
       {status === Pending && hasBulkDeletePermission && (
         <Button
-          disabled={noneSelected || !isUserAllowedToDelete}
+          disabled={noneSelected}
+          // disabled={noneSelected || !isUserAllowedToDelete}
           size="lg"
           variant="danger"
           className="d-flex align-items-center justify-content-center gap-1"
