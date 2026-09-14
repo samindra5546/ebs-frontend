@@ -630,11 +630,16 @@ function Voucher365({
         label: 'S / C / E',
         name: 'scbId',
         // asyncOptionsUrl: reconGLdropDownURL?.url,
+        // Enabled for both recon and non-recon accounts now. For a non-recon
+        // account there is no reconGLdropDownURL, so `availableReconGLs` is
+        // empty ([]) until the non-recon dropdown source is wired up.
         options: availableReconGLs,
-        disabled: !reconGLdropDownURL?.url,
+        disabled: false,
         type: 'searchableDropdown',
         handler: searchableDropdownHandler,
-        required: reconGLdropDownURL?.url,
+        // Only required when tied to a real recon GL dropdown; optional for
+        // non-recon accounts.
+        required: !!reconGLdropDownURL?.url,
         displayFieldNameKey: 'reconAccountName',
         displayOrder: 1
       },
