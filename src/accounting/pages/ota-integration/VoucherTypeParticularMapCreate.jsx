@@ -75,8 +75,6 @@ const VoucherTypeParticularMapCreate = () => {
   const branchCurrencyCode =
     getActiveBranch()?.currencyCode?.toUpperCase() ?? '';
 
-    console.log(getActiveBranch()?.currencyCode?.toUpperCase())
-
   const initialInvoiceProps = {
     isReport: true,
     transNo: 'XXXX-XXXX',
@@ -652,9 +650,13 @@ const VoucherTypeParticularMapCreate = () => {
       // about to be disabled, so the user could no longer clear it themselves.
       onCheckedChange: (checked, index) => {
         if (!checked) {
-          setValue(`voucherParticularListDtos[${index}].identifierProperty`, '', {
-            shouldValidate: true
-          });
+          setValue(
+            `voucherParticularListDtos[${index}].identifierProperty`,
+            '',
+            {
+              shouldValidate: true
+            }
+          );
         }
       }
     },
