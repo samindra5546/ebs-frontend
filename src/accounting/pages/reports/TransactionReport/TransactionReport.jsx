@@ -1,3 +1,15 @@
+// --- third-party packages ---
+import { useCallback, useEffect, useState } from 'react';
+import pdfMake from 'pdfmake/build/pdfmake';
+import {
+  Accordion,
+  AccordionBody,
+  AccordionHeader,
+  AccordionItem
+} from 'react-bootstrap';
+import Swal from 'sweetalert2';
+
+// --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import useExcelDownload from '@accounting/hooks/use-download-excel';
@@ -6,6 +18,7 @@ import useAccUrlPagination from '@accounting/hooks/useAccUrlPagination';
 import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+import { resolveCurrencyCode } from '@accounting/utils/branchCurrency';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import { getFormattedFileName } from '@accounting/utils/commonFunc';
 import {
@@ -21,15 +34,8 @@ import {
   REPORT_PRIMARY_BG,
   REPORT_PRIMARY_TEXT
 } from '@accounting/utils/reportTheme';
-import pdfMake from 'pdfmake/build/pdfmake';
-import { useCallback, useEffect, useState } from 'react';
-import {
-  Accordion,
-  AccordionBody,
-  AccordionHeader,
-  AccordionItem
-} from 'react-bootstrap';
-import Swal from 'sweetalert2';
+
+// --- local ---
 import TransactionReportFilter_Latest from './TransactionReportFilter_Latest';
 import TransactionReportPreview from './TransactionReportPreview';
 
@@ -50,7 +56,7 @@ const resolveSpglPair = (item) => {
 };
 
 function generateTransactionMasterDetailsReport(data, showInSinglePage) {
-  // currencyCode comes from the same master record the Dr./Cr. column headers
+  // currencyCode comes from the same resolved value the Dr./Cr. column headers
   // are labelled from, so the words and the figures always agree.
   const totalDrCrAmountInWords = (totalDrCrAmount, currencyCode) => {
     if (totalDrCrAmount) {
@@ -79,6 +85,26 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
       },
       content: [
         data?.map((master, index) => {
+          /**
+           * One currency per voucher, resolved once and used by BOTH the
+           * Dr./Cr. column headers and the amount-in-words in the footer.
+           *
+           * Previously the two disagreed whenever the master carried no
+           * currency: the headers printed "Dr. Amount (-)" while the words
+           * below still read as Taka, because the converter defaulted to BDT.
+           * Falling back to the active branch (branchCurrency.js) gives both
+           * the same honest answer.
+           *
+           * CODE ONLY, no symbol - pdfmake's embedded fonts have no glyph for
+           * the Taka sign and most other non-Latin currency symbols, so a
+           * symbol renders as a blank box. The on-screen twin shows
+           * "(BDT - <symbol>)"; that divergence is the font's limit, not an
+           * oversight. Same rule as transactionPDFMaker.js.
+           */
+          const currencyCode = resolveCurrencyCode(
+            master?.currencyInformationCode
+          );
+
           const titleContent = {
             margin: [0, 20],
             table: {
@@ -228,7 +254,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                     border: [false, false, false, false]
                   },
                   {
-                    text: `Dr. Amount (${master?.currencyInformationCode ?? '-'})`,
+                    text: `Dr. Amount${currencyCode ? ` (${currencyCode})` : ''}`,
                     bold: true,
                     alignment: 'center',
                     color: REPORT_PRIMARY_TEXT,
@@ -236,7 +262,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                     border: [false, false, false, false]
                   },
                   {
-                    text: `Cr. Amount (${master?.currencyInformationCode ?? '-'})`,
+                    text: `Cr. Amount${currencyCode ? ` (${currencyCode})` : ''}`,
                     bold: true,
                     alignment: 'center',
                     color: REPORT_PRIMARY_TEXT,
@@ -320,10 +346,7 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
               body: [
                 [
                   {
-                    text: `${totalDrCrAmountInWords(
-                      master?.total,
-                      master?.currencyInformationCode
-                    )}`,
+                    text: `${totalDrCrAmountInWords(master?.total, currencyCode)}`,
                     colSpan: 6,
                     alignment: 'center',
                     bold: true

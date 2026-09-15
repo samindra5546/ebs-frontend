@@ -142,14 +142,27 @@ export default function useJournalForm({
           // keyed by code with no currency id, so recovering the ids needs the
           // company's reporting-currency list. useVoucherRateFields.js owns
           // that and seeds `rates` itself.
+          // rateType/isRateModified live under `rateInformation`, not flat on
+          // the voucher itself (see Journals.old.jsx's equivalent hydration,
+          // and savedRateInformation below, which is fed the same nested
+          // object) - a flat invoiceEditData?.rateType is always undefined, so
+          // reading only that path silently defaulted every edited voucher
+          // back to Bank regardless of its real saved rate type. Falling back
+          // to the flat path afterwards costs nothing if a future API
+          // response ever duplicates it there too.
           // Coerced: the master returns this as a STRING ("1"). Left as one it
           // fails the dropdown's strict `option.id === rateType` match in
           // useVoucherRateFields.js, which reads as "not a valid selection" and
           // silently resets a saved IATA voucher back to Bank.
           rateType:
-            toPositiveIntOrNull(invoiceEditData?.rateType) ??
-            DEFAULT_RATE_TYPE_ID,
-          isRateModified: !!invoiceEditData?.isRateModified
+            toPositiveIntOrNull(
+              invoiceEditData?.rateInformation?.rateType ??
+                invoiceEditData?.rateType
+            ) ?? DEFAULT_RATE_TYPE_ID,
+          isRateModified: !!(
+            invoiceEditData?.rateInformation?.isRateModified ??
+            invoiceEditData?.isRateModified
+          )
         }
       : createModeValues
   });

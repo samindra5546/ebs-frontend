@@ -69,9 +69,14 @@ const VoucherTypeParticularMapCreate = () => {
   // localStorage - the convention every other accounting page follows, and the
   // same value the provider itself reads.
   //
-  // The branch carries `currencyCode` but no symbol, which is why
-  // InvoiceCommonDetails now omits the symbol half of its "(CODE - SYMBOL)"
-  // column label when there isn't one.
+  // The branch carries `currencyCode` and no symbol at all - InvoiceCommonDetails
+  // derives the symbol from the code (currencyCatalog.js) rather than taking it
+  // as a second prop, so passing the code alone is the whole contract.
+  //
+  // This is now belt-and-braces: InvoiceCommonDetails resolves the same branch
+  // currency itself when `voucherInfo` carries none (branchCurrency.js). Kept
+  // explicit because this preview has no real voucher behind it, so saying so
+  // beats relying on a fallback.
   const branchCurrencyCode =
     getActiveBranch()?.currencyCode?.toUpperCase() ?? '';
 

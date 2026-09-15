@@ -46,6 +46,7 @@ import './DataTable.css';
 import TableNoDataFound from '../TableNoDataFound';
 import { ThemeContext } from '../../../../context/ThemeContext';
 import { useVirtualizer } from '@tanstack/react-virtual';
+import { flattenColumnGroups } from '@accounting/utils/tableColumns';
 
 //------------------ @to-do ------------------
 /**
@@ -277,13 +278,20 @@ const DataTable = ({
     if (!obj) return false;
     const lowerValue = value?.trim()?.toLowerCase();
 
-    const searchableColumns = columnsList
+    // Grouped columns (a header spanning several real columns, e.g. one recon
+    // GL over its Debit/Credit pair) hold their accessorKeys one level down -
+    // read off the top level only, every grouped column is silently
+    // unsearchable. Flat tables flatten to themselves, so this is a no-op for
+    // every existing consumer.
+    const searchableLeafColumns = flattenColumnGroups(columnsList);
+
+    const searchableColumns = searchableLeafColumns
       ?.filter((col) => col?.enableGlobalFilter !== false && col?.accessorKey)
       ?.map((col) => col?.accessorKey);
 
     // accessorFn-based columns compute a value rather than reading a raw
     // field, so they can't be matched by key like accessorKey columns above.
-    const searchableAccessorFnColumns = columnsList?.filter(
+    const searchableAccessorFnColumns = searchableLeafColumns?.filter(
       (col) =>
         col?.enableGlobalFilter !== false &&
         typeof col?.accessorFn === 'function'
@@ -850,12 +858,18 @@ const DataTable = ({
                               (11103006)" wrapped onto three lines, so only one
                               or two entries fitted on screen at a time. */}
                           <span className="text-nowrap">
-                            {column.getContext
-                              ? flexRender(
-                                  column.columnDef.header,
-                                  column.getContext()
-                                )
-                              : getColumnLabel(column)}
+                            {/* A column inside a group can have a header that
+                                only makes sense UNDER that group ("Debit",
+                                "Credit"), which would list here as a run of
+                                identical entries - `togglerLabel` lets such a
+                                column spell itself out in full. */}
+                            {column.columnDef?.meta?.togglerLabel ??
+                              (column.getContext
+                                ? flexRender(
+                                    column.columnDef.header,
+                                    column.getContext()
+                                  )
+                                : getColumnLabel(column))}
                           </span>
                         </label>
                       </div>

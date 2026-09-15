@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Controller, useForm } from 'react-hook-form';
+import { useEffect, useMemo, useState } from 'react';
 import { Button, Col, Form, InputGroup, Row } from 'react-bootstrap';
+import { Controller, useForm } from 'react-hook-form';
 // import { BiSearch } from 'react-icons/bi';
 
 import { API } from '@accounting/api/endpoints';
@@ -313,7 +313,8 @@ const fields = [
     dataLabel: 'accountNo',
     dataValue: 'accountNo',
     placeholder: 'Enter Parent GL code',
-    required: true
+    required: true,
+    showSearchSpinner: true
   },
   {
     label: 'GL Code',

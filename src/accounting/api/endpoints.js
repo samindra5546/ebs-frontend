@@ -268,6 +268,15 @@ export const API = {
   //Supplier balance
   GetSupplierWiseBalance: `${ApiPrefix}/Report/SupplierWiseBalance`,
   GetEmployeeWiseBalance: `${ApiPrefix}/Report/EmployeeWiseBalance`,
+
+  // Activity report - "Details" view. Same request payload and the same
+  // response envelope as the three above; the only difference is that every
+  // balance arrives split into `debitAmount` / `creditAmount` instead of one
+  // signed `balance`. The report type is chosen by swapping the endpoint, so
+  // it is never part of the payload.
+  GetCustomerWiseBalanceDrCr: `${ApiPrefix}/Report/CustomerWiseBalanceDrCr`,
+  GetSupplierWiseBalanceDrCr: `${ApiPrefix}/Report/SupplierWiseBalanceDrCr`,
+  GetEmployeeWiseBalanceDrCr: `${ApiPrefix}/Report/EmployeeWiseBalanceDrCr`,
   ReconGlWiseBalance: `${ApiPrefix}/Report/ReconGlWiseBalance`,
   ReconGlWiseBalanceExcel: `${ApiPrefix}/Report/ReconGlWiseBalanceExcel`,
 
@@ -530,6 +539,7 @@ export const API = {
   TAX_TYPE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForWithholdingTaxTypes`,
   TAX_CODE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForWithholdingTaxCode`,
   SP_CODE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForReconChartOfAccounts`,
+
   RECON_GL_FOR_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForReconGLFor`,
   RECON_REPORT_COL_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForReconciliationReportColumn`,
   PERIODS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPeriods`,

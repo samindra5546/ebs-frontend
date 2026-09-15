@@ -16,6 +16,7 @@ import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import { isEmptyObject } from '@accounting/utils/commonFunc';
 import { postingKeyTypes } from '@accounting/utils/constants';
 import formatDate from '@accounting/utils/formatDate';
+import { REPORT_TYPES } from '@accounting/utils/activityReportColumns';
 
 import EmployeeBalanceFilter from './EmployeeBalanceFilter';
 import EmployeeBalanceList from './EmployeeBalanceList';
@@ -54,6 +55,13 @@ const EmployeeWiseBalance = () => {
   const [size, setSize] = useState(DEFAULT_SIZE);
   const [params, setParams] = useState({});
 
+  // Summary vs Details (Debit/Credit split). Held OUTSIDE `params` on purpose:
+  // `params` is the request body, and the two views are two different
+  // endpoints rather than one endpoint with a mode flag - so this must never
+  // reach the payload. It is applied on Preview, alongside the filters it was
+  // picked with, not the moment the radio moves.
+  const [reportType, setReportType] = useState(REPORT_TYPES.SUMMARY);
+
   const activeBranch = getActiveBranch();
 
   // Payment Mode (Account Sub Types) selection narrows the Recon GL list,
@@ -67,7 +75,7 @@ const EmployeeWiseBalance = () => {
   // Lives here rather than in the filter because the result table needs the
   // same list to label its dynamic columns.
   const { data: reconGLList } = useGET(
-    `${API.SP_CODE_DD}?reconGlFor=${postingKeyTypes.Employee}&branchIds=${activeBranch?.branchId}${accountSubTypesQuery}`,
+    `${API.SP_CODE_DD}?isOnlyReconGL=false&reconGlFor=${postingKeyTypes.Employee}&branchIds=${activeBranch?.branchId}${accountSubTypesQuery}`,
     null,
     !!activeBranch?.branchId
   );
@@ -115,10 +123,12 @@ const EmployeeWiseBalance = () => {
     fromDate = '',
     accountIds = [],
     reconGlIds = [],
-    isIgnoreZero = true
+    isIgnoreZero = true,
+    reportType: selectedReportType = REPORT_TYPES.SUMMARY
   }) => {
     setPage(DEFAULT_PAGE);
     setSize(DEFAULT_SIZE);
+    setReportType(selectedReportType);
     setParams({
       toDate: formatDate(toDate),
       fromDate: formatDate(fromDate),
@@ -241,6 +251,7 @@ const EmployeeWiseBalance = () => {
                     onPageChange={handlePageChange}
                     onPageSizeChange={handlePageSizeChange}
                     reconGlOptions={reconGlOptions}
+                    reportType={reportType}
                     titleText={EMPLOYEE_BAL_TXT}
                     highlightValue={comeBackIdentity}
                     onLoaded={handleResultsLoaded}
