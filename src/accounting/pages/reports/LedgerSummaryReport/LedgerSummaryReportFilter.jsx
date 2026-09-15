@@ -1,20 +1,18 @@
-import { yupResolver } from '@hookform/resolvers/yup';
-import { useEffect, useRef, useState } from 'react';
-import { Button, Col, Row } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
-import { BiSearch } from 'react-icons/bi';
-import { useLocation } from 'react-router-dom';
 import { API } from '@accounting/api/endpoints.js';
 import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions.js';
 import { dimensionResolver } from '@accounting/components/GLmodule/Helpers365/initialConfiguration.js';
 import LedgerReportSchema from '@accounting/components/centralconfiguration/validation/ledger-report-validation-schema.js';
 import CommonInputFields from '@accounting/components/common/CommonInputFields.jsx';
 import InputLoaderSkeleton from '@accounting/components/common/InputLoaderSkeleton.jsx';
-import SearchModal from '@accounting/components/common/SearchModal.jsx';
 import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions.js';
 import { isEmptyObject } from '@accounting/utils/commonFunc.js';
 import { FORM_TEXTS } from '@accounting/utils/formText.js';
 import formatDate from '@accounting/utils/formatDate.js';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useEffect, useRef, useState } from 'react';
+import { Button, Col, Row } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { useLocation } from 'react-router-dom';
 import { getPreselectedBranchArrOptions } from '../transactionHelper.js';
 import useBranches from '../useBranches.js';
 
@@ -296,6 +294,7 @@ const LedgerSummaryReportFilter = ({
                               name={field?.name}
                               control={control}
                               getSelectedValue={getSelectedValueParentGlName}
+                              showSearchSpinner={field?.showSearchSpinner}
                               asyncOptionsUrl={
                                 GLType === 'p'
                                   ? `${API.ChartOfParentAccountGetByGLCodeAndTypeId}?isActive=true&glCode=`
