@@ -172,6 +172,9 @@ const VoucherType = lazy(() => import('./pages/ota-integration/VoucherType'));
 const VoucherOperationMap = lazy(
   () => import('./pages/ota-integration/VoucherOperationMap')
 );
+const VoucherWiseGLmap = lazy(
+  () => import('./pages/ota-integration/VoucherWiseGLmap')
+);
 const VoucherOperationMapCreate = lazy(
   () => import('./pages/ota-integration/VoucherOperationMapCreate')
 );
@@ -621,6 +624,10 @@ const AccountingRoutes = [
   {
     path: VOUCHER_TYPE,
     element: <VoucherType />
+  },
+  {
+    path: 'voucher-wise-gl-map',
+    element: <VoucherWiseGLmap />
   },
   {
     // path: `${VOUCHER_TYPE_PARTICULAR}/${CHEQUE_MODIFY_CREATE}`,
