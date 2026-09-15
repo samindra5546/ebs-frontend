@@ -8,6 +8,7 @@ import {
   buildInitialValues,
   reverseDimensionItem
 } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
+import { getReconPartyFromRow } from '@/accounting/components/GLmodule/Helpers365/reconDropdownUrl';
 import { DEFAULT_RATE_TYPE_ID } from '@/accounting/components/GLmodule/Helpers365/rateInformation';
 import { toPositiveIntOrNull } from '@/accounting/utils/other-text';
 import { getFileUrl } from '@/utilities/fileUrlUtils';
@@ -104,7 +105,11 @@ export default function useJournalForm({
                 item?.bankAccountId ||
                 item?.employeeId ||
                 null,
-              isReconGl: !!(item?.reconGlId && item?.reconGlName),
+              isReconGL: !!(item?.reconGlId && item?.reconGlName),
+              reconGlFor:
+                getReconPartyFromRow(item)?.reconGlFor ??
+                item?.reconGlFor ??
+                '',
               chartofAccountId:
                 item?.customerId ||
                 item?.supplierId ||

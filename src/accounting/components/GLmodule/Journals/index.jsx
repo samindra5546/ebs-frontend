@@ -1,37 +1,40 @@
-import { API } from '@/accounting/api/endpoints';
-import useGET from '@/accounting/hooks/use-get.hook';
-import { postingKeyTypesMap } from '@/accounting/utils/constants';
-
-// import SearchModal from '@/accounting/components/common/SearchModal';
-// import { API as ReqAPI } from '@/requisition/api/endpoints';
-// import RequisitionUseGet from '@/requisition/hooks/useGet';
+// --- third-party packages ---
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 // import { useLocation } from 'react-router-dom';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+// --- @accounting module ---
+// import SearchModal from '@/accounting/components/common/SearchModal';
+import { API } from '@/accounting/api/endpoints';
+import { journalDetailSingleRow } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
+import { VOUCHER_RULE_ERROR_KEY } from '@/accounting/components/GLmodule/Helpers365/SingleVoucherValidation';
+import useVoucherRateFields from '@/accounting/components/GLmodule/Helpers365/useVoucherRateFields';
+import useGET from '@/accounting/hooks/use-get.hook';
+import useAccessPermission from '@/accounting/hooks/useAccessPermission';
+import { postingKeyTypesMap } from '@/accounting/utils/constants';
+import { blockImplicitSubmit } from '@/accounting/utils/focusUtils';
+
+// --- other modules ---
+// import { API as ReqAPI } from '@/requisition/api/endpoints';
+// import RequisitionUseGet from '@/requisition/hooks/useGet';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { useUserContext } from '@/context/UserProvider';
+import { getActiveBranch } from '@/utilities/localStorage';
+
+// --- local ---
 import BankChequeSection from './components/BankChequeSection';
-import styles from '../Journals.module.css';
 import CurrencyRateSection from './components/CurrencyRateSection';
 import EntryTable from './components/EntryTable/EntryTable';
 import FormActions from './components/FormActions';
 import VoucherHeaderForm from './components/VoucherHeaderForm';
-
-import { journalDetailSingleRow } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
-import { VOUCHER_RULE_ERROR_KEY } from '@/accounting/components/GLmodule/Helpers365/SingleVoucherValidation';
 import { buildVoucherSections } from './config/voucherSections';
-import { blockImplicitSubmit } from '@/accounting/utils/focusUtils';
-import useVoucherRateFields from '@/accounting/components/GLmodule/Helpers365/useVoucherRateFields';
 import useDimensionsField from './hooks/useDimensionsField';
 import useJournalForm from './hooks/useJournalForm';
 import useReconDropdown from './hooks/useReconDropdown';
 import useVoucherAccounts from './hooks/useVoucherAccounts';
 import useVoucherSubmit from './hooks/useVoucherSubmit';
 import useVoucherTemplates from './hooks/useVoucherTemplates';
-
-import useAccessPermission from '@/accounting/hooks/useAccessPermission';
-import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
-import { getActiveBranch } from '@/utilities/localStorage';
-import { useUserContext } from '@/context/UserProvider';
 import useVoucherTotals from './hooks/useVoucherTotals';
+import styles from '../Journals.module.css';
 
 const Journals = ({
   invoiceDataRefetch = () => {},
@@ -114,9 +117,30 @@ const Journals = ({
   } = form;
 
   // -------------------- Recon (S/C/B) dropdown --------------------
+  const [scePool, setScePool] = useState([]);
+
+  const addToScePool = useCallback((items) => {
+    const incoming = (Array.isArray(items) ? items : [items]).filter(
+      (item) => item?.id
+    );
+    if (incoming.length === 0) return;
+
+    setScePool((prev) => {
+      const seen = new Set(prev.map((item) => item?.id));
+      const added = [];
+      for (const item of incoming) {
+        if (seen.has(item.id)) continue;
+        seen.add(item.id);
+        added.push(item);
+      }
+      return added.length > 0 ? [...prev, ...added] : prev;
+    });
+  }, []);
+
   const { setReqUrl, setCurrentIndex, fetchAccountDetails } = useReconDropdown({
     setValue,
-    getValues
+    getValues,
+    onSavedPartyLoaded: addToScePool
   });
 
   useEffect(() => {
@@ -456,6 +480,8 @@ const Journals = ({
       //chequeInfo
       resetChequeFromDataInformation();
 
+      setScePool([]);
+
       //generalInfo
       setValue('voucherCategoryCode', data?.code || '', { shouldDirty: true });
       setValue('referenceCode', '', { shouldDirty: true });
@@ -613,6 +639,8 @@ const Journals = ({
                   dimensionDropdownHandler={dimensionDropdownHandler}
                   hasExcludePermission={hasSingleVoucherExcludePermission}
                   rowExcludedFromTax={rowExcludedFromTax}
+                  scePool={scePool}
+                  addToScePool={addToScePool}
                   transactionRow={transactionRow}
                   append={append}
                   remove={handleRemoveRow}
