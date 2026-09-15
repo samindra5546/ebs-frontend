@@ -1,6 +1,8 @@
+// --- third-party packages ---
 import { ToWords } from 'to-words';
 
-import CurrencyList from './CurrencyList.json';
+// --- local ---
+import { currencyEntryFor } from './currencyCatalog';
 
 /**
  * Amount-to-words, per currency.
@@ -16,7 +18,26 @@ import CurrencyList from './CurrencyList.json';
  * Currency Setup dropdown uses), so adding a currency needs no change here.
  */
 
+/**
+ * LAST RESORT only - callers should hand in a resolved code.
+ *
+ * Every live caller now passes `resolveCurrencyCode(...)` (branchCurrency.js),
+ * which falls back to the ACTIVE BRANCH's currency. This constant only catches
+ * a caller that passes nothing at all, and it stays BDT purely so such a call
+ * keeps its historical output rather than silently producing "One  And Fifty "
+ * from an empty unit name.
+ */
 const DEFAULT_CURRENCY_CODE = 'BDT';
+
+/**
+ * Grouping fallback - NOT a currency assumption, and deliberately not derived
+ * from the branch.
+ *
+ * This picks the numbering system, and it has to follow the AMOUNT's currency
+ * rather than the viewer's: only BDT and INR count in lakh/crore (see
+ * LOCALE_BY_CURRENCY), everything else groups in thousands/millions. Deriving
+ * it from the active branch would spell a USD amount in lakhs for a BDT branch.
+ */
 const DEFAULT_LOCALE = 'en-US';
 
 // Only these count in lakh/crore. Everything else uses the western grouping.
@@ -58,12 +79,6 @@ const UNIT_OVERRIDES = {
   LKR: { unitPlural: 'Rupees', subUnitPlural: 'Cents' },
   NPR: { unitPlural: 'Rupees', subUnitPlural: 'Paise' }
 };
-
-const CURRENCY_BY_CODE = new Map(
-  (CurrencyList ?? [])
-    .filter((entry) => entry?.code)
-    .map((entry) => [entry.code.toUpperCase(), entry])
-);
 
 /**
  * One converter per LOCALE, built lazily and cached.
@@ -109,7 +124,7 @@ const converterFor = (localeCode) => {
  * "One Dollar And Fifty Cents", 2.01 is "Two Dollars And One Cent".
  */
 const currencyOptionsFor = (code, amount) => {
-  const entry = CURRENCY_BY_CODE.get(code);
+  const entry = currencyEntryFor(code);
   const override = UNIT_OVERRIDES[code] ?? {};
 
   const unit = override.unit || entry?.unit || code;
@@ -139,9 +154,9 @@ const currencyOptionsFor = (code, amount) => {
 
 /**
  * @param {number|string} amount
- * @param {string} currencyCode e.g. the voucher's `currencyInformationCode`
- *   ('BDT' | 'GBP' | ...). Falls back to BDT when absent, which is what every
- *   caller got unconditionally before this was made currency-aware.
+ * @param {string} currencyCode e.g. the voucher's `currencyInformationCode`,
+ *   already passed through `resolveCurrencyCode` by the caller so an absent one
+ *   becomes the active branch's currency rather than an assumed BDT.
  */
 export const convertAmountToWords = (
   amount,

@@ -973,7 +973,11 @@ const SupplierWiseBalance = () => {
       filename: getFormattedFileName(titleText) || '',
       decorationStyle: dynamicColumnDecoration,
       extraRow: grandTotalRow,
-      setIsExcelDownloading
+      // The param is `setIsLoading` - passing the setter under its own name
+      // lands it on an ignored key, so exportStyledXL's finally never resets
+      // the flag: the loader stays up and the export button stays disabled
+      // for the rest of the session.
+      setIsLoading: setIsExcelDownloading
     });
   };
 

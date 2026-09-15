@@ -1,4 +1,6 @@
-import { convertAmountToWords } from '@/accounting/utils/numberToWordsBD';
+// --- @accounting module ---
+import { resolveCurrencyCode } from '@accounting/utils/branchCurrency';
+import { convertAmountToWords } from '@accounting/utils/numberToWordsBD';
 
 /**
  * Derived totals for the single voucher entry table.
@@ -12,10 +14,15 @@ import { convertAmountToWords } from '@/accounting/utils/numberToWordsBD';
  * recompute behavior exactly.
  */
 /**
- * @param currencyCode the currency the rows are entered in (the active
- *   branch's). Optional so existing callers keep working; without it the words
- *   fall back to BDT, which is what every caller got before this was made
- *   currency-aware.
+ * @param currencyCode the currency the rows are entered in. Optional: an absent
+ *   one resolves to the ACTIVE BRANCH's currency rather than an assumed BDT,
+ *   the same rule every other amount-in-words caller follows now.
+ *
+ *   Today's only caller (Journals/index.jsx) already passes
+ *   `activeBranch?.currencyCode`, so this is defensive rather than a fix - it
+ *   stops the hook quietly meaning "Taka" if a future caller omits it, and
+ *   `resolveCurrencyCode` short-circuits on a supplied code, so the normal path
+ *   never touches localStorage.
  */
 export default function useVoucherTotals(
   transactionDetailsGlobalsList,
@@ -85,7 +92,7 @@ export default function useVoucherTotals(
     if (totals.totalDrAmount === totals.totalCrAmount) {
       return convertAmountToWords(
         Math.max(totals.totalDrAmount, totals.totalCrAmount),
-        currencyCode
+        resolveCurrencyCode(currencyCode)
       );
     }
     return '';

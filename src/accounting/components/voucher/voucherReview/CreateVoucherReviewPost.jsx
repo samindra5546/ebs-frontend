@@ -11,7 +11,8 @@ import usePost from '../../../hooks/use-post.hook';
 import CommonInputFields from '../../common/CommonInputFields';
 import { formatDatewithMonth } from '../../../../utilities/dateFormatter';
 import PreviewFiles from '../../ui/PreviewFiles';
-import toWords from '../../../utils/numberToWordsBD';
+import { resolveCurrencyCode } from '@accounting/utils/branchCurrency';
+import { convertAmountToWords } from '@accounting/utils/numberToWordsBD';
 import amountFormatter from '../../../utils/other-text';
 import CommonTooltip from '../../common/CommonTooltip';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
@@ -39,8 +40,13 @@ function CreateVoucherReviewPost({
     const { totalDrAmount, totalCrAmount } = totalDrCrAmount();
 
     if (totalDrAmount || totalCrAmount) {
-      return toWords.convert(
-        totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount
+      // Was `toWords.convert(...)`, the back-compat default export, which is
+      // hardcoded to BDT - this screen has no voucher currency in scope, so it
+      // spelled every amount as Taka. The active branch's currency is the
+      // honest answer when the record does not carry one.
+      return convertAmountToWords(
+        totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount,
+        resolveCurrencyCode()
       );
     }
 
@@ -557,4 +563,3 @@ function CreateVoucherReviewPost({
 }
 
 export default CreateVoucherReviewPost;
-

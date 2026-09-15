@@ -1,19 +1,19 @@
-// import {
-//   dateFormatterUTC,
-//   formatDatewithMonth
-// } from '../../../utilities/dateFormatter';
-import { createDocDef } from '../../utilities/pdfBaseConfiguration';
-import { convertAmountToWords } from '../../utils/numberToWordsBD';
-import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
-
+// --- third-party packages ---
 import pdfMake from 'pdfmake/build/pdfmake.js';
+
+// --- @accounting module ---
 import {
   dateFormatter,
   formatDateWithMonth
-} from '../../utilities/acc_dateFormatter';
-import { vfs_fonts } from '../../utilities/vfs_fonts';
-import { getFormattedFileName } from '../../utils/commonFunc';
-// import renderUnicode from '../../utilities/unicodeRenderer';
+} from '@accounting/utilities/acc_dateFormatter';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+import { resolveCurrencyCode } from '@accounting/utils/branchCurrency';
+import { getFormattedFileName } from '@accounting/utils/commonFunc';
+import { convertAmountToWords } from '@accounting/utils/numberToWordsBD';
+import amountFormatter, {
+  parseAmountToNumber
+} from '@accounting/utils/other-text';
 
 const readCssVar = (name, fallback) => {
   if (typeof window === 'undefined' || !document?.documentElement)
@@ -43,7 +43,6 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
     postingStatus = false,
 
     currencyInformationCode = '',
-    currencyInformationSymbol = '',
     totalInBDT = '',
     totalInUSD = ''
 
@@ -51,6 +50,19 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
     // transactionMasterId,
     // clearingDate
   } = voucherInfo || {};
+
+  /**
+   * Same resolution as the on-screen twin (InvoiceCommonDetails): the voucher's
+   * own currency, falling back to the active branch's rather than an assumed
+   * BDT, so the Dr./Cr. column labels and the amount-in-words always agree.
+   *
+   * CODE ONLY here - no symbol, unlike the screen, which prints "(BDT - ৳)".
+   * That is deliberate and must stay: pdfmake's embedded fonts have no glyph
+   * for the Taka sign (and most other non-Latin currency symbols), so a symbol
+   * renders as a blank box in the PDF. Do not "restore" it for parity with the
+   * screen - the divergence is the font's limit, not an oversight.
+   */
+  const currencyCode = resolveCurrencyCode(currencyInformationCode);
 
   const usdConversionRate =
     voucherInfo?.moduleWiseTransactionDetails?.[0]?.usdConversionRate;
@@ -63,7 +75,7 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
       const amountToNumber = parseAmountToNumber(totalDrCrAmount);
       // Same currency the Dr./Cr. column headers below are labelled with, so
       // the printed words and the printed figures can never disagree.
-      return convertAmountToWords(amountToNumber, currencyInformationCode);
+      return convertAmountToWords(amountToNumber, currencyCode);
     }
     return '';
   }
@@ -103,7 +115,7 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
       border: [false, false, false, false]
     },
     {
-      text: `Dr. Amount (${currencyInformationCode})`, //- ${renderUnicode(currencyInformationSymbol)})
+      text: `Dr. Amount${currencyCode ? ` (${currencyCode})` : ''}`,
       bold: true,
       alignment: 'center',
       color: headerText,
@@ -111,7 +123,7 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
       border: [false, false, false, false]
     },
     {
-      text: `Cr. Amount (${currencyInformationCode})`, //- ${renderUnicode(currencyInformationSymbol)})
+      text: `Cr. Amount${currencyCode ? ` (${currencyCode})` : ''}`,
       bold: true,
       alignment: 'center',
       color: headerText,

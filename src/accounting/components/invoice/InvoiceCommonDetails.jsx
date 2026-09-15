@@ -1,19 +1,27 @@
+// --- third-party packages ---
 import React, { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { MdAdd, MdRemove } from 'react-icons/md';
-// import { dateFormatterUTC } from '../../../utilities/dateFormatter';
-import { getSCEIndicator } from '../../utils/constants';
-import { convertAmountToWords } from '../../utils/numberToWordsBD';
-import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
-import TableNoDataFound from '../common/TableNoDataFound';
-import { orderTransactionDataWithSorting } from '@accounting/utils/orderTransactionData';
-import { dateFormatter } from '../../utilities/acc_dateFormatter';
-import renderUnicode from '../../utilities/unicodeRenderer';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 
-import './InvoiceCommonDetails.css';
+// --- @accounting module ---
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
+import { resolveCurrencyCode } from '@accounting/utils/branchCurrency';
+import { getSCEIndicator } from '@accounting/utils/constants';
+import { formatCurrencyLabel } from '@accounting/utils/currencyCatalog';
+import { convertAmountToWords } from '@accounting/utils/numberToWordsBD';
+import { orderTransactionDataWithSorting } from '@accounting/utils/orderTransactionData';
+import amountFormatter, {
+  parseAmountToNumber
+} from '@accounting/utils/other-text';
+
+// --- other modules ---
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import { useUserContext } from '@/context/UserProvider';
+
+// --- local ---
+import TableNoDataFound from '../common/TableNoDataFound';
+import './InvoiceCommonDetails.css';
 
 // This theme's --success/--info (#144bab / #1564b5) are both similarly deep
 // blue, so the usual Bootstrap .table-info/.table-success contextual row
@@ -82,7 +90,8 @@ const InvoiceCommonDetails = ({
     postingStatus = false,
     voucherCategoryName = '',
     currencyInformationCode = '',
-    currencyInformationSymbol = '',
+    // `currencyInformationSymbol` is deliberately NOT read any more - see
+    // currencyCode/currencyLabel below.
     totalInBDT = '',
     totalInUSD = ''
 
@@ -90,6 +99,22 @@ const InvoiceCommonDetails = ({
     // transactionMasterId,
     // clearingDate
   } = voucherInfo || {};
+
+  /**
+   * ONE currency for this voucher, resolved once and used by both the Dr./Cr.
+   * column headers and the amount-in-words underneath them.
+   *
+   * Two things were wrong before:
+   *  - an absent code left the header reading "( - )" while the words below it
+   *    still said "Taka", because the converter assumed BDT;
+   *  - the symbol arrived as its OWN prop, so nothing tied it to the code -
+   *    two screens pass a real code with an empty symbol and rendered
+   *    "(BDT - )".
+   * Resolving the code (branch currency when the record has none) and deriving
+   * the symbol from it makes both impossible.
+   */
+  const currencyCode = resolveCurrencyCode(currencyInformationCode);
+  const currencyLabel = formatCurrencyLabel(currencyCode);
 
   const usdConversionRate =
     voucherInfo?.moduleWiseTransactionDetails?.[0]?.usdConversionRate;
@@ -104,7 +129,7 @@ const InvoiceCommonDetails = ({
       // beside the Dr./Cr. amount columns above. Without it every voucher read
       // as Taka regardless, and non-BDT amounts were also grouped in
       // lakh/crore.
-      return convertAmountToWords(amountToNumber, currencyInformationCode);
+      return convertAmountToWords(amountToNumber, currencyCode);
     }
     return '';
   }
@@ -165,14 +190,12 @@ const InvoiceCommonDetails = ({
             <th
               scope="col"
               className="common-table-header-text fw-normal py-1 text-end">
-              Dr. Amount{' '}
-              {`(${currencyInformationCode} - ${renderUnicode(currencyInformationSymbol)})`}
+              Dr. Amount{currencyLabel ? ` (${currencyLabel})` : ''}
             </th>
             <th
               scope="col"
               className="common-table-header-text fw-normal py-1 text-end">
-              Cr. Amount{' '}
-              {`(${currencyInformationCode} - ${renderUnicode(currencyInformationSymbol)})`}
+              Cr. Amount{currencyLabel ? ` (${currencyLabel})` : ''}
             </th>
             <th scope="col" className="fs-6 fw-normal py-1">
               Description
@@ -285,7 +308,7 @@ const InvoiceCommonDetails = ({
 
           <tr>
             <td colSpan="3">
-            {/* {isMultiCurrency &&  <button
+              {/* {isMultiCurrency &&  <button
                 type="button"
                 onClick={() => setShowConversions((v) => !v)}
                 className="d-flex align-items-center justify-content-center border-0"
