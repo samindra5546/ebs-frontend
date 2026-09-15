@@ -56,6 +56,7 @@ import {
   REPORT_PRIMARY_TEXT
 } from '@accounting/utils/reportTheme';
 import useLoadingSwal from '@accounting/utils/useLoadingSwal';
+import { postingKeyTypes } from '@/accounting/utils/constants';
 
 // --- other modules ---
 import { getActiveBranch } from '@/utilities/localStorage';
@@ -212,7 +213,7 @@ const SupplierWiseBalance = () => {
     : '';
 
   const { data: reconGLList } = useGET(
-    `${API.SP_CODE_DD}?reconGlFor=1&branchIds=${activeBranch?.branchId}${accountSubTypesQuery}`,
+    `${API.SP_CODE_DD}?isOnlyReconGL=false&reconGlFor=${postingKeyTypes.Vendor}&branchIds=${activeBranch?.branchId}${accountSubTypesQuery}`,
     null,
     !!activeBranch?.branchId
   );

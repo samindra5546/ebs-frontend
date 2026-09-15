@@ -75,7 +75,7 @@ const EmployeeWiseBalance = () => {
   // Lives here rather than in the filter because the result table needs the
   // same list to label its dynamic columns.
   const { data: reconGLList } = useGET(
-    `${API.SP_CODE_DD}?reconGlFor=${postingKeyTypes.Employee}&branchIds=${activeBranch?.branchId}${accountSubTypesQuery}`,
+    `${API.SP_CODE_DD}?isOnlyReconGL=false&reconGlFor=${postingKeyTypes.Employee}&branchIds=${activeBranch?.branchId}${accountSubTypesQuery}`,
     null,
     !!activeBranch?.branchId
   );
