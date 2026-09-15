@@ -114,6 +114,18 @@ const MultiVoucher365 = () => {
   const [activeOverlay, setActiveOverlay] = useState(null);
   const { dimensionFields, dimensionLoading } = useCompanyDimensions();
 
+  // Batch-wide pool of S/C/E values picked on any recon-GL row, so a
+  // non-recon-GL row (which has no recon dropdown of its own) can still offer
+  // them as options. Accumulate-only: never pruned when a row's own selection
+  // changes/clears. Deduped by `id`; items are pushed in verbatim (same shape
+  // as an availableReconGLs entry - id/name/code) so no separate mapping is
+  // needed between the two option sources.
+  const [scePool, setScePool] = useState([]);
+  const addToScePool = (item) => {
+    if (!item?.id) return;
+    setScePool((prev) => (prev.some((existing) => existing?.id === item.id) ? prev : [...prev, item]));
+  };
+
   // Same query key as each VoucherAccordionItem's own call, so this is served
   // from the React Query cache - one request no matter how many vouchers. Read
   // here because the yup resolver lives at this level: the per-voucher
@@ -675,6 +687,8 @@ const MultiVoucher365 = () => {
                   activeOverlay={activeOverlay}
                   setActiveOverlay={setActiveOverlay}
                   dimensionFields={dimensionFields}
+                  scePool={scePool}
+                  addToScePool={addToScePool}
                 />
               );
             })
