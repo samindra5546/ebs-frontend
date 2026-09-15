@@ -62,14 +62,27 @@ export const buildReconDropdownUrl = (reconGLType, reconGlId) => {
  * two ids; it matches the original if-chain.
  */
 const RECON_TYPE_BY_ROW_ID_FIELD = [
-  ['supplierId', reconGlTypes.Vendor],
-  ['customerId', reconGlTypes.Customer],
-  ['employeeId', reconGlTypes.Employee],
-  ['bankAccountId', reconGlTypes.Bank]
+  ['supplierId', reconGlTypes.Vendor, 'supplierName', 'supplierCode'],
+  ['customerId', reconGlTypes.Customer, 'customerName', 'customerCode'],
+  ['employeeId', reconGlTypes.Employee, 'employeeName', 'employeeCode'],
+  ['bankAccountId', reconGlTypes.Bank, 'bankAccountName', 'bankAccountNo']
 ];
+
+export const getReconPartyFromRow = (row) => {
+  const match = RECON_TYPE_BY_ROW_ID_FIELD.find(([field]) => row?.[field]);
+  if (!match) return null;
+
+  const [idField, reconGlFor, nameField, codeField] = match;
+  return {
+    id: row[idField],
+    name: row?.partyName || row?.[nameField] || '',
+    code: row?.[codeField] || '',
+    reconGlFor
+  };
+};
 
 /** Build the dropdown URL from a saved transaction ROW. */
 export const buildReconDropdownUrlFromRow = (row) => {
-  const match = RECON_TYPE_BY_ROW_ID_FIELD.find(([field]) => row?.[field]);
-  return match ? buildReconDropdownUrl(match[1], row?.reconGlId) : null;
+  const party = getReconPartyFromRow(row);
+  return party ? buildReconDropdownUrl(party.reconGlFor, row?.reconGlId) : null;
 };
