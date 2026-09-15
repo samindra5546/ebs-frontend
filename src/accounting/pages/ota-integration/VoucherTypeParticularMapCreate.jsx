@@ -38,15 +38,46 @@ import {
   postingKeyTypes
 } from '@accounting/utils/constants';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
-import {
-  parseToIntOrNull,
-  toPositiveIntOrNull
-} from '@accounting/utils/other-text';
-import { getActiveBranch } from '@/utilities/localStorage';
+import { toPositiveIntOrNull } from '@accounting/utils/other-text';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { getActiveBranch } from '@/utilities/localStorage';
+
+/**
+ * Where a GL's Default Value options come from, per recon party type.
+ *
+ * Replaces a `switch` on `data?.reconGLType` - a field a GlCode option does not
+ * have. It reports the party type as `reconGLFor` (confirmed against a real
+ * option: `{ isReconGL: false, reconGLFor: 4 }`), which is the field every
+ * other consumer reads: Voucher365's handleCOA_detail, useVoucherAccounts and
+ * Helpers365/reconDropdownUrl.js. Reading the wrong name meant the switch
+ * matched nothing, fell to `default`, cleared the options, and left Default
+ * Value permanently readOnly.
+ *
+ * Keyed by PARSED int, as every other call site does - the value is a number
+ * here, but a `switch`/=== would silently miss a string from another source.
+ *
+ * This page needs a SUPERSET of Helpers365/reconDropdownUrl.js's map - it also
+ * offers GL and Gateway, and its Vendor/Customer lists come from the
+ * *WithReconGls endpoints rather than the plain party dropdowns - so it cannot
+ * simply import that one. Adding a type here must also add its response shape
+ * to `setDynamicAccountList`, or the fetch succeeds and every row is filtered
+ * away as unmapped.
+ */
+const RECON_OPTION_URL = {
+  [postingKeyTypes.GL]: () =>
+    `${API.GlCode}?allowedTransaction=a&getAll=true&isReconGL=true&isPrivateGl=true`,
+  [postingKeyTypes.Bank]: () => API.DROPDOWN_ACCOUNT,
+  [postingKeyTypes.Gateway]: () => API.GATEWAY_DD,
+  [postingKeyTypes.Vendor]: (type) =>
+    `${API.SUPPLIER_INDICATOR_LIST}?type=${type}`,
+  [postingKeyTypes.Customer]: (type) =>
+    `${API.CUSTOMER_INDICATOR_LIST}?type=${type}`,
+  [postingKeyTypes.Employee]: () =>
+    `${API.EMPLOYEE_DD}?hasReconGL=true&active=true`
+};
 
 /**
  * Required marker for the New Map table headers.
@@ -126,8 +157,29 @@ const VoucherTypeParticularMapCreate = () => {
     BREADCRUMB_TEXT.otaIntegration;
 
   const voucherTypeParticularItemSchema = yup.object().shape({
-    accountCode: yup.string().trim().required('Required field'),
-    chartOfAccountId: yup.string().trim().required('Select a chart of account'),
+    // Account Code / Chart of Account / Default Value are commented out below
+    // (fieldsInsideTable + <thead>), so there is no input behind these rules.
+    // `chartOfAccountId` in particular MUST NOT stay required - an unsatisfiable
+    // rule on a field that no longer renders blocks every submit with an error
+    // nothing on screen can clear.
+    // accountCode: yup.string().trim().nullable(),
+    // chartOfAccountId: yup.string().trim().required('Select a chart of account'),
+    glText: yup.string().trim().required('Required field'),
+    // Same nullable-number shape as reconciliationReportColumn below, but
+    // required: the transform turns an empty selection into null (never
+    // undefined, which yup's object cast would DROP from the payload), and
+    // required() then rejects that null.
+    accTypeId: yup
+      .number()
+      .nullable()
+      .transform((value, originalValue) =>
+        originalValue === '' ||
+        originalValue === null ||
+        originalValue === undefined
+          ? null
+          : Number(originalValue)
+      )
+      .required('Select an account type'),
     amountProperty: yup.string().trim().required('Required field'),
     // Optional on its own, but mandatory once the row's Identifier Required
     // checkbox is on — there is nothing to identify the row by otherwise.
@@ -212,6 +264,8 @@ const VoucherTypeParticularMapCreate = () => {
       isReceivedFromPayload: false,
       defaultValue: null,
       accountCode: '',
+      glText: '',
+      accTypeId: null,
       amountProperty: '',
       identifierProperty: '',
       reconciliationReportColumn: null
@@ -254,7 +308,6 @@ const VoucherTypeParticularMapCreate = () => {
     if (isEmptyObject(data)) {
       if (field?.name === 'chartOfAccountId') {
         setValue(`${genericControl}accountCode`, null);
-        setValue(`${genericControl}reconGLFor`, null);
         setValue(`${genericControl}chartOfAccountId`, null);
         // setValue(`${genericControl}accountNo`, '');
         clearDefaultOptionsForIndex(index);
@@ -278,38 +331,31 @@ const VoucherTypeParticularMapCreate = () => {
     // COA field in the table
     if (field?.name === 'chartOfAccountId' && index !== null) {
       setValue(`${genericControl}accountCode`, data?.accountCode);
-      setValue(`${genericControl}reconGLFor`, data?.reconGLType);
       setValue(`${genericControl}chartOfAccountId`, data?.id);
       // setValue(`${genericControl}accountNo`, data?.accountNo ?? '');
 
       await clearDefaultOptionsForIndex(index);
 
-      //if it is not reconGL no further operation
+      // Only a recon GL offers a Default Value list. The gate stays: an
+      // ordinary GL comes back as { isReconGL: false, reconGLFor: 4 }, and
+      // reconGLFor alone would read that as "GL type" and wrongly offer the
+      // whole recon-GL list for every plain account.
       if (!data?.isReconGL) return;
 
-      //if it is  reconGL prepare endpoint
-      const reconType = data?.reconGLType;
-      let reqURL = '';
-      switch (reconType) {
-        case postingKeyTypes.GL:
-          reqURL = `${API.GlCode}?allowedTransaction=a&getAll=true&isReconGL=${data?.isReconGL}&isPrivateGl=true`;
-          break;
-        case postingKeyTypes.Bank:
-          reqURL = API.DROPDOWN_ACCOUNT;
-          break;
-        case postingKeyTypes.Gateway:
-          reqURL = API.GATEWAY_DD;
-          break;
-        case postingKeyTypes.Vendor:
-          reqURL = `${API.SUPPLIER_INDICATOR_LIST}?type=${reconType}`;
-          break;
-        case postingKeyTypes.Customer:
-          reqURL = `${API.CUSTOMER_INDICATOR_LIST}?type=${reconType}`;
-          break;
-        default:
-          await clearDefaultOptionsForIndex(index);
-          return;
-      }
+      // THE BUG: this used to read `data?.reconGLType`, which a GlCode option
+      // does not have - the party type is `reconGLFor` (the field
+      // Voucher365's handleCOA_detail, useVoucherAccounts and
+      // Helpers365/reconDropdownUrl.js all read). So the old `switch` ran but
+      // matched nothing and fell to `default`, which cleared the options and
+      // left Default Value permanently readOnly.
+      const reconType = parseInt(data?.reconGLFor);
+      const buildReconUrl = RECON_OPTION_URL[reconType];
+
+      // A recon party type with no list of its own: nothing to offer, and the
+      // options were already cleared above.
+      if (!buildReconUrl) return;
+
+      const reqURL = buildReconUrl(reconType);
 
       //check local cache
       if (apiCache.has(reqURL)) {
@@ -386,6 +432,13 @@ const VoucherTypeParticularMapCreate = () => {
             indicatorDropdown: [],
             type: reconGlType
           };
+        if (reconGlType === postingKeyTypes.Employee)
+          return {
+            name: item?.code ? `(${item?.code}) ${item?.name}` : item?.name,
+            id: item?.id,
+            indicatorDropdown: [],
+            type: reconGlType
+          };
         if (reconGlType === postingKeyTypes.GL)
           return {
             // code: `${item?.accountNo} ${item?.accName}`,
@@ -424,6 +477,12 @@ const VoucherTypeParticularMapCreate = () => {
   // does not feed the recon report simply leaves it null.
   const { data: reconReportColResp } = useGET(`${API.RECON_REPORT_COL_DD}`);
   const reconReportColOptions = reconReportColResp?.data ?? [];
+
+  // Account Type (Asset / Liability / Equity / ...). Already shaped as
+  // { id, name } by the endpoint, which is exactly what the table's
+  // searchableDropdown reads via labelKey/valueKey - no mapping needed.
+  const { data: accTypeResp } = useGET(`${API.GetDropdownForAccTypes}`);
+  const accTypeOptions = accTypeResp?.data ?? [];
 
   const { dimensionFields } = useCompanyDimensions();
   const { getOptions, ensureOptions } = useDimensionOptions({
@@ -535,16 +594,26 @@ const VoucherTypeParticularMapCreate = () => {
     fnClear();
   };
 
+  /**
+   * `accountCode`, `chartOfAccountId` and `reconGLFor` are deliberately NOT
+   * sent - the backend dropped all three when `glText`/`accTypeId` were
+   * introduced. Chart of Account stays on the FORM regardless: it is what
+   * populates the Default Value dropdown (see RECON_OPTION_URL), and
+   * `defaultValue` is still part of the payload.
+   */
   const sanitizeParticularItem = (item) => ({
     id: item?.id === STATIC_ID ? null : item?.id || null,
-    accountCode: item?.accountCode || null,
-    chartOfAccountId:
-      item?.chartOfAccountId === STATIC_ID
-        ? null
-        : item?.chartOfAccountId || null,
+    glText: item?.glText?.trim() || null,
+    // toPositiveIntOrNull for the same reason as reconciliationReportColumn
+    // below: the ids are real positive integers, and the strict helper rejects
+    // anything else outright instead of truncating it.
+    accTypeId: toPositiveIntOrNull(item?.accTypeId),
 
     isDebit: !!item?.isDebit,
     isIdentifierRequired: !!item?.isIdentifierRequired,
+    // Always null for a new row now that the Default Value column is commented
+    // out - nothing sets it. A row in `deletedItems` still carries whatever the
+    // saved record had, which is what should go back.
     defaultValue: item?.defaultValue || null,
     amountProperty: item?.amountProperty?.trim() || null,
     // Only meaningful when the row requires an identifier. Forced to null
@@ -553,7 +622,6 @@ const VoucherTypeParticularMapCreate = () => {
     identifierProperty: item?.isIdentifierRequired
       ? item?.identifierProperty?.trim() || null
       : null,
-    reconGLFor: parseToIntOrNull(item?.reconGLFor),
     // Nullable column mapping - null when the row does not feed the recon
     // report. Sent on addedItems AND deletedItems, since both are built here.
     // The GET returns this same key for the selected value (plus
@@ -602,20 +670,42 @@ const VoucherTypeParticularMapCreate = () => {
   ];
 
   const fieldsInsideTable = [
+    // Account Code and Chart of Account are no longer part of the contract -
+    // the backend dropped `accountCode`/`chartOfAccountId`/`reconGLFor` when
+    // `glText`/`accTypeId` were introduced. Commented rather than deleted, and
+    // their whole support chain is left intact behind them (handleChange's COA
+    // branch, RECON_OPTION_URL, setDynamicAccountList, clearDefaultOptionsForIndex,
+    // apiCache, optionsVersion) so uncommenting these three blocks - here and
+    // the matching <th>s - restores the behaviour as it was.
+    // {
+    //   label: 'Account Code',
+    //   name: 'accountCode',
+    //   type: 'text',
+    //   placeholder: 'Auto-fill',
+    //   disabled: true,
+    //   styles: { width: '100px' }
+    // },
+    // {
+    //   label: 'Chart of Account',
+    //   name: 'chartOfAccountId',
+    //   type: 'searchableDropdown',
+    //   options: coaOptions,
+    //   styles: { minWidth: '250px' }
+    // },
     {
-      label: 'Account Code',
-      name: 'accountCode',
+      label: 'GL Text',
+      name: 'glText',
       type: 'text',
-      placeholder: 'Auto-fill',
-      disabled: true,
-      styles: { width: '100px' }
+      placeholder: 'Enter GL text',
+      required: true,
+      styles: { minWidth: '160px' }
     },
     {
-      label: 'Chart of Account',
-      name: 'chartOfAccountId',
+      label: 'Account Type',
+      name: 'accTypeId',
       type: 'searchableDropdown',
-      options: coaOptions,
-      styles: { minWidth: '250px' }
+      options: accTypeOptions,
+      styles: { minWidth: '180px' }
     },
     // Dynamic company dimensions (replaces the previous static Department/
     // Airport/POS/SBU/Service Line/Financial Center fields) — same source
@@ -665,14 +755,18 @@ const VoucherTypeParticularMapCreate = () => {
         }
       }
     },
-    {
-      label: 'Default Value',
-      name: 'defaultValue',
-      type: 'searchableDropdown',
-      styles: { minWidth: '200px' },
-      getOptions: (index) =>
-        watch(`voucherParticularListDtos.${index}.defaultValueOptions`) || []
-    },
+    // Default Value goes with Chart of Account: the COA selection is what
+    // populated `defaultValueOptions` (see RECON_OPTION_URL), so with that
+    // column gone this one has no source. `defaultValue` therefore always
+    // submits as null for a new row - see sanitizeParticularItem.
+    // {
+    //   label: 'Default Value',
+    //   name: 'defaultValue',
+    //   type: 'searchableDropdown',
+    //   styles: { minWidth: '200px' },
+    //   getOptions: (index) =>
+    //     watch(`voucherParticularListDtos.${index}.defaultValueOptions`) || []
+    // },
     {
       label: 'Amount Property',
       name: 'amountProperty',
@@ -715,6 +809,19 @@ const VoucherTypeParticularMapCreate = () => {
     { label: 'Account Code', key: 'accountCode' },
     { label: 'Account Number', key: 'accountNo' },
     { label: 'Account Name', key: 'accountName' },
+    { label: 'GL Text', key: 'glText' },
+    {
+      label: 'Account Type',
+      // Same shape as Recon Report Col below: prefer a name the GET ships, and
+      // fall back to resolving the id against the dropdown for a row that
+      // carries only the value. String()-compared so an int and a GUID match.
+      key: 'accTypeName',
+      render: (v, item) =>
+        v ??
+        accTypeOptions.find((o) => String(o?.id) === String(item?.accTypeId))
+          ?.name ??
+        ''
+    },
     ...dimensionFields.map((dim) => ({
       label: dim.label,
       key: dim.displayFieldNameKey
@@ -920,11 +1027,22 @@ const VoucherTypeParticularMapCreate = () => {
                     responsive>
                     <thead className="thead-primary">
                       <tr className="bg-primary">
-                        {/* Code is auto-filled from Chart of Account and is
-                            disabled, so it carries no marker of its own. */}
-                        <th>Code</th>
-                        <th>
+                        {/* Code / Chart of Account: commented out in lockstep
+                            with fieldsInsideTable - this <thead> is
+                            hand-written, so a column and its <th> have to be
+                            added or removed together or every later cell
+                            shifts. */}
+                        {/* <th>Code</th> */}
+                        {/* <th>
                           Chart of Account
+                          <RequiredMark />
+                        </th> */}
+                        <th>
+                          GL Text
+                          <RequiredMark />
+                        </th>
+                        <th>
+                          Account Type
                           <RequiredMark />
                         </th>
                         {dimensionFields.map((dim) => (
@@ -932,7 +1050,7 @@ const VoucherTypeParticularMapCreate = () => {
                         ))}
                         <th>Is Debit</th>
                         <th>Identifier Required</th>
-                        <th>Default Value</th>
+                        {/* <th>Default Value</th> */}
                         <th>
                           Amount Property
                           <RequiredMark />
