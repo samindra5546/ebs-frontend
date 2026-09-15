@@ -81,10 +81,13 @@ td,
   display: inline-block;
 }
 
+/* `position: fixed` (not `absolute`) — this panel lives inside `#main-wrapper`
+   (`overflow: hidden`, base/_reset.scss), which clips an `absolute` popup the
+   moment it grows past the wrapper's in-flow-sized box. `top`/`left` are set
+   inline from a measured `getBoundingClientRect()` (see DataTable.jsx), same
+   recipe as `.claude/memory/css-layout-viewport-gotchas.md` item 8. */
 .column-toggle-panel {
-  position: absolute;
-  top: 110%;
-  left: 0;
+  position: fixed;
   z-index: 100;
   background-color: var(--card-bg);
   border: 1px solid var(--rgba-primary-2);

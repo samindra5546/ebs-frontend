@@ -63,13 +63,11 @@ const iconForName = (name, index) => {
 // Cycled per tile so each module/submodule gets a visually distinct tinted
 // icon tile, matching `.odoo-app-tile-icon--<token>` in _odoo-navbar.scss.
 const APP_TILE_COLORS = [
-  'primary',
-  'secondary',
-  'accent',
-  'success',
-  'info',
-  'warning',
-  'danger'
+  'tile-tint-purple',
+  'tile-tint-orange',
+  'tile-tint-green',
+  'tile-tint-blue',
+  'tile-tint-red'
 ];
 
 const colorForIndex = (index) => APP_TILE_COLORS[index % APP_TILE_COLORS.length];

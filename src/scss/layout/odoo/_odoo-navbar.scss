@@ -566,14 +566,16 @@
     height: 1.375rem; // 22px
   }
 
-  // Cycled per tile index (see APP_TILE_COLORS in OdooAppGrid.jsx): a soft
-  // tint of a semantic token for the tile background, the solid token as the
-  // icon color — keeps every variant themed via CSS vars, no new theme-map
-  // entries needed for light/dark.
-  @each $token in primary, secondary, accent, success, info, warning, danger {
+  // Cycled per tile index (see APP_TILE_COLORS in OdooAppGrid.jsx). These
+  // --tile-tint-* tokens are already solid pastel swatches straight from the
+  // Uddogi palette (not semantic brand colors), so the background uses the
+  // token directly with no color-mix dilution. The icon color is derived by
+  // mixing the same tint toward --text-main, staying fully token-derived
+  // while reading as a clearly saturated, legible color on the pastel tile.
+  @each $token in tile-tint-purple, tile-tint-orange, tile-tint-green, tile-tint-blue, tile-tint-red {
     &--#{$token} {
-      background-color: color-mix(in srgb, var(--#{$token}) 22%, var(--card-bg));
-      color: var(--#{$token});
+      background-color: var(--#{$token});
+      color: color-mix(in srgb, var(--#{$token}) 55%, var(--text-main));
     }
   }
 }

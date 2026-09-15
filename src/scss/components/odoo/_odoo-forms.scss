@@ -1,8 +1,11 @@
 /////////////////////////////////////////////////
-// Odoo form fields — underline style
+// Odoo form fields — boxed style (Uddogi palette)
 /////////////////////////////////////////////////
-// Skill rule: "Inputs are underline-style: transparent background, no box
-// border; a 1px bottom border appears on hover/focus/invalid."
+// Previously an underline-only style (transparent bg, no box border, 1px
+// bottom border on hover/focus only) per the original Odoo skill rule. Per
+// explicit user request this was changed to a normal, always-visible boxed
+// border (1px solid var(--border-color) at rest, var(--primary) on
+// hover/focus) matching the Uddogi/CoreUI reference look instead.
 //
 // Implemented purely in CSS on the shared classes so `CommonInputFields.jsx`
 // (135 consumers) needs no prop/behaviour change at all — its labels already
@@ -14,19 +17,18 @@
 
 $odoo-field-h: 33px;
 
-@mixin odoo-underline-field {
+@mixin odoo-field-base {
   background-color: transparent;
-  border: 0;
-  border-bottom: 1px solid transparent;
-  border-radius: 0;
+  border: 1px solid var(--border-color);
+  border-radius: var(--odoo-radius, 4px);
   box-shadow: none;
   transition:
     border-color 0.12s ease-in-out,
     box-shadow 0.12s ease-in-out;
 }
 
-@mixin odoo-underline-field-active {
-  border-bottom-color: var(--border-color);
+@mixin odoo-field-hover {
+  border-color: var(--primary);
   box-shadow: none;
 }
 
@@ -36,24 +38,23 @@ $odoo-field-h: 33px;
 
 .form-control,
 .form-select {
-  @include odoo-underline-field;
+  @include odoo-field-base;
 
   min-height: $odoo-field-h;
   height: auto;
-  padding: 5px 4px;
+  padding: 5px 8px;
   line-height: 1.5;
   font-size: 1rem;
   color: var(--text-main);
 
   &:hover:not(:disabled):not([readonly]) {
-    @include odoo-underline-field-active;
+    @include odoo-field-hover;
   }
 
   &:focus {
     background-color: transparent;
-    border-color: transparent;
-    border-bottom: 1px solid var(--primary);
-    box-shadow: none;
+    border-color: var(--primary);
+    box-shadow: var(--focus-ring);
     outline: none;
   }
 
@@ -79,24 +80,24 @@ textarea.form-control {
 .form-select:disabled {
   background-color: transparent;
   color: var(--text-muted);
-  border-bottom-color: transparent;
-  opacity: 1;
+  border-color: var(--border-color);
+  opacity: 0.6;
 }
 
-// Invalid = red bottom border only (no box, no glow). Covers Bootstrap's own
-// `.is-invalid` and the `aria-invalid` RSuite/react-select variants.
+// Invalid = red border, no box-border reset needed anymore since the base
+// state already carries a full border. Covers Bootstrap's own `.is-invalid`
+// and the `aria-invalid` RSuite/react-select variants.
 .form-control.is-invalid,
 .form-select.is-invalid,
 .form-control[aria-invalid='true'],
 .form-select[aria-invalid='true'] {
-  border: 0;
-  border-bottom: 1px solid var(--field-invalid-border);
+  border-color: var(--field-invalid-border);
   background-image: none;
   box-shadow: none;
 
   &:focus {
-    border-bottom-color: var(--field-invalid-border);
-    box-shadow: none;
+    border-color: var(--field-invalid-border);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--field-invalid-border) 25%, transparent);
   }
 }
 
@@ -107,23 +108,23 @@ textarea.form-control {
 .select__control {
   min-height: $odoo-field-h !important;
   background-color: transparent !important;
-  border: 0 !important;
-  border-bottom: 1px solid transparent !important;
-  border-radius: 0 !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--odoo-radius, 4px) !important;
   box-shadow: none !important;
 
   &:hover {
-    border-bottom-color: var(--border-color) !important;
+    border-color: var(--primary) !important;
   }
 
   &--is-focused {
-    border-bottom-color: var(--primary) !important;
-    box-shadow: none !important;
+    border-color: var(--primary) !important;
+    box-shadow: var(--focus-ring) !important;
   }
 
   &--is-disabled {
     background-color: transparent !important;
-    border-bottom-color: transparent !important;
+    border-color: var(--border-color) !important;
+    opacity: 0.6;
   }
 
   .select__placeholder {
@@ -174,20 +175,19 @@ textarea.form-control {
 .rs-custom-date-picker-date {
   .rs-input-group {
     background-color: transparent !important;
-    border: 0 !important;
-    border-bottom: 1px solid transparent !important;
-    border-radius: 0 !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: var(--odoo-radius, 4px) !important;
     box-shadow: none !important;
     min-height: $odoo-field-h;
 
     &:hover {
-      border-bottom-color: var(--border-color) !important;
+      border-color: var(--primary) !important;
     }
 
     &.rs-input-group-focus,
     &:focus-within {
-      border-bottom-color: var(--primary) !important;
-      box-shadow: none !important;
+      border-color: var(--primary) !important;
+      box-shadow: var(--focus-ring) !important;
       outline: none !important;
     }
   }
@@ -275,17 +275,17 @@ summary:focus-visible {
 // `layout/version-dark/_dark-global.scss` is imported LAST from main.scss and
 // carries `[data-theme-version='dark'] .form-control { background-color:
 // $d-bg; border-color: $d-border; }` at specificity (0,2,0) — which would beat
-// the underline reset above and put boxed inputs back in dark mode. Prefixing
-// with the `body` type selector makes these (0,2,1), so they win regardless of
-// import order. (`data-theme-version` is set on <body> by
-// themeMap.js's applyTheme.)
+// the boxed-field reset above (using our own theme-aware tokens) with its own
+// hardcoded SCSS colors. Prefixing with the `body` type selector makes these
+// (0,2,1), so they win regardless of import order. (`data-theme-version` is
+// set on <body> by themeMap.js's applyTheme.)
 
 body[data-theme-version='dark'] {
   .form-control,
   .form-select {
     background-color: transparent;
-    border: 0;
-    border-bottom: 1px solid transparent;
+    border: 1px solid var(--border-color);
+    border-radius: var(--odoo-radius, 4px);
     color: var(--text-main);
 
     &::placeholder {
@@ -293,20 +293,21 @@ body[data-theme-version='dark'] {
     }
 
     &:hover:not(:disabled):not([readonly]) {
-      border-bottom-color: var(--border-color);
+      border-color: var(--primary);
     }
 
     &:focus {
       background-color: transparent;
-      border-bottom: 1px solid var(--primary);
-      box-shadow: none;
+      border-color: var(--primary);
+      box-shadow: var(--focus-ring);
     }
 
     &:disabled,
     &[readonly] {
       background-color: transparent !important;
-      border-color: transparent;
+      border-color: var(--border-color);
       color: var(--text-muted);
+      opacity: 0.6;
     }
   }
 
@@ -314,8 +315,7 @@ body[data-theme-version='dark'] {
   .form-select.is-invalid,
   .form-control[aria-invalid='true'],
   .form-select[aria-invalid='true'] {
-    border: 0;
-    border-bottom: 1px solid var(--field-invalid-border);
+    border-color: var(--field-invalid-border);
   }
 
   .modal-content {

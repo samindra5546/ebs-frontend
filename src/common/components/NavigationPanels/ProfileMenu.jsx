@@ -131,7 +131,7 @@ const ProfileMenu = () => {
           <FaUserAlt />
         </Dropdown.Toggle>
         <Dropdown.Menu
-          align="right"
+          align="end"
           className="mt-2 dropdown-menu dropdown-menu-end">
           <Dropdown.Item
             className="dropdown-item ai-icon ms-1 d-flex align-items-center"

@@ -177,13 +177,13 @@ export const themeMap = {
     label: 'Default',
     light: {
       // --- Odoo palette (see .claude/skills/odo-skill.md "Colour and Design Token Rules") ---
-      '--primary': '#714B67',
-      '--secondary': '#053148',
-      '--accent': '#017E84',
-      '--success': '#008818',
-      '--info': '#0180A5',
-      '--warning': '#9A6B01',
-      '--danger': '#D23F3A',
+      '--primary': '#3276BF',
+      '--secondary': '#6C757D',
+      '--accent': '#20A8D8',
+      '--success': '#4DBD74',
+      '--info': '#63C2DE',
+      '--warning': '#FFC107',
+      '--danger': '#F86C6B',
       '--light': '#f3f3f3',
       '--nav-headbg': '#141414',
       '--sidebar-bg': '#141414',
@@ -211,14 +211,14 @@ export const themeMap = {
       // valued to MATCH --text-main, so the two never disagree if that markup
       // is ever revived. Was #053148 (the old brand navy) before the redesign.
       '--breadcrumb-active-text': '#111827',
-      '--focus-highlight': '#714B67',
+      '--focus-highlight': '#3276BF',
 
       // --- Odoo structural tokens (new concepts this app previously lacked;
       // added rather than repurposing --secondary/--light, which are brand
       // colors wired into unrelated UI) ---
-      '--border-color': '#D8DADD',
-      '--text-main': '#111827',
-      '--text-muted': 'rgba(55, 65, 81, 0.76)',
+      '--border-color': '#DEE2E6',
+      '--text-main': '#212529',
+      '--text-muted': '#73818F',
       '--btn-secondary-bg': '#E7E9ED',
       '--btn-secondary-text': '#111827',
       '--table-selected-bg': '#D1ECF1',
@@ -227,24 +227,34 @@ export const themeMap = {
       '--badge-danger-bg': '#D44C59',
       '--badge-info-bg': '#17A2B8',
       '--field-invalid-border': '#D44C59',
-      '--focus-ring': '0 0 0 4px rgba(113, 75, 103, 0.5)',
-      '--dropdown-shadow': '0 8px 16px rgba(0, 0, 0, 0.15)'
+      '--focus-ring': '0 0 0 4px rgba(50, 118, 191, 0.5)',
+      '--dropdown-shadow': '0 8px 16px rgba(0, 0, 0, 0.15)',
+
+      // --- Tile tint swatches (Uddogi palette) — solid pastel backgrounds for
+      // module/app grid tiles, not diluted via color-mix. Same literal in both
+      // light and dark, matching the --badge-*-bg precedent above. ---
+      '--tile-tint-purple': '#F3E8FF',
+      '--tile-tint-orange': '#FFEDD5',
+      '--tile-tint-green': '#DCFCE7',
+      '--tile-tint-blue': '#DBEAFE',
+      '--tile-tint-red': '#FEE2E2'
     },
     dark: {
-      // --- Odoo dark palette ---
-      // Only --primary has a distinct dark value (skill §"Colour and Design
-      // Token Rules" gives #6B3E66). Every other semantic color is kept
-      // MODE-INDEPENDENT, per CLAUDE.md's "brand colors apply
-      // mode-independently" convention — the previous dark values had drifted
-      // into greys (--success/--info were both #828690) which made status
-      // semantics unreadable in dark mode.
-      '--primary': '#6B3E66',
-      '--secondary': '#828690',
-      '--accent': '#017E84',
-      '--success': '#008818',
-      '--info': '#0180A5',
-      '--warning': '#9A6B01',
-      '--danger': '#D23F3A',
+      // --- Odoo dark palette (Uddogi brand swap) ---
+      // Every semantic color is MODE-INDEPENDENT, per CLAUDE.md's "brand
+      // colors apply mode-independently" convention — same literal hex as
+      // the light variant above. (Prior to the Uddogi swap, only --primary
+      // differed by mode; the previous dark values for --success/--info had
+      // drifted into greys, both #828690, which made status semantics
+      // unreadable in dark mode — that issue doesn't apply here since these
+      // are now identical to light in both modes.)
+      '--primary': '#3276BF',
+      '--secondary': '#6C757D',
+      '--accent': '#20A8D8',
+      '--success': '#4DBD74',
+      '--info': '#63C2DE',
+      '--warning': '#FFC107',
+      '--danger': '#F86C6B',
       '--light': '#f3f3f3',
       '--nav-headbg': '#141414',
       '--sidebar-bg': '#141414',
@@ -267,7 +277,7 @@ export const themeMap = {
       '--body-bg': '#1B1D26',
       // See the light variant: mirrors --text-main, not a hardcoded #ffffff.
       '--breadcrumb-active-text': '#E4E4E4',
-      '--focus-highlight': '#9A6C92',
+      '--focus-highlight': '#73A5DA',
 
       // --- Odoo structural tokens (dark variant) ---
       '--border-color': '#3C3E4B',
@@ -281,8 +291,15 @@ export const themeMap = {
       '--badge-danger-bg': '#D44C59',
       '--badge-info-bg': '#17A2B8',
       '--field-invalid-border': '#D44C59',
-      '--focus-ring': '0 0 0 4px rgba(154, 108, 146, 0.5)',
-      '--dropdown-shadow': '0 8px 16px rgba(0, 0, 0, 0.45)'
+      '--focus-ring': '0 0 0 4px rgba(115, 165, 218, 0.5)',
+      '--dropdown-shadow': '0 8px 16px rgba(0, 0, 0, 0.45)',
+
+      // --- Tile tint swatches (Uddogi palette) — same literal as light, see note there. ---
+      '--tile-tint-purple': '#F3E8FF',
+      '--tile-tint-orange': '#FFEDD5',
+      '--tile-tint-green': '#DCFCE7',
+      '--tile-tint-blue': '#DBEAFE',
+      '--tile-tint-red': '#FEE2E2'
     }
   },
 

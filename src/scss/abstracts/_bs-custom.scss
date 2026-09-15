@@ -101,13 +101,13 @@ $colors: map.merge(
 // utilities (.text-primary, .bg-primary, color-contrast()) only pick up the
 // Odoo palette if these stay in sync with themeMap.js. See CLAUDE.md
 // "Changing --primary (or other semantic theme colors)".
-$primary: #714b67 !default;
-$accent: #017e84 !default;
-$secondary: #053148 !default;
-$success: #008818 !default;
-$info: #0180a5 !default;
-$warning: #9a6b01 !default;
-$danger: #d23f3a !default;
+$primary: #3276bf !default;
+$accent: #20a8d8 !default;
+$secondary: #6c757d !default;
+$success: #4dbd74 !default;
+$info: #63c2de !default;
+$warning: #ffc107 !default;
+$danger: #f86c6b !default;
 $light: #f3f3f3 !default;
 $dark: #6e6e6e;
 $brand: #db0011;
@@ -162,9 +162,9 @@ $info-tint: #eef4fa;
   // themeMap.js's applyTheme() sets these inline on <html> at runtime and
   // therefore wins; these exist so the stylesheet is self-consistent before
   // JS boots and for any theme variant that doesn't declare them.
-  --border-color: #d8dadd;
-  --text-main: #111827;
-  --text-muted: #{rgba(#374151, 0.76)};
+  --border-color: #dee2e6;
+  --text-main: #212529;
+  --text-muted: #{rgba(#73818f, 1)};
   --btn-secondary-bg: #e7e9ed;
   --btn-secondary-text: #111827;
   --table-selected-bg: #d1ecf1;
