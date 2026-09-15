@@ -417,60 +417,71 @@
   z-index: 1040;
   display: flex;
   flex-direction: column;
-  background-color: rgba(21, 20, 26, 0.96);
-  color: #fff;
+  background-color: var(--body-bg);
+  color: var(--text-main);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
-.odoo-app-grid-toolbar {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 8px 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-}
-
-.odoo-app-grid-search {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex: 1 1 auto;
-  min-width: 0;
-  max-width: 28rem;
-  padding: 4px 10px;
-  border-radius: var(--odoo-radius, 4px);
-  background-color: rgba(255, 255, 255, 0.1);
-  color: #fff;
-
-  input {
-    flex: 1 1 auto;
-    min-width: 0;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    font-size: 0.95rem;
-
-    &::placeholder {
-      color: rgba(255, 255, 255, 0.6);
-    }
-  }
-}
-
+// Close icon sits in its own top-right corner — the search box is no longer
+// sharing a toolbar row with it, matching the reference mockup where the
+// search box is a standalone, centered element inset from the top.
 .odoo-app-grid-close {
-  margin-left: auto;
-  color: #fff;
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1;
+  color: var(--text-main);
 
   &:hover:not(:disabled) {
-    background-color: rgba(255, 255, 255, 0.15);
+    background-color: color-mix(in srgb, var(--text-main) 10%, transparent);
   }
 }
 
 .odoo-app-grid-body {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 1.5rem 1rem 3rem;
+  padding: 4rem 1.5rem 3rem;
+}
+
+// Centered column, capped at the mockup's 900px, holding the search box and
+// both grid sections — mirrors `.picker { max-width:900px; padding:0 24px; }`.
+.odoo-app-grid-picker {
+  width: 100%;
+  max-width: 56.25rem; // 900px
+  margin: 0 auto;
+}
+
+.odoo-app-grid-search {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-color);
+  background-color: var(--card-bg);
+  color: var(--text-muted);
+  box-shadow: var(--dropdown-shadow);
+  margin-bottom: 2rem;
+
+  input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-main);
+    font-size: 0.875rem;
+
+    &::placeholder {
+      color: var(--text-muted);
+    }
+  }
+}
+
+.odoo-app-grid-search-icon {
+  flex-shrink: 0;
+  color: var(--text-muted);
 }
 
 .odoo-app-grid-section + .odoo-app-grid-section {
@@ -478,74 +489,105 @@
 }
 
 .odoo-app-grid-heading {
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.6);
-  margin-bottom: 1rem;
-  text-align: center;
+  color: var(--text-muted);
+  margin: 0 0 0.875rem 0.125rem;
+  text-align: left;
 }
 
+// Fixed 4-column grid on desktop, matching `repeat(4, minmax(0,1fr))` in the
+// mockup exactly, collapsing to fewer columns as the picker narrows so it
+// still works down to mobile widths.
 .odoo-app-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
-  gap: 0.75rem;
-  max-width: 62rem;
-  margin: 0 auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+
+  @include respond('tab-port') {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @include respond('phone-land') {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include respond('phone') {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
 }
 
 .odoo-app-tile {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  padding: 1rem 0.5rem;
-  border: 1px solid transparent;
-  border-radius: var(--odoo-radius, 4px);
-  background: transparent;
-  color: #fff;
+  gap: 0.625rem;
+  padding: 1.25rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  background: var(--card-bg);
+  color: var(--text-main);
   cursor: pointer;
+  text-align: center;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
 
   &:hover {
-    background-color: rgba(255, 255, 255, 0.1);
+    box-shadow: var(--dropdown-shadow);
+    transform: translateY(-1px);
   }
 
   &--active {
-    border-color: rgba(255, 255, 255, 0.45);
-    background-color: rgba(255, 255, 255, 0.14);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 18%, transparent), var(--dropdown-shadow);
   }
 
   &:focus-visible {
     outline: none !important;
-    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.45) !important;
+    box-shadow: var(--focus-ring) !important;
   }
 }
 
+// 44px tile / 22px icon, matching the mockup's `.icon-tile` + `.icon-tile svg`
+// exactly.
 .odoo-app-tile-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: var(--odoo-radius, 4px);
-  background-color: var(--primary);
-  color: var(--on-primary);
+  flex-shrink: 0;
+  width: 2.75rem; // 44px
+  height: 2.75rem; // 44px
+  border-radius: 0.625rem; // 10px
 
-  i {
-    font-size: 1.5rem;
+  svg {
+    width: 1.375rem; // 22px
+    height: 1.375rem; // 22px
+  }
+
+  // Cycled per tile index (see APP_TILE_COLORS in OdooAppGrid.jsx): a soft
+  // tint of a semantic token for the tile background, the solid token as the
+  // icon color — keeps every variant themed via CSS vars, no new theme-map
+  // entries needed for light/dark.
+  @each $token in primary, secondary, accent, success, info, warning, danger {
+    &--#{$token} {
+      background-color: color-mix(in srgb, var(--#{$token}) 22%, var(--card-bg));
+      color: var(--#{$token});
+    }
   }
 }
 
 .odoo-app-tile-label {
-  font-size: 0.9rem;
-  line-height: 1.25;
+  font-size: 0.844rem; // 13.5px
+  font-weight: 600;
+  line-height: 1.3;
   text-align: center;
   word-break: break-word;
 }
 
 .odoo-app-grid-empty {
   text-align: center;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--text-muted);
   margin: 0;
 }
