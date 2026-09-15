@@ -414,6 +414,10 @@ const MultiVoucher365 = () => {
   const cleanEverything = () => {
     setVoucherBadges([]);
     setActiveOverlay(null);
+    // scePool is batch-wide UI state, not form state - reset() below has no
+    // effect on it. Left alone, values picked in this batch would still be
+    // offered as S/C/E options in the next one.
+    setScePool([]);
     // Explicit values rather than a bare reset() - reset() restores the
     // defaultValues captured at mount, which would re-seed the page-load date
     // instead of today's after a long-running session.
