@@ -1,13 +1,16 @@
 .select {
   &__control {
     min-height: 2.5rem !important;
-    border-color: $input-border-color !important;
+    // No base border-color / box-shadow-on-focus here anymore — those are the
+    // pre-Odoo-redesign boxed-input look. `_odoo-forms.scss` (loaded later,
+    // see its own header comment) owns `.select__control`'s border/underline
+    // styling now: no box border at rest, a 1px var(--primary) bottom border
+    // on focus, no glow ring. Leaving the old `border-color`/`box-shadow`
+    // declarations here caused a stray full-box focus ring to render behind
+    // it, since border-color(all 4 sides)/box-shadow both take effect
+    // wherever odoo-forms.scss doesn't explicitly re-declare that exact
+    // property.
     background-color: $input-bg !important;
-
-    &--is-focused {
-      border-color: var(--focus-highlight) !important;
-      box-shadow: 0 0 0 0.15rem var(--focus-highlight-ring) !important;
-    }
 
     &--is-disabled {
       background-color: $input-disabled-bg !important;
@@ -59,12 +62,9 @@
 [data-theme-version='dark'] {
   .select__control {
     background-color: $d-bg !important;
-    border-color: $d-border !important;
     color: $white;
-
-    &--is-focused {
-      border-color: var(--focus-highlight) !important;
-    }
+    // No border-color here (base or focused) — see the light-mode comment
+    // above; `_odoo-forms.scss` owns the underline border in both themes.
   }
 
   .select__single-value {

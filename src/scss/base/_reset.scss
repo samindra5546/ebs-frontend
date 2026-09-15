@@ -63,7 +63,14 @@ p {
 }
 
 #main-wrapper {
-  overflow: hidden;
+  // `overflow: hidden` removed per explicit request — it clipped any
+  // `position: absolute` popup/dropdown nested inside it once the popup grew
+  // past this wrapper's in-flow-sized box (e.g. DataTable's column-visibility
+  // panel, `.column-toggle-panel` in DataTable.css). This is a foundational,
+  // app-wide rule dating back to the original 2024 template — no other SCSS
+  // rule was found depending on it clipping content, but if a stray
+  // horizontal scrollbar or a sidebar/tray slide-transition artifact shows up
+  // after this change, check here first.
   position: relative;
 }
 
