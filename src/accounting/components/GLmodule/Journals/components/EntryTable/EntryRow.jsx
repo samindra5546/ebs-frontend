@@ -1,5 +1,8 @@
+// --- third-party packages ---
 import { Button } from 'react-bootstrap';
 import { MdAddCircle, MdAttachFile, MdRemoveCircle } from 'react-icons/md';
+
+// --- @accounting module ---
 import CommonInputFields from '@/accounting/components/common/CommonInputFields';
 import OverlayInput from '@/accounting/components/GLmodule/Helpers365/OverlayInput';
 import { allowOnlyNumber } from '@/accounting/utils/commonFunc';
@@ -43,6 +46,8 @@ export default function EntryRow({
   dimensionDropdownHandler,
   hasExcludePermission,
   rowExcludedFromTax,
+  scePool = [],
+  addToScePool = () => {},
   remove,
   openAttachment,
   isLastRow,
@@ -51,6 +56,11 @@ export default function EntryRow({
 }) {
   const base = `transactionDetailsGlobals.${index}`;
   const attachmentCount = watch(`${base}.attachment`)?.length ?? 0;
+
+  const rowScbDropdown = watch(`${base}.scbDropdown`);
+  const isReconRow =
+    Array.isArray(rowScbDropdown) && rowScbDropdown.length > 0;
+  const sceOptions = isReconRow ? rowScbDropdown : scePool;
 
   // The icon was already greyed below 3 rows, but the click handler ignored it
   // and would happily delete down to nothing. Honour what the colour promised.
@@ -131,14 +141,22 @@ export default function EntryRow({
             placeholder={'Any'}
             showToolTip
             toolTipKey="indicatorName"
-            options={getValues(`${base}.scbDropdown`)}
+            options={sceOptions}
             dataLabel="name"
             dataValue="id"
             customMinWidth="5rem"
-            readOnly={
-              !Array.isArray(watch(`${base}.scbDropdown`)) ||
-              watch(`${base}.scbDropdown`).length === 0
-            }
+            onChangeHandler={(option) => {
+              if (isReconRow) {
+                addToScePool({
+                  ...option,
+                  reconGlFor: getValues(`${base}.reconGlFor`)
+                });
+                return;
+              }
+              setValue(`${base}.reconGlFor`, option?.reconGlFor ?? '', {
+                shouldDirty: true
+              });
+            }}
             nestedData
             noBottomMargin
           />
