@@ -17,6 +17,10 @@ import { API } from '@accounting/api/endpoints';
 import useGET from '@accounting/hooks/use-get.hook';
 import { isEmptyObject } from '@accounting/utils/commonFunc';
 import { postingKeyTypes } from '@accounting/utils/constants';
+import {
+  REPORT_TYPES,
+  REPORT_TYPE_OPTIONS
+} from '@accounting/utils/activityReportColumns';
 
 const ActivityReportFilter = ({
   setFields,
@@ -134,6 +138,18 @@ const ActivityReportFilter = ({
       title: 'General Selection',
       showLegend: true,
       fields: [
+        // Summary vs Details (Debit/Credit split). Picked here but NEVER sent:
+        // the two views are two different endpoints, so the page reads this off
+        // the submitted form and swaps the endpoint instead of adding a
+        // payload key - see each report's `reportType` state.
+        {
+          type: 'radioGroup',
+          name: 'reportType',
+          // label: 'Report Type',
+          options: REPORT_TYPE_OPTIONS,
+          dataLabel: 'label',
+          dataValue: 'value'
+        },
         {
           type: 'searchableMultiselectDropdown',
           name: 'paymentModeIds',
@@ -144,7 +160,7 @@ const ActivityReportFilter = ({
         {
           type: 'searchableMultiselectDropdown',
           name: 'reconGlIds',
-          label: 'Recon GL',
+          label: 'GL',
           required: true,
           options: TransactionTypeDropDown,
           floatingLabel: true
@@ -281,7 +297,10 @@ const ActivityReportFilter = ({
   };
 
   const validationSchema = generateValidationSchema(sections);
-  const initialValues = { isIgnoreZero: true };
+  const initialValues = {
+    isIgnoreZero: true,
+    reportType: REPORT_TYPES.SUMMARY
+  };
 
   const {
     handleSubmit,
@@ -482,6 +501,11 @@ const ActivityReportFilter = ({
                     })}
                     {...(field?.type === 'checkbox' && {
                       text: field?.text
+                    })}
+                    {...(field?.type === 'radioGroup' && {
+                      options: field?.options,
+                      dataLabel: field?.dataLabel,
+                      dataValue: field?.dataValue
                     })}
                     {...(field?.type === 'searchableDropdown' && {
                       isClearable: field?.isClearable,

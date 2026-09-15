@@ -11,6 +11,10 @@ import { isEmptyObject } from '@accounting/utils/commonFunc';
 import { postingKeyTypes } from '@accounting/utils/constants';
 import formatDate from '@accounting/utils/formatDate';
 import { FORM_TEXTS } from '@accounting/utils/formText';
+import {
+  REPORT_TYPES,
+  REPORT_TYPE_OPTIONS
+} from '@accounting/utils/activityReportColumns';
 
 /**
  * Filter for the Employee Activity Report.
@@ -25,6 +29,9 @@ import { FORM_TEXTS } from '@accounting/utils/formText';
 const validationSchema = yup
   .object()
   .shape({
+    // Never sent to the API - it selects which ENDPOINT runs. See the field
+    // definition below.
+    reportType: yup.mixed(),
     paymentModeIds: yup.mixed(),
     reconGlIds: yup
       .array()
@@ -47,7 +54,10 @@ const validationSchema = yup
     (values) => !(new Date(values?.fromDate) > new Date(values?.toDate))
   );
 
-const INITIAL_VALUES = { isIgnoreZero: true };
+const INITIAL_VALUES = {
+  isIgnoreZero: true,
+  reportType: REPORT_TYPES.SUMMARY
+};
 
 const EmployeeBalanceFilter = ({
   setFields,
@@ -133,6 +143,18 @@ const EmployeeBalanceFilter = ({
         title: 'General Selection',
         showLegend: true,
         fields: [
+          // Summary vs Details (Debit/Credit split). Picked here but NEVER
+          // sent: the two views are two different endpoints, so the page reads
+          // this off the submitted form and swaps the endpoint instead of
+          // adding a payload key - see EmployeeWiseBalance's `reportType`.
+          {
+            type: 'radioGroup',
+            name: 'reportType',
+            // label: 'Report Type',
+            options: REPORT_TYPE_OPTIONS,
+            dataLabel: 'label',
+            dataValue: 'value'
+          },
           {
             type: 'searchableMultiselectDropdown',
             name: 'paymentModeIds',
@@ -333,6 +355,11 @@ const EmployeeBalanceFilter = ({
                       {...(field?.type === 'datePicker' && { canEdit: true })}
                       {...(field?.type === 'checkbox' && {
                         text: field?.text
+                      })}
+                      {...(field?.type === 'radioGroup' && {
+                        options: field?.options,
+                        dataLabel: field?.dataLabel,
+                        dataValue: field?.dataValue
                       })}
                       {...(field?.type === 'searchableDropdown' && {
                         isClearable: field?.isClearable,

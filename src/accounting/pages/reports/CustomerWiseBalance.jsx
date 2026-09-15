@@ -1,46 +1,67 @@
+// --- third-party packages ---
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import {
-  REPORT_PRIMARY_BG,
-  REPORT_PRIMARY_TEXT
-} from '@accounting/utils/reportTheme';
-import AccPageTitle from '../../components/common/AccPageTitle';
+import pdfMake from 'pdfmake/build/pdfmake.js';
 import {
   Accordion,
   AccordionBody,
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import useGET from '../../hooks/use-get.hook';
-import { API } from '../../api/endpoints';
-import formatDate from '../../utils/formatDate';
-import usePost from '../../hooks/use-post.hook';
-import { getFormattedFileName, isEmptyObject } from '../../utils/commonFunc';
-import { useSearchParams } from 'react-router-dom';
-import useReportNavigation from '../../hooks/useReportNavigation';
-import CommonTooltip from '../../components/common/CommonTooltip';
-import { BsFiletypePdf } from 'react-icons/bs';
-import { dateFormatter } from '../../utilities/acc_dateFormatter';
-import { createDocDef } from '../../utilities/pdfBaseConfiguration';
-
-import amountFormatter from '../../utils/other-text';
-import ActivityReportFilter from './FilterComponents/ActivityReportFilter';
-
-import { getActiveBranch } from '../../../utilities/localStorage';
+// import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
-import DataTable from '../../components/common/DataTable/DataTable';
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
-import { exportStyledXL } from '../../utils/exportXL';
-import {
-  filterByVisibleKeys,
-  getZeroTotalColumnKeys,
-  resolveFooterLabelKey
-} from '@accounting/utils/activityReportColumns';
-import { notifyError } from '../../utils/customToast';
-import Swal from 'sweetalert2';
+import { useSearchParams } from 'react-router-dom';
 
-import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../../utilities/vfs_fonts';
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import useReportNavigation from '@accounting/hooks/useReportNavigation';
+import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
+import {
+  buildDrCrColumns,
+  buildDrCrExcelGroupRow,
+  buildDrCrExcelRows,
+  buildDrCrFooterRows,
+  buildDrCrGroups,
+  buildDrCrPageTotals,
+  buildDrCrPdfHeaderRows,
+  buildDrCrRows,
+  buildDrCrTotalGroups,
+  filterByVisibleKeys,
+  flattenColumnGroups,
+  getZeroTotalColumnKeys,
+  getZeroTotalDrCrColumnKeys,
+  isDetailsReport,
+  REPORT_TYPES,
+  resolveFooterLabelKey,
+  toFooterRowObjects
+} from '@accounting/utils/activityReportColumns';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import {
+  getFormattedFileName,
+  isEmptyObject
+} from '@accounting/utils/commonFunc';
+import { notifyError } from '@accounting/utils/customToast';
+import { exportStyledXL } from '@accounting/utils/exportXL';
+import formatDate from '@accounting/utils/formatDate';
+import amountFormatter from '@accounting/utils/other-text';
+import {
+  REPORT_PRIMARY_BG,
+  REPORT_PRIMARY_TEXT
+} from '@accounting/utils/reportTheme';
+import useLoadingSwal from '@accounting/utils/useLoadingSwal';
+
+// --- other modules ---
+import { getActiveBranch } from '@/utilities/localStorage';
+
+// --- local ---
+import ActivityReportFilter from './FilterComponents/ActivityReportFilter';
 
 const CustomerWiseBalance = () => {
   const {
@@ -62,6 +83,20 @@ const CustomerWiseBalance = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [params, setParams] = useState({});
+
+  // Summary vs Details (Debit/Credit split). Held OUTSIDE `params` on purpose:
+  // `params` is the request body, and the two views are two different endpoints
+  // rather than one endpoint with a mode flag - so this must never reach the
+  // payload. Applied on Preview, alongside the filters it was picked with.
+  const [reportType, setReportType] = useState(REPORT_TYPES.SUMMARY);
+  const isDetails = isDetailsReport(reportType);
+  const balanceEndpoint = isDetails
+    ? API.GetCustomerWiseBalanceDrCr
+    : API.GetCustomerWiseBalance;
+
+  // Normalised recon-GL groups behind the details view's two-row header. Empty
+  // in the summary view, which needs no grouping.
+  const [drCrGroups, setDrCrGroups] = useState([]);
   const [isExcelDownloading, setIsExcelDownloading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
 
@@ -105,8 +140,13 @@ const CustomerWiseBalance = () => {
     const lowerSearch = search.trim().toLowerCase();
     if (item?.accountName?.toLowerCase()?.includes(lowerSearch)) return true;
     if (item?.code?.toLowerCase()?.includes(lowerSearch)) return true;
+    // `balance` in the summary response, `debitAmount`/`creditAmount` in the
+    // details one - check all three so an amount typed into the search box
+    // narrows the export in either view.
     return (item?.reconGlWiseBalances ?? []).some((bal) =>
-      bal?.balance?.toString().toLowerCase().includes(lowerSearch)
+      [bal?.balance, bal?.debitAmount, bal?.creditAmount].some((amount) =>
+        amount?.toString().toLowerCase().includes(lowerSearch)
+      )
     );
   };
 
@@ -140,7 +180,10 @@ const CustomerWiseBalance = () => {
   const [tableColumn, setTableColumn] = useState(fixedColumns);
   const [uiTabFooter, setUiTabFooter] = useState([]);
 
-  const [pdfColumn, setPdfColumn] = useState([]);
+  // The visible LEAF columns, in render order - what every export iterates.
+  const [exportColumns, setExportColumns] = useState([]);
+  // One row in the summary view, two in details (recon GL over Debit|Credit).
+  const [pdfHeaderRows, setPdfHeaderRows] = useState([]);
   const [pdfRow, setPdfRow] = useState([]);
   const [pdfTotal, setPdfTotal] = useState([]);
 
@@ -243,8 +286,17 @@ const CustomerWiseBalance = () => {
     return item ? item?.label : null;
   };
 
+  // The details view resolves a column's header by recon GL ID - see
+  // drCrGroupKey. Falls back to whatever the entry itself carries so an ID
+  // missing from the dropdown still renders a named column rather than a blank.
+  const getLabelById = (item) =>
+    TransactionTypeDropDown?.find((option) => option?.value === item?.reconGlId)
+      ?.label ??
+    (item?.reconGlName
+      ? `${item?.reconGlName} (${item?.reconGlNo})`
+      : (item?.reconGlName ?? ''));
+
   const onError = (errors) => {
-    Swal.close();
     notifyError(errors.response?.data?.message || 'Error occurred');
   };
 
@@ -253,8 +305,40 @@ const CustomerWiseBalance = () => {
       ? `${item?.reconGlName}Balance`
       : item?.reconGlName?.substring(0, 7);
 
+  const customerIdentity = (item) => ({
+    customerNumber: item?.accountNumber,
+    customerName: item?.accountName,
+    agencyCode: item?.code
+  });
+
+  /**
+   * Details view: one two-column group per recon GL (Debit | Credit), plus the
+   * trailing Total Dr / Total Cr columns. Those two are synthesised - unlike
+   * the summary response, the details one carries no roll-up entry inside
+   * grandTotalBalance and puts the figures in flat fields instead.
+   */
+  const applyDetailsResponse = (apiData, filteredGrandTotal) => {
+    // Header by recon GL ID, not by code: the details response nulls out
+    // reconGlName/reconGlNo for a GL with no activity, so a code lookup returns
+    // nothing for exactly the columns that still have to render.
+    const groups = [
+      ...buildDrCrGroups(filteredGrandTotal, { headerOf: getLabelById }),
+      ...buildDrCrTotalGroups(apiData)
+    ];
+
+    setDrCrGroups(groups);
+    setTableColumn([...fixedColumns, ...buildDrCrColumns(groups)]);
+    setHiddenColumnKeys(getZeroTotalDrCrColumnKeys(groups));
+    setPageTotal(buildDrCrPageTotals(apiData?.pageWiseBalance, { groups }));
+
+    return buildDrCrRows(apiData?.accountWiseBalanceDetails, {
+      identityOf: customerIdentity,
+      formatAmount: amountFormatter,
+      groups
+    });
+  };
+
   const onSuccess = (message, data) => {
-    Swal.close();
     const apiData = data?.data;
 
     //------------------------------ Creating columns ------------------------------
@@ -265,6 +349,19 @@ const CustomerWiseBalance = () => {
           params?.reconGlIds?.find((id) => id === item?.reconGlId) ||
           item?.reconGlName?.toLowerCase()?.startsWith('total')
       ) || [];
+
+    if (isDetails) {
+      setTableRows({
+        data: applyDetailsResponse(apiData, filteredGrandTotal),
+        totalPages: data?.totalPages || 1,
+        totalRecords: data?.totalRecords || 1
+      });
+      setIsAccordion0Open(false);
+      setIsAccordion1Open(true);
+      return;
+    }
+
+    setDrCrGroups([]);
 
     const grandTotalKeys = filteredGrandTotal.map(getKeyForIndicator);
 
@@ -376,7 +473,7 @@ const CustomerWiseBalance = () => {
   };
 
   const { mutate: filterPageWith, isLoading: dataLoading } = usePost(
-    API.GetCustomerWiseBalance,
+    balanceEndpoint,
     onSuccess,
     onError
   );
@@ -390,31 +487,18 @@ const CustomerWiseBalance = () => {
     return amount > 0 ? `${formattedAmount} Dr.` : `${formattedAmount} Cr.`;
   };
 
-  const activateAlert = (text = 'Preparing Report') => {
-    Swal.fire({
-      title: text,
-      icon: 'info',
-      iconHtml: '<i class="fas fa-hourglass" style="font-size:40px; "></i>',
-      html: 'This may take a while, please wait...',
-      allowOutsideClick: false,
-      allowEscapeKey: false,
-      didOpen: () => {
-        Swal.showLoading();
-      }
-    });
-  };
+  // One loader for both slow operations on this page - the report fetch and the
+  // Excel export's full-result refetch. Driven declaratively off the two
+  // loading flags rather than paired Swal.fire()/Swal.close() calls, so an
+  // early return, a thrown request or a failed mutation can never leave the
+  // dialog stuck open. The two never overlap, so one title is enough.
+  useLoadingSwal(
+    dataLoading || isExcelDownloading,
+    isExcelDownloading ? 'Generating Excel Report' : 'Preparing Report'
+  );
 
   useEffect(() => {
-    if (!isEmptyObject(params)) {
-      // toast.loading('Generating Report...', {
-      //   toastId: 'export-toast',
-      //   autoClose: false,
-      //   closeButton: false
-      // });
-
-      activateAlert();
-      filterPageWith(params);
-    }
+    if (!isEmptyObject(params)) filterPageWith(params);
   }, [params]);
 
   useEffect(() => {
@@ -443,8 +527,13 @@ const CustomerWiseBalance = () => {
       fromDate = '',
       accountIds = [],
       reconGlIds = [],
-      isIgnoreZero = true
+      isIgnoreZero = true,
+      // Read off the form but deliberately NOT spread into formData below - it
+      // selects the endpoint, not a payload field.
+      reportType: selectedReportType = REPORT_TYPES.SUMMARY
     } = searchParam;
+
+    setReportType(selectedReportType);
 
     const formData = {
       toDate: formatDate(toDate),
@@ -539,14 +628,14 @@ const CustomerWiseBalance = () => {
 
   useEffect(() => {
     // Export the columns the screen is showing, not the full column set.
+    // Flattened first: in the details view a recon GL is a GROUP whose real
+    // columns sit one level down, and every output below works in leaves.
     const tableColumnWithoutSL = filterByVisibleKeys(
-      tableColumn,
+      flattenColumnGroups(tableColumn),
       visibleColumnKeys
     )?.filter((col) => col?.accessorKey !== 'sl');
 
-    const tempPDFcol = tableColumnWithoutSL?.map((item) => ({
-      text: item?.header,
-      key: item?.accessorKey,
+    const headerStyle = {
       bold: true,
       alignment: 'center',
       // Sourced from the active theme's light variant rather than hardcoded:
@@ -556,23 +645,34 @@ const CustomerWiseBalance = () => {
       color: REPORT_PRIMARY_TEXT,
       fillColor: REPORT_PRIMARY_BG,
       border: [false, false, false, false]
-    }));
+    };
+
+    // Details gets a two-row header (recon GL over Debit|Credit); summary keeps
+    // its single row.
+    const headerRows = isDetails
+      ? buildDrCrPdfHeaderRows(tableColumnWithoutSL, drCrGroups, headerStyle)
+      : [
+          tableColumnWithoutSL?.map((item) => ({
+            text: item?.header,
+            ...headerStyle
+          }))
+        ];
 
     const tempPDFrow = tableRows?.data
       ?.filter((row) => matchesGlobalFilter(row, globalFilter))
       ?.map((row) => {
-        const eachRow = tempPDFcol?.map((col) => ({
-          text: row[col?.key],
+        const eachRow = tableColumnWithoutSL?.map((col) => ({
+          text: row[col?.accessorKey],
           // alignment: /^.*balance.*$/i.test(col?.key) ? 'right' : 'left'
-          alignment: /balance|total/i.test(col?.key) ? 'right' : 'left'
+          alignment: /balance|total/i.test(col?.accessorKey) ? 'right' : 'left'
         }));
         return eachRow;
       });
 
     // The page totals must be narrowed to the visible columns too, not just
-    // the columns: getTotalRows derives the "Sub Total:" label's colSpan from
-    // the keys present in ONE list but not the other, so a hidden column left
-    // in the totals would be counted as a label column and the footer row
+    // the columns: the footer builder derives the "Sub Total:" label's colSpan
+    // from the keys present in ONE list but not the other, so a hidden column
+    // left in the totals would be counted as a label column and the footer row
     // would carry more cells than the table has columns.
     const visiblePageTotal = filterByVisibleKeys(
       pageTotal,
@@ -580,23 +680,38 @@ const CustomerWiseBalance = () => {
       (item) => item?.key
     );
 
-    const transformedFooter = getTotalRows(
-      tableColumnWithoutSL,
-      visiblePageTotal
+    // Details amounts carry no Dr./Cr. suffix - the column they sit under
+    // already says which side they are.
+    const transformedFooter = isDetails
+      ? buildDrCrFooterRows(
+          tableColumnWithoutSL,
+          visiblePageTotal,
+          amountFormatter
+        )
+      : getTotalRows(tableColumnWithoutSL, visiblePageTotal);
+
+    const footerLabelKey = resolveFooterLabelKey(
+      ['agencyCode', 'customerName'],
+      tableColumnWithoutSL
     );
-    setPdfColumn(tempPDFcol);
+
+    setExportColumns(tableColumnWithoutSL);
+    setPdfHeaderRows(headerRows);
     setPdfRow(tempPDFrow);
     setPdfTotal(transformedFooter);
     setUiTabFooter(
-      prepareUItableFooter(
-        transformedFooter,
-        resolveFooterLabelKey(
-          ['agencyCode', 'customerName'],
-          tableColumnWithoutSL
-        )
-      )
+      isDetails
+        ? toFooterRowObjects(transformedFooter, footerLabelKey)
+        : prepareUItableFooter(transformedFooter, footerLabelKey)
     );
-  }, [tableColumn, tableRows, globalFilter, visibleColumnKeys]);
+  }, [
+    tableColumn,
+    tableRows,
+    globalFilter,
+    visibleColumnKeys,
+    isDetails,
+    drCrGroups
+  ]);
 
   // `labelKey` is resolved from the columns still visible rather than pinned to
   // agencyCode - that column can itself be unchecked, and the label would then
@@ -660,12 +775,15 @@ const CustomerWiseBalance = () => {
         {
           fontSize: 8,
           table: {
-            headerRows: 1,
-            widths: Array.from({ length: pdfColumn?.length }, (_, index) =>
+            // Two rows in the details view (recon GL over Debit|Credit), so
+            // both repeat on every page - a continuation page showing bare
+            // "Debit"/"Credit" with no GL above them is unreadable.
+            headerRows: pdfHeaderRows?.length || 1,
+            widths: Array.from({ length: exportColumns?.length }, (_, index) =>
               // index === 0 ? '*' : 60
               index > 1 ? 90 : '*'
             ),
-            body: [pdfColumn, ...pdfRow, ...pdfTotal]
+            body: [...pdfHeaderRows, ...pdfRow, ...pdfTotal]
           },
           layout: {
             hLineColor: 'gray',
@@ -692,14 +810,11 @@ const CustomerWiseBalance = () => {
     }
 
     try {
-      const fullResponse = await accountingAxiosInstance.post(
-        API.GetCustomerWiseBalance,
-        {
-          ...params,
-          pageNumber: 1,
-          pageSize: totalRecords
-        }
-      );
+      const fullResponse = await accountingAxiosInstance.post(balanceEndpoint, {
+        ...params,
+        pageNumber: 1,
+        pageSize: totalRecords
+      });
       return {
         records: fullResponse?.data?.data?.data?.accountWiseBalanceDetails || []
       };
@@ -711,56 +826,75 @@ const CustomerWiseBalance = () => {
 
   const handleExportExcel = async () => {
     setIsExcelDownloading(true);
-    activateAlert('Generating Excel Report');
 
     const allData = await getAllData();
-    Swal.close();
 
-    const exportColumns = filterByVisibleKeys(
-      tableColumn,
+    const xlColumns = filterByVisibleKeys(
+      flattenColumnGroups(tableColumn),
       visibleColumnKeys
     )?.filter((dt) => dt?.accessorKey !== 'sl');
 
-    const dynamicColumnDecoration =
-      exportColumns?.flatMap((item) => {
-        let temp = [];
-        if (item?.glID) {
-          temp = [
-            {
-              key: item?.accessorKey,
-              label: item?.header,
-              grandTotal: Math.abs(parseFloat(item?.value)),
-              format: '#,##0.00'
-              // width: 30
-            },
-            {
-              key: `${item?.accessorKey}Type`,
-              label: '',
-              grandTotal: parseFloat(item?.value) >= 0 ? 'Dr.' : 'Cr.'
-            }
-          ];
-        } else {
-          temp = [
-            {
-              key: item?.accessorKey,
-              label: item?.header,
-              grandTotal: Math.abs(parseFloat(item?.value)),
-              format:
-                item?.accessorKey === 'TotalDr' ||
-                item?.accessorKey === 'TotalCr'
-                  ? '#,##0.00'
-                  : undefined
-              // width: 30
-            }
-          ];
-        }
-        return temp;
-      }) || [];
+    // Details: the Debit/Credit split IS the two columns, so each leaf is one
+    // spreadsheet column carrying a plain number - no Dr./Cr. side column is
+    // needed, the header says it.
+    //
+    // Summary: a recon GL column becomes TWO spreadsheet columns - the number,
+    // then its Dr./Cr. side - so the amount stays a real number Excel can
+    // total, instead of the "1,234.00 Dr." text the screen shows.
+    const dynamicColumnDecoration = isDetails
+      ? (xlColumns?.map((item) => ({
+          key: item?.accessorKey,
+          label: item?.header,
+          grandTotal: Math.abs(parseFloat(item?.value)),
+          // The two fixed identity columns carry no amount.
+          format: item?.value === undefined ? undefined : '#,##0.00'
+        })) ?? [])
+      : xlColumns?.flatMap((item) => {
+          let temp = [];
+          if (item?.glID) {
+            temp = [
+              {
+                key: item?.accessorKey,
+                label: item?.header,
+                grandTotal: Math.abs(parseFloat(item?.value)),
+                format: '#,##0.00'
+                // width: 30
+              },
+              {
+                key: `${item?.accessorKey}Type`,
+                label: '',
+                grandTotal: parseFloat(item?.value) >= 0 ? 'Dr.' : 'Cr.'
+              }
+            ];
+          } else {
+            temp = [
+              {
+                key: item?.accessorKey,
+                label: item?.header,
+                grandTotal: Math.abs(parseFloat(item?.value)),
+                format:
+                  item?.accessorKey === 'TotalDr' ||
+                  item?.accessorKey === 'TotalCr'
+                    ? '#,##0.00'
+                    : undefined
+                // width: 30
+              }
+            ];
+          }
+          return temp;
+        }) || [];
 
-    const dynamicXLrows =
-      allData?.records
-        ?.filter((item) => matchesRawGlobalFilter(item, globalFilter))
-        ?.map((item) => {
+    const filteredRecords =
+      allData?.records?.filter((item) =>
+        matchesRawGlobalFilter(item, globalFilter)
+      ) ?? [];
+
+    const dynamicXLrows = isDetails
+      ? buildDrCrExcelRows(filteredRecords, {
+          identityOf: customerIdentity,
+          groups: drCrGroups
+        })
+      : filteredRecords?.map((item) => {
           const temp = {
             customerName: item?.accountName,
             agencyCode: item?.code
@@ -768,17 +902,17 @@ const CustomerWiseBalance = () => {
 
           if (item?.reconGlWiseBalances?.length > 0) {
             item?.reconGlWiseBalances?.forEach((itemBalance) => {
+              const key = getKeyForIndicator(itemBalance);
               const balance = parseFloat(itemBalance?.balance);
-              temp[getKeyForIndicator(itemBalance)] = Math.abs(balance);
+              temp[key] = Math.abs(balance);
 
               if (!itemBalance?.reconGlId) return;
-              if (balance >= 0)
-                temp[`${getKeyForIndicator(itemBalance)}Type`] = 'Dr.';
-              else temp[`${getKeyForIndicator(itemBalance)}Type`] = 'Cr.';
+              if (balance >= 0) temp[`${key}Type`] = 'Dr.';
+              else temp[`${key}Type`] = 'Cr.';
             });
           }
           return temp;
-        }) || [];
+        });
 
     const grandTotalObj = dynamicColumnDecoration?.reduce((acc, item) => {
       acc[item?.key] = item?.grandTotal === 0 ? '0.00' : item?.grandTotal || '';
@@ -786,7 +920,7 @@ const CustomerWiseBalance = () => {
     }, {});
     const footerLabelKey = resolveFooterLabelKey(
       ['agencyCode', 'customerName'],
-      exportColumns
+      xlColumns
     );
     const grandTotalRow = [
       {
@@ -813,10 +947,22 @@ const CustomerWiseBalance = () => {
           align: 'right'
         }
       ],
-      []
+      [],
+      // Details only: the merged recon-GL band that sits directly above the
+      // "Debit"/"Credit" labels, matching the table's own two-row header.
+      // Dropped entirely in the summary view, which has no groups.
+      ...(isDetails
+        ? [
+            buildDrCrExcelGroupRow(dynamicColumnDecoration, drCrGroups, {
+              align: 'center',
+              bold: true,
+              fontSize: 10,
+              bgColor: REPORT_PRIMARY_BG,
+              fontColor: REPORT_PRIMARY_TEXT
+            })
+          ]
+        : [])
     ];
-
-    setIsExcelDownloading(false);
 
     exportStyledXL({
       topHeaders: topHeaders,
@@ -884,18 +1030,24 @@ const CustomerWiseBalance = () => {
                         {/* Every column can be unchecked from the settings
                             panel, and an export with no columns is a pdfmake /
                             ExcelJS error rather than an empty file. */}
-                        <CommonTooltip text={'PDF'}>
+                        {/* PDF/print hidden: the details view's Debit/Credit
+                            pairs make the table far wider than a landscape
+                            page, so the export ran off the sheet. Commented
+                            rather than removed - printPDF and docDef are
+                            intact, so re-enabling is just uncommenting this
+                            block. */}
+                        {/* <CommonTooltip text={'PDF'}>
                           <button
                             onClick={() => printPDF(docDef, titleText)}
                             className={`btn btn-success shadow sharp me-1`}
                             disabled={
                               dataLoading ||
                               isExcelDownloading ||
-                              !pdfColumn?.length
+                              !exportColumns?.length
                             }>
                             <BsFiletypePdf className="fs-3" />
                           </button>
-                        </CommonTooltip>
+                        </CommonTooltip> */}
 
                         <CommonTooltip text={'Excel'}>
                           <button
@@ -904,7 +1056,7 @@ const CustomerWiseBalance = () => {
                             disabled={
                               dataLoading ||
                               isExcelDownloading ||
-                              !pdfColumn?.length
+                              !exportColumns?.length
                             }>
                             <SiMicrosoftexcel className="fs-3" />
                           </button>
