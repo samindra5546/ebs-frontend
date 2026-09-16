@@ -35,7 +35,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Col, Row, Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { BiSearch } from 'react-icons/bi';
 import { FaEye } from 'react-icons/fa';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -64,7 +63,7 @@ const Supplier = () => {
   const [size, setSize] = useState(20);
   const [showModal, setShowModal] = useState(false);
   const [isView, setIsView] = useState(false);
-  const [activeTab, setActiveTab] = useState('taxPaymentInfo');
+  const [activeTab, setActiveTab] = useState('bankInfo');
 
   const isSearching = useIsSearching(searchValues);
   const activeBranch = getActiveBranch();
@@ -134,7 +133,7 @@ const Supplier = () => {
     setIsUpdating(false);
     setIsView(false);
     setEditableItem({});
-    setActiveTab('taxPaymentInfo');
+    setActiveTab('bankInfo');
     resetFormHandler();
   };
 
@@ -820,81 +819,81 @@ const Supplier = () => {
         }
       ]
     },
+    // {
+    //   id: 2,
+    //   name: 'taxPaymentInfo',
+    //   title: 'Tax Payment Information',
+    //   fields: [
+    //     //   {
+    //     //     label: 'Amount In Words: ',
+    //     //     name: 'amountInWords',
+    //     //     type: 'labelText',
+    //     //     placeholder: 'Total Amount In Words',
+    //     //     disabled: true
+    //     //   },
+    //     // {
+    //     //   label: 'Attachments:',
+    //     //   name: 'files',
+    //     //   type: 'attachments'
+    //     // },
+    //     {
+    //       label: 'TIN Number',
+    //       name: 'tinNumber',
+    //       type: 'text',
+    //       placeholder: 'Enter TIN Number'
+    //       // required: true,
+    //     },
+    //     {
+    //       label: 'Withholding Tax Type',
+    //       name: 'withHoldingTaxType',
+    //       type: 'dropdown',
+    //       placeholder: 'Select One',
+    //       options: TaxTypesDropDown,
+    //       dataLabel: 'name',
+    //       dataValue: 'id'
+    //       // required: true
+    //     },
+    //     {
+    //       label: 'Payment Terms',
+    //       name: 'paymentTerms',
+    //       type: 'dropdown',
+    //       placeholder: 'Select One',
+    //       options: TermsDropDown,
+    //       dataLabel: 'name',
+    //       dataValue: 'id'
+    //       // required: true
+    //     },
+    //     {
+    //       label: 'Withholding Tax Code',
+    //       name: 'withHoldingTaxCode',
+    //       type: 'dropdown',
+    //       placeholder: 'Select One',
+    //       options: TaxCodesDropDown,
+    //       dataLabel: 'name',
+    //       dataValue: 'id'
+    //       // required: true
+    //     },
+    //     {
+    //       label: 'BIN Number',
+    //       name: 'binNumber',
+    //       type: 'text',
+    //       placeholder: 'Enter BIN Number'
+    //       // required: true,
+    //     },
+    //     {
+    //       label: 'Currency',
+    //       name: 'currencyInformationId',
+    //       type: 'dropdown',
+    //       placeholder: 'Select One',
+    //       options: CurrencyDropDown,
+    //       dataLabel: 'name',
+    //       dataValue: 'id'
+    //       // required: true
+    //     }
+    //   ]
+    // },
     {
       id: 2,
-      name: 'taxPaymentInfo',
-      title: 'Tax Payment Information',
-      fields: [
-        //   {
-        //     label: 'Amount In Words: ',
-        //     name: 'amountInWords',
-        //     type: 'labelText',
-        //     placeholder: 'Total Amount In Words',
-        //     disabled: true
-        //   },
-        // {
-        //   label: 'Attachments:',
-        //   name: 'files',
-        //   type: 'attachments'
-        // },
-        {
-          label: 'TIN Number',
-          name: 'tinNumber',
-          type: 'text',
-          placeholder: 'Enter TIN Number'
-          // required: true,
-        },
-        {
-          label: 'Withholding Tax Type',
-          name: 'withHoldingTaxType',
-          type: 'dropdown',
-          placeholder: 'Select One',
-          options: TaxTypesDropDown,
-          dataLabel: 'name',
-          dataValue: 'id'
-          // required: true
-        },
-        {
-          label: 'Payment Terms',
-          name: 'paymentTerms',
-          type: 'dropdown',
-          placeholder: 'Select One',
-          options: TermsDropDown,
-          dataLabel: 'name',
-          dataValue: 'id'
-          // required: true
-        },
-        {
-          label: 'Withholding Tax Code',
-          name: 'withHoldingTaxCode',
-          type: 'dropdown',
-          placeholder: 'Select One',
-          options: TaxCodesDropDown,
-          dataLabel: 'name',
-          dataValue: 'id'
-          // required: true
-        },
-        {
-          label: 'BIN Number',
-          name: 'binNumber',
-          type: 'text',
-          placeholder: 'Enter BIN Number'
-          // required: true,
-        },
-        {
-          label: 'Currency',
-          name: 'currencyInformationId',
-          type: 'dropdown',
-          placeholder: 'Select One',
-          options: CurrencyDropDown,
-          dataLabel: 'name',
-          dataValue: 'id'
-          // required: true
-        }
-      ]
-    },
-    {
-      id: 3,
       name: 'bankInfo',
       title: 'Bank Information',
       fields: [
@@ -945,7 +944,7 @@ const Supplier = () => {
       ]
     },
     {
-      id: 4,
+      id: 3,
       name: 'contactInfo',
       title: 'Contact Information',
       fields: [
@@ -1028,9 +1027,7 @@ const Supplier = () => {
   // regardless of `fieldColClass`'s type-based sizing (e.g. Recon GL Map,
   // a searchableMultiselectDropdown, would otherwise always take col-12).
   const renderField = (field, colClassOverride) => (
-    <div
-      className={colClassOverride ?? fieldColClass(field)}
-      key={field?.name}>
+    <div className={colClassOverride ?? fieldColClass(field)} key={field?.name}>
       <div
         className={`${field?.type === 'autocomplete' ? 'position-relative' : ''}`}>
         <CommonInputFields
@@ -1286,8 +1283,8 @@ const Supplier = () => {
                   showCloseButton
                   title="Create and Edit Group">
                   <p className="mb-4">
-                    This Supplier will not be created. You will be redirected
-                    to Partner Group to edit the new group. Do you want to
+                    This Supplier will not be created. You will be redirected to
+                    Partner Group to edit the new group. Do you want to
                     continue?
                   </p>
 
