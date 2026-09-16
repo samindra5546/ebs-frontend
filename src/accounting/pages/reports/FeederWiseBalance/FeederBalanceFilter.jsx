@@ -1,14 +1,20 @@
 // --- third-party packages ---
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 
 // --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import useGET from '@accounting/hooks/use-get.hook';
+import {
+  FIELD_ROW_GUTTER,
+  FIELDSET_STYLE,
+  FULL_SECTION,
+  HALF_SECTION
+} from '@accounting/pages/reports/FilterComponents/activityFilterLayout';
 import {
   REPORT_TYPES,
   REPORT_TYPE_OPTIONS
@@ -59,50 +65,6 @@ const INITIAL_VALUES = {
   isIgnoreZero: true,
   reportType: REPORT_TYPES.SUMMARY
 };
-
-/**
- * The two section shapes, each pairing a section's own width with the field
- * grid that suits it.
- *
- * They travel together deliberately: a field grid only makes sense relative to
- * how wide its section is. Four-across fields inside a half-width section would
- * be a quarter of a quarter of the viewport, and two-across fields inside a
- * full-width one leave the empty right half this layout exists to remove.
- */
-
-/** Shares its row with the other half section from lg up; stacks below that. */
-const HALF_SECTION = {
-  col: { xs: 12, lg: 6 },
-  fieldCol: { xs: 12, sm: 6 }
-};
-
-/** Owns its row at every width, so its fields get the wider four-across grid. */
-const FULL_SECTION = {
-  col: { xs: 12 },
-  fieldCol: { xs: 12, md: 6, lg: 4, xl: 3 }
-};
-
-/**
- * Fieldset chrome, tightened from the other Activity Report filters' uniform
- * 0.825rem box.
- *
- * The bottom is the smallest of the four: each field already ends in its own
- * gutter row (see FIELD_ROW_GUTTER), so an equal pad there read as a band of
- * dead space under a single row of controls - which is most sections here.
- */
-const FIELDSET_STYLE = {
-  padding: '0.25rem 0.75rem 0.5rem',
-  marginBottom: '0.75rem'
-};
-
-/**
- * `g-2` (0.5rem) rather than Bootstrap's default 1.5rem.
- *
- * It sets the gap BETWEEN controls and, as gutter-y, the gap between wrapped
- * rows - which is why the fields below can drop their own `mb-3`: spacing comes
- * from one place instead of a margin and a gutter stacking up.
- */
-const FIELD_ROW_GUTTER = 'g-2';
 
 const FeederBalanceFilter = ({
   setFields,
@@ -175,30 +137,10 @@ const FeederBalanceFilter = ({
     [feederList]
   );
 
-  /**
-   * Three sections grouped by what their fields DO: how the report runs, over
-   * what period, and over which accounts.
-   *
-   * Report Options and Date Range are both small - two fields each - so they
-   * share one row from lg up and Account Selection takes the next on its own.
-   * Giving all three a full row left most of two of them empty on a wide
-   * screen. Order follows that pairing: the two halves have to be adjacent to
-   * sit side by side.
-   *
-   * Report Type and Ignore Zero Balance are report BEHAVIOUR - neither picks an
-   * account, and Report Type does not even reach the payload (it swaps the
-   * endpoint). Keeping them beside the dropdowns made them read as just two
-   * more filters.
-   *
-   * Payment Mode sits with GL / Group / Party because it is a selection too,
-   * and specifically a cascade INTO Recon GL - it narrows that list, so
-   * separating them would hide the relationship.
-   *
-   * NOTE: this is a deliberate deviation - Supplier/Customer
-   * (ActivityReportFilter.jsx) and Employee (EmployeeBalanceFilter.jsx) still
-   * use the older "General Selection" + "Date Range" two-up layout. Port this
-   * shape over if the same grouping is wanted there.
-   */
+  // Section grouping and widths are shared with the other three Activity
+  // Report filters - see activityFilterLayout.js for why the fields are split
+  // this way and why the two half sections must stay adjacent.
+
   const sections = useMemo(
     () => [
       {
