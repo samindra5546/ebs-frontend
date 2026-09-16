@@ -129,7 +129,8 @@ export default function EntryTable({
             <th className="text-center">SL</th>
             <th className="text-center">Account Number</th>
             <th className="text-center">Account Name</th>
-            <th className="text-center">S/C/B</th>
+            {/* <th className="text-center">S/C/B</th> */}
+            <th className="text-center">Sub Ledger</th>
 
             <th className="text-center">Dr. Amount</th>
             <th className="text-center">Cr. Amount</th>

@@ -185,7 +185,8 @@ const InvoiceCommonDetails = ({
               Account Name
             </th>
             <th scope="col" className="common-table-header-text fw-normal py-1">
-              S / C / E
+              {/* S / C / E */}
+              Sub Ledger
             </th>
             <th
               scope="col"

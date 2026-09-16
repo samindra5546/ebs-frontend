@@ -216,7 +216,8 @@ export const multiVoucherValidation = yup.object({
                     return rowFieldError(
                       this,
                       'scbId',
-                      'S / C / E account is required'
+                      // 'S / C / E account is required'
+                      'Sub Ledger account is required'
                     );
                   return true;
                 })
@@ -227,7 +228,8 @@ export const multiVoucherValidation = yup.object({
                     return rowFieldError(
                       this,
                       'offset_scbId',
-                      'S / C / E account is required'
+                      // 'S / C / E account is required'
+                      'Sub Ledger account is required'
                     );
                   return true;
                 })

@@ -345,12 +345,14 @@ function Voucher365({
       label
     } = formField ?? {};
 
-    if (label !== 'S / C / E') {
+    // if (label !== 'S / C / E') {
+    if (label !== 'Sub Ledger') {
       setValue(`${fieldKey}${displayFieldNameKey}`, name);
       clearChildren(formField?.id, fieldKey);
     }
 
-    if (label === 'S / C / E') {
+    // if (label === 'S / C / E') {
+    if (label === 'Sub Ledger') {
       setValue(`${displayFieldNameKey}`, name);
       // Prefer the TYPE stamped on the selected item itself (set on every
       // availableReconGLs option, travels with it into scePool) over this
@@ -654,7 +656,8 @@ function Voucher365({
         placeholderLabel: 'Account Number'
       },
       {
-        label: 'S / C / E',
+        // label: 'S / C / E',
+        label: 'Sub Ledger',
         name: 'scbId',
         // asyncOptionsUrl: reconGLdropDownURL?.url,
         // Enabled for both recon and non-recon accounts. A recon-linked
@@ -964,7 +967,8 @@ function Voucher365({
                           // trust availableReconGLs here when this row's own
                           // recon selection is the one that produced that URL;
                           // otherwise fall back to the pool.
-                          ...(subField?.label === 'S / C / E' && {
+                          // ...(subField?.label === 'S / C / E' && {
+                          ...(subField?.label === 'Sub Ledger' && {
                             options:
                               !!reconGLdropDownURL?.url &&
                               buildReconDropdownUrl(
@@ -1131,7 +1135,8 @@ function Voucher365({
                           // availableReconGLs when THIS row's own offset recon
                           // selection is the one currently behind the shared
                           // reconGLdropDownURL; otherwise fall back to the pool.
-                          ...(subField?.label === 'S / C / E' && {
+                          // ...(subField?.label === 'S / C / E' && {
+                          ...(subField?.label === 'Sub Ledger' && {
                             options:
                               !!reconGLdropDownURL?.url &&
                               buildReconDropdownUrl(
