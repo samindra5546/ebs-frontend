@@ -14,7 +14,8 @@ export const postingKeyTypes = {
   Bank: 3,
   GL: 4,
   Gateway: 5,
-  Employee: 6
+  Employee: 6,
+  Feeder: 7
 };
 
 export const reconGlTypes = {
@@ -23,7 +24,8 @@ export const reconGlTypes = {
   Bank: 3,
   GL: 4,
   Gateway: 5,
-  Employee: 6
+  Employee: 6,
+  Feeder: 7
 };
 
 export const ParticularType = {
@@ -46,7 +48,8 @@ export const postingKeyTypesMap = new Map([
   [5, 'Gateway'],
   // Employee was absent, so every `.get(6)` returned undefined - which showed
   // up as a blank/"undefined" type label on GL Indicator and Posting Key.
-  [6, 'Employee']
+  [6, 'Employee'],
+  [7, 'Feeder']
 ]);
 
 export const ChartOfAccounts = {

@@ -33,6 +33,12 @@ export const CUSTOMER_RECON_CONFIG = 'customer-recon-gl-config';
 export const EMPLOYEE_MASTER = 'employee-master';
 export const EMPLOYEE_RECON_CONFIG = 'employee-recon-gl-config';
 
+//feeder ledger
+export const FEEDER_MASTER = 'feeder-ledger';
+export const FEEDER_RECON_CONFIG = 'feeder-recon-config';
+export const FEEDER_WISE_BALANCE = 'feeder-wise-balance';
+export const FEEDER_SUMMARY_REPORT = 'feeder-summary-report';
+
 //cheque management
 export const CHEQUE_MODIFY_CREATE = 'create';
 export const CHEQUE_MODIFY_UPDATE = 'update';
