@@ -56,11 +56,16 @@ export default function useReconDropdown({
     isSuccess,
     optionCount: scbDropdownRaw?.length ?? 0
   });
-  const scbDropdownRawMapped = scbDropdownRaw?.map((i) => ({
+  // Shared by the live-pick path below AND fetchAccountDetails (edit
+  // hydration) - both fetch the same raw API shape and must build the same
+  // "name (code)" label, or the two paths silently disagree on what the S/C/B
+  // dropdown shows depending on how the row's options got there.
+  const mapScbDropdownOption = (i) => ({
     name: i?.code ? `${i?.name} (${i?.code})` : i?.name,
     code: i?.code,
     id: i?.id
-  }));
+  });
+  const scbDropdownRawMapped = scbDropdownRaw?.map(mapScbDropdownOption);
   const scbDropdown = reqUrl ? scbDropdownRawMapped : [];
 
   useEffect(() => {
@@ -93,10 +98,13 @@ export default function useReconDropdown({
 
       const savedSCBDropdown = await fetchCachedSCBDropdown(url, cache);
 
-      // Set SCB dropdown for the specific row without replacing the whole array
+      // Set SCB dropdown for the specific row without replacing the whole
+      // array - mapped through the same "name (code)" transform as the
+      // live-pick path above, or a reopened saved voucher shows options with
+      // no code suffix.
       setValue(
         `transactionDetailsGlobals.${index}.scbDropdown`,
-        savedSCBDropdown,
+        savedSCBDropdown?.map(mapScbDropdownOption),
         { shouldDirty: true }
       );
     }
