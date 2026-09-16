@@ -18,7 +18,7 @@ import { useLocation } from 'react-router-dom';
 import { postingKeyTypes } from '@accounting/utils/constants';
 
 /**
- * Is this one of the "<party> wise summary report" pages?
+ * Is this one of the "<party> summary report" pages?
  *
  * Matched on the route's SHAPE, not against a list of literal pathnames. It was
  * a hardcoded three-entry list ('/supplier-wise-summary-report',
@@ -28,12 +28,18 @@ import { postingKeyTypes } from '@accounting/utils/constants';
  * `?reconGlId=<selected>` and disabled until one exists - stayed empty with
  * nothing to indicate why. Employee Wise Summary Report hit exactly that.
  *
- * All four current routes end in `-wise-summary-report`
- * (bank's is `bank-account-wise-summary-report`), and nothing else in the app
- * does, so any future one is covered without another edit here.
+ * Widened from `-wise-summary-report` to `-summary-report` because Feeder's
+ * route is `feeder-summary-report`, with no `-wise-` infix - the SAME silent
+ * failure, one naming convention later. The `-wise-` spellings
+ * (`supplier-wise-…`, `bank-account-wise-…`) still match, since they end in
+ * `-summary-report` too.
+ *
+ * Only ever evaluated from inside this component, whose four consumers are all
+ * accounting report pages - so adminPanel's `/payment-summary-report`, the one
+ * other route in the app with this ending, is not affected.
  */
 export const isSummaryReportPath = (pathname = '') =>
-  pathname.endsWith('-wise-summary-report');
+  pathname.endsWith('-summary-report');
 
 const GeneralFilters = ({
   sections,
