@@ -31,7 +31,7 @@ import {
   FIELDSET_STYLE,
   FULL_SECTION,
   HALF_SECTION
-} from './activityFilterLayout';
+} from './reportFilterLayout';
 
 const ActivityReportFilter = ({
   setFields,
@@ -143,7 +143,7 @@ const ActivityReportFilter = ({
   //--------------- only for Customer ---------------
 
   // Section grouping and widths are shared with the other three Activity
-  // Report filters - see activityFilterLayout.js for why the fields are split
+  // Report filters - see reportFilterLayout.js for why the fields are split
   // this way and why the two half sections must stay adjacent.
   //
   // `generateValidationSchema` below walks these same sections to build the

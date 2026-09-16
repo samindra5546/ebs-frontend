@@ -16,6 +16,7 @@ import { isEmptyObject } from '@accounting/utils/commonFunc';
 import formatDate from '@accounting/utils/formatDate';
 import { useLocation } from 'react-router-dom';
 import { postingKeyTypes } from '@accounting/utils/constants';
+import { FIELD_ROW_GUTTER, FIELDSET_STYLE } from './reportFilterLayout';
 
 /**
  * Is this one of the "<party> summary report" pages?
@@ -373,7 +374,7 @@ const GeneralFilters = ({
       <Row>
         {sections?.map((section) => {
           const dynamicInputFields = (
-            <Row>
+            <Row className={FIELD_ROW_GUTTER}>
               {section?.fields?.map((field) => (
                 <Col
                   key={field?.name}
@@ -393,7 +394,10 @@ const GeneralFilters = ({
                     disabled={field?.disabled}
                     required={field?.required}
                     floatingLabel={field?.floatingLabel}
-                    noBottomMargin={field?.noBottomMargin}
+                    // Was `field?.noBottomMargin`, which every caller only ever
+                    // had commented out, so each field kept its mb-3 on top of
+                    // the row gutter. Spacing comes from FIELD_ROW_GUTTER alone.
+                    noBottomMargin
                     {...(field?.type === 'datePicker' && {
                       readOnly: field?.disabled,
                       canEdit: true
@@ -455,16 +459,9 @@ const GeneralFilters = ({
             >
               <fieldset
                 className={`${section?.showLegend ? 'border rounded' : null}`}
-                style={
-                  section?.showLegend
-                    ? {
-                        padding: '0.825rem',
-                        marginBottom: '0.825rem'
-                      }
-                    : undefined
-                }>
+                style={section?.showLegend ? FIELDSET_STYLE : undefined}>
                 {section?.showLegend && (
-                  <legend className="float-none w-auto fs-4 fw-bold">
+                  <legend className="float-none w-auto fs-4 fw-bold mb-1">
                     {section?.title}
                   </legend>
                 )}

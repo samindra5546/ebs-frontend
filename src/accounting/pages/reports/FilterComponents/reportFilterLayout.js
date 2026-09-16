@@ -1,14 +1,21 @@
 /**
- * Shared grid/spacing for the Activity Report filters.
+ * Shared grid/spacing for the report filter panels.
  *
- * The four of them - Supplier and Customer (ActivityReportFilter.jsx), Employee
- * (EmployeeBalanceFilter.jsx) and Feeder (FeederBalanceFilter.jsx) - carry
- * different dropdowns but are meant to look identical. They previously each
- * hardcoded their own widths and padding, which is how they drifted; this is
- * the one place those numbers live now.
+ * Two tiers, because they apply to different sets of screens:
  *
- * Fields are grouped by what they DO rather than by one catch-all "General
- * Selection":
+ * 1. FIELDSET_STYLE + FIELD_ROW_GUTTER - the density. Used by EVERY report
+ *    filter panel: the four Activity Report filters (Supplier/Customer via
+ *    ActivityReportFilter.jsx, Employee, Feeder) and everything rendered by
+ *    GeneralFilters.jsx - the five summary reports plus the Customer, Supplier
+ *    and Bank Ledger reports. They each hardcoded the same 0.825rem box before,
+ *    which is how they drifted; this is the one place those numbers live now.
+ *
+ * 2. HALF_SECTION / FULL_SECTION - the section grouping, currently used by the
+ *    Activity Report filters only. GeneralFilters' own callers keep their
+ *    existing two-up section widths.
+ *
+ * The Activity filters group fields by what they DO rather than by one
+ * catch-all "General Selection":
  *
  *   [ Report Options | Date Range ]     two fields each, so they share a row
  *   [ Account Selection            ]    the dropdowns, four across
@@ -45,7 +52,8 @@ export const FULL_SECTION = {
 };
 
 /**
- * Fieldset chrome, tightened from the uniform 0.825rem box these filters used.
+ * Fieldset chrome, tightened from the uniform 0.825rem box every one of these
+ * filters used.
  *
  * The bottom is the smallest of the four: each field row already ends in its
  * own gutter (see FIELD_ROW_GUTTER), so an equal pad there read as a band of

@@ -14,7 +14,7 @@ import {
   FIELDSET_STYLE,
   FULL_SECTION,
   HALF_SECTION
-} from '@accounting/pages/reports/FilterComponents/activityFilterLayout';
+} from '@accounting/pages/reports/FilterComponents/reportFilterLayout';
 import {
   REPORT_TYPES,
   REPORT_TYPE_OPTIONS
@@ -138,7 +138,7 @@ const FeederBalanceFilter = ({
   );
 
   // Section grouping and widths are shared with the other three Activity
-  // Report filters - see activityFilterLayout.js for why the fields are split
+  // Report filters - see reportFilterLayout.js for why the fields are split
   // this way and why the two half sections must stay adjacent.
 
   const sections = useMemo(
