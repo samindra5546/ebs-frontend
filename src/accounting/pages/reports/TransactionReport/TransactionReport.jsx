@@ -246,7 +246,8 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                     border: [false, false, false, false]
                   },
                   {
-                    text: 'S / C / E',
+                    // text: 'S / C / E',
+                    text: 'Sub Ledger',
                     bold: true,
                     alignment: 'center',
                     color: REPORT_PRIMARY_TEXT,
