@@ -12,7 +12,6 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { MdAddCircle, MdRemoveCircle, MdDelete } from 'react-icons/md';
-import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 
 // --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
@@ -21,29 +20,27 @@ import usePost from '@accounting/hooks/use-post.hook';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonTable from '@accounting/components/common/CommonTable';
-import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
 import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions';
 import { buildDimensionItem } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
-import InvoiceCommonDetails from '@accounting/components/invoice/InvoiceCommonDetails';
-import transactionPDFMaker from '@accounting/components/pdf/transactionPDFMaker';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
-import { orderTransactionDataWithSorting } from '@accounting/utils/orderTransactionData';
 import { isEmptyObject } from '@accounting/utils/commonFunc';
-import {
-  accountNameNumberMapOnView,
-  formatNameWithCode,
-  postingKeyTypes
-} from '@accounting/utils/constants';
+import { postingKeyTypes } from '@accounting/utils/constants';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import { toPositiveIntOrNull } from '@accounting/utils/other-text';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
-import { getActiveBranch } from '@/utilities/localStorage';
+
+// --- local ---
+import ExistingInvoicePreview from './ExistingInvoicePreview';
+import { transactionDataTransform } from './voucherMapPreview';
+
+/** This screen's rows read naturally in particular-name order. */
+const PARTICULAR_SORT_KEY = 'voucherParticularName';
 
 /**
  * Where a GL's Default Value options come from, per recon party type.
@@ -86,6 +83,22 @@ const RECON_OPTION_URL = {
  * `required` flag is never passed to `CommonInputFields` here, so an asterisk
  * on the input itself has nothing to attach to.
  */
+/**
+ * A field's `disabled` for one row - flat boolean or per-row predicate.
+ *
+ * Needed in TWO places, which is the whole point of having it once:
+ * `CommonInputFields` takes `disabled` for text inputs, but a
+ * searchableDropdown routes through AccReactSelectInputController, which
+ * declares a fixed prop list with NO `...rest` - so a `disabled` prop there is
+ * silently dropped and only `readOnly` becomes `isDisabled`. Both call sites
+ * read this, so a field can never end up disabled as text and live as a
+ * dropdown.
+ */
+const resolveDisabled = (field, index) =>
+  typeof field?.disabled === 'function'
+    ? field.disabled(index)
+    : !!field?.disabled;
+
 const RequiredMark = ({ title = 'Required' }) => (
   <span className="text-danger ms-1" title={title}>
     *
@@ -94,56 +107,6 @@ const RequiredMark = ({ title = 'Required' }) => (
 
 const VoucherTypeParticularMapCreate = () => {
   const { hasAddPermission } = useAccessPermission();
-
-  // `getActiveBranch()` rather than `useBranchContext()`: BranchProvider is
-  // mounted inside NavigationPanels, so pages read the branch straight from
-  // localStorage - the convention every other accounting page follows, and the
-  // same value the provider itself reads.
-  //
-  // The branch carries `currencyCode` and no symbol at all - InvoiceCommonDetails
-  // derives the symbol from the code (currencyCatalog.js) rather than taking it
-  // as a second prop, so passing the code alone is the whole contract.
-  //
-  // This is now belt-and-braces: InvoiceCommonDetails resolves the same branch
-  // currency itself when `voucherInfo` carries none (branchCurrency.js). Kept
-  // explicit because this preview has no real voucher behind it, so saying so
-  // beats relying on a fallback.
-  const branchCurrencyCode =
-    getActiveBranch()?.currencyCode?.toUpperCase() ?? '';
-
-  const initialInvoiceProps = {
-    isReport: true,
-    transNo: 'XXXX-XXXX',
-    transDate: new Date(),
-    cModuleWiseTransactionDetails: [],
-    totalDrCrAmount: 0,
-    entryUser: 'XXXX XXXX',
-    postingUser: 'XXXX XXXX',
-    entryDate: new Date(),
-    postingDate: new Date(),
-    genParticularValue: 'XXXX XXXXX XXXXX XX XXXXXXXX',
-    voucherCategoryName: 'XXXX',
-    postingStatus: false
-  };
-
-  // Labels the Dr./Cr. amount columns in the preview table AND the PDF.
-  //
-  // It has to be passed as `voucherInfo`, NOT spread in at the top level.
-  // Both consumers read this field (and transNo/dates/totals/postingStatus/
-  // voucherCategoryName with it) out of a `voucherInfo` OBJECT:
-  //   InvoiceCommonDetails  top-level props are only isReport,
-  //                         disabledNarration, register, genParticularValue,
-  //                         voucherInfo, cModuleWiseTransactionDetails
-  //   transactionPDFMaker   takes only { voucherInfo, voucherDetails }
-  // so a top-level `currencyInformationCode` is silently discarded - which is
-  // why the value was correct in the component and invisible on screen.
-  //
-  // Deliberately carries ONLY the currency: `voucherInfo` was previously `{}`
-  // here, so every other key already fell back to its default. Adding just
-  // this one keeps the preview looking exactly as it does today.
-  const previewVoucherInfo = {
-    currencyInformationCode: branchCurrencyCode
-  };
 
   const [deletableData, setDeletableData] = useState([]);
   const [previewNarration, setPreviewNarration] = useState('');
@@ -157,13 +120,12 @@ const VoucherTypeParticularMapCreate = () => {
     BREADCRUMB_TEXT.otaIntegration;
 
   const voucherTypeParticularItemSchema = yup.object().shape({
-    // Account Code / Chart of Account / Default Value are commented out below
-    // (fieldsInsideTable + <thead>), so there is no input behind these rules.
-    // `chartOfAccountId` in particular MUST NOT stay required - an unsatisfiable
-    // rule on a field that no longer renders blocks every submit with an error
-    // nothing on screen can clear.
-    // accountCode: yup.string().trim().nullable(),
-    // chartOfAccountId: yup.string().trim().required('Select a chart of account'),
+    // Back in the contract, but OPTIONAL now - a row's Chart of Account can be
+    // left for the Voucher Wise GL Map screen to assign instead, so requiring
+    // it here would block a submit the backend accepts. `accountCode` is
+    // auto-filled from whichever GL is picked, so it follows the same rule.
+    accountCode: yup.string().trim().nullable(),
+    chartOfAccountId: yup.string().trim().nullable(),
     glText: yup.string().trim().required('Required field'),
     // Same nullable-number shape as reconciliationReportColumn below, but
     // required: the transform turns an empty selection into null (never
@@ -209,19 +171,28 @@ const VoucherTypeParticularMapCreate = () => {
           ? null
           : Number(originalValue)
       ),
+    /**
+     * A GUID, so `string()` - NOT `number()`.
+     *
+     * This was `yup.number()` with a `Number(originalValue)` transform, which
+     * on a GUID casts to NaN and makes yup THROW
+     * ("must be a `number` type, but the final value was: `NaN`"). Verified
+     * against the installed yup 1.7.1. Since the whole submit runs through the
+     * resolver, picking a Default Value would have blocked the form with an
+     * error nothing on screen could clear - the exact int-ID -> GUID trap in
+     * .claude/memory/api-payload-guards.md. It only went unnoticed because the
+     * column was commented out, so nothing ever set the field.
+     *
+     * Optional: only a recon GL offers a Default Value list at all.
+     */
     defaultValue: yup
-      .number()
+      .string()
       .nullable()
-      .transform((value, originalValue) => {
-        if (
-          originalValue === '' ||
-          originalValue === null ||
-          originalValue === undefined
-        ) {
-          return null;
-        }
-        return Number(originalValue);
-      })
+      .transform((value, originalValue) =>
+        originalValue === '' || originalValue === undefined
+          ? null
+          : originalValue
+      )
   });
 
   const voucherTypeParticularSchema = yup
@@ -309,6 +280,9 @@ const VoucherTypeParticularMapCreate = () => {
       if (field?.name === 'chartOfAccountId') {
         setValue(`${genericControl}accountCode`, null);
         setValue(`${genericControl}chartOfAccountId`, null);
+        // Cleared too, not left behind: with no account to derive it from the
+        // field re-enables, and a stale type would then look hand-picked.
+        setValue(`${genericControl}accTypeId`, null, { shouldDirty: true });
         // setValue(`${genericControl}accountNo`, '');
         clearDefaultOptionsForIndex(index);
       } else if (field?.isDynamic) {
@@ -332,6 +306,13 @@ const VoucherTypeParticularMapCreate = () => {
     if (field?.name === 'chartOfAccountId' && index !== null) {
       setValue(`${genericControl}accountCode`, data?.accountCode);
       setValue(`${genericControl}chartOfAccountId`, data?.id);
+      // The GL owns its account type - see the field's `disabled` note. Set
+      // with shouldValidate so the row's "Select an account type" error, if it
+      // was on screen, clears the moment an account supplies one.
+      setValue(`${genericControl}accTypeId`, data?.accTypeId ?? null, {
+        shouldDirty: true,
+        shouldValidate: true
+      });
       // setValue(`${genericControl}accountNo`, data?.accountNo ?? '');
 
       await clearDefaultOptionsForIndex(index);
@@ -501,74 +482,12 @@ const VoucherTypeParticularMapCreate = () => {
           : c?.accName || c?.accountNo || 'Unknown'
     })) ?? [];
 
-  const accountInfo = (str) => {
-    if (!str) return { accNumber: '', accName: '' };
-    // No `\s*` before the trailing `(.*)` - an adjacent `\s*`/`.*` pair both
-    // match whitespace, which is the overlapping-quantifier shape SonarCube
-    // flags as super-linear. Capturing everything after `)` and trimming it
-    // afterward is equivalent (still strips the separator space) without
-    // the ambiguity.
-    const match = str.match(/^\(([^)]+)\)(.*)$/);
-
-    if (!match) {
-      return { accNumber: '', accName: str };
-    }
-
-    const [, number, name] = match;
-    return { accNumber: number, accName: name.trim() };
-  };
-
-  const transactionDataTransform = (data) => {
-    if (!Array.isArray(data)) return [];
-    const orderedData = orderTransactionDataWithSorting(
-      data,
-      'voucherParticularName'
-    );
-
-    return (orderedData || []).map((item) => {
-      const isDebitAmount = item?.isDebit;
-      const account = item?.reconGlForName
-        ? accountInfo(item?.defaultValueName)
-        : {};
-
-      const fallback = (type) => type.toUpperCase();
-
-      const dimensionNameFields = {};
-      dimensionFields.forEach((dim) => {
-        dimensionNameFields[dim.displayFieldNameKey] =
-          item?.dimensionItem?.[dim.id]?.name ?? '';
-      });
-
-      const dimensionNamesOrdered = dimensionFields
-        .map((dim) => item?.dimensionItem?.[dim.id]?.name)
-        .filter(Boolean);
-
-      return {
-        ...item,
-        ...dimensionNameFields,
-        dimensionNamesOrdered,
-        accName: item?.accountName,
-        accNo: item?.accountNo,
-
-        postingKeyType: item?.reconGlForName
-          ? postingKeyTypes[item?.reconGlForName]
-          : 4,
-        isDebitAmount,
-        accountParticular: item?.accountCode || '',
-        bankAccountName: account.accName || fallback('bank account name'),
-        bankAccountNo: account.accNumber || fallback('bank account number'),
-        customerName: account.accName || fallback('customer account name'),
-        customerCode: account.accNumber || fallback('customer account number'),
-        supplierName: account.accName || fallback('supplier account name'),
-        supplierCode: account.accNumber || fallback('supplier account number'),
-        chartofAccountName: item?.accountName || fallback('gl account name'),
-        chartOfAccountNo: item?.accountNo || fallback('gl account number')
-      };
-    });
-  };
-
   useEffect(() => {
-    const temp = transactionDataTransform(operationVoucherTypeList?.data);
+    const temp = transactionDataTransform(
+      operationVoucherTypeList?.data,
+      dimensionFields,
+      PARTICULAR_SORT_KEY
+    );
     setExistingMap(temp);
     setMappedCModuleWiseTransactionDetails(temp);
   }, [operationVoucherTypeList, dimensionFields]);
@@ -595,14 +514,28 @@ const VoucherTypeParticularMapCreate = () => {
   };
 
   /**
-   * `accountCode`, `chartOfAccountId` and `reconGLFor` are deliberately NOT
-   * sent - the backend dropped all three when `glText`/`accTypeId` were
-   * introduced. Chart of Account stays on the FORM regardless: it is what
-   * populates the Default Value dropdown (see RECON_OPTION_URL), and
-   * `defaultValue` is still part of the payload.
+   * `chartofAccountId` and `accountCode` are back in the contract (2026-09-16),
+   * both optional - a row may be saved with no GL and mapped later from the
+   * Voucher Wise GL Map screen.
+   *
+   * ⚠ `chartofAccountId` - lowercase `o` in "of". That is the spelling the API
+   * uses in BOTH directions (the GET's rows and this payload). The FORM field
+   * is `chartOfAccountId` with a capital O, which is what every handler in this
+   * file already reads, so the two are bridged here rather than renaming the
+   * field and its whole support chain.
+   *
+   * `reconGLFor` is NOT sent: it is absent from the payload contract, and it
+   * was never a form field either - it is read off the selected GL option to
+   * decide which Default Value list to load (see RECON_OPTION_URL).
+   *
+   * Note this function runs over BOTH shapes: new rows from the form
+   * (`chartOfAccountId`) and deleted rows straight from the API
+   * (`chartofAccountId`), so it accepts either spelling on the way in.
    */
   const sanitizeParticularItem = (item) => ({
     id: item?.id === STATIC_ID ? null : item?.id || null,
+    chartofAccountId: item?.chartOfAccountId ?? item?.chartofAccountId ?? null,
+    accountCode: item?.accountCode?.trim() || null,
     glText: item?.glText?.trim() || null,
     // toPositiveIntOrNull for the same reason as reconciliationReportColumn
     // below: the ids are real positive integers, and the strict helper rejects
@@ -611,9 +544,9 @@ const VoucherTypeParticularMapCreate = () => {
 
     isDebit: !!item?.isDebit,
     isIdentifierRequired: !!item?.isIdentifierRequired,
-    // Always null for a new row now that the Default Value column is commented
-    // out - nothing sets it. A row in `deletedItems` still carries whatever the
-    // saved record had, which is what should go back.
+    // Set from the Default Value column when the row's COA is a recon GL;
+    // null otherwise. A row in `deletedItems` carries whatever the saved
+    // record had, which is what should go back.
     defaultValue: item?.defaultValue || null,
     amountProperty: item?.amountProperty?.trim() || null,
     // Only meaningful when the row requires an identifier. Forced to null
@@ -670,28 +603,30 @@ const VoucherTypeParticularMapCreate = () => {
   ];
 
   const fieldsInsideTable = [
-    // Account Code and Chart of Account are no longer part of the contract -
-    // the backend dropped `accountCode`/`chartOfAccountId`/`reconGLFor` when
-    // `glText`/`accTypeId` were introduced. Commented rather than deleted, and
-    // their whole support chain is left intact behind them (handleChange's COA
-    // branch, RECON_OPTION_URL, setDynamicAccountList, clearDefaultOptionsForIndex,
-    // apiCache, optionsVersion) so uncommenting these three blocks - here and
-    // the matching <th>s - restores the behaviour as it was.
-    // {
-    //   label: 'Account Code',
-    //   name: 'accountCode',
-    //   type: 'text',
-    //   placeholder: 'Auto-fill',
-    //   disabled: true,
-    //   styles: { width: '100px' }
-    // },
-    // {
-    //   label: 'Chart of Account',
-    //   name: 'chartOfAccountId',
-    //   type: 'searchableDropdown',
-    //   options: coaOptions,
-    //   styles: { minWidth: '250px' }
-    // },
+    // Restored (2026-09-16). They were dropped when `glText`/`accTypeId` were
+    // introduced; the backend takes them again, now optional. Their support
+    // chain was deliberately left intact behind the comments - handleChange's
+    // COA branch, RECON_OPTION_URL, setDynamicAccountList,
+    // clearDefaultOptionsForIndex, apiCache, optionsVersion - so this is just
+    // the two blocks plus their matching <th>s coming back.
+    //
+    // Read-only: filled by handleChange from the picked GL's own accountCode,
+    // never typed.
+    {
+      label: 'Account Code',
+      name: 'accountCode',
+      type: 'text',
+      placeholder: 'Auto-fill',
+      disabled: true,
+      styles: { width: '100px' }
+    },
+    {
+      label: 'Chart of Account',
+      name: 'chartOfAccountId',
+      type: 'searchableDropdown',
+      options: coaOptions,
+      styles: { minWidth: '250px' }
+    },
     {
       label: 'GL Text',
       name: 'glText',
@@ -705,7 +640,29 @@ const VoucherTypeParticularMapCreate = () => {
       name: 'accTypeId',
       type: 'searchableDropdown',
       options: accTypeOptions,
-      styles: { minWidth: '180px' }
+      styles: { minWidth: '180px' },
+      /**
+       * A real GL already HAS an account type, so once a Chart of Account is
+       * picked this is read from it rather than chosen - otherwise the row
+       * could claim Asset while the account is an Expense.
+       *
+       * Per-row predicate: Chart of Account is optional, and a row left
+       * without one still needs Account Type picked by hand (that is the
+       * glText route, where there is no account to derive it from).
+       *
+       * `ChartOfParentAccount/DropdownForAccTypes` and the local
+       * `ChartOfAccounts` constant carry the same five ids, so the derived
+       * value always resolves to a label in `accTypeOptions`.
+       *
+       * Keyed on the COA alone, deliberately. `accTypeId` is required, so an
+       * account carrying no accTypeId would leave this disabled AND empty -
+       * but that is not a dead end: de-selecting the Chart of Account clears
+       * this field and re-enables it, the same escape Default Value has. One
+       * condition, one predictable rule; anything extra would let the field
+       * flip back to enabled while a COA was still selected.
+       */
+      disabled: (index) =>
+        !!watch(`voucherParticularListDtos.${index}.chartOfAccountId`)
     },
     // Dynamic company dimensions (replaces the previous static Department/
     // Airport/POS/SBU/Service Line/Financial Center fields) — same source
@@ -755,18 +712,24 @@ const VoucherTypeParticularMapCreate = () => {
         }
       }
     },
-    // Default Value goes with Chart of Account: the COA selection is what
-    // populated `defaultValueOptions` (see RECON_OPTION_URL), so with that
-    // column gone this one has no source. `defaultValue` therefore always
-    // submits as null for a new row - see sanitizeParticularItem.
-    // {
-    //   label: 'Default Value',
-    //   name: 'defaultValue',
-    //   type: 'searchableDropdown',
-    //   styles: { minWidth: '200px' },
-    //   getOptions: (index) =>
-    //     watch(`voucherParticularListDtos.${index}.defaultValueOptions`) || []
-    // },
+    /**
+     * Default Value - restored with Chart of Account, which is its source.
+     *
+     * Picking a COA runs handleChange's recon branch: an ordinary GL returns
+     * early, a recon GL resolves its party type through RECON_OPTION_URL and
+     * fills this row's `defaultValueOptions`. So the dropdown is only
+     * selectable for a recon GL - the renderer's `readOnly` derives from
+     * `getOptions(index)?.length`, which is empty until then. No extra gate
+     * needed here.
+     */
+    {
+      label: 'Default Value',
+      name: 'defaultValue',
+      type: 'searchableDropdown',
+      styles: { minWidth: '200px' },
+      getOptions: (index) =>
+        watch(`voucherParticularListDtos.${index}.defaultValueOptions`) || []
+    },
     {
       label: 'Amount Property',
       name: 'amountProperty',
@@ -800,7 +763,11 @@ const VoucherTypeParticularMapCreate = () => {
   const handleIndividualDelete = (data) => {
     setDeletableData((prev) => [...prev, ...[data]]);
     const remainingMap = existingMap?.filter((item) => item?.id !== data?.id);
-    const temp = transactionDataTransform(remainingMap);
+    const temp = transactionDataTransform(
+      remainingMap,
+      dimensionFields,
+      PARTICULAR_SORT_KEY
+    );
     setExistingMap(temp);
     setMappedCModuleWiseTransactionDetails(temp);
   };
@@ -835,6 +802,13 @@ const VoucherTypeParticularMapCreate = () => {
       label: 'Identifier Required',
       key: 'isIdentifierRequired',
       render: (v) => (v ? '🟢 Yes' : '🟤 No')
+    },
+    {
+      // The GET ships `defaultValueName` for display alongside the GUID in
+      // `defaultValue` - same name/value pairing as Account Type and Recon
+      // Report Col above, so the same shape is used.
+      label: 'Default Value',
+      key: 'defaultValueName'
     },
     { label: 'Amount Property', key: 'amountProperty' },
     { label: 'Identifier Property', key: 'identifierProperty' },
@@ -874,30 +848,6 @@ const VoucherTypeParticularMapCreate = () => {
       setAccordionPreview(null);
     }
   }, [watch('voucherTypeId')]);
-
-  const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
-    ...initialInvoiceProps,
-    voucherInfo: previewVoucherInfo,
-    voucherDetails:
-      mappedCModuleWiseTransactionDetails?.map((item) => {
-        const indicatorFields = accountNameNumberMapOnView?.get(
-          item?.postingKeyType
-        );
-
-        return {
-          ...item,
-          accName: item?.chartofAccountName,
-          accNo: item?.chartOfAccountNo,
-          indicator: formatNameWithCode(
-            item?.[indicatorFields?.accName],
-            item?.[indicatorFields?.accNo]
-          )
-        };
-      }) || [],
-    genParticular: previewNarration || initialInvoiceProps.genParticularValue,
-    postingBy: initialInvoiceProps.postingUser,
-    voucherCategory: initialInvoiceProps.voucherCategoryName
-  });
 
   return (
     <>
@@ -960,64 +910,13 @@ const VoucherTypeParticularMapCreate = () => {
                 </Accordion>
               </div>
 
-              <div className="row p-2">
-                <Accordion
-                  activeKey={accordionPreview}
-                  onSelect={(key) => setAccordionPreview(key)}>
-                  <AccordionItem eventKey="0">
-                    <AccordionHeader>
-                      <span className="fs-5 fw-bold">
-                        Existing Invoice Preview
-                      </span>
-                    </AccordionHeader>
-                    <AccordionBody>
-                      <div
-                        className="p-3"
-                        style={{
-                          border: '1px dashed var(--primary)',
-                          borderRadius: '0.65rem',
-                          backgroundColor: 'rgba(190, 183, 176, 0.05)'
-                        }}>
-                        <div className="d-flex justify-content-end my-3 mx-4 gap-2">
-                          <CommonTooltip text={'Print'}>
-                            <button
-                              type="button"
-                              onClick={() => printPDFprint(docDef)}
-                              className={`btn btn-success shadow sharp me-1`}
-                              disabled={isLoading}>
-                              <BsPrinter className="fs-3" />
-                            </button>
-                          </CommonTooltip>
-
-                          <CommonTooltip text={'PDF'}>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                printPDF(docDef, 'Preview Invoice')
-                              }
-                              className={`btn btn-success shadow sharp me-1`}
-                              disabled={isLoading}>
-                              <BsFiletypePdf className="fs-3" />
-                            </button>
-                          </CommonTooltip>
-                        </div>
-
-                        <InvoiceCommonDetails
-                          {...initialInvoiceProps}
-                          voucherInfo={previewVoucherInfo}
-                          genParticularValue={
-                            previewNarration ||
-                            initialInvoiceProps.genParticularValue
-                          }
-                          cModuleWiseTransactionDetails={
-                            mappedCModuleWiseTransactionDetails
-                          }
-                        />
-                      </div>
-                    </AccordionBody>
-                  </AccordionItem>
-                </Accordion>
-              </div>
+              <ExistingInvoicePreview
+                details={mappedCModuleWiseTransactionDetails}
+                narration={previewNarration}
+                activeKey={accordionPreview}
+                onSelect={(key) => setAccordionPreview(key)}
+                isLoading={isLoading}
+              />
 
               <div className="row ps-2 pe-2">
                 <h4 className="card-title">New Map</h4>
@@ -1027,16 +926,16 @@ const VoucherTypeParticularMapCreate = () => {
                     responsive>
                     <thead className="thead-primary">
                       <tr className="bg-primary">
-                        {/* Code / Chart of Account: commented out in lockstep
-                            with fieldsInsideTable - this <thead> is
-                            hand-written, so a column and its <th> have to be
-                            added or removed together or every later cell
-                            shifts. */}
-                        {/* <th>Code</th> */}
-                        {/* <th>
-                          Chart of Account
-                          <RequiredMark />
-                        </th> */}
+                        {/* Code / Chart of Account: restored in lockstep with
+                            fieldsInsideTable - this <thead> is hand-written, so
+                            a column and its <th> have to be added or removed
+                            together or every later cell shifts.
+                            No <RequiredMark /> on Chart of Account any more:
+                            it is optional now, and the asterisk it used to
+                            carry would promise a rule the schema no longer
+                            enforces. */}
+                        <th>Code</th>
+                        <th>Chart of Account</th>
                         <th>
                           GL Text
                           <RequiredMark />
@@ -1050,7 +949,7 @@ const VoucherTypeParticularMapCreate = () => {
                         ))}
                         <th>Is Debit</th>
                         <th>Identifier Required</th>
-                        {/* <th>Default Value</th> */}
+                        <th>Default Value</th>
                         <th>
                           Amount Property
                           <RequiredMark />
@@ -1083,11 +982,7 @@ const VoucherTypeParticularMapCreate = () => {
                                     noBottomMargin
                                     // `disabled` may be a per-row predicate
                                     // (Identifier Property) or a flat boolean.
-                                    disabled={
-                                      typeof field?.disabled === 'function'
-                                        ? field.disabled(index)
-                                        : field?.disabled
-                                    }
+                                    disabled={resolveDisabled(field, index)}
                                     key={
                                       field?.name === 'defaultValue'
                                         ? `default-${index}-${optionsVersion[index] || 0}`
@@ -1105,12 +1000,17 @@ const VoucherTypeParticularMapCreate = () => {
                                           valueKey: 'id',
                                           isClearable: true,
                                           optionMaxWidth: '400px',
-                                          readOnly: !(field?.name ===
-                                          'chartOfAccountId'
-                                            ? coaOptions?.length
-                                            : field?.getOptions
-                                              ? field.getOptions(index)?.length
-                                              : field?.options?.length)
+                                          // The field's own disabled rule
+                                          // FIRST, then the "no options to
+                                          // offer" fallback.
+                                          readOnly:
+                                            resolveDisabled(field, index) ||
+                                            !(field?.name === 'chartOfAccountId'
+                                              ? coaOptions?.length
+                                              : field?.getOptions
+                                                ? field.getOptions(index)
+                                                    ?.length
+                                                : field?.options?.length)
                                         }
                                       : {
                                           // CustomCheckbox forwards the new

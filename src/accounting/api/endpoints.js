@@ -403,7 +403,13 @@ export const API = {
   DROPDOWN_VOUCHER_PARTICULAR: `${ApiPrefix}/VoucherParticular/DropdownForVoucherParticular`,
 
   // Voucher Type Particular Map
+  // Legacy constant name - the route is the voucher-type -> Chart of Account
+  // map. Read by both ACC Integration map screens (VoucherTypeParticularMapCreate
+  // and VoucherWiseGLmap), each with `?voucherTypeId=`.
   GET_OPERATION_TYPE_MAP: `${ApiPrefix}/VoucherTypeAndChartOfAccountMap/GetVoucherTypeAndChartOfAccountMaps`,
+  // Bulk re-map: PUT an ARRAY of
+  // { id, chartofAccountId, accountCode } - one entry per changed row.
+  UPDATE_VOUCHER_TYPE_COA_MAP: `${ApiPrefix}/VoucherTypeAndChartOfAccountMap/UpdateChartOfAccount`,
   ADD_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Add`,
   ADD_VOUCHER_TYPE_AND_CHART_OF_ACCOUNT_MAP: `${ApiPrefix}/VoucherTypeAndChartOfAccountMap/Add`,
   VOUCHER_TYPE_PARTICULAR_LIST: `${ApiPrefix}/VoucherTypeAndParticularMap/GetAll`,
