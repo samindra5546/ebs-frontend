@@ -42,7 +42,19 @@ const ExistingInvoicePreview = ({
   activeKey,
   onSelect,
   isLoading = false,
-  title = 'Existing Invoice Preview'
+  title = 'Existing Invoice Preview',
+  /**
+   * Adds a GL Text column after Account Name, on screen AND in the PDF.
+   *
+   * Per-consumer rather than always-on: VoucherTypeParticularMapCreate wants
+   * it (glText is a column of the map it edits), VoucherWiseGLmap does not -
+   * there glText already has its own column in the New Map table right above,
+   * so repeating it in the read-only preview is noise.
+   *
+   * Default off, matching the two components underneath
+   * (InvoiceCommonDetails and transactionPDFMaker both default it false).
+   */
+  showGlText = false
 }) => {
   const invoiceProps = useMemo(() => buildPreviewInvoiceProps(), []);
   const voucherInfo = useMemo(() => buildPreviewVoucherInfo(), []);
@@ -52,10 +64,10 @@ const ExistingInvoicePreview = ({
   const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
     ...invoiceProps,
     voucherInfo,
-    // Same flag the on-screen table gets below. Both are opt-in and default
-    // off, so they have to be set together or the Print/PDF output silently
-    // stops matching the preview it sits above.
-    showGlText: true,
+    // The same flag the on-screen table gets below - both are opt-in and
+    // default off, so they must be passed together or the Print/PDF output
+    // silently stops matching the preview it sits above.
+    showGlText,
     voucherDetails:
       details?.map((item) => {
         const indicatorFields = accountNameNumberMapOnView?.get(
@@ -114,17 +126,12 @@ const ExistingInvoicePreview = ({
                 </CommonTooltip>
               </div>
 
-              {/* GL Text is opt-in on InvoiceCommonDetails (default off, it
-                  backs eight other screens). Both consumers of this preview
-                  are the ACC Integration map screens, where a row may describe
-                  its account by text before a GL is mapped to it - so it is
-                  always on here. */}
               <InvoiceCommonDetails
                 {...invoiceProps}
                 voucherInfo={voucherInfo}
                 genParticularValue={genParticularValue}
                 cModuleWiseTransactionDetails={details}
-                showGlText
+                showGlText={showGlText}
               />
             </div>
           </AccordionBody>

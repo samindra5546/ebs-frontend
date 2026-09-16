@@ -916,6 +916,9 @@ const VoucherTypeParticularMapCreate = () => {
                 activeKey={accordionPreview}
                 onSelect={(key) => setAccordionPreview(key)}
                 isLoading={isLoading}
+                // glText is one of the columns this screen edits, so the
+                // preview shows it. VoucherWiseGLmap leaves it off.
+                showGlText
               />
 
               <div className="row ps-2 pe-2">

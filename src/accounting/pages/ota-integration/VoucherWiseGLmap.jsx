@@ -369,13 +369,6 @@ const VoucherWiseGLmap = () => {
               ))}
             </div>
 
-            <ExistingInvoicePreview
-              details={previewDetails}
-              activeKey={accordionPreview}
-              onSelect={(key) => setAccordionPreview(key)}
-              isLoading={isLoadingMap}
-            />
-
             <form onSubmit={handleSubmit(onSubmit)}>
               <div className="row ps-2 pe-2">
                 <h4 className="card-title">New Map</h4>
@@ -446,7 +439,7 @@ const VoucherWiseGLmap = () => {
                   </tbody>
                 </Table>
 
-                <div className="d-flex align-items-center justify-content-center gap-3 mt-3">
+                <div className="d-flex align-items-center justify-content-end gap-3 my-3">
                   <Button
                     type="button"
                     variant="danger"
@@ -465,6 +458,17 @@ const VoucherWiseGLmap = () => {
                 </div>
               </div>
             </form>
+
+            {/* Below the form on purpose: this preview is read-only context,
+                so the New Map table and its Save button come first rather than
+                being pushed down the page by it. Collapsed by default too -
+                see the accordion effect above. */}
+            <ExistingInvoicePreview
+              details={previewDetails}
+              activeKey={accordionPreview}
+              onSelect={(key) => setAccordionPreview(key)}
+              isLoading={isLoadingMap}
+            />
           </div>
         </div>
       ) : (
