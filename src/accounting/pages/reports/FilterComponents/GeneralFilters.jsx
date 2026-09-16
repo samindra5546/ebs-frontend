@@ -16,9 +16,10 @@ import { isEmptyObject } from '@accounting/utils/commonFunc';
 import formatDate from '@accounting/utils/formatDate';
 import { useLocation } from 'react-router-dom';
 import { postingKeyTypes } from '@accounting/utils/constants';
+import { FIELD_ROW_GUTTER, FIELDSET_STYLE } from './reportFilterLayout';
 
 /**
- * Is this one of the "<party> wise summary report" pages?
+ * Is this one of the "<party> summary report" pages?
  *
  * Matched on the route's SHAPE, not against a list of literal pathnames. It was
  * a hardcoded three-entry list ('/supplier-wise-summary-report',
@@ -28,12 +29,18 @@ import { postingKeyTypes } from '@accounting/utils/constants';
  * `?reconGlId=<selected>` and disabled until one exists - stayed empty with
  * nothing to indicate why. Employee Wise Summary Report hit exactly that.
  *
- * All four current routes end in `-wise-summary-report`
- * (bank's is `bank-account-wise-summary-report`), and nothing else in the app
- * does, so any future one is covered without another edit here.
+ * Widened from `-wise-summary-report` to `-summary-report` because Feeder's
+ * route is `feeder-summary-report`, with no `-wise-` infix - the SAME silent
+ * failure, one naming convention later. The `-wise-` spellings
+ * (`supplier-wise-…`, `bank-account-wise-…`) still match, since they end in
+ * `-summary-report` too.
+ *
+ * Only ever evaluated from inside this component, whose four consumers are all
+ * accounting report pages - so adminPanel's `/payment-summary-report`, the one
+ * other route in the app with this ending, is not affected.
  */
 export const isSummaryReportPath = (pathname = '') =>
-  pathname.endsWith('-wise-summary-report');
+  pathname.endsWith('-summary-report');
 
 const GeneralFilters = ({
   sections,
@@ -367,7 +374,7 @@ const GeneralFilters = ({
       <Row>
         {sections?.map((section) => {
           const dynamicInputFields = (
-            <Row>
+            <Row className={FIELD_ROW_GUTTER}>
               {section?.fields?.map((field) => (
                 <Col
                   key={field?.name}
@@ -387,7 +394,10 @@ const GeneralFilters = ({
                     disabled={field?.disabled}
                     required={field?.required}
                     floatingLabel={field?.floatingLabel}
-                    noBottomMargin={field?.noBottomMargin}
+                    // Was `field?.noBottomMargin`, which every caller only ever
+                    // had commented out, so each field kept its mb-3 on top of
+                    // the row gutter. Spacing comes from FIELD_ROW_GUTTER alone.
+                    noBottomMargin
                     {...(field?.type === 'datePicker' && {
                       readOnly: field?.disabled,
                       canEdit: true
@@ -449,16 +459,9 @@ const GeneralFilters = ({
             >
               <fieldset
                 className={`${section?.showLegend ? 'border rounded' : null}`}
-                style={
-                  section?.showLegend
-                    ? {
-                        padding: '0.825rem',
-                        marginBottom: '0.825rem'
-                      }
-                    : undefined
-                }>
+                style={section?.showLegend ? FIELDSET_STYLE : undefined}>
                 {section?.showLegend && (
-                  <legend className="float-none w-auto fs-4 fw-bold">
+                  <legend className="float-none w-auto fs-4 fw-bold mb-1">
                     {section?.title}
                   </legend>
                 )}
