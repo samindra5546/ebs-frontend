@@ -1,28 +1,28 @@
 // --- third-party packages ---
-import React, { useState, useEffect, Fragment } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useEffect, useState } from 'react';
 import {
-  Button,
-  Table,
   Accordion,
   AccordionBody,
   AccordionHeader,
-  AccordionItem
+  AccordionItem,
+  Button,
+  Table
 } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
+import { MdAddCircle, MdDelete, MdRemoveCircle } from 'react-icons/md';
 import * as yup from 'yup';
-import { MdAddCircle, MdRemoveCircle, MdDelete } from 'react-icons/md';
 
 // --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
-import useGET from '@accounting/hooks/use-get.hook';
-import usePost from '@accounting/hooks/use-post.hook';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonTable from '@accounting/components/common/CommonTable';
 import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
 import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions';
 import { buildDimensionItem } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
@@ -545,8 +545,7 @@ const VoucherTypeParticularMapCreate = () => {
   const sanitizeParticularItem = (item) =>
     withoutEmptyValues({
       id: item?.id === STATIC_ID ? null : item?.id || null,
-      chartofAccountId:
-        item?.chartOfAccountId ?? item?.chartofAccountId ?? null,
+      chartofAccountId: item?.chartOfAccountId || null,
       accountCode: item?.accountCode?.trim() || null,
       glText: item?.glText?.trim() || null,
       // toPositiveIntOrNull for the same reason as reconciliationReportColumn
@@ -573,7 +572,6 @@ const VoucherTypeParticularMapCreate = () => {
       ),
       dimensionItem: buildDimensionItem(item)
     });
-
 
   const sanitizeFormData = (formData) =>
     withoutEmptyValues({
