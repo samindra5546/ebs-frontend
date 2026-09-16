@@ -1,8 +1,14 @@
+// --- third-party packages ---
 import { useEffect, useState } from 'react';
+
+// --- @accounting module ---
+import {
+  buildReconDropdownUrlFromRow,
+  getReconPartyFromRow
+} from '@/accounting/components/GLmodule/Helpers365/reconDropdownUrl';
+import useNoMappedReconAccountAlert from '@/accounting/components/GLmodule/Helpers365/useNoMappedReconAccountAlert';
 import useGET from '@/accounting/hooks/use-get.hook';
 import accountingAxiosInstance from '@/accounting/utils/accountingAxiosInstance';
-import { buildReconDropdownUrlFromRow } from '@/accounting/components/GLmodule/Helpers365/reconDropdownUrl';
-import useNoMappedReconAccountAlert from '@/accounting/components/GLmodule/Helpers365/useNoMappedReconAccountAlert';
 
 // Shares one fetch per URL across all rows in the same fetchAccountDetails call.
 const fetchCachedSCBDropdown = async (url, cache) => {
@@ -29,7 +35,11 @@ const fetchCachedSCBDropdown = async (url, cache) => {
  * `fetchAccountDetails` re-loads the S/C/B lists for all recon rows of a given record
  * (used on edit-hydration and when a template is loaded).
  */
-export default function useReconDropdown({ setValue, getValues }) {
+export default function useReconDropdown({
+  setValue,
+  getValues,
+  onSavedPartyLoaded = () => {}
+}) {
   const [reqUrl, setReqUrl] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(null);
 
@@ -78,6 +88,9 @@ export default function useReconDropdown({ setValue, getValues }) {
       index,
       item
     ] of invoiceEditData.moduleWiseTransactionDetails.entries()) {
+      const savedParty = getReconPartyFromRow(item);
+      if (savedParty) onSavedPartyLoaded(savedParty);
+
       if (!item?.reconGlId) continue;
 
       const url = buildReconDropdownUrlFromRow(item);

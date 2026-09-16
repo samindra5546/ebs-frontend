@@ -1,18 +1,17 @@
-import React, { useState, useEffect } from 'react';
-import useGET from '@accounting/hooks/use-get.hook';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
+import useReportNavigation from '@accounting/hooks/useReportNavigation';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { useEffect, useState } from 'react';
 import {
   Accordion,
   AccordionBody,
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import LedgerSummaryReportFilter from './LedgerSummaryReportFilter';
-import LedgerReportSummaryPreview from './LedgerReportSummaryPreview';
-import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import useReportNavigation from '@accounting/hooks/useReportNavigation';
 import useBranches from '../useBranches';
-import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
+import LedgerReportSummaryPreview from './LedgerReportSummaryPreview';
+import LedgerSummaryReportFilter from './LedgerSummaryReportFilter';
 
 const LedgerReportSummary = () => {
   const { operationalBranchesOnly } = useBranches();
@@ -33,7 +32,8 @@ const LedgerReportSummary = () => {
           dataLabel: 'accountNo',
           dataValue: 'accountNo',
           required: true,
-          onPasteAutoFill: true
+          onPasteAutoFill: true,
+          showSearchSpinner: true
         },
         {
           label: 'Account Name',

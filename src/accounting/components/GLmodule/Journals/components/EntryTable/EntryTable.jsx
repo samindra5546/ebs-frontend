@@ -1,11 +1,16 @@
+// --- third-party packages ---
 import { useEffect, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
+
+// --- @accounting module ---
+import RowAttachmentModal from '@/accounting/components/GLmodule/Helpers365/RowAttachmentModal';
 import styles from '@/accounting/components/GLmodule/Journals.module.css';
 // Focus rings for this table's Ex. Tax checkbox, Attachment button and row
 // +/- buttons - shared with batch voucher, see the `.single-voucher-table`
 // selectors in that file.
 import '@/accounting/components/GLmodule/Helpers365/__common_styles_365.css';
-import RowAttachmentModal from '@/accounting/components/GLmodule/Helpers365/RowAttachmentModal';
+
+// --- local ---
 import EntryRow from './EntryRow';
 import EntryTotals from './EntryTotals';
 
@@ -32,6 +37,8 @@ export default function EntryTable({
   dimensionDropdownHandler,
   hasExcludePermission,
   rowExcludedFromTax,
+  scePool,
+  addToScePool,
   transactionRow,
   append,
   remove,
@@ -158,6 +165,8 @@ export default function EntryTable({
               dimensionDropdownHandler={dimensionDropdownHandler}
               hasExcludePermission={hasExcludePermission}
               rowExcludedFromTax={rowExcludedFromTax}
+              scePool={scePool}
+              addToScePool={addToScePool}
               remove={remove}
               openAttachment={setAttachmentModalRow}
               isLastRow={index === transactionRow.length - 1}

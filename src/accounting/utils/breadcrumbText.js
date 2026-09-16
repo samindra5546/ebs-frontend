@@ -139,6 +139,7 @@ export const BREADCRUMB_TEXT = {
     VOUCHER_PARTICULAR_LIST: 'Voucher Particular List',
 
     VOUCHER_TYPE_PARTICULAR: 'Voucher Type Wise COA Map',
+    VOUCHER_WISE_GL_MAP: 'Voucher Wise GL Map',
     PARTICULAR_W_GL_MAP: 'Particular Wise GL Map',
     PARTICULAR_WISE_GL_CREATE_AND_MAP: 'Particular Wise GL Create And Map',
 
