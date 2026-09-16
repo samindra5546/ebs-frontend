@@ -534,6 +534,18 @@ export const API = {
   SUPPLIER_RECON_GL_MAP_LIST: `${ApiPrefix}/SupplierReconGlMap/GetAll`,
   SUPPLIER_RECON_GL_ADD: `${ApiPrefix}/SupplierReconGlMap/MapSupplierAndReconGl`,
 
+  //-------------------------------- Feeder Ledger --------------------------------
+  GET_LIST_FEEDER: `${ApiPrefix}/Feeder/GetAll`,
+  ADD_FEEDER: `${ApiPrefix}/Feeder/Add`,
+  UPDATE_FEEDER: `${ApiPrefix}/Feeder/Update`,
+  DELETE_FEEDER: `${ApiPrefix}/Feeder/Delete`,
+  // Query params: reconGlId (guid), hasReconGL (bool), active (bool)
+  FEEDER_DD: `${ApiPrefix}/Feeder/Dropdown`,
+
+  FEEDER_RECON_GL_MAP: `${ApiPrefix}/FeederReconGlMap/GetPartiesByReconGl`,
+  FEEDER_RECON_GL_MAP_LIST: `${ApiPrefix}/FeederReconGlMap/GetPaginatedReconGlMaps`,
+  FEEDER_RECON_GL_ADD: `${ApiPrefix}/FeederReconGlMap/SaveMap`,
+
   //-------------------------------- Common Dropdown --------------------------------
   PAYMENT_TERMS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPaymentTerms`,
   TAX_TYPE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForWithholdingTaxTypes`,
