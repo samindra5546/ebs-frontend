@@ -24,7 +24,20 @@ const readCssVar = (name, fallback) => {
   return value || fallback;
 };
 
-const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
+const transactionPDFMaker = ({
+  voucherInfo = {},
+  voucherDetails = [],
+  /**
+   * Adds a GL Text column after Account Name, matching the on-screen twin's
+   * `showGlText` (InvoiceCommonDetails).
+   *
+   * Opt-in and default off for the same reason: this builder serves every
+   * voucher PDF in the app, and `glText` only means something on the ACC
+   * Integration map previews. Pass it wherever the screen passes its own flag,
+   * or the download stops matching what was on screen.
+   */
+  showGlText = false
+}) => {
   const headerBg = readCssVar('--primary', '#c2c5cc');
   const headerText = readCssVar('--on-primary', '#212529');
 
@@ -105,6 +118,18 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
       fillColor: headerBg,
       border: [false, false, false, false]
     },
+    ...(showGlText
+      ? [
+          {
+            text: 'GL Text',
+            bold: true,
+            alignment: 'center',
+            color: headerText,
+            fillColor: headerBg,
+            border: [false, false, false, false]
+          }
+        ]
+      : []),
     {
       // text: 'S / C / E',
       text: 'Sub Ledger',
@@ -141,6 +166,21 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
     }
   ];
 
+  /**
+   * What the "Total Amount:" label spans: SL + Account No + Account Name +
+   * Sub Ledger, plus GL Text when it renders.
+   *
+   * Derived rather than written twice. pdfmake needs a `{}` placeholder for
+   * every column a colSpan swallows, so the count and the span have to move
+   * together - one short and every later cell in that row shifts a column
+   * left.
+   */
+  const totalLabelColSpan = showGlText ? 5 : 4;
+  const totalLabelPlaceholders = Array.from(
+    { length: totalLabelColSpan - 1 },
+    () => ({})
+  );
+
   const tableRows = voucherDetails?.map(
     ({
       accName,
@@ -149,6 +189,7 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
       crAmount,
       drAmount,
       indicator,
+      glText,
 
       chartofAccountName,
       dimensionNamesOrdered,
@@ -170,6 +211,7 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
       return {
         accNo: accNo || '',
         accName: combinedAccName || accName || '',
+        glText: glText || '',
         indicator: indicator || '',
         accountParticular: accountParticular || '',
         drAmount: amountFormatter(Math.abs(drAmount) || 0),
@@ -193,6 +235,14 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
         text: item['accName'],
         alignment: ''
       },
+      ...(showGlText
+        ? [
+            {
+              text: item['glText'],
+              alignment: ''
+            }
+          ]
+        : []),
       {
         text: item['indicator'],
         alignment: 'center'
@@ -213,12 +263,10 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
     [
       {
         text: 'Total Amount:',
-        colSpan: 4,
+        colSpan: totalLabelColSpan,
         alignment: 'right'
       },
-      {},
-      {},
-      {},
+      ...totalLabelPlaceholders,
       {
         text: amountFormatter(totalDrCrAmount || 0),
         alignment: 'right'
@@ -332,7 +380,11 @@ const transactionPDFMaker = ({ voucherInfo = {}, voucherDetails = [] }) => {
             headerRows: 1,
             // Rescaled for portrait (was [20, 80, 100, 100, 65, 65, '*']
             // under landscape's wider usable page area).
-            widths: [14, 54, 68, 68, 44, 44, '*'],
+            // SL, Account No, Account Name, [GL Text], Sub Ledger, Dr, Cr,
+            // Description. Portrait content width is ~515pt; the fixed columns
+            // come to 292 (348 with GL Text), leaving the Description star
+            // enough to wrap in either case.
+            widths: [14, 54, 68, ...(showGlText ? [56] : []), 68, 44, 44, '*'],
             body: tableBody
           },
           layout: {

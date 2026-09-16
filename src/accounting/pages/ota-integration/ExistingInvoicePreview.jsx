@@ -52,6 +52,10 @@ const ExistingInvoicePreview = ({
   const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
     ...invoiceProps,
     voucherInfo,
+    // Same flag the on-screen table gets below. Both are opt-in and default
+    // off, so they have to be set together or the Print/PDF output silently
+    // stops matching the preview it sits above.
+    showGlText: true,
     voucherDetails:
       details?.map((item) => {
         const indicatorFields = accountNameNumberMapOnView?.get(
@@ -110,11 +114,17 @@ const ExistingInvoicePreview = ({
                 </CommonTooltip>
               </div>
 
+              {/* GL Text is opt-in on InvoiceCommonDetails (default off, it
+                  backs eight other screens). Both consumers of this preview
+                  are the ACC Integration map screens, where a row may describe
+                  its account by text before a GL is mapped to it - so it is
+                  always on here. */}
               <InvoiceCommonDetails
                 {...invoiceProps}
                 voucherInfo={voucherInfo}
                 genParticularValue={genParticularValue}
                 cModuleWiseTransactionDetails={details}
+                showGlText
               />
             </div>
           </AccordionBody>

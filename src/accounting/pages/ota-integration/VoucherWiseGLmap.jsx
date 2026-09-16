@@ -103,7 +103,7 @@ const ACCOUNT_TYPE_NAME_BY_ID = Object.fromEntries(
  * bulk PUT.
  */
 const VoucherWiseGLmap = () => {
-  const { hasAddPermission } = useAccessPermission();
+  const { hasUpdatePermission } = useAccessPermission();
 
   const { INTEGRATION_TITLE_TXT, VOUCHER_WISE_GL_MAP } =
     BREADCRUMB_TEXT.otaIntegration;
@@ -262,9 +262,20 @@ const VoucherWiseGLmap = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadedRows]);
 
-  // Opening on selection and closing on clear matches the sibling screen.
+  /**
+   * The preview stays COLLAPSED until the user opens it - picking a voucher
+   * type does not expand it. Deliberately unlike the sibling screen, which
+   * auto-opens on selection: there the preview is the point, here the New Map
+   * table below it is, and an auto-expanding panel pushes that table off
+   * screen on every selection.
+   *
+   * Only CLEARING the voucher type forces it shut, since there is nothing left
+   * to preview. Switching from one type to another leaves it however the user
+   * had it, so someone working through several types keeps their choice
+   * instead of re-opening it each time.
+   */
   useEffect(() => {
-    setAccordionPreview(selectedVoucherTypeId ? '0' : null);
+    if (!selectedVoucherTypeId) setAccordionPreview(null);
   }, [selectedVoucherTypeId]);
 
   const onSuccess = (message) => {
@@ -333,7 +344,7 @@ const VoucherWiseGLmap = () => {
         activeMenu={VOUCHER_WISE_GL_MAP}
       />
 
-      {hasAddPermission ? (
+      {hasUpdatePermission ? (
         <div className="card">
           <div className="card-body">
             <div className="row mx-2 d-flex align-items-center justify-content-end">
