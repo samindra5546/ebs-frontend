@@ -1,32 +1,35 @@
 // --- third-party packages ---
-import React, { useState, useEffect, Fragment } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useEffect, useState } from 'react';
 import {
-  Button,
-  Table,
   Accordion,
   AccordionBody,
   AccordionHeader,
-  AccordionItem
+  AccordionItem,
+  Button,
+  Table
 } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
+import { MdAddCircle, MdDelete, MdRemoveCircle } from 'react-icons/md';
 import * as yup from 'yup';
-import { MdAddCircle, MdRemoveCircle, MdDelete } from 'react-icons/md';
 
 // --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
-import useGET from '@accounting/hooks/use-get.hook';
-import usePost from '@accounting/hooks/use-post.hook';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonTable from '@accounting/components/common/CommonTable';
 import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
 import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions';
 import { buildDimensionItem } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
-import { isEmptyObject } from '@accounting/utils/commonFunc';
+import {
+  isEmptyObject,
+  withoutEmptyValues
+} from '@accounting/utils/commonFunc';
 import { postingKeyTypes } from '@accounting/utils/constants';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import { toPositiveIntOrNull } from '@accounting/utils/other-text';
@@ -531,53 +534,54 @@ const VoucherTypeParticularMapCreate = () => {
    * Note this function runs over BOTH shapes: new rows from the form
    * (`chartOfAccountId`) and deleted rows straight from the API
    * (`chartofAccountId`), so it accepts either spelling on the way in.
+   *
+   * The whole item is routed through `withoutEmptyValues`, so every key that
+   * resolves to null / undefined / '' (or an empty array) is OMITTED rather
+   * than sent. That is what keeps `chartofAccountId: ''` off the wire when no
+   * GL is picked - the searchableDropdown writes '' on clear, and `??` only
+   * catches null/undefined. `false` is a real value and survives, so
+   * `isDebit` / `isIdentifierRequired` are always sent.
    */
-  const sanitizeParticularItem = (item) => ({
-    id: item?.id === STATIC_ID ? null : item?.id || null,
-    chartofAccountId: item?.chartOfAccountId ?? item?.chartofAccountId ?? null,
-    accountCode: item?.accountCode?.trim() || null,
-    glText: item?.glText?.trim() || null,
-    // toPositiveIntOrNull for the same reason as reconciliationReportColumn
-    // below: the ids are real positive integers, and the strict helper rejects
-    // anything else outright instead of truncating it.
-    accTypeId: toPositiveIntOrNull(item?.accTypeId),
+  const sanitizeParticularItem = (item) =>
+    withoutEmptyValues({
+      id: item?.id === STATIC_ID ? null : item?.id || null,
+      chartofAccountId: item?.chartOfAccountId || null,
+      accountCode: item?.accountCode?.trim() || null,
+      glText: item?.glText?.trim() || null,
+      // toPositiveIntOrNull for the same reason as reconciliationReportColumn
+      // below: the ids are real positive integers, and the strict helper
+      // rejects anything else outright instead of truncating it.
+      accTypeId: toPositiveIntOrNull(item?.accTypeId),
 
-    isDebit: !!item?.isDebit,
-    isIdentifierRequired: !!item?.isIdentifierRequired,
-    // Set from the Default Value column when the row's COA is a recon GL;
-    // null otherwise. A row in `deletedItems` carries whatever the saved
-    // record had, which is what should go back.
-    defaultValue: item?.defaultValue || null,
-    amountProperty: item?.amountProperty?.trim() || null,
-    // Only meaningful when the row requires an identifier. Forced to null
-    // otherwise, so a value typed before the box was unchecked can never be
-    // submitted — the UI clears it too, this is the guarantee at the wire.
-    identifierProperty: item?.isIdentifierRequired
-      ? item?.identifierProperty?.trim() || null
-      : null,
-    // Nullable column mapping - null when the row does not feed the recon
-    // report. Sent on addedItems AND deletedItems, since both are built here.
-    // The GET returns this same key for the selected value (plus
-    // `reconciliationReportColumnName` for display), so the form field, the
-    // payload and the reload all share one name.
-    // toPositiveIntOrNull, not parseToIntOrNull: the ids are real numbers, and
-    // the strict helper turns anything that is not a positive integer into
-    // null rather than truncating it (parseInt('1.5') -> 1, parseInt('12abc')
-    // -> 12). There is no id 0, so rejecting it is correct.
-    reconciliationReportColumn: toPositiveIntOrNull(
-      item?.reconciliationReportColumn
-    ),
-    dimensionItem: buildDimensionItem(item)
-  });
+      isDebit: !!item?.isDebit,
+      isIdentifierRequired: !!item?.isIdentifierRequired,
+      // Set from the Default Value column when the row's COA is a recon GL;
+      // omitted otherwise. A row in `deletedItems` carries whatever the saved
+      // record had, which is what should go back.
+      defaultValue: item?.defaultValue || null,
+      amountProperty: item?.amountProperty?.trim() || null,
+      // Only meaningful when the row requires an identifier. Forced to null -
+      // i.e. omitted - otherwise, so a value typed before the box was
+      // unchecked can never be submitted; the UI clears it too, this is the
+      // guarantee at the wire.
+      identifierProperty: item?.isIdentifierRequired
+        ? item?.identifierProperty?.trim() || null
+        : null,
+      reconciliationReportColumn: toPositiveIntOrNull(
+        item?.reconciliationReportColumn
+      ),
+      dimensionItem: buildDimensionItem(item)
+    });
 
-  const sanitizeFormData = (formData) => ({
-    voucherTypeId: formData?.voucherTypeId,
-    addedItems: (formData?.voucherParticularListDtos || []).map((item) => {
-      const { id, ...rest } = sanitizeParticularItem(item);
-      return rest;
-    }),
-    deletedItems: (formData?.deletedItems || []).map(sanitizeParticularItem)
-  });
+  const sanitizeFormData = (formData) =>
+    withoutEmptyValues({
+      voucherTypeId: formData?.voucherTypeId,
+      addedItems: (formData?.voucherParticularListDtos || []).map((item) => {
+        const { id, ...rest } = sanitizeParticularItem(item);
+        return rest;
+      }),
+      deletedItems: (formData?.deletedItems || []).map(sanitizeParticularItem)
+    });
 
   const onSubmit = (data) => {
     data.deletedItems = deletableData;
