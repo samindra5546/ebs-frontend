@@ -35,6 +35,7 @@ export default defineConfig({
       '@assetManagement': resolve('./src/assetManagement'),
       '@purchaseInventory': resolve('./src/purchaseInventory'),
       '@requisition': resolve('./src/requisition'),
+      '@reconciliation': resolve('./src/reconciliation'),
       '@': resolve('./src')
     }
   },
