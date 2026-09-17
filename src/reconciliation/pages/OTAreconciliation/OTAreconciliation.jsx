@@ -206,6 +206,7 @@ const OTAreconciliation = () => {
     setValue,
     reset,
     trigger,
+    watch,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(otaReconciliationSchema),
@@ -245,10 +246,81 @@ const OTAreconciliation = () => {
    * `onSuccessCallback(response?.data?.message, response?.data?.data)` - so
    * the counts arrive here already unwrapped from the envelope.
    */
+  /**
+   * Is there already an uploaded statement for this supplier and period?
+   *
+   * `StatementUpload/GetAll` takes the same three params the run does, so it
+   * doubles as a pre-flight check: any row back means something has been
+   * uploaded for that window. `pageSize: 1` because only the count matters.
+   *
+   * Deliberately NOT filtered by `status`. The Uploaded Statement list pins
+   * status 2, but what 2 MEANS is still unconfirmed (see ENUM_UPLOAD_STATUSES),
+   * and a probe that is too strict would hide the run buttons while a
+   * perfectly good statement sits there. Permissive here, with the server as
+   * the real guard, fails in the recoverable direction.
+   *
+   * ⚠ This is a HINT, not proof. It matches upload HEADERS, while the run
+   * checks statement LINES - so a period only partly covered (uploaded 23 Aug,
+   * running 23-25 Aug) can pass this and still fail server-side. Whether the
+   * endpoint's date filter is overlap or containment is also unconfirmed. That
+   * is why the buttons are gated but the STATEMENT_MISSING error path is kept.
+   */
+  const issueDateFrom = watch('issueDateFrom');
+  const issueDateTo = watch('issueDateTo');
+
+  const probeParams = useMemo(
+    () => ({
+      supplierCode: selectedSupplierCode || undefined,
+      issueDateFrom: formatDate(issueDateFrom) || undefined,
+      issueDateTo: formatDate(issueDateTo) || undefined,
+      pageNumber: 1,
+      pageSize: 1
+    }),
+    [selectedSupplierCode, issueDateFrom, issueDateTo]
+  );
+
+  const canProbe = Boolean(
+    probeParams.supplierCode &&
+    probeParams.issueDateFrom &&
+    probeParams.issueDateTo
+  );
+
+  const {
+    data: statementProbe,
+    isFetching: probing,
+    refetch: refetchProbe
+  } = useGET(API.STATEMENT_UPLOAD_LIST, probeParams, canProbe);
+
+  const hasUploadedStatement =
+    (statementProbe?.data?.totalRecords ?? 0) > 0 ||
+    (statementProbe?.data?.data?.length ?? 0) > 0;
+
+  /** Why the run buttons are unavailable, or null when they are. */
+  const runBlockedReason = !canProbe
+    ? 'Select a supplier and both dates first'
+    : probing
+      ? 'Checking for an uploaded statement...'
+      : !hasUploadedStatement
+        ? 'No statement uploaded for this supplier and period yet - upload one first'
+        : null;
+
+  /**
+   * Keeps the supplier and period, clearing only the files.
+   *
+   * A full reset would defeat the flow this screen is for: the run needs the
+   * same supplier and dates that were just uploaded, so wiping them would
+   * force the user to re-pick both before the buttons could light up. The
+   * files DO go - they have been consumed, and leaving them invites a
+   * duplicate upload.
+   *
+   * `refetchProbe` is what actually enables the run buttons: the statement
+   * that now exists is the precondition they are gated on.
+   */
   const onSuccess = (message, data) => {
     notifySuccess(message || 'Statement uploaded successfully');
     setUploadSummary(data ?? null);
-    resetForm();
+    clearStatementFiles();
+    if (canProbe) refetchProbe();
   };
 
   const { mutate: uploadStatement, isLoading: uploading } = usePost(
@@ -291,9 +363,12 @@ const OTAreconciliation = () => {
     (error) => {
       // Clear the in-flight marker too, or the button stays disabled.
       setRunningDryRun(null);
-      setRunError(
-        error?.response?.data?.message || 'Could not start the reconciliation'
-      );
+      setRunError({
+        message:
+          error?.response?.data?.message ||
+          'Could not start the reconciliation',
+        details: error?.response?.data?.details ?? null
+      });
     }
   );
 
@@ -389,8 +464,13 @@ const OTAreconciliation = () => {
   useEffect(() => {
     if (running || !runError) return;
 
-    runFailureAlert({ message: runError });
+    runFailureAlert(runError);
     setRunError(null);
+
+    // The precondition may have changed under us - re-check so the buttons
+    // reflect what the server just told us.
+    if (canProbe) refetchProbe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running, runError]);
 
   /**
@@ -685,21 +765,46 @@ const OTAreconciliation = () => {
                   <Button
                     type="button"
                     variant="outline-primary"
-                    disabled={uploading || running || !hasAddPermission}
+                    disabled={
+                      uploading ||
+                      running ||
+                      !hasAddPermission ||
+                      Boolean(runBlockedReason)
+                    }
                     onClick={() => runReconciliation(true)}
-                    title="Reports what would happen - writes nothing">
+                    // Says WHY it is unavailable when it is - a disabled
+                    // button with no explanation is the thing that generates
+                    // support questions.
+                    title={
+                      runBlockedReason ??
+                      'Reports what would happen - writes nothing'
+                    }>
                     {running && runningDryRun ? 'Running...' : 'Dry Run'}
                   </Button>
                   <Button
                     type="button"
                     variant="primary"
-                    disabled={uploading || running || !hasAddPermission}
-                    onClick={() => runReconciliation(false)}>
+                    disabled={
+                      uploading ||
+                      running ||
+                      !hasAddPermission ||
+                      Boolean(runBlockedReason)
+                    }
+                    onClick={() => runReconciliation(false)}
+                    title={runBlockedReason ?? undefined}>
                     {running && runningDryRun === false
                       ? 'Running...'
                       : 'Run Reconciliation'}
                   </Button>
                 </div>
+
+                {/* On screen as well as in the tooltip: a hover-only
+                    explanation is invisible on touch and easy to miss. */}
+                {runBlockedReason && hasAddPermission && (
+                  <p className="text-muted fs-12 text-end m-0 mt-1">
+                    {runBlockedReason}
+                  </p>
+                )}
               </form>
 
               <UploadSummaryCard

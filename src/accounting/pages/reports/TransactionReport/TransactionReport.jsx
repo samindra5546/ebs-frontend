@@ -596,7 +596,7 @@ const TransactionReport = () => {
       title: text,
       icon: 'info',
       iconHtml: '<i class="fas fa-hourglass" style="font-size:40px; "></i>',
-      html: 'This may take a while, please wait...',
+      text: 'This may take a while, please wait...',
       allowOutsideClick: false,
       allowEscapeKey: false,
       didOpen: () => {

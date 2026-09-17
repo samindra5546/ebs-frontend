@@ -72,6 +72,30 @@ export const parseAmountToNumber = (amt) => {
   return isNaN(normalizedAmount) ? 0 : normalizedAmount;
 };
 
+/**
+ * Escapes a value for interpolation into an HTML string.
+ *
+ * For the handful of Swal dialogs that genuinely need `html` - a copy icon
+ * beside a voucher number, say - where `text` would drop the markup. Those
+ * numbers come from the API, and Swal renders `html` as markup, so the value
+ * has to be escaped even though a voucher number "should" be alphanumeric:
+ * "should" is not a guarantee, and this costs nothing.
+ *
+ * Prefer `text:` and no escaping at all wherever the markup is not needed.
+ */
+export const escapeHtml = (value) =>
+  String(value ?? '').replace(
+    /[&<>"']/g,
+    (char) =>
+      ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[char]
+  );
+
 export const checkForConfirmation = async ({
   title = 'Are you sure!',
   msg = 'You want to proceed? This action is irreversible and cannot be undone. Please confirm to continue.',
@@ -80,7 +104,21 @@ export const checkForConfirmation = async ({
 } = {}) => {
   const result = await Swal.fire({
     title: title,
-    html: msg,
+    /**
+     * `text`, NOT `html`.
+     *
+     * Was `html: msg`, and ~16 of this helper's callers interpolate API data
+     * straight into that string - `item.accName`, `row.mrrNo`, `item.poNo`,
+     * `data.documentNumber` and so on. Swal renders `html` as markup, so an
+     * account or product named `<img src=x onerror=...>` executed on every one
+     * of those confirmation dialogs. `text` is escaped.
+     *
+     * No caller needs markup here: they all pass plain prose (the one that
+     * used <strong> was changed with this). Keep it that way - if emphasis is
+     * ever genuinely needed, escape the interpolated values rather than
+     * reopening `html` for all of them.
+     */
+    text: msg,
     icon: isWarning ? 'warning' : 'question',
     ...(isWarning && {
       iconHtml:

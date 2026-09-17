@@ -20,9 +20,24 @@ import Swal from 'sweetalert2';
  * stored-XSS sink the moment any of that text is attacker-influenced. `text`
  * is escaped, and these messages carry no markup worth rendering anyway.
  */
-export const runFailureAlert = ({ message } = {}) =>
+/**
+ * `details` codes the run endpoint returns alongside `message`.
+ *
+ * A machine-readable reason is worth branching on where the wording of the
+ * message is not - parsing the sentence would break the first time it is
+ * reworded.
+ */
+export const RUN_FAILURE_DETAILS = {
+  STATEMENT_MISSING: 'STATEMENT_MISSING'
+};
+
+const TITLE_BY_DETAILS = {
+  [RUN_FAILURE_DETAILS.STATEMENT_MISSING]: 'No statement to reconcile'
+};
+
+export const runFailureAlert = ({ message, details } = {}) =>
   Swal.fire({
-    title: 'Reconciliation cannot run',
+    title: TITLE_BY_DETAILS[details] ?? 'Reconciliation cannot run',
     text:
       message ||
       'The reconciliation could not be started. Please try again, or contact support if it keeps failing.',

@@ -9,6 +9,7 @@ import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import amountFormatter, {
   checkForConfirmation,
+  escapeHtml,
   toPositiveIntOrNull
 } from '../../utils/other-text';
 import { postingKeyTypesMap } from '../../utils/constants';
@@ -212,7 +213,7 @@ const MultiVoucher365 = () => {
         setTimeout(() => {
           Swal.fire({
             title: msg,
-            html: `<p>Batch No: ${batchNo} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
+            html: `<p>Batch No: ${escapeHtml(batchNo)} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
             icon: 'success',
             didOpen: () => {
               document
