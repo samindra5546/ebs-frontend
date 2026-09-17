@@ -29,7 +29,17 @@
     --bs-table-bg: transparent;
 
     > thead > tr > th {
-      height: var(--odoo-header-row-h, 40px);
+      // `min-height`, not `height`: DataTable's column-filter toggle
+      // (`showColFilter`) renders a second (search-input) row inside the same
+      // `<th>`, stacked under the sort-label row. A hard `height` clips that
+      // to the single-line default and the filter inputs render outside the
+      // header's own box - visually overlapping the table body row right
+      // below it ("filters overlay the table"). `min-height` keeps the
+      // no-filter case at the same 40px while letting the header grow when
+      // the filter row is present. `useFlexRows` (DataTable.jsx) makes this a
+      // flex item with `flex: 0 0 auto`, so a plain `height` also acts as a
+      // hard cross-axis size here, not just a table-cell hint.
+      min-height: var(--odoo-header-row-h, 40px);
       padding: 8px 5px;
       vertical-align: middle;
       font-size: 1rem;
@@ -54,7 +64,17 @@
         font-size: 1rem;
         border-bottom: 1px solid var(--border-color);
         border-top: 0;
-        max-width: 22rem;
+        // No `max-width` here (was `22rem`, ~264-308px depending on the
+        // root-font breakpoint): both DataTable.jsx and CommonTable.jsx set
+        // an authoritative per-column `width` inline (`header.getSize()`/
+        // `cell.column.getSize()`, or `heading.style`), matching the `<th>`
+        // exactly. A blanket max-width silently clamped any column whose
+        // configured `size` exceeded it (e.g. a 300px column) in the BODY
+        // only - `<th>` has no such rule - so the header stayed full width
+        // while its data column shrank, visually dragging every subsequent
+        // column left of where its header sat. Truncation for a cell whose
+        // rendered content is wider than its own configured width is still
+        // handled by `overflow`/`text-overflow` below.
         overflow: hidden;
         text-overflow: ellipsis;
       }
