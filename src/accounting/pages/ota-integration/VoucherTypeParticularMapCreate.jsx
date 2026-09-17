@@ -586,7 +586,7 @@ const VoucherTypeParticularMapCreate = () => {
   const onSubmit = (data) => {
     data.deletedItems = deletableData;
     const formData = sanitizeFormData(data);
-    // console.log(formData);
+
     if (
       (formData?.deletedItems?.length || 0) > 0 ||
       (formData?.addedItems?.length || 0) > 0

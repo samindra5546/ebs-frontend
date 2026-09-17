@@ -1,6 +1,7 @@
 import {
   forwardRef,
   Suspense,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -1499,6 +1500,19 @@ export const AutoComplete = ({
   );
 };
 
+/**
+ * The options list's own scroll cap, in px.
+ *
+ * `MAX` is the library's own default; we only ever shrink below it. `MIN` stops
+ * a control sitting right at the bottom of the viewport from collapsing the
+ * list to a sliver - below that it is better to overflow slightly than to show
+ * half a row.
+ */
+const OPTIONS_MAX_HEIGHT = 260;
+const OPTIONS_MIN_HEIGHT = 120;
+/** Breathing room between the open panel and the bottom of the viewport. */
+const OPTIONS_VIEWPORT_MARGIN = 12;
+
 export const CustomMultiSelect = ({
   name,
   control,
@@ -1507,8 +1521,75 @@ export const CustomMultiSelect = ({
   disabled,
   onChangeCustom,
   isLoading = false,
+  onMenuToggle,
   ...props
 }) => {
+  const wrapperRef = useRef(null);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  /**
+   * Caps the options list to the room actually left below the control.
+   *
+   * The library hard-codes `.rmsc .options { max-height: 260px }`, which is
+   * fine mid-page and wrong near the bottom of a short viewport: the panel
+   * opens downward from `top: 100%`, so those 260px ran past the fold and the
+   * last options were unreachable - no page scroll could bring them back,
+   * because an absolutely-positioned panel adds no height to the document.
+   *
+   * Measured against the VIEWPORT rather than the footer element. The footer
+   * is only what happens to be down there; the real constraint is the fold,
+   * and footer-relative maths would be wrong whenever the page is scrolled
+   * such that the footer sits below it (or a page renders without one).
+   *
+   * The panel's own chrome (the search box, the 8px offset) is measured from
+   * the DOM instead of assumed, so a `disableSearch` consumer or a changed
+   * `--rmsc-h` cannot silently make this overshoot.
+   */
+  const syncOptionsHeight = useCallback(() => {
+    const wrapper = wrapperRef.current;
+    const panel = wrapper?.querySelector('.dropdown-content');
+    const list = panel?.querySelector('.options');
+    if (!wrapper || !panel || !list) return;
+
+    const panelTop = panel.getBoundingClientRect().top;
+    const chrome = panel.getBoundingClientRect().height - list.offsetHeight;
+
+    const available =
+      window.innerHeight - panelTop - chrome - OPTIONS_VIEWPORT_MARGIN;
+
+    const capped = Math.min(
+      OPTIONS_MAX_HEIGHT,
+      Math.max(OPTIONS_MIN_HEIGHT, Math.round(available))
+    );
+
+    wrapper.style.setProperty('--rmsc-options-max-h', `${capped}px`);
+  }, []);
+
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+
+    // The panel mounts in the same commit as the toggle, so measure after
+    // paint - before that `.dropdown-content` is not in the DOM yet.
+    const frame = requestAnimationFrame(syncOptionsHeight);
+
+    // Capture phase: the page scrolls inside .content-body, not the window, so
+    // a bubbling listener would never see it. Same recipe as the voucher
+    // Account Details popup.
+    window.addEventListener('scroll', syncOptionsHeight, true);
+    window.addEventListener('resize', syncOptionsHeight);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', syncOptionsHeight, true);
+      window.removeEventListener('resize', syncOptionsHeight);
+    };
+  }, [isMenuOpen, syncOptionsHeight]);
+
+  const handleMenuToggle = (open) => {
+    setIsMenuOpen(open);
+    onMenuToggle?.(open);
+  };
+
   return (
     <Controller
       name={name}
@@ -1516,34 +1597,37 @@ export const CustomMultiSelect = ({
       // rules={rules}
       render={({ field: { value, onChange } }) => {
         return (
-          <MultiSelect
-            options={options}
-            value={Array.isArray(value) ? value : []}
-            onChange={(selected) => {
-              onChangeCustom && onChangeCustom(selected);
-              onChange(selected);
-              control.setError(name, null);
-            }}
-            className={disabled ? styles.rmscDisabled : styles.rmsc}
-            disabled={disabled}
-            overrideStrings={{
-              selectSomeItems: 'Select one or more',
-              allItemsAreSelected: 'All are selected'
-            }}
-            ClearSelectedIcon={null}
-            valueRenderer={() => {
-              if (
-                value?.length &&
-                options.length &&
-                value.length !== options.length
-              ) {
-                return `${value.length} Selected out of ${options.length}`;
-              }
-              return null;
-            }}
-            isLoading={isLoading}
-            {...props}
-          />
+          <div ref={wrapperRef}>
+            <MultiSelect
+              options={options}
+              value={Array.isArray(value) ? value : []}
+              onChange={(selected) => {
+                onChangeCustom && onChangeCustom(selected);
+                onChange(selected);
+                control.setError(name, null);
+              }}
+              className={disabled ? styles.rmscDisabled : styles.rmsc}
+              disabled={disabled}
+              overrideStrings={{
+                selectSomeItems: 'Select one or more',
+                allItemsAreSelected: 'All are selected'
+              }}
+              ClearSelectedIcon={null}
+              valueRenderer={() => {
+                if (
+                  value?.length &&
+                  options.length &&
+                  value.length !== options.length
+                ) {
+                  return `${value.length} Selected out of ${options.length}`;
+                }
+                return null;
+              }}
+              isLoading={isLoading}
+              onMenuToggle={handleMenuToggle}
+              {...props}
+            />
+          </div>
         );
       }}
     />
