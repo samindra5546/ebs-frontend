@@ -48,7 +48,9 @@ const ReactSelectInput = forwardRef(
 
     const selectedOption = useMemo(() => {
       const selected = options.find((o) => o?.[valueKey] === value);
-      return selected ? { id: value, name: selected?.[labelKey] } : null;
+      return selected
+        ? { [valueKey]: value, [labelKey]: selected?.[labelKey] }
+        : null;
     }, [value, options, valueKey, labelKey]);
 
     const handleSelectChange = (newValue) => {
