@@ -1,3 +1,4 @@
+// --- third-party packages ---
 import {
   forwardRef,
   Suspense,
@@ -8,32 +9,30 @@ import {
   useRef,
   useState
 } from 'react';
-import { Controller } from 'react-hook-form';
-import { FixedSizeList as List } from 'react-window';
 import get from 'lodash/get';
-
-//import component
 import { Col, Form, ListGroup, Row } from 'react-bootstrap';
-// import { Typeahead } from 'react-bootstrap-typeahead'
 import ReactDatePicker from 'react-datepicker';
-
-// import hook
-import useGET from '../../hooks/use-get.hook';
-import useClickOutside from '../../hooks/useClickOutside';
-import formatDate from '../../utils/formatDate';
-import { focusNextAfter } from '../../utils/focusUtils';
-import { formatAmountWhileTyping } from '../../utils/other-text';
-
-import AccDatePickerController from './AccDatePickerController';
-import styles from './CommonInputFields.module.css';
+import { Controller } from 'react-hook-form';
+import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
+import { MultiSelect } from 'react-multi-select-component';
 import Select from 'react-select';
+import { FixedSizeList as List } from 'react-window';
+
+// --- @accounting module ---
+import useGET from '@accounting/hooks/use-get.hook';
+import useClickOutside from '@accounting/hooks/useClickOutside';
+import { focusNextAfter } from '@accounting/utils/focusUtils';
+import formatDate from '@accounting/utils/formatDate';
+import { formatAmountWhileTyping } from '@accounting/utils/other-text';
+
+// --- local ---
+import { AccCustomMultiselectController } from './AccCustomMultiselectController';
+import AccDatePickerController from './AccDatePickerController';
 import AccReactSelectInputController, {
   AccCreatableSelectInputController
 } from './FormController/AccReactSelectInputController';
 import Loading from './Loading';
-import { MultiSelect } from 'react-multi-select-component';
-import { AccCustomMultiselectController } from './AccCustomMultiselectController';
-import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
+import styles from './CommonInputFields.module.css';
 import './__input_field_adjust.css';
 
 // Custom debounce hook
@@ -626,7 +625,7 @@ const CustomRadioGroup = ({
   return (
     <>
       {_options?.length > 0 && (
-        <div className="d-flex gap-3 common-option-text flex-wrap">
+        <div className="d-flex gap-3 common-option-text flex-wrap radio-option-group">
           {_options?.map((option, index) => (
             <label key={index} className="form-check form-check-inline">
               <Controller
@@ -847,7 +846,7 @@ export const CustomBooleanRadio = ({
       control={control}
       render={({ field: { value, onChange, ...rest } }) => {
         return (
-          <div className="d-flex gap-3">
+          <div className="d-flex gap-3 flex-wrap radio-option-group">
             <Form.Check
               id={`${name}-true`}
               label={trueLabel}

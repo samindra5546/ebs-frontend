@@ -386,7 +386,9 @@ const GeneralLedgerReportFilter = ({
         name: 'isWithRectifyingEntries',
         type: 'booleanRadio',
         trueLabel: 'With Rectifying Entries',
-        falseLabel: 'Without Rectifying Entries'
+        falseLabel: 'Without Rectifying Entries',
+        spanTwoColumns: true,
+        labelCol: 2
       }
     ]
   };
