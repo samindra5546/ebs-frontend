@@ -38,14 +38,14 @@ const CommonCardHeader = ({
     enableExport && {
       key: 'export',
       label: excelIsLoading ? 'Downloading...' : 'Download',
-      icon: <MdDownload size={18} />,
+      icon: <MdDownload size={24} />,
       disabled: !!excelIsLoading,
       onClick: handleExport
     },
     showList && {
       key: 'list',
       label: 'List',
-      icon: <BsListUl size={18} />,
+      icon: <BsListUl size={24} />,
       onClick: () => showListAction && showListAction()
     }
   ].filter(Boolean);
