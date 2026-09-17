@@ -18,6 +18,24 @@ import Swal from 'sweetalert2';
  * first, so picking a supplier on a clean form never prompts.
  */
 /**
+ * Asked before a COMMITTING reconciliation run.
+ *
+ * Not asked for a dry run - that writes nothing, so there is nothing to
+ * confirm and a prompt would only train the user to click through it.
+ */
+export const reconciliationRunConfirmation = ({ supplierCode } = {}) =>
+  Swal.fire({
+    title: 'Run reconciliation?',
+    text: supplierCode
+      ? `This will reconcile ${supplierCode} for the selected period and write the results.`
+      : 'This will reconcile the selected period and write the results.',
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: 'Yes, run it',
+    cancelButtonText: 'Cancel'
+  });
+
+/**
  * Asked before withdrawing an uploaded statement.
  *
  * `Cancel` is a DELETE, so this is not recoverable from the UI - the file has

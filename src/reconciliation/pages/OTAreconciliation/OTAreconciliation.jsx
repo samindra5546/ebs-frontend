@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -10,7 +10,11 @@ import { API } from '@reconciliation/api/endPoint';
 import useGET from '@reconciliation/hooks/use-get.hook';
 import usePost from '@reconciliation/hooks/use-post.hook';
 import { BREADCRUMB_TEXT } from '@reconciliation/Utils/breadcrumbText';
-import { supplierChangeConfirmation } from '@reconciliation/Utils/confirmations';
+import { runFailureAlert } from '@reconciliation/Utils/alerts';
+import {
+  reconciliationRunConfirmation,
+  supplierChangeConfirmation
+} from '@reconciliation/Utils/confirmations';
 
 // --- other modules ---
 import MultiVoucherAttachment from '@accounting/components/GLmodule/Helpers365/MultiVoucherAttachment';
@@ -20,7 +24,7 @@ import CommonInputFields, {
 } from '@accounting/components/common/CommonInputFields';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import formatDate from '@accounting/utils/formatDate';
-import { notifySuccess } from '@accounting/utils/customToast';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import useLoadingSwal from '@accounting/utils/useLoadingSwal';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 
@@ -201,6 +205,7 @@ const OTAreconciliation = () => {
     getValues,
     setValue,
     reset,
+    trigger,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(otaReconciliationSchema),
@@ -255,13 +260,138 @@ const OTAreconciliation = () => {
   );
 
   /**
+   * Which run is in flight, so only the button that was pressed reads as busy.
+   * `null` when idle; otherwise `true`/`false` mirroring the `dryRun` sent.
+   */
+  const [runningDryRun, setRunningDryRun] = useState(null);
+
+  const onRunSuccess = (message) => {
+    notifySuccess(
+      message ||
+        (runningDryRun ? 'Dry run completed' : 'Reconciliation completed')
+    );
+    setRunningDryRun(null);
+  };
+
+  /**
+   * The failure message, held until the loading dialog has actually closed.
+   *
+   * It is NOT shown straight from `onError`. `useLoadingSwal` closes its
+   * dialog from an effect that fires once `running` flips false - which
+   * happens AFTER this callback - and `Swal.close()` closes whatever dialog is
+   * currently open. Opening the error here would get it dismissed a tick
+   * later by the loader tearing itself down, so the request would appear to
+   * fail silently.
+   */
+  const [runError, setRunError] = useState(null);
+
+  const { mutate: startRun, isLoading: running } = usePost(
+    API.RECONCILIATION_RUN,
+    onRunSuccess,
+    (error) => {
+      // Clear the in-flight marker too, or the button stays disabled.
+      setRunningDryRun(null);
+      setRunError(
+        error?.response?.data?.message || 'Could not start the reconciliation'
+      );
+    }
+  );
+
+  /**
+   * Runs reconciliation for the selected supplier and period.
+   *
+   * Validated with `trigger` on just the three fields the run needs, NOT
+   * `handleSubmit`: the form's resolver also requires the GDS file, which a
+   * run has no use for - submitting through it would refuse to run until a
+   * file was attached.
+   *
+   * The date-order rule is re-checked by hand because it is a ROOT-level
+   * schema test (path ''), so naming the two date fields in `trigger` does
+   * not evaluate it.
+   *
+   * `supplierId`/`supplierCode`/`supplierName` all come off the selected
+   * supplier row - `supplierId` is omitted when null, for the same reason as
+   * in the upload payload.
+   */
+  const runReconciliation = async (dryRun) => {
+    const fieldsValid = await trigger([
+      'supplierCode',
+      'issueDateFrom',
+      'issueDateTo'
+    ]);
+    if (!fieldsValid) return;
+
+    const values = getValues();
+
+    const datesInOrder =
+      !(values?.issueDateFrom && values?.issueDateTo) ||
+      new Date(values.issueDateFrom) <= new Date(values.issueDateTo);
+
+    if (!datesInOrder) {
+      notifyError('"From Date" is later than "To Date"');
+      return;
+    }
+
+    const payload = {
+      ...(selectedSupplier?.supplierId
+        ? { supplierId: selectedSupplier.supplierId }
+        : {}),
+      supplierCode: values?.supplierCode ?? null,
+      supplierName: selectedSupplier?.supplierName ?? null,
+      issueDateFrom: formatDate(values?.issueDateFrom),
+      issueDateTo: formatDate(values?.issueDateTo),
+      remarks: values?.remarks?.trim() || null,
+      dryRun
+    };
+
+    // A dry run writes nothing, so there is nothing to confirm - prompting
+    // for it would just train the user to click through the prompt that does
+    // matter.
+    if (dryRun) {
+      setRunningDryRun(true);
+      startRun(payload);
+      return;
+    }
+
+    const result = await reconciliationRunConfirmation({
+      supplierCode: values?.supplierCode
+    });
+    if (!result?.isConfirmed) return;
+
+    setRunningDryRun(false);
+    startRun(payload);
+  };
+
+  /**
    * Blocking loader for the upload, the same hook the activity reports use.
    *
    * Driven declaratively off the mutation's own flag rather than paired
    * `Swal.fire()`/`Swal.close()` calls, so a rejected request or an unmounted
    * page can never leave the dialog stuck open.
    */
-  useLoadingSwal(uploading, 'Uploading Statement');
+  useLoadingSwal(
+    uploading || running,
+    uploading
+      ? 'Uploading Statement'
+      : runningDryRun
+        ? 'Running Dry Run'
+        : 'Running Reconciliation'
+  );
+
+  /**
+   * Shows the held failure once the loader is gone.
+   *
+   * Declared AFTER `useLoadingSwal` on purpose: effects run in declaration
+   * order, so the loader's close has already happened by the time this opens
+   * the error dialog. Swapping the two lines would silently reintroduce the
+   * dismissal race described on `runError`.
+   */
+  useEffect(() => {
+    if (running || !runError) return;
+
+    runFailureAlert({ message: runError });
+    setRunError(null);
+  }, [running, runError]);
 
   /**
    * Changing supplier discards both statement files, so it asks first - but
@@ -541,8 +671,33 @@ const OTAreconciliation = () => {
                   <Button
                     type="submit"
                     variant="success"
-                    disabled={uploading || !hasAddPermission}>
+                    disabled={uploading || running || !hasAddPermission}>
                     {uploading ? 'Uploading...' : 'Upload'}
+                  </Button>
+
+                  {/* Two buttons for one endpoint, differing only in `dryRun`.
+                      Separate rather than a checkbox beside one button: these
+                      do materially different things - one previews, one
+                      writes - and a flag next to a single "Run" reads as a
+                      setting rather than as the choice it is.
+                      `type="button"` on BOTH, so neither submits the upload
+                      form they sit inside. */}
+                  <Button
+                    type="button"
+                    variant="outline-primary"
+                    disabled={uploading || running || !hasAddPermission}
+                    onClick={() => runReconciliation(true)}
+                    title="Reports what would happen - writes nothing">
+                    {running && runningDryRun ? 'Running...' : 'Dry Run'}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    disabled={uploading || running || !hasAddPermission}
+                    onClick={() => runReconciliation(false)}>
+                    {running && runningDryRun === false
+                      ? 'Running...'
+                      : 'Run Reconciliation'}
                   </Button>
                 </div>
               </form>

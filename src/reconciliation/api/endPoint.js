@@ -37,6 +37,7 @@ export const API = {
   // pageNumber, pageSize. `status` accepts 1-5 per Swagger - see
   // ENUM_RUN_STATUSES for what they mean.
   RECONCILIATION_RUN_LIST: `${ApiPrefix}/ReconciliationRun/GetAll`,
+  RECONCILIATION_RUN: `${ApiPrefix}/ReconciliationRun/Run`,
 
   //-------------------------------- Reconciliation Enums --------------------------------
   /**
