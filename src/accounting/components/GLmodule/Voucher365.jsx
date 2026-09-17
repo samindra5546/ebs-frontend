@@ -1,40 +1,42 @@
+// --- third-party packages ---
 import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { useFieldArray, useFormState, useWatch } from 'react-hook-form';
 import get from 'lodash/get';
-import CommonInputFields from '../common/CommonInputFields';
 import { Button, Table } from 'react-bootstrap';
-
+import { useFieldArray, useFormState, useWatch } from 'react-hook-form';
 import {
   MdAddCircle,
-  MdClose,
-  MdRemoveCircle,
   MdAttachFile,
-  MdDelete
+  MdClose,
+  MdDelete,
+  MdRemoveCircle
 } from 'react-icons/md';
+import { toast } from 'react-toastify';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import { reconGlTypes } from '@accounting/utils/constants';
+import formatDate from '@accounting/utils/formatDate';
+import amountFormatter from '@accounting/utils/other-text';
+
+// --- other modules ---
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+
+// --- local ---
+import CommonInputFields from '../common/CommonInputFields';
+import CommonTooltip from '../common/CommonTooltip';
+import useDimensionOptions from '../DynamicDimensions/useDimensionOptions';
+import { singleTransaction } from './Helpers365/initialConfiguration';
+import { VOUCHER_RULE_ERROR_KEY } from './Helpers365/multiVoucherValidation';
 import OverlayInput from './Helpers365/OverlayInput';
 import {
   buildReconDropdownUrl,
   hasReconDropdown
 } from './Helpers365/reconDropdownUrl';
-import useNoMappedReconAccountAlert from './Helpers365/useNoMappedReconAccountAlert';
-import CommonTooltip from '../common/CommonTooltip';
-import useGET from '../../hooks/use-get.hook';
-import { API } from '../../api/endpoints';
-import { singleTransaction } from './Helpers365/initialConfiguration';
-import { VOUCHER_RULE_ERROR_KEY } from './Helpers365/multiVoucherValidation';
-import { reconGlTypes } from '../../utils/constants';
-import amountFormatter from '../../utils/other-text';
-
 import RowAttachmentModal from './Helpers365/RowAttachmentModal';
-import usePost from '../../hooks/use-post.hook';
-import formatDate from '../../utils/formatDate';
-import { toast } from 'react-toastify';
-
-// import { getActiveBranch } from '../../../utilities/localStorage';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import useDimensionOptions from '../DynamicDimensions/useDimensionOptions';
-
+import useNoMappedReconAccountAlert from './Helpers365/useNoMappedReconAccountAlert';
 import './Helpers365/__common_styles_365.css';
 import styles from './Journals.module.css';
 
@@ -323,7 +325,8 @@ function Voucher365({
       [reconGlTypes.Vendor]: 'supplierId',
       [reconGlTypes.Customer]: 'customerId',
       [reconGlTypes.Bank]: 'bankAccountId',
-      [reconGlTypes.Employee]: 'employeeId'
+      [reconGlTypes.Employee]: 'employeeId',
+      [reconGlTypes.Feeder]: 'feederId'
     };
 
     Object.entries(fieldMap).forEach(([key, targetField]) => {
