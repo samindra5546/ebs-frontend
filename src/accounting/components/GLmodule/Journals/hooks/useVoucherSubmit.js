@@ -11,6 +11,7 @@ import { reconGlTypes } from '@/accounting/utils/constants';
 import formatDate from '@/accounting/utils/formatDate';
 import {
   checkForConfirmation,
+  escapeHtml,
   toPositiveIntOrNull
 } from '@/accounting/utils/other-text';
 import useLoadingSwal from '@/accounting/utils/useLoadingSwal';
@@ -176,7 +177,7 @@ export default function useVoucherSubmit({
         setTimeout(() => {
           Swal.fire({
             title: msg,
-            html: `<p>Voucher No: ${docNo} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
+            html: `<p>Voucher No: ${escapeHtml(docNo)} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
             icon: 'success',
             didOpen: () => attachSwalCopyButtonHandler(docNo)
           });
@@ -210,7 +211,7 @@ export default function useVoucherSubmit({
         setTimeout(() => {
           Swal.fire({
             title: msg,
-            html: `<p>Voucher No: ${docNo} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
+            html: `<p>Voucher No: ${escapeHtml(docNo)} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
             icon: 'success',
             didOpen: () => attachSwalCopyButtonHandler(docNo)
           });

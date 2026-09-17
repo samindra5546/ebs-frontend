@@ -1,5 +1,7 @@
 // --- third-party packages ---
 import { useMemo, useState } from 'react';
+import { MdVisibility } from 'react-icons/md';
+import { useNavigate } from 'react-router-dom';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
@@ -19,6 +21,7 @@ import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
 import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import formatDate from '@accounting/utils/formatDate';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 
 /**
@@ -37,6 +40,8 @@ import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
  */
 const RunHistory = () => {
   const { hasViewPermission } = useAccessPermission();
+
+  const navigate = useNavigate();
 
   const { TITLE_TEXT, RUN_HISTORY_TITLE_TEXT, RUN_HISTORY_LIST } =
     BREADCRUMB_TEXT.runHistory;
@@ -174,6 +179,29 @@ const RunHistory = () => {
     [page, size, runStatusNames]
   );
 
+  /**
+   * The row's `id` is what `ReconciliationRun/Get/{id}` needs, and it travels
+   * as a PATH segment - so the route is built absolutely. Reconciliation
+   * routes mount at `path: ''`, which means a relative `navigate` would
+   * resolve against the app root rather than this list.
+   */
+  const handleView = (item) => {
+    if (!item?.id) return;
+    navigate(`/run-history/${item.id}/details`);
+  };
+
+  // `isShow` is mandatory - DataTable renders nothing for an action without it.
+  const actionIcons = [
+    {
+      icon: <MdVisibility color="white" size={16} />,
+      handler: handleView,
+      bgColor: 'btn-info',
+      tooltip: 'View',
+      componentCode: AccountingComponentCode.View,
+      isShow: () => true
+    }
+  ];
+
   const searchFields = useMemo(
     () => [
       {
@@ -295,6 +323,8 @@ const RunHistory = () => {
                   isLoading={isFetching}
                   totalPages={data?.data?.totalPages}
                   totalRecords={data?.data?.totalRecords}
+                  actionIcons={actionIcons}
+                  isActionSticky={true}
                   isHeaderSticky={true}
                 />
               ) : (

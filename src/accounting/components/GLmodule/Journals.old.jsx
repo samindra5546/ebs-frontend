@@ -43,6 +43,7 @@ import formatDate from '../../utils/formatDate';
 import toWords from '../../utils/numberToWordsBD';
 import {
   checkForConfirmation,
+  escapeHtml,
   toPositiveIntOrNull
 } from '../../utils/other-text';
 import useLoadingSwal from '../../utils/useLoadingSwal';
@@ -719,7 +720,7 @@ const Journals = ({
         setTimeout(() => {
           Swal.fire({
             title: msg,
-            html: `<p>Voucher No: ${docNo} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
+            html: `<p>Voucher No: ${escapeHtml(docNo)} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
             icon: 'success',
             didOpen: () => attachSwalCopyButtonHandler(docNo)
           });
@@ -753,7 +754,7 @@ const Journals = ({
         setTimeout(() => {
           Swal.fire({
             title: msg,
-            html: `<p>Voucher No: ${docNo} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
+            html: `<p>Voucher No: ${escapeHtml(docNo)} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
             icon: 'success',
             didOpen: () => attachSwalCopyButtonHandler(docNo)
           });

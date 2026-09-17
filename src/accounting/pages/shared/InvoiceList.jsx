@@ -1319,7 +1319,7 @@ export default function InvoiceList() {
                         if (isChecker) return;
                         const confirmed = await checkForConfirmation({
                           title: 'Switch to Checker Mode?',
-                          msg: 'You are about to enter <strong>Checker Mode</strong>. In this mode you can approve or reject vouchers submitted by makers.',
+                          msg: 'You are about to enter Checker Mode. In this mode you can approve or reject vouchers submitted by makers.',
                           confirmButtonText: 'Yes, switch'
                         });
                         if (!confirmed) return;
