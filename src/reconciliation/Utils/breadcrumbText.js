@@ -14,7 +14,8 @@ export const BREADCRUMB_TEXT = {
   runHistory: {
     TITLE_TEXT: 'Reconciliation',
     RUN_HISTORY_TITLE_TEXT: 'Reconciliation Run History',
-    RUN_HISTORY_LIST: 'Previous Runs'
+    RUN_HISTORY_LIST: 'Previous Runs',
+    RUN_DETAILS_TITLE_TEXT: 'Run Details'
   },
 
   supplierUploaded: {

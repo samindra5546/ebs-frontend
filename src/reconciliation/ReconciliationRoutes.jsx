@@ -20,6 +20,7 @@ const StatementUploadDetails = lazy(
   () => import('./pages/SupplierUploaded/StatementUploadDetails')
 );
 const RunHistory = lazy(() => import('./pages/RunHistory/RunHistory'));
+const RunDetails = lazy(() => import('./pages/RunHistory/RunDetails'));
 
 const ReconciliationRoutes = [
   {
@@ -39,6 +40,12 @@ const ReconciliationRoutes = [
   {
     path: 'run-history',
     element: <RunHistory />
+  },
+  {
+    // Nested under the list, same reason as the statement details route: a
+    // bare `:id/details` at top level would match almost anything.
+    path: 'run-history/:id/details',
+    element: <RunDetails />
   }
 ];
 
