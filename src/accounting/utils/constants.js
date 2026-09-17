@@ -67,6 +67,12 @@ export const BranchTypes = {
   HeadOffice: 4
 };
 
+export const CONSOLIDATE_BRANCH_TYPE_NAME = 'ConsolidateBranch';
+
+export const isConsolidatedBranch = (branch) =>
+  branch?.branchTypeId === BranchTypes.ConsolidateBranch ||
+  branch?.branchTypeName === CONSOLIDATE_BRANCH_TYPE_NAME;
+
 export const accountNameNumberMapOnView = new Map([
   [
     postingKeyTypes?.Bank,

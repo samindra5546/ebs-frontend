@@ -231,7 +231,8 @@ function InvoiceListFilters({
 
   const { currencyOptions, toPayloadCurrency } = useDynamicCurrencyOptions({
     watch,
-    setValue
+    setValue,
+    alwaysSendCurrencyWhenConsolidated: false
   });
 
   const onSubmit = (data) => {
