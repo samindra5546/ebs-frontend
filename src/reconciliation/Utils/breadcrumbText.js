@@ -11,9 +11,17 @@ export const BREADCRUMB_TEXT = {
     OTA_RECONCILIATION_LIST: 'OTA Reconciliation List'
   },
 
+  runHistory: {
+    TITLE_TEXT: 'Reconciliation',
+    RUN_HISTORY_TITLE_TEXT: 'Reconciliation Run History',
+    RUN_HISTORY_LIST: 'Previous Runs'
+  },
+
   supplierUploaded: {
     TITLE_TEXT: 'Reconciliation',
     SUPPLIER_UPLOADED_TITLE_TEXT: 'Supplier Uploaded Statements',
-    SUPPLIER_UPLOADED_LIST: 'Uploaded Statement List'
+    SUPPLIER_UPLOADED_LIST: 'Uploaded Statement List',
+    SUPPLIER_UPLOADED_DETAILS: 'Statement Details',
+    SUPPLIER_UPLOADED_LINES: 'Imported Lines'
   }
 };

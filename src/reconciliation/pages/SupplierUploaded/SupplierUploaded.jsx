@@ -1,10 +1,15 @@
 // --- third-party packages ---
 import { useMemo, useState } from 'react';
+import { MdDelete, MdDownload, MdVisibility } from 'react-icons/md';
+import { useNavigate } from 'react-router-dom';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
+import useDelete from '@reconciliation/hooks/use-delete';
 import useGET from '@reconciliation/hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '@reconciliation/Utils/breadcrumbText';
+import { cancelUploadConfirmation } from '@reconciliation/Utils/confirmations';
+import downloadStatement from '@reconciliation/Utils/downloadStatement';
 
 // --- other modules ---
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
@@ -15,31 +20,39 @@ import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
 import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import formatDate from '@accounting/utils/formatDate';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 
 /**
- * Options for the `Status` query param.
+ * The only upload status this screen lists.
  *
- * Deliberately EMPTY: the endpoint takes an int32 and Swagger renders it as an
- * enum, but the member values were not supplied. The filter field renders only
- * once this has entries (see `searchFields` below), so filling it in is the
- * single edit needed - nothing else has to change.
+ * Sent as the `Status` query param on every request, so the narrowing happens
+ * server-side - filtering the returned page in the browser would instead leave
+ * the paging counts describing rows that were never shown.
  *
- *   [{ id: 1, name: 'Pending' }, { id: 2, name: 'Processed' }, ...]
+ * A fixed constraint, not a default: there is no Status filter control, and the
+ * Status column was removed with it, because every row here now has the same
+ * value and a column that reads identically on every row is noise.
+ * `ReconciliationEnum/UploadStatuses` is the lookup for what 2 means.
  */
-const STATEMENT_STATUS_OPTIONS = [];
+const STATEMENT_STATUS_FILTER = 2;
 
 /**
  * Supplier Uploaded Statements - route `supplier-uploaded`.
  *
- * Reads `StatementUpload/GetAll` - `SupplierCode`, `IssueDateFrom`,
- * `IssueDateTo`, `Status`, `PageNumber`, `PageSize`. `CommonFilterFields`
- * passes each field's `name` straight through as a request param, so the field
- * names below are WIRE names, not display names; they are camelCase because
- * ASP.NET Core's query-string binding is case-insensitive.
+ * Reads `StatementUpload/GetAll` - `supplierCode`, `issueDateFrom`,
+ * `issueDateTo`, `status`, `pageNumber`, `pageSize`. Every param goes out
+ * camelCase, which ASP.NET Core's query-string binding accepts since it is
+ * case-insensitive. `CommonFilterFields` passes each field's `name` straight
+ * through as a request param, so the field names below are WIRE names, not
+ * display names.
  */
 const SupplierUploaded = () => {
-  const { hasViewPermission } = useAccessPermission();
+  const { hasViewPermission, hasDeletePermission, hasDownloadPermission } =
+    useAccessPermission();
+
+  const navigate = useNavigate();
 
   const { TITLE_TEXT, SUPPLIER_UPLOADED_TITLE_TEXT, SUPPLIER_UPLOADED_LIST } =
     BREADCRUMB_TEXT.supplierUploaded;
@@ -68,9 +81,22 @@ const SupplierUploaded = () => {
   // narrowed result set is read from whatever page the user was on.
   const isSearching = useIsSearching(searchValues);
 
+  /**
+   * The user's filters plus the pinned status.
+   *
+   * `status` is spread LAST so it cannot be overridden, and it is kept out of
+   * `searchValues` on purpose - `useIsSearching` reads that to decide whether
+   * to force page 1, and a param the user never set must not count as "a
+   * filter is active".
+   */
+  const listParams = useMemo(
+    () => ({ ...searchValues, status: STATEMENT_STATUS_FILTER }),
+    [searchValues]
+  );
+
   const { data, isFetching, refetch } = useGET(
-    `${API.STATEMENT_UPLOAD_LIST}?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues,
+    `${API.STATEMENT_UPLOAD_LIST}?pageNumber=${isSearching ? 1 : page}&pageSize=${size}`,
+    listParams,
     hasViewPermission
   );
 
@@ -141,15 +167,6 @@ const SupplierUploaded = () => {
         enableColumnFilter: false
       },
       {
-        header: 'Status',
-        // `statusName` preferred over the raw int, with a fallback so a
-        // response that only carries `status` still renders something -
-        // the same name/value pairing the accounting tables use.
-        accessorKey: 'statusName',
-        cell: ({ getValue, row }) => getValue() ?? row?.original?.status ?? '',
-        filterFn: 'customFilter'
-      },
-      {
         header: 'Remarks',
         accessorKey: 'remarks',
         enableColumnFilter: false
@@ -189,25 +206,97 @@ const SupplierUploaded = () => {
         name: 'issueDateTo',
         type: 'datePicker',
         canEdit: true
-      },
-      // Appears only once the enum values are known - see
-      // STATEMENT_STATUS_OPTIONS. A dropdown with nothing in it is worse than
-      // no dropdown.
-      ...(STATEMENT_STATUS_OPTIONS.length > 0
-        ? [
-            {
-              label: 'Status',
-              name: 'status',
-              isSearchable: true,
-              options: STATEMENT_STATUS_OPTIONS,
-              dataLabel: 'name',
-              dataValue: 'id'
-            }
-          ]
-        : [])
+      }
     ],
     [supplierOptions]
   );
+
+  const onCancelSuccess = (message) => {
+    notifySuccess(message || 'Statement removed');
+    refetch();
+  };
+
+  const { mutate: cancelUpload } = useDelete(
+    API.CANCEL_STATEMENT,
+    onCancelSuccess
+  );
+
+  // Tracked per row so only the row being fetched shows as busy, rather than
+  // disabling every download button on the page.
+  const [downloadingId, setDownloadingId] = useState(null);
+
+  /**
+   * Download is a direct blob fetch, not a mutation - there is nothing to
+   * cache or invalidate, so it does not go through React Query.
+   */
+  const handleDownload = async (item) => {
+    if (!item?.id) return;
+
+    setDownloadingId(item.id);
+    try {
+      await downloadStatement({
+        url: `${API.DOWNLOAD_STATEMENT}/${item.id}`,
+        fallbackFileName: item?.fileName
+      });
+    } catch (error) {
+      notifyError(
+        error?.response?.data?.message || 'Could not download the statement'
+      );
+    } finally {
+      setDownloadingId(null);
+    }
+  };
+
+  const handleCancel = (item) => {
+    if (!item?.id) return;
+
+    cancelUploadConfirmation({ fileName: item?.fileName }).then((result) => {
+      if (result?.isConfirmed) cancelUpload(item.id);
+    });
+  };
+
+  /**
+   * The id is a PATH segment, so the route is built absolutely rather than
+   * relatively - reconciliation routes are mounted at `path: ''`, which means
+   * a relative `navigate` would resolve against the app root, not this list.
+   */
+  const handleDetails = (item) => {
+    if (!item?.id) return;
+    navigate(`/supplier-uploaded/${item.id}/details`);
+  };
+
+  /**
+   * `isShow` is mandatory - DataTable renders nothing for an action without
+   * it (see its actionIcons loop).
+   */
+  const actionIcons = [
+    {
+      icon: <MdVisibility color="white" size={16} />,
+      handler: handleDetails,
+      bgColor: 'btn-info',
+      tooltip: 'View',
+      componentCode: AccountingComponentCode.View,
+      isShow: () => true
+    },
+    {
+      icon: <MdDownload color="white" size={16} />,
+      handler: handleDownload,
+      bgColor: 'btn-success',
+      tooltip: 'Download',
+      componentCode: AccountingComponentCode.Download,
+      isShow: () => hasDownloadPermission,
+      // Only the row in flight, so one slow file does not lock the others.
+      disableHandler: (item) => downloadingId === item?.id
+    },
+    {
+      icon: <MdDelete color="white" size={16} />,
+      handler: handleCancel,
+      bgColor: 'btn-danger',
+      tooltip: 'Remove',
+      componentCode: AccountingComponentCode.Delete,
+      isShow: () => hasDeletePermission
+    }
+  ];
 
   /**
    * Which filter params hold a date - read off the fields themselves rather
@@ -292,6 +381,8 @@ const SupplierUploaded = () => {
                   isLoading={isFetching}
                   totalPages={data?.data?.totalPages}
                   totalRecords={data?.data?.totalRecords}
+                  actionIcons={actionIcons}
+                  isActionSticky={true}
                   isHeaderSticky={true}
                 />
               ) : (

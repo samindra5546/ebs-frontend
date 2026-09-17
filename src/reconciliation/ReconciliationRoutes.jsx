@@ -16,6 +16,10 @@ const OTAreconciliation = lazy(
 const SupplierUploaded = lazy(
   () => import('./pages/SupplierUploaded/SupplierUploaded')
 );
+const StatementUploadDetails = lazy(
+  () => import('./pages/SupplierUploaded/StatementUploadDetails')
+);
+const RunHistory = lazy(() => import('./pages/RunHistory/RunHistory'));
 
 const ReconciliationRoutes = [
   {
@@ -25,6 +29,16 @@ const ReconciliationRoutes = [
   {
     path: 'supplier-uploaded',
     element: <SupplierUploaded />
+  },
+  {
+    // Nested under the list rather than a bare `:id/details`, which as a
+    // top-level path would match almost anything and shadow other routes.
+    path: 'supplier-uploaded/:id/details',
+    element: <StatementUploadDetails />
+  },
+  {
+    path: 'run-history',
+    element: <RunHistory />
   }
 ];
 

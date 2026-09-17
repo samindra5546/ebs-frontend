@@ -21,33 +21,39 @@ import CommonInputFields, {
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import formatDate from '@accounting/utils/formatDate';
 import { notifySuccess } from '@accounting/utils/customToast';
+import useLoadingSwal from '@accounting/utils/useLoadingSwal';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 
+// --- local ---
+import UploadSummaryCard from './UploadSummaryCard';
+
 /**
- * Statement files only: Excel, CSV and PDF.
+ * Statement files only: Excel, CSV and TXT.
  *
  * A NARROWING of the project-wide allowlist in
- * `constants/allowedFileTypes.js` - that one also permits png/jpeg, which a
- * GDS or BSP statement never is. Narrow freely here, never widen: the central
- * list is what keeps `.svg` (XML that can carry `<script>`) out of every
- * uploader in the app.
+ * `constants/allowedFileTypes.js` - that one also permits png/jpeg/pdf, none
+ * of which a GDS or BSP statement is. Narrow freely here, never widen: the
+ * central list is what keeps `.svg` (XML that can carry `<script>`) out of
+ * every uploader in the app. `.txt` was added THERE, not invented here, for
+ * exactly that reason.
  *
- * `.csv` appears under both `application/vnd.ms-excel` and `text/csv` because
- * browsers disagree about which one they report for a CSV - Windows/Excel
- * installs commonly send the former. Dropzone matches on the reported MIME, so
- * listing only one silently rejects half of them.
+ * `.csv` is listed under three MIME types on purpose. Systems disagree about
+ * which one they report for a CSV - Windows/Excel installs commonly send
+ * `application/vnd.ms-excel`, others `text/csv` or `text/plain` - and
+ * react-dropzone matches on the reported MIME, so naming only one silently
+ * rejects a share of real files.
  */
 const STATEMENT_FILE_TYPES = {
-  'application/pdf': ['.pdf'],
   'application/vnd.ms-excel': ['.xls', '.csv'],
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': [
     '.xlsx'
   ],
-  'text/csv': ['.csv']
+  'text/csv': ['.csv'],
+  'text/plain': ['.txt', '.csv']
 };
 
 /** Prompt wording for the above - the component's default mentions Image. */
-const STATEMENT_FILE_TYPE_LABEL = 'PDF / Excel / CSV';
+const STATEMENT_FILE_TYPE_LABEL = 'Excel / CSV / TXT';
 
 /**
  * Keeps each dropzone a modest band rather than a tall panel.
@@ -83,15 +89,15 @@ const otaReconciliationSchema = yup
     supplierCode: yup.string().trim().required('Supplier is required'),
     // `mixed`, not `date` - AccDatePickerController hands back a Date object,
     // and `yup.date()` would additionally try to cast whatever else arrives.
-    fromDate: yup.mixed().required('From Date is required'),
-    toDate: yup.mixed().required('To Date is required'),
+    issueDateFrom: yup.mixed().required('From Date is required'),
+    issueDateTo: yup.mixed().required('To Date is required'),
     remarks: yup
       .string()
       .trim()
       .max(REMARKS_MAX_LENGTH, `Maximum ${REMARKS_MAX_LENGTH} characters`),
     // MultiVoucherAttachment stores an ARRAY of wrapped attachments, so
     // "picked a file" is a length check, not a truthiness one.
-    gdsFile: yup
+    file: yup
       .array()
       .min(1, 'GDS file is required')
       .required('GDS file is required'),
@@ -110,18 +116,18 @@ const otaReconciliationSchema = yup
     'dateRange',
     '"From Date" is later than "To Date"',
     (values) =>
-      !(values?.fromDate && values?.toDate) ||
-      new Date(values.fromDate) <= new Date(values.toDate)
+      !(values?.issueDateFrom && values?.issueDateTo) ||
+      new Date(values.issueDateFrom) <= new Date(values.issueDateTo)
   );
 
 const INITIAL_VALUES = {
   supplierCode: '',
-  fromDate: null,
-  toDate: null,
+  issueDateFrom: null,
+  issueDateTo: null,
   remarks: '',
   // CustomAttachment/MultiVoucherAttachment store arrays, so these start as []
   // rather than null.
-  gdsFile: [],
+  file: [],
   bspFile: []
 };
 
@@ -211,15 +217,33 @@ const OTAreconciliation = () => {
   const settledSupplierRef = useRef('');
 
   const clearStatementFiles = () => {
-    setValue('gdsFile', [], { shouldDirty: true });
+    setValue('file', [], { shouldDirty: true });
     setValue('bspFile', [], { shouldDirty: true });
   };
 
-  const onSuccess = (message) => {
-    notifySuccess(message || 'Statement uploaded successfully');
+  /**
+   * What the last upload reported, for the summary card.
+   *
+   * The response body is the only record of it - the form is reset straight
+   * after, so nothing else on screen can be derived from it afterwards.
+   */
+  const [uploadSummary, setUploadSummary] = useState(null);
+
+  const resetForm = () => {
     reset(INITIAL_VALUES);
     settledSupplierRef.current = '';
     setSelectedSupplierCode('');
+  };
+
+  /**
+   * `usePost` hands the callback `(message, data)` - it calls
+   * `onSuccessCallback(response?.data?.message, response?.data?.data)` - so
+   * the counts arrive here already unwrapped from the envelope.
+   */
+  const onSuccess = (message, data) => {
+    notifySuccess(message || 'Statement uploaded successfully');
+    setUploadSummary(data ?? null);
+    resetForm();
   };
 
   const { mutate: uploadStatement, isLoading: uploading } = usePost(
@@ -229,6 +253,15 @@ const OTAreconciliation = () => {
     // multipart - the two files travel with the fields in one request.
     true
   );
+
+  /**
+   * Blocking loader for the upload, the same hook the activity reports use.
+   *
+   * Driven declaratively off the mutation's own flag rather than paired
+   * `Swal.fire()`/`Swal.close()` calls, so a rejected request or an unmounted
+   * page can never leave the dialog stuck open.
+   */
+  useLoadingSwal(uploading, 'Uploading Statement');
 
   /**
    * Changing supplier discards both statement files, so it asks first - but
@@ -252,7 +285,7 @@ const OTAreconciliation = () => {
     const previousCode = settledSupplierRef.current;
 
     const hasPickedFiles =
-      (getValues('gdsFile')?.length ?? 0) > 0 ||
+      (getValues('file')?.length ?? 0) > 0 ||
       (getValues('bspFile')?.length ?? 0) > 0;
 
     const settle = (code) => {
@@ -287,15 +320,40 @@ const OTAreconciliation = () => {
    * have not been confirmed against `StatementUpload/upload`.
    */
   const onSubmit = (formData) => {
+    // The previous run's counts must not sit under a fresh upload as though
+    // they described it.
+    setUploadSummary(null);
+
     const payload = new FormData();
 
     payload.append('supplierCode', formData?.supplierCode ?? '');
-    payload.append('fromDate', formatDate(formData?.fromDate) ?? '');
-    payload.append('toDate', formatDate(formData?.toDate) ?? '');
+
+    /**
+     * `supplierId` comes off the SELECTED SUPPLIER ROW, not form state - the
+     * form only ever stores the code, since that is the option's value.
+     *
+     * Appended only when it actually has one. Two reasons:
+     *  - `SupportedSuppliers` ships `supplierId: null` in the sample, and
+     *    `FormData.append` stringifies null to the literal "null" - a value a
+     *    Guid binder rejects as malformed rather than reading as absent.
+     *  - an empty string is no safer for a nullable Guid. Omitting the key is
+     *    the one form that reliably reads as "not supplied" - same guard as
+     *    the accounting module's dimensionItem
+     *    (.claude/memory/api-payload-guards.md).
+     *
+     * So if the backend requires it, the fix is for SupportedSuppliers to
+     * populate it - not for this to send "null".
+     */
+    if (selectedSupplier?.supplierId) {
+      payload.append('supplierId', selectedSupplier.supplierId);
+    }
+
+    payload.append('issueDateFrom', formatDate(formData?.issueDateFrom) ?? '');
+    payload.append('issueDateTo', formatDate(formData?.issueDateTo) ?? '');
     payload.append('remarks', formData?.remarks?.trim() ?? '');
 
-    const gds = firstFile(formData?.gdsFile);
-    if (gds) payload.append('gdsFile', gds);
+    const gds = firstFile(formData?.file);
+    if (gds) payload.append('file', gds);
 
     if (requiresBspFile) {
       const bsp = firstFile(formData?.bspFile);
@@ -359,7 +417,7 @@ const OTAreconciliation = () => {
 
                   <div className="col-6 col-md-3 col-xl-2">
                     <CommonInputFields
-                      name="fromDate"
+                      name="issueDateFrom"
                       label="From Date"
                       type="datePicker"
                       canEdit
@@ -373,14 +431,14 @@ const OTAreconciliation = () => {
 
                   <div className="col-6 col-md-3 col-xl-2">
                     <CommonInputFields
-                      name="toDate"
+                      name="issueDateTo"
                       label="To Date"
                       type="datePicker"
                       canEdit
                       // Cannot precede From Date - the schema also checks the
                       // pair, since this only constrains the calendar and a
                       // typed date bypasses it.
-                      min={getValues('fromDate') ?? undefined}
+                      min={getValues('issueDateFrom') ?? undefined}
                       required={true}
                       floatingLabel
                       noBottomMargin
@@ -427,7 +485,7 @@ const OTAreconciliation = () => {
                       <Label label="Upload GDS File" required={true} />
                       <MultiVoucherAttachment
                         control={control}
-                        name="gdsFile"
+                        name="file"
                         fileType={STATEMENT_FILE_TYPES}
                         // One statement per field, enforced two ways:
                         // `isMultipleFileUploadAllowed` stops multi-select in
@@ -439,9 +497,9 @@ const OTAreconciliation = () => {
                         fileTypeLabel={STATEMENT_FILE_TYPE_LABEL}
                         customStyle={DROPZONE_STYLE}
                       />
-                      {errors?.gdsFile?.message && (
+                      {errors?.file?.message && (
                         <small className="text-danger">
-                          {errors.gdsFile.message}
+                          {errors.file.message}
                         </small>
                       )}
                     </div>
@@ -475,9 +533,8 @@ const OTAreconciliation = () => {
                     variant="danger"
                     disabled={uploading}
                     onClick={() => {
-                      reset(INITIAL_VALUES);
-                      settledSupplierRef.current = '';
-                      setSelectedSupplierCode('');
+                      resetForm();
+                      setUploadSummary(null);
                     }}>
                     Clear
                   </Button>
@@ -489,6 +546,11 @@ const OTAreconciliation = () => {
                   </Button>
                 </div>
               </form>
+
+              <UploadSummaryCard
+                summary={uploadSummary}
+                onDismiss={() => setUploadSummary(null)}
+              />
 
               {/* Reconciliation results DataTable goes here - see the module's
                   api/endPoint.js once the endpoint is known. */}

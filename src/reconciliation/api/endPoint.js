@@ -4,12 +4,12 @@ const ApiPrefix = 'api';
  * Reconciliation service endpoints.
  *
  * One shared `API` object per module, prefixed `api`, matching the asset
- * module's `api/endPoint.js`. Add per entity in the
- * ADD_ / _LIST(GetAll) / UPDATE_ / DEL_ / DROPDOWN_ grouping.
+ * module's `api/endPoint.js`.
  *
- * Paths below are the conventional shape for this codebase and are NOT yet
- * confirmed against the reconciliation backend - check them before wiring a
- * screen to one.
+ * Every path below is taken from the service's own Swagger or a real response,
+ * not inferred. Keep it that way: an invented route reads exactly like a
+ * confirmed one at the call site, which is how a screen ends up wired to an
+ * endpoint that does not exist.
  */
 export const API = {
   //-------------------------------- Statement Upload --------------------------------
@@ -19,16 +19,53 @@ export const API = {
   // Multipart: the form fields plus the GDS file and, when the supplier
   // requires one, the BSP file.
   UPLOAD_STATEMENT: `${ApiPrefix}/StatementUpload/upload`,
-  // Paginated list of what has already been uploaded. Query params are
-  // PascalCase: SupplierCode, IssueDateFrom, IssueDateTo, Status, PageNumber,
-  // PageSize.
+  // Paginated list of what has already been uploaded. Query params, camelCase
+  // (ASP.NET Core binds case-insensitively): supplierCode, issueDateFrom,
+  // issueDateTo, status, pageNumber, pageSize.
   STATEMENT_UPLOAD_LIST: `${ApiPrefix}/StatementUpload/GetAll`,
+  // All three take the upload's id as a PATH segment, appended by the caller.
+  // `Get/{id}` returns { header, lines } - the lines carry their own paging
+  // envelope, so pageNumber/pageSize go on as query params alongside.
+  STATEMENT_UPLOAD_GET: `${ApiPrefix}/StatementUpload/Get`,
+  // `Download/{id}` streams the stored file, `Cancel/{id}` withdraws it.
+  DOWNLOAD_STATEMENT: `${ApiPrefix}/StatementUpload/Download`,
+  CANCEL_STATEMENT: `${ApiPrefix}/StatementUpload/Cancel`,
 
-  //-------------------------------- OTA Reconciliation --------------------------------
-  OTA_RECONCILIATION_LIST: `${ApiPrefix}/OtaReconciliation/GetAll`,
-  OTA_RECONCILIATION_GET: `${ApiPrefix}/OtaReconciliation/Get`,
-  ADD_OTA_RECONCILIATION: `${ApiPrefix}/OtaReconciliation/Add`,
-  UPDATE_OTA_RECONCILIATION: `${ApiPrefix}/OtaReconciliation/Update`,
-  DEL_OTA_RECONCILIATION: `${ApiPrefix}/OtaReconciliation/Delete`,
-  DROPDOWN_OTA_RECONCILIATION: `${ApiPrefix}/OtaReconciliation/Dropdown`
+  //-------------------------------- Reconciliation Run --------------------------------
+  // Previous reconciliation runs. Query params, camelCase (ASP.NET Core binds
+  // case-insensitively): supplierCode, issueDateFrom, issueDateTo, status,
+  // pageNumber, pageSize. `status` accepts 1-5 per Swagger - see
+  // ENUM_RUN_STATUSES for what they mean.
+  RECONCILIATION_RUN_LIST: `${ApiPrefix}/ReconciliationRun/GetAll`,
+
+  //-------------------------------- Reconciliation Enums --------------------------------
+  /**
+   * `ReconciliationEnum/*` - the lookup lists behind the raw ints this
+   * module's responses carry. All GET, no parameters.
+   *
+   * Three of them map onto fields already on screen as bare numbers:
+   *   ENUM_UPLOAD_STATUSES  -> StatementUpload header `status`, and the
+   *                            `Status` query param on GetAll (which is why
+   *                            SupplierUploaded's Status filter is still
+   *                            hidden - see STATEMENT_STATUS_OPTIONS)
+   *   ENUM_LINE_TYPES       -> a statement line's `lineType`
+   *   ENUM_TICKET_STATUSES  -> a statement line's `ticketStatus`
+   *
+   * The rest have no consumer yet; they are here so the surface is recorded
+   * in one place rather than discovered again per screen.
+   */
+  ENUM_BUCKETS: `${ApiPrefix}/ReconciliationEnum/Buckets`,
+  ENUM_MISSING_TYPES: `${ApiPrefix}/ReconciliationEnum/MissingTypes`,
+  ENUM_MATCH_TYPES: `${ApiPrefix}/ReconciliationEnum/MatchTypes`,
+  ENUM_LINE_TYPES: `${ApiPrefix}/ReconciliationEnum/LineTypes`,
+  ENUM_TICKET_STATUSES: `${ApiPrefix}/ReconciliationEnum/TicketStatuses`,
+  ENUM_RUN_STATUSES: `${ApiPrefix}/ReconciliationEnum/RunStatuses`,
+  ENUM_UPLOAD_STATUSES: `${ApiPrefix}/ReconciliationEnum/UploadStatuses`,
+  ENUM_FILE_PARTS: `${ApiPrefix}/ReconciliationEnum/FileParts`,
+  ENUM_PORTAL_EVENT_TYPES: `${ApiPrefix}/ReconciliationEnum/PortalEventTypes`
+
+  // NOTE: there is no `OtaReconciliation/*` controller. The OTA Reconciliation
+  // SCREEN is served by `StatementUpload/*` above, and previous runs by
+  // `ReconciliationRun/*` - a placeholder block guessing at Add/Update/Delete
+  // routes under that name was removed rather than left to mislead.
 };
