@@ -9,5 +9,11 @@ export const BREADCRUMB_TEXT = {
     TITLE_TEXT: 'Reconciliation',
     OTA_RECONCILIATION_TITLE_TEXT: 'OTA Reconciliation',
     OTA_RECONCILIATION_LIST: 'OTA Reconciliation List'
+  },
+
+  supplierUploaded: {
+    TITLE_TEXT: 'Reconciliation',
+    SUPPLIER_UPLOADED_TITLE_TEXT: 'Supplier Uploaded Statements',
+    SUPPLIER_UPLOADED_LIST: 'Uploaded Statement List'
   }
 };

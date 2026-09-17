@@ -31,6 +31,22 @@ const MultiVoucherAttachment = ({
   // the 10MB cap is a voucher-wide total, not a per-row one.
   voucherRowsFieldName,
   isMultipleFileUploadAllowed = true,
+  /**
+   * Hard cap on how many files this field may hold. `null` = unlimited, which
+   * is what the voucher rows use.
+   *
+   * Needed because `isMultipleFileUploadAllowed` only limits one file PER
+   * DROP - it is handed to Dropzone's `multiple`, and `onDrop` appends, so two
+   * separate drops still accumulate two files. A caller that genuinely holds
+   * one file (a single statement, say) has to say so here.
+   */
+  maxFiles = null,
+  /**
+   * How the accepted types are described in the prompt. Defaults to the
+   * voucher wording; a caller that NARROWS `fileType` should narrow this to
+   * match, or the prompt advertises types the dropzone will reject.
+   */
+  fileTypeLabel = 'Image / PDF / Excel',
   disableClearAddBtn = false,
   customStyle = {}
 }) => {
@@ -131,7 +147,12 @@ const MultiVoucherAttachment = ({
     }
 
     const normalized = normalizeFiles(acceptedFiles);
-    setAttachment([...value, ...normalized]);
+    const merged = [...value, ...normalized];
+
+    // Newest wins: at capacity, a fresh drop REPLACES rather than being
+    // rejected - dropping a file onto a filled single-file field plainly means
+    // "use this one instead". Unlimited (maxFiles null) keeps appending.
+    setAttachment(maxFiles ? merged.slice(-maxFiles) : merged);
   }
 
   const handleDelete = (realIndex) => {
@@ -256,10 +277,20 @@ const MultiVoucherAttachment = ({
               style={{
                 opacity: disableClearAddBtn ? 0.6 : 1
               }}>
+              {/* Derived, not hardcoded - a field capped at one file must not
+                  invite "multiple", and the per-voucher clause only applies
+                  when a voucher's rows are actually being totalled
+                  (voucherRowsFieldName, which is what sets usedBytes). */}
               <span className="text-muted text-wrap fs-12 text-center">
-                Drag & Drop multiple files <br />
-                [Only Image / PDF / Excel — max {MAX_FILE_SIZE_MB}MB per file,
-                up to {MAX_VOUCHER_ATTACHMENT_SIZE_MB}MB per voucher]
+                {maxFiles === 1
+                  ? 'Drag & Drop a file'
+                  : 'Drag & Drop multiple files'}{' '}
+                <br />
+                [Only {fileTypeLabel} — max {MAX_FILE_SIZE_MB}MB per file
+                {usedBytes != null
+                  ? `, up to ${MAX_VOUCHER_ATTACHMENT_SIZE_MB}MB per voucher`
+                  : ''}
+                ]
               </span>
 
               <button
