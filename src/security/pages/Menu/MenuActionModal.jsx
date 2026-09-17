@@ -1,13 +1,17 @@
+// --- third-party packages ---
+import React, { useMemo } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import React, { useMemo } from 'react';
 import { Modal } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import { handleOnErrorValidationMessage } from '../../../flight/helpers/validationMessageHandler';
-import useSecurityCreate from '../../hooks/useSecurityCreate';
-import useSecurityDelete from '../../hooks/useSecurityDelete';
-import useSecurityUpdate from '../../hooks/useSecurityUpdate';
+
+// --- other modules ---
+import ReactSelectInput from '@/common/components/CustomInputComponents/ReactSelectInput';
+import { handleOnErrorValidationMessage } from '@/flight/helpers/validationMessageHandler';
+import useSecurityCreate from '@/security/hooks/useSecurityCreate';
+import useSecurityDelete from '@/security/hooks/useSecurityDelete';
+import useSecurityUpdate from '@/security/hooks/useSecurityUpdate';
 
 //Menu create schema
 const menu_schema = yup
@@ -58,6 +62,7 @@ const MenuActionModal = ({
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors }
   } = useForm({
     mode: 'all',
@@ -78,6 +83,20 @@ const MenuActionModal = ({
       handleOnErrorValidationMessage(response);
     }
   });
+
+  // dropdown of every node that can act as a parent, with its full path breadcrumb
+  const { data: { data: parentPathOptionsRaw = [] } = {}, isLoading: parentPathLoading } =
+    useQuery(['/api/Menu/DropdownForMenuParentsWithPath'], {
+      enabled: menuAction?.action === 'edit'
+    });
+
+  // ReactSelectInput's own selected-value display always reads the "name" key
+  // regardless of a custom labelKey, so the path is mapped onto "name" here
+  // instead of changing that shared component.
+  const parentPathOptions = useMemo(
+    () => parentPathOptionsRaw?.map((option) => ({ ...option, name: option?.path })),
+    [parentPathOptionsRaw]
+  );
 
   const handleMutationSuccess = () => {
     queryClient.refetchQueries([
@@ -108,22 +127,36 @@ const MenuActionModal = ({
     });
 
   const handleFormSubmit = (data) => {
-    data['subModuleId'] = subModuleId;
-
     switch (menuAction?.action) {
       case 'add':
+        data['subModuleId'] = subModuleId;
         if (nodeId) {
           data['parentId'] = nodeId === '0' ? null : nodeId;
         }
         addMenuMutation(data);
         break;
 
-      case 'edit':
+      case 'edit': {
+        const selectedParent = parentPathOptions?.find(
+          (option) => option?.id === data?.parentId
+        );
+        // A root entry (e.g. "Accounting/Configuration") is a synthetic
+        // placeholder for the submodule itself, not a real menu row — its id
+        // can't be sent as parentId or the backend rejects it as invalid.
+        // Picking one means "no parent, place directly under this submodule".
+        const parentId = selectedParent?.isRoot ? null : data?.parentId;
         updateMenuMutation({
-          ...editMenuNode,
-          ...data
+          ...editMenuNode?.data,
+          ...data,
+          id: editMenuNode?.data?.id,
+          parentId,
+          // GET /api/Menu/Get/{id} doesn't return submoduleId at all — fall back
+          // to the submodule this tree view is currently scoped to, since that's
+          // where the node actually lives unless the dropdown just moved it.
+          submoduleId: selectedParent?.submoduleId ?? subModuleId
         });
         break;
+      }
 
       default:
         break;
@@ -159,6 +192,29 @@ const MenuActionModal = ({
             </div>
           );
         })}
+        {menuAction?.action === 'edit' && (
+          <div className="form-group mb-3 row">
+            <label className="col-lg-5 col-form-label" htmlFor="val-parentId">
+              Move To
+            </label>
+            <div className="col-lg-7">
+              <Controller
+                name="parentId"
+                control={control}
+                render={({ field }) => (
+                  <ReactSelectInput
+                    id="val-parentId"
+                    options={parentPathOptions}
+                    isLoading={parentPathLoading}
+                    showLabelForSlug
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
+            </div>
+          </div>
+        )}
         {!(editMenuNode?.data?.id && !!menuAction?.children?.length) && (
           <div className="form-group mb-3 row align-items-center">
             <label className="col-lg-5 col-form-label" htmlFor="val-isLeaf">
@@ -180,6 +236,7 @@ const MenuActionModal = ({
             </div>
           </div>
         )}
+        
       </div>
     );
   });
@@ -274,6 +331,7 @@ const MenuActionModal = ({
     <Modal
       show={!!menuAction?.key}
       aria-labelledby="contained-modal-title-vcenter"
+      size={menuAction?.action === 'edit' ? 'lg' : undefined}
       centered
       backdrop="static"
       onHide={handleClose}>
