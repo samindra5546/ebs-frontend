@@ -12,6 +12,18 @@ const ApiPrefix = 'api';
  * screen to one.
  */
 export const API = {
+  //-------------------------------- Statement Upload --------------------------------
+  // The suppliers reconciliation can be run for. Each row carries the flags
+  // that shape the form: `requiresBspFile`, `isPnrWise`.
+  SUPPORTED_SUPPLIERS: `${ApiPrefix}/StatementUpload/SupportedSuppliers`,
+  // Multipart: the form fields plus the GDS file and, when the supplier
+  // requires one, the BSP file.
+  UPLOAD_STATEMENT: `${ApiPrefix}/StatementUpload/upload`,
+  // Paginated list of what has already been uploaded. Query params are
+  // PascalCase: SupplierCode, IssueDateFrom, IssueDateTo, Status, PageNumber,
+  // PageSize.
+  STATEMENT_UPLOAD_LIST: `${ApiPrefix}/StatementUpload/GetAll`,
+
   //-------------------------------- OTA Reconciliation --------------------------------
   OTA_RECONCILIATION_LIST: `${ApiPrefix}/OtaReconciliation/GetAll`,
   OTA_RECONCILIATION_GET: `${ApiPrefix}/OtaReconciliation/Get`,

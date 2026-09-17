@@ -13,11 +13,18 @@ import { lazy } from '@loadable/component';
 const OTAreconciliation = lazy(
   () => import('./pages/OTAreconciliation/OTAreconciliation')
 );
+const SupplierUploaded = lazy(
+  () => import('./pages/SupplierUploaded/SupplierUploaded')
+);
 
 const ReconciliationRoutes = [
   {
     path: 'ota-reconciliation',
     element: <OTAreconciliation />
+  },
+  {
+    path: 'supplier-uploaded',
+    element: <SupplierUploaded />
   }
 ];
 
