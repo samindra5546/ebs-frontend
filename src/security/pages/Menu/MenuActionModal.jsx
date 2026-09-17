@@ -85,10 +85,18 @@ const MenuActionModal = ({
   });
 
   // dropdown of every node that can act as a parent, with its full path breadcrumb
-  const { data: { data: parentPathOptions = [] } = {}, isLoading: parentPathLoading } =
+  const { data: { data: parentPathOptionsRaw = [] } = {}, isLoading: parentPathLoading } =
     useQuery(['/api/Menu/DropdownForMenuParentsWithPath'], {
       enabled: menuAction?.action === 'edit'
     });
+
+  // ReactSelectInput's own selected-value display always reads the "name" key
+  // regardless of a custom labelKey, so the path is mapped onto "name" here
+  // instead of changing that shared component.
+  const parentPathOptions = useMemo(
+    () => parentPathOptionsRaw?.map((option) => ({ ...option, name: option?.path })),
+    [parentPathOptionsRaw]
+  );
 
   const handleMutationSuccess = () => {
     queryClient.refetchQueries([
@@ -198,8 +206,6 @@ const MenuActionModal = ({
                     id="val-parentId"
                     options={parentPathOptions}
                     isLoading={parentPathLoading}
-                    labelKey="path"
-                    valueKey="id"
                     showLabelForSlug
                     value={field.value}
                     onChange={field.onChange}
