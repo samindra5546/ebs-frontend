@@ -1,3 +1,4 @@
+// --- third-party packages ---
 import React, {
   useCallback,
   useEffect,
@@ -5,14 +6,14 @@ import React, {
   useState,
   useMemo
 } from 'react';
-import { FaEye } from 'react-icons/fa';
-import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
-import { SiMicrosoftexcel } from 'react-icons/si';
+import pdfMake from 'pdfmake/build/pdfmake.js';
 import { Table } from 'react-bootstrap';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
+import { FaEye } from 'react-icons/fa';
+import { SiMicrosoftexcel } from 'react-icons/si';
 import { toast } from 'react-toastify';
 
-import pdfMake from 'pdfmake/build/pdfmake.js';
-
+// --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
@@ -23,13 +24,17 @@ import {
   withCurrencyInFileName,
   withCurrencyInTitle
 } from '@accounting/hooks/useDynamicCurrencyOptions';
-import useBranches from '@accounting/pages/reports/useBranches';
 import General from '@accounting/pages/reports/Details/General';
 import formatTransaction from '@accounting/pages/reports/transactionHelper';
+import useBranches from '@accounting/pages/reports/useBranches';
+import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
 import {
   getFormattedFileName,
-  isEmptyObject
+  isEmptyObject,
+  withoutEmptyValues
 } from '@accounting/utils/commonFunc';
 import { postingKeyTypes } from '@accounting/utils/constants';
 import { exportStyledXL } from '@accounting/utils/exportXL';
@@ -38,9 +43,6 @@ import {
   REPORT_PRIMARY_BG,
   REPORT_PRIMARY_TEXT
 } from '@accounting/utils/reportTheme';
-import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
-import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
-import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 
 const NarrationCell = ({ value }) => <CustomOverlay body={value} />;
 
@@ -56,23 +58,6 @@ const formatDrCr = (dr, cr) => {
   if (balance < 0) return `${amountFormatter(Math.abs(balance))} Cr.`;
   return '0.00';
 };
-
-/**
- * Strips `dimensionItem` from a request body unless it actually carries a value.
- *
- * `mapFormToModel` backfills every key missing from the form with its default
- * from `reqModel`, and each reqModel here declares `dimensionItem: ''`. The
- * backend 500s on an empty-string dimensionItem but is perfectly happy when the
- * key is absent, so it has to go rather than be sent blank.
- *
- * Shared by BOTH request paths - the on-screen table and the export/print fetch.
- * The export path used to omit this guard, which is why the table worked while
- * PDF/Print/Excel failed on exactly the same filters.
- */
-const withoutEmptyDimensionItem = ({ dimensionItem, ...rest }) => ({
-  ...rest,
-  ...(dimensionItem ? { dimensionItem } : {})
-});
 
 const LedgerReportGeneralPreview = ({ params = {} }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -140,7 +125,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
     const response = await accountingAxiosInstance.post(
       selectedAccountMapping.get(selectedAccountType)?.url,
-      withoutEmptyDimensionItem({
+      withoutEmptyValues({
         ...modelMappedData,
         referenceCode: modelMappedData?.referenceCode?.toString()
       })
@@ -326,7 +311,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       );
 
       filterPageWith(
-        withoutEmptyDimensionItem({
+        withoutEmptyValues({
           ...modelMappedData,
           referenceCode: modelMappedData?.referenceCode?.toString()
         })
