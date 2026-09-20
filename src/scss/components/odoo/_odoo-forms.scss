@@ -250,11 +250,20 @@ input[type='radio'] {
 /////////////////////////////////////////////////
 // `* { outline: none }` (base/_reset.scss) kills the native ring app-wide, so
 // this must be !important. :focus-visible so mouse clicks stay quiet.
-
+//
+// `:not(.select__input)` on the [tabindex] branch is load-bearing, not
+// decorative: react-select's own internal search `<input class="select__input"
+// tabindex="0">` matches `[tabindex]:not([tabindex='-1'])` too, and this rule
+// used to slap a 4px glow shadow directly onto that tiny (~3px-wide) element.
+// The box-shadow doesn't care how small its own box is, so it rendered as a
+// small glowing ring floating wherever the typed text/caret happened to sit
+// inside the dropdown - not around the visible .select__control box at all.
+// This is what actually looked like "a border on the cursor" - every previous
+// fix in this file's `.select__control` block targeted the wrong element.
 a:focus-visible,
 button:focus-visible,
 [role='button']:focus-visible,
-[tabindex]:not([tabindex='-1']):focus-visible,
+[tabindex]:not([tabindex='-1']):not(.select__input):focus-visible,
 summary:focus-visible {
   outline: none !important;
   box-shadow: var(--focus-ring) !important;
