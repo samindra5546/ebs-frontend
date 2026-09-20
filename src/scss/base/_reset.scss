@@ -378,6 +378,28 @@ h6,
       opacity: 0;
       animation: fadeInAnimation 0.6s cubic-bezier(0.42, 0, 0.58, 1);
       animation-fill-mode: forwards;
+      /*
+       * Keeps page content above the footer bar.
+       *
+       * This container is a permanent STACKING CONTEXT: `opacity: 0` plus an
+       * opacity animation with `fill-mode: forwards` means the browser keeps
+       * one even after the fade finishes. So every z-index used anywhere
+       * inside a page is resolved INSIDE here and can never compete with
+       * anything outside - raising a dropdown's own z-index does nothing.
+       *
+       * Its only sibling is `<Footer>` (see AuthorizedOutlet), and
+       * `.container-fluid` is `display: flex` - which is what makes the
+       * footer's `.out-footer { z-index: 1 }` bite, since z-index applies to
+       * flex items even at `position: static`. Without a z-index here this
+       * container resolves to 0 and the footer paints over ALL page content;
+       * any overlay tall enough to reach it (the Branches multiselect on the
+       * Trial Balance filter, ~10 options) disappeared behind the copyright
+       * bar.
+       *
+       * 2 beats the footer's 1. Scope is exactly "page content vs footer bar",
+       * because those two are the only flex items in .container-fluid.
+       */
+      z-index: 2;
     }
   }
 }

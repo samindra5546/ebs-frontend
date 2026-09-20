@@ -1,9 +1,6 @@
+// --- third-party packages ---
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
-import React, { useMemo, useRef, useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import formatDate from '@accounting/utils/formatDate';
-import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import {
   Accordion,
   AccordionBody,
@@ -13,14 +10,28 @@ import {
   Col,
   Row
 } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+
+// --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import useGET from '@accounting/hooks/use-get.hook';
-import { isEmptyObject } from '@accounting/utils/commonFunc';
-import { postingKeyTypes } from '@accounting/utils/constants';
 import {
   REPORT_TYPES,
   REPORT_TYPE_OPTIONS
 } from '@accounting/utils/activityReportColumns';
+import { isEmptyObject } from '@accounting/utils/commonFunc';
+import { postingKeyTypes } from '@accounting/utils/constants';
+import formatDate from '@accounting/utils/formatDate';
+
+// --- local ---
+import {
+  FIELD_ROW_GUTTER,
+  FIELDSET_STYLE,
+  FULL_SECTION,
+  HALF_SECTION
+} from './reportFilterLayout';
 
 const ActivityReportFilter = ({
   setFields,
@@ -131,12 +142,19 @@ const ActivityReportFilter = ({
   //#endregion
   //--------------- only for Customer ---------------
 
+  // Section grouping and widths are shared with the other three Activity
+  // Report filters - see reportFilterLayout.js for why the fields are split
+  // this way and why the two half sections must stay adjacent.
+  //
+  // `generateValidationSchema` below walks these same sections to build the
+  // yup shape, so regrouping must never add or drop a field - only move it.
   const sections = [
     {
       id: 1,
-      name: 'generalInfo',
-      title: 'General Selection',
+      name: 'reportOptions',
+      title: 'Report Options',
       showLegend: true,
+      ...HALF_SECTION,
       fields: [
         // Summary vs Details (Debit/Credit split). Picked here but NEVER sent:
         // the two views are two different endpoints, so the page reads this off
@@ -150,6 +168,45 @@ const ActivityReportFilter = ({
           dataLabel: 'label',
           dataValue: 'value'
         },
+        {
+          type: 'checkbox',
+          name: 'isIgnoreZero',
+          text: 'Ignore Zero Balance'
+          // required: true,
+          // floatingLabel: true
+        }
+      ]
+    },
+    {
+      id: 2,
+      name: 'dateRange',
+      title: 'Date Range',
+      showLegend: true,
+      ...HALF_SECTION,
+      fields: [
+        {
+          label: 'From Date',
+          name: 'fromDate',
+          type: 'datePicker',
+          required: true,
+          floatingLabel: true
+        },
+        {
+          label: 'To Date',
+          name: 'toDate',
+          type: 'datePicker',
+          required: true,
+          floatingLabel: true
+        }
+      ]
+    },
+    {
+      id: 3,
+      name: 'accountSelection',
+      title: 'Account Selection',
+      showLegend: true,
+      ...FULL_SECTION,
+      fields: [
         {
           type: 'searchableMultiselectDropdown',
           name: 'paymentModeIds',
@@ -204,36 +261,7 @@ const ActivityReportFilter = ({
                 required: true,
                 floatingLabel: true
               }
-            ]),
-        {
-          type: 'checkbox',
-          name: 'isIgnoreZero',
-          text: 'Ignore Zero Balance'
-          // required: true,
-          // floatingLabel: true
-        }
-      ]
-    },
-    {
-      id: 3,
-      name: 'generalInfo3',
-      title: 'Date Range',
-      showLegend: true,
-      fields: [
-        {
-          label: 'From Date',
-          name: 'fromDate',
-          type: 'datePicker',
-          required: true,
-          floatingLabel: true
-        },
-        {
-          label: 'To Date',
-          name: 'toDate',
-          type: 'datePicker',
-          required: true,
-          floatingLabel: true
-        }
+            ])
       ]
     }
   ];
@@ -449,13 +477,11 @@ const ActivityReportFilter = ({
       <Row>
         {sections?.map((section) => {
           const dynamicInputFields = (
-            <Row>
+            <Row className={FIELD_ROW_GUTTER}>
               {section?.fields?.map((field) => (
                 <Col
                   key={field?.name}
-                  // xs={12} sm={12} lg={12} xl={12} xxl={12}
-                  sm={12}
-                  md={6}>
+                  {...(section?.fieldCol ?? FULL_SECTION.fieldCol)}>
                   <CommonInputFields
                     // AccCustomMultiselectController (behind
                     // accCustomSearchableMultiselectDropdown) only computes
@@ -492,7 +518,10 @@ const ActivityReportFilter = ({
                     disabled={field?.disabled}
                     required={field?.required}
                     floatingLabel={field?.floatingLabel}
-                    noBottomMargin={field?.noBottomMargin}
+                    // Was `field?.noBottomMargin`, which no field ever set, so
+                    // every field kept its mb-3 on top of the row gutter.
+                    // Spacing comes from FIELD_ROW_GUTTER alone now.
+                    noBottomMargin
                     {...(field?.type === 'datePicker' && {
                       readOnly: field?.disabled,
                       canEdit: true
@@ -562,15 +591,10 @@ const ActivityReportFilter = ({
             </Row>
           );
           return (
-            <Col
-              key={section?.name}
-              // xs={section?.expand || 12}
-              // sm={section?.expand || 12}
-              // lg={section?.expand || 6}
-              // xl={section?.expand || 6}
-              // xxl={section?.expand || 4}
-              lg={section?.expand || 12}
-              xl={section?.expand || 6}>
+            // Width comes from the section's own shape now (HALF_SECTION /
+            // FULL_SECTION). The old `section?.expand` override went with it -
+            // no section ever set it.
+            <Col key={section?.name} {...(section?.col ?? FULL_SECTION.col)}>
               {section?.isAccordion ? (
                 <Accordion defaultActiveKey={['0']}>
                   <AccordionItem eventKey="0">
@@ -584,16 +608,9 @@ const ActivityReportFilter = ({
                 <fieldset
                   key={section?.name}
                   className={`${section?.showLegend ? 'border rounded' : null}`}
-                  style={
-                    section?.showLegend
-                      ? {
-                          padding: '0.825rem',
-                          marginBottom: '0.825rem'
-                        }
-                      : undefined
-                  }>
+                  style={section?.showLegend ? FIELDSET_STYLE : undefined}>
                   {section?.showLegend && (
-                    <legend className="float-none w-auto fs-4 fw-bold">
+                    <legend className="float-none w-auto fs-4 fw-bold mb-1">
                       {section?.title}
                     </legend>
                   )}

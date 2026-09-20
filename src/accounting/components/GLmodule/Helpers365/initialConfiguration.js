@@ -281,7 +281,16 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
     const hasDrAmount = !!safeNum(drAmount);
 
     // Recon XOR Chart of Account: a recon row sends its party id and no COA,
-    // a plain row sends the COA and no party ids.
+    // a plain row sends the COA.
+    //
+    // Party ids (supplierId/customerId/bankAccountId/employeeId), however, are
+    // NOT gated behind `hasRecon` - a plain/non-recon account can still carry
+    // an S/C/E party borrowed from another row's recon dropdown via scePool
+    // (Voucher365.jsx's reconTypeHandler), and that party must still reach
+    // the payload. reconTypeHandler already guarantees at most one of these
+    // four is ever non-null at a time (it nulls the other three on every
+    // pick), so passing them through as-is can't leak a stale value from a
+    // previous selection.
     //
     // Named rather than positional: every argument here is a nullable id of
     // the same shape, so a positional call site gives nothing away if two are
@@ -299,10 +308,10 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
       return {
         reconGlId: hasRecon ? reconId : null,
         chartofAccountId: hasRecon ? null : coaId,
-        supplierId: hasRecon ? supId : null,
-        customerId: hasRecon ? custId : null,
-        bankAccountId: hasRecon ? bankId : null,
-        employeeId: hasRecon ? empId : null
+        supplierId: supId ?? null,
+        customerId: custId ?? null,
+        bankAccountId: bankId ?? null,
+        employeeId: empId ?? null
       };
     };
 

@@ -268,6 +268,9 @@ export const API = {
   //Supplier balance
   GetSupplierWiseBalance: `${ApiPrefix}/Report/SupplierWiseBalance`,
   GetEmployeeWiseBalance: `${ApiPrefix}/Report/EmployeeWiseBalance`,
+  // ASSUMED - named to match its three siblings above; confirm against the
+  // backend before release.
+  GetFeederWiseBalance: `${ApiPrefix}/Report/FeederWiseBalance`,
 
   // Activity report - "Details" view. Same request payload and the same
   // response envelope as the three above; the only difference is that every
@@ -277,6 +280,8 @@ export const API = {
   GetCustomerWiseBalanceDrCr: `${ApiPrefix}/Report/CustomerWiseBalanceDrCr`,
   GetSupplierWiseBalanceDrCr: `${ApiPrefix}/Report/SupplierWiseBalanceDrCr`,
   GetEmployeeWiseBalanceDrCr: `${ApiPrefix}/Report/EmployeeWiseBalanceDrCr`,
+  // ASSUMED - see GetFeederWiseBalance above.
+  GetFeederWiseBalanceDrCr: `${ApiPrefix}/Report/FeederWiseBalanceDrCr`,
   ReconGlWiseBalance: `${ApiPrefix}/Report/ReconGlWiseBalance`,
   ReconGlWiseBalanceExcel: `${ApiPrefix}/Report/ReconGlWiseBalanceExcel`,
 
@@ -398,7 +403,13 @@ export const API = {
   DROPDOWN_VOUCHER_PARTICULAR: `${ApiPrefix}/VoucherParticular/DropdownForVoucherParticular`,
 
   // Voucher Type Particular Map
+  // Legacy constant name - the route is the voucher-type -> Chart of Account
+  // map. Read by both ACC Integration map screens (VoucherTypeParticularMapCreate
+  // and VoucherWiseGLmap), each with `?voucherTypeId=`.
   GET_OPERATION_TYPE_MAP: `${ApiPrefix}/VoucherTypeAndChartOfAccountMap/GetVoucherTypeAndChartOfAccountMaps`,
+  // Bulk re-map: PUT an ARRAY of
+  // { id, chartofAccountId, accountCode } - one entry per changed row.
+  UPDATE_VOUCHER_TYPE_COA_MAP: `${ApiPrefix}/VoucherTypeAndChartOfAccountMap/UpdateChartOfAccount`,
   ADD_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Add`,
   ADD_VOUCHER_TYPE_AND_CHART_OF_ACCOUNT_MAP: `${ApiPrefix}/VoucherTypeAndChartOfAccountMap/Add`,
   VOUCHER_TYPE_PARTICULAR_LIST: `${ApiPrefix}/VoucherTypeAndParticularMap/GetAll`,
@@ -533,6 +544,18 @@ export const API = {
   SUPPLIER_RECON_GL_MAP: `${ApiPrefix}/SupplierReconGlMap/GetSupplierReconGlMap`,
   SUPPLIER_RECON_GL_MAP_LIST: `${ApiPrefix}/SupplierReconGlMap/GetAll`,
   SUPPLIER_RECON_GL_ADD: `${ApiPrefix}/SupplierReconGlMap/MapSupplierAndReconGl`,
+
+  //-------------------------------- Feeder Ledger --------------------------------
+  GET_LIST_FEEDER: `${ApiPrefix}/Feeder/GetAll`,
+  ADD_FEEDER: `${ApiPrefix}/Feeder/Add`,
+  UPDATE_FEEDER: `${ApiPrefix}/Feeder/Update`,
+  DELETE_FEEDER: `${ApiPrefix}/Feeder/Delete`,
+  // Query params: reconGlId (guid), hasReconGL (bool), active (bool)
+  FEEDER_DD: `${ApiPrefix}/Feeder/Dropdown`,
+
+  FEEDER_RECON_GL_MAP: `${ApiPrefix}/FeederReconGlMap/GetPartiesByReconGl`,
+  FEEDER_RECON_GL_MAP_LIST: `${ApiPrefix}/FeederReconGlMap/GetPaginatedReconGlMaps`,
+  FEEDER_RECON_GL_ADD: `${ApiPrefix}/FeederReconGlMap/SaveMap`,
 
   //-------------------------------- Common Dropdown --------------------------------
   PAYMENT_TERMS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPaymentTerms`,

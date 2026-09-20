@@ -137,11 +137,11 @@ export default function useVoucherAccounts({
       // and readOnly - an error with no way to satisfy it. Clearing the
       // dropdown options too keeps EntryRow's readOnly check in step.
       setValue(`${index}.isReconGL`, false, { shouldDirty: true });
-      setValue(`${index}.reconGlFor`, '', { shouldDirty: true });
       setValue(`${index}.reconGlId`, null, { shouldDirty: true });
       // Also gated: an ungated setReqUrl(null) here fired on every non-recon
       // row's hydration replay, cancelling a recon row's in-flight party fetch.
       if (reconChanged) {
+        setValue(`${index}.reconGlFor`, '', { shouldDirty: true });
         setValue(`${index}.scbDropdown`, [], { shouldDirty: true });
         setCurrentIndex(index);
         setReqUrl(null);

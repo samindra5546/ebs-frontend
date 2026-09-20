@@ -246,7 +246,8 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                     border: [false, false, false, false]
                   },
                   {
-                    text: 'S / C / E',
+                    // text: 'S / C / E',
+                    text: 'Sub Ledger',
                     bold: true,
                     alignment: 'center',
                     color: REPORT_PRIMARY_TEXT,
@@ -595,7 +596,7 @@ const TransactionReport = () => {
       title: text,
       icon: 'info',
       iconHtml: '<i class="fas fa-hourglass" style="font-size:40px; "></i>',
-      html: 'This may take a while, please wait...',
+      text: 'This may take a while, please wait...',
       allowOutsideClick: false,
       allowEscapeKey: false,
       didOpen: () => {

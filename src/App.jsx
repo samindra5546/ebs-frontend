@@ -14,6 +14,7 @@ import AuthorizedOutlet from './outlets/AuthorizedOutlet';
 import SecurityAdminOutlet from './outlets/SecurityAdminOutlet';
 import RequisitionAdminOutlet from './outlets/RequisitionAdminOutlet';
 import PurchaseInventoryOutlet from './outlets/PurchaseInventoryOutlet';
+import ReconciliationOutlet from './outlets/ReconciliationOutlet';
 
 // project routes
 import SetupAuthenticator from './common/pages/Auth/SetupAuthenticator';
@@ -23,6 +24,7 @@ import AccountingRoutes from './accounting/AccountingRoutes';
 import AssetManagementRoutes from './assetManagement/AssetManagementRoutes';
 import RequisitionRoutes from './requisition/RequisitionRoutes';
 import PurchaseInventoryRoutes from './purchaseInventory/PurchaseInventoryRoutes';
+import ReconciliationRoutes from './reconciliation/ReconciliationRoutes';
 
 //#region Lazy imports
 const HomePage = lazy(() => import('./common/pages/Home/HomePage'));
@@ -96,6 +98,11 @@ const MainApp = () => {
               path: '',
               element: <RequisitionAdminOutlet />,
               children: RequisitionRoutes
+            },
+            {
+              path: '',
+              element: <ReconciliationOutlet />,
+              children: ReconciliationRoutes
             },
             // inner 404 page
             {

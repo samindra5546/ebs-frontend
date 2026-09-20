@@ -1,0 +1,247 @@
+// --- @accounting module ---
+import { withoutEmptyValues } from '@accounting/utils/commonFunc';
+import { reconGlTypes } from '@accounting/utils/constants';
+
+/**
+ * Recon-GL "for" id - a feeder is just another recon GL party type, alongside
+ * Vendor/Customer/Employee. Used as `API.SP_CODE_DD`'s `reconGLFor` query param
+ * so both feeder screens list only the Chart of Accounts a feeder may map to.
+ */
+export const FEEDER_RECON_GL_FOR = reconGlTypes.Feeder;
+
+export const FEEDER_CODE_MAX_LENGTH = 50;
+export const FEEDER_NAME_MAX_LENGTH = 150;
+
+/** Blank form state - also the shape submitted to the Add endpoint. */
+export const feederInitialValues = {
+  feederCode: '',
+  feederName: '',
+  reconGlIds: []
+};
+
+/**
+ * The recon-GL map travels under a different key depending on which endpoint
+ * produced the record, so every known spelling is tried before giving up.
+ * Same defensive read as `employeeConfig.js`.
+ */
+const readReconGlMaps = (feeder = {}) =>
+  feeder?.feederMaps ?? feeder?.feederReconGlMaps ?? feeder?.reconGls ?? [];
+
+export const mapReconGlsToOptions = (feeder = {}) =>
+  readReconGlMaps(feeder).map((item) => ({
+    label: item?.reconGlName ?? item?.name ?? '',
+    value: item?.reconGlId ?? item?.id
+  }));
+
+/** API record -> RHF values. */
+export const toFeederFormValues = (feeder = {}) => ({
+  feederCode: feeder?.feederCode ?? '',
+  feederName: feeder?.feederName ?? '',
+  reconGlIds: mapReconGlsToOptions(feeder)
+});
+
+/**
+ * RHF values -> Add/Update payload.
+ *
+ * `withoutEmptyValues` drops an empty `reconGlIds` rather than sending `[]`,
+ * matching Employee - an absent key reads as "nothing to map" on this contract,
+ * where an empty array could be read as "clear the existing mapping".
+ */
+export const toFeederPayload = (data = {}) =>
+  withoutEmptyValues({
+    feederCode: data?.feederCode?.trim(),
+    feederName: data?.feederName?.trim(),
+    reconGlIds: (data?.reconGlIds ?? []).map((item) => item?.value)
+  });
+
+// ------------------------------ feeder list ------------------------------
+
+export const buildFeederColumns = ({ page, size }) => [
+  {
+    header: 'SL',
+    accessorKey: 'sl',
+    size: 50,
+    cell: ({ row }) => row.index + 1 + size * (page - 1),
+    enableSorting: false,
+    enableGlobalFilter: false,
+    enableColumnFilter: false
+  },
+  {
+    header: 'Feeder Code',
+    accessorKey: 'feederCode',
+    filterFn: 'customFilter'
+  },
+  {
+    header: 'Feeder Name',
+    accessorKey: 'feederName',
+    filterFn: 'customFilter'
+  }
+];
+
+const HALF = 'col-12 col-md-6';
+
+export const buildFeederFormSections = ({ reconGlOptions = [] }) => [
+  {
+    id: 1,
+    name: 'feederInfo',
+    title: 'Feeder Information',
+    fields: [
+      {
+        label: 'Feeder Code',
+        name: 'feederCode',
+        type: 'text',
+        placeholder: 'Enter Feeder Code',
+        required: true,
+        maxLength: FEEDER_CODE_MAX_LENGTH,
+        col: HALF
+      },
+      {
+        label: 'Feeder Name',
+        name: 'feederName',
+        type: 'text',
+        placeholder: 'Enter Feeder Name',
+        required: true,
+        maxLength: FEEDER_NAME_MAX_LENGTH,
+        col: HALF
+      },
+      {
+        label: 'Recon GL',
+        name: 'reconGlIds',
+        type: 'searchableMultiselectDropdown',
+        options: reconGlOptions,
+        col: 'col-12'
+      }
+    ]
+  }
+];
+
+/** Filter panel fields - names match the GetAll query parameters. */
+export const buildFeederSearchFields = () => [
+  {
+    label: 'Feeder Code',
+    name: 'feederCode',
+    type: 'text',
+    placeholder: 'Enter Feeder Code'
+  },
+  {
+    label: 'Feeder Name',
+    name: 'feederName',
+    type: 'text',
+    placeholder: 'Enter Feeder Name'
+  }
+];
+
+// -------------------------- feeder recon config --------------------------
+
+export const buildFeederReconColumns = ({ page, size }) => [
+  {
+    id: 'sl',
+    header: 'SL',
+    size: 50,
+    enableSorting: false,
+    enableGlobalFilter: false,
+    enableColumnFilter: false,
+    cell: ({ row }) => row.index + 1 + size * (page - 1)
+  },
+  {
+    header: 'Feeder Name',
+    accessorKey: 'feederName',
+    filterFn: 'customFilter'
+  },
+  {
+    header: 'Recon GL Number',
+    accessorKey: 'reconGlNo',
+    filterFn: 'customFilter'
+  },
+  {
+    header: 'Recon GL Name',
+    accessorKey: 'reconGlName',
+    filterFn: 'customFilter'
+  }
+];
+
+/**
+ * `isSearchable` (not `type: 'searchableDropdown'`) is what `CommonFilterFields`
+ * recognises - it routes the field to `AccReactSelectInputController` and maps
+ * `options` through `dataValue`/`dataLabel`.
+ */
+export const buildFeederReconSearchFields = ({ reconGlOptions = [] }) => [
+  {
+    label: 'Feeder Name',
+    name: 'feederName',
+    type: 'text',
+    placeholder: 'Enter Feeder Name'
+  },
+  {
+    label: 'Recon GL',
+    name: 'reconGlId',
+    isSearchable: true,
+    options: reconGlOptions,
+    dataLabel: 'name',
+    dataValue: 'id'
+  }
+];
+
+// ---------------------- feeder <-> recon GL mapping ----------------------
+
+/**
+ * `FeederReconGlMap/GetPartiesByReconGl?reconGlId=` answers with EVERY feeder,
+ * each annotated with its mapping to that GL:
+ *
+ *   { id, name, code, feederReconGlMap: { id, feederId, isEditable } | null }
+ *
+ * So the whole list is the multiselect's options, and the ones carrying a map
+ * are its baseline selection. `isEditable: false` marks a mapping the backend
+ * won't let this screen move. Same shape as Employee's `GetEmployeeReconGls`.
+ */
+export const buildFeederMapSelection = (feeders = []) => {
+  const options = (feeders ?? []).map((feeder) => ({
+    label: `${feeder?.name ?? ''} (${feeder?.code ?? ''})`,
+    value: feeder?.id,
+    isDisabled: feeder?.feederReconGlMap?.isEditable === false,
+    mapId: feeder?.feederReconGlMap?.id ?? null
+  }));
+
+  return { options, selected: options.filter((option) => !!option.mapId) };
+};
+
+/**
+ * The screen edits a set; `SaveMap` takes a changeset. What the user newly
+ * ticked becomes `addedItems`, what they un-ticked becomes `deletedItems`
+ * (carrying the existing map id so the backend can find the row to remove).
+ * Anything untouched appears in neither list.
+ *
+ * Locked mappings are dropped from BOTH sides first, so one can never be read
+ * as a deletion just because the control renders it as unselectable.
+ */
+export const buildFeederMapChangeset = ({
+  initialSelection = [],
+  currentSelection = [],
+  reconGlId
+}) => {
+  const selectable = (list = []) => list.filter((item) => !item?.isDisabled);
+
+  const initialMap = new Map(
+    selectable(initialSelection).map((item) => [item.value, item])
+  );
+  const currentMap = new Map(
+    selectable(currentSelection).map((item) => [item.value, item])
+  );
+
+  // `id` is the mapping row's id: absent for a row that does not exist yet,
+  // so it is omitted rather than sent as null.
+  const toMapItem = (item) => ({
+    ...(item?.mapId ? { id: item.mapId } : {}),
+    feederId: item?.value,
+    reconGlId
+  });
+
+  return {
+    addedItems: [...currentMap.values()]
+      .filter((item) => !initialMap.has(item.value))
+      .map(toMapItem),
+    deletedItems: [...initialMap.values()]
+      .filter((item) => !currentMap.has(item.value))
+      .map(toMapItem)
+  };
+};

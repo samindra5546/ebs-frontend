@@ -140,7 +140,7 @@ const InactivityWrapper = ({ children }) => {
       Swal.close();
       Swal.fire({
         title: 'Session Expired',
-        html: 'Please log in to continue',
+        text: 'Please log in to continue',
         icon: 'info',
         confirmButtonText: 'Ok',
         showConfirmButton: true,

@@ -46,13 +46,14 @@ const ConversionRow = ({
   background,
   label,
   value,
+  leadingColSpan,
   trailingColSpan
 }) => (
   <tr
     className={`conversion-row${isOpen ? ' conversion-row--open' : ''}`}
     style={{ '--conversion-row-bg': background }}
     aria-hidden={!isOpen}>
-    <td colSpan="3"></td>
+    <td colSpan={leadingColSpan}></td>
     <td className="text-end">
       <span className="conversion-cell">{label}</span>
     </td>
@@ -72,7 +73,16 @@ const InvoiceCommonDetails = ({
   register,
   genParticularValue = '',
   voucherInfo = {},
-  cModuleWiseTransactionDetails = []
+  cModuleWiseTransactionDetails = [],
+  /**
+   * Adds a GL Text column after Account Name.
+   *
+   * Opt-in, and default off: this component backs eight screens (voucher list,
+   * batch details, the report detail views, the asset voucher previews), and
+   * `glText` is only meaningful on the ACC Integration map previews, where a
+   * row may describe an account by text before one is mapped to it.
+   */
+  showGlText = false
 
   // prePostingTransactionId,
   // transactionMasterId,
@@ -136,6 +146,15 @@ const InvoiceCommonDetails = ({
   const { companyInfo } = useUserContext();
   const isMultiCurrency = Boolean(companyInfo?.isMultiCurrency);
 
+  /**
+   * SL + Account Number + Account Name, plus GL Text when it renders.
+   *
+   * Every full-width spacer cell in this table spans exactly these, so they all
+   * read it from here - a hand-written `colSpan="3"` left behind would shift
+   * the Total Amount row one column out of line the moment GL Text is on.
+   */
+  const leadingColSpan = showGlText ? 4 : 3;
+
   const { hasPermission: shouldShowTaxColumn } = useAccessPermission(
     AccountingComponentCode.TaxPermission
   );
@@ -184,8 +203,16 @@ const InvoiceCommonDetails = ({
             <th scope="col" className="common-table-header-text fw-normal py-1">
               Account Name
             </th>
+            {showGlText && (
+              <th
+                scope="col"
+                className="common-table-header-text fw-normal py-1">
+                GL Text
+              </th>
+            )}
             <th scope="col" className="common-table-header-text fw-normal py-1">
-              S / C / E
+              {/* S / C / E */}
+              Sub Ledger
             </th>
             <th
               scope="col"
@@ -212,7 +239,7 @@ const InvoiceCommonDetails = ({
 
         <tbody>
           {cModuleWiseTransactionDetails?.length === 0 ? (
-            <TableNoDataFound colSpan={7} />
+            <TableNoDataFound colSpan={showGlText ? 8 : 7} />
           ) : (
             orderTransactionDataWithSorting(
               cModuleWiseTransactionDetails,
@@ -232,6 +259,12 @@ const InvoiceCommonDetails = ({
                         .filter(Boolean)
                         .join('  ➜  ')}
                     </td>
+
+                    {showGlText && (
+                      <td className="text-wrap" style={{ maxWidth: '200px' }}>
+                        {item?.glText ?? ''}
+                      </td>
+                    )}
 
                     <td className="text-wrap" style={{ maxWidth: '300px' }}>
                       {getSCEIndicator(item)}
@@ -307,7 +340,7 @@ const InvoiceCommonDetails = ({
           )}
 
           <tr>
-            <td colSpan="3">
+            <td colSpan={leadingColSpan}>
               {/* {isMultiCurrency &&  <button
                 type="button"
                 onClick={() => setShowConversions((v) => !v)}
@@ -345,6 +378,7 @@ const InvoiceCommonDetails = ({
               usdConversionRate
             )}) :`}
             value={amountFormatter(totalInUSD) || ''}
+            leadingColSpan={leadingColSpan}
             trailingColSpan={shouldShowTaxColumn ? 2 : 1}
           />
           <ConversionRow
@@ -354,6 +388,7 @@ const InvoiceCommonDetails = ({
               bdtConversionRate
             )}) :`}
             value={amountFormatter(totalInBDT) || ''}
+            leadingColSpan={leadingColSpan}
             trailingColSpan={shouldShowTaxColumn ? 2 : 1}
           />
         </tbody>

@@ -90,8 +90,27 @@ const CreateOrUpdateCurrencyRate = () => {
   }, [showIATARate, watchedRates, setValue]);
   const previousDate = useWatch({ control, name: 'sameAsPrevious' });
 
+  /**
+   * `IsAllCurrencies=true` is a BASE param - always sent, never conditional.
+   *
+   * Without it GetConversionRate answers with only a subset, so currencies the
+   * company can set a rate for were missing from this table entirely and there
+   * was no way to enter one. This screen is the rate SETUP grid, so it wants
+   * every currency; note it passes no `CurrencyId` at all, unlike the
+   * voucher-entry callers.
+   *
+   * Scoped to this call site deliberately: `useVoucherRateFields.js`,
+   * `MultiVoucher365.jsx` and `Journals.old.jsx` all query the same endpoint
+   * with `CurrencyId=<active branch>` and are meant to stay branch-scoped -
+   * see rateInformation.js on how those rows are resolved. Do NOT lift this
+   * param into API.GetConversionRate.
+   *
+   * ConversionDate / IsPreviousRate keep working exactly as before.
+   */
   const convertedParams = useMemo(() => {
-    let url = `?ConversionDate=${formatDate(selectedDate || today)}`;
+    let url = `?IsAllCurrencies=true&ConversionDate=${formatDate(
+      selectedDate || today
+    )}`;
 
     if (previousDate) {
       url = `${url}&IsPreviousRate=true`;

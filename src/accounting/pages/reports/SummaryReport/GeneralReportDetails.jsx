@@ -130,6 +130,17 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
         tableLabel: 'Employee Name',
         filterSelectionLabel: 'Employees',
         balanceFilterKey: 'employeeWiseBalanceFilter'
+      },
+      // Same shape as Employee: no Feeder Ledger report, so no
+      // `forwardPath`/`filterKey` and the Ledger action stays hidden. The
+      // Activity action is gated on `balancePath`, which now points at the
+      // Feeder Activity Report.
+      7: {
+        dropDownListEndPoint: API.FEEDER_DD,
+        balancePath: '/feeder-wise-balance',
+        balanceFilterKey: 'feederWiseBalanceFilter',
+        tableLabel: 'Feeder Name',
+        filterSelectionLabel: 'Feeders'
       }
     }),
     []

@@ -6,7 +6,8 @@
       "@accounting/*": ["./src/accounting/*"],
       "@assetManagement/*": ["./src/assetManagement/*"],
       "@purchaseInventory/*": ["./src/purchaseInventory/*"],
-      "@requisition/*": ["./src/requisition/*"]
+      "@requisition/*": ["./src/requisition/*"],
+      "@reconciliation/*": ["./src/reconciliation/*"]
     },
     "jsx": "react-jsx",
     "module": "esnext",

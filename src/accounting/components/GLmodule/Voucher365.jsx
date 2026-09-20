@@ -119,7 +119,14 @@ function Voucher365({
     reconGLoptionsList?.data?.map((gl) => ({
       ...gl,
       id: gl?.id,
-      name: `${gl?.name} (${gl?.code})`
+      name: `${gl?.name} (${gl?.code})`,
+      // Stamp the party TYPE (Vendor/Customer/Bank/Employee) this option came
+      // from onto the option itself. addToScePool pushes items in verbatim,
+      // so once this item is reused from scePool by a NON-recon row (which
+      // has no reconGLdropDownURL of its own), reconTypeHandler can still
+      // tell whether the picked id belongs in supplierId/customerId/
+      // bankAccountId/employeeId - without this it has no way to know.
+      reconGlFor: reconGLdropDownURL?.type ?? null
     })) || [];
 
   // A recon account with nothing mapped to it leaves the S/C/E control empty
@@ -302,9 +309,14 @@ function Voucher365({
   // row position - with 2+ rows every row (including the first) is removable.
   const canRemoveRow = transactionRow.length > 1;
 
-  const reconTypeHandler = (fieldName, id, code) => {
+  // `type` decides which id field the picked S/C/E value lands in. Passed in
+  // by the caller rather than read off reconGLdropDownURL here, because that
+  // state only reflects whichever account is CURRENTLY wired to a recon
+  // dropdown - null for a plain/non-recon row picking a value out of scePool.
+  // Without this, every id field below got wiped to null for a scePool pick,
+  // since `type` would be null and no fieldMap key ever matches it.
+  const reconTypeHandler = (fieldName, id, code, type = null) => {
     const formIndex = fieldName?.split('scbId')[0] ?? '';
-    const { type = null } = reconGLdropDownURL ?? {};
 
     if (!id) setValue(`${formIndex}scbId`, null);
     const fieldMap = {
@@ -333,14 +345,22 @@ function Voucher365({
       label
     } = formField ?? {};
 
-    if (label !== 'S / C / E') {
+    // if (label !== 'S / C / E') {
+    if (label !== 'Sub Ledger') {
       setValue(`${fieldKey}${displayFieldNameKey}`, name);
       clearChildren(formField?.id, fieldKey);
     }
 
-    if (label === 'S / C / E') {
+    // if (label === 'S / C / E') {
+    if (label === 'Sub Ledger') {
       setValue(`${displayFieldNameKey}`, name);
-      reconTypeHandler(fieldName, id, code);
+      // Prefer the TYPE stamped on the selected item itself (set on every
+      // availableReconGLs option, travels with it into scePool) over this
+      // row's own reconGLdropDownURL - the latter is null for a plain/
+      // non-recon row picking a value out of scePool, which would otherwise
+      // leave supplierId/customerId/bankAccountId/employeeId all unset.
+      const partyType = selectedItem?.reconGlFor ?? reconGLdropDownURL?.type ?? null;
+      reconTypeHandler(fieldName, id, code, partyType);
       // Only pool values actually picked off a recon-linked row's own
       // dropdown - not re-pushing a value already picked from the pool on a
       // non-recon row (addToScePool dedupes by id anyway, but this keeps the
@@ -636,7 +656,8 @@ function Voucher365({
         placeholderLabel: 'Account Number'
       },
       {
-        label: 'S / C / E',
+        // label: 'S / C / E',
+        label: 'Sub Ledger',
         name: 'scbId',
         // asyncOptionsUrl: reconGLdropDownURL?.url,
         // Enabled for both recon and non-recon accounts. A recon-linked
@@ -946,7 +967,8 @@ function Voucher365({
                           // trust availableReconGLs here when this row's own
                           // recon selection is the one that produced that URL;
                           // otherwise fall back to the pool.
-                          ...(subField?.label === 'S / C / E' && {
+                          // ...(subField?.label === 'S / C / E' && {
+                          ...(subField?.label === 'Sub Ledger' && {
                             options:
                               !!reconGLdropDownURL?.url &&
                               buildReconDropdownUrl(
@@ -1113,7 +1135,8 @@ function Voucher365({
                           // availableReconGLs when THIS row's own offset recon
                           // selection is the one currently behind the shared
                           // reconGLdropDownURL; otherwise fall back to the pool.
-                          ...(subField?.label === 'S / C / E' && {
+                          // ...(subField?.label === 'S / C / E' && {
+                          ...(subField?.label === 'Sub Ledger' && {
                             options:
                               !!reconGLdropDownURL?.url &&
                               buildReconDropdownUrl(

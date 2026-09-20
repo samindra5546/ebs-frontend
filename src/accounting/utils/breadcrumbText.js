@@ -139,6 +139,7 @@ export const BREADCRUMB_TEXT = {
     VOUCHER_PARTICULAR_LIST: 'Voucher Particular List',
 
     VOUCHER_TYPE_PARTICULAR: 'Voucher Type Wise COA Map',
+    VOUCHER_WISE_GL_MAP: 'Voucher Wise GL Map',
     PARTICULAR_W_GL_MAP: 'Particular Wise GL Map',
     PARTICULAR_WISE_GL_CREATE_AND_MAP: 'Particular Wise GL Create And Map',
 
@@ -194,6 +195,7 @@ export const BREADCRUMB_TEXT = {
     BANK_ACC_SUM_REP: 'Bank Account Wise Summary Report',
 
     EMP_SUM_REP: 'Employee Wise Summary Report',
+    FEEDER_SUM_REP: 'Feeder Wise Summary Report',
     BANK_LEDGER_FILTER_TXT: 'Bank Ledger Report Filters',
     BANK_LEDGER_PREVIEW_TXT: 'Bank Ledger Report Preview',
 
@@ -202,6 +204,7 @@ export const BREADCRUMB_TEXT = {
     SUPPLIER_BAL_TXT: 'Supplier Activity Report',
     CUSTOMER_BAL_TXT: 'Customer Activity Report',
     EMPLOYEE_BAL_TXT: 'Employee Activity Report',
+    FEEDER_BAL_TXT: 'Feeder Activity Report',
     BUDGET_REPORT_TXT: 'Budget Report',
 
     PR_REPORT: 'Payment Receipt Report',
@@ -254,6 +257,15 @@ export const BREADCRUMB_TEXT = {
     EMPLOYEE_LIST: 'Employee List',
     EMPLOYEE_RECON_TITLE_TEXT: 'Employee Recon GL Config',
     EMPLOYEE_RECON_LIST: 'Employee Recon GL Config List'
+  },
+
+  // feeder ledger
+  feeder: {
+    TITLE_TEXT: 'Feeder Module',
+    FEEDER_TITLE_TEXT: 'Feeder Ledger',
+    FEEDER_LIST: 'Feeder Ledger List',
+    FEEDER_RECON_TITLE_TEXT: 'Feeder Recon GL Config',
+    FEEDER_RECON_LIST: 'Feeder Recon GL Config List'
   },
 
   // periodical process
