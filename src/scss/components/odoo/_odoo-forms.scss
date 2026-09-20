@@ -112,15 +112,6 @@ textarea.form-control {
   border-radius: var(--odoo-radius, 4px) !important;
   box-shadow: none !important;
 
-  &:hover {
-    border-color: var(--primary) !important;
-  }
-
-  &--is-focused {
-    border-color: var(--primary) !important;
-    box-shadow: var(--focus-ring) !important;
-  }
-
   &--is-disabled {
     background-color: transparent !important;
     border-color: var(--border-color) !important;
@@ -328,4 +319,30 @@ body[data-theme-version='dark'] {
     background-color: var(--btn-secondary-bg);
     color: var(--btn-secondary-text);
   }
+}
+
+/////////////////////////////////////////////////
+// react-select — border never changes color, in ANY state
+/////////////////////////////////////////////////
+// Deliberately last in the file and using a type selector (`div`) stacked
+// with every real state class react-select applies, so each of these beats
+// EVERY earlier/other rule touching this same property on this element —
+// including react-select's own emotion-injected (non-!important) inline
+// class, and any single-class-plus-pseudo combination (e.g. `:hover`) that
+// could otherwise tie or outrank a bare `.select__control--is-focused`.
+// Listed explicitly per real combination (hover × focus × menu-open) rather
+// than relying on one clever selector, since the mouse is physically over
+// the control almost the entire time it's open/focused (you have to hover
+// it to pick an option) — a rule that only covers one axis regresses the
+// moment the other one is also true.
+div.select__control,
+div.select__control:hover,
+div.select__control:focus,
+div.select__control:focus-within,
+div.select__control.select__control--is-focused,
+div.select__control.select__control--is-focused:hover,
+div.select__control.select__control--menu-is-open,
+div.select__control.select__control--menu-is-open:hover {
+  border-color: var(--border-color) !important;
+  box-shadow: none !important;
 }
