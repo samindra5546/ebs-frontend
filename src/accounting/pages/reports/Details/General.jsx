@@ -8,10 +8,7 @@ import { buildDimensionNamesOrdered } from '../../../components/GLmodule/Helpers
 import InvoiceCommonDetails from '../../../components/invoice/InvoiceCommonDetails';
 import transactionPDFMaker from '../../../components/pdf/transactionPDFMaker';
 import useGET from '../../../hooks/use-get.hook';
-import {
-  accountNameNumberMapOnView,
-  formatNameWithCode
-} from '../../../utils/constants';
+import { getSCEIndicator } from '../../../utils/constants';
 import { orderTransactionDataWithSorting } from '@accounting/utils/orderTransactionData';
 import PreviewInvoiceAttachments from '../../../components/invoice/PreviewInvoiceAttachments';
 import { groupAttachmentsByRow } from '../../../components/invoice/normalizeAttachment';
@@ -91,16 +88,9 @@ const General = ({ show, handleClose, id, currencyCode }) => {
   );
 
   const voucherDetails = enrichedTransactionTableData?.map((details) => {
-    const indicatorFields = accountNameNumberMapOnView?.get(
-      details?.postingKeyType
-    );
-
     return {
       ...details,
-      indicator: formatNameWithCode(
-        details?.[indicatorFields?.accName],
-        details?.[indicatorFields?.accNo]
-      ),
+      indicator: getSCEIndicator(details),
       accNo: details?.chartOfAccountNo,
       accName: details?.chartofAccountName,
       drAmount: details?.drCrAmount > 0 ? details?.drCrAmount : 0,
