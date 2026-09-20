@@ -81,3 +81,12 @@
   color: rgba(255, 255, 255, 0.5) !important;
 }
 
+.radio-option-group {
+  flex-wrap: wrap;
+}
+.radio-option-group > * {
+  min-width: 0;
+}
+.radio-option-group .form-check-label {
+  overflow-wrap: anywhere;
+}
