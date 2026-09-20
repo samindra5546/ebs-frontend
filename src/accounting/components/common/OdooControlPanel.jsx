@@ -46,7 +46,31 @@ export const ActionsCog = ({ actions }) => {
     };
   }, [open]);
 
-  if (!actions?.length) return null;
+  const visibleActions = actions?.filter(
+    (action) => action && action.isShow !== false
+  );
+
+  if (!visibleActions?.length) return null;
+
+  // A single visible action needs no "which one?" affordance - skip the
+  // dropdown entirely and run it directly off its own icon. Falls back to
+  // the gear + dropdown once a 2nd action appears.
+  if (visibleActions.length === 1) {
+    const [only] = visibleActions;
+    return (
+      <div className="odoo-cp-actions">
+        <button
+          type="button"
+          className="odoo-icon-btn"
+          aria-label={only?.label ?? 'Action'}
+          title={only?.label ?? 'Action'}
+          disabled={only?.disabled}
+          onClick={() => only?.onClick?.()}>
+          {only?.icon ?? <MdSettings size="1.15em" />}
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="odoo-cp-actions" ref={wrapperRef}>
@@ -62,30 +86,28 @@ export const ActionsCog = ({ actions }) => {
       </button>
       {open && (
         <ul className="odoo-dropdown-menu" role="menu">
-          {actions
-            .filter((action) => action && action.isShow !== false)
-            .map((action, index) => (
-              <li key={action?.key ?? action?.label ?? index} role="none">
-                <button
-                  type="button"
-                  role="menuitem"
-                  disabled={action?.disabled}
-                  className={`odoo-dropdown-item${
-                    action?.variant === 'danger'
-                      ? ' odoo-dropdown-item--danger'
-                      : ''
-                  }`}
-                  onClick={() => {
-                    setOpen(false);
-                    action?.onClick?.();
-                  }}>
-                  {action?.icon && (
-                    <span className="odoo-dropdown-icon">{action.icon}</span>
-                  )}
-                  <span className="odoo-dropdown-label">{action?.label}</span>
-                </button>
-              </li>
-            ))}
+          {visibleActions.map((action, index) => (
+            <li key={action?.key ?? action?.label ?? index} role="none">
+              <button
+                type="button"
+                role="menuitem"
+                disabled={action?.disabled}
+                className={`odoo-dropdown-item${
+                  action?.variant === 'danger'
+                    ? ' odoo-dropdown-item--danger'
+                    : ''
+                }`}
+                onClick={() => {
+                  setOpen(false);
+                  action?.onClick?.();
+                }}>
+                {action?.icon && (
+                  <span className="odoo-dropdown-icon">{action.icon}</span>
+                )}
+                <span className="odoo-dropdown-label">{action?.label}</span>
+              </button>
+            </li>
+          ))}
         </ul>
       )}
     </div>

@@ -77,6 +77,18 @@ const CustomerReconGLconfig = () => {
     setIsAdd(true);
   };
 
+  // "Recon-GL Number" (`rId`/`reconGlId`/`reconGlName`) is an `autocomplete`
+  // field whose own clear path is broken (typing/backspacing never writes
+  // back to the form, see CommonInputFields.jsx's AutoComplete), so a
+  // previously-picked recon GL kept silently filtering the list even after
+  // the field looked empty. Reset the whole search state whenever the filter
+  // panel is closed, so reopening it - and the list itself - both start clean
+  // rather than carrying a stale selection forward.
+  const handleSearchLayoutChange = (isOpen) => {
+    setSearchLayout(isOpen);
+    if (!isOpen) setSearchValues({});
+  };
+
   const modalClose = () => {
     setIsAdd(false);
     resetFormHandler();
@@ -310,7 +322,7 @@ const CustomerReconGLconfig = () => {
               title={CUSTOMER_RECON_LIST}
               handleAdd={handleAddBtn}
               handleClose={modalClose}
-              setSearchLayout={setSearchLayout}
+              setSearchLayout={handleSearchLayoutChange}
               searchlayout={searchLayout}
               //refetch={refetch}
               disabledFilter={!hasViewPermission}

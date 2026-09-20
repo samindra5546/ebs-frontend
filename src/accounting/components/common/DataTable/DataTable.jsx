@@ -984,7 +984,15 @@ const DataTable = ({
                     style={{
                       width: header.getSize(),
                       minWidth: header.column.columnDef.minSize ?? 40,
-                      ...(useFlexRows ? { flex: '0 0 auto' } : {})
+                      ...(useFlexRows ? { flex: '0 0 auto' } : {}),
+                      // Match the body cell's own alignment (see the `<td>`
+                      // rendering below, same `meta?.align ?? 'left'` default) -
+                      // `th, .th { text-align: center }` (DataTable.css) used to
+                      // win regardless of a column's actual data alignment, so
+                      // a header centered over data that renders flush-left
+                      // ("Is Recon"/"Status" excepted, since those set
+                      // `meta.align: 'center'`) read as misaligned.
+                      textAlign: header.column.columnDef.meta?.align ?? 'left'
                     }}
                     className="table-cell-wrap">
                     {header.isPlaceholder ? null : (

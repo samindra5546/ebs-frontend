@@ -116,6 +116,34 @@
   flex-shrink: 0;
 }
 
+// `.odoo-dropdown-menu` (_odoo-navbar.scss) is `position: fixed` by default,
+// which only works for `OdooMenuDropdown.jsx`'s navbar menus because THAT
+// component measures the trigger's rect in JS and sets `top`/`left`/`right`/
+// `bottom` inline on every open (see its own comments + the "set both, one
+// auto" rule in .claude/memory/css-layout-viewport-gotchas.md item 5/8).
+// `ActionsCog` (OdooControlPanel.jsx) reuses the same `.odoo-dropdown-menu`
+// class for its "Actions" cog menu (used app-wide via `CommonCardHeader`) but
+// never computes or passes any inline position - with `position: fixed` and
+// every offset left at its default `auto`, the browser falls back to the
+// element's "static position", which is NOT reliably on-screen for a trigger
+// that commonly sits at the far-right edge of a page header. That's the
+// "settings dropdown goes off the page layout" bug.
+//
+// `.odoo-cp-actions` has no scrolling/overflow-hidden ancestor (unlike the
+// navbar, which needed `fixed` specifically to escape 3 such ancestors - see
+// the comment above `.odoo-dropdown-menu` in _odoo-navbar.scss), so a plain
+// `position: absolute`, anchored to this `position: relative` wrapper and
+// right-aligned to the trigger button, is enough to keep it on-screen without
+// porting the full measured-rect system.
+.odoo-cp-actions .odoo-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  left: auto;
+  bottom: auto;
+  max-height: 20rem;
+}
+
 /////////////////////////////////////////////////
 // Search box (centered) + facet chips
 /////////////////////////////////////////////////
