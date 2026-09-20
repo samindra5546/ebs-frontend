@@ -85,8 +85,8 @@ export const getReconPartyFromRow = (row) => {
   };
 };
 
-/** Build the dropdown URL from a saved transaction ROW. */
 export const buildReconDropdownUrlFromRow = (row) => {
-  const party = getReconPartyFromRow(row);
-  return party ? buildReconDropdownUrl(party.reconGlFor, row?.reconGlId) : null;
+  const reconGlFor =
+    row?.reconGlFor ?? getReconPartyFromRow(row)?.reconGlFor ?? null;
+  return reconGlFor ? buildReconDropdownUrl(reconGlFor, row?.reconGlId) : null;
 };
