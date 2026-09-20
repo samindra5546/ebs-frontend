@@ -22,6 +22,11 @@ export const DEV_ASSET_MGMT_BASE_URL = import.meta.env.VITE_ASSET_MGMT_BASE_URL;
 export const DEV_REQUISITION_BASE_URL = import.meta.env
   .VITE_REQUISITION_BASE_URL;
 
+// Optional: `.env` is gitignored, so with no VITE_RECONCILIATION_BASE_URL set
+// this stays undefined and ServerEndpoints falls back to the prod value.
+export const DEV_RECONCILIATION_BASE_URL = import.meta.env
+  .VITE_RECONCILIATION_BASE_URL;
+
 export const DEV_AI_ACCOUNTING_BASE_URL = import.meta.env
   .VITE_AI_ACCOUNTING_BASE_URL;
 

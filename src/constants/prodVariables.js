@@ -25,7 +25,16 @@ export const PROD_ACCOUNTING_BASE_URL = 'http://10.70.57.91:4001';
 
 export const PROD_REQUISITION_BASE_URL = 'http://10.70.57.91:4103';
 
-export const PROD_ASSET_MGMT_BASE_URL = 'http://10.70.57.91:4001';
+// TODO: point at the real reconciliation service once its host is known.
+// Defaulted to the accounting server rather than left undefined - an undefined
+// baseURL makes axios issue RELATIVE requests, which silently hit the Vite dev
+// server and 404 as HTML instead of failing visibly.
+// Declared AFTER PROD_ACCOUNTING_BASE_URL on purpose: this file is evaluated
+// top-to-bottom, and referencing a later const throws
+// "Cannot access '...' before initialization" at boot.
+export const PROD_RECONCILIATION_BASE_URL = PROD_ACCOUNTING_BASE_URL;
+
+export const PROD_ASSET_MGMT_BASE_URL = PROD_ACCOUNTING_BASE_URL;
 // export const PROD_ASSET_MGMT_BASE_URL = 'http://192.168.61.26:5302';
 
 export const PROD_AI_ACCOUNTING_BASE_URL = 'http://10.70.62.2:8000';

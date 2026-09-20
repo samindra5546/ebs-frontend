@@ -1,24 +1,28 @@
-import React, { useEffect, useRef, useState } from 'react';
-import useGET from '../../../hooks/use-get.hook';
-import { API } from '../../../api/endpoints';
-import { FORM_TEXTS } from '../../../utils/formText';
-import { Col, Row, Collapse, Accordion } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
+// --- third-party packages ---
+import React, { useEffect, useRef } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
-import CommonInputFields from '../../common/CommonInputFields';
-import {
-  getCurrentDate,
-  getLastWeekDate
-} from '../../../../utilities/dateFormatter';
-import formatDate from '../../../utils/formatDate';
-import { buildQueryString, isEmptyObject } from '../../../utils/commonFunc';
+import { Accordion, Col, Row } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
-import useCompanyDimensions from '../../DynamicDimensions/useCompanyDimensions';
-import useDimensionOptions from '../../DynamicDimensions/useDimensionOptions';
-import InputLoaderSkeleton from '../../common/InputLoaderSkeleton';
-import { dimensionResolver } from '../../GLmodule/Helpers365/initialConfiguration';
-import { useUserContext } from '../../../../context/UserProvider';
+import * as yup from 'yup';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import InputLoaderSkeleton from '@accounting/components/common/InputLoaderSkeleton';
+import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
+import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions';
+import { dimensionResolver } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
+import useGET from '@accounting/hooks/use-get.hook';
+import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions';
+import useBranches from '@accounting/pages/reports/useBranches';
+import { buildQueryString, isEmptyObject } from '@accounting/utils/commonFunc';
+import formatDate from '@accounting/utils/formatDate';
+import { FORM_TEXTS } from '@accounting/utils/formText';
+
+// --- other modules ---
+import { useUserContext } from '@/context/UserProvider';
+import { getCurrentDate } from '@/utilities/dateFormatter';
 
 function InvoiceListFilters({
   currentTab,
@@ -60,6 +64,8 @@ function InvoiceListFilters({
     dimensions: dimensionFields
   });
 
+  const { activeBranch, isActiveBranchConsolidated } = useBranches();
+
   const baseFields = [
     {
       type: 'text',
@@ -82,6 +88,16 @@ function InvoiceListFilters({
       label: 'To Date',
       name: 'toDate',
       type: 'datePicker'
+    },
+    {
+      label: 'Currency',
+      name: 'currencyCode',
+      type: 'radioGroup',
+      dataLabel: 'label',
+      dataValue: 'value',
+      isRequired: true,
+      colProps: { xs: 12, sm: 12, lg: 12, xl: 6, xxl: 6 },
+      labelCol: 2
     }
   ];
 
@@ -168,7 +184,10 @@ function InvoiceListFilters({
     bookingCode: null,
     referenceCode: null,
     paymentGatewayTrackingId: null,
-    dataSource: null
+    dataSource: null,
+    currencyCode: isActiveBranchConsolidated
+      ? 'bdt'
+      : activeBranch?.currencyCode?.toLowerCase()
   };
 
   const {
@@ -186,7 +205,8 @@ function InvoiceListFilters({
           voucherCategoryIds: yup
             .array()
             .min(1, 'Select at least one option')
-            .required('This field is required')
+            .required('This field is required'),
+          currencyCode: yup.string().trim().required('Currency is required')
         })
         .test(
           'dateValidation',
@@ -209,6 +229,12 @@ function InvoiceListFilters({
     defaultValues: initialValues
   });
 
+  const { currencyOptions, toPayloadCurrency } = useDynamicCurrencyOptions({
+    watch,
+    setValue,
+    alwaysSendCurrencyWhenConsolidated: false
+  });
+
   const onSubmit = (data) => {
     userHasSetDatesRef.current = !!(data.fromDate && data.toDate);
 
@@ -218,6 +244,7 @@ function InvoiceListFilters({
       ...data,
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate),
+      currencyCode: toPayloadCurrency(data?.currencyCode),
       voucherCategoryIds: data?.voucherCategoryIds
         ?.map((item) => item?.value)
         .join(',')
@@ -370,13 +397,17 @@ function InvoiceListFilters({
         {/* --- Base Filters --- */}
         <Row className="g-2">
           {baseFields?.map((field) => (
-            <Col key={field?.name} xs={12} sm={12} lg={6} xl={3} xxl={3}>
+            <Col
+              key={field?.name}
+              {...(field?.colProps ?? { xs: 12, sm: 12, lg: 6, xl: 3, xxl: 3 })}>
               <CommonInputFields
                 control={control}
                 type={field?.type}
                 name={field?.name}
                 label={field?.label}
+                labelCol={field?.labelCol}
                 placeholder={field?.placeholder}
+                required={field?.isRequired}
                 errors={errors}
                 {...(field?.type === 'searchableDropdown' && {
                   labelKey: field?.dataLabel,
@@ -388,6 +419,11 @@ function InvoiceListFilters({
                   options: field?.options
                 })}
                 {...(field?.type === 'datePicker' && { canEdit: true })}
+                {...(field?.type === 'radioGroup' && {
+                  options: currencyOptions,
+                  dataLabel: field?.dataLabel,
+                  dataValue: field?.dataValue
+                })}
               />
             </Col>
           ))}

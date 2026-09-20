@@ -23,7 +23,11 @@ export const ALLOWED_FILE_EXTENSIONS = [
   '.pdf',
   '.xls',
   '.xlsx',
-  '.csv'
+  '.csv',
+  // Plain text, for statement files exported as a flat/delimited dump.
+  // Safe to serve back: unlike `.svg` it carries no executable markup, and
+  // `text/plain` is inert in a browser.
+  '.txt'
 ];
 
 /**
@@ -85,7 +89,11 @@ export const ALLOWED_FILE_TYPES = {
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': [
     '.xlsx'
   ],
-  'text/csv': ['.csv']
+  'text/csv': ['.csv'],
+  // `.csv` is listed here too, not just under the Excel/csv MIMEs: some
+  // systems report a CSV as `text/plain`, and react-dropzone matches on
+  // EITHER the MIME or the suffix.
+  'text/plain': ['.txt', '.csv']
 };
 
 /** Same list for a plain `<input type="file" accept="...">`. */

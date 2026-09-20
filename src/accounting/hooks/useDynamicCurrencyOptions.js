@@ -1,6 +1,13 @@
+// --- third-party packages ---
 import { useEffect, useMemo } from 'react';
-import { useUserContext } from '@/context/UserProvider';
+
+// --- @accounting module ---
 import useBranches from '@accounting/pages/reports/useBranches';
+import { isConsolidatedBranch } from '@accounting/utils/constants';
+
+// --- other modules ---
+import { useUserContext } from '@/context/UserProvider';
+import { getActiveBranch } from '@/utilities/localStorage';
 
 // Radio values are lowercase, labels uppercase. Not cosmetic: the report APIs
 // expect `currencyCode: 'bdt'`, and every filter's defaultValues already builds
@@ -67,8 +74,17 @@ const withBranchCurrency = (options, branchCurrency) => {
  * Exported standalone so non-form callers (report previews, export builders) can
  * apply the same rule without a useForm instance.
  */
-export const toReportPayloadCurrency = (code, branchBaseCurrency) => {
+const isConsolidatedActiveBranch = () =>
+  isConsolidatedBranch(getActiveBranch());
+
+export const toReportPayloadCurrency = (
+  code,
+  branchBaseCurrency,
+  isConsolidated = isConsolidatedActiveBranch()
+) => {
   if (!code) return null;
+
+  if (isConsolidated) return code;
 
   return code.toLowerCase() === branchBaseCurrency?.toLowerCase() ? null : code;
 };
@@ -106,7 +122,8 @@ export default function useDynamicCurrencyOptions({
   watch,
   setValue,
   branchField = 'branchIds',
-  currencyField = 'currencyCode'
+  currencyField = 'currencyCode',
+  alwaysSendCurrencyWhenConsolidated = true
 }) {
   const { isActiveBranchConsolidated, activeBranch } = useBranches();
   const { companyInfo } = useUserContext();
@@ -184,7 +201,11 @@ export default function useDynamicCurrencyOptions({
 
   // Bound to this branch's base currency - see toReportPayloadCurrency.
   const toPayloadCurrency = (code) =>
-    toReportPayloadCurrency(code, branchBaseCurrency);
+    toReportPayloadCurrency(
+      code,
+      branchBaseCurrency,
+      alwaysSendCurrencyWhenConsolidated && isActiveBranchConsolidated
+    );
 
   return { currencyOptions, branchBaseCurrency, toPayloadCurrency };
 }

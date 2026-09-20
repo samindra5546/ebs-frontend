@@ -1,11 +1,17 @@
 // --- third-party packages ---
-import { useRef, useState } from 'react';
-import { useWatch } from 'react-hook-form';
-import { toast } from 'react-toastify';
-import Swal from 'sweetalert2';
-
-// --- @accounting module ---
-import { API } from '@accounting/api/endpoints';
+import { API } from '@/accounting/api/endpoints';
+import errorMessageHandler from '@/accounting/hooks/errorMessageHandler';
+import usePost from '@/accounting/hooks/use-post.hook';
+import copyToClipboard from '@/accounting/utilities/AccCopyToClipBoard';
+import { reconGlTypes } from '@/accounting/utils/constants';
+import formatDate from '@/accounting/utils/formatDate';
+import {
+  checkForConfirmation,
+  escapeHtml,
+  toPositiveIntOrNull
+} from '@/accounting/utils/other-text';
+import useLoadingSwal from '@/accounting/utils/useLoadingSwal';
+import useLoadingToast from '@/accounting/utils/useLoadingToast';
 import {
   buildAttachmentFileKey,
   buildAttachmentsPayload,
@@ -13,18 +19,11 @@ import {
   buildInitialValues
 } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
 import { buildRatePayload } from '@accounting/components/GLmodule/Helpers365/rateInformation';
-import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
-import usePost from '@accounting/hooks/use-post.hook';
-import copyToClipboard from '@accounting/utilities/AccCopyToClipBoard';
-import { reconGlTypes } from '@accounting/utils/constants';
 import { notifySuccess } from '@accounting/utils/customToast';
-import formatDate from '@accounting/utils/formatDate';
-import {
-  checkForConfirmation,
-  toPositiveIntOrNull
-} from '@accounting/utils/other-text';
-import useLoadingSwal from '@accounting/utils/useLoadingSwal';
-import useLoadingToast from '@accounting/utils/useLoadingToast';
+import { useRef, useState } from 'react';
+import { useWatch } from 'react-hook-form';
+import { toast } from 'react-toastify';
+import Swal from 'sweetalert2';
 
 // --- other modules ---
 import { useUserContext } from '@/context/UserProvider';
@@ -183,7 +182,7 @@ export default function useVoucherSubmit({
         setTimeout(() => {
           Swal.fire({
             title: msg,
-            html: `<p>Voucher No: ${docNo} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
+            html: `<p>Voucher No: ${escapeHtml(docNo)} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
             icon: 'success',
             didOpen: () => attachSwalCopyButtonHandler(docNo)
           });
@@ -217,7 +216,7 @@ export default function useVoucherSubmit({
         setTimeout(() => {
           Swal.fire({
             title: msg,
-            html: `<p>Voucher No: ${docNo} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
+            html: `<p>Voucher No: ${escapeHtml(docNo)} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
             icon: 'success',
             didOpen: () => attachSwalCopyButtonHandler(docNo)
           });
@@ -392,9 +391,7 @@ export default function useVoucherSubmit({
                 ? details.scbId
                 : null,
             feederId:
-              details.reconGlFor === reconGlTypes.Feeder
-                ? details.scbId
-                : null,
+              details.reconGlFor === reconGlTypes.Feeder ? details.scbId : null,
 
             reconGlId: details?.reconGlId || null,
 
