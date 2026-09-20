@@ -1,8 +1,4 @@
-import { useRef, useState } from 'react';
-import { useWatch } from 'react-hook-form';
-import { toast } from 'react-toastify';
-import Swal from 'sweetalert2';
-import { notifySuccess } from '@accounting/utils/customToast';
+// --- third-party packages ---
 import { API } from '@/accounting/api/endpoints';
 import errorMessageHandler from '@/accounting/hooks/errorMessageHandler';
 import usePost from '@/accounting/hooks/use-post.hook';
@@ -21,9 +17,18 @@ import {
   buildAttachmentsPayload,
   buildDimensionItem,
   buildInitialValues
-} from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
-import { buildRatePayload } from '@/accounting/components/GLmodule/Helpers365/rateInformation';
+} from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
+import { buildRatePayload } from '@accounting/components/GLmodule/Helpers365/rateInformation';
+import { notifySuccess } from '@accounting/utils/customToast';
+import { useRef, useState } from 'react';
+import { useWatch } from 'react-hook-form';
+import { toast } from 'react-toastify';
+import Swal from 'sweetalert2';
+
+// --- other modules ---
 import { useUserContext } from '@/context/UserProvider';
+
+// --- local ---
 import { hasChequeData } from '../config/voucherSections';
 import { checkCrDrAmount } from '../logic/checkCrDrAmount';
 import { SUBMIT_MESSAGES } from '../logic/validationMessages';
@@ -385,6 +390,8 @@ export default function useVoucherSubmit({
               details.reconGlFor === reconGlTypes.Employee
                 ? details.scbId
                 : null,
+            feederId:
+              details.reconGlFor === reconGlTypes.Feeder ? details.scbId : null,
 
             reconGlId: details?.reconGlId || null,
 

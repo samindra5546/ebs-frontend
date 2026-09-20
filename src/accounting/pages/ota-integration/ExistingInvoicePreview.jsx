@@ -12,10 +12,7 @@ import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import InvoiceCommonDetails from '@accounting/components/invoice/InvoiceCommonDetails';
 import transactionPDFMaker from '@accounting/components/pdf/transactionPDFMaker';
-import {
-  accountNameNumberMapOnView,
-  formatNameWithCode
-} from '@accounting/utils/constants';
+import { getSCEIndicator } from '@accounting/utils/constants';
 
 // --- local ---
 import {
@@ -70,18 +67,11 @@ const ExistingInvoicePreview = ({
     showGlText,
     voucherDetails:
       details?.map((item) => {
-        const indicatorFields = accountNameNumberMapOnView?.get(
-          item?.postingKeyType
-        );
-
         return {
           ...item,
           accName: item?.chartofAccountName,
           accNo: item?.chartOfAccountNo,
-          indicator: formatNameWithCode(
-            item?.[indicatorFields?.accName],
-            item?.[indicatorFields?.accNo]
-          )
+          indicator: getSCEIndicator(item)
         };
       }) || [],
     genParticular: genParticularValue,

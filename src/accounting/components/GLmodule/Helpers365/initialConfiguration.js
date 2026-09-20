@@ -1,4 +1,7 @@
-import { getActiveBranch } from '../../../../utilities/localStorage';
+// --- other modules ---
+import { getActiveBranch } from '@/utilities/localStorage';
+
+// --- local ---
 import { DEFAULT_RATE_TYPE_ID } from './rateInformation';
 
 const branch = getActiveBranch();
@@ -12,6 +15,7 @@ export const singleTransaction = {
   supplierId: null,
   bankAccountId: null,
   employeeId: null,
+  feederId: null,
   reconGlId: null, // coa -> reconGlId
   drCrAmount: 0,
   drAmount: null,
@@ -246,6 +250,7 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
       customerId,
       bankAccountId,
       employeeId,
+      feederId,
       accountParticular,
       reference,
 
@@ -258,6 +263,7 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
       offset_customerId,
       offset_bankAccountId,
       offset_employeeId,
+      offset_feederId,
       offset_accountParticular,
 
       isIgnore = false
@@ -301,7 +307,8 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
       supId,
       custId,
       bankId,
-      empId
+      empId,
+      feedId
     }) => {
       const hasRecon = !!reconId;
 
@@ -311,7 +318,8 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
         supplierId: supId ?? null,
         customerId: custId ?? null,
         bankAccountId: bankId ?? null,
-        employeeId: empId ?? null
+        employeeId: empId ?? null,
+        feederId: feedId ?? null
       };
     };
 
@@ -323,7 +331,8 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
         supId: supplierId,
         custId: customerId,
         bankId: bankAccountId,
-        empId: employeeId
+        empId: employeeId,
+        feedId: feederId
       });
 
       mapped.push({
@@ -350,7 +359,8 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
         supId: offset_supplierId,
         custId: offset_customerId,
         bankId: offset_bankAccountId,
-        empId: offset_employeeId
+        empId: offset_employeeId,
+        feedId: offset_feederId
       });
 
       mapped.push({
@@ -423,6 +433,10 @@ export const journalDetailSingleRow = {
   employeeCode: '',
   employeeName: '',
   employeeId: null,
+
+  feederCode: '',
+  feederName: '',
+  feederId: null,
 
   isIgnore: false
 };

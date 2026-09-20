@@ -1,5 +1,6 @@
-import { API } from '@/accounting/api/endpoints';
-import { reconGlTypes } from '@/accounting/utils/constants';
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import { reconGlTypes } from '@accounting/utils/constants';
 
 /**
  * Which recon-GL party types have a counterparty (S / C / E) dropdown, and
@@ -36,7 +37,9 @@ export const RECON_DROPDOWN_URL = {
   [reconGlTypes.Bank]: (reconGlId) =>
     `${API.DROPDOWN_ACCOUNT}?reconGlId=${reconGlId}`,
   [reconGlTypes.Employee]: (reconGlId) =>
-    `${API.EMPLOYEE_DD}?reconGlId=${reconGlId}&hasReconGL=true&active=true`
+    `${API.EMPLOYEE_DD}?reconGlId=${reconGlId}&hasReconGL=true&active=true`,
+  [reconGlTypes.Feeder]: (reconGlId) =>
+    `${API.FEEDER_DD}?reconGlId=${reconGlId}&hasReconGL=true&active=true`
 };
 
 /**
@@ -65,6 +68,7 @@ const RECON_TYPE_BY_ROW_ID_FIELD = [
   ['supplierId', reconGlTypes.Vendor, 'supplierName', 'supplierCode'],
   ['customerId', reconGlTypes.Customer, 'customerName', 'customerCode'],
   ['employeeId', reconGlTypes.Employee, 'employeeName', 'employeeCode'],
+  ['feederId', reconGlTypes.Feeder, 'feederName', 'feederCode'],
   ['bankAccountId', reconGlTypes.Bank, 'bankAccountName', 'bankAccountNo']
 ];
 
@@ -81,8 +85,8 @@ export const getReconPartyFromRow = (row) => {
   };
 };
 
-/** Build the dropdown URL from a saved transaction ROW. */
 export const buildReconDropdownUrlFromRow = (row) => {
-  const party = getReconPartyFromRow(row);
-  return party ? buildReconDropdownUrl(party.reconGlFor, row?.reconGlId) : null;
+  const reconGlFor =
+    row?.reconGlFor ?? getReconPartyFromRow(row)?.reconGlFor ?? null;
+  return reconGlFor ? buildReconDropdownUrl(reconGlFor, row?.reconGlId) : null;
 };
