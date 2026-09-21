@@ -4,7 +4,6 @@ import { useForm } from 'react-hook-form';
 
 //components
 import { Col, Row } from 'react-bootstrap';
-import { MdClose } from 'react-icons/md';
 
 // APIs
 
@@ -158,39 +157,6 @@ const CommonFilterFields = ({
     getSearchFieldsValue(getValues());
   }, [fields, getValues, getSearchFieldsValue]);
 
-  // ---- Facet chips ------------------------------------------------------
-  // Applied criteria read back as removable chips (skill §"Search and Filter
-  // Rules"). Purely additive: the underlying submit/reset behaviour below is
-  // unchanged, a chip's ✕ just re-submits without that one key.
-  const fieldLabelByName = React.useMemo(() => {
-    const map = {};
-    (fields ?? []).forEach((field) => {
-      if (field?.name) map[field.name] = field?.label || field.name;
-    });
-    return map;
-  }, [fields]);
-
-  const describeFacetValue = (value) => {
-    if (Array.isArray(value)) return `${value.length} selected`;
-    if (value && typeof value === 'object')
-      return `${value.label ?? value.name ?? value.value ?? ''}`;
-    return `${value}`;
-  };
-
-  const facets = Object.entries(nonEmptySearchValues ?? {})
-    .filter(([key]) => key !== 'reconGlName' && key !== 'rId')
-    .map(([key, value]) => ({
-      key,
-      label: `${fieldLabelByName[key] ?? key}: ${describeFacetValue(value)}`
-    }));
-
-  const removeFacet = (key) => {
-    const next = { ...(nonEmptySearchValues ?? {}) };
-    delete next[key];
-    setValue(key, null);
-    getSearchFieldsValue(withoutEmptyValues(next));
-  };
-
   const clearAllFilters = () => {
     getSearchFieldsValue({});
     refetch();
@@ -207,31 +173,6 @@ const CommonFilterFields = ({
   return (
     <div className="odoo-filter-panel">
       <div className="form-validation">
-        {!!facets.length && (
-          <div className="odoo-filter-facets">
-            <span className="odoo-filter-facets-label">Applied:</span>
-            {facets.map((facet) => (
-              <span className="odoo-facet" key={facet.key}>
-                <span className="odoo-facet-label">{facet.label}</span>
-                <button
-                  type="button"
-                  className="odoo-facet-remove"
-                  onClick={() => removeFacet(facet.key)}
-                  aria-label={`Remove filter ${facet.label}`}
-                  title="Remove filter">
-                  <MdClose size={14} />
-                </button>
-              </span>
-            ))}
-          </div>
-        )}
-
-        <div className="odoo-filter-sections">
-          <span className="odoo-filter-section-title">Filters</span>
-          <span className="odoo-filter-section-title">Group By</span>
-          <span className="odoo-filter-section-title">Favorites</span>
-        </div>
-
         <form onSubmit={handleSubmit(_handleSubmit)}>
           <Row>
             {fields?.length > 0 &&

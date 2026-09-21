@@ -589,6 +589,20 @@
   &:hover {
     background-color: var(--btn-secondary-bg);
   }
+
+  // Keyboard (ArrowUp/ArrowDown) highlight — mouse hover sets the same
+  // highlightedIndex (OdooMenuSearch.jsx's onMouseEnter), so this must also
+  // win over :hover, not just apply alongside it. `&--active` alone compiles
+  // to a single-class selector (0,1,0) — lower specificity than `:hover`
+  // (0,2,0) above — so hovering an already-keyboard-highlighted result showed
+  // the muted :hover color instead. `&.odoo-menu-search-result--active`
+  // compiles to a compound two-class selector (0,2,0), ties :hover on
+  // specificity and wins on source order, so it applies consistently for
+  // both keyboard-only and hover states.
+  &.odoo-menu-search-result--active {
+    background-color: var(--primary);
+    color: var(--on-primary);
+  }
 }
 
 .odoo-menu-search-empty {

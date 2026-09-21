@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { MdClose, MdSearch } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 
@@ -26,6 +26,9 @@ const OdooMenuSearch = ({ show, onClose }) => {
   const navigate = useNavigate();
   const { authorizedMenus } = useUserContext() ?? {};
   const [query, setQuery] = useState('');
+  // -1 = nothing highlighted (fresh query, no arrow press yet).
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
+  const resultRefs = useRef([]);
 
   useEffect(() => {
     if (!show) setQuery('');
@@ -49,6 +52,17 @@ const OdooMenuSearch = ({ show, onClose }) => {
       .slice(0, 50);
   }, [authorizedMenus, query]);
 
+  // Reset the highlight whenever the result set itself changes (new
+  // keystroke) — an index left over from a longer list could otherwise point
+  // past the end of a shorter one, or silently keep last query's selection.
+  useEffect(() => {
+    setHighlightedIndex(-1);
+  }, [results]);
+
+  useEffect(() => {
+    resultRefs.current[highlightedIndex]?.scrollIntoView({ block: 'nearest' });
+  }, [highlightedIndex]);
+
   if (!show) return null;
 
   const goToMenu = (menu) => {
@@ -60,14 +74,24 @@ const OdooMenuSearch = ({ show, onClose }) => {
     navigate(`/${(menu?.frontendRoute ?? '').replace(/^\/+/, '')}`);
   };
 
-  // Enter jumps straight to the result once the query has narrowed the list
-  // down to exactly one match — no need to reach for the mouse. Left
-  // deliberately simple (no arrow-key highlight/multi-match Enter) to match
-  // what was asked for; extend to a highlighted-index model if that's ever
-  // needed for 2+ results.
+  // ArrowDown/ArrowUp move a wrapping highlight through the results (same
+  // combobox convention as the shared AutoComplete field — see
+  // .claude/memory/voucher-keyboard-navigation.md); Enter goes to whichever
+  // result is highlighted, falling back to the sole result when the list has
+  // narrowed to exactly one but the user hasn't pressed an arrow key yet.
   const handleInputKeyDown = (event) => {
-    if (event.key === 'Enter' && results.length === 1) {
-      goToMenu(results[0]);
+    if (!results.length) return;
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setHighlightedIndex((prev) => (prev >= results.length - 1 ? 0 : prev + 1));
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setHighlightedIndex((prev) => (prev <= 0 ? results.length - 1 : prev - 1));
+    } else if (event.key === 'Enter') {
+      const target =
+        highlightedIndex >= 0 ? results[highlightedIndex] : results.length === 1 ? results[0] : null;
+      if (target) goToMenu(target);
     }
   };
 
@@ -95,6 +119,14 @@ const OdooMenuSearch = ({ show, onClose }) => {
             onKeyDown={handleInputKeyDown}
             placeholder="Search menus..."
             aria-label="Search menus"
+            role="combobox"
+            aria-expanded={results.length > 0}
+            aria-controls="odoo-menu-search-listbox"
+            aria-activedescendant={
+              highlightedIndex >= 0
+                ? `odoo-menu-search-option-${highlightedIndex}`
+                : undefined
+            }
           />
           <span className="odoo-menu-search-hint d-none d-md-inline">
             Press <kbd>Esc</kbd> to close
@@ -110,13 +142,25 @@ const OdooMenuSearch = ({ show, onClose }) => {
         </div>
 
         {query.trim() && (
-          <div className="odoo-menu-search-results">
+          <div
+            className="odoo-menu-search-results"
+            id="odoo-menu-search-listbox"
+            role="listbox">
             {results.length ? (
-              results.map((menu) => (
+              results.map((menu, index) => (
                 <button
                   key={menu?.menuId ?? menu?.id ?? menu?.frontendRoute}
+                  ref={(el) => (resultRefs.current[index] = el)}
+                  id={`odoo-menu-search-option-${index}`}
+                  role="option"
+                  aria-selected={index === highlightedIndex}
                   type="button"
-                  className="odoo-menu-search-result"
+                  className={`odoo-menu-search-result${
+                    index === highlightedIndex
+                      ? ' odoo-menu-search-result--active'
+                      : ''
+                  }`}
+                  onMouseEnter={() => setHighlightedIndex(index)}
                   onClick={() => goToMenu(menu)}>
                   {menuLabel(menu)}
                 </button>
