@@ -132,6 +132,28 @@ const ProfileMenu = () => {
         </Dropdown.Toggle>
         <Dropdown.Menu
           align="end"
+          // `Dropdown.Menu` only mounts its DOM node the first time it's
+          // opened (see react-bootstrap's DropdownMenu.js: `if (!hasShown &&
+          // !renderOnMount ...) return null`). That means Popper's
+          // instance-creation effect (@restart/ui's usePopper, keyed on
+          // [referenceElement, popperElement]) can't run until AFTER that
+          // first open, since the popper element's ref only attaches on the
+          // very next commit. The result: the FIRST open renders using base
+          // (non-popper) CSS — off by exactly the menu's own width, since
+          // align="end"'s real right-alignment is applied entirely via
+          // Popper's inline transform, not CSS (Bootstrap's own
+          // `.dropdown-menu-end` rule only takes effect under
+          // `[data-bs-popper]`, which react-bootstrap never sets for a plain
+          // string `align="end"`) — and it never self-corrects while open,
+          // only on close+reopen (a fresh DOM node -> fresh Popper instance).
+          // `renderOnMount` keeps the menu in the DOM (hidden via CSS) from
+          // first mount, so Popper's instance already exists before the
+          // first click; `DropdownMenu.js`'s own `popper.update()` effect
+          // (keyed on `show`) then has a real instance to correct against.
+          // Verified with a live Playwright repro: without this prop the
+          // first open lands ~120px off (exactly the menu width) and never
+          // recovers on its own; with it, delta is 0 from the first open.
+          renderOnMount
           className="mt-2 dropdown-menu dropdown-menu-end">
           <Dropdown.Item
             className="dropdown-item ai-icon ms-1 d-flex align-items-center"
