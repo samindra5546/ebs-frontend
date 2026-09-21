@@ -1,26 +1,34 @@
+// --- third-party packages ---
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { MdClose, MdSearch } from 'react-icons/md';
 import {
+  FiBarChart2,
+  FiBox,
+  FiBriefcase,
+  FiClipboard,
+  FiFileText,
   FiGrid,
   FiHome,
-  FiBox,
-  FiUsers,
   FiSettings,
-  FiBarChart2,
-  FiFileText,
   FiShoppingCart,
-  FiBriefcase,
-  FiClipboard
+  FiUsers
 } from 'react-icons/fi';
-import { useMenuContext } from '../../../context/MenuProvider';
-import { convertToTitleCase } from '../../../utilities/helperUtils';
+import { MdClose, MdSearch } from 'react-icons/md';
+import { useNavigate } from 'react-router-dom';
+
+// --- other modules ---
+import { useMenuContext } from '@/context/MenuProvider';
+import { convertToTitleCase } from '@/utilities/helperUtils';
+
+// --- local ---
+import ProfileMenu from '../NavigationPanels/ProfileMenu';
 
 // Full-screen "home menu" (Odoo's app switcher) over a dark backdrop.
 //
-// Data mapping (spec §4.3): MenuProvider's `moduleData` + `submoduleData` are
-// the apps. Picking either one uses the SAME `navigate('/') + setter` pattern
-// the old header/sidebar selects used, so module switching behaves identically.
+// Data mapping (spec §4.3): MenuProvider's `moduleData` are the apps shown
+// here. Picking one uses the SAME `navigate('/') + setter` pattern the old
+// header/sidebar selects used, so module switching behaves identically.
+// Submodule selection no longer lives in this grid — it moved to a dropdown
+// in OdooNavbar.jsx's systray, to the left of the branch/currency chip.
 //
 // Icons use the Feather set (react-icons/fi) — plain 24x24 stroke outlines
 // (fill:none, stroke:currentColor, strokeWidth:2, round caps/joins), matching
@@ -86,14 +94,8 @@ const AppTile = ({ label, icon: Icon, color, isActive, onClick }) => (
 
 const OdooAppGrid = ({ show, onClose }) => {
   const navigate = useNavigate();
-  const {
-    moduleData,
-    submoduleData,
-    selectedModuleId,
-    selectedSubmoduleId,
-    setSelectedModuleId,
-    setSelectedSubmoduleId
-  } = useMenuContext() ?? {};
+  const { moduleData, selectedModuleId, setSelectedModuleId } =
+    useMenuContext() ?? {};
 
   const [query, setQuery] = useState('');
 
@@ -117,26 +119,19 @@ const OdooAppGrid = ({ show, onClose }) => {
     () => (moduleData ?? []).filter((m) => matches(m?.name)),
     [moduleData, query]
   );
-  const submodules = useMemo(
-    () => (submoduleData ?? []).filter((m) => matches(m?.name)),
-    [submoduleData, query]
-  );
 
   if (!show) return null;
 
-  // Picking a module does NOT close the overlay — it just updates
-  // `selectedModuleId`, which (via MenuProvider's own cascade) refetches
-  // `submoduleData` for that module so the Submodules section below updates
-  // in place. The overlay only closes once a submodule is picked.
+  // Module is the only thing pickable from this grid now — submodule
+  // selection moved to a dropdown in the navbar systray (OdooNavbar.jsx), to
+  // the left of the branch/currency chip. Picking a module both updates
+  // `selectedModuleId` (MenuProvider's cascade auto-resolves a default
+  // submodule for it) and closes the overlay, since there's nothing left to
+  // pick here.
   const pickModule = (id) => {
-    navigate('/');
-    setSelectedModuleId?.(id);
-  };
-
-  const pickSubmodule = (id) => {
     onClose?.();
     navigate('/');
-    setSelectedSubmoduleId?.(id);
+    setSelectedModuleId?.(id);
   };
 
   return (
@@ -145,14 +140,25 @@ const OdooAppGrid = ({ show, onClose }) => {
       role="dialog"
       aria-modal="true"
       aria-label="Home menu">
-      <button
-        type="button"
-        className="odoo-icon-btn odoo-app-grid-close"
-        onClick={onClose}
-        aria-label="Close home menu"
-        title="Close home menu">
-        <MdClose size="1.35em" />
-      </button>
+      <div className="odoo-app-grid-topbar">
+        {/* Same ProfileMenu used in OdooNavbar.jsx's systray — identical
+            icon, dropdown items and behaviour. Reuses the
+            `.odoo-navbar-systray` class (not just visually similar styling)
+            so it automatically inherits every existing icon-sizing rule
+            scoped to that selector, instead of a second copy that could
+            drift from the header's version. */}
+        <ul className="odoo-navbar-systray navbar-nav">
+          <ProfileMenu />
+        </ul>
+        <button
+          type="button"
+          className="odoo-icon-btn odoo-app-grid-close"
+          onClick={onClose}
+          aria-label="Close home menu"
+          title="Close home menu">
+          <MdClose size="1.35em" />
+        </button>
+      </div>
 
       <div className="odoo-app-grid-body">
         <div className="odoo-app-grid-picker">
@@ -185,28 +191,6 @@ const OdooAppGrid = ({ show, onClose }) => {
               </div>
             ) : (
               <p className="odoo-app-grid-empty">No modules match your search.</p>
-            )}
-          </section>
-
-          <section className="odoo-app-grid-section">
-            <h2 className="odoo-app-grid-heading">Submodules</h2>
-            {submodules.length ? (
-              <div className="odoo-app-grid">
-                {submodules.map((item, index) => (
-                  <AppTile
-                    key={item?.id}
-                    label={convertToTitleCase(item?.name)}
-                    icon={iconForName(item?.name, index + 3)}
-                    color={colorForIndex(index + 3)}
-                    isActive={`${item?.id}` === `${selectedSubmoduleId}`}
-                    onClick={() => pickSubmodule(item?.id)}
-                  />
-                ))}
-              </div>
-            ) : (
-              <p className="odoo-app-grid-empty">
-                No submodules match your search.
-              </p>
             )}
           </section>
         </div>

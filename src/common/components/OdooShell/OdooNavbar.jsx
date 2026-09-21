@@ -1,19 +1,25 @@
+// --- third-party packages ---
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
 import { BsMoonStarsFill, BsSunFill } from 'react-icons/bs';
-import { MdApps, MdClose, MdMenu } from 'react-icons/md';
+import { MdApps, MdClose, MdMenu, MdSearch } from 'react-icons/md';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
-import { useBranchContext } from '../../../accounting/context/BranchProvider';
-import { useMenuContext } from '../../../context/MenuProvider';
-import { ThemeContext } from '../../../context/ThemeContext';
-import { useUserContext } from '../../../context/UserProvider';
-import { convertToTitleCase } from '../../../utilities/helperUtils';
+// --- other modules ---
+import { useMenuContext } from '@/context/MenuProvider';
+import { ThemeContext } from '@/context/ThemeContext';
+import { useUserContext } from '@/context/UserProvider';
+import { convertToTitleCase } from '@/utilities/helperUtils';
+import { useBranchContext } from '@accounting/context/BranchProvider';
+
+// --- local ---
+import ReactSelectInput from '../CustomInputComponents/ReactSelectInput';
 // Notification bell is intentionally left mounted-but-commented, exactly as it
 // was in the old Header.jsx — enabling it here would be a behaviour change.
 // import NotificationToggle from '../NavigationPanels/NotificationToggle';
 import ProfileMenu from '../NavigationPanels/ProfileMenu';
 import OdooAppGrid from './OdooAppGrid';
 import OdooMenuDropdown, { MenuItems } from './OdooMenuDropdown';
+import OdooMenuSearch from './OdooMenuSearch';
 
 const NAVBAR_COLLAPSE_WIDTH = 1024;
 
@@ -33,6 +39,7 @@ const NavbarMenuSkeleton = () => (
 
 const OdooNavbar = () => {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const {
     moduleData,
     moduleLoading,
@@ -42,6 +49,7 @@ const OdooNavbar = () => {
     menuLoading,
     selectedModuleId,
     selectedSubmoduleId,
+    setSelectedSubmoduleId,
     selectedRootMenuId,
     setSelectedRootMenuId
   } = useMenuContext() ?? {};
@@ -57,6 +65,7 @@ const OdooNavbar = () => {
 
   const [showAppGrid, setShowAppGrid] = useState(false);
   const [showMobileMenus, setShowMobileMenus] = useState(false);
+  const [showMenuSearch, setShowMenuSearch] = useState(false);
 
   const width =
     windowWidth || (typeof window !== 'undefined' ? window.innerWidth : 0);
@@ -65,6 +74,18 @@ const OdooNavbar = () => {
   useEffect(() => {
     if (!isCollapsed) setShowMobileMenus(false);
   }, [isCollapsed]);
+
+  // Close any open navbar overlay whenever the route changes. The home-menu
+  // grid hosts ProfileMenu (reused from the systray — see OdooAppGrid.jsx),
+  // whose "User Profile"/"Logout" items are plain route links with no
+  // knowledge of the overlay's own open/close state, so they can't call
+  // `onClose` themselves; and OdooMenuSearch's own result click already
+  // calls `onClose` directly, so this is redundant-but-harmless there. Same
+  // for module selection (`OdooAppGrid`'s `pickModule`).
+  useEffect(() => {
+    setShowAppGrid(false);
+    setShowMenuSearch(false);
+  }, [pathname]);
 
   // Alt+H opens the home menu (Odoo's shortcut).
   const toggleAppGrid = useCallback(() => setShowAppGrid((prev) => !prev), []);
@@ -93,6 +114,18 @@ const OdooNavbar = () => {
   const rootMenus = menuData ?? [];
 
   const closeMobileMenus = useCallback(() => setShowMobileMenus(false), []);
+
+  // Same navigate('/') + setter idiom the old Header.jsx and OdooAppGrid use
+  // for module/submodule switching — MenuProvider's own query cascade
+  // (module -> submodule -> menu) reacts to the id change and refetches
+  // menuData automatically, no manual invalidation needed here.
+  const handleSubmoduleChange = useCallback(
+    (id) => {
+      navigate('/');
+      setSelectedSubmoduleId?.(id);
+    },
+    [navigate, setSelectedSubmoduleId]
+  );
 
   // Tray navigation: go to the leaf's route and let MenuProvider's own
   // findRootIdForRoute effect resolve which root branch is active (works at
@@ -150,6 +183,37 @@ const OdooNavbar = () => {
         </div>
 
         <ul className="odoo-navbar-systray navbar-nav">
+          {/* Submodule picker. Module is picked from the home-menu app grid
+              (OdooAppGrid.jsx) only now; submodule selection lives here
+              instead, to the left of the branch/currency chip. Hidden below
+              `md` to match the branch chip beside it — the collapsed mobile
+              tray has no equivalent switcher for this yet, same gap the old
+              sidebar shell had for its own module/submodule selects. */}
+          <li className="odoo-systray-submodule d-none d-md-flex">
+            <ReactSelectInput
+              className="odoo-systray-submodule-select"
+              options={submoduleData}
+              isLoading={submoduleLoading}
+              onChange={handleSubmoduleChange}
+              value={selectedSubmoduleId}
+            />
+          </li>
+
+          {/* Global menu search — after the submodule picker, before the
+              branch/currency chip, per spec. Searches every menu the user
+              is authorized for across ALL modules/submodules at once (see
+              OdooMenuSearch.jsx), not just the currently selected one. */}
+          <li>
+            <button
+              type="button"
+              className="odoo-icon-btn"
+              onClick={() => setShowMenuSearch(true)}
+              aria-label="Search menus"
+              title="Search menus">
+              <MdSearch size="1.15em" />
+            </button>
+          </li>
+
           {isMultiBranch && (
             <li className="odoo-systray-branch d-none d-md-flex">
               <span className="odoo-systray-branch-name">
@@ -217,6 +281,10 @@ const OdooNavbar = () => {
       )}
 
       <OdooAppGrid show={showAppGrid} onClose={() => setShowAppGrid(false)} />
+      <OdooMenuSearch
+        show={showMenuSearch}
+        onClose={() => setShowMenuSearch(false)}
+      />
     </>
   );
 };
