@@ -1,7 +1,7 @@
 // --- third-party packages ---
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { BsMoonStarsFill, BsSunFill } from 'react-icons/bs';
-import { MdApps, MdClose, MdMenu } from 'react-icons/md';
+import { MdApps, MdClose, MdMenu, MdSearch } from 'react-icons/md';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 // --- other modules ---
@@ -19,6 +19,7 @@ import ReactSelectInput from '../CustomInputComponents/ReactSelectInput';
 import ProfileMenu from '../NavigationPanels/ProfileMenu';
 import OdooAppGrid from './OdooAppGrid';
 import OdooMenuDropdown, { MenuItems } from './OdooMenuDropdown';
+import OdooMenuSearch from './OdooMenuSearch';
 
 const NAVBAR_COLLAPSE_WIDTH = 1024;
 
@@ -64,6 +65,7 @@ const OdooNavbar = () => {
 
   const [showAppGrid, setShowAppGrid] = useState(false);
   const [showMobileMenus, setShowMobileMenus] = useState(false);
+  const [showMenuSearch, setShowMenuSearch] = useState(false);
 
   const width =
     windowWidth || (typeof window !== 'undefined' ? window.innerWidth : 0);
@@ -73,15 +75,16 @@ const OdooNavbar = () => {
     if (!isCollapsed) setShowMobileMenus(false);
   }, [isCollapsed]);
 
-  // The home-menu overlay now also hosts ProfileMenu (reused from the
-  // navbar systray — see OdooAppGrid.jsx), whose "User Profile"/"Logout"
-  // items are plain route links with no knowledge of this overlay's own
-  // open/close state, so they can't call `onClose` themselves. Closing on
-  // every pathname change covers that generically — module selection
-  // (`OdooAppGrid`'s `pickModule`) already calls `onClose` directly too,
-  // making this redundant-but-harmless for that path.
+  // Close any open navbar overlay whenever the route changes. The home-menu
+  // grid hosts ProfileMenu (reused from the systray — see OdooAppGrid.jsx),
+  // whose "User Profile"/"Logout" items are plain route links with no
+  // knowledge of the overlay's own open/close state, so they can't call
+  // `onClose` themselves; and OdooMenuSearch's own result click already
+  // calls `onClose` directly, so this is redundant-but-harmless there. Same
+  // for module selection (`OdooAppGrid`'s `pickModule`).
   useEffect(() => {
     setShowAppGrid(false);
+    setShowMenuSearch(false);
   }, [pathname]);
 
   // Alt+H opens the home menu (Odoo's shortcut).
@@ -196,6 +199,21 @@ const OdooNavbar = () => {
             />
           </li>
 
+          {/* Global menu search — after the submodule picker, before the
+              branch/currency chip, per spec. Searches every menu the user
+              is authorized for across ALL modules/submodules at once (see
+              OdooMenuSearch.jsx), not just the currently selected one. */}
+          <li>
+            <button
+              type="button"
+              className="odoo-icon-btn"
+              onClick={() => setShowMenuSearch(true)}
+              aria-label="Search menus"
+              title="Search menus">
+              <MdSearch size="1.15em" />
+            </button>
+          </li>
+
           {isMultiBranch && (
             <li className="odoo-systray-branch d-none d-md-flex">
               <span className="odoo-systray-branch-name">
@@ -263,6 +281,10 @@ const OdooNavbar = () => {
       )}
 
       <OdooAppGrid show={showAppGrid} onClose={() => setShowAppGrid(false)} />
+      <OdooMenuSearch
+        show={showMenuSearch}
+        onClose={() => setShowMenuSearch(false)}
+      />
     </>
   );
 };

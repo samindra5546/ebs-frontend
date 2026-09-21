@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+// --- third-party packages ---
 import {
   createContext,
   useCallback,
@@ -7,9 +7,14 @@ import {
   useMemo,
   useState
 } from 'react';
-import { API } from '../accounting/api/endpoints';
-import useGET from '../accounting/hooks/use-get.hook';
-import { getActiveBranch, setActiveBranch } from '../utilities/localStorage';
+import { useQuery } from '@tanstack/react-query';
+
+// --- other modules ---
+import { API } from '@accounting/api/endpoints';
+import useGET from '@accounting/hooks/use-get.hook';
+import { getActiveBranch, setActiveBranch } from '@/utilities/localStorage';
+
+// --- local ---
 import useSyncAmountSeparator from './useSyncAmountSeparator';
 import useSyncPdfCompany from './useSyncPdfCompany';
 
@@ -116,6 +121,12 @@ const UserProvider = ({ children }) => {
       userRefetch,
       isActionValidForUser,
       getAuthorizedMenuByPath,
+      // Flat, global (all modules/submodules) menu list — already fetched
+      // for permission checks above; exposed as-is so features that need a
+      // cross-module view (e.g. the navbar's global menu search) don't need
+      // a second fetch of the same data under a different query key.
+      authorizedMenus,
+      authorizedMenusLoading,
       companyInfo,
       companyLoading: Boolean(userData?.id) && companyLoading
     }),
@@ -127,6 +138,7 @@ const UserProvider = ({ children }) => {
       authorizedRoutesMap,
       isActionValidForUser,
       getAuthorizedMenuByPath,
+      authorizedMenus,
       companyInfo,
       companyLoading
     ]

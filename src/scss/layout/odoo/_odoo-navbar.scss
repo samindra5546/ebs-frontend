@@ -517,6 +517,87 @@
   color: var(--text-muted);
 }
 
+/////////////////////////////////////////////////
+// Global menu search (OdooMenuSearch.jsx)
+/////////////////////////////////////////////////
+
+.odoo-menu-search-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1050; // above the app-grid overlay (1040) and its own systray trigger
+  display: flex;
+  justify-content: center;
+  padding-top: 12vh;
+  background-color: rgba(0, 0, 0, 0.4);
+}
+
+.odoo-menu-search-panel {
+  width: min(38rem, calc(100vw - 2rem));
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+}
+
+// Reuses .odoo-app-grid-search for the input row itself (same rounded pill,
+// icon and placeholder styling asked for), this modifier only removes the
+// bottom margin that made sense stacked above a tile grid, not here.
+.odoo-menu-search-input-row {
+  margin-bottom: 0;
+}
+
+.odoo-menu-search-hint {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+
+  kbd {
+    padding: 0.1rem 0.35rem;
+    border-radius: var(--odoo-radius, 4px);
+    border: 1px solid var(--border-color);
+    background-color: var(--body-bg);
+    color: var(--text-main);
+    font-size: 0.7rem;
+  }
+}
+
+.odoo-menu-search-close {
+  flex-shrink: 0;
+}
+
+.odoo-menu-search-results {
+  margin-top: 0.5rem;
+  padding: 0.375rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-color);
+  background-color: var(--card-bg);
+  box-shadow: var(--dropdown-shadow);
+  overflow-y: auto;
+}
+
+.odoo-menu-search-result {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: var(--odoo-radius, 4px);
+  background: transparent;
+  color: var(--text-main);
+  font-size: 0.875rem;
+
+  &:hover {
+    background-color: var(--btn-secondary-bg);
+  }
+}
+
+.odoo-menu-search-empty {
+  text-align: center;
+  color: var(--text-muted);
+  margin: 0;
+  padding: 0.5rem;
+}
+
 .odoo-app-grid-section + .odoo-app-grid-section {
   margin-top: 2rem;
 }
