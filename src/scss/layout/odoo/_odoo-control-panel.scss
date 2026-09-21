@@ -339,43 +339,6 @@
   padding: 16px;
 }
 
-.odoo-filter-facets {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  flex-wrap: wrap;
-  margin-bottom: 1rem;
-}
-
-.odoo-filter-facets-label {
-  font-size: 1rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  margin-right: 0.25rem;
-}
-
-.odoo-filter-sections {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  margin-bottom: 0.75rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.odoo-filter-section-title {
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-
-  + .odoo-filter-section-title {
-    margin-left: 1rem;
-  }
-}
-
 .odoo-filter-actions {
   display: flex;
   align-items: center;
