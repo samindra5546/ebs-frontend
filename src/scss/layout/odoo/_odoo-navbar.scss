@@ -180,6 +180,33 @@
   }
 }
 
+.odoo-systray-submodule {
+  min-width: 140px;
+  max-width: 190px;
+  margin-right: 4px;
+
+  .odoo-systray-submodule-select {
+    width: 100%;
+  }
+
+  // Compact the shared 2.5rem form control down to the navbar's own 30px
+  // icon-button height (see .odoo-icon-btn below) — the base
+  // _form-react-select.scss control height is sized for regular form rows,
+  // not a 46px top bar.
+  .select__control {
+    min-height: 30px !important;
+    font-size: 0.85rem;
+  }
+
+  .select__value-container {
+    padding: 0 6px;
+  }
+
+  .select__indicator {
+    padding: 4px;
+  }
+}
+
 .odoo-systray-branch {
   align-items: center;
   gap: 0.4rem;

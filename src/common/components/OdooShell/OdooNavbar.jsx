@@ -8,6 +8,7 @@ import { useMenuContext } from '../../../context/MenuProvider';
 import { ThemeContext } from '../../../context/ThemeContext';
 import { useUserContext } from '../../../context/UserProvider';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
+import ReactSelectInput from '../CustomInputComponents/ReactSelectInput';
 // Notification bell is intentionally left mounted-but-commented, exactly as it
 // was in the old Header.jsx — enabling it here would be a behaviour change.
 // import NotificationToggle from '../NavigationPanels/NotificationToggle';
@@ -42,6 +43,7 @@ const OdooNavbar = () => {
     menuLoading,
     selectedModuleId,
     selectedSubmoduleId,
+    setSelectedSubmoduleId,
     selectedRootMenuId,
     setSelectedRootMenuId
   } = useMenuContext() ?? {};
@@ -93,6 +95,18 @@ const OdooNavbar = () => {
   const rootMenus = menuData ?? [];
 
   const closeMobileMenus = useCallback(() => setShowMobileMenus(false), []);
+
+  // Same navigate('/') + setter idiom the old Header.jsx and OdooAppGrid use
+  // for module/submodule switching — MenuProvider's own query cascade
+  // (module -> submodule -> menu) reacts to the id change and refetches
+  // menuData automatically, no manual invalidation needed here.
+  const handleSubmoduleChange = useCallback(
+    (id) => {
+      navigate('/');
+      setSelectedSubmoduleId?.(id);
+    },
+    [navigate, setSelectedSubmoduleId]
+  );
 
   // Tray navigation: go to the leaf's route and let MenuProvider's own
   // findRootIdForRoute effect resolve which root branch is active (works at
@@ -150,6 +164,22 @@ const OdooNavbar = () => {
         </div>
 
         <ul className="odoo-navbar-systray navbar-nav">
+          {/* Submodule picker. Module is picked from the home-menu app grid
+              (OdooAppGrid.jsx) only now; submodule selection lives here
+              instead, to the left of the branch/currency chip. Hidden below
+              `md` to match the branch chip beside it — the collapsed mobile
+              tray has no equivalent switcher for this yet, same gap the old
+              sidebar shell had for its own module/submodule selects. */}
+          <li className="odoo-systray-submodule d-none d-md-flex">
+            <ReactSelectInput
+              className="odoo-systray-submodule-select"
+              options={submoduleData}
+              isLoading={submoduleLoading}
+              onChange={handleSubmoduleChange}
+              value={selectedSubmoduleId}
+            />
+          </li>
+
           {isMultiBranch && (
             <li className="odoo-systray-branch d-none d-md-flex">
               <span className="odoo-systray-branch-name">
