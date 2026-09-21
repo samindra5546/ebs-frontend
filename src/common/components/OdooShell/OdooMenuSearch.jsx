@@ -60,6 +60,17 @@ const OdooMenuSearch = ({ show, onClose }) => {
     navigate(`/${(menu?.frontendRoute ?? '').replace(/^\/+/, '')}`);
   };
 
+  // Enter jumps straight to the result once the query has narrowed the list
+  // down to exactly one match — no need to reach for the mouse. Left
+  // deliberately simple (no arrow-key highlight/multi-match Enter) to match
+  // what was asked for; extend to a highlighted-index model if that's ever
+  // needed for 2+ results.
+  const handleInputKeyDown = (event) => {
+    if (event.key === 'Enter' && results.length === 1) {
+      goToMenu(results[0]);
+    }
+  };
+
   return (
     <div
       className="odoo-menu-search-overlay"
@@ -81,6 +92,7 @@ const OdooMenuSearch = ({ show, onClose }) => {
             autoFocus
             value={query}
             onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={handleInputKeyDown}
             placeholder="Search menus..."
             aria-label="Search menus"
           />
