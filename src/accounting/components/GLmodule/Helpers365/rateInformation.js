@@ -176,27 +176,46 @@ export const isBaseConversionCurrency = (currency) =>
  * Order follows the reporting list as company setup returned it - tab order is
  * DOM order, so this has to be stable across refetches.
  */
-export const buildRateCurrencies = (reportingCurrencies, activeBranch) => {
-  const list = buildReportingCurrencyList(reportingCurrencies);
+/**
+ * The reporting list with the active branch's own currency guaranteed present.
+ *
+ * A branch can transact in a currency the company does not REPORT in, so its
+ * rate still has to be collected and sent. Appended rather than inserted, so
+ * the reporting list's own order - which is tab order - is left alone.
+ *
+ * Shared by the INPUT list and the PAYLOAD list deliberately. They used to
+ * disagree: only the input list appended the branch, so a branch currency
+ * outside the reporting list got a rate field on screen but no entry in
+ * `exchangeRateInfo`, and reached the backend as `usdToBranchCurrencyRate`
+ * alone. The rate is now carried in both keys, same value.
+ */
+export const withBranchCurrency = (list, activeBranch) => {
+  const currencies = asArray(list);
 
-  const withBranch =
-    activeBranch?.currencyId &&
-    !list.some((currency) => isBranchCurrency(currency, activeBranch))
-      ? [
-          ...list,
-          {
-            id: activeBranch.currencyId,
-            code: activeBranch.currencyCode ?? null,
-            initialBankRate: undefined,
-            initialIATARate: undefined
-          }
-        ]
-      : list;
+  if (
+    !activeBranch?.currencyId ||
+    currencies.some((currency) => isBranchCurrency(currency, activeBranch))
+  )
+    return currencies;
 
-  return withBranch.filter(
-    (currency) => currency?.id && !isBaseConversionCurrency(currency)
-  );
+  return [
+    ...currencies,
+    {
+      id: activeBranch.currencyId,
+      code: activeBranch.currencyCode ?? null,
+      // Not in company setup, so it has no configured seed - its rate can only
+      // come from the form or from GetConversionRate.
+      initialBankRate: undefined,
+      initialIATARate: undefined
+    }
+  ];
 };
+
+export const buildRateCurrencies = (reportingCurrencies, activeBranch) =>
+  withBranchCurrency(
+    buildReportingCurrencyList(reportingCurrencies),
+    activeBranch
+  ).filter((currency) => currency?.id && !isBaseConversionCurrency(currency));
 
 // -------------------- Rate resolution --------------------
 
@@ -278,7 +297,10 @@ export const buildExchangeRateInfo = ({
   activeBranch = null,
   rateTypeCode = RATE_TYPE_CODE.BANK
 } = {}) =>
-  buildReportingCurrencyList(reportingCurrencies).map((currency) => {
+  withBranchCurrency(
+    buildReportingCurrencyList(reportingCurrencies),
+    activeBranch
+  ).map((currency) => {
     const entered = toNumber(rateValues?.[currency?.id]);
 
     const resolved = isBranchCurrency(currency, activeBranch)
@@ -311,19 +333,49 @@ export const buildExchangeRateInfo = ({
  */
 export const buildSavedExchangeRateInfo = (
   savedCurrencyRates,
-  reportingCurrencies
+  reportingCurrencies,
+  { activeBranch = null, branchRate = null } = {}
 ) => {
+  // Includes the branch's own currency, so a saved row for a currency outside
+  // the reporting list still recovers a real id instead of null.
+  const currencies = withBranchCurrency(
+    buildReportingCurrencyList(reportingCurrencies),
+    activeBranch
+  );
+
   const idByCode = new Map(
-    buildReportingCurrencyList(reportingCurrencies)
+    currencies
       .filter((currency) => currency?.code)
       .map((currency) => [currency.code.toLowerCase(), currency?.id ?? null])
   );
 
-  return asArray(savedCurrencyRates).map((currency) => ({
+  const entries = asArray(savedCurrencyRates).map((currency) => ({
     currencyId: idByCode.get(currency?.code?.toLowerCase()) ?? null,
     code: currency?.code ?? null,
     rate: toNumber(currency?.rate) ?? 0
   }));
+
+  // The master keeps the branch's rate under `usdToBranchCurrencyRate`, NOT
+  // inside `currencyRates` - so a voucher saved before the branch currency was
+  // carried here has no entry for it. Append one from that same saved rate
+  // rather than re-resolving from today's rows: re-saving an old voucher must
+  // not re-book it, and the two keys have to agree on update exactly as they
+  // now do on create.
+  const hasBranch = entries.some(
+    (entry) =>
+      (entry?.currencyId && entry.currencyId === activeBranch?.currencyId) ||
+      sameCode(entry?.code, activeBranch?.currencyCode)
+  );
+
+  if (!hasBranch && activeBranch?.currencyId) {
+    entries.push({
+      currencyId: activeBranch.currencyId,
+      code: activeBranch.currencyCode ?? null,
+      rate: toNumber(branchRate) ?? 0
+    });
+  }
+
+  return entries;
 };
 
 /**
@@ -393,7 +445,8 @@ export const buildRatePayload = ({
 
     const exchangeRateInfo = buildSavedExchangeRateInfo(
       savedRateInformation?.currencyRates,
-      reportingCurrencies
+      reportingCurrencies,
+      { activeBranch, branchRate }
     );
 
     return {
