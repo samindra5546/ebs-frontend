@@ -1,16 +1,24 @@
+// --- third-party packages ---
 import React, { memo, useMemo, useState, Fragment } from 'react';
-import { Table } from 'react-bootstrap';
-import { BsArrowDown, BsArrowUp, BsArrowDownUp } from 'react-icons/bs';
 import {
   flexRender,
   getCoreRowModel,
   getSortedRowModel,
   useReactTable
 } from '@tanstack/react-table';
+import { Table } from 'react-bootstrap';
+import { BsArrowDown, BsArrowUp, BsArrowDownUp } from 'react-icons/bs';
+
+// --- @accounting module ---
+import TableLoaderSkeleton, {
+  ReactPagination
+} from '@accounting/components/common/DataTable/TableHelpers';
+
+// --- other modules ---
+import { scrollToTopOnAction } from '@/utilities/helperUtils';
+
+// --- local ---
 import CommonTooltip from './CommonTooltip';
-import { scrollToTopOnAction } from '../../../utilities/helperUtils';
-import ReactPagination from '../../../flight/components/SharedLayouts/ReactPagination';
-import TableLoaderSkeleton from '../../../flight/components/SharedLayouts/TableLoaderSkeleton';
 import TableNoDataFound from './TableNoDataFound';
 
 const SortingCommonTable = ({

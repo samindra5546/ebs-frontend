@@ -1,37 +1,46 @@
+// --- third-party packages ---
+import {
+  Fragment,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Fragment, useContext, useEffect, useMemo, useState } from 'react';
 import { ProgressBar, Button, Table } from 'react-bootstrap';
 import { useForm, useWatch } from 'react-hook-form';
 import { BsFileEarmarkExcel } from 'react-icons/bs';
-
-import FormPermissionWrapper from '../../../common/components/AuthorizationComponents/FormPermissionWrapper';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import useGET from '../../hooks/use-get.hook';
-import usePost from '../../hooks/use-post.hook';
-import CustomAttachment from '../../../requisition/components/custom/CustomAttachment';
-import useExcelDownload from '../../hooks/use-download-excel';
-
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-
-import AccPageTitle from '../../components/common/AccPageTitle';
-import { getAccessToken } from '../../../utilities/localStorage';
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
-import CommonInputFields from '../../components/common/CommonInputFields';
-import { toPositiveIntOrNull } from '../../utils/other-text';
+import { MdDelete, MdDownload } from 'react-icons/md';
+import Select from 'react-select';
 import Swal from 'sweetalert2';
-
 import * as XLSX from 'xlsx';
 import * as yup from 'yup';
-import ReactPagination from '../../../flight/components/SharedLayouts/ReactPagination';
-import { ThemeContext } from '../../../context/ThemeContext';
-import Select from 'react-select';
-import TableLoaderSkeleton from '../../../shared/components/table/TableLoaderSkeleton';
-import TableNoDataFound from '../../components/common/TableNoDataFound';
-import LoadingButton from '../../components/common/LoadingButton';
-import { MdDelete, MdDownload } from 'react-icons/md';
 
-import useUploadSocket from '../../hooks/useSocket';
-// import useUploadSocket_ from '../../hooks/useSocket_plainWS';
+// --- @accounting module ---
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import TableLoaderSkeleton, {
+  ReactPagination
+} from '@accounting/components/common/DataTable/TableHelpers';
+import LoadingButton from '@accounting/components/common/LoadingButton';
+import TableNoDataFound from '@accounting/components/common/TableNoDataFound';
+import useExcelDownload from '@accounting/hooks/use-download-excel';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import useUploadSocket from '@accounting/hooks/useSocket';
+// import useUploadSocket_ from '@accounting/hooks/useSocket_plainWS';
+import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { notifyError } from '@accounting/utils/customToast';
+import { toPositiveIntOrNull } from '@accounting/utils/other-text';
+
+// --- other modules ---
+import FormPermissionWrapper from '@/common/components/AuthorizationComponents/FormPermissionWrapper';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { ThemeContext } from '@/context/ThemeContext';
+import { getAccessToken } from '@/utilities/localStorage';
+import CustomAttachment from '@requisition/components/custom/CustomAttachment';
 
 export default function DataUpload() {
   const {
@@ -102,9 +111,36 @@ export default function DataUpload() {
   const handleDownloadExcel = () =>
     downloadExcel(downloadUrl, {}, `${fileName}-file-format`);
 
+  // The Upload button used to be gated on socket progress alone, which only
+  // starts once the SERVER has accepted the file. Everything before that -
+  // FileReader, the XLSX parse, the upload request, the server's own ack - left
+  // the button live, and on a large workbook that window is seconds long. A
+  // second click started a second FileReader and a second upload under the
+  // SAME sessionId (it is useMemo'd once per mount), so both uploads reported
+  // onto one socket channel.
+  //
+  // Latched the moment onSubmit runs instead. Ref AND state on purpose: the ref
+  // is the guard, because two clicks can land before React has re-rendered with
+  // the button disabled; the state is what actually disables it.
+  const isUploadingRef = useRef(false);
+  const [isUploading, setIsUploading] = useState(false);
+
+  const beginUpload = () => {
+    isUploadingRef.current = true;
+    setIsUploading(true);
+  };
+
+  const endUpload = () => {
+    isUploadingRef.current = false;
+    setIsUploading(false);
+  };
+
   const handleReset = () => {
     reset();
     setFileError(null);
+    // Also the manual escape hatch: Clear stays enabled while uploading, so a
+    // run whose socket never reports back can be released.
+    endUpload();
   };
 
   const successCallback = (data) => console.log(`Response: ${data}`);
@@ -113,9 +149,18 @@ export default function DataUpload() {
   const fileUploadUrl = `api/DataUpload/UploadExcelFile?fieldType=${parseInt(selectedExcelTypeId) === 99999 ? 8 : selectedExcelTypeId}&sessionId=${sessionId}`;
 
   // here the call back will always be success the real error will be inside the socket response
+  // usePost toasts by default, but a default handler would leave the latch set
+  // and the button disabled forever - so the handler is explicit here, and
+  // repeats the same message the default one would have shown.
+  const handleUploadError = (error) => {
+    endUpload();
+    notifyError(error?.response?.data?.message || 'Error occurred');
+  };
+
   const { mutate: fileUploadMutation } = usePost(
     fileUploadUrl,
-    successCallback
+    successCallback,
+    handleUploadError
   );
 
   const [fileError, setFileError] = useState(null);
@@ -134,8 +179,15 @@ export default function DataUpload() {
 
   useEffect(() => {
     if (isFailed) return;
+    if (!isCompleted) return;
 
-    if (isCompleted && !errorLogId) {
+    // Completing WITH an error log still ends the upload - only the success
+    // dialog and the form reset are conditional on there being no errors.
+    // Releasing inside the `!errorLogId` branch alone would leave the button
+    // stuck after a run that finished with row errors.
+    endUpload();
+
+    if (!errorLogId) {
       Swal.fire({
         text: `${socketMessage}`,
         icon: 'success'
@@ -147,6 +199,7 @@ export default function DataUpload() {
 
   useEffect(() => {
     if (isFailed) {
+      endUpload();
       setShowErrTable(true);
       setFileError(`${socketMessage}`);
     }
@@ -165,12 +218,30 @@ export default function DataUpload() {
   );
 
   const onSubmit = (data) => {
+    // Guarded on the ref rather than `isUploading`: a second click can be
+    // dispatched before React has re-rendered the disabled button.
+    if (isUploadingRef.current) return;
+
     const file = data?.files?.[0];
 
     if (!file) return;
 
+    // Held from here until either the socket reports the run finished or one
+    // of the bail-outs below fires - NOT released on a successful POST, since
+    // that only means the server accepted the file and the socket has yet to
+    // start reporting.
+    beginUpload();
+
     // Read File
     const reader = new FileReader();
+
+    // There was no onerror handler at all - an unreadable file simply did
+    // nothing. Now that the button latches on it, it has to release too.
+    reader.onerror = () => {
+      endUpload();
+      setFileError('Could not read the selected file. Please try again.');
+    };
+
     reader.onload = async (e) => {
       const data = new Uint8Array(e.target.result);
       const workbook = XLSX.read(data, { type: 'array' });
@@ -195,6 +266,7 @@ export default function DataUpload() {
         setFileError(
           'Invalid column structure. please check your local file column header with provided one.'
         );
+        endUpload();
       }
     };
     reader.readAsArrayBuffer(file);
@@ -208,7 +280,12 @@ export default function DataUpload() {
     }
   ];
 
-  const isDisabled = progressPercentage > 0 && progressPercentage < 100;
+  // Server-side processing, reported over the socket.
+  const isProcessing = progressPercentage > 0 && progressPercentage < 100;
+
+  // Submit covers the whole run, client-side work included; Clear stays on the
+  // narrower condition so it remains an escape hatch if a run never reports.
+  const isDisabled = isUploading || isProcessing;
 
   //Error Download
   const [isDownloadingError, setIsDownloadingError] = useState(false);
@@ -368,7 +445,7 @@ export default function DataUpload() {
                           type="button"
                           variant="danger"
                           onClick={handleReset}
-                          disabled={isDisabled}>
+                          disabled={isProcessing}>
                           Clear
                         </Button>
 
