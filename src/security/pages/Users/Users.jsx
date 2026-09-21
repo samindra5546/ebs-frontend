@@ -1,28 +1,33 @@
+// --- third-party packages ---
+import { Fragment, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import { Fragment, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
-import FormPermissionWrapper from '../../../common/components/AuthorizationComponents/FormPermissionWrapper';
-import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
-import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
-import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
-import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
-import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
-import ActiveStatusTableCell from '../../../common/components/TableComponents/ActiveStatusTableCell';
-import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import { AdminComponentCode } from '../../../constants/PermissionComponentCode';
-import { useUserContext } from '../../../context/UserProvider';
-import SimpleTableBuilder from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
-import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
-import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { handleOnErrorValidationMessage } from '../../../flight/helpers/validationMessageHandler';
-import { scrollToForm } from '../../../utilities/helperUtils';
-import { validateEmail } from '../../../utilities/validationUtils';
+
+// --- other modules ---
+import FormPermissionWrapper from '@/common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '@/common/components/AuthorizationComponents/PermissionWrapper';
+import SelectInputController from '@/common/components/FormComponents/SelectInputController';
+import SimpleFormActions from '@/common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '@/common/components/FormComponents/SimpleFormBuilder';
+import SwitchInputController from '@/common/components/FormComponents/SwitchInputController';
+import ActiveStatusTableCell from '@/common/components/TableComponents/ActiveStatusTableCell';
+import useUrlPagination from '@/common/hooks/useUrlPagination';
+import { AdminComponentCode } from '@/constants/PermissionComponentCode';
+import { useUserContext } from '@/context/UserProvider';
+import SimpleTableBuilder from '@/flight/components/Common/TableComponents/SimpleTableBuilder';
+import TablePagination from '@/flight/components/Common/TableComponents/TablePagination';
+import TableSearchBar from '@/flight/components/Common/TableComponents/TableSearchBar';
+import PageTitle from '@/flight/components/SharedLayouts/PageTitle';
+import { notifyError } from '@/flight/components/SharedLayouts/Toaster';
+import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '@/flight/helpers/validationMessageHandler';
+import { scrollToForm } from '@/utilities/helperUtils';
+import { validateEmail } from '@/utilities/validationUtils';
+
+// --- local ---
 import useSecurityCreate from '../../hooks/useSecurityCreate';
 import useSecurityDelete from '../../hooks/useSecurityDelete';
 import useSecurityUpdate from '../../hooks/useSecurityUpdate';
@@ -285,10 +290,19 @@ const Users = () => {
     {
       field: 'email'
     },
-    {
-      field: 'roleName',
-      headerName: 'User Role'
-    },
+    // Hidden on a multi-branch company: a user's role is not a single
+    // company-wide value there, which is also why `roleId` is optional in the
+    // schema and read-only on update above. Spread rather than a `&&`, so the
+    // column is absent from the array entirely instead of leaving a falsy hole
+    // for SimpleTableBuilder to render.
+    ...(isMultiBranch
+      ? []
+      : [
+          {
+            field: 'roleName',
+            headerName: 'User Role'
+          }
+        ]),
     {
       field: 'isActive',
       headerName: 'Status',
@@ -408,4 +422,3 @@ const Users = () => {
 };
 
 export default Users;
-
