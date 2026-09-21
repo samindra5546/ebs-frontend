@@ -1,20 +1,26 @@
+// --- third-party packages ---
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { MdClose, MdSearch } from 'react-icons/md';
 import {
+  FiBarChart2,
+  FiBox,
+  FiBriefcase,
+  FiClipboard,
+  FiFileText,
   FiGrid,
   FiHome,
-  FiBox,
-  FiUsers,
   FiSettings,
-  FiBarChart2,
-  FiFileText,
   FiShoppingCart,
-  FiBriefcase,
-  FiClipboard
+  FiUsers
 } from 'react-icons/fi';
-import { useMenuContext } from '../../../context/MenuProvider';
-import { convertToTitleCase } from '../../../utilities/helperUtils';
+import { MdClose, MdSearch } from 'react-icons/md';
+import { useNavigate } from 'react-router-dom';
+
+// --- other modules ---
+import { useMenuContext } from '@/context/MenuProvider';
+import { convertToTitleCase } from '@/utilities/helperUtils';
+
+// --- local ---
+import ProfileMenu from '../NavigationPanels/ProfileMenu';
 
 // Full-screen "home menu" (Odoo's app switcher) over a dark backdrop.
 //
@@ -134,14 +140,25 @@ const OdooAppGrid = ({ show, onClose }) => {
       role="dialog"
       aria-modal="true"
       aria-label="Home menu">
-      <button
-        type="button"
-        className="odoo-icon-btn odoo-app-grid-close"
-        onClick={onClose}
-        aria-label="Close home menu"
-        title="Close home menu">
-        <MdClose size="1.35em" />
-      </button>
+      <div className="odoo-app-grid-topbar">
+        {/* Same ProfileMenu used in OdooNavbar.jsx's systray — identical
+            icon, dropdown items and behaviour. Reuses the
+            `.odoo-navbar-systray` class (not just visually similar styling)
+            so it automatically inherits every existing icon-sizing rule
+            scoped to that selector, instead of a second copy that could
+            drift from the header's version. */}
+        <ul className="odoo-navbar-systray navbar-nav">
+          <ProfileMenu />
+        </ul>
+        <button
+          type="button"
+          className="odoo-icon-btn odoo-app-grid-close"
+          onClick={onClose}
+          aria-label="Close home menu"
+          title="Close home menu">
+          <MdClose size="1.35em" />
+        </button>
+      </div>
 
       <div className="odoo-app-grid-body">
         <div className="odoo-app-grid-picker">

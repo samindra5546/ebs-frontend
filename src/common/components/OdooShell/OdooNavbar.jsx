@@ -1,13 +1,17 @@
+// --- third-party packages ---
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
 import { BsMoonStarsFill, BsSunFill } from 'react-icons/bs';
 import { MdApps, MdClose, MdMenu } from 'react-icons/md';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
-import { useBranchContext } from '../../../accounting/context/BranchProvider';
-import { useMenuContext } from '../../../context/MenuProvider';
-import { ThemeContext } from '../../../context/ThemeContext';
-import { useUserContext } from '../../../context/UserProvider';
-import { convertToTitleCase } from '../../../utilities/helperUtils';
+// --- other modules ---
+import { useMenuContext } from '@/context/MenuProvider';
+import { ThemeContext } from '@/context/ThemeContext';
+import { useUserContext } from '@/context/UserProvider';
+import { convertToTitleCase } from '@/utilities/helperUtils';
+import { useBranchContext } from '@accounting/context/BranchProvider';
+
+// --- local ---
 import ReactSelectInput from '../CustomInputComponents/ReactSelectInput';
 // Notification bell is intentionally left mounted-but-commented, exactly as it
 // was in the old Header.jsx — enabling it here would be a behaviour change.
@@ -34,6 +38,7 @@ const NavbarMenuSkeleton = () => (
 
 const OdooNavbar = () => {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const {
     moduleData,
     moduleLoading,
@@ -67,6 +72,17 @@ const OdooNavbar = () => {
   useEffect(() => {
     if (!isCollapsed) setShowMobileMenus(false);
   }, [isCollapsed]);
+
+  // The home-menu overlay now also hosts ProfileMenu (reused from the
+  // navbar systray — see OdooAppGrid.jsx), whose "User Profile"/"Logout"
+  // items are plain route links with no knowledge of this overlay's own
+  // open/close state, so they can't call `onClose` themselves. Closing on
+  // every pathname change covers that generically — module selection
+  // (`OdooAppGrid`'s `pickModule`) already calls `onClose` directly too,
+  // making this redundant-but-harmless for that path.
+  useEffect(() => {
+    setShowAppGrid(false);
+  }, [pathname]);
 
   // Alt+H opens the home menu (Odoo's shortcut).
   const toggleAppGrid = useCallback(() => setShowAppGrid((prev) => !prev), []);

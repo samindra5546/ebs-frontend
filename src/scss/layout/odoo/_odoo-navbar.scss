@@ -450,14 +450,20 @@
   overscroll-behavior: contain;
 }
 
-// Close icon sits in its own top-right corner — the search box is no longer
-// sharing a toolbar row with it, matching the reference mockup where the
-// search box is a standalone, centered element inset from the top.
-.odoo-app-grid-close {
+// Top-right corner group (profile menu + close icon) — the search box is no
+// longer sharing a toolbar row with it, matching the reference mockup where
+// the search box is a standalone, centered element inset from the top.
+.odoo-app-grid-topbar {
   position: absolute;
   top: 1rem;
   right: 1rem;
   z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.odoo-app-grid-close {
   color: var(--text-main);
 
   &:hover:not(:disabled) {
