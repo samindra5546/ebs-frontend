@@ -644,6 +644,16 @@
         background: var(--sidebar-menu-hover-bg) !important;
         border-radius: 0.625rem;
       }
+      
+      &.search-match {
+        background: var(--sidebar-menu-hover-bg);
+        border-radius: 0.625rem;
+        color: var(--sidebar-menu-hover-text);
+
+        .menu-item-icon {
+          color: var(--sidebar-menu-hover-text);
+        }
+      }
     }
 
     // The expand/collapse indicator is now a real MdArrowDropDown/MdArrowRight

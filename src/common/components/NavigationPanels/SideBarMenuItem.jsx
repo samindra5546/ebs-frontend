@@ -1,7 +1,8 @@
+// --- third-party packages ---
 import React, { useEffect, useRef, useState } from 'react';
 import { Collapse } from 'react-bootstrap';
-import { NavLink, useLocation } from 'react-router-dom';
 import { MdArrowDropDown, MdArrowRight } from 'react-icons/md';
+import { NavLink, useLocation } from 'react-router-dom';
 
 const ROOT_MENU_LEVEL = 0;
 const FLYOUT_CLOSE_DELAY = 150; // ms grace period to move cursor into the popup
@@ -11,7 +12,9 @@ const SideBarMenuItem = ({
   level = ROOT_MENU_LEVEL,
   expandedMenuId = null,
   setExpandedMenuId = () => {},
-  isCollapsed = false
+  isCollapsed = false,
+  forceExpanded = false,
+  bestMatchId = null
 }) => {
   const [internalExpandedMenuId, setInternalExpandedMenuId] = useState(null);
   const [flyoutOpen, setFlyoutOpen] = useState(false);
@@ -29,9 +32,14 @@ const SideBarMenuItem = ({
   const activeMenuPath = pathnameParts[0] ?? '';
 
   const isRootMenu = level === ROOT_MENU_LEVEL;
-  const isExpanded = expandedMenuId?.toString() === menu?.id?.toString();
+  const isExpanded =
+    forceExpanded || expandedMenuId?.toString() === menu?.id?.toString();
   const isPathMatched = activeMenuPath === menu?.frontendRoute;
   const hasChildMenus = Boolean(menu?.children?.length);
+  const isSearchMatch =
+    bestMatchId !== null &&
+    bestMatchId !== undefined &&
+    menu?.id?.toString() === bestMatchId?.toString();
 
   // In the collapsed rail, root items with children reveal their submenu as a
   // fixed-positioned flyout on hover. `position: fixed` escapes the scroll
@@ -107,6 +115,8 @@ const SideBarMenuItem = ({
       level={level + 1}
       expandedMenuId={internalExpandedMenuId}
       setExpandedMenuId={setInternalExpandedMenuId}
+      forceExpanded={forceExpanded}
+      bestMatchId={bestMatchId}
     />
   ));
 
@@ -118,7 +128,7 @@ const SideBarMenuItem = ({
       onMouseLeave={useFlyout ? scheduleCloseFlyout : undefined}>
       <NavLink
         to={hasChildMenus ? '#' : menu?.frontendRoute || ''}
-        className={`menu-link ${hasChildMenus ? 'has-arrow' : ''} ${isRootMenu ? 'root-menu' : ''} ${!hasChildMenus && isPathMatched ? 'active-link' : ''}`}
+        className={`menu-link ${hasChildMenus ? 'has-arrow' : ''} ${isRootMenu ? 'root-menu' : ''} ${!hasChildMenus && isPathMatched ? 'active-link' : ''} ${isSearchMatch ? 'search-match' : ''}`}
         onClick={hasChildMenus ? handleMenuExpansion : undefined}>
         {/* Same [icon][name][expand icon] layout at every depth. Non-leaf
             items (root or nested) get the same icon a root/parent menu
