@@ -12,6 +12,10 @@ import {
   CUSTOMER_RECON_CONFIG,
   EMPLOYEE_MASTER,
   EMPLOYEE_RECON_CONFIG,
+  FEEDER_MASTER,
+  FEEDER_RECON_CONFIG,
+  FEEDER_SUMMARY_REPORT,
+  FEEDER_WISE_BALANCE,
   general_list_path,
   group_wise_customer_code_range_route__path,
   group_wise_supplier_code_range_route__path,
@@ -172,6 +176,9 @@ const VoucherType = lazy(() => import('./pages/ota-integration/VoucherType'));
 const VoucherOperationMap = lazy(
   () => import('./pages/ota-integration/VoucherOperationMap')
 );
+const VoucherWiseGLmap = lazy(
+  () => import('./pages/ota-integration/VoucherWiseGLmap')
+);
 const VoucherOperationMapCreate = lazy(
   () => import('./pages/ota-integration/VoucherOperationMapCreate')
 );
@@ -325,6 +332,21 @@ const CustomerLedgerReport = lazy(
 const Employee = lazy(() => import('./pages/Employee/Employee'));
 const EmployeeReconGLconfig = lazy(
   () => import('./pages/Employee/EmployeeReconGLconfig')
+);
+//#endregion
+
+//--------------------  feeder ledger --------------------
+
+//#region
+const Feeder = lazy(() => import('./pages/FeederLedger/Feeder'));
+const FeederReconGLconfig = lazy(
+  () => import('./pages/FeederLedger/FeederReconGLconfig')
+);
+const FeederWiseBalance = lazy(
+  () => import('./pages/reports/FeederWiseBalance/FeederWiseBalance')
+);
+const FeederWiseSummaryReport = lazy(
+  () => import('./pages/reports/SummaryReport/FeederWiseSummaryReport')
 );
 //#endregion
 
@@ -623,6 +645,10 @@ const AccountingRoutes = [
     element: <VoucherType />
   },
   {
+    path: 'voucher-wise-gl-map',
+    element: <VoucherWiseGLmap />
+  },
+  {
     // path: `${VOUCHER_TYPE_PARTICULAR}/${CHEQUE_MODIFY_CREATE}`,
     path: `${VOUCHER_TYPE_PARTICULAR}`,
     element: <VoucherTypeParticularMapCreate />
@@ -873,6 +899,29 @@ const AccountingRoutes = [
   {
     path: EMPLOYEE_RECON_CONFIG,
     element: <EmployeeReconGLconfig />
+  },
+  //#endregion
+
+  /**
+   * -------------------- feeder ledger --------------------
+   * **/
+
+  //#region
+  {
+    path: FEEDER_MASTER,
+    element: <Feeder />
+  },
+  {
+    path: FEEDER_RECON_CONFIG,
+    element: <FeederReconGLconfig />
+  },
+  {
+    path: FEEDER_WISE_BALANCE,
+    element: <FeederWiseBalance />
+  },
+  {
+    path: FEEDER_SUMMARY_REPORT,
+    element: <FeederWiseSummaryReport />
   },
   //#endregion
 

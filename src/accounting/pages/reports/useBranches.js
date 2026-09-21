@@ -1,5 +1,9 @@
-import { useUserContext } from '../../../context/UserProvider';
-import { getActiveBranch } from '../../../utilities/localStorage';
+// --- @accounting module ---
+import { isConsolidatedBranch } from '@accounting/utils/constants';
+
+// --- other modules ---
+import { useUserContext } from '@/context/UserProvider';
+import { getActiveBranch } from '@/utilities/localStorage';
 
 const useBranches = () => {
   const { userData } = useUserContext();
@@ -14,8 +18,7 @@ const useBranches = () => {
 
   const activeBranch = getActiveBranch();
 
-  const isActiveBranchConsolidated =
-    activeBranch?.branchTypeName === 'ConsolidateBranch';
+  const isActiveBranchConsolidated = isConsolidatedBranch(activeBranch);
 
   return {
     operationalBranchesOnly,
@@ -25,4 +28,3 @@ const useBranches = () => {
 };
 
 export default useBranches;
-

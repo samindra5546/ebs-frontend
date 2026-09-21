@@ -1,3 +1,4 @@
+// --- third-party packages ---
 import {
   Fragment,
   useCallback,
@@ -18,9 +19,6 @@ import {
   Tab,
   Tabs
 } from 'react-bootstrap';
-import { MdDelete, MdModeEditOutline } from 'react-icons/md';
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
-
 import {
   BsArrowCounterclockwise,
   BsBan,
@@ -31,31 +29,31 @@ import {
   BsShieldExclamation,
   BsShieldSlash
 } from 'react-icons/bs';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import { useLocation, useNavigate } from 'react-router-dom';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import { useUserContext } from '../../../context/UserProvider';
 
-import { API } from '../../api/endpoints';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonModal from '../../components/common/CommonModal';
-import Loading from '../../components/common/Loading';
-import ViewPostedUnPostedInvoiceDetails from '../../components/invoice/ViewPostedUnPostedInvoiceDetails';
-import errorMessageHandler from '../../hooks/errorMessageHandler';
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonModal from '@accounting/components/common/CommonModal';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import Loading from '@accounting/components/common/Loading';
+import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
+import { buildDimensionNamesOrdered } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
+import BulkActionBar from '@accounting/components/invoice/BulkActionBar';
+import ViewPostedUnPostedInvoiceDetails from '@accounting/components/invoice/ViewPostedUnPostedInvoiceDetails';
+import InvoiceListFilters from '@accounting/components/reports/TransactionFilter/InvoiceListFilters';
+import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import {
   dateFormatter,
   formatDateWithMonth,
   getCurrentDate
-} from '../../utilities/acc_dateFormatter';
-
-import useGET from '../../hooks/use-get.hook';
-import usePost from '../../hooks/use-post.hook';
-import usePut from '../../hooks/use-put.hook';
-
-import useCompanyDimensions from '../../components/DynamicDimensions/useCompanyDimensions';
-import { buildDimensionNamesOrdered } from '../../components/GLmodule/Helpers365/initialConfiguration';
-import BulkActionBar from '../../components/invoice/BulkActionBar';
-import useAccessPermission from '../../hooks/useAccessPermission';
+} from '@accounting/utilities/acc_dateFormatter';
 import {
   // bank_payment_create__path,
   // bank_payment_list__path,
@@ -67,27 +65,33 @@ import {
   // supplier_journal_create__path,
   general_entry_path,
   general_list_path
-} from '../../utilities/pathName';
-import { ActionTypeNames, getSCEIndicator } from '../../utils/constants';
-import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
-
-import { getActiveBranch } from '../../../utilities/localStorage';
-import AccPageTitle from '../../components/common/AccPageTitle';
-import DataTable from '../../components/common/DataTable/DataTable';
-import InvoiceListFilters from '../../components/reports/TransactionFilter/InvoiceListFilters';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+} from '@accounting/utilities/pathName';
+import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import {
   buildQueryString,
   getFormattedFileName,
   isEmptyObject
-} from '../../utils/commonFunc';
+} from '@accounting/utils/commonFunc';
+import { ActionTypeNames, getSCEIndicator } from '@accounting/utils/constants';
 import {
   notifyError,
   notifyInfo,
   notifySuccess
-} from '../../utils/customToast';
-import { exportStyledXL } from '../../utils/exportXL';
-import useLoadingToast from '../../utils/useLoadingToast';
+} from '@accounting/utils/customToast';
+import { exportStyledXL } from '@accounting/utils/exportXL';
+import amountFormatter, {
+  checkForConfirmation
+} from '@accounting/utils/other-text';
+import useLoadingToast from '@accounting/utils/useLoadingToast';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { useUserContext } from '@/context/UserProvider';
+import { getActiveBranch } from '@/utilities/localStorage';
+
+// --- local ---
 import ConfirmActionModal from './ConfirmActionModal';
 import ReverseEntryModal from './ReverseEntryModal';
 
@@ -313,7 +317,7 @@ export default function InvoiceList() {
   const [show, setShow] = useState(false);
   const [postalEditModal, setPostedEditModal] = useState(false);
 
-  const baseURL = `${ModuleWiseTransactionReport}?branchIds=${activeBranch?.branchId}&currencyCode=${activeBranch?.currencyCode}`;
+  const baseURL = `${ModuleWiseTransactionReport}?branchIds=${activeBranch?.branchId}`;
   const [searchURL, setSearchURL] = useState('');
 
   const [page, setPage] = useState(1);
@@ -1315,7 +1319,7 @@ export default function InvoiceList() {
                         if (isChecker) return;
                         const confirmed = await checkForConfirmation({
                           title: 'Switch to Checker Mode?',
-                          msg: 'You are about to enter <strong>Checker Mode</strong>. In this mode you can approve or reject vouchers submitted by makers.',
+                          msg: 'You are about to enter Checker Mode. In this mode you can approve or reject vouchers submitted by makers.',
                           confirmButtonText: 'Yes, switch'
                         });
                         if (!confirmed) return;

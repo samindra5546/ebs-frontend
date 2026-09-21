@@ -1,0 +1,65 @@
+// --- third-party packages ---
+import Swal from 'sweetalert2';
+
+/**
+ * Confirmations for the reconciliation module.
+ *
+ * Built on `sweetalert2` directly rather than reusing
+ * `flight/helpers/swalConfirmations` - the copy there is a set of generic
+ * prompts ("Are you sure?" / "Yes, delete it!"), and these need to name the
+ * consequence in domain terms. Accounting has no equivalent module to import
+ * from.
+ */
+
+/**
+ * Asked before a supplier change that would discard already-selected files.
+ *
+ * Only worth asking when something WOULD be lost - the caller checks that
+ * first, so picking a supplier on a clean form never prompts.
+ */
+/**
+ * Asked before a COMMITTING reconciliation run.
+ *
+ * Not asked for a dry run - that writes nothing, so there is nothing to
+ * confirm and a prompt would only train the user to click through it.
+ */
+export const reconciliationRunConfirmation = ({ supplierCode } = {}) =>
+  Swal.fire({
+    title: 'Run reconciliation?',
+    text: supplierCode
+      ? `This will reconcile ${supplierCode} for the selected period and write the results.`
+      : 'This will reconcile the selected period and write the results.',
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: 'Yes, run it',
+    cancelButtonText: 'Cancel'
+  });
+
+/**
+ * Asked before withdrawing an uploaded statement.
+ *
+ * `Cancel` is a DELETE, so this is not recoverable from the UI - the file has
+ * to be uploaded again.
+ */
+export const cancelUploadConfirmation = ({ fileName } = {}) =>
+  Swal.fire({
+    title: 'Remove this statement?',
+    text: fileName
+      ? `"${fileName}" will be withdrawn. Uploading it again is the only way back.`
+      : 'The statement will be withdrawn. Uploading it again is the only way back.',
+    icon: 'warning',
+    iconColor: '#d33',
+    showCancelButton: true,
+    confirmButtonText: 'Yes, remove it',
+    cancelButtonText: 'Keep it'
+  });
+
+export const supplierChangeConfirmation = () =>
+  Swal.fire({
+    title: 'Change supplier?',
+    text: 'The statement files you have selected will be removed. A statement belongs to the supplier it was uploaded for, so it cannot carry over.',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Yes, change supplier',
+    cancelButtonText: 'Keep current supplier'
+  });

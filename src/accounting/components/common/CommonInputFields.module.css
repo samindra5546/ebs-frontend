@@ -42,6 +42,24 @@
   accent-color: var(--primary) !important;
 }
 
+/*
+ * Let the options list shrink to the room left below the control.
+ *
+ * The library ships `.rmsc .options { max-height: 260px }` - a fixed cap that
+ * overshoots the fold when the control sits low on a short viewport. The var
+ * is written per-instance by CustomMultiSelect while the menu is open; the
+ * 260px fallback keeps the library's behaviour if it never runs.
+ *
+ * `:global(...)` because this is a CSS module - a bare `.options` would be
+ * hashed and match nothing the library renders. Routing through
+ * `.dropdown-container` makes this (0,3,0) against the library's (0,2,0), so
+ * it wins on specificity rather than on which stylesheet is injected last
+ * (the library injects its CSS at runtime from its own JS bundle).
+ */
+.rmsc :global(.dropdown-container) :global(.options) {
+  max-height: var(--rmsc-options-max-h, 260px);
+}
+
 .inputSpinner {
   position: absolute;
   right: 0.75rem;

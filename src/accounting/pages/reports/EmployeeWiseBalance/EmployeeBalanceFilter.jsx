@@ -1,20 +1,28 @@
-import { yupResolver } from '@hookform/resolvers/yup';
+// --- third-party packages ---
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 
+// --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import useGET from '@accounting/hooks/use-get.hook';
-import { isEmptyObject } from '@accounting/utils/commonFunc';
-import { postingKeyTypes } from '@accounting/utils/constants';
-import formatDate from '@accounting/utils/formatDate';
-import { FORM_TEXTS } from '@accounting/utils/formText';
+import {
+  FIELD_ROW_GUTTER,
+  FIELDSET_STYLE,
+  FULL_SECTION,
+  HALF_SECTION
+} from '@accounting/pages/reports/FilterComponents/reportFilterLayout';
 import {
   REPORT_TYPES,
   REPORT_TYPE_OPTIONS
 } from '@accounting/utils/activityReportColumns';
+import { isEmptyObject } from '@accounting/utils/commonFunc';
+import { postingKeyTypes } from '@accounting/utils/constants';
+import formatDate from '@accounting/utils/formatDate';
+import { FORM_TEXTS } from '@accounting/utils/formText';
 
 /**
  * Filter for the Employee Activity Report.
@@ -131,17 +139,16 @@ const EmployeeBalanceFilter = ({
     [employeeList]
   );
 
-  // Section/fieldset layout matches ActivityReportFilter.jsx (Supplier/
-  // Customer Activity Report) exactly - "General Selection" + "Date Range",
-  // same field order, same fieldset+legend chrome - so all three Activity
-  // Report filters look identical, differing only in which dropdowns they
-  // carry (Employee has no Suppliers/Customers-specific quirks).
+  // Section grouping and widths are shared with the other three Activity
+  // Report filters - see reportFilterLayout.js for why the fields are split
+  // this way and why the two half sections must stay adjacent.
   const sections = useMemo(
     () => [
       {
-        name: 'generalInfo',
-        title: 'General Selection',
+        name: 'reportOptions',
+        title: 'Report Options',
         showLegend: true,
+        ...HALF_SECTION,
         fields: [
           // Summary vs Details (Debit/Credit split). Picked here but NEVER
           // sent: the two views are two different endpoints, so the page reads
@@ -150,11 +157,45 @@ const EmployeeBalanceFilter = ({
           {
             type: 'radioGroup',
             name: 'reportType',
-            // label: 'Report Type',
             options: REPORT_TYPE_OPTIONS,
             dataLabel: 'label',
             dataValue: 'value'
           },
+          {
+            type: 'checkbox',
+            name: 'isIgnoreZero',
+            text: 'Ignore Zero Balance'
+          }
+        ]
+      },
+      {
+        name: 'dateRange',
+        title: 'Date Range',
+        showLegend: true,
+        ...HALF_SECTION,
+        fields: [
+          {
+            label: 'From Date',
+            name: 'fromDate',
+            type: 'datePicker',
+            required: true,
+            floatingLabel: true
+          },
+          {
+            label: 'To Date',
+            name: 'toDate',
+            type: 'datePicker',
+            required: true,
+            floatingLabel: true
+          }
+        ]
+      },
+      {
+        name: 'accountSelection',
+        title: 'Account Selection',
+        showLegend: true,
+        ...FULL_SECTION,
+        fields: [
           {
             type: 'searchableMultiselectDropdown',
             name: 'paymentModeIds',
@@ -183,32 +224,6 @@ const EmployeeBalanceFilter = ({
             name: 'accountIds',
             label: 'Employees',
             options: employeeOptions,
-            required: true,
-            floatingLabel: true
-          },
-          {
-            type: 'checkbox',
-            name: 'isIgnoreZero',
-            text: 'Ignore Zero Balance'
-          }
-        ]
-      },
-      {
-        name: 'generalInfo3',
-        title: 'Date Range',
-        showLegend: true,
-        fields: [
-          {
-            label: 'From Date',
-            name: 'fromDate',
-            type: 'datePicker',
-            required: true,
-            floatingLabel: true
-          },
-          {
-            label: 'To Date',
-            name: 'toDate',
-            type: 'datePicker',
             required: true,
             floatingLabel: true
           }
@@ -328,22 +343,20 @@ const EmployeeBalanceFilter = ({
     <form onSubmit={handleSubmit(submitForm)}>
       <Row>
         {sections?.map((section) => (
-          <Col key={section?.name} lg={12} xl={6}>
+          <Col key={section?.name} {...(section?.col ?? FULL_SECTION.col)}>
             <fieldset
               className={`${section?.showLegend ? 'border rounded' : null}`}
-              style={
-                section?.showLegend
-                  ? { padding: '0.825rem', marginBottom: '0.825rem' }
-                  : undefined
-              }>
+              style={section?.showLegend ? FIELDSET_STYLE : undefined}>
               {section?.showLegend && (
-                <legend className="float-none w-auto fs-4 fw-bold">
+                <legend className="float-none w-auto fs-4 fw-bold mb-1">
                   {section?.title}
                 </legend>
               )}
-              <Row>
+              <Row className={FIELD_ROW_GUTTER}>
                 {section?.fields?.map((field) => (
-                  <Col key={field?.name} sm={12} md={6}>
+                  <Col
+                    key={field?.name}
+                    {...(section?.fieldCol ?? FULL_SECTION.fieldCol)}>
                     <CommonInputFields
                       errors={errors}
                       control={control}
@@ -352,6 +365,7 @@ const EmployeeBalanceFilter = ({
                       label={field?.label}
                       required={field?.required}
                       floatingLabel={field?.floatingLabel}
+                      noBottomMargin
                       {...(field?.type === 'datePicker' && { canEdit: true })}
                       {...(field?.type === 'checkbox' && {
                         text: field?.text

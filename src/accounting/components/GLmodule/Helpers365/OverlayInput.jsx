@@ -166,7 +166,7 @@ const OverlayInput = ({
             lineHeight: '1.25'
           }}
           value={overlayFieldValue}
-          placeholder={placeholderText()}
+          // placeholder={placeholderText()}
           disabled={disabled}
           onChange={(e) => {
             return;
