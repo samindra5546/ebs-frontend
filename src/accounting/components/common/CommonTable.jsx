@@ -1,3 +1,4 @@
+// --- third-party packages ---
 import React, {
   Fragment,
   useContext,
@@ -5,8 +6,6 @@ import React, {
   useMemo,
   useState
 } from 'react';
-import { Table } from 'react-bootstrap';
-import Select from 'react-select';
 import {
   DndContext,
   closestCenter,
@@ -21,17 +20,25 @@ import {
   arrayMove
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-
-import ReactPagination from '../../../flight/components/SharedLayouts/ReactPagination';
-import TableLoaderSkeleton from '../../../shared/components/table/TableLoaderSkeleton';
-import { scrollToTopOnAction } from '../../../utilities/helperUtils';
-import CommonTooltip from './CommonTooltip';
-import TableNoDataFound from './TableNoDataFound';
-import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
-import { format } from '@/shared/utils/dateFns';
+import { Table } from 'react-bootstrap';
 import { BsX } from 'react-icons/bs';
 import { MdDragIndicator } from 'react-icons/md';
-import { ThemeContext } from '../../../context/ThemeContext';
+import Select from 'react-select';
+
+// --- @accounting module ---
+import TableLoaderSkeleton, {
+  ReactPagination
+} from '@accounting/components/common/DataTable/TableHelpers';
+
+// --- other modules ---
+import PermissionWrapper from '@/common/components/AuthorizationComponents/PermissionWrapper';
+import { ThemeContext } from '@/context/ThemeContext';
+import { format } from '@/shared/utils/dateFns';
+import { scrollToTopOnAction } from '@/utilities/helperUtils';
+
+// --- local ---
+import CommonTooltip from './CommonTooltip';
+import TableNoDataFound from './TableNoDataFound';
 
 function CActionButton({ action, index, item, hasScrollAnimation = true }) {
   return (
@@ -424,7 +431,11 @@ const CommonTable = ({
           <ReactPagination
             currentPage={page}
             setCurrentPage={setPage}
-            totalPages={data?.totalPages}
+            // `?? 0` preserves the previous behaviour: the flight component
+            // defaulted pageCount to 0, which renders nothing at all; the
+            // accounting one defaults to 1, which would show a lone "1" for an
+            // endpoint that returns rows but no totalPages.
+            totalPages={data?.totalPages ?? 0}
           />
         </div>
       )}

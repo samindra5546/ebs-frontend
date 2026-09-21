@@ -17,13 +17,30 @@ import amountFormatter from '@accounting/utils/other-text';
 /**
  * The row key a balance entry contributes.
  *
- * A real recon GL gets `<name>Balance`; the API's roll-up rows have no
- * `reconGlId` and are identified by the first 7 characters of their name
- * ("TotalDr"/"TotalCr"), which is what makes them addressable as columns.
+ * Keyed by recon GL **ID**, never by name - the same rule the details view
+ * already follows (`drCrGroupKey`). `reconGlName` is a display string and is
+ * neither unique nor safe as a key:
+ *
+ * - **Not unique.** A company can hold two recon GLs under one name (seen in
+ *   production: "Hub Consumables" as both 10051105021 and 10051404009). Both
+ *   collapsed onto `Hub ConsumablesBalance`, giving TanStack two columns with
+ *   the same id and React two children with the same key. React then leaves
+ *   orphaned <th>/<td> nodes behind, which survive into the NEXT render - so
+ *   switching to the details view inherited a stray leading header cell and
+ *   every group header sat one column left of its own Debit/Credit pair.
+ * - **Not dot-free.** TanStack reads a dotted `accessorKey` as a deep path, so
+ *   a GL named "Other Misc. Expense" rendered empty cells; worse, it derives
+ *   the column id as `accessorKey.replaceAll('.', '_')`, so that column's id
+ *   never matched the raw key in `defaultHiddenColumns` and a zero-balance
+ *   column could not be hidden.
+ *
+ * A GUID is unique and contains no dots, so both classes are closed at once.
+ * The API's roll-up rows have no `reconGlId` and are still identified by the
+ * first 7 characters of their name ("TotalDr"/"TotalCr").
  */
 export const getKeyForIndicator = (item) =>
   item?.reconGlId
-    ? `${item?.reconGlName}Balance`
+    ? `reconGl_${item?.reconGlId}`
     : item?.reconGlName?.substring(0, 7);
 
 export const isRollupKey = (key) => key === 'TotalDr' || key === 'TotalCr';

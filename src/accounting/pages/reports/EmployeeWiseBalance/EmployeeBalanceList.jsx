@@ -393,9 +393,11 @@ const EmployeeBalanceList = ({
         .map((row) =>
           columnsWithoutSL.map((column) => ({
             text: row[column?.accessorKey],
-            alignment: /balance|total/i.test(column?.accessorKey)
-              ? 'right'
-              : 'left'
+            // Read off the column's own `meta.align` rather than regexing its
+            // key. The key no longer carries the word "Balance" (see
+            // getKeyForIndicator), and the details view's leaf keys never did -
+            // so the regex silently left-aligned amounts in both.
+            alignment: column?.meta?.align === 'right' ? 'right' : 'left'
           }))
         );
 

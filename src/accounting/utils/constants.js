@@ -90,6 +90,11 @@ export const accountNameNumberMapOnView = new Map([
   [
     postingKeyTypes?.Employee,
     { accNo: 'employeeCode', accName: 'employeeName' }
+  ],
+  [postingKeyTypes?.Feeder, { accNo: 'feederCode', accName: 'feederName' }],
+  [
+    postingKeyTypes?.Gateway,
+    { accNo: 'bankAccountNo', accName: 'bankAccountName' }
   ]
 ]);
 
@@ -103,16 +108,16 @@ export const formatNameWithCode = (name, code) => {
 export const getSCEIndicator = (transaction = {}) => {
   if (transaction?.partyName) return `${transaction?.partyName ?? ''} `;
 
-  const type = postingKeyTypesMap?.get(transaction?.postingKeyType);
+  const postingKeyType = transaction?.postingKeyType;
+  if (postingKeyType === postingKeyTypes?.GL) return '';
 
-  if (type === 'Bank' || type === 'Gateway')
-    return `${transaction?.bankAccountName ?? ''} (${transaction?.bankAccountNo ?? ''})`;
-  if (type === 'Customer')
-    return `${transaction?.customerName ?? ''} (${transaction?.customerCode ?? ''})`;
-  if (type === 'Vendor')
-    return `${transaction?.supplierName ?? ''} (${transaction?.supplierCode ?? ''})`;
+  const partyFields = accountNameNumberMapOnView?.get(postingKeyType);
+  if (!partyFields) return '';
 
-  return '';
+  return formatNameWithCode(
+    transaction?.[partyFields.accName],
+    transaction?.[partyFields.accNo]
+  );
 };
 
 export const booleanOptions = (isStatus = false) => [

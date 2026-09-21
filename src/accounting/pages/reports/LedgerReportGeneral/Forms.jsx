@@ -1,5 +1,6 @@
+// --- third-party packages ---
 import React, { useEffect, useMemo } from 'react';
-import { API } from '@accounting/api/endpoints';
+import { yupResolver } from '@hookform/resolvers/yup';
 import {
   Accordion,
   AccordionBody,
@@ -9,23 +10,30 @@ import {
   Col,
   Row
 } from 'react-bootstrap';
-import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import { useForm } from 'react-hook-form';
-import useGET from '@accounting/hooks/use-get.hook';
-import { yupResolver } from '@hookform/resolvers/yup';
-import formatDate from '@accounting/utils/formatDate';
-import { getActiveBranch } from '@/utilities/localStorage';
-import { useUserContext } from '@/context/UserProvider';
-import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions';
+import * as yup from 'yup';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import InputLoaderSkeleton from '@accounting/components/common/InputLoaderSkeleton';
 import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions';
 import {
   dimensionResolver,
   reverseDimensionItem
 } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
-import InputLoaderSkeleton from '@accounting/components/common/InputLoaderSkeleton';
-import useBranches from '../useBranches';
+import useGET from '@accounting/hooks/use-get.hook';
+import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions';
 // import { isEmptyObject } from '@accounting/utils/commonFunc';
-import * as yup from 'yup';
+import formatDate from '@accounting/utils/formatDate';
+
+// --- other modules ---
+import { useUserContext } from '@/context/UserProvider';
+import { getActiveBranch } from '@/utilities/localStorage';
+
+// --- local ---
+import useBranches from '../useBranches';
+import styles from './Forms.module.css';
 
 const Forms = ({
   sections,
@@ -414,62 +422,74 @@ const Forms = ({
                     ? { ...field, options: oppositeAccountOptions }
                     : field
                 )
-                ?.map((field) => (
-                  <CommonInputFields
-                    key={field?.name}
-                    errors={errors}
-                    control={control}
-                    type={field?.type}
-                    name={field?.name}
-                    label={field?.label}
-                    placeholder={field?.placeholder}
-                    disabled={field?.disabled}
-                    required={field?.required}
-                    floatingLabel={field?.floatingLabel}
-                    noBottomMargin
-                    {...(field?.type === 'datePicker' && {
-                      readOnly: field?.disabled,
-                      canEdit: true
-                      // min: field?.name === 'toDate' ? new Date(fromDate) : ''
-                    })}
-                    {...(field?.type === 'radioGroup' && {
-                      options: currencyOptions,
-                      dataLabel: field?.dataLabel,
-                      dataValue: field?.dataValue
-                    })}
-                    {...(field?.type === 'searchableDropdown' && {
-                      isClearable: true,
-                      labelKey: field?.dataLabel,
-                      valueKey: field?.dataValue,
-                      optionMaxWidth: '400px',
-                      isLoading: field?.isLoading,
-                      ...(field?.isDynamic
-                        ? {
-                            options: getOptions(
-                              field?.id,
-                              watch(`dimension_${field?.parentId}`)
-                            ),
-                            onChangeHandler: (data) =>
-                              searchableDropdownHandler(field, data)
-                          }
-                        : {
-                            options: field?.options,
-                            onChangeHandler: (data) =>
-                              handleSearchableDropdown(data, field)
-                          })
-                    })}
-                    {...(field?.type === 'searchableMultiselectDropdown' && {
-                      options: field?.options?.length > 0 ? field?.options : [],
-                      isLoading: field?.isLoading
-                      // onChangeCustom: (data) =>
-                      //   handleSearchableMultiselectDropdown(data, field)
-                    })}
-                    {...(field?.type === 'booleanRadio' && {
-                      trueLabel: field?.trueLabel,
-                      falseLabel: field?.falseLabel
-                    })}
-                  />
-                ))}
+                ?.map((field) => {
+                  const inputField = (
+                    <CommonInputFields
+                      key={field?.name}
+                      errors={errors}
+                      control={control}
+                      type={field?.type}
+                      name={field?.name}
+                      label={field?.label}
+                      labelCol={field?.labelCol}
+                      placeholder={field?.placeholder}
+                      disabled={field?.disabled}
+                      required={field?.required}
+                      floatingLabel={field?.floatingLabel}
+                      noBottomMargin
+                      {...(field?.type === 'datePicker' && {
+                        readOnly: field?.disabled,
+                        canEdit: true
+                        // min: field?.name === 'toDate' ? new Date(fromDate) : ''
+                      })}
+                      {...(field?.type === 'radioGroup' && {
+                        options: currencyOptions,
+                        dataLabel: field?.dataLabel,
+                        dataValue: field?.dataValue
+                      })}
+                      {...(field?.type === 'searchableDropdown' && {
+                        isClearable: true,
+                        labelKey: field?.dataLabel,
+                        valueKey: field?.dataValue,
+                        optionMaxWidth: '400px',
+                        isLoading: field?.isLoading,
+                        ...(field?.isDynamic
+                          ? {
+                              options: getOptions(
+                                field?.id,
+                                watch(`dimension_${field?.parentId}`)
+                              ),
+                              onChangeHandler: (data) =>
+                                searchableDropdownHandler(field, data)
+                            }
+                          : {
+                              options: field?.options,
+                              onChangeHandler: (data) =>
+                                handleSearchableDropdown(data, field)
+                            })
+                      })}
+                      {...(field?.type === 'searchableMultiselectDropdown' && {
+                        options:
+                          field?.options?.length > 0 ? field?.options : [],
+                        isLoading: field?.isLoading
+                        // onChangeCustom: (data) =>
+                        //   handleSearchableMultiselectDropdown(data, field)
+                      })}
+                      {...(field?.type === 'booleanRadio' && {
+                        trueLabel: field?.trueLabel,
+                        falseLabel: field?.falseLabel
+                      })}
+                    />
+                  );
+
+                  return field?.spanTwoColumns ? (
+                    <div key={field?.name} className={styles.spanTwoColumns}>
+                      {inputField}
+                    </div>
+                  ) : (
+                    inputField
+                  );
+                })}
             </div>
           );
 

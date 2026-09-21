@@ -1,18 +1,23 @@
+// --- third-party packages ---
 import { useMemo } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useFieldArray, useForm } from 'react-hook-form';
-import formatDate from '@/accounting/utils/formatDate';
-import { singleVoucherValidation } from '@/accounting/components/GLmodule/Helpers365/SingleVoucherValidation';
-import { VOUCHER_DATE_CONTEXT_KEY } from '@/accounting/components/GLmodule/Helpers365/voucherDateAllowed';
+
+// --- @accounting module ---
 import {
   buildInitialValues,
   reverseDimensionItem
-} from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
-import { getReconPartyFromRow } from '@/accounting/components/GLmodule/Helpers365/reconDropdownUrl';
-import { DEFAULT_RATE_TYPE_ID } from '@/accounting/components/GLmodule/Helpers365/rateInformation';
-import { toPositiveIntOrNull } from '@/accounting/utils/other-text';
-import { getFileUrl } from '@/utilities/fileUrlUtils';
+} from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
+import { DEFAULT_RATE_TYPE_ID } from '@accounting/components/GLmodule/Helpers365/rateInformation';
+import { getReconPartyFromRow } from '@accounting/components/GLmodule/Helpers365/reconDropdownUrl';
+import { singleVoucherValidation } from '@accounting/components/GLmodule/Helpers365/SingleVoucherValidation';
+import { VOUCHER_DATE_CONTEXT_KEY } from '@accounting/components/GLmodule/Helpers365/voucherDateAllowed';
+import formatDate from '@accounting/utils/formatDate';
+import { toPositiveIntOrNull } from '@accounting/utils/other-text';
+
+// --- other modules ---
 import { ACCOUNTING_BASE_URL } from '@/constants/ServerEndpoints';
+import { getFileUrl } from '@/utilities/fileUrlUtils';
 
 // Each row's existing (already-uploaded) attachments come back as
 // {id, moduleWiseTransactionMasterId, moduleWiseTransactionDetailsId,
@@ -45,8 +50,8 @@ const mapExistingAttachments = (attachments = []) =>
  *
  * In create mode the form starts from `initialValues`. In edit mode it hydrates
  * from `invoiceEditData`: splits the signed `drCrAmount` back into dr/cr, restores
- * dimensions via reverseDimensionItem, reconstructs account no/name + scbId from whichever
- * of COA/customer/supplier/bank/recon fields is set, and maps rate/cheque fields.
+ * dimensions via reverseDimensionItem, reconstructs account no/name + scbId from the
+ * row's own COA fields plus getReconPartyFromRow, and maps rate/cheque fields.
  *
  * Also provides the `transactionDetailsGlobals` field array (rows).
  */
@@ -77,57 +82,34 @@ export default function useJournalForm({
             (item) => item?.id === invoiceEditData?.voucherCategoryId
           )?.code,
           transactionDetailsGlobals:
-            invoiceEditData?.moduleWiseTransactionDetails?.map((item) => ({
-              ...item,
-              ...reverseDimensionItem(item?.dimensionItem),
-              accountNo:
-                item?.chartOfAccountNo ||
-                item?.customerCode ||
-                item?.supplierCode ||
-                item?.bankAccountNo ||
-                item?.employeeCode ||
-                item?.reconGlNo,
-              accName:
-                item?.chartofAccountName ||
-                item?.customerName ||
-                item?.supplierName ||
-                item?.bankAccountName ||
-                item?.employeeName,
-              type: item?.postingKeyType || null,
-              reconGlId: item?.reconGlId || null,
-              // Exactly one party id is ever set on a recon row, so this reads
-              // as "whichever one the row is linked to". Employee (recon type
-              // 6) has to be in this chain or an employee-linked row reopens
-              // with an empty S / C / E field and silently submits null.
-              scbId:
-                item?.customerId ||
-                item?.supplierId ||
-                item?.bankAccountId ||
-                item?.employeeId ||
-                null,
-              isReconGL: !!(item?.reconGlId && item?.reconGlName),
-              reconGlFor:
-                getReconPartyFromRow(item)?.reconGlFor ??
-                item?.reconGlFor ??
-                '',
-              chartofAccountId:
-                item?.customerId ||
-                item?.supplierId ||
-                item?.bankAccountId ||
-                item?.employeeId ||
-                null,
-              drAmount:
-                parseFloat(item?.drCrAmount) > 0
-                  ? parseFloat(item?.drCrAmount)
-                  : null,
-              crAmount:
-                parseFloat(item?.drCrAmount) < 0
-                  ? parseFloat(Math.abs(item?.drCrAmount))
-                  : null,
-              accParticular: item?.accountParticular || null,
-              attachment: mapExistingAttachments(item?.attachments),
-              deletedAttachmentIds: []
-            })),
+            invoiceEditData?.moduleWiseTransactionDetails?.map((item) => {
+              const party = getReconPartyFromRow(item);
+
+              return {
+                ...item,
+                ...reverseDimensionItem(item?.dimensionItem),
+                accountNo:
+                  item?.chartOfAccountNo || party?.code || item?.reconGlNo,
+                accName: item?.chartofAccountName || party?.name,
+                type: item?.postingKeyType || null,
+                reconGlId: item?.reconGlId || null,
+                scbId: party?.id ?? null,
+                isReconGL: !!(item?.reconGlId && item?.reconGlName),
+                reconGlFor: party?.reconGlFor ?? item?.reconGlFor ?? '',
+                chartofAccountId: party?.id ?? null,
+                drAmount:
+                  parseFloat(item?.drCrAmount) > 0
+                    ? parseFloat(item?.drCrAmount)
+                    : null,
+                crAmount:
+                  parseFloat(item?.drCrAmount) < 0
+                    ? parseFloat(Math.abs(item?.drCrAmount))
+                    : null,
+                accParticular: item?.accountParticular || null,
+                attachment: mapExistingAttachments(item?.attachments),
+                deletedAttachmentIds: []
+              };
+            }),
           transDate: formatDate(invoiceEditData?.transDate),
           genParticular: invoiceEditData?.genParticular || '',
           requisitionId: invoiceEditData?.requisitionNo || null,

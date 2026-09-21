@@ -65,7 +65,11 @@ paths. Fixed, with the pre-split `initialRate` kept as a fallback (same as
 3. **The branch's own currency is in that list and is EDITABLE**, exactly like
    the rest — it is quoted per dollar too. A branch currency that is *not* in the
    reporting list is appended, since its rate is still needed for
-   `usdToBranchCurrencyRate`.
+   `usdToBranchCurrencyRate`. **That append is `withBranchCurrency`, and it is
+   shared with the payload list** (2026-09-21) — before that only the INPUT list
+   appended it, so such a currency got a field on screen but no
+   `exchangeRateInfo` entry and reached the backend as `usdToBranchCurrencyRate`
+   alone. The rate is deliberately repeated in both keys now.
    - Two earlier drafts got this wrong and are worth not re-deriving: excluding
      by `baseCurrencyId` (it is the *branch*, not the company base), and
      rendering the branch rate as a **disabled** reference field (corrected by
@@ -125,7 +129,10 @@ Replaced the old static `usdToTargetRate`/`usdToBDTRate` rules in **both**
 ```js
 {
   usdToBranchCurrencyRate,   // the branch's own rate
-  exchangeRateInfo           // [{ currencyId, code, rate }] — EVERY reporting currency, branch included
+  exchangeRateInfo           // [{ currencyId, code, rate }] — EVERY reporting currency, branch ALWAYS included
+                             //   (appended via withBranchCurrency when the branch
+                             //   currency is not itself a reporting currency), so
+                             //   the branch rate is repeated in both keys
 }
 ```
 `rateType` is now the real selected id (was hardcoded `1`); `isRateModified` is
@@ -144,6 +151,15 @@ change at the call sites, which only carry a pointer comment.
 Resolution order per currency: **the form's own value** → the live conversion row
 → the company seed → 0. Preferring the form value means the payload can never
 disagree with what was on screen.
+
+**Edit mode keeps the same guarantee** (`buildSavedExchangeRateInfo`, 2026-09-21):
+a voucher saved before the branch currency was carried in `exchangeRateInfo` has
+no entry for it, because the master keeps that rate under
+`usdToBranchCurrencyRate` and not inside `currencyRates`. One is appended from
+**that saved rate**, never re-resolved from today's rows — re-saving an old
+voucher must not re-book it. The branch currency is also in the code→id map now,
+so a saved row for a currency outside the reporting list recovers a real
+`currencyId` instead of `null`.
 
 `usdToBranchCurrencyRate` follows the same chain and then falls back to **the
 branch's own entry in the `exchangeRateInfo` just built** — taken from there

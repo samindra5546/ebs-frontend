@@ -301,9 +301,20 @@ const CustomerWiseBalance = () => {
     notifyError(errors.response?.data?.message || 'Error occurred');
   };
 
+  // Keyed by recon GL ID, never by name - the same rule the details view
+  // already follows (`drCrGroupKey`). `reconGlName` is a display string and is
+  // neither unique nor dot-free: two recon GLs can share one name (seen in
+  // production: "Hub Consumables" as both 10051105021 and 10051404009), which
+  // gave TanStack two columns with the same id and React two children with the
+  // same key - leaving orphaned <th>/<td> nodes that survived into the NEXT
+  // render, so the details view inherited a stray leading header cell and every
+  // group header sat one column left of its own Debit/Credit pair. A dotted
+  // name ("Other Misc. Expense") was read by TanStack as a deep accessor path
+  // (empty cells) and had its column id rewritten to `..._...`, so it could
+  // never be matched by `defaultHiddenColumns`. A GUID closes both.
   const getKeyForIndicator = (item) =>
     item?.reconGlId
-      ? `${item?.reconGlName}Balance`
+      ? `reconGl_${item?.reconGlId}`
       : item?.reconGlName?.substring(0, 7);
 
   const customerIdentity = (item) => ({
@@ -426,7 +437,11 @@ const CustomerWiseBalance = () => {
               ? 'Total Cr'
               : key === 'TotalDr'
                 ? 'Total Dr'
-                : `SPGL ${key.replace('Balance', '')} Balance`,
+                : `SPGL ${
+                    filteredGrandTotal?.find(
+                      (item) => getKeyForIndicator(item) === key
+                    )?.reconGlName ?? ''
+                  } Balance`,
         key,
         value: pageWiseMap.get(key) || '',
         className: 'text-end'
@@ -665,7 +680,11 @@ const CustomerWiseBalance = () => {
         const eachRow = tableColumnWithoutSL?.map((col) => ({
           text: row[col?.accessorKey],
           // alignment: /^.*balance.*$/i.test(col?.key) ? 'right' : 'left'
-          alignment: /balance|total/i.test(col?.accessorKey) ? 'right' : 'left'
+          // Read off the column's own `meta.align` rather than regexing its key.
+          // The key no longer carries the word "Balance" (see
+          // getKeyForIndicator), and the details view's leaf keys never did -
+          // so the regex silently left-aligned amounts in both.
+          alignment: col?.meta?.align === 'right' ? 'right' : 'left'
         }));
         return eachRow;
       });

@@ -1,0 +1,9 @@
+.spanTwoColumns {
+  grid-column: auto;
+}
+
+@media (min-width: 37.5rem) {
+  .spanTwoColumns {
+    grid-column: span 2;
+  }
+}
