@@ -74,7 +74,7 @@ const UnpostedVoucherAlert = ({
                 className="badge rounded-pill"
                 style={{
                   backgroundColor: 'var(--warning-tint-text)',
-                  color: '#ffffff',
+                  color: 'var(--warning-tint-text-on)',
                   fontSize: '0.85rem',
                   fontWeight: 700,
                   padding: '0.3rem 0.65rem'

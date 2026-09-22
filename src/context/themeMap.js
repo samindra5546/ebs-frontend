@@ -115,6 +115,9 @@ function generateDerivedColors(colors) {
   const pRgb = hexToRgb(primary);
   const sRgb = hexToRgb(secondary);
   const wRgb = hexToRgb(warning);
+  const successRgb = hexToRgb(success);
+  const dangerRgb = hexToRgb(danger);
+  const infoRgb = hexToRgb(info);
   const derived = {};
 
   // Primary rgba variants (0.1 – 0.9)
@@ -136,6 +139,25 @@ function generateDerivedColors(colors) {
   for (let i = 1; i <= 9; i++) {
     derived[`--rgba-warning-${i}`] =
       `rgba(${wRgb.r}, ${wRgb.g}, ${wRgb.b}, ${(i * 0.1).toFixed(1)})`;
+  }
+
+  // Success / danger / info rgba variants (0.1 – 0.9) — same shape as
+  // primary/secondary/warning above, added to cover soft tint backgrounds
+  // (e.g. ConfirmActionModal's success/warning/danger info boxes,
+  // BudgetReport's info highlight, BudgetAllocationTable's success total row)
+  // that previously hardcoded their own `rgb(227,241,232)`-style tints
+  // instead of deriving them from the theme's actual semantic colors.
+  for (let i = 1; i <= 9; i++) {
+    derived[`--rgba-success-${i}`] =
+      `rgba(${successRgb.r}, ${successRgb.g}, ${successRgb.b}, ${(i * 0.1).toFixed(1)})`;
+  }
+  for (let i = 1; i <= 9; i++) {
+    derived[`--rgba-danger-${i}`] =
+      `rgba(${dangerRgb.r}, ${dangerRgb.g}, ${dangerRgb.b}, ${(i * 0.1).toFixed(1)})`;
+  }
+  for (let i = 1; i <= 9; i++) {
+    derived[`--rgba-info-${i}`] =
+      `rgba(${infoRgb.r}, ${infoRgb.g}, ${infoRgb.b}, ${(i * 0.1).toFixed(1)})`;
   }
 
   // Hover / dark adjustments (match SCSS color.adjust $lightness offsets)
@@ -247,7 +269,30 @@ export const themeMap = {
       '--tile-tint-orange': '#FFEDD5',
       '--tile-tint-green': '#DCFCE7',
       '--tile-tint-blue': '#DBEAFE',
-      '--tile-tint-red': '#FEE2E2'
+      '--tile-tint-red': '#FEE2E2',
+
+      // --- Tile icon foregrounds — paired with --tile-tint-* backgrounds for
+      // dashboard KPI icon circles (HomePage.jsx, ProductTiles.jsx), replacing
+      // hardcoded per-component color arrays. The Uddogi xlsx's tile-tint rows
+      // only document the pastel BACKGROUND ("purple-100 — icon circle behind
+      // Accounts"), not a paired foreground, so these reuse the xlsx's own
+      // Semantic-group swatches of the same hue: Purple #6F42C1, Orange
+      // #F8CB00 ("Custom orange — NOT Bootstrap default"), Cyan #17A2B8
+      // (= --badge-info-bg), Success #4DBD74 (= --success), Danger #F86C6B
+      // (= --danger). Same literal in both modes as the tints above.
+      '--tile-icon-purple': '#6F42C1',
+      '--tile-icon-orange': '#F8CB00',
+      '--tile-icon-green': '#4DBD74',
+      '--tile-icon-blue': '#17A2B8',
+      '--tile-icon-red': '#F86C6B',
+
+      // --- Tooltip surface — a fixed dark chrome regardless of theme mode
+      // (the conventional tooltip treatment; matches Bootstrap's own default
+      // of staying dark in both light/dark UIs). Values are Uddogi's own
+      // "Dark" (#2F353A, "Darkest brand neutral") and "White" (#FFFFFF)
+      // swatches, not invented.
+      '--tooltip-bg': '#2F353A',
+      '--tooltip-text': '#FFFFFF'
     },
     dark: {
       // --- Odoo dark palette (Uddogi brand swap) ---
@@ -309,7 +354,18 @@ export const themeMap = {
       '--tile-tint-orange': '#FFEDD5',
       '--tile-tint-green': '#DCFCE7',
       '--tile-tint-blue': '#DBEAFE',
-      '--tile-tint-red': '#FEE2E2'
+      '--tile-tint-red': '#FEE2E2',
+
+      // --- Tile icon foregrounds — same literal as light, see note there. ---
+      '--tile-icon-purple': '#6F42C1',
+      '--tile-icon-orange': '#F8CB00',
+      '--tile-icon-green': '#4DBD74',
+      '--tile-icon-blue': '#17A2B8',
+      '--tile-icon-red': '#F86C6B',
+
+      // --- Tooltip surface — same literal as light, see note there. ---
+      '--tooltip-bg': '#2F353A',
+      '--tooltip-text': '#FFFFFF'
     }
   },
 
@@ -432,10 +488,18 @@ export function applyTheme(themeId, mode) {
   // near-black wash), both derived from the theme's own --warning.
   const warningColor = variant['--warning'];
   if (warningColor) {
-    root.style.setProperty(
-      '--warning-tint-text',
-      mode === 'dark' ? adjustLightness(warningColor, 20) : adjustLightness(warningColor, -25)
-    );
+    const warningTintText =
+      mode === 'dark' ? adjustLightness(warningColor, 20) : adjustLightness(warningColor, -25);
+    root.style.setProperty('--warning-tint-text', warningTintText);
+
+    // 3c. Readable contrast counterpart for anything using --warning-tint-text
+    // as a SOLID background (e.g. UnpostedVoucherAlert's count badge). Unlike
+    // --on-primary/--on-danger, --warning-tint-text isn't a fixed brand color
+    // — it flips from dark (light mode) to light gold (dark mode) — so a
+    // hardcoded white would read fine in light mode and go unreadable in dark
+    // mode. Computed the same way as getReadableTextColor, just against this
+    // derived value instead of a theme-declared one.
+    root.style.setProperty('--warning-tint-text-on', getReadableTextColor(warningTintText));
   }
 
   // 4. Set the theme-version attribute (triggers SCSS dark structural rules)

@@ -34,29 +34,39 @@ const formatAmount = (val) => {
   return String(val);
 };
 
+// ApexCharts draws via SVG attributes, not CSS, so it can't resolve
+// `var(--token)` strings — the actual computed color has to be read off
+// :root and passed in as a literal. Re-read on every theme toggle since
+// applyTheme() rewrites these custom properties on <html> at that point.
+const readCssVar = (name, fallback) =>
+  getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+
 const RevenueExpensesTrend = () => {
   const [period, setPeriod] = useState(6);
   const { selectedTheme } = useContext(ThemeContext);
   const isDark = selectedTheme === 'dark';
-  const [primaryColor, setPrimaryColor] = useState('#5956E9');
+  const [chartColors, setChartColors] = useState({
+    primary: '#3276BF',
+    danger: '#F86C6B',
+    borderColor: '#DEE2E6',
+    textMuted: '#73818F'
+  });
 
   const { trend, isLoading, isError } = useRevenueExpensesTrend(period);
 
   useEffect(() => {
-    if (isDark) {
-      setPrimaryColor('#10b981');
-    } else {
-      const computed = getComputedStyle(document.documentElement)
-        .getPropertyValue('--primary')
-        .trim();
-      setPrimaryColor(computed || '#5956E9');
-    }
+    setChartColors({
+      primary: readCssVar('--primary', '#3276BF'),
+      danger: readCssVar('--danger', '#F86C6B'),
+      borderColor: readCssVar('--border-color', '#DEE2E6'),
+      textMuted: readCssVar('--text-muted', '#73818F')
+    });
   }, [isDark]);
 
   const chartData = trend ?? EMPTY_TREND;
   const monthLabels = chartData.categories;
 
-  const labelColor = isDark ? 'rgba(255,255,255,0.7)' : '#495057';
+  const labelColor = chartColors.textMuted;
 
   const options = useMemo(
     () => ({
@@ -71,7 +81,7 @@ const RevenueExpensesTrend = () => {
         width: [3, 3],
         curve: 'straight'
       },
-      colors: [primaryColor, '#e74c3c'],
+      colors: [chartColors.primary, chartColors.danger],
       markers: {
         size: 4,
         hover: { sizeOffset: 2 }
@@ -80,11 +90,11 @@ const RevenueExpensesTrend = () => {
         categories: monthLabels,
         axisBorder: {
           show: true,
-          color: isDark ? 'rgba(255,255,255,0.15)' : '#dee2e6'
+          color: chartColors.borderColor
         },
         axisTicks: {
           show: true,
-          color: isDark ? 'rgba(255,255,255,0.15)' : '#dee2e6'
+          color: chartColors.borderColor
         },
         labels: { style: { fontSize: '12px', colors: labelColor } }
       },
@@ -95,7 +105,7 @@ const RevenueExpensesTrend = () => {
         },
         axisBorder: {
           show: true,
-          color: isDark ? 'rgba(255,255,255,0.15)' : '#dee2e6'
+          color: chartColors.borderColor
         }
       },
       legend: {
@@ -111,12 +121,12 @@ const RevenueExpensesTrend = () => {
         }
       },
       grid: {
-        borderColor: '#f1f1f1',
+        borderColor: chartColors.borderColor,
         strokeDashArray: 4
       },
       dataLabels: { enabled: false }
     }),
-    [monthLabels, primaryColor, isDark, labelColor]
+    [monthLabels, chartColors, labelColor]
   );
 
   // Gate on isLoading alone — `&& !trend` kept the stale chart on screen during
@@ -159,11 +169,7 @@ const RevenueExpensesTrend = () => {
               className="d-flex align-items-center justify-content-center h-100"
               style={{
                 fontSize: '0.85rem',
-                color: isError
-                  ? '#e74c3c'
-                  : isDark
-                    ? 'rgba(255,255,255,0.55)'
-                    : '#6c757d'
+                color: isError ? 'var(--danger)' : 'var(--text-muted)'
               }}>
               {isError
                 ? "Couldn't load this data. Try Refresh."

@@ -1,13 +1,11 @@
-import { ThemeContext } from '@/context/ThemeContext';
 import { formatMoney } from '@accounting/dashboard/utils/dashboardSummary';
-import { useContext } from 'react';
 import { Card } from 'react-bootstrap';
 import { IoChevronForward } from 'react-icons/io5';
 import { TiArrowSortedDown, TiArrowSortedUp } from 'react-icons/ti';
 
 const TrendSubInfo = ({ pct, direction, compareLabel }) => {
   const isUp = direction === 'up';
-  const color = isUp ? '#2ecc71' : '#e74c3c';
+  const color = isUp ? 'var(--success)' : 'var(--danger)';
   const Icon = isUp ? TiArrowSortedUp : TiArrowSortedDown;
   return (
     <div
@@ -15,7 +13,9 @@ const TrendSubInfo = ({ pct, direction, compareLabel }) => {
       style={{ fontSize: '0.78rem' }}>
       <Icon style={{ color, fontSize: '0.95rem', flexShrink: 0 }} />
       <span style={{ color, fontWeight: 600 }}>{pct}%</span>
-      {compareLabel && <span style={{ color: '#adb5bd' }}>{compareLabel}</span>}
+      {compareLabel && (
+        <span style={{ color: 'var(--text-muted)' }}>{compareLabel}</span>
+      )}
     </div>
   );
 };
@@ -29,7 +29,7 @@ const BreakdownSubInfo = ({ rows = [] }) => (
         style={{ fontSize: '0.75rem', gap: '0.5rem' }}>
         <span
           style={{
-            color: '#6c757d',
+            color: 'var(--text-muted)',
             minWidth: 0,
             overflow: 'hidden',
             textOverflow: 'ellipsis',
@@ -37,7 +37,7 @@ const BreakdownSubInfo = ({ rows = [] }) => (
           }}>
           {row.label}
         </span>
-        <span style={{ color: '#495057', fontWeight: 500, flexShrink: 0 }}>
+        <span style={{ color: 'var(--text-main)', fontWeight: 500, flexShrink: 0 }}>
           {formatMoney(row.value)}
         </span>
       </div>
@@ -47,15 +47,13 @@ const BreakdownSubInfo = ({ rows = [] }) => (
 
 const FinancialMetricCard = ({
   icon,
-  iconBg = '#f0f0f0',
-  iconColor = '#6c757d',
+  iconBg = 'var(--light)',
+  iconColor = 'var(--text-muted)',
   label,
   value,
   subInfo,
   onClick
 }) => {
-  const { selectedTheme } = useContext(ThemeContext);
-  const isDark = selectedTheme === 'dark';
   return (
     <Card
       className="h-100"
@@ -80,7 +78,9 @@ const FinancialMetricCard = ({
             {icon}
           </div>
           {onClick && (
-            <IoChevronForward style={{ color: '#ced4da', fontSize: '1rem' }} />
+            <IoChevronForward
+              style={{ color: 'var(--text-muted)', fontSize: '1rem' }}
+            />
           )}
         </div>
 
@@ -89,7 +89,7 @@ const FinancialMetricCard = ({
           <div
             style={{
               fontSize: '0.78rem',
-              color: isDark ? 'rgba(255,255,255,0.55)' : '#6c757d',
+              color: 'var(--text-muted)',
               marginBottom: 2
             }}>
             {label}
@@ -98,7 +98,7 @@ const FinancialMetricCard = ({
             style={{
               fontSize: '1.1rem',
               fontWeight: 700,
-              color: isDark ? '#fff' : '#212529',
+              color: 'var(--text-main)',
               lineHeight: 1.2
             }}>
             {formatMoney(value)}
