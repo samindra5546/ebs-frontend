@@ -1,15 +1,19 @@
-import { formatDateWithTime12H } from '../../../accounting/utilities/acc_dateFormatter';
+// --- other modules ---
+import {
+  dateFormatter,
+  formatDateWithTime12H
+} from '@accounting/utilities/acc_dateFormatter';
 
 // Fixed enum — small, stable option set, not backend dropdown-driven
 // (same convention as the Tangible/Intangible Type field in AssetGroupCreate).
 // NOTE: numeric id confirmed via sample payload (runType: 1) for the FIRST
 // option only — the remaining ids are a guess at enum order pending backend
 // confirmation.
-export const RUN_TYPE_OPTIONS = [
-  { id: 1, name: 'Monthly' },
-  { id: 2, name: 'Quarterly' },
-  { id: 3, name: 'Yearly' }
-];
+// export const RUN_TYPE_OPTIONS = [
+//   { id: 1, name: 'Monthly' },
+//   { id: 2, name: 'Quarterly' },
+//   { id: 3, name: 'Yearly' }
+// ];
 
 export const RUN_STATUS_OPTIONS = [
   { id: '', name: 'All' },
@@ -46,15 +50,63 @@ export const getRunSchedulerFields = (assetGroupOptions = []) => [
   // },
   {
     label: 'Asset Group',
-    name: 'assetGroupId',
-    type: 'dropdown',
+    name: 'assetGroupIds',
+    type: 'searchableMultiselectDropdown',
     options: assetGroupOptions,
-    dataLabel: 'assetGroupName',
-    dataValue: 'id',
-    placeholder: 'Select Asset Group',
+    overrideStrings: {
+      selectSomeItems: 'Select Asset Group',
+      allItemsAreSelected: 'All are selected'
+    },
     required: true
   }
 ];
+
+export const buildAssetGroupOptions = (assetGroups = []) =>
+  assetGroups.map((group) => ({
+    label: group?.assetGroupName,
+    value: group?.id
+  }));
+
+export const buildSchedulerPayload = (formData) => ({
+  assetGroupIds: (formData?.assetGroupIds ?? [])
+    .map((option) => option?.value)
+    .filter(Boolean)
+});
+
+export const mapVoucherLines = (voucher) =>
+  (voucher?.lines ?? []).map((line) => {
+    const drAmount = Number(line?.drAmount) || 0;
+    const crAmount = Number(line?.crAmount) || 0;
+    const isDebitAmount = drAmount > 0;
+    return {
+      chartOfAccountNo: line?.accountNumber,
+      chartofAccountName: line?.accountName,
+      drCrAmount: isDebitAmount ? drAmount : -crAmount,
+      accountParticular: line?.remarks,
+      isDebitAmount
+    };
+  });
+
+export const mapVoucherInfo = (voucher, { currencyCode = '', userName = '' }) => ({
+  transNo: voucher?.voucherNo ?? '',
+  transDate: voucher?.documentDate,
+  voucherCategoryName: voucher?.voucherTypeLabel,
+  postingStatus: voucher?.postingStatus === 'Posted',
+  totalDrCrAmount: Number(voucher?.totalDebit) || 0,
+  currencyInformationCode: currencyCode,
+  currencyInformationSymbol: '',
+  entryUser: voucher?.entryUser ?? userName,
+  entryDate: voucher?.entryDate,
+  postingUser: voucher?.postingUser ?? '',
+  postingDate: voucher?.postingDate ?? ''
+});
+
+export const buildVoucherPeriodLabel = (voucher) => {
+  const start = dateFormatter(voucher?.periodStart);
+  const end = dateFormatter(voucher?.documentDate);
+  if (start && end) return `${start} - ${end}`;
+  return start || end || '';
+};
 
 export const getRunHistorySearchFields = () => [
   {

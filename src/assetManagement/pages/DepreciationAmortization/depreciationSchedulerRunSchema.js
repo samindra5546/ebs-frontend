@@ -1,3 +1,4 @@
+// --- third-party packages ---
 import * as yup from 'yup';
 
 const depreciationSchedulerRunSchema = yup.object({
@@ -15,9 +16,9 @@ const depreciationSchedulerRunSchema = yup.object({
   //   .date()
   //   .typeError('To Date is required')
   //   .required('To Date is required'),
-  assetGroupId: yup
-    .string()
-    .nullable()
+  assetGroupIds: yup
+    .array()
+    .min(1, 'Asset Group is required')
     .required('Asset Group is required')
 });
 
