@@ -9,8 +9,8 @@ import * as yup from 'yup';
 import { API } from '@reconciliation/api/endPoint';
 import useGET from '@reconciliation/hooks/use-get.hook';
 import usePost from '@reconciliation/hooks/use-post.hook';
-import { BREADCRUMB_TEXT } from '@reconciliation/Utils/breadcrumbText';
 import { runFailureAlert } from '@reconciliation/Utils/alerts';
+import { BREADCRUMB_TEXT } from '@reconciliation/Utils/breadcrumbText';
 import {
   reconciliationRunConfirmation,
   supplierChangeConfirmation
@@ -23,10 +23,11 @@ import CommonInputFields, {
   Label
 } from '@accounting/components/common/CommonInputFields';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
-import formatDate from '@accounting/utils/formatDate';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import formatDate from '@accounting/utils/formatDate';
 import useLoadingSwal from '@accounting/utils/useLoadingSwal';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { useDebounce } from '@/shared/hooks/useDebounce';
 
 // --- local ---
 import UploadSummaryCard from './UploadSummaryCard';
@@ -69,6 +70,14 @@ const STATEMENT_FILE_TYPE_LABEL = 'Excel / CSV / TXT';
 const DROPZONE_STYLE = { minHeight: '5rem', maxHeight: '7rem' };
 
 const REMARKS_MAX_LENGTH = 500;
+
+/**
+ * How long the uploaded-statement probe waits after the last date keystroke.
+ *
+ * Long enough that typing a full date is one request, short enough that the
+ * run buttons do not feel stuck after picking from the calendar.
+ */
+const PROBE_DEBOUNCE_MS = 600;
 
 /**
  * BSP is required only for a supplier whose `requiresBspFile` is true, and
@@ -268,21 +277,58 @@ const OTAreconciliation = () => {
   const issueDateFrom = watch('issueDateFrom');
   const issueDateTo = watch('issueDateTo');
 
+  /**
+   * The probe's dates, debounced - the date fields are `canEdit`, so they can
+   * be TYPED, and rsuite commits a new value on every keystroke that happens
+   * to parse.
+   *
+   * rsuite's DatePicker gates only the calendar-select path behind its own
+   * validity check; `handleInputChange` then calls `updateValue` regardless,
+   * which fires `onChange` whenever the value differs. So typing "2026-08-24"
+   * walks through 2026-08-02, 2026-08-24 (and any other prefix that parses),
+   * and each one is a distinct `probeParams` object - i.e. a distinct React
+   * Query key, i.e. its own GET. Debouncing collapses that burst into the one
+   * request for the date the user actually stopped on.
+   *
+   * Debounced on the FORMATTED string rather than the Date object: two Date
+   * instances for the same day are never `===`, so a value-identical re-render
+   * would still look like a change and re-fire the query.
+   */
+  const probeDateFrom = useDebounce(
+    formatDate(issueDateFrom) || '',
+    PROBE_DEBOUNCE_MS
+  );
+  const probeDateTo = useDebounce(
+    formatDate(issueDateTo) || '',
+    PROBE_DEBOUNCE_MS
+  );
+
   const probeParams = useMemo(
     () => ({
       supplierCode: selectedSupplierCode || undefined,
-      issueDateFrom: formatDate(issueDateFrom) || undefined,
-      issueDateTo: formatDate(issueDateTo) || undefined,
+      issueDateFrom: probeDateFrom || undefined,
+      issueDateTo: probeDateTo || undefined,
       pageNumber: 1,
       pageSize: 1
     }),
-    [selectedSupplierCode, issueDateFrom, issueDateTo]
+    [selectedSupplierCode, probeDateFrom, probeDateTo]
   );
+
+  /**
+   * An inverted range is excluded too. It can only ever come back empty, so
+   * asking is a wasted round trip - and the schema is already reporting the
+   * ordering at root level, which is the message the user should be reading.
+   * A plain `<=` is safe on these: `formatDate` emits `yyyy-MM-dd`, which
+   * sorts lexicographically.
+   */
+  const datesInProbeOrder =
+    !(probeDateFrom && probeDateTo) || probeDateFrom <= probeDateTo;
 
   const canProbe = Boolean(
     probeParams.supplierCode &&
     probeParams.issueDateFrom &&
-    probeParams.issueDateTo
+    probeParams.issueDateTo &&
+    datesInProbeOrder
   );
 
   const {
@@ -296,13 +342,15 @@ const OTAreconciliation = () => {
     (statementProbe?.data?.data?.length ?? 0) > 0;
 
   /** Why the run buttons are unavailable, or null when they are. */
-  const runBlockedReason = !canProbe
-    ? 'Select a supplier and both dates first'
-    : probing
-      ? 'Checking for an uploaded statement...'
-      : !hasUploadedStatement
-        ? 'No statement uploaded for this supplier and period yet - upload one first'
-        : null;
+  const runBlockedReason = !datesInProbeOrder
+    ? '"From Date" is later than "To Date"'
+    : !canProbe
+      ? 'Select a supplier and both dates first'
+      : probing
+        ? 'Checking for an uploaded statement...'
+        : !hasUploadedStatement
+          ? 'No statement uploaded for this supplier and period yet - upload one first'
+          : null;
 
   /**
    * Keeps the supplier and period, clearing only the files.
@@ -553,6 +601,19 @@ const OTAreconciliation = () => {
      *
      * So if the backend requires it, the fix is for SupportedSuppliers to
      * populate it - not for this to send "null".
+     *
+     * ⚠ CONFIRMED 2026-09-22: `StatementUpload/upload` now rejects the request
+     * with `'Supplier Id' must not be empty` (FluentValidation `NotEmpty()`),
+     * so the field IS required while its only source still returns null. This
+     * is a backend contract gap, not something to paper over here - sending
+     * the CODE in a Guid field would either 400 again or, worse, bind to the
+     * wrong supplier. Owner decision (2026-09-22): SupportedSuppliers is to
+     * populate `supplierId`, and this guard then starts sending it unchanged.
+     *
+     * One thing to re-check if it still fails afterwards: `supplierOptions`
+     * above does `{ ...item, id: item.supplierCode }`, so a row carrying its
+     * GUID under `id` rather than `supplierId` would have it CLOBBERED by that
+     * override before it ever reaches here.
      */
     if (selectedSupplier?.supplierId) {
       payload.append('supplierId', selectedSupplier.supplierId);
