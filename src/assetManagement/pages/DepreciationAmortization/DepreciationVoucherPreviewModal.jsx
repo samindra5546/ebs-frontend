@@ -1,6 +1,7 @@
 // --- third-party packages ---
 import React from 'react';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
+import { MdOutlineInfo } from 'react-icons/md';
 import { Button } from 'react-bootstrap';
 
 // --- other modules ---
@@ -142,8 +143,17 @@ const DepreciationVoucherPreviewModal = ({
           />
         ))
       ) : (
-        <div className="text-center text-muted py-5">
-          No depreciation voucher was generated for the selected asset group(s).
+        <div className="text-center py-5">
+          <MdOutlineInfo
+            size="3.5rem"
+            className="mb-3"
+            style={{ color: 'var(--secondary)' }}
+          />
+          <h4 className="fw-bold fs-28 mb-2">No Voucher Generated</h4>
+          <p className="text-muted fs-22 mb-0">
+            No depreciation voucher was generated for the selected asset
+            group(s).
+          </p>
         </div>
       )}
 
