@@ -28,7 +28,7 @@ import { useUserContext } from '@/context/UserProvider';
 
 // --- local ---
 import DepreciationVoucherPreviewModal from './DepreciationVoucherPreviewModal';
-import SchedulerSummaryTiles from './SchedulerSummaryTiles';
+// import SchedulerSummaryTiles from './SchedulerSummaryTiles';
 import depreciationSchedulerRunSchema from './depreciationSchedulerRunSchema';
 import {
   buildAssetGroupOptions,
@@ -74,12 +74,12 @@ const DepreciationSchedulerInfo = () => {
   // helper text) — the stat tiles themselves are fetched independently by
   // SchedulerSummaryTiles. Same endpoint/params, so React Query dedupes this
   // against that component's call instead of firing a second network request.
-  const { data: summaryRes } = useGET(
-    API.DEPRECIATION_SCHEDULER_SUMMARY,
-    null,
-    hasViewPermission
-  );
-  const summary = summaryRes?.data ?? {};
+  // const { data: summaryRes } = useGET(
+  //   API.DEPRECIATION_SCHEDULER_SUMMARY,
+  //   null,
+  //   hasViewPermission
+  // );
+  // const summary = summaryRes?.data ?? {};
 
   const {
     data: historyRes,
@@ -191,17 +191,17 @@ const DepreciationSchedulerInfo = () => {
                 <span className="ms-2">Run Now</span>
               </LoadingButton>
 
-              {summary?.nextScheduledLabel && (
+              {/* {summary?.nextScheduledLabel && (
                 <span className="text-muted small">
                   Next auto-run: {summary.nextScheduledLabel}
                 </span>
-              )}
+              )} */}
             </div>
           </div>
         </div>
       )}
 
-      <SchedulerSummaryTiles hasViewPermission={hasViewPermission} />
+      {/* <SchedulerSummaryTiles hasViewPermission={hasViewPermission} /> */}
 
       <div className="card">
         <CommonCardHeader
