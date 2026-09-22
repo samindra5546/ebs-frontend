@@ -268,8 +268,6 @@ export const API = {
   //Supplier balance
   GetSupplierWiseBalance: `${ApiPrefix}/Report/SupplierWiseBalance`,
   GetEmployeeWiseBalance: `${ApiPrefix}/Report/EmployeeWiseBalance`,
-  // ASSUMED - named to match its three siblings above; confirm against the
-  // backend before release.
   GetFeederWiseBalance: `${ApiPrefix}/Report/FeederWiseBalance`,
 
   // Activity report - "Details" view. Same request payload and the same
@@ -280,7 +278,6 @@ export const API = {
   GetCustomerWiseBalanceDrCr: `${ApiPrefix}/Report/CustomerWiseBalanceDrCr`,
   GetSupplierWiseBalanceDrCr: `${ApiPrefix}/Report/SupplierWiseBalanceDrCr`,
   GetEmployeeWiseBalanceDrCr: `${ApiPrefix}/Report/EmployeeWiseBalanceDrCr`,
-  // ASSUMED - see GetFeederWiseBalance above.
   GetFeederWiseBalanceDrCr: `${ApiPrefix}/Report/FeederWiseBalanceDrCr`,
   ReconGlWiseBalance: `${ApiPrefix}/Report/ReconGlWiseBalance`,
   ReconGlWiseBalanceExcel: `${ApiPrefix}/Report/ReconGlWiseBalanceExcel`,
