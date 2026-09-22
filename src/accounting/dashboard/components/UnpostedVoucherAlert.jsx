@@ -1,8 +1,6 @@
-import { useContext } from 'react';
 import { IoChevronForward } from 'react-icons/io5';
 import { MdWarningAmber } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
-import { ThemeContext } from '@/context/ThemeContext';
 import { general_list_path } from '@accounting/utilities/pathName';
 import { ActionTypeNames } from '@accounting/utils/constants';
 
@@ -22,21 +20,6 @@ const CHECKER_PENDING_PRESET = {
   status: ActionTypeNames.Pending
 };
 
-const AMBER = {
-  light: {
-    bg: '#fff8ec',
-    border: '#ffe2a6',
-    text: '#b7791f',
-    badgeBg: '#ffedcc'
-  },
-  dark: {
-    bg: 'rgba(255, 193, 7, 0.08)',
-    border: 'rgba(255, 193, 7, 0.28)',
-    text: '#f5c451',
-    badgeBg: 'rgba(255, 193, 7, 0.18)'
-  }
-};
-
 const UnpostedVoucherAlert = ({
   title = 'Unposted Voucher',
   badgeText = 'Action Required',
@@ -44,8 +27,6 @@ const UnpostedVoucherAlert = ({
   isError = false
 }) => {
   const navigate = useNavigate();
-  const { selectedTheme } = useContext(ThemeContext);
-  const amber = selectedTheme === 'dark' ? AMBER.dark : AMBER.light;
 
   const items =
     count > 0
@@ -58,21 +39,21 @@ const UnpostedVoucherAlert = ({
     <div
       className="mb-3 p-2 p-sm-3 rounded"
       style={{
-        backgroundColor: amber.bg,
-        border: `1px solid ${amber.border}`
+        backgroundColor: 'var(--rgba-warning-1)',
+        border: '1px solid var(--rgba-warning-3)'
       }}>
       {/* Header */}
       <div className="d-flex align-items-center gap-2 mb-2 px-1">
         <MdWarningAmber
-          style={{ color: amber.text, fontSize: '1.15rem', flexShrink: 0 }}
+          style={{ color: 'var(--warning-tint-text)', fontSize: '1.15rem', flexShrink: 0 }}
         />
         <span className="fw-bold">{title}</span>
         {badgeText && (
           <span
             className="badge rounded-pill"
             style={{
-              backgroundColor: amber.badgeBg,
-              color: amber.text,
+              backgroundColor: 'var(--rgba-warning-2)',
+              color: 'var(--warning-tint-text)',
               fontWeight: 600
             }}>
             {badgeText}
@@ -92,7 +73,7 @@ const UnpostedVoucherAlert = ({
               <span
                 className="badge rounded-pill"
                 style={{
-                  backgroundColor: amber.text,
+                  backgroundColor: 'var(--warning-tint-text)',
                   color: '#ffffff',
                   fontSize: '0.85rem',
                   fontWeight: 700,

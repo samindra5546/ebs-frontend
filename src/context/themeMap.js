@@ -114,6 +114,7 @@ function generateDerivedColors(colors) {
   const { primary, secondary, accent, success, info, warning, danger } = colors;
   const pRgb = hexToRgb(primary);
   const sRgb = hexToRgb(secondary);
+  const wRgb = hexToRgb(warning);
   const derived = {};
 
   // Primary rgba variants (0.1 – 0.9)
@@ -126,6 +127,15 @@ function generateDerivedColors(colors) {
   for (let i = 1; i <= 9; i++) {
     derived[`--rgba-secondary-${i}`] =
       `rgba(${sRgb.r}, ${sRgb.g}, ${sRgb.b}, ${(i * 0.1).toFixed(1)})`;
+  }
+
+  // Warning rgba variants (0.1 – 0.9) — for tinted warning surfaces (banners,
+  // alerts) that need a translucent wash of --warning rather than a solid
+  // fill. e.g. UnpostedVoucherAlert uses --rgba-warning-1/2/3 for its
+  // background/badge/border instead of a separately hand-picked amber.
+  for (let i = 1; i <= 9; i++) {
+    derived[`--rgba-warning-${i}`] =
+      `rgba(${wRgb.r}, ${wRgb.g}, ${wRgb.b}, ${(i * 0.1).toFixed(1)})`;
   }
 
   // Hover / dark adjustments (match SCSS color.adjust $lightness offsets)
@@ -184,7 +194,7 @@ export const themeMap = {
       '--info': '#63C2DE',
       '--warning': '#FFC107',
       '--danger': '#F86C6B',
-      '--light': '#f3f3f3',
+      '--light': '#F0F3F5',
       '--nav-headbg': '#141414',
       '--sidebar-bg': '#141414',
       '--headerbg': 'transparent',
@@ -222,9 +232,9 @@ export const themeMap = {
       '--btn-secondary-bg': '#E7E9ED',
       '--btn-secondary-text': '#111827',
       '--table-selected-bg': '#D1ECF1',
-      '--badge-success-bg': '#28A745',
-      '--badge-warning-bg': '#E99D00',
-      '--badge-danger-bg': '#D44C59',
+      '--badge-success-bg': '#4DBD74',
+      '--badge-warning-bg': '#FFC107',
+      '--badge-danger-bg': '#F86C6B',
       '--badge-info-bg': '#17A2B8',
       '--field-invalid-border': '#D44C59',
       '--focus-ring': '0 0 0 4px rgba(50, 118, 191, 0.5)',
@@ -255,7 +265,7 @@ export const themeMap = {
       '--info': '#63C2DE',
       '--warning': '#FFC107',
       '--danger': '#F86C6B',
-      '--light': '#f3f3f3',
+      '--light': '#F0F3F5',
       '--nav-headbg': '#141414',
       '--sidebar-bg': '#141414',
       '--headerbg': '#141414',
@@ -286,9 +296,9 @@ export const themeMap = {
       '--btn-secondary-bg': '#343846',
       '--btn-secondary-text': '#E4E4E4',
       '--table-selected-bg': '#254651',
-      '--badge-success-bg': '#28A745',
-      '--badge-warning-bg': '#E99D00',
-      '--badge-danger-bg': '#D44C59',
+      '--badge-success-bg': '#4DBD74',
+      '--badge-warning-bg': '#FFC107',
+      '--badge-danger-bg': '#F86C6B',
       '--badge-info-bg': '#17A2B8',
       '--field-invalid-border': '#D44C59',
       '--focus-ring': '0 0 0 4px rgba(115, 165, 218, 0.5)',
@@ -411,6 +421,20 @@ export function applyTheme(themeId, mode) {
     root.style.setProperty(
       '--focus-highlight-ring',
       `rgba(${fRgb.r}, ${fRgb.g}, ${fRgb.b}, 0.25)`
+    );
+  }
+
+  // 3b. Readable text tone for a translucent --warning wash (banners/alerts
+  // over --rgba-warning-N, e.g. UnpostedVoucherAlert). A solid-background
+  // rule like getReadableTextColor doesn't apply here — the surface is
+  // translucent over the page's own --body-bg — so darken on light (text
+  // reads on a near-white wash) and lighten on dark (text reads on a
+  // near-black wash), both derived from the theme's own --warning.
+  const warningColor = variant['--warning'];
+  if (warningColor) {
+    root.style.setProperty(
+      '--warning-tint-text',
+      mode === 'dark' ? adjustLightness(warningColor, 20) : adjustLightness(warningColor, -25)
     );
   }
 
