@@ -114,6 +114,10 @@ function generateDerivedColors(colors) {
   const { primary, secondary, accent, success, info, warning, danger } = colors;
   const pRgb = hexToRgb(primary);
   const sRgb = hexToRgb(secondary);
+  const wRgb = hexToRgb(warning);
+  const successRgb = hexToRgb(success);
+  const dangerRgb = hexToRgb(danger);
+  const infoRgb = hexToRgb(info);
   const derived = {};
 
   // Primary rgba variants (0.1 – 0.9)
@@ -126,6 +130,34 @@ function generateDerivedColors(colors) {
   for (let i = 1; i <= 9; i++) {
     derived[`--rgba-secondary-${i}`] =
       `rgba(${sRgb.r}, ${sRgb.g}, ${sRgb.b}, ${(i * 0.1).toFixed(1)})`;
+  }
+
+  // Warning rgba variants (0.1 – 0.9) — for tinted warning surfaces (banners,
+  // alerts) that need a translucent wash of --warning rather than a solid
+  // fill. e.g. UnpostedVoucherAlert uses --rgba-warning-1/2/3 for its
+  // background/badge/border instead of a separately hand-picked amber.
+  for (let i = 1; i <= 9; i++) {
+    derived[`--rgba-warning-${i}`] =
+      `rgba(${wRgb.r}, ${wRgb.g}, ${wRgb.b}, ${(i * 0.1).toFixed(1)})`;
+  }
+
+  // Success / danger / info rgba variants (0.1 – 0.9) — same shape as
+  // primary/secondary/warning above, added to cover soft tint backgrounds
+  // (e.g. ConfirmActionModal's success/warning/danger info boxes,
+  // BudgetReport's info highlight, BudgetAllocationTable's success total row)
+  // that previously hardcoded their own `rgb(227,241,232)`-style tints
+  // instead of deriving them from the theme's actual semantic colors.
+  for (let i = 1; i <= 9; i++) {
+    derived[`--rgba-success-${i}`] =
+      `rgba(${successRgb.r}, ${successRgb.g}, ${successRgb.b}, ${(i * 0.1).toFixed(1)})`;
+  }
+  for (let i = 1; i <= 9; i++) {
+    derived[`--rgba-danger-${i}`] =
+      `rgba(${dangerRgb.r}, ${dangerRgb.g}, ${dangerRgb.b}, ${(i * 0.1).toFixed(1)})`;
+  }
+  for (let i = 1; i <= 9; i++) {
+    derived[`--rgba-info-${i}`] =
+      `rgba(${infoRgb.r}, ${infoRgb.g}, ${infoRgb.b}, ${(i * 0.1).toFixed(1)})`;
   }
 
   // Hover / dark adjustments (match SCSS color.adjust $lightness offsets)
@@ -184,7 +216,7 @@ export const themeMap = {
       '--info': '#63C2DE',
       '--warning': '#FFC107',
       '--danger': '#F86C6B',
-      '--light': '#f3f3f3',
+      '--light': '#F0F3F5',
       '--nav-headbg': '#141414',
       '--sidebar-bg': '#141414',
       '--headerbg': 'transparent',
@@ -222,13 +254,25 @@ export const themeMap = {
       '--btn-secondary-bg': '#E7E9ED',
       '--btn-secondary-text': '#111827',
       '--table-selected-bg': '#D1ECF1',
-      '--badge-success-bg': '#28A745',
-      '--badge-warning-bg': '#E99D00',
-      '--badge-danger-bg': '#D44C59',
+      '--badge-success-bg': '#4DBD74',
+      '--badge-warning-bg': '#FFC107',
+      '--badge-danger-bg': '#F86C6B',
       '--badge-info-bg': '#17A2B8',
       '--field-invalid-border': '#D44C59',
       '--focus-ring': '0 0 0 4px rgba(50, 118, 191, 0.5)',
       '--dropdown-shadow': '0 8px 16px rgba(0, 0, 0, 0.15)',
+
+      // Deliberate design decision (not a contrast computation): status
+      // badges/pills and icons on btn-warning/btn-success/btn-info/etc. use
+      // WHITE text/icon color regardless of that background's own computed
+      // contrast — e.g. `.odoo-badge`'s success/warning/danger/info variants,
+      // FiscalYearSetup.jsx's action icons. Sourced from Uddogi's own "White"
+      // swatch (#FFFFFF), same literal in both modes, so this is still ONE
+      // global token to change rather than white/#fff/$white scattered across
+      // components. See git history for --on-warning/--on-success/--on-info/
+      // --on-badge-info — those were the WCAG-contrast-derived alternative
+      // (dark text), rejected in favor of this fixed white by design.
+      '--on-status': '#FFFFFF',
 
       // --- Tile tint swatches (Uddogi palette) — solid pastel backgrounds for
       // module/app grid tiles, not diluted via color-mix. Same literal in both
@@ -237,7 +281,30 @@ export const themeMap = {
       '--tile-tint-orange': '#FFEDD5',
       '--tile-tint-green': '#DCFCE7',
       '--tile-tint-blue': '#DBEAFE',
-      '--tile-tint-red': '#FEE2E2'
+      '--tile-tint-red': '#FEE2E2',
+
+      // --- Tile icon foregrounds — paired with --tile-tint-* backgrounds for
+      // dashboard KPI icon circles (HomePage.jsx, ProductTiles.jsx), replacing
+      // hardcoded per-component color arrays. The Uddogi xlsx's tile-tint rows
+      // only document the pastel BACKGROUND ("purple-100 — icon circle behind
+      // Accounts"), not a paired foreground, so these reuse the xlsx's own
+      // Semantic-group swatches of the same hue: Purple #6F42C1, Orange
+      // #F8CB00 ("Custom orange — NOT Bootstrap default"), Cyan #17A2B8
+      // (= --badge-info-bg), Success #4DBD74 (= --success), Danger #F86C6B
+      // (= --danger). Same literal in both modes as the tints above.
+      '--tile-icon-purple': '#6F42C1',
+      '--tile-icon-orange': '#F8CB00',
+      '--tile-icon-green': '#4DBD74',
+      '--tile-icon-blue': '#17A2B8',
+      '--tile-icon-red': '#F86C6B',
+
+      // --- Tooltip surface — a fixed dark chrome regardless of theme mode
+      // (the conventional tooltip treatment; matches Bootstrap's own default
+      // of staying dark in both light/dark UIs). Values are Uddogi's own
+      // "Dark" (#2F353A, "Darkest brand neutral") and "White" (#FFFFFF)
+      // swatches, not invented.
+      '--tooltip-bg': '#2F353A',
+      '--tooltip-text': '#FFFFFF'
     },
     dark: {
       // --- Odoo dark palette (Uddogi brand swap) ---
@@ -255,7 +322,7 @@ export const themeMap = {
       '--info': '#63C2DE',
       '--warning': '#FFC107',
       '--danger': '#F86C6B',
-      '--light': '#f3f3f3',
+      '--light': '#F0F3F5',
       '--nav-headbg': '#141414',
       '--sidebar-bg': '#141414',
       '--headerbg': '#141414',
@@ -286,20 +353,34 @@ export const themeMap = {
       '--btn-secondary-bg': '#343846',
       '--btn-secondary-text': '#E4E4E4',
       '--table-selected-bg': '#254651',
-      '--badge-success-bg': '#28A745',
-      '--badge-warning-bg': '#E99D00',
-      '--badge-danger-bg': '#D44C59',
+      '--badge-success-bg': '#4DBD74',
+      '--badge-warning-bg': '#FFC107',
+      '--badge-danger-bg': '#F86C6B',
       '--badge-info-bg': '#17A2B8',
       '--field-invalid-border': '#D44C59',
       '--focus-ring': '0 0 0 4px rgba(115, 165, 218, 0.5)',
       '--dropdown-shadow': '0 8px 16px rgba(0, 0, 0, 0.45)',
+
+      // --on-status — same literal as light, see note there.
+      '--on-status': '#FFFFFF',
 
       // --- Tile tint swatches (Uddogi palette) — same literal as light, see note there. ---
       '--tile-tint-purple': '#F3E8FF',
       '--tile-tint-orange': '#FFEDD5',
       '--tile-tint-green': '#DCFCE7',
       '--tile-tint-blue': '#DBEAFE',
-      '--tile-tint-red': '#FEE2E2'
+      '--tile-tint-red': '#FEE2E2',
+
+      // --- Tile icon foregrounds — same literal as light, see note there. ---
+      '--tile-icon-purple': '#6F42C1',
+      '--tile-icon-orange': '#F8CB00',
+      '--tile-icon-green': '#4DBD74',
+      '--tile-icon-blue': '#17A2B8',
+      '--tile-icon-red': '#F86C6B',
+
+      // --- Tooltip surface — same literal as light, see note there. ---
+      '--tooltip-bg': '#2F353A',
+      '--tooltip-text': '#FFFFFF'
     }
   },
 
@@ -412,6 +493,28 @@ export function applyTheme(themeId, mode) {
       '--focus-highlight-ring',
       `rgba(${fRgb.r}, ${fRgb.g}, ${fRgb.b}, 0.25)`
     );
+  }
+
+  // 3b. Readable text tone for a translucent --warning wash (banners/alerts
+  // over --rgba-warning-N, e.g. UnpostedVoucherAlert). A solid-background
+  // rule like getReadableTextColor doesn't apply here — the surface is
+  // translucent over the page's own --body-bg — so darken on light (text
+  // reads on a near-white wash) and lighten on dark (text reads on a
+  // near-black wash), both derived from the theme's own --warning.
+  const warningColor = variant['--warning'];
+  if (warningColor) {
+    const warningTintText =
+      mode === 'dark' ? adjustLightness(warningColor, 20) : adjustLightness(warningColor, -25);
+    root.style.setProperty('--warning-tint-text', warningTintText);
+
+    // 3c. Readable contrast counterpart for anything using --warning-tint-text
+    // as a SOLID background (e.g. UnpostedVoucherAlert's count badge). Unlike
+    // --on-primary/--on-danger, --warning-tint-text isn't a fixed brand color
+    // — it flips from dark (light mode) to light gold (dark mode) — so a
+    // hardcoded white would read fine in light mode and go unreadable in dark
+    // mode. Computed the same way as getReadableTextColor, just against this
+    // derived value instead of a theme-declared one.
+    root.style.setProperty('--warning-tint-text-on', getReadableTextColor(warningTintText));
   }
 
   // 4. Set the theme-version attribute (triggers SCSS dark structural rules)

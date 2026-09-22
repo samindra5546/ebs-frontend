@@ -6,8 +6,10 @@
 // table in the app — including the voucher-entry tables under
 // GLmodule/, which are explicitly out of scope — untouched.
 //
-// Rules applied (skill §"Data Table Rules"):
-//   header 40px, background = page bg, 1px bottom border, no text-transform
+// Rules applied (skill §"Data Table Rules"), with one deliberate deviation:
+//   header 40px, background = var(--primary) (product decision — the skill's
+//   own rule calls for a plain page-bg header, but this app's header is kept
+//   brand-colored on purpose), 1px bottom border, no text-transform
 //   rows 41px, zebra-free, hover highlight, selected row --table-selected-bg
 //   monetary/numeric right-aligned, long text ellipsised, overflow-x: auto
 
@@ -47,8 +49,8 @@
       text-transform: none;
       letter-spacing: normal;
       white-space: nowrap;
-      background-color: var(--body-bg);
-      color: var(--text-main);
+      background-color: var(--primary);
+      color: var(--on-primary);
       border-bottom: 1px solid var(--border-color);
       border-top: 0;
     }
@@ -148,24 +150,36 @@
   font-weight: 500;
   line-height: 1.4;
   padding: 0.35em 0.7em;
-  color: #fff;
+  // Default background is the same light grey as --muted, so it needs the
+  // same dark text as that variant, not a global white that only fits
+  // whichever variant happens to have a dark background.
+  color: var(--btn-secondary-text);
   background-color: var(--btn-secondary-bg);
   white-space: nowrap;
 
+  // success/warning/danger/info keep white text by design (user preference) —
+  // even though a WCAG-contrast computation would pick dark text for warning/
+  // success/info, white is the intended look for these status badges here.
+  // var(--on-status) centralizes that "white" as one global token instead of
+  // a literal repeated 4 times.
   &--success {
     background-color: var(--badge-success-bg);
+    color: var(--on-status);
   }
 
   &--warning {
     background-color: var(--badge-warning-bg);
+    color: var(--on-status);
   }
 
   &--danger {
     background-color: var(--badge-danger-bg);
+    color: var(--on-status);
   }
 
   &--info {
     background-color: var(--badge-info-bg);
+    color: var(--on-status);
   }
 
   &--muted {

@@ -1,11 +1,10 @@
-import { ThemeContext } from '@/context/ThemeContext';
 import { useProfitLoss } from '@accounting/dashboard/api/useDashboardData';
 import {
   DEFAULT_PL_PERIOD,
   PL_PERIOD_OPTIONS,
   formatMoney
 } from '@accounting/dashboard/utils/dashboardSummary';
-import React, { useContext, useState } from 'react';
+import React, { useState } from 'react';
 import { Card } from 'react-bootstrap';
 import { IoTrendingDown, IoTrendingUp } from 'react-icons/io5';
 import Select from 'react-select';
@@ -36,13 +35,13 @@ const TrendIcon = ({ direction }) => {
   if (direction === 'up')
     return (
       <IoTrendingUp
-        style={{ color: '#2ecc71', fontSize: '1rem', flexShrink: 0 }}
+        style={{ color: 'var(--success)', fontSize: '1rem', flexShrink: 0 }}
       />
     );
   if (direction === 'down')
     return (
       <IoTrendingDown
-        style={{ color: '#e67e22', fontSize: '1rem', flexShrink: 0 }}
+        style={{ color: 'var(--warning)', fontSize: '1rem', flexShrink: 0 }}
       />
     );
   return null;
@@ -50,8 +49,6 @@ const TrendIcon = ({ direction }) => {
 
 const ProfitLossSummary = () => {
   const [filter, setFilter] = useState(DEFAULT_PL_PERIOD);
-  const { selectedTheme } = useContext(ThemeContext);
-  const isDark = selectedTheme === 'dark';
 
   const { profitLoss, isLoading, isError } = useProfitLoss(filter);
   const raw = profitLoss ?? {};
@@ -85,11 +82,7 @@ const ProfitLossSummary = () => {
               flex: 1,
               minHeight: 180,
               fontSize: '0.85rem',
-              color: isError
-                ? '#e74c3c'
-                : isDark
-                  ? 'rgba(255,255,255,0.55)'
-                  : '#6c757d'
+              color: isError ? 'var(--danger)' : 'var(--text-muted)'
             }}>
             {isError
               ? "Couldn't load this data. Try Refresh."
@@ -107,31 +100,19 @@ const ProfitLossSummary = () => {
                   {item.separator && (
                     <hr
                       className="my-0"
-                      style={{
-                        borderColor: isDark
-                          ? 'rgba(255,255,255,0.15)'
-                          : '#dee2e6'
-                      }}
+                      style={{ borderColor: 'var(--border-color)' }}
                     />
                   )}
                   <div
                     className="d-flex flex-column py-1"
-                    style={{
-                      borderBottom: `1px solid ${isDark ? 'rgba(255,255,255,0.07)' : '#f1f3f5'}`
-                    }}>
+                    style={{ borderBottom: '1px solid var(--border-color)' }}>
                     {/* Label + trend icon */}
                     <div className="d-flex align-items-center justify-content-between">
                       <span
                         style={{
                           fontSize: item.bold ? '0.9rem' : '0.85rem',
                           fontWeight: item.bold ? 700 : 400,
-                          color: item.bold
-                            ? isDark
-                              ? '#fff'
-                              : '#212529'
-                            : isDark
-                              ? 'rgba(255,255,255,0.55)'
-                              : '#6c757d'
+                          color: item.bold ? 'var(--text-main)' : 'var(--text-muted)'
                         }}>
                         {item.label}
                       </span>
@@ -142,13 +123,7 @@ const ProfitLossSummary = () => {
                       style={{
                         fontSize: item.bold ? '0.9rem' : '0.85rem',
                         fontWeight: item.bold ? 700 : 400,
-                        color: item.bold
-                          ? isDark
-                            ? '#fff'
-                            : '#212529'
-                          : isDark
-                            ? 'rgba(255,255,255,0.7)'
-                            : '#495057',
+                        color: item.bold ? 'var(--text-main)' : 'var(--text-muted)',
                         textAlign: 'right'
                       }}>
                       {formatMoney(entry?.value)}

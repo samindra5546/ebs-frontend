@@ -341,7 +341,7 @@ function ChartOfAccounting() {
       isShow: ({ original: item = {} }) => item?.isParent?.toUpperCase() === 'C'
     },
     {
-      icon: <MdFilterNone color="white" size={16} />,
+      icon: <MdFilterNone color="var(--btn-secondary-text)" size={16} />,
       handler: handleReconGLMapList,
       bgColor: 'btn-secondary',
       tooltip: 'Recon List',

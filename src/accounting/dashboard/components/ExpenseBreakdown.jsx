@@ -127,7 +127,7 @@ const ExpenseBreakdown = () => {
               flex: 1,
               minHeight: 180,
               fontSize: '0.85rem',
-              color: isError ? '#e74c3c' : '#6c757d'
+              color: isError ? 'var(--danger)' : 'var(--text-muted)'
             }}>
             {isError
               ? "Couldn't load this data. Try Refresh."
@@ -172,7 +172,7 @@ const ExpenseBreakdown = () => {
                     />
                     <span
                       className="text-truncate"
-                      style={{ fontSize: '0.82rem', color: '#495057' }}>
+                      style={{ fontSize: '0.82rem', color: 'var(--text-main)' }}>
                       {row.label}
                     </span>
                   </div>

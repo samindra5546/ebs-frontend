@@ -173,7 +173,7 @@ const BudgetHeadList = () => {
       componentCode: AccountingComponentCode.Delete
     },
     {
-      icon: <MdArrowForward color="white" size={16} />,
+      icon: <MdArrowForward color="var(--btn-secondary-text)" size={16} />,
       handler: handleRedirect,
       bgColor: 'btn-secondary',
       tooltip: 'Mapping',

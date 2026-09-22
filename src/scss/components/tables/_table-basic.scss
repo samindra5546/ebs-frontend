@@ -93,14 +93,14 @@
     }
 
     th {
-      color: #6c6c6c;
+      color: var(--text-muted);
     }
 
     tr:hover {
       td,
       th {
         background: var(--primary);
-        color: $white;
+        color: var(--on-primary);
       }
     }
   }
@@ -121,14 +121,14 @@
     }
 
     th {
-      color: #6c6c6c;
+      color: var(--text-muted);
     }
 
     tr:hover {
       td,
       th {
-        background: $secondary;
-        color: $white !important;
+        background: var(--secondary);
+        color: var(--on-secondary) !important;
       }
     }
   }
@@ -145,13 +145,13 @@
     }
 
     th {
-      color: #6c6c6c;
+      color: var(--text-muted);
     }
 
     tr:hover {
       td,
       th {
-        background: $info;
+        background: var(--info);
         color: $white !important;
       }
     }
@@ -173,13 +173,13 @@
     }
 
     th {
-      color: #6c6c6c;
+      color: var(--text-muted);
     }
 
     tr:hover {
       td,
       th {
-        background: $warning;
+        background: var(--warning);
         color: $white !important;
       }
     }
