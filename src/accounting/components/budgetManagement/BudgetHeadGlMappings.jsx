@@ -1,23 +1,25 @@
+// --- third-party packages ---
 import React, { Fragment, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import AccPageTitle from '../common/AccPageTitle';
-import { notifySuccess } from '../../utils/customToast';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import useDelete from '@accounting/hooks/use-delete';
+import useExcelDownload from '@accounting/hooks/use-download-excel';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePostQuery from '@accounting/hooks/use-post-query.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { notifySuccess } from '@accounting/utils/customToast';
 
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { API } from '../../api/endpoints';
-
-import CommonCardHeader from '../common/CommonCardHeader';
-import CommonFilterFields from '../common/CommonFilterFields';
-import CommonTable from '../common/CommonTable';
-import useDelete from '../../hooks/use-delete';
-import useExcelDownload from '../../hooks/use-download-excel';
-import useGET from '../../hooks/use-get.hook';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import useIsSearching from '../../hooks/useIsSearching';
-
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
 
 const {
   BUDGET_HEAD_GL_MAPPING_LIST,
@@ -94,19 +96,22 @@ const BudgetHeadGLMapping = () => {
   // ====================
   // SEARCH VALUE TRANSFORM
   // ====================
+  // Plain ARRAYS, not the index-keyed objects this used to build
+  // (`{ 0: id, 1: id }`). That shape existed only because axios serialises it
+  // into the `ids[0]=..&ids[1]=..` query string ASP.NET binds arrays from - in
+  // a JSON body it is an object, and the model binder would read no ids at all,
+  // so the filter would silently do nothing.
+  //
+  // `?.` is kept on both: an unselected filter stays `undefined` rather than
+  // becoming `[]`, which is what `useIsSearching` (a plain truthiness check, and
+  // `[]` is truthy) relies on to tell "nothing selected" from "filtering".
+  // JSON.stringify drops undefined keys, so they never reach the body.
   function convertSearchValues(searchValues) {
     return {
-      chartOfAccountIds: searchValues.chartOfAccountIds?.reduce(
-        (acc, item, index) => {
-          acc[index] = item.value;
-          return acc;
-        },
-        {}
+      chartOfAccountIds: searchValues.chartOfAccountIds?.map(
+        (item) => item?.value
       ),
-      budgetHeadIds: searchValues.budgetHeadIds?.reduce((acc, item, index) => {
-        acc[index] = item.value;
-        return acc;
-      }, {})
+      budgetHeadIds: searchValues.budgetHeadIds?.map((item) => item?.value)
     };
   }
 
@@ -119,18 +124,29 @@ const BudgetHeadGLMapping = () => {
     if (isSearching) setPage(1); // reset to page 1 when searching
   }, [isSearching]);
 
-  const queryParams = {
+  // The POST request BODY - filters and paging together. Was a query string
+  // while this endpoint was a GET.
+  // camelCase per the documented contract:
+  //   { pageNumber, pageSize, chartOfAccountIds: [], budgetHeadIds: [] }
+  // The PascalCase `PageNumber`/`PageSize` were a leftover from the query-string
+  // era. ASP.NET's JSON binder is case-insensitive by default so they may well
+  // have bound anyway, but matching the contract is free and does not depend on
+  // that setting staying on.
+  const requestBody = {
     ...convertSearchValues(searchValues),
-    PageNumber: page,
-    PageSize: size
+    pageNumber: page,
+    pageSize: size
   };
 
   // ====================
   // FETCH MAIN DATA
   // ====================
-  const { data, isLoading, refetch } = useGET(
+  // POST, but still a read: `usePostQuery` is useQuery with a POST fetcher, so
+  // paging/filter changes refetch on their own and `refetch` still works for
+  // the delete handler below. See use-post-query.hook.js.
+  const { data, isLoading, refetch } = usePostQuery(
     API.GET_ALL_BUDGET_GL_MAPPINGS,
-    queryParams,
+    requestBody,
     hasViewPermission
   );
 
