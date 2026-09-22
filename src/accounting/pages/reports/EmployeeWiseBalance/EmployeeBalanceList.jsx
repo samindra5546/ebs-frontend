@@ -550,7 +550,12 @@ const EmployeeBalanceList = ({
       ? visibleDynamicColumns.map((column) => ({
           key: column?.accessorKey,
           label: column?.header,
-          grandTotal: Math.abs(parseFloat(column?.value)),
+          // Balance keeps its sign - see formatSignedBalance. Stripping it
+          // would make a credit balance indistinguishable from a debit one in
+          // the sheet, and break any SUM over the column.
+          grandTotal: column?.meta?.signed
+            ? parseFloat(column?.value)
+            : Math.abs(parseFloat(column?.value)),
           format: '#,##0.00'
         }))
       : visibleDynamicColumns.flatMap((column) => {
