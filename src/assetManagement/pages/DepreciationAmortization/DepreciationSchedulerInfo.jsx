@@ -120,7 +120,6 @@ const DepreciationSchedulerInfo = () => {
   const onSubmitSuccess = (message) => {
     notifySuccess(message || 'Depreciation voucher submitted successfully');
     setShowPreview(false);
-    setPreviewVouchers([]);
     setRunPayload(null);
     refetchHistory();
   };
@@ -138,7 +137,6 @@ const DepreciationSchedulerInfo = () => {
 
   const handleClosePreview = () => {
     setShowPreview(false);
-    setPreviewVouchers([]);
     setRunPayload(null);
   };
 
@@ -186,9 +184,10 @@ const DepreciationSchedulerInfo = () => {
               <LoadingButton
                 text="Run Now"
                 onClick={handleSubmit(onRunNow)}
-                isLoading={runInProgress}>
-                <FaPlay className="p-0 font-bold" size={14} />
-                <span className="ms-2">Run Now</span>
+                isLoading={runInProgress}
+                showChildrenWhileLoading>
+                {!runInProgress && <FaPlay className="p-0 font-bold" size={14} />}
+                <span className={runInProgress ? '' : 'ms-2'}>Run Now</span>
               </LoadingButton>
 
               {/* {summary?.nextScheduledLabel && (
