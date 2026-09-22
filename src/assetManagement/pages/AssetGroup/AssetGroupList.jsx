@@ -76,6 +76,7 @@ const AssetGroupList = () => {
         item?.revaluationReserveAccCode
       ),
     payableGL: (item) => nameCode(item?.payableGLName, item?.payableGLCode),
+    expenseAcc: (item) => nameCode(item?.expenseAccName, item?.expenseAccCode),
     description: (item) => item?.description,
     isActive: (item) => item?.isActive
   };
@@ -209,6 +210,13 @@ const AssetGroupList = () => {
       filterFn: 'customFilter'
     },
     {
+      header: 'Expense GL',
+      id: 'expenseAcc',
+      accessorFn: (row) => nameCode(row?.expenseAccName, row?.expenseAccCode),
+      enableColumnFilter: true,
+      filterFn: 'customFilter'
+    },
+    {
       header: 'Description',
       id: 'description',
       accessorFn: (row) => row?.description,
@@ -302,6 +310,7 @@ const AssetGroupList = () => {
       item?.fixedAssetAccCode
     ),
     'Payable GL': nameCode(item?.payableGLName, item?.payableGLCode),
+    'Expense GL': nameCode(item?.expenseAccName, item?.expenseAccCode),
     Description: item?.description ?? '',
     Status: item?.isActive ? 'Active' : 'Inactive'
   });
@@ -331,6 +340,7 @@ const AssetGroupList = () => {
       'Revaluation Reserve GL',
       'Fixed Asset GL',
       'Payable GL',
+      'Expense GL',
       'Description',
       'Status'
     ].map((text) => ({ text, bold: true, fillColor: '#eeeeee' }));
@@ -343,6 +353,7 @@ const AssetGroupList = () => {
       row['Revaluation Reserve GL'],
       row['Fixed Asset GL'],
       row['Payable GL'],
+      row['Expense GL'],
       row.Description,
       row.Status
     ]);
@@ -356,7 +367,7 @@ const AssetGroupList = () => {
             fontSize: 8,
             table: {
               headerRows: 1,
-              widths: ['*', '*', '*', '*', '*', '*', '*', '*', 'auto'],
+              widths: ['*', '*', '*', '*', '*', '*', '*', '*', '*', 'auto'],
               body: [header, ...rows]
             },
             layout: { hLineColor: 'gray', vLineColor: 'gray' }
