@@ -178,18 +178,31 @@ export function Filter({ column }) {
         value={selectedOption}
         onChange={(option) => column.setFilterValue(option?.value || '')}
         styles={{
+          // The closed control sits inside the header <th> (var(--primary)
+          // background) in its own boxed surface (DataTable.css gives it
+          // var(--card-bg)/var(--border-color), same as the text filter
+          // input) - so its text reads var(--text-main), matched to that
+          // box's own background, not the header's white. Focus border uses
+          // var(--on-primary) for contrast against the header around the box.
           control: (base, state) => ({
             ...base,
-            color: 'var(--table-body-text)',
+            color: 'var(--text-main)',
             boxShadow: state.isFocused ? 'none' : base.boxShadow,
             borderColor: state.isFocused
-              ? 'var(--focus-highlight)'
+              ? 'var(--on-primary)'
               : base.borderColor
           }),
           singleValue: (base) => ({
             ...base,
-            color: 'var(--table-body-text)'
+            color: 'var(--text-main)'
           }),
+          placeholder: (base) => ({
+            ...base,
+            color: 'var(--text-muted)'
+          }),
+          // The OPEN menu is a separate surface (menu below sets
+          // var(--card-bg)), so its option list keeps the table's normal
+          // body text color, same as the closed control.
           option: (base) => ({
             ...base,
             color: 'var(--table-body-text)'

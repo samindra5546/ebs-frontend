@@ -41,7 +41,12 @@ td,
   top: 0;
   height: 100%;
   width: 5px;
-  background: rgba(0, 0, 0, 0.5);
+  /* Sits at the edge of a header cell, which is var(--primary) (blue). A
+     hardcoded translucent BLACK read as a stray dark line on hover; a
+     translucent WHITE (same convention as the header's other translucent
+     borders, e.g. the select filter's indicator-separator) is actually
+     visible against that background instead. */
+  /* background: rgba(255, 255, 255, 0.5); */
   cursor: col-resize;
   user-select: none;
   touch-action: none;
@@ -56,7 +61,10 @@ td,
 }
 
 .resizer.isResizing {
-  background: var(--primary);
+  /* var(--primary) here would be the same blue-on-blue mistake fixed
+     elsewhere on this header - var(--on-primary) (white) stays visible
+     while actively resizing. */
+  background: var(--on-primary);
   opacity: 1;
 }
 
@@ -188,18 +196,104 @@ td,
   }
 }
 
-/* Dark theme overrides for DataTable inputs */
 [data-theme-version='dark'] .column-toggle-panel {
   border-color: var(--focus-highlight);
 }
 
-[data-theme-version='dark'] thead .form-control,
-[data-theme-version='dark'] thead .form-select {
+/* Per-column filter inputs sit inside the header <th>, which sets its own
+   color (var(--on-primary), white) for the sort label/icon above them. That
+   color is inherited by anything below it that doesn't set its own - the
+   Bootstrap .form-control here never did, so in light mode it silently
+   inherited white text on its own white background (invisible input text).
+   Explicit color/background/border here breaks that inheritance in BOTH
+   modes, driven by the real theme tokens instead of a dark-only hardcode. */
+thead .form-control,
+thead .form-select {
   background-color: var(--card-bg);
-  border-color: rgba(255, 255, 255, 0.2);
-  color: #fff;
+  border-color: var(--border-color);
+  color: var(--text-main);
 }
-[data-theme-version='dark'] thead .form-control::placeholder {
-  color: rgba(255, 255, 255, 0.5);
+thead .form-control::placeholder {
+  color: var(--text-muted);
+}
+
+/* odo-skill.md's "Focus state: 4px primary-tinted ring ... never remove it" -
+   a primary-tinted ring is invisible on this table's own var(--primary)
+   header background, reading as the border/background disappearing on focus.
+   Scoped override keeps the ring genuinely visible here via var(--on-primary)
+   (contrast against the header) instead of the app-wide
+   var(--focus-highlight)/var(--focus-highlight-ring), which stay correct
+   everywhere else this isn't sitting on a solid --primary surface. */
+thead .form-control:focus,
+thead .form-select:focus {
+  border-color: var(--on-primary);
+  box-shadow: 0 0 0 0.15rem var(--rgba-primary-3);
+  background-color: var(--card-bg);
+}
+
+/* _odoo-forms.scss's OWN dark-mode rule
+   (body[data-theme-version='dark'] .form-control, specificity (0,2,1))
+   forces `background-color: transparent` and beats the plain `thead
+   .form-control` rule above ((0,1,1), lower specificity, no !important on
+   either side) - so in dark mode the filter input showed the still-blue
+   header through it instead of an actual dark box, the reported "doesn't
+   change anything in dark mode" bug. Repeating the same `body[...] thead
+   .form-control` shape gives (0,2,2), which wins. */
+body[data-theme-version='dark'] thead .form-control,
+body[data-theme-version='dark'] thead .form-select {
+  background-color: var(--card-bg);
+  border-color: var(--border-color);
+  color: var(--text-main);
+}
+body[data-theme-version='dark'] thead .form-control:focus,
+body[data-theme-version='dark'] thead .form-select:focus {
+  background-color: var(--card-bg);
+  border-color: var(--on-primary);
+}
+
+/* The dropdown-type column filter (react-select) sits inside the header <th>
+   same as the text filter input, and now gets the SAME boxed treatment
+   (var(--card-bg)/var(--border-color)) instead of its own global $input-bg -
+   giving a genuinely light box in light mode and a genuinely DARK box in
+   dark mode (--card-bg is #262A36 in dark mode), rather than a transparent
+   control that just showed the still-blue header through it in both modes.
+   `!important` is required to beat _form-react-select.scss's own
+   `!important` background-color rule; `thead` scoping keeps every other
+   react-select in the app on its normal box unaffected. */
+thead .select__control {
+  background-color: var(--card-bg) !important;
+  border-color: var(--border-color) !important;
+}
+thead .select__control--is-focused {
+  border-color: var(--on-primary) !important;
+}
+thead .select__indicator-separator {
+  background-color: var(--border-color);
+}
+thead .select__dropdown-indicator,
+thead .select__clear-indicator {
+  color: var(--text-muted) !important;
+}
+
+/* _form-react-select.scss's OWN dark-mode block
+   ([data-theme-version='dark'] .select__control/.select__single-value/
+   .select__placeholder, all !important) has higher specificity than the
+   plain `thead .select__control` rule above ([data-theme-version='dark'] +
+   class beats element + class), so in dark mode it silently won and the
+   rule above never took effect - the reported "doesn't change anything in
+   dark mode" bug. Repeating the selectors WITH the [data-theme-version='dark']
+   prefix (and thead added) gives this exactly the specificity needed to win
+   in dark mode too, using the same var(--card-bg)/var(--text-main) tokens -
+   dark mode gets an actually-dark box, not $d-bg + forced white text. */
+[data-theme-version='dark'] thead .select__control {
+  background-color: var(--card-bg) !important;
+  color: var(--text-main) !important;
+}
+[data-theme-version='dark'] thead .select__single-value,
+[data-theme-version='dark'] thead .select__input-container {
+  color: var(--text-main) !important;
+}
+[data-theme-version='dark'] thead .select__placeholder {
+  color: var(--text-muted) !important;
 }
 
