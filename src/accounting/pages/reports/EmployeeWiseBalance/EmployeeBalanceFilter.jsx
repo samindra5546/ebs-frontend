@@ -206,7 +206,7 @@ const EmployeeBalanceFilter = ({
           {
             type: 'searchableMultiselectDropdown',
             name: 'reconGlIds',
-            label: 'Recon GL',
+            label: 'GL',
             options: reconGlOptions,
             required: true,
             floatingLabel: true

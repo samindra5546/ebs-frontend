@@ -2,15 +2,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
+import { FaPlay } from 'react-icons/fa';
+import { MdUploadFile } from 'react-icons/md';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
+import RunBucketTabs from '@reconciliation/components/RunBucketTabs';
+import RunSummaryCard, {
+  hasStoredRun
+} from '@reconciliation/components/RunSummaryCard';
 import useGET from '@reconciliation/hooks/use-get.hook';
 import usePost from '@reconciliation/hooks/use-post.hook';
-import { BREADCRUMB_TEXT } from '@reconciliation/Utils/breadcrumbText';
 import { runFailureAlert } from '@reconciliation/Utils/alerts';
+import { BREADCRUMB_TEXT } from '@reconciliation/Utils/breadcrumbText';
 import {
   reconciliationRunConfirmation,
   supplierChangeConfirmation
@@ -23,12 +29,13 @@ import CommonInputFields, {
   Label
 } from '@accounting/components/common/CommonInputFields';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
-import formatDate from '@accounting/utils/formatDate';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import formatDate from '@accounting/utils/formatDate';
 import useLoadingSwal from '@accounting/utils/useLoadingSwal';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 
 // --- local ---
+import ExistingStatementPanel from './ExistingStatementPanel';
 import UploadSummaryCard from './UploadSummaryCard';
 
 /**
@@ -123,6 +130,26 @@ const otaReconciliationSchema = yup
       !(values?.issueDateFrom && values?.issueDateTo) ||
       new Date(values.issueDateFrom) <= new Date(values.issueDateTo)
   );
+
+/**
+ * Where the user is in the flow.
+ *
+ * `idle`   - nothing checked yet; only Check is offered.
+ * `decide` - a statement already covers this period, so the user picks
+ *            between reusing it and uploading a new one.
+ * `upload` - the file fields and the Upload button.
+ * `ready`  - a statement is in place, so the run buttons are live.
+ *
+ * A plain step rather than several booleans: the states are mutually
+ * exclusive, and three booleans would allow combinations that mean nothing
+ * (deciding AND ready).
+ */
+const STEP = {
+  IDLE: 'idle',
+  DECIDE: 'decide',
+  UPLOAD: 'upload',
+  READY: 'ready'
+};
 
 const INITIAL_VALUES = {
   supplierCode: '',
@@ -235,10 +262,35 @@ const OTAreconciliation = () => {
    */
   const [uploadSummary, setUploadSummary] = useState(null);
 
+  /**
+   * Has the user pressed Check for the CURRENT supplier and period?
+   *
+   * This is what gates the request - so nothing is asked until it is pressed,
+   * and editing any of the three inputs takes it back down (see the reset
+   * effect further down). It is also why the probe dates need no debounce.
+   *
+   * Declared up here with the other page state rather than beside the query
+   * that uses it: `resetForm` below closes over all three, and a `const` read
+   * from a closure defined ABOVE its declaration is a TDZ trap waiting for
+   * someone to call it during render.
+   */
+  const [isChecked, setIsChecked] = useState(false);
+  const [flowStep, setFlowStep] = useState(STEP.IDLE);
+
+  /** The last run's response - dry or committed, same body either way. */
+  const [runSummary, setRunSummary] = useState(null);
+
   const resetForm = () => {
     reset(INITIAL_VALUES);
     settledSupplierRef.current = '';
     setSelectedSupplierCode('');
+    // `setSelectedSupplierCode('')` already trips the reset effect, but only
+    // if the supplier was set - clearing an untouched form would otherwise
+    // leave a run result on screen.
+    setFlowStep(STEP.IDLE);
+    setIsChecked(false);
+    setUploadSummary(null);
+    setRunSummary(null);
   };
 
   /**
@@ -268,41 +320,173 @@ const OTAreconciliation = () => {
   const issueDateFrom = watch('issueDateFrom');
   const issueDateTo = watch('issueDateTo');
 
+  /**
+   * The dates as `yyyy-MM-dd`, which is both what the request wants and a
+   * STABLE dependency - the raw values are Date objects, and rsuite hands back
+   * a new instance on every keystroke, so a value-identical edit would still
+   * read as a change everywhere these are used.
+   *
+   * These are deliberately NOT debounced. They were, while the check ran
+   * automatically off the form: the date fields are `canEdit`, and rsuite's
+   * `handleInputChange` calls `updateValue` for every typed prefix that
+   * happens to parse, so each one became a distinct React Query key and its
+   * own GET. Making the check an explicit button (`isChecked` below) removes
+   * that at the source - nothing fires until it is pressed - and a debounce on
+   * top would now be actively wrong, since it could leave the request one
+   * keystroke behind what the user typed before clicking Check.
+   */
+  const probeDateFrom = formatDate(issueDateFrom) || '';
+  const probeDateTo = formatDate(issueDateTo) || '';
+
   const probeParams = useMemo(
     () => ({
       supplierCode: selectedSupplierCode || undefined,
-      issueDateFrom: formatDate(issueDateFrom) || undefined,
-      issueDateTo: formatDate(issueDateTo) || undefined,
+      issueDateFrom: probeDateFrom || undefined,
+      issueDateTo: probeDateTo || undefined,
       pageNumber: 1,
       pageSize: 1
     }),
-    [selectedSupplierCode, issueDateFrom, issueDateTo]
+    [selectedSupplierCode, probeDateFrom, probeDateTo]
   );
+
+  /**
+   * An inverted range is excluded too. It can only ever come back empty, so
+   * asking is a wasted round trip - and the schema is already reporting the
+   * ordering at root level, which is the message the user should be reading.
+   * A plain `<=` is safe on these: `formatDate` emits `yyyy-MM-dd`, which
+   * sorts lexicographically.
+   */
+  const datesInProbeOrder =
+    !(probeDateFrom && probeDateTo) || probeDateFrom <= probeDateTo;
 
   const canProbe = Boolean(
     probeParams.supplierCode &&
     probeParams.issueDateFrom &&
-    probeParams.issueDateTo
+    probeParams.issueDateTo &&
+    datesInProbeOrder
   );
 
   const {
     data: statementProbe,
     isFetching: probing,
     refetch: refetchProbe
-  } = useGET(API.STATEMENT_UPLOAD_LIST, probeParams, canProbe);
+  } = useGET(API.STATEMENT_UPLOAD_LIST, probeParams, canProbe && isChecked);
+
+  /**
+   * The most recent upload covering this period, or null.
+   *
+   * The check asks for `pageSize: 1`, so this is one row and `totalRecords`
+   * is the only way to know whether there are others.
+   */
+  const existingStatement = statementProbe?.data?.data?.[0] ?? null;
+  const existingStatementCount = statementProbe?.data?.totalRecords ?? 0;
 
   const hasUploadedStatement =
-    (statementProbe?.data?.totalRecords ?? 0) > 0 ||
-    (statementProbe?.data?.data?.length ?? 0) > 0;
+    Boolean(existingStatement) || existingStatementCount > 0;
+
+  /**
+   * `supplierId` for both payloads.
+   *
+   * `SupportedSuppliers` ships it as null, but a statement row from the check
+   * carries a real one for the SAME supplierCode - so once a period has been
+   * checked and something was found, the id is known. Still omitted rather
+   * than faked when neither source has it; see the note on the upload payload.
+   */
+  const resolvedSupplierId =
+    selectedSupplier?.supplierId || existingStatement?.supplierId || null;
+
+  /**
+   * Editing any of the three inputs invalidates whatever was checked, and
+   * everything downstream of it - an upload summary or a run result for the
+   * previous period must not sit under the new one as though it described it.
+   *
+   * Keyed on the FORMATTED dates, so it fires when the day actually changes
+   * rather than on every keystroke that produces a new Date instance.
+   */
+  useEffect(() => {
+    setIsChecked(false);
+    setFlowStep(STEP.IDLE);
+    setUploadSummary(null);
+    setRunSummary(null);
+  }, [selectedSupplierCode, probeDateFrom, probeDateTo]);
+
+  /**
+   * Moves off `idle` once the check has actually answered.
+   *
+   * Only ever advances FROM idle: `refetchProbe` also runs after an upload and
+   * after a failed run, and without this guard either would drag the user back
+   * to the decision panel they have already answered.
+   */
+  useEffect(() => {
+    if (!isChecked || probing || !statementProbe) return;
+
+    setFlowStep((current) =>
+      current === STEP.IDLE
+        ? hasUploadedStatement
+          ? STEP.DECIDE
+          : STEP.UPLOAD
+        : current
+    );
+  }, [isChecked, probing, statementProbe, hasUploadedStatement]);
+
+  /** Why Check is unavailable, or null when it is not. */
+  const checkBlockedReason = !datesInProbeOrder
+    ? '"From Date" is later than "To Date"'
+    : !canProbe
+      ? 'Select a supplier and both dates first'
+      : null;
 
   /** Why the run buttons are unavailable, or null when they are. */
-  const runBlockedReason = !canProbe
-    ? 'Select a supplier and both dates first'
-    : probing
-      ? 'Checking for an uploaded statement...'
-      : !hasUploadedStatement
-        ? 'No statement uploaded for this supplier and period yet - upload one first'
-        : null;
+  const runBlockedReason = probing
+    ? 'Checking for an uploaded statement...'
+    : !hasUploadedStatement
+      ? 'No statement uploaded for this supplier and period yet - upload one first'
+      : null;
+
+  /**
+   * Runs the pre-flight check.
+   *
+   * Validated with `trigger` on just the three fields it needs, NOT
+   * `handleSubmit` - the form's resolver also requires the GDS file, which is
+   * exactly what this check exists to find out whether the user still needs.
+   */
+  const handleCheck = async () => {
+    const fieldsValid = await trigger([
+      'supplierCode',
+      'issueDateFrom',
+      'issueDateTo'
+    ]);
+    if (!fieldsValid) return;
+
+    if (!datesInProbeOrder) {
+      notifyError('"From Date" is later than "To Date"');
+      return;
+    }
+
+    // Pressing it again on unchanged inputs would otherwise be a no-op, since
+    // the query is already enabled and its key has not moved.
+    if (isChecked) {
+      refetchProbe();
+      return;
+    }
+
+    setIsChecked(true);
+  };
+
+  /**
+   * Back to attaching a file, from either card footer.
+   *
+   * Drops the run result on the way. It described the statement being
+   * REPLACED, so leaving it up puts a finished run's figures on screen beside
+   * an empty dropzone - accurate about the past, and misread as describing
+   * whatever is about to be uploaded. The upload summary is deliberately left
+   * alone: it describes the file currently in place, which is the thing the
+   * user is deciding whether to replace.
+   */
+  const goToUploadStep = () => {
+    setRunSummary(null);
+    setFlowStep(STEP.UPLOAD);
+  };
 
   /**
    * Keeps the supplier and period, clearing only the files.
@@ -320,7 +504,10 @@ const OTAreconciliation = () => {
     notifySuccess(message || 'Statement uploaded successfully');
     setUploadSummary(data ?? null);
     clearStatementFiles();
-    if (canProbe) refetchProbe();
+    // The statement now exists, which is the run's precondition - so the user
+    // lands on the run buttons rather than having to press Check again.
+    setFlowStep(STEP.READY);
+    if (canProbe && isChecked) refetchProbe();
   };
 
   const { mutate: uploadStatement, isLoading: uploading } = usePost(
@@ -337,12 +524,15 @@ const OTAreconciliation = () => {
    */
   const [runningDryRun, setRunningDryRun] = useState(null);
 
-  const onRunSuccess = (message) => {
+  const onRunSuccess = (message, data) => {
     notifySuccess(
       message ||
         (runningDryRun ? 'Dry run completed' : 'Reconciliation completed')
     );
     setRunningDryRun(null);
+    // The response body is the whole result - the summary card and, for a
+    // committed run, the bucket tables are both driven off it.
+    setRunSummary(data ?? null);
   };
 
   /**
@@ -384,9 +574,9 @@ const OTAreconciliation = () => {
    * schema test (path ''), so naming the two date fields in `trigger` does
    * not evaluate it.
    *
-   * `supplierId`/`supplierCode`/`supplierName` all come off the selected
-   * supplier row - `supplierId` is omitted when null, for the same reason as
-   * in the upload payload.
+   * `supplierId` comes from `resolvedSupplierId` (the selected supplier row,
+   * falling back to the checked statement's own id) and is omitted when
+   * neither has one - same reason as in the upload payload.
    */
   const runReconciliation = async (dryRun) => {
     const fieldsValid = await trigger([
@@ -408,9 +598,7 @@ const OTAreconciliation = () => {
     }
 
     const payload = {
-      ...(selectedSupplier?.supplierId
-        ? { supplierId: selectedSupplier.supplierId }
-        : {}),
+      ...(resolvedSupplierId ? { supplierId: resolvedSupplierId } : {}),
       supplierCode: values?.supplierCode ?? null,
       supplierName: selectedSupplier?.supplierName ?? null,
       issueDateFrom: formatDate(values?.issueDateFrom),
@@ -422,7 +610,10 @@ const OTAreconciliation = () => {
     // A dry run writes nothing, so there is nothing to confirm - prompting
     // for it would just train the user to click through the prompt that does
     // matter.
+    // Cleared at the point of LAUNCH, not before the confirmation - declining
+    // the prompt must leave the previous result exactly where it was.
     if (dryRun) {
+      setRunSummary(null);
       setRunningDryRun(true);
       startRun(payload);
       return;
@@ -433,6 +624,7 @@ const OTAreconciliation = () => {
     });
     if (!result?.isConfirmed) return;
 
+    setRunSummary(null);
     setRunningDryRun(false);
     startRun(payload);
   };
@@ -553,6 +745,19 @@ const OTAreconciliation = () => {
      *
      * So if the backend requires it, the fix is for SupportedSuppliers to
      * populate it - not for this to send "null".
+     *
+     * ⚠ CONFIRMED 2026-09-22: `StatementUpload/upload` now rejects the request
+     * with `'Supplier Id' must not be empty` (FluentValidation `NotEmpty()`),
+     * so the field IS required while its only source still returns null. This
+     * is a backend contract gap, not something to paper over here - sending
+     * the CODE in a Guid field would either 400 again or, worse, bind to the
+     * wrong supplier. Owner decision (2026-09-22): SupportedSuppliers is to
+     * populate `supplierId`, and this guard then starts sending it unchanged.
+     *
+     * One thing to re-check if it still fails afterwards: `supplierOptions`
+     * above does `{ ...item, id: item.supplierCode }`, so a row carrying its
+     * GUID under `id` rather than `supplierId` would have it CLOBBERED by that
+     * override before it ever reaches here.
      */
     if (selectedSupplier?.supplierId) {
       payload.append('supplierId', selectedSupplier.supplierId);
@@ -685,11 +890,14 @@ const OTAreconciliation = () => {
                   </p>
                 )}
 
-                {/* Uploads appear only once a supplier is picked - until then
-                    there is nothing to say which statement format applies.
-                    Each sits in its own half-width column so the pair reads as
-                    two fields rather than one panel filling the card. */}
-                {selectedSupplier && (
+                {/* Uploads appear only once the check says a file is needed -
+                    either nothing covers this period, or the user chose to
+                    replace what does. Before that there is nothing to say
+                    which statement format applies, and offering the dropzone
+                    invites an upload the period may not need. Each sits in its
+                    own half-width column so the pair reads as two fields
+                    rather than one panel filling the card. */}
+                {selectedSupplier && flowStep === STEP.UPLOAD && (
                   <div className="row mt-2 g-2">
                     <div className="col-12 col-md-6 col-xl-4">
                       <Label label="Upload GDS File" required={true} />
@@ -737,83 +945,236 @@ const OTAreconciliation = () => {
                   </div>
                 )}
 
-                <div className="d-flex justify-content-end gap-3 mt-3">
+                <div className="d-flex flex-wrap justify-content-end gap-3 mt-3">
                   <Button
                     type="button"
                     variant="danger"
-                    disabled={uploading}
-                    onClick={() => {
-                      resetForm();
-                      setUploadSummary(null);
-                    }}>
+                    disabled={uploading || running}
+                    onClick={resetForm}>
                     Clear
                   </Button>
-                  <Button
-                    type="submit"
-                    variant="success"
-                    disabled={uploading || running || !hasAddPermission}>
-                    {uploading ? 'Uploading...' : 'Upload'}
-                  </Button>
 
-                  {/* Two buttons for one endpoint, differing only in `dryRun`.
-                      Separate rather than a checkbox beside one button: these
-                      do materially different things - one previews, one
-                      writes - and a flag next to a single "Run" reads as a
-                      setting rather than as the choice it is.
-                      `type="button"` on BOTH, so neither submits the upload
-                      form they sit inside. */}
-                  <Button
-                    type="button"
-                    variant="outline-primary"
-                    disabled={
-                      uploading ||
-                      running ||
-                      !hasAddPermission ||
-                      Boolean(runBlockedReason)
-                    }
-                    onClick={() => runReconciliation(true)}
-                    // Says WHY it is unavailable when it is - a disabled
-                    // button with no explanation is the thing that generates
-                    // support questions.
-                    title={
-                      runBlockedReason ??
-                      'Reports what would happen - writes nothing'
-                    }>
-                    {running && runningDryRun ? 'Running...' : 'Dry Run'}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="primary"
-                    disabled={
-                      uploading ||
-                      running ||
-                      !hasAddPermission ||
-                      Boolean(runBlockedReason)
-                    }
-                    onClick={() => runReconciliation(false)}
-                    title={runBlockedReason ?? undefined}>
-                    {running && runningDryRun === false
-                      ? 'Running...'
-                      : 'Run Reconciliation'}
-                  </Button>
+                  {/* The entry point for the whole flow: it answers whether a
+                      statement already covers this period, and everything
+                      below is a consequence of that answer. `type="button"`,
+                      so it never submits the upload form it sits inside.
+
+                      Hidden once the answer is "attach a file": Check and
+                      Upload side by side read as two ways to submit the same
+                      form, and the check has already been made - pressing it
+                      again would do nothing visible. It comes straight back if
+                      the supplier or either date is edited, since that resets
+                      the flow to `idle`. */}
+                  {flowStep !== STEP.UPLOAD && (
+                    <Button
+                      type="button"
+                      variant="success"
+                      disabled={
+                        uploading ||
+                        running ||
+                        probing ||
+                        !hasViewPermission ||
+                        Boolean(checkBlockedReason)
+                      }
+                      onClick={handleCheck}
+                      // Says WHY it is unavailable when it is - a disabled
+                      // button with no explanation is the thing that generates
+                      // support questions.
+                      title={
+                        checkBlockedReason ??
+                        'Check whether a statement is already uploaded for this period'
+                      }>
+                      {probing ? 'Checking...' : 'Check'}
+                    </Button>
+                  )}
+
+                  {/* Upload is offered only on the upload step - i.e. once the
+                      check has established a file is actually wanted. */}
+                  {flowStep === STEP.UPLOAD && (
+                    <>
+                      {/* The way back, and the only one: hiding Check took
+                          away the button that LOOKED like it, and Clear throws
+                          out the supplier and dates too. Offered only when
+                          there is actually something to go back to - i.e. the
+                          user got here from the decision panel. */}
+                      {existingStatement && (
+                        <Button
+                          type="button"
+                          variant="outline-secondary"
+                          disabled={uploading || running}
+                          onClick={() => setFlowStep(STEP.DECIDE)}>
+                          Use Existing File
+                        </Button>
+                      )}
+                      <Button
+                        type="submit"
+                        variant="primary"
+                        disabled={uploading || running || !hasAddPermission}>
+                        {uploading ? 'Uploading...' : 'Upload'}
+                      </Button>
+                    </>
+                  )}
+
+                  {/* The run buttons are NOT here - they live in the
+                      statement card below, next to the file they will run
+                      against. Up here nothing says which statement they
+                      mean. */}
                 </div>
 
                 {/* On screen as well as in the tooltip: a hover-only
                     explanation is invisible on touch and easy to miss. */}
-                {runBlockedReason && hasAddPermission && (
-                  <p className="text-muted fs-12 text-end m-0 mt-1">
-                    {runBlockedReason}
+                {flowStep !== STEP.UPLOAD &&
+                  checkBlockedReason &&
+                  hasViewPermission && (
+                    <p className="text-muted fs-12 text-end m-0 mt-1">
+                      {checkBlockedReason}
+                    </p>
+                  )}
+
+                {/* Nothing covers this period, so the check sent the user
+                    straight to the upload fields - said out loud, since
+                    otherwise pressing Check just makes two dropzones appear
+                    with no explanation. */}
+                {flowStep === STEP.UPLOAD && !hasUploadedStatement && (
+                  <p className="fs-12 m-0 mt-1">
+                    No statement is uploaded for this supplier and period yet -
+                    attach one to continue.
                   </p>
                 )}
               </form>
+
+              {/* One card, two footers. On `decide` it asks which file to
+                  use; on `ready` it becomes the launcher for the file it just
+                  described. Same card either way, so the answer to "run
+                  against what?" never leaves the screen. */}
+              {(flowStep === STEP.DECIDE || flowStep === STEP.READY) && (
+                <ExistingStatementPanel
+                  title={
+                    flowStep === STEP.DECIDE
+                      ? 'A statement is already uploaded for this period'
+                      : 'Ready to reconcile'
+                  }
+                  statement={existingStatement}
+                  totalRecords={existingStatementCount}
+                  supplierLabel={selectedSupplier?.name}
+                  dateRangeLabel={[probeDateFrom, probeDateTo]
+                    .filter(Boolean)
+                    .join('  to  ')}>
+                  {flowStep === STEP.DECIDE ? (
+                    <div className="d-flex flex-wrap justify-content-end gap-2">
+                      <Button
+                        type="button"
+                        variant="outline-primary"
+                        disabled={uploading || running}
+                        onClick={goToUploadStep}>
+                        <MdUploadFile className="me-1" size="1.1rem" />
+                        Upload New File
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="primary"
+                        disabled={uploading || running}
+                        onClick={() => setFlowStep(STEP.READY)}>
+                        Continue With This File
+                      </Button>
+                    </div>
+                  ) : (
+                    <>
+                      {/* Two buttons for one endpoint, differing only in
+                          `dryRun`. Separate rather than a checkbox beside one
+                          button: these do materially different things - one
+                          previews, one writes - and a flag next to a single
+                          "Run" reads as a setting rather than as the choice it
+                          is. Yellow vs red carries the same distinction at a
+                          glance. `type="button"` on all three, so none of them
+                          submits the upload form. */}
+                      <div className="d-flex flex-wrap justify-content-end gap-2">
+                        {/* Kept so the decision stays reversible - without it
+                            the only way back to the dropzones is Clear, which
+                            throws away the supplier and dates too. */}
+                        <Button
+                          type="button"
+                          variant="outline-secondary"
+                          disabled={uploading || running}
+                          onClick={goToUploadStep}>
+                          <MdUploadFile className="me-1" size="1.1rem" />
+                          Upload New File
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="warning"
+                          disabled={
+                            uploading ||
+                            running ||
+                            !hasAddPermission ||
+                            Boolean(runBlockedReason)
+                          }
+                          onClick={() => runReconciliation(true)}
+                          title={
+                            runBlockedReason ??
+                            'Reports what would happen - writes nothing'
+                          }>
+                          <FaPlay className="me-2" size="0.75em" />
+                          {running && runningDryRun ? 'Running...' : 'Dry Run'}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="danger"
+                          disabled={
+                            uploading ||
+                            running ||
+                            !hasAddPermission ||
+                            Boolean(runBlockedReason)
+                          }
+                          onClick={() => runReconciliation(false)}
+                          title={
+                            runBlockedReason ??
+                            'Reconciles and SAVES the result to the database'
+                          }>
+                          <FaPlay className="me-2" size="0.75em" />
+                          {running && runningDryRun === false
+                            ? 'Running...'
+                            : 'Run Reconciliation'}
+                        </Button>
+                      </div>
+
+                      {runBlockedReason && hasAddPermission && (
+                        <p className="text-muted fs-12 text-end m-0 mt-2">
+                          {runBlockedReason}
+                        </p>
+                      )}
+                    </>
+                  )}
+                </ExistingStatementPanel>
+              )}
 
               <UploadSummaryCard
                 summary={uploadSummary}
                 onDismiss={() => setUploadSummary(null)}
               />
 
-              {/* Reconciliation results DataTable goes here - see the module's
-                  api/endPoint.js once the endpoint is known. */}
+              <RunSummaryCard
+                summary={runSummary}
+                supplierLabel={selectedSupplier?.name}
+                onDismiss={() => setRunSummary(null)}
+              />
+
+              {/* Lines exist only for a COMMITTED run - a dry run writes
+                  nothing, so its `reconciliationRunId` is the empty Guid and
+                  there is no `ReconciliationRun/Get/{id}` to read. */}
+              {hasStoredRun(runSummary) ? (
+                <RunBucketTabs
+                  runId={runSummary.reconciliationRunId}
+                  runSummary={runSummary}
+                />
+              ) : (
+                runSummary && (
+                  <p className="text-muted fs-12 mt-3 mb-0">
+                    This was a dry run, so no lines were stored. Use Run
+                    Reconciliation to commit the result and browse it by bucket.
+                  </p>
+                )
+              )}
             </div>
           </div>
         </div>
