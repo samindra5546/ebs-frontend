@@ -13,7 +13,7 @@ import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { notifySuccess } from '@accounting/utils/customToast';
 import { exportToExcel } from '@accounting/utils/exportToExcel';
-import formatDate from '@accounting/utils/formatDate';
+// import formatDate from '@accounting/utils/formatDate';
 import { useUserContext } from '@/context/UserProvider';
 import { getActiveBranch } from '@/utilities/localStorage';
 
@@ -87,9 +87,9 @@ const DepreciationSchedulerInfo = () => {
   } = useForm({
     resolver: yupResolver(depreciationSchedulerRunSchema),
     defaultValues: {
-      runType: 1,
-      periodStart: '',
-      periodEnd: '',
+      // runType: 1,
+      // periodStart: '',
+      // periodEnd: '',
       assetGroupId: null
     }
   });
@@ -129,9 +129,9 @@ const DepreciationSchedulerInfo = () => {
   // string the backend expects (same formatting the old plain 'date' type
   // used to apply internally via CustomDate).
   const buildPayload = (data) => ({
-    runType: Number(data.runType),
-    periodStart: formatDate(data.periodStart),
-    periodEnd: formatDate(data.periodEnd),
+    // runType: Number(data.runType),
+    // periodStart: formatDate(data.periodStart),
+    // periodEnd: formatDate(data.periodEnd),
     assetGroupId: data.assetGroupId || null
   });
 

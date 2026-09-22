@@ -20,30 +20,30 @@ export const RUN_STATUS_OPTIONS = [
 ];
 
 export const getRunSchedulerFields = (assetGroupOptions = []) => [
-  {
-    label: 'Run Type',
-    name: 'runType',
-    type: 'dropdown',
-    options: RUN_TYPE_OPTIONS,
-    dataLabel: 'name',
-    dataValue: 'id',
-    placeholder: 'Select Run Type',
-    required: true
-  },
-  {
-    label: 'From Date',
-    name: 'periodStart',
-    type: 'datePicker',
-    placeholder: 'Select From Date',
-    required: true
-  },
-  {
-    label: 'To Date',
-    name: 'periodEnd',
-    type: 'datePicker',
-    placeholder: 'Select To Date',
-    required: true
-  },
+  // {
+  //   label: 'Run Type',
+  //   name: 'runType',
+  //   type: 'dropdown',
+  //   options: RUN_TYPE_OPTIONS,
+  //   dataLabel: 'name',
+  //   dataValue: 'id',
+  //   placeholder: 'Select Run Type',
+  //   required: true
+  // },
+  // {
+  //   label: 'From Date',
+  //   name: 'periodStart',
+  //   type: 'datePicker',
+  //   placeholder: 'Select From Date',
+  //   required: true
+  // },
+  // {
+  //   label: 'To Date',
+  //   name: 'periodEnd',
+  //   type: 'datePicker',
+  //   placeholder: 'Select To Date',
+  //   required: true
+  // },
   {
     label: 'Asset Group',
     name: 'assetGroupId',
@@ -51,7 +51,8 @@ export const getRunSchedulerFields = (assetGroupOptions = []) => [
     options: assetGroupOptions,
     dataLabel: 'assetGroupName',
     dataValue: 'id',
-    placeholder: 'All Groups'
+    placeholder: 'Select Asset Group',
+    required: true
   }
 ];
 
