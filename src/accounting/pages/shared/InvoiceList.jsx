@@ -972,7 +972,7 @@ export default function InvoiceList() {
       viewIcon,
       rejectCommentIcon,
       {
-        icon: <BsArrowCounterclockwise color="white" size={16} />,
+        icon: <BsArrowCounterclockwise color="var(--btn-secondary-text)" size={16} />,
         handler: (item) => handleReverseEntry(item),
         bgColor: 'btn-secondary',
         tooltip: 'Reverse Entry',

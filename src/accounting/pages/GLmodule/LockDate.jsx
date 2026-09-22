@@ -346,7 +346,7 @@ const LockDate = () => {
       isShow: (data) => parseInt(data?.changeCount) === 0
     },
     {
-      icon: <MdRestore color="white" size={16} />,
+      icon: <MdRestore color="var(--btn-secondary-text)" size={16} />,
       handler: handleHistoryDisplay,
       bgColor: 'btn-secondary',
       tooltip: 'History',
