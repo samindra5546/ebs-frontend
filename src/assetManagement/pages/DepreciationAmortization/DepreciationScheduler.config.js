@@ -61,6 +61,8 @@ export const getRunSchedulerFields = (assetGroupOptions = []) => [
   }
 ];
 
+export const VOUCHER_NO_PLACEHOLDER = 'XXXX-XXXX-XXXX';
+
 export const buildAssetGroupOptions = (assetGroups = []) =>
   assetGroups.map((group) => ({
     label: group?.assetGroupName,
@@ -88,7 +90,7 @@ export const mapVoucherLines = (voucher) =>
   });
 
 export const mapVoucherInfo = (voucher, { currencyCode = '', userName = '' }) => ({
-  transNo: voucher?.voucherNo ?? '',
+  transNo: voucher?.voucherNo || VOUCHER_NO_PLACEHOLDER,
   transDate: voucher?.documentDate,
   voucherCategoryName: voucher?.voucherTypeLabel,
   postingStatus: voucher?.postingStatus === 'Posted',
@@ -100,6 +102,23 @@ export const mapVoucherInfo = (voucher, { currencyCode = '', userName = '' }) =>
   postingUser: voucher?.postingUser ?? '',
   postingDate: voucher?.postingDate ?? ''
 });
+
+export const mapVoucherPdfRows = (voucher) =>
+  (voucher?.lines ?? []).map((line) => ({
+    accNo: line?.accountNumber,
+    accName: line?.accountName,
+    accountParticular: line?.remarks,
+    drAmount: Number(line?.drAmount) || 0,
+    crAmount: Number(line?.crAmount) || 0
+  }));
+
+export const mapVoucherPdfInfo = (voucher, context) => ({
+  ...mapVoucherInfo(voucher, context),
+  genParticular: voucher?.narration ?? ''
+});
+
+export const sumVoucherTotalDebit = (vouchers = []) =>
+  vouchers.reduce((total, voucher) => total + (Number(voucher?.totalDebit) || 0), 0);
 
 export const buildVoucherPeriodLabel = (voucher) => {
   const start = dateFormatter(voucher?.periodStart);
