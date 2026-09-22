@@ -262,6 +262,18 @@ export const themeMap = {
       '--focus-ring': '0 0 0 4px rgba(50, 118, 191, 0.5)',
       '--dropdown-shadow': '0 8px 16px rgba(0, 0, 0, 0.15)',
 
+      // Deliberate design decision (not a contrast computation): status
+      // badges/pills and icons on btn-warning/btn-success/btn-info/etc. use
+      // WHITE text/icon color regardless of that background's own computed
+      // contrast — e.g. `.odoo-badge`'s success/warning/danger/info variants,
+      // FiscalYearSetup.jsx's action icons. Sourced from Uddogi's own "White"
+      // swatch (#FFFFFF), same literal in both modes, so this is still ONE
+      // global token to change rather than white/#fff/$white scattered across
+      // components. See git history for --on-warning/--on-success/--on-info/
+      // --on-badge-info — those were the WCAG-contrast-derived alternative
+      // (dark text), rejected in favor of this fixed white by design.
+      '--on-status': '#FFFFFF',
+
       // --- Tile tint swatches (Uddogi palette) — solid pastel backgrounds for
       // module/app grid tiles, not diluted via color-mix. Same literal in both
       // light and dark, matching the --badge-*-bg precedent above. ---
@@ -348,6 +360,9 @@ export const themeMap = {
       '--field-invalid-border': '#D44C59',
       '--focus-ring': '0 0 0 4px rgba(115, 165, 218, 0.5)',
       '--dropdown-shadow': '0 8px 16px rgba(0, 0, 0, 0.45)',
+
+      // --on-status — same literal as light, see note there.
+      '--on-status': '#FFFFFF',
 
       // --- Tile tint swatches (Uddogi palette) — same literal as light, see note there. ---
       '--tile-tint-purple': '#F3E8FF',

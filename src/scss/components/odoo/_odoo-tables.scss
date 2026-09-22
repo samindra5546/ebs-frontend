@@ -150,24 +150,36 @@
   font-weight: 500;
   line-height: 1.4;
   padding: 0.35em 0.7em;
-  color: #fff;
+  // Default background is the same light grey as --muted, so it needs the
+  // same dark text as that variant, not a global white that only fits
+  // whichever variant happens to have a dark background.
+  color: var(--btn-secondary-text);
   background-color: var(--btn-secondary-bg);
   white-space: nowrap;
 
+  // success/warning/danger/info keep white text by design (user preference) —
+  // even though a WCAG-contrast computation would pick dark text for warning/
+  // success/info, white is the intended look for these status badges here.
+  // var(--on-status) centralizes that "white" as one global token instead of
+  // a literal repeated 4 times.
   &--success {
     background-color: var(--badge-success-bg);
+    color: var(--on-status);
   }
 
   &--warning {
     background-color: var(--badge-warning-bg);
+    color: var(--on-status);
   }
 
   &--danger {
     background-color: var(--badge-danger-bg);
+    color: var(--on-status);
   }
 
   &--info {
     background-color: var(--badge-info-bg);
+    color: var(--on-status);
   }
 
   &--muted {

@@ -320,7 +320,7 @@
   .item {
     margin: 0 !important;
     align-items: center;
-    color: $accent;
+    color: var(--text-main);
     cursor: pointer;
     display: flex;
     justify-content: center;
@@ -338,12 +338,12 @@
   }
 
   .disabled-page {
-    color: #808e9b;
+    color: var(--text-muted);
   }
 
   .active-pagination {
     border-radius: 0.75rem;
-    color: #fff;
+    color: var(--on-status);
     background-color: var(--primary);
   }
 

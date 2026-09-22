@@ -175,6 +175,10 @@ $info-tint: #eef4fa;
   --field-invalid-border: #d44c59;
   --focus-ring: 0 0 0 4px #{rgba($primary, 0.5)};
   --dropdown-shadow: 0 8px 16px #{rgba(#000, 0.15)};
+  // Deliberate design decision, not a contrast computation — see themeMap.js's
+  // --on-status for the full rationale. Mirrored here so it's already correct
+  // before JS applies the theme.
+  --on-status: #ffffff;
 
   // --- Odoo chrome metrics ---
   // Deliberately px, not rem: these are fixed-size chrome reproducing Odoo's

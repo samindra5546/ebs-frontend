@@ -4,7 +4,7 @@
   border-radius: 0.42rem;
 }
 .fc-h-event .fc-event-title {
-  color: $white;
+  color: var(--on-primary);
 }
 .fc-theme-standard td,
 .fc-theme-standard th {
@@ -76,14 +76,14 @@ table {
     &:hover,
     &.fc-button-active {
       background: var(--primary);
-      color: $white;
+      color: var(--on-primary);
       border-color: var(--primary);
     }
   }
 }
 .fc-button.fc-button-primary.fc-today-button {
   background: var(--primary);
-  color: $white;
+  color: var(--on-primary);
   border: 0;
   opacity: 1;
 }
@@ -91,7 +91,7 @@ table {
 .fc-unthemed .fc-toolbar .fc-button:active,
 .fc-unthemed .fc-toolbar .fc-button:focus {
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   border: 1px solid var(--primary);
   -webkit-box-shadow: none;
   box-shadow: none;
