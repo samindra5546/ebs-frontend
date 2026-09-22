@@ -1,35 +1,42 @@
-import React, { useState } from 'react';
-import { useForm } from 'react-hook-form';
+// --- third-party packages ---
+import React, { useMemo, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { FaPlay } from 'react-icons/fa';
+import { useForm } from 'react-hook-form';
 
+// --- @assetManagement module ---
+import { API } from '@assetManagement/api/endPoint';
+import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
+import useGET from '@assetManagement/hooks/use-get.hook';
+import useIsSearching from '@assetManagement/hooks/useIsSearching';
+import usePost from '@assetManagement/hooks/use-post.hook';
+
+// --- other modules ---
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonTable from '@accounting/components/common/CommonTable';
 import LoadingButton from '@accounting/components/common/LoadingButton';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
-import { notifySuccess } from '@accounting/utils/customToast';
 import { exportToExcel } from '@accounting/utils/exportToExcel';
-import formatDate from '@accounting/utils/formatDate';
-import { useUserContext } from '@/context/UserProvider';
+// import formatDate from '@accounting/utils/formatDate';
 import { getActiveBranch } from '@/utilities/localStorage';
+import { notifySuccess } from '@accounting/utils/customToast';
+import { useUserContext } from '@/context/UserProvider';
 
-import { API } from '@assetManagement/api/endPoint';
-import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
-import useGET from '@assetManagement/hooks/use-get.hook';
-import usePost from '@assetManagement/hooks/use-post.hook';
-import useIsSearching from '@assetManagement/hooks/useIsSearching';
+// --- local ---
 import DepreciationVoucherPreviewModal from './DepreciationVoucherPreviewModal';
-import SchedulerSummaryTiles from './SchedulerSummaryTiles';
+// import SchedulerSummaryTiles from './SchedulerSummaryTiles';
 import depreciationSchedulerRunSchema from './depreciationSchedulerRunSchema';
 import {
-  getRunSchedulerFields,
+  buildAssetGroupOptions,
+  buildSchedulerPayload,
   getRunHistorySearchFields,
-  runHistoryHeadings,
-  runHistoryExportColumns
+  getRunSchedulerFields,
+  runHistoryExportColumns,
+  runHistoryHeadings
 } from './DepreciationScheduler.config';
 
 const DepreciationSchedulerInfo = () => {
@@ -47,7 +54,8 @@ const DepreciationSchedulerInfo = () => {
   const [size, setSize] = useState(20);
   const [excelLoading, setExcelLoading] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
-  const [previewData, setPreviewData] = useState(null);
+  const [previewVouchers, setPreviewVouchers] = useState([]);
+  const [runPayload, setRunPayload] = useState(null);
 
   const isSearching = useIsSearching(searchValues);
 
@@ -56,18 +64,22 @@ const DepreciationSchedulerInfo = () => {
     null,
     hasViewPermission
   );
-  const assetGroupOptions = assetGroupRes?.data ?? [];
+
+  const assetGroupOptions = useMemo(
+    () => buildAssetGroupOptions(assetGroupRes?.data ?? []),
+    [assetGroupRes?.data]
+  );
 
   // Only `nextScheduledLabel` is needed here (for the Run Scheduler card's
   // helper text) — the stat tiles themselves are fetched independently by
   // SchedulerSummaryTiles. Same endpoint/params, so React Query dedupes this
   // against that component's call instead of firing a second network request.
-  const { data: summaryRes } = useGET(
-    API.DEPRECIATION_SCHEDULER_SUMMARY,
-    null,
-    hasViewPermission
-  );
-  const summary = summaryRes?.data ?? {};
+  // const { data: summaryRes } = useGET(
+  //   API.DEPRECIATION_SCHEDULER_SUMMARY,
+  //   null,
+  //   hasViewPermission
+  // );
+  // const summary = summaryRes?.data ?? {};
 
   const {
     data: historyRes,
@@ -87,19 +99,16 @@ const DepreciationSchedulerInfo = () => {
   } = useForm({
     resolver: yupResolver(depreciationSchedulerRunSchema),
     defaultValues: {
-      runType: 1,
-      periodStart: '',
-      periodEnd: '',
-      assetGroupId: null
+      // runType: 1,
+      // periodStart: '',
+      // periodEnd: '',
+      assetGroupIds: []
     }
   });
 
-  // "Run" only calculates a preview voucher (Unposted, not yet saved) — the
-  // returned lines/totals are shown in DepreciationVoucherPreviewModal and
-  // only persisted once the user hits Submit in that modal.
   const onRunSuccess = (message, data) => {
     notifySuccess(message || 'Depreciation calculated.');
-    setPreviewData(data);
+    setPreviewVouchers(Array.isArray(data) ? data : []);
     setShowPreview(true);
   };
 
@@ -111,72 +120,28 @@ const DepreciationSchedulerInfo = () => {
   const onSubmitSuccess = (message) => {
     notifySuccess(message || 'Depreciation voucher submitted successfully');
     setShowPreview(false);
-    setPreviewData(null);
+    setRunPayload(null);
     refetchHistory();
   };
 
-  // NOTE: submits the full computed preview payload back as-is — runId/
-  // runCode are null pre-submit (nothing persisted yet), so there's no
-  // lightweight reference to send instead. Confirm this is the shape the
-  // backend actually expects.
   const { mutate: submitVoucher, isLoading: submitInProgress } = usePost(
     API.DEPRECIATION_SCHEDULER_SUBMIT,
     onSubmitSuccess
   );
 
-  // periodStart/periodEnd arrive as JS Date objects from the datePicker
-  // (AccDatePickerController/rsuite) — format to the plain 'yyyy-MM-dd'
-  // string the backend expects (same formatting the old plain 'date' type
-  // used to apply internally via CustomDate).
-  const buildPayload = (data) => ({
-    runType: Number(data.runType),
-    periodStart: formatDate(data.periodStart),
-    periodEnd: formatDate(data.periodEnd),
-    assetGroupId: data.assetGroupId || null
-  });
-
   const onRunNow = (data) => {
-    runScheduler(buildPayload(data));
+    const payload = buildSchedulerPayload(data);
+    setRunPayload(payload);
+    runScheduler(payload);
   };
-
-  // Maps a Run response `lines[]` entry (accountNumber/accountName/drAmount/
-  // crAmount/remarks, amounts as strings) onto InvoiceCommonDetails' expected
-  // row shape (single signed drCrAmount + isDebitAmount for highlighting).
-  const getPreviewRows = () =>
-    (previewData?.lines ?? []).map((line) => {
-      const drAmount = Number(line?.drAmount) || 0;
-      const crAmount = Number(line?.crAmount) || 0;
-      const isDebitAmount = drAmount > 0;
-      return {
-        chartOfAccountNo: line?.accountNumber,
-        chartofAccountName: line?.accountName,
-        drCrAmount: isDebitAmount ? drAmount : -crAmount,
-        accountParticular: line?.remarks,
-        isDebitAmount
-      };
-    });
-
-  const getPreviewVoucherInfo = () => ({
-    transNo: previewData?.voucherNo ?? '',
-    transDate: previewData?.documentDate,
-    voucherCategoryName: previewData?.voucherTypeLabel,
-    postingStatus: previewData?.postingStatus === 'Posted',
-    totalDrCrAmount: Number(previewData?.totalDebit) || 0,
-    currencyInformationCode: activeBranch?.currencyCode ?? '',
-    currencyInformationSymbol: '',
-    entryUser: previewData?.entryUser ?? userData?.userName ?? '',
-    entryDate: previewData?.entryDate,
-    postingUser: previewData?.postingUser ?? '',
-    postingDate: previewData?.postingDate ?? ''
-  });
 
   const handleClosePreview = () => {
     setShowPreview(false);
-    setPreviewData(null);
+    setRunPayload(null);
   };
 
   const handleConfirmSubmit = () => {
-    if (previewData) submitVoucher(previewData);
+    if (runPayload?.assetGroupIds?.length > 0) submitVoucher(runPayload);
   };
 
   const runSchedulerFields = getRunSchedulerFields(assetGroupOptions);
@@ -196,7 +161,6 @@ const DepreciationSchedulerInfo = () => {
     <>
       <AccPageTitle motherMenu={MOTHER_MENU} activeMenu={ACTIVE_MENU} />
 
-      {/* Run Scheduler */}
       {hasAddPermission && (
         <div className="card">
           <div className="card-header">
@@ -220,25 +184,24 @@ const DepreciationSchedulerInfo = () => {
               <LoadingButton
                 text="Run Now"
                 onClick={handleSubmit(onRunNow)}
-                isLoading={runInProgress}>
-                <FaPlay className="p-0 font-bold" size={14} />
-                <span className="ms-2">Run Now</span>
+                isLoading={runInProgress}
+                showChildrenWhileLoading>
+                {!runInProgress && <FaPlay className="p-0 font-bold" size={14} />}
+                <span className={runInProgress ? '' : 'ms-2'}>Run Now</span>
               </LoadingButton>
 
-              {summary?.nextScheduledLabel && (
+              {/* {summary?.nextScheduledLabel && (
                 <span className="text-muted small">
                   Next auto-run: {summary.nextScheduledLabel}
                 </span>
-              )}
+              )} */}
             </div>
           </div>
         </div>
       )}
 
-      {/* Stat tiles */}
-      <SchedulerSummaryTiles hasViewPermission={hasViewPermission} />
+      {/* <SchedulerSummaryTiles hasViewPermission={hasViewPermission} /> */}
 
-      {/* Run History (search + table together) */}
       <div className="card">
         <CommonCardHeader
           title="Run History"
@@ -281,9 +244,9 @@ const DepreciationSchedulerInfo = () => {
       <DepreciationVoucherPreviewModal
         show={showPreview}
         onClose={handleClosePreview}
-        rows={getPreviewRows()}
-        voucherInfo={getPreviewVoucherInfo()}
-        narration={previewData?.narration}
+        vouchers={previewVouchers}
+        currencyCode={activeBranch?.currencyCode ?? ''}
+        userName={userData?.userName ?? ''}
         onConfirm={handleConfirmSubmit}
         inProgress={submitInProgress}
         canSubmit={hasAddPermission}
@@ -293,4 +256,3 @@ const DepreciationSchedulerInfo = () => {
 };
 
 export default DepreciationSchedulerInfo;
-
