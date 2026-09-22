@@ -86,6 +86,33 @@ const ACCOUNT_TYPE_NAME_BY_ID = Object.fromEntries(
 );
 
 /**
+ * `accountNo - accName`, the label both GL lists render.
+ *
+ * Module scope because there are now TWO lists (all GLs, and recon-only GLs)
+ * and a row can be offered either - they have to look identical.
+ */
+/** One pass, grouped by `accTypeId` - used for both GL lists. */
+const bucketByAccType = (items = []) => {
+  const groups = new Map();
+
+  items.forEach((item) => {
+    const key = item?.accTypeId ?? null;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(item);
+  });
+
+  return groups;
+};
+
+const withDisplayName = (item) => ({
+  ...item,
+  name:
+    item?.accountNo && item?.accName
+      ? `${item.accountNo} - ${item.accName}`
+      : item?.accName || item?.accountNo || 'Unknown'
+});
+
+/**
  * Voucher Wise GL Map.
  *
  * The Voucher Type selector, the page title and the permission gate are lifted
@@ -159,14 +186,7 @@ const VoucherWiseGLmap = () => {
   );
 
   const coaOptions = useMemo(
-    () =>
-      coaResp?.data?.map((item) => ({
-        ...item,
-        name:
-          item?.accountNo && item?.accName
-            ? `${item.accountNo} - ${item.accName}`
-            : item?.accName || item?.accountNo || 'Unknown'
-      })) ?? [],
+    () => coaResp?.data?.map(withDisplayName) ?? [],
     [coaResp]
   );
 
@@ -179,17 +199,30 @@ const VoucherWiseGLmap = () => {
    * accounts on every render. That is what makes the per-row constraint free
    * rather than the heavy thing it looks like.
    */
-  const coaOptionsByAccType = useMemo(() => {
-    const groups = new Map();
+  const coaOptionsByAccType = useMemo(
+    () => bucketByAccType(coaOptions),
+    [coaOptions]
+  );
 
-    coaOptions.forEach((item) => {
-      const key = item?.accTypeId ?? null;
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(item);
-    });
+  /**
+   * A recon-only view of the SAME in-memory list - no second request.
+   *
+   * A map row with `isIdentifierRequired` resolves its account through a recon
+   * GL, so only `isReconGL` accounts are valid there. Bucketed the same way, so
+   * the per-row lookup stays O(1) whichever pool a row draws from.
+   *
+   * Strict `=== true`: the flag is a real boolean on these records, and a loose
+   * check would let a missing one through as a recon GL.
+   */
+  const reconCoaOptions = useMemo(
+    () => coaOptions.filter((item) => item?.isReconGL === true),
+    [coaOptions]
+  );
 
-    return groups;
-  }, [coaOptions]);
+  const reconCoaOptionsByAccType = useMemo(
+    () => bucketByAccType(reconCoaOptions),
+    [reconCoaOptions]
+  );
 
   const { dimensionFields } = useCompanyDimensions();
 
@@ -209,28 +242,66 @@ const VoucherWiseGLmap = () => {
 
   // One editable row per map entry. Built off the same ordered list the preview
   // uses, so the table and the invoice above it read top-to-bottom alike.
+  //
+  // A recon row's mapped GL is also SANITISED here: the rule is strict - an
+  // `isIdentifierRequired` row must resolve to a recon account of its own
+  // Account Type - so a stored value that is not one is dropped rather than
+  // carried in. Existing data has such rows (a recon row mapped to a non-recon
+  // GL), and keeping the value would leave the screen able to re-submit it.
+  // Cleared, the row renders unmapped and the `chartofAccountId` required rule
+  // blocks the save until a valid recon GL is picked.
+  //
+  // Held back until the GL list has actually arrived: before that every lookup
+  // misses and every recon row would be cleared, only to be restored on the
+  // next pass. `previewDetails` still holds the original value either way, so
+  // nothing is lost by waiting.
   const loadedRows = useMemo(
     () =>
-      previewDetails.map((item) => ({
-        mapId: item?.id,
-        glText: item?.glText ?? '',
-        accTypeId: item?.accTypeId ?? null,
-        chartofAccountId: item?.chartofAccountId ?? null
-      })),
-    [previewDetails]
+      previewDetails.map((item) => {
+        const needsRecon = item?.isIdentifierRequired === true;
+        const accTypeId = item?.accTypeId ?? null;
+        const mapped = item?.chartofAccountId ?? null;
+
+        const isAllowed =
+          !needsRecon ||
+          !mapped ||
+          !coaOptions.length ||
+          (reconCoaOptionsByAccType.get(accTypeId) ?? []).some(
+            (gl) => gl?.id === mapped
+          );
+
+        return {
+          mapId: item?.id,
+          glText: item?.glText ?? '',
+          accTypeId,
+          // Drives the Recon column AND narrows that row's Mapped GL list to
+          // recon accounts. It is read-only context, never edited - and it
+          // cannot reach the payload either, since onSubmit builds each entry
+          // from named keys rather than spreading the row.
+          isIdentifierRequired: needsRecon,
+          chartofAccountId: isAllowed ? mapped : null
+        };
+      }),
+    [previewDetails, coaOptions, reconCoaOptionsByAccType]
   );
 
   /**
    * Each row's allowed GLs, index-aligned to `loadedRows`.
    *
-   *  - no Account Type on the row -> no constraint, offer every GL. Those rows
-   *    were mapped straight to an account without going through the
-   *    glText/accType route, so there is nothing to constrain them to.
+   *  - `isIdentifierRequired` on the row -> recon accounts of its own Account
+   *    Type, and nothing else. STRICT: no out-of-set value is carried in, and
+   *    none can be - `loadedRows` has already dropped any stored value that
+   *    was not one of these, so the control and the form state agree.
+   *  - no Account Type on the row -> no type constraint, offer the whole pool
+   *    (recon-only or all, per the above). Those rows were mapped straight to
+   *    an account without going through the glText/accType route, so there is
+   *    nothing to constrain them to.
    *  - otherwise -> only that type's accounts, PLUS the row's currently mapped
    *    GL even when it is a different type. Existing data has such rows, and
    *    dropping it from the list would blank the control while the value was
    *    still in form state - the table would then be showing something
-   *    different from what it would submit.
+   *    different from what it would submit. This leniency is deliberately NOT
+   *    extended to recon rows, whose rule is a hard one.
    *
    * Keyed on the LOADED value rather than the live one, so this is computed
    * once per load: the user can only ever pick from the allowed set, so the
@@ -239,17 +310,37 @@ const VoucherWiseGLmap = () => {
   const rowOptions = useMemo(
     () =>
       loadedRows.map((row) => {
-        if (!row?.accTypeId) return coaOptions;
+        const needsRecon = row?.isIdentifierRequired === true;
+        const pool = needsRecon ? reconCoaOptions : coaOptions;
+        const poolByAccType = needsRecon
+          ? reconCoaOptionsByAccType
+          : coaOptionsByAccType;
 
-        const allowed = coaOptionsByAccType.get(row.accTypeId) ?? [];
+        if (!row?.accTypeId) return pool;
+
+        const allowed = poolByAccType.get(row.accTypeId) ?? [];
+
+        // Recon rows end here: only recon accounts of this type are offerable,
+        // with no carry-in for whatever was stored.
+        if (needsRecon) return allowed;
+
         const current = row?.chartofAccountId;
         if (!current || allowed.some((item) => item?.id === current))
           return allowed;
 
+        // Resolved against the FULL list, not the pool: an existing non-recon
+        // row may be mapped to an account of another type, and dropping it
+        // would blank the control while the value was still in form state.
         const selected = coaOptions.find((item) => item?.id === current);
         return selected ? [selected, ...allowed] : allowed;
       }),
-    [loadedRows, coaOptions, coaOptionsByAccType]
+    [
+      loadedRows,
+      coaOptions,
+      coaOptionsByAccType,
+      reconCoaOptions,
+      reconCoaOptionsByAccType
+    ]
   );
 
   useEffect(() => {
@@ -392,6 +483,7 @@ const VoucherWiseGLmap = () => {
                             names go. */}
                       <th style={{ width: '25%' }}>GL Text</th>
                       <th style={{ width: '20%' }}>Account Type</th>
+                      <th style={{ width: '8%' }}>Recon</th>
                       <th>
                         Mapped GL
                         <RequiredMark />
@@ -407,6 +499,16 @@ const VoucherWiseGLmap = () => {
                         <td>{item?.glText || '-'}</td>
                         <td>
                           {ACCOUNT_TYPE_NAME_BY_ID[item?.accTypeId] || '-'}
+                        </td>
+                        {/* Blank rather than a "No" pill: only the rows that
+                              DO need a recon GL are worth calling out, and a
+                              column of "No" would compete with them. */}
+                        <td>
+                          {item?.isIdentifierRequired ? (
+                            <span className="badge badge-success">Yes</span>
+                          ) : (
+                            ''
+                          )}
                         </td>
                         <td>
                           <CommonInputFields
@@ -429,7 +531,7 @@ const VoucherWiseGLmap = () => {
 
                     {!fields.length && (
                       <tr>
-                        <td colSpan={3} className="text-center">
+                        <td colSpan={4} className="text-center">
                           {selectedVoucherTypeId
                             ? 'No Information Found!'
                             : 'Select a voucher type to load its map.'}

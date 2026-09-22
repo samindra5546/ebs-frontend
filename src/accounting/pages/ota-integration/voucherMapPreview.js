@@ -124,6 +124,15 @@ export const transactionDataTransform = (
       accName: item?.accountName,
       accNo: item?.accountNo,
 
+      // Every party field `accountNameNumberMapOnView` can ask for is emitted
+      // below, one pair per posting key type - the preview's Sub Ledger cell
+      // goes through `getSCEIndicator`, which looks the pair up by
+      // `postingKeyType` and reads those two keys off this row. A type whose
+      // pair is missing renders BLANK rather than the placeholder, which is
+      // what Employee (6) and Feeder (7) did until they were added. Gateway (5)
+      // needs no pair of its own - the map points it at the bank fields.
+      //
+      // So: adding a posting key type to that map means adding its pair here.
       postingKeyType: item?.reconGlForName
         ? postingKeyTypes[item?.reconGlForName]
         : 4,
@@ -135,6 +144,10 @@ export const transactionDataTransform = (
       customerCode: account.accNumber || fallback('customer account number'),
       supplierName: account.accName || fallback('supplier account name'),
       supplierCode: account.accNumber || fallback('supplier account number'),
+      employeeName: account.accName || fallback('employee account name'),
+      employeeCode: account.accNumber || fallback('employee account number'),
+      feederName: account.accName || fallback('feeder account name'),
+      feederCode: account.accNumber || fallback('feeder account number'),
       chartofAccountName: item?.accountName || fallback('gl account name'),
       chartOfAccountNo: item?.accountNo || fallback('gl account number')
     };

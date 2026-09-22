@@ -1,17 +1,73 @@
+// --- third-party packages ---
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import PerfectScrollbar from 'react-perfect-scrollbar';
-import { useNavigate } from 'react-router-dom';
-import { useMenuContext } from '../../../context/MenuProvider';
-import { ThemeContext } from '../../../context/ThemeContext';
-import ReactSelectInput from '../CustomInputComponents/ReactSelectInput';
-import SideBarMenuItem from './SideBarMenuItem';
-
 import { AiOutlineClose } from 'react-icons/ai';
 import { BiSearch } from 'react-icons/bi';
-import { BsSunFill, BsMoonStarsFill } from 'react-icons/bs';
-// import { useBranchContext } from '../../../accounting/context/BranchProvider';
+import { BsMoonStarsFill, BsSunFill } from 'react-icons/bs';
+import PerfectScrollbar from 'react-perfect-scrollbar';
+import { useLocation, useNavigate } from 'react-router-dom';
+
+// --- other modules ---
+import { useMenuContext } from '@/context/MenuProvider';
+import { ThemeContext } from '@/context/ThemeContext';
+
+// --- local ---
+import ReactSelectInput from '../CustomInputComponents/ReactSelectInput';
+import SideBarMenuItem from './SideBarMenuItem';
+// import { useBranchContext } from '@/accounting/context/BranchProvider';
 
 const SKELETON_WIDTHS = [58, 72, 44, 66, 50, 78, 62];
+
+const scoreMatch = (name = '', lowerQuery = '') => {
+  const lowerName = name.toLowerCase();
+  const matchIndex = lowerName.indexOf(lowerQuery);
+  if (matchIndex < 0) return null;
+  let tier = 2;
+  if (lowerName === lowerQuery) tier = 0;
+  else if (matchIndex === 0) tier = 1;
+  return [tier, matchIndex, lowerName.length];
+};
+
+const isBetterScore = (candidate, current) => {
+  if (!current) return true;
+  for (let i = 0; i < candidate.length; i += 1) {
+    if (candidate[i] !== current[i]) return candidate[i] < current[i];
+  }
+  return false;
+};
+
+// True once the current route is one of the filtered results - i.e. the user
+// has already picked something out of the search, so `active-link` marks it
+// and the best-match highlight would just be a second, stale one.
+const containsRoute = (menus = [], route = '') =>
+  Boolean(route) &&
+  (menus ?? []).some(
+    (menu) =>
+      menu?.frontendRoute === route || containsRoute(menu?.children, route)
+  );
+
+// Only the single closest leaf gets highlighted - a broad query keeps every
+// matching branch visible, but marking them all made the whole tree light up.
+const findBestMatchId = (menus = [], lowerQuery = '') => {
+  let bestId = null;
+  let bestScore = null;
+
+  const walk = (list) => {
+    list?.forEach((menu) => {
+      if (menu?.children?.length) {
+        walk(menu.children);
+        return;
+      }
+      const score = scoreMatch(menu?.name, lowerQuery);
+      if (score && isBetterScore(score, bestScore)) {
+        bestScore = score;
+        bestId = menu?.id;
+      }
+    });
+  };
+
+  walk(menus);
+  return bestId;
+};
 
 const SidebarMenuSkeleton = ({ toggle }) => (
   <>
@@ -72,6 +128,8 @@ const SidebarMenuSkeleton = ({ toggle }) => (
 
 const SideBar = ({ toggle }) => {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const activeMenuPath = pathname?.split('/')?.filter(Boolean)?.[0] ?? '';
   const {
     menuData,
     selectedRootMenuId,
@@ -138,13 +196,21 @@ const SideBar = ({ toggle }) => {
     [menuData, searchValue]
   );
 
+  const isSearching = Boolean(searchValue?.trim());
+
+  const bestMatchId = useMemo(() => {
+    if (!isSearching) return null;
+    if (containsRoute(filteredMenus, activeMenuPath)) return null;
+    return findBestMatchId(filteredMenus, searchValue.trim().toLowerCase());
+  }, [activeMenuPath, filteredMenus, isSearching, searchValue]);
+
   // Update PerfectScrollbar after Collapse animation completes
   useEffect(() => {
     const timer = setTimeout(() => {
       scrollbarRef.current?.updateScroll();
     }, 400);
     return () => clearTimeout(timer);
-  }, [selectedRootMenuId]);
+  }, [selectedRootMenuId, searchValue]);
 
   return (
     <div
@@ -308,6 +374,8 @@ const SideBar = ({ toggle }) => {
                 expandedMenuId={selectedRootMenuId}
                 setExpandedMenuId={setSelectedRootMenuId}
                 isCollapsed={toggle}
+                forceExpanded={isSearching}
+                bestMatchId={bestMatchId}
               />
             ))
           )}

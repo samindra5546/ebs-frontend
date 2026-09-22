@@ -1,6 +1,7 @@
 // --- third-party packages ---
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { FaEye } from 'react-icons/fa';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import { yupResolver } from '@hookform/resolvers/yup';
 
@@ -37,6 +38,7 @@ import {
 } from './feederConfig';
 import FeederFormModal from './FeederFormModal';
 import feederValidationSchema from './feederValidationSchema';
+import FeederViewModal from './FeederViewModal';
 
 const Feeder = () => {
   const { hasViewPermission, hasAddPermission, hasUpdatePermission } =
@@ -46,6 +48,7 @@ const Feeder = () => {
 
   const [isAdd, setIsAdd] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
+  const [isView, setIsView] = useState(false);
   const [selectedFeeder, setSelectedFeeder] = useState(null);
   const [searchLayout, setSearchLayout] = useState(false);
   const [searchValues, setSearchValues] = useState({});
@@ -129,6 +132,7 @@ const Feeder = () => {
   function closeModals() {
     setIsAdd(false);
     setIsUpdating(false);
+    setIsView(false);
     setSelectedFeeder(null);
     reset(feederInitialValues);
   }
@@ -137,6 +141,14 @@ const Feeder = () => {
     setSelectedFeeder(null);
     setIsUpdating(false);
     setIsAdd(true);
+  };
+
+  // The whole row is already in hand, so View just holds onto it. `isUpdating`
+  // stays false, which is what keeps `formValues` on the blank initial values -
+  // viewing a feeder must not hydrate the add/update form.
+  const handleView = (item) => {
+    setSelectedFeeder(item);
+    setIsView(true);
   };
 
   const handleEdit = (item) => {
@@ -185,6 +197,14 @@ const Feeder = () => {
   // `isShow` is mandatory - DataTable renders nothing for an action without it.
   const actionIcons = [
     {
+      icon: <FaEye color="white" size={16} />,
+      handler: handleView,
+      bgColor: 'btn-success',
+      tooltip: 'View',
+      componentCode: AccountingComponentCode.View,
+      isShow: () => true
+    },
+    {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
       bgColor: 'btn-warning',
@@ -231,6 +251,14 @@ const Feeder = () => {
                 isSubmitting={addInProgress || updateInProgress}
                 onSubmit={handleSubmit(onSubmit)}
                 onReset={clearCurrentStep}
+                onClose={closeModals}
+              />
+            )}
+
+            {/*...................... View ......................*/}
+            {isView && (
+              <FeederViewModal
+                feeder={selectedFeeder ?? {}}
                 onClose={closeModals}
               />
             )}

@@ -33,6 +33,25 @@ export const mapReconGlsToOptions = (feeder = {}) =>
     value: item?.reconGlId ?? item?.id
   }));
 
+/** Same maps, shaped for the read-only table in the view modal. */
+export const mapReconGlsToRows = (feeder = {}) =>
+  readReconGlMaps(feeder).map((item) => ({
+    no: item?.reconGlNo ?? item?.code ?? '',
+    name: item?.reconGlName ?? item?.name ?? ''
+  }));
+
+/**
+ * The view modal's label/value grid.
+ *
+ * Only the two fields a feeder actually carries - the GetAll row is
+ * `{ id, feederCode, feederName, feederMaps }` and nothing else, so unlike
+ * Employee there is no date or status row to render.
+ */
+export const FEEDER_DETAIL_ROWS = [
+  { label: 'Feeder Code', key: 'feederCode' },
+  { label: 'Feeder Name', key: 'feederName' }
+];
+
 /** API record -> RHF values. */
 export const toFeederFormValues = (feeder = {}) => ({
   feederCode: feeder?.feederCode ?? '',
