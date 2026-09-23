@@ -16,6 +16,7 @@ import {
   HALF_SECTION
 } from '@accounting/pages/reports/FilterComponents/reportFilterLayout';
 import {
+  isDetailsReport,
   REPORT_TYPES,
   REPORT_TYPE_OPTIONS
 } from '@accounting/utils/activityReportColumns';
@@ -210,14 +211,14 @@ const FeederBalanceFilter = ({
             required: true,
             floatingLabel: true
           },
-          {
-            type: 'searchableDropdown',
-            name: 'groupId',
-            label: 'Group',
-            options: GroupsDropDown,
-            floatingLabel: true,
-            isClearable: true
-          },
+          // {
+          //   type: 'searchableDropdown',
+          //   name: 'groupId',
+          //   label: 'Group',
+          //   options: GroupsDropDown,
+          //   floatingLabel: true,
+          //   isClearable: true
+          // },
           {
             type: 'searchableMultiselectDropdown',
             name: 'accountIds',
@@ -236,13 +237,47 @@ const FeederBalanceFilter = ({
     handleSubmit,
     control,
     reset,
+    watch,
     setValue,
+    getValues,
     clearErrors,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(validationSchema),
     defaultValues: INITIAL_VALUES
   });
+
+  /**
+   * Payment Mode narrows the GL list, and only the DETAILS view reads a
+   * narrowed GL list - the summary view aggregates every GL regardless. Left
+   * on screen for Summary it is a control that visibly does nothing, which is
+   * what users were reading as a bug.
+   */
+  const isDetailsView = isDetailsReport(watch('reportType'));
+
+  const visibleFields = (fields = []) =>
+    fields.filter((field) => field?.name !== 'paymentModeIds' || isDetailsView);
+
+  /**
+   * Switching back to Summary drops the selection AND the GL query param.
+   *
+   * Hiding the field is not enough on its own: RHF keeps the value of an
+   * unmounted field, so a stale `paymentModeIds` would survive into the next
+   * submit, and `onPaymentModeChange` is what actually strips
+   * `&accountSubTypes=` from the recon-GL request - without it the GL list
+   * stays filtered by a Payment Mode the user can no longer see or change.
+   *
+   * Guarded on something actually being selected, so this cannot fire on
+   * mount (Summary is the default) and re-render the parent for nothing.
+   */
+  useEffect(() => {
+    if (isDetailsView) return;
+    if (!getValues('paymentModeIds')?.length) return;
+
+    setValue('paymentModeIds', []);
+    onPaymentModeChange?.([]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isDetailsView]);
 
   // Recon GL / dates / isIgnoreZero restoration - its OWN effect, scoped to
   // ONLY reconGlOptions (which changes when Payment Mode changes). Sharing one
@@ -347,7 +382,7 @@ const FeederBalanceFilter = ({
                 </legend>
               )}
               <Row className={FIELD_ROW_GUTTER}>
-                {section?.fields?.map((field) => (
+                {visibleFields(section?.fields)?.map((field) => (
                   <Col
                     key={field?.name}
                     {...(section?.fieldCol ?? FULL_SECTION.fieldCol)}>

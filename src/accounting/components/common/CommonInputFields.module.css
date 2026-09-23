@@ -26,6 +26,32 @@
   --rmsc-h: 2.5rem !important; /* Height */
 }
 
+/*
+ * The options panel has to outrank the page content it opens over.
+ *
+ * react-multi-select-component ships `.rmsc .dropdown-content { z-index: 1 }`
+ * on an absolutely-positioned panel. DataTable's sticky header, footer and
+ * action column are `position: sticky` with `z-index: 5` (DataTable.jsx), and a
+ * positioned element with a z-index creates a stacking context - so on every
+ * report screen where a multiselect filter sits above a sticky table, the
+ * table's header painted a band straight across the open panel.
+ *
+ * 1000 clears everything this panel can legitimately open over: the sticky
+ * table parts (5), the sidebar (6) and DataTable's own column-toggle panel
+ * (100). It stays under Bootstrap's modal layer (1055) so a panel on the page
+ * behind a dialog cannot punch through it.
+ *
+ * `!important` is required, not defensive: the library injects its stylesheet
+ * at runtime from its JS bundle, so it lands in <head> AFTER the built CSS and
+ * wins any equal-specificity tie on source order. Every `--rmsc-*` override
+ * below needs it for the same reason. `:global` is what stops CSS Modules from
+ * hashing the library's own class name.
+ */
+.rmsc :global(.dropdown-content),
+.rmscDisabled :global(.dropdown-content) {
+  z-index: 1000 !important;
+}
+
 .rmscDisabled {
   --rmsc-main: var(--primary) !important;
   --rmsc-hover: var(--rgba-primary-1) !important;
