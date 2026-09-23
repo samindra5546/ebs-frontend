@@ -1,14 +1,21 @@
-import React, { useState, useMemo } from 'react';
+// --- third-party packages ---
+import React, { useMemo, useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
-import { postingKeyTypes } from '@accounting/utils/constants';
-import Forms from './Forms';
-import useGET from '@accounting/hooks/use-get.hook';
+
+// --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
-import { isEmptyObject } from '@accounting/utils/commonFunc';
-import useBranches from '../useBranches';
-import { getPreselectedBranchArrOptions } from '../transactionHelper';
-import { getActiveBranch } from '@/utilities/localStorage';
 import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
+import useGET from '@accounting/hooks/use-get.hook';
+import { isEmptyObject } from '@accounting/utils/commonFunc';
+import { postingKeyTypes } from '@accounting/utils/constants';
+
+// --- other modules ---
+import { getActiveBranch } from '@/utilities/localStorage';
+
+// --- local ---
+import { getPreselectedBranchArrOptions } from '../transactionHelper';
+import useBranches from '../useBranches';
+import Forms from './Forms';
 
 const GeneralLedgerReportFilter = ({
   setFields = () => null,
@@ -19,7 +26,8 @@ const GeneralLedgerReportFilter = ({
     incomingType ?? postingKeyTypes?.GL
   );
 
-  const { operationalBranchesOnly } = useBranches();
+  const { operationalBranchesOnly, isActiveBranchConsolidated } =
+    useBranches();
   const { dimensionFields, dimensionLoading } = useCompanyDimensions();
 
   // ---------- Voucher Types ----------
@@ -53,20 +61,10 @@ const GeneralLedgerReportFilter = ({
       : [];
 
   // ---------- GL ----------
-  const { data: allGL, isLoading: allGLloading } = useGET(
-    `${API.GlCode}?getAll=true`,
-    null,
-    currentType === postingKeyTypes.GL
-  );
-  const allGlList =
-    allGL?.data?.length > 0
-      ? allGL?.data?.map((item) => ({
-          code: `(${item?.accountNo}) ${item?.accName}`,
-          name: `${item?.accName}`,
-          id: item?.id,
-          number: item?.accountNo
-        }))
-      : [];
+  // The General Ledger tab's account list is branch-scoped, so it is fetched in
+  // Forms.jsx instead - the Branches multiselect it depends on lives in that
+  // form, and there is no `watch` up here to follow it with. Forms.jsx injects
+  // both the options and the loading state onto the `chartOfAccountId` field.
 
   // ---------- suppliers ----------
   const { data: allSuppliers, isLoading: suppliersLoading } = useGET(
@@ -100,6 +98,40 @@ const GeneralLedgerReportFilter = ({
         }))
       : [];
 
+  // Branch carry-forward from another report (e.g. the Ledger Summary's
+  // "Ledger" action). It arrives as the comma-separated string that report
+  // submitted, and is matched back against this user's operational branches.
+  //
+  // The fallback matters: getPreselectedBranchArrOptions only ever matches
+  // against OPERATIONAL branches, while the sending report's single-branch
+  // default is built straight from the active branch - so an active branch of
+  // type HeadOffice or VirtualBranch round-trips to an empty array. That used
+  // to cost only a required-branch validation error; now that the account list
+  // is branch-scoped it would also leave Account Number & Name with no options
+  // and no way to fix it, since the Branches field is hidden off consolidated.
+  // Falling back to this report's own default keeps it usable.
+  //
+  // On a fresh (non-deep) visit this value is irrelevant - Forms.jsx's init
+  // effect takes its else branch and resets branchIds to the same default.
+  const incomingBranchIds = useMemo(() => {
+    const preselected = getPreselectedBranchArrOptions(
+      initialFiltering?.branchIds,
+      operationalBranchesOnly
+    );
+
+    if (preselected?.length > 0) return preselected;
+
+    return isActiveBranchConsolidated
+      ? operationalBranchesOnly
+      : [{ label: activeBranch?.branchName, value: activeBranch?.branchId }];
+  }, [
+    initialFiltering?.branchIds,
+    operationalBranchesOnly,
+    isActiveBranchConsolidated,
+    activeBranch?.branchId,
+    activeBranch?.branchName
+  ]);
+
   const baseModel = useMemo(
     () => ({
       pageNumber: 1,
@@ -121,10 +153,7 @@ const GeneralLedgerReportFilter = ({
       incomingType,
 
       currencyCode: initialFiltering?.currencyCode ?? 'bdt',
-      branchIds: getPreselectedBranchArrOptions(
-        initialFiltering?.branchIds,
-        operationalBranchesOnly
-      ),
+      branchIds: incomingBranchIds,
       dimensionItem: initialFiltering?.dimensionItem ?? null,
       // Must be listed explicitly: `reqModel` is built from this object, and
       // anything absent here reaches Forms.jsx as undefined, where its
@@ -133,7 +162,13 @@ const GeneralLedgerReportFilter = ({
       isWithRectifyingEntries:
         initialFiltering?.isWithRectifyingEntries ?? false
     }),
-    [documentTypesList, reconGLList, initialFiltering, incomingType]
+    [
+      documentTypesList,
+      reconGLList,
+      initialFiltering,
+      incomingType,
+      incomingBranchIds
+    ]
   );
 
   const {
@@ -302,15 +337,15 @@ const GeneralLedgerReportFilter = ({
     fields: [
       ...multiBranchAndCurrency,
       {
+        // `options` / `isLoading` are supplied by Forms.jsx - see the GL note
+        // above.
         label: 'Account Number & Name',
         name: 'chartOfAccountId',
         type: 'searchableDropdown',
-        options: allGlList,
         required: true,
         dataLabel: 'code',
         dataValue: 'id',
-        floatingLabel: true,
-        isLoading: allGLloading
+        floatingLabel: true
       },
       ...documentTypeSection.fields
     ]

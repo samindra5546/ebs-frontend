@@ -25,6 +25,7 @@ import {
 import useGET from '@accounting/hooks/use-get.hook';
 import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions';
 // import { isEmptyObject } from '@accounting/utils/commonFunc';
+import { postingKeyTypes } from '@accounting/utils/constants';
 import formatDate from '@accounting/utils/formatDate';
 
 // --- other modules ---
@@ -141,6 +142,92 @@ const Forms = ({
     setValue
   });
 
+  // ---------- Branch-scoped GL list (General Ledger tab only) ----------
+  //
+  // This fetch lives here rather than in GeneralLedgerReportFilter because the
+  // Branches multiselect it depends on is part of THIS form - the parent has no
+  // `watch` to follow it with. `branchIds` is the only scoping the lookup gets
+  // (no `getAll`): sending it alone returns the full branch-scoped list.
+  const isGlTab = parseInt(currentType) === postingKeyTypes.GL;
+
+  const selectedBranches = watch('branchIds');
+
+  // The consolidate branch is a roll-up, not a place vouchers are booked, so it
+  // must never reach the GL lookup. `availableBranches` already excludes it from
+  // the multiselect's own options - this is a belt-and-braces guard.
+  const consolidatedBranchId = isActiveBranchConsolidated
+    ? activeBranch?.branchId
+    : null;
+
+  const branchIdsQuery = useMemo(
+    () =>
+      (Array.isArray(selectedBranches) ? selectedBranches : [])
+        ?.map((branch) => branch?.value)
+        ?.filter(
+          (branchId) =>
+            Boolean(branchId) &&
+            String(branchId) !== String(consolidatedBranchId)
+        )
+        ?.join(','),
+    [selectedBranches, consolidatedBranchId]
+  );
+
+  const {
+    data: branchWiseGLs,
+    isFetching: glLoading,
+    isSuccess: glLoaded
+  } = useGET(
+    `${API.GlCode}?branchIds=${branchIdsQuery}`,
+    null,
+    isGlTab && !!branchIdsQuery
+  );
+
+  // Same option shape the parent used to build, so handleSearchableDropdown's
+  // `data?.name` / `data?.number` reads are unchanged - only the `code` label
+  // gains a branch prefix, and only when consolidated (on a single branch every
+  // row would carry the identical prefix, which is pure noise). Joined from the
+  // parts actually present, so a row missing `branchName` degrades to
+  // "(number) - name" instead of rendering a dangling separator.
+  const glOptions = useMemo(
+    () =>
+      branchWiseGLs?.data?.map((item) => ({
+        code: [
+          isActiveBranchConsolidated ? item?.branchName : null,
+          item?.accountNo ? `(${item?.accountNo})` : null,
+          item?.accName
+        ]
+          ?.filter(Boolean)
+          ?.join(' - '),
+        name: `${item?.accName}`,
+        id: item?.id,
+        number: item?.accountNo
+      })) ?? [],
+    [branchWiseGLs, isActiveBranchConsolidated]
+  );
+
+  // Narrowing the branch selection can drop the account that is currently
+  // picked. Without this it stays in form state - the dropdown renders blank
+  // (its value no longer resolves to an option) while the payload still carries
+  // the old chartOfAccountId. Gated on a settled, successful load so it can
+  // never fire against a stale or in-flight list. Clears the two mirrored
+  // display fields too, since handleSearchableDropdown is bypassed here.
+  const selectedChartOfAccountId = watch('chartOfAccountId');
+
+  useEffect(() => {
+    if (!isGlTab || !glLoaded || glLoading || !selectedChartOfAccountId) return;
+
+    const stillAvailable = glOptions?.some(
+      (gl) => String(gl?.id) === String(selectedChartOfAccountId)
+    );
+
+    if (!stillAvailable) {
+      setValue('chartOfAccountId', null, { shouldDirty: true });
+      setValue('chartOfAccountName', '', { shouldDirty: true });
+      setValue('chartOfAccountNumber', '', { shouldDirty: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [glOptions, glLoaded, glLoading, selectedChartOfAccountId, isGlTab]);
+
   //dynamic dimensions (Other Information)
   const { getOptions, ensureOptions } = useDimensionOptions({
     dimensions: dimensionFields
@@ -187,8 +274,27 @@ const Forms = ({
     Vendor: `${API.SUPPLIER_DD}?hasReconGL=true&active=true`,
     Customer: `${API.CUSTOMER_DD}?hasReconGL=true&active=true`,
     Bank: `${API.DROPDOWN_ACCOUNT}`,
-    GL: `${API.GlCode}?isActive=true&getAll=true`,
-    Employee: `${API.EMPLOYEE_DD}?hasReconGL=true&active=true`
+    // Branch-scoped on exactly the same rule as the Account Number & Name
+    // lookup above: `branchIds` replaces `getAll`, and `null` until a branch is
+    // resolved, which leaves the query disabled. `isActive=true` is kept - that
+    // is this field's own pre-existing filter, unrelated to branch scoping.
+    // The other account types are not branch-scoped and are untouched -
+    // `branchIds` is a GetByGLCode param; the party dropdowns don't accept it.
+    GL: branchIdsQuery
+      ? `${API.GlCode}?isActive=true&branchIds=${branchIdsQuery}`
+      : null,
+    Employee: `${API.EMPLOYEE_DD}?hasReconGL=true&active=true`,
+    // Feeder was missing: selecting it in Account Type fell through to
+    // `undefined`, which disables the query, so Opposite GL / Sub GL silently
+    // rendered an empty list with nothing to explain why. Same drift class
+    // `Helpers365/reconDropdownUrl.js` was created to end (Employee had the
+    // identical hole there) - that map treats Feeder as a first-class party
+    // type, and Feeder/Dropdown takes the same hasReconGL/active params as
+    // Vendor/Customer/Employee.
+    //
+    // `Gateway` (reconGlTypes 5) stays absent on purpose - it has no dropdown
+    // endpoint at all, which is why reconDropdownUrl.js omits it too.
+    Feeder: `${API.FEEDER_DD}?hasReconGL=true&active=true`
   };
 
   const accountType = watch('accountType');
@@ -200,16 +306,26 @@ const Forms = ({
 
   const endpoint = accountType ? endpointMap[accountType] : null;
 
-  const { data: { data: oppositeAccounts = [] } = {} } = useGET(
-    endpoint,
-    {},
-    !!endpoint
-  );
+  const {
+    data: { data: oppositeAccounts = [] } = {},
+    isFetching: oppositeAccountsLoading
+  } = useGET(endpoint, {}, !!endpoint);
+
   const oppositeAccountOptions = oppositeAccounts
     ?.map((acc) => {
       if (accountType === 'GL') {
+        // Branch prefix only when consolidated, same as every other
+        // branch-scoped GL list here - on a single branch every row would carry
+        // the identical prefix. The `name(number)` core is left as it was so
+        // this dropdown stays internally consistent with its Vendor / Customer
+        // / Bank / Employee variants, which are not branch-scoped.
         return {
-          name: `${acc.accName}(${acc.accountNo})`,
+          name: [
+            isActiveBranchConsolidated ? acc?.branchName : null,
+            `${acc.accName}(${acc.accountNo})`
+          ]
+            ?.filter(Boolean)
+            ?.join(' - '),
           id: acc.id
         };
       }
@@ -417,11 +533,30 @@ const Forms = ({
                     ? isActiveBranchConsolidated
                     : true
                 )
-                ?.map((field) =>
-                  field.name === 'oppositeAccountIds'
-                    ? { ...field, options: oppositeAccountOptions }
-                    : field
-                )
+                ?.map((field) => {
+                  if (field?.name === 'oppositeAccountIds')
+                    return {
+                      ...field,
+                      options: oppositeAccountOptions,
+                      isLoading: oppositeAccountsLoading
+                    };
+
+                  // Branch-scoped, so its options and loading state are owned
+                  // here rather than by the parent's section config.
+                  // `readOnly` only while there is nothing to show - a
+                  // background refetch over React Query's cached result keeps
+                  // the list usable instead of greying out a field that is
+                  // displaying correct data.
+                  if (isGlTab && field?.name === 'chartOfAccountId')
+                    return {
+                      ...field,
+                      options: glOptions,
+                      isLoading: glLoading,
+                      readOnly: glLoading && !glOptions?.length
+                    };
+
+                  return field;
+                })
                 ?.map((field) => {
                   const inputField = (
                     <CommonInputFields
@@ -453,6 +588,7 @@ const Forms = ({
                         valueKey: field?.dataValue,
                         optionMaxWidth: '400px',
                         isLoading: field?.isLoading,
+                        readOnly: field?.readOnly,
                         ...(field?.isDynamic
                           ? {
                               options: getOptions(
