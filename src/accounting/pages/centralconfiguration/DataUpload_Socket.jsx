@@ -12,7 +12,6 @@ import { ProgressBar, Button, Table } from 'react-bootstrap';
 import { useForm, useWatch } from 'react-hook-form';
 import { BsFileEarmarkExcel } from 'react-icons/bs';
 import { MdDelete, MdDownload } from 'react-icons/md';
-import Select from 'react-select';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
 import * as yup from 'yup';
@@ -360,17 +359,68 @@ export default function DataUpload() {
                           readOnly={isDisabled}
                         />
 
+                        {/* The template download, as a callout rather than a
+                            link.
+
+                            It was a bare underlined `text-primary` button,
+                            which the July rebrand made almost unreadable:
+                            `--primary` is a light grey now, so the label sat at
+                            roughly 1.7:1 on the white card - the same failure
+                            documented for the breadcrumb crumb in CLAUDE.md.
+                            The colour is not decoration here; getting the
+                            template is what stops an upload failing on format.
+
+                            All theme tokens, no hardcoded colours:
+                            `--body-bg` is deliberately distinct from
+                            `--card-bg`, so the panel reads as inset on a card
+                            in BOTH modes, and the accent matches the button
+                            rather than competing with it. */}
                         <div className="col-12 mt-3">
                           {!!selectedExcelTypeId &&
                             parseInt(selectedExcelTypeId) !== 99999 && (
-                              <button
-                                type="button"
-                                disabled={excelDownloading}
-                                onClick={handleDownloadExcel}
-                                className="text-decoration-underline text-primary px-3 py-2 rounded">
-                                <BsFileEarmarkExcel /> Download this [{fileName}
-                                ] excel file to get the correct file format
-                              </button>
+                              <div
+                                className="d-flex flex-wrap align-items-center justify-content-between gap-3 p-3 rounded"
+                                style={{
+                                  backgroundColor: 'var(--body-bg)',
+                                  border: '1px solid var(--rgba-primary-2)',
+                                  borderLeft: '0.25rem solid var(--success)'
+                                }}>
+                                {/* minWidth: 0 on both the row and the text
+                                    block - a flex item will not shrink below
+                                    its content otherwise, so a long excel-type
+                                    name would push the button off the card
+                                    instead of wrapping. */}
+                                <div
+                                  className="d-flex align-items-center gap-2"
+                                  style={{ minWidth: 0 }}>
+                                  <BsFileEarmarkExcel
+                                    size="1.75rem"
+                                    style={{ flexShrink: 0 }}
+                                  />
+                                  <div style={{ minWidth: 0 }}>
+                                    <div className="fw-bold text-break">
+                                      Download the{' '}
+                                      {fileName ? `"${fileName}" ` : ''}template
+                                    </div>
+                                    <div className="fs-12 text-muted">
+                                      Your file must match this format exactly,
+                                      or the upload will be rejected.
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <Button
+                                  type="button"
+                                  variant="success"
+                                  disabled={excelDownloading}
+                                  onClick={handleDownloadExcel}
+                                  style={{ flexShrink: 0 }}>
+                                  <MdDownload className="me-1" size="1.1rem" />
+                                  {excelDownloading
+                                    ? 'Downloading...'
+                                    : 'Download Template'}
+                                </Button>
+                              </div>
                             )}
                         </div>
                       </div>
