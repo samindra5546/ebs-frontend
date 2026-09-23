@@ -228,6 +228,8 @@ function GLwiseBranchMap() {
                   />
                 </div>
               )}
+                
+                
               <DataTable
                 columns={unmappedColumns}
                 data={unmappedBranches}
@@ -243,7 +245,14 @@ function GLwiseBranchMap() {
             </Col>
           </Row>
 
-          <div className="d-flex align-items-center justify-content-center mt-4 gap-3">
+          <div
+            className="d-flex align-items-center justify-content-center mt-4 gap-3 py-2"
+            style={{
+              position: 'sticky',
+              bottom: 0,
+              background: 'var(--card-bg)',
+              zIndex: 1
+            }}>
             <Button
               type="reset"
               variant="danger"
