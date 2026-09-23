@@ -4,6 +4,9 @@ import { useEffect, useState } from 'react';
 import { Button, Col, ProgressBar, Row } from 'react-bootstrap';
 import { useForm, useWatch } from 'react-hook-form';
 import {
+  MdAccessTime,
+  MdCancel,
+  MdEditCalendar,
   MdLockOutline,
   MdMarkEmailRead,
   MdOutlineEmail,
@@ -32,6 +35,43 @@ import { notifySuccess } from '../../utils/customToast';
 import { FORM_TEXTS } from '../../utils/formText';
 import formatDate from '../../utils/formatDate';
 import { checkForConfirmation } from '../../utils/other-text';
+
+// Backend status text is either a GLLockClosedDisplayStatus display name
+// ('Locked' / 'Upcoming Lock', shown when the raw GLLockStatus is Closed) or
+// a GLLockStatus display name directly ('Date Changed' / 'Mail Sent' /
+// 'Mail Approved' / 'Mail Rejected'). 'Closed' is kept as a fallback in case
+// the backend ever sends the raw enum name instead of the display name.
+const GL_LOCK_STATUS_CONFIG = {
+  Locked: { color: 'var(--danger)', Icon: MdLockOutline },
+  Closed: { color: 'var(--danger)', Icon: MdLockOutline },
+  'Upcoming Lock': { color: 'var(--warning)', Icon: MdAccessTime },
+  'Date Changed': { color: 'var(--warning)', Icon: MdEditCalendar },
+  'Mail Sent': { color: 'var(--info)', Icon: MdOutlineEmail },
+  'Mail Approved': { color: 'var(--success)', Icon: MdMarkEmailRead },
+  'Mail Rejected': { color: 'var(--danger)', Icon: MdCancel }
+};
+
+const GLLockStatusBadge = ({ value }) => {
+  const { color, Icon } = GL_LOCK_STATUS_CONFIG[value] ?? {
+    color: 'var(--secondary)',
+    Icon: null
+  };
+
+  return (
+    <span
+      style={{
+        color,
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '0.3rem',
+        fontWeight: 500
+      }}>
+      {Icon && <Icon size={16} />}
+      {value}
+    </span>
+  );
+};
 
 const SelectedAccountInfo = ({ editableItem = {} }) => (
   <div className="mb-3">
@@ -281,8 +321,7 @@ const LockDate = () => {
       label: 'Status',
       className: 'text-center ',
       key: 'status',
-      render: (value) =>
-        value === 'Closed' ? <span>🟢 {value}</span> : <span>🔴 {value}</span>
+      render: (value) => <GLLockStatusBadge value={value} />
     }
   ];
 
