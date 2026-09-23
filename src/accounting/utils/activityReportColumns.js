@@ -177,7 +177,14 @@ export const BALANCE_KEY = 'RowBalance';
  */
 export const formatSignedBalance = (value, formatAmount) => {
   const amount = toNumber(value);
-  if (amount === 0) return '-';
+
+  // A zero BALANCE is a result, not a blank: the account's debits and credits
+  // cancel out. It prints as 0.00, with no Dr./Cr. suffix because zero has no
+  // side. This is the one place that deviates from `formatDrCrAmount`'s dash -
+  // a zero Debit next to a real Credit genuinely is "nothing on this side",
+  // whereas a dash here reads as "not loaded" for a row that balanced.
+  if (amount === 0) return formatAmount(0);
+
   return `${formatAmount(Math.abs(amount))} ${amount > 0 ? 'Dr.' : 'Cr.'}`;
 };
 
