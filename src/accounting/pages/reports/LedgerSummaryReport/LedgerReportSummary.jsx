@@ -1,7 +1,4 @@
-import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
-import useReportNavigation from '@accounting/hooks/useReportNavigation';
-import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+// --- third-party packages ---
 import { useEffect, useState } from 'react';
 import {
   Accordion,
@@ -9,6 +6,14 @@ import {
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
+
+// --- @accounting module ---
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
+import useReportNavigation from '@accounting/hooks/useReportNavigation';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+
+// --- local ---
 import useBranches from '../useBranches';
 import LedgerReportSummaryPreview from './LedgerReportSummaryPreview';
 import LedgerSummaryReportFilter from './LedgerSummaryReportFilter';
@@ -24,23 +29,22 @@ const LedgerReportSummary = () => {
       title: 'GL Details',
       options: [
         {
-          label: 'Account Number',
+          // Branch-scoped GL list - LedgerSummaryReportFilter loads the options
+          // from GetByGLCode?branchIds=<selected branches>, so the account set
+          // follows the Branches multiselect.
+          //
+          // Number and name are ONE field now (matching General Ledger Report's
+          // "Account Number & Name"): the option label carries branch, number
+          // and name together, so the separate read-only Account Name input it
+          // used to autofill has no reason to exist. `accountName` is still
+          // written to form state by getSelectedValueParentGlName - the yup
+          // schema requires it and the preview's title/PDF/Excel all read it -
+          // it just has no input of its own any more.
+          label: 'Account Number & Name',
           name: 'accountNumber',
-          placeholder: 'Enter Account Number',
-          type: 'autocomplete',
-          inputDisable: true,
-          dataLabel: 'accountNo',
-          dataValue: 'accountNo',
-          required: true,
-          onPasteAutoFill: true,
-          showSearchSpinner: true
-        },
-        {
-          label: 'Account Name',
-          name: 'accountName',
-          type: 'text',
-          disabled: true,
-          placeholder: 'Select Account To Autofill'
+          placeholder: 'Select Account Number & Name',
+          type: 'searchableDropdown',
+          required: true
         }
       ]
     },

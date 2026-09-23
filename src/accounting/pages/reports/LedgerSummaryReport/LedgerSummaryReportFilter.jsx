@@ -1,18 +1,24 @@
+// --- third-party packages ---
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { Button, Col, Row } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { useLocation } from 'react-router-dom';
+
+// --- @accounting module ---
 import { API } from '@accounting/api/endpoints.js';
-import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions.js';
-import { dimensionResolver } from '@accounting/components/GLmodule/Helpers365/initialConfiguration.js';
 import LedgerReportSchema from '@accounting/components/centralconfiguration/validation/ledger-report-validation-schema.js';
 import CommonInputFields from '@accounting/components/common/CommonInputFields.jsx';
 import InputLoaderSkeleton from '@accounting/components/common/InputLoaderSkeleton.jsx';
+import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions.js';
+import { dimensionResolver } from '@accounting/components/GLmodule/Helpers365/initialConfiguration.js';
+import useGET from '@accounting/hooks/use-get.hook.js';
 import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions.js';
 import { isEmptyObject } from '@accounting/utils/commonFunc.js';
 import { FORM_TEXTS } from '@accounting/utils/formText.js';
 import formatDate from '@accounting/utils/formatDate.js';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { useEffect, useRef, useState } from 'react';
-import { Button, Col, Row } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
-import { useLocation } from 'react-router-dom';
+
+// --- local ---
 import { getPreselectedBranchArrOptions } from '../transactionHelper.js';
 import useBranches from '../useBranches.js';
 
@@ -157,6 +163,70 @@ const LedgerSummaryReportFilter = ({
     setValue
   });
 
+  // `branchIds` is the ONLY scoping this lookup gets, in every mode (backend
+  // confirmed 2026-09-23): no `getAll` - sending branchIds alone is what makes
+  // it return the full branch-scoped list. Consolidated mode follows whatever
+  // the user narrows the Branches multiselect to; single-branch mode sends that
+  // one branch, which is also what `branchIds` defaults to there.
+  const selectedBranches = watch('branchIds');
+
+  // The consolidate branch is a roll-up, not a place vouchers are booked, so it
+  // must never reach the GL lookup. `operationalBranchesOnly` already excludes
+  // it from the multiselect's own options - this is a belt-and-braces guard so
+  // no future source of branchIds can smuggle it back in.
+  const consolidatedBranchId = isActiveBranchConsolidated
+    ? activeBranch?.branchId
+    : null;
+
+  const branchIdsQuery = useMemo(
+    () =>
+      (Array.isArray(selectedBranches) ? selectedBranches : [])
+        ?.map((branch) => branch?.value)
+        ?.filter(
+          (branchId) =>
+            Boolean(branchId) &&
+            String(branchId) !== String(consolidatedBranchId)
+        )
+        ?.join(','),
+    [selectedBranches, consolidatedBranchId]
+  );
+
+  // Disabled until at least one branch is resolved - with no branchIds there is
+  // nothing left to scope the request by.
+  const {
+    data: branchWiseGLs,
+    isFetching: glLoading,
+    isSuccess: glLoaded
+  } = useGET(
+    `${API.GlCode}?branchIds=${branchIdsQuery}`,
+    null,
+    !!branchIdsQuery
+  );
+
+  // AccReactSelectInputController takes a single field name as its labelKey and
+  // has no render hook, so the whole "branch - (number) - name" label has to be
+  // pre-computed onto each option.
+  //
+  // The branch prefix is likewise consolidated-only: there it disambiguates the
+  // same account coming back once per branch, but on a single branch every row
+  // would carry the identical prefix, which is pure noise. Built by joining only
+  // the parts actually present, so a row missing `branchName` degrades to
+  // "(number) - name" instead of rendering a dangling separator.
+  const glOptions = useMemo(
+    () =>
+      branchWiseGLs?.data?.map((gl) => ({
+        ...gl,
+        displayLabel: [
+          isActiveBranchConsolidated ? gl?.branchName : null,
+          gl?.accountNo ? `(${gl?.accountNo})` : null,
+          gl?.accName
+        ]
+          ?.filter(Boolean)
+          ?.join(' - ')
+      })) ?? [],
+    [branchWiseGLs, isActiveBranchConsolidated]
+  );
+
   const { getOptions, ensureOptions, optionsMap } = useDimensionOptions({
     dimensions: dimensionFields
   });
@@ -225,7 +295,6 @@ const LedgerSummaryReportFilter = ({
     }
 
     setValue('accountName', obj?.accName || '');
-    setValue('accountNo', obj?.accountNo || '');
     setValue('accTypeId', obj?.accTypeId || '');
     setValue('chartOfAccountId', obj?.id || '');
     clearErrors('accountName');
@@ -248,7 +317,22 @@ const LedgerSummaryReportFilter = ({
     }
   }, [accountNumberValue]);
 
-  const GLType = 'c';
+  // Narrowing the branch selection can drop the account that is currently
+  // picked. Without this it stays in form state - the dropdown renders blank
+  // (its value no longer resolves to an option) while the payload still
+  // carries the old accountNumber/chartOfAccountId. Gated on a settled,
+  // successful load so it can never fire against a stale or in-flight list;
+  // clearing accountNumber then cascades through the effect above.
+  useEffect(() => {
+    if (!glLoaded || glLoading || !accountNumberValue) return;
+    const stillAvailable = glOptions?.some(
+      (gl) => gl?.accountNo === accountNumberValue
+    );
+    if (!stillAvailable) {
+      setValue('accountNumber', '', { shouldDirty: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [glOptions, glLoaded, glLoading, accountNumberValue]);
 
   return (
     <>
@@ -293,21 +377,46 @@ const LedgerSummaryReportFilter = ({
                               type={field?.type}
                               name={field?.name}
                               control={control}
-                              getSelectedValue={getSelectedValueParentGlName}
-                              showSearchSpinner={field?.showSearchSpinner}
-                              asyncOptionsUrl={
-                                GLType === 'p'
-                                  ? `${API.ChartOfParentAccountGetByGLCodeAndTypeId}?isActive=true&glCode=`
-                                  : `${API.GlCode}?glCode=`
-                              }
-                              dataLabel="accountNo"
-                              dataValue="accountNo"
+                              options={glOptions}
+                              labelKey="displayLabel"
+                              valueKey="accountNo"
+                              // The option list is rebuilt from scratch on every
+                              // branch change, so this field has a loading state
+                              // of its own that the rest of the form does not.
+                              // `isLoading` shows react-select's spinner
+                              // whenever a fetch is in flight; `readOnly`
+                              // (-> isDisabled) additionally blocks interaction,
+                              // but ONLY while there is nothing to show - a
+                              // background refetch over React Query's cached
+                              // result (switching back to a branch set already
+                              // loaded) keeps the list usable instead of
+                              // greying out a field that is displaying correct
+                              // data. Deliberately not keyed on `isLoading`
+                              // from useGET: that stays true forever while a
+                              // query is disabled (RQ v4), which is exactly the
+                              // no-branches-selected case.
+                              isLoading={glLoading}
+                              readOnly={glLoading && !glOptions?.length}
+                              isClearable
+                              optionMaxWidth="100%"
+                              onChangeHandler={getSelectedValueParentGlName}
                               placeholder={field?.placeholder}
-                              onPasteAutoFill
                               required={field?.required}
                               floatingLabel={true}
                               noBottomMargin={true}
                             />
+                            {/* `accountName` is still required by the schema but
+                                no longer has an input of its own, so its error
+                                would have nowhere to render. It moves in
+                                lockstep with the selection, so this only ever
+                                fires on a malformed restored filter - without
+                                it that case blocks submit with no message. */}
+                            {errors?.accountName?.message &&
+                              !errors?.accountNumber?.message && (
+                                <p className="text-danger m-0">
+                                  {errors?.accountName?.message}
+                                </p>
+                              )}
                             {/* <Button
                               className="position-absolute p-2"
                               variant="outline-success"
@@ -434,7 +543,7 @@ const LedgerSummaryReportFilter = ({
         show={showModal}
         onClose={handleCloseModal}
         size={'lg'}
-        criteria={GLType}
+        criteria={'c'}
         getItemFromParentGlTable={getItemFromParentGlTable}
       /> */}
     </>

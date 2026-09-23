@@ -60,7 +60,7 @@ const DepreciationSchedulerInfo = () => {
   const isSearching = useIsSearching(searchValues);
 
   const { data: assetGroupRes } = useGET(
-    API.ASSET_GROUP_DROPDOWN,
+    API.ASSET_REGISTRATION_ASSET_GROUP_DROPDOWN,
     null,
     hasViewPermission
   );
