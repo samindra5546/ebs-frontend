@@ -867,7 +867,12 @@ const SupplierWiseBalance = () => {
       ? (xlColumns?.map((item) => ({
           key: item?.accessorKey,
           label: item?.header,
-          grandTotal: Math.abs(parseFloat(item?.value)),
+          // Balance keeps its sign - see formatSignedBalance. Stripping it
+          // would make a credit balance indistinguishable from a debit one in
+          // the sheet, and break any SUM over the column.
+          grandTotal: item?.meta?.signed
+            ? parseFloat(item?.value)
+            : Math.abs(parseFloat(item?.value)),
           // The two fixed identity columns carry no amount.
           format: item?.value === undefined ? undefined : '#,##0.00'
         })) ?? [])

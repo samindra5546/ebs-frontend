@@ -161,9 +161,32 @@ export const formatDrCrAmount = (value, formatAmount) =>
  */
 export const drCrGroupKey = (entry) => `reconGl_${entry?.reconGlId}`;
 
-/** The two synthesised roll-up columns, in render order. */
+/** The synthesised roll-up columns, in render order. */
 export const TOTAL_DR_KEY = 'TotalDr';
 export const TOTAL_CR_KEY = 'TotalCr';
+export const BALANCE_KEY = 'RowBalance';
+
+/**
+ * A SIGNED figure, printed the way every other balance in these reports is:
+ * absolute value plus a Dr./Cr. suffix (each report's own `displayAmount`).
+ *
+ * Balance is the only details-view column whose sign carries meaning - Total Dr
+ * and Total Cr are one-sided already, and a recon GL's two halves say which
+ * side they are in the header. So it is also the only one that must NOT go
+ * through `formatDrCrAmount`, which drops the sign with `Math.abs`.
+ */
+export const formatSignedBalance = (value, formatAmount) => {
+  const amount = toNumber(value);
+
+  // A zero BALANCE is a result, not a blank: the account's debits and credits
+  // cancel out. It prints as 0.00, with no Dr./Cr. suffix because zero has no
+  // side. This is the one place that deviates from `formatDrCrAmount`'s dash -
+  // a zero Debit next to a real Credit genuinely is "nothing on this side",
+  // whereas a dash here reads as "not loaded" for a row that balanced.
+  if (amount === 0) return formatAmount(0);
+
+  return `${formatAmount(Math.abs(amount))} ${amount > 0 ? 'Dr.' : 'Cr.'}`;
+};
 
 /**
  * One two-column group per recon GL, normalised into the shape the column, row,
@@ -223,6 +246,31 @@ export const buildDrCrTotalGroups = (apiData = {}) => [
     rowField: 'totalCredit',
     grandValue: toNumber(apiData?.grandTotalCredit),
     pageValue: toNumber(apiData?.pageTotalCredit)
+  },
+  {
+    baseKey: BALANCE_KEY,
+    header: 'Balance',
+    isRollup: true,
+    // The one column whose sign is the information - see formatSignedBalance.
+    signed: true,
+    /**
+     * Prefers the row's own `balance`, falls back to the arithmetic.
+     *
+     * `balance` was added to the details response alongside
+     * `totalDebit`/`totalCredit`, and on every sampled row it equals their
+     * difference exactly. Computing it when the key is absent means this
+     * column works against a sibling endpoint that has not shipped the field
+     * yet, instead of printing a dash for every row.
+     */
+    rowValueOf: (item) =>
+      item?.balance ?? toNumber(item?.totalDebit) - toNumber(item?.totalCredit),
+    // The response has no `grandTotalBalance` NUMBER - that name is taken by
+    // the recon-GL array the columns are built from - and no page equivalent
+    // at all, so both totals are derived the same way as the rows.
+    grandValue:
+      toNumber(apiData?.grandTotalDebit) - toNumber(apiData?.grandTotalCredit),
+    pageValue:
+      toNumber(apiData?.pageTotalDebit) - toNumber(apiData?.pageTotalCredit)
   }
 ];
 
@@ -302,7 +350,10 @@ export const buildDrCrColumns = (groups = []) =>
         glID: undefined,
         size,
         minSize: AMOUNT_COLUMN_MIN_WIDTH,
-        meta: { align: 'right' }
+        // `signed` travels on the column def because the footer builder and
+        // each report's Excel decoration see columns, not groups - it is how
+        // they know not to strip the sign off this one.
+        meta: { align: 'right', signed: !!group.signed }
       };
     }
 
@@ -368,7 +419,10 @@ export const getZeroTotalDrCrColumnKeys = (groups = []) =>
  * not out of `reconGlWiseBalances` - the details response has no roll-up entry
  * inside that array at all.
  */
-const spreadDrCrValues = (item, { keyOf, groups, formatValue }) => {
+const spreadDrCrValues = (
+  item,
+  { keyOf, groups, formatValue, formatSignedValue }
+) => {
   const values = {};
 
   (item?.reconGlWiseBalances ?? []).forEach((entry) => {
@@ -380,7 +434,15 @@ const spreadDrCrValues = (item, { keyOf, groups, formatValue }) => {
 
   (groups ?? []).forEach((group) => {
     if (!group?.isRollup) return;
-    values[group.baseKey] = formatValue(item?.[group.rowField]);
+
+    const raw = group?.rowValueOf
+      ? group.rowValueOf(item)
+      : item?.[group.rowField];
+
+    values[group.baseKey] =
+      group?.signed && formatSignedValue
+        ? formatSignedValue(raw)
+        : formatValue(raw);
   });
 
   return values;
@@ -402,7 +464,8 @@ export const buildDrCrRows = (
     ...spreadDrCrValues(item, {
       keyOf,
       groups,
-      formatValue: (value) => formatDrCrAmount(value, formatAmount)
+      formatValue: (value) => formatDrCrAmount(value, formatAmount),
+      formatSignedValue: (value) => formatSignedBalance(value, formatAmount)
     })
   }));
 
@@ -419,7 +482,10 @@ export const buildDrCrExcelRows = (
     ...spreadDrCrValues(item, {
       keyOf,
       groups,
-      formatValue: (value) => Math.abs(toNumber(value))
+      formatValue: (value) => Math.abs(toNumber(value)),
+      // NOT absolute: a credit balance has to stay negative or the column
+      // cannot be summed, and Excel renders the minus itself.
+      formatSignedValue: (value) => toNumber(value)
     })
   }));
 
@@ -477,6 +543,14 @@ export const buildDrCrFooterRows = (
   const columnKeys = columnsArr?.map((item) => item?.accessorKey) ?? [];
   const totalKeys = totalsArr?.map((item) => item?.key) ?? [];
 
+  // Read off the column defs, since the page-totals list carries only
+  // `{ key, value }` - both footer rows have to agree with the cells above.
+  const signedKeys = new Set(
+    (columnsArr ?? [])
+      .filter((item) => item?.meta?.signed)
+      .map((item) => item?.accessorKey)
+  );
+
   const amountKeys = columnKeys.filter((key) => totalKeys.includes(key));
   const labelKeys = [...new Set([...columnKeys, ...totalKeys])].filter(
     (key) => !amountKeys.includes(key)
@@ -497,8 +571,11 @@ export const buildDrCrFooterRows = (
   const cells = (source, matchKey, bold) =>
     amountKeys.map((key) => {
       const found = source.find((item) => item?.[matchKey] === key);
+      const format = signedKeys.has(key)
+        ? formatSignedBalance
+        : formatDrCrAmount;
       return {
-        text: found ? formatDrCrAmount(found.value, formatAmount) : '',
+        text: found ? format(found.value, formatAmount) : '',
         alignment: 'right',
         accessorKey: key,
         ...(bold ? { bold: true } : {})
