@@ -33,7 +33,8 @@ const REQUIRED_LEAF_FIELDS = [
   { key: 'gainLossAccId', label: 'Gain/Loss GL' },
   { key: 'revaluationReserveAccId', label: 'Revaluation Reserve GL' },
   { key: 'payableGLId', label: 'Payable GL' },
-  { key: 'expenseAccId', label: 'Expense GL' }
+  { key: 'expenseAccId', label: 'Expense GL' },
+  { key: 'receivableAccId', label: 'Receivable GL' }
 ];
 
 const flattenTree = (nodes, depth = 0, parentId = null, list = []) => {
@@ -89,6 +90,7 @@ const AssetGroupCreate = () => {
         node.revaluationReserveAccId ?? null;
       values[`payableGLId_${node.id}`] = node.payableGLId ?? null;
       values[`expenseAccId_${node.id}`] = node.expenseAccId ?? null;
+      values[`receivableAccId_${node.id}`] = node.receivableAccId ?? null;
     });
     return values;
   }, [flatRows]);
@@ -205,6 +207,9 @@ const AssetGroupCreate = () => {
         : null,
       expenseAccId: isLeaf
         ? (formValues[`expenseAccId_${node.id}`] ?? null)
+        : null,
+      receivableAccId: isLeaf
+        ? (formValues[`receivableAccId_${node.id}`] ?? null)
         : null,
       children: includedChildren.map((child) =>
         buildAssetGroupNode(child, node, formValues)
@@ -324,6 +329,7 @@ const AssetGroupCreate = () => {
                     </th>
                     <th style={{ minWidth: '220px' }}>Payable GL</th>
                     <th style={{ minWidth: '220px' }}>Expense GL</th>
+                    <th style={{ minWidth: '220px' }}>Receivable GL</th>
                     <th style={{ minWidth: '180px' }}>Description</th>
                   </tr>
                 </thead>
@@ -523,6 +529,25 @@ const AssetGroupCreate = () => {
                                 name={`expenseAccId_${node.id}`}
                                 onChangeHandler={() =>
                                   clearFieldError(`expenseAccId_${node.id}`)
+                                }
+                                options={glOptions}
+                                labelKey="displayLabel"
+                                valueKey="id"
+                                readOnly={node.IsMapped}
+                                placeholder="Select GL"
+                              />
+                            )}
+                          </td>
+                          <td>
+                            {isLeaf && (
+                              <CommonInputFields
+                                control={control}
+                                errors={errors}
+                                noBottomMargin
+                                type="searchableDropdown"
+                                name={`receivableAccId_${node.id}`}
+                                onChangeHandler={() =>
+                                  clearFieldError(`receivableAccId_${node.id}`)
                                 }
                                 options={glOptions}
                                 labelKey="displayLabel"
