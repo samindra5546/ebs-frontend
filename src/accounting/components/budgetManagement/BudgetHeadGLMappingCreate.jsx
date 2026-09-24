@@ -189,6 +189,11 @@ export default function BudgetGLMappingForm() {
               ? editData.glList.map((m) => ({
                   id: m.id,
                   chartOfAccountId: m.chartOfAccountId,
+                  // keep the labels the API already sent - the COA dropdown
+                  // does not necessarily contain every mapped GL, so the
+                  // options lookup alone cannot render these rows
+                  chartOfAccountName: m.chartOfAccountName ?? '',
+                  chartOfAccountNo: m.chartOfAccountNo ?? '',
                   remark: (m.remark ?? m.remarks ?? '') || '',
                   isExisting: true
                 }))
@@ -404,9 +409,16 @@ export default function BudgetGLMappingForm() {
                                 <td>
                                   {mapIsExisting ? (
                                     <span>
-                                      {coaOptions.find(
-                                        (c) => c.id === map.chartOfAccountId
-                                      )?.name || '--'}
+                                      {[
+                                        map?.chartOfAccountNo,
+                                        map?.chartOfAccountName
+                                      ]
+                                        .filter(Boolean)
+                                        .join(' - ') ||
+                                        coaOptions.find(
+                                          (c) => c.id === map.chartOfAccountId
+                                        )?.name ||
+                                        '--'}
                                     </span>
                                   ) : (
                                     <CommonInputFields
