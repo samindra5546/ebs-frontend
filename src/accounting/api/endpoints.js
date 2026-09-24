@@ -583,6 +583,10 @@ export const API = {
   GET_ALL_SCH_LOGS: `${ApiPrefix}/SchedulerLogs/GetAll`,
   ExecuteTransaction: `${ApiPrefix}/SchedulerLogs/ExecuteTransaction`,
 
+  //-------------------------------- Inbox Log --------------------------------
+  GET_ALL_INBOX_LOG: `${ApiPrefix}/Integrations/GetAll`,
+  GetTransactionsByEventId: `${ApiPrefix}/Integrations/GetTransactionsByEventId`,
+
   //-------------------------------- Generic Entry --------------------------------
   TAB_DD: `${ApiPrefix}/GenericEntity/GetDropdownForEntities`,
   GET_TAB: `${ApiPrefix}/GenericEntity/GetAll`,
