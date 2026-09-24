@@ -79,6 +79,7 @@ const AssetGroupList = () => {
     expenseAcc: (item) => nameCode(item?.expenseAccName, item?.expenseAccCode),
     receivableAcc: (item) =>
       nameCode(item?.receivableAccName, item?.receivableAccCode),
+    cashAcc: (item) => nameCode(item?.cashAccName, item?.cashAccCode),
     description: (item) => item?.description,
     isActive: (item) => item?.isActive
   };
@@ -227,6 +228,13 @@ const AssetGroupList = () => {
       filterFn: 'customFilter'
     },
     {
+      header: 'Cash GL',
+      id: 'cashAcc',
+      accessorFn: (row) => nameCode(row?.cashAccName, row?.cashAccCode),
+      enableColumnFilter: true,
+      filterFn: 'customFilter'
+    },
+    {
       header: 'Description',
       id: 'description',
       accessorFn: (row) => row?.description,
@@ -322,6 +330,7 @@ const AssetGroupList = () => {
     'Payable GL': nameCode(item?.payableGLName, item?.payableGLCode),
     'Expense GL': nameCode(item?.expenseAccName, item?.expenseAccCode),
     'Receivable GL': nameCode(item?.receivableAccName, item?.receivableAccCode),
+    'Cash GL': nameCode(item?.cashAccName, item?.cashAccCode),
     Description: item?.description ?? '',
     Status: item?.isActive ? 'Active' : 'Inactive'
   });
@@ -353,6 +362,7 @@ const AssetGroupList = () => {
       'Payable GL',
       'Expense GL',
       'Receivable GL',
+      'Cash GL',
       'Description',
       'Status'
     ].map((text) => ({ text, bold: true, fillColor: '#eeeeee' }));
@@ -367,6 +377,7 @@ const AssetGroupList = () => {
       row['Payable GL'],
       row['Expense GL'],
       row['Receivable GL'],
+      row['Cash GL'],
       row.Description,
       row.Status
     ]);
@@ -381,6 +392,7 @@ const AssetGroupList = () => {
             table: {
               headerRows: 1,
               widths: [
+                '*',
                 '*',
                 '*',
                 '*',
