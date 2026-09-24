@@ -10,27 +10,22 @@ import transactionPDFMaker from '../../components/pdf/transactionPDFMaker';
 import useGET from '../../hooks/use-get.hook';
 import { getSCEIndicator } from '../../utils/constants';
 
-// --- local ---
-import { STATIC_INBOX_LOG_TRANSACTION } from './inboxLogStaticTransaction';
-
 /**
  * Same "Transaction Details" design as `pages/reports/Details/General.jsx`,
- * sourced from `API.GetTransactionsByEventId` (not live yet). Until it is,
- * this renders `STATIC_INBOX_LOG_TRANSACTION` - the moment the endpoint
- * starts returning real rows, those are used instead automatically. That
- * endpoint's response is the same shape `General.jsx` already consumes
- * (`GetModuleWiseTransactionById`), so the mapping here mirrors it exactly.
+ * sourced from `API.GetTransactionsByEventId`. That endpoint's response is
+ * the same shape `General.jsx` already consumes (`GetModuleWiseTransactionById`),
+ * so the mapping here mirrors it exactly.
  */
 const InboxLogTransactionDetails = ({ show, handleClose, eventId }) => {
   const reportRef = useRef();
 
-  const { data, isSuccess } = useGET(
+  const { data } = useGET(
     `${API.GetTransactionsByEventId}?eventId=${eventId}`,
     null,
     show && !!eventId
   );
 
-  const transaction = (isSuccess && data?.data) || STATIC_INBOX_LOG_TRANSACTION;
+  const transaction = data?.data;
 
   const voucherInfo = {
     ...transaction,
