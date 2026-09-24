@@ -10,7 +10,10 @@ export const BREADCRUMB_TEXT = {
     GEN_MENU_LIST: 'Table List',
 
     GEN_FUNC_MENU: 'Generic Function',
-    GEN_MENU_FUNC_LIST: 'Function List'
+    GEN_MENU_FUNC_LIST: 'Function List',
+
+    INBOX_LOG_MENU: 'Inbox Log',
+    INBOX_LOG_LIST: 'Inbox Log List'
   },
 
   // configuration pages
