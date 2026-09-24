@@ -25,7 +25,7 @@ const assetAllocationSchema = yup
     registeredAssetCode: yup
       .string()
       .trim()
-      .required('Select an Asset Type and Asset Group to pick the asset')
+      .required('Asset is required')
       .max(50, 'Asset Code must be at most 50 characters'),
     assetName: requiredText('Asset Name', 200),
     assetAllocationStart: yup

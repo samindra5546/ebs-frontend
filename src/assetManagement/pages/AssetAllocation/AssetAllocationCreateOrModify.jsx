@@ -1,6 +1,6 @@
 // --- third-party packages ---
-import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Spinner } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BsArrowLeft, BsBoxSeam, BsPersonBadge } from 'react-icons/bs';
@@ -12,7 +12,6 @@ import { API } from '@assetManagement/api/endPoint';
 import useGET from '@assetManagement/hooks/use-get.hook';
 import usePost from '@assetManagement/hooks/use-post.hook';
 import usePut from '@assetManagement/hooks/use-put.hook';
-import assetManagementAxiosInstance from '@assetManagement/Utils/assetManagementAxiosInstance';
 import ASSET_TYPE_OPTIONS from '@assetManagement/Utils/asset_type';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 
@@ -23,14 +22,11 @@ import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import useAccountingGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
-import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import { notifySuccess } from '@accounting/utils/customToast';
 import useLoadingToast from '@accounting/utils/useLoadingToast';
 
 // --- local ---
-import {
-  ALLOCATION_STATUS,
-  nameWithCode
-} from './AssetAllocation.config';
+import { ALLOCATION_STATUS, nameWithCode } from './AssetAllocation.config';
 import assetAllocationSchema from './assetAllocationSchema';
 import useAllocationStatusOptions from './useAllocationStatusOptions';
 
@@ -42,6 +38,7 @@ const DEFAULT_VALUES = {
   employeeCode: '',
   assetType: '',
   assetGroupId: '',
+  assetInfoId: '',
   registeredAssetCode: '',
   assetName: '',
   assetAllocationStart: '',
@@ -104,16 +101,12 @@ const SectionCard = ({ icon, title, subtitle, children }) => (
   </div>
 );
 
-const SelectedAssetCard = ({ assetName, assetCode, isLoading, error }) => (
+const SelectedAssetCard = ({ assetName, assetCode, error }) => (
   <div className="mb-3">
     <div
       className={`rounded p-3 d-flex align-items-center gap-3 border ${error ? 'border-danger' : ''}`}
       style={{ background: 'var(--body-bg)', minHeight: '4.5rem' }}>
-      {isLoading ? (
-        <div className="d-flex align-items-center gap-2 text-muted">
-          <Spinner animation="border" size="sm" /> Loading asset...
-        </div>
-      ) : assetCode || assetName ? (
+      {assetCode || assetName ? (
         <>
           <BsBoxSeam size={24} style={{ color: 'var(--primary)' }} />
           <div className="flex-grow-1" style={{ minWidth: 0 }}>
@@ -123,7 +116,7 @@ const SelectedAssetCard = ({ assetName, assetCode, isLoading, error }) => (
         </>
       ) : (
         <span className="text-muted">
-          Select an Asset Type and Asset Group to load the asset
+          Select an Asset Type, Asset Group and Asset Name to pick the asset
         </span>
       )}
     </div>
@@ -147,9 +140,8 @@ const AssetAllocationCreateOrModify = () => {
     BREADCRUMB_TEXT.assetAllocation;
 
   const [selectedAssetType, setSelectedAssetType] = useState('');
-  const [assetLoading, setAssetLoading] = useState(false);
+  const [selectedAssetGroupId, setSelectedAssetGroupId] = useState('');
   const originalAssetRef = useRef(EMPTY_ASSET);
-  const latestGroupRequestRef = useRef(null);
 
   const { data: allocationRes, isLoading: allocationLoading } = useGET(
     `${API.ASSET_ALLOCATION_GET}/${allocationId}`,
@@ -165,6 +157,20 @@ const AssetAllocationCreateOrModify = () => {
     Boolean(selectedAssetType) && canAccess
   );
   const assetGroupOptions = assetGroupRes?.data ?? [];
+
+  const { data: assetInfoRes, isLoading: assetInfoLoading } = useGET(
+    `${API.ASSET_INFO_BY_GROUP}/${selectedAssetGroupId}`,
+    null,
+    Boolean(selectedAssetGroupId) && canAccess
+  );
+  const assetInfoOptions = useMemo(
+    () =>
+      (assetInfoRes?.data ?? []).map((asset) => ({
+        ...asset,
+        displayLabel: nameWithCode(asset?.assetName, asset?.assetCode)
+      })),
+    [assetInfoRes]
+  );
 
   const { data: employeeRes, isLoading: employeeLoading } = useAccountingGET(
     ACCOUNTING_API.EMPLOYEE_DD,
@@ -211,6 +217,7 @@ const AssetAllocationCreateOrModify = () => {
     };
     reset(buildEditValues(editInfo));
     setSelectedAssetType('');
+    setSelectedAssetGroupId('');
   }, [allocationRes, isUpdate]);
 
   const applyAsset = ({ registeredAssetCode, assetName }, validate = false) => {
@@ -220,39 +227,8 @@ const AssetAllocationCreateOrModify = () => {
   };
 
   const restoreOriginalAsset = () => {
-    latestGroupRequestRef.current = null;
-    setAssetLoading(false);
+    setValue('assetInfoId', '');
     applyAsset(originalAssetRef.current);
-  };
-
-  const fetchAssetByGroup = async (assetGroupId) => {
-    latestGroupRequestRef.current = assetGroupId;
-    setAssetLoading(true);
-    try {
-      const response = await assetManagementAxiosInstance.get(
-        `${API.ASSET_REGISTRATION_GL_BY_GROUP}/${assetGroupId}`
-      );
-      if (latestGroupRequestRef.current !== assetGroupId) return;
-      const detail = response?.data?.data ?? {};
-      if (!detail?.glCode && !detail?.glName) {
-        notifyError('No asset found for this Asset Group');
-        applyAsset(EMPTY_ASSET, true);
-        return;
-      }
-      applyAsset(
-        {
-          registeredAssetCode: detail?.glCode ?? '',
-          assetName: detail?.glName ?? ''
-        },
-        true
-      );
-    } catch {
-      if (latestGroupRequestRef.current !== assetGroupId) return;
-      notifyError('Failed to load the asset for this Asset Group');
-      applyAsset(EMPTY_ASSET, true);
-    } finally {
-      if (latestGroupRequestRef.current === assetGroupId) setAssetLoading(false);
-    }
   };
 
   const handleEmployeeChange = (option) => {
@@ -262,22 +238,33 @@ const AssetAllocationCreateOrModify = () => {
 
   const handleAssetTypeChange = (option) => {
     setSelectedAssetType(option?.value ?? '');
+    setSelectedAssetGroupId('');
     setValue('assetGroupId', '');
     restoreOriginalAsset();
   };
 
   const handleAssetGroupChange = (option) => {
-    if (!option?.id) {
-      restoreOriginalAsset();
+    setSelectedAssetGroupId(option?.id ?? '');
+    restoreOriginalAsset();
+  };
+
+  const handleAssetInfoChange = (option) => {
+    if (!option?.assetId) {
+      applyAsset(originalAssetRef.current, true);
       return;
     }
-    fetchAssetByGroup(option.id);
+    applyAsset(
+      {
+        registeredAssetCode: option?.assetCode ?? '',
+        assetName: option?.assetName ?? ''
+      },
+      true
+    );
   };
 
   const fnClear = () => {
-    latestGroupRequestRef.current = null;
-    setAssetLoading(false);
     setSelectedAssetType('');
+    setSelectedAssetGroupId('');
     reset(isUpdate ? buildEditValues(editInfo) : DEFAULT_VALUES);
   };
 
@@ -369,6 +356,28 @@ const AssetAllocationCreateOrModify = () => {
       required: !isUpdate,
       disabled: !selectedAssetType,
       getSelectedValue: handleAssetGroupChange
+    },
+    {
+      label: 'Asset Name',
+      name: 'assetInfoId',
+      type: 'searchableDropdown',
+      options: assetInfoOptions,
+      labelKey: 'displayLabel',
+      valueKey: 'assetId',
+      isLoading: assetInfoLoading && Boolean(selectedAssetGroupId),
+      isClearable: true,
+      readOnly: !selectedAssetGroupId,
+      placeholder: !selectedAssetGroupId
+        ? 'Select asset group first'
+        : assetInfoLoading
+          ? 'Loading...'
+          : assetInfoOptions.length
+            ? 'Search by asset name or code'
+            : 'No assets found for this group',
+      required: !isUpdate,
+      optionMaxWidth: '100%',
+      onChangeHandler: handleAssetInfoChange,
+      fullWidth: true
     }
   ];
 
@@ -415,7 +424,9 @@ const AssetAllocationCreateOrModify = () => {
     />
   );
 
-  const title = isUpdate ? 'Update Asset Allocation' : 'Create Asset Allocation';
+  const title = isUpdate
+    ? 'Update Asset Allocation'
+    : 'Create Asset Allocation';
 
   return (
     <>
@@ -475,12 +486,14 @@ const AssetAllocationCreateOrModify = () => {
                         title="Asset"
                         subtitle={
                           isUpdate
-                            ? 'Pick a new Asset Type and Group only to change the asset'
-                            : 'Choose the asset by its type and group'
+                            ? 'Pick a new Asset Type, Group and Asset Name only to change the asset'
+                            : 'Choose the asset by its type, group and name'
                         }>
                         <div className="row">
-                          {assetFields.map((field) => (
-                            <div className="col-md-6" key={field.name}>
+                          {assetFields.map(({ fullWidth, ...field }) => (
+                            <div
+                              className={fullWidth ? 'col-12' : 'col-md-6'}
+                              key={field.name}>
                               {renderField(field)}
                             </div>
                           ))}
@@ -488,7 +501,6 @@ const AssetAllocationCreateOrModify = () => {
                         <SelectedAssetCard
                           assetName={assetName}
                           assetCode={registeredAssetCode}
-                          isLoading={assetLoading}
                           error={
                             errors?.registeredAssetCode?.message ||
                             errors?.assetName?.message
@@ -526,7 +538,7 @@ const AssetAllocationCreateOrModify = () => {
                     <Button
                       type="submit"
                       variant="success"
-                      disabled={inProgress || assetLoading}>
+                      disabled={inProgress}>
                       {isUpdate ? 'Update' : 'Save'}
                     </Button>
                   </div>
