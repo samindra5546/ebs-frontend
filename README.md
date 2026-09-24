@@ -663,6 +663,13 @@ The image is built by [`Dockerfile`](Dockerfile): `node:24.21-alpine` builder â†
 nginx ([`nginx.conf`](nginx.conf)) on port 3000.
 [`compose.yml`](compose.yml) maps it to host port 4500 for local container runs.
 
+The Content-Security-Policy in that file scopes itself per deployment: an
+nginx `map` derives the parent domain from the request's `Host` header, so
+each response advertises only the domain it was reached through rather than
+every tenant. No per-environment configuration is involved. A deployment whose
+API lives under a *different* parent domain than its frontend has to add that
+parent explicitly in `nginx.conf`.
+
 > The build heap cap (`NODE_OPTIONS=--max-old-space-size=2048`) lives in
 > `package.json`'s `build` script. An inline `NODE_OPTIONS` there **overrides**
 > any value set in the Dockerfile or CI, so keep it in that one place.
