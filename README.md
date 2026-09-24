@@ -660,8 +660,23 @@ selected.
 
 The image is built by [`Dockerfile`](Dockerfile): `node:24.21-alpine` builder →
 `yarn install --frozen-lockfile` → `yarn build` → static `build/` served by
-nginx ([`nginx.conf`](nginx.conf)) on port 3000.
+nginx ([`nginx.conf.template`](nginx.conf.template)) on port 3000.
 [`compose.yml`](compose.yml) maps it to host port 4500 for local container runs.
+
+The nginx config is a **template**, not a plain file: it is copied to
+`/etc/nginx/templates/default.conf.template` and the stock nginx entrypoint
+runs `envsubst` over it at container start (restricted to `CSP_*` placeholders
+via `NGINX_ENVSUBST_FILTER`). Two variables shape the Content-Security-Policy,
+both defaulted in the `Dockerfile` so an environment that sets nothing keeps
+working:
+
+| Variable | Set it to |
+|---|---|
+| `CSP_TENANT_ORIGINS` | only this deployment's own parent domain, e.g. `https://*.us-bangla.com wss://*.us-bangla.com` |
+| `CSP_INTERNAL_ORIGINS` | `""` on any internet-facing deployment; the RFC1918 backends only where they are actually reachable |
+
+Leaving the defaults in place publishes every tenant domain and the internal
+IPs in a header that any unauthenticated visitor to `/login` can read.
 
 > The build heap cap (`NODE_OPTIONS=--max-old-space-size=2048`) lives in
 > `package.json`'s `build` script. An inline `NODE_OPTIONS` there **overrides**
