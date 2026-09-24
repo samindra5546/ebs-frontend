@@ -77,6 +77,8 @@ const AssetGroupList = () => {
       ),
     payableGL: (item) => nameCode(item?.payableGLName, item?.payableGLCode),
     expenseAcc: (item) => nameCode(item?.expenseAccName, item?.expenseAccCode),
+    receivableAcc: (item) =>
+      nameCode(item?.receivableAccName, item?.receivableAccCode),
     description: (item) => item?.description,
     isActive: (item) => item?.isActive
   };
@@ -217,6 +219,14 @@ const AssetGroupList = () => {
       filterFn: 'customFilter'
     },
     {
+      header: 'Receivable GL',
+      id: 'receivableAcc',
+      accessorFn: (row) =>
+        nameCode(row?.receivableAccName, row?.receivableAccCode),
+      enableColumnFilter: true,
+      filterFn: 'customFilter'
+    },
+    {
       header: 'Description',
       id: 'description',
       accessorFn: (row) => row?.description,
@@ -311,6 +321,7 @@ const AssetGroupList = () => {
     ),
     'Payable GL': nameCode(item?.payableGLName, item?.payableGLCode),
     'Expense GL': nameCode(item?.expenseAccName, item?.expenseAccCode),
+    'Receivable GL': nameCode(item?.receivableAccName, item?.receivableAccCode),
     Description: item?.description ?? '',
     Status: item?.isActive ? 'Active' : 'Inactive'
   });
@@ -341,6 +352,7 @@ const AssetGroupList = () => {
       'Fixed Asset GL',
       'Payable GL',
       'Expense GL',
+      'Receivable GL',
       'Description',
       'Status'
     ].map((text) => ({ text, bold: true, fillColor: '#eeeeee' }));
@@ -354,6 +366,7 @@ const AssetGroupList = () => {
       row['Fixed Asset GL'],
       row['Payable GL'],
       row['Expense GL'],
+      row['Receivable GL'],
       row.Description,
       row.Status
     ]);
@@ -367,7 +380,19 @@ const AssetGroupList = () => {
             fontSize: 8,
             table: {
               headerRows: 1,
-              widths: ['*', '*', '*', '*', '*', '*', '*', '*', '*', 'auto'],
+              widths: [
+                '*',
+                '*',
+                '*',
+                '*',
+                '*',
+                '*',
+                '*',
+                '*',
+                '*',
+                '*',
+                'auto'
+              ],
               body: [header, ...rows]
             },
             layout: { hLineColor: 'gray', vLineColor: 'gray' }
@@ -447,4 +472,3 @@ const AssetGroupList = () => {
 };
 
 export default AssetGroupList;
-
