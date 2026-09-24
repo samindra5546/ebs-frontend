@@ -8,7 +8,6 @@ import { API } from '../../api/endpoints';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonTable from '../../components/common/CommonTable';
-import CommonTooltip from '../../components/common/CommonTooltip';
 import AccPageTitle from '../../components/common/AccPageTitle';
 import useGET from '../../hooks/use-get.hook';
 import useIsSearching from '../../hooks/useIsSearching';
@@ -22,7 +21,15 @@ const InboxLog = () => {
   const { CONFIG_TITLE_TXT, INBOX_LOG_MENU, INBOX_LOG_LIST } =
     BREADCRUMB_TEXT.audit;
 
-  const [selectedPayload, setSelectedPayload] = useState(null);
+  const [selectedContent, setSelectedContent] = useState(null);
+  const [modalTitle, setModalTitle] = useState('');
+  const [isJsonContent, setIsJsonContent] = useState(true);
+
+  const handleOpenContentModal = (value, title, isJson = true) => {
+    setSelectedContent(value);
+    setModalTitle(title);
+    setIsJsonContent(isJson);
+  };
 
   const [searchLayout, setSearchLayout] = useState(false);
   const [searchValues, setSearchValues] = useState({});
@@ -107,8 +114,10 @@ const InboxLog = () => {
             tabIndex={0}
             className="text-decoration-underline"
             style={{ cursor: 'pointer' }}
-            onClick={() => setSelectedPayload(value)}
-            onKeyDown={(e) => e.key === 'Enter' && setSelectedPayload(value)}>
+            onClick={() => handleOpenContentModal(value, 'Payload')}
+            onKeyDown={(e) =>
+              e.key === 'Enter' && handleOpenContentModal(value, 'Payload')
+            }>
             {value?.slice(0, 20) + '...'}
           </span>
         ) : (
@@ -128,11 +137,23 @@ const InboxLog = () => {
     {
       label: 'Message',
       key: 'message',
-      render: (value) => (
-        <CommonTooltip text={value} placement="top">
-         <span>{value ? truncateWords(value, 1) : 'N/A'}</span>
-        </CommonTooltip>
-      )
+      render: (value) =>
+        value ? (
+          <span
+            role="button"
+            tabIndex={0}
+            className="text-decoration-underline"
+            style={{ cursor: 'pointer' }}
+            onClick={() => handleOpenContentModal(value, 'Message', false)}
+            onKeyDown={(e) =>
+              e.key === 'Enter' &&
+              handleOpenContentModal(value, 'Message', false)
+            }>
+            {truncateWords(value, 1)}
+          </span>
+        ) : (
+          'N/A'
+        )
     },
     {
       label: 'Status',
@@ -220,29 +241,33 @@ const InboxLog = () => {
         </div>
       </div>
 
-      {/* ----- payload json viewer, same visualization as acc-transaction-logs ---- */}
+      {/* ----- payload/message json viewer, same visualization as acc-transaction-logs ---- */}
       <Modal
-        onHide={() => setSelectedPayload(null)}
+        onHide={() => setSelectedContent(null)}
         backdrop="static"
         keyboard={false}
         centered
-        show={!!selectedPayload}
+        show={!!selectedContent}
         size="xl">
         <Modal.Header closeButton>
           <div className="d-flex w-100 align-items-center justify-content-between me-2">
-            <Modal.Title>Payload</Modal.Title>
+            <Modal.Title>{modalTitle}</Modal.Title>
             <button
               title="Click to copy"
-              onClick={() => copyToClipboard(selectedPayload)}
+              onClick={() => copyToClipboard(selectedContent)}
               className="btn btn-success shadow btn-xs d-flex align-items-center justify-content-center fs-14 gap-2 me-2">
               <i className="fa-solid fa-copy mr-1"></i>
-              <span>Copy Log</span>
+              <span>Copy</span>
             </button>
           </div>
         </Modal.Header>
 
         <Modal.Body>
-          <JsonView data={getParsedPayload(selectedPayload)} />
+          {isJsonContent ? (
+            <JsonView data={getParsedPayload(selectedContent)} />
+          ) : (
+            <p className="m-0">{selectedContent}</p>
+          )}
         </Modal.Body>
       </Modal>
     </>
