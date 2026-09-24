@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { JsonView } from 'react-json-view-lite';
+import { FaEye } from 'react-icons/fa';
 
 // --- @accounting module ---
 import { API } from '../../api/endpoints';
@@ -97,18 +98,8 @@ const InboxLog = () => {
     },
     
     {
-      label: 'Message',
-      key: 'message',
-      render: (value) => (
-        <CommonTooltip text={value} placement="top">
-         <span>{value ? truncateWords(value, 1) : 'N/A'}</span>
-        </CommonTooltip>
-      )
-    },
-    {
       label: 'Payload',
       key: 'payload',
-      className: 'w-25',
       render: (value) =>
         value ? (
           <span
@@ -118,7 +109,7 @@ const InboxLog = () => {
             style={{ cursor: 'pointer' }}
             onClick={() => setSelectedPayload(value)}
             onKeyDown={(e) => e.key === 'Enter' && setSelectedPayload(value)}>
-            {value?.slice(0, 50) + '...'}
+            {value?.slice(0, 20) + '...'}
           </span>
         ) : (
           'N/A'
@@ -133,6 +124,15 @@ const InboxLog = () => {
       label: 'Occurred On',
       key: 'occurredOnUtc',
       render: (value) => formatDateWithTime12H(value)
+    },
+    {
+      label: 'Message',
+      key: 'message',
+      render: (value) => (
+        <CommonTooltip text={value} placement="top">
+         <span>{value ? truncateWords(value, 1) : 'N/A'}</span>
+        </CommonTooltip>
+      )
     },
     {
       label: 'Status',
@@ -157,6 +157,16 @@ const InboxLog = () => {
       ? words.slice(0, wordCount).join(' ') + '...'
       : value;
   };
+
+  const actionIcons = [
+    {
+      icon: <FaEye color="white" size={16} />,
+      handler: () => {},
+      bgColor: 'btn-success',
+      tooltip: 'View',
+      isShow: () => true
+    }
+  ];
 
   const getParsedPayload = (value) => {
     if (!value) return {};
@@ -196,6 +206,7 @@ const InboxLog = () => {
                 headings={headings}
                 data={data?.data}
                 isLoading={isLoading}
+                actionIcons={actionIcons}
                 isActionSticky
                 page={page}
                 setPage={setPage}
