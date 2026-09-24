@@ -17,6 +17,9 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 // --- other modules ---
 import copyToClipboard from '../../../flight/helpers/copyToClipboard';
 
+// --- local ---
+import InboxLogTransactionDetails from './InboxLogTransactionDetails';
+
 const InboxLog = () => {
   const { CONFIG_TITLE_TXT, INBOX_LOG_MENU, INBOX_LOG_LIST } =
     BREADCRUMB_TEXT.audit;
@@ -24,6 +27,14 @@ const InboxLog = () => {
   const [selectedContent, setSelectedContent] = useState(null);
   const [modalTitle, setModalTitle] = useState('');
   const [isJsonContent, setIsJsonContent] = useState(true);
+
+  const [selectedEventId, setSelectedEventId] = useState(null);
+  const [showTransactionDetails, setShowTransactionDetails] = useState(false);
+
+  const handleCloseTransactionDetails = () => {
+    setShowTransactionDetails(false);
+    setSelectedEventId(null);
+  };
 
   const handleOpenContentModal = (value, title, isJson = true) => {
     setSelectedContent(value);
@@ -182,7 +193,10 @@ const InboxLog = () => {
   const actionIcons = [
     {
       icon: <FaEye color="white" size={16} />,
-      handler: () => {},
+      handler: (item) => {
+        setSelectedEventId(item?.eventId);
+        setShowTransactionDetails(true);
+      },
       bgColor: 'btn-success',
       tooltip: 'View',
       isShow: () => true
@@ -270,6 +284,14 @@ const InboxLog = () => {
           )}
         </Modal.Body>
       </Modal>
+
+      {showTransactionDetails && (
+        <InboxLogTransactionDetails
+          show={showTransactionDetails}
+          handleClose={handleCloseTransactionDetails}
+          eventId={selectedEventId}
+        />
+      )}
     </>
   );
 };
