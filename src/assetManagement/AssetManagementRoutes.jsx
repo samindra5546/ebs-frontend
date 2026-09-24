@@ -1,3 +1,4 @@
+// --- third-party packages ---
 import React from 'react';
 import { lazy } from '@loadable/component';
 
@@ -38,6 +39,12 @@ const DepreciationAmortizationScheduler = lazy(
 );
 const AssetDetailsReport = lazy(
   () => import('./pages/AssetDetailsReport/AssetDetailsReport')
+);
+const AssetAllocation = lazy(
+  () => import('./pages/AssetAllocation/AssetAllocation')
+);
+const AssetAllocationCreateOrModify = lazy(
+  () => import('./pages/AssetAllocation/AssetAllocationCreateOrModify')
 );
 const AssetManagementRoutes = [
   {
@@ -83,6 +90,18 @@ const AssetManagementRoutes = [
   {
     path: 'depreciation-amortization',
     element: <DepreciationAmortizationScheduler />
+  },
+  {
+    path: 'asset-allocation',
+    element: <AssetAllocation />
+  },
+  {
+    path: 'asset-allocation/create',
+    element: <AssetAllocationCreateOrModify />
+  },
+  {
+    path: 'asset-allocation/update',
+    element: <AssetAllocationCreateOrModify />
   },
   {
     path: 'asset-details-report',
