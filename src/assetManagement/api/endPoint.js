@@ -35,6 +35,15 @@ export const API = {
   //Shared master data (same backend as accounting)
   SUPPLIER_DROPDOWN: `${ApiPrefix}/Supplier/GetDropdownForSupplier`,
 
+  //Asset Allocation
+  ASSET_ALLOCATION_LIST: `${ApiPrefix}/AssetAllocationEmployee/GetAll`,
+  ASSET_ALLOCATION_ADD: `${ApiPrefix}/AssetAllocationEmployee/Add`,
+  ASSET_ALLOCATION_UPDATE: `${ApiPrefix}/AssetAllocationEmployee/Update`,
+  ASSET_ALLOCATION_DELETE: `${ApiPrefix}/AssetAllocationEmployee/Delete`,
+  ASSET_ALLOCATION_GET: `${ApiPrefix}/AssetAllocationEmployee/Get`,
+  ASSET_ALLOCATION_STATUS_DROPDOWN: `${ApiPrefix}/AssetAllocationEmployee/StatusDropdown`,
+  ASSET_INFO_BY_GROUP: `${ApiPrefix}/AssetInfo/GetByAssetGroup`,
+
   //Asset Details Report
   ASSET_DETAILS_REPORT_LIST: `${ApiPrefix}/AssetDetailsReport`,
 
