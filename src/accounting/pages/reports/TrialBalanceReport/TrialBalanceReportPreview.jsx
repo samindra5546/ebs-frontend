@@ -1,11 +1,12 @@
+// --- third-party packages ---
 import React, { useMemo, useState, useCallback } from 'react';
+import pdfMake from 'pdfmake/build/pdfmake.js';
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
-import { SiMicrosoftexcel } from 'react-icons/si';
 import { FaList, FaRegListAlt } from 'react-icons/fa';
+import { SiMicrosoftexcel } from 'react-icons/si';
 
-import pdfMake from 'pdfmake/build/pdfmake.js';
-
+// --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
@@ -34,6 +35,7 @@ import {
   REPORT_PRIMARY_TEXT
 } from '@accounting/utils/reportTheme';
 
+// --- local ---
 import formatTransaction from '../transactionHelper';
 import useBranches from '../useBranches';
 
@@ -53,7 +55,7 @@ const TrialBalanceReportPreview = ({ params }) => {
     'trialBalanceReportPageFilter'
   );
 
-  const { activeBranch } = useBranches();
+  const { activeBranch, isActiveBranchConsolidated } = useBranches();
 
   const queryParams = withoutEmptyValues(params);
 
@@ -1086,7 +1088,7 @@ const TrialBalanceReportPreview = ({ params }) => {
                 ]}
                 isTree={accType === 'c' ? false : true}
                 childKey="subTrees"
-                actionIcons={actionIcons}
+                actionIcons={isActiveBranchConsolidated ? [] : actionIcons}
                 isHeaderSticky={true}
                 isFooterSticky={true}
                 isExpanded

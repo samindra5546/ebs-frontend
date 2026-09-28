@@ -1,40 +1,42 @@
+// --- third-party packages ---
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import pdfMake from 'pdfmake/build/pdfmake.js';
 import { Table } from 'react-bootstrap';
-
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { FaList, FaRegListAlt } from 'react-icons/fa';
 import { SiMicrosoftexcel } from 'react-icons/si';
 
-import { API } from '../../../api/endpoints';
-import CommonTooltip from '../../../components/common/CommonTooltip';
-import DataTable from '../../../components/common/DataTable/DataTable';
-import useGET from '../../../hooks/use-get.hook';
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import useGET from '@accounting/hooks/use-get.hook';
 import {
   resolveDisplayCurrency,
   withCurrencyInFileName,
   withCurrencyInTitle
-} from '../../../hooks/useDynamicCurrencyOptions';
-import useReportNavigation from '../../../hooks/useReportNavigation';
-import { dateFormatter } from '../../../utilities/acc_dateFormatter';
-import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
-import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
+} from '@accounting/hooks/useDynamicCurrencyOptions';
+import useReportNavigation from '@accounting/hooks/useReportNavigation';
+import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import {
   getFormattedFileName,
   withoutEmptyValues
-} from '../../../utils/commonFunc';
-import { exportStyledXL } from '../../../utils/exportXL';
-import formatDate from '../../../utils/formatDate';
-import amountFormatter from '../../../utils/other-text';
+} from '@accounting/utils/commonFunc';
+import { exportStyledXL } from '@accounting/utils/exportXL';
+import formatDate from '@accounting/utils/formatDate';
+import amountFormatter from '@accounting/utils/other-text';
 import {
   REPORT_PRIMARY_BG,
   REPORT_PRIMARY_TEXT
-} from '../../../utils/reportTheme';
+} from '@accounting/utils/reportTheme';
+
+// --- local ---
 import formatTransaction from '../transactionHelper';
 import useBranches from '../useBranches';
-
-import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '../../../utilities/vfs_fonts';
 
 const { LEDGER_SUM_TXT } = BREADCRUMB_TEXT.report;
 
@@ -43,7 +45,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     'glSummaryReportPageFilter'
   );
 
-  const { activeBranch } = useBranches();
+  const { activeBranch, isActiveBranchConsolidated } = useBranches();
 
   const reportRef = useRef();
   const [isLoading, setIsLoading] = useState(false);
@@ -732,7 +734,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
                   cumulativeBal: ''
                 }
               ]}
-              actionIcons={actionIcons}
+              actionIcons={isActiveBranchConsolidated ? [] : actionIcons}
               isHeaderSticky={true}
               isFooterSticky={true}
               canPaginate={false}

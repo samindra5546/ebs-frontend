@@ -1,3 +1,4 @@
+// --- third-party packages ---
 import React, {
   useCallback,
   useEffect,
@@ -5,23 +6,46 @@ import React, {
   useRef,
   useState
 } from 'react';
+import pdfMake from 'pdfmake/build/pdfmake.js';
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
+import { FaList } from 'react-icons/fa';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { useLocation, useNavigate } from 'react-router-dom';
 
+// --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useGET from '@accounting/hooks/use-get.hook';
+import {
+  resolveDisplayCurrency,
+  withCurrencyInFileName,
+  withCurrencyInTitle
+} from '@accounting/hooks/useDynamicCurrencyOptions';
+import { formatDateWithMonth } from '@accounting/utilities/acc_dateFormatter';
+import { gl_summary_report_path } from '@accounting/utilities/pathName';
 import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+import {
+  getFormattedFileName,
+  withoutEmptyValues
+} from '@accounting/utils/commonFunc';
+import { exportStyledXL } from '@accounting/utils/exportXL';
 import formatDate from '@accounting/utils/formatDate';
 import amountFormatter from '@accounting/utils/other-text';
 import {
   REPORT_PRIMARY_BG,
   REPORT_PRIMARY_TEXT
 } from '@accounting/utils/reportTheme';
-import { FaList } from 'react-icons/fa';
+
+// --- other modules ---
+import { useUserContext } from '@/context/UserProvider';
+import { getActiveBranch } from '@/utilities/localStorage';
+
+// --- local ---
 import formatTransaction from '../transactionHelper';
+import useBranches from '../useBranches';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -31,26 +55,6 @@ import formatTransaction from '../transactionHelper';
 // pdfMake.vfs = pdfFonts.pdfMake.vfs;
 // window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
-
-import DataTable from '@accounting/components/common/DataTable/DataTable';
-import { formatDateWithMonth } from '@accounting/utilities/acc_dateFormatter';
-import { gl_summary_report_path } from '@accounting/utilities/pathName';
-import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
-import {
-  getFormattedFileName,
-  withoutEmptyValues
-} from '@accounting/utils/commonFunc';
-import pdfMake from 'pdfmake/build/pdfmake.js';
-
-import { useUserContext } from '@/context/UserProvider';
-import { getActiveBranch } from '@/utilities/localStorage';
-import {
-  resolveDisplayCurrency,
-  withCurrencyInFileName,
-  withCurrencyInTitle
-} from '@accounting/hooks/useDynamicCurrencyOptions';
-import { exportStyledXL } from '@accounting/utils/exportXL';
-import useBranches from '../useBranches';
 
 // Everything on a details row that is NOT a period column. The period columns
 // are derived by ELIMINATION rather than from the dates, because the two reports
@@ -1093,7 +1097,7 @@ const FinancialReportPreview = ({ params = {} }) => {
                 }
                 isTree={true}
                 childKey="subTrees"
-                actionIcons={actionIcons}
+                actionIcons={isActiveBranchConsolidated ? [] : actionIcons}
                 isHeaderSticky={true}
                 isFooterSticky={true}
                 onFilteredDataChange={handleFilteredDataChange}

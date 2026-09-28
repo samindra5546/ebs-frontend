@@ -112,10 +112,30 @@ textarea.form-control {
   border-radius: var(--odoo-radius, 4px) !important;
   box-shadow: none !important;
 
+  // Disabled react-select must match .form-control:disabled's ACTUAL look
+  // below, not this block's own enabled-state transparent background.
+  // .form-control:disabled looks solid gray (not transparent) because
+  // Bootstrap's own compiled rule (vendor/bootstrap/scss/forms/_form-control.scss)
+  // sets `background-color: $input-disabled-bg !important` on real
+  // <input>/<select> elements - a real browser control odoo's own (non-
+  // !important) `background-color: transparent` can never beat. react-select's
+  // `.select__control` is a plain div with no such native Bootstrap rule
+  // protecting it, so this block's `!important` was free to force it
+  // transparent instead - the "looks basically still active" bug. Mirroring
+  // the same solid $input-disabled-bg here (plus !important, since the
+  // underlying <Select> also sets its own disabled opacity via react-select's
+  // `styles.control` prop as a same-specificity, non-!important emotion rule)
+  // makes the two fields match exactly.
   &--is-disabled {
-    background-color: transparent !important;
+    background-color: $input-disabled-bg !important;
     border-color: var(--border-color) !important;
-    opacity: 0.6;
+    opacity: 0.6 !important;
+
+    .select__single-value,
+    .select__placeholder,
+    .select__indicator {
+      color: var(--text-muted) !important;
+    }
   }
 
   .select__placeholder {
