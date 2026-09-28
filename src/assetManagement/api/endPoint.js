@@ -44,6 +44,16 @@ export const API = {
   ASSET_ALLOCATION_STATUS_DROPDOWN: `${ApiPrefix}/AssetAllocationEmployee/StatusDropdown`,
   ASSET_INFO_BY_GROUP: `${ApiPrefix}/AssetInfo/GetByAssetGroup`,
 
+  //Asset Disposal
+  ASSET_DISPOSAL_LIST: `${ApiPrefix}/AssetDisposal/GetAll`,
+  ASSET_DISPOSAL_GET: `${ApiPrefix}/AssetDisposal/Get`,
+  ASSET_DISPOSAL_PREVIEW: `${ApiPrefix}/AssetDisposal/Preview`,
+  ASSET_DISPOSAL_SUBMIT: `${ApiPrefix}/AssetDisposal/Submit`,
+  ASSET_DISPOSAL_METHOD_DROPDOWN: `${ApiPrefix}/AssetRegistration/AssetDisposalMethodDropdown`,
+  ASSET_SALE_PAYMENT_TYPE_DROPDOWN: `${ApiPrefix}/AssetRegistration/AssetSalePaymentTypeDropdown`,
+  DISPOSABLE_ASSET_REGISTRATION_DROPDOWN: `${ApiPrefix}/AssetRegistration/DisposableAssetRegistrationDropdown`,
+  DISPOSABLE_ASSET_UNIT_DROPDOWN: `${ApiPrefix}/AssetRegistration/DisposableAssetUnitDropdown`,
+
   //Asset Details Report
   ASSET_DETAILS_REPORT_LIST: `${ApiPrefix}/AssetDetailsReport`,
 

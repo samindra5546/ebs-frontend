@@ -46,6 +46,15 @@ const AssetAllocation = lazy(
 const AssetAllocationCreateOrModify = lazy(
   () => import('./pages/AssetAllocation/AssetAllocationCreateOrModify')
 );
+const AssetDisposal = lazy(
+  () => import('./pages/AssetDisposal/AssetDisposal')
+);
+const AssetDisposalCreate = lazy(
+  () => import('./pages/AssetDisposal/AssetDisposalCreate')
+);
+const AssetDisposalDetails = lazy(
+  () => import('./pages/AssetDisposal/AssetDisposalDetails')
+);
 const AssetManagementRoutes = [
   {
     path: 'asset-group',
@@ -102,6 +111,18 @@ const AssetManagementRoutes = [
   {
     path: 'asset-allocation/update',
     element: <AssetAllocationCreateOrModify />
+  },
+  {
+    path: 'asset-disposal',
+    element: <AssetDisposal />
+  },
+  {
+    path: 'asset-disposal/create',
+    element: <AssetDisposalCreate />
+  },
+  {
+    path: 'asset-disposal/details',
+    element: <AssetDisposalDetails />
   },
   {
     path: 'asset-details-report',
