@@ -45,6 +45,7 @@ const GenericFunction = lazy(() => import('./pages/audit/GenericFunction'));
 const AccTransactionLogs = lazy(
   () => import('./pages/audit/AccTransactionLogs')
 );
+const InboxLog = lazy(() => import('./pages/audit/InboxLog'));
 //#endregion
 
 //--------------------  central configuration --------------------
@@ -427,6 +428,10 @@ const AccountingRoutes = [
   {
     path: 'acc-transaction-logs',
     element: <AccTransactionLogs />
+  },
+  {
+    path: 'inbox-log',
+    element: <InboxLog />
   },
   //#endregion
 

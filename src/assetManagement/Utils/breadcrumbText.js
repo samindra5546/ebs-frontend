@@ -37,6 +37,15 @@ export const BREADCRUMB_TEXT = {
     LIST: 'Depreciation & Amortization'
   },
 
+  //Asset Allocation
+  assetAllocation: {
+    MOTHER_MENU: ASSET_CONFIGURATION,
+    ACTIVE_MENU: 'Asset Allocation',
+    LIST: 'Asset Allocation List',
+    CREATE: CREATE,
+    UPDATE: 'Update'
+  },
+
   //Asset Details Report
   assetDetailsReport: {
     MOTHER_MENU: ASSET_CONFIGURATION,
