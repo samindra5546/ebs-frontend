@@ -1,27 +1,31 @@
-import { yupResolver } from '@hookform/resolvers/yup';
+// --- third-party packages ---
 import { useEffect, useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Col, Form, InputGroup, Row } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
 // import { BiSearch } from 'react-icons/bi';
 
+// --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
+import SubParentGlValidationSchema from '@accounting/components/centralconfiguration/validation/sub-parent-gl-validation-schema';
 import CommonInputFields, {
   CustomFieldLayout
 } from '@accounting/components/common/CommonInputFields';
 // import SearchModal from '@accounting/components/common/SearchModal';
-import SubParentGlValidationSchema from '@accounting/components/centralconfiguration/validation/sub-parent-gl-validation-schema';
 import useGET from '@accounting/hooks/use-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
 // import usePut from '@accounting/hooks/use-put.hook';
 // Only consumer was the GetActualSubGLCode lookup below, now commented out.
 // import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
-import { useUserContext } from '@/context/UserProvider';
 import {
   allowOnlyIntegerNumber,
   allowOnlyIntegerNumberWithPasting
 } from '@accounting/utils/commonFunc';
 import { notifySuccess } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
+
+// --- other modules ---
+import { useUserContext } from '@/context/UserProvider';
 
 const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
   // "Account For" is only a real choice for a multi-branch company. With a
@@ -290,19 +294,31 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
   const glCodeDisplayPrefix = `${glCodePrefix}${accParentWatch ?? ''}`;
 
   const getActualGlCode = async () => {
+    // String()-coerced: the suggestion effect writes `data?.data` straight into
+    // accNo, and if the API returns it as a number `.length` is undefined -
+    // which would read as a length mismatch and wipe accountNo.
+    const accParentText = String(accParentWatch ?? '');
+    const accNoText = String(accNoWatch ?? '');
+
     if (
-      !accParentWatch ||
-      !accNoWatch ||
-      accParentWatch.length !== 5 ||
-      accNoWatch.length < 3 ||
-      accNoWatch.length > 6
+      // Parent width is variable too (schema's exact-5 rule is commented
+      // out), so only require that a parent code is present.
+      !accParentText ||
+      !accNoText ||
+      // accParentWatch.length !== 5 ||
+      // Same exact-width rule as the schema's accNo test (the width is the
+      // suggestion's length, not a fixed 3..6). With no suggestion yet there
+      // is nothing to measure against, so - like the schema - don't block.
+      (accNoMaxLength && accNoText.length !== accNoMaxLength)
+      // accNoWatch.length < 3 ||
+      // accNoWatch.length > 6
     ) {
       setValue('accountNo', '', { shouldDirty: true });
       // setValue('actualAccountNo', '', { shouldDirty: true });
       return;
     }
 
-    const composedAccountNo = glCodePrefix + accParentWatch + accNoWatch;
+    const composedAccountNo = glCodePrefix + accParentText + accNoText;
     setValue('accountNo', composedAccountNo, { shouldDirty: true });
 
     // const res = await accountingAxiosInstance.get(
@@ -326,7 +342,7 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
   // prefix was in force at that moment and never be recomputed.
   useEffect(() => {
     getActualGlCode();
-  }, [accParentWatch, accNoWatch, isMultiBranchAllowed]);
+  }, [accParentWatch, accNoWatch, accNoMaxLength, isMultiBranchAllowed]);
 
   // form text
   const { CLEAR, SUBMIT } = FORM_TEXTS;
