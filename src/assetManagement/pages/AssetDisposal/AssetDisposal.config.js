@@ -219,11 +219,15 @@ export const getHeadings = ({
   methodOptions = [],
   paymentTypeOptions = []
 }) => [
+  { label: 'Disposal Code', key: 'disposalCode' },
   {
     label: 'Asset',
     key: 'assetName',
     render: (value, item) =>
-      nameWithCode(value ?? item?.assetRegistrationName, item?.assetCode)
+      nameWithCode(
+        value ?? item?.assetRegistrationName,
+        item?.assetRegistrationCode ?? item?.assetCode
+      )
   },
   { label: 'Asset Group', key: 'assetGroupName' },
   {
@@ -254,7 +258,8 @@ export const getHeadings = ({
     label: 'Customer',
     key: 'customerName',
     render: (value, item) => nameWithCode(value, item?.customerCode) || '-'
-  }
+  },
+  { label: 'Voucher No', key: 'voucherDocumentNumber' }
 ];
 
 export const getSearchFields = ({
