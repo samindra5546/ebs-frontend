@@ -697,13 +697,22 @@
   // Cycled per tile index (see APP_TILE_COLORS in OdooAppGrid.jsx). These
   // --tile-tint-* tokens are already solid pastel swatches straight from the
   // Uddogi palette (not semantic brand colors), so the background uses the
-  // token directly with no color-mix dilution. The icon color is derived by
-  // mixing the same tint toward --text-main, staying fully token-derived
-  // while reading as a clearly saturated, legible color on the pastel tile.
-  @each $token in tile-tint-purple, tile-tint-orange, tile-tint-green, tile-tint-blue, tile-tint-red {
-    &--#{$token} {
-      background-color: var(--#{$token});
-      color: color-mix(in srgb, var(--#{$token}) 55%, var(--text-main));
+  // token directly with no color-mix dilution. The icon color uses the
+  // paired --tile-icon-* token (saturated, mode-independent) instead of
+  // mixing the tint toward --text-main — that mix produced a near-invisible
+  // icon in dark mode, since --text-main flips to near-white there while
+  // --tile-tint-* stays the same light pastel in both modes.
+  $tile-tokens: (
+    tile-tint-purple: tile-icon-purple,
+    tile-tint-orange: tile-icon-orange,
+    tile-tint-green: tile-icon-green,
+    tile-tint-blue: tile-icon-blue,
+    tile-tint-red: tile-icon-red
+  );
+  @each $tint-token, $icon-token in $tile-tokens {
+    &--#{$tint-token} {
+      background-color: var(--#{$tint-token});
+      color: var(--#{$icon-token});
     }
   }
 }
