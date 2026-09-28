@@ -1,4 +1,5 @@
 // --- other modules ---
+import { withoutEmptyValues } from '@accounting/utils/commonFunc';
 import formatDate from '@accounting/utils/formatDate';
 import amountFormatter from '@accounting/utils/other-text';
 
@@ -79,25 +80,29 @@ export const toIsoOrNull = (value) => {
   return `${year}-${month}-${day}T00:00:00.000Z`;
 };
 
-export const buildDisposalPayload = (data, { isSale }) => ({
-  assetRegistrationId: data.assetRegistrationId,
-  assetRegistrationDetailIds: (data.assetRegistrationDetailIds ?? [])
-    .map((option) => option?.value)
-    .filter(Boolean),
-  disposalDate: toIsoOrNull(data.disposalDate),
-  disposalMethod: Number(data.disposalMethod),
-  paymentType: isSale ? Number(data.paymentType) : null,
-  saleValue:
-    data.saleValue === '' ||
-    data.saleValue === null ||
-    data.saleValue === undefined
-      ? 0
-      : Number(data.saleValue),
-  customerId: isSale && data.customerId ? data.customerId : null,
-  customerName: isSale && data.customerId ? data.customerName || null : null,
-  customerCode: isSale && data.customerId ? data.customerCode || null : null,
-  disposalReason: data.disposalReason?.trim() || null
-});
+const toNumberOrNull = (value) => {
+  if (value === '' || value === null || value === undefined) return null;
+  const num = Number(value);
+  return Number.isNaN(num) ? null : num;
+};
+
+export const buildDisposalPayload = (data, { isSale }) => {
+  const hasCustomer = isSale && Boolean(data.customerId);
+  return withoutEmptyValues({
+    assetRegistrationId: data.assetRegistrationId,
+    assetRegistrationDetailIds: (data.assetRegistrationDetailIds ?? [])
+      .map((option) => option?.value)
+      .filter(Boolean),
+    disposalDate: toIsoOrNull(data.disposalDate),
+    disposalMethod: toNumberOrNull(data.disposalMethod),
+    paymentType: isSale ? toNumberOrNull(data.paymentType) : null,
+    saleValue: isSale ? toNumberOrNull(data.saleValue) : null,
+    customerId: hasCustomer ? data.customerId : null,
+    customerName: hasCustomer ? data.customerName?.trim() : null,
+    customerCode: hasCustomer ? data.customerCode?.trim() : null,
+    disposalReason: data.disposalReason?.trim()
+  });
+};
 
 const toVoucherList = (data) => {
   if (Array.isArray(data)) return data;

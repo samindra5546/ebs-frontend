@@ -193,6 +193,7 @@ const AssetDisposalCreate = () => {
       String(option?.value) === String(saleMethodValue);
     if (nextIsSale) return;
     setValue('paymentType', '');
+    setValue('saleValue', '');
     clearCustomer();
     clearErrors(['paymentType', 'saleValue']);
   };
@@ -329,20 +330,16 @@ const AssetDisposalCreate = () => {
             placeholder: 'Select Payment Type',
             required: true,
             getSelectedValue: handlePaymentTypeChange
-          }
-        ]
-      : []),
-    {
-      label: 'Sale / Recovery Value',
-      name: 'saleValue',
-      type: 'text',
-      placeholder: '0.00',
-      required: isSale,
-      style: { textAlign: 'right' },
-      onChangeCustom: formatAmountInput
-    },
-    ...(isSale
-      ? [
+          },
+          {
+            label: 'Sale / Recovery Value',
+            name: 'saleValue',
+            type: 'text',
+            placeholder: '0.00',
+            required: true,
+            style: { textAlign: 'right' },
+            onChangeCustom: formatAmountInput
+          },
           {
             label: 'Customer',
             name: 'customerId',
