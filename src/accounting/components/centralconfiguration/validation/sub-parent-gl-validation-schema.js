@@ -57,9 +57,9 @@ const SubParentGlValidationSchema = yup
     accParent: yup
       .string()
       .required('Parent GL code is required')
-      .matches(/^[0-9]*$/, 'only number allowed')
-      .max(5, 'Enter exact 5 numbers')
-      .min(5, 'Enter exact 5 numbers'),
+      .matches(/^[0-9]*$/, 'only number allowed'),
+    // .max(5, 'Enter exact 5 numbers')
+    // .min(5, 'Enter exact 5 numbers')
     // accParentId: yup.number(),
     allowManualTransaction: yup.boolean().required('This field is mandatory'),
     allowAutoTransaction: yup.boolean().required('This field is mandatory'),
