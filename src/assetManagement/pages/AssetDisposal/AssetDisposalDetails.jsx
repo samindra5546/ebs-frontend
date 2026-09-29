@@ -322,6 +322,8 @@ const AssetDisposalDetails = () => {
             headings={unitHeadings}
             data={{ data: units }}
             isLoading={false}
+            page={1}
+            size={units.length || 1}
             disablePagination
           />
         </div>
