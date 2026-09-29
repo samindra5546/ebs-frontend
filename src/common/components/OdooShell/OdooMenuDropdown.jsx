@@ -257,7 +257,15 @@ export const MenuItems = ({ menus = [], onNavigate }) =>
 const OdooMenuDropdown = ({ menu, isActive, onSelectRoot }) => {
   const navigate = useNavigate();
   const wrapperRef = useRef(null);
-  const { open, style, anchorRef, openMenu, closeMenu } = useFixedMenu('below');
+  const {
+    open,
+    style,
+    anchorRef,
+    openMenu,
+    closeMenu,
+    scheduleClose,
+    cancelScheduledClose
+  } = useFixedMenu('below');
 
   useEffect(() => {
     if (!open) return undefined;
@@ -300,7 +308,11 @@ const OdooMenuDropdown = ({ menu, isActive, onSelectRoot }) => {
   }
 
   return (
-    <div className="odoo-navbar-menu-wrapper" ref={wrapperRef}>
+    <div
+      className="odoo-navbar-menu-wrapper"
+      ref={wrapperRef}
+      onMouseEnter={openMenu}
+      onMouseLeave={scheduleClose}>
       <button
         type="button"
         ref={anchorRef}
@@ -314,7 +326,9 @@ const OdooMenuDropdown = ({ menu, isActive, onSelectRoot }) => {
         <ul
           className="odoo-dropdown-menu odoo-dropdown-menu--root"
           role="menu"
-          style={style ?? undefined}>
+          style={style ?? undefined}
+          onMouseEnter={cancelScheduledClose}
+          onMouseLeave={scheduleClose}>
           <MenuItems menus={menu?.children} onNavigate={handleNavigate} />
         </ul>
       )}
