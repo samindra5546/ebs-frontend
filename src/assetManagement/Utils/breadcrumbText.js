@@ -55,6 +55,16 @@ export const BREADCRUMB_TEXT = {
     VIEW: VIEW
   },
 
+  //Asset Maintenance
+  assetMaintenance: {
+    MOTHER_MENU: ASSET_CONFIGURATION,
+    ACTIVE_MENU: 'Asset Maintenance',
+    LIST: 'Asset Maintenance List',
+    CREATE: CREATE,
+    UPDATE: 'Update',
+    VIEW: VIEW
+  },
+
   //Asset Details Report
   assetDetailsReport: {
     MOTHER_MENU: ASSET_CONFIGURATION,

@@ -133,6 +133,7 @@ const lineAmounts = (line) => {
 const lineAccountNo = (line) =>
   firstDefined(
     line?.accountNumber,
+    line?.accountNo,
     line?.accNo,
     line?.chartOfAccountNo,
     line?.glCode

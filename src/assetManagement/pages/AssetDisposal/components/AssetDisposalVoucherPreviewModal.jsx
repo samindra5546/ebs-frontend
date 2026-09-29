@@ -19,9 +19,14 @@ import {
   voucherNarration
 } from '../AssetDisposal.config';
 
-const PDF_FILE_NAME = 'Asset Disposal Voucher';
-
-const VoucherBlock = ({ voucher, index, total, context, disabled }) => {
+const VoucherBlock = ({
+  voucher,
+  index,
+  total,
+  context,
+  disabled,
+  pdfFileName
+}) => {
   const voucherInfo = mapVoucherInfo(voucher, context);
   const narration = voucherNarration(voucher);
 
@@ -53,7 +58,7 @@ const VoucherBlock = ({ voucher, index, total, context, disabled }) => {
           <CommonTooltip text={'PDF'}>
             <button
               type="button"
-              onClick={() => printPDF(docDef, PDF_FILE_NAME)}
+              onClick={() => printPDF(docDef, pdfFileName)}
               className="btn btn-success shadow sharp"
               disabled={disabled}>
               <BsFiletypePdf className="fs-3" />
@@ -80,7 +85,11 @@ const AssetDisposalVoucherPreviewModal = ({
   userName = '',
   onConfirm,
   inProgress,
-  canSubmit = true
+  canSubmit = true,
+  title = 'Disposal Voucher Preview',
+  pdfFileName = 'Asset Disposal Voucher',
+  emptyMessage = 'No disposal voucher was generated for the selected asset.',
+  confirmLabel = 'Submit'
 }) => {
   const hasVouchers = vouchers.length > 0;
   const grandTotal = vouchers.reduce(
@@ -94,11 +103,7 @@ const AssetDisposalVoucherPreviewModal = ({
       show={show}
       onClose={onClose}
       size="xl"
-      title={
-        hasVouchers
-          ? `Disposal Voucher Preview (${vouchers.length})`
-          : 'Disposal Voucher Preview'
-      }
+      title={hasVouchers ? `${title} (${vouchers.length})` : title}
       showCloseButton>
       {hasVouchers ? (
         vouchers.map((voucher, index) => (
@@ -109,6 +114,7 @@ const AssetDisposalVoucherPreviewModal = ({
             total={vouchers.length}
             context={context}
             disabled={inProgress}
+            pdfFileName={pdfFileName}
           />
         ))
       ) : (
@@ -119,9 +125,7 @@ const AssetDisposalVoucherPreviewModal = ({
             style={{ color: 'var(--secondary)' }}
           />
           <h4 className="fw-bold mb-2">No Voucher Generated</h4>
-          <p className="text-muted mb-0">
-            No disposal voucher was generated for the selected asset.
-          </p>
+          <p className="text-muted mb-0">{emptyMessage}</p>
         </div>
       )}
 
@@ -152,7 +156,7 @@ const AssetDisposalVoucherPreviewModal = ({
               variant="success"
               onClick={onConfirm}
               disabled={inProgress}>
-              {inProgress ? 'Submitting...' : 'Submit'}
+              {inProgress ? 'Submitting...' : confirmLabel}
             </Button>
           )}
         </div>
