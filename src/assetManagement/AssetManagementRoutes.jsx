@@ -55,6 +55,15 @@ const AssetDisposalCreate = lazy(
 const AssetDisposalDetails = lazy(
   () => import('./pages/AssetDisposal/AssetDisposalDetails')
 );
+const AssetMaintenance = lazy(
+  () => import('./pages/AssetMaintenance/AssetMaintenance')
+);
+const AssetMaintenanceCreateOrModify = lazy(
+  () => import('./pages/AssetMaintenance/AssetMaintenanceCreateOrModify')
+);
+const AssetMaintenanceDetails = lazy(
+  () => import('./pages/AssetMaintenance/AssetMaintenanceDetails')
+);
 const AssetManagementRoutes = [
   {
     path: 'asset-group',
@@ -123,6 +132,22 @@ const AssetManagementRoutes = [
   {
     path: 'asset-disposal/details',
     element: <AssetDisposalDetails />
+  },
+  {
+    path: 'asset-maintenance',
+    element: <AssetMaintenance />
+  },
+  {
+    path: 'asset-maintenance/create',
+    element: <AssetMaintenanceCreateOrModify />
+  },
+  {
+    path: 'asset-maintenance/update',
+    element: <AssetMaintenanceCreateOrModify />
+  },
+  {
+    path: 'asset-maintenance/details',
+    element: <AssetMaintenanceDetails />
   },
   {
     path: 'asset-details-report',
