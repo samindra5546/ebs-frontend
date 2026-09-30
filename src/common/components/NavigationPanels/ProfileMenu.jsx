@@ -1,18 +1,23 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+// --- third-party packages ---
 import React, { useEffect, useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Dropdown } from 'react-bootstrap';
 import { FaUserAlt } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
-import { useUserContext } from '../../../context/UserProvider';
-import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
-import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
-import { removeFirebaseServiceWorker } from '../../../utilities/firebaseFcm';
+
+// --- other modules ---
+import { useUserContext } from '@/context/UserProvider';
+import { notifyError } from '@/flight/components/SharedLayouts/Toaster';
+import encryptedSecurityAPI from '@/security/helpers/encryptedSecurityAPI';
+import { removeFirebaseServiceWorker } from '@/utilities/firebaseFcm';
 import {
   clearLocalStorage,
   getAccessToken,
   getRefreshToken
-} from '../../../utilities/localStorage';
-import { useBranchContext } from '../../../accounting/context/BranchProvider';
+} from '@/utilities/localStorage';
+import { useBranchContext } from '@accounting/context/BranchProvider';
+
+// --- local ---
 import BranchSwitchModal from './BranchSwitchModal';
 import { BranchWelcomeAnimation } from './BranchWelcomeAnimation';
 
@@ -27,8 +32,8 @@ const ProfileMenu = () => {
     // isMultiBranchModule,
     switchBranch,
     showAnimation,
-    activeBranch,
-    setShowAnimation
+    activeBranch
+    // setShowAnimation
   } = useBranchContext();
   const [showBranchModal, setShowBranchModal] = useState(false);
 
@@ -213,8 +218,11 @@ const ProfileMenu = () => {
           branchName={activeBranch.branchName}
           isOpen={showAnimation}
           onComplete={() => {
-            setShowAnimation(false);
-            window.location.reload();
+            // setShowAnimation(false); // disabled: hiding the overlay before the reload flashes the old page
+            // Overlay stays mounted: hiding it first exposes the old page until
+            // the browser actually starts navigating
+            // Branch change invalidates the current page's data — land on root
+            window.location.replace('/');
           }}
         />
       )}
