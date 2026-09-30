@@ -255,10 +255,57 @@ const AssetMaintenanceCreateOrModify = () => {
       ),
     [assetInfoOptions, selectedAssetId]
   );
-  const allocationOptions = useMemo(
+  const currentAllocationOptions = useMemo(
     () => toAllocationOptions(selectedAsset?.allocations),
     [selectedAsset]
   );
+
+  // Update only: the record's saved allocation may no longer be one of the
+  // asset's current allocations (re-allocated since). GetByAssetGroup then has
+  // nothing to label it with, so fetch that one allocation - the historical
+  // person the maintenance was recorded against. Skipped once the user picks
+  // a different asset: the suggestion follows the new asset instead.
+  const savedAllocation = isUpdate ? savedAllocationId(rowInfo) : '';
+  const isSavedAllocationMissing =
+    Boolean(savedAllocation) &&
+    String(selectedAssetId) === String(initialAssetId) &&
+    Boolean(selectedAsset) &&
+    !currentAllocationOptions.some(
+      (allocation) =>
+        String(allocation?.allocationId) === String(savedAllocation)
+    );
+  const { data: savedAllocationRes, isError: savedAllocationFailed } = useGET(
+    `${API.ASSET_ALLOCATION_GET}/${savedAllocation}`,
+    null,
+    isSavedAllocationMissing && canAccess
+  );
+  const allocationOptions = useMemo(() => {
+    if (!isSavedAllocationMissing) return currentAllocationOptions;
+    // The allocation itself is gone (the Get 404s): say so rather than
+    // leave the field looking empty. The saved id is still sent unchanged.
+    if (savedAllocationFailed) {
+      return [
+        ...currentAllocationOptions,
+        {
+          allocationId: savedAllocation,
+          displayLabel: 'Allocation record not found'
+        }
+      ];
+    }
+    const saved = savedAllocationRes?.data;
+    if (!saved?.id) return currentAllocationOptions;
+    // AssetAllocationEmployee/Get keys the allocation as `id`.
+    return [
+      ...currentAllocationOptions,
+      ...toAllocationOptions([{ ...saved, allocationId: saved.id }])
+    ];
+  }, [
+    currentAllocationOptions,
+    isSavedAllocationMissing,
+    savedAllocation,
+    savedAllocationFailed,
+    savedAllocationRes
+  ]);
   // Unallocated assets can go to maintenance too — allocation is optional.
   const isUnallocatedAsset =
     Boolean(selectedAsset) && allocationOptions.length === 0;
@@ -292,7 +339,8 @@ const AssetMaintenanceCreateOrModify = () => {
   }, [actualCost, sparePartsCost, isUpdate]);
   const assetAllocationID = watch('assetAllocationID');
   const selectedAllocationLabel = allocationOptions.find(
-    (allocation) => String(allocation?.id) === String(assetAllocationID)
+    (allocation) =>
+      String(allocation?.allocationId) === String(assetAllocationID)
   )?.displayLabel;
 
   const { data: supplierRes, isLoading: supplierLoading } = useAccountingGET(
@@ -325,7 +373,7 @@ const AssetMaintenanceCreateOrModify = () => {
   };
 
   const applyAllocation = (allocation) => {
-    setValue('assetAllocationID', allocation?.id ?? '');
+    setValue('assetAllocationID', allocation?.allocationId ?? '');
     if (allocation?.location) setValue('assetLocation', allocation.location);
   };
 
@@ -348,17 +396,13 @@ const AssetMaintenanceCreateOrModify = () => {
       assetName: option?.assetName,
       assetCode: option?.assetCode
     });
-    // One allocation leaves nothing to choose — take it.
-    const allocations = toAllocationOptions(option?.allocations);
-    if (allocations.length === 1) applyAllocation(allocations[0]);
-  };
-
-  const handleAllocationChange = (option) => {
-    if (!option?.id) {
-      setValue('assetAllocationID', '');
-      return;
-    }
-    applyAllocation(option);
+    // Allocation is managed on the Asset Allocation pages. Here it is only a
+    // suggestion for the recorder, so it follows the picked asset and is
+    // never chosen by hand. GetByAssetGroup already carries the allocation,
+    // so no extra call is needed here (update's historical fallback is at
+    // isSavedAllocationMissing).
+    const [suggestedAllocation] = toAllocationOptions(option?.allocations);
+    if (suggestedAllocation) applyAllocation(suggestedAllocation);
   };
 
   const fnClear = () => {
@@ -461,16 +505,15 @@ const AssetMaintenanceCreateOrModify = () => {
       type: 'searchableDropdown',
       options: allocationOptions,
       labelKey: 'displayLabel',
-      valueKey: 'id',
-      isClearable: true,
-      readOnly: !allocationOptions.length,
+      valueKey: 'allocationId',
+      // Suggested from the asset, never edited here (see handleAssetInfoChange).
+      readOnly: true,
       placeholder: !selectedAssetId
         ? 'Select asset first'
-        : allocationOptions.length
-          ? 'Select employee allocation'
+        : assetInfoLoading
+          ? 'Loading...'
           : 'Unallocated',
-      optionMaxWidth: '100%',
-      onChangeHandler: handleAllocationChange
+      optionMaxWidth: '100%'
     },
     {
       label: 'Asset Location',

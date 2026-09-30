@@ -269,28 +269,25 @@ export const normalizeMaintenanceVoucher = (data) =>
       })
     : [];
 
-// AssetInfo/GetByAssetGroup nests each asset's allocations; every allocation
-// carries its own id, which is the assetAllocationID. Tolerate the casing the
-// backend may settle on, and drop any entry without an id — it cannot be sent.
+// AssetInfo/GetByAssetGroup nests each asset's allocations, keyed
+// `allocationId`. That id is what the maintenance record stores and sends as
+// `assetAllocationID` (AssetMaintenanceAdd/UpdateDto). Entries without one are
+// dropped — they cannot be sent.
 export const toAllocationOptions = (items = []) =>
   (items ?? [])
+    .filter((allocation) => allocation?.allocationId)
     .map((allocation) => {
-      const id =
-        allocation?.id ??
-        allocation?.assetAllocationId ??
-        allocation?.assetAllocationID;
       const employee = nameWithCode(
         allocation?.employeeName,
         allocation?.employeeCode
       );
       return {
         ...allocation,
-        id,
         displayLabel:
-          [employee, allocation?.location].filter(Boolean).join(' · ') || id
+          [employee, allocation?.location].filter(Boolean).join(' · ') ||
+          allocation.allocationId
       };
-    })
-    .filter((allocation) => allocation.id);
+    });
 
 export const toSupplierOptions = (items = []) =>
   (items ?? []).map((item) => ({
