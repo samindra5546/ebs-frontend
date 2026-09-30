@@ -1,7 +1,12 @@
+// --- third-party packages ---
 import { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
 import Select from 'react-select';
-import { FixedSizeList } from 'react-window';
-import { convertToTitleCase } from '../../../utilities/helperUtils';
+
+// --- other modules ---
+import { convertToTitleCase } from '@/utilities/helperUtils';
+
+// --- local ---
+import VirtualizedMenuList from './VirtualizedMenuList';
 
 const ReactSelectInput = forwardRef(
   (
@@ -18,7 +23,9 @@ const ReactSelectInput = forwardRef(
       onChange = () => {},
       value = '',
       placeholder = null,
-      showLabelForSlug = false
+      showLabelForSlug = false,
+      // 'auto' | true | false - see VirtualizedMenuList.
+      virtualize = 'auto'
     },
     ref
   ) => {
@@ -47,8 +54,12 @@ const ReactSelectInput = forwardRef(
       placeholder ?? (isMulti ? 'Select one or more' : '--- Select ---');
 
     const selectedOption = useMemo(() => {
-      const selected = options.find((o) => o?.[valueKey] === value);
-      return selected ? { id: value, name: selected?.[labelKey] } : null;
+      // Return the option OBJECT from `options`, not a rebuilt {id, name}: react-
+      // select recognises the current value by reference when it opens the menu
+      // (that is how it lands on - and scrolls to - the selected option), and
+      // matches it via getOptionValue, which reads `valueKey` - a rebuilt object
+      // with hardcoded `id` never matched for any other valueKey.
+      return options.find((o) => o?.[valueKey] === value) ?? null;
     }, [value, options, valueKey, labelKey]);
 
     const handleSelectChange = (newValue) => {
@@ -60,6 +71,7 @@ const ReactSelectInput = forwardRef(
       <Select
         ref={internalRef}
         isMulti={isMulti}
+        virtualize={virtualize}
         inputId={id ? `${id}` : null}
         classNamePrefix="select"
         className={className}
@@ -72,49 +84,12 @@ const ReactSelectInput = forwardRef(
         getOptionValue={getOptionValue}
         onChange={handleSelectChange}
         value={isMulti ? value : selectedOption}
-        components={{ MenuList: VirtualizedReactSelectMenu }}
+        components={{ MenuList: VirtualizedMenuList }}
         menuPortalTarget={window?.document?.body}
       />
     );
   }
 );
-
-const VirtualizedReactSelectMenu = ({
-  options = [],
-  children = [],
-  getValue
-}) => {
-  const optionHeight = 35;
-  const value = getValue();
-
-  const childrenLength = children?.length || 0;
-  const listHeight = childrenLength < 6 ? childrenLength * optionHeight : 200;
-
-  const valueId = Array.isArray(value) ? value[0]?.id : value?.id;
-  const selectedOptionIndex = options?.findIndex((o) => o?.id === valueId) || 0;
-
-  const initialScrollOffset =
-    Math.max(0, selectedOptionIndex - 3) * optionHeight;
-
-  if (!Array.isArray(children) || children?.length === 0) {
-    return (
-      <div className="p-2 text-light text-center">
-        <small>No options available</small>
-      </div>
-    );
-  }
-
-  return (
-    <FixedSizeList
-      className="select__menu__list"
-      height={listHeight + 2}
-      itemSize={optionHeight}
-      itemCount={children.length}
-      initialScrollOffset={initialScrollOffset}>
-      {({ index, style }) => <div style={style}>{children[index] || ''}</div>}
-    </FixedSizeList>
-  );
-};
 
 ReactSelectInput.displayName = 'ReactSelectInput';
 

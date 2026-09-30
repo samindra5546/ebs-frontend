@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
@@ -7,6 +7,7 @@ import {
   BsArrowLeft,
   BsBoxSeam,
   BsCalendar3,
+  BsCashStack,
   BsFileEarmarkText,
   BsPersonCheck,
   BsTools
@@ -41,13 +42,15 @@ import {
   MAINTENANCE_STATUS,
   WORK_ORDER_STATUS,
   buildMaintenancePayload,
+  sumMaintenanceCost,
   nameWithCode,
   normalizeMaintenanceVoucher,
   parseDateOnly,
   toAmount,
   toEmployeeOptions,
   toAllocationOptions,
-  toSupplierOptions
+  toSupplierOptions,
+  toUpdatePayload
 } from './AssetMaintenance.config';
 import assetMaintenanceSchema from './assetMaintenanceSchema';
 import useMaintenanceEnumOptions from './useMaintenanceEnumOptions';
@@ -69,6 +72,9 @@ const buildDefaultValues = () => ({
   downTime: '',
   technicianName: '',
   serviceVendor: '',
+  estimatedCost: '',
+  actualCost: '',
+  sparePartsCost: '',
   totalMaintenanceCost: '',
   scheduledDate: '',
   maintenanceDate: new Date(),
@@ -81,8 +87,15 @@ const hasValue = (value) => value === 0 || Boolean(value);
 
 const savedAllocationId = (info) => info?.assetAllocationID ?? '';
 
+// Saved amounts arrive as "1000.00000"; the inputs hold plain strings.
+const savedAmount = (value) => (hasValue(value) ? String(toAmount(value)) : '');
+
 const buildEditValues = (info = {}) => ({
   ...buildDefaultValues(),
+  // Group then asset, the same order a user picks them in; each dropdown
+  // shows its label once the previous one's options have loaded.
+  assetGroupId: info?.assetGroupId ?? '',
+  assetInfoId: info?.assetID ?? '',
   assetID: info?.assetID ?? '',
   assetName: info?.assetName ?? '',
   assetCode: info?.assetCode ?? '',
@@ -97,9 +110,10 @@ const buildEditValues = (info = {}) => ({
   downTime: info?.downTime ?? '',
   technicianName: info?.technicianName ?? '',
   serviceVendor: info?.serviceVendor ?? '',
-  totalMaintenanceCost: hasValue(info?.totalMaintenanceCost)
-    ? String(toAmount(info.totalMaintenanceCost))
-    : '',
+  estimatedCost: savedAmount(info?.estimatedCost),
+  actualCost: savedAmount(info?.actualCost),
+  sparePartsCost: savedAmount(info?.sparePartsCost),
+  totalMaintenanceCost: savedAmount(info?.totalMaintenanceCost),
   scheduledDate: parseDateOnly(info?.scheduledDate),
   maintenanceDate: parseDateOnly(info?.maintenanceDate),
   nextScheduleDate: parseDateOnly(info?.nextScheduleDate),
@@ -206,8 +220,12 @@ const AssetMaintenanceCreateOrModify = () => {
   );
 
   // Held outside the form so the allocation list is derived from plain state.
-  const [assetGroupId, setAssetGroupId] = useState('');
-  const [selectedAssetId, setSelectedAssetId] = useState('');
+  // Seeded from the record on update, which fires the group -> asset ->
+  // allocation lookups in sequence without any effect.
+  const initialGroupId = isUpdate ? (rowInfo?.assetGroupId ?? '') : '';
+  const initialAssetId = isUpdate ? (rowInfo?.assetID ?? '') : '';
+  const [assetGroupId, setAssetGroupId] = useState(initialGroupId);
+  const [selectedAssetId, setSelectedAssetId] = useState(initialAssetId);
 
   const { data: assetGroupRes, isLoading: assetGroupLoading } = useGET(
     API.ASSET_GROUP_DROPDOWN,
@@ -250,16 +268,28 @@ const AssetMaintenanceCreateOrModify = () => {
     handleSubmit,
     reset,
     setValue,
-    getValues,
     watch,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(assetMaintenanceSchema),
-    defaultValues: isUpdate ? buildEditValues(rowInfo) : buildDefaultValues()
+    defaultValues: isUpdate ? buildEditValues(rowInfo) : buildDefaultValues(),
+    context: { isUpdate }
   });
 
   const assetName = watch('assetName');
   const assetCode = watch('assetCode');
+  const actualCost = watch('actualCost');
+  const sparePartsCost = watch('sparePartsCost');
+
+  // Total is never typed: it follows actual + spare parts on create. On update
+  // every cost is locked, so the saved total is kept exactly as recorded.
+  useEffect(() => {
+    if (isUpdate) return;
+    const total = sumMaintenanceCost(actualCost, sparePartsCost);
+    setValue('totalMaintenanceCost', total > 0 ? String(total) : '', {
+      shouldValidate: Boolean(errors?.totalMaintenanceCost)
+    });
+  }, [actualCost, sparePartsCost, isUpdate]);
   const assetAllocationID = watch('assetAllocationID');
   const selectedAllocationLabel = allocationOptions.find(
     (allocation) => String(allocation?.id) === String(assetAllocationID)
@@ -285,8 +315,7 @@ const AssetMaintenanceCreateOrModify = () => {
     [employeeRes]
   );
 
-  // The picked asset is the single source of assetID. On update the row's own
-  // asset stays selected until a different one is actually chosen.
+  // The picked asset is the single source of assetID.
   const applyAsset = ({ assetID, assetName, assetCode, assetAllocationID }) => {
     const options = { shouldValidate: true };
     setValue('assetID', assetID ?? '', options);
@@ -300,29 +329,18 @@ const AssetMaintenanceCreateOrModify = () => {
     if (allocation?.location) setValue('assetLocation', allocation.location);
   };
 
-  const restoreOriginalAsset = () =>
-    applyAsset(
-      isUpdate
-        ? {
-            assetID: rowInfo?.assetID,
-            assetName: rowInfo?.assetName,
-            assetCode: rowInfo?.assetCode,
-            assetAllocationID: savedAllocationId(rowInfo)
-          }
-        : {}
-    );
-
+  // A different group means a different asset: clear everything below it.
   const handleAssetGroupChange = (option) => {
     setAssetGroupId(option?.id ?? '');
     setSelectedAssetId('');
     setValue('assetInfoId', '');
-    restoreOriginalAsset();
+    applyAsset({});
   };
 
   const handleAssetInfoChange = (option) => {
     setSelectedAssetId(option?.assetId ?? '');
     if (!option?.assetId) {
-      restoreOriginalAsset();
+      applyAsset({});
       return;
     }
     applyAsset({
@@ -344,8 +362,8 @@ const AssetMaintenanceCreateOrModify = () => {
   };
 
   const fnClear = () => {
-    setAssetGroupId('');
-    setSelectedAssetId('');
+    setAssetGroupId(initialGroupId);
+    setSelectedAssetId(initialAssetId);
     reset(isUpdate ? buildEditValues(rowInfo) : buildDefaultValues());
     setPreviewVouchers([]);
     setPendingPayload(null);
@@ -396,7 +414,11 @@ const AssetMaintenanceCreateOrModify = () => {
   const handleConfirm = () => {
     if (!pendingPayload) return;
     if (isUpdate) {
-      updateMaintenance({ id: maintenanceId, ...pendingPayload });
+      // Costs are fixed at creation; /Update does not accept them.
+      updateMaintenance({
+        id: maintenanceId,
+        ...toUpdatePayload(pendingPayload)
+      });
       return;
     }
     confirmMaintenance(pendingPayload);
@@ -443,9 +465,7 @@ const AssetMaintenanceCreateOrModify = () => {
       isClearable: true,
       readOnly: !allocationOptions.length,
       placeholder: !selectedAssetId
-        ? isUpdate && getValues('assetAllocationID')
-          ? 'Keeping the current allocation'
-          : 'Select asset first'
+        ? 'Select asset first'
         : allocationOptions.length
           ? 'Select employee allocation'
           : 'Unallocated',
@@ -530,16 +550,29 @@ const AssetMaintenanceCreateOrModify = () => {
       placeholder: 'e.g. 1 hour',
       required: true,
       maxLength: 100
-    },
-    {
-      label: 'Total Maintenance Cost',
-      name: 'totalMaintenanceCost',
-      type: 'text',
-      placeholder: '0.00',
-      required: true,
-      style: { textAlign: 'right' },
-      onChangeCustom: formatAmountInput
     }
+  ];
+
+  const amountField = (label, name, extra = {}) => ({
+    label,
+    name,
+    type: 'text',
+    placeholder: '0.00',
+    style: { textAlign: 'right' },
+    onChangeCustom: formatAmountInput,
+    disabled: isUpdate,
+    ...extra
+  });
+
+  const costFields = [
+    amountField('Estimated Cost', 'estimatedCost'),
+    amountField('Actual Cost', 'actualCost'),
+    amountField('Spare Parts Cost', 'sparePartsCost'),
+    amountField('Total Maintenance Cost', 'totalMaintenanceCost', {
+      disabled: true,
+      required: !isUpdate,
+      onChangeCustom: undefined
+    })
   ];
 
   const descriptionFields = [
@@ -642,11 +675,7 @@ const AssetMaintenanceCreateOrModify = () => {
             <SectionCard
               icon={<BsBoxSeam size={18} />}
               title="Asset"
-              subtitle={
-                isUpdate
-                  ? 'Pick a new Asset Group and Asset only to change the asset'
-                  : 'Choose the asset under maintenance'
-              }>
+              subtitle="Choose the asset under maintenance">
               {assetFields.map((field) => (
                 <React.Fragment key={field.name}>
                   {renderField(field)}
@@ -679,6 +708,27 @@ const AssetMaintenanceCreateOrModify = () => {
               <div className="row">
                 {maintenanceFields.map((field) => (
                   <div className="col-md-6" key={field.name}>
+                    {renderField(field)}
+                  </div>
+                ))}
+              </div>
+            </SectionCard>
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-lg-12 mb-3">
+            <SectionCard
+              icon={<BsCashStack size={18} />}
+              title="Cost"
+              subtitle={
+                isUpdate
+                  ? 'Costs are fixed when the maintenance is created and cannot be changed'
+                  : 'Total Maintenance Cost = Actual Cost + Spare Parts Cost'
+              }>
+              <div className="row">
+                {costFields.map((field) => (
+                  <div className="col-md-6 col-xl-3" key={field.name}>
                     {renderField(field)}
                   </div>
                 ))}

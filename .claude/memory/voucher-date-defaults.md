@@ -11,9 +11,15 @@ Date already did.
 > set instead — see [[voucher-cheque-section]]. Don't "restore" the symmetry.
 
 ## Why they looked pre-filled but weren't
-`AccDatePickerController.jsx` hardcodes
+`AccDatePickerController.jsx` used to hardcode
 `placeholder={formatDateWithMonth(new Date())}` on every `datePicker` field, so
-every empty date field advertises today regardless of its value. Users were
+every empty date field advertised today regardless of its value.
+
+> **FIXED 2026-09-30:** the placeholder is now a format hint, `DD MMM YYYY`
+> (`DD MMM YYYY - HH:MM AM` for date-time), chosen over removing or dimming
+> it (user decision). One change in `AccDatePickerController` covers all 12
+> consuming files. A date that should start at today still needs a real
+> default value, as below — the placeholder no longer implies one. Users were
 opening the picker and clicking the exact date the field appeared to hold
 already. Batch Date only differed because it was the one field with a real
 default (`batchDate: new Date()`).

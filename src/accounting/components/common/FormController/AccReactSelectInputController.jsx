@@ -1,18 +1,21 @@
+// --- third-party packages ---
 import React, { Fragment, useMemo, useState } from 'react';
 import { Controller } from 'react-hook-form';
 import Select, { components as reactSelectComponents } from 'react-select';
-import { FixedSizeList as List } from 'react-window';
 import CreatableSelect from 'react-select/creatable';
-import useGET from '../../../hooks/use-get.hook';
+
+// --- @accounting module ---
+import useGET from '@accounting/hooks/use-get.hook';
+
+// --- other modules ---
+import VirtualizedMenuList from '@/common/components/CustomInputComponents/VirtualizedMenuList';
 
 // Override react-select inline styles so CSS classes win
 const reactSelectStyles = {
   control: (base, state) => ({
     ...base,
     boxShadow: state.isFocused ? 'none' : base.boxShadow,
-    borderColor: state.isFocused
-      ? 'var(--focus-highlight)'
-      : base.borderColor
+    borderColor: state.isFocused ? 'var(--focus-highlight)' : base.borderColor
   }),
   menu: (base) => ({ ...base, zIndex: 9999 })
 };
@@ -36,7 +39,9 @@ const AccReactSelectInputController = ({
   asyncOptionsUrl = null,
   // When true, clicking the dropdown re-fetches asyncOptionsUrl instead of
   // reusing whatever React Query already has cached for that query key.
-  isRefresh = false
+  isRefresh = false,
+  // 'auto' | true | false - see VirtualizedMenuList.
+  virtualize = 'auto'
 }) => {
   // isRefresh also defers the FIRST fetch until the dropdown is actually
   // opened, not just re-fetches on later opens - otherwise every row that
@@ -49,11 +54,11 @@ const AccReactSelectInputController = ({
   const shouldFetchAsync =
     Boolean(asyncOptionsUrl) && (!isRefresh || hasOpenedOnce);
 
-  const { data, isLoading: asyncLoading, refetch } = useGET(
-    asyncOptionsUrl,
-    null,
-    shouldFetchAsync
-  );
+  const {
+    data,
+    isLoading: asyncLoading,
+    refetch
+  } = useGET(asyncOptionsUrl, null, shouldFetchAsync);
 
   const _options =
     data?.data?.map((option) => ({
@@ -84,12 +89,17 @@ const AccReactSelectInputController = ({
           if (isMulti) {
             return value;
           } else {
-            return {
-              [valueKey]: value,
-              [labelKey]: availableDropdownList?.find(
-                (o) => o?.[valueKey] === value
-              )?.[labelKey]
-            };
+            // The option OBJECT itself, so react-select recognises the value
+            // by reference when the menu opens - that is what makes it land
+            // on (and scroll to) the selected option instead of the first
+            // one. A rebuilt {valueKey, labelKey} copy never matched.
+            // Falls back to the old shape while options are still loading.
+            return (
+              availableDropdownList?.find((o) => o?.[valueKey] === value) ?? {
+                [valueKey]: value,
+                [labelKey]: undefined
+              }
+            );
           }
         }, [isMulti, value, availableDropdownList, labelKey, valueKey]);
 
@@ -103,10 +113,11 @@ const AccReactSelectInputController = ({
           <Fragment>
             <Select
               isMulti={isMulti}
+              virtualize={virtualize}
               menuShouldScrollIntoView
               inputId={name}
               isLoading={Boolean(asyncOptionsUrl) ? asyncLoading : isLoading}
-              components={{ MenuList: VirtualizedReactSelectMenu }}
+              components={{ MenuList: VirtualizedMenuList }}
               isDisabled={readOnly}
               options={availableDropdownList}
               isOptionDisabled={(option) => option?.['disabled']}
@@ -255,7 +266,9 @@ export const AccCreatableSelectInputController = ({
               onCreateOption={onCreateOption}
               onInputChange={onInputChange}
               components={
-                onCreateAndEdit ? { MenuList: CreateAndEditMenuList } : undefined
+                onCreateAndEdit
+                  ? { MenuList: CreateAndEditMenuList }
+                  : undefined
               }
             />
 
@@ -271,29 +284,4 @@ export const AccCreatableSelectInputController = ({
   );
 };
 
-// This is a custom component that renders a virtualized list of options.
-export const VirtualizedReactSelectMenu = ({ options, children, getValue }) => {
-  const optionHeight = 35;
-  const { value } = getValue();
-  let listHeight = 200;
-  if ((children?.length || 1) < 6) {
-    listHeight = (children.length || 1) * optionHeight;
-  }
-
-  return children.length ? (
-    <List
-      height={listHeight}
-      itemSize={optionHeight}
-      itemCount={children.length}
-      initialScrollOffset={options.indexOf(value) * optionHeight}>
-      {({ index, style }) => <li style={style}>{children[index]}</li>}
-    </List>
-  ) : (
-    <div className="p-2 text-light text-center">
-      <small>No options available</small>
-    </div>
-  );
-};
-
 export default AccReactSelectInputController;
-

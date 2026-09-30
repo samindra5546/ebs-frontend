@@ -1,8 +1,11 @@
+// --- third-party packages ---
 import React, { useMemo } from 'react';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
-import { FixedSizeList } from 'react-window';
-import { convertToTitleCase } from '../../../utilities/helperUtils';
+
+// --- other modules ---
+import VirtualizedMenuList from '@/common/components/CustomInputComponents/VirtualizedMenuList';
+import { convertToTitleCase } from '@/utilities/helperUtils';
 
 // wrapper controller
 function ReactSelectAllInputController({
@@ -15,7 +18,9 @@ function ReactSelectAllInputController({
   hideErrorMessage = false,
   labelKey = 'name',
   valueKey = 'id',
-  isClearable = false
+  isClearable = false,
+  // 'auto' | true | false - see VirtualizedMenuList.
+  virtualize = 'auto'
 }) {
   return (
     <Controller
@@ -35,6 +40,7 @@ function ReactSelectAllInputController({
               options={options}
               onChange={onChange}
               value={value}
+              virtualize={virtualize}
             />
 
             {!hideErrorMessage && error && (
@@ -60,7 +66,8 @@ const ReactSelectAllInput = ({
   labelKey = 'name',
   valueKey = 'id',
   onChange = () => {},
-  value = ''
+  value = '',
+  virtualize = 'auto'
 }) => {
   const selectAllOption = useMemo(
     () => ({
@@ -110,6 +117,7 @@ const ReactSelectAllInput = ({
   return (
     <Select
       isMulti={true}
+      virtualize={virtualize}
       inputId={id ? `input-${id}` : null}
       classNamePrefix="select"
       className={className}
@@ -122,48 +130,11 @@ const ReactSelectAllInput = ({
       getOptionValue={getOptionValue}
       onChange={handleSelectChange}
       value={selectedOption}
-      components={{ MenuList: VirtualizedReactSelectMenu }}
+      components={{ MenuList: VirtualizedMenuList }}
       menuPortalTarget={window?.document?.body}
       closeMenuOnSelect={false}
       hideSelectedOptions={false}
     />
-  );
-};
-
-const VirtualizedReactSelectMenu = ({
-  options = [],
-  children = [],
-  getValue
-}) => {
-  const optionHeight = 35;
-  const value = getValue();
-
-  const childrenLength = children?.length || 0;
-  const listHeight = childrenLength < 6 ? childrenLength * optionHeight : 200;
-
-  const valueId = Array.isArray(value) ? value[0]?.id : value?.id;
-  const selectedOptionIndex = options?.findIndex((o) => o?.id === valueId) || 0;
-
-  const initialScrollOffset =
-    Math.max(0, selectedOptionIndex - 3) * optionHeight;
-
-  if (!Array.isArray(children) || children?.length === 0) {
-    return (
-      <div className="p-2 text-light text-center">
-        <small>No options available</small>
-      </div>
-    );
-  }
-
-  return (
-    <FixedSizeList
-      className="select__menu__list"
-      height={listHeight + 2}
-      itemSize={optionHeight}
-      itemCount={children.length}
-      initialScrollOffset={initialScrollOffset}>
-      {({ index, style }) => <div style={style}>{children[index] || ''}</div>}
-    </FixedSizeList>
   );
 };
 

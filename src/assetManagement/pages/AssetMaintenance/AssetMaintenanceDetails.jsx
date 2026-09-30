@@ -41,6 +41,13 @@ import {
 
 const hasValue = (value) => value === 0 || Boolean(value);
 
+// Records created before these costs existed carry no value for them — show
+// "-" rather than a misleading 0.00.
+const costOrDash = (value) =>
+  value === null || value === undefined || value === ''
+    ? ''
+    : amountFormatter(toAmount(value));
+
 const HeaderMeta = ({ icon, label, value }) => (
   <div className="d-flex align-items-center gap-2">
     <span className="text-muted">{icon}</span>
@@ -253,7 +260,7 @@ const AssetMaintenanceDetails = () => {
 
         <div className="row">
           <div className="col-lg-6 mb-3">
-            <InfoCard title="Schedule">
+            <InfoCard title="Schedule & Cost">
               <PropRow
                 label="Scheduled Date"
                 value={dateFormatter(info?.scheduledDate)}
@@ -265,6 +272,18 @@ const AssetMaintenanceDetails = () => {
               <PropRow
                 label="Next Schedule Date"
                 value={dateFormatter(info?.nextScheduleDate)}
+              />
+              <PropRow
+                label="Estimated Cost"
+                value={costOrDash(info?.estimatedCost)}
+              />
+              <PropRow
+                label="Actual Cost"
+                value={costOrDash(info?.actualCost)}
+              />
+              <PropRow
+                label="Spare Parts Cost"
+                value={costOrDash(info?.sparePartsCost)}
               />
             </InfoCard>
           </div>

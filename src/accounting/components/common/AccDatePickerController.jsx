@@ -1,10 +1,17 @@
+// --- third-party packages ---
 import React, { Fragment } from 'react';
 import { Controller } from 'react-hook-form';
 import { DatePicker } from 'rsuite';
-import {
-  formatDateWithLocalTime12H,
-  formatDateWithMonth
-} from '../../utilities/acc_dateFormatter';
+
+// Placeholders are a FORMAT HINT, never a date. They used to be today's date,
+// which made an empty field - usually a required one - look already filled:
+// users read "30 Sep 2026" as set, pressed Preview, and got "From Date is
+// required". A hint can't be mistaken for a value, and since it mirrors
+// `format` below it also tells someone typing (canEdit) what to enter.
+// A field that should genuinely START at today needs a real default value
+// instead, as Voucher Date has.
+const DATE_HINT = 'DD MMM YYYY';
+const DATETIME_HINT = 'DD MMM YYYY - HH:MM AM';
 
 const AccDatePickerController = ({
   name = '',
@@ -19,7 +26,9 @@ const AccDatePickerController = ({
   canEdit = false,
   weekEnds = '', //Pass prop like this 'Fri,Sat,Wed',
   holidays = '',
-  showError = true
+  showError = true,
+  // Optional override; defaults to the format hint above.
+  placeholder
 }) => {
   return (
     <Controller
@@ -38,9 +47,7 @@ const AccDatePickerController = ({
               readOnly={readOnly}
               id={`input-${name}`}
               placeholder={
-                dateOnly
-                  ? `${formatDateWithMonth(new Date())}`
-                  : `${formatDateWithLocalTime12H(new Date())}`
+                placeholder ?? (dateOnly ? DATE_HINT : DATETIME_HINT)
               }
               classPrefix="custom-date-picker"
               // className="date-picker-small-font"
@@ -286,4 +293,3 @@ export const handleDateDisable = (min, max, date, weekEnds, holidays) => {
 //#endregion
 
 export default AccDatePickerController;
-

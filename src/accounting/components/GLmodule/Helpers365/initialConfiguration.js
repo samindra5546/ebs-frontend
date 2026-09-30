@@ -40,10 +40,13 @@ export const singleTransaction = {
 /**
  * Today, as a fresh Date on every call.
  *
- * Batch Date and Voucher Date default to today, because
- * AccDatePickerController's placeholder already *shows* today
- * (`formatDateWithMonth(new Date())`) - so the user was being made to open the
- * picker and click the exact date the field appeared to hold already.
+ * Batch Date and Voucher Date default to today as a REAL value: it is the
+ * date almost every voucher is booked on. (This originally mirrored
+ * AccDatePickerController's placeholder, which used to display today and so
+ * made users click the date the field already appeared to hold. That
+ * placeholder is now a format hint - "DD MMM YYYY" - so an empty date field no
+ * longer looks filled; a genuine default like this one is the only way a date
+ * field starts populated.)
  *
  * The cheque dates are the exception and stay empty - see buildNewVoucher().
  *

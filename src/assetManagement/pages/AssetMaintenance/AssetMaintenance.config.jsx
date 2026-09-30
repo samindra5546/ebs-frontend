@@ -210,6 +210,29 @@ const toNumberOrNull = (value) => {
 // so an unpicked optional one is left out of the payload instead.
 const optionalGuid = (key, value) => (value ? { [key]: value } : {});
 
+// actualCost + sparePartsCost IS the total; rounded to the 2 decimals the
+// amount inputs allow so 0.1 + 0.2 never ships as 0.30000000000000004.
+export const sumMaintenanceCost = (actualCost, sparePartsCost) =>
+  Math.round(
+    ((toNumberOrNull(actualCost) ?? 0) +
+      (toNumberOrNull(sparePartsCost) ?? 0)) *
+      100
+  ) / 100;
+
+// Set only at creation — AssetMaintenanceUpdateDto has none of these, so they
+// are read-only on update and must not be sent to /Update.
+export const COST_FIELDS = [
+  'estimatedCost',
+  'actualCost',
+  'sparePartsCost',
+  'totalMaintenanceCost'
+];
+
+export const toUpdatePayload = (payload) =>
+  Object.fromEntries(
+    Object.entries(payload ?? {}).filter(([key]) => !COST_FIELDS.includes(key))
+  );
+
 export const buildMaintenancePayload = (data) => ({
   assetID: data.assetID,
   assetLocation: data.assetLocation?.trim() || null,
@@ -224,6 +247,9 @@ export const buildMaintenancePayload = (data) => ({
   downTime: data.downTime?.trim(),
   serviceVendor: data.serviceVendor,
   technicianName: data.technicianName?.trim(),
+  estimatedCost: toNumberOrNull(data.estimatedCost) ?? 0,
+  actualCost: toNumberOrNull(data.actualCost) ?? 0,
+  sparePartsCost: toNumberOrNull(data.sparePartsCost) ?? 0,
   totalMaintenanceCost: toNumberOrNull(data.totalMaintenanceCost) ?? 0,
   warrantyStatus: toNumberOrNull(data.warrantyStatus),
   nextScheduleDate: toIsoOrNull(data.nextScheduleDate),

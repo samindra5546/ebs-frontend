@@ -37,9 +37,9 @@ export const fillField = async (scope, name, value) => {
 
 // react-select fields (searchableDropdown & co).
 //
-// The option list is VIRTUALISED (react-window) - only options scrolled into
-// view exist in the DOM - so never try to scroll to an option. Type to filter
-// it into view instead, then click it. The menu is portalled to <body>, so it
+// Lists over 100 options are VIRTUALISED (react-window) - only rows in view
+// exist in the DOM - so never try to scroll to an option. Type to filter it
+// into view instead, then click it (works for short, fully rendered lists too). The menu is portalled to <body>, so it
 // is looked up from the page, not from inside the field.
 export const selectOption = async (page, scope, name, optionText) => {
   const control = field(scope, name).locator('.select__control');
@@ -59,10 +59,12 @@ export const selectFirstOption = async (page, scope, name) => {
 
 // rsuite date fields (AccDatePickerController, `canEdit`).
 //
-// Two traps, both verified:
-//  - An EMPTY date field shows today's date as its placeholder, so it looks
-//    filled when it isn't. Always set dates explicitly.
-//  - The input is a segmented mask that reformats on every keystroke:
+// Only Voucher/Batch Date carry a real default (today); every other date
+// field starts empty and shows the "DD MMM YYYY" hint, so set dates
+// explicitly. (Until 2026-09-30 the placeholder WAS today's date, which made
+// empty fields look filled.)
+//
+// The input is a segmented mask that reformats on every keystroke:
 //    `fill('01 Sep 2026')` leaves the raw "dd MMM yyyy" pattern, and typing
 //    the formatted text char by char garbles it. Typing the DIGITS dd MM yyyy
 //    from the first segment is what the mask accepts.

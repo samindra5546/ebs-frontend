@@ -265,6 +265,7 @@ When restoring dimension selections from navigation (back/forward), two `useEffe
 `metaData` shape: `{ [dimId: GUID]: { id: selectedItemId: GUID } }` — all GUIDs, root first. Produced by `dimensionResolver(formData)` in `src/accounting/components/GLmodule/Helpers365/initialConfiguration.js`.
 
 ## Known Patterns
+- Dropdown menus: every virtualising select uses the ONE shared `VirtualizedMenuList` (`src/common/components/CustomInputComponents/`) — full list up to 100 options, virtualised above; a field can force either with `virtualize: true | false`. Don't reintroduce a per-controller copy. Select controllers must pass react-select the option OBJECT from `options` as `value` (react-select matches the open-at-selected position by reference). See `.claude/memory/dropdown-virtualization.md`.
 - PerfectScrollbar needs `updateScroll()` after animated content changes (use 400ms delay)
 - Use `suppressScrollX: true` to avoid unwanted horizontal scrollbar
 - Blur/click conflict fix: `onMouseDown={(e) => e.preventDefault()}` on clickable elements near inputs

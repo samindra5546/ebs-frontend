@@ -1,30 +1,27 @@
+// --- third-party packages ---
 import { lazy } from '@loadable/component';
 import { RouterProvider } from 'react-router-dom';
-import { buildBrowserRouter } from './utilities/routerUtils';
 
-// Error component
-import ErrorComponent from './common/pages/Error/ErrorComponent';
-
-//outlets
-import AccountingAdminOutlet from './outlets/AccountingAdminOutlet';
-import AdminPanelOutlet from './outlets/AdminPanelOutlet';
-import AppOutlet from './outlets/AppOutlet';
-import AssetManagementAdminOutlet from './outlets/AssetManagementAdminOutlet';
-import AuthorizedOutlet from './outlets/AuthorizedOutlet';
-import SecurityAdminOutlet from './outlets/SecurityAdminOutlet';
-import RequisitionAdminOutlet from './outlets/RequisitionAdminOutlet';
-import PurchaseInventoryOutlet from './outlets/PurchaseInventoryOutlet';
-import ReconciliationOutlet from './outlets/ReconciliationOutlet';
-
-// project routes
-import SetupAuthenticator from './common/pages/Auth/SetupAuthenticator';
-import SecurityRoutes from './security/SecurityRoutes';
-import AdminPanelRoutes from './adminPanel/AdminPanelRoutes';
-import AccountingRoutes from './accounting/AccountingRoutes';
-import AssetManagementRoutes from './assetManagement/AssetManagementRoutes';
-import RequisitionRoutes from './requisition/RequisitionRoutes';
-import PurchaseInventoryRoutes from './purchaseInventory/PurchaseInventoryRoutes';
-import ReconciliationRoutes from './reconciliation/ReconciliationRoutes';
+// --- other modules ---
+import AccountingRoutes from '@/accounting/AccountingRoutes';
+import AdminPanelRoutes from '@/adminPanel/AdminPanelRoutes';
+import AssetManagementRoutes from '@/assetManagement/AssetManagementRoutes';
+import SetupAuthenticator from '@/common/pages/Auth/SetupAuthenticator';
+import ErrorComponent from '@/common/pages/Error/ErrorComponent';
+import AccountingAdminOutlet from '@/outlets/AccountingAdminOutlet';
+import AdminPanelOutlet from '@/outlets/AdminPanelOutlet';
+import AppOutlet from '@/outlets/AppOutlet';
+import AssetManagementAdminOutlet from '@/outlets/AssetManagementAdminOutlet';
+import AuthorizedOutlet from '@/outlets/AuthorizedOutlet';
+import PurchaseInventoryOutlet from '@/outlets/PurchaseInventoryOutlet';
+import ReconciliationOutlet from '@/outlets/ReconciliationOutlet';
+import RequisitionAdminOutlet from '@/outlets/RequisitionAdminOutlet';
+import SecurityAdminOutlet from '@/outlets/SecurityAdminOutlet';
+import PurchaseInventoryRoutes from '@/purchaseInventory/PurchaseInventoryRoutes';
+import ReconciliationRoutes from '@/reconciliation/ReconciliationRoutes';
+import RequisitionRoutes from '@/requisition/RequisitionRoutes';
+import SecurityRoutes from '@/security/SecurityRoutes';
+import { buildBrowserRouter } from '@/utilities/routerUtils';
 
 //#region Lazy imports
 const HomePage = lazy(() => import('./common/pages/Home/HomePage'));

@@ -14,6 +14,16 @@ const requiredText = (label, max) =>
     .required(`${label} is required`)
     .max(max, `${label} must be at most ${max} characters`);
 
+const emptyToUndefined = (value, originalValue) =>
+  originalValue === '' || originalValue === null ? undefined : value;
+
+const optionalAmount = (label) =>
+  yup
+    .number()
+    .transform(emptyToUndefined)
+    .typeError(`${label} must be a number`)
+    .min(0, `${label} cannot be negative`);
+
 // Dropdown values are ints; '' (nothing picked) must read as missing, while
 // 0 (warranty "InWarranty") must stay a real value.
 const requiredEnum = (label) =>
@@ -49,14 +59,26 @@ const assetMaintenanceSchema = yup
     serviceVendor: yup.string().required('Service Vendor is required'),
     requestedBy: yup.string().required('Requested By is required'),
     approvedBy: yup.string().nullable(),
+    estimatedCost: optionalAmount('Estimated Cost'),
+    actualCost: optionalAmount('Actual Cost'),
+    sparePartsCost: optionalAmount('Spare Parts Cost'),
+    // Derived from actual + spare parts and read-only, so the message names the
+    // two inputs the user can actually change. Skipped on update, where every
+    // cost is locked to what was saved at creation.
     totalMaintenanceCost: yup
       .number()
-      .transform((value, originalValue) =>
-        originalValue === '' || originalValue === null ? undefined : value
-      )
-      .typeError('Total Maintenance Cost must be a number')
-      .required('Total Maintenance Cost is required')
-      .moreThan(0, 'Total Maintenance Cost must be greater than 0'),
+      .transform(emptyToUndefined)
+      .when('$isUpdate', {
+        is: true,
+        otherwise: (schema) =>
+          schema
+            .typeError('Enter the Actual Cost and/or Spare Parts Cost')
+            .required('Enter the Actual Cost and/or Spare Parts Cost')
+            .moreThan(
+              0,
+              'Actual Cost + Spare Parts Cost must be greater than 0'
+            )
+      }),
     scheduledDate: yup.mixed().nullable(),
     maintenanceDate: yup
       .mixed()

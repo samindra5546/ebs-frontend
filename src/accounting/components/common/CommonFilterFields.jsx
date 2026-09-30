@@ -296,6 +296,7 @@ function FilterCommonInput({
             }
             optionMaxWidth={optionMaxWidth}
             isClearable={isClearable}
+            virtualize={field?.virtualize}
             onChangeHandler={(data) => handleSelectedData(name, data)}
           />
         </div>

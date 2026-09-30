@@ -778,14 +778,15 @@ environment data you can't key otherwise (a menu name, a customer).
 These traps were each hit while building the suite — the helpers already
 handle them:
 
-- **Empty date fields look filled.** `AccDatePickerController` shows today as
-  the *placeholder*. Always set dates explicitly, via `fillDate`.
+- **Most date fields start empty** (only Voucher / Batch Date default to
+  today) and show a `DD MMM YYYY` hint. Set dates explicitly via `fillDate`.
 - **Date inputs are a segmented mask.** `fill('01 Sep 2026')` leaves the raw
   pattern and typing the formatted text garbles it; `fillDate` types the
   digits `ddMMyyyy`.
-- **react-select options are virtualised.** Only on-screen options exist in
-  the DOM, and the menu is portalled to `<body>`. `selectOption` types to
-  filter, then clicks from the page.
+- **Long react-select lists (> 100 options) are virtualised** — only the rows
+  in view exist in the DOM; shorter lists render in full. The menu is also
+  portalled to `<body>`. `selectOption` types to filter, then clicks from the
+  page, which works either way.
 - **Portals escape row scoping** — the Account Details popup and every
   react-select menu. Look them up from `page`, not from inside the row.
 - **Dimension fields are `field-dimension_<guid>`** and the GUIDs differ per
