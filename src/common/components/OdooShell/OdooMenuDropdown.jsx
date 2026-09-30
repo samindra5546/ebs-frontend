@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+// --- third-party packages ---
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MdChevronRight } from 'react-icons/md';
+import { useNavigate } from 'react-router-dom';
 
 // Recursive dropdown for one root menu of MenuProvider's `menuData` tree.
 //
@@ -20,7 +21,9 @@ const MenuLeaf = ({ menu, onNavigate }) => (
       role="menuitem"
       className="odoo-dropdown-item"
       onClick={() => onNavigate(menu)}>
-      {menu?.icon && <i className="material-icons odoo-dropdown-icon">{menu.icon}</i>}
+      {menu?.icon && (
+        <i className="material-icons odoo-dropdown-icon">{menu.icon}</i>
+      )}
       <span className="odoo-dropdown-label">{menu?.name}</span>
     </button>
   </li>
@@ -30,6 +33,10 @@ const MenuLeaf = ({ menu, onNavigate }) => (
 // but a cursor crossing the seam can still briefly be over neither box; the
 // old sidebar flyout used the same 150ms for exactly this reason.
 const HOVER_CLOSE_DELAY_MS = 150;
+// How long a closing menu stays mounted so its exit animation can play. A
+// little longer than the CSS exit (100ms in _odoo-navbar.scss) so the unmount
+// never cuts it short.
+const EXIT_ANIMATION_MS = 140;
 // Enough room to be usable before we bother flipping sides.
 const FLYOUT_MIN_WIDTH = 208; // matches .odoo-dropdown-menu min-width: 13rem
 const VIEWPORT_MARGIN = 8;
@@ -100,8 +107,10 @@ const computeFixedMenuStyle = (anchorEl, placement) => {
     ? Math.max(navbarBottom(), rect.top - VIEWPORT_MARGIN)
     : Math.max(navbarBottom(), rect.bottom) + 2;
   const spaceBelow = window.innerHeight - topEdge - VIEWPORT_MARGIN;
-  const spaceAbove = (isSide ? rect.bottom : rect.top) - navbarBottom() - VIEWPORT_MARGIN;
-  const anchorBottom = spaceBelow < MIN_USABLE_HEIGHT && spaceAbove > spaceBelow;
+  const spaceAbove =
+    (isSide ? rect.bottom : rect.top) - navbarBottom() - VIEWPORT_MARGIN;
+  const anchorBottom =
+    spaceBelow < MIN_USABLE_HEIGHT && spaceAbove > spaceBelow;
 
   // CRITICAL: set BOTH `top` and `bottom`, with the unused one forced to
   // 'auto'. Leaving one unset lets an inherited value apply, giving the fixed
@@ -125,14 +134,30 @@ const computeFixedMenuStyle = (anchorEl, placement) => {
   return { ...horizontal, ...vertical };
 };
 
+// Sibling coordination. Menus that share a group (all root dropdowns in the
+// navbar; all branches within one list) never show two at once: opening one
+// closes whichever sibling is still up, instantly, and the newcomer uses a
+// short fade instead of the full entrance. That is what makes sliding the
+// cursor across the navbar feel like one menu changing content rather than a
+// stutter of menus dropping in on top of each other.
+const rootMenuGroup = { active: null };
+
 // Shared open/close + measured-position state for one fixed menu layer, so
 // the root dropdown and the nested flyouts use ONE implementation rather than
 // two drifting copies.
-const useFixedMenu = (placement) => {
-  const [open, setOpen] = useState(false);
+//
+// `phase` is 'closed' | 'open' | 'closing'. 'closing' keeps the menu mounted
+// for EXIT_ANIMATION_MS so the CSS exit can run before it unmounts.
+const useFixedMenu = (placement, group) => {
+  const [phase, setPhase] = useState('closed');
+  const [switched, setSwitched] = useState(false);
   const [style, setStyle] = useState(null);
   const anchorRef = useRef(null);
+  const menuRef = useRef(null);
   const closeTimerRef = useRef(null);
+  const exitTimerRef = useRef(null);
+  const phaseRef = useRef('closed');
+  phaseRef.current = phase;
 
   const cancelScheduledClose = useCallback(() => {
     if (closeTimerRef.current) {
@@ -141,6 +166,27 @@ const useFixedMenu = (placement) => {
     }
   }, []);
 
+  const cancelExit = useCallback(() => {
+    if (exitTimerRef.current) {
+      clearTimeout(exitTimerRef.current);
+      exitTimerRef.current = null;
+    }
+  }, []);
+
+  // Unmount immediately, no exit animation - used for sibling hand-off.
+  const closeNow = useCallback(() => {
+    cancelScheduledClose();
+    cancelExit();
+    setPhase('closed');
+  }, [cancelScheduledClose, cancelExit]);
+
+  // Stable identity for the group registry.
+  const handle = useMemo(() => ({ closeNow }), [closeNow]);
+
+  const releaseGroup = useCallback(() => {
+    if (group && group.active === handle) group.active = null;
+  }, [group, handle]);
+
   const measure = useCallback(
     () => setStyle(computeFixedMenuStyle(anchorRef.current, placement)),
     [placement]
@@ -148,25 +194,64 @@ const useFixedMenu = (placement) => {
 
   const openMenu = useCallback(() => {
     cancelScheduledClose();
+    cancelExit();
+    // Re-entering a menu that is mid-exit counts as a hand-off too: a full
+    // entrance from opacity 0 would visibly blink.
+    let handoff = phaseRef.current === 'closing';
+    if (group) {
+      if (group.active && group.active !== handle) {
+        group.active.closeNow();
+        handoff = true;
+      }
+      group.active = handle;
+    }
     measure();
-    setOpen(true);
-  }, [cancelScheduledClose, measure]);
+    setSwitched(handoff);
+    setPhase('open');
+  }, [cancelScheduledClose, cancelExit, group, handle, measure]);
 
   const closeMenu = useCallback(() => {
     cancelScheduledClose();
-    setOpen(false);
-  }, [cancelScheduledClose]);
+    releaseGroup();
+    if (phaseRef.current === 'closed') return;
+    // Where motion is switched off (the burger tray's inline submenus, or
+    // prefers-reduced-motion) there is no exit to wait for, so don't make
+    // the collapse lag behind the click. The ENTRANCE animation-name is
+    // still on the element at this point, which is what tells us.
+    const el = menuRef.current;
+    const animates = !!el && getComputedStyle(el).animationName !== 'none';
+    if (!animates) {
+      closeNow();
+      return;
+    }
+    setPhase('closing');
+    cancelExit();
+    exitTimerRef.current = setTimeout(() => {
+      exitTimerRef.current = null;
+      setPhase('closed');
+    }, EXIT_ANIMATION_MS);
+  }, [cancelScheduledClose, cancelExit, closeNow, releaseGroup]);
 
   const scheduleClose = useCallback(() => {
     cancelScheduledClose();
-    closeTimerRef.current = setTimeout(
-      () => setOpen(false),
-      HOVER_CLOSE_DELAY_MS
-    );
-  }, [cancelScheduledClose]);
+    closeTimerRef.current = setTimeout(() => {
+      closeTimerRef.current = null;
+      closeMenu();
+    }, HOVER_CLOSE_DELAY_MS);
+  }, [cancelScheduledClose, closeMenu]);
 
-  // A pending timer must never fire into an unmounted component.
-  useEffect(() => cancelScheduledClose, [cancelScheduledClose]);
+  // A pending timer must never fire into an unmounted component, and an
+  // unmounted menu must not stay registered as its group's open sibling.
+  useEffect(
+    () => () => {
+      cancelScheduledClose();
+      cancelExit();
+      releaseGroup();
+    },
+    [cancelScheduledClose, cancelExit, releaseGroup]
+  );
+
+  const open = phase === 'open';
 
   // A fixed element keeps its viewport coordinates while its anchor moves, so
   // re-measure on resize and on scroll from ANY ancestor — `capture: true` is
@@ -182,10 +267,17 @@ const useFixedMenu = (placement) => {
     };
   }, [open, measure]);
 
+  let motionClass = 'is-opening';
+  if (phase === 'closing') motionClass = 'is-closing';
+  else if (switched) motionClass = 'is-switching';
+
   return {
     open,
+    rendered: phase !== 'closed',
+    motionClass,
     style,
     anchorRef,
+    menuRef,
     openMenu,
     closeMenu,
     scheduleClose,
@@ -193,16 +285,19 @@ const useFixedMenu = (placement) => {
   };
 };
 
-const MenuBranch = ({ menu, onNavigate }) => {
+const MenuBranch = ({ menu, onNavigate, group }) => {
   const {
     open,
+    rendered,
+    motionClass,
     style,
     anchorRef,
+    menuRef,
     openMenu,
     closeMenu,
     scheduleClose,
     cancelScheduledClose
-  } = useFixedMenu('side');
+  } = useFixedMenu('side', group);
 
   return (
     <li
@@ -218,13 +313,16 @@ const MenuBranch = ({ menu, onNavigate }) => {
         aria-expanded={open}
         className="odoo-dropdown-item odoo-dropdown-item--branch"
         onClick={() => (open ? closeMenu() : openMenu())}>
-        {menu?.icon && <i className="material-icons odoo-dropdown-icon">{menu.icon}</i>}
+        {menu?.icon && (
+          <i className="material-icons odoo-dropdown-icon">{menu.icon}</i>
+        )}
         <span className="odoo-dropdown-label">{menu?.name}</span>
         <MdChevronRight className="odoo-dropdown-caret" size="1.15em" />
       </button>
-      {open && (
+      {rendered && (
         <ul
-          className="odoo-dropdown-menu odoo-dropdown-menu--nested"
+          ref={menuRef}
+          className={`odoo-dropdown-menu odoo-dropdown-menu--nested ${motionClass}`}
           role="menu"
           style={style ?? undefined}
           onMouseEnter={cancelScheduledClose}
@@ -237,13 +335,17 @@ const MenuBranch = ({ menu, onNavigate }) => {
 };
 
 // Exported so the app grid / burger tray can reuse the same recursion.
-export const MenuItems = ({ menus = [], onNavigate }) =>
-  (menus ?? []).map((menu) =>
+export const MenuItems = ({ menus = [], onNavigate }) => {
+  // One group per list, so sibling branches hand off to each other.
+  const groupRef = useRef({ active: null });
+
+  return (menus ?? []).map((menu) =>
     menu?.children?.length ? (
       <MenuBranch
         key={`${menu?.id}-${menu?.frontendRoute ?? ''}`}
         menu={menu}
         onNavigate={onNavigate}
+        group={groupRef.current}
       />
     ) : (
       <MenuLeaf
@@ -253,19 +355,23 @@ export const MenuItems = ({ menus = [], onNavigate }) =>
       />
     )
   );
+};
 
 const OdooMenuDropdown = ({ menu, isActive, onSelectRoot }) => {
   const navigate = useNavigate();
   const wrapperRef = useRef(null);
   const {
     open,
+    rendered,
+    motionClass,
     style,
     anchorRef,
+    menuRef,
     openMenu,
     closeMenu,
     scheduleClose,
     cancelScheduledClose
-  } = useFixedMenu('below');
+  } = useFixedMenu('below', rootMenuGroup);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -322,9 +428,10 @@ const OdooMenuDropdown = ({ menu, isActive, onSelectRoot }) => {
         onClick={() => (open ? closeMenu() : openMenu())}>
         {menu?.name}
       </button>
-      {open && (
+      {rendered && (
         <ul
-          className="odoo-dropdown-menu odoo-dropdown-menu--root"
+          ref={menuRef}
+          className={`odoo-dropdown-menu odoo-dropdown-menu--root ${motionClass}`}
           role="menu"
           style={style ?? undefined}
           onMouseEnter={cancelScheduledClose}

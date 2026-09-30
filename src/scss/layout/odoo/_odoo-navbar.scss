@@ -323,6 +323,105 @@
   }
 }
 
+// ---------------------------------------------------------------------------
+// Open/close motion for the navbar dropdowns. OdooMenuDropdown.jsx adds
+// exactly one of `is-opening` / `is-switching` / `is-closing`, and keeps a
+// closing menu mounted just long enough for its exit to play. `ActionsCog`
+// shares `.odoo-dropdown-menu` but never gets these classes, so it is
+// untouched.
+//
+// Slide with MARGIN, never `transform`/`translate`. Nested flyouts are
+// `position: fixed` DOM descendants of the menu that opened them, and any
+// transform on an ancestor makes it the containing block for fixed
+// descendants (css-layout-viewport-gotchas item 5) - a flyout opened while its
+// parent was still animating would be offset by the parent's position. For
+// the same reason the entrance uses fill-mode `backwards`, so nothing lingers
+// on the element once it has finished.
+//
+// A menu anchored by `bottom` (flipped upward) or `right` (flipped left)
+// ignores the margin, so it simply fades - still smooth, no special case.
+// ---------------------------------------------------------------------------
+.odoo-dropdown-menu {
+  &.is-opening {
+    animation: odoo-menu-in 140ms cubic-bezier(0.2, 0, 0, 1) backwards;
+  }
+
+  // Sibling hand-off (sliding across the navbar, or down a list of branches):
+  // the previous menu is already gone, so a short fade reads as the same menu
+  // changing content rather than a new one dropping in.
+  &.is-switching {
+    animation: odoo-menu-fade-in 90ms ease-out backwards;
+  }
+
+  &.is-closing {
+    animation: odoo-menu-out 100ms ease-in forwards;
+    // A menu on its way out must not catch the cursor and cancel its own
+    // close via onMouseEnter.
+    pointer-events: none;
+  }
+
+  &--nested.is-opening {
+    animation-name: odoo-menu-in-side;
+  }
+
+  &--nested.is-closing {
+    animation-name: odoo-menu-out-side;
+  }
+}
+
+@keyframes odoo-menu-in {
+  from {
+    opacity: 0;
+    margin-top: -4px;
+  }
+  to {
+    opacity: 1;
+    margin-top: 0;
+  }
+}
+
+@keyframes odoo-menu-in-side {
+  from {
+    opacity: 0;
+    margin-left: -6px;
+  }
+  to {
+    opacity: 1;
+    margin-left: 0;
+  }
+}
+
+@keyframes odoo-menu-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes odoo-menu-out {
+  to {
+    opacity: 0;
+    margin-top: -4px;
+  }
+}
+
+@keyframes odoo-menu-out-side {
+  to {
+    opacity: 0;
+    margin-left: -4px;
+  }
+}
+
+// No motion for users who ask for none. The component reads the resulting
+// `animation-name: none` and closes instantly instead of waiting out an exit.
+@media (prefers-reduced-motion: reduce) {
+  .odoo-dropdown-menu {
+    animation: none !important;
+  }
+}
+
 .odoo-dropdown-branch {
   position: relative;
 }
@@ -420,6 +519,10 @@
   // inline one — but an `!important` author declaration can. Without this the
   // measured `max-height` would clamp the tray's inline submenus.
   .odoo-dropdown-menu {
+    // Inline submenus expand in the flow of the list, so a margin slide would
+    // shove every row below it. No motion here; the component sees
+    // `animation-name: none` and collapses instantly.
+    animation: none !important;
     position: static !important;
     max-width: none;
     max-height: none !important;
@@ -660,7 +763,10 @@
   color: var(--text-main);
   cursor: pointer;
   text-align: center;
-  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
 
   &:hover {
     box-shadow: var(--dropdown-shadow);
@@ -669,7 +775,9 @@
 
   &--active {
     border-color: var(--primary);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 18%, transparent), var(--dropdown-shadow);
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--primary) 18%, transparent),
+      var(--dropdown-shadow);
   }
 
   &:focus-visible {
