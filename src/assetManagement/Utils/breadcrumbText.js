@@ -46,6 +46,25 @@ export const BREADCRUMB_TEXT = {
     UPDATE: 'Update'
   },
 
+  //Asset Disposal
+  assetDisposal: {
+    MOTHER_MENU: ASSET_CONFIGURATION,
+    ACTIVE_MENU: 'Asset Disposal',
+    LIST: 'Asset Disposal List',
+    CREATE: CREATE,
+    VIEW: VIEW
+  },
+
+  //Asset Maintenance
+  assetMaintenance: {
+    MOTHER_MENU: ASSET_CONFIGURATION,
+    ACTIVE_MENU: 'Asset Maintenance',
+    LIST: 'Asset Maintenance List',
+    CREATE: CREATE,
+    UPDATE: 'Update',
+    VIEW: VIEW
+  },
+
   //Asset Details Report
   assetDetailsReport: {
     MOTHER_MENU: ASSET_CONFIGURATION,

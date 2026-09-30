@@ -169,8 +169,8 @@ const OdooAppGrid = ({ show, onClose }) => {
               autoFocus
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search apps..."
-              aria-label="Search apps"
+              placeholder="Search Modules"
+              aria-label="Search Modules"
             />
           </div>
 
