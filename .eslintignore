@@ -38,3 +38,9 @@ src/icons
 
 # Vendored firebase compat bundles served statically
 public
+
+# Playwright output (generated)
+playwright-report
+test-results
+blob-report
+e2e/.auth

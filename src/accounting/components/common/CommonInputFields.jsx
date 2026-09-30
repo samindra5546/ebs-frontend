@@ -68,6 +68,9 @@ const CommonInputFields = forwardRef(
       nestedData,
       isWiderLabel = false,
       labelCol,
+      // e2e override for the default `field-<name>` - destructured so it can
+      // never leak through ...rest into a control that rejects DOM props.
+      testId,
       ...rest
     },
     ref
@@ -242,7 +245,8 @@ const CommonInputFields = forwardRef(
         name={name}
         nestedData={nestedData}
         noBottomMargin={noBottomMargin}
-        floatingLabel={floatingLabel}>
+        floatingLabel={floatingLabel}
+        testId={testId}>
         {_components[type]}
       </CustomFieldLayout>
     ) : null;
@@ -1645,7 +1649,8 @@ export const CustomFieldLayout = ({
   floatingLabel = false,
   isWiderLabel = false,
   labelCol,
-  nestedData = false
+  nestedData = false,
+  testId
 }) => {
   /**
    * The label/input split is relative to whatever column this field sits in,
@@ -1660,8 +1665,25 @@ export const CustomFieldLayout = ({
   const labelWidth = labelCol ?? (isWiderLabel ? 8 : 4);
   const inputWidth = 12 - labelWidth;
 
+  // e2e hooks. Every field is `field-<RHF name>`, whichever of the ~25 field
+  // types it renders. Dimension fields are `dimension_<guid>` and those GUIDs
+  // differ per environment, so specs match them by prefix + label instead:
+  // getByTestId(/^field-dimension_/).filter({ hasText: 'Department' }).
+  const fieldTestId = testId ?? (name ? `field-${name}` : undefined);
+  // Only tag the error node when it actually carries a message - the
+  // nestedData branch renders an empty <Form.Text> whenever the form has ANY
+  // error, which would make "is this field in error?" assertions lie.
+  const errorMessage = nestedData
+    ? get(errors, name, '')?.message
+    : errors?.[name]?.message;
+  const errorTestId =
+    fieldTestId && errorMessage ? `${fieldTestId}-error` : undefined;
+  const helpTestId = fieldTestId ? `${fieldTestId}-help` : undefined;
+
   return (
-    <Form.Group className={`${noBottomMargin ? '' : 'mb-3'}`}>
+    <Form.Group
+      className={`${noBottomMargin ? '' : 'mb-3'}`}
+      data-testid={fieldTestId}>
       {floatingLabel ? (
         <>
           {label && (
@@ -1675,17 +1697,23 @@ export const CustomFieldLayout = ({
             <Col xs={12}>
               <div style={{ width: '100%' }}>{children}</div>
               {helpingText && (
-                <Form.Text className="text-danger">{helpingText}</Form.Text>
+                <Form.Text className="text-danger" data-testid={helpTestId}>
+                  {helpingText}
+                </Form.Text>
               )}
               {nestedData
                 ? errors &&
                   Object.keys(errors).length > 0 && (
-                    <Form.Text className="text-danger">
+                    <Form.Text
+                      className="text-danger"
+                      data-testid={errorTestId}>
                       {get(errors, name, '')?.message}
                     </Form.Text>
                   )
                 : errors?.[name] && (
-                    <Form.Text className="text-danger">
+                    <Form.Text
+                      className="text-danger"
+                      data-testid={errorTestId}>
                       {errors?.[name]?.message}
                     </Form.Text>
                   )}
@@ -1708,17 +1736,19 @@ export const CustomFieldLayout = ({
           <Col xs={label ? inputWidth : 12}>
             <div style={{ width: '100%' }}>{children}</div>
             {helpingText && (
-              <Form.Text className="text-muted">{helpingText}</Form.Text>
+              <Form.Text className="text-muted" data-testid={helpTestId}>
+                {helpingText}
+              </Form.Text>
             )}
             {nestedData
               ? errors &&
                 Object.keys(errors).length > 0 && (
-                  <Form.Text className="text-danger">
+                  <Form.Text className="text-danger" data-testid={errorTestId}>
                     {get(errors, name, '')?.message}
                   </Form.Text>
                 )
               : errors?.[name] && (
-                  <Form.Text className="text-danger">
+                  <Form.Text className="text-danger" data-testid={errorTestId}>
                     {errors?.[name]?.message}
                   </Form.Text>
                 )}

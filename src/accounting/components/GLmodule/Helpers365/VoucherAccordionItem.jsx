@@ -1,3 +1,4 @@
+// --- third-party packages ---
 import { useEffect, useRef, useState } from 'react';
 import {
   Accordion,
@@ -7,30 +8,36 @@ import {
   Tooltip,
   useAccordionButton
 } from 'react-bootstrap';
+import { BiInfoCircle } from 'react-icons/bi';
 import { MdAdd, MdClose, MdRemove } from 'react-icons/md';
-import Voucher365 from '../Voucher365';
-import CommonInputFields from '../../common/CommonInputFields';
-import { API } from '../../../api/endpoints';
-import useGET from '../../../hooks/use-get.hook';
-import { getActiveBranch } from '../../../../utilities/localStorage';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import useGET from '@accounting/hooks/use-get.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import {
   allowOnlyNumber,
   handleDecimalInputs
-} from '../../../utils/commonFunc';
+} from '@accounting/utils/commonFunc';
+import { postingKeyTypesMap } from '@accounting/utils/constants';
+
+// --- other modules ---
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { useUserContext } from '@/context/UserProvider';
+import { getActiveBranch } from '@/utilities/localStorage';
+
+// --- local ---
+import CommonInputFields from '../../common/CommonInputFields';
+import BankChequeSection from '../Journals/components/BankChequeSection';
+import { buildChequeFields } from '../Journals/config/voucherSections';
+import Voucher365 from '../Voucher365';
+import { rateFieldName } from './rateInformation';
+import useVoucherRateFields from './useVoucherRateFields';
 import {
   fnIsVoucherDateAllowed,
   fnMaxValueDate,
   fnMinValueDate
 } from './VoucherCommonFunction';
-import { BiInfoCircle } from 'react-icons/bi';
-import useAccessPermission from '../../../hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
-import { postingKeyTypesMap } from '../../../utils/constants';
-import { useUserContext } from '@/context/UserProvider';
-import useVoucherRateFields from './useVoucherRateFields';
-import { rateFieldName } from './rateInformation';
-import BankChequeSection from '../Journals/components/BankChequeSection';
-import { buildChequeFields } from '../Journals/config/voucherSections';
 import styles from '../Journals.module.css';
 
 // Native <textarea> `resize` doesn't reliably reflow flex siblings when
@@ -64,6 +71,7 @@ const AccordionToggleIcon = ({ eventKey, isExpanded }) => {
         borderRadius: '0.375rem'
       }}
       onClick={handleClick}
+      data-testid="voucher-toggle"
       aria-label={isExpanded ? 'Collapse voucher' : 'Expand voucher'}
       title={isExpanded ? 'Collapse' : 'Expand'}>
       {isExpanded ? <MdRemove size={18} /> : <MdAdd size={18} />}
@@ -298,7 +306,10 @@ const VoucherAccordionItem = ({
   const isExpanded = openKeys?.includes(key);
 
   return (
-    <div className="tiles-card multi-voucher-block p-1">
+    <div
+      className="tiles-card multi-voucher-block p-1"
+      data-testid="voucher"
+      data-voucher-index={voucherIndex}>
       <Accordion
         activeKey={openKeys}
         onSelect={(selectedKey) => toggleItem(selectedKey)}>
@@ -309,7 +320,9 @@ const VoucherAccordionItem = ({
             }`}
             style={{ lineHeight: '0.8' }}>
             <div className="d-flex flex-wrap align-items-center gap-2">
-              <strong>Voucher # {voucherIndex + 1}</strong>
+              <strong data-testid="voucher-title">
+                Voucher # {voucherIndex + 1}
+              </strong>
               {/* {badges?.map((b, i) => (
                 <div
                   className="ps-2 py-1 pe-1 d-flex align-items-center"
@@ -355,6 +368,7 @@ const VoucherAccordionItem = ({
                     className="form-check-input mt-0"
                     id={`val-isIgnore-${voucherIndex}`}
                     name="val-isIgnore"
+                    data-testid="voucher-exclude-tax"
                     checked={!!watch(`${rowIndexKey}.isIgnore`)}
                     onChange={handleIsIgnore}
                   />

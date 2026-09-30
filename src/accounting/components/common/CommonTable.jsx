@@ -35,6 +35,7 @@ import PermissionWrapper from '@/common/components/AuthorizationComponents/Permi
 import { ThemeContext } from '@/context/ThemeContext';
 import { format } from '@/shared/utils/dateFns';
 import { scrollToTopOnAction } from '@/utilities/helperUtils';
+import { actionTestKey } from '@/utilities/testIds';
 
 // --- local ---
 import CommonTooltip from './CommonTooltip';
@@ -54,6 +55,7 @@ function CActionButton({ action, index, item, hasScrollAnimation = true }) {
           }}
           type="button"
           aria-label={action?.tooltip}
+          data-testid={`table-action-${actionTestKey(action, index)}`}
           className={`btn shadow btn-xs sharp me-1 ${action?.bgColor}`}
           style={{
             backgroundColor: action?.bgColor
@@ -84,22 +86,29 @@ function TableRowCells({
 }) {
   return (
     <>
-      <td>{(page - 1) * size + index + 1}</td>
+      <td data-testid="table-cell-sl">{(page - 1) * size + index + 1}</td>
       {headings?.map((heading, colIndex) => (
         <td
           key={colIndex}
+          // Render-only columns may have no `key`; fall back to position.
+          data-testid={`table-cell-${heading.key ?? colIndex}`}
           className={heading.className}
           style={{
             ...heading.style
           }}>
-          {heading.render ? heading.render(item[heading.key], item) : item[heading.key]}
+          {heading.render
+            ? heading.render(item[heading.key], item)
+            : item[heading.key]}
         </td>
       ))}
       {actionIcons.length > 0 && (
         <td
           className="sticky-col-right"
+          data-testid="table-actions"
           style={{
-            ...(isActionSticky ? { ...stickyCSS, backgroundColor: 'var(--card-bg)' } : {})
+            ...(isActionSticky
+              ? { ...stickyCSS, backgroundColor: 'var(--card-bg)' }
+              : {})
           }}>
           <div className="d-flex gap-1 justify-content-center">
             {actionIcons?.map((action, actionIndex) => (
@@ -136,9 +145,15 @@ function TableRowCells({
 // the row up to dnd-kit's sortable machinery. Kept as its own component
 // because `useSortable` is a hook and can't be called conditionally inline
 // inside the row-mapping loop.
-function DraggableTableRow({ rowId, className, children }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id: rowId });
+function DraggableTableRow({ rowId, rowIndex, className, children }) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging
+  } = useSortable({ id: rowId });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -147,7 +162,12 @@ function DraggableTableRow({ rowId, className, children }) {
   };
 
   return (
-    <tr ref={setNodeRef} style={style} className={className}>
+    <tr
+      ref={setNodeRef}
+      style={style}
+      className={className}
+      data-testid="table-row"
+      data-row-index={rowIndex}>
       <td
         className="text-center"
         style={{ width: '2.5rem', cursor: 'grab' }}
@@ -179,7 +199,9 @@ const CommonTable = ({
   enableSearch = false,
   enableRowReorder = false,
   onReorder,
-  rowIdKey = 'id'
+  rowIdKey = 'id',
+  // e2e hook for the <table>; override when a page renders more than one.
+  testId = 'common-table'
 }) => {
   const { selectedTheme } = useContext(ThemeContext);
   const isDark = selectedTheme === 'dark';
@@ -193,8 +215,12 @@ const CommonTable = ({
   const handleDragEnd = ({ active, over }) => {
     if (!over || active.id === over.id) return;
 
-    const oldIndex = filteredData.findIndex((item) => getRowId(item) === active.id);
-    const newIndex = filteredData.findIndex((item) => getRowId(item) === over.id);
+    const oldIndex = filteredData.findIndex(
+      (item) => getRowId(item) === active.id
+    );
+    const newIndex = filteredData.findIndex(
+      (item) => getRowId(item) === over.id
+    );
     if (oldIndex === -1 || newIndex === -1) return;
 
     onReorder?.(arrayMove(filteredData, oldIndex, newIndex));
@@ -253,6 +279,7 @@ const CommonTable = ({
               <input
                 type="text"
                 className="form-control pe-5"
+                data-testid="table-search"
                 value={inputValue}
                 placeholder="Search In Table"
                 onChange={(e) => setInputValue(e.target.value)}
@@ -283,65 +310,97 @@ const CommonTable = ({
           own — `responsive` below already provides overflow-x. */}
       <div className="odoo-table-wrap">
         <Table
-        // borderless
-        {...(isDark && { borderless: true })}
-        responsive
-        hover
-        // className="primary-table-bordered table-bordered table-hover"
-      >
-        {showTopRow && <tbody>{showTopRow}</tbody>}
-        <thead className="thead-primary">
-          <tr>
-            {enableRowReorder && <th style={{ width: '2.5rem' }} aria-hidden="true" />}
-            <th
-              style={{
-                width: `${(data?.data?.length ?? 1).toString().length * 10}px`
-              }}>
-              SL
-            </th>
-            {headings?.map((heading, index) => (
+          // borderless
+          {...(isDark && { borderless: true })}
+          data-testid={testId}
+          responsive
+          hover
+          // className="primary-table-bordered table-bordered table-hover"
+        >
+          {showTopRow && <tbody>{showTopRow}</tbody>}
+          <thead className="thead-primary">
+            <tr>
+              {enableRowReorder && (
+                <th style={{ width: '2.5rem' }} aria-hidden="true" />
+              )}
               <th
-                key={index}
-                scope="col"
-                className={heading?.className}
-                style={heading?.style}>
-                {heading?.label}
-              </th>
-            ))}
-            {actionIcons.length > 0 && (
-              <th
-                scope="col"
-                className="text-center sticky-col-right"
                 style={{
-                  width: `${actionIcons.length * 50}px`,
-                  ...(isActionSticky ? { ...stickyCSS } : {})
+                  width: `${(data?.data?.length ?? 1).toString().length * 10}px`
                 }}>
-                Action
+                SL
               </th>
-            )}
-          </tr>
-        </thead>
+              {headings?.map((heading, index) => (
+                <th
+                  key={index}
+                  scope="col"
+                  className={heading?.className}
+                  style={heading?.style}>
+                  {heading?.label}
+                </th>
+              ))}
+              {actionIcons.length > 0 && (
+                <th
+                  scope="col"
+                  className="text-center sticky-col-right"
+                  style={{
+                    width: `${actionIcons.length * 50}px`,
+                    ...(isActionSticky ? { ...stickyCSS } : {})
+                  }}>
+                  Action
+                </th>
+              )}
+            </tr>
+          </thead>
 
-        {isLoading ? (
-          <TableLoaderSkeleton rowCount={10} />
-        ) : (
-          <tbody>
-            {filteredData === 0 || filteredData?.length === 0 ? (
-              <TableNoDataFound
-                colSpan={headings?.length + 2 + (enableRowReorder ? 1 : 0)}
-              />
-            ) : enableRowReorder ? (
-              <DndContext
-                sensors={sensors}
-                collisionDetection={closestCenter}
-                onDragEnd={handleDragEnd}>
-                <SortableContext
-                  items={filteredData.map(getRowId)}
-                  strategy={verticalListSortingStrategy}>
+          {isLoading ? (
+            <TableLoaderSkeleton rowCount={10} />
+          ) : (
+            <tbody>
+              {filteredData === 0 || filteredData?.length === 0 ? (
+                <TableNoDataFound
+                  colSpan={headings?.length + 2 + (enableRowReorder ? 1 : 0)}
+                />
+              ) : enableRowReorder ? (
+                <DndContext
+                  sensors={sensors}
+                  collisionDetection={closestCenter}
+                  onDragEnd={handleDragEnd}>
+                  <SortableContext
+                    items={filteredData.map(getRowId)}
+                    strategy={verticalListSortingStrategy}>
+                    {filteredData?.map((item, index) => (
+                      <DraggableTableRow
+                        key={getRowId(item)}
+                        rowId={getRowId(item)}
+                        rowIndex={index}
+                        className={
+                          item.id === highlightedRow
+                            ? 'blink-highlight odoo-row-selected'
+                            : ''
+                        }>
+                        <TableRowCells
+                          item={item}
+                          index={index}
+                          page={page}
+                          size={size}
+                          headings={headings}
+                          actionIcons={actionIcons}
+                          isActionSticky={isActionSticky}
+                          stickyCSS={stickyCSS}
+                          checkPermission={checkPermission}
+                          hasScrollAnimation={hasScrollAnimation}
+                        />
+                      </DraggableTableRow>
+                    ))}
+                  </SortableContext>
+                </DndContext>
+              ) : (
+                <>
                   {filteredData?.map((item, index) => (
-                    <DraggableTableRow
-                      key={getRowId(item)}
-                      rowId={getRowId(item)}
+                    <tr
+                      key={index}
+                      data-testid="table-row"
+                      data-row-index={index}
                       className={
                         item.id === highlightedRow
                           ? 'blink-highlight odoo-row-selected'
@@ -359,45 +418,21 @@ const CommonTable = ({
                         checkPermission={checkPermission}
                         hasScrollAnimation={hasScrollAnimation}
                       />
-                    </DraggableTableRow>
+                    </tr>
                   ))}
-                </SortableContext>
-              </DndContext>
-            ) : (
-              <>
-                {filteredData?.map((item, index) => (
-                  <tr
-                    key={index}
-                    className={
-                      item.id === highlightedRow
-                        ? 'blink-highlight odoo-row-selected'
-                        : ''
-                    }>
-                    <TableRowCells
-                      item={item}
-                      index={index}
-                      page={page}
-                      size={size}
-                      headings={headings}
-                      actionIcons={actionIcons}
-                      isActionSticky={isActionSticky}
-                      stickyCSS={stickyCSS}
-                      checkPermission={checkPermission}
-                      hasScrollAnimation={hasScrollAnimation}
-                    />
-                  </tr>
-                ))}
-              </>
-            )}
-            {children}
-          </tbody>
-        )}
+                </>
+              )}
+              {children}
+            </tbody>
+          )}
         </Table>
       </div>
 
       {!searchTerm && filteredData.length > 0 && !disablePagination && (
-        <div className="d-flex gap-2 justify-content-between align-items-center pt-4">
-          <div style={{ minWidth: '5.5rem' }}>
+        <div
+          className="d-flex gap-2 justify-content-between align-items-center pt-4"
+          data-testid="table-pagination">
+          <div style={{ minWidth: '5.5rem' }} data-testid="table-page-size">
             <Select
               classNamePrefix="select"
               isSearchable={false}
@@ -444,4 +479,3 @@ const CommonTable = ({
 };
 
 export default CommonTable;
-

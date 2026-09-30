@@ -1,31 +1,39 @@
+// --- third-party packages ---
 import React, { useEffect, useRef, useState } from 'react';
-import AccPageTitle from '../common/AccPageTitle';
-import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { multiVoucherValidation } from './Helpers365/multiVoucherValidation';
-import { VOUCHER_DATE_CONTEXT_KEY } from './Helpers365/voucherDateAllowed';
-import usePost from '../../hooks/use-post.hook';
-import useGET from '../../hooks/use-get.hook';
-import { API } from '../../api/endpoints';
+import { Button, Col, Row } from 'react-bootstrap';
+import { useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { MdAddCircle } from 'react-icons/md';
+import Swal from 'sweetalert2';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import copyToClipboard from '@accounting/utilities/AccCopyToClipBoard';
+import { postingKeyTypesMap } from '@accounting/utils/constants';
+import { notifyError } from '@accounting/utils/customToast';
+import { blockImplicitSubmit } from '@accounting/utils/focusUtils';
+import formatDate from '@accounting/utils/formatDate';
 import amountFormatter, {
   checkForConfirmation,
   escapeHtml,
   toPositiveIntOrNull
-} from '../../utils/other-text';
-import { postingKeyTypesMap } from '../../utils/constants';
-import CommonInputFields from '../common/CommonInputFields';
-import { Button, Col, Row } from 'react-bootstrap';
-import { MdAddCircle } from 'react-icons/md';
-import CommonTooltip from '../common/CommonTooltip';
+} from '@accounting/utils/other-text';
+import useUploadProgressSwal from '@accounting/utils/useUploadProgressSwal';
 
-import { hasChequeData } from './Journals/config/voucherSections';
-import { blockImplicitSubmit } from '../../utils/focusUtils';
-import {
-  buildAttachmentFileKey,
-  buildMultiFormInitialValue,
-  buildNewVoucher,
-  mapTransactionsForApi
-} from './Helpers365/initialConfiguration';
+// --- other modules ---
+import { useUserContext } from '@/context/UserProvider';
+import { getActiveBranch } from '@/utilities/localStorage';
+
+// --- local ---
+import AccPageTitle from '../common/AccPageTitle';
+import CommonInputFields from '../common/CommonInputFields';
+import CommonTooltip from '../common/CommonTooltip';
+import InputLoaderSkeleton from '../common/InputLoaderSkeleton';
+// import useDimensionOptions from '../DynamicDimensions/useDimensionOptions';
+import useCompanyDimensions from '../DynamicDimensions/useCompanyDimensions';
 import {
   MAX_VOUCHERS_PER_BATCH,
   MAX_VOUCHER_ATTACHMENT_SIZE_MB,
@@ -34,24 +42,19 @@ import {
   sumRowsAttachmentBytes
 } from './Helpers365/batchVoucherConfig';
 import {
+  buildAttachmentFileKey,
+  buildMultiFormInitialValue,
+  buildNewVoucher,
+  mapTransactionsForApi
+} from './Helpers365/initialConfiguration';
+import { multiVoucherValidation } from './Helpers365/multiVoucherValidation';
+import {
   buildRatePayload,
   resolveRateTypeCode
 } from './Helpers365/rateInformation';
-import { notifyError } from '../../utils/customToast';
-
-import errorMessageHandler from '../../hooks/errorMessageHandler';
-import formatDate from '../../utils/formatDate';
 import VoucherAccordionItem from './Helpers365/VoucherAccordionItem';
-import Swal from 'sweetalert2';
-import useUploadProgressSwal from '../../utils/useUploadProgressSwal';
-import copyToClipboard from '../../utilities/AccCopyToClipBoard';
-import { getActiveBranch } from '../../../utilities/localStorage';
-
-// import useDimensionOptions from '../DynamicDimensions/useDimensionOptions';
-import useCompanyDimensions from '../DynamicDimensions/useCompanyDimensions';
-import InputLoaderSkeleton from '../common/InputLoaderSkeleton';
-
-import { useUserContext } from '@/context/UserProvider';
+import { VOUCHER_DATE_CONTEXT_KEY } from './Helpers365/voucherDateAllowed';
+import { hasChequeData } from './Journals/config/voucherSections';
 import './Helpers365/__common_styles_365.css';
 
 // Flat list of { fileKey, file } across every row of every voucher - one
@@ -124,7 +127,9 @@ const MultiVoucher365 = () => {
   const [scePool, setScePool] = useState([]);
   const addToScePool = (item) => {
     if (!item?.id) return;
-    setScePool((prev) => (prev.some((existing) => existing?.id === item.id) ? prev : [...prev, item]));
+    setScePool((prev) =>
+      prev.some((existing) => existing?.id === item.id) ? prev : [...prev, item]
+    );
   };
 
   // Same query key as each VoucherAccordionItem's own call, so this is served
@@ -650,6 +655,7 @@ const MultiVoucher365 = () => {
                           ? 'outline-danger'
                           : 'outline-success'
                       }
+                      data-testid="voucher-toggle-all"
                       onClick={toggleAll}>
                       {openKeys.length === voucherForms.length
                         ? `Collapse ${voucherForms?.length}`
@@ -706,6 +712,7 @@ const MultiVoucher365 = () => {
               <Button
                 type="button"
                 variant="danger"
+                data-testid="voucher-clear"
                 onClick={handleFormReset}
                 disabled={journalSubmitLoading}>
                 {'Clear'}
@@ -714,6 +721,7 @@ const MultiVoucher365 = () => {
               <Button
                 type="submit"
                 variant="success"
+                data-testid="voucher-submit"
                 disabled={journalSubmitLoading}>
                 {'Submit'}
               </Button>
@@ -727,6 +735,7 @@ const MultiVoucher365 = () => {
                   type="button"
                   className="p-0"
                   variant="none"
+                  data-testid="voucher-add"
                   onClick={() => {
                     if (voucherForms.length >= MAX_VOUCHERS_PER_BATCH) {
                       notifyError(

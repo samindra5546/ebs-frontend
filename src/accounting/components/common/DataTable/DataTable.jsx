@@ -1,3 +1,14 @@
+// --- third-party packages ---
+import React, {
+  createContext,
+  Fragment,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import {
   getExpandedRowModel,
   useReactTable,
@@ -9,18 +20,9 @@ import {
   //   ColumnResizeMode,
   //   ColumnResizeDirection,
 } from '@tanstack/react-table';
-import React, {
-  createContext,
-  Fragment,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState
-} from 'react';
-import { Table as BTable } from 'react-bootstrap';
+import { useVirtualizer } from '@tanstack/react-virtual';
 import moment from 'moment';
+import { Table as BTable } from 'react-bootstrap';
 import {
   AiOutlineClose,
   AiOutlineFilter,
@@ -33,6 +35,16 @@ import {
   BsArrowUp,
   BsArrowDownUp
 } from 'react-icons/bs';
+import Select from 'react-select';
+
+// --- @accounting module ---
+import { flattenColumnGroups } from '@accounting/utils/tableColumns';
+
+// --- other modules ---
+import { ThemeContext } from '@/context/ThemeContext';
+
+// --- local ---
+import TableNoDataFound from '../TableNoDataFound';
 import TableLoaderSkeleton, {
   ActionButton,
   DebouncedInput,
@@ -41,12 +53,7 @@ import TableLoaderSkeleton, {
   ReactPagination,
   stickyColumn
 } from './TableHelpers';
-import Select from 'react-select';
 import './DataTable.css';
-import TableNoDataFound from '../TableNoDataFound';
-import { ThemeContext } from '../../../../context/ThemeContext';
-import { useVirtualizer } from '@tanstack/react-virtual';
-import { flattenColumnGroups } from '@accounting/utils/tableColumns';
 
 //------------------ @to-do ------------------
 /**
@@ -126,7 +133,9 @@ const DataTable = ({
 
   isRowVirtualized = false,
   isColumnVirtualized = false,
-  autoFillWidth = true
+  autoFillWidth = true,
+  // e2e hook for the <table>; override when a page renders more than one.
+  testId = 'datatable'
 }) => {
   const { selectedTheme } = useContext(ThemeContext);
   const isDark = selectedTheme === 'dark';
@@ -783,15 +792,15 @@ const DataTable = ({
     // owns the scroll container, and a second one would break sticky headers.
     <div
       className="odoo-table-wrap"
-    // id="table-container"
-    // style={
-    //   {
-    //     border: '1px solid red',
-    //     overflow: 'auto',
-    //     // height: maxHeight
-    //     ...(dataList?.length > 0 ? { height: maxHeight } : {})
-    //   }
-    // }
+      // id="table-container"
+      // style={
+      //   {
+      //     border: '1px solid red',
+      //     overflow: 'auto',
+      //     // height: maxHeight
+      //     ...(dataList?.length > 0 ? { height: maxHeight } : {})
+      //   }
+      // }
     >
       {dataList?.length > 0 && showTableTools && (
         <div
@@ -891,7 +900,10 @@ const DataTable = ({
                       setColumnFilters([]);
                     }}
                     className="btn shadow sharp"
-                    style={{ backgroundColor: 'var(--danger)', color: 'var(--on-danger)' }}>
+                    style={{
+                      backgroundColor: 'var(--danger)',
+                      color: 'var(--on-danger)'
+                    }}>
                     <AiOutlineClose className="common-action-icon" />
                   </button>
                 ) : (
@@ -922,6 +934,7 @@ const DataTable = ({
                 value={globalFilter ?? ''}
                 onChange={(value) => setGlobalFilter(value)}
                 placeholder="Search all columns..."
+                data-testid="datatable-search"
               />
             </div>
           )}
@@ -947,6 +960,7 @@ const DataTable = ({
             // ref={tableRef}
             // striped
             {...(isDark && { borderless: true })}
+            data-testid={testId}
             hover
             responsive={!isHeaderSticky && !isFooterSticky}
             size="sm"
@@ -1130,6 +1144,8 @@ const DataTable = ({
                       return (
                         <Fragment key={row.id}>
                           <tr
+                            data-testid="datatable-row"
+                            data-row-index={row.index}
                             data-index={virtualRow.index}
                             ref={rowVirtualizer.measureElement}
                             style={{
@@ -1161,6 +1177,7 @@ const DataTable = ({
                                   return (
                                     <td
                                       key={cell.id}
+                                      data-testid={`datatable-cell-${cell.column.id}`}
                                       className="table-cell-wrap"
                                       style={{
                                         width: cell.column.getSize(),
@@ -1210,6 +1227,7 @@ const DataTable = ({
                               row.getVisibleCells().map((cell) => (
                                 <td
                                   key={cell.id}
+                                  data-testid={`datatable-cell-${cell.column.id}`}
                                   className="table-cell-wrap"
                                   style={{
                                     width: cell.column.getSize(),
@@ -1294,6 +1312,8 @@ const DataTable = ({
                       return (
                         <Fragment key={row.id}>
                           <tr
+                            data-testid="datatable-row"
+                            data-row-index={row.index}
                             style={{
                               position: 'relative',
                               backgroundColor: rowBgColor,
@@ -1324,6 +1344,7 @@ const DataTable = ({
                                   return (
                                     <td
                                       key={cell.id}
+                                      data-testid={`datatable-cell-${cell.column.id}`}
                                       className="table-cell-wrap"
                                       style={{
                                         width: cell.column.getSize(),
@@ -1373,6 +1394,7 @@ const DataTable = ({
                               row.getVisibleCells().map((cell) => (
                                 <td
                                   key={cell.id}
+                                  data-testid={`datatable-cell-${cell.column.id}`}
                                   className="table-cell-wrap"
                                   style={{
                                     width: cell.column.getSize(),

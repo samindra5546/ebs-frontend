@@ -84,13 +84,21 @@ const OdooMenuSearch = ({ show, onClose }) => {
 
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      setHighlightedIndex((prev) => (prev >= results.length - 1 ? 0 : prev + 1));
+      setHighlightedIndex((prev) =>
+        prev >= results.length - 1 ? 0 : prev + 1
+      );
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
-      setHighlightedIndex((prev) => (prev <= 0 ? results.length - 1 : prev - 1));
+      setHighlightedIndex((prev) =>
+        prev <= 0 ? results.length - 1 : prev - 1
+      );
     } else if (event.key === 'Enter') {
       const target =
-        highlightedIndex >= 0 ? results[highlightedIndex] : results.length === 1 ? results[0] : null;
+        highlightedIndex >= 0
+          ? results[highlightedIndex]
+          : results.length === 1
+            ? results[0]
+            : null;
       if (target) goToMenu(target);
     }
   };
@@ -98,6 +106,7 @@ const OdooMenuSearch = ({ show, onClose }) => {
   return (
     <div
       className="odoo-menu-search-overlay"
+      data-testid="menu-search"
       role="dialog"
       aria-modal="true"
       aria-label="Search menus"
@@ -118,6 +127,7 @@ const OdooMenuSearch = ({ show, onClose }) => {
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={handleInputKeyDown}
             placeholder="Search menus..."
+            data-testid="menu-search-input"
             aria-label="Search menus"
             role="combobox"
             aria-expanded={results.length > 0}
@@ -134,6 +144,7 @@ const OdooMenuSearch = ({ show, onClose }) => {
           <button
             type="button"
             className="odoo-icon-btn odoo-menu-search-close"
+            data-testid="menu-search-close"
             onClick={onClose}
             aria-label="Close search"
             title="Close search">
@@ -153,6 +164,7 @@ const OdooMenuSearch = ({ show, onClose }) => {
                   ref={(el) => (resultRefs.current[index] = el)}
                   id={`odoo-menu-search-option-${index}`}
                   role="option"
+                  data-testid="menu-search-result"
                   aria-selected={index === highlightedIndex}
                   type="button"
                   className={`odoo-menu-search-result${
@@ -166,7 +178,9 @@ const OdooMenuSearch = ({ show, onClose }) => {
                 </button>
               ))
             ) : (
-              <p className="odoo-menu-search-empty">
+              <p
+                className="odoo-menu-search-empty"
+                data-testid="menu-search-empty">
                 No menus match your search.
               </p>
             )}

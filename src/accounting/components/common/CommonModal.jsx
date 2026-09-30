@@ -1,3 +1,4 @@
+// --- third-party packages ---
 import React, { useCallback } from 'react';
 import { Modal } from 'react-bootstrap';
 
@@ -16,7 +17,9 @@ const CommonModal = ({
   // the previous hard-coded `keyboard={false}` / static-backdrop behaviour
   // (forms that must not be dismissed accidentally). Only screens that
   // explicitly want keyboard dismissal pass this.
-  closeOnEscape = false
+  closeOnEscape = false,
+  // e2e hook on the .modal element; override when two can be open at once.
+  testId = 'modal'
 }) => {
   // Confirmation dialogs get initial focus on their primary (affirmative)
   // action, per the design rules. A modal that contains real form fields is
@@ -47,17 +50,22 @@ const CommonModal = ({
       backdrop="static"
       style={style}
       onEntered={focusPrimaryIfConfirmation}
-      fullscreen={fullscreen}>
+      fullscreen={fullscreen}
+      data-testid={testId}>
       {hasHeader && (
         <Modal.Header closeButton={showCloseButton}>
           {title && (
-            <Modal.Title id="contained-modal-title-vcenter">
+            <Modal.Title
+              id="contained-modal-title-vcenter"
+              data-testid={`${testId}-title`}>
               {title}
             </Modal.Title>
           )}
         </Modal.Header>
       )}
-      <Modal.Body className={bodyClassName}>{children}</Modal.Body>
+      <Modal.Body className={bodyClassName} data-testid={`${testId}-body`}>
+        {children}
+      </Modal.Body>
     </Modal>
   );
 };

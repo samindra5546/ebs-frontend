@@ -1,23 +1,28 @@
+// --- third-party packages ---
+import { useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Navigate, useLocation } from 'react-router-dom';
 import * as yup from 'yup';
-import { useUserContext } from '../../../context/UserProvider';
-import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow';
-import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
-import mutationToaster from '../../../flight/helpers/mutationToaster';
-import { handleNumberInput } from '../../../flight/helpers/utilities';
-import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
+
+// --- other modules ---
+import AuthBrandLogo from '@/common/components/AuthBrandLogo';
+import { useUserContext } from '@/context/UserProvider';
+import PasswordHideShow from '@/flight/components/Common/PasswordHideShow';
+import { notifyError } from '@/flight/components/SharedLayouts/Toaster';
+import mutationToaster from '@/flight/helpers/mutationToaster';
+import { handleNumberInput } from '@/flight/helpers/utilities';
+import encryptedSecurityAPI from '@/security/helpers/encryptedSecurityAPI';
 import {
   clearLocalStorage,
   setAccessToken,
   setRefreshToken
-} from '../../../utilities/localStorage';
-import { validateEmail } from '../../../utilities/validationUtils';
+} from '@/utilities/localStorage';
+import { validateEmail } from '@/utilities/validationUtils';
+
+// --- local ---
 import CopyrightNotice from '../../components/CopyrightNotice';
-import AuthBrandLogo from '@/common/components/AuthBrandLogo';
 
 //login schema
 const login_schema = yup
@@ -150,6 +155,7 @@ const Login = () => {
                       <input
                         type="email"
                         className="form-control"
+                        data-testid="login-email"
                         placeholder="Email"
                         {...register('email')}
                       />
@@ -160,6 +166,7 @@ const Login = () => {
                         <input
                           type={!passwordView ? 'password' : 'text'}
                           className="form-control"
+                          data-testid="login-password"
                           placeholder="Password"
                           {...register('password')}
                         />
@@ -176,6 +183,7 @@ const Login = () => {
                       <button
                         type="submit"
                         className="btn btn-success dz-xs-flex m-r5"
+                        data-testid="login-submit"
                         disabled={loginLoading}>
                         {loginLoading ? 'Logging...' : 'Login'}
                       </button>
@@ -192,6 +200,7 @@ const Login = () => {
                           className="form-control"
                           id="val-otp"
                           name="val-otp"
+                          data-testid="login-otp"
                           placeholder="Enter OTP"
                           {...otpRegister('otp')}
                           onKeyDown={(e) => handleNumberInput(e)}

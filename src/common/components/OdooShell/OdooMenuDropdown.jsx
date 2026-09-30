@@ -3,6 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MdChevronRight } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 
+// --- other modules ---
+import { slugify } from '@/utilities/testIds';
+
 // Recursive dropdown for one root menu of MenuProvider's `menuData` tree.
 //
 // The tree is depth-unbounded on purpose — the backend really does return
@@ -14,12 +17,20 @@ import { useNavigate } from 'react-router-dom';
 const routeToPath = (frontendRoute) =>
   `/${(frontendRoute ?? '').replace(/^\/+/, '')}`;
 
+// e2e ids. A leaf is keyed by its route, which is defined in code and so
+// identical in every environment. A branch has no route of its own, so it
+// falls back to its name (backend menu config). Menu ids are GUIDs and
+// differ per environment, so they are never used.
+const leafTestId = (menu) => `nav-item-${slugify(menu?.frontendRoute)}`;
+const branchTestId = (menu) => `nav-menu-${slugify(menu?.name)}`;
+
 const MenuLeaf = ({ menu, onNavigate }) => (
   <li role="none">
     <button
       type="button"
       role="menuitem"
       className="odoo-dropdown-item"
+      data-testid={leafTestId(menu)}
       onClick={() => onNavigate(menu)}>
       {menu?.icon && (
         <i className="material-icons odoo-dropdown-icon">{menu.icon}</i>
@@ -312,6 +323,7 @@ const MenuBranch = ({ menu, onNavigate, group }) => {
         aria-haspopup="true"
         aria-expanded={open}
         className="odoo-dropdown-item odoo-dropdown-item--branch"
+        data-testid={branchTestId(menu)}
         onClick={() => (open ? closeMenu() : openMenu())}>
         {menu?.icon && (
           <i className="material-icons odoo-dropdown-icon">{menu.icon}</i>
@@ -407,6 +419,7 @@ const OdooMenuDropdown = ({ menu, isActive, onSelectRoot }) => {
       <button
         type="button"
         className={`odoo-navbar-menu${isActive ? ' odoo-navbar-menu--active' : ''}`}
+        data-testid={leafTestId(menu)}
         onClick={() => handleNavigate(menu)}>
         {menu?.name}
       </button>
@@ -424,6 +437,7 @@ const OdooMenuDropdown = ({ menu, isActive, onSelectRoot }) => {
         ref={anchorRef}
         aria-haspopup="menu"
         aria-expanded={open}
+        data-testid={branchTestId(menu)}
         className={`odoo-navbar-menu${isActive ? ' odoo-navbar-menu--active' : ''}`}
         onClick={() => (open ? closeMenu() : openMenu())}>
         {menu?.name}

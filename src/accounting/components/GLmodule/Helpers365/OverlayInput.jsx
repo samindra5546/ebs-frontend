@@ -1,7 +1,12 @@
+// --- third-party packages ---
 import React, { useEffect, useRef, useState } from 'react';
 import { AiOutlineClose } from 'react-icons/ai';
+
+// --- @accounting module ---
+import { focusNextAfter } from '@accounting/utils/focusUtils';
+
+// --- local ---
 import OverlayContainer, { CLOSE_REASON } from './OverlayContainer';
-import { focusNextAfter } from '../../../utils/focusUtils';
 
 const OverlayInput = ({
   control,
@@ -19,6 +24,9 @@ const OverlayInput = ({
   errorCheckingKeys = [],
   disabled = false,
   inputRef = null,
+  // e2e hook; the popup it opens is `${testId}-popup`. Destructured so it
+  // never reaches OverlayContainer through ...props under the wrong name.
+  testId = 'account-details',
   ...props
 }) => {
   const [overlayFieldValue, setOverlayFieldValue] = useState('');
@@ -155,6 +163,7 @@ const OverlayInput = ({
         <textarea
           ref={setInputRef}
           className="form-control"
+          data-testid={testId}
           rows={rowHeight}
           style={{
             resize: 'both',
@@ -221,7 +230,9 @@ const OverlayInput = ({
       </div>
 
       {errorMessages.length > 0 && (
-        <small className="text-danger form-text text-wrap">
+        <small
+          className="text-danger form-text text-wrap"
+          data-testid={`${testId}-error`}>
           {errorMessages[0]}
         </small>
       )}
@@ -231,6 +242,7 @@ const OverlayInput = ({
         <OverlayContainer
           targetRef={overlayInputFieldRef}
           onClose={handleOverlayClose}
+          testId={`${testId}-popup`}
           fields={subFields}
           control={control}
           errors={errors}

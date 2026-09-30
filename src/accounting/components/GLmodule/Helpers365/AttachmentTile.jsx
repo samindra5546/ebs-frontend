@@ -1,7 +1,10 @@
+// --- third-party packages ---
 import React from 'react';
 import { MdDelete, MdInsertDriveFile } from 'react-icons/md';
-import useAttachmentPreview from '../../common/useAttachmentPreview';
+
+// --- local ---
 import AttachmentPreviewModal from '../../common/AttachmentPreviewModal';
+import useAttachmentPreview from '../../common/useAttachmentPreview';
 
 const EXT_COLORS = {
   pdf: '#DE2429',
@@ -16,7 +19,8 @@ const EXT_COLORS = {
 
 const LIGHT_TEXT_EXT = new Set(['xlsx', 'pdf']);
 
-const extFromName = (name = '') => /\.([a-z0-9]+)$/.exec(name?.toLowerCase() ?? '')?.[1] ?? '';
+const extFromName = (name = '') =>
+  /\.([a-z0-9]+)$/.exec(name?.toLowerCase() ?? '')?.[1] ?? '';
 
 const FileIcon = ({ ext }) => {
   const bg = EXT_COLORS[ext] || EXT_COLORS.default;
@@ -51,6 +55,7 @@ const IgnoreCell = ({ showTaxColumn, isIgnore, onToggleIgnore }) => {
         checked={!!isIgnore}
         onChange={onToggleIgnore}
         title="Exclude from Tax Accounting"
+        data-testid="attachment-extax"
       />
     </td>
   );
@@ -82,7 +87,7 @@ const ExistingAttachmentRow = ({
   const ext = extFromName(displayName);
 
   return (
-    <tr>
+    <tr data-testid="attachment-row" data-attachment-kind="existing">
       <td className="align-middle" style={{ width: '3rem' }}>
         <FileIcon ext={ext} />
       </td>
@@ -108,11 +113,17 @@ const ExistingAttachmentRow = ({
           style={{ cursor: 'pointer', color: 'var(--danger)' }}
           onClick={onRemove}
           title="Delete"
+          data-testid="attachment-remove"
         />
       </td>
 
       {isOpen && (
-        <AttachmentPreviewModal show={isOpen} onClose={close} url={previewUrl} kind={kind} />
+        <AttachmentPreviewModal
+          show={isOpen}
+          onClose={close}
+          url={previewUrl}
+          kind={kind}
+        />
       )}
     </tr>
   );
@@ -150,7 +161,7 @@ const AttachmentTile = ({
   }
 
   return (
-    <tr>
+    <tr data-testid="attachment-row" data-attachment-kind="new">
       <td className="align-middle" style={{ width: '3rem' }}>
         <FileIcon ext={ext} />
       </td>
@@ -168,6 +179,7 @@ const AttachmentTile = ({
           style={{ cursor: 'pointer', color: 'var(--danger)' }}
           onClick={onRemove}
           title="Delete"
+          data-testid="attachment-remove"
         />
       </td>
     </tr>

@@ -1,6 +1,7 @@
-import CommonInputFields from '@/accounting/components/common/CommonInputFields';
-import amountFormatter from '@/accounting/utils/other-text';
-import { VOUCHER_RULE_ERROR_KEY } from '@/accounting/components/GLmodule/Helpers365/SingleVoucherValidation';
+// --- @accounting module ---
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import { VOUCHER_RULE_ERROR_KEY } from '@accounting/components/GLmodule/Helpers365/SingleVoucherValidation';
+import amountFormatter from '@accounting/utils/other-text';
 
 /**
  * The footer rows of the entry table: Particular, Total, Remaining, (excluded
@@ -98,7 +99,9 @@ export default function EntryTotals({
         <tr>
           <td colSpan={4}></td>
           <td colSpan={2} className="text-center">
-            <small className="text-danger form-text">
+            <small
+              className="text-danger form-text"
+              data-testid="voucher-balance-error">
               {totalMisMatchError}
             </small>
           </td>

@@ -19,6 +19,7 @@ npm run dev       # Start dev server (port 3000)
 npm run build     # Production build (output: /build)
 npm run lint      # ESLint
 npm run format    # Prettier
+npm run e2e       # Playwright end-to-end suite (e2e/) - see README "End-to-end tests"
 ```
 
 ### Project Structure
@@ -89,6 +90,14 @@ Rules within the block:
 **Known outlier — the requisition files use an older, different grouping.** Five files — [RequisitionView.jsx](src/requisition/components/requisition-view/RequisitionView.jsx), [RequisitionApproval.jsx](src/requisition/components/requisition-approval/RequisitionApproval.jsx), [RequisitionCreateOrUpdate.jsx](src/requisition/components/requisition-creation/RequisitionCreateOrUpdate.jsx), [RequisitionFilter.jsx](src/requisition/RequisitionFilter/RequisitionFilter.jsx), [RequisitionCreation.jsx](src/requisition/pages/RequisitionCreation.jsx) — carry `// External` / `// Shared / accounting` / `// Requisition-internal`. They are already alias-based, but the **group order is inverted** — own-module last, cross-module in the middle — which is the opposite of the canonical order above. Normalize such a file to the canonical headers and order when you touch it for other reasons; don't sweep them separately. This is also the exact file set the import hazard below actually bit.
 
 **Hazard — run `npm run lint` after reordering any import block.** This has bitten the repo before (2026-09-10, cherry-picking onto `RequisitionView.jsx`): rewriting the block wholesale silently deleted `import styles from './itemDescription.module.css'`, and **`vite build` still passed** — Vite/Rollup does no undefined-variable checking in JSX, so it would have been a runtime `ReferenceError` on render. ESLint's `no-undef` was the only thing that caught it (same failure class as the `transactionReportDetailsData` bug in `.claude/memory/voucher-report-display-fixes.md`). A green build is **not** sufficient verification for an import-block change.
+
+### E2E test IDs (`data-testid`) — Playwright suite in `e2e/`
+The shared components carry `data-testid` hooks the suite drives (full reference + traps: README § End-to-end tests). When touching or adding UI:
+- **Instrument the shared component, not the page**, and derive the ID from a prop it already has — RHF `name` (`field-<name>`), column key, action `componentCode` via `actionTestKey()` in `src/utilities/testIds.js`. **Never from display text** (labels get renamed; "S / C / E" -> "Sub Ledger" would have broken every text locator).
+- A new `testId` prop must be **destructured**, never left in a `...rest` spread — several shared components forward `rest` into react-select, which rejects unknown DOM props.
+- Keep IDs identical across equivalent screens: batch and single voucher deliberately share `voucher-row`, `voucher-row-add`, `voucher-submit`, etc.
+- Per-environment GUIDs (dimension field names, menu/module ids) must not be the only key a spec relies on.
+- Run `npm run e2e` after changing a shared component's markup; the suite is the thing that notices a removed/renamed hook.
 
 ### Navigation Components (`src/common/components/NavigationPanels/`)
 - `index.jsx` — Main wrapper (MenuProvider + BranchProvider)

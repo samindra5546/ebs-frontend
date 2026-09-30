@@ -1,5 +1,8 @@
+// --- third-party packages ---
 import { Button } from 'react-bootstrap';
-import CommonModal from '@/accounting/components/common/CommonModal';
+
+// --- @accounting module ---
+import CommonModal from '@accounting/components/common/CommonModal';
 
 /**
  * Form footer: the action buttons (Save/Update Template, Reset/Clear,
@@ -69,7 +72,11 @@ export default function FormActions({
           {hasInvoiceId ? 'Reset' : 'Clear'}
         </Button> */}
 
-        <Button type="submit" variant="success" disabled={busy || !isDirty}>
+        <Button
+          type="submit"
+          variant="success"
+          data-testid="voucher-submit"
+          disabled={busy || !isDirty}>
           {hasInvoiceId ? 'Update' : 'Submit'}
         </Button>
       </div>

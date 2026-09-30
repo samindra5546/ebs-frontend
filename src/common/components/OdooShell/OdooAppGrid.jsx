@@ -18,6 +18,7 @@ import { useNavigate } from 'react-router-dom';
 // --- other modules ---
 import { useMenuContext } from '@/context/MenuProvider';
 import { convertToTitleCase } from '@/utilities/helperUtils';
+import { slugify } from '@/utilities/testIds';
 
 // --- local ---
 import ProfileMenu from '../NavigationPanels/ProfileMenu';
@@ -78,11 +79,13 @@ const APP_TILE_COLORS = [
   'tile-tint-red'
 ];
 
-const colorForIndex = (index) => APP_TILE_COLORS[index % APP_TILE_COLORS.length];
+const colorForIndex = (index) =>
+  APP_TILE_COLORS[index % APP_TILE_COLORS.length];
 
-const AppTile = ({ label, icon: Icon, color, isActive, onClick }) => (
+const AppTile = ({ label, icon: Icon, color, isActive, onClick, testId }) => (
   <button
     type="button"
+    data-testid={testId}
     className={`odoo-app-tile${isActive ? ' odoo-app-tile--active' : ''}`}
     onClick={onClick}>
     <span className={`odoo-app-tile-icon odoo-app-tile-icon--${color}`}>
@@ -137,6 +140,7 @@ const OdooAppGrid = ({ show, onClose }) => {
   return (
     <div
       className="odoo-app-grid-overlay"
+      data-testid="app-grid"
       role="dialog"
       aria-modal="true"
       aria-label="Home menu">
@@ -153,6 +157,7 @@ const OdooAppGrid = ({ show, onClose }) => {
         <button
           type="button"
           className="odoo-icon-btn odoo-app-grid-close"
+          data-testid="app-grid-close"
           onClick={onClose}
           aria-label="Close home menu"
           title="Close home menu">
@@ -163,13 +168,18 @@ const OdooAppGrid = ({ show, onClose }) => {
       <div className="odoo-app-grid-body">
         <div className="odoo-app-grid-picker">
           <div className="odoo-app-grid-search">
-            <MdSearch size="1.1em" aria-hidden="true" className="odoo-app-grid-search-icon" />
+            <MdSearch
+              size="1.1em"
+              aria-hidden="true"
+              className="odoo-app-grid-search-icon"
+            />
             <input
               type="text"
               autoFocus
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search Modules"
+              data-testid="app-grid-search"
               aria-label="Search Modules"
             />
           </div>
@@ -186,11 +196,16 @@ const OdooAppGrid = ({ show, onClose }) => {
                     color={colorForIndex(index)}
                     isActive={`${item?.id}` === `${selectedModuleId}`}
                     onClick={() => pickModule(item?.id)}
+                    // Module ids are per-environment GUIDs; the name is the
+                    // only key that is the same on dev and stage.
+                    testId={`app-tile-${slugify(item?.name)}`}
                   />
                 ))}
               </div>
             ) : (
-              <p className="odoo-app-grid-empty">No modules match your search.</p>
+              <p className="odoo-app-grid-empty">
+                No modules match your search.
+              </p>
             )}
           </section>
         </div>

@@ -1,11 +1,17 @@
+// --- third-party packages ---
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Overlay, OverlayTrigger, Tooltip } from 'react-bootstrap';
+import { createPortal } from 'react-dom';
 import { AiOutlineClose } from 'react-icons/ai';
 import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
 import ReactPaginate from 'react-paginate';
 import Select from 'react-select';
+
+// --- other modules ---
+import { actionTestKey } from '@/utilities/testIds';
+
+// --- local ---
 import { useTooltipContainer } from './DataTable';
-import { createPortal } from 'react-dom';
 
 export const stickyColumn = {
   position: 'sticky',
@@ -64,6 +70,7 @@ export function ActionButton({ action, index, item, containerRef }) {
           // }}
           ref={buttonRef}
           aria-label={action?.tooltip}
+          data-testid={`datatable-action-${actionTestKey(action, index)}`}
           onClick={handleLeftClick}
           onContextMenu={!!action?.canRightClick ? handleRightClick : null}
           className={`btn shadow btn-xs sharp me-1 ${action?.bgColor}`}
@@ -321,7 +328,7 @@ export const ReactPagination = ({
 export const TableLoaderSkeleton = ({ rowCount = 10 }) => {
   const tablePlaceholder = useMemo(
     () => (
-      <tbody>
+      <tbody data-testid="table-loading">
         {new Array(parseInt(rowCount, 10)).fill(null).map((_, index) => (
           <tr key={index + 1}>
             <td colSpan={99} className="placeholder-glow">
@@ -338,4 +345,3 @@ export const TableLoaderSkeleton = ({ rowCount = 10 }) => {
 };
 
 export default TableLoaderSkeleton;
-

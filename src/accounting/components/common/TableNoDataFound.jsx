@@ -1,3 +1,4 @@
+// --- third-party packages ---
 import React from 'react';
 
 // Shared empty-state helper (Odoo's `o_view_nocontent`): a bold CTA line plus
@@ -14,7 +15,7 @@ const TableNoDataFound = ({
   hint = 'Nothing matches the current filters yet. Adjust your search, or create the first record.'
 }) => {
   return (
-    <tr>
+    <tr data-testid="table-empty">
       <td colSpan={colSpan} className="border-0">
         <div className="odoo-nocontent">
           <span className="odoo-nocontent-cta">{title}</span>

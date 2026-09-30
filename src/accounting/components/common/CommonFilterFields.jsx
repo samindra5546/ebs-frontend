@@ -1,16 +1,14 @@
-//hook
+// --- third-party packages ---
 import React, { useEffect, useState } from 'react';
+import { Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 
-//components
-import { Col, Row } from 'react-bootstrap';
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import { withoutEmptyValues } from '@accounting/utils/commonFunc';
+import { booleanOptions } from '@accounting/utils/constants';
 
-// APIs
-
-//notification toast
-import { API } from '../../api/endpoints';
-import { withoutEmptyValues } from '../../utils/commonFunc';
-import { booleanOptions } from '../../utils/constants';
+// --- local ---
 import SearchModal from '../common/SearchModal';
 import AccDatePickerController from './AccDatePickerController';
 import CommonInputFields from './CommonInputFields';
@@ -171,7 +169,7 @@ const CommonFilterFields = ({
   };
 
   return (
-    <div className="odoo-filter-panel">
+    <div className="odoo-filter-panel" data-testid="filter-panel">
       <div className="form-validation">
         <form onSubmit={handleSubmit(_handleSubmit)}>
           <Row>
@@ -204,13 +202,17 @@ const CommonFilterFields = ({
               single primary action — CommonCardHeader hides its own `New`
               primary while the filter panel is open. */}
           <div className="odoo-filter-actions">
-            <button type="submit" className="btn btn-primary odoo-btn">
+            <button
+              type="submit"
+              className="btn btn-primary odoo-btn"
+              data-testid="filter-search">
               Search
             </button>
 
             <button
               type="button"
               className="btn btn-secondary odoo-btn"
+              data-testid="filter-clear"
               onClick={clearAllFilters}>
               Clear
             </button>
@@ -281,7 +283,7 @@ function FilterCommonInput({
   if (isSearchable) {
     return (
       <Col {...colProps} key={name}>
-        <div className="form-group mb-3">
+        <div className="form-group mb-3" data-testid={`field-${name}`}>
           <FilterFieldLabel label={label} name={name} />
           <AccReactSelectInputController
             control={control}
@@ -304,7 +306,7 @@ function FilterCommonInput({
   if (type === 'date') {
     return (
       <Col {...colProps} key={name}>
-        <div className="form-group mb-3">
+        <div className="form-group mb-3" data-testid={`field-${name}`}>
           <FilterFieldLabel label={label} name={name} />
           <AccDatePickerController
             control={control}
@@ -348,7 +350,7 @@ function FilterCommonInput({
   } else if (type === 'status') {
     return (
       <Col {...colProps} key={name}>
-        <div className="form-group mb-3">
+        <div className="form-group mb-3" data-testid={`field-${name}`}>
           <FilterFieldLabel label={label} name={name} />
           <ReactSelectInputController
             control={control}

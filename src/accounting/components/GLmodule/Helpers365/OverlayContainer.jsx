@@ -1,12 +1,16 @@
+// --- third-party packages ---
 import React, { useEffect, useRef, useState } from 'react';
-import ReactDOM from 'react-dom';
 import { Button, Card } from 'react-bootstrap';
+import ReactDOM from 'react-dom';
 import { AiOutlineCheck } from 'react-icons/ai';
+import { BiSearch } from 'react-icons/bi';
+
+// --- @accounting module ---
+import { getTabbables, focusCycle } from '@accounting/utils/focusUtils';
+
+// --- local ---
 import CommonInputFields from '../../common/CommonInputFields';
 import SearchModal from '../../common/SearchModal';
-import { BiSearch } from 'react-icons/bi';
-import { getTabbables, focusCycle } from '../../../utils/focusUtils';
-
 import './__common_styles_365.css';
 
 // `onClose` is called with a reason so the caller (OverlayInput) can decide
@@ -32,7 +36,9 @@ const OverlayContainer = ({
   control,
   errors,
   label = 'Details',
-  autoCompleteSearchModalHandler = () => null
+  autoCompleteSearchModalHandler = () => null,
+  // Portalled to <body>, so specs look it up from the page, not the row.
+  testId = 'account-details-popup'
 }) => {
   const overlayRef = useRef(null);
   const bodyRef = useRef(null);
@@ -228,7 +234,11 @@ const OverlayContainer = ({
   return ReactDOM.createPortal(
     // Keydown is captured on the wrapper (not a child input) so it applies to
     // every field inside, including react-select's own search input.
-    <div ref={overlayRef} style={style} onKeyDown={handleKeyDown}>
+    <div
+      ref={overlayRef}
+      style={style}
+      onKeyDown={handleKeyDown}
+      data-testid={testId}>
       <Card
         className="custom-overlay-card rounded-3"
         style={{
@@ -245,6 +255,7 @@ const OverlayContainer = ({
             className="px-2 py-0"
             title="Confirm"
             aria-label="Confirm details"
+            data-testid={`${testId}-confirm`}
             onClick={() => onClose?.(CLOSE_REASON.CONFIRM)}>
             <AiOutlineCheck size={20} />
           </Button>

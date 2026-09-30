@@ -140,11 +140,12 @@ const OdooNavbar = () => {
 
   return (
     <>
-      <header className="odoo-navbar">
+      <header className="odoo-navbar" data-testid="navbar">
         <div className="odoo-navbar-left">
           <button
             type="button"
             className="odoo-icon-btn odoo-navbar-apps"
+            data-testid="nav-app-grid-toggle"
             onClick={toggleAppGrid}
             aria-label="Home menu"
             aria-expanded={showAppGrid}
@@ -152,7 +153,11 @@ const OdooNavbar = () => {
             <MdApps size="1.4em" />
           </button>
 
-          <Link to="/" className="odoo-navbar-brand" title={appName}>
+          <Link
+            to="/"
+            className="odoo-navbar-brand"
+            title={appName}
+            data-testid="nav-home">
             {appName}
           </Link>
 
@@ -160,16 +165,24 @@ const OdooNavbar = () => {
             <button
               type="button"
               className="odoo-icon-btn odoo-navbar-burger"
+              data-testid="nav-burger"
               onClick={() => setShowMobileMenus((prev) => !prev)}
               aria-label={showMobileMenus ? 'Close menu' : 'Open menu'}
               aria-expanded={showMobileMenus}
               title={showMobileMenus ? 'Close menu' : 'Open menu'}>
-              {showMobileMenus ? <MdClose size="1.35em" /> : <MdMenu size="1.35em" />}
+              {showMobileMenus ? (
+                <MdClose size="1.35em" />
+              ) : (
+                <MdMenu size="1.35em" />
+              )}
             </button>
           ) : isMenuLoading && !rootMenus.length ? (
             <NavbarMenuSkeleton />
           ) : (
-            <nav className="odoo-navbar-menus" aria-label="Module menu">
+            <nav
+              className="odoo-navbar-menus"
+              aria-label="Module menu"
+              data-testid="nav-menus">
               {rootMenus.map((menu) => (
                 <OdooMenuDropdown
                   key={`${menu?.id}-${menu?.frontendRoute ?? ''}`}
@@ -189,7 +202,9 @@ const OdooNavbar = () => {
               `md` to match the branch chip beside it — the collapsed mobile
               tray has no equivalent switcher for this yet, same gap the old
               sidebar shell had for its own module/submodule selects. */}
-          <li className="odoo-systray-submodule d-none d-md-flex">
+          <li
+            className="odoo-systray-submodule d-none d-md-flex"
+            data-testid="nav-submodule">
             <ReactSelectInput
               className="odoo-systray-submodule-select"
               options={submoduleData}
@@ -208,6 +223,7 @@ const OdooNavbar = () => {
               type="button"
               className="odoo-icon-btn"
               onClick={() => setShowMenuSearch(true)}
+              data-testid="nav-menu-search"
               aria-label="Search menus"
               title="Search menus">
               <MdSearch size="1.15em" />
@@ -215,7 +231,9 @@ const OdooNavbar = () => {
           </li>
 
           {isMultiBranch && (
-            <li className="odoo-systray-branch d-none d-md-flex">
+            <li
+              className="odoo-systray-branch d-none d-md-flex"
+              data-testid="nav-branch">
               <span className="odoo-systray-branch-name">
                 {activeBranch?.branchName || '...'}
               </span>
@@ -230,11 +248,16 @@ const OdooNavbar = () => {
               type="button"
               className="odoo-icon-btn"
               onClick={toggleTheme}
+              data-testid="nav-theme-toggle"
               aria-label={
-                selectedTheme === 'dark' ? 'Go to Light Mode' : 'Go to Dark Mode'
+                selectedTheme === 'dark'
+                  ? 'Go to Light Mode'
+                  : 'Go to Dark Mode'
               }
               title={
-                selectedTheme === 'dark' ? 'Go to Light Mode' : 'Go to Dark Mode'
+                selectedTheme === 'dark'
+                  ? 'Go to Light Mode'
+                  : 'Go to Dark Mode'
               }>
               {/* No `size` prop on purpose: react-icons defaults to 1em, so
                   both glyphs follow the single systray svg font-size rule in
@@ -260,7 +283,10 @@ const OdooNavbar = () => {
             aria-label="Close menu"
             onClick={closeMobileMenus}
           />
-          <nav className="odoo-navbar-tray" aria-label="Module menu">
+          <nav
+            className="odoo-navbar-tray"
+            aria-label="Module menu"
+            data-testid="nav-tray">
             {isMenuLoading && !rootMenus.length ? (
               <div className="placeholder-glow p-3">
                 {MENU_SKELETON_WIDTHS.map((w) => (
@@ -272,7 +298,9 @@ const OdooNavbar = () => {
                 ))}
               </div>
             ) : (
-              <ul className="odoo-dropdown-menu odoo-dropdown-menu--tray" role="menu">
+              <ul
+                className="odoo-dropdown-menu odoo-dropdown-menu--tray"
+                role="menu">
                 <MenuItems menus={rootMenus} onNavigate={navigateFromTray} />
               </ul>
             )}

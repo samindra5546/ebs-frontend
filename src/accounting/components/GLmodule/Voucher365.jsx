@@ -362,7 +362,8 @@ function Voucher365({
       // row's own reconGLdropDownURL - the latter is null for a plain/
       // non-recon row picking a value out of scePool, which would otherwise
       // leave supplierId/customerId/bankAccountId/employeeId all unset.
-      const partyType = selectedItem?.reconGlFor ?? reconGLdropDownURL?.type ?? null;
+      const partyType =
+        selectedItem?.reconGlFor ?? reconGLdropDownURL?.type ?? null;
       reconTypeHandler(fieldName, id, code, partyType);
       // Only pool values actually picked off a recon-linked row's own
       // dropdown - not re-pushing a value already picked from the pool on a
@@ -866,7 +867,11 @@ function Voucher365({
   return (
     <div
       className={`custom-table-wrapper ${styles['table-container']} ${!canShow ? styles['blur'] : ''}`}>
-      <Table responsive={true} bordered={true} className="mb-0">
+      <Table
+        responsive={true}
+        bordered={true}
+        className="mb-0"
+        data-testid="voucher-rows">
         <thead className="thead-primary">
           <tr>
             <th className="text-center">SL</th>
@@ -917,7 +922,7 @@ function Voucher365({
 
             return (
               <Fragment key={item?.id}>
-                <tr>
+                <tr data-testid="voucher-row" data-row-index={index}>
                   {/*------------- SL Number -------------*/}
                   <td className="p-1">{index + 1}</td>
 
@@ -928,6 +933,7 @@ function Voucher365({
                         minWidth: '16rem'
                       }}>
                       <OverlayInput
+                        testId="account-details"
                         rowHeight={3}
                         // Only the last row wires this up - it's the focus
                         // target after `+` appends a row (see the
@@ -1104,6 +1110,7 @@ function Voucher365({
                         minWidth: '16rem'
                       }}>
                       <OverlayInput
+                        testId="offset-account-details"
                         rowHeight={3}
                         control={control}
                         errors={errors}
@@ -1259,6 +1266,7 @@ function Voucher365({
                           type="button"
                           className="p-0 position-relative"
                           variant="none"
+                          data-testid="voucher-row-attachment"
                           onClick={() => setAttachmentModalRow(index)}>
                           <MdAttachFile
                             style={{
@@ -1271,6 +1279,7 @@ function Voucher365({
                             0 && (
                             <span
                               className="badge bg-danger"
+                              data-testid="voucher-row-attachment-count"
                               style={{
                                 position: 'absolute',
                                 top: 0,
@@ -1336,6 +1345,7 @@ function Voucher365({
                         }
                         aria-label={`Delete row ${index + 1}`}
                         aria-disabled={!canRemoveRow}
+                        data-testid="voucher-row-remove"
                         style={{
                           cursor: canRemoveRow ? 'pointer' : 'not-allowed'
                         }}
@@ -1367,6 +1377,7 @@ function Voucher365({
                               : 'Add row'
                           }
                           aria-label="Add row"
+                          data-testid="voucher-row-add"
                           aria-disabled={isSingleVoucherComplete}
                           style={{
                             cursor: isSingleVoucherComplete
@@ -1479,6 +1490,7 @@ function Voucher365({
               <div className="text-center">
                 <MdDelete
                   title="Delete"
+                  data-testid="voucher-delete"
                   onClick={canDeleteVoucher ? onDeleteVoucher : undefined}
                   style={{
                     width: '2rem',
@@ -1560,7 +1572,9 @@ function Voucher365({
             <tr>
               <td colSpan={3}></td>
               <td colSpan={3} className="text-center">
-                <small className="text-danger form-text">
+                <small
+                  className="text-danger form-text"
+                  data-testid="voucher-balance-error">
                   {totalMisMatchError}
                 </small>
               </td>

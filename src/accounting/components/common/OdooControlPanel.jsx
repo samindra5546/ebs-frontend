@@ -1,5 +1,7 @@
+// --- third-party packages ---
 import { useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { IoMdArrowRoundBack } from 'react-icons/io';
 import {
   MdChevronLeft,
   MdChevronRight,
@@ -7,7 +9,9 @@ import {
   MdSearch,
   MdSettings
 } from 'react-icons/md';
-import { IoMdArrowRoundBack } from 'react-icons/io';
+
+// --- other modules ---
+import { actionTestKey, slugify } from '@/utilities/testIds';
 
 // ============================================================
 // OdooControlPanel
@@ -62,6 +66,9 @@ export const ActionsCog = ({ actions }) => {
         <button
           type="button"
           className="odoo-icon-btn"
+          // Same id as the menu item this replaces, so a spec doesn't care
+          // whether the cog collapsed into a single button.
+          data-testid={`actions-item-${actionTestKey(only, 0)}`}
           aria-label={only?.label ?? 'Action'}
           title={only?.label ?? 'Action'}
           disabled={only?.disabled}
@@ -77,6 +84,7 @@ export const ActionsCog = ({ actions }) => {
       <button
         type="button"
         className="odoo-icon-btn"
+        data-testid="actions-toggle"
         aria-label="Actions"
         aria-haspopup="menu"
         aria-expanded={open}
@@ -91,6 +99,7 @@ export const ActionsCog = ({ actions }) => {
               <button
                 type="button"
                 role="menuitem"
+                data-testid={`actions-item-${actionTestKey(action, index)}`}
                 disabled={action?.disabled}
                 className={`odoo-dropdown-item${
                   action?.variant === 'danger'
@@ -128,27 +137,34 @@ const SearchBox = ({ search }) => {
   return (
     <div className="odoo-cp-search">
       <div className="odoo-cp-search-box">
-        <MdSearch className="odoo-cp-search-icon" size="1.1em" aria-hidden="true" />
-        {facets
-          .filter(Boolean)
-          .map((facet, index) => (
-            <span className="odoo-facet" key={facet?.key ?? facet?.label ?? index}>
-              <span className="odoo-facet-label">{facet?.label}</span>
-              {facet?.onRemove && (
-                <button
-                  type="button"
-                  className="odoo-facet-remove"
-                  onClick={facet.onRemove}
-                  aria-label={`Remove filter ${facet?.label ?? ''}`}
-                  title="Remove filter">
-                  <MdClose size="0.9em" />
-                </button>
-              )}
-            </span>
-          ))}
+        <MdSearch
+          className="odoo-cp-search-icon"
+          size="1.1em"
+          aria-hidden="true"
+        />
+        {facets.filter(Boolean).map((facet, index) => (
+          <span
+            className="odoo-facet"
+            data-testid="cp-facet"
+            key={facet?.key ?? facet?.label ?? index}>
+            <span className="odoo-facet-label">{facet?.label}</span>
+            {facet?.onRemove && (
+              <button
+                type="button"
+                className="odoo-facet-remove"
+                data-testid="cp-facet-remove"
+                onClick={facet.onRemove}
+                aria-label={`Remove filter ${facet?.label ?? ''}`}
+                title="Remove filter">
+                <MdClose size="0.9em" />
+              </button>
+            )}
+          </span>
+        ))}
         <input
           type="text"
           className="odoo-cp-search-input"
+          data-testid="cp-search"
           value={value}
           placeholder={placeholder}
           aria-label="Search"
@@ -158,6 +174,7 @@ const SearchBox = ({ search }) => {
           <button
             type="button"
             className="odoo-cp-search-toggle"
+            data-testid="cp-search-toggle"
             onClick={onOpenPanel}
             aria-label="Toggle search panel"
             aria-expanded={isPanelOpen}
@@ -180,11 +197,14 @@ const Pager = ({ pager }) => {
   if (!pager) return null;
   const { label, onPrev, onNext, hasPrev = true, hasNext = true } = pager;
   return (
-    <div className="odoo-cp-pager">
-      <span className="odoo-cp-pager-label">{label}</span>
+    <div className="odoo-cp-pager" data-testid="cp-pager">
+      <span className="odoo-cp-pager-label" data-testid="cp-pager-label">
+        {label}
+      </span>
       <button
         type="button"
         className="odoo-icon-btn"
+        data-testid="cp-pager-prev"
         onClick={onPrev}
         disabled={!hasPrev}
         aria-label="Previous page"
@@ -194,6 +214,7 @@ const Pager = ({ pager }) => {
       <button
         type="button"
         className="odoo-icon-btn"
+        data-testid="cp-pager-next"
         onClick={onNext}
         disabled={!hasNext}
         aria-label="Next page"
@@ -213,6 +234,7 @@ const ViewSwitcher = ({ views }) => {
           key={view?.key ?? index}
           type="button"
           className={`odoo-icon-btn${view?.isActive ? ' odoo-icon-btn--active' : ''}`}
+          data-testid={`cp-view-${slugify(view?.key ?? view?.label) || index}`}
           onClick={view?.onClick}
           aria-label={view?.label}
           aria-pressed={!!view?.isActive}
@@ -247,13 +269,16 @@ const OdooControlPanel = ({
           <title>{documentTitle}</title>
         </Helmet>
       )}
-      <div className={`odoo-control-panel ${className}`.trim()}>
+      <div
+        className={`odoo-control-panel ${className}`.trim()}
+        data-testid="control-panel">
         <div className="odoo-cp-row">
           <div className="odoo-cp-start">
             {onBack && (
               <button
                 type="button"
                 className="odoo-icon-btn"
+                data-testid="cp-back"
                 onClick={onBack}
                 aria-label="Go back"
                 title="Go back">
@@ -265,6 +290,7 @@ const OdooControlPanel = ({
               <button
                 type="button"
                 className="btn btn-primary odoo-btn"
+                data-testid="cp-primary-action"
                 onClick={primaryAction?.onClick}
                 disabled={primaryAction?.disabled}>
                 {primaryAction?.icon}
@@ -277,7 +303,10 @@ const OdooControlPanel = ({
             )}
 
             {!!crumbs.length && (
-              <nav aria-label="Breadcrumb" className="odoo-breadcrumb-nav">
+              <nav
+                aria-label="Breadcrumb"
+                className="odoo-breadcrumb-nav"
+                data-testid="cp-breadcrumb">
                 <ol className="odoo-breadcrumb">
                   {crumbs.map((crumb, index) => {
                     const isLast = index === crumbs.length - 1;
@@ -287,7 +316,12 @@ const OdooControlPanel = ({
                         className={`odoo-breadcrumb-item${
                           isLast ? ' odoo-breadcrumb-item--active' : ''
                         }`}
-                        aria-current={isLast ? 'page' : undefined}>
+                        aria-current={isLast ? 'page' : undefined}
+                        data-testid={
+                          isLast
+                            ? 'cp-breadcrumb-current'
+                            : 'cp-breadcrumb-item'
+                        }>
                         {!isLast && crumb.onClick ? (
                           <button
                             type="button"

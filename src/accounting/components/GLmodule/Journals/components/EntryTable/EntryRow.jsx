@@ -58,8 +58,7 @@ export default function EntryRow({
   const attachmentCount = watch(`${base}.attachment`)?.length ?? 0;
 
   const rowScbDropdown = watch(`${base}.scbDropdown`);
-  const isReconRow =
-    Array.isArray(rowScbDropdown) && rowScbDropdown.length > 0;
+  const isReconRow = Array.isArray(rowScbDropdown) && rowScbDropdown.length > 0;
   const sceOptions = isReconRow ? rowScbDropdown : scePool;
 
   // The icon was already greyed below 3 rows, but the click handler ignored it
@@ -87,7 +86,7 @@ export default function EntryRow({
   };
 
   return (
-    <tr>
+    <tr data-testid="voucher-row" data-row-index={index}>
       {/*------------- SL Number -------------*/}
       <td>{index + 1}</td>
 
@@ -299,6 +298,7 @@ export default function EntryRow({
             className="p-0 position-relative"
             variant="none"
             title="Add attachment"
+            data-testid="voucher-row-attachment"
             onClick={() => openAttachment(index)}>
             <MdAttachFile
               style={{
@@ -346,6 +346,7 @@ export default function EntryRow({
             variant="none"
             aria-disabled={!canRemoveRow}
             aria-label="Remove row"
+            data-testid="voucher-row-remove"
             title="Remove row"
             onClick={() => canRemoveRow && remove(index)}>
             <MdRemoveCircle
@@ -368,6 +369,7 @@ export default function EntryRow({
               variant="none"
               aria-label="Add row"
               title="Add row"
+              data-testid="voucher-row-add"
               onClick={onAddRow}>
               <MdAddCircle
                 style={{ fontSize: '25px', color: 'green', cursor: 'pointer' }}

@@ -30,9 +30,10 @@ One codebase is deployed for many **concerns** (tenants) — `usb-air`,
 11. [Hotfixes and cherry-picks](#hotfixes-and-cherry-picks)
 12. [Releases, tags and release notes](#releases-tags-and-release-notes)
 13. [CI/CD](#cicd)
-14. [Code quality](#code-quality)
-15. [Recommended practices not yet adopted](#recommended-practices-not-yet-adopted)
-16. [Troubleshooting](#troubleshooting)
+14. [End-to-end tests (Playwright)](#end-to-end-tests-playwright)
+15. [Code quality](#code-quality)
+16. [Recommended practices not yet adopted](#recommended-practices-not-yet-adopted)
+17. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -143,10 +144,15 @@ yarn preview        # serve the built output on :3100
 yarn lint           # eslint over .js/.jsx
 yarn format         # prettier over src/**/*.{js,jsx,scss}
 yarn docker-build   # docker compose up -d --build  -> host port 4500
+yarn e2e            # Playwright end-to-end suite (see "End-to-end tests")
+yarn e2e:setup      # one-time browser setup for machines without sudo
+yarn e2e:headed     # ...with a visible browser
+yarn e2e:ui         # Playwright's interactive UI mode
+yarn e2e:report     # open the last HTML report
 ```
 
 **Run `yarn lint` before every push.** This project has no TypeScript and no
-test suite, so ESLint's `no-undef` is frequently the *only* thing standing
+unit tests (only an end-to-end suite), so ESLint's `no-undef` is frequently the *only* thing standing
 between you and a runtime `ReferenceError` — a `vite build` will happily
 succeed on JSX that references an undefined variable. This has bitten the repo
 before (see [`CLAUDE.md`](CLAUDE.md) § import hazards). **A green build is not
@@ -676,6 +682,142 @@ parent explicitly in `nginx.conf`.
 
 ---
 
+## End-to-end tests (Playwright)
+
+A Playwright suite lives in [`e2e/`](e2e/) and drives the real app through
+`data-testid` hooks built into the shared components. It targets the **Odoo
+shell only**, on **`deployment-dev` and `deployment-stage`** (not UAT).
+
+### Running
+
+```bash
+cp .env.e2e.example .env.e2e    # then fill in E2E_USER / E2E_PASSWORD
+yarn e2e:setup                  # once per machine: browser + its libraries
+yarn e2e                        # starts (or reuses) the dev server on :3000
+E2E_BASE_URL=http://10.70.57.91:4000 yarn e2e   # against deployed dev instead
+```
+
+`e2e/auth.setup.js` logs in once through the UI per run and saves the session
+to `e2e/.auth/user.json` (gitignored); every spec reuses it. The test account
+must have **no 2FA** and **no pending forced password/authenticator change** —
+setup fails with an explicit message for each of those rather than timing out.
+
+| Variable | Purpose |
+|---|---|
+| `E2E_USER` / `E2E_PASSWORD` | Test account. `.env.e2e` locally, masked CI variables in CI. Never in a spec. |
+| `E2E_BASE_URL` | Empty = local dev server (auto-started). Set it to test a deployed host. |
+| `E2E_LD_LIBRARY_PATH` | Where the browser's system libraries live. Written by `yarn e2e:setup`; leave empty if the machine already has them. |
+| `E2E_CHROMIUM_PATH` | Optional: use an already-downloaded Chromium instead of the matching one. |
+| `E2E_WORKERS` | Parallel workers. Defaults to **1** — dev and stage are shared environments. |
+
+**Machines without sudo** (WSL, locked-down laptops) can't run
+`npx playwright install --with-deps`, because the browser's system libraries
+need root. Run `yarn e2e:setup` instead
+([`e2e/scripts/setup-local-browser.sh`](e2e/scripts/setup-local-browser.sh)):
+it downloads the Chromium build matching `@playwright/test`, fetches any
+missing libraries with `apt-get download` + `dpkg-deb -x` (no root) into
+`~/.cache/usb-e2e` — outside `/tmp`, so a reboot doesn't wipe them — and
+records the path in `.env.e2e`. It only fetches what is still missing, so
+re-running it is safe; re-run it after upgrading `@playwright/test`. If it
+reports a library it couldn't resolve, it prints the name — find the package
+with `apt-cache search` and add it to the script's `PKGS` list. CI needs none of
+this: it runs in Playwright's own Docker image.
+
+### What the suite covers
+
+| Spec | Covers |
+|---|---|
+| `smoke.spec.js` | Dashboard renders signed in; protected route redirects to login signed out |
+| `shared-components.spec.js` | List page (control panel, card header, filters, table, row actions), add-form modal with required-field errors, report preview into a `DataTable` |
+| `navigation.spec.js` | Menu search (hit and miss), home-menu module grid, navbar dropdown → leaf navigation |
+| `voucher.spec.js` | Batch voucher rows add/remove, Account Details popup, add/remove voucher, validation on empty submit; single voucher opens from the unposted list |
+
+Nothing in the suite writes to the ledger yet: the only submits are ones that
+client-side validation stops.
+
+### Test ID reference
+
+IDs are derived from props the components already carry — never from display
+text, because labels get renamed and a text locator breaks silently.
+
+| Hook | Where |
+|---|---|
+| `field-<rhf name>`, `…-error`, `…-help` | Every `CommonInputFields` field (all types) and every `CommonFilterFields` field |
+| `common-table`, `table-row` (+`data-row-index`), `table-cell-<heading key>`, `table-cell-sl`, `table-action-<name>`, `table-search`, `table-pagination`, `table-page-size` | `CommonTable` |
+| `datatable`, `datatable-row` (+`data-row-index`), `datatable-cell-<column id>`, `datatable-action-<name>`, `datatable-search` | `DataTable` |
+| `table-empty`, `table-loading` | Empty / loading state, both table components |
+| `card-header`, `-title`, `-filter`, `-add`, `-close` | `CommonCardHeader` |
+| `filter-panel`, `filter-search`, `filter-clear` | `CommonFilterFields` |
+| `modal`, `modal-title`, `modal-body` | `CommonModal` (override with its `testId` prop) |
+| `form-title`, `form-close` | `CommonFormLayout` |
+| `control-panel`, `cp-back`, `cp-primary-action`, `cp-breadcrumb`, `cp-breadcrumb-item`, `cp-breadcrumb-current`, `cp-search`, `cp-facet`, `cp-pager-*`, `cp-view-<key>` | `OdooControlPanel` (and so every `AccPageTitle` / `PageTitle`) |
+| `actions-toggle`, `actions-item-<key>` | `ActionsCog` |
+| `navbar`, `nav-app-grid-toggle`, `nav-home`, `nav-menus`, `nav-menu-<name>`, `nav-item-<route>`, `nav-menu-search`, `nav-submodule`, `nav-branch`, `nav-theme-toggle`, `nav-burger`, `nav-tray` | Odoo navbar |
+| `app-grid`, `app-grid-search`, `app-grid-close`, `app-tile-<name>` | Home-menu module grid |
+| `menu-search`, `menu-search-input`, `menu-search-result`, `menu-search-empty`, `menu-search-close` | Menu search |
+| `login-email`, `login-password`, `login-submit`, `login-otp` | Login |
+| `voucher` (+`data-voucher-index`), `voucher-title`, `voucher-toggle`, `voucher-exclude-tax`, `voucher-delete`, `voucher-add`, `voucher-toggle-all`, `voucher-submit`, `voucher-clear` | Batch voucher |
+| `voucher-rows`, `voucher-row` (+`data-row-index`), `voucher-row-add`, `voucher-row-remove`, `voucher-row-attachment`, `voucher-row-attachment-count`, `voucher-balance-error` | Batch **and** single voucher (same IDs, so one set of helpers drives both) |
+| `account-details`, `offset-account-details`, `…-error`, `…-popup`, `…-popup-confirm` | `OverlayInput` + its portalled popup |
+| `attachment-dropzone`, `attachment-input`, `attachment-upload`, `attachment-row` (+`data-attachment-kind`), `attachment-remove`, `attachment-extax` | Row attachment modal |
+
+Action names (`<name>` / `<key>`): the CRUD permission codes map to
+`view` / `add` / `update` / `delete`; anything else falls back to an explicit
+`action.testId`, then the slugified tooltip/label, then its position. Nav
+**leaves** are keyed by route (identical in every environment); parent menus
+and app tiles by name, because their ids are per-environment GUIDs.
+
+### Writing a spec
+
+Use the helpers in [`e2e/support/ui.js`](e2e/support/ui.js) — `openPage`,
+`field`, `fillField`, `selectOption`, `fillDate`, `waitForTable`, `rowAction`,
+`runCogAction`, `expandVoucher`, `rowField`, `confirmDialog`. Wait on state
+(`waitForTable`, `toBeVisible`), **never** `waitForTimeout`. Match text only for
+environment data you can't key otherwise (a menu name, a customer).
+
+These traps were each hit while building the suite — the helpers already
+handle them:
+
+- **Empty date fields look filled.** `AccDatePickerController` shows today as
+  the *placeholder*. Always set dates explicitly, via `fillDate`.
+- **Date inputs are a segmented mask.** `fill('01 Sep 2026')` leaves the raw
+  pattern and typing the formatted text garbles it; `fillDate` types the
+  digits `ddMMyyyy`.
+- **react-select options are virtualised.** Only on-screen options exist in
+  the DOM, and the menu is portalled to `<body>`. `selectOption` types to
+  filter, then clicks from the page.
+- **Portals escape row scoping** — the Account Details popup and every
+  react-select menu. Look them up from `page`, not from inside the row.
+- **Dimension fields are `field-dimension_<guid>`** and the GUIDs differ per
+  environment: `getByTestId(/^field-dimension_/).filter({ hasText: 'Department' })`.
+- **Voucher rows are inert until date + type are set**, and a batch voucher's
+  delete button lives inside that inert table — pick a type first. A newly
+  added batch voucher also starts collapsed (`expandVoucher`).
+- **Reports hide their table in a collapsed accordion** until Preview.
+- **Some pages render two `DataTable`s** (the voucher list's Unposted/Posted
+  tabs) — scope with `.filter({ visible: true })`.
+- **The dashboard has no control panel** — use `openDashboard`, not `openPage`.
+- **A modal's static backdrop covers the page header**, so close a form from
+  inside the modal (`form-close`), exactly as a user must.
+
+### Adding IDs to a new component
+
+Put the hook on the **shared component**, not on each page, and derive it from
+an existing prop. Destructure any new `testId` prop instead of letting it fall
+through a `...rest` spread — several shared components forward `rest` into
+react-select, which rejects unknown props. Add the new hook to the table above.
+
+### CI
+
+[`e2e/ci/gitlab-e2e-jobs.yml`](e2e/ci/gitlab-e2e-jobs.yml) holds ready-made
+`e2e-dev` / `e2e-stage` jobs. They are **not active yet**: pipeline
+definitions live on the `pipeline` branch, so enabling them is an MR there
+(steps are in the file's header), plus two masked CI variables, `E2E_USER` and
+`E2E_PASSWORD`. The jobs run after deploy, on the same shell runner, inside
+Playwright's image — keep its tag equal to `@playwright/test`'s version.
+
+---
+
 ## Code quality
 
 - **ESLint** — [`.eslintrc.js`](.eslintrc.js). Several rules are deliberately
@@ -688,8 +830,10 @@ parent explicitly in `nginx.conf`.
 - **SonarQube** — [`sonar-project.properties`](sonar-project.properties). Two
   rules are ignored repo-wide with the reasoning documented inline. If you need
   a third exception, add a numbered block **with a comment explaining why**.
-- **No test suite exists.** Until one does, manual verification is the only
-  gate — say in the MR description what you actually exercised.
+- **End-to-end suite (Playwright)** — see
+  [End-to-end tests](#end-to-end-tests-playwright). There are still **no unit
+  tests**, so for logic the suite doesn't reach, say in the MR description what
+  you actually exercised.
 
 ---
 
@@ -720,9 +864,10 @@ recurring problem.
    `src/utilities/firebaseFcm.js` ship hardcoded credentials as fallbacks. The
    goal, already noted in `.env.example`, is to rotate them, supply them only
    via env/CI variables, and delete the fallbacks.
-9. **A first test suite** — even a thin Vitest + React Testing Library layer over
-   the payload builders and validation schemas would pay for itself; those are
-   where the subtle bugs in this codebase have actually lived.
+9. **A unit-test layer** — the Playwright suite covers screens end to end, but
+   a thin Vitest layer over the payload builders and validation schemas would
+   still pay for itself; those are where the subtle bugs in this codebase have
+   actually lived, and they are cheaper to pin down below the UI.
 
 ---
 

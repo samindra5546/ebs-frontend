@@ -123,7 +123,7 @@ export default function EntryTable({
       className={`single-voucher-table ${styles['table-container']} ${
         isReady ? '' : styles['blur']
       }`}>
-      <Table responsive={isResponsive}>
+      <Table responsive={isResponsive} data-testid="voucher-rows">
         <thead className="thead-primary">
           <tr>
             <th className="text-center">SL</th>

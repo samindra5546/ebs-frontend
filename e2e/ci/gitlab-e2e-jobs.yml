@@ -1,0 +1,63 @@
+# ---------------------------------------------------------------------------
+# E2E jobs - TEMPLATE, not included by this repo's .gitlab-ci.yml.
+#
+# Pipeline definitions live on the `pipeline` branch; the root .gitlab-ci.yml
+# only selects one per deployment branch. To enable e2e, merge the jobs below
+# into:
+#   pipeline:/deployment-dev/.gitlab-ci-airlines-dev.yml     (e2e-dev)
+#   pipeline:/deployment-stage/.gitlab-ci-airlines-stage.yml (e2e-stage)
+# and add `e2e_stage` as the LAST entry of that file's `stages:` list, so it
+# runs against the container the deploy job just started.
+#
+# Requires two masked, protected CI/CD variables: E2E_USER, E2E_PASSWORD
+# (an account with no 2FA and no pending forced password change).
+#
+# How it runs: the runner is a shell executor on the dev/stage host with
+# Docker, so the suite runs inside Playwright's official image, whose browser
+# matches @playwright/test exactly. KEEP THE IMAGE TAG IN STEP WITH
+# package.json's @playwright/test version, or the browser build won't match.
+#
+# --user/HOME: without them the container writes root-owned node_modules into
+# the runner's checkout, and the next job's git clean fails on them.
+# --network host: reach the app on the host's own published port.
+# ---------------------------------------------------------------------------
+
+.e2e_template: &e2e_template
+  stage: e2e_stage
+  tags:
+    - airlines-dev-stage-57.91
+  # Deploy has already happened by this point, so a red suite should report,
+  # not block. Tighten to `false` once the suite has proven stable.
+  allow_failure: true
+  script:
+    # The container was (re)started seconds ago - wait until it answers.
+    - timeout 90 bash -c "until curl -sf $E2E_BASE_URL/login >/dev/null; do sleep 3; done"
+    - >
+      docker run --rm --ipc=host --network host
+      --user "$(id -u):$(id -g)" -e HOME=/tmp
+      -v "$CI_PROJECT_DIR":/work -w /work
+      -e CI=true -e E2E_BASE_URL -e E2E_USER -e E2E_PASSWORD
+      mcr.microsoft.com/playwright:v1.63.0-noble
+      bash -c "yarn install --frozen-lockfile --ignore-engines && yarn e2e"
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - playwright-report/
+      - test-results/
+
+e2e-dev:
+  <<: *e2e_template
+  variables:
+    E2E_BASE_URL: "http://10.70.57.91:4000"
+  only:
+    - deployment-dev
+
+# Stage runs two apps (mgmt on 3000, tax on 3010) built from different .env
+# files. This targets mgmt; copy the job with :3010 to cover tax as well.
+e2e-stage:
+  <<: *e2e_template
+  variables:
+    E2E_BASE_URL: "http://10.70.57.91:3000"
+  only:
+    - deployment-stage

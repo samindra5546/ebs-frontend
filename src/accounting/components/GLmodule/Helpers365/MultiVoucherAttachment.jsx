@@ -1,11 +1,17 @@
+// --- third-party packages ---
 import React, { useState } from 'react';
-import Dropzone from 'react-dropzone';
 import { Table } from 'react-bootstrap';
+import Dropzone from 'react-dropzone';
 import { useController, useWatch } from 'react-hook-form';
 
+// --- @accounting module ---
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+
+// --- other modules ---
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+
+// --- local ---
 import AttachmentTile from './AttachmentTile';
-import useAccessPermission from '../../../hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
 import {
   ALLOWED_ATTACHMENT_TYPES,
   MAX_FILE_SIZE_MB,
@@ -268,9 +274,12 @@ const MultiVoucherAttachment = ({
               className: 'dropzone dropzone-custom-class',
               style: {
                 ...customStyle
-              }
+              },
+              'data-testid': 'attachment-dropzone'
             })}>
-            <input {...getInputProps()} />
+            {/* setInputFiles() targets this, so specs never open a native
+                file dialog. */}
+            <input {...getInputProps()} data-testid="attachment-input" />
 
             <div
               className="dropzone__selector d-flex flex-column justify-content-center align-items-center"
@@ -297,6 +306,7 @@ const MultiVoucherAttachment = ({
                 disabled={disableClearAddBtn}
                 type="button"
                 onClick={open}
+                data-testid="attachment-upload"
                 className={`btn btn-success small-upload-btn p-0 px-5`}>
                 Upload
               </button>
