@@ -205,7 +205,7 @@
   &.compact-header {
     tr {
       th {
-        font-size: 0.938rem !important;
+        font-size: var(--table-compact-header-font-size, 0.938rem) !important;
         padding-top: 0.25rem !important;
         padding-bottom: 0.25rem !important;
         font-weight: normal !important;
@@ -227,7 +227,7 @@
   thead th {
     border-bottom: 0.0625rem solid $border-color;
     text-transform: capitalize;
-    font-size: 1rem;
+    font-size: var(--table-header-font-size, 1rem);
     white-space: nowrap;
     font-weight: 500;
     border-color: $border !important;
@@ -240,6 +240,8 @@
   tbody tr td {
     vertical-align: middle;
     border-color: $border;
+    // Driven by src/constants/tableConfig.js; `inherit` = pre-config behaviour
+    font-size: var(--table-body-font-size, inherit);
     white-space: nowrap;
     // @at-root [data-theme-version="dark"] & {
     // /*   border-color: $d-border; */
