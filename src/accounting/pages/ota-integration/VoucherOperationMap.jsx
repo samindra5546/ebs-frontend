@@ -1,28 +1,30 @@
+// --- third-party packages ---
 import React, { useEffect, useState } from 'react';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { notifySuccess } from '@accounting/utils/customToast';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import CommonTable from '../../components/common/CommonTable';
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import useDelete from '@accounting/hooks/use-delete';
+import useExcelDownload from '@accounting/hooks/use-download-excel';
+import useGET from '@accounting/hooks/use-get.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
 import {
   CHEQUE_MODIFY_CREATE,
   CHEQUE_MODIFY_UPDATE
-} from '../../utilities/pathName';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+} from '@accounting/utilities/pathName';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { notifySuccess } from '@accounting/utils/customToast';
 
-//CRUD HOOKS
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import { API } from '../../api/endpoints';
-import useDelete from '../../hooks/use-delete';
-import useExcelDownload from '../../hooks/use-download-excel';
-import useGET from '../../hooks/use-get.hook';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import useIsSearching from '../../hooks/useIsSearching';
-import AccPageTitle from '../../components/common/AccPageTitle';
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
 
 const VoucherOperationMap = () => {
   const {
@@ -51,19 +53,10 @@ const VoucherOperationMap = () => {
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
-  const [selectedBankId, setSelectedBankId] = useState(null);
 
   const { data: operationDropdown } = useGET(API.DROPDOWN_OPERATION);
   const { data: voucherTypeDropdown } = useGET(API.DROPDOWN_VOUCHER_TYPE);
 
-  // Get all bank branch dropdown list
-  const { data: bankBranchDropdown } = useGET(
-    selectedBankId
-      ? `${API.DROPDOWN_BANK_BRANCH}?bankId=${selectedBankId}`
-      : null,
-    {},
-    !!selectedBankId
-  );
   const onSuccess = (message) => {
     notifySuccess(message);
     refetch();
@@ -73,10 +66,6 @@ const VoucherOperationMap = () => {
     if (externalFilter) {
       setSearchValues({ ...externalFilter });
       setSearchLayout(true);
-
-      if (externalFilter.bankId) {
-        setSelectedBankId(externalFilter.bankId);
-      }
     }
   }, [externalFilter]);
 
@@ -129,14 +118,6 @@ const VoucherOperationMap = () => {
     hasViewPermission
   );
 
-  const getSelectedValue = (data) => {
-    if (data?.id) {
-      setSelectedBankId(data?.id);
-    } else {
-      setSelectedBankId(null);
-    }
-  };
-
   const headings = [
     { label: 'Voucher Type Name', className: '', key: 'voucherTypeName' },
     { label: 'Operation Name', className: '', key: 'operationName' }
@@ -152,8 +133,7 @@ const VoucherOperationMap = () => {
       type: 'dropdown',
       // asyncOptionsUrl: API.DROPDOWN_BANK,
       options: operationDropdown?.data,
-      isSearchable: true,
-      onChangeHandler: getSelectedValue
+      isSearchable: true
     },
     {
       label: 'Voucher Type Name',
@@ -231,4 +211,3 @@ const VoucherOperationMap = () => {
 };
 
 export default VoucherOperationMap;
-

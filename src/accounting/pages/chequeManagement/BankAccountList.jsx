@@ -1,27 +1,30 @@
+// --- third-party packages ---
 import React, { useEffect, useState } from 'react';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { notifySuccess } from '@accounting/utils/customToast';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import CommonTable from '../../components/common/CommonTable';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import useDelete from '@accounting/hooks/use-delete';
+import useExcelDownload from '@accounting/hooks/use-download-excel';
+import useGET from '@accounting/hooks/use-get.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
 import {
   CHEQUE_MODIFY_CREATE,
   CHEQUE_MODIFY_UPDATE
-} from '../../utilities/pathName';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import AccPageTitle from '../../components/common/AccPageTitle';
+} from '@accounting/utilities/pathName';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { notifySuccess } from '@accounting/utils/customToast';
 
-//CRUD HOOKS
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import { API } from '../../api/endpoints';
-import useDelete from '../../hooks/use-delete';
-import useExcelDownload from '../../hooks/use-download-excel';
-import useGET from '../../hooks/use-get.hook';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import useIsSearching from '../../hooks/useIsSearching';
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
 
 const BankAccountList = () => {
   const {
@@ -195,16 +198,15 @@ const BankAccountList = () => {
       placeholder: 'Enter Account Number'
     },
     {
-      label: 'Bank Name',
-      placeholder: 'Choose a Bank',
+      label: 'Account Type',
+      placeholder: 'Select One',
       dataLabel: 'name',
       dataValue: 'id',
-      name: 'bankId',
+      name: 'bankAccountTypeId',
       type: 'dropdown',
-      // asyncOptionsUrl: API.DROPDOWN_BANK,
-      options: bankDropdown?.data,
-      isSearchable: true,
-      onChangeHandler: getSelectedValue
+      // asyncOptionsUrl: API.DROPDOWN_BANK_BRANCH,
+      options: accountTypeDropdown?.data,
+      isSearchable: true
     },
     {
       label: 'Account For',
@@ -219,25 +221,28 @@ const BankAccountList = () => {
       // onChangeHandler: getSelectedValue
     },
     {
+      label: 'Bank Name',
+      placeholder: 'Choose a Bank',
+      dataLabel: 'name',
+      dataValue: 'id',
+      name: 'bankId',
+      type: 'dropdown',
+      // asyncOptionsUrl: API.DROPDOWN_BANK,
+      options: bankDropdown?.data,
+      isSearchable: true,
+      onChangeHandler: getSelectedValue,
+      // A branch picked for the previous bank is not one of the new bank's.
+      clearOnChange: ['bankBranchId']
+    },
+    {
       label: 'Branch Name',
-      placeholder: !!selectedBankId ? 'Select Branch' : 'Select Bank First',
+      placeholder: selectedBankId ? 'Select Branch' : 'Select Bank First',
       dataLabel: 'name',
       dataValue: 'id',
       name: 'bankBranchId',
       type: 'dropdown',
       // asyncOptionsUrl: API.DROPDOWN_BANK_BRANCH,
       options: bankBranchDropdown?.data,
-      isSearchable: true
-    },
-    {
-      label: 'Account Type',
-      placeholder: 'Select One',
-      dataLabel: 'name',
-      dataValue: 'id',
-      name: 'bankAccountTypeId',
-      type: 'dropdown',
-      // asyncOptionsUrl: API.DROPDOWN_BANK_BRANCH,
-      options: accountTypeDropdown?.data,
       isSearchable: true
     }
   ];
@@ -249,7 +254,7 @@ const BankAccountList = () => {
         activeMenu={BANK_ACC}
         isBack={!!callbackRoute}
         isBackCallback={
-          !!callbackRoute
+          callbackRoute
             ? () =>
                 navigate(`/${callbackRoute}`, {
                   state: { filtering: externalFilter }
@@ -312,4 +317,3 @@ const BankAccountList = () => {
 };
 
 export default BankAccountList;
-

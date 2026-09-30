@@ -295,7 +295,13 @@ function FilterCommonInput({
             optionMaxWidth={optionMaxWidth}
             isClearable={isClearable}
             virtualize={field?.virtualize}
-            onChangeHandler={(data) => handleSelectedData(name, data)}
+            // The field's own onChangeHandler (e.g. bank -> branch cascades)
+            // used to be dropped here: only the panel-level
+            // handleSelectedData was called, and no page passes that.
+            onChangeHandler={(data) => {
+              field?.onChangeHandler?.(data);
+              handleSelectedData(name, data);
+            }}
           />
         </div>
       </Col>

@@ -1,33 +1,36 @@
-import { yupResolver } from '@hookform/resolvers/yup';
+// --- third-party packages ---
 import React, { useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Col, Row, Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { MdBackHand, MdClose, MdModeEditOutline } from 'react-icons/md';
-import { notifySuccess } from '@accounting/utils/customToast';
-
-import chequeMgmtChequeAddSchema from '../../components/centralconfiguration/validation/chequeMgmtChequeAddSchema';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import CommonModal from '../../components/common/CommonModal';
-import CommonTable from '../../components/common/CommonTable';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import styles from './common.module.css';
-
-//CRUD HOOKS
-import { API } from '../../api/endpoints';
-import useExcelDownload from '../../hooks/use-download-excel';
-import useGET from '../../hooks/use-get.hook';
-import usePut from '../../hooks/use-put.hook';
-import useIsSearching from '../../hooks/useIsSearching';
-
 import { BsEye } from 'react-icons/bs';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import formatDate from '../../utils/formatDate';
+import { MdBackHand, MdClose, MdModeEditOutline } from 'react-icons/md';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import chequeMgmtChequeAddSchema from '@accounting/components/centralconfiguration/validation/chequeMgmtChequeAddSchema';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonModal from '@accounting/components/common/CommonModal';
+import CommonTable from '@accounting/components/common/CommonTable';
+import useExcelDownload from '@accounting/hooks/use-download-excel';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { formatDateWithMonth } from '@accounting/utilities/acc_dateFormatter';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { notifySuccess } from '@accounting/utils/customToast';
+import formatDate from '@accounting/utils/formatDate';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+
+// --- local ---
 import ChequeQueueUpdate from './ChequeQueueUpdate';
-import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
-import AccPageTitle from '../../components/common/AccPageTitle';
+import styles from './common.module.css';
 
 const ChequeQueue = () => {
   const { hasViewPermission } = useAccessPermission();
@@ -186,7 +189,7 @@ const ChequeQueue = () => {
 
   const searchFields = [
     {
-      label: 'Bank Name',
+      label: 'Bank',
       placeholder: 'Choose a Bank',
       dataLabel: 'name',
       dataValue: 'id',
@@ -195,10 +198,12 @@ const ChequeQueue = () => {
       // asyncOptionsUrl: API.DROPDOWN_BANK,
       options: bankDropdown?.data,
       isSearchable: true,
-      onChangeHandler: onBankChangeHandler
+      onChangeHandler: onBankChangeHandler,
+      // A branch picked for the previous bank is not one of the new bank's.
+      clearOnChange: ['BankBranchId']
     },
     {
-      label: 'Branch Name',
+      label: 'Bank Branch',
       placeholder: 'Choose a Branch',
       dataLabel: 'name',
       dataValue: 'id',
@@ -651,4 +656,3 @@ const ChequeQueue = () => {
 };
 
 export default ChequeQueue;
-

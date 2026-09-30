@@ -92,6 +92,13 @@ export const getHeadings = ({
   },
   { label: 'Location', key: 'assetLocation' },
   {
+    // The allocated employee, carried on the GetAll row; unallocated assets
+    // have none.
+    label: 'Employee',
+    key: 'employeeName',
+    render: (value, item) => nameWithCode(value, item?.employeeCode) || '-'
+  },
+  {
     label: 'Maintenance Type',
     key: 'maintenanceType',
     render: (value, item) =>

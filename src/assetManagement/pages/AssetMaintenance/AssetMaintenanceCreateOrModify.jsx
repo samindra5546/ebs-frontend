@@ -198,7 +198,7 @@ const AssetMaintenanceCreateOrModify = () => {
   const { MOTHER_MENU, ACTIVE_MENU, CREATE, UPDATE } =
     BREADCRUMB_TEXT.assetMaintenance;
 
-  const [previewVouchers, setPreviewVouchers] = useState([]);
+  const [previewVoucher, setPreviewVoucher] = useState(null);
   const [pendingPayload, setPendingPayload] = useState(null);
   const [showPreview, setShowPreview] = useState(false);
 
@@ -261,10 +261,11 @@ const AssetMaintenanceCreateOrModify = () => {
   );
 
   // Update only: the record's saved allocation may no longer be one of the
-  // asset's current allocations (re-allocated since). GetByAssetGroup then has
-  // nothing to label it with, so fetch that one allocation - the historical
-  // person the maintenance was recorded against. Skipped once the user picks
-  // a different asset: the suggestion follows the new asset instead.
+  // asset's current allocations (re-allocated since), so GetByAssetGroup has
+  // nothing to label it with. GetAll already carries that allocation's
+  // employee on the row, so the option is built from the row - no extra
+  // request. Dropped once the user picks a different asset: the suggestion
+  // follows the new asset instead.
   const savedAllocation = isUpdate ? savedAllocationId(rowInfo) : '';
   const isSavedAllocationMissing =
     Boolean(savedAllocation) &&
@@ -274,38 +275,22 @@ const AssetMaintenanceCreateOrModify = () => {
       (allocation) =>
         String(allocation?.allocationId) === String(savedAllocation)
     );
-  const { data: savedAllocationRes, isError: savedAllocationFailed } = useGET(
-    `${API.ASSET_ALLOCATION_GET}/${savedAllocation}`,
-    null,
-    isSavedAllocationMissing && canAccess
-  );
   const allocationOptions = useMemo(() => {
     if (!isSavedAllocationMissing) return currentAllocationOptions;
-    // The allocation itself is gone (the Get 404s): say so rather than
-    // leave the field looking empty. The saved id is still sent unchanged.
-    if (savedAllocationFailed) {
-      return [
-        ...currentAllocationOptions,
-        {
-          allocationId: savedAllocation,
-          displayLabel: 'Allocation record not found'
-        }
-      ];
-    }
-    const saved = savedAllocationRes?.data;
-    if (!saved?.id) return currentAllocationOptions;
-    // AssetAllocationEmployee/Get keys the allocation as `id`.
-    return [
-      ...currentAllocationOptions,
-      ...toAllocationOptions([{ ...saved, allocationId: saved.id }])
-    ];
-  }, [
-    currentAllocationOptions,
-    isSavedAllocationMissing,
-    savedAllocation,
-    savedAllocationFailed,
-    savedAllocationRes
-  ]);
+    const [saved] = toAllocationOptions([
+      {
+        allocationId: savedAllocation,
+        employeeId: rowInfo?.employeeId,
+        employeeName: rowInfo?.employeeName,
+        employeeCode: rowInfo?.employeeCode
+      }
+    ]);
+    // A record saved before GetAll carried the employee still needs a label.
+    const label = rowInfo?.employeeName
+      ? saved.displayLabel
+      : 'Previously allocated employee';
+    return [...currentAllocationOptions, { ...saved, displayLabel: label }];
+  }, [currentAllocationOptions, isSavedAllocationMissing, savedAllocation]);
   // Unallocated assets can go to maintenance too — allocation is optional.
   const isUnallocatedAsset =
     Boolean(selectedAsset) && allocationOptions.length === 0;
@@ -409,12 +394,12 @@ const AssetMaintenanceCreateOrModify = () => {
     setAssetGroupId(initialGroupId);
     setSelectedAssetId(initialAssetId);
     reset(isUpdate ? buildEditValues(rowInfo) : buildDefaultValues());
-    setPreviewVouchers([]);
+    setPreviewVoucher(null);
     setPendingPayload(null);
   };
 
   const onPrepareSuccess = (_message, data) => {
-    setPreviewVouchers(normalizeMaintenanceVoucher(data));
+    setPreviewVoucher(normalizeMaintenanceVoucher(data)[0] ?? null);
     setShowPreview(true);
   };
 
@@ -884,7 +869,7 @@ const AssetMaintenanceCreateOrModify = () => {
       <AssetDisposalVoucherPreviewModal
         show={showPreview}
         onClose={() => setShowPreview(false)}
-        vouchers={previewVouchers}
+        voucher={previewVoucher}
         currencyCode={getActiveBranch()?.currencyCode ?? ''}
         userName={userData?.userName ?? ''}
         onConfirm={handleConfirm}
@@ -894,7 +879,6 @@ const AssetMaintenanceCreateOrModify = () => {
         pdfFileName="Asset Maintenance Voucher"
         emptyMessage="No voucher was generated for this maintenance."
         confirmLabel="Confirm"
-        singleVoucher
       />
     </>
   );
