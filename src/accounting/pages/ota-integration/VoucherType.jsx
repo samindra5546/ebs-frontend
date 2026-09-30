@@ -1,34 +1,35 @@
+// --- third-party packages ---
 import React, { useState } from 'react';
-
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import CommonModal from '../../components/common/CommonModal';
-import CommonTable from '../../components/common/CommonTable';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-// import Select from 'react-select';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
 import * as yup from 'yup';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonModal from '@accounting/components/common/CommonModal';
+import CommonTable from '@accounting/components/common/CommonTable';
+import useDelete from '@accounting/hooks/use-delete';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { isEmptyObject } from '@accounting/utils/commonFunc';
 import { notifySuccess } from '@accounting/utils/customToast';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 
-//CRUD HOOKS
-import { API } from '../../api/endpoints';
-import useDelete from '../../hooks/use-delete';
-import useGET from '../../hooks/use-get.hook';
-import usePost from '../../hooks/use-post.hook';
-import usePut from '../../hooks/use-put.hook';
-import useIsSearching from '../../hooks/useIsSearching';
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
 
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import CommonInputFields from '../../components/common/CommonInputFields';
-import ReactSelectInputController from '../../components/common/FormController/ReactSelectInputController';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { isEmptyObject, onChangeSelectInput } from '../../utils/commonFunc';
+// --- local ---
 import styles from '../chequeManagement/common.module.css';
-import AccPageTitle from '../../components/common/AccPageTitle';
 
 const VoucherType = () => {
   const {
@@ -92,7 +93,6 @@ const VoucherType = () => {
     handleSubmit,
     reset,
     control,
-    setValue,
     formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(voucherTypeAddSchema),
@@ -169,30 +169,38 @@ const VoucherType = () => {
       name: item.name
     })) ?? [];
 
-  const searchFields = [
+  // One definition for both the add/update modal and the search panel.
+  const voucherTypeFields = [
     {
       label: 'Voucher Name',
       name: 'voucherName',
       type: 'text',
-      placeholder: 'Enter Voucher Name'
+      placeholder: 'Enter Voucher Name',
+      required: true
     },
     {
       label: 'Code',
       name: 'code',
       type: 'text',
-      placeholder: 'Enter Code'
+      placeholder: 'Enter Code',
+      required: true
     },
     {
       label: 'Voucher Type',
       name: 'voucherCategoryId',
-      type: 'dropdown',
+      type: 'searchableDropdown',
       placeholder: 'Select Voucher Type',
-      dataLabel: 'name',
-      dataValue: 'id',
       options: documentTypeList,
-      isSearchable: true
+      isClearable: true,
+      optionMaxWidth: '100%',
+      required: true
     }
   ];
+  // Filters are never mandatory, so the search panel drops the required mark.
+  const searchFields = voucherTypeFields.map((field) => ({
+    ...field,
+    required: false
+  }));
 
   //actions
   const actionIcons = [
@@ -258,69 +266,17 @@ const VoucherType = () => {
 
                   <form onSubmit={handleSubmit(onSubmit)}>
                     <>
-                      {/* voucher name */}
-                      <div className="form-group row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-voucherName">
-                          Voucher Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
+                      {voucherTypeFields.map((field) => (
+                        <div className="mb-3" key={field.name}>
                           <CommonInputFields
                             control={control}
-                            name={'voucherName'}
                             errors={errors}
-                            type={'text'}
-                            placeholder="New Voucher Name"
+                            floatingLabel
+                            noBottomMargin
+                            {...field}
                           />
                         </div>
-                      </div>
-
-                      {/* code */}
-                      <div className="form-group row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-code">
-                          Code
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <CommonInputFields
-                            control={control}
-                            name={'code'}
-                            type={'text'}
-                            errors={errors}
-                            placeholder="Voucher Code"
-                          />
-                        </div>
-                      </div>
-
-                      {/* Voucher type */}
-                      <div className="form-group mb-2 mt-2 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-voucherCategoryId">
-                          Select Voucher Type
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <ReactSelectInputController
-                            control={control}
-                            name="voucherCategoryId"
-                            options={documentTypeList}
-                            onChange={(obj) =>
-                              onChangeSelectInput({
-                                obj,
-                                name: 'voucherCategoryId',
-                                value: obj?.id,
-                                setValue
-                              })
-                            }
-                            isClearable
-                          />
-                        </div>
-                      </div>
+                      ))}
 
                       <div className="d-flex justify-content-end gap-3 mt-4">
                         <button
@@ -387,4 +343,3 @@ const VoucherType = () => {
 };
 
 export default VoucherType;
-

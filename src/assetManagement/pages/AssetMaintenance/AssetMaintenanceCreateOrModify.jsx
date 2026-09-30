@@ -894,6 +894,7 @@ const AssetMaintenanceCreateOrModify = () => {
         pdfFileName="Asset Maintenance Voucher"
         emptyMessage="No voucher was generated for this maintenance."
         confirmLabel="Confirm"
+        singleVoucher
       />
     </>
   );

@@ -3,8 +3,16 @@
 > **FIXED 2026-09-30 (merge + three bugs).** The four hand-copied
 > `VirtualizedReactSelectMenu`s are replaced by ONE shared react-select
 > `MenuList`: `src/common/components/CustomInputComponents/VirtualizedMenuList.jsx`,
-> used by `AccReactSelectInputController`, `ReactSelectInputController`,
-> `ReactSelectInput` and `ReactSelectAllInputController`.
+> used by `AccReactSelectInputController`, `ReactSelectInput` and
+> `ReactSelectAllInputController`.
+>
+> **2026-09-30 (later):** the accounting `FormController/ReactSelectInputController`
+> was deleted. It was a renamed duplicate of `AccReactSelectInputController`
+> with two real users, both moved over: `CommonFilterFields`' `type: 'status'`
+> branch and `VoucherType.jsx` (which now builds its modal and its search panel
+> from one field array). Not to be confused with the still-live
+> `common/components/FormComponents/ReactSelectInputController`, used across
+> adminPanel.
 
 ## How it behaves now
 
@@ -19,9 +27,8 @@
   into view once.
 - **Per-field override:** `virtualize: 'auto' | true | false` on the field
   config / controller (default `'auto'`). react-select keeps unknown props on
-  `selectProps`, which is how the MenuList reads it. `ReactSelectInputController`
-  forwards it via `...rest`; the other three and `CommonFilterFields`'
-  searchable branch pass it explicitly.
+  `selectProps`, which is how the MenuList reads it. The controllers and
+  `CommonFilterFields`' searchable branch pass it explicitly.
 - Grouped options always get the full list (a `<Group>` has variable height).
 
 ## The bugs that were fixed (all reproduced in a browser first)
@@ -61,8 +68,7 @@
 
 | | Component | Reached via |
 |---|---|---|
-| Shared MenuList | `AccReactSelectInputController` | `CommonInputFields` `type: 'searchableDropdown'`, `CommonFilterFields` `isSearchable: true`, direct use |
-| Shared MenuList | `ReactSelectInputController` (accounting/FormController) | direct use; `CommonFilterFields` `type: 'status'` |
+| Shared MenuList | `AccReactSelectInputController` | `CommonInputFields` `type: 'searchableDropdown'`, `CommonFilterFields` `isSearchable: true` and `type: 'status'`, direct use |
 | Shared MenuList | `ReactSelectInput` (common/CustomInputComponents) | direct use (incl. the Odoo navbar submodule picker) |
 | Shared MenuList | `ReactSelectAllInputController` (common/FormComponents) | no current call sites |
 | Virtualised, separate | `CheckBoxGroup` | `CommonInputFields` `type: 'checkboxGroup'` |
@@ -223,13 +229,6 @@
 - `src/reconciliation/pages/SupplierUploaded/SupplierUploaded.jsx`
 - `src/requisition/pages/Configuration.jsx`
 - `src/requisition/pages/RequisitionDashboard.jsx`
-
-### V2 ReactSelectInputController (accounting) — 4 file(s)
-
-- `src/accounting/pages/ota-integration/VoucherType.jsx`
-- `src/adminPanel/components/AdminPanel/ManualRefund/BookingSearchForm.jsx`
-- `src/adminPanel/components/AdminPanel/PaymentReceived/PaymentReceivedSearch.jsx`
-- `src/adminPanel/pages/SMSTemplate.jsx`
 
 ### V3 ReactSelectInput (common) — 8 file(s)
 

@@ -13,7 +13,6 @@ import SearchModal from '../common/SearchModal';
 import AccDatePickerController from './AccDatePickerController';
 import CommonInputFields from './CommonInputFields';
 import AccReactSelectInputController from './FormController/AccReactSelectInputController';
-import ReactSelectInputController from './FormController/ReactSelectInputController';
 
 const CommonFilterFields = ({
   fields,
@@ -270,7 +269,6 @@ function FilterCommonInput({
   dataValue = 'id',
   field,
   errors,
-  placeholder,
   getSelectedValueParentGlName = () => {},
   setShowModal = () => {},
   handleSelectedData = () => {},
@@ -353,15 +351,17 @@ function FilterCommonInput({
       <Col {...colProps} key={name}>
         <div className="form-group mb-3" data-testid={`field-${name}`}>
           <FilterFieldLabel label={label} name={name} />
-          <ReactSelectInputController
+          {/* Status options carry a boolean `code` (booleanOptions). The
+              controller keeps `false` as a real value: it maps with `??`, and
+              only null / '' count as empty. */}
+          <AccReactSelectInputController
             control={control}
             name={name}
             labelKey="name"
             valueKey="code"
-            placeholder={placeholder}
-            // isClearable={true}
+            placeholder={field?.placeholder || '--- Select ---'}
+            isClearable={field?.isClearable}
             options={options?.length > 0 ? options : booleanOptions(true)}
-            {...safeField}
           />
         </div>
       </Col>

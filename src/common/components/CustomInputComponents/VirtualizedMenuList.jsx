@@ -7,7 +7,8 @@ import { FixedSizeList } from 'react-window';
 // VirtualizedMenuList
 // ============================================================
 // The single react-select `MenuList` for every virtualising select in the app
-// (AccReactSelectInputController, ReactSelectInputController, ReactSelectInput,
+// (AccReactSelectInputController, ReactSelectInput - which the common
+// FormComponents/ReactSelectInputController wraps - and
 // ReactSelectAllInputController). It replaces four hand-copied
 // `VirtualizedReactSelectMenu`s that had drifted apart - one of them never
 // scrolled to the selected option at all.

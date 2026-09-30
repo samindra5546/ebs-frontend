@@ -25,7 +25,8 @@ const VoucherBlock = ({
   total,
   context,
   disabled,
-  pdfFileName
+  pdfFileName,
+  showPosition
 }) => {
   const voucherInfo = mapVoucherInfo(voucher, context);
   const narration = voucherNarration(voucher);
@@ -40,12 +41,14 @@ const VoucherBlock = ({
       <div
         className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 p-2 rounded"
         style={{ background: 'var(--table-row-muted-bg)' }}>
-        <div>
-          <div className="text-muted small">Voucher</div>
-          <strong>{`${index + 1} of ${total}`}</strong>
-        </div>
+        {showPosition && (
+          <div>
+            <div className="text-muted small">Voucher</div>
+            <strong>{`${index + 1} of ${total}`}</strong>
+          </div>
+        )}
 
-        <div className="d-flex gap-2">
+        <div className="d-flex gap-2 ms-auto">
           <CommonTooltip text={'Print'}>
             <button
               type="button"
@@ -89,10 +92,16 @@ const AssetDisposalVoucherPreviewModal = ({
   title = 'Disposal Voucher Preview',
   pdfFileName = 'Asset Disposal Voucher',
   emptyMessage = 'No disposal voucher was generated for the selected asset.',
-  confirmLabel = 'Submit'
+  confirmLabel = 'Submit',
+  // A flow that only ever produces one voucher (maintenance): no "1 of 1"
+  // position, no count in the title or the footer, and only the first voucher
+  // is rendered. Disposal keeps the multi-voucher layout.
+  singleVoucher = false
 }) => {
-  const hasVouchers = vouchers.length > 0;
-  const grandTotal = vouchers.reduce(
+  const shownVouchers = singleVoucher ? vouchers.slice(0, 1) : vouchers;
+  const hasVouchers = shownVouchers.length > 0;
+  const showCount = hasVouchers && !singleVoucher;
+  const grandTotal = shownVouchers.reduce(
     (sum, voucher) => sum + (Number(voucher?.totalDebit) || 0),
     0
   );
@@ -103,18 +112,19 @@ const AssetDisposalVoucherPreviewModal = ({
       show={show}
       onClose={onClose}
       size="xl"
-      title={hasVouchers ? `${title} (${vouchers.length})` : title}
+      title={showCount ? `${title} (${shownVouchers.length})` : title}
       showCloseButton>
       {hasVouchers ? (
-        vouchers.map((voucher, index) => (
+        shownVouchers.map((voucher, index) => (
           <VoucherBlock
             key={voucher?.voucherNo ?? index}
             voucher={voucher}
             index={index}
-            total={vouchers.length}
+            total={shownVouchers.length}
             context={context}
             disabled={inProgress}
             pdfFileName={pdfFileName}
+            showPosition={!singleVoucher}
           />
         ))
       ) : (
@@ -138,7 +148,7 @@ const AssetDisposalVoucherPreviewModal = ({
         }}>
         <div className="text-muted small">
           {hasVouchers
-            ? `${vouchers.length} voucher${vouchers.length > 1 ? 's' : ''} · Total ${amountFormatter(grandTotal)}${currencyCode ? ` ${currencyCode}` : ''}`
+            ? `${showCount ? `${shownVouchers.length} voucher${shownVouchers.length > 1 ? 's' : ''} · ` : ''}Total ${amountFormatter(grandTotal)}${currencyCode ? ` ${currencyCode}` : ''}`
             : ''}
         </div>
 
