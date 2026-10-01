@@ -14,7 +14,7 @@ import {
 
 export const PDF_HEADER = [
   'Request ID',
-  'Asset',
+  'Asset Sub Group',
   'Category',
   'Location',
   'Type',
@@ -71,7 +71,7 @@ export const getColumns = ({
   },
   { header: 'Request ID', accessorKey: 'requestId', size: 110 },
   {
-    header: 'Asset',
+    header: 'Asset Sub Group',
     id: 'asset',
     accessorFn: (row) => nameWithCode(row?.assetName, row?.assetCode)
   },
@@ -176,7 +176,8 @@ export const getSearchFields = ({
   warrantyStatusOptions = [],
   vendorOptions = [],
   assetsLoading = false,
-  hasAssetGroup = false
+  hasAssetGroup = false,
+  selectedAssetName = ''
 }) => [
   {
     label: 'Asset Group',
@@ -190,7 +191,7 @@ export const getSearchFields = ({
     clearOnChange: ['AssetId']
   },
   {
-    label: 'Asset',
+    label: 'Asset Sub Group',
     name: 'AssetId',
     type: 'dropdown',
     options: assetOptions,
@@ -203,7 +204,10 @@ export const getSearchFields = ({
     label: 'Asset Name',
     name: 'AssetName',
     type: 'text',
-    placeholder: 'Search'
+    placeholder: 'Search',
+    ...(selectedAssetName
+      ? { value: selectedAssetName, disabled: true, readOnly: true }
+      : {})
   },
   {
     label: 'Maintenance Type',
@@ -261,7 +265,7 @@ export const EXCEL_DECORATION = [
   { key: 'requestId', label: 'Request ID', width: 14 },
   {
     key: 'assetName',
-    label: 'Asset',
+    label: 'Asset Sub Group',
     width: 26,
     render: (row) => nameWithCode(row?.assetName, row?.assetCode)
   },

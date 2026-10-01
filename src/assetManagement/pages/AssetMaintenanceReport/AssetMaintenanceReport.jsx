@@ -56,7 +56,9 @@ const AssetMaintenanceReport = () => {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(true);
   const [searchValues, setSearchValues] = useState({});
+  const [queryParams, setQueryParams] = useState({});
   const [assetGroupId, setAssetGroupId] = useState('');
+  const [assetId, setAssetId] = useState('');
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [excelLoading, setExcelLoading] = useState(false);
@@ -120,6 +122,13 @@ const AssetMaintenanceReport = () => {
     hasViewPermission
   );
 
+  const selectedAssetName = useMemo(
+    () =>
+      assetOptions.find((asset) => String(asset?.assetId) === String(assetId))
+        ?.assetName ?? '',
+    [assetOptions, assetId]
+  );
+
   const searchFields = getSearchFields({
     assetGroupOptions,
     assetOptions,
@@ -128,14 +137,16 @@ const AssetMaintenanceReport = () => {
     warrantyStatusOptions,
     vendorOptions,
     assetsLoading,
-    hasAssetGroup: Boolean(assetGroupId)
+    hasAssetGroup: Boolean(assetGroupId),
+    selectedAssetName
   });
 
-  // CommonFilterFields reports every searchable selection here; the asset
-  // list is per group, so the group drives that fetch. The group field's own
-  // `clearOnChange` drops a stale asset selection.
   const handleSelectedData = (name, data) => {
-    if (name === 'AssetGroupId') setAssetGroupId(data?.id ?? '');
+    if (name === 'AssetId') setAssetId(data?.id ?? '');
+    if (name === 'AssetGroupId') {
+      setAssetGroupId(data?.id ?? '');
+      setAssetId('');
+    }
   };
 
   // Mirrors the Trial Balance flow: a search collapses the filters and opens
@@ -143,7 +154,8 @@ const AssetMaintenanceReport = () => {
   const handleSearchFieldsValue = (payload) => {
     setIsFilterOpen(false);
     setIsPreviewOpen(true);
-    setSearchValues({
+
+    const values = {
       ...payload,
       ...(payload?.MaintenanceDateFrom
         ? { MaintenanceDateFrom: toIsoOrNull(payload.MaintenanceDateFrom) }
@@ -151,15 +163,21 @@ const AssetMaintenanceReport = () => {
       ...(payload?.MaintenanceDateTo
         ? { MaintenanceDateTo: toIsoOrNull(payload.MaintenanceDateTo) }
         : {})
+    };
+
+    setSearchValues(values);
+    setQueryParams({
+      ...values,
+      ...(selectedAssetName ? { AssetName: selectedAssetName } : {})
     });
   };
 
-  const isSearching = useIsSearching(searchValues);
+  const isSearching = useIsSearching(queryParams);
 
   const { data, isLoading, refetch } = useGET(
     API.ASSET_MAINTENANCE_REPORT +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues,
+    queryParams,
     hasViewPermission
   );
 
