@@ -170,6 +170,7 @@ src/
 ├── purchaseInventory/      # purchase & inventory
 ├── requisition/            # requisitions & approvals
 ├── reconciliation/         # OTA / supplier statement reconciliation
+├── revenue/                # revenue module (own API on port 4004)
 ├── adminPanel/             # admin panel
 ├── security/               # users, roles, menus, permissions
 ├── common/                 # shared components (NavigationPanels, Error pages, Home)
@@ -208,6 +209,7 @@ editor and the bundler disagree**:
 | `@purchaseInventory/*` | `src/purchaseInventory/*` |
 | `@requisition/*` | `src/requisition/*` |
 | `@reconciliation/*` | `src/reconciliation/*` |
+| `@revenue/*` | `src/revenue/*` |
 | `@images/*` | `src/images/*` |
 | `@/*` | `src/*` (catch-all: `@/common`, `@/context`, `@/constants`, …) |
 
