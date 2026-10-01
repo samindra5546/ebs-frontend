@@ -6,9 +6,9 @@ import {
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
+// import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
-import pdfMake from 'pdfmake/build/pdfmake.js';
+// import pdfMake from 'pdfmake/build/pdfmake.js';
 
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
@@ -25,8 +25,8 @@ import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useAccountingGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
-import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
-import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+// import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+// import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 import { getFormattedFileName } from '@accounting/utils/commonFunc';
 import { exportStyledXL } from '@accounting/utils/exportXL';
 
@@ -39,12 +39,12 @@ import {
 import useMaintenanceEnumOptions from '../AssetMaintenance/useMaintenanceEnumOptions';
 import {
   EXCEL_DECORATION,
-  PDF_COLUMN_WIDTHS,
-  PDF_HEADER,
+  // PDF_COLUMN_WIDTHS,
+  // PDF_HEADER,
   getColumns,
   getSearchFields,
-  toAssetOptions,
-  toPdfRow
+  toAssetOptions
+  // toPdfRow
 } from './AssetMaintenanceReport.config';
 
 const AssetMaintenanceReport = () => {
@@ -199,43 +199,43 @@ const AssetMaintenanceReport = () => {
 
   // One docDef feeds both buttons - Print sends it to the browser's print
   // dialog, PDF downloads the same document.
-  const buildDocDef = () => {
-    const header = PDF_HEADER.map((text) => ({
-      text,
-      bold: true,
-      fillColor: '#eeeeee'
-    }));
+  // const buildDocDef = () => {
+  //   const header = PDF_HEADER.map((text) => ({
+  //     text,
+  //     bold: true,
+  //     fillColor: '#eeeeee'
+  //   }));
 
-    return createDocDef(
-      {
-        pageOrientation: 'landscape',
-        // 20pt sides instead of the 40pt default so 16 columns have more
-        // usable width - same treatment as AssetDetailsReport.
-        sideMargin: 20,
-        content: [
-          { text: LIST, style: 'header', alignment: 'center' },
-          {
-            fontSize: 7,
-            table: {
-              headerRows: 1,
-              widths: PDF_COLUMN_WIDTHS,
-              body: [header, ...exportRows().map(toPdfRow)]
-            },
-            layout: { hLineColor: 'gray', vLineColor: 'gray' }
-          }
-        ]
-      },
-      LIST
-    );
-  };
+  //   return createDocDef(
+  //     {
+  //       pageOrientation: 'landscape',
+  //       // 20pt sides instead of the 40pt default so 16 columns have more
+  //       // usable width - same treatment as AssetDetailsReport.
+  //       sideMargin: 20,
+  //       content: [
+  //         { text: LIST, style: 'header', alignment: 'center' },
+  //         {
+  //           fontSize: 7,
+  //           table: {
+  //             headerRows: 1,
+  //             widths: PDF_COLUMN_WIDTHS,
+  //             body: [header, ...exportRows().map(toPdfRow)]
+  //           },
+  //           layout: { hLineColor: 'gray', vLineColor: 'gray' }
+  //         }
+  //       ]
+  //     },
+  //     LIST
+  //   );
+  // };
 
-  const handlePrint = () =>
-    pdfMake.createPdf(buildDocDef(), undefined, undefined, vfs_fonts).print();
+  // const handlePrint = () =>
+  //   pdfMake.createPdf(buildDocDef(), undefined, undefined, vfs_fonts).print();
 
-  const handleDownloadPdf = () =>
-    pdfMake
-      .createPdf(buildDocDef(), undefined, undefined, vfs_fonts)
-      .download(`${getFormattedFileName(LIST)}.pdf`);
+  // const handleDownloadPdf = () =>
+  //   pdfMake
+  //     .createPdf(buildDocDef(), undefined, undefined, vfs_fonts)
+  //     .download(`${getFormattedFileName(LIST)}.pdf`);
 
   const handleExportExcel = () => {
     exportStyledXL({
@@ -294,7 +294,7 @@ const AssetMaintenanceReport = () => {
             <AccordionBody>
               {hasDownloadPermission && (
                 <div className="d-flex justify-content-end align-items-center gap-2 mb-3">
-                  <CommonTooltip text={'Print'}>
+                  {/* <CommonTooltip text={'Print'}>
                     <button
                       type="button"
                       onClick={handlePrint}
@@ -312,7 +312,7 @@ const AssetMaintenanceReport = () => {
                       disabled={isLoading}>
                       <BsFiletypePdf className="fs-3" />
                     </button>
-                  </CommonTooltip>
+                  </CommonTooltip> */}
 
                   <CommonTooltip text={'Excel'}>
                     <button
