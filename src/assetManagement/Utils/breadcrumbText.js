@@ -70,6 +70,13 @@ export const BREADCRUMB_TEXT = {
     MOTHER_MENU: ASSET_CONFIGURATION,
     ACTIVE_MENU: 'Asset Details Report',
     LIST: 'Asset Details Report'
+  },
+
+  //Asset Maintenance Report
+  assetMaintenanceReport: {
+    MOTHER_MENU: ASSET_CONFIGURATION,
+    ACTIVE_MENU: 'Asset Maintenance Report',
+    LIST: 'Asset Maintenance Report'
   }
 };
 

@@ -65,6 +65,9 @@ export const API = {
   //Asset Details Report
   ASSET_DETAILS_REPORT_LIST: `${ApiPrefix}/AssetDetailsReport`,
 
+  //Asset Maintenance Report
+  ASSET_MAINTENANCE_REPORT: `${ApiPrefix}/AssetMaintenanceReport`,
+
   // Depreciation & Amortization
   // NOTE: best-guess endpoint names, backend contract not yet confirmed —
   // update these once the real paths/payload shapes are provided.

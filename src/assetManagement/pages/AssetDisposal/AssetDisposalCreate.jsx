@@ -1,6 +1,6 @@
 // --- third-party packages ---
-import React, { useMemo, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import {
@@ -254,16 +254,18 @@ const AssetDisposalCreate = () => {
     {
       label: 'Asset Group',
       name: 'assetGroupId',
-      type: 'dropdown',
+      type: 'searchableDropdown',
       options: assetGroupOptions,
-      dataLabel: 'assetGroupName',
-      dataValue: 'id',
+      labelKey: 'assetGroupName',
+      valueKey: 'id',
+      isClearable: true,
       placeholder: 'Select Asset Group',
       required: true,
-      getSelectedValue: handleAssetGroupChange
+      optionMaxWidth: '100%',
+      onChangeHandler: handleAssetGroupChange
     },
     {
-      label: 'Asset Registration',
+      label: 'Asset Sub Group',
       name: 'assetRegistrationId',
       type: 'searchableDropdown',
       options: registrationOptions,
@@ -279,6 +281,7 @@ const AssetDisposalCreate = () => {
             ? 'Search asset registration'
             : 'No disposable asset in this group',
       required: true,
+      isClearable: true,
       optionMaxWidth: '100%',
       onChangeHandler: handleRegistrationChange
     },
@@ -310,26 +313,30 @@ const AssetDisposalCreate = () => {
     {
       label: 'Disposal Method',
       name: 'disposalMethod',
-      type: 'dropdown',
+      type: 'searchableDropdown',
       options: methodOptions,
-      dataLabel: 'name',
-      dataValue: 'value',
+      labelKey: 'name',
+      valueKey: 'value',
+      isClearable: true,
       placeholder: 'Select Disposal Method',
       required: true,
-      getSelectedValue: handleMethodChange
+      optionMaxWidth: '100%',
+      onChangeHandler: handleMethodChange
     },
     ...(isSale
       ? [
           {
             label: 'Payment Type',
             name: 'paymentType',
-            type: 'dropdown',
+            type: 'searchableDropdown',
             options: paymentTypeOptions,
-            dataLabel: 'name',
-            dataValue: 'value',
+            labelKey: 'name',
+            valueKey: 'value',
+            isClearable: true,
             placeholder: 'Select Payment Type',
             required: true,
-            getSelectedValue: handlePaymentTypeChange
+            optionMaxWidth: '100%',
+            onChangeHandler: handlePaymentTypeChange
           },
           {
             label: 'Sale / Recovery Value',
