@@ -297,3 +297,16 @@ thead .select__clear-indicator {
   color: var(--text-muted) !important;
 }
 
+
+/* Sticky footer (Sub Total / Grand Total rows), DARK MODE ONLY.
+   DataTable.jsx paints the <tfoot> with an inline
+   `background: var(--table-row-muted-bg)`. That token is a solid #f8f9fa in
+   light mode but rgba(255,255,255,0.05) in dark mode - a 5% tint with no body
+   of its own, so the rows scrolling underneath the sticky footer showed
+   straight through it. Layer the same tint over the opaque card colour: same
+   look, no see-through. !important is needed to beat the inline style. */
+[data-theme-version='dark'] .datatable-footer-sticky {
+  background:
+    linear-gradient(var(--table-row-muted-bg), var(--table-row-muted-bg)),
+    var(--card-bg) !important;
+}
