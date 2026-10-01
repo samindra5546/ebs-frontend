@@ -74,9 +74,26 @@ test.describe('list page anatomy (Branch Setup)', () => {
   });
 });
 
+// A deployed environment (stage especially) can be slow on BOTH the filter's
+// dropdown lookups and the report itself, and either one fails this test as a
+// bare "datatable hidden":
+//   - clicking Preview before the GL / Customers defaults arrived left both
+//     fields empty, validation blocked the submit, and no request went out;
+//   - the results section only opens in the report's onSuccess, so a report
+//     slower than the 10s expect timeout looked exactly the same.
+// Each wait below is on the real signal, with its own failure message.
+const SLOW_DATA_TIMEOUT = 45_000;
+// What both multiselects (rmsc for GL, AccCustomMultiselect for Customers)
+// render once something is selected. Asserted positively: while loading the
+// customer control shows only a spinner, so "no empty placeholder" would pass
+// too early.
+const HAS_SELECTION = /All are selected|selected out of/i;
+
 test('report previews into a DataTable (Customer Wise Balance)', async ({
   page
 }) => {
+  test.setTimeout(120_000);
+
   await openPage(page, '/customer-wise-balance');
 
   // The table is mounted on load but sits in a collapsed accordion section
@@ -85,15 +102,50 @@ test('report previews into a DataTable (Customer Wise Balance)', async ({
   await expect(table).toBeAttached();
   await expect(table).toBeHidden();
 
-  // GL and customer default to "all"; the dates only LOOK filled (today's date
-  // is the placeholder), so set them. Month-to-date keeps it inside any open
-  // financial period.
+  // GL and Customers default to "all" - but only once their dropdown requests
+  // have answered and the defaults have reached the form. Wait for the visible
+  // selection rather than the network, so the render that applies it is
+  // covered too. Still empty after the wait = genuinely no data in the branch.
+  for (const [name, label] of [
+    ['reconGlIds', 'GL'],
+    ['accountIds', 'Customers']
+  ]) {
+    const multiselect = field(page, name);
+    await expect(multiselect).toBeVisible();
+    await expect(
+      multiselect,
+      `${label} never got its default "all" selection - its dropdown request is slow or returned nothing`
+    ).toContainText(HAS_SELECTION, { timeout: SLOW_DATA_TIMEOUT });
+  }
+
+  // Month-to-date keeps it inside any open financial period. (On the 1st of a
+  // month this is a single-day range.)
   const today = new Date();
   const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
   await fillDate(page, 'fromDate', monthStart);
   await fillDate(page, 'toDate', today);
 
+  // Listen before clicking so a fast response is not missed. Summary is the
+  // default report type; the Dr/Cr details variant shares the prefix.
+  const reportResponse = page.waitForResponse(
+    (response) =>
+      /\/Report\/CustomerWiseBalance/.test(response.url()) &&
+      response.request().method() === 'POST',
+    { timeout: SLOW_DATA_TIMEOUT }
+  );
   await page.getByRole('button', { name: 'Preview' }).click();
+
+  const response = await reportResponse.catch(() => null);
+  expect(
+    response,
+    'Preview sent no report request in time - check the filter for a validation error'
+  ).not.toBeNull();
+  if (!response.ok()) {
+    const body = await response.text().catch(() => '');
+    throw new Error(
+      `Report request failed: HTTP ${response.status()} ${body.slice(0, 300)}`
+    );
+  }
 
   await expect(table).toBeVisible();
   await waitForTable(table);
