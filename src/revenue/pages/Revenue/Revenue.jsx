@@ -70,8 +70,9 @@ const Revenue = () => {
   useLoadingToast(running, 'Running capping process...');
 
   /**
-   * Shows the response in a toast: the API's own message plus the batch it
-   * created. `refetch` resolves rather than throws, so a failure arrives as
+   * Shows the API's own message in a toast (the batch/document numbers in the
+   * response are deliberately not shown). `refetch` resolves rather than
+   * throws, so a failure arrives as
    * `isError` - useGET has already turned the backend's message into
    * `error.message`. The list is refetched on success, since processing changes
    * the status of the rows it picked up.
@@ -84,13 +85,7 @@ const Revenue = () => {
       return;
     }
 
-    const result = response?.data;
-    const details = [
-      result?.batchCode && `Batch: ${result.batchCode}`,
-      result?.documentNumber && `Document: ${result.documentNumber}`
-    ].filter(Boolean);
-
-    notifySuccess([response?.message || 'Processed', ...details].join(' | '));
+    notifySuccess(response?.message || 'Processed');
     refetch();
   };
 
