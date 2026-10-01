@@ -18,9 +18,10 @@ const isEmpty = (value) =>
 
 const assetDisposalSchema = yup
   .object({
-    assetGroupId: yup.string().required('Asset Group is required'),
+    assetGroupId: yup.string().nullable().required('Asset Group is required'),
     assetRegistrationId: yup
       .string()
+      .nullable()
       .required('Asset Registration is required'),
     assetRegistrationDetailIds: yup
       .array()
@@ -32,7 +33,10 @@ const assetDisposalSchema = yup
         if (!value) return false;
         return !Number.isNaN(new Date(value).getTime());
       }),
-    disposalMethod: yup.string().required('Disposal Method is required'),
+    disposalMethod: yup
+      .string()
+      .nullable()
+      .required('Disposal Method is required'),
     paymentType: yup
       .string()
       .nullable()
