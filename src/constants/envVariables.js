@@ -27,6 +27,9 @@ export const DEV_REQUISITION_BASE_URL = import.meta.env
 export const DEV_RECONCILIATION_BASE_URL = import.meta.env
   .VITE_RECONCILIATION_BASE_URL;
 
+// Optional, same as reconciliation: unset -> ServerEndpoints uses the prod value.
+export const DEV_REVENUE_BASE_URL = import.meta.env.VITE_REVENUE_BASE_URL;
+
 export const DEV_AI_ACCOUNTING_BASE_URL = import.meta.env
   .VITE_AI_ACCOUNTING_BASE_URL;
 

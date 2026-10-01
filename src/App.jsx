@@ -16,10 +16,12 @@ import AuthorizedOutlet from '@/outlets/AuthorizedOutlet';
 import PurchaseInventoryOutlet from '@/outlets/PurchaseInventoryOutlet';
 import ReconciliationOutlet from '@/outlets/ReconciliationOutlet';
 import RequisitionAdminOutlet from '@/outlets/RequisitionAdminOutlet';
+import RevenueOutlet from '@/outlets/RevenueOutlet';
 import SecurityAdminOutlet from '@/outlets/SecurityAdminOutlet';
 import PurchaseInventoryRoutes from '@/purchaseInventory/PurchaseInventoryRoutes';
 import ReconciliationRoutes from '@/reconciliation/ReconciliationRoutes';
 import RequisitionRoutes from '@/requisition/RequisitionRoutes';
+import RevenueRoutes from '@/revenue/RevenueRoutes';
 import SecurityRoutes from '@/security/SecurityRoutes';
 import { buildBrowserRouter } from '@/utilities/routerUtils';
 
@@ -100,6 +102,11 @@ const MainApp = () => {
               path: '',
               element: <ReconciliationOutlet />,
               children: ReconciliationRoutes
+            },
+            {
+              path: '',
+              element: <RevenueOutlet />,
+              children: RevenueRoutes
             },
             // inner 404 page
             {
