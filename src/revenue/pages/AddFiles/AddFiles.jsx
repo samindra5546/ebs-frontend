@@ -93,10 +93,13 @@ const AddFiles = () => {
 
   /**
    * The upload answers per FILE, each with its own statusCode, under an overall
-   * success - so a 2xx does not mean every file was accepted. Failures are
-   * surfaced by name, and the page still returns to the list either way: the
-   * files that did land are listed there (with their own status), and staying
-   * here would invite re-submitting the whole form and uploading those again.
+   * success - so a 2xx does not mean every file was accepted. Any failure is
+   * surfaced by name and the page STAYS where it is, with the form untouched;
+   * only a fully successful upload goes back to the list. (A request-level
+   * failure never reaches here - usePost toasts it and the page stays too.)
+   *
+   * ⚠ Staying means a retry re-sends every row, including files that were
+   * accepted the first time.
    */
   const onUploadSuccess = (message, results) => {
     const failed = (Array.isArray(results) ? results : []).filter(
@@ -109,10 +112,10 @@ const AddFiles = () => {
           .map((result) => `${result?.fileName}: ${result?.message}`)
           .join('\n')
       );
-    } else {
-      notifySuccess(message || 'Files uploaded');
+      return;
     }
 
+    notifySuccess(message || 'Files uploaded');
     navigate(-1);
   };
 

@@ -13,9 +13,10 @@ const ApiPrefix = 'api';
  */
 export const API = {
   //-------------------------------- Revenue Import File --------------------------------
-  // Every imported file, newest data last. Not paginated: the response is
-  // `{ statusCode, message, data: [{ id, fileName, statusMessage, uploadDate,
-  // status, type }] }`.
+  // Every imported file, paged: send `PageNumber` and `PageSize`. The response
+  // is `{ totalRecords, currentPageNumber, pageSize, totalPages, hasNextPage,
+  // hasPreviousPage, data: [{ id, fileName, statusMessage, uploadDate, status,
+  // type }] }`.
   IMPORT_FILE_LIST: `${ApiPrefix}/RevenueImportFile/GetAll`,
   // The kinds of file that can be imported: `{ data: [{ id, name }] }`, e.g.
   // CAPPING / SALES / FLOWN. NOTE `id` starts at 0 - never test it for truth.
