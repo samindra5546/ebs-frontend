@@ -1,19 +1,84 @@
+// --- third-party packages ---
 import { useMemo, useState } from 'react';
 import { Button, Table } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
 import { useNavigate } from 'react-router-dom';
 
+// --- @assetManagement module ---
+import { API } from '@assetManagement/api/endPoint';
+import useGET from '@assetManagement/hooks/use-get.hook';
+import usePost from '@assetManagement/hooks/use-post.hook';
+import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
+
+// --- other modules ---
 import TableLoaderSkeleton from '@/shared/components/table/TableLoaderSkeleton';
 import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import TableNoDataFound from '@accounting/components/common/TableNoDataFound';
+import { reconGlTypes } from '@accounting/utils/constants';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import { checkForConfirmation } from '@accounting/utils/other-text';
-import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
-import { API } from '@assetManagement/api/endPoint';
-import useGET from '@assetManagement/hooks/use-get.hook';
-import usePost from '@assetManagement/hooks/use-post.hook';
+
+const ACC_TYPE = {
+  Asset: 1,
+  Liability: 2,
+  Equity: 3,
+  Income: 4,
+  Expense: 5
+};
+
+const GL_COLUMNS = [
+  {
+    key: 'depreciationExpenseAccId',
+    label: 'Depreciation Expense GL',
+    accTypeIds: [ACC_TYPE.Expense]
+  },
+  {
+    key: 'accumulatedDepreciationAccId',
+    label: 'Accumulated Depreciation GL',
+    accTypeIds: [ACC_TYPE.Liability]
+  },
+  {
+    key: 'gainLossAccId',
+    label: 'Gain/Loss GL',
+    accTypeIds: [ACC_TYPE.Income]
+  },
+  {
+    key: 'revaluationReserveAccId',
+    label: 'Revaluation Reserve GL',
+    accTypeIds: [ACC_TYPE.Liability, ACC_TYPE.Equity]
+  },
+  {
+    key: 'payableGLId',
+    label: 'Payable GL',
+    accTypeIds: [ACC_TYPE.Liability],
+    reconGLFor: reconGlTypes.Vendor
+  },
+  {
+    key: 'expenseAccId',
+    label: 'Expense GL',
+    accTypeIds: [ACC_TYPE.Expense]
+  },
+  {
+    key: 'receivableAccId',
+    label: 'Receivable GL',
+    accTypeIds: [ACC_TYPE.Asset],
+    reconGLFor: reconGlTypes.Customer
+  },
+  {
+    key: 'cashAccId',
+    label: 'Cash GL',
+    accTypeIds: [ACC_TYPE.Asset]
+  }
+];
+
+const matchesGlColumn = (gl, { accTypeIds, reconGLFor }) =>
+  accTypeIds.includes(gl.accTypeId) &&
+  (reconGLFor
+    ? gl.isReconGL === true && gl.reconGLFor === reconGLFor
+    : !gl.isReconGL);
 
 const ASSET_TYPE_OPTIONS = [
   { label: 'Tangible', value: 1 },
@@ -28,15 +93,10 @@ const nameCode = (name, code) =>
 const REQUIRED_LEAF_FIELDS = [
   { key: 'assetGroupCode', label: 'Asset Group Code' },
   { key: 'assetType', label: 'Type' },
-  { key: 'depreciationExpenseAccId', label: 'Depreciation Expense GL' },
-  { key: 'accumulatedDepreciationAccId', label: 'Accumulated Depreciation GL' },
-  { key: 'gainLossAccId', label: 'Gain/Loss GL' },
-  { key: 'revaluationReserveAccId', label: 'Revaluation Reserve GL' },
-  { key: 'payableGLId', label: 'Payable GL' },
-  { key: 'expenseAccId', label: 'Expense GL' },
-  { key: 'receivableAccId', label: 'Receivable GL' },
-  { key: 'cashAccId', label: 'Cash GL' }
+  ...GL_COLUMNS.map(({ key, label }) => ({ key, label }))
 ];
+
+const TABLE_COLUMN_COUNT = 6 + GL_COLUMNS.length;
 
 const flattenTree = (nodes, depth = 0, parentId = null, list = []) => {
   (nodes ?? []).forEach((node) => {
@@ -52,28 +112,54 @@ const AssetGroupCreate = () => {
   const navigate = useNavigate();
   const { MOTHER_MENU, ACTIVE_MENU, CREATE } = BREADCRUMB_TEXT.assetGroup;
 
-  const { data: treeRes, isLoading: isTreeLoading } = useGET(
-    API.CreateAssetGroup_Tree,
-    null,
-    true
+  const {
+    data: treeRes,
+    isLoading: isTreeLoading,
+    isError: isTreeError
+  } = useGET(API.CreateAssetGroup_Tree, null, true);
+  const treeData = useMemo(
+    () => (Array.isArray(treeRes?.data) ? treeRes.data : []),
+    [treeRes]
   );
-  const treeData = treeRes?.data ?? [];
   const flatRows = useMemo(() => flattenTree(treeData), [treeData]);
 
-  const { data: glListRes } = useGET(
-    `${ACCOUNTING_API.GlCode}?getAll=true&isActive=true`,
-    null,
-    true
-  );
+  const {
+    data: glListRes,
+    isLoading: isGlLoading,
+    isError: isGlError
+  } = useGET(`${ACCOUNTING_API.GlCode}?getAll=true&isActive=true`, null, true);
+
+  const isPageLoading = isTreeLoading || isGlLoading;
+  const hasRows = flatRows.length > 0;
 
   const glOptions = useMemo(
     () =>
-      (glListRes?.data ?? []).map((gl) => ({
+      (Array.isArray(glListRes?.data) ? glListRes.data : []).map((gl) => ({
         ...gl,
         displayLabel: nameCode(gl.accName, gl.accountNo)
       })),
     [glListRes]
   );
+
+  const glOptionsByColumn = useMemo(
+    () =>
+      Object.fromEntries(
+        GL_COLUMNS.map((column) => [
+          column.key,
+          glOptions.filter((gl) => matchesGlColumn(gl, column))
+        ])
+      ),
+    [glOptions]
+  );
+
+  const getGlColumnOptions = (columnKey, savedGlId) => {
+    const columnOptions = glOptionsByColumn[columnKey] ?? [];
+    if (!savedGlId || columnOptions.some((gl) => gl.id === savedGlId)) {
+      return columnOptions;
+    }
+    const savedGl = glOptions.find((gl) => gl.id === savedGlId);
+    return savedGl ? [savedGl, ...columnOptions] : columnOptions;
+  };
 
   const rowDefaultValues = useMemo(() => {
     const values = {};
@@ -311,6 +397,18 @@ const AssetGroupCreate = () => {
       <div className="card">
         <div className="card-body">
           <form onSubmit={handleSubmit(onSubmit)}>
+            {!isPageLoading && isGlError && (
+              <div className="alert alert-warning py-2">
+                GL accounts could not be loaded, so the GL columns have no
+                options. Reload the page to try again.
+              </div>
+            )}
+            {!isPageLoading && !isGlError && hasRows && !glOptions.length && (
+              <div className="alert alert-warning py-2">
+                No active GL accounts were found, so the GL columns have no
+                options.
+              </div>
+            )}
             <div style={{ overflowX: 'auto' }}>
               <Table bordered hover responsive>
                 <thead className="thead-primary">
@@ -320,26 +418,33 @@ const AssetGroupCreate = () => {
                     <th>Account Name (Code)</th>
                     <th style={{ minWidth: '150px' }}>Asset Group Code</th>
                     <th style={{ minWidth: '150px' }}>Type</th>
-                    <th style={{ minWidth: '220px' }}>
-                      Depreciation Expense GL
-                    </th>
-                    <th style={{ minWidth: '220px' }}>
-                      Accumulated Depreciation GL
-                    </th>
-                    <th style={{ minWidth: '220px' }}>Gain/Loss GL</th>
-                    <th style={{ minWidth: '220px' }}>
-                      Revaluation Reserve GL
-                    </th>
-                    <th style={{ minWidth: '220px' }}>Payable GL</th>
-                    <th style={{ minWidth: '220px' }}>Expense GL</th>
-                    <th style={{ minWidth: '220px' }}>Receivable GL</th>
-                    <th style={{ minWidth: '220px' }}>Cash GL</th>
+                    {GL_COLUMNS.map(({ key, label }) => (
+                      <th key={key} style={{ minWidth: '220px' }}>
+                        {label}
+                      </th>
+                    ))}
                     <th style={{ minWidth: '180px' }}>Description</th>
                   </tr>
                 </thead>
-                {isTreeLoading ? (
-                  <TableLoaderSkeleton rowCount={10} />
-                ) : (
+                {isPageLoading && <TableLoaderSkeleton rowCount={10} />}
+                {!isPageLoading && !hasRows && (
+                  <tbody>
+                    <TableNoDataFound
+                      colSpan={TABLE_COLUMN_COUNT}
+                      title={
+                        isTreeError
+                          ? 'Accounts could not be loaded'
+                          : 'No accounts available'
+                      }
+                      hint={
+                        isTreeError
+                          ? 'Something went wrong while fetching the chart of accounts. Reload the page to try again.'
+                          : 'There are no chart of account entries to map into asset groups.'
+                      }
+                    />
+                  </tbody>
+                )}
+                {!isPageLoading && hasRows && (
                   <tbody>
                     {visibleRows.map((row) => {
                       const { node, depth } = row;
@@ -422,164 +527,36 @@ const AssetGroupCreate = () => {
                               />
                             )}
                           </td>
-                          <td>
-                            {isLeaf && (
-                              <CommonInputFields
-                                control={control}
-                                errors={errors}
-                                noBottomMargin
-                                type="searchableDropdown"
-                                name={`depreciationExpenseAccId_${node.id}`}
-                                onChangeHandler={() =>
-                                  clearFieldError(
-                                    `depreciationExpenseAccId_${node.id}`
-                                  )
-                                }
-                                options={glOptions}
-                                labelKey="displayLabel"
-                                valueKey="id"
-                                readOnly={node.IsMapped}
-                                placeholder="Select GL"
-                              />
-                            )}
-                          </td>
-                          <td>
-                            {isLeaf && (
-                              <CommonInputFields
-                                control={control}
-                                errors={errors}
-                                noBottomMargin
-                                type="searchableDropdown"
-                                name={`accumulatedDepreciationAccId_${node.id}`}
-                                onChangeHandler={() =>
-                                  clearFieldError(
-                                    `accumulatedDepreciationAccId_${node.id}`
-                                  )
-                                }
-                                options={glOptions}
-                                labelKey="displayLabel"
-                                valueKey="id"
-                                readOnly={node.IsMapped}
-                                placeholder="Select GL"
-                              />
-                            )}
-                          </td>
-                          <td>
-                            {isLeaf && (
-                              <CommonInputFields
-                                control={control}
-                                errors={errors}
-                                noBottomMargin
-                                type="searchableDropdown"
-                                name={`gainLossAccId_${node.id}`}
-                                onChangeHandler={() =>
-                                  clearFieldError(`gainLossAccId_${node.id}`)
-                                }
-                                options={glOptions}
-                                labelKey="displayLabel"
-                                valueKey="id"
-                                readOnly={node.IsMapped}
-                                placeholder="Select GL"
-                              />
-                            )}
-                          </td>
-                          <td>
-                            {isLeaf && (
-                              <CommonInputFields
-                                control={control}
-                                errors={errors}
-                                noBottomMargin
-                                type="searchableDropdown"
-                                name={`revaluationReserveAccId_${node.id}`}
-                                onChangeHandler={() =>
-                                  clearFieldError(
-                                    `revaluationReserveAccId_${node.id}`
-                                  )
-                                }
-                                options={glOptions}
-                                labelKey="displayLabel"
-                                valueKey="id"
-                                readOnly={node.IsMapped}
-                                placeholder="Select GL"
-                              />
-                            )}
-                          </td>
-                          <td>
-                            {isLeaf && (
-                              <CommonInputFields
-                                control={control}
-                                errors={errors}
-                                noBottomMargin
-                                type="searchableDropdown"
-                                name={`payableGLId_${node.id}`}
-                                onChangeHandler={() =>
-                                  clearFieldError(`payableGLId_${node.id}`)
-                                }
-                                options={glOptions}
-                                labelKey="displayLabel"
-                                valueKey="id"
-                                readOnly={node.IsMapped}
-                                placeholder="Select GL"
-                              />
-                            )}
-                          </td>
-                          <td>
-                            {isLeaf && (
-                              <CommonInputFields
-                                control={control}
-                                errors={errors}
-                                noBottomMargin
-                                type="searchableDropdown"
-                                name={`expenseAccId_${node.id}`}
-                                onChangeHandler={() =>
-                                  clearFieldError(`expenseAccId_${node.id}`)
-                                }
-                                options={glOptions}
-                                labelKey="displayLabel"
-                                valueKey="id"
-                                readOnly={node.IsMapped}
-                                placeholder="Select GL"
-                              />
-                            )}
-                          </td>
-                          <td>
-                            {isLeaf && (
-                              <CommonInputFields
-                                control={control}
-                                errors={errors}
-                                noBottomMargin
-                                type="searchableDropdown"
-                                name={`receivableAccId_${node.id}`}
-                                onChangeHandler={() =>
-                                  clearFieldError(`receivableAccId_${node.id}`)
-                                }
-                                options={glOptions}
-                                labelKey="displayLabel"
-                                valueKey="id"
-                                readOnly={node.IsMapped}
-                                placeholder="Select GL"
-                              />
-                            )}
-                          </td>
-                          <td>
-                            {isLeaf && (
-                              <CommonInputFields
-                                control={control}
-                                errors={errors}
-                                noBottomMargin
-                                type="searchableDropdown"
-                                name={`cashAccId_${node.id}`}
-                                onChangeHandler={() =>
-                                  clearFieldError(`cashAccId_${node.id}`)
-                                }
-                                options={glOptions}
-                                labelKey="displayLabel"
-                                valueKey="id"
-                                readOnly={node.IsMapped}
-                                placeholder="Select GL"
-                              />
-                            )}
-                          </td>
+                          {GL_COLUMNS.map(({ key }) => {
+                            const columnOptions = isLeaf
+                              ? getGlColumnOptions(key, node[key])
+                              : [];
+                            return (
+                              <td key={key}>
+                                {isLeaf && (
+                                  <CommonInputFields
+                                    control={control}
+                                    errors={errors}
+                                    noBottomMargin
+                                    type="searchableDropdown"
+                                    name={`${key}_${node.id}`}
+                                    onChangeHandler={() =>
+                                      clearFieldError(`${key}_${node.id}`)
+                                    }
+                                    options={columnOptions}
+                                    labelKey="displayLabel"
+                                    valueKey="id"
+                                    readOnly={node.IsMapped}
+                                    placeholder={
+                                      columnOptions.length
+                                        ? 'Select GL'
+                                        : 'No matching GL'
+                                    }
+                                  />
+                                )}
+                              </td>
+                            );
+                          })}
                           <td>
                             {isLeaf && (
                               <CommonInputFields
@@ -605,10 +582,17 @@ const AssetGroupCreate = () => {
             </div>
 
             <div className="d-flex justify-content-end gap-2 mt-3">
-              <Button variant="danger" type="button" onClick={fnClear}>
+              <Button
+                variant="danger"
+                type="button"
+                onClick={fnClear}
+                disabled={isPageLoading || !hasRows}>
                 Reset
               </Button>
-              <Button variant="success" type="submit" disabled={inProgress}>
+              <Button
+                variant="success"
+                type="submit"
+                disabled={inProgress || isPageLoading || !hasRows}>
                 Save
               </Button>
             </div>
