@@ -19,15 +19,9 @@ import {
   voucherNarration
 } from '../AssetDisposal.config';
 
-const VoucherBlock = ({
-  voucher,
-  index,
-  total,
-  context,
-  disabled,
-  pdfFileName,
-  showPosition
-}) => {
+// Disposal and maintenance each generate exactly one voucher, so this
+// renders one voucher — no "1 of 1" position and no voucher count.
+const VoucherBlock = ({ voucher, context, disabled, pdfFileName }) => {
   const voucherInfo = mapVoucherInfo(voucher, context);
   const narration = voucherNarration(voucher);
 
@@ -39,35 +33,26 @@ const VoucherBlock = ({
   return (
     <div className="border rounded p-3 mb-3">
       <div
-        className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 p-2 rounded"
+        className="d-flex justify-content-end gap-2 mb-3 p-2 rounded"
         style={{ background: 'var(--table-row-muted-bg)' }}>
-        {showPosition && (
-          <div>
-            <div className="text-muted small">Voucher</div>
-            <strong>{`${index + 1} of ${total}`}</strong>
-          </div>
-        )}
-
-        <div className="d-flex gap-2 ms-auto">
-          <CommonTooltip text={'Print'}>
-            <button
-              type="button"
-              onClick={() => printPDFprint(docDef)}
-              className="btn btn-success shadow sharp"
-              disabled={disabled}>
-              <BsPrinter className="fs-3" />
-            </button>
-          </CommonTooltip>
-          <CommonTooltip text={'PDF'}>
-            <button
-              type="button"
-              onClick={() => printPDF(docDef, pdfFileName)}
-              className="btn btn-success shadow sharp"
-              disabled={disabled}>
-              <BsFiletypePdf className="fs-3" />
-            </button>
-          </CommonTooltip>
-        </div>
+        <CommonTooltip text={'Print'}>
+          <button
+            type="button"
+            onClick={() => printPDFprint(docDef)}
+            className="btn btn-success shadow sharp"
+            disabled={disabled}>
+            <BsPrinter className="fs-3" />
+          </button>
+        </CommonTooltip>
+        <CommonTooltip text={'PDF'}>
+          <button
+            type="button"
+            onClick={() => printPDF(docDef, pdfFileName)}
+            className="btn btn-success shadow sharp"
+            disabled={disabled}>
+            <BsFiletypePdf className="fs-3" />
+          </button>
+        </CommonTooltip>
       </div>
 
       <InvoiceCommonDetails
@@ -83,7 +68,7 @@ const VoucherBlock = ({
 const AssetDisposalVoucherPreviewModal = ({
   show,
   onClose,
-  vouchers = [],
+  voucher = null,
   currencyCode = '',
   userName = '',
   onConfirm,
@@ -92,19 +77,9 @@ const AssetDisposalVoucherPreviewModal = ({
   title = 'Disposal Voucher Preview',
   pdfFileName = 'Asset Disposal Voucher',
   emptyMessage = 'No disposal voucher was generated for the selected asset.',
-  confirmLabel = 'Submit',
-  // A flow that only ever produces one voucher (maintenance): no "1 of 1"
-  // position, no count in the title or the footer, and only the first voucher
-  // is rendered. Disposal keeps the multi-voucher layout.
-  singleVoucher = false
+  confirmLabel = 'Submit'
 }) => {
-  const shownVouchers = singleVoucher ? vouchers.slice(0, 1) : vouchers;
-  const hasVouchers = shownVouchers.length > 0;
-  const showCount = hasVouchers && !singleVoucher;
-  const grandTotal = shownVouchers.reduce(
-    (sum, voucher) => sum + (Number(voucher?.totalDebit) || 0),
-    0
-  );
+  const hasVoucher = Boolean(voucher);
   const context = { currencyCode, userName };
 
   return (
@@ -112,21 +87,15 @@ const AssetDisposalVoucherPreviewModal = ({
       show={show}
       onClose={onClose}
       size="xl"
-      title={showCount ? `${title} (${shownVouchers.length})` : title}
+      title={title}
       showCloseButton>
-      {hasVouchers ? (
-        shownVouchers.map((voucher, index) => (
-          <VoucherBlock
-            key={voucher?.voucherNo ?? index}
-            voucher={voucher}
-            index={index}
-            total={shownVouchers.length}
-            context={context}
-            disabled={inProgress}
-            pdfFileName={pdfFileName}
-            showPosition={!singleVoucher}
-          />
-        ))
+      {hasVoucher ? (
+        <VoucherBlock
+          voucher={voucher}
+          context={context}
+          disabled={inProgress}
+          pdfFileName={pdfFileName}
+        />
       ) : (
         <div className="text-center py-5">
           <MdOutlineInfo
@@ -147,8 +116,8 @@ const AssetDisposalVoucherPreviewModal = ({
           background: 'var(--card-bg)'
         }}>
         <div className="text-muted small">
-          {hasVouchers
-            ? `${showCount ? `${shownVouchers.length} voucher${shownVouchers.length > 1 ? 's' : ''} · ` : ''}Total ${amountFormatter(grandTotal)}${currencyCode ? ` ${currencyCode}` : ''}`
+          {hasVoucher
+            ? `Total ${amountFormatter(Number(voucher?.totalDebit) || 0)}${currencyCode ? ` ${currencyCode}` : ''}`
             : ''}
         </div>
 
@@ -160,7 +129,7 @@ const AssetDisposalVoucherPreviewModal = ({
             disabled={inProgress}>
             Cancel
           </Button>
-          {canSubmit && hasVouchers && (
+          {canSubmit && hasVoucher && (
             <Button
               type="button"
               variant="success"

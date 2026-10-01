@@ -92,7 +92,7 @@ const AssetDisposalCreate = () => {
 
   const { MOTHER_MENU, ACTIVE_MENU, CREATE } = BREADCRUMB_TEXT.assetDisposal;
 
-  const [previewVouchers, setPreviewVouchers] = useState([]);
+  const [previewVoucher, setPreviewVoucher] = useState(null);
   const [pendingPayload, setPendingPayload] = useState(null);
   const [showPreview, setShowPreview] = useState(false);
 
@@ -212,12 +212,12 @@ const AssetDisposalCreate = () => {
 
   const fnClear = () => {
     reset(buildDefaultValues());
-    setPreviewVouchers([]);
+    setPreviewVoucher(null);
     setPendingPayload(null);
   };
 
   const onPreviewSuccess = (_message, data) => {
-    setPreviewVouchers(normalizePreviewVouchers(data));
+    setPreviewVoucher(normalizePreviewVouchers(data)[0] ?? null);
     setShowPreview(true);
   };
 
@@ -497,7 +497,7 @@ const AssetDisposalCreate = () => {
       <AssetDisposalVoucherPreviewModal
         show={showPreview}
         onClose={() => setShowPreview(false)}
-        vouchers={previewVouchers}
+        voucher={previewVoucher}
         currencyCode={getActiveBranch()?.currencyCode ?? ''}
         userName={userData?.userName ?? ''}
         onConfirm={handleConfirmSubmit}

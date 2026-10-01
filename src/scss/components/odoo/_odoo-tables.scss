@@ -44,7 +44,8 @@
       min-height: var(--odoo-header-row-h, 40px);
       padding: 8px 5px;
       vertical-align: middle;
-      font-size: 1rem;
+      // Driven by src/constants/tableConfig.js
+      font-size: var(--table-header-font-size, 1rem);
       font-weight: 500;
       text-transform: none;
       letter-spacing: normal;
@@ -63,7 +64,8 @@
         height: var(--odoo-row-h, 41px);
         padding: 8px 5px;
         vertical-align: middle;
-        font-size: 1rem;
+        // Driven by src/constants/tableConfig.js
+        font-size: var(--table-body-font-size, 1rem);
         border-bottom: 1px solid var(--border-color);
         border-top: 0;
         // No `max-width` here (was `22rem`, ~264-308px depending on the

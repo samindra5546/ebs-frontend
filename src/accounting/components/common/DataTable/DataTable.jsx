@@ -1486,6 +1486,7 @@ const DataTable = ({
             {/*-------------- custom footer -------------- */}
             {footerRows.length > 0 && dataList?.length > 0 && (
               <tfoot
+                className={isFooterSticky ? 'datatable-footer-sticky' : undefined}
                 style={{
                   ...(isFooterSticky
                     ? { position: 'sticky', bottom: -2, zIndex: 5 }

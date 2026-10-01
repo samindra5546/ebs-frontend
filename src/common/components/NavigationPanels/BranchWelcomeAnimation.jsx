@@ -53,7 +53,8 @@ export function BranchWelcomeAnimation({ branchName, isOpen, onComplete }) {
             // 'linear-gradient(135deg, #0b2447 0%, #19376d 50%, #576cbc 100%)',
             'linear-gradient(135deg, #0f172a 0%, #111827 45%, #1e293b 100%)',
           transition: 'opacity 0.5s',
-          opacity: phase === 'enter' ? 0 : phase === 'exit' ? 0 : 1
+          // stays opaque through 'exit' so the page underneath never shows before the reload
+          opacity: phase === 'enter' ? 0 : 1
         }}
       />
 

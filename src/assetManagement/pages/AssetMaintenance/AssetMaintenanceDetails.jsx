@@ -227,6 +227,14 @@ const AssetMaintenanceDetails = () => {
               <PropRow label="Asset Code" value={info?.assetCode} />
               <PropRow label="Location" value={info?.assetLocation} />
               <PropRow
+                label="Allocated To"
+                value={
+                  info?.assetAllocationID
+                    ? nameWithCode(info?.employeeName, info?.employeeCode)
+                    : 'Unallocated'
+                }
+              />
+              <PropRow
                 label="Status"
                 value={
                   <StatusPill tone={statusTone(info?.status)}>
