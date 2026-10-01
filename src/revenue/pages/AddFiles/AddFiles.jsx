@@ -1,17 +1,154 @@
 // --- third-party packages ---
+import { useMemo } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { BsArrowLeft } from 'react-icons/bs';
+import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 
 // --- @revenue module ---
+import { API } from '@revenue/api/endPoint';
+import useGET from '@revenue/hooks/use-get.hook';
+import usePost from '@revenue/hooks/use-post.hook';
 import { BREADCRUMB_TEXT } from '@revenue/Utils/breadcrumbText';
+import {
+  EXCEL_FILE_TYPE_LABEL,
+  EXCEL_FILE_TYPES
+} from '@revenue/Utils/excelFileTypes';
 
 // --- other modules ---
+import MultiVoucherAttachment from '@accounting/components/GLmodule/Helpers365/MultiVoucherAttachment';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonInputFields, {
+  Label
+} from '@accounting/components/common/CommonInputFields';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+
+// --- local ---
+import addFilesSchema, { hasType } from './addFilesSchema';
 
 const { TITLE_TEXT, ADD_FILES_TITLE_TEXT } = BREADCRUMB_TEXT.addFiles;
 
+const EMPTY_ROW = { excelType: '', file: [] };
+
+const DROPZONE_STYLE = { minHeight: '5rem', maxHeight: '7rem' };
+
+const ICON_SIZE = 30;
+
 const AddFiles = () => {
   const navigate = useNavigate();
+
+  const {
+    data: typesResponse,
+    isFetching: typesLoading,
+    isError: typesError
+  } = useGET(API.EXCEL_TYPES, null, true);
+
+  const excelTypes = useMemo(() => typesResponse?.data ?? [], [typesResponse]);
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors }
+  } = useForm({
+    resolver: yupResolver(addFilesSchema),
+    // Validate as the user edits so each rule shows up under its own field,
+    // not only after the first Submit.
+    mode: 'onChange',
+    defaultValues: { rows: [{ ...EMPTY_ROW }] }
+  });
+
+  const { fields, append, remove } = useFieldArray({ control, name: 'rows' });
+  const rows = useWatch({ control, name: 'rows' });
+
+  // One row per type at most: with 3 types only 3 files can be added.
+  const maxRows = excelTypes.length || 1;
+  const canAddRow = fields.length < maxRows;
+  const canRemoveRow = fields.length > 1;
+
+  /**
+   * The dropdown for one row. A type another row already holds stays in the
+   * list but is `disabled` - AccReactSelectInputController hands that straight
+   * to react-select's `isOptionDisabled`, so it renders greyed out. The row's
+   * OWN type is not disabled, otherwise its current selection would grey out.
+   */
+  const optionsForRow = (rowIndex) => {
+    const takenElsewhere = new Set(
+      (rows ?? [])
+        .filter((row, index) => index !== rowIndex && hasType(row?.excelType))
+        .map((row) => row.excelType)
+    );
+
+    return excelTypes.map((type) => ({
+      ...type,
+      disabled: takenElsewhere.has(type.id)
+    }));
+  };
+
+  // Cancel drops every added row and its file, back to the single empty row the
+  // page opens with. A fresh object, not EMPTY_ROW itself, so the form never
+  // holds a reference to the shared constant.
+  const handleCancel = () => reset({ rows: [{ ...EMPTY_ROW }] });
+
+  /**
+   * The upload answers per FILE, each with its own statusCode, under an overall
+   * success - so a 2xx does not mean every file was accepted. Failures are
+   * surfaced by name, and the page still returns to the list either way: the
+   * files that did land are listed there (with their own status), and staying
+   * here would invite re-submitting the whole form and uploading those again.
+   */
+  const onUploadSuccess = (message, results) => {
+    const failed = (Array.isArray(results) ? results : []).filter(
+      (result) => Number(result?.statusCode) >= 400
+    );
+
+    if (failed.length) {
+      notifyError(
+        failed
+          .map((result) => `${result?.fileName}: ${result?.message}`)
+          .join('\n')
+      );
+    } else {
+      notifySuccess(message || 'Files uploaded');
+    }
+
+    navigate(-1);
+  };
+
+  const { mutate: uploadFiles, isLoading: uploading } = usePost(
+    API.UPLOAD_FILES,
+    onUploadSuccess,
+    undefined,
+    // multipart
+    true
+  );
+
+  /**
+   * One form field per type, named `<type>Files` in camelCase - CAPPING ->
+   * `cappingFiles`, built off the name the API itself returned so a new type
+   * needs no change here. The File is `attachment.file`: MultiVoucherAttachment
+   * stores a wrapper, not the File.
+   */
+  const onSubmit = (data) => {
+    const formData = new FormData();
+
+    data.rows.forEach((row) => {
+      const typeName = excelTypes.find((type) => type.id === row.excelType)?.name;
+      const file = row.file?.[0]?.file;
+      if (!typeName || !file) return;
+
+      formData.append(`${typeName.toLowerCase()}Files`, file);
+    });
+
+    uploadFiles(formData);
+  };
+
+  const iconButtonStyle = (enabled, color) => ({
+    color: enabled ? color : 'var(--text-muted)',
+    cursor: enabled ? 'pointer' : 'not-allowed',
+    opacity: enabled ? 1 : 0.5
+  });
 
   return (
     <>
@@ -31,7 +168,105 @@ const AddFiles = () => {
               </button>
             </div>
 
-            <div className="card-body" />
+            <div className="card-body">
+              {typesError && (
+                <div className="alert alert-danger" role="alert">
+                  Could not load the file types. Try refreshing the page.
+                </div>
+              )}
+
+              {fields.map((field, index) => (
+                <div
+                  key={field.id}
+                  className="d-flex align-items-start gap-3 border rounded p-3 mb-3">
+                  <div className="flex-grow-1" style={{ minWidth: 0 }}>
+                    <div className="row">
+                      <div className="col-md-6">
+                        <CommonInputFields
+                          control={control}
+                          errors={errors}
+                          type="searchableDropdown"
+                          name={`rows.${index}.excelType`}
+                          label="Type"
+                          required
+                          // Required for a dotted name - without it the field
+                          // layout does a flat `errors[name]` lookup that
+                          // never matches a nested path.
+                          nestedData
+                          options={optionsForRow(index)}
+                          isLoading={typesLoading}
+                        />
+                      </div>
+                    </div>
+
+                    <Label label="Upload File" required />
+                    <MultiVoucherAttachment
+                      control={control}
+                      name={`rows.${index}.file`}
+                      fileType={EXCEL_FILE_TYPES}
+                      fileTypeLabel={EXCEL_FILE_TYPE_LABEL}
+                      // One workbook per row, enforced two ways: no
+                      // multi-select in the dialog, and a hard cap on what the
+                      // field can hold.
+                      isMultipleFileUploadAllowed={false}
+                      maxFiles={1}
+                      customStyle={DROPZONE_STYLE}
+                    />
+                    {errors?.rows?.[index]?.file?.message && (
+                      <small className="text-danger">
+                        {errors.rows[index].file.message}
+                      </small>
+                    )}
+                  </div>
+
+                  <div className="d-flex align-items-center gap-1 pt-4">
+                    <button
+                      type="button"
+                      className="btn p-0 border-0 bg-transparent lh-1"
+                      title={
+                        canAddRow
+                          ? 'Add another type and file'
+                          : 'Every type already has a row'
+                      }
+                      aria-label="Add row"
+                      disabled={!canAddRow}
+                      onClick={() => append({ ...EMPTY_ROW })}
+                      style={iconButtonStyle(canAddRow, 'var(--success)')}>
+                      <MdAddCircle size={ICON_SIZE} />
+                    </button>
+                    <button
+                      type="button"
+                      className="btn p-0 border-0 bg-transparent lh-1"
+                      title={
+                        canRemoveRow ? 'Remove this row' : 'At least one row'
+                      }
+                      aria-label="Remove row"
+                      disabled={!canRemoveRow}
+                      onClick={() => remove(index)}
+                      style={iconButtonStyle(canRemoveRow, 'var(--danger)')}>
+                      <MdRemoveCircle size={ICON_SIZE} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+
+              <div className="d-flex justify-content-end gap-3 mt-3">
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  disabled={uploading}
+                  onClick={handleCancel}>
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-success"
+                  disabled={uploading}
+                  onClick={handleSubmit(onSubmit)}>
+                  {uploading ? 'Submitting...' : 'Submit'}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>

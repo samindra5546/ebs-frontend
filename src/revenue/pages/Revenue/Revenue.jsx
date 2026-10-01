@@ -17,6 +17,8 @@ import CommonTable from '@accounting/components/common/CommonTable';
 import LoadingButton from '@accounting/components/common/LoadingButton';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { formatDateWithTime12H } from '@accounting/utilities/acc_dateFormatter';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import useLoadingToast from '@accounting/utils/useLoadingToast';
 
 const { TITLE_TEXT, DATA_UPLOAD_TITLE_TEXT, DATA_UPLOAD_LIST } =
   BREADCRUMB_TEXT.dataUpload;
@@ -53,6 +55,45 @@ const Revenue = () => {
     hasViewPermission
   );
 
+  // ProcessCappingData is a GET, but it is an ACTION, not data to display: the
+  // condition is `false` so it never fires on mount, and the Run button calls
+  // its `refetch` to trigger it. `isFetching` (not `isLoading`, which stays true
+  // forever for a disabled query) is the in-flight flag.
+  const { refetch: runProcess, isFetching: running } = useGET(
+    API.PROCESS_CAPPING_DATA,
+    null,
+    false
+  );
+
+  // A scheduler-style call can take a while: a persistent "running" toast
+  // stays up until the request settles, then the result toast replaces it.
+  useLoadingToast(running, 'Running capping process...');
+
+  /**
+   * Shows the response in a toast: the API's own message plus the batch it
+   * created. `refetch` resolves rather than throws, so a failure arrives as
+   * `isError` - useGET has already turned the backend's message into
+   * `error.message`. The list is refetched on success, since processing changes
+   * the status of the rows it picked up.
+   */
+  const handleRun = async () => {
+    const { data: response, isError, error } = await runProcess();
+
+    if (isError) {
+      notifyError(error?.message || 'Could not run the process');
+      return;
+    }
+
+    const result = response?.data;
+    const details = [
+      result?.batchCode && `Batch: ${result.batchCode}`,
+      result?.documentNumber && `Document: ${result.documentNumber}`
+    ].filter(Boolean);
+
+    notifySuccess([response?.message || 'Processed', ...details].join(' | '));
+    refetch();
+  };
+
   return (
     <>
       <AccPageTitle motherMenu={TITLE_TEXT} activeMenu={DATA_UPLOAD_TITLE_TEXT} />
@@ -86,9 +127,13 @@ const Revenue = () => {
                       Add Files
                     </button>
                     {/* Same markup as Depreciation & Amortization's Run Now. */}
-                    <LoadingButton text="Run" showChildrenWhileLoading>
-                      <FaPlay className="p-0 font-bold" size={14} />
-                      <span className="ms-2">Run</span>
+                    <LoadingButton
+                      text="Run"
+                      onClick={handleRun}
+                      isLoading={running}
+                      showChildrenWhileLoading>
+                      {!running && <FaPlay className="p-0 font-bold" size={14} />}
+                      <span className={running ? '' : 'ms-2'}>Run</span>
                     </LoadingButton>
                   </div>
 
