@@ -1,0 +1,100 @@
+{
+  "statusCode": 200,
+  "message": null,
+  "data": {
+    "overallStatus": "Completed",
+    "isLedgerInUse": true,
+    "requiredSections": 8,
+    "configuredRequiredSections": 8,
+    "sections": [
+      {
+        "section": "CompanyInformation",
+        "name": "Company Information",
+        "order": 1,
+        "isRequired": true,
+        "status": "Configured",
+        "isLocked": true,
+        "message": null,
+        "data": null,
+        "options": null
+      },
+      {
+        "section": "CompanyDimensions",
+        "name": "Company Dimensions",
+        "order": 2,
+        "isRequired": true,
+        "status": "Configured",
+        "isLocked": false,
+        "message": null,
+        "data": null,
+        "options": null
+      },
+      {
+        "section": "CompanyDimensionItems",
+        "name": "Company Dimension Items",
+        "order": 3,
+        "isRequired": true,
+        "status": "Configured",
+        "isLocked": false,
+        "message": null,
+        "data": null,
+        "options": null
+      },
+      {
+        "section": "CompanyDimensionItemsMapping",
+        "name": "Company Dimension Items Mapping",
+        "order": 4,
+        "isRequired": true,
+        "status": "Configured",
+        "isLocked": false,
+        "message": null,
+        "data": null,
+        "options": null
+      },
+      {
+        "section": "GlSettings",
+        "name": "GL Settings",
+        "order": 5,
+        "isRequired": true,
+        "status": "Configured",
+        "isLocked": false,
+        "message": null,
+        "data": null,
+        "options": null
+      },
+      {
+        "section": "AmountSeparator",
+        "name": "Amount Separator",
+        "order": 6,
+        "isRequired": true,
+        "status": "Configured",
+        "isLocked": false,
+        "message": null,
+        "data": null,
+        "options": null
+      },
+      {
+        "section": "VoucherPostingMode",
+        "name": "Voucher Posting Mode",
+        "order": 7,
+        "isRequired": true,
+        "status": "Configured",
+        "isLocked": false,
+        "message": null,
+        "data": null,
+        "options": null
+      },
+      {
+        "section": "VoucherNumberFormat",
+        "name": "Voucher Number Format",
+        "order": 8,
+        "isRequired": true,
+        "status": "Configured",
+        "isLocked": true,
+        "message": null,
+        "data": null,
+        "options": null
+      }
+    ]
+  }
+}

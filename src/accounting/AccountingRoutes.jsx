@@ -1,4 +1,7 @@
+// --- third-party packages ---
 import { lazy } from '@loadable/component';
+
+// --- @accounting module ---
 import {
   account_category_route__path,
   CASH_FLOW_REPORT_PATH,
@@ -26,10 +29,11 @@ import {
   spgl_route__path,
   SUPPLIER_MASTER,
   SUPPLIER_RECON_CONFIG,
+  SYSTEM_SETUP_STATUS_PATH,
   voucher_category_route__path,
   VOUCHER_TYPE,
   VOUCHER_TYPE_PARTICULAR
-} from '../accounting/utilities/pathName';
+} from '@accounting/utilities/pathName';
 
 /**
 
@@ -53,6 +57,9 @@ const InboxLog = lazy(() => import('./pages/audit/InboxLog'));
 //#region
 const CompanySetup = lazy(
   () => import('./pages/centralconfiguration/CompanySetup')
+);
+const SystemSetupStatus = lazy(
+  () => import('./pages/centralconfiguration/SystemSetupStatus')
 );
 const GLSettings = lazy(
   () => import('./pages/centralconfiguration/GLSettings')
@@ -440,6 +447,11 @@ const AccountingRoutes = [
    * **/
 
   //#region
+  {
+    // Open to every signed-in user - see statusPage in systemSetupConfig.js.
+    path: SYSTEM_SETUP_STATUS_PATH,
+    element: <SystemSetupStatus />
+  },
   {
     path: 'company-setup',
     element: <CompanySetup />
