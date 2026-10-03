@@ -105,7 +105,27 @@ export const SETUP_SECTION = {
   GlSettings: 'GlSettings',
   AmountSeparator: 'AmountSeparator',
   VoucherPostingMode: 'VoucherPostingMode',
-  VoucherNumberFormat: 'VoucherNumberFormat'
+  VoucherNumberFormat: 'VoucherNumberFormat',
+  // Agreed with the backend 2026-10-03 (sample: src/accounting/
+  // StatusAndDataResp.json), NOT returned yet. Until they are, steps 6-9 keep
+  // their `probe` source; once they ship, each becomes
+  // `source: { type: 'backend', section: SETUP_SECTION.<name> }`.
+  ChartOfParentAccount: 'ChartOfParentAccount',
+  ChartOfAccount: 'ChartOfAccount',
+  FinancialYear: 'FinancialYear',
+  VoucherCategory: 'VoucherCategory'
+};
+
+/**
+ * Mirror of the backend's SetupOverallStatus enum - the CommonSetup
+ * `overallStatus` field, serialised as its name. Counted over `isRequired`
+ * sections only: none configured = NotStarted, some = InProgress, all =
+ * Completed.
+ */
+export const SETUP_OVERALL_STATUS = {
+  NotStarted: 'NotStarted',
+  InProgress: 'InProgress',
+  Completed: 'Completed'
 };
 
 // Cheapest possible existence check: one row, plus `totalRecords`.

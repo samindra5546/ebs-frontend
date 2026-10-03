@@ -134,6 +134,23 @@ no frontend change (2026-10-03):
 6. `VoucherNumberFormat.data.id` is the empty GUID even when configured.
 7. `StatusAndData` returns the dimension-mapping tree unpaginated.
 
+## Backend contract (agreed 2026-10-03, not shipped yet)
+Proposed shapes live in `src/accounting/StatusResp.json` /
+`StatusAndDataResp.json`: four new sections (`ChartOfParentAccount`,
+`ChartOfAccount`, `FinancialYear`, `VoucherCategory`) at orders 6-9, dimension
+sections 10-12 with `isRequired: false`, counts over required sections only.
+`overallStatus` is the backend's `SetupOverallStatus` enum, mirrored as
+`SETUP_OVERALL_STATUS` (nothing renders it yet).
+
+**Principle stated to the backend: "what we get we show".** Business rules
+(minimum parent length, which fiscal year is active, what counts as a GL, when
+a section is Configured) are the backend's. The frontend's own `requiredFields`
+/ `check` rules and the four probes are INTERIM stopgaps — when the sections
+ship, switch steps 6-9 to `type: 'backend'` and delete the stopgap rules, or
+the frontend can contradict the backend's status. The frontend keeps only
+presentation: which page a step opens, instructions, the toast, the strict
+page gates.
+
 ## Open
 - GL Settings' own form (`gl-settings-validation-schema.js`) still accepts
   `parentLength` 1-3, which System Health then reports as not done. Raised with
