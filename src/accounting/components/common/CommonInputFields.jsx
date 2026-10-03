@@ -580,11 +580,16 @@ export const CustomStatusCheckbox = ({ name, control, ...props }) => {
   );
 };
 
+// `inverted` shows the box as the NEGATION of the stored value and writes the
+// negation back, so the label can read the opposite way to the field without
+// the form or the payload changing - e.g. an "Include Tax" box over `isIgnore`
+// (checked <=> isIgnore false). externalOnChange receives the STORED value.
 export const CustomCheckbox = ({
   name,
   control,
   text,
   onChange: externalOnChange,
+  inverted = false,
   ...props
 }) => {
   return (
@@ -596,12 +601,13 @@ export const CustomCheckbox = ({
           className="fw-none common-option-text"
           label={text}
           id={name}
-          checked={value || false}
+          checked={inverted ? !value : value || false}
           style={{ fontWeight: 'normal', marginBottom: 0 }}
           onChange={(e) => {
-            onChange(e.target.checked);
+            const storedValue = inverted ? !e.target.checked : e.target.checked;
+            onChange(storedValue);
             if (externalOnChange) {
-              externalOnChange(e.target.checked);
+              externalOnChange(storedValue);
             }
           }}
           {...props}

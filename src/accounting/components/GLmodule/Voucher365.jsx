@@ -852,15 +852,6 @@ function Voucher365({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [arrayRuleInputs, isSubmitted, rowIndexKey]);
 
-  const rowExcludedFromTax = () => {
-    const currentRows = getValues(
-      `moduleWiseTransactions.${currentIndex}.moduleWiseTransactionDetails`
-    );
-    const allChecked =
-      currentRows?.every((row) => row?.isIgnore === true) ?? false;
-    setValue(`moduleWiseTransactions.${currentIndex}.isIgnore`, allChecked);
-  };
-
   const { hasPermission: hasMultiVoucherExcludePermission } =
     useAccessPermission(AccountingComponentCode.TaxPermission);
 
@@ -884,7 +875,7 @@ function Voucher365({
             <th className="text-center">Budget</th>
             <th className="text-center">Reference</th>
             {hasMultiVoucherExcludePermission && (
-              <th className="text-center">Ex. Tax</th>
+              <th className="text-center">Incl. Tax</th>
             )}
             <th className="text-center">Attachment</th>
             <th className="text-center">Action</th>
@@ -1246,12 +1237,15 @@ function Voucher365({
                         //   minWidth: '2rem'
                         // }}
                       >
+                        {/* "Incl. Tax": checked <=> isIgnore false. The
+                            field keeps the backend's meaning; only the box
+                            is inverted. */}
                         <CommonInputFields
                           errors={errors}
                           type={'checkbox'}
                           name={`${accessor(index)}.isIgnore`}
                           control={control}
-                          onChange={rowExcludedFromTax}
+                          inverted
                           noBottomMargin
                         />
                       </div>

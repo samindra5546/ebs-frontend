@@ -36,7 +36,6 @@ export default function EntryTable({
   handleDimensionChange,
   dimensionDropdownHandler,
   hasExcludePermission,
-  rowExcludedFromTax,
   scePool,
   addToScePool,
   transactionRow,
@@ -138,7 +137,7 @@ export default function EntryTable({
             <th className="text-center">Descriptions</th>
             <th className="text-center">Reference</th>
 
-            {hasExcludePermission && <th className="text-center">Ex. Tax</th>}
+            {hasExcludePermission && <th className="text-center">Incl. Tax</th>}
 
             <th className="text-center">Attachment</th>
             <th className="text-center"></th>
@@ -165,7 +164,6 @@ export default function EntryTable({
               handleDimensionChange={handleDimensionChange}
               dimensionDropdownHandler={dimensionDropdownHandler}
               hasExcludePermission={hasExcludePermission}
-              rowExcludedFromTax={rowExcludedFromTax}
               scePool={scePool}
               addToScePool={addToScePool}
               remove={remove}
