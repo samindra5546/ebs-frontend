@@ -4,8 +4,8 @@
   "data": {
     "overallStatus": "Completed",
     "isLedgerInUse": true,
-    "requiredSections": 8,
-    "configuredRequiredSections": 8,
+    "requiredSections": 9,
+    "configuredRequiredSections": 9,
     "sections": [
       {
         "section": "CompanyInformation",
@@ -61,10 +61,237 @@
         "options": null
       },
       {
-        "section": "CompanyDimensions",
-        "name": "Company Dimensions",
+        "section": "GlSettings",
+        "name": "GL Settings",
         "order": 2,
         "isRequired": true,
+        "status": "Configured",
+        "isLocked": false,
+        "message": null,
+        "data": {
+          "parentLength": 5,
+          "glApprove": false,
+          "accountComboFormat": 1,
+          "accountComboFormatName": "Code",
+          "coaView": 1,
+          "coaViewName": "Tree"
+        },
+        "options": null
+      },
+      {
+        "section": "VoucherNumberFormat",
+        "name": "Voucher Number Format",
+        "order": 3,
+        "isRequired": true,
+        "status": "Configured",
+        "isLocked": true,
+        "message": null,
+        "data": {
+          "id": "3f6b2c1e-8d4a-4b7e-9c21-5a0f7e2d9b14",
+          "preview": "0000-mm-yy-XX-000",
+          "length": 17,
+          "voucherNumberFormat": [
+            {
+              "id": "a1c94e27-6f3b-4d85-b2e0-7c19d4f8a356",
+              "name": "SequenceNumber",
+              "length": 4,
+              "format": "0000",
+              "isActive": true,
+              "order": 1
+            },
+            {
+              "id": "b7d2e5f1-3a9c-4e68-8f40-2d6b1c7e9a03",
+              "name": "DateFormat",
+              "length": 5,
+              "format": "mm-yy",
+              "isActive": true,
+              "order": 2
+            },
+            {
+              "id": "c4e8a1b9-5d27-4f3c-a6e1-9b0d3f5c7e28",
+              "name": "VoucherType",
+              "length": 2,
+              "format": "XX",
+              "isActive": true,
+              "order": 3
+            },
+            {
+              "id": "d9f3b6c2-1e84-4a5d-b7c9-0e2a6d8f4b71",
+              "name": "BranchCode",
+              "length": 3,
+              "format": "000",
+              "isActive": true,
+              "order": 4
+            }
+          ],
+          "isLocked": true
+        },
+        "options": [
+          {
+            "code": "yy",
+            "name": "Year (2 digit)"
+          },
+          {
+            "code": "yyyy",
+            "name": "Year (4 digit)"
+          },
+          {
+            "code": "mm-yy",
+            "name": "Month-Year"
+          },
+          {
+            "code": "yy-yy",
+            "name": "Fiscal Year"
+          },
+          {
+            "code": "dd-mm-yy",
+            "name": "Day-Month-Year"
+          }
+        ]
+      },
+      {
+        "section": "VoucherPostingMode",
+        "name": "Voucher Posting Mode",
+        "order": 4,
+        "isRequired": true,
+        "status": "Configured",
+        "isLocked": false,
+        "message": null,
+        "data": {
+          "code": "maker-posting-checker-approver",
+          "name": "Posting by maker"
+        },
+        "options": [
+          {
+            "code": "maker-checker-approver-posting",
+            "name": "Posting by checker",
+            "message": "The checker is responsible for posting the voucher after approval."
+          },
+          {
+            "code": "maker-posting-checker-approver",
+            "name": "Posting by maker",
+            "message": "The maker is responsible for posting the voucher after the checker reviews and approves it."
+          }
+        ]
+      },
+      {
+        "section": "AmountSeparator",
+        "name": "Amount Separator",
+        "order": 5,
+        "isRequired": true,
+        "status": "Configured",
+        "isLocked": false,
+        "message": null,
+        "data": {
+          "code": "en-US",
+          "name": "Western Amount Separator"
+        },
+        "options": [
+          {
+            "code": "en-US",
+            "name": "Western Amount Separator"
+          },
+          {
+            "code": "en-IN",
+            "name": "Indian Amount Separator"
+          }
+        ]
+      },
+      {
+        "section": "ChartOfParentAccount",
+        "name": "Parent GL",
+        "order": 6,
+        "isRequired": true,
+        "status": "Configured",
+        "isLocked": false,
+        "message": null,
+        "data": {
+          "totalRecords": 42,
+          "activeRecords": 41
+        },
+        "options": null
+      },
+      {
+        "section": "ChartOfAccount",
+        "name": "Chart of Account",
+        "order": 7,
+        "isRequired": true,
+        "status": "Configured",
+        "isLocked": false,
+        "message": null,
+        "data": {
+          "totalRecords": 318,
+          "activeRecords": 309
+        },
+        "options": null
+      },
+      {
+        "section": "FinancialYear",
+        "name": "Fiscal Year",
+        "order": 8,
+        "isRequired": true,
+        "status": "Configured",
+        "isLocked": false,
+        "message": null,
+        "data": {
+          "totalRecords": 2,
+          "activeRecords": 1,
+          "activeFinancialYear": {
+            "id": "6e2f8b4d-1c7a-4f93-8e05-b3d9a2c6f1e7",
+            "name": "FY 2026-2027",
+            "fromDate": "2026-07-01T00:00:00",
+            "toDate": "2027-06-30T00:00:00"
+          }
+        },
+        "options": null
+      },
+      {
+        "section": "VoucherCategory",
+        "name": "Voucher Category",
+        "order": 9,
+        "isRequired": true,
+        "status": "Configured",
+        "isLocked": false,
+        "message": null,
+        "data": {
+          "totalRecords": 3,
+          "data": [
+            {
+              "id": "f2a7c9e1-4b6d-4e83-9a15-c8d0b3f6e274",
+              "code": "JV",
+              "name": "Journal Voucher",
+              "type": 4,
+              "typeName": "GL",
+              "fromRange": 1,
+              "toRange": 9999
+            },
+            {
+              "id": "a8d3e6b2-7c1f-4a95-b0e4-2f9c5d1a8e63",
+              "code": "BV",
+              "name": "Bank Voucher",
+              "type": 3,
+              "typeName": "Bank",
+              "fromRange": 1,
+              "toRange": 9999
+            },
+            {
+              "id": "c5b1f9d4-2e8a-4c76-93d0-6a4e7b2f1c58",
+              "code": "PV",
+              "name": "Payment Voucher",
+              "type": 1,
+              "typeName": "Vendor",
+              "fromRange": 1,
+              "toRange": 9999
+            }
+          ]
+        },
+        "options": null
+      },
+      {
+        "section": "CompanyDimensions",
+        "name": "Company Dimensions",
+        "order": 10,
+        "isRequired": false,
         "status": "Configured",
         "isLocked": false,
         "message": null,
@@ -138,8 +365,8 @@
       {
         "section": "CompanyDimensionItems",
         "name": "Company Dimension Items",
-        "order": 3,
-        "isRequired": true,
+        "order": 11,
+        "isRequired": false,
         "status": "Configured",
         "isLocked": false,
         "message": null,
@@ -194,8 +421,8 @@
       {
         "section": "CompanyDimensionItemsMapping",
         "name": "Company Dimension Items Mapping",
-        "order": 4,
-        "isRequired": true,
+        "order": 12,
+        "isRequired": false,
         "status": "Configured",
         "isLocked": false,
         "message": null,
@@ -237,143 +464,6 @@
           }
         ],
         "options": null
-      },
-      {
-        "section": "GlSettings",
-        "name": "GL Settings",
-        "order": 5,
-        "isRequired": true,
-        "status": "Configured",
-        "isLocked": false,
-        "message": null,
-        "data": {
-          "parentLength": 5,
-          "glApprove": false,
-          "accountComboFormat": 1,
-          "accountComboFormatName": "Code",
-          "coaView": 1,
-          "coaViewName": "Tree"
-        },
-        "options": null
-      },
-      {
-        "section": "AmountSeparator",
-        "name": "Amount Separator",
-        "order": 6,
-        "isRequired": true,
-        "status": "Configured",
-        "isLocked": false,
-        "message": null,
-        "data": {
-          "code": "en-US",
-          "name": "Western Amount Separator"
-        },
-        "options": [
-          {
-            "code": "en-US",
-            "name": "Western Amount Separator"
-          },
-          {
-            "code": "en-IN",
-            "name": "Indian Amount Separator"
-          }
-        ]
-      },
-      {
-        "section": "VoucherPostingMode",
-        "name": "Voucher Posting Mode",
-        "order": 7,
-        "isRequired": true,
-        "status": "Configured",
-        "isLocked": false,
-        "message": null,
-        "data": {
-          "code": "maker-posting-checker-approver",
-          "name": "Posting by maker"
-        },
-        "options": [
-          {
-            "code": "maker-checker-approver-posting",
-            "name": "Posting by checker",
-            "message": "The checker is responsible for posting the voucher after approval."
-          },
-          {
-            "code": "maker-posting-checker-approver",
-            "name": "Posting by maker",
-            "message": "The maker is responsible for posting the voucher after the checker reviews and approves it."
-          }
-        ]
-      },
-      {
-        "section": "VoucherNumberFormat",
-        "name": "Voucher Number Format",
-        "order": 8,
-        "isRequired": true,
-        "status": "Configured",
-        "isLocked": true,
-        "message": null,
-        "data": {
-          "id": "00000000-0000-0000-0000-000000000000",
-          "preview": "0000-mm-yy-XX-000",
-          "length": 17,
-          "voucherNumberFormat": [
-            {
-              "id": "00000000-0000-0000-0000-000000000000",
-              "name": "SequenceNumber",
-              "length": 4,
-              "format": "0000",
-              "isActive": true,
-              "order": 1
-            },
-            {
-              "id": "00000000-0000-0000-0000-000000000000",
-              "name": "DateFormat",
-              "length": 5,
-              "format": "mm-yy",
-              "isActive": true,
-              "order": 2
-            },
-            {
-              "id": "00000000-0000-0000-0000-000000000000",
-              "name": "VoucherType",
-              "length": 2,
-              "format": "XX",
-              "isActive": true,
-              "order": 3
-            },
-            {
-              "id": "00000000-0000-0000-0000-000000000000",
-              "name": "BranchCode",
-              "length": 3,
-              "format": "000",
-              "isActive": true,
-              "order": 4
-            }
-          ],
-          "isLocked": true
-        },
-        "options": [
-          {
-            "code": "yy",
-            "name": "Year (2 digit)"
-          },
-          {
-            "code": "yyyy",
-            "name": "Year (4 digit)"
-          },
-          {
-            "code": "mm-yy",
-            "name": "Month-Year"
-          },
-          {
-            "code": "yy-yy",
-            "name": "Fiscal Year"
-          },
-          {
-            "code": "dd-mm-yy",
-            "name": "Day-Month-Year"
-          }
-        ]
       }
     ]
   }
