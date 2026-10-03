@@ -105,6 +105,24 @@ button goes to the blocker ("Open Parent GL first") instead of into the gate.
 It appears in navigation only once a backend menu with that `frontendRoute`
 exists.
 
+**The frontend exemption does not cover the backend.** The axios interceptor
+sends the current page's first path segment as `X-Active-Route`, so requests
+made ON `/system-health` are checked against a route the backend may not know
+→ 403 → every step "Unverified". Registering the menu fixes it; adding it needs
+no frontend change (2026-10-03):
+- `frontendRoute` exactly `system-health` - no leading slash (UserProvider and
+  MenuProvider both compare the bare first segment).
+- Grant it to EVERY role: the toast and both gates send every user there.
+- Keep `requiresMenuPermission: false` as the safety net; `true` would make the
+  toast/gate link land roles without the menu on "Unauthorized".
+- The page reads no permission hook, so the menu's component codes are inert.
+- Not covered: on other pages the checks carry THAT page's route. Fine while the
+  backend only asks "is this route in the user's menus"; if a normal page ever
+  shows "could not be verified", the backend is rejecting the five check GETs
+  for that route - allow-list them there, or send a fixed `X-Active-Route` for
+  these requests (interceptor overwrites it today; only safe once every role
+  has the menu).
+
 ## Backend gaps (reported 2026-10-03, acknowledged)
 1. `SetupSection` covers 5 of the 9 steps; Parent GL, Chart of Account, Fiscal
    Year, Voucher Category are probed from their `GetAll`s. Once sections exist,
