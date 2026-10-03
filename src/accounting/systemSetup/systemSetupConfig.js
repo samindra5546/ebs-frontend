@@ -16,7 +16,7 @@ import {
 
 // --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
-import { SYSTEM_SETUP_STATUS_PATH } from '@accounting/utilities/pathName';
+import { SYSTEM_HEALTH_PATH } from '@accounting/utilities/pathName';
 
 // ============================================================
 // SYSTEM SETUP — the one file to edit
@@ -25,19 +25,23 @@ import { SYSTEM_SETUP_STATUS_PATH } from '@accounting/utilities/pathName';
 // can take a transaction: which steps, in what order of restriction, how each
 // one's status is decided, and what the user is told to do about it.
 //
-// It drives three things, all from this file:
-//   1. the System Setup Status page (`statusPage.path`)
-//   2. the "setup incomplete" warning shown on every other page (`warning`)
-//   3. which routes stay free of that warning: every ENABLED step's `routes`,
-//      the status page itself, and `warning.extraExcludedRoutes`
+// It drives four things, all from this file:
+//   1. the System Health page (`statusPage.path`)
+//   2. the "setup incomplete" toast shown on every other page (`warning`)
+//   3. which routes stay free of that toast: every ENABLED step's `routes`,
+//      the System Health page itself, and `warning.extraExcludedRoutes`
+//   4. the STRICT gates (`strictDependsOn`): opening a step's page while a
+//      strict prerequisite is not complete raises a SweetAlert that cannot be
+//      dismissed - its only buttons leave the page
 //
-// Nothing here restricts navigation. A user can open any route their role
-// allows; this only reports and warns.
+// Apart from those strict gates nothing restricts navigation: a user can open
+// any route their role allows, and is only warned.
 //
 // ── Common edits ───────────────────────────────────────────
 //   include / exclude a step ........ flip `enabled`
 //   informational-only step ......... `required: false` (shown, never warns)
-//   change the order of restriction . edit `dependsOn`
+//   change the order of restriction . edit `dependsOn` (warn only)
+//   make a prerequisite blocking .... move it to `strictDependsOn`
 //   reorder / renumber .............. move the entry; steps are numbered in
 //                                     array order, skipping disabled ones
 //
@@ -48,7 +52,14 @@ import { SYSTEM_SETUP_STATUS_PATH } from '@accounting/utilities/pathName';
 //   enabled       false = gone from the page, the warning and the route list.
 //   required      false = listed but never counted as missing.
 //   dependsOn     Step keys that must be COMPLETE before this one can be done.
-//                 A disabled step is ignored here (treated as satisfied).
+//                 Soft: the step shows as "Waiting" and is listed in the toast,
+//                 nothing more. A disabled step is ignored (treated as met).
+//   strictDependsOn  Same, but blocking: while any of these is not COMPLETE,
+//                 opening this step's routes raises the blocking SweetAlert -
+//                 whatever this step's own status, since its data depends on
+//                 the prerequisite. Also counts as a dependency (no need to
+//                 repeat the key in `dependsOn`).
+//   strictReason  One line for that SweetAlert: why the prerequisite matters.
 //   routes        First path segment(s), no leading slash. `routes[0]` is what
 //                 the "Open" button goes to; all of them are warning-free.
 //   summary       One line: what this configuration is.
@@ -79,9 +90,10 @@ import { SYSTEM_SETUP_STATUS_PATH } from '@accounting/utilities/pathName';
 //   describe      `(data, section) => [{ label, value }]` — the "current
 //                 configuration" rows on the status page. Falsy rows skipped.
 //
-// Statuses that cannot be verified (request failed, section missing) show as
-// "Unverified" and NEVER trigger the warning — a failed check must not tell
-// every user on every page that the system is broken.
+// The checks are MANDATORY. A step that cannot be verified (any non-200
+// response, a section missing from CommonSetup, an unrecognised body) shows as
+// "Unverified" and is treated as NOT done: it is listed in the toast on every
+// page, it blocks the steps that depend on it, and it trips a strict gate.
 // ============================================================
 
 /** Mirror of the backend's SetupSection enum (swagger, CommonSetup). */
@@ -98,6 +110,10 @@ export const SETUP_SECTION = {
 
 // Cheapest possible existence check: one row, plus `totalRecords`.
 const FIRST_RECORD = { PageNumber: 1, PageSize: 1 };
+
+// Business rule: a parent GL code needs more than 3 digits. GL Settings
+// returns `parentLength: 0` until an admin sets it.
+const MIN_PARENT_GL_LENGTH = 4;
 
 const yesNo = (value) => (value ? 'Yes' : 'No');
 
@@ -118,15 +134,16 @@ const amountExample = (localeCode) => {
 
 export const SYSTEM_SETUP_CONFIG = {
   statusPage: {
-    path: SYSTEM_SETUP_STATUS_PATH,
-    title: 'System Setup Status',
+    path: SYSTEM_HEALTH_PATH,
+    title: 'System Health',
     // 'details' (one card per step, with instructions) | 'summary' (table)
     defaultView: 'details',
     // false = any signed-in user can open the page without a backend menu
     // entry (UserProvider.isActionValidForUser lets it through, as it does
-    // /user-profile). The warning links here for EVERY user, so a page that
-    // answered "Unauthorized" would make that link a dead end. Set true once a
-    // menu entry with this frontendRoute is assigned to the roles that need it.
+    // /user-profile). The toast and the strict gates link here for EVERY user,
+    // so a page that answered "Unauthorized" would make them dead ends. Set
+    // true once a menu entry with this frontendRoute is assigned to the roles
+    // that need it.
     requiresMenuPermission: false
   },
 
@@ -143,14 +160,15 @@ export const SYSTEM_SETUP_CONFIG = {
     mode: 'toast',
     toastAutoCloseMs: 8000,
     // Extra warning-free routes (first path segment, no leading slash), on top
-    // of the enabled steps' own routes and the status page.
+    // of the enabled steps' own routes and System Health.
     extraExcludedRoutes: []
   },
 
   refresh: {
     // The status is re-checked whenever the user LEAVES a setup route (the only
-    // place it can change), on every visit to the status page, and on any
-    // navigation once the last check is older than this.
+    // place it can change), when entering a strictly gated page, on every visit
+    // to System Health, and on any navigation once the last check is older
+    // than this.
     staleAfterMs: 5 * 60 * 1000
   },
 
@@ -224,15 +242,17 @@ export const SYSTEM_SETUP_CONFIG = {
       dependsOn: ['company'],
       routes: ['general-ledger-settings'],
       source: { type: 'backend', section: SETUP_SECTION.GlSettings },
-      requiredFields: [
-        {
-          label: 'Parent GL length',
-          // Comes back as 0 until an admin sets it. The Parent GL screen also
-          // treats 1 as unusable (no room after the prefix character) and
-          // silently falls back to 5 — see create-or-update-parent-gl.
-          isPresent: (settings) => Number(settings?.parentLength) > 1
-        }
-      ],
+      // A `check`, not `requiredFields`: a length of 3 IS set, so "Missing:"
+      // would be the wrong message.
+      check: (settings) => {
+        const length = Number(settings?.parentLength);
+        if (length >= MIN_PARENT_GL_LENGTH) return [];
+        return [
+          length > 0
+            ? `Parent GL length is ${length}; it must be at least ${MIN_PARENT_GL_LENGTH}.`
+            : 'Parent GL length is not set.'
+        ];
+      },
       describe: (settings) => [
         settings && {
           label: 'Parent GL length',
@@ -251,10 +271,11 @@ export const SYSTEM_SETUP_CONFIG = {
       summary:
         'How GL codes are structured. The parent GL length decides how every parent GL code is validated.',
       instructions: [
-        'Set Parent Length — the number of digits in a parent GL code (5 for codes like 12000). It must be at least 2.',
+        `Set Parent Length — the number of digits in a parent GL code (5 for codes like 12000). It must be at least ${MIN_PARENT_GL_LENGTH}.`,
         'Choose the Account Combo Format and the COA View.',
         'Turn on GL Approval if new GLs must be approved before use, then save.'
-      ]
+      ],
+      note: 'Parent GL stays blocked until this is complete.'
     },
     {
       key: 'voucher-number-format',
@@ -336,6 +357,11 @@ export const SYSTEM_SETUP_CONFIG = {
       enabled: true,
       required: true,
       dependsOn: ['amount-separator'],
+      // Blocking: every parent GL code is validated against GL Settings'
+      // parent length, so codes created before it is set come out wrong.
+      strictDependsOn: ['gl-settings'],
+      strictReason:
+        'Every parent GL code is validated against the Parent Length from GL Settings.',
       routes: ['parent-gl-config'],
       // Not covered by CommonSetup - see the backend gaps note in
       // .claude/memory/system-setup-status.md.
@@ -349,9 +375,11 @@ export const SYSTEM_SETUP_CONFIG = {
       summary:
         'The parent (header) accounts of the chart of accounts. Every code must match the Parent Length from GL Settings.',
       instructions: [
+        'Complete GL Settings first - this page stays blocked until then.',
         'Create or upload the parent GL hierarchy for each account type.',
         'Use codes of exactly the Parent Length set in GL Settings.'
-      ]
+      ],
+      note: 'Chart of Account stays blocked until this is complete.'
     },
     {
       key: 'chart-of-account',
@@ -359,7 +387,10 @@ export const SYSTEM_SETUP_CONFIG = {
       icon: MdListAlt,
       enabled: true,
       required: true,
-      dependsOn: ['parent-gl'],
+      dependsOn: [],
+      // Blocking: an account cannot exist without the parent GL it sits under.
+      strictDependsOn: ['parent-gl'],
+      strictReason: 'Every general ledger account sits under a parent GL.',
       routes: ['general-ledger-config'],
       source: {
         type: 'probe',
@@ -370,6 +401,7 @@ export const SYSTEM_SETUP_CONFIG = {
       },
       summary: 'The posting GL accounts vouchers are booked against.',
       instructions: [
+        'Complete Parent GL first - this page stays blocked until then.',
         'Create or upload the general ledger accounts, each under its parent GL.'
       ]
     },

@@ -12,15 +12,21 @@ export const SETUP_STEP_STATUS = {
   COMPLETE: 'complete',
   // Not done, and nothing it depends on is outstanding - the user can act now.
   PENDING: 'pending',
-  // Not done, and a prerequisite is still pending/blocked.
+  // Not done, and a prerequisite is unmet (pending, blocked or unverified).
   BLOCKED: 'blocked',
-  // Could not be verified (request failed, section missing, unknown shape).
-  // Never counted as missing and never warned about.
+  // Could not be verified (non-200, section missing, unknown shape). The
+  // checks are mandatory, so this counts as NOT done: it warns, it blocks
+  // dependents and it trips strict gates.
   UNKNOWN: 'unknown',
+  // Transient; nothing is decided while any step is still loading.
   LOADING: 'loading'
 };
 
+// Known not done.
 const INCOMPLETE = new Set([SETUP_STEP_STATUS.PENDING, SETUP_STEP_STATUS.BLOCKED]);
+
+// Not done or not verifiable - fails a prerequisite and earns a warning.
+const UNMET = new Set([...INCOMPLETE, SETUP_STEP_STATUS.UNKNOWN]);
 
 // The backend uses the all-zero GUID as "nothing saved" (VoucherNumberFormat
 // ships it as `id` even when configured), so it can't count as a value.
@@ -68,8 +74,19 @@ export const getWarningFreeRoutes = (config = SYSTEM_SETUP_CONFIG) =>
       .filter(Boolean)
   );
 
-export const isWarningFreePath = (pathname, warningFreeRoutes) =>
-  warningFreeRoutes.has(routeSegment(pathname));
+/** Routes of enabled steps that carry a `strictDependsOn` gate. */
+export const getStrictlyGatedRoutes = (config = SYSTEM_SETUP_CONFIG) =>
+  new Set(
+    getEnabledSteps(config)
+      .filter((step) => step?.strictDependsOn?.length)
+      .flatMap((step) => step?.routes ?? [])
+      .map(routeSegment)
+      .filter(Boolean)
+  );
+
+/** Is `pathname` (by first segment) in a set built by the two getters above? */
+export const isPathInRoutes = (pathname, routeSet) =>
+  routeSet.has(routeSegment(pathname));
 
 // Paginated list endpoints are not uniform: CommonTable consumers get
 // `{ data: rows, totalPages, totalRecords }`, others nest one level deeper
@@ -277,28 +294,53 @@ export const resolveSetupSteps = ({
       missingFields: [],
       problems: [],
       waitingOn: [],
+      strictBlockers: [],
       ...own
     };
   });
 
-  // Second pass: an incomplete step with an outstanding prerequisite is
-  // BLOCKED rather than PENDING. Only known-incomplete prerequisites block;
-  // an unverified one does not, and disabled steps are absent from `byKey`,
-  // so depending on one is treated as satisfied.
+  // Second pass, over the first pass's own statuses (PENDING and BLOCKED are
+  // both unmet, so a chain needs no fixed-point loop). Disabled steps are
+  // absent from `byKey`, so depending on one counts as met.
   const byKey = new Map(resolved.map((step) => [step.key, step]));
 
   return resolved.map((step) => {
-    if (step.status !== SETUP_STEP_STATUS.PENDING) return step;
-
-    const waitingOn = (step.dependsOn ?? [])
+    const strictKeys = new Set(step.strictDependsOn ?? []);
+    const unmet = [...new Set([...(step.dependsOn ?? []), ...strictKeys])]
       .map((key) => byKey.get(key))
-      .filter((dependency) => dependency && INCOMPLETE.has(dependency.status))
-      .map(({ key, title, number }) => ({ key, title, number }));
+      .filter((dependency) => dependency && UNMET.has(dependency.status))
+      .map((dependency) => ({
+        key: dependency.key,
+        title: dependency.title,
+        number: dependency.number,
+        primaryRoute: dependency.primaryRoute,
+        status: dependency.status,
+        problems: dependency.problems,
+        strict: strictKeys.has(dependency.key)
+      }));
 
-    return waitingOn.length
-      ? { ...step, status: SETUP_STEP_STATUS.BLOCKED, waitingOn }
-      : step;
+    // Gate input - independent of this step's own status: a step already
+    // complete is still blocked while the thing its data hangs off is not.
+    const withBlockers = {
+      ...step,
+      strictBlockers: unmet.filter((prerequisite) => prerequisite.strict)
+    };
+
+    return step.status === SETUP_STEP_STATUS.PENDING && unmet.length
+      ? { ...withBlockers, status: SETUP_STEP_STATUS.BLOCKED, waitingOn: unmet }
+      : withBlockers;
   });
+};
+
+/** The enabled step that owns `pathname` (first segment), if any. */
+export const findStepForPath = (steps, pathname) => {
+  const segment = routeSegment(pathname);
+  if (!segment) return null;
+  return (
+    steps.find((step) =>
+      (step.routes ?? []).some((route) => routeSegment(route) === segment)
+    ) ?? null
+  );
 };
 
 export const summarizeSetupSteps = (steps = []) => {
@@ -307,7 +349,8 @@ export const summarizeSetupSteps = (steps = []) => {
     required.filter((step) => step.status === status).length;
 
   const completed = countOf(SETUP_STEP_STATUS.COMPLETE);
-  const incompleteSteps = required.filter((step) => INCOMPLETE.has(step.status));
+  const firstWith = (status) =>
+    required.find((step) => step.status === status) ?? null;
 
   return {
     total: required.length,
@@ -319,13 +362,20 @@ export const summarizeSetupSteps = (steps = []) => {
     percent: required.length
       ? Math.round((completed / required.length) * 100)
       : 100,
-    incompleteSteps,
-    // The first step the user can act on right now. A dependency cycle can
-    // leave everything blocked, so fall back to the first incomplete one.
+    // Known not done (pending + blocked).
+    incompleteSteps: required.filter((step) => INCOMPLETE.has(step.status)),
+    // Checks that did not succeed.
+    unverifiedSteps: required.filter(
+      (step) => step.status === SETUP_STEP_STATUS.UNKNOWN
+    ),
+    // Everything the toast reports: not done OR not verifiable, in order.
+    attentionSteps: required.filter((step) => UNMET.has(step.status)),
+    // The first step the user can act on: something to do, else a check to
+    // re-run, else (a dependency cycle) the first blocked one.
     nextStep:
-      incompleteSteps.find((step) => step.status === SETUP_STEP_STATUS.PENDING) ??
-      incompleteSteps[0] ??
-      null,
+      firstWith(SETUP_STEP_STATUS.PENDING) ??
+      firstWith(SETUP_STEP_STATUS.UNKNOWN) ??
+      firstWith(SETUP_STEP_STATUS.BLOCKED),
     isReady: completed === required.length
   };
 };
@@ -362,15 +412,23 @@ export const validateSetupConfig = (config = SYSTEM_SETUP_CONFIG) => {
     }
   });
 
-  steps.forEach((step) =>
-    (step?.dependsOn ?? []).forEach((key) => {
+  const prerequisitesOf = (step) => [
+    ...(step?.dependsOn ?? []),
+    ...(step?.strictDependsOn ?? [])
+  ];
+
+  steps.forEach((step) => {
+    prerequisitesOf(step).forEach((key) => {
       if (!keys.has(key)) {
         problems.push(`Step "${step?.key}" depends on unknown step "${key}".`);
       }
-    })
-  );
+    });
+    if (step?.strictDependsOn?.length && !step?.strictReason) {
+      problems.push(`Step "${step?.key}" has strictDependsOn but no strictReason.`);
+    }
+  });
 
-  // Cycle check (depth-first, white/grey/black).
+  // Cycle check (depth-first, white/grey/black) over both kinds of dependency.
   const byKey = new Map(steps.map((step) => [step?.key, step]));
   const state = new Map();
   const visit = (key, path) => {
@@ -380,7 +438,7 @@ export const validateSetupConfig = (config = SYSTEM_SETUP_CONFIG) => {
       return;
     }
     state.set(key, 'visiting');
-    (byKey.get(key)?.dependsOn ?? []).forEach((next) => {
+    prerequisitesOf(byKey.get(key)).forEach((next) => {
       if (byKey.has(next)) visit(next, [...path, key]);
     });
     state.set(key, 'done');

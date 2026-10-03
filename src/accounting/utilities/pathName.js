@@ -9,7 +9,7 @@ export const group_wise_customer_code_range_route__path =
 export const group_wise_supplier_code_range_route__path =
   '/group-wise-supplier-code-range';
 // Opened to every signed-in user - see statusPage in systemSetupConfig.js.
-export const SYSTEM_SETUP_STATUS_PATH = 'system-setup-status';
+export const SYSTEM_HEALTH_PATH = 'system-health';
 
 // ota integration
 export const OPERATION = 'operation';

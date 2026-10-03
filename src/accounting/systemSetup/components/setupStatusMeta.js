@@ -3,8 +3,8 @@ import {
   MdCheck,
   MdHelpOutline,
   MdHourglassEmpty,
-  MdLockOutline,
-  MdPriorityHigh
+  MdPriorityHigh,
+  MdSchedule
 } from 'react-icons/md';
 
 // --- local ---
@@ -28,12 +28,14 @@ export const STATUS_META = {
     cardClass: styles.stepCardPending,
     Icon: MdPriorityHigh
   },
+  // A strict gate is shown separately (the "Page blocked" badge), since it can
+  // apply to a step whatever its own status.
   [SETUP_STEP_STATUS.BLOCKED]: {
     label: 'Waiting',
     badgeClass: 'odoo-badge--muted',
     toneClass: styles.toneBlocked,
     cardClass: styles.stepCardBlocked,
-    Icon: MdLockOutline
+    Icon: MdSchedule
   },
   [SETUP_STEP_STATUS.UNKNOWN]: {
     label: 'Unverified',

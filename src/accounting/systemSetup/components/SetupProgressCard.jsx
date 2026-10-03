@@ -37,11 +37,14 @@ const headlineFor = (summary, isResolved) => {
   }
 
   if (summary.incompleteSteps.length) {
+    const unverified = summary.unknown
+      ? ` ${summary.unknown} could not be checked.`
+      : '';
     return {
       toneClass: styles.tonePending,
       Icon: MdPriorityHigh,
       title: 'Setup incomplete',
-      text: `${summary.completed} of ${summary.total} required steps are complete. Finish the rest before entering transactions.`
+      text: `${summary.completed} of ${summary.total} required steps are complete.${unverified} Finish the rest before entering transactions.`
     };
   }
 
@@ -105,19 +108,14 @@ const SetupProgressCard = ({
         </div>
       </div>
 
-      <div
-        className={styles.progressTrack}
-        role="progressbar"
-        aria-label="Required setup steps complete"
-        aria-valuemin={0}
-        aria-valuemax={summary.total}
-        aria-valuenow={summary.completed}
-        aria-valuetext={`${summary.completed} of ${summary.total} complete`}>
-        <div
-          className={styles.progressFill}
-          style={{ width: `${summary.percent}%` }}
-        />
-      </div>
+      <progress
+        className={styles.progress}
+        value={summary.completed}
+        // `max` must be positive; a config with no required steps is 0/1.
+        max={Math.max(summary.total, 1)}
+        aria-label={`${summary.completed} of ${summary.total} required setup steps complete`}
+        data-testid="setup-progress"
+      />
 
       {isResolved && nextStep && (
         <div className={styles.callout} data-testid="setup-next-step">
@@ -150,8 +148,8 @@ const SetupProgressCard = ({
       {isStatusError && (
         <p className={styles.note} role="alert">
           <MdErrorOutline aria-hidden="true" />
-          The setup status service could not be reached, so the steps it
-          reports are shown as unverified. Re-check to try again.
+          The setup status service could not be reached, so every step it
+          reports is unverified and counts as not done. Re-check to try again.
         </p>
       )}
 
@@ -159,8 +157,8 @@ const SetupProgressCard = ({
         <p className={styles.note}>
           <MdInfoOutline aria-hidden="true" />
           {summary.unknown === 1
-            ? '1 step could not be checked. It is not counted as missing.'
-            : `${summary.unknown} steps could not be checked. They are not counted as missing.`}
+            ? '1 step could not be checked. Checks are mandatory, so it counts as not done until a re-check succeeds.'
+            : `${summary.unknown} steps could not be checked. Checks are mandatory, so they count as not done until a re-check succeeds.`}
         </p>
       )}
 

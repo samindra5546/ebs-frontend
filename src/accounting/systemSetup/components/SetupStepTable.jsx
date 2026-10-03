@@ -4,7 +4,7 @@ import { Table } from 'react-bootstrap';
 // --- local ---
 import { SetupStatusBadge, SetupStepCircle } from './SetupStatusBadge';
 import { stepAnchorId } from './setupStatusMeta';
-import { StepOpenButton, stepNotes } from './SetupStepCard';
+import { PageBlockedBadge, StepOpenButton, stepNotes } from './SetupStepCard';
 import styles from './systemSetup.module.css';
 
 // Compact view: one row per step. The card view carries the instructions.
@@ -52,10 +52,13 @@ const SetupStepTable = ({ steps, canOpenStep, onOpenStep }) => (
                   )}
                 </td>
                 <td>
-                  <SetupStatusBadge
-                    status={step.status}
-                    testId={`setup-row-status-${step.key}`}
-                  />
+                  <div className="d-flex flex-wrap gap-1">
+                    <SetupStatusBadge
+                      status={step.status}
+                      testId={`setup-row-status-${step.key}`}
+                    />
+                    {step.strictBlockers?.length > 0 && <PageBlockedBadge />}
+                  </div>
                 </td>
                 <td className={`${styles.cellNote} ${styles.cellWrap}`}>
                   {details || '—'}
@@ -66,8 +69,8 @@ const SetupStepTable = ({ steps, canOpenStep, onOpenStep }) => (
                 <td className="text-end">
                   <StepOpenButton
                     step={step}
-                    canOpen={canOpenStep(step)}
-                    onOpen={onOpenStep}
+                    canOpenStep={canOpenStep}
+                    onOpenStep={onOpenStep}
                     compact
                   />
                 </td>

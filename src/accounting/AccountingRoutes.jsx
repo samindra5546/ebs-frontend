@@ -29,7 +29,7 @@ import {
   spgl_route__path,
   SUPPLIER_MASTER,
   SUPPLIER_RECON_CONFIG,
-  SYSTEM_SETUP_STATUS_PATH,
+  SYSTEM_HEALTH_PATH,
   voucher_category_route__path,
   VOUCHER_TYPE,
   VOUCHER_TYPE_PARTICULAR
@@ -58,8 +58,8 @@ const InboxLog = lazy(() => import('./pages/audit/InboxLog'));
 const CompanySetup = lazy(
   () => import('./pages/centralconfiguration/CompanySetup')
 );
-const SystemSetupStatus = lazy(
-  () => import('./pages/centralconfiguration/SystemSetupStatus')
+const SystemHealth = lazy(
+  () => import('./pages/centralconfiguration/SystemHealth')
 );
 const GLSettings = lazy(
   () => import('./pages/centralconfiguration/GLSettings')
@@ -449,8 +449,8 @@ const AccountingRoutes = [
   //#region
   {
     // Open to every signed-in user - see statusPage in systemSetupConfig.js.
-    path: SYSTEM_SETUP_STATUS_PATH,
-    element: <SystemSetupStatus />
+    path: SYSTEM_HEALTH_PATH,
+    element: <SystemHealth />
   },
   {
     path: 'company-setup',

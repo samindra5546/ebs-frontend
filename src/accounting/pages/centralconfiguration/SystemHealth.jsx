@@ -19,9 +19,10 @@ const { CONFIG_TITLE_TXT } = BREADCRUMB_TEXT.config;
 
 const VIEW = { DETAILS: 'details', SUMMARY: 'summary' };
 
+// System Health: whether the configuration a transaction needs is in place.
 // Everything on this page - which steps, their order, rules, instructions -
 // comes from src/accounting/systemSetup/systemSetupConfig.js.
-const SystemSetupStatus = () => {
+const SystemHealth = () => {
   const navigate = useNavigate();
   const { isActionValidForUser } = useUserContext();
   const {
@@ -46,11 +47,13 @@ const SystemSetupStatus = () => {
   }, []);
 
   // Same check AuthorizedOutlet applies, so a button never leads to the
-  // Unauthorized page.
-  const canOpenStep = (step) =>
-    Boolean(step.primaryRoute) && isActionValidForUser(`/${step.primaryRoute}`);
+  // Unauthorized page. Takes a step or a strict blocker - both carry
+  // `primaryRoute`.
+  const canOpenStep = (target) =>
+    Boolean(target?.primaryRoute) &&
+    isActionValidForUser(`/${target.primaryRoute}`);
 
-  const openStep = (step) => navigate(`/${step.primaryRoute}`);
+  const openStep = (target) => navigate(`/${target.primaryRoute}`);
 
   const selectStep = (step) =>
     document
@@ -82,7 +85,7 @@ const SystemSetupStatus = () => {
         views={views}
       />
 
-      <div data-testid="system-setup-status">
+      <div data-testid="system-health">
         <SetupProgressCard
           steps={steps}
           summary={summary}
@@ -108,8 +111,8 @@ const SystemSetupStatus = () => {
             <SetupStepCard
               key={step.key}
               step={step}
-              canOpen={canOpenStep(step)}
-              onOpen={openStep}
+              canOpenStep={canOpenStep}
+              onOpenStep={openStep}
             />
           ))
         )}
@@ -118,4 +121,4 @@ const SystemSetupStatus = () => {
   );
 };
 
-export default SystemSetupStatus;
+export default SystemHealth;

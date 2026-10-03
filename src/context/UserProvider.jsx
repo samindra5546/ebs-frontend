@@ -21,10 +21,11 @@ import useSyncPdfCompany from './useSyncPdfCompany';
 
 const UserContext = createContext();
 
-// The "setup incomplete" warning links every user to the system setup status
-// page, so - like /user-profile - it opens without a backend menu entry, unless
-// systemSetupConfig.statusPage.requiresMenuPermission says otherwise. It is
-// read-only. Matched on the first path segment, as menu routes are.
+// The "setup incomplete" toast and the strict setup gates link every user to
+// the System Health page, so - like /user-profile - it opens without a backend
+// menu entry, unless systemSetupConfig.statusPage.requiresMenuPermission says
+// otherwise. It is read-only. Matched on the first path segment, as menu
+// routes are.
 const MENU_FREE_SETUP_STATUS_ROUTE = SYSTEM_SETUP_CONFIG.statusPage
   .requiresMenuPermission
   ? null

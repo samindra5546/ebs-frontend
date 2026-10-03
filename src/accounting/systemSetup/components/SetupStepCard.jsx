@@ -24,10 +24,21 @@ const joinTitles = (steps) => {
   return `${titles.slice(0, -1).join(', ')} and ${titles.at(-1)}`;
 };
 
-// `compact` drops the step title from the label (the table row already shows
-// it); the accessible name keeps it either way.
-export const StepOpenButton = ({ step, canOpen, onOpen, compact = false }) => {
-  if (!canOpen) {
+/**
+ * Where a step's button leads. A step behind a strict gate would only open
+ * onto the blocking alert, so its button goes to the first blocker instead.
+ * `canOpenStep` / `onOpenStep` only read `primaryRoute`, which blockers carry.
+ */
+export const StepOpenButton = ({
+  step,
+  canOpenStep,
+  onOpenStep,
+  compact = false
+}) => {
+  const [blocker] = step.strictBlockers ?? [];
+  const target = blocker ?? step;
+
+  if (!canOpenStep(target)) {
     return (
       <span className={styles.noAccess}>
         {compact ? 'No access' : 'Your role cannot open this page.'}
@@ -35,29 +46,52 @@ export const StepOpenButton = ({ step, canOpen, onOpen, compact = false }) => {
     );
   }
 
-  const verb = step.status === SETUP_STEP_STATUS.COMPLETE ? 'View' : 'Open';
+  let verb = 'Open';
+  if (!blocker && step.status === SETUP_STEP_STATUS.COMPLETE) verb = 'View';
+
+  let label = `${verb} ${target.title}`;
+  if (blocker) label = compact ? `${blocker.title} first` : `Open ${blocker.title} first`;
+  else if (compact) label = verb;
+
   return (
     <button
       type="button"
       className={`btn btn-sm ${verb === 'View' ? 'btn-secondary' : 'btn-primary'} d-inline-flex align-items-center gap-1`}
       data-testid={`setup-step-open-${step.key}`}
-      aria-label={`${verb} ${step.title}`}
-      onClick={() => onOpen(step)}>
-      {compact ? verb : `${verb} ${step.title}`}
+      aria-label={blocker ? `Open ${blocker.title} first` : `${verb} ${step.title}`}
+      onClick={() => onOpenStep(target)}>
+      {label}
       <MdArrowForward aria-hidden="true" />
     </button>
   );
 };
 
-/** Prerequisites first, then the step's own problems. */
-export const stepNotes = (step) => [
-  ...(step.waitingOn.length
-    ? [`Finish ${joinTitles(step.waitingOn)} first.`]
-    : []),
-  ...step.problems
-];
+/** Strict blockers first, then soft prerequisites, then the step's own problems. */
+export const stepNotes = (step) => {
+  const strict = step.strictBlockers ?? [];
+  const soft = (step.waitingOn ?? []).filter((prerequisite) => !prerequisite.strict);
 
-const SetupStepCard = ({ step, canOpen, onOpen }) => {
+  const verb = strict.length > 1 ? 'are' : 'is';
+
+  return [
+    ...(strict.length
+      ? [`Page blocked until ${joinTitles(strict)} ${verb} complete.`]
+      : []),
+    ...(soft.length ? [`Finish ${joinTitles(soft)} first.`] : []),
+    ...(step.problems ?? [])
+  ];
+};
+
+export const PageBlockedBadge = () => (
+  <span
+    className="odoo-badge odoo-badge--danger d-inline-flex align-items-center gap-1"
+    title="A strict prerequisite is not complete, so this step's page shows a blocking alert.">
+    <MdLockOutline aria-hidden="true" />
+    Page blocked
+  </span>
+);
+
+const SetupStepCard = ({ step, canOpenStep, onOpenStep }) => {
   const StepIcon = step.icon;
   const notes = stepNotes(step);
   const isComplete = step.status === SETUP_STEP_STATUS.COMPLETE;
@@ -68,6 +102,7 @@ const SetupStepCard = ({ step, canOpen, onOpen }) => {
       className={`${styles.stepCard} ${metaFor(step.status).cardClass}`}
       data-testid={`setup-step-${step.key}`}
       data-status={step.status}
+      data-page-blocked={step.strictBlockers?.length > 0}
       aria-labelledby={`${stepAnchorId(step.key)}-title`}>
       <header className={styles.stepHeader}>
         <SetupStepCircle step={step} />
@@ -81,6 +116,7 @@ const SetupStepCard = ({ step, canOpen, onOpen }) => {
               status={step.status}
               testId={`setup-step-status-${step.key}`}
             />
+            {step.strictBlockers?.length > 0 && <PageBlockedBadge />}
             {step.isLocked && (
               <span
                 className="odoo-badge odoo-badge--muted d-inline-flex align-items-center gap-1"
@@ -147,7 +183,11 @@ const SetupStepCard = ({ step, canOpen, onOpen }) => {
 
       <footer className={styles.stepFooter}>
         <span className={styles.sourceLabel}>Checked via {step.sourceLabel}</span>
-        <StepOpenButton step={step} canOpen={canOpen} onOpen={onOpen} />
+        <StepOpenButton
+          step={step}
+          canOpenStep={canOpenStep}
+          onOpenStep={onOpenStep}
+        />
       </footer>
     </article>
   );
