@@ -43,11 +43,14 @@ const DimensionBreakdownTable = ({
   getLabel = (row) => row?.accountName ?? row?.name,
   rootColumnHeader = 'Account Name',
   includeRootInDimensions = false,
+  rootLeadingColumns = [],
   columns = [],
   footerRows = [],
   defaultAllExpanded = false,
   emptyMessage = 'No data available'
 }) => {
+  const leadingColumns = includeRootInDimensions ? [] : rootLeadingColumns;
+
   // ── 1. Derive ordered dimension column names from the tree ────────────────
   const dimensionColumns = useMemo(() => {
     const seen = new Map();
@@ -137,6 +140,21 @@ const DimensionBreakdownTable = ({
       return (
         <Fragment key={rowId}>
           <tr>
+            {leadingColumns.map((col) => (
+              <td
+                key={col.key}
+                style={{
+                  fontWeight: hasChildren ? 600 : 400,
+                  color: 'var(--table-body-text)',
+                  whiteSpace: 'nowrap'
+                }}>
+                {isRoot &&
+                  (col.render
+                    ? col.render(node?.[col.key], node)
+                    : (node?.[col.key] ?? ''))}
+              </td>
+            ))}
+
             {/* Root column — only root-level rows fill this. Skipped
                 entirely when the roots are dimension rows themselves. */}
             {!includeRootInDimensions && (
@@ -242,6 +260,9 @@ const DimensionBreakdownTable = ({
           style={{ fontSize: '0.85rem' }}>
           <thead className="thead-primary">
             <tr>
+              {leadingColumns.map((col) => (
+                <th key={col.key}>{col.header}</th>
+              ))}
               {!includeRootInDimensions && <th>{rootColumnHeader}</th>}
               {dimensionColumns.map((dim) => (
                 <th key={dim}>{dim}</th>
@@ -265,6 +286,7 @@ const DimensionBreakdownTable = ({
                   <td
                     colSpan={
                       (includeRootInDimensions ? 0 : 1) +
+                      leadingColumns.length +
                       dimensionColumns.length
                     }
                     style={{

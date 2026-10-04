@@ -152,6 +152,7 @@ const FinancialReportPreview = ({ params = {} }) => {
   // No column defines a filterFn here (showColFilter is also false), so the
   // only live filter on this page is the global "Search all columns..." box.
   const globalSearchableKeys = [
+    'accountNo',
     'accountName',
     'parentAccountBalance',
     'preParentAccountBalance'
@@ -289,7 +290,21 @@ const FinancialReportPreview = ({ params = {} }) => {
         enableColumnFilter: false
       },
       {
-        header: 'Particulars',
+        header: 'Account No',
+        accessorKey: 'accountNo',
+        cell: ({ getValue, row }) => (
+          <span
+            style={
+              row?.original?.isParent?.toLowerCase() === 'p'
+                ? { fontWeight: '600' }
+                : {}
+            }>
+            {getValue()}
+          </span>
+        )
+      },
+      {
+        header: 'Account Name',
         accessorKey: 'accountName',
         cell: ({ getValue, row }) => (
           <span
@@ -657,7 +672,15 @@ const FinancialReportPreview = ({ params = {} }) => {
 
   const tableColumns = [
     {
-      text: 'Particulars',
+      text: 'Account No',
+      bold: true,
+      alignment: 'center',
+      color: REPORT_PRIMARY_TEXT,
+      fillColor: REPORT_PRIMARY_BG,
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Account Name',
       bold: true,
       alignment: 'center',
       color: REPORT_PRIMARY_TEXT,
@@ -696,6 +719,11 @@ const FinancialReportPreview = ({ params = {} }) => {
         subTrees
       }) => {
         const currentRow = [
+          {
+            text: accountNo ? `${accountNo}` : '',
+            bold: isParent?.toUpperCase() === 'P' ? true : false,
+            fillColor: level === 0 ? '#e1e1e3' : ''
+          },
           {
             text: accountName ? `${accountName}` : '',
             bold: isParent.toUpperCase() === 'P' ? true : false,
@@ -765,6 +793,10 @@ const FinancialReportPreview = ({ params = {} }) => {
       // hLineColor/vLineColor.
       const row = [
         {
+          text: item?.accountNo ?? '',
+          bold: isParentRow
+        },
+        {
           text: `${'    '.repeat(level)}${item?.accountName ?? ''}`,
           bold: isParentRow
         },
@@ -778,7 +810,11 @@ const FinancialReportPreview = ({ params = {} }) => {
       return [row, ...pdfDetailsRows(item?.subTrees, level + 1)];
     });
 
-  const detailsHeaderRow = ['Particulars', ...detailsAmountLabels].map(
+  const detailsHeaderRow = [
+    'Account No',
+    'Account Name',
+    ...detailsAmountLabels
+  ].map(
     (label) => ({
       text: label,
       bold: true,
@@ -801,8 +837,10 @@ const FinancialReportPreview = ({ params = {} }) => {
       {
         text: `Net Profit / Loss :`,
         alignment: 'right',
-        bold: true
+        bold: true,
+        colSpan: 2
       },
+      {},
       {
         text: `${
           data?.data?.presentDifference >= 0
@@ -869,8 +907,8 @@ const FinancialReportPreview = ({ params = {} }) => {
             // Details has a variable number of amount columns, so the widths
             // array has to match it cell-for-cell or pdfmake throws.
             widths: isDetailsView
-              ? ['*', ...detailsAmountKeys.map(() => 'auto')]
-              : ['*', 85, 85],
+              ? ['auto', '*', ...detailsAmountKeys.map(() => 'auto')]
+              : ['auto', '*', 85, 85],
             body: tableBody
           },
           layout: {
@@ -908,7 +946,22 @@ const FinancialReportPreview = ({ params = {} }) => {
         enableColumnFilter: false
       },
       {
-        header: 'Particulars',
+        header: 'Account No',
+        accessorKey: 'accountNo',
+        cell: ({ getValue, row }) => {
+          const { isParent } = row?.original ?? {};
+          return (
+            <span
+              style={
+                isParent?.toLowerCase() === 'p' ? { fontWeight: '600' } : {}
+              }>
+              {getValue()}
+            </span>
+          );
+        }
+      },
+      {
+        header: 'Account Name',
         accessorKey: 'accountName',
         cell: ({ getValue, row }) => {
           const { isParent } = row?.original ?? {};
@@ -1111,6 +1164,7 @@ const FinancialReportPreview = ({ params = {} }) => {
                     : [
                         {
                           sl: '',
+                          accountNo: '',
                           accountName: 'Net Profit / Loss :',
                           parentAccountBalance:
                             data?.data?.presentDifference >= 0
