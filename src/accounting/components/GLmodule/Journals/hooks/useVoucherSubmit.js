@@ -210,16 +210,13 @@ export default function useVoucherSubmit({
           shouldDirty: true
         });
 
+        // Voucher No. only - the batchCode the endpoint also returns is
+        // deliberately not shown for a single voucher.
         const docNo = created?.documentNumber ?? '-0-';
-        // The voucher also lands in the batch voucher list as a batch of one,
-        // so its batch no. is worth showing next to the voucher no.
-        const batchLine = created?.batchCode
-          ? '<p>Batch No: ' + escapeHtml(created.batchCode) + '</p>'
-          : '';
         setTimeout(() => {
           Swal.fire({
             title: msg,
-            html: `<p>Voucher No: ${escapeHtml(docNo)} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>${batchLine}`,
+            html: `<p>Voucher No: ${escapeHtml(docNo)} <i id="swal-copy-btn" class="fa-solid fa-copy" style="cursor:pointer" title="Copy"></i></p>`,
             icon: 'success',
             didOpen: () => attachSwalCopyButtonHandler(docNo)
           });
