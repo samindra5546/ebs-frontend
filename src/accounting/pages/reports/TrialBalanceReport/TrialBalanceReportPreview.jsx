@@ -36,6 +36,7 @@ import {
 } from '@accounting/utils/reportTheme';
 
 // --- local ---
+import { buildAccountRowMeta } from '../excelAccountColumns';
 import formatTransaction from '../transactionHelper';
 import useBranches from '../useBranches';
 
@@ -142,21 +143,28 @@ const TrialBalanceReportPreview = ({ params }) => {
 
   // download excel file
   const handleExportExcel = () => {
+    const accountRowMeta = buildAccountRowMeta(summaryExportData);
+    const isParentAccount = (row) =>
+      accountRowMeta.get(String(row?.accountNo))?.isParent?.toUpperCase() ===
+      'P';
+    const isTopLevelAccount = (row) =>
+      accountRowMeta.get(String(row?.accountNo))?.level === 0;
+
     const summaryDecoration = [
       {
         key: 'accountNo',
         label: 'Account No',
-        bold: (row) => row.isParent?.toUpperCase() === 'P',
-        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        bold: (row) => isParentAccount(row),
+        fontSize: (row) => (isParentAccount(row) ? 10 : 9),
+        bgColor: (row) => (isTopLevelAccount(row) ? 'E1E1E3' : ''),
         width: 15
       },
       {
         key: 'accountName',
         label: 'Account Name',
-        bold: (row) => row.isParent?.toUpperCase() === 'P',
-        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        bold: (row) => isParentAccount(row),
+        fontSize: (row) => (isParentAccount(row) ? 10 : 9),
+        bgColor: (row) => (isTopLevelAccount(row) ? 'E1E1E3' : ''),
         width: 40,
         extra: {
           bold: true,
@@ -169,9 +177,9 @@ const TrialBalanceReportPreview = ({ params }) => {
         label: 'Opening Balance',
         render: (row) => Math.abs(row?.openingBalance || 0),
         format: '#,##0.00',
-        bold: (row) => row.isParent?.toUpperCase() === 'P',
-        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        bold: (row) => isParentAccount(row),
+        fontSize: (row) => (isParentAccount(row) ? 10 : 9),
+        bgColor: (row) => (isTopLevelAccount(row) ? 'E1E1E3' : ''),
         width: 30
       },
       {
@@ -184,18 +192,18 @@ const TrialBalanceReportPreview = ({ params }) => {
           );
           return transactionType;
         },
-        bold: (row) => row.isParent?.toUpperCase() === 'P',
-        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : '')
+        bold: (row) => isParentAccount(row),
+        fontSize: (row) => (isParentAccount(row) ? 10 : 9),
+        bgColor: (row) => (isTopLevelAccount(row) ? 'E1E1E3' : '')
       },
       {
         key: 'totalDrAmount',
         label: accType === 'c' ? 'Total Dr.' : 'Dr. Amount',
         render: (row) => Math.abs(row?.totalDrAmount || 0),
         format: '#,##0.00',
-        bold: (row) => row.isParent?.toUpperCase() === 'P',
-        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        bold: (row) => isParentAccount(row),
+        fontSize: (row) => (isParentAccount(row) ? 10 : 9),
+        bgColor: (row) => (isTopLevelAccount(row) ? 'E1E1E3' : ''),
         width: 30
       },
       {
@@ -203,9 +211,9 @@ const TrialBalanceReportPreview = ({ params }) => {
         label: accType === 'c' ? 'Total Cr.' : 'Cr. Amount',
         render: (row) => Math.abs(row?.totalCrAmount || 0),
         format: '#,##0.00',
-        bold: (row) => row.isParent?.toUpperCase() === 'P',
-        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        bold: (row) => isParentAccount(row),
+        fontSize: (row) => (isParentAccount(row) ? 10 : 9),
+        bgColor: (row) => (isTopLevelAccount(row) ? 'E1E1E3' : ''),
         width: 30
       },
       {
@@ -213,9 +221,9 @@ const TrialBalanceReportPreview = ({ params }) => {
         label: 'Closing Balance',
         render: (row) => Math.abs(row?.closingBalance || 0),
         format: '#,##0.00',
-        bold: (row) => row.isParent?.toUpperCase() === 'P',
-        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        bold: (row) => isParentAccount(row),
+        fontSize: (row) => (isParentAccount(row) ? 10 : 9),
+        bgColor: (row) => (isTopLevelAccount(row) ? 'E1E1E3' : ''),
         width: 30
       },
       {
@@ -228,9 +236,9 @@ const TrialBalanceReportPreview = ({ params }) => {
           );
           return transactionType;
         },
-        bold: (row) => row.isParent?.toUpperCase() === 'P',
-        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : '')
+        bold: (row) => isParentAccount(row),
+        fontSize: (row) => (isParentAccount(row) ? 10 : 9),
+        bgColor: (row) => (isTopLevelAccount(row) ? 'E1E1E3' : '')
       }
     ];
 
@@ -242,9 +250,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       }
     ];
 
-    // +1 when sequence column is prepended by exportStyledXL (showSequence: accType !== 'c')
-    const summaryColCount =
-      summaryDecoration.length + (accType !== 'c' ? 1 : 0);
+    const summaryColCount = summaryDecoration.length;
 
     const topHeaders = [
       [
@@ -292,6 +298,7 @@ const TrialBalanceReportPreview = ({ params }) => {
         for (const node of nodes) {
           const isRoot = depth === 0;
           const row = {
+            accountNo: isRoot ? (node?.accountNo ?? '') : '',
             accountName: isRoot ? (node?.accountName ?? node?.name ?? '') : ''
           };
           dimCols.forEach((dim) => {
@@ -324,6 +331,14 @@ const TrialBalanceReportPreview = ({ params }) => {
       // 4. Build decoration dynamically — accountName + one col per dim + amount cols
       const detailDecoration = [
         {
+          key: 'accountNo',
+          label: 'Account No',
+          width: 15,
+          bold: isRootRow,
+          fontSize: (row) => (isRootRow(row) ? 10 : 9),
+          bgColor: (row) => (isRootRow(row) ? 'E1E1E3' : '')
+        },
+        {
           key: 'accountName',
           label: 'Account Name',
           width: 35,
@@ -355,6 +370,7 @@ const TrialBalanceReportPreview = ({ params }) => {
       const detailColCount = detailDecoration.length;
 
       const detailGrandTotalRow = {
+        accountNo: '',
         accountName: 'Grand Total',
         openingBalance: '',
         totalDrAmount: Math.abs(parseFloat(totalDr) || 0),
@@ -399,7 +415,8 @@ const TrialBalanceReportPreview = ({ params }) => {
       treeData: summaryExportData,
       filename: getFormattedFileName(exportFileName),
       decorationStyle: summaryDecoration,
-      showSequence: accType !== 'c',
+      // showSequence: accType !== 'c',
+      showSequence: false,
       extraRow: summaryGrantTotalRow,
       setIsLoading
     });

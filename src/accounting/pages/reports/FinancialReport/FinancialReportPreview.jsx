@@ -44,6 +44,7 @@ import { useUserContext } from '@/context/UserProvider';
 import { getActiveBranch } from '@/utilities/localStorage';
 
 // --- local ---
+import { buildAccountRowMeta } from '../excelAccountColumns';
 import formatTransaction from '../transactionHelper';
 import useBranches from '../useBranches';
 
@@ -433,13 +434,28 @@ const FinancialReportPreview = ({ params = {} }) => {
   const exportData = filterFinancialTree(dataArr, globalFilter);
 
   const handleExportExcel = () => {
+    const accountRowMeta = buildAccountRowMeta(exportData);
+    const isParentAccount = (row) =>
+      accountRowMeta.get(String(row?.accountNo))?.isParent?.toUpperCase() ===
+      'P';
+    const isTopLevelAccount = (row) =>
+      accountRowMeta.get(String(row?.accountNo))?.level === 0;
+
     const decoration = [
       {
+        key: 'accountNo',
+        label: 'Account No',
+        bold: (row) => isParentAccount(row),
+        fontSize: (row) => (isParentAccount(row) ? 10 : 9),
+        bgColor: (row) => (isTopLevelAccount(row) ? 'E1E1E3' : ''),
+        width: 15
+      },
+      {
         key: 'accountName',
-        label: 'Particulars',
-        bold: (row) => row.isParent?.toUpperCase() === 'P',
-        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        label: 'Account Name',
+        bold: (row) => isParentAccount(row),
+        fontSize: (row) => (isParentAccount(row) ? 10 : 9),
+        bgColor: (row) => (isTopLevelAccount(row) ? 'E1E1E3' : ''),
         width: 40,
         extra: {
           bold: true,
@@ -454,9 +470,9 @@ const FinancialReportPreview = ({ params = {} }) => {
           : 'Amount',
         render: (row) => Math.abs(row?.parentAccountBalance || 0),
         format: '#,##0.00',
-        bold: (row) => row.isParent?.toUpperCase() === 'P',
-        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        bold: (row) => isParentAccount(row),
+        fontSize: (row) => (isParentAccount(row) ? 10 : 9),
+        bgColor: (row) => (isTopLevelAccount(row) ? 'E1E1E3' : ''),
         width: 30,
         extra: {
           bold: true,
@@ -474,9 +490,9 @@ const FinancialReportPreview = ({ params = {} }) => {
           );
           return `${transactionType}`;
         },
-        bold: (row) => row.isParent?.toUpperCase() === 'P',
-        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        bold: (row) => isParentAccount(row),
+        fontSize: (row) => (isParentAccount(row) ? 10 : 9),
+        bgColor: (row) => (isTopLevelAccount(row) ? 'E1E1E3' : ''),
         extra: {
           bold: true,
           fontSize: 10
@@ -489,9 +505,9 @@ const FinancialReportPreview = ({ params = {} }) => {
           : 'Amount',
         render: (row) => Math.abs(row?.preParentAccountBalance || 0),
         format: '#,##0.00',
-        bold: (row) => row.isParent?.toUpperCase() === 'P',
-        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        bold: (row) => isParentAccount(row),
+        fontSize: (row) => (isParentAccount(row) ? 10 : 9),
+        bgColor: (row) => (isTopLevelAccount(row) ? 'E1E1E3' : ''),
         width: 30,
         extra: {
           bold: true,
@@ -509,9 +525,9 @@ const FinancialReportPreview = ({ params = {} }) => {
           );
           return `${transactionType}`;
         },
-        bold: (row) => row.isParent?.toUpperCase() === 'P',
-        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        bold: (row) => isParentAccount(row),
+        fontSize: (row) => (isParentAccount(row) ? 10 : 9),
+        bgColor: (row) => (isTopLevelAccount(row) ? 'E1E1E3' : ''),
         extra: {
           bold: true,
           fontSize: 10
@@ -536,13 +552,28 @@ const FinancialReportPreview = ({ params = {} }) => {
     // needs its own decoration rather than the summary's two-balance one.
     // exportStyledXL walks `subTrees` itself, which is exactly what these rows
     // nest under.
+    const detailsRowMeta = buildAccountRowMeta(detailsData?.rows ?? []);
+    const isDetailsParent = (row) =>
+      detailsRowMeta.get(String(row?.accountNo))?.isParent?.toUpperCase() ===
+      'P';
+    const isDetailsTopLevel = (row) =>
+      detailsRowMeta.get(String(row?.accountNo))?.level === 0;
+
     const detailsDecoration = [
       {
+        key: 'accountNo',
+        label: 'Account No',
+        bold: (row) => isDetailsParent(row),
+        fontSize: (row) => (isDetailsParent(row) ? 10 : 9),
+        bgColor: (row) => (isDetailsTopLevel(row) ? 'E1E1E3' : ''),
+        width: 15
+      },
+      {
         key: 'accountName',
-        label: 'Particulars',
-        bold: (row) => row.isParent?.toUpperCase() === 'P',
-        fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-        bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+        label: 'Account Name',
+        bold: (row) => isDetailsParent(row),
+        fontSize: (row) => (isDetailsParent(row) ? 10 : 9),
+        bgColor: (row) => (isDetailsTopLevel(row) ? 'E1E1E3' : ''),
         width: 40
       },
       // Two cells per period, exactly as the summary sheet does it for its own
@@ -556,9 +587,9 @@ const FinancialReportPreview = ({ params = {} }) => {
           label: detailsAmountLabels[index],
           render: (row) => Math.abs(Number(row?.[key] ?? 0)),
           format: '#,##0.00',
-          bold: (row) => row.isParent?.toUpperCase() === 'P',
-          fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-          bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+          bold: (row) => isDetailsParent(row),
+          fontSize: (row) => (isDetailsParent(row) ? 10 : 9),
+          bgColor: (row) => (isDetailsTopLevel(row) ? 'E1E1E3' : ''),
           width: 18
         },
         {
@@ -567,24 +598,24 @@ const FinancialReportPreview = ({ params = {} }) => {
           render: (row) =>
             formatTransaction(row?.accTypeId, Number(row?.[key] ?? 0))
               .transactionType,
-          bold: (row) => row.isParent?.toUpperCase() === 'P',
-          fontSize: (row) => (row.isParent?.toUpperCase() === 'P' ? 10 : 9),
-          bgColor: (row) => (row.level === 0 ? 'E1E1E3' : ''),
+          bold: (row) => isDetailsParent(row),
+          fontSize: (row) => (isDetailsParent(row) ? 10 : 9),
+          bgColor: (row) => (isDetailsTopLevel(row) ? 'E1E1E3' : ''),
           width: 6
         }
       ])
     ];
 
     // Must span every column the sheet actually has, or the title cell stops
-    // reading as a header band: details carries Particulars + one cell per
-    // derived amount key (up to fifteen), the summary its five decoration
-    // columns plus the Account Sequence one that showSequence adds.
+    // reading as a header band: details carries Account No + Account Name + one cell per
+    // derived amount key (up to fifteen), the summary its six decoration
+    // columns (Account No + Account Name + the balances).
     // Details now emits TWO cells per amount key (value + Dr./Cr. side), so the
     // title band has to span twice the period count or it stops reading as a
     // header.
     const excelColCount = isDetailsView
-      ? 1 + detailsAmountKeys.length * 2
-      : decoration.length + 1;
+      ? 2 + detailsAmountKeys.length * 2
+      : decoration.length;
 
     // Title, then the date range, then a blank spacer row - the same three-row
     // shape TrialBalanceReportPreview uses.
@@ -616,7 +647,8 @@ const FinancialReportPreview = ({ params = {} }) => {
       decorationStyle: isDetailsView ? detailsDecoration : decoration,
       // No account-number sequence on details: its computed rows (Gross Profit,
       // Net Profit) have no accountNo to build one from.
-      showSequence: !isDetailsView,
+      // showSequence: !isDetailsView,
+      showSequence: false,
       extraRow:
         !isDetailsView && queryParams?.reportType === 'IS' ? grantTotalRow : [],
       setIsLoading
