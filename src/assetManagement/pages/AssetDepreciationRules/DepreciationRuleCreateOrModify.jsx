@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button, Form } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -97,6 +97,17 @@ const DepreciationRuleCreateOrModify = () => {
     }
   });
 
+  // Posting Type is fixed to "Manual" and locked; the option's value comes
+  // from the dropdown API, so it is matched by name once the list loads.
+  const manualPostingType = postingTypeOptions.find(
+    (o) => String(o?.name).trim().toLowerCase() === 'manual'
+  );
+  useEffect(() => {
+    if (manualPostingType) {
+      setValue('postingType', manualPostingType.value, { shouldValidate: true });
+    }
+  }, [manualPostingType?.value]);
+
   const fetchAssetGroupAccounts = async (assetGroupId) => {
     if (!assetGroupId) {
       setAccountInfo(EMPTY_ACCOUNTS);
@@ -190,7 +201,7 @@ const DepreciationRuleCreateOrModify = () => {
       financialYearId: '',
       depreciationMethodId: '',
       methodFormula: '',
-      postingType: '',
+      postingType: manualPostingType?.value ?? '',
       isActive: true
     });
     setAccountInfo(EMPTY_ACCOUNTS);
@@ -244,7 +255,8 @@ const DepreciationRuleCreateOrModify = () => {
     dataLabel: 'name',
     dataValue: 'value',
     placeholder: 'Select',
-    required: true
+    required: true,
+    disabled: true
   };
 
   const methodField = {
