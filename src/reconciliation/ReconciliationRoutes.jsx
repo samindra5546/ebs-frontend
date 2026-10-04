@@ -21,6 +21,9 @@ const StatementUploadDetails = lazy(
 );
 const RunHistory = lazy(() => import('./pages/RunHistory/RunHistory'));
 const RunDetails = lazy(() => import('./pages/RunHistory/RunDetails'));
+const BankReconciliationSettings = lazy(
+  () => import('./pages/BankReconciliationSettings/BankReconciliationSettings')
+);
 
 const ReconciliationRoutes = [
   {
@@ -46,6 +49,10 @@ const ReconciliationRoutes = [
     // bare `:id/details` at top level would match almost anything.
     path: 'run-history/:id/details',
     element: <RunDetails />
+  },
+  {
+    path: 'bank-reconciliation-settings',
+    element: <BankReconciliationSettings />
   }
 ];
 

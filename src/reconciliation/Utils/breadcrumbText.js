@@ -18,6 +18,12 @@ export const BREADCRUMB_TEXT = {
     RUN_DETAILS_TITLE_TEXT: 'Run Details'
   },
 
+  bankReconciliationSettings: {
+    TITLE_TEXT: 'Reconciliation',
+    BANK_RECONCILIATION_SETTINGS_TITLE_TEXT: 'Bank Reconciliation Settings',
+    MATCHING_SETTINGS: 'Matching Settings'
+  },
+
   supplierUploaded: {
     TITLE_TEXT: 'Reconciliation',
     SUPPLIER_UPLOADED_TITLE_TEXT: 'Supplier Uploaded Statements',
