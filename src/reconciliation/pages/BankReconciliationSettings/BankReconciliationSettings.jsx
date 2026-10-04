@@ -10,6 +10,7 @@ import { API } from '@reconciliation/api/endPoint';
 import useGET from '@reconciliation/hooks/use-get.hook';
 import usePut from '@reconciliation/hooks/use-put.hook';
 import { BREADCRUMB_TEXT } from '@reconciliation/Utils/breadcrumbText';
+import { matchingSettingsUpdateConfirmation } from '@reconciliation/Utils/confirmations';
 
 // --- other modules ---
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
@@ -101,7 +102,7 @@ const BankReconciliationSettings = () => {
   });
 
   const onSaved = (message) => {
-    notifySuccess(message || 'Matching settings saved successfully');
+    notifySuccess(message || 'Matching settings updated successfully');
     refetch();
   };
 
@@ -110,13 +111,22 @@ const BankReconciliationSettings = () => {
     onSaved
   );
 
-  // `data` is the resolver's CAST output, so both are numbers by now. Built
-  // explicitly - the DTO rejects additional properties.
-  const onSubmit = (formData) =>
+  // `formData` is the resolver's CAST output, so both are numbers by now, and
+  // this only runs once validation has passed - the confirmation never asks
+  // about values that would be rejected. Payload built explicitly: the DTO
+  // rejects additional properties.
+  const onSubmit = async (formData) => {
+    const { isConfirmed } = await matchingSettingsUpdateConfirmation({
+      monthsBackward: formData.glLookupMonthsBackward,
+      monthsForward: formData.glLookupMonthsForward
+    });
+    if (!isConfirmed) return;
+
     saveSettings({
       glLookupMonthsBackward: formData.glLookupMonthsBackward,
       glLookupMonthsForward: formData.glLookupMonthsForward
     });
+  };
 
   if (!hasUpdatePermission) {
     return (
@@ -222,9 +232,9 @@ const BankReconciliationSettings = () => {
           <Button
             type="submit"
             variant="success"
-            // Gated on isDirty: nothing to save until a value changes.
+            // Gated on isDirty: nothing to update until a value changes.
             disabled={!isDirty || saving || !hasUpdatePermission}>
-            {saving ? 'Saving...' : 'Save'}
+            {saving ? 'Updating...' : 'Update'}
           </Button>
         </div>
       </form>
