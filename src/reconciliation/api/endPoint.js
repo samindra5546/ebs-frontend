@@ -65,7 +65,81 @@ export const API = {
   ENUM_RUN_STATUSES: `${ApiPrefix}/ReconciliationEnum/RunStatuses`,
   ENUM_UPLOAD_STATUSES: `${ApiPrefix}/ReconciliationEnum/UploadStatuses`,
   ENUM_FILE_PARTS: `${ApiPrefix}/ReconciliationEnum/FileParts`,
-  ENUM_PORTAL_EVENT_TYPES: `${ApiPrefix}/ReconciliationEnum/PortalEventTypes`
+  ENUM_PORTAL_EVENT_TYPES: `${ApiPrefix}/ReconciliationEnum/PortalEventTypes`,
+
+  //-------------------------------- Bank Reconciliation Settings --------------------------------
+  // GET and PUT on the same path. GET returns { glLookupMonthsBackward,
+  // glLookupMonthsForward, isUsingDefaults, lastChangedDate }; PUT takes ONLY
+  // the two month counts - Swagger's MatchingSettingsDto is
+  // `additionalProperties: false`, with backward 0-60 and forward 1-60.
+  BANK_RECON_SETTING_MATCHING: `${ApiPrefix}/BankReconciliationSetting/Matching`,
+
+  //-------------------------------- Bank Reconciliation Lookup --------------------------------
+  // The bank accounts reconciliation can run for. GET, no params. Each row:
+  // bankAccountId, bankAccountNo, bankAccountName, bankId, bankName,
+  // bankShortName, chartofAccountId/No/Name, isReconGL, reconGLFor.
+  // `bankShortName` is what the upload sends as `bankCode`.
+  BANK_RECON_LOOKUP_BANK_ACCOUNTS: `${ApiPrefix}/BankReconciliationLookup/BankAccounts`,
+
+  //-------------------------------- Bank Statement Upload --------------------------------
+  // ⚠ The four fields go in the QUERY STRING, not the multipart body: Swagger
+  // declares bankCode, statementDateFrom, statementDateTo (required) and
+  // bankAccountId as `in: query`, and the body schema holds `file` alone.
+  BANK_STATEMENT_UPLOAD: `${ApiPrefix}/BankStatementUpload/Upload`,
+  // Paginated. Query params (case-insensitive binding): bankCode,
+  // bankAccountId, from, to, search, pageNumber, pageSize.
+  BANK_STATEMENT_UPLOAD_LIST: `${ApiPrefix}/BankStatementUpload/GetAll`,
+  // One upload's imported lines. Query params: bankStatementUploadId
+  // (required), search, pageNumber, pageSize. There is no `Get/{id}` for the
+  // upload header itself.
+  BANK_STATEMENT_UPLOAD_LINES: `${ApiPrefix}/BankStatementUpload/Lines`,
+  // `Download/{id}` streams the stored file - id appended by the caller.
+  BANK_STATEMENT_DOWNLOAD: `${ApiPrefix}/BankStatementUpload/Download`,
+
+  //-------------------------------- Bank Reconciliation Run --------------------------------
+  // Previous bank runs. Query params: bankAccountId, status (1-5, see
+  // BANK_RECON_ENUM_RUN_STATUSES), from, to, search, pageNumber, pageSize.
+  BANK_RECON_RUN_LIST: `${ApiPrefix}/BankReconciliationRun/GetAll`,
+  // One run: `BankReconciliationRun/{runId}` - the id is a PATH segment,
+  // appended by the caller, directly after the controller (no `Get/`).
+  BANK_RECON_RUN_GET: `${ApiPrefix}/BankReconciliationRun`,
+  // POST JSON - exactly { bankAccountId, bankStatementUploadId, periodFrom,
+  // periodTo }: Swagger's BankReconciliationRunRequestDto is
+  // `additionalProperties: false`, the first two required. The 200 has no
+  // documented schema.
+  BANK_RECON_RUN_START: `${ApiPrefix}/BankReconciliationRun/Start`,
+  // One run's lines, one bucket at a time. Query params: runId (required),
+  // bucket (1-5, see BANK_RECON_ENUM_BUCKETS), isResolved, search,
+  // pageNumber, pageSize. No documented row schema.
+  BANK_RECON_RUN_LINES: `${ApiPrefix}/BankReconciliationRun/Lines`,
+  // ⚠ NOT per run - takes no parameters at all. A cross-account overview:
+  // bankAccountCount, totalLines, matchedLines, matchRate, totalDifference,
+  // unbalancedCount, unresolvedLineCount, pendingApprovalCount, open items,
+  // expiredChequeCount and an `accounts` breakdown.
+  BANK_RECON_RUN_SUMMARY: `${ApiPrefix}/BankReconciliationRun/Summary`,
+
+  //-------------------------------- Bank Reconciliation Enums --------------------------------
+  /**
+   * `BankReconciliationEnum/*` - lookup lists for the Bank Reconciliation
+   * screen. All GET, no parameters.
+   *
+   * A separate controller from `ReconciliationEnum/*` above: `Buckets` and
+   * `RunStatuses` exist under both, as separate endpoints that need not return
+   * the same values, so the keys carry a `BANK_RECON_` prefix rather than
+   * reusing ENUM_BUCKETS / ENUM_RUN_STATUSES.
+   *
+   * Consumers: FileKinds (Bank Uploaded's `detectedFileKind` column) and
+   * RunStatuses (Bank Run History's Status filter and column).
+   */
+  BANK_RECON_ENUM_FILE_KINDS: `${ApiPrefix}/BankReconciliationEnum/FileKinds`,
+  BANK_RECON_ENUM_BUCKETS: `${ApiPrefix}/BankReconciliationEnum/Buckets`,
+  BANK_RECON_ENUM_RUN_STATUSES: `${ApiPrefix}/BankReconciliationEnum/RunStatuses`,
+  BANK_RECON_ENUM_MISMATCH_REASONS: `${ApiPrefix}/BankReconciliationEnum/MismatchReasons`,
+  BANK_RECON_ENUM_MATCH_ORIGINS: `${ApiPrefix}/BankReconciliationEnum/MatchOrigins`,
+  BANK_RECON_ENUM_DIRECTIONS: `${ApiPrefix}/BankReconciliationEnum/Directions`,
+  BANK_RECON_ENUM_CARRIED_ITEM_SIDES: `${ApiPrefix}/BankReconciliationEnum/CarriedItemSides`,
+  BANK_RECON_ENUM_CARRIED_ITEM_TYPES: `${ApiPrefix}/BankReconciliationEnum/CarriedItemTypes`,
+  BANK_RECON_ENUM_ACTIONS: `${ApiPrefix}/BankReconciliationEnum/Actions`
 
   // NOTE: there is no `OtaReconciliation/*` controller. The OTA Reconciliation
   // SCREEN is served by `StatementUpload/*` above, and previous runs by
