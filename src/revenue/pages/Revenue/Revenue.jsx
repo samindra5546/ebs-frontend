@@ -1,4 +1,5 @@
 // --- third-party packages ---
+import { useState } from 'react';
 import { FaPlay } from 'react-icons/fa';
 import { MdUploadFile } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
@@ -47,10 +48,17 @@ const Revenue = () => {
   const navigate = useNavigate();
   const { hasViewPermission } = useAccessPermission();
 
-  // The endpoint is not paginated - the whole list comes back in `data.data`,
-  // which is exactly the shape CommonTable reads.
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
+
+  // Server-paged, same envelope as the other paged lists (Fiscal Year, Asset
+  // Allocation): the body is `{ statusCode, message, data: { totalRecords,
+  // currentPageNumber, pageSize, totalPages, hasNextPage, hasPreviousPage,
+  // data: [...] } }`. CommonTable is given the INNER `data` - the one holding
+  // the rows and `totalPages` - and `data` itself is `undefined` while the next
+  // page loads, hence the optional chaining at the call site.
   const { data, isFetching, refetch } = useGET(
-    API.IMPORT_FILE_LIST,
+    `${API.IMPORT_FILE_LIST}?PageNumber=${page}&PageSize=${size}`,
     null,
     hasViewPermission
   );
@@ -134,13 +142,12 @@ const Revenue = () => {
 
                   <CommonTable
                     headings={headings}
-                    data={data}
+                    data={data?.data}
                     isLoading={isFetching}
-                    // The SL column is computed from page/size, so both have
-                    // to be numbers even with pagination off.
-                    page={1}
-                    size={20}
-                    disablePagination
+                    page={page}
+                    setPage={setPage}
+                    size={size}
+                    setSize={setSize}
                   />
                 </>
               ) : (
