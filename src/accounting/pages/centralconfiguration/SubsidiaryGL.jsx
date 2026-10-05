@@ -115,6 +115,40 @@ const commonColumns = [
   },
   {
     size: 100,
+    header: 'Is Contra',
+    accessorKey: 'isContraGL',
+    enableColumnFilter: true,
+    enableGlobalFilter: false,
+    // The API may not send this yet: no value shows '-', a real boolean shows
+    // Yes / No.
+    cell: (info) => {
+      const value = info.getValue();
+      if (value === true) return 'Yes';
+      if (value === false) return 'No';
+      return '-';
+    },
+    filterFn: 'selectorFilter',
+    meta: {
+      align: 'center',
+      filterType: 'select',
+      filterOptions: [
+        { value: '', label: '-- Select --' },
+        { value: true, label: 'Yes' },
+        { value: false, label: 'No' }
+      ]
+    }
+  },
+  {
+    size: 150,
+    header: 'Contra GL',
+    accessorKey: 'contraGlForName',
+    enableColumnFilter: true,
+    filterFn: 'customFilter',
+    cell: (info) => info.getValue() || '-',
+    meta: { align: 'center' }
+  },
+  {
+    size: 100,
     accessorKey: 'accStatus',
     enableColumnFilter: true,
     enableGlobalFilter: false,
@@ -203,6 +237,14 @@ function SubsidiaryGL({ isPrivate = false }) {
         'Parent GL Code': obj?.accParent,
         'Is Recon GL': obj?.isReconGL === true ? 'Yes' : 'No',
         'Recon GL For': obj?.reconGLFor,
+        // Same display rule as the table columns: no value yet shows '-'.
+        'Is Contra':
+          obj?.isContraGL === true
+            ? 'Yes'
+            : obj?.isContraGL === false
+              ? 'No'
+              : '-',
+        'Contra GL': obj?.contraGlForName || '-',
         Status: obj?.accStatus === true ? 'Active' : 'Inactive'
       };
     };
