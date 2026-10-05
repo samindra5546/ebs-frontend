@@ -228,12 +228,15 @@ const OdooNavbar = () => {
           <li>
             <button
               type="button"
-              className="odoo-icon-btn"
+              className="odoo-icon-btn odoo-menu-search-trigger"
               onClick={() => setShowMenuSearch(true)}
               data-testid="nav-menu-search"
               aria-label="Search menus"
               title={`Search menus (${MENU_SEARCH_SHORTCUT_LABEL})`}>
               <MdSearch size="1.15em" />
+              <kbd className="odoo-menu-search-trigger-kbd d-none d-lg-inline-flex">
+                {MENU_SEARCH_SHORTCUT_LABEL.replace('+', ' ')}
+              </kbd>
             </button>
           </li>
 
