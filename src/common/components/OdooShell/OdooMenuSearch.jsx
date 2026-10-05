@@ -7,16 +7,18 @@ import { useNavigate } from 'react-router-dom';
 import { useUserContext } from '@/context/UserProvider';
 import { convertHyphenatedToTitleCase } from '@/utilities/helperUtils';
 
-// Global menu search — searches every menu the user is authorized for,
-// across ALL modules/submodules at once (not just the currently selected
-// one). Reuses `authorizedMenus` (UserProvider.jsx), the same flat,
-// all-modules list already fetched once per session for route permission
-// checks — no extra network request for this feature.
-//
-// Visually mirrors OdooAppGrid.jsx's own search box (`.odoo-app-grid-search`
-// classes, reused as-is) since that's the exact input style this was asked
-// to match, but this is a separate, standalone overlay — not a section of
-// the home-menu app grid.
+export const MENU_SEARCH_SHORTCUT_LABEL = /mac|iphone|ipad|ipod/i.test(
+  typeof navigator === 'undefined' ? '' : navigator.platform
+)
+  ? '⌘K'
+  : 'Ctrl+K';
+
+export const isMenuSearchShortcut = (event) =>
+  (event.ctrlKey || event.metaKey) &&
+  !event.altKey &&
+  !event.shiftKey &&
+  event.key?.toLowerCase() === 'k';
+
 const menuLabel = (menu) =>
   menu?.menuName ||
   menu?.name ||
@@ -126,7 +128,7 @@ const OdooMenuSearch = ({ show, onClose }) => {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={handleInputKeyDown}
-            placeholder="Search menus..."
+            placeholder={`Search menus... (${MENU_SEARCH_SHORTCUT_LABEL})`}
             data-testid="menu-search-input"
             aria-label="Search menus"
             role="combobox"
