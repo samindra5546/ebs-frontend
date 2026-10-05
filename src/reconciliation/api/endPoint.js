@@ -114,6 +114,12 @@ export const API = {
   // (`BankReconciliationRun/Summary` is deprecated - 2026-10-05 - and has no
   // constant here, so nothing new can reach for it.)
   BANK_RECON_RUN_LINES: `${ApiPrefix}/BankReconciliationRun/Lines`,
+  // Open/closed items carried between periods, per bank account. Query
+  // params: bankAccountId, side, itemType, isClosed, search, pageNumber,
+  // pageSize. A run line's `carriedItemId` points at one of these rows, whose
+  // `itemType` (BANK_RECON_ENUM_CARRIED_ITEM_TYPES: 1 Outstanding, 2 Deposit
+  // in Transit) is what names an open item.
+  BANK_RECON_RUN_CARRIED_ITEMS: `${ApiPrefix}/BankReconciliationRun/CarriedItems`,
 
   //-------------------------------- Bank Reconciliation Enums --------------------------------
   /**

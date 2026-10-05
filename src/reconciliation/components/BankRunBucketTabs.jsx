@@ -1,11 +1,17 @@
 // --- third-party packages ---
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Nav } from 'react-bootstrap';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
+import BankReconSummaryList from '@reconciliation/components/BankReconSummaryList';
 import useBankLineEnums from '@reconciliation/hooks/use-bank-line-enums.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
+import {
+  BUCKET_CODE,
+  ENUM_QUERY_OPTIONS,
+  LINES_QUERY_OPTIONS
+} from '@reconciliation/Utils/bankReconLines';
 
 // --- other modules ---
 import DataTable from '@accounting/components/common/DataTable/DataTable';
@@ -19,42 +25,24 @@ const DEFAULT_PAGE = 1;
 const DEFAULT_SIZE = 20;
 
 /**
- * The hardcoded last tab: EVERY line of the run, all buckets together - the
- * same `Lines` call with `bucket` left off. Not a bucket, so not a number.
+ * The hardcoded last tab: every line of the run as the statement-vs-
+ * resolution list in BankReconSummaryList. Not a bucket, so not a number.
  *
  * It replaced a panel on `BankReconciliationRun/Summary`, deprecated
  * 2026-10-05 (that endpoint was a cross-account overview, not this run's).
  */
 const SUMMARY_TAB = 'summary';
 
-/** Lookups never change within a session, so never refetch them. */
-const ENUM_QUERY_OPTIONS = { staleTime: Infinity, cacheTime: Infinity };
-
-/**
- * Revisiting a tab serves its lines from cache instead of refetching - the
- * query key carries run, bucket, page and size, so each is its own entry.
- * `cacheTime` is raised because only the active tab's query is mounted; the
- * others are inactive and would otherwise be collected after 5 minutes.
- *
- * ⚠ Unlike an OTA run, a bank run's lines are NOT immutable - the
- * BankReconciliationResolution endpoints (MarkAwaiting / Remark / Reset)
- * change them. Whatever wires those actions up must invalidate these queries.
- */
-const LINES_QUERY_OPTIONS = {
-  staleTime: Infinity,
-  cacheTime: 30 * 60 * 1000
-};
-
 /**
  * Which field of the run record counts each bucket, by the enum's `code` -
  * a code is a contract, an int an implementation detail.
  */
 const BUCKET_COUNT_KEYS = {
-  Match: 'matchedCount',
-  Mismatched: 'mismatchedCount',
-  BankSideFinding: 'bankSideFindingCount',
-  GlSideFinding: 'glSideFindingCount',
-  Awaiting: 'awaitingCount'
+  [BUCKET_CODE.MATCH]: 'matchedCount',
+  [BUCKET_CODE.MISMATCHED]: 'mismatchedCount',
+  [BUCKET_CODE.BANK_SIDE_FINDING]: 'bankSideFindingCount',
+  [BUCKET_CODE.GL_SIDE_FINDING]: 'glSideFindingCount',
+  [BUCKET_CODE.AWAITING]: 'awaitingCount'
 };
 
 /**
@@ -63,20 +51,60 @@ const BUCKET_COUNT_KEYS = {
  * default. `amount` + `direction` restate Debit/Credit; `normalizedReference`
  * is the matcher's cleaned-up copy of Reference.
  */
-const OPTIONAL_LINE_COLUMNS_BASE = [
+const OPTIONAL_LINE_COLUMNS = [
   'amount',
   'normalizedReference',
   'bankChequeNumber'
 ];
 
 /**
- * Bucket is a column only the Summary tab needs - its rows mix buckets. On a
- * bucket tab every row would read the tab's own name, so it is hidden there.
+ * Columns a findings bucket can never fill, removed from that tab outright
+ * (not just hidden - revealing them would only show an empty column).
+ * Verified against every line of two live runs (2026-10-05):
+ *  - a BANK-side finding has no GL entry and was never matched, so the GL
+ *    Entries / Match Origin / Mismatch Reason fields are empty on all of them;
+ *  - a GL-side finding has no statement line, so every bank field is empty -
+ *    and its `rowOrder` (101 on a 100-line statement) is a position AFTER the
+ *    statement, not a statement row, so Row would mislead.
+ * Resolution columns stay on both: they are empty only until a line is
+ * resolved.
  */
-const hiddenColumnsFor = (isSummaryTab) =>
-  isSummaryTab
-    ? OPTIONAL_LINE_COLUMNS_BASE
-    : [...OPTIONAL_LINE_COLUMNS_BASE, 'bucketName'];
+const BANK_STATEMENT_COLUMN_IDS = [
+  'rowOrder',
+  'bankTransactionDate',
+  'bankDescription',
+  'bankReference',
+  'bankChequeNumber',
+  'bankDebitAmount',
+  'bankCreditAmount',
+  'bankRunningBalance'
+];
+const MATCH_COLUMN_IDS = ['matchOriginName', 'mismatchReasonName'];
+
+/**
+ * `lineDate` is the GL-side tab's Date - the only date such a line has. Every
+ * other tab dates a line by its statement row (`bankTransactionDate`).
+ */
+const EXCLUDED_COLUMNS_BY_BUCKET = {
+  [BUCKET_CODE.BANK_SIDE_FINDING]: [
+    'glEntriesText',
+    ...MATCH_COLUMN_IDS,
+    'lineDate'
+  ],
+  [BUCKET_CODE.GL_SIDE_FINDING]: [
+    ...BANK_STATEMENT_COLUMN_IDS,
+    ...MATCH_COLUMN_IDS
+  ]
+};
+const DEFAULT_EXCLUDED_COLUMNS = ['lineDate'];
+
+/**
+ * With no Debit/Credit columns, Amount and the reference are the GL-side
+ * line's own figures, so nothing is hidden there by default.
+ */
+const HIDDEN_COLUMNS_BY_BUCKET = {
+  [BUCKET_CODE.GL_SIDE_FINDING]: []
+};
 
 /** An empty cell, rather than "0.00", for a missing amount. */
 const amountCell = ({ getValue }) => {
@@ -128,9 +156,31 @@ const GlEntriesCell = ({ row }) => {
 };
 
 /**
+ * The tab strip stays ONE row and scrolls sideways when it does not fit,
+ * instead of Bootstrap's default wrapping - six tabs wrapped into three
+ * uneven rows (172px tall) on a phone.
+ *
+ * Both overflow axes are set on purpose: `overflow-x: auto` alone makes the
+ * browser compute `overflow-y` as auto too, and Bootstrap's `-1px` tab margin
+ * then produces a stray vertical scrollbar. `position: relative` makes the
+ * strip the tabs' offsetParent, which the centring below relies on.
+ */
+const TAB_STRIP_STYLE = {
+  flexWrap: 'nowrap',
+  overflowX: 'auto',
+  overflowY: 'hidden',
+  position: 'relative'
+};
+
+/** Each tab keeps its natural width and never breaks its label. */
+const TAB_ITEM_STYLE = { flexShrink: 0 };
+const TAB_LINK_STYLE = { whiteSpace: 'nowrap' };
+
+/**
  * A bank run's lines, one tab per `BankReconciliationEnum/Buckets` member,
- * then a hardcoded Summary tab with all of them (see SUMMARY_TAB). Every tab
- * is the same `BankReconciliationRun/Lines` table; only `bucket` differs.
+ * then a hardcoded Reconciliation Summary tab with all of them (see
+ * SUMMARY_TAB). The bucket tabs are one `BankReconciliationRun/Lines` table,
+ * differing only in `bucket`; the summary tab is BankReconSummaryList.
  *
  * The bucket tabs keep the enum's own order - Match, Mismatched, Findings
  * (Bank / GL side), Awaiting GL Entry - which already reads as the workflow,
@@ -158,6 +208,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
       .map((item) => ({
         key: String(item.value),
         bucket: item.value,
+        code: item?.code ?? null,
         label: item?.name ?? item?.code ?? String(item.value),
         // `undefined` (no badge) when the run has no count for this bucket -
         // a missing figure must not read as 0.
@@ -179,22 +230,41 @@ const BankRunBucketTabs = ({ runId, run }) => {
 
     return [
       ...buckets,
-      { key: SUMMARY_TAB, bucket: null, label: 'Summary', count: total }
+      {
+        key: SUMMARY_TAB,
+        bucket: null,
+        label: 'Reconciliation Summary',
+        count: total
+      }
     ];
   }, [bucketsResponse, run]);
 
-  /** Bucket value -> name, for the Summary tab's Bucket column. */
-  const bucketNames = useMemo(
-    () =>
-      new Map(
-        tabs
-          .filter((tab) => tab.bucket != null)
-          .map((tab) => [String(tab.bucket), tab.label])
-      ),
+  /** The buckets alone, for the summary list (it colours by bucket code). */
+  const bucketTabs = useMemo(
+    () => tabs.filter((tab) => tab.bucket != null),
     [tabs]
   );
 
   const [activeTab, setActiveTab] = useState(null);
+
+  const tabStripRef = useRef(null);
+
+  /**
+   * Centres the active tab in the strip whenever it changes, so a tab tapped
+   * while half off-screen comes fully into view. Scrolls the STRIP only -
+   * `scrollIntoView` would also scroll the page vertically.
+   */
+  useEffect(() => {
+    const strip = tabStripRef.current;
+    const active = strip?.querySelector('.nav-link.active');
+    if (!strip || !active) return;
+
+    strip.scrollTo({
+      left: active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2,
+      behavior: 'smooth'
+    });
+  }, [activeTab]);
+
   const [page, setPage] = useState(DEFAULT_PAGE);
   const [size, setSize] = useState(DEFAULT_SIZE);
 
@@ -207,20 +277,19 @@ const BankRunBucketTabs = ({ runId, run }) => {
     setPage(DEFAULT_PAGE);
   }, [tabs, activeTab]);
 
-  const activeBucket = tabs.find((tab) => tab.key === activeTab)?.bucket;
+  const activeTabEntry = tabs.find((tab) => tab.key === activeTab);
+  const activeBucket = activeTabEntry?.bucket;
+  const activeCode = activeTabEntry?.code ?? null;
+  const isGlSideTab = activeCode === BUCKET_CODE.GL_SIDE_FINDING;
   const isSummaryTab = activeTab === SUMMARY_TAB;
 
-  /**
-   * Everything in the URL with `null` params, so the query KEY is the URL and
-   * each run/bucket/page is its own cache entry. The Summary tab simply omits
-   * `bucket`, which returns every bucket's lines (verified: 101 = 3+3+94+1).
-   */
-  const bucketParam = activeBucket != null ? `&bucket=${activeBucket}` : '';
-
+  // Everything in the URL with `null` params, so the query KEY is the URL and
+  // each run/bucket/page is its own cache entry. The summary tab fetches its
+  // own (BankReconSummaryList), so this one is for bucket tabs only.
   const { data, isFetching } = useGET(
-    `${API.BANK_RECON_RUN_LINES}?runId=${runId}${bucketParam}&pageNumber=${page}&pageSize=${size}`,
+    `${API.BANK_RECON_RUN_LINES}?runId=${runId}&bucket=${activeBucket}&pageNumber=${page}&pageSize=${size}`,
     null,
-    Boolean(runId) && Boolean(activeTab),
+    Boolean(runId) && activeBucket != null,
     LINES_QUERY_OPTIONS
   );
 
@@ -245,7 +314,6 @@ const BankRunBucketTabs = ({ runId, run }) => {
 
     return (lines?.data ?? []).map((line) => ({
       ...line,
-      bucketName: name(bucketNames, line?.bucket),
       directionName: name(directionNames, line?.direction),
       matchOriginName: name(matchOriginNames, line?.matchOrigin),
       mismatchReasonName: name(mismatchReasonNames, line?.mismatchReason),
@@ -258,7 +326,6 @@ const BankRunBucketTabs = ({ runId, run }) => {
     }));
   }, [
     lines,
-    bucketNames,
     directionNames,
     matchOriginNames,
     mismatchReasonNames,
@@ -266,89 +333,103 @@ const BankRunBucketTabs = ({ runId, run }) => {
   ]);
 
   const columns = useMemo(
-    () => [
-      {
-        header: 'SL',
-        accessorKey: 'sl',
-        size: 50,
-        cell: ({ row }) => row.index + 1 + size * (page - 1),
-        enableSorting: false,
-        enableGlobalFilter: false,
-        enableColumnFilter: false
-      },
-      {
-        // Position in the statement file - what a user cross-checks against
-        // the statement itself.
-        header: 'Row',
-        accessorKey: 'rowOrder',
-        size: 70,
-        enableColumnFilter: false
-      },
-      enumColumn('Bucket', 'bucketName'),
-      {
-        header: 'Date',
-        accessorKey: 'bankTransactionDate',
-        cell: ({ getValue }) => dateFormatter(getValue()) || '',
-        enableColumnFilter: false
-      },
-      {
-        header: 'Description',
-        accessorKey: 'bankDescription',
-        size: 280,
-        filterFn: 'customFilter'
-      },
-      {
-        header: 'Reference',
-        accessorKey: 'bankReference',
-        size: 220,
-        filterFn: 'customFilter'
-      },
-      {
-        header: 'Normalized Reference',
-        accessorKey: 'normalizedReference',
-        filterFn: 'customFilter'
-      },
-      {
-        header: 'Cheque No.',
-        accessorKey: 'bankChequeNumber',
-        filterFn: 'customFilter'
-      },
-      amountColumn('Debit', 'bankDebitAmount'),
-      amountColumn('Credit', 'bankCreditAmount'),
-      amountColumn('Running Balance', 'bankRunningBalance'),
-      amountColumn('Amount', 'amount'),
-      enumColumn('Direction', 'directionName'),
-      enumColumn('Match Origin', 'matchOriginName'),
-      enumColumn('Mismatch Reason', 'mismatchReasonName'),
-      {
-        header: 'GL Entries',
-        accessorKey: 'glEntriesText',
-        size: 300,
-        cell: GlEntriesCell,
-        filterFn: 'customFilter'
-      },
-      {
-        header: 'Resolved',
-        accessorKey: 'isResolved',
-        cell: ({ getValue }) => (getValue() ? 'Yes' : 'No'),
-        meta: { align: 'center' },
-        enableColumnFilter: false
-      },
-      enumColumn('Resolved Action', 'resolvedActionName'),
-      {
-        header: 'Resolved At',
-        accessorKey: 'resolvedDate',
-        cell: ({ getValue }) => formatDateWithTime12H(getValue()) || '',
-        enableColumnFilter: false
-      },
-      {
-        header: 'Remark',
-        accessorKey: 'remark',
-        size: 220,
-        filterFn: 'customFilter'
-      }
-    ],
-    [page, size]
+    () =>
+      [
+        {
+          header: 'SL',
+          accessorKey: 'sl',
+          size: 50,
+          cell: ({ row }) => row.index + 1 + size * (page - 1),
+          enableSorting: false,
+          enableGlobalFilter: false,
+          enableColumnFilter: false
+        },
+        {
+          // Position in the statement file - what a user cross-checks against
+          // the statement itself.
+          header: 'Row',
+          accessorKey: 'rowOrder',
+          size: 70,
+          enableColumnFilter: false
+        },
+        {
+          header: 'Date',
+          accessorKey: 'bankTransactionDate',
+          cell: ({ getValue }) => dateFormatter(getValue()) || '',
+          enableColumnFilter: false
+        },
+        {
+          // GL-side tab only (see EXCLUDED_COLUMNS_BY_BUCKET).
+          header: 'Date',
+          accessorKey: 'lineDate',
+          cell: ({ getValue }) => dateFormatter(getValue()) || '',
+          enableColumnFilter: false
+        },
+        {
+          header: 'Description',
+          accessorKey: 'bankDescription',
+          size: 280,
+          filterFn: 'customFilter'
+        },
+        {
+          header: 'Reference',
+          accessorKey: 'bankReference',
+          size: 220,
+          filterFn: 'customFilter'
+        },
+        {
+          // On the GL-side tab there is no bank reference beside it, so it is
+          // simply the line's Reference (the GL entry's reference code).
+          header: isGlSideTab ? 'Reference' : 'Normalized Reference',
+          accessorKey: 'normalizedReference',
+          filterFn: 'customFilter'
+        },
+        {
+          header: 'Cheque No.',
+          accessorKey: 'bankChequeNumber',
+          filterFn: 'customFilter'
+        },
+        amountColumn('Debit', 'bankDebitAmount'),
+        amountColumn('Credit', 'bankCreditAmount'),
+        amountColumn('Running Balance', 'bankRunningBalance'),
+        amountColumn('Amount', 'amount'),
+        enumColumn('Direction', 'directionName'),
+        enumColumn('Match Origin', 'matchOriginName'),
+        enumColumn('Mismatch Reason', 'mismatchReasonName'),
+        {
+          header: 'GL Entries',
+          accessorKey: 'glEntriesText',
+          size: 300,
+          cell: GlEntriesCell,
+          filterFn: 'customFilter'
+        },
+        {
+          header: 'Resolved',
+          accessorKey: 'isResolved',
+          cell: ({ getValue }) => (getValue() ? 'Yes' : 'No'),
+          meta: { align: 'center' },
+          enableColumnFilter: false
+        },
+        enumColumn('Resolved Action', 'resolvedActionName'),
+        {
+          header: 'Resolved At',
+          accessorKey: 'resolvedDate',
+          cell: ({ getValue }) => formatDateWithTime12H(getValue()) || '',
+          enableColumnFilter: false
+        },
+        {
+          header: 'Remark',
+          accessorKey: 'remark',
+          size: 220,
+          filterFn: 'customFilter'
+        }
+      ].filter(
+        (column) =>
+          !(
+            EXCLUDED_COLUMNS_BY_BUCKET[activeCode] ?? DEFAULT_EXCLUDED_COLUMNS
+          ).includes(column.accessorKey)
+      ),
+    [page, size, activeCode, isGlSideTab]
   );
 
   if (!tabs.length) return null;
@@ -358,7 +439,9 @@ const BankRunBucketTabs = ({ runId, run }) => {
       <h5 className="mb-3">Reconciliation Lines</h5>
 
       <Nav
+        ref={tabStripRef}
         variant="tabs"
+        style={TAB_STRIP_STYLE}
         activeKey={activeTab ?? ''}
         onSelect={(key) => {
           if (!key || key === activeTab) return;
@@ -368,8 +451,8 @@ const BankRunBucketTabs = ({ runId, run }) => {
           setPage(DEFAULT_PAGE);
         }}>
         {tabs.map((tab) => (
-          <Nav.Item key={tab.key}>
-            <Nav.Link eventKey={tab.key}>
+          <Nav.Item key={tab.key} style={TAB_ITEM_STYLE}>
+            <Nav.Link eventKey={tab.key} style={TAB_LINK_STYLE}>
               {tab.label}
               {typeof tab.count === 'number' && (
                 <span className="badge bg-secondary ms-2">
@@ -382,7 +465,10 @@ const BankRunBucketTabs = ({ runId, run }) => {
       </Nav>
 
       <div className="pt-3">
-        {activeTab && (
+        {isSummaryTab && (
+          <BankReconSummaryList runId={runId} run={run} buckets={bucketTabs} />
+        )}
+        {activeBucket != null && (
           <DataTable
             // Remounted per tab, so one tab's filters, sorting and column
             // visibility do not carry into the next.
@@ -396,7 +482,9 @@ const BankRunBucketTabs = ({ runId, run }) => {
             isLoading={isFetching}
             totalPages={lines?.totalPages}
             totalRecords={lines?.totalRecords}
-            defaultHiddenColumns={hiddenColumnsFor(isSummaryTab)}
+            defaultHiddenColumns={
+              HIDDEN_COLUMNS_BY_BUCKET[activeCode] ?? OPTIONAL_LINE_COLUMNS
+            }
             isHeaderSticky={true}
           />
         )}
