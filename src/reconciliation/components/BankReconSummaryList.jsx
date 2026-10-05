@@ -5,13 +5,15 @@ import { MdCheckCircleOutline } from 'react-icons/md';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
+import BankLinesPager from '@reconciliation/components/BankLinesPager';
 import useBankLineEnums from '@reconciliation/hooks/use-bank-line-enums.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
 import {
   BUCKET_CODE,
   ENUM_QUERY_OPTIONS,
   LINES_QUERY_OPTIONS,
-  needsDecision
+  needsDecision,
+  settledGlLines
 } from '@reconciliation/Utils/bankReconLines';
 import {
   toEnumNameMap,
@@ -19,17 +21,12 @@ import {
 } from '@reconciliation/Utils/enumOptions';
 
 // --- other modules ---
-import {
-  PageStatus,
-  ReactPagination
-} from '@accounting/components/common/DataTable/TableHelpers';
 import Loading from '@accounting/components/common/Loading';
 import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import amountFormatter from '@accounting/utils/other-text';
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_SIZE = 20;
-const PAGE_SIZE_OPTIONS = [20, 50, 100];
 
 /**
  * Carried items are listed per ACCOUNT, not per run, so the ones a page of
@@ -64,13 +61,6 @@ const BANK_SIDE_FINDING_EXPLANATION =
 
 /** What a GL-side open item does to the balance - nothing yet. */
 const OPEN_ITEM_NOTE = 'Open Items (no balance change)';
-
-/** The GL entries a line was settled against: the selected ones, else all. */
-const settledGlLines = (line) => {
-  const glLines = Array.isArray(line?.glLines) ? line.glLines : [];
-  const selected = glLines.filter((gl) => gl?.isSelected);
-  return selected.length ? selected : glLines;
-};
 
 /**
  * Every line of the run as a two-column list - the statement line on the
@@ -362,34 +352,14 @@ const BankReconSummaryList = ({ runId, run, buckets }) => {
 
       {renderBody()}
 
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
-        <div className="d-flex align-items-center gap-2 fs-12">
-          <select
-            className="form-select form-select-sm w-auto"
-            aria-label="Lines per page"
-            value={size}
-            onChange={(event) => {
-              setSize(Number(event.target.value));
-              setPage(DEFAULT_PAGE);
-            }}>
-            {PAGE_SIZE_OPTIONS.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-          <PageStatus
-            page={page}
-            size={size}
-            totalRecords={lines?.totalRecords}
-          />
-        </div>
-        <ReactPagination
-          currentPage={page}
-          setCurrentPage={setPage}
-          totalPages={lines?.totalPages}
-        />
-      </div>
+      <BankLinesPager
+        page={page}
+        setPage={setPage}
+        size={size}
+        setSize={setSize}
+        totalRecords={lines?.totalRecords}
+        totalPages={lines?.totalPages}
+      />
 
       <div className="d-flex flex-wrap justify-content-end align-items-center gap-3 mt-3">
         {/* The backend's own reason when it blocks; otherwise how many lines

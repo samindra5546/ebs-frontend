@@ -56,3 +56,14 @@ export const DECISION_BUCKET_CODES = [
  */
 export const needsDecision = (line, bucketCode) =>
   !line?.isResolved && DECISION_BUCKET_CODES.includes(bucketCode);
+
+/**
+ * The GL entries a line was settled against: the ones the matcher SELECTED,
+ * else all of them. On a Mismatched line nothing is selected (`isSelected`
+ * false), so this returns the candidate entry the line was compared with.
+ */
+export const settledGlLines = (line) => {
+  const glLines = Array.isArray(line?.glLines) ? line.glLines : [];
+  const selected = glLines.filter((gl) => gl?.isSelected);
+  return selected.length ? selected : glLines;
+};

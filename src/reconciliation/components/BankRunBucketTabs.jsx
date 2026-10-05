@@ -5,6 +5,7 @@ import { Nav } from 'react-bootstrap';
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
 import BankReconSummaryList from '@reconciliation/components/BankReconSummaryList';
+import BankRunPairedLines from '@reconciliation/components/BankRunPairedLines';
 import useBankLineEnums from '@reconciliation/hooks/use-bank-line-enums.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
 import {
@@ -97,6 +98,14 @@ const EXCLUDED_COLUMNS_BY_BUCKET = {
   ]
 };
 const DEFAULT_EXCLUDED_COLUMNS = ['lineDate'];
+
+/**
+ * Buckets shown as GL | bank PAIRS (BankRunPairedLines) instead of the
+ * DataTable: a matched or mismatched line has BOTH sides, and reading them
+ * side by side, with the explanation under each pair, is the point of these
+ * two tabs. The findings / awaiting tabs have one side only and stay tables.
+ */
+const PAIRED_BUCKET_CODES = [BUCKET_CODE.MATCH, BUCKET_CODE.MISMATCHED];
 
 /**
  * With no Debit/Credit columns, Amount and the reference are the GL-side
@@ -281,6 +290,8 @@ const BankRunBucketTabs = ({ runId, run }) => {
   const activeBucket = activeTabEntry?.bucket;
   const activeCode = activeTabEntry?.code ?? null;
   const isGlSideTab = activeCode === BUCKET_CODE.GL_SIDE_FINDING;
+  const isPairedTab = PAIRED_BUCKET_CODES.includes(activeCode);
+  const isTableTab = activeBucket != null && !isPairedTab;
   const isSummaryTab = activeTab === SUMMARY_TAB;
 
   // Everything in the URL with `null` params, so the query KEY is the URL and
@@ -289,7 +300,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
   const { data, isFetching } = useGET(
     `${API.BANK_RECON_RUN_LINES}?runId=${runId}&bucket=${activeBucket}&pageNumber=${page}&pageSize=${size}`,
     null,
-    Boolean(runId) && activeBucket != null,
+    Boolean(runId) && isTableTab,
     LINES_QUERY_OPTIONS
   );
 
@@ -468,7 +479,16 @@ const BankRunBucketTabs = ({ runId, run }) => {
         {isSummaryTab && (
           <BankReconSummaryList runId={runId} run={run} buckets={bucketTabs} />
         )}
-        {activeBucket != null && (
+        {isPairedTab && (
+          <BankRunPairedLines
+            // Remounted per tab, so search / paging start fresh.
+            key={activeTab}
+            runId={runId}
+            bucket={activeBucket}
+            code={activeCode}
+          />
+        )}
+        {isTableTab && (
           <DataTable
             // Remounted per tab, so one tab's filters, sorting and column
             // visibility do not carry into the next.
