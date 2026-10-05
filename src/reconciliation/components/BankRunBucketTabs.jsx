@@ -1,33 +1,30 @@
 // --- third-party packages ---
 import { useEffect, useMemo, useState } from 'react';
 import { Nav } from 'react-bootstrap';
-import { MdVisibility } from 'react-icons/md';
-import { useNavigate } from 'react-router-dom';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
-import useBankAccountOptions from '@reconciliation/hooks/use-bank-account-options.hook';
 import useBankLineEnums from '@reconciliation/hooks/use-bank-line-enums.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
-import {
-  toEnumNameMap,
-  toEnumOptions
-} from '@reconciliation/Utils/enumOptions';
 
 // --- other modules ---
 import DataTable from '@accounting/components/common/DataTable/DataTable';
-import Loading from '@accounting/components/common/Loading';
 import {
   dateFormatter,
   formatDateWithTime12H
 } from '@accounting/utilities/acc_dateFormatter';
 import amountFormatter from '@accounting/utils/other-text';
-import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_SIZE = 20;
 
-/** The hardcoded last tab - not a bucket, so not a number. */
+/**
+ * The hardcoded last tab: EVERY line of the run, all buckets together - the
+ * same `Lines` call with `bucket` left off. Not a bucket, so not a number.
+ *
+ * It replaced a panel on `BankReconciliationRun/Summary`, deprecated
+ * 2026-10-05 (that endpoint was a cross-account overview, not this run's).
+ */
 const SUMMARY_TAB = 'summary';
 
 /** Lookups never change within a session, so never refetch them. */
@@ -66,11 +63,20 @@ const BUCKET_COUNT_KEYS = {
  * default. `amount` + `direction` restate Debit/Credit; `normalizedReference`
  * is the matcher's cleaned-up copy of Reference.
  */
-const OPTIONAL_LINE_COLUMNS = [
+const OPTIONAL_LINE_COLUMNS_BASE = [
   'amount',
   'normalizedReference',
   'bankChequeNumber'
 ];
+
+/**
+ * Bucket is a column only the Summary tab needs - its rows mix buckets. On a
+ * bucket tab every row would read the tab's own name, so it is hidden there.
+ */
+const hiddenColumnsFor = (isSummaryTab) =>
+  isSummaryTab
+    ? OPTIONAL_LINE_COLUMNS_BASE
+    : [...OPTIONAL_LINE_COLUMNS_BASE, 'bucketName'];
 
 /** An empty cell, rather than "0.00", for a missing amount. */
 const amountCell = ({ getValue }) => {
@@ -122,248 +128,9 @@ const GlEntriesCell = ({ row }) => {
 };
 
 /**
- * `BankReconciliationRun/Summary`'s headline figures (2026-10-04 responses).
- *
- * `matchRate` is a PERCENTAGE (0-100), not a fraction: the populated sample
- * had 1 matched of 122 lines and `matchRate: "0.82000"` - 1/122 = 0.82%.
- */
-const SUMMARY_METRICS = [
-  { key: 'bankAccountCount', label: 'Bank Accounts' },
-  { key: 'totalLines', label: 'Total Lines' },
-  { key: 'matchedLines', label: 'Matched Lines' },
-  { key: 'matchRate', label: 'Match Rate', isPercent: true },
-  { key: 'totalDifference', label: 'Total Difference', isAmount: true },
-  { key: 'unbalancedCount', label: 'Unbalanced' },
-  { key: 'unresolvedLineCount', label: 'Unresolved Lines' },
-  { key: 'pendingApprovalCount', label: 'Pending Approval' },
-  { key: 'openItemCount', label: 'Open Items' },
-  { key: 'openItemTotal', label: 'Open Item Total', isAmount: true },
-  { key: 'expiredChequeCount', label: 'Expired Cheques' }
-];
-
-const renderMetric = (value, { isAmount, isPercent } = {}) => {
-  if (value === null || value === undefined || value === '') return '-';
-  if (isPercent) return `${amountFormatter(value)}%`;
-  if (isAmount) return amountFormatter(value);
-  return typeof value === 'number' ? value.toLocaleString() : String(value);
-};
-
-/** "12 days · CHQ-0042 · marked 01 Oct 2026", or "None". */
-const describeOldestOpenItem = (summary) => {
-  const parts = [
-    typeof summary?.oldestOpenItemDays === 'number'
-      ? `${summary.oldestOpenItemDays.toLocaleString()} days`
-      : '',
-    summary?.oldestOpenItemReference ?? '',
-    summary?.oldestOpenItemMarkedDate
-      ? `marked ${dateFormatter(summary.oldestOpenItemMarkedDate)}`
-      : ''
-  ].filter(Boolean);
-
-  return parts.length ? parts.join(' · ') : 'None';
-};
-
-/**
- * The `accounts` breakdown - one row per bank account, describing its LATEST
- * run (confirmed against a populated response, 2026-10-04). The row has the
- * account's id and number but no name, and `status` as a bare int, so both
- * are named into the rows - see `accountRows`.
- */
-const ACCOUNT_COLUMNS = [
-  {
-    header: 'SL',
-    accessorKey: 'sl',
-    size: 50,
-    cell: ({ row }) => row.index + 1,
-    enableSorting: false,
-    enableGlobalFilter: false,
-    enableColumnFilter: false
-  },
-  {
-    header: 'Bank Account',
-    accessorKey: 'bankAccountLabel',
-    size: 260,
-    filterFn: 'customFilter'
-  },
-  { header: 'Bank Code', accessorKey: 'bankCode', filterFn: 'customFilter' },
-  {
-    header: 'Period From',
-    accessorKey: 'periodFrom',
-    cell: ({ getValue }) => dateFormatter(getValue()) || '',
-    enableColumnFilter: false
-  },
-  {
-    header: 'Period To',
-    accessorKey: 'periodTo',
-    cell: ({ getValue }) => dateFormatter(getValue()) || '',
-    enableColumnFilter: false
-  },
-  { header: 'Status', accessorKey: 'statusName', filterFn: 'customFilter' },
-  {
-    header: 'Total Lines',
-    accessorKey: 'totalLines',
-    meta: { align: 'right' },
-    enableColumnFilter: false
-  },
-  {
-    header: 'Matched Lines',
-    accessorKey: 'matchedLines',
-    meta: { align: 'right' },
-    enableColumnFilter: false
-  },
-  {
-    header: 'Unresolved',
-    accessorKey: 'unresolvedCount',
-    meta: { align: 'right' },
-    enableColumnFilter: false
-  },
-  amountColumn('Difference', 'difference'),
-  {
-    header: 'Balanced',
-    accessorKey: 'isBalanced',
-    // Same marker the Run History list uses for the same field.
-    cell: ({ getValue }) => (getValue() ? '🟢 Yes' : '🔴 No'),
-    meta: { align: 'center' },
-    enableColumnFilter: false
-  }
-];
-
-/**
- * The Summary tab. Fetched only while it is the active tab, and NOT held in
- * cache like the lines: it describes the live state of every account, so it
- * should be current each time it is opened.
- */
-const BankReconSummaryPanel = () => {
-  const navigate = useNavigate();
-
-  const { data, isFetching, isError, error } = useGET(
-    API.BANK_RECON_RUN_SUMMARY,
-    null,
-    true
-  );
-
-  const summary = data?.data ?? null;
-  const accounts = useMemo(
-    () => (Array.isArray(summary?.accounts) ? summary.accounts : []),
-    [summary]
-  );
-
-  const { bankAccountOptions } = useBankAccountOptions(true);
-
-  const { data: runStatusResponse } = useGET(
-    API.BANK_RECON_ENUM_RUN_STATUSES,
-    null,
-    true,
-    ENUM_QUERY_OPTIONS
-  );
-
-  /**
-   * Account name and status name resolved INTO the rows, not in a column
-   * `accessorFn` - TanStack caches accessor results until the data changes,
-   * so a lookup landing after the summary would leave the fallback stuck. A
-   * new array whenever either lookup arrives refreshes it. Fallbacks: the
-   * account number, the raw status int.
-   */
-  const accountRows = useMemo(() => {
-    const accountNames = new Map(
-      bankAccountOptions.map((option) => [option.id, option.name])
-    );
-    const statusNames = toEnumNameMap(toEnumOptions(runStatusResponse));
-
-    return accounts.map((account) => ({
-      ...account,
-      bankAccountLabel:
-        accountNames.get(account?.bankAccountId) ??
-        account?.bankAccountNo ??
-        '',
-      statusName:
-        account?.status === null || account?.status === undefined
-          ? ''
-          : (statusNames.get(String(account.status)) ?? String(account.status))
-    }));
-  }, [accounts, bankAccountOptions, runStatusResponse]);
-
-  /**
-   * Each row describes its account's LATEST run and carries that run's id, so
-   * it opens straight onto it. Absolute route: reconciliation routes mount at
-   * `path: ''`. `isShow` is mandatory - DataTable renders nothing without it.
-   */
-  const accountActions = [
-    {
-      icon: <MdVisibility color="white" size={16} />,
-      handler: (item) =>
-        item?.latestRunId &&
-        navigate(`/bank-run-history/${item.latestRunId}/details`),
-      bgColor: 'btn-info',
-      tooltip: 'View Latest Run',
-      componentCode: AccountingComponentCode.View,
-      // DataTable passes `isShow` the TanStack ROW, not the item (unlike
-      // `handler`, which gets `row.original` - and unlike CommonTable, whose
-      // isShow DOES get the item). Reading `row.latestRunId` hid every button.
-      isShow: (row) => Boolean(row?.original?.latestRunId)
-    }
-  ];
-
-  if (isFetching && !summary) return <Loading />;
-
-  if (!summary) {
-    return (
-      <p className="text-danger m-0">
-        {(isError && error?.message) || 'The summary could not be loaded.'}
-      </p>
-    );
-  }
-
-  return (
-    <>
-      {/* Said on screen because it is easy to misread: this endpoint takes no
-          run id, so these figures are NOT this run's. */}
-      <p className="text-muted fs-12 mb-3">
-        Across all bank accounts - not limited to this run.
-      </p>
-
-      <div className="row g-2">
-        {SUMMARY_METRICS.map((metric) => (
-          <div className="col-6 col-md-4 col-xl-2" key={metric.key}>
-            <div
-              className="h-100 p-2 rounded"
-              style={{ backgroundColor: 'var(--card-bg)' }}>
-              <div className="text-muted fs-12">{metric.label}</div>
-              <div className="fs-5 fw-bold">
-                {renderMetric(summary?.[metric.key], metric)}
-              </div>
-            </div>
-          </div>
-        ))}
-        <div className="col-12 col-md-8 col-xl-4">
-          <div
-            className="h-100 p-2 rounded"
-            style={{ backgroundColor: 'var(--card-bg)' }}>
-            <div className="text-muted fs-12">Oldest Open Item</div>
-            <div className="fw-bold text-break">
-              {describeOldestOpenItem(summary)}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <h6 className="mt-4 mb-2">By Account</h6>
-      <DataTable
-        columns={ACCOUNT_COLUMNS}
-        data={accountRows}
-        actionIcons={accountActions}
-        isActionSticky={true}
-        // The whole breakdown arrives in one response - no pages to ask for.
-        canPaginate={false}
-        testId="bank-recon-summary-accounts"
-      />
-    </>
-  );
-};
-
-/**
  * A bank run's lines, one tab per `BankReconciliationEnum/Buckets` member,
- * then a hardcoded Summary tab.
+ * then a hardcoded Summary tab with all of them (see SUMMARY_TAB). Every tab
+ * is the same `BankReconciliationRun/Lines` table; only `bucket` differs.
  *
  * The bucket tabs keep the enum's own order - Match, Mismatched, Findings
  * (Bank / GL side), Awaiting GL Entry - which already reads as the workflow,
@@ -397,10 +164,35 @@ const BankRunBucketTabs = ({ runId, run }) => {
         count: run?.[BUCKET_COUNT_KEYS[item?.code]]
       }));
 
-    return buckets.length
-      ? [...buckets, { key: SUMMARY_TAB, label: 'Summary' }]
-      : [];
+    if (!buckets.length) return [];
+
+    /**
+     * Summary's badge is the sum of the bucket counts - every line sits in
+     * exactly one bucket. Checked against real runs: 3+3+94+1+0 = 101 and
+     * 1+0+121+0+0 = 122, each equal to that run's line total. Shown only when
+     * EVERY bucket has a count; a partial sum would understate the total.
+     */
+    const counts = buckets.map((tab) => tab.count);
+    const total = counts.every((count) => typeof count === 'number')
+      ? counts.reduce((sum, count) => sum + count, 0)
+      : undefined;
+
+    return [
+      ...buckets,
+      { key: SUMMARY_TAB, bucket: null, label: 'Summary', count: total }
+    ];
   }, [bucketsResponse, run]);
+
+  /** Bucket value -> name, for the Summary tab's Bucket column. */
+  const bucketNames = useMemo(
+    () =>
+      new Map(
+        tabs
+          .filter((tab) => tab.bucket != null)
+          .map((tab) => [String(tab.bucket), tab.label])
+      ),
+    [tabs]
+  );
 
   const [activeTab, setActiveTab] = useState(null);
   const [page, setPage] = useState(DEFAULT_PAGE);
@@ -416,14 +208,19 @@ const BankRunBucketTabs = ({ runId, run }) => {
   }, [tabs, activeTab]);
 
   const activeBucket = tabs.find((tab) => tab.key === activeTab)?.bucket;
-  const isBucketTab = activeBucket != null;
+  const isSummaryTab = activeTab === SUMMARY_TAB;
 
-  // Everything in the URL with `null` params, so the query KEY is the URL and
-  // each run/bucket/page is its own cache entry.
+  /**
+   * Everything in the URL with `null` params, so the query KEY is the URL and
+   * each run/bucket/page is its own cache entry. The Summary tab simply omits
+   * `bucket`, which returns every bucket's lines (verified: 101 = 3+3+94+1).
+   */
+  const bucketParam = activeBucket != null ? `&bucket=${activeBucket}` : '';
+
   const { data, isFetching } = useGET(
-    `${API.BANK_RECON_RUN_LINES}?runId=${runId}&bucket=${activeBucket}&pageNumber=${page}&pageSize=${size}`,
+    `${API.BANK_RECON_RUN_LINES}?runId=${runId}${bucketParam}&pageNumber=${page}&pageSize=${size}`,
     null,
-    Boolean(runId) && isBucketTab,
+    Boolean(runId) && Boolean(activeTab),
     LINES_QUERY_OPTIONS
   );
 
@@ -448,6 +245,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
 
     return (lines?.data ?? []).map((line) => ({
       ...line,
+      bucketName: name(bucketNames, line?.bucket),
       directionName: name(directionNames, line?.direction),
       matchOriginName: name(matchOriginNames, line?.matchOrigin),
       mismatchReasonName: name(mismatchReasonNames, line?.mismatchReason),
@@ -460,6 +258,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
     }));
   }, [
     lines,
+    bucketNames,
     directionNames,
     matchOriginNames,
     mismatchReasonNames,
@@ -485,6 +284,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
         size: 70,
         enableColumnFilter: false
       },
+      enumColumn('Bucket', 'bucketName'),
       {
         header: 'Date',
         accessorKey: 'bankTransactionDate',
@@ -582,10 +382,10 @@ const BankRunBucketTabs = ({ runId, run }) => {
       </Nav>
 
       <div className="pt-3">
-        {isBucketTab ? (
+        {activeTab && (
           <DataTable
-            // Remounted per bucket, so one bucket's filters and sorting do
-            // not carry into the next.
+            // Remounted per tab, so one tab's filters, sorting and column
+            // visibility do not carry into the next.
             key={activeTab}
             columns={columns}
             data={rows}
@@ -596,11 +396,9 @@ const BankRunBucketTabs = ({ runId, run }) => {
             isLoading={isFetching}
             totalPages={lines?.totalPages}
             totalRecords={lines?.totalRecords}
-            defaultHiddenColumns={OPTIONAL_LINE_COLUMNS}
+            defaultHiddenColumns={hiddenColumnsFor(isSummaryTab)}
             isHeaderSticky={true}
           />
-        ) : (
-          activeTab === SUMMARY_TAB && <BankReconSummaryPanel />
         )}
       </div>
     </div>
