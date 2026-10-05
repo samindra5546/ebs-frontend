@@ -108,15 +108,12 @@ export const API = {
   // `additionalProperties: false`, the first two required. The 200 has no
   // documented schema.
   BANK_RECON_RUN_START: `${ApiPrefix}/BankReconciliationRun/Start`,
-  // One run's lines, one bucket at a time. Query params: runId (required),
-  // bucket (1-5, see BANK_RECON_ENUM_BUCKETS), isResolved, search,
-  // pageNumber, pageSize. No documented row schema.
+  // One run's lines. Query params: runId (required), bucket (1-5, see
+  // BANK_RECON_ENUM_BUCKETS), isResolved, search, pageNumber, pageSize. Leave
+  // `bucket` off for EVERY bucket's lines - that is the run's Summary tab.
+  // (`BankReconciliationRun/Summary` is deprecated - 2026-10-05 - and has no
+  // constant here, so nothing new can reach for it.)
   BANK_RECON_RUN_LINES: `${ApiPrefix}/BankReconciliationRun/Lines`,
-  // ⚠ NOT per run - takes no parameters at all. A cross-account overview:
-  // bankAccountCount, totalLines, matchedLines, matchRate, totalDifference,
-  // unbalancedCount, unresolvedLineCount, pendingApprovalCount, open items,
-  // expiredChequeCount and an `accounts` breakdown.
-  BANK_RECON_RUN_SUMMARY: `${ApiPrefix}/BankReconciliationRun/Summary`,
 
   //-------------------------------- Bank Reconciliation Enums --------------------------------
   /**
