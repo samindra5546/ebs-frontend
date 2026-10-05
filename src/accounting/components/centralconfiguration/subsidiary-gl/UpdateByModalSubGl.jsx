@@ -1,18 +1,23 @@
-import { yupResolver } from '@hookform/resolvers/yup';
+// --- third-party packages ---
 import { useEffect, useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 // import { BiSearch } from 'react-icons/bi';
 
+// --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
+import { SubParentGlValidationSchemaForUpdate } from '@accounting/components/centralconfiguration/validation/sub-parent-gl-validation-schema';
 import CommonFormLayout from '@accounting/components/common/CommonFormLayout';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 // import SearchModal from '@accounting/components/common/SearchModal';
-import { SubParentGlValidationSchemaForUpdate } from '@accounting/components/centralconfiguration/validation/sub-parent-gl-validation-schema';
 import useGET from '@accounting/hooks/use-get.hook';
 import usePut from '@accounting/hooks/use-put.hook';
 import { notifySuccess } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
+
+// --- local ---
+import { buildContraOptions, isContraEligibleType } from './contraGl';
 
 function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
   const [showModal, setShowModal] = useState(false);
@@ -45,6 +50,8 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
       description: editData?.description ?? '',
       isOpenItem: editData?.isOpenItem ?? true,
       isReconGL: editData?.isReconGL ?? false,
+      isContraGL: editData?.isContraGL ?? false,
+      contraGLFor: editData?.contraGLFor ?? '',
       openingBalance: editData?.openingBalance ?? '',
       openingBalanceDate: editData?.openingBalanceDate ?? '',
       reconGLFor: editData?.reconGLFor || '',
@@ -73,6 +80,28 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
     }
   }, [isReconAccount]);
 
+  // Contra account: only offered for an Asset / Liability GL. Changing the
+  // parent puts both fields back to their defaults (getSelectedValueParentGlName).
+  const accTypeIdWatch = watch('accTypeId');
+  const isContra = !!watch('isContraGL');
+  const showContra = isContraEligibleType(accTypeIdWatch);
+
+  useEffect(() => {
+    if (!isContra) setValue('contraGLFor', '');
+  }, [isContra]);
+
+  const { data: contraGlData } = useGET(
+    API.GlCode + '?getAll=true&isActive=true',
+    null,
+    showContra && isContra
+  );
+  // editData.id excluded: a GL can't be its own contra account.
+  const contraOptions = buildContraOptions(
+    contraGlData?.data,
+    accTypeIdWatch,
+    editData?.id
+  );
+
   const { data: ReconGLForDD } = useGET(API.RECON_GL_FOR_DD);
   const { data: { data: subTypes = [] } = {} } = useGET(
     API.GetDropdownForAccountSubTypes
@@ -99,12 +128,16 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
       reconGLFor: parseInt(data?.reconGLFor) ?? 0,
       statementType: parseInt(data?.statementType) ?? 0,
       accountSubType: parseInt(data?.accountSubType) ?? null,
-      accTypeId: parseInt(data?.accTypeId) ?? null
+      accTypeId: parseInt(data?.accTypeId) ?? null,
+      isContraGL: showContra && !!data?.isContraGL,
+      contraGLFor: showContra && data?.isContraGL ? data?.contraGLFor : null
     };
     mutate(formData);
   };
 
   const getSelectedValueParentGlName = (obj) => {
+    setValue('isContraGL', false, { shouldDirty: true });
+    setValue('contraGLFor', '', { shouldDirty: true });
     setValue('chartOfParentAccountId', obj?.id, { shouldDirty: true });
     setValue('accParentName', obj?.accName, { shouldDirty: true });
     obj?.accLevel &&
@@ -203,6 +236,31 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
       type: 'booleanRadio',
       required: true
     },
+    // Is Contra and its dropdown get their own rows (lineBreak = full-width
+    // empty cell), so the dropdown sits directly UNDER the radio and nothing
+    // after them changes columns whether or not the dropdown is showing. The
+    // grid has an even cell count up to here, so there is no hole above.
+    ...(showContra
+      ? [
+          { label: 'Is Contra', name: 'isContraGL', type: 'booleanRadio' },
+          { name: 'contraBreakTop', lineBreak: true },
+          ...(isContra
+            ? [
+                {
+                  label: 'Contra account',
+                  name: 'contraGLFor',
+                  type: 'dropdown',
+                  placeholder: 'Select Contra account',
+                  required: true,
+                  options: contraOptions,
+                  dataLabel: 'displayLabel',
+                  dataValue: 'id'
+                }
+              ]
+            : []),
+          { name: 'contraBreakBottom', lineBreak: true }
+        ]
+      : []),
     {
       label: 'Recon For',
       name: 'reconGLFor',
@@ -273,8 +331,8 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
           <form onSubmit={handleSubmit(_handleSubmit)}>
             <Row>
               {fields?.map((field) => (
-                <Col lg={6} key={field?.name}>
-                  {field?.name === 'reconGLFor' ? (
+                <Col lg={field?.lineBreak ? 12 : 6} key={field?.name}>
+                  {field?.lineBreak ? null : field?.name === 'reconGLFor' ? (
                     <CommonInputFields
                       label={field?.label}
                       errors={errors}

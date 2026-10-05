@@ -1,13 +1,15 @@
+// --- third-party packages ---
 import { Fragment, useCallback, useState } from 'react';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 
+// --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
+import CreateSubsidiaryGL from '@accounting/components/centralconfiguration/subsidiary-gl/CreateSubsidiaryGL';
+import UpdateByModalSubGl from '@accounting/components/centralconfiguration/subsidiary-gl/UpdateByModalSubGl';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonModal from '@accounting/components/common/CommonModal';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
-import CreateSubsidiaryGL from '@accounting/components/centralconfiguration/subsidiary-gl/CreateSubsidiaryGL';
-import UpdateByModalSubGl from '@accounting/components/centralconfiguration/subsidiary-gl/UpdateByModalSubGl';
 import useDelete from '@accounting/hooks/use-delete';
 import useGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
@@ -17,6 +19,7 @@ import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import { exportToExcel } from '@accounting/utils/exportToExcel';
 import { checkForConfirmation } from '@accounting/utils/other-text';
 
+// --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
@@ -296,25 +299,14 @@ function SubsidiaryGL({ isPrivate = false }) {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={addBtn ? `${Create_TXT}` : `${List_TXT}`}
-              addbtn={addBtn}
+              title={`${List_TXT}`}
               handleAdd={handleAddBtn}
               disabledAdd={!hasAddPermission}
-              handleClose={handleCloseBtn}
               disabledFilter
               handleExport={handleExport}
               excelIsLoading={isLoading}
               enableExport={hasDownloadPermission}
             />
-            {/*-------------------- only create --------------------*/}
-            {addBtn && hasAddPermission && (
-              <CreateSubsidiaryGL
-                isPrivate={isPrivate}
-                closeBtn={handleCloseBtn}
-                refetch={refetch}
-              />
-            )}
-
             <div className="card-body">
               {hasViewPermission ? (
                 <>
@@ -365,6 +357,19 @@ function SubsidiaryGL({ isPrivate = false }) {
           </div>
         </div>
       </div>
+
+      {/*-------------------- create --------------------*/}
+      <CommonModal
+        show={addBtn && hasAddPermission}
+        onClose={handleCloseBtn}
+        size={'xl'}>
+        <CreateSubsidiaryGL
+          isPrivate={isPrivate}
+          title={Create_TXT}
+          closeBtn={handleCloseBtn}
+          refetch={refetch}
+        />
+      </CommonModal>
 
       {/*-------------------- update --------------------*/}
       <CommonModal show={showModal} onClose={handleCloseModal} size={'xl'}>
