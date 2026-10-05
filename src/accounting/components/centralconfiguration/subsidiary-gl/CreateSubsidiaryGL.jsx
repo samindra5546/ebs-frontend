@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Col, Form, InputGroup, Row } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
@@ -27,9 +27,10 @@ import { FORM_TEXTS } from '@accounting/utils/formText';
 
 // --- other modules ---
 import { useUserContext } from '@/context/UserProvider';
+import useFilteredGlOptions from '@assetManagement/hooks/useFilteredGlOptions';
 
 // --- local ---
-import { buildContraOptions, isContraEligibleType } from './contraGl';
+import { isContraEligibleType } from './contraGl';
 
 const CreateSubsidiaryGL = ({
   closeBtn,
@@ -235,12 +236,15 @@ const CreateSubsidiaryGL = ({
     if (!isContra) setValue('contraGLFor', '');
   }, [isContra]);
 
-  const { data: contraGlData } = useGET(
-    API.GlCode + '?getAll=true&isActive=true',
-    null,
-    showContra && isContra
+  // Same account type as the parent, recon and non-recon GLs together.
+  // Memoised on the type: the hook re-derives its options whenever the filter
+  // object's identity changes.
+  const contraFilters = useMemo(
+    () => ({ contra: { accTypeIds: [Number(accTypeIdWatch)] } }),
+    [accTypeIdWatch]
   );
-  const contraOptions = buildContraOptions(contraGlData?.data, accTypeIdWatch);
+  const { getOptions: getGlOptions } = useFilteredGlOptions(contraFilters);
+  const contraOptions = getGlOptions('contra');
 
   const { data: ReconGLForDD } = useGET(API.RECON_GL_FOR_DD);
   const { data: { data: subTypes = [] } = {} } = useGET(

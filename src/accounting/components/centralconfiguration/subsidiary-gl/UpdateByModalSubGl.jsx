@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
@@ -16,8 +16,11 @@ import usePut from '@accounting/hooks/use-put.hook';
 import { notifySuccess } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
 
+// --- other modules ---
+import useFilteredGlOptions from '@assetManagement/hooks/useFilteredGlOptions';
+
 // --- local ---
-import { buildContraOptions, isContraEligibleType } from './contraGl';
+import { isContraEligibleType } from './contraGl';
 
 function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
   const [showModal, setShowModal] = useState(false);
@@ -90,16 +93,18 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
     if (!isContra) setValue('contraGLFor', '');
   }, [isContra]);
 
-  const { data: contraGlData } = useGET(
-    API.GlCode + '?getAll=true&isActive=true',
-    null,
-    showContra && isContra
+  // Same account type as this GL, recon and non-recon GLs together. Memoised
+  // on the type: the hook re-derives its options whenever the filter object's
+  // identity changes.
+  const contraFilters = useMemo(
+    () => ({ contra: { accTypeIds: [Number(accTypeIdWatch)] } }),
+    [accTypeIdWatch]
   );
-  // editData.id excluded: a GL can't be its own contra account.
-  const contraOptions = buildContraOptions(
-    contraGlData?.data,
-    accTypeIdWatch,
-    editData?.id
+  const { getOptions: getGlOptions } = useFilteredGlOptions(contraFilters);
+  // The saved contra GL stays selectable even if the filter would drop it;
+  // editData.id is excluded: a GL can't be its own contra account.
+  const contraOptions = getGlOptions('contra', editData?.contraGLFor).filter(
+    (gl) => gl?.id !== editData?.id
   );
 
   const { data: ReconGLForDD } = useGET(API.RECON_GL_FOR_DD);
