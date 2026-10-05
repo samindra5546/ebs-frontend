@@ -25,9 +25,7 @@ export const glNameCode = (name, code) =>
 
 export const matchesGlFilter = (gl, { accTypeIds, reconGLFor }) =>
   accTypeIds.includes(gl.accTypeId) &&
-  (reconGLFor
-    ? gl.isReconGL === true && gl.reconGLFor === reconGLFor
-    : !gl.isReconGL);
+  (!reconGLFor || (gl.isReconGL === true && gl.reconGLFor === reconGLFor));
 
 export const withSavedGl = (filteredOptions, allOptions, savedGlId) => {
   if (!savedGlId || filteredOptions.some((gl) => gl.id === savedGlId)) {
