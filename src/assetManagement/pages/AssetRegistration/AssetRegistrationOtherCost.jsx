@@ -1,27 +1,38 @@
+// --- third-party packages ---
 import React, { useEffect, useMemo } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Form } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { useLocation, useNavigate } from 'react-router-dom';
 import { BsArrowLeft } from 'react-icons/bs';
+import { useLocation, useNavigate } from 'react-router-dom';
 
+// --- @assetManagement module ---
+import { API } from '@assetManagement/api/endPoint';
+import useGET from '@assetManagement/hooks/use-get.hook';
+import usePost from '@assetManagement/hooks/use-post.hook';
+import useFilteredGlOptions from '@assetManagement/hooks/useFilteredGlOptions';
+import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
+import formatAmountInput from '@assetManagement/Utils/formatAmountInput';
+import {
+  GL_FILTERS,
+  glPlaceholder
+} from '@assetManagement/Utils/glAccountFilters';
+
+// --- other modules ---
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonTable from '@accounting/components/common/CommonTable';
-import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
-import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import { notifySuccess } from '@accounting/utils/customToast';
 import useLoadingToast from '@accounting/utils/useLoadingToast';
+
+// --- local ---
 import assetRegistrationOtherCostSchema from './assetRegistrationOtherCostSchema';
 
-import { API } from '@assetManagement/api/endPoint';
-import useGET from '@assetManagement/hooks/use-get.hook';
-import useAccountingGET from '@accounting/hooks/use-get.hook';
-import usePost from '@assetManagement/hooks/use-post.hook';
-import formatAmountInput from '@assetManagement/Utils/formatAmountInput';
-
-const nameCode = (name, code) =>
-  name && code ? `${name} (${code})` : name || code || '';
+const COST_GL_FILTERS = {
+  installationGlId: GL_FILTERS.expense,
+  carryingGlId: GL_FILTERS.expense,
+  otherCostGlId: GL_FILTERS.expense
+};
 
 const AssetRegistrationOtherCost = () => {
   const navigate = useNavigate();
@@ -40,19 +51,8 @@ const AssetRegistrationOtherCost = () => {
   const INFO = costRes?.data ?? {};
   const units = INFO.units ?? [];
 
-  const { data: glCodeRes } = useAccountingGET(
-    `${ACCOUNTING_API.GlCode}?getAll=true&isActive=true`,
-    null,
-    true
-  );
-  const glOptions = useMemo(
-    () =>
-      (glCodeRes?.data ?? []).map((gl) => ({
-        ...gl,
-        displayLabel: nameCode(gl.accName, gl.accountNo)
-      })),
-    [glCodeRes]
-  );
+  const { getOptions: getGlOptions, isLoading: isGlLoading } =
+    useFilteredGlOptions(COST_GL_FILTERS);
 
   const {
     control,
@@ -285,132 +285,153 @@ const AssetRegistrationOtherCost = () => {
 
             <div className="card-body">
               <form onSubmit={handleSubmit(onSubmit)}>
-              <div className="row">
-                <div className="col-lg-3 mb-3">
-                  <div className="border rounded p-3 h-100">
-                    <h5 className="mb-4">Total Installation Cost</h5>
-                    <Form.Group className="mb-3">
-                      <Form.Control
-                        value={totalInstallationCost.toFixed(2)}
-                        disabled
-                        readOnly
+                <div className="row">
+                  <div className="col-lg-3 mb-3">
+                    <div className="border rounded p-3 h-100">
+                      <h5 className="mb-4">Total Installation Cost</h5>
+                      <Form.Group className="mb-3">
+                        <Form.Control
+                          value={totalInstallationCost.toFixed(2)}
+                          disabled
+                          readOnly
+                        />
+                      </Form.Group>
+                      <CommonInputFields
+                        control={control}
+                        errors={errors}
+                        name="installationGlId"
+                        type="searchableDropdown"
+                        floatingLabel
+                        label="GL Name & Code"
+                        options={getGlOptions(
+                          'installationGlId',
+                          watch('installationGlId')
+                        )}
+                        labelKey="displayLabel"
+                        valueKey="id"
+                        placeholder={glPlaceholder(
+                          isGlLoading,
+                          getGlOptions(
+                            'installationGlId',
+                            watch('installationGlId')
+                          )
+                        )}
+                        required={totalInstallationCost > 0}
+                        readOnly={!(totalInstallationCost > 0)}
                       />
-                    </Form.Group>
-                    <CommonInputFields
-                      control={control}
-                      errors={errors}
-                      name="installationGlId"
-                      type="searchableDropdown"
-                      floatingLabel
-                      label="GL Name & Code"
-                      options={glOptions}
-                      labelKey="displayLabel"
-                      valueKey="id"
-                      placeholder="Select GL"
-                      required={totalInstallationCost > 0}
-                      readOnly={!(totalInstallationCost > 0)}
-                    />
+                    </div>
+                  </div>
+
+                  <div className="col-lg-3 mb-3">
+                    <div className="border rounded p-3 h-100">
+                      <h5 className="mb-4">Total Carrying Cost</h5>
+                      <Form.Group className="mb-3">
+                        <Form.Control
+                          value={totalCarryingCost.toFixed(2)}
+                          disabled
+                          readOnly
+                        />
+                      </Form.Group>
+                      <CommonInputFields
+                        control={control}
+                        errors={errors}
+                        name="carryingGlId"
+                        type="searchableDropdown"
+                        floatingLabel
+                        label="GL Name & Code"
+                        options={getGlOptions(
+                          'carryingGlId',
+                          watch('carryingGlId')
+                        )}
+                        labelKey="displayLabel"
+                        valueKey="id"
+                        placeholder={glPlaceholder(
+                          isGlLoading,
+                          getGlOptions('carryingGlId', watch('carryingGlId'))
+                        )}
+                        required={totalCarryingCost > 0}
+                        readOnly={!(totalCarryingCost > 0)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="col-lg-3 mb-3">
+                    <div className="border rounded p-3 h-100">
+                      <h5 className="mb-4">Total Other Cost</h5>
+                      <Form.Group className="mb-3">
+                        <Form.Control
+                          value={totalOtherCost.toFixed(2)}
+                          disabled
+                          readOnly
+                        />
+                      </Form.Group>
+                      <CommonInputFields
+                        control={control}
+                        errors={errors}
+                        name="otherCostGlId"
+                        type="searchableDropdown"
+                        floatingLabel
+                        label="GL Name & Code"
+                        options={getGlOptions(
+                          'otherCostGlId',
+                          watch('otherCostGlId')
+                        )}
+                        labelKey="displayLabel"
+                        valueKey="id"
+                        placeholder={glPlaceholder(
+                          isGlLoading,
+                          getGlOptions('otherCostGlId', watch('otherCostGlId'))
+                        )}
+                        required={totalOtherCost > 0}
+                        readOnly={!(totalOtherCost > 0)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="col-lg-3 mb-3">
+                    <div className="border rounded p-3 h-100">
+                      <h5 className="mb-4"> All Total Cost (auto)</h5>
+                      <Form.Group className="mb-3">
+                        <Form.Control
+                          value={totalCost.toFixed(2)}
+                          disabled
+                          readOnly
+                        />
+                      </Form.Group>
+                    </div>
                   </div>
                 </div>
 
-                <div className="col-lg-3 mb-3">
-                  <div className="border rounded p-3 h-100">
-                    <h5 className="mb-4">Total Carrying Cost</h5>
-                    <Form.Group className="mb-3">
-                      <Form.Control
-                        value={totalCarryingCost.toFixed(2)}
-                        disabled
-                        readOnly
-                      />
-                    </Form.Group>
-                    <CommonInputFields
-                      control={control}
-                      errors={errors}
-                      name="carryingGlId"
-                      type="searchableDropdown"
-                      floatingLabel
-                      label="GL Name & Code"
-                      options={glOptions}
-                      labelKey="displayLabel"
-                      valueKey="id"
-                      placeholder="Select GL"
-                      required={totalCarryingCost > 0}
-                      readOnly={!(totalCarryingCost > 0)}
-                    />
-                  </div>
+                <div className="border rounded p-3">
+                  <h5 className="mb-4">
+                    Update Individual Units — {INFO.assetName}
+                  </h5>
+
+                  <CommonTable
+                    headings={unitHeadings}
+                    data={units}
+                    isLoading={costLoading}
+                    page={1}
+                    size={units.length || 1}
+                    disablePagination
+                  />
                 </div>
 
-                <div className="col-lg-3 mb-3">
-                  <div className="border rounded p-3 h-100">
-                    <h5 className="mb-4">Total Other Cost</h5>
-                    <Form.Group className="mb-3">
-                      <Form.Control
-                        value={totalOtherCost.toFixed(2)}
-                        disabled
-                        readOnly
-                      />
-                    </Form.Group>
-                    <CommonInputFields
-                      control={control}
-                      errors={errors}
-                      name="otherCostGlId"
-                      type="searchableDropdown"
-                      floatingLabel
-                      label="GL Name & Code"
-                      options={glOptions}
-                      labelKey="displayLabel"
-                      valueKey="id"
-                      placeholder="Select GL"
-                      required={totalOtherCost > 0}
-                      readOnly={!(totalOtherCost > 0)}
-                    />
-                  </div>
+                <div className="d-flex justify-content-center gap-3 mt-4">
+                  <Button
+                    type="button"
+                    variant="danger"
+                    onClick={() => navigate(-1)}
+                    disabled={saveInProgress}>
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    variant="success"
+                    disabled={saveInProgress}>
+                    Save
+                  </Button>
                 </div>
-
-                <div className="col-lg-3 mb-3">
-                  <div className="border rounded p-3 h-100">
-                    <h5 className="mb-4"> All Total Cost (auto)</h5>
-                    <Form.Group className="mb-3">
-                      <Form.Control
-                        value={totalCost.toFixed(2)}
-                        disabled
-                        readOnly
-                      />
-                    </Form.Group>
-                  </div>
-                </div>
-              </div>
-
-              <div className="border rounded p-3">
-                <h5 className="mb-4">
-                  Update Individual Units — {INFO.assetName}
-                </h5>
-
-                <CommonTable
-                  headings={unitHeadings}
-                  data={units}
-                  isLoading={costLoading}
-                  page={1}
-                  size={units.length || 1}
-                  disablePagination
-                />
-              </div>
-
-              <div className="d-flex justify-content-center gap-3 mt-4">
-                <Button
-                  type="button"
-                  variant="danger"
-                  onClick={() => navigate(-1)}
-                  disabled={saveInProgress}>
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  variant="success"
-                  disabled={saveInProgress}>
-                  Save
-                </Button>
-              </div>
               </form>
             </div>
           </div>
