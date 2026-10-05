@@ -1,4 +1,7 @@
+// --- third-party packages ---
 import { lazy } from '@loadable/component';
+
+// --- @accounting module ---
 import {
   account_category_route__path,
   CASH_FLOW_REPORT_PATH,
@@ -16,6 +19,7 @@ import {
   FEEDER_RECON_CONFIG,
   FEEDER_SUMMARY_REPORT,
   FEEDER_WISE_BALANCE,
+  general_entry_path,
   general_list_path,
   group_wise_customer_code_range_route__path,
   group_wise_supplier_code_range_route__path,
@@ -29,7 +33,7 @@ import {
   voucher_category_route__path,
   VOUCHER_TYPE,
   VOUCHER_TYPE_PARTICULAR
-} from '../accounting/utilities/pathName';
+} from '@accounting/utilities/pathName';
 
 /**
 
@@ -693,10 +697,13 @@ const AccountingRoutes = [
     path: 'batch-voucher-list/:id',
     element: <BatchWiseTransactionDetails />
   },
-  // {
-  //   path: `${general_entry_path}`,
-  //   element: <JVentry />
-  // },
+  {
+    // CREATE - the single voucher form with no id. Submits through the batch
+    // endpoint as a batch of one (see useVoucherSubmit.js); edit stays on
+    // `${general_list_path}/:id` below.
+    path: general_entry_path,
+    element: <JVentry />
+  },
   {
     path: `${general_list_path}/:id`,
     element: <JVentry />

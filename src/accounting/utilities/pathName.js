@@ -49,7 +49,7 @@ export const CHEQUE_BANK_ACCOUNT = 'cheque-bank-acc';
 export const CHEQUE_QUEUE = 'cheque-queue';
 
 // voucher
-export const general_entry_path = '/voucher-entry';
+export const general_entry_path = '/single-voucher';
 export const general_list_path = '/voucher-list';
 
 export const gl_summary_report_path = '/ledger-report-summary';

@@ -1,15 +1,18 @@
+// --- third-party packages ---
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { API } from '../../api/endpoints';
-import Journals from '../../components/GLmodule/Journals/index.jsx';
-import useGET from '../../hooks/use-get.hook';
-// import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import AccPageTitle from '../../components/common/AccPageTitle';
-import { isEmptyObject } from '../../utils/commonFunc';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import {
   isPostedVoucher,
   postedVoucherBlockedAlert
-} from '../../components/GLmodule/Helpers365/postedVoucherGuard';
+} from '@accounting/components/GLmodule/Helpers365/postedVoucherGuard';
+import Journals from '@accounting/components/GLmodule/Journals/index.jsx';
+import useGET from '@accounting/hooks/use-get.hook';
+// import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { isEmptyObject } from '@accounting/utils/commonFunc';
 
 const JVentry = () => {
   // const {
@@ -102,11 +105,20 @@ const JVentry = () => {
     isEdit ? handleBackNavigation() : navigate(whatIsMyPath(pathname));
   };
 
+  // No id = create (`/single-voucher`), titled like batch voucher's
+  // "Voucher / Batch Voucher"; with an id it is the voucher-list edit.
+  const documentNumber = invoiceEditData?.data?.documentNumber;
+  const documentSuffix = documentNumber ? ' / ' + documentNumber : '';
+  const activeMenu = invoiceId
+    ? 'Voucher Update' + documentSuffix
+    : 'Single Voucher';
+  const motherMenu = invoiceId ? 'Voucher List' : 'Voucher';
+
   return (
     <>
       <AccPageTitle
-        activeMenu={`Voucher Update ${invoiceEditData?.data?.documentNumber ? ' / ' + invoiceEditData?.data?.documentNumber : ''}`}
-        motherMenu={'Voucher List'}
+        activeMenu={activeMenu}
+        motherMenu={motherMenu}
         // activeMenu={`${getMenuName({ pathname, MapToCheck: locationMenuMap })}  ${invoiceEditData?.data?.documentNumber ? ' / ' + invoiceEditData?.data?.documentNumber : ''}`}
         // motherMenu={getMenuName({ pathname, MapToCheck: titleMenuMap })}
         isBackCallback={!isEmptyObject(state) ? handleBackNavigation : null}
