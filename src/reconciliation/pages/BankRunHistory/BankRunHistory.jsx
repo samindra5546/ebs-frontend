@@ -1,0 +1,385 @@
+// --- third-party packages ---
+import { useMemo, useState } from 'react';
+import { MdVisibility } from 'react-icons/md';
+import { useNavigate } from 'react-router-dom';
+
+// --- @reconciliation module ---
+import { API } from '@reconciliation/api/endPoint';
+import useBankAccountOptions from '@reconciliation/hooks/use-bank-account-options.hook';
+import useGET from '@reconciliation/hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '@reconciliation/Utils/breadcrumbText';
+import {
+  datePickerFieldNames,
+  formatDateParams
+} from '@reconciliation/Utils/dateParams';
+import {
+  toEnumNameMap,
+  toEnumOptions
+} from '@reconciliation/Utils/enumOptions';
+
+// --- other modules ---
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import {
+  dateFormatter,
+  formatDateWithTime12H
+} from '@accounting/utilities/acc_dateFormatter';
+import amountFormatter from '@accounting/utils/other-text';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+
+/** Lookups never change within a session, so never refetch them. */
+const ENUM_QUERY_OPTIONS = { staleTime: Infinity, cacheTime: Infinity };
+
+/** Free-text params: trimmed, and dropped when only whitespace was typed. */
+const TEXT_PARAM_KEYS = ['search'];
+
+/**
+ * Workflow stamps that stay null until a run is submitted / reviewed - hidden
+ * by default, revealable from the table's settings panel.
+ */
+const OPTIONAL_COLUMNS = ['submittedDate', 'reviewedDate'];
+
+/** Right-aligned amount cell. */
+const amountColumn = (header, accessorKey) => ({
+  header,
+  accessorKey,
+  cell: ({ getValue }) => amountFormatter(getValue()),
+  meta: { align: 'right' },
+  enableColumnFilter: false
+});
+
+/**
+ * Bank Reconciliation Run History - route `bank-run-history`.
+ *
+ * Reads `BankReconciliationRun/GetAll` - bankAccountId, status, from, to,
+ * search, pageNumber, pageSize. `CommonFilterFields` passes each field's
+ * `name` straight through as a request param, so the field names below are
+ * WIRE names (bound case-insensitively by ASP.NET Core).
+ *
+ * Status comes from `BankReconciliationEnum/RunStatuses` - NOT the OTA
+ * `ReconciliationEnum/RunStatuses`, a separate endpoint whose members need
+ * not match.
+ *
+ * Row actions: View opens `bank-run-history/:id/details`. More to follow.
+ */
+const BankRunHistory = () => {
+  const { hasViewPermission } = useAccessPermission();
+
+  const navigate = useNavigate();
+
+  const { TITLE_TEXT, BANK_RUN_HISTORY_TITLE_TEXT, BANK_RUN_HISTORY_LIST } =
+    BREADCRUMB_TEXT.bankRunHistory;
+
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [searchValues, setSearchValues] = useState({});
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
+
+  // While a filter is active the request must start from page 1 - otherwise a
+  // narrowed result set is read from whatever page the user was on.
+  const isSearching = useIsSearching(searchValues);
+
+  const { data, isFetching, refetch } = useGET(
+    `${API.BANK_RECON_RUN_LIST}?pageNumber=${isSearching ? 1 : page}&pageSize=${size}`,
+    searchValues,
+    hasViewPermission
+  );
+
+  /**
+   * Fetched on mount, not only with the filter panel open: besides feeding
+   * the filter it names the Bank Account column, which needs it on first
+   * paint. Cached for the session, so it is one request either way.
+   */
+  const { bankAccountOptions } = useBankAccountOptions(hasViewPermission);
+
+  const bankAccountNames = useMemo(
+    () => new Map(bankAccountOptions.map((option) => [option.id, option.name])),
+    [bankAccountOptions]
+  );
+
+  // For BOTH the filter options and the Status column's label.
+  const { data: runStatusResponse } = useGET(
+    API.BANK_RECON_ENUM_RUN_STATUSES,
+    null,
+    hasViewPermission,
+    ENUM_QUERY_OPTIONS
+  );
+
+  const runStatusOptions = useMemo(
+    () => toEnumOptions(runStatusResponse),
+    [runStatusResponse]
+  );
+
+  const runStatusNames = useMemo(
+    () => toEnumNameMap(runStatusOptions),
+    [runStatusOptions]
+  );
+
+  /**
+   * The page's rows with two display labels resolved: `bankAccountLabel`
+   * (the row has `bankAccountId`/`bankAccountNo` but no account NAME) and
+   * `statusName` (the row has only the int).
+   *
+   * Resolved INTO the data rather than in a column's `accessorFn`: TanStack
+   * Table caches accessor results per row and recomputes them only when the
+   * data changes, so a lookup that lands after the list - as the account list
+   * did on first load - left the fallback stuck on screen. A new rows array
+   * whenever either lookup changes is what invalidates that cache. It also
+   * means sorting, the column filters and the global search all work on the
+   * text the user actually sees.
+   *
+   * Fallbacks keep a cell from going blank while a lookup is in flight: the
+   * account number, and the raw status int.
+   */
+  const rows = useMemo(
+    () =>
+      (data?.data?.data ?? []).map((row) => ({
+        ...row,
+        bankAccountLabel:
+          bankAccountNames.get(row?.bankAccountId) ?? row?.bankAccountNo ?? '',
+        statusName: runStatusNames.get(String(row?.status)) ?? row?.status ?? ''
+      })),
+    [data, bankAccountNames, runStatusNames]
+  );
+
+  // Columns from a real `BankReconciliationRun/GetAll` row (2026-10-04).
+  const columns = useMemo(
+    () => [
+      {
+        header: 'SL',
+        accessorKey: 'sl',
+        size: 50,
+        cell: ({ row }) => row.index + 1 + size * (page - 1),
+        enableSorting: false,
+        enableGlobalFilter: false,
+        enableColumnFilter: false
+      },
+      {
+        header: 'Bank Account',
+        accessorKey: 'bankAccountLabel',
+        size: 260,
+        filterFn: 'customFilter'
+      },
+      {
+        header: 'Bank Code',
+        accessorKey: 'bankCode',
+        filterFn: 'customFilter'
+      },
+      {
+        header: 'GL Account No.',
+        accessorKey: 'chartOfAccountNo',
+        filterFn: 'customFilter'
+      },
+      {
+        header: 'Period From',
+        accessorKey: 'periodFrom',
+        cell: ({ getValue }) => dateFormatter(getValue()) || '',
+        enableColumnFilter: false
+      },
+      {
+        header: 'Period To',
+        accessorKey: 'periodTo',
+        cell: ({ getValue }) => dateFormatter(getValue()) || '',
+        enableColumnFilter: false
+      },
+      // Amounts arrive as STRINGS ("4694635.61000"); amountFormatter
+      // parseFloats them. GL closing and the difference are legitimately
+      // negative, so the sign is kept.
+      amountColumn('Statement Closing', 'statementClosingBalance'),
+      amountColumn('GL Closing', 'glClosingBalance'),
+      amountColumn('Difference', 'difference'),
+      {
+        header: 'Balanced',
+        accessorKey: 'isBalanced',
+        cell: ({ getValue }) => (getValue() ? '🟢 Yes' : '🔴 No'),
+        meta: { align: 'center' },
+        enableColumnFilter: false
+      },
+      {
+        header: 'Total Lines',
+        accessorKey: 'totalLines',
+        meta: { align: 'right' },
+        enableColumnFilter: false
+      },
+      {
+        header: 'Unresolved',
+        accessorKey: 'unresolvedCount',
+        meta: { align: 'right' },
+        enableColumnFilter: false
+      },
+      {
+        header: 'Status',
+        accessorKey: 'statusName',
+        filterFn: 'customFilter'
+      },
+      {
+        header: 'Created At',
+        accessorKey: 'createdDate',
+        cell: ({ getValue }) => formatDateWithTime12H(getValue()) || '',
+        enableColumnFilter: false
+      },
+      {
+        header: 'Submitted At',
+        accessorKey: 'submittedDate',
+        cell: ({ getValue }) => formatDateWithTime12H(getValue()) || '',
+        enableColumnFilter: false
+      },
+      {
+        header: 'Reviewed At',
+        accessorKey: 'reviewedDate',
+        cell: ({ getValue }) => formatDateWithTime12H(getValue()) || '',
+        enableColumnFilter: false
+      }
+    ],
+    [page, size]
+  );
+
+  const searchFields = useMemo(
+    () => [
+      {
+        label: 'Bank Account',
+        name: 'bankAccountId',
+        // `isSearchable` (not type: 'searchableDropdown') is what
+        // CommonFilterFields recognises for a react-select filter.
+        isSearchable: true,
+        options: bankAccountOptions,
+        dataLabel: 'name',
+        dataValue: 'id'
+      },
+      {
+        label: 'Status',
+        name: 'status',
+        isSearchable: true,
+        options: runStatusOptions,
+        dataLabel: 'name',
+        dataValue: 'id'
+      },
+      {
+        label: 'From Date',
+        name: 'from',
+        type: 'datePicker',
+        // CommonFilterFields' built-in `date` branch passes this; routing a
+        // `datePicker` through the generic branch does not, so it is set here.
+        canEdit: true
+      },
+      {
+        label: 'To Date',
+        name: 'to',
+        type: 'datePicker',
+        canEdit: true
+      },
+      {
+        label: 'Search',
+        name: 'search',
+        type: 'text',
+        placeholder: 'Search runs'
+      }
+    ],
+    [bankAccountOptions, runStatusOptions]
+  );
+
+  const dateParamKeys = useMemo(
+    () => datePickerFieldNames(searchFields),
+    [searchFields]
+  );
+
+  /**
+   * The run id is a PATH segment, so the route is built absolutely -
+   * reconciliation routes mount at `path: ''`, where a relative `navigate`
+   * would resolve against the app root. The details page fetches the run by
+   * that id, so nothing travels in router state.
+   */
+  const handleView = (item) => {
+    if (!item?.id) return;
+    navigate(`/bank-run-history/${item.id}/details`);
+  };
+
+  // `isShow` is mandatory - DataTable renders nothing for an action without it.
+  const actionIcons = [
+    {
+      icon: <MdVisibility color="white" size={16} />,
+      handler: handleView,
+      bgColor: 'btn-info',
+      tooltip: 'View',
+      componentCode: AccountingComponentCode.View,
+      isShow: () => true
+    }
+  ];
+
+  const handleSearchFieldsValue = (values) => {
+    const next = formatDateParams(values, dateParamKeys);
+
+    TEXT_PARAM_KEYS.forEach((key) => {
+      if (typeof next[key] !== 'string') return;
+      next[key] = next[key].trim();
+      if (!next[key]) delete next[key];
+    });
+
+    setSearchValues(next);
+  };
+
+  return (
+    <>
+      <AccPageTitle
+        motherMenu={TITLE_TEXT}
+        activeMenu={BANK_RUN_HISTORY_TITLE_TEXT}
+      />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <CommonCardHeader
+              title={BANK_RUN_HISTORY_LIST}
+              setSearchLayout={setSearchLayout}
+              searchlayout={searchLayout}
+              refetch={refetch}
+              disabledFilter={!hasViewPermission}
+              // Read-only screen: without this the header renders an Add
+              // button whose `handleAdd` is undefined and throws on click.
+              disabledAdd={true}
+            />
+
+            {searchLayout && hasViewPermission && (
+              <CommonFilterFields
+                fields={searchFields}
+                getSearchFieldsValue={handleSearchFieldsValue}
+                searchValues={searchValues}
+                refetch={refetch}
+                setSearchPage={setPage}
+              />
+            )}
+
+            <div className="card-body">
+              {hasViewPermission ? (
+                <DataTable
+                  columns={columns}
+                  data={rows}
+                  page={page}
+                  size={size}
+                  setPage={setPage}
+                  setSize={setSize}
+                  isLoading={isFetching}
+                  totalPages={data?.data?.totalPages}
+                  totalRecords={data?.data?.totalRecords}
+                  defaultHiddenColumns={OPTIONAL_COLUMNS}
+                  actionIcons={actionIcons}
+                  isActionSticky={true}
+                  isHeaderSticky={true}
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default BankRunHistory;

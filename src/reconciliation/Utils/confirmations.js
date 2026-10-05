@@ -36,6 +36,25 @@ export const reconciliationRunConfirmation = ({ supplierCode } = {}) =>
   });
 
 /**
+ * Asked before starting a BANK reconciliation run from a just-uploaded
+ * statement. It writes a stored run, so it asks - same rule as the OTA
+ * committing run above. Names the account and period being reconciled, so
+ * the dialog confirms WHAT runs rather than just "are you sure?".
+ */
+export const bankReconciliationRunConfirmation = ({
+  bankAccountLabel,
+  periodLabel
+} = {}) =>
+  Swal.fire({
+    title: 'Run bank reconciliation?',
+    text: `This will reconcile ${bankAccountLabel || 'the selected bank account'}${periodLabel ? ` for ${periodLabel}` : ''} against the general ledger and save the run.`,
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: 'Yes, run it',
+    cancelButtonText: 'Cancel'
+  });
+
+/**
  * Asked before withdrawing an uploaded statement.
  *
  * `Cancel` is a DELETE, so this is not recoverable from the UI - the file has
@@ -62,4 +81,25 @@ export const supplierChangeConfirmation = () =>
     showCancelButton: true,
     confirmButtonText: 'Yes, change supplier',
     cancelButtonText: 'Keep current supplier'
+  });
+
+const monthsLabel = (count) => `${count} month${count === 1 ? '' : 's'}`;
+
+/**
+ * Asked before the PUT on Bank Reconciliation's matching settings.
+ *
+ * Names the values being sent, so the dialog confirms WHAT changes rather
+ * than just "are you sure?". Called after validation, so both are numbers.
+ */
+export const matchingSettingsUpdateConfirmation = ({
+  monthsBackward,
+  monthsForward
+} = {}) =>
+  Swal.fire({
+    title: 'Update matching settings?',
+    text: `GL lookup will be set to ${monthsLabel(monthsBackward)} backward and ${monthsLabel(monthsForward)} forward.`,
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: 'Yes, update',
+    cancelButtonText: 'Cancel'
   });

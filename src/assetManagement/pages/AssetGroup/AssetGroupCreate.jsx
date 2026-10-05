@@ -9,76 +9,52 @@ import { useNavigate } from 'react-router-dom';
 import { API } from '@assetManagement/api/endPoint';
 import useGET from '@assetManagement/hooks/use-get.hook';
 import usePost from '@assetManagement/hooks/use-post.hook';
+import useFilteredGlOptions from '@assetManagement/hooks/useFilteredGlOptions';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
+import {
+  GL_FILTERS,
+  glNameCode,
+  glPlaceholder
+} from '@assetManagement/Utils/glAccountFilters';
 
 // --- other modules ---
 import TableLoaderSkeleton from '@/shared/components/table/TableLoaderSkeleton';
-import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import TableNoDataFound from '@accounting/components/common/TableNoDataFound';
-import { reconGlTypes } from '@accounting/utils/constants';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import { checkForConfirmation } from '@accounting/utils/other-text';
-
-const ACC_TYPE = {
-  Asset: 1,
-  Liability: 2,
-  Equity: 3,
-  Income: 4,
-  Expense: 5
-};
 
 const GL_COLUMNS = [
   {
     key: 'depreciationExpenseAccId',
     label: 'Depreciation Expense GL',
-    accTypeIds: [ACC_TYPE.Expense]
+    filter: GL_FILTERS.depreciationExpense
   },
   {
     key: 'accumulatedDepreciationAccId',
     label: 'Accumulated Depreciation GL',
-    accTypeIds: [ACC_TYPE.Liability]
+    filter: GL_FILTERS.accumulatedDepreciation
   },
-  {
-    key: 'gainLossAccId',
-    label: 'Gain/Loss GL',
-    accTypeIds: [ACC_TYPE.Income]
-  },
+  { key: 'gainLossAccId', label: 'Gain/Loss GL', filter: GL_FILTERS.gainLoss },
   {
     key: 'revaluationReserveAccId',
     label: 'Revaluation Reserve GL',
-    accTypeIds: [ACC_TYPE.Liability, ACC_TYPE.Equity]
+    filter: GL_FILTERS.revaluationReserve
   },
-  {
-    key: 'payableGLId',
-    label: 'Payable GL',
-    accTypeIds: [ACC_TYPE.Liability],
-    reconGLFor: reconGlTypes.Vendor
-  },
-  {
-    key: 'expenseAccId',
-    label: 'Expense GL',
-    accTypeIds: [ACC_TYPE.Expense]
-  },
+  { key: 'payableGLId', label: 'Payable GL', filter: GL_FILTERS.payable },
+  { key: 'expenseAccId', label: 'Expense GL', filter: GL_FILTERS.expense },
   {
     key: 'receivableAccId',
     label: 'Receivable GL',
-    accTypeIds: [ACC_TYPE.Asset],
-    reconGLFor: reconGlTypes.Customer
+    filter: GL_FILTERS.receivable
   },
-  {
-    key: 'cashAccId',
-    label: 'Cash GL',
-    accTypeIds: [ACC_TYPE.Asset]
-  }
+  { key: 'cashAccId', label: 'Cash GL', filter: GL_FILTERS.cash }
 ];
 
-const matchesGlColumn = (gl, { accTypeIds, reconGLFor }) =>
-  accTypeIds.includes(gl.accTypeId) &&
-  (reconGLFor
-    ? gl.isReconGL === true && gl.reconGLFor === reconGLFor
-    : !gl.isReconGL);
+const GL_COLUMN_FILTERS = Object.fromEntries(
+  GL_COLUMNS.map(({ key, filter }) => [key, filter])
+);
 
 const ASSET_TYPE_OPTIONS = [
   { label: 'Tangible', value: 1 },
@@ -86,9 +62,6 @@ const ASSET_TYPE_OPTIONS = [
 ];
 
 const ASSET_GROUP_CODE_MAX_LENGTH = 3;
-
-const nameCode = (name, code) =>
-  name && code ? `${name} (${code})` : name || code || '';
 
 const REQUIRED_LEAF_FIELDS = [
   { key: 'assetGroupCode', label: 'Asset Group Code' },
@@ -124,42 +97,14 @@ const AssetGroupCreate = () => {
   const flatRows = useMemo(() => flattenTree(treeData), [treeData]);
 
   const {
-    data: glListRes,
+    glOptions,
+    getOptions: getGlColumnOptions,
     isLoading: isGlLoading,
     isError: isGlError
-  } = useGET(`${ACCOUNTING_API.GlCode}?getAll=true&isActive=true`, null, true);
+  } = useFilteredGlOptions(GL_COLUMN_FILTERS);
 
   const isPageLoading = isTreeLoading || isGlLoading;
   const hasRows = flatRows.length > 0;
-
-  const glOptions = useMemo(
-    () =>
-      (Array.isArray(glListRes?.data) ? glListRes.data : []).map((gl) => ({
-        ...gl,
-        displayLabel: nameCode(gl.accName, gl.accountNo)
-      })),
-    [glListRes]
-  );
-
-  const glOptionsByColumn = useMemo(
-    () =>
-      Object.fromEntries(
-        GL_COLUMNS.map((column) => [
-          column.key,
-          glOptions.filter((gl) => matchesGlColumn(gl, column))
-        ])
-      ),
-    [glOptions]
-  );
-
-  const getGlColumnOptions = (columnKey, savedGlId) => {
-    const columnOptions = glOptionsByColumn[columnKey] ?? [];
-    if (!savedGlId || columnOptions.some((gl) => gl.id === savedGlId)) {
-      return columnOptions;
-    }
-    const savedGl = glOptions.find((gl) => gl.id === savedGlId);
-    return savedGl ? [savedGl, ...columnOptions] : columnOptions;
-  };
 
   const rowDefaultValues = useMemo(() => {
     const values = {};
@@ -351,7 +296,7 @@ const AssetGroupCreate = () => {
       }
 
       if (isIncomplete) {
-        incompleteRowNames.push(nameCode(node.accName, node.accountNo));
+        incompleteRowNames.push(glNameCode(node.accName, node.accountNo));
       }
     });
 
@@ -489,7 +434,7 @@ const AssetGroupCreate = () => {
                           <td
                             className="align-middle"
                             style={{ paddingLeft: `${depth * 1.5 + 0.75}rem` }}>
-                            {nameCode(node.accName, node.accountNo)}
+                            {glNameCode(node.accName, node.accountNo)}
                           </td>
                           <td>
                             {isLeaf && (
@@ -547,11 +492,10 @@ const AssetGroupCreate = () => {
                                     labelKey="displayLabel"
                                     valueKey="id"
                                     readOnly={node.IsMapped}
-                                    placeholder={
-                                      columnOptions.length
-                                        ? 'Select GL'
-                                        : 'No matching GL'
-                                    }
+                                    placeholder={glPlaceholder(
+                                      isGlLoading,
+                                      columnOptions
+                                    )}
                                   />
                                 )}
                               </td>

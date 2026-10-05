@@ -40,7 +40,7 @@ const BatchWiseTransactionDetails = () => {
     isLoading: transactionDataLoading,
     refetch
   } = useGET(
-    `${API.GetTransactionReport}?batchCode=${selectedBatch}&branchIds=${activeBranch?.branchId}&currencyCode=${activeBranch?.currencyCode}`,
+    `${API.GetTransactionReport}?batchCode=${selectedBatch}&branchIds=${activeBranch?.branchId}`,
     { ignoreYearClose: false },
     !!selectedBatch
   );
@@ -134,16 +134,20 @@ const BatchWiseTransactionDetails = () => {
   const batchFieldsKeys = [
     {
       label: 'Batch Number',
-      name: 'batchCode'
+      name: 'batchCode',
+      colProps: { xs: 12, md: 'auto', lg: 4 }
     },
     {
       label: 'Reference',
-      name: 'batchReference'
+      name: 'batchReference',
+      // takes the leftover width and wraps, so a long reference can't push
+      // Grand Total onto its own line
+      colProps: { xs: 12, md: true, lg: 4, style: { minWidth: 0 } }
     },
     {
       label: 'Grand Total',
       name: 'batchAmount',
-      align: 'right'
+      colProps: { xs: 12, md: 'auto', lg: 4, className: 'text-md-end' }
     }
   ];
 
@@ -158,19 +162,14 @@ const BatchWiseTransactionDetails = () => {
 
       <div>
         <div className="tiles-card p-3">
-          <Row className="g-3">
+          <Row className="g-3 gx-md-5 gx-lg-3">
             {batchFieldsKeys?.map((field) => (
-              <Col key={field?.label} xs={12} sm={12} md={6} lg={4} xl={4}>
-                <h4
-                  style={{
-                    textAlign: field?.align
-                  }}>
-                  {field?.label}
-                </h4>
+              <Col key={field?.label} {...field?.colProps}>
+                <h4>{field?.label}</h4>
                 <strong
                   style={{
-                    textAlign: field?.align,
-                    display: 'block'
+                    display: 'block',
+                    overflowWrap: 'anywhere'
                   }}>
                   {state?.batchDetails[field?.name] || 'N/A'}
                 </strong>
