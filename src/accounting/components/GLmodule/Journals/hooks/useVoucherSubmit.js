@@ -1,17 +1,11 @@
 // --- third-party packages ---
-import { API } from '@/accounting/api/endpoints';
-import errorMessageHandler from '@/accounting/hooks/errorMessageHandler';
-import usePost from '@/accounting/hooks/use-post.hook';
-import copyToClipboard from '@/accounting/utilities/AccCopyToClipBoard';
-import { reconGlTypes } from '@/accounting/utils/constants';
-import formatDate from '@/accounting/utils/formatDate';
-import {
-  checkForConfirmation,
-  escapeHtml,
-  toPositiveIntOrNull
-} from '@/accounting/utils/other-text';
-import useLoadingSwal from '@/accounting/utils/useLoadingSwal';
-import useLoadingToast from '@/accounting/utils/useLoadingToast';
+import { useRef, useState } from 'react';
+import { useWatch } from 'react-hook-form';
+import { toast } from 'react-toastify';
+import Swal from 'sweetalert2';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
 import {
   buildAttachmentFileKey,
   buildAttachmentsPayload,
@@ -19,11 +13,19 @@ import {
   buildInitialValues
 } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
 import { buildRatePayload } from '@accounting/components/GLmodule/Helpers365/rateInformation';
+import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
+import usePost from '@accounting/hooks/use-post.hook';
+import copyToClipboard from '@accounting/utilities/AccCopyToClipBoard';
+import { reconGlTypes } from '@accounting/utils/constants';
 import { notifySuccess } from '@accounting/utils/customToast';
-import { useRef, useState } from 'react';
-import { useWatch } from 'react-hook-form';
-import { toast } from 'react-toastify';
-import Swal from 'sweetalert2';
+import formatDate from '@accounting/utils/formatDate';
+import {
+  checkForConfirmation,
+  escapeHtml,
+  toPositiveIntOrNull
+} from '@accounting/utils/other-text';
+import useLoadingSwal from '@accounting/utils/useLoadingSwal';
+import useLoadingToast from '@accounting/utils/useLoadingToast';
 
 // --- other modules ---
 import { useUserContext } from '@/context/UserProvider';
@@ -38,6 +40,31 @@ const attachSwalCopyButtonHandler = (docNo) => {
     copyToClipboard(String(docNo));
   });
 };
+
+// This form is always ONE voucher. In batch terms it is voucher index 0, and
+// the three things the batch endpoint correlates have to agree on that: the
+// multipart file keys (`voucher-1-row-N-file-M`), each row's
+// `attachments[].fileKey`, and the voucher's own `voucherId`.
+const VOUCHER_INDEX = 0;
+
+/**
+ * A NEW single voucher is created through the batch endpoint
+ * (ModuleWiseTransactionMultipleAdd) as a batch of one, so creation has one
+ * backend path for both entry forms. Editing still goes to
+ * ModuleWiseTransactionUpdate with the bare voucher.
+ *
+ * Root shape mirrors MultiVoucher365.jsx's submit. A single voucher has no
+ * batch date of its own, so its Voucher Date is the batchDate (unlike the
+ * batch form, where batchDate is a separate field seeded to today). It reuses
+ * the already-formatted transDate, so the two cannot disagree. voucherId is
+ * the batch endpoint's per-voucher correlation key, `voucherIndex + 1` exactly
+ * as batch sends it.
+ */
+const toBatchOfOne = (voucher) => ({
+  batchDate: voucher.transDate,
+  batchReference: '',
+  moduleWiseTransactions: [{ ...voucher, voucherId: VOUCHER_INDEX + 1 }]
+});
 
 export default function useVoucherSubmit({
   control,
@@ -172,13 +199,20 @@ export default function useVoucherSubmit({
 
   const { mutate: journalSubmitMutation, isLoading: journalSubmitLoading } =
     usePost(
-      'api/Transaction/ModuleWiseTransactionAdd',
+      // Batch endpoint, batch of one - see toBatchOfOne.
+      API.PostMultipleVouchers,
       async (msg, res) => {
-        setValue('submit-txno', res?.documentNumber || '', {
+        // The batch endpoint answers with one entry per submitted voucher
+        // ({ voucherId, documentNumber, batchCode, ... }) - here exactly one.
+        const created = Array.isArray(res) ? res[0] : res;
+
+        setValue('submit-txno', created?.documentNumber || '', {
           shouldDirty: true
         });
 
-        const docNo = res?.documentNumber ?? '-0-';
+        // Voucher No. only - the batchCode the endpoint also returns is
+        // deliberately not shown for a single voucher.
+        const docNo = created?.documentNumber ?? '-0-';
         setTimeout(() => {
           Swal.fire({
             title: msg,
@@ -188,12 +222,15 @@ export default function useVoucherSubmit({
           });
         }, 100);
 
-        if (res?.documentNumber && files?.length > 0) {
+        // Voucher-level `files` only - row attachments already went up inside
+        // the submit itself. (AttachmentsSection is commented out in
+        // Journals/index.jsx, so `files` is empty today.)
+        if (created?.documentNumber && files?.length > 0) {
           const formData = new FormData();
           for (let i = 0; i < files?.length; i++) {
             formData.append('Files', files[i]);
           }
-          formData.append('TransactionNo', String(res.documentNumber));
+          formData.append('TransactionNo', String(created.documentNumber));
 
           await attachmentMutation(formData);
         }
@@ -349,16 +386,25 @@ export default function useVoucherSubmit({
         // that belonged to a row the user deleted entirely (captured into
         // deletedRowAttachmentIds before the row was spliced out - see
         // Journals/index.jsx's handleRemoveRow).
-        deletedAttachmentIds: [
-          ...(data?.transactionDetailsGlobals?.flatMap(
-            (details) => details?.deletedAttachmentIds ?? []
-          ) ?? []),
-          ...(data?.deletedRowAttachmentIds ?? [])
-        ],
+        //
+        // Edit only: a new voucher has no saved attachments to delete, and the
+        // batch endpoint it is created through takes no such key.
+        ...(hasInvoiceId && {
+          deletedAttachmentIds: [
+            ...(data?.transactionDetailsGlobals?.flatMap(
+              (details) => details?.deletedAttachmentIds ?? []
+            ) ?? []),
+            ...(data?.deletedRowAttachmentIds ?? [])
+          ]
+        }),
 
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
           (details, index) => ({
-            id: details?.id,
+            // Edit only. On create there are no saved rows, yet a row can still
+            // carry an `id`: loading a template spreads the template's own
+            // detail record into the row (useVoucherTemplates.js), id and all,
+            // and that must never reach the backend as a transaction-detail id.
+            ...(hasInvoiceId && { id: details?.id }),
             // Renumbered 1..n in the order the rows appear on screen, NOT
             // round-tripped from the API.
             //
@@ -407,7 +453,11 @@ export default function useVoucherSubmit({
             // one shared entry for the whole row) - matches
             // mapTransactionsForApi's batch-voucher logic exactly, see
             // buildAttachmentsPayload.
-            attachments: buildAttachmentsPayload(0, index, details?.attachment)
+            attachments: buildAttachmentsPayload(
+              VOUCHER_INDEX,
+              index,
+              details?.attachment
+            )
           })
         ),
         bankCheque: hasCheque
@@ -428,14 +478,19 @@ export default function useVoucherSubmit({
       const formattedPayload = hasCheque ? payload : rest;
 
       const form = new FormData();
-      form.append('payload', JSON.stringify(formattedPayload));
+      form.append(
+        'payload',
+        JSON.stringify(
+          hasInvoiceId ? formattedPayload : toBatchOfOne(formattedPayload)
+        )
+      );
       data?.transactionDetailsGlobals?.forEach((row, index) => {
         (row?.attachment ?? [])
           .filter((att) => !att?.isExisting)
           .forEach((att, fileIndex) => {
             if (att?.file) {
               form.append(
-                buildAttachmentFileKey(0, index, fileIndex),
+                buildAttachmentFileKey(VOUCHER_INDEX, index, fileIndex),
                 att.file
               );
             }

@@ -21,6 +21,22 @@ const StatementUploadDetails = lazy(
 );
 const RunHistory = lazy(() => import('./pages/RunHistory/RunHistory'));
 const RunDetails = lazy(() => import('./pages/RunHistory/RunDetails'));
+const BankReconciliationSettings = lazy(
+  () => import('./pages/BankReconciliationSettings/BankReconciliationSettings')
+);
+const BankReconciliation = lazy(
+  () => import('./pages/BankReconciliation/BankReconciliation')
+);
+const BankUploaded = lazy(() => import('./pages/BankUploaded/BankUploaded'));
+const BankStatementDetails = lazy(
+  () => import('./pages/BankUploaded/BankStatementDetails')
+);
+const BankRunHistory = lazy(
+  () => import('./pages/BankRunHistory/BankRunHistory')
+);
+const BankRunDetails = lazy(
+  () => import('./pages/BankRunHistory/BankRunDetails')
+);
 
 const ReconciliationRoutes = [
   {
@@ -46,6 +62,32 @@ const ReconciliationRoutes = [
     // bare `:id/details` at top level would match almost anything.
     path: 'run-history/:id/details',
     element: <RunDetails />
+  },
+  {
+    path: 'bank-reconciliation-settings',
+    element: <BankReconciliationSettings />
+  },
+  {
+    path: 'bank-reconciliation',
+    element: <BankReconciliation />
+  },
+  {
+    path: 'bank-uploaded',
+    element: <BankUploaded />
+  },
+  {
+    // Nested under the list, same reason as the other details routes.
+    path: 'bank-uploaded/:id/details',
+    element: <BankStatementDetails />
+  },
+  {
+    path: 'bank-run-history',
+    element: <BankRunHistory />
+  },
+  {
+    // Nested under the list, same reason as the other details routes.
+    path: 'bank-run-history/:id/details',
+    element: <BankRunDetails />
   }
 ];
 

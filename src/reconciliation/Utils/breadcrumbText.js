@@ -18,6 +18,33 @@ export const BREADCRUMB_TEXT = {
     RUN_DETAILS_TITLE_TEXT: 'Run Details'
   },
 
+  bankReconciliationSettings: {
+    TITLE_TEXT: 'Reconciliation',
+    BANK_RECONCILIATION_SETTINGS_TITLE_TEXT: 'Bank Reconciliation Settings',
+    MATCHING_SETTINGS: 'Matching Settings'
+  },
+
+  bankReconciliation: {
+    TITLE_TEXT: 'Reconciliation',
+    BANK_RECONCILIATION_TITLE_TEXT: 'Bank Reconciliation',
+    UPLOAD_STATEMENT: 'Upload Bank Statement'
+  },
+
+  bankUploaded: {
+    TITLE_TEXT: 'Reconciliation',
+    BANK_UPLOADED_TITLE_TEXT: 'Bank Uploaded Statements',
+    BANK_UPLOADED_LIST: 'Uploaded Bank Statement List',
+    BANK_UPLOADED_DETAILS: 'Bank Statement Details',
+    BANK_UPLOADED_LINES: 'Imported Lines'
+  },
+
+  bankRunHistory: {
+    TITLE_TEXT: 'Reconciliation',
+    BANK_RUN_HISTORY_TITLE_TEXT: 'Bank Reconciliation Run History',
+    BANK_RUN_HISTORY_LIST: 'Previous Bank Runs',
+    BANK_RUN_DETAILS_TITLE_TEXT: 'Bank Run Details'
+  },
+
   supplierUploaded: {
     TITLE_TEXT: 'Reconciliation',
     SUPPLIER_UPLOADED_TITLE_TEXT: 'Supplier Uploaded Statements',
