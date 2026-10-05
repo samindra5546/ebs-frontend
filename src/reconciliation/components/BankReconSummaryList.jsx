@@ -275,9 +275,15 @@ const BankReconSummaryList = ({ runId, run, buckets }) => {
     return items.map((item) => (
       <div className="row g-2 align-items-center mb-2" key={item.key}>
         <div className="col-12 col-lg-5">
+          {/* Border inline, not Bootstrap's `border` class - see the note in
+              BankRunPairedLines: the class's !important colour is light grey
+              in the dark theme. */}
           <div
-            className="border rounded p-2 h-100"
-            style={{ backgroundColor: 'var(--card-bg)' }}>
+            className="rounded p-2 h-100"
+            style={{
+              backgroundColor: 'var(--card-bg)',
+              border: '1px solid var(--border-color)'
+            }}>
             <div className="text-muted fs-12">
               {item.serial}. {item.heading.filter(Boolean).join(' · ')}
               {item.isGlOnly && (

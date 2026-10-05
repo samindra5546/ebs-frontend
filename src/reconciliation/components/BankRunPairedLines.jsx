@@ -415,9 +415,12 @@ const BankRunPairedLines = ({ runId, bucket, code }) => {
         />
       </div>
 
+      {/* Border set inline, NOT via Bootstrap's `border` class: that class
+          paints `--bs-border-color` with !important, which beat an inline
+          colour and drew a light-grey outline in the dark theme. */}
       <div
-        className="table-responsive border rounded"
-        style={{ borderColor: 'var(--border-color)' }}>
+        className="table-responsive rounded"
+        style={{ border: '1px solid var(--border-color)' }}>
         <table className="table table-sm mb-0" style={TABLE_STYLE}>
           <thead>
             <tr>
