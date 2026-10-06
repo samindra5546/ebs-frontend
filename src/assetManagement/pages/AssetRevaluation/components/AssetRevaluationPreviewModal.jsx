@@ -12,6 +12,7 @@ import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import { nameWithCode } from '../../AssetDisposal/AssetDisposal.config';
 import { VoucherBlock } from '../../AssetDisposal/components/AssetDisposalVoucherPreviewModal';
 import { formatAmountOrDash, toAmountOrNull } from '../AssetRevaluation.config';
+import getRevaluedUnitHeadings from './revaluedUnitHeadings';
 
 const INCREASE_COLOR = '#1f9d63';
 const DECREASE_COLOR = '#e04552';
@@ -41,65 +42,6 @@ const amountColor = (amount) => {
   if (amount < 0) return DECREASE_COLOR;
   return undefined;
 };
-
-const changeCell = (before, after) => {
-  const delta = (toAmountOrNull(after) ?? 0) - (toAmountOrNull(before) ?? 0);
-  return (
-    <span className="fw-semibold" style={{ color: amountColor(delta) }}>
-      {formatAmountOrDash(after)}
-    </span>
-  );
-};
-
-const unitHeadings = [
-  { label: 'Asset Code', key: 'unitCode' },
-  {
-    label: 'Revaluation Type',
-    key: 'revaluationTypeName',
-    render: (value) => value || '-'
-  },
-  {
-    label: 'Basis',
-    key: 'valuationBasisName',
-    render: (value) => value || '-'
-  },
-  {
-    label: 'Amount',
-    key: 'revaluationAmount',
-    className: 'text-end',
-    render: (value) => formatAmountOrDash(value)
-  },
-  {
-    label: 'Cost Before',
-    key: 'totalCostBefore',
-    className: 'text-end',
-    render: (value) => formatAmountOrDash(value)
-  },
-  {
-    label: 'Cost After',
-    key: 'totalCostAfter',
-    className: 'text-end',
-    render: (value, unit) => changeCell(unit?.totalCostBefore, value)
-  },
-  {
-    label: 'Accumulated Depreciation',
-    key: 'accumulatedDepreciation',
-    className: 'text-end',
-    render: (value) => formatAmountOrDash(value)
-  },
-  {
-    label: 'Book Value Before',
-    key: 'writtenDownValueBefore',
-    className: 'text-end',
-    render: (value) => formatAmountOrDash(value)
-  },
-  {
-    label: 'Book Value After',
-    key: 'writtenDownValueAfter',
-    className: 'text-end',
-    render: (value, unit) => changeCell(unit?.writtenDownValueBefore, value)
-  }
-];
 
 const AssetRevaluationPreviewModal = ({
   show,
@@ -182,7 +124,7 @@ const AssetRevaluationPreviewModal = ({
           <div className="border rounded p-3 mb-3">
             <h5 className="mb-3">Revalued Units</h5>
             <CommonTable
-              headings={unitHeadings}
+              headings={getRevaluedUnitHeadings({ units })}
               data={{ data: units }}
               isLoading={false}
               page={1}

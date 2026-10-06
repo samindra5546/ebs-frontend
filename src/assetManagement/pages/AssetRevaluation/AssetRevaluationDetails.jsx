@@ -4,8 +4,11 @@ import { Spinner } from 'react-bootstrap';
 import {
   BsArrowLeft,
   BsCalendar3,
+  BsCashStack,
   BsFileEarmarkText,
-  BsGraphUpArrow
+  BsGraphDownArrow,
+  BsGraphUpArrow,
+  BsLayers
 } from 'react-icons/bs';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -25,13 +28,9 @@ import {
 } from '@accounting/utilities/acc_dateFormatter';
 
 // --- local ---
-import {
-  formatAmountOrDash,
-  getDetailUnitHeadings,
-  resolveRevaluationEnums,
-  toAmountOrNull,
-  updatedValueOf
-} from './AssetRevaluation.config';
+import { nameWithCode } from '../AssetDisposal/AssetDisposal.config';
+import { formatAmountOrDash, toAmountOrNull } from './AssetRevaluation.config';
+import getRevaluedUnitHeadings from './components/revaluedUnitHeadings';
 import useRevaluationEnumOptions from './useRevaluationEnumOptions';
 
 const hasValue = (value) => value === 0 || Boolean(value);
@@ -51,6 +50,40 @@ const PropRow = ({ label, value }) => (
     <div className="col-5 ps-0 text-muted">{label}</div>
     <div className="col-7 pe-0 fw-semibold text-break">
       {hasValue(value) ? value : '-'}
+    </div>
+  </div>
+);
+
+const INCREASE_TONE = { rgb: '31, 157, 99', text: '#1f9d63' };
+const DECREASE_TONE = { rgb: '224, 69, 82', text: '#e04552' };
+
+const amountTone = (amount) => {
+  if (amount > 0) return INCREASE_TONE;
+  if (amount < 0) return DECREASE_TONE;
+  return null;
+};
+
+const SummaryTile = ({ icon, label, value, tone }) => (
+  <div className="col-xl col-md-4 col-sm-6 mb-3">
+    <div className="border rounded p-3 h-100 d-flex align-items-center gap-3">
+      <span
+        className="d-inline-flex align-items-center justify-content-center rounded flex-shrink-0"
+        style={{
+          width: '2.75rem',
+          height: '2.75rem',
+          color: tone ? tone.text : 'var(--on-primary)',
+          background: tone ? `rgba(${tone.rgb}, 0.12)` : 'var(--primary)'
+        }}>
+        {icon}
+      </span>
+      <div style={{ minWidth: 0 }}>
+        <div className="text-muted small">{label}</div>
+        <div
+          className="fw-bold fs-4 text-break"
+          style={tone ? { color: tone.text } : undefined}>
+          {value}
+        </div>
+      </div>
     </div>
   </div>
 );
@@ -80,7 +113,6 @@ const AssetRevaluationDetails = () => {
     API.ASSET_VALUATION_BASIS_DROPDOWN,
     hasViewPermission
   );
-  const enums = resolveRevaluationEnums({ typeOptions, basisOptions });
 
   const { data, isLoading } = useGET(
     `${API.ASSET_REVALUATION_GET}/${id}`,
@@ -88,11 +120,8 @@ const AssetRevaluationDetails = () => {
     Boolean(id) && hasViewPermission
   );
   const info = data?.data ?? rowInfo;
-  const units = (info?.units ?? []).map((unit) => ({
-    ...unit,
-    updatedValue:
-      toAmountOrNull(unit?.updatedValue) ?? updatedValueOf(unit, enums)
-  }));
+  const units = info?.units ?? [];
+  const netAmount = toAmountOrNull(info?.netRevaluationAmount) ?? 0;
 
   const renderBody = () => {
     if (!hasViewPermission) return <UnauthorizedError />;
@@ -152,6 +181,32 @@ const AssetRevaluationDetails = () => {
         </div>
 
         <div className="row">
+          <SummaryTile
+            icon={<BsLayers size={20} />}
+            label="Units Revalued"
+            value={info?.numberOfUnits ?? units.length}
+          />
+          <SummaryTile
+            icon={<BsGraphUpArrow size={20} />}
+            label="Total Increase"
+            value={formatAmountOrDash(info?.totalIncreaseAmount)}
+            tone={INCREASE_TONE}
+          />
+          <SummaryTile
+            icon={<BsGraphDownArrow size={20} />}
+            label="Total Decrease"
+            value={formatAmountOrDash(info?.totalDecreaseAmount)}
+            tone={DECREASE_TONE}
+          />
+          <SummaryTile
+            icon={<BsCashStack size={20} />}
+            label="Net Revaluation"
+            value={formatAmountOrDash(netAmount)}
+            tone={amountTone(netAmount)}
+          />
+        </div>
+
+        <div className="row">
           <div className="col-lg-6 mb-3">
             <InfoCard title="Asset">
               <PropRow label="Asset Name" value={info?.assetName} />
@@ -169,19 +224,11 @@ const AssetRevaluationDetails = () => {
 
           <div className="col-lg-6 mb-3">
             <InfoCard title="Revaluation">
+              <PropRow label="Voucher No" value={info?.voucherDocumentNumber} />
               <PropRow
-                label="Total Increase"
-                value={formatAmountOrDash(info?.totalIncreaseAmount)}
+                label="Supplier"
+                value={nameWithCode(info?.supplierName, info?.supplierCode)}
               />
-              <PropRow
-                label="Total Decrease"
-                value={formatAmountOrDash(info?.totalDecreaseAmount)}
-              />
-              <PropRow
-                label="Net Revaluation"
-                value={formatAmountOrDash(info?.netRevaluationAmount)}
-              />
-              <PropRow label="Supplier" value={info?.supplierName} />
               <PropRow label="Revalued By" value={info?.revaluedByName} />
               <PropRow
                 label="Revaluation Reason"
@@ -203,7 +250,11 @@ const AssetRevaluationDetails = () => {
             </span>
           </div>
           <CommonTable
-            headings={getDetailUnitHeadings({ typeOptions, basisOptions })}
+            headings={getRevaluedUnitHeadings({
+              units,
+              typeOptions,
+              basisOptions
+            })}
             data={{ data: units }}
             isLoading={false}
             page={1}
