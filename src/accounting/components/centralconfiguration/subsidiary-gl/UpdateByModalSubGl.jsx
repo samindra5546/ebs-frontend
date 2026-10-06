@@ -17,7 +17,9 @@ import { notifySuccess } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
 
 // --- other modules ---
+import { useUserContext } from '@/context/UserProvider';
 import useFilteredGlOptions from '@assetManagement/hooks/useFilteredGlOptions';
+import { glNameCode } from '@assetManagement/Utils/glAccountFilters';
 
 // --- local ---
 import { isContraEligibleType } from './contraGl';
@@ -31,6 +33,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
     control,
     reset,
     setValue,
+    getValues,
     watch,
     formState: { errors, isDirty }
   } = useForm({
@@ -100,12 +103,48 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
     () => ({ contra: { accTypeIds: [Number(accTypeIdWatch)] } }),
     [accTypeIdWatch]
   );
-  const { getOptions: getGlOptions } = useFilteredGlOptions(contraFilters);
+  // Same rule as CreateSubsidiaryGL: the '000' branch segment exists for a
+  // MULTI-BRANCH company only, so a single-branch company gets no branch filter.
+  const { companyInfo } = useUserContext();
+  const glCodePrefix = companyInfo?.isMultiBranch ? '000' : '';
+  const { getOptions: getGlOptions } = useFilteredGlOptions(
+    contraFilters,
+    glCodePrefix,
+    `${API.GetByGLCodeForGLMapping}?isActive=true&glCode=${accTypeIdWatch ?? ''}`,
+    Boolean(accTypeIdWatch)
+  );
   // The saved contra GL stays selectable even if the filter would drop it;
   // editData.id is excluded: a GL can't be its own contra account.
-  const contraOptions = getGlOptions('contra', editData?.contraGLFor).filter(
-    (gl) => gl?.id !== editData?.id
+  const filteredContraOptions = getGlOptions(
+    'contra',
+    editData?.contraGLFor
+  ).filter((gl) => gl?.id !== editData?.id);
+  // getGlOptions can only re-add the saved GL if it is in the fetched list, and
+  // the GetByGLCodeForGLMapping list (branch / code filtered) may not contain
+  // it. Look the saved GL up by id so the select can still show "Name (code)"
+  // instead of staying blank (or showing the raw id).
+  const savedContraMissing =
+    !!editData?.contraGLFor &&
+    !filteredContraOptions.some((gl) => gl?.id === editData.contraGLFor);
+  const { data: savedContraData } = useGET(
+    `${API.GetChartOfAccountById}/${editData?.contraGLFor}`,
+    null,
+    savedContraMissing
   );
+  const savedContra = savedContraData?.data;
+  const contraOptions =
+    savedContraMissing && savedContra
+      ? [
+          {
+            id: editData.contraGLFor,
+            displayLabel: glNameCode(
+              savedContra?.accName,
+              savedContra?.accountNo
+            )
+          },
+          ...filteredContraOptions
+        ]
+      : filteredContraOptions;
 
   const { data: ReconGLForDD } = useGET(API.RECON_GL_FOR_DD);
   const { data: { data: subTypes = [] } = {} } = useGET(
@@ -141,8 +180,18 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
   };
 
   const getSelectedValueParentGlName = (obj) => {
-    setValue('isContraGL', false, { shouldDirty: true });
-    setValue('contraGLFor', '', { shouldDirty: true });
+    // AutoComplete also calls this on its own when the saved parent loads (the
+    // lookup returns exactly one row), not only on a user pick. Reset contra
+    // only when the parent really CHANGED, otherwise opening a contra GL
+    // flashes Is Contra = Yes and then wipes it. The id is compared before it
+    // is overwritten below, so it still holds the previous parent here.
+    const parentChanged =
+      String(getValues('chartOfParentAccountId') ?? '') !==
+      String(obj?.id ?? '');
+    if (parentChanged) {
+      setValue('isContraGL', false, { shouldDirty: true });
+      setValue('contraGLFor', '', { shouldDirty: true });
+    }
     setValue('chartOfParentAccountId', obj?.id, { shouldDirty: true });
     setValue('accParentName', obj?.accName, { shouldDirty: true });
     obj?.accLevel &&

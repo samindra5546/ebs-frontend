@@ -236,6 +236,18 @@ const CreateSubsidiaryGL = ({
     if (!isContra) setValue('contraGLFor', '');
   }, [isContra]);
 
+  /**
+   * The leading '000' is the branch segment of a sub-GL code, so it belongs to
+   * a MULTI-BRANCH company only. A single-branch company's code is just
+   * parent + GL, with no branch segment to pad.
+   *
+   * Defined once and reused by both the submitted `accountNo` and the prefix
+   * chip shown in front of the GL Code input, so what the user reads can never
+   * disagree with what is saved. (It also fed the GetActualSubGLCode lookup
+   * before that was commented out.)
+   */
+  const glCodePrefix = isMultiBranchAllowed ? '000' : '';
+
   // Same account type as the parent, recon and non-recon GLs together.
   // Memoised on the type: the hook re-derives its options whenever the filter
   // object's identity changes.
@@ -243,7 +255,15 @@ const CreateSubsidiaryGL = ({
     () => ({ contra: { accTypeIds: [Number(accTypeIdWatch)] } }),
     [accTypeIdWatch]
   );
-  const { getOptions: getGlOptions } = useFilteredGlOptions(contraFilters);
+  // Contra accounts are limited to the same branch segment as the code being
+  // built; a single-branch company has no segment, so nothing is filtered.
+  const { getOptions: getGlOptions } = useFilteredGlOptions(
+    contraFilters,
+    glCodePrefix,
+    `${API.GetByGLCodeForGLMapping}?isActive=true&glCode=${accTypeIdWatch ?? ''}`,
+    // Only after a Parent GL is selected (that is what sets accTypeId).
+    Boolean(accTypeIdWatch)
+  );
   const contraOptions = getGlOptions('contra');
 
   const { data: ReconGLForDD } = useGET(API.RECON_GL_FOR_DD);
@@ -318,18 +338,6 @@ const CreateSubsidiaryGL = ({
 
   const accParentWatch = watch('accParent');
   const accNoWatch = watch('accNo');
-
-  /**
-   * The leading '000' is the branch segment of a sub-GL code, so it belongs to
-   * a MULTI-BRANCH company only. A single-branch company's code is just
-   * parent + GL, with no branch segment to pad.
-   *
-   * Defined once and reused by both the submitted `accountNo` and the prefix
-   * chip shown in front of the GL Code input, so what the user reads can never
-   * disagree with what is saved. (It also fed the GetActualSubGLCode lookup
-   * before that was commented out.)
-   */
-  const glCodePrefix = isMultiBranchAllowed ? '000' : '';
 
   // What the GL Code input shows as its leading, non-editable segment.
   const glCodeDisplayPrefix = `${glCodePrefix}${accParentWatch ?? ''}`;
