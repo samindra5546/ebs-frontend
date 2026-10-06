@@ -55,6 +55,7 @@ const SetupStepTable = ({ steps, canOpenStep, onOpenStep }) => (
                   <div className="d-flex flex-wrap gap-1">
                     <SetupStatusBadge
                       status={step.status}
+                      step={step}
                       testId={`setup-row-status-${step.key}`}
                     />
                     {step.strictBlockers?.length > 0 && <PageBlockedBadge />}

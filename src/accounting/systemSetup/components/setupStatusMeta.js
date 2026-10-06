@@ -3,6 +3,7 @@ import {
   MdCheck,
   MdHelpOutline,
   MdHourglassEmpty,
+  MdInfoOutline,
   MdPriorityHigh,
   MdSchedule
 } from 'react-icons/md';
@@ -55,6 +56,22 @@ export const STATUS_META = {
 
 export const metaFor = (status) =>
   STATUS_META[status] ?? STATUS_META[SETUP_STEP_STATUS.UNKNOWN];
+
+// An OPTIONAL step that is not set up is information, not a to-do: muted,
+// never the warning orange "Action needed" a required step gets.
+const OPTIONAL_NOT_SET_UP = {
+  label: 'Not set up',
+  badgeClass: 'odoo-badge--muted',
+  toneClass: styles.toneBlocked,
+  cardClass: styles.stepCardBlocked,
+  Icon: MdInfoOutline
+};
+
+/** Like `metaFor`, but aware of `step.required`. */
+export const metaForStep = (step) =>
+  !step?.required && step?.status === SETUP_STEP_STATUS.PENDING
+    ? OPTIONAL_NOT_SET_UP
+    : metaFor(step?.status);
 
 /** DOM id of a step's card/row - the stepper scrolls to it. */
 export const stepAnchorId = (key) => `setup-step-${key}`;

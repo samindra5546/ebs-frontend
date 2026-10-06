@@ -170,8 +170,11 @@ const SetupProgressCard = ({
         </p>
       )}
 
+      {/* The mandatory chain only - optional steps never count towards
+          "Ready for transactions", so they are not drawn on its progress
+          line. They are listed under "Good to have" below. */}
       <ol className={styles.stepper} aria-label="Setup steps">
-        {steps.map((step) => (
+        {steps.filter((step) => step.required).map((step) => (
           <li
             key={step.key}
             className={`${styles.stepperItem} ${

@@ -37,6 +37,8 @@ if (import.meta.env.DEV) {
 
 const QUERY_KEY = 'system-setup-status';
 
+// Empty since 2026-10-06: every step reads the one StatusAndData response, so
+// useQueries below runs nothing. Kept for a future step CommonSetup lacks.
 const PROBE_STEPS = getEnabledSteps(SYSTEM_SETUP_CONFIG).filter(
   (step) => step?.source?.type === 'probe'
 );

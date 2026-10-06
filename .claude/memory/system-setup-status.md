@@ -24,6 +24,8 @@ numbered). Each has a `source`:
   "Configured" (case-insensitive) AND every `requiredFields` entry present AND
   `check` clean. **The backend's `isRequired` and `order` are ignored** — wrong.
 - `probe` — a paginated `GetAll` with `PageSize: 1`; complete = ≥1 record.
+  **No step uses it since 2026-10-06** (see "Backend contract" below) — the
+  whole page is ONE `StatusAndData` request. Kept as an escape hatch only.
 
 Statuses: `complete` · `pending` (actionable) · `blocked` (a prerequisite is
 unmet) · `unknown` (any non-200, section missing, unrecognised body) · `loading`.
@@ -34,11 +36,30 @@ verified"), it blocks dependents, and it trips strict gates. A failed *refresh*
 still keeps the last good answer (RQ v4 keeps `data` beside `isError`), so one
 blip does not flap anything.
 
-Rules set by the user:
-- Company: name, short code, base currency, district, country.
-- GL Settings: `parentLength` **> 3** (`MIN_PARENT_GL_LENGTH = 4`), checked
-  even when the section says "Configured" (it comes back 0 until set).
-- Fiscal Year: only ACTIVE years count (`IsEffective=true`).
+**Configured = complete (user decision 2026-10-06).** The backend owns every
+business rule; no step declares `requiredFields` or `check`. REMOVED that day
+(were frontend stopgaps): Company name/short code/base currency/district/
+country; GL Settings `parentLength >= 4` (`MIN_PARENT_GL_LENGTH`, also dropped
+from the instruction text); Fiscal Year active-only. The hooks still exist in
+the resolver - adding one back lets the frontend contradict the backend's
+status, so ask first.
+
+## Optional ("good to have") steps - 2026-10-06
+CommonSetup sends 12 sections: 9 mandatory + the 3 dimension ones
+(`CompanyDimensions`, `CompanyDimensionItems`, `CompanyDimensionItemsMapping`,
+backend `isRequired: false`). User decision: show the 3 as informational. They
+are `enabled: true, required: false` (steps 10-12), which already kept them out
+of everything that blocks or nags (summary count, "Ready for transactions",
+toast, `nextStep`, strict gates - all filter on `required`). Presentation added:
+- System Health renders mandatory steps, then a "Good to have" heading
+  (`data-testid="setup-optional"`) with the optional ones - in BOTH views.
+- The progress stepper draws only the required chain (9 circles).
+- `metaForStep(step)` (setupStatusMeta.js): an optional PENDING step reads
+  "Not set up" (muted) instead of "Action needed" (warning). Its notes use
+  `.problemMuted`. Pass `step` to `SetupStatusBadge` for this; `status` alone
+  still gives the old wording.
+- Side effect: their routes (`dimension-setup`, `dimension-item-setup`,
+  `dimension-item-mapping`) are now warning-free like every enabled step's.
 
 ## Order of restriction
 `dependsOn` = soft (status "Waiting", toast only). `strictDependsOn` = hard.
@@ -124,17 +145,24 @@ no frontend change (2026-10-03):
   has the menu).
 
 ## Backend gaps (reported 2026-10-03, acknowledged)
-1. `SetupSection` covers 5 of the 9 steps; Parent GL, Chart of Account, Fiscal
-   Year, Voucher Category are probed from their `GetAll`s. Once sections exist,
-   switch each to `source: { type: 'backend', section }`.
-2. `isRequired` marks the dimension sections required; `order` disagrees with
-   the agreed one. 3. `overallStatus`/required counts are over those sections
-   ("Completed 8/8" with nothing in parent GL/COA/FY/VC). 4. No response schema
+1-3. RESOLVED 2026-10-06: all 9 steps have sections; dimension sections come
+   back `isRequired: false`; `requiredSections`/`overallStatus` count the 9.
+4. No response schema
    in swagger; only "Configured" observed. 5. `parentLength` 0 until set.
 6. `VoucherNumberFormat.data.id` is the empty GUID even when configured.
 7. `StatusAndData` returns the dimension-mapping tree unpaginated.
 
-## Backend contract (agreed 2026-10-03, not shipped yet)
+## Backend contract (agreed 2026-10-03, SHIPPED 2026-10-06)
+Live on dev with the agreed shapes. Steps 6-9 now read
+`ChartOfParentAccount` / `ChartOfAccount` (`{ totalRecords, activeRecords }`),
+`FinancialYear` (+ `activeFinancialYear { name, fromDate, toDate }`) and
+`VoucherCategory` (paginated `{ totalRecords, data: [...] }`, all rows). Their
+`describe` rows show the counts / active year / category codes. Verified: the
+System Health page makes zero `GetAll` calls (was 8 probe requests per load).
+
+The three stopgap rules were then removed the same day (user: "if status is
+Configured, then it is fine") - see "How status is decided".
+
 Proposed shapes live in `src/accounting/StatusResp.json` /
 `StatusAndDataResp.json`: four new sections (`ChartOfParentAccount`,
 `ChartOfAccount`, `FinancialYear`, `VoucherCategory`) at orders 6-9, dimension
@@ -152,9 +180,8 @@ presentation: which page a step opens, instructions, the toast, the strict
 page gates.
 
 ## Open
-- GL Settings' own form (`gl-settings-validation-schema.js`) still accepts
-  `parentLength` 1-3, which System Health then reports as not done. Raised with
-  the user; not changed.
+- (Moot since 2026-10-06) GL Settings' form accepts `parentLength` 1-3; System
+  Health no longer second-guesses it - the backend's status decides.
 
 ## Verified
 - 34 resolver checks against the real `StatusAndDataResp.json` + edge cases

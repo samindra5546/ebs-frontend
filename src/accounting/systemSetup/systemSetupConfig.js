@@ -15,7 +15,6 @@ import {
 } from 'react-icons/md';
 
 // --- @accounting module ---
-import { API } from '@accounting/api/endpoints';
 import { SYSTEM_HEALTH_PATH } from '@accounting/utilities/pathName';
 
 // ============================================================
@@ -74,9 +73,17 @@ import { SYSTEM_HEALTH_PATH } from '@accounting/utilities/pathName';
 //         restriction — only `status`, `isLocked`, `message` and `data` are
 //         used. Complete = backend status "Configured" AND every
 //         `requiredFields` entry present AND `check` reports no problem.
+//         In practice: Configured = complete. No step declares
+//         `requiredFields` or `check` since 2026-10-06 - the user's decision
+//         is that the backend owns every business rule ("what we get we
+//         show"). Both hooks still work; adding one makes the frontend able to
+//         contradict the backend's status again, so don't without asking.
 //
 //     { type: 'probe', endpoint, params, emptyMessage?, countLabel?, evaluate? }
-//         For steps the CommonSetup API does not cover. GETs `endpoint` with
+//         NOT USED by any step since 2026-10-06 - every step now reads the one
+//         StatusAndData response, so the page makes a single request. Kept only
+//         as an escape hatch for a future step the CommonSetup API does not
+//         cover; it costs nothing while unused. GETs `endpoint` with
 //         `params` and counts the records; complete = at least one. Keep
 //         `PageSize: 1` — only existence (and `totalRecords`) is needed.
 //         `evaluate(payload)` may replace the default rule and must return
@@ -107,9 +114,8 @@ export const SETUP_SECTION = {
   VoucherPostingMode: 'VoucherPostingMode',
   VoucherNumberFormat: 'VoucherNumberFormat',
   // Agreed with the backend 2026-10-03 (sample: src/accounting/
-  // StatusAndDataResp.json), NOT returned yet. Until they are, steps 6-9 keep
-  // their `probe` source; once they ship, each becomes
-  // `source: { type: 'backend', section: SETUP_SECTION.<name> }`.
+  // StatusAndDataResp.json) and SHIPPED 2026-10-06, with the agreed shapes.
+  // Steps 6-9 read them instead of probing each page's own GetAll.
   ChartOfParentAccount: 'ChartOfParentAccount',
   ChartOfAccount: 'ChartOfAccount',
   FinancialYear: 'FinancialYear',
@@ -128,14 +134,34 @@ export const SETUP_OVERALL_STATUS = {
   Completed: 'Completed'
 };
 
-// Cheapest possible existence check: one row, plus `totalRecords`.
-const FIRST_RECORD = { PageNumber: 1, PageSize: 1 };
-
-// Business rule: a parent GL code needs more than 3 digits. GL Settings
-// returns `parentLength: 0` until an admin sets it.
-const MIN_PARENT_GL_LENGTH = 4;
-
 const yesNo = (value) => (value ? 'Yes' : 'No');
+
+// Depth-first, parent before children - CompanyDimensions and the item
+// mapping are both `{ children: [...] }` trees.
+const flattenTree = (nodes) =>
+  (Array.isArray(nodes) ? nodes : []).flatMap((node) => [
+    node,
+    ...flattenTree(node?.children)
+  ]);
+
+// One root, and no node with more than one child: a plain chain, shown as
+// "SBU → Branch → Zone" rather than a comma list.
+const isSingleChain = (roots) =>
+  Array.isArray(roots) &&
+  roots.length === 1 &&
+  flattenTree(roots).every((node) => (node?.children?.length ?? 0) <= 1);
+
+// `{ totalRecords, activeRecords }` - how the record-count sections (Parent
+// GL, Chart of Account, Fiscal Year) report themselves - as "85, all active" /
+// "1079 (1076 active)". Null when the section carries no count.
+const recordCount = (data) => {
+  const total = Number(data?.totalRecords);
+  if (!Number.isFinite(total)) return null;
+  const active = Number(data?.activeRecords);
+  if (!Number.isFinite(active)) return String(total);
+  if (total > 0 && active === total) return `${total}, all active`;
+  return `${total} (${active} active)`;
+};
 
 // "SequenceNumber" -> "Sequence Number" (voucher number format segment names).
 const humanize = (value = '') => String(value).replace(/([a-z])([A-Z])/g, '$1 $2');
@@ -203,17 +229,6 @@ export const SYSTEM_SETUP_CONFIG = {
       routes: ['company-setup'],
       source: { type: 'backend', section: SETUP_SECTION.CompanyInformation },
       selectData: (rows) => (Array.isArray(rows) ? rows[0] : rows) ?? null,
-      requiredFields: [
-        { label: 'Company name', key: 'name' },
-        { label: 'Short code', key: 'code' },
-        {
-          label: 'Base currency',
-          isPresent: (company) =>
-            Boolean(company?.baseCurrencyId || company?.baseCurrencyCode)
-        },
-        { label: 'District', key: 'district' },
-        { label: 'Country', key: 'country' }
-      ],
       describe: (company) => [
         company?.name && {
           label: 'Company',
@@ -262,17 +277,6 @@ export const SYSTEM_SETUP_CONFIG = {
       dependsOn: ['company'],
       routes: ['general-ledger-settings'],
       source: { type: 'backend', section: SETUP_SECTION.GlSettings },
-      // A `check`, not `requiredFields`: a length of 3 IS set, so "Missing:"
-      // would be the wrong message.
-      check: (settings) => {
-        const length = Number(settings?.parentLength);
-        if (length >= MIN_PARENT_GL_LENGTH) return [];
-        return [
-          length > 0
-            ? `Parent GL length is ${length}; it must be at least ${MIN_PARENT_GL_LENGTH}.`
-            : 'Parent GL length is not set.'
-        ];
-      },
       describe: (settings) => [
         settings && {
           label: 'Parent GL length',
@@ -291,7 +295,7 @@ export const SYSTEM_SETUP_CONFIG = {
       summary:
         'How GL codes are structured. The parent GL length decides how every parent GL code is validated.',
       instructions: [
-        `Set Parent Length — the number of digits in a parent GL code (5 for codes like 12000). It must be at least ${MIN_PARENT_GL_LENGTH}.`,
+        'Set Parent Length — the number of digits in a parent GL code (5 for codes like 12000).',
         'Choose the Account Combo Format and the COA View.',
         'Turn on GL Approval if new GLs must be approved before use, then save.'
       ],
@@ -383,15 +387,10 @@ export const SYSTEM_SETUP_CONFIG = {
       strictReason:
         'Every parent GL code is validated against the Parent Length from GL Settings.',
       routes: ['parent-gl-config'],
-      // Not covered by CommonSetup - see the backend gaps note in
-      // .claude/memory/system-setup-status.md.
-      source: {
-        type: 'probe',
-        endpoint: API.GetAllChartOfParentAccount,
-        params: FIRST_RECORD,
-        countLabel: 'Parent GLs',
-        emptyMessage: 'No parent GL has been created yet.'
-      },
+      source: { type: 'backend', section: SETUP_SECTION.ChartOfParentAccount },
+      describe: (data) => [
+        { label: 'Parent GLs', value: recordCount(data) }
+      ],
       summary:
         'The parent (header) accounts of the chart of accounts. Every code must match the Parent Length from GL Settings.',
       instructions: [
@@ -412,13 +411,10 @@ export const SYSTEM_SETUP_CONFIG = {
       strictDependsOn: ['parent-gl'],
       strictReason: 'Every general ledger account sits under a parent GL.',
       routes: ['general-ledger-config'],
-      source: {
-        type: 'probe',
-        endpoint: API.GetAllChartOfAccount,
-        params: FIRST_RECORD,
-        countLabel: 'General ledger accounts',
-        emptyMessage: 'No general ledger account has been created yet.'
-      },
+      source: { type: 'backend', section: SETUP_SECTION.ChartOfAccount },
+      describe: (data) => [
+        { label: 'General ledger accounts', value: recordCount(data) }
+      ],
       summary: 'The posting GL accounts vouchers are booked against.',
       instructions: [
         'Complete Parent GL first - this page stays blocked until then.',
@@ -435,14 +431,14 @@ export const SYSTEM_SETUP_CONFIG = {
       // the company. Add 'chart-of-account' here to put it at the end of it.
       dependsOn: ['company'],
       routes: ['fiscal-year'],
-      source: {
-        type: 'probe',
-        endpoint: API.GetAllFiscalYear,
-        // An inactive fiscal year cannot take a voucher.
-        params: { ...FIRST_RECORD, IsEffective: true },
-        countLabel: 'Active fiscal years',
-        emptyMessage: 'No active fiscal year exists.'
-      },
+      source: { type: 'backend', section: SETUP_SECTION.FinancialYear },
+      describe: (data) => [
+        data?.activeFinancialYear?.name && {
+          label: 'Active fiscal year',
+          value: data.activeFinancialYear.name
+        },
+        { label: 'Fiscal years', value: recordCount(data) }
+      ],
       summary: 'The accounting year vouchers are dated into.',
       instructions: [
         'Add a fiscal year with its name, start date and end date (at most one year apart).',
@@ -459,13 +455,22 @@ export const SYSTEM_SETUP_CONFIG = {
       // each category's financial years), so a category needs one first.
       dependsOn: ['fiscal-year'],
       routes: ['voucher-category'],
-      source: {
-        type: 'probe',
-        endpoint: API.get_all_voucher_category__api,
-        params: FIRST_RECORD,
-        countLabel: 'Voucher categories',
-        emptyMessage: 'No voucher category has been created yet.'
-      },
+      source: { type: 'backend', section: SETUP_SECTION.VoucherCategory },
+      // The section is a paginated list ({ totalRecords, data: [...] }) sent
+      // with every row, so the codes can be listed.
+      describe: (page) => [
+        Number.isFinite(Number(page?.totalRecords)) && {
+          label: 'Voucher categories',
+          value: String(page.totalRecords)
+        },
+        page?.data?.length > 0 && {
+          label: 'Codes',
+          value: page.data
+            .map((category) => category?.code)
+            .filter(Boolean)
+            .join(', ')
+        }
+      ],
       summary:
         'The voucher types (Journal, Bank, Cash, …) and their numbering ranges. Shown as "Voucher Type" on its page.',
       instructions: [
@@ -474,19 +479,34 @@ export const SYSTEM_SETUP_CONFIG = {
       ]
     },
 
-    // ── Reported by the backend, not part of the transaction chain ──────
-    // CommonSetup flags these three as required, but they are not on the
-    // agreed list. Set `enabled: true` to show them (they stay informational
-    // until `required` is also true).
+    // ── Good to have: informational, not needed for a transaction ────────
+    // CommonSetup sends 12 sections; these 3 are its `isRequired: false` ones
+    // and stay out of its required counts. `required: false` keeps them out of
+    // everything that blocks or nags: the progress count and stepper, "Ready
+    // for transactions", the toast, the strict gates. System Health lists them
+    // under a separate "Good to have" heading, and an unconfigured one reads
+    // "Not set up" (muted) instead of "Action needed".
+    // Their `dependsOn` chain only decides "Waiting" between the three.
     {
       key: 'dimensions',
       title: 'Company Dimensions',
       icon: MdLayers,
-      enabled: false,
+      enabled: true,
       required: false,
       dependsOn: ['company'],
       routes: ['dimension-setup'],
       source: { type: 'backend', section: SETUP_SECTION.CompanyDimensions },
+      describe: (roots) => {
+        const names = flattenTree(roots).map((node) => node?.name);
+        return [
+          names.length > 0 && {
+            label: 'Dimensions',
+            value: names
+              .filter(Boolean)
+              .join(isSingleChain(roots) ? ' → ' : ', ')
+          }
+        ];
+      },
       summary: 'The analysis dimensions (SBU, branch, zone, …) and their hierarchy.',
       instructions: ['Define each dimension and its parent dimension.']
     },
@@ -494,7 +514,7 @@ export const SYSTEM_SETUP_CONFIG = {
       key: 'dimension-items',
       title: 'Dimension Items',
       icon: MdLabel,
-      enabled: false,
+      enabled: true,
       required: false,
       dependsOn: ['dimensions'],
       routes: ['dimension-item-setup'],
@@ -502,6 +522,13 @@ export const SYSTEM_SETUP_CONFIG = {
         type: 'backend',
         section: SETUP_SECTION.CompanyDimensionItems
       },
+      // Paginated (`pageSize` 10), so only the total is meaningful.
+      describe: (page) => [
+        Number.isFinite(Number(page?.totalRecords)) && {
+          label: 'Dimension items',
+          value: String(page.totalRecords)
+        }
+      ],
       summary: 'The values each dimension can take.',
       instructions: ['Add the items for every dimension.']
     },
@@ -509,13 +536,25 @@ export const SYSTEM_SETUP_CONFIG = {
       key: 'dimension-item-mapping',
       title: 'Dimension Item Mapping',
       icon: MdDeviceHub,
-      enabled: false,
+      enabled: true,
       required: false,
       dependsOn: ['dimension-items'],
       routes: ['dimension-item-mapping'],
       source: {
         type: 'backend',
         section: SETUP_SECTION.CompanyDimensionItemsMapping
+      },
+      // The whole mapping tree, unpaginated: count every mapped item.
+      describe: (roots) => {
+        const mapped = flattenTree(roots).length;
+        return [
+          Array.isArray(roots) && {
+            label: 'Mapped items',
+            value: mapped
+              ? `${mapped} in ${roots.length} tree${roots.length === 1 ? '' : 's'}`
+              : 'None'
+          }
+        ];
       },
       summary: 'Which child items sit under which parent item.',
       instructions: ['Map each dimension item to its parent item.']

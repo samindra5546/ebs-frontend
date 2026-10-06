@@ -11,6 +11,7 @@ import SetupStepCard from '@accounting/systemSetup/components/SetupStepCard';
 import SetupStepTable from '@accounting/systemSetup/components/SetupStepTable';
 import { useSystemSetupStatus } from '@accounting/systemSetup/SystemSetupStatusProvider';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import styles from '@accounting/systemSetup/components/systemSetup.module.css';
 
 // --- other modules ---
 import { useUserContext } from '@/context/UserProvider';
@@ -60,6 +61,29 @@ const SystemHealth = () => {
       .getElementById(stepAnchorId(step.key))
       ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
+  // Mandatory steps first; the optional ("good to have") ones follow under
+  // their own heading. Each keeps its config order.
+  const requiredSteps = steps.filter((step) => step.required);
+  const optionalSteps = steps.filter((step) => !step.required);
+
+  const renderSteps = (list) =>
+    view === VIEW.SUMMARY ? (
+      <SetupStepTable
+        steps={list}
+        canOpenStep={canOpenStep}
+        onOpenStep={openStep}
+      />
+    ) : (
+      list.map((step) => (
+        <SetupStepCard
+          key={step.key}
+          step={step}
+          canOpenStep={canOpenStep}
+          onOpenStep={openStep}
+        />
+      ))
+    );
+
   const views = [
     {
       key: VIEW.DETAILS,
@@ -100,21 +124,21 @@ const SystemHealth = () => {
           canOpenStep={canOpenStep}
         />
 
-        {view === VIEW.SUMMARY ? (
-          <SetupStepTable
-            steps={steps}
-            canOpenStep={canOpenStep}
-            onOpenStep={openStep}
-          />
-        ) : (
-          steps.map((step) => (
-            <SetupStepCard
-              key={step.key}
-              step={step}
-              canOpenStep={canOpenStep}
-              onOpenStep={openStep}
-            />
-          ))
+        {renderSteps(requiredSteps)}
+
+        {optionalSteps.length > 0 && (
+          <section
+            aria-labelledby="setup-optional-title"
+            data-testid="setup-optional">
+            <h2 id="setup-optional-title" className={styles.groupHeading}>
+              Good to have
+            </h2>
+            <p className={styles.groupNote}>
+              Not needed for transactions. These never block a page or raise
+              the setup warning.
+            </p>
+            {renderSteps(optionalSteps)}
+          </section>
         )}
       </div>
     </>

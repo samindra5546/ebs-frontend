@@ -10,7 +10,7 @@ import {
 // --- local ---
 import { SETUP_STEP_STATUS } from '../setupStatusResolver';
 import { SetupStatusBadge, SetupStepCircle } from './SetupStatusBadge';
-import { metaFor, stepAnchorId } from './setupStatusMeta';
+import { metaForStep, stepAnchorId } from './setupStatusMeta';
 import styles from './systemSetup.module.css';
 
 const EMPTY_DETAIL_TEXT = {
@@ -99,7 +99,7 @@ const SetupStepCard = ({ step, canOpenStep, onOpenStep }) => {
   return (
     <article
       id={stepAnchorId(step.key)}
-      className={`${styles.stepCard} ${metaFor(step.status).cardClass}`}
+      className={`${styles.stepCard} ${metaForStep(step).cardClass}`}
       data-testid={`setup-step-${step.key}`}
       data-status={step.status}
       data-page-blocked={step.strictBlockers?.length > 0}
@@ -114,6 +114,7 @@ const SetupStepCard = ({ step, canOpenStep, onOpenStep }) => {
             </h3>
             <SetupStatusBadge
               status={step.status}
+              step={step}
               testId={`setup-step-status-${step.key}`}
             />
             {step.strictBlockers?.length > 0 && <PageBlockedBadge />}
@@ -154,7 +155,9 @@ const SetupStepCard = ({ step, canOpenStep, onOpenStep }) => {
           {notes.length > 0 && (
             <ul className={styles.problemList}>
               {notes.map((note) => (
-                <li key={note} className={styles.problem}>
+                <li
+                  key={note}
+                  className={`${styles.problem} ${step.required ? '' : styles.problemMuted}`.trim()}>
                   <MdErrorOutline aria-hidden="true" />
                   {note}
                 </li>

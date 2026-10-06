@@ -3,11 +3,13 @@ import { MdCheck, MdHelpOutline } from 'react-icons/md';
 
 // --- local ---
 import { SETUP_STEP_STATUS } from '../setupStatusResolver';
-import { metaFor } from './setupStatusMeta';
+import { metaFor, metaForStep } from './setupStatusMeta';
 import styles from './systemSetup.module.css';
 
-export const SetupStatusBadge = ({ status, testId }) => {
-  const { label, badgeClass, Icon } = metaFor(status);
+// Pass `step` where there is one, so an optional step gets its own wording;
+// `status` alone still works.
+export const SetupStatusBadge = ({ status, step, testId }) => {
+  const { label, badgeClass, Icon } = step ? metaForStep(step) : metaFor(status);
 
   return (
     <span
@@ -32,7 +34,7 @@ export const SetupStepCircle = ({ step, className = '' }) => {
 
   return (
     <span
-      className={`${styles.stepCircle} ${metaFor(step.status).toneClass} ${className}`.trim()}
+      className={`${styles.stepCircle} ${metaForStep(step).toneClass} ${className}`.trim()}
       aria-hidden="true">
       {content}
     </span>
