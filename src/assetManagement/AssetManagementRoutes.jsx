@@ -58,6 +58,15 @@ const AssetDisposalCreate = lazy(
 const AssetDisposalDetails = lazy(
   () => import('./pages/AssetDisposal/AssetDisposalDetails')
 );
+const AssetRevaluation = lazy(
+  () => import('./pages/AssetRevaluation/AssetRevaluation')
+);
+const AssetRevaluationCreate = lazy(
+  () => import('./pages/AssetRevaluation/AssetRevaluationCreate')
+);
+const AssetRevaluationDetails = lazy(
+  () => import('./pages/AssetRevaluation/AssetRevaluationDetails')
+);
 const AssetMaintenance = lazy(
   () => import('./pages/AssetMaintenance/AssetMaintenance')
 );
@@ -135,6 +144,18 @@ const AssetManagementRoutes = [
   {
     path: 'asset-disposal/details',
     element: <AssetDisposalDetails />
+  },
+  {
+    path: 'asset-revaluation',
+    element: <AssetRevaluation />
+  },
+  {
+    path: 'asset-revaluation/create',
+    element: <AssetRevaluationCreate />
+  },
+  {
+    path: 'asset-revaluation/details',
+    element: <AssetRevaluationDetails />
   },
   {
     path: 'asset-maintenance',

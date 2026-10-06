@@ -55,6 +55,15 @@ export const BREADCRUMB_TEXT = {
     VIEW: VIEW
   },
 
+  //Asset Revaluation
+  assetRevaluation: {
+    MOTHER_MENU: ASSET_CONFIGURATION,
+    ACTIVE_MENU: 'Asset Revaluation',
+    LIST: 'Asset Revaluation List',
+    CREATE: CREATE,
+    VIEW: VIEW
+  },
+
   //Asset Maintenance
   assetMaintenance: {
     MOTHER_MENU: ASSET_CONFIGURATION,

@@ -167,8 +167,16 @@ export default function DataUpload() {
   // const [startConnection, setStartConnection] = useState(false);
   const accessToken = getAccessToken();
 
-  const { progress, status, isCompleted, isFailed, errorLogId, socketMessage } =
-    useUploadSocket(sessionId, accessToken, true);
+  const {
+    progress,
+    status,
+    isCompleted,
+    isFailed,
+    errorLogId,
+    socketMessage,
+    connectionError,
+    resetProgress
+  } = useUploadSocket(sessionId, accessToken, true);
 
   // const { progress, status, isCompleted, isFailed, errorLogId } =
   //   useUploadSocket_(sessionId, accessToken, true);
@@ -260,6 +268,11 @@ export default function DataUpload() {
 
         // setStartConnection(true);
 
+        // A new server run starts here - drop the previous run's socket state
+        // (and its error-log page) so this one is judged on its own frames.
+        resetProgress();
+        setPage(1);
+
         fileUploadMutation(formData);
       } else {
         setFileError(
@@ -279,8 +292,16 @@ export default function DataUpload() {
     }
   ];
 
-  // Server-side processing, reported over the socket.
-  const isProcessing = progressPercentage > 0 && progressPercentage < 100;
+  // Server-side processing, reported over the socket. A finished run (either
+  // way) or a dead connection is never "processing", whatever progress the
+  // last frame carried - a failure at 40% used to leave the bar up and Clear
+  // disabled for good. connectionError is surfaced below the bar.
+  const isProcessing =
+    !isCompleted &&
+    !isFailed &&
+    !connectionError &&
+    progressPercentage > 0 &&
+    progressPercentage < 100;
 
   // Submit covers the whole run, client-side work included; Clear stays on the
   // narrower condition so it remains an escape hatch if a run never reports.
@@ -444,16 +465,14 @@ export default function DataUpload() {
                         control={control}
                         aspectRatioInfo={'100/100'}
                         registerName={'files'}
-                        disableClearAddBtn={
-                          progressPercentage > 0 && progressPercentage < 100
-                        }
+                        disableClearAddBtn={isProcessing}
                         isClearDisabled
                       />
                     </div>
                   </div>
 
                   <div className="row">
-                    {progressPercentage > 0 && progressPercentage < 100 && (
+                    {isProcessing && (
                       <div className="px-3 mt-3">
                         <ProgressBar
                           striped
@@ -484,6 +503,21 @@ export default function DataUpload() {
                             borderRadius: '0.625rem'
                           }}>
                           {fileError}
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Kept apart from fileError: Clear wipes fileError, but a
+                        dead connection is still dead after a Clear. */}
+                    {connectionError && (
+                      <div className="mt-3 mb-0 text-center text-danger">
+                        <span
+                          className="px-3 py-1 d-inline-block text-danger"
+                          style={{
+                            border: '1px solid red',
+                            borderRadius: '0.625rem'
+                          }}>
+                          {connectionError}
                         </span>
                       </div>
                     )}

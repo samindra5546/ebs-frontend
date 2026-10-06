@@ -19,7 +19,10 @@ import ReactSelectInput from '../CustomInputComponents/ReactSelectInput';
 import ProfileMenu from '../NavigationPanels/ProfileMenu';
 import OdooAppGrid from './OdooAppGrid';
 import OdooMenuDropdown, { MenuItems } from './OdooMenuDropdown';
-import OdooMenuSearch from './OdooMenuSearch';
+import OdooMenuSearch, {
+  isMenuSearchShortcut,
+  MENU_SEARCH_SHORTCUT_LABEL
+} from './OdooMenuSearch';
 
 const NAVBAR_COLLAPSE_WIDTH = 1024;
 
@@ -94,6 +97,10 @@ const OdooNavbar = () => {
       if (event.altKey && (event.key === 'h' || event.key === 'H')) {
         event.preventDefault();
         toggleAppGrid();
+      }
+      if (isMenuSearchShortcut(event)) {
+        event.preventDefault();
+        setShowMenuSearch((prev) => !prev);
       }
     };
     document.addEventListener('keydown', onKeyDown);
@@ -221,12 +228,15 @@ const OdooNavbar = () => {
           <li>
             <button
               type="button"
-              className="odoo-icon-btn"
+              className="odoo-icon-btn odoo-menu-search-trigger"
               onClick={() => setShowMenuSearch(true)}
               data-testid="nav-menu-search"
               aria-label="Search menus"
-              title="Search menus">
+              title={`Search menus (${MENU_SEARCH_SHORTCUT_LABEL})`}>
               <MdSearch size="1.15em" />
+              <kbd className="odoo-menu-search-trigger-kbd d-none d-lg-inline-flex">
+                {MENU_SEARCH_SHORTCUT_LABEL.replace('+', ' ')}
+              </kbd>
             </button>
           </li>
 

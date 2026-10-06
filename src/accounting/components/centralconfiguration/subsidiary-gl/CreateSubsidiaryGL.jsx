@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Col, Form, InputGroup, Row } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
@@ -8,6 +8,7 @@ import { Controller, useForm } from 'react-hook-form';
 // --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
 import SubParentGlValidationSchema from '@accounting/components/centralconfiguration/validation/sub-parent-gl-validation-schema';
+import CommonFormLayout from '@accounting/components/common/CommonFormLayout';
 import CommonInputFields, {
   CustomFieldLayout
 } from '@accounting/components/common/CommonInputFields';
@@ -26,8 +27,17 @@ import { FORM_TEXTS } from '@accounting/utils/formText';
 
 // --- other modules ---
 import { useUserContext } from '@/context/UserProvider';
+import useFilteredGlOptions from '@assetManagement/hooks/useFilteredGlOptions';
 
-const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
+// --- local ---
+import { isContraEligibleType } from './contraGl';
+
+const CreateSubsidiaryGL = ({
+  closeBtn,
+  refetch,
+  isPrivate = false,
+  title = 'Create General Ledger'
+}) => {
   // "Account For" is only a real choice for a multi-branch company. With a
   // single branch there is nothing to consolidate or make virtual, so the
   // field is locked to 'all'.
@@ -127,6 +137,8 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
       chartOfParentAccountId: '',
       description: '',
       isReconGL: false,
+      isContraGL: false,
+      contraGLFor: '',
       isOpenItem: true,
       reconGLFor: '',
       statementType: null,
@@ -188,6 +200,7 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
     });
     setValue('chartOfParentAccountId', obj?.id, { shouldDirty: true });
     setValue('accParentName', obj?.accName, { shouldDirty: true });
+    resetContra();
     setFetchedId(obj?.id);
 
     obj?.accLevel &&
@@ -207,6 +220,51 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
   // );
 
   const isReconAccount = watch('isReconGL');
+
+  // Contra account: only offered for an Asset / Liability parent. Changing the
+  // parent puts both fields back to their defaults (see resetContra callers).
+  const accTypeIdWatch = watch('accTypeId');
+  const isContra = !!watch('isContraGL');
+  const showContra = isContraEligibleType(accTypeIdWatch);
+
+  function resetContra() {
+    setValue('isContraGL', false, { shouldDirty: true });
+    setValue('contraGLFor', '', { shouldDirty: true });
+  }
+
+  useEffect(() => {
+    if (!isContra) setValue('contraGLFor', '');
+  }, [isContra]);
+
+  /**
+   * The leading '000' is the branch segment of a sub-GL code, so it belongs to
+   * a MULTI-BRANCH company only. A single-branch company's code is just
+   * parent + GL, with no branch segment to pad.
+   *
+   * Defined once and reused by both the submitted `accountNo` and the prefix
+   * chip shown in front of the GL Code input, so what the user reads can never
+   * disagree with what is saved. (It also fed the GetActualSubGLCode lookup
+   * before that was commented out.)
+   */
+  const glCodePrefix = isMultiBranchAllowed ? '000' : '';
+
+  // Same account type as the parent, recon and non-recon GLs together.
+  // Memoised on the type: the hook re-derives its options whenever the filter
+  // object's identity changes.
+  const contraFilters = useMemo(
+    () => ({ contra: { accTypeIds: [Number(accTypeIdWatch)] } }),
+    [accTypeIdWatch]
+  );
+  // Contra accounts are limited to the same branch segment as the code being
+  // built; a single-branch company has no segment, so nothing is filtered.
+  const { getOptions: getGlOptions } = useFilteredGlOptions(
+    contraFilters,
+    glCodePrefix,
+    `${API.GetByGLCodeForGLMapping}?isActive=true&glCode=${accTypeIdWatch ?? ''}`,
+    // Only after a Parent GL is selected (that is what sets accTypeId).
+    Boolean(accTypeIdWatch)
+  );
+  const contraOptions = getGlOptions('contra');
 
   const { data: ReconGLForDD } = useGET(API.RECON_GL_FOR_DD);
   const { data: { data: subTypes = [] } = {} } = useGET(
@@ -233,7 +291,9 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
       reconGLFor: parseInt(data?.reconGLFor) ?? 0,
       statementType: parseInt(data?.statementType) ?? 0,
       accountSubType: parseInt(data?.accountSubType) ?? null,
-      accTypeId: parseInt(data?.accTypeId) ?? null
+      accTypeId: parseInt(data?.accTypeId) ?? null,
+      isContraGL: showContra && !!data?.isContraGL,
+      contraGLFor: showContra && data?.isContraGL ? data?.contraGLFor : null
     };
     // console.log(formData);
     mutate(formData);
@@ -265,6 +325,7 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
     });
     setValue('chartOfParentAccountId', obj?.id, { shouldDirty: true });
     setValue('accParentName', obj?.accName, { shouldDirty: true });
+    resetContra();
     setFetchedId(obj?.id);
 
     obj?.accLevel &&
@@ -277,18 +338,6 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
 
   const accParentWatch = watch('accParent');
   const accNoWatch = watch('accNo');
-
-  /**
-   * The leading '000' is the branch segment of a sub-GL code, so it belongs to
-   * a MULTI-BRANCH company only. A single-branch company's code is just
-   * parent + GL, with no branch segment to pad.
-   *
-   * Defined once and reused by both the submitted `accountNo` and the prefix
-   * chip shown in front of the GL Code input, so what the user reads can never
-   * disagree with what is saved. (It also fed the GetActualSubGLCode lookup
-   * before that was commented out.)
-   */
-  const glCodePrefix = isMultiBranchAllowed ? '000' : '';
 
   // What the GL Code input shows as its leading, non-editable segment.
   const glCodeDisplayPrefix = `${glCodePrefix}${accParentWatch ?? ''}`;
@@ -346,6 +395,94 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
 
   // form text
   const { CLEAR, SUBMIT } = FORM_TEXTS;
+
+  // Field defs that get re-ordered around the contra fields below.
+  const reconAccountField = {
+    label: 'Recon Account',
+    name: 'isReconGL',
+    type: 'booleanRadio',
+    required: true
+  };
+  const manualTransactionField = {
+    label: 'Manual Transaction',
+    name: 'allowManualTransaction',
+    type: 'booleanRadio',
+    required: true
+  };
+  const reconForField = {
+    label: 'Recon For',
+    name: 'reconGLFor',
+    type: 'dropdown',
+    placeholder: 'Recon For',
+    dataLabel: 'name',
+    dataValue: 'id',
+    options: ReconGLForDD?.data
+  };
+  const autoTransactionField = {
+    label: 'Auto Transaction',
+    name: 'allowAutoTransaction',
+    required: true,
+    type: 'booleanRadio'
+  };
+  const openItemField = {
+    label: 'Open Item',
+    name: 'isOpenItem',
+    // required: true,
+    type: 'booleanRadio'
+  };
+  const isContraField = {
+    label: 'Is Contra',
+    name: 'isContraGL',
+    type: 'booleanRadio'
+  };
+  const contraGlField = {
+    label: 'Contra account',
+    name: 'contraGLFor',
+    type: 'dropdown',
+    placeholder: 'Select Contra account',
+    required: true,
+    options: contraOptions,
+    dataLabel: 'displayLabel',
+    dataValue: 'id'
+  };
+
+  /**
+   * Two-column grid, row by row (left | right). Manual and Auto Transaction
+   * stay in the LEFT column in every state; the right column reads
+   * Is Contra, Contra account (under it), Recon Account, Recon For.
+   *
+   *   not Asset/Liability      Is Contra = No         Is Contra = Yes
+   *   Recon Account | -        Is Contra             Is Contra
+   *   Manual | Recon For       Manual | Recon Acc    Manual | Contra account
+   *   Auto | Open Item         Auto | Recon For      Auto | Recon Account
+   *                            Open Item | Status    Open Item | Recon For
+   */
+  const reconAndContraFields = !showContra
+    ? [
+        reconAccountField,
+        manualTransactionField,
+        reconForField,
+        autoTransactionField,
+        openItemField
+      ]
+    : isContra
+      ? [
+          isContraField,
+          manualTransactionField,
+          contraGlField,
+          autoTransactionField,
+          reconAccountField,
+          openItemField,
+          reconForField
+        ]
+      : [
+          isContraField,
+          manualTransactionField,
+          reconAccountField,
+          autoTransactionField,
+          reconForField,
+          openItemField
+        ];
 
   const fields = [
     {
@@ -422,39 +559,7 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
       placeholder: 'GL level',
       required: false
     },
-    {
-      label: 'Recon Account',
-      name: 'isReconGL',
-      type: 'booleanRadio',
-      required: true
-    },
-    {
-      label: 'Manual Transaction',
-      name: 'allowManualTransaction',
-      type: 'booleanRadio',
-      required: true
-    },
-    {
-      label: 'Recon For',
-      name: 'reconGLFor',
-      type: 'dropdown',
-      placeholder: 'Recon For',
-      dataLabel: 'name',
-      dataValue: 'id',
-      options: ReconGLForDD?.data
-    },
-    {
-      label: 'Auto Transaction',
-      name: 'allowAutoTransaction',
-      required: true,
-      type: 'booleanRadio'
-    },
-    {
-      label: 'Open Item',
-      name: 'isOpenItem',
-      // required: true,
-      type: 'booleanRadio'
-    },
+    ...reconAndContraFields,
     {
       label: 'Status',
       name: 'accStatus',
@@ -525,114 +630,115 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
   ];
 
   return (
-    <div className="card-body">
-      <div className="form-validation">
-        <form onSubmit={handleSubmit(_handleSubmit)}>
-          <Row>
-            {fields?.map((field) =>
-              field?.name === 'accNo' ? (
-                <Col xs={12} sm={6} key={field?.name}>
-                  <CustomFieldLayout
-                    label={field?.label}
-                    errors={errors}
-                    type={field?.type}
-                    name={field?.name}
-                    required={field?.required}>
-                    <Controller
+    <CommonFormLayout closeBtn={closeBtn} title={title}>
+      <div className="card-body">
+        <div className="form-validation">
+          <form onSubmit={handleSubmit(_handleSubmit)}>
+            <Row>
+              {fields?.map((field) =>
+                field?.name === 'accNo' ? (
+                  <Col xs={12} sm={6} key={field?.name}>
+                    <CustomFieldLayout
+                      label={field?.label}
+                      errors={errors}
+                      type={field?.type}
                       name={field?.name}
-                      control={control}
-                      render={({ field: { value, onChange, ...rest } }) => (
-                        <InputGroup className="mb-3">
-                          {/* Same prefix the submitted accountNo is built
+                      required={field?.required}>
+                      <Controller
+                        name={field?.name}
+                        control={control}
+                        render={({ field: { value, onChange, ...rest } }) => (
+                          <InputGroup className="mb-3">
+                            {/* Same prefix the submitted accountNo is built
                               from, so what the user sees in front of the input
                               is exactly what gets saved - a single-branch
                               company has no '000' branch segment. Hidden
                               entirely when there is nothing to show yet,
                               rather than rendering an empty chip. */}
-                          {glCodeDisplayPrefix && (
-                            <InputGroup.Text>
-                              {glCodeDisplayPrefix}
-                            </InputGroup.Text>
-                          )}
-                          <Form.Control
-                            value={value}
-                            type="text"
-                            inputMode="numeric"
-                            onKeyDown={allowOnlyIntegerNumber}
-                            onPaste={allowOnlyIntegerNumberWithPasting}
-                            maxLength={accNoMaxLength}
-                            onChange={(e) => {
-                              const input = e.target.value
-                                .replace(/\D/g, '')
-                                .slice(0, accNoMaxLength);
-                              e.target.value = input;
-                              onChange(e);
-                              control.setError(field?.name, null);
-                            }}
-                          />
-                        </InputGroup>
-                      )}
-                    />
-                  </CustomFieldLayout>
-                </Col>
-              ) : (
-                <Col xs={12} sm={6} key={field?.name}>
-                  {field?.name === 'reconGLFor' ? (
-                    <CommonInputFields
-                      label={field?.label}
-                      errors={errors}
-                      type={field?.type}
-                      name={field?.name}
-                      placeholder={field?.placeholder}
-                      control={control}
-                      dataLabel={field?.dataLabel}
-                      dataValue={field?.dataValue}
-                      options={field?.options}
-                      {...(showReconFor
-                        ? { required: true, disabled: false }
-                        : { required: false, disabled: true })}
-                    />
-                  ) : field?.name === 'allowManualTransaction' ? (
-                    <CommonInputFields
-                      label={field?.label}
-                      errors={errors}
-                      type={field?.type}
-                      name={field?.name}
-                      control={control}
-                      required={field?.required}
-                      {...(showReconFor
-                        ? { disabled: true }
-                        : { disabled: false })}
-                    />
-                  ) : (
-                    <div className="position-relative">
+                            {glCodeDisplayPrefix && (
+                              <InputGroup.Text>
+                                {glCodeDisplayPrefix}
+                              </InputGroup.Text>
+                            )}
+                            <Form.Control
+                              value={value}
+                              type="text"
+                              inputMode="numeric"
+                              onKeyDown={allowOnlyIntegerNumber}
+                              onPaste={allowOnlyIntegerNumberWithPasting}
+                              maxLength={accNoMaxLength}
+                              onChange={(e) => {
+                                const input = e.target.value
+                                  .replace(/\D/g, '')
+                                  .slice(0, accNoMaxLength);
+                                e.target.value = input;
+                                onChange(e);
+                                control.setError(field?.name, null);
+                              }}
+                            />
+                          </InputGroup>
+                        )}
+                      />
+                    </CustomFieldLayout>
+                  </Col>
+                ) : (
+                  <Col xs={12} sm={6} key={field?.name}>
+                    {field?.name === 'reconGLFor' ? (
+                      <CommonInputFields
+                        label={field?.label}
+                        errors={errors}
+                        type={field?.type}
+                        name={field?.name}
+                        placeholder={field?.placeholder}
+                        control={control}
+                        dataLabel={field?.dataLabel}
+                        dataValue={field?.dataValue}
+                        options={field?.options}
+                        {...(showReconFor
+                          ? { required: true, disabled: false }
+                          : { required: false, disabled: true })}
+                      />
+                    ) : field?.name === 'allowManualTransaction' ? (
                       <CommonInputFields
                         label={field?.label}
                         errors={errors}
                         type={field?.type}
                         name={field?.name}
                         control={control}
-                        {...field}
-                        {...(field?.name === 'accountNo'
-                          ? { getSelectedValue: getSelectedValueAutoCom }
-                          : field?.name === 'accCurrCode'
-                            ? { getSelectedValue: getSelectedValueCurrency }
-                            : field?.name === 'accountCategoryId'
-                              ? {
-                                  getSelectedValue: getSelectedValueAccountId
-                                }
-                              : field?.name === 'accParent_'
-                                ? {
-                                    asyncOptionsUrl:
-                                      API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                                      `?isActive=true&glCode=`,
-                                    getSelectedValue:
-                                      getSelectedValueParentGlName
-                                  }
-                                : null)}
+                        required={field?.required}
+                        {...(showReconFor
+                          ? { disabled: true }
+                          : { disabled: false })}
                       />
+                    ) : (
+                      <div className="position-relative">
+                        <CommonInputFields
+                          label={field?.label}
+                          errors={errors}
+                          type={field?.type}
+                          name={field?.name}
+                          control={control}
+                          {...field}
+                          {...(field?.name === 'accountNo'
+                            ? { getSelectedValue: getSelectedValueAutoCom }
+                            : field?.name === 'accCurrCode'
+                              ? { getSelectedValue: getSelectedValueCurrency }
+                              : field?.name === 'accountCategoryId'
+                                ? {
+                                    getSelectedValue: getSelectedValueAccountId
+                                  }
+                                : field?.name === 'accParent_'
+                                  ? {
+                                      asyncOptionsUrl:
+                                        API.ChartOfParentAccountGetByGLCodeAndTypeId +
+                                        `?isActive=true&glCode=`,
+                                      getSelectedValue:
+                                        getSelectedValueParentGlName
+                                    }
+                                  : null)}
+                        />
 
-                      {/* {field?.name === 'accParent_' && (
+                        {/* {field?.name === 'accParent_' && (
                         <Button
                           className="position-absolute top-0 p-2"
                           variant="outline-success"
@@ -645,32 +751,32 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
                           />
                         </Button>
                       )} */}
-                    </div>
-                  )}
-                </Col>
-              )
-            )}
-          </Row>
+                      </div>
+                    )}
+                  </Col>
+                )
+              )}
+            </Row>
 
-          <div className="d-flex align-items-center justify-content-center gap-3">
-            <Button
-              type="reset"
-              disabled={!isDirty || isSubmitting}
-              variant="danger"
-              onClick={() => reset()}>
-              {CLEAR}
-            </Button>
+            <div className="d-flex align-items-center justify-content-center gap-3">
+              <Button
+                type="reset"
+                disabled={!isDirty || isSubmitting}
+                variant="danger"
+                onClick={() => reset()}>
+                {CLEAR}
+              </Button>
 
-            <Button
-              type="submit"
-              variant="success"
-              disabled={!isDirty || isSubmitting}>
-              {SUBMIT}
-            </Button>
-          </div>
-        </form>
+              <Button
+                type="submit"
+                variant="success"
+                disabled={!isDirty || isSubmitting}>
+                {SUBMIT}
+              </Button>
+            </div>
+          </form>
 
-        {/* <SearchModal
+          {/* <SearchModal
           show={showModal}
           onClose={handleCloseModal}
           size={'lg'}
@@ -678,8 +784,9 @@ const CreateSubsidiaryGL = ({ closeBtn, refetch, isPrivate = false }) => {
           getItemFromParentGlTable={getItemFromParentGlTable}
           status={true}
         /> */}
+        </div>
       </div>
-    </div>
+    </CommonFormLayout>
   );
 };
 

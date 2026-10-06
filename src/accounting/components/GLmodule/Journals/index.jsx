@@ -504,27 +504,22 @@ const Journals = ({
     }
   };
 
-  const handleIsIgnore = (ev) => {
-    const isChecked = ev?.target?.checked;
+  // Voucher-wide "Include Tax" - same as batch's (VoucherAccordionItem.jsx):
+  // a UI-only shortcut over every row's own isIgnore, inverted ("included" =
+  // isIgnore false). Checked state is derived from the rows rather than
+  // stored, so on edit it reflects the saved rows instead of whatever
+  // voucher-level isIgnore the master happened to carry.
+  const isEveryRowTaxIncluded =
+    transactionDetailsGlobalsList?.length > 0 &&
+    transactionDetailsGlobalsList.every((row) => !row?.isIgnore);
 
-    // Set the voucher-level checkbox
-    setValue('isIgnore', isChecked, { shouldDirty: true });
-
-    // Batch update all transaction rows to match
-    if (transactionDetailsGlobalsList?.length > 0) {
-      transactionDetailsGlobalsList.forEach((_, index) => {
-        setValue(`transactionDetailsGlobals.${index}.isIgnore`, isChecked, {
-          shouldDirty: true
-        });
+  const handleIncludeTaxForAllRows = (ev) => {
+    const isIncluded = ev?.target?.checked;
+    transactionDetailsGlobalsList?.forEach((_, index) => {
+      setValue(`transactionDetailsGlobals.${index}.isIgnore`, !isIncluded, {
+        shouldDirty: true
       });
-    }
-  };
-
-  const rowExcludedFromTax = () => {
-    const currentRows = getValues('transactionDetailsGlobals');
-    const allChecked =
-      currentRows?.every((row) => row?.isIgnore === true) ?? false;
-    setValue('isIgnore', allChecked, { shouldDirty: true });
+    });
   };
 
   //#endregion
@@ -549,16 +544,16 @@ const Journals = ({
               <label
                 className="col-form-label fw-bold mb-0"
                 htmlFor="val-isIgnore"
-                title="Checks or unchecks every row's own Ex. Tax box below - a shortcut only, not sent to the server on its own.">
-                Exclude Tax
+                title="Checks or unchecks every row's own Incl. Tax box below - a shortcut only, not sent to the server on its own.">
+                Include Tax
               </label>
               <input
                 type="checkbox"
                 className="form-check-input mt-0"
                 id="val-isIgnore"
                 name="val-isIgnore"
-                checked={!!watch('isIgnore')}
-                onChange={handleIsIgnore}
+                checked={isEveryRowTaxIncluded}
+                onChange={handleIncludeTaxForAllRows}
               />
             </div>
           </div>
@@ -638,7 +633,6 @@ const Journals = ({
                   handleDimensionChange={handleDimensionChange}
                   dimensionDropdownHandler={dimensionDropdownHandler}
                   hasExcludePermission={hasSingleVoucherExcludePermission}
-                  rowExcludedFromTax={rowExcludedFromTax}
                   scePool={scePool}
                   addToScePool={addToScePool}
                   transactionRow={transactionRow}

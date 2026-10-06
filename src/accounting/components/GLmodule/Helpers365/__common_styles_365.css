@@ -198,6 +198,76 @@ body.multi-voucher-page-active .custom-overlay-card * {
   padding-bottom: 0.5rem;
 }
 
+/* ---------------------------------------------------------------------------
+   Locked row table - a voucher with no Voucher Date / Type yet.
+
+   The table is blurred and inert, EXCEPT the voucher's own Delete, so a voucher
+   added by mistake can be removed without filling it in first.
+
+   This replaces Journals.module.css's `.table-container.blur` for this table
+   only. That rule puts `filter: blur()` on the wrapper, and a filter applies to
+   the whole subtree - no descendant can opt out of it. Here an overlay blurs
+   what is BEHIND it (backdrop-filter) instead, and the Delete icon is raised
+   above the overlay, so it alone stays sharp. `pointer-events: none` on the
+   wrapper is the same inertness the old rule had; the icon re-enables itself.
+
+   `isolation: isolate` keeps the overlay's and icon's z-index inside this
+   wrapper. Without it they would compete with the sticky .batch-voucher-head
+   (z-index 1) and paint over it when a voucher scrolls underneath.
+
+   The overlay stays mounted and fades via `visibility` + the blur radius, so
+   unlocking keeps the old 0.3s fade-out; while hidden it is not painted, so
+   it costs nothing per voucher.
+   --------------------------------------------------------------------------- */
+.voucher-table-lock {
+  position: relative;
+  isolation: isolate;
+}
+
+.voucher-table-lock__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  visibility: hidden;
+  -webkit-backdrop-filter: blur(0);
+  backdrop-filter: blur(0);
+  transition:
+    -webkit-backdrop-filter 0.3s,
+    backdrop-filter 0.3s,
+    visibility 0.3s;
+}
+
+.voucher-table-lock.is-locked {
+  pointer-events: none;
+}
+
+.voucher-table-lock.is-locked .voucher-table-lock__overlay {
+  visibility: visible;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+.voucher-table-lock.is-locked .voucher-table-lock__escape {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+}
+
+/* On a narrow screen the table scrolls horizontally and Delete sits in its
+   LAST column. With the whole wrapper inert, the scroll container was inert
+   too - no scrollbar drag, wheel or touch pan - so Delete was off to the right
+   with no way to reach it. The scroll container takes pointer events back;
+   the table inside it stays inert, so a click on a cell still lands on the
+   (handler-less) scroll container and does nothing. */
+.voucher-table-lock.is-locked .table-responsive {
+  pointer-events: auto;
+}
+
+.voucher-table-lock.is-locked .table-responsive > table {
+  pointer-events: none;
+}
+
 /* gives a subtle width boost to the Reference field */
 @media (min-width: 992px) {
   .col-reference {
