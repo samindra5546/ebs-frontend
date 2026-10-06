@@ -6,6 +6,8 @@ import { FEEDER_CODE_MAX_LENGTH, FEEDER_NAME_MAX_LENGTH } from './feederConfig';
 
 const feederValidationSchema = yup
   .object({
+    groupId: yup.string().trim().required('Group is mandatory'),
+
     feederCode: yup
       .string()
       .trim()

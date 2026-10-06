@@ -1,8 +1,10 @@
 // --- third-party packages ---
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { FaEye } from 'react-icons/fa';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { yupResolver } from '@hookform/resolvers/yup';
 
 // --- @accounting module ---
@@ -10,6 +12,7 @@ import { API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonModal from '@accounting/components/common/CommonModal';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useDelete from '@accounting/hooks/use-delete';
 import useGET from '@accounting/hooks/use-get.hook';
@@ -18,6 +21,7 @@ import usePut from '@accounting/hooks/use-put.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { postingKeyTypes } from '@accounting/utils/constants';
 import { notifySuccess } from '@accounting/utils/customToast';
 
 // --- other modules ---
@@ -41,6 +45,9 @@ import feederValidationSchema from './feederValidationSchema';
 import FeederViewModal from './FeederViewModal';
 
 const Feeder = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const { hasViewPermission, hasAddPermission, hasUpdatePermission } =
     useAccessPermission();
 
@@ -84,6 +91,21 @@ const Feeder = () => {
     [reconGLList]
   );
 
+  const { data: groupDropDown, refetch: refetchGroupsDropDown } = useGET(
+    API.PARTNER_GROUP_DROPDOWN,
+    { partnerType: postingKeyTypes.Feeder },
+    isAdd
+  );
+
+  const groupOptions = useMemo(
+    () =>
+      groupDropDown?.data?.map((group) => ({
+        value: group?.id,
+        label: group?.name
+      })) ?? [],
+    [groupDropDown]
+  );
+
   // ------------------------------ form ------------------------------
   // Hydrated straight from the clicked row - the documented Feeder surface has
   // no by-id Get, unlike Employee. If a GetAll row turns out not to carry the
@@ -101,6 +123,7 @@ const Feeder = () => {
     reset,
     control,
     resetField,
+    setValue,
     formState: { errors, isDirty }
   } = useForm({
     mode: 'onChange',
@@ -127,6 +150,70 @@ const Feeder = () => {
   );
 
   const { mutate: deleteFeeder } = useDelete(API.DELETE_FEEDER, onSuccess);
+
+  const pendingGroupActionRef = useRef('select');
+  const [showCreateAndEditConfirm, setShowCreateAndEditConfirm] =
+    useState(false);
+  const [pendingGroupName, setPendingGroupName] = useState('');
+
+  const onGroupCreateSuccess = (message, data) => {
+    notifySuccess(message);
+    refetchGroupsDropDown();
+
+    if (pendingGroupActionRef.current === 'createAndEdit') {
+      pendingGroupActionRef.current = 'select';
+      if (data?.id) {
+        navigate('/partner-group', {
+          state: { openEditForGroupId: data.id, from: location.pathname }
+        });
+      }
+      return;
+    }
+
+    if (data?.id)
+      setValue('groupId', data.id, { shouldDirty: true, shouldValidate: true });
+  };
+
+  const { mutate: addPartnerGroup, isLoading: addGroupInProgress } = usePost(
+    API.ADD_PARTNER_GROUP,
+    onGroupCreateSuccess
+  );
+
+  const handleCreateGroup = (inputValue) => {
+    const name = inputValue?.trim();
+    if (!name || addGroupInProgress) return;
+
+    pendingGroupActionRef.current = 'select';
+    addPartnerGroup({
+      name,
+      partnerType: postingKeyTypes.Feeder,
+      parentGroupId: null
+    });
+  };
+
+  const handleCreateAndEditGroup = (inputValue) => {
+    const name = inputValue?.trim();
+    if (!name || addGroupInProgress) return;
+
+    setPendingGroupName(name);
+    setShowCreateAndEditConfirm(true);
+  };
+
+  const cancelCreateAndEditGroup = () => {
+    setShowCreateAndEditConfirm(false);
+    setPendingGroupName('');
+  };
+
+  const confirmCreateAndEditGroup = () => {
+    setShowCreateAndEditConfirm(false);
+    pendingGroupActionRef.current = 'createAndEdit';
+    addPartnerGroup({
+      name: pendingGroupName,
+      partnerType: postingKeyTypes.Feeder,
+      parentGroupId: null
+    });
+    setPendingGroupName('');
+  };
 
   // ------------------------------ handlers ------------------------------
   function closeModals() {
@@ -188,8 +275,14 @@ const Feeder = () => {
   );
 
   const sections = useMemo(
-    () => buildFeederFormSections({ reconGlOptions }),
-    [reconGlOptions]
+    () =>
+      buildFeederFormSections({
+        reconGlOptions,
+        groupOptions,
+        onCreateGroup: handleCreateGroup,
+        onCreateAndEditGroup: handleCreateAndEditGroup
+      }),
+    [reconGlOptions, groupOptions, addGroupInProgress]
   );
 
   const searchFields = useMemo(() => buildFeederSearchFields(), []);
@@ -242,17 +335,52 @@ const Feeder = () => {
 
             {/*...................... Add / Update ......................*/}
             {isAdd && (hasAddPermission || hasUpdatePermission) && (
-              <FeederFormModal
-                isUpdating={isUpdating}
-                sections={sections}
-                control={control}
-                errors={errors}
-                isDirty={isDirty}
-                isSubmitting={addInProgress || updateInProgress}
-                onSubmit={handleSubmit(onSubmit)}
-                onReset={clearCurrentStep}
-                onClose={closeModals}
-              />
+              <>
+                <FeederFormModal
+                  style={
+                    showCreateAndEditConfirm
+                      ? { filter: 'blur(4px)', pointerEvents: 'none' }
+                      : undefined
+                  }
+                  isUpdating={isUpdating}
+                  sections={sections}
+                  control={control}
+                  errors={errors}
+                  isDirty={isDirty}
+                  isSubmitting={addInProgress || updateInProgress}
+                  onSubmit={handleSubmit(onSubmit)}
+                  onReset={clearCurrentStep}
+                  onClose={closeModals}
+                />
+
+                <CommonModal
+                  show={showCreateAndEditConfirm}
+                  onClose={cancelCreateAndEditGroup}
+                  showCloseButton
+                  title="Create and Edit Group">
+                  <p className="mb-4">
+                    This Feeder will not be created. You will be redirected to
+                    Partner Group to edit the new group. Do you want to
+                    continue?
+                  </p>
+
+                  <div className="d-flex justify-content-end gap-3">
+                    <Button
+                      type="button"
+                      variant="danger"
+                      onClick={cancelCreateAndEditGroup}>
+                      No, cancel
+                    </Button>
+
+                    <Button
+                      type="button"
+                      variant="success"
+                      onClick={confirmCreateAndEditGroup}>
+                      Yes, continue
+                    </Button>
+                  </div>
+                </CommonModal>
+              </>
             )}
 
             {/*...................... View ......................*/}

@@ -14,6 +14,7 @@ export const FEEDER_NAME_MAX_LENGTH = 150;
 
 /** Blank form state - also the shape submitted to the Add endpoint. */
 export const feederInitialValues = {
+  groupId: '',
   feederCode: '',
   feederName: '',
   reconGlIds: []
@@ -48,12 +49,14 @@ export const mapReconGlsToRows = (feeder = {}) =>
  * Employee there is no date or status row to render.
  */
 export const FEEDER_DETAIL_ROWS = [
+  { label: 'Group', key: 'groupName' },
   { label: 'Feeder Code', key: 'feederCode' },
   { label: 'Feeder Name', key: 'feederName' }
 ];
 
 /** API record -> RHF values. */
 export const toFeederFormValues = (feeder = {}) => ({
+  groupId: feeder?.groupId?.toString() ?? '',
   feederCode: feeder?.feederCode ?? '',
   feederName: feeder?.feederName ?? '',
   reconGlIds: mapReconGlsToOptions(feeder)
@@ -68,6 +71,7 @@ export const toFeederFormValues = (feeder = {}) => ({
  */
 export const toFeederPayload = (data = {}) =>
   withoutEmptyValues({
+    groupId: data?.groupId || null,
     feederCode: data?.feederCode?.trim(),
     feederName: data?.feederName?.trim(),
     reconGlIds: (data?.reconGlIds ?? []).map((item) => item?.value)
@@ -85,6 +89,7 @@ export const buildFeederColumns = ({ page, size }) => [
     enableGlobalFilter: false,
     enableColumnFilter: false
   },
+  { header: 'Group', accessorKey: 'groupName', filterFn: 'customFilter' },
   {
     header: 'Feeder Code',
     accessorKey: 'feederCode',
@@ -97,14 +102,30 @@ export const buildFeederColumns = ({ page, size }) => [
   }
 ];
 
-const HALF = 'col-12 col-md-6';
+const THIRD = 'col-12 col-md-4';
 
-export const buildFeederFormSections = ({ reconGlOptions = [] }) => [
+export const buildFeederFormSections = ({
+  reconGlOptions = [],
+  groupOptions = [],
+  onCreateGroup,
+  onCreateAndEditGroup
+}) => [
   {
     id: 1,
     name: 'feederInfo',
     title: 'Feeder Information',
     fields: [
+      {
+        label: 'Group',
+        name: 'groupId',
+        type: 'creatableSearchableDropdown',
+        placeholder: 'Select or create a Group',
+        options: groupOptions,
+        onCreateOption: onCreateGroup,
+        onCreateAndEdit: onCreateAndEditGroup,
+        required: true,
+        col: THIRD
+      },
       {
         label: 'Feeder Code',
         name: 'feederCode',
@@ -112,7 +133,7 @@ export const buildFeederFormSections = ({ reconGlOptions = [] }) => [
         placeholder: 'Enter Feeder Code',
         required: true,
         maxLength: FEEDER_CODE_MAX_LENGTH,
-        col: HALF
+        col: THIRD
       },
       {
         label: 'Feeder Name',
@@ -121,7 +142,7 @@ export const buildFeederFormSections = ({ reconGlOptions = [] }) => [
         placeholder: 'Enter Feeder Name',
         required: true,
         maxLength: FEEDER_NAME_MAX_LENGTH,
-        col: HALF
+        col: THIRD
       },
       {
         label: 'Recon GL',
