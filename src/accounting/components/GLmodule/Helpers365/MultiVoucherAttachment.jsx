@@ -53,6 +53,9 @@ const MultiVoucherAttachment = ({
    * match, or the prompt advertises types the dropzone will reject.
    */
   fileTypeLabel = 'Image / PDF / Excel',
+  // Per-file size cap in MB. Falls back to the voucher default
+  // (`MAX_FILE_SIZE_MB` in batchVoucherConfig) when a caller does not pass one.
+  maxFileSizeMB = MAX_FILE_SIZE_MB,
   disableClearAddBtn = false,
   customStyle = {}
 }) => {
@@ -124,11 +127,11 @@ const MultiVoucherAttachment = ({
     if (acceptedFiles?.length === 0) return;
 
     const oversize = acceptedFiles.find(
-      (f) => f.size > mbToBytes(MAX_FILE_SIZE_MB)
+      (f) => f.size > mbToBytes(maxFileSizeMB)
     );
     if (oversize) {
       setSizeError(
-        `File "${oversize.name}" exceeds ${MAX_FILE_SIZE_MB}MB limit.`
+        `File "${oversize.name}" exceeds ${maxFileSizeMB}MB limit.`
       );
       return;
     }
@@ -295,7 +298,7 @@ const MultiVoucherAttachment = ({
                   ? 'Drag & Drop a file'
                   : 'Drag & Drop multiple files'}{' '}
                 <br />
-                [Only {fileTypeLabel} — max {MAX_FILE_SIZE_MB}MB per file
+                [Only {fileTypeLabel} — max {maxFileSizeMB}MB per file
                 {usedBytes != null
                   ? `, up to ${MAX_VOUCHER_ATTACHMENT_SIZE_MB}MB per voucher`
                   : ''}

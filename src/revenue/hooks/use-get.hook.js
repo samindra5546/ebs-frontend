@@ -36,9 +36,13 @@ const useGET = (apiEndpoint, queryParams, condition, queryOptions) => {
         errorMessageHandler(error);
       }
       // Preserve the backend's message so consumers can show it to the user.
-      throw new Error(
+      const failure = new Error(
         error?.response?.data?.message || 'Error fetching data from API'
       );
+      // Keep the whole error body too, for callers (e.g. an action endpoint)
+      // whose failure response still carries per-step results.
+      failure.body = error?.response?.data;
+      throw failure;
     }
   };
 
