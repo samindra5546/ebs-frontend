@@ -1,9 +1,13 @@
-import React, { Fragment, useState } from 'react';
+// --- third-party packages ---
+import React, { Fragment, useEffect, useState } from 'react';
 import Dropzone from 'react-dropzone';
-import { Controller } from 'react-hook-form';
+import { Controller, useWatch } from 'react-hook-form';
 
-import styles from './customAttachment.module.css';
+// --- other modules ---
 import { ALLOWED_FILE_TYPES } from '@/constants/allowedFileTypes';
+
+// --- local ---
+import styles from './customAttachment.module.css';
 
 const sizeOfFile = (bytes) => {
   if (typeof bytes !== 'number') {
@@ -35,6 +39,15 @@ const CustomAttachment = ({
   isClearDisabled = false
 }) => {
   const [duplicateError, setDuplicateError] = useState('');
+
+  // The warning is local state, but the files live in the form - so a form
+  // reset() (or any other path that empties the field) cleared the files and
+  // left "You have already selected: X" pointing at nothing. An empty field
+  // has nothing to be a duplicate of, so the warning goes with it.
+  const watchedFiles = useWatch({ control, name: registerName });
+  useEffect(() => {
+    if (!watchedFiles?.length) setDuplicateError('');
+  }, [watchedFiles]);
 
   let prevFiles;
 
