@@ -25,8 +25,8 @@ const assetDisposalSchema = yup
       .required('Asset Registration is required'),
     assetRegistrationDetailIds: yup
       .array()
-      .min(1, 'Select at least one Asset Code')
-      .required('Select at least one Asset Code'),
+      .min(1, 'Select at least one Asset')
+      .required('Select at least one Asset'),
     disposalDate: yup
       .mixed()
       .test('required', 'Disposal Date is required', (value) => {
