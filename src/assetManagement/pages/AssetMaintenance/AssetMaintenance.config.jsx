@@ -242,6 +242,7 @@ export const toUpdatePayload = (payload) =>
 
 export const buildMaintenancePayload = (data) => ({
   assetID: data.assetID,
+  assetRegistrationDetailId: data.assetRegistrationDetailId || null,
   assetLocation: data.assetLocation?.trim() || null,
   // Nullable: an unallocated asset goes to maintenance with no allocation.
   assetAllocationID: data.assetAllocationID || null,

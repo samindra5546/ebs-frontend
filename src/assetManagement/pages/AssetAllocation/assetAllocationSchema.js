@@ -25,9 +25,21 @@ const assetAllocationSchema = yup
     registeredAssetCode: yup
       .string()
       .trim()
-      .required('Asset is required')
+      .required('Asset Registration is required')
       .max(50, 'Asset Code must be at most 50 characters'),
     assetName: requiredText('Asset Name', 200),
+    assetRegistrationDetailId: yup
+      .string()
+      .nullable()
+      .test(
+        'required-with-registration',
+        'Asset is required',
+        function (value) {
+          const { isUpdate } = this.options?.context ?? {};
+          if (isUpdate && !this.parent?.assetInfoId) return true;
+          return Boolean(value);
+        }
+      ),
     assetAllocationStart: yup
       .mixed()
       .test(

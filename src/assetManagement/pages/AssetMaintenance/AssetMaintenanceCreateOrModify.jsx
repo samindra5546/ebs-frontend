@@ -36,6 +36,10 @@ import { notifySuccess } from '@accounting/utils/customToast';
 import useLoadingToast from '@accounting/utils/useLoadingToast';
 
 // --- local ---
+import {
+  toRegistrationOptions,
+  toUnitOptions
+} from '../AssetDisposal/AssetDisposal.config';
 import AssetDisposalVoucherPreviewModal from '../AssetDisposal/components/AssetDisposalVoucherPreviewModal';
 import {
   MAINTENANCE_DROPDOWN_TYPE,
@@ -43,7 +47,6 @@ import {
   WORK_ORDER_STATUS,
   buildMaintenancePayload,
   sumMaintenanceCost,
-  nameWithCode,
   normalizeMaintenanceVoucher,
   parseDateOnly,
   toAmount,
@@ -58,6 +61,7 @@ import useMaintenanceEnumOptions from './useMaintenanceEnumOptions';
 const buildDefaultValues = () => ({
   assetGroupId: '',
   assetInfoId: '',
+  assetRegistrationDetailId: '',
   assetID: '',
   assetName: '',
   assetCode: '',
@@ -85,6 +89,9 @@ const buildDefaultValues = () => ({
 
 const hasValue = (value) => value === 0 || Boolean(value);
 
+const registrationCode = (option) =>
+  option?.assetCode ?? option?.assetRegistrationCode ?? option?.code ?? '';
+
 const savedAllocationId = (info) => info?.assetAllocationID ?? '';
 
 // Saved amounts arrive as "1000.00000"; the inputs hold plain strings.
@@ -96,6 +103,7 @@ const buildEditValues = (info = {}) => ({
   // shows its label once the previous one's options have loaded.
   assetGroupId: info?.assetGroupId ?? '',
   assetInfoId: info?.assetID ?? '',
+  assetRegistrationDetailId: info?.assetRegistrationDetailId ?? '',
   assetID: info?.assetID ?? '',
   assetName: info?.assetName ?? '',
   assetCode: info?.assetCode ?? '',
@@ -174,7 +182,8 @@ const SelectedAssetCard = ({
         </>
       ) : (
         <span className="text-muted">
-          Select an Asset Group and Asset to pick the asset under maintenance
+          Select an Asset Group, Asset Registration and Asset to pick the asset
+          under maintenance
         </span>
       )}
     </div>
@@ -240,20 +249,43 @@ const AssetMaintenanceCreateOrModify = () => {
     Boolean(assetGroupId) && canAccess
   );
   const assetInfoOptions = useMemo(
-    () =>
-      (assetInfoRes?.data ?? []).map((asset) => ({
-        ...asset,
-        displayLabel: nameWithCode(asset?.assetName, asset?.assetCode)
-      })),
+    () => assetInfoRes?.data ?? [],
     [assetInfoRes]
   );
 
+  const { data: registrationRes, isLoading: registrationLoading } = useGET(
+    API.DISPOSABLE_ASSET_REGISTRATION_DROPDOWN,
+    { assetGroupId },
+    Boolean(assetGroupId) && canAccess
+  );
+  const registrationOptions = useMemo(
+    () => toRegistrationOptions(registrationRes?.data),
+    [registrationRes]
+  );
+
+  const { data: unitRes, isLoading: unitLoading } = useGET(
+    API.DISPOSABLE_ASSET_UNIT_DROPDOWN,
+    { assetRegistrationId: selectedAssetId },
+    Boolean(selectedAssetId) && canAccess
+  );
+  const unitOptions = useMemo(() => toUnitOptions(unitRes?.data), [unitRes]);
+
+  const findAssetInfo = (registrationId) => {
+    if (!registrationId) return undefined;
+    const registration = registrationOptions.find(
+      (option) => String(option?.id) === String(registrationId)
+    );
+    const code = registrationCode(registration);
+    return assetInfoOptions.find(
+      (asset) =>
+        String(asset?.assetId) === String(registrationId) ||
+        (Boolean(code) && asset?.assetCode === code)
+    );
+  };
+
   const selectedAsset = useMemo(
-    () =>
-      assetInfoOptions.find(
-        (asset) => String(asset?.assetId) === String(selectedAssetId)
-      ),
-    [assetInfoOptions, selectedAssetId]
+    () => findAssetInfo(selectedAssetId),
+    [assetInfoOptions, registrationOptions, selectedAssetId]
   );
   const currentAllocationOptions = useMemo(
     () => toAllocationOptions(selectedAsset?.allocations),
@@ -355,6 +387,7 @@ const AssetMaintenanceCreateOrModify = () => {
     setValue('assetName', assetName ?? '');
     setValue('assetCode', assetCode ?? '');
     setValue('assetAllocationID', assetAllocationID ?? '');
+    setValue('assetRegistrationDetailId', '');
   };
 
   const applyAllocation = (allocation) => {
@@ -371,22 +404,23 @@ const AssetMaintenanceCreateOrModify = () => {
   };
 
   const handleAssetInfoChange = (option) => {
-    setSelectedAssetId(option?.assetId ?? '');
-    if (!option?.assetId) {
+    setSelectedAssetId(option?.id ?? '');
+    if (!option?.id) {
       applyAsset({});
       return;
     }
+    const assetInfo = findAssetInfo(option.id);
     applyAsset({
-      assetID: option.assetId,
-      assetName: option?.assetName,
-      assetCode: option?.assetCode
+      assetID: assetInfo?.assetId ?? option.id,
+      assetName: option?.assetName ?? assetInfo?.assetName,
+      assetCode: registrationCode(option) || assetInfo?.assetCode
     });
     // Allocation is managed on the Asset Allocation pages. Here it is only a
     // suggestion for the recorder, so it follows the picked asset and is
     // never chosen by hand. GetByAssetGroup already carries the allocation,
     // so no extra call is needed here (update's historical fallback is at
     // isSavedAllocationMissing).
-    const [suggestedAllocation] = toAllocationOptions(option?.allocations);
+    const [suggestedAllocation] = toAllocationOptions(assetInfo?.allocations);
     if (suggestedAllocation) applyAllocation(suggestedAllocation);
   };
 
@@ -465,24 +499,44 @@ const AssetMaintenanceCreateOrModify = () => {
       getSelectedValue: handleAssetGroupChange
     },
     {
-      label: 'Asset',
+      label: 'Asset Registration',
       name: 'assetInfoId',
       type: 'searchableDropdown',
-      options: assetInfoOptions,
+      options: registrationOptions,
       labelKey: 'displayLabel',
-      valueKey: 'assetId',
-      isLoading: assetInfoLoading && Boolean(assetGroupId),
+      valueKey: 'id',
+      isLoading: registrationLoading && Boolean(assetGroupId),
       isClearable: true,
       readOnly: !assetGroupId,
       placeholder: !assetGroupId
         ? 'Select asset group first'
-        : assetInfoLoading
+        : registrationLoading
           ? 'Loading...'
-          : assetInfoOptions.length
-            ? 'Search by asset name or code'
-            : 'No assets found for this group',
+          : registrationOptions.length
+            ? 'Search asset registration'
+            : 'No asset registration in this group',
       optionMaxWidth: '100%',
       onChangeHandler: handleAssetInfoChange
+    },
+    {
+      label: 'Asset',
+      name: 'assetRegistrationDetailId',
+      type: 'searchableDropdown',
+      options: unitOptions,
+      labelKey: 'label',
+      valueKey: 'value',
+      isLoading: unitLoading && Boolean(selectedAssetId),
+      isClearable: true,
+      readOnly: !selectedAssetId,
+      placeholder: !selectedAssetId
+        ? 'Select asset registration first'
+        : unitLoading
+          ? 'Loading...'
+          : unitOptions.length
+            ? 'Select Asset'
+            : 'No asset unit found',
+      required: true,
+      optionMaxWidth: '100%'
     },
     {
       label: 'Allocated To',

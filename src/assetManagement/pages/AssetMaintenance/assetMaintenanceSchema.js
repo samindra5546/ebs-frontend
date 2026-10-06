@@ -45,7 +45,11 @@ const notBefore = (otherField) =>
 
 const assetMaintenanceSchema = yup
   .object({
-    assetID: yup.string().required('Asset is required'),
+    assetID: yup.string().required('Asset Registration is required'),
+    assetRegistrationDetailId: yup
+      .string()
+      .nullable()
+      .required('Asset is required'),
     // Optional: an unallocated asset can go to maintenance too.
     assetAllocationID: yup.string().nullable(),
     maintenanceType: requiredEnum('Maintenance Type'),
