@@ -86,8 +86,8 @@ export const buildUnitRow = (option) => ({
 
 export const signedChange = (unit, enums) => {
   const amount = toAmountOrNull(unit?.revaluationAmount) ?? 0;
-  if (isSameEnum(unit?.revaluationType, enums.overPriceValue)) return -amount;
-  if (isSameEnum(unit?.revaluationType, enums.underPriceValue)) return amount;
+  if (isSameEnum(unit?.revaluationType, enums.underPriceValue)) return -amount;
+  if (isSameEnum(unit?.revaluationType, enums.overPriceValue)) return amount;
   return 0;
 };
 

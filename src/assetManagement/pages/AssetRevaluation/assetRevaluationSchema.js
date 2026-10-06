@@ -26,11 +26,11 @@ const unitSchema = yup.object({
     .mixed()
     .test('required', 'Basis is required', (value) => !isEmpty(value))
     .test(
-      'over-price-basis',
-      'Over Price can only be a Value Adjustment',
+      'under-price-basis',
+      'Under Price can only be a Value Adjustment',
       function (value) {
-        const { overPriceValue, valueAdjustmentValue } = enums(this);
-        if (!isEnum(this.parent?.revaluationType, overPriceValue)) return true;
+        const { underPriceValue, valueAdjustmentValue } = enums(this);
+        if (!isEnum(this.parent?.revaluationType, underPriceValue)) return true;
         if (valueAdjustmentValue === undefined || isEmpty(value)) return true;
         return String(value) === String(valueAdjustmentValue);
       }
@@ -48,8 +48,8 @@ const unitSchema = yup.object({
       'decline-limit',
       'Decline cannot exceed the book value',
       function (value) {
-        const { overPriceValue } = enums(this);
-        if (!isEnum(this.parent?.revaluationType, overPriceValue)) return true;
+        const { underPriceValue } = enums(this);
+        if (!isEnum(this.parent?.revaluationType, underPriceValue)) return true;
         const previous = this.parent?.previousValue;
         if (isEmpty(previous) || isEmpty(value)) return true;
         return Number(value) <= Number(previous);

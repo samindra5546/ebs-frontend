@@ -233,7 +233,7 @@ const AssetRevaluationCreate = () => {
 
   const handleTypeChange = (index) => (option) => {
     const basisName = `units.${index}.valuationBasis`;
-    if (isSameEnum(option?.value, overPriceValue)) {
+    if (isSameEnum(option?.value, underPriceValue)) {
       setValue(basisName, valueAdjustmentValue ?? '');
     } else if (!option) {
       setValue(basisName, '');
@@ -391,8 +391,8 @@ const AssetRevaluationCreate = () => {
               options={basisOptions}
               labelKey="name"
               valueKey="value"
-              readOnly={!isUnderPrice}
-              isClearable={isUnderPrice}
+              readOnly={!isOverPrice}
+              isClearable={isOverPrice}
               placeholder={
                 isUnderPrice || isOverPrice
                   ? 'Select Basis'
@@ -408,9 +408,9 @@ const AssetRevaluationCreate = () => {
       key: 'revaluationAmount',
       render: (_value, unit) => {
         const change = signedChange(unit, enums);
-        const sign = isSameEnum(unit?.revaluationType, overPriceValue)
+        const sign = isSameEnum(unit?.revaluationType, underPriceValue)
           ? '−'
-          : isSameEnum(unit?.revaluationType, underPriceValue)
+          : isSameEnum(unit?.revaluationType, overPriceValue)
             ? '+'
             : '';
         return (
