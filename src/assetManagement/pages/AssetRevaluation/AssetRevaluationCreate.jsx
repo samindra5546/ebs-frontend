@@ -346,7 +346,7 @@ const AssetRevaluationCreate = () => {
       render: () => assetName || '-'
     },
     {
-      label: 'Previous Value',
+      label: 'Book Value',
       key: 'previousValue',
       className: 'text-end',
       render: (value) => formatAmountOrDash(value)

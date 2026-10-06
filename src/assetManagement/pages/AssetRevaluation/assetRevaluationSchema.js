@@ -12,6 +12,9 @@ const isEnum = (value, enumValue) =>
 const enums = (ctx) => ctx?.options?.context ?? {};
 
 const unitSchema = yup.object({
+  assetRegistrationDetailId: yup
+    .mixed()
+    .test('required', 'Asset is required', (value) => !isEmpty(value)),
   revaluationType: yup
     .mixed()
     .test(
@@ -43,7 +46,7 @@ const unitSchema = yup.object({
     )
     .test(
       'decline-limit',
-      'Decline cannot exceed the previous value',
+      'Decline cannot exceed the book value',
       function (value) {
         const { overPriceValue } = enums(this);
         if (!isEnum(this.parent?.revaluationType, overPriceValue)) return true;
@@ -65,7 +68,7 @@ const assetRevaluationSchema = yup
       .array()
       .min(1, 'Select at least one Asset')
       .required('Select at least one Asset'),
-    units: yup.array().of(unitSchema),
+    units: yup.array().of(unitSchema).min(1, 'Select at least one Asset'),
     revaluationDate: yup
       .mixed()
       .test('required', 'Revaluation Date is required', (value) => {

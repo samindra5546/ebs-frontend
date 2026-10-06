@@ -102,12 +102,14 @@ export const hasImprovementUnit = (units = [], improvementValue) =>
   );
 
 export const buildRevaluationPayload = (data, { improvementValue }) => {
-  const units = (data?.units ?? []).map((unit) => ({
-    assetRegistrationDetailId: unit.assetRegistrationDetailId,
-    revaluationType: toAmountOrNull(unit.revaluationType),
-    valuationBasis: toAmountOrNull(unit.valuationBasis),
-    revaluationAmount: toAmountOrNull(unit.revaluationAmount)
-  }));
+  const units = (data?.units ?? []).map((unit) =>
+    withoutEmptyValues({
+      assetRegistrationDetailId: unit.assetRegistrationDetailId,
+      revaluationType: toAmountOrNull(unit.revaluationType),
+      valuationBasis: toAmountOrNull(unit.valuationBasis),
+      revaluationAmount: toAmountOrNull(unit.revaluationAmount)
+    })
+  );
   const needsSupplier = hasImprovementUnit(units, improvementValue);
 
   return withoutEmptyValues({
@@ -195,7 +197,11 @@ export const getHeadings = () => [
   }
 ];
 
-export const getSearchFields = ({ assetGroupOptions = [] }) => [
+export const getSearchFields = ({
+  assetGroupOptions = [],
+  registrationOptions = [],
+  onAssetGroupChange
+}) => [
   {
     label: 'Search',
     name: 'Search',
@@ -205,11 +211,24 @@ export const getSearchFields = ({ assetGroupOptions = [] }) => [
   {
     label: 'Asset Group',
     name: 'AssetGroupId',
-    type: 'dropdown',
+    isSearchable: true,
     options: assetGroupOptions,
     dataLabel: 'assetGroupName',
     dataValue: 'id',
-    placeholder: 'Select Asset Group'
+    optionMaxWidth: '100%',
+    isClearable: true,
+    clearOnChange: ['AssetRegistrationId'],
+    onChangeHandler: onAssetGroupChange
+  },
+  {
+    label: 'Asset Registration',
+    name: 'AssetRegistrationId',
+    isSearchable: true,
+    options: registrationOptions,
+    dataLabel: 'displayLabel',
+    dataValue: 'id',
+    optionMaxWidth: '100%',
+    isClearable: true
   },
   {
     label: 'Revaluation Date From',
@@ -245,7 +264,7 @@ export const getDetailUnitHeadings = ({
       enumLabel(basisOptions, value, item?.valuationBasisName)
   },
   {
-    label: 'Previous Value',
+    label: 'Book Value',
     key: 'previousValue',
     className: 'text-end',
     render: (value) => formatAmountOrDash(value)

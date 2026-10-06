@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { BsEye } from 'react-icons/bs';
 import { useNavigate } from 'react-router-dom';
 
@@ -19,7 +19,10 @@ import CommonTable from '@accounting/components/common/CommonTable';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 
 // --- local ---
-import { toIsoOrNull } from '../AssetDisposal/AssetDisposal.config';
+import {
+  toIsoOrNull,
+  toRegistrationOptions
+} from '../AssetDisposal/AssetDisposal.config';
 import { getHeadings, getSearchFields } from './AssetRevaluation.config';
 
 const AssetRevaluation = () => {
@@ -33,11 +36,13 @@ const AssetRevaluation = () => {
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
+  const [filterAssetGroupId, setFilterAssetGroupId] = useState('');
 
   useEffect(() => {
     if (!searchLayout) {
       setSearchValues({});
       setPage(1);
+      setFilterAssetGroupId('');
     }
   }, [searchLayout]);
 
@@ -45,6 +50,17 @@ const AssetRevaluation = () => {
     API.ASSET_GROUP_DROPDOWN,
     null,
     hasViewPermission && searchLayout
+  );
+
+  const { data: registrationRes } = useGET(
+    API.DISPOSABLE_ASSET_REGISTRATION_DROPDOWN,
+    { assetGroupId: filterAssetGroupId },
+    hasViewPermission && searchLayout && Boolean(filterAssetGroupId)
+  );
+  const registrationOptions = useMemo(
+    () =>
+      filterAssetGroupId ? toRegistrationOptions(registrationRes?.data) : [],
+    [registrationRes, filterAssetGroupId]
   );
 
   const handleSearchFieldsValue = (payload) => {
@@ -107,7 +123,10 @@ const AssetRevaluation = () => {
             {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={getSearchFields({
-                  assetGroupOptions: assetGroupRes?.data ?? []
+                  assetGroupOptions: assetGroupRes?.data ?? [],
+                  registrationOptions,
+                  onAssetGroupChange: (option) =>
+                    setFilterAssetGroupId(option?.id ?? '')
                 })}
                 getSearchFieldsValue={handleSearchFieldsValue}
                 searchValues={searchValues}
