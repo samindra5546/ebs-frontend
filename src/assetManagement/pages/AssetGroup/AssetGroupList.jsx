@@ -50,8 +50,8 @@ const AssetGroupList = () => {
   }, []);
 
   const nameCode = (name, code) => {
-    if (name && code) return `${name} (${code})`;
-    return name || code || '';
+    if (!name) return '';
+    return code ? `${name} (${code})` : name;
   };
 
   const columnValueGetters = {
@@ -60,25 +60,21 @@ const AssetGroupList = () => {
     depreciationExpenseAcc: (item) =>
       nameCode(
         item?.depreciationExpenseAccName,
-        item?.depreciationExpenseAccCode
+        item?.depreciationExpenseAccNo
       ),
     accumulatedDepreciationAcc: (item) =>
       nameCode(
         item?.accumulatedDepreciationAccName,
-        item?.accumulatedDepreciationAccCode
+        item?.accumulatedDepreciationAccNo
       ),
-    gainLossAcc: (item) =>
-      nameCode(item?.gainLossAccName, item?.gainLossAccCode),
+    gainLossAcc: (item) => nameCode(item?.gainLossAccName, item?.gainLossAccNo),
     revaluationReserveAcc: (item) =>
-      nameCode(
-        item?.revaluationReserveAccName,
-        item?.revaluationReserveAccCode
-      ),
-    payableGL: (item) => nameCode(item?.payableGLName, item?.payableGLCode),
-    expenseAcc: (item) => nameCode(item?.expenseAccName, item?.expenseAccCode),
+      nameCode(item?.revaluationReserveAccName, item?.revaluationReserveAccNo),
+    payableGL: (item) => nameCode(item?.payableGLName, item?.payableGLNo),
+    expenseAcc: (item) => nameCode(item?.expenseAccName, item?.expenseAccNo),
     receivableAcc: (item) =>
-      nameCode(item?.receivableAccName, item?.receivableAccCode),
-    cashAcc: (item) => nameCode(item?.cashAccName, item?.cashAccCode),
+      nameCode(item?.receivableAccName, item?.receivableAccNo),
+    cashAcc: (item) => nameCode(item?.cashAccName, item?.cashAccNo),
     description: (item) => item?.description,
     isActive: (item) => item?.isActive
   };
@@ -160,7 +156,7 @@ const AssetGroupList = () => {
       accessorFn: (row) => nameCode(row?.assetGlName, row?.assetGlAccNo),
       enableColumnFilter: true,
       filterFn: 'customFilter',
-      size: 280
+      size: 200
     },
     {
       header: 'Depreciation Expense GL',
@@ -168,11 +164,11 @@ const AssetGroupList = () => {
       accessorFn: (row) =>
         nameCode(
           row?.depreciationExpenseAccName,
-          row?.depreciationExpenseAccCode
+          row?.depreciationExpenseAccNo
         ),
       enableColumnFilter: true,
       filterFn: 'customFilter',
-      size: 280
+      size: 200
     },
     {
       header: 'Accumulated Depreciation GL',
@@ -180,58 +176,61 @@ const AssetGroupList = () => {
       accessorFn: (row) =>
         nameCode(
           row?.accumulatedDepreciationAccName,
-          row?.accumulatedDepreciationAccCode
+          row?.accumulatedDepreciationAccNo
         ),
       enableColumnFilter: true,
       filterFn: 'customFilter',
-      size: 280
+      size: 200
     },
     {
       header: 'Gain/Loss GL',
       id: 'gainLossAcc',
-      accessorFn: (row) => nameCode(row?.gainLossAccName, row?.gainLossAccCode),
+      accessorFn: (row) => nameCode(row?.gainLossAccName, row?.gainLossAccNo),
       enableColumnFilter: true,
-      filterFn: 'customFilter'
+      filterFn: 'customFilter',
+      size: 200
     },
     {
       header: 'Revaluation Reserve GL',
       id: 'revaluationReserveAcc',
       accessorFn: (row) =>
-        nameCode(
-          row?.revaluationReserveAccName,
-          row?.revaluationReserveAccCode
-        ),
+        nameCode(row?.revaluationReserveAccName, row?.revaluationReserveAccNo),
       enableColumnFilter: true,
-      filterFn: 'customFilter'
+      filterFn: 'customFilter',
+      size: 200
     },
     {
       header: 'Payable GL',
       id: 'payableGL',
-      accessorFn: (row) => nameCode(row?.payableGLName, row?.payableGLCode),
+      accessorFn: (row) => nameCode(row?.payableGLName, row?.payableGLNo),
       enableColumnFilter: true,
-      filterFn: 'customFilter'
+      filterFn: 'customFilter',
+      size: 200
     },
     {
       header: 'Expense GL',
       id: 'expenseAcc',
-      accessorFn: (row) => nameCode(row?.expenseAccName, row?.expenseAccCode),
+      accessorFn: (row) => nameCode(row?.expenseAccName, row?.expenseAccNo),
       enableColumnFilter: true,
-      filterFn: 'customFilter'
+      filterFn: 'customFilter',
+      size: 200
     },
     {
       header: 'Receivable GL',
       id: 'receivableAcc',
       accessorFn: (row) =>
-        nameCode(row?.receivableAccName, row?.receivableAccCode),
+        nameCode(row?.receivableAccName, row?.receivableAccNo),
       enableColumnFilter: true,
-      filterFn: 'customFilter'
+      filterFn: 'customFilter',
+      size: 200
     },
     {
       header: 'Cash GL',
       id: 'cashAcc',
-      accessorFn: (row) => nameCode(row?.cashAccName, row?.cashAccCode),
+      accessorFn: (row) => nameCode(row?.cashAccName, row?.cashAccNo),
       enableColumnFilter: true,
-      filterFn: 'customFilter'
+      filterFn: 'customFilter',
+      size: 200
     },
     {
       header: 'Description',
@@ -311,22 +310,22 @@ const AssetGroupList = () => {
     'Asset Group': nameCode(item?.assetGroupName, item?.assetGroupCode),
     'Depreciation Expense GL': nameCode(
       item?.depreciationExpenseAccName,
-      item?.depreciationExpenseAccCode
+      item?.depreciationExpenseAccNo
     ),
     'Accumulated Depreciation GL': nameCode(
       item?.accumulatedDepreciationAccName,
-      item?.accumulatedDepreciationAccCode
+      item?.accumulatedDepreciationAccNo
     ),
-    'Gain/Loss GL': nameCode(item?.gainLossAccName, item?.gainLossAccCode),
+    'Gain/Loss GL': nameCode(item?.gainLossAccName, item?.gainLossAccNo),
     'Revaluation Reserve GL': nameCode(
       item?.revaluationReserveAccName,
-      item?.revaluationReserveAccCode
+      item?.revaluationReserveAccNo
     ),
     'Fixed Asset GL': nameCode(item?.assetGlName, item?.assetGlAccNo),
-    'Payable GL': nameCode(item?.payableGLName, item?.payableGLCode),
-    'Expense GL': nameCode(item?.expenseAccName, item?.expenseAccCode),
-    'Receivable GL': nameCode(item?.receivableAccName, item?.receivableAccCode),
-    'Cash GL': nameCode(item?.cashAccName, item?.cashAccCode),
+    'Payable GL': nameCode(item?.payableGLName, item?.payableGLNo),
+    'Expense GL': nameCode(item?.expenseAccName, item?.expenseAccNo),
+    'Receivable GL': nameCode(item?.receivableAccName, item?.receivableAccNo),
+    'Cash GL': nameCode(item?.cashAccName, item?.cashAccNo),
     Description: item?.description ?? '',
     Status: item?.isActive ? 'Active' : 'Inactive'
   });
