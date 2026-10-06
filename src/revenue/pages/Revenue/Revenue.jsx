@@ -1,7 +1,7 @@
 // --- third-party packages ---
 import { useState } from 'react';
 import { FaPlay } from 'react-icons/fa';
-import { MdUploadFile } from 'react-icons/md';
+import { MdCheckCircle, MdError, MdUploadFile } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 
 // --- @revenue module ---
@@ -14,15 +14,98 @@ import { BREADCRUMB_TEXT } from '@revenue/Utils/breadcrumbText';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonModal from '@accounting/components/common/CommonModal';
 import CommonTable from '@accounting/components/common/CommonTable';
 import LoadingButton from '@accounting/components/common/LoadingButton';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { formatDateWithTime12H } from '@accounting/utilities/acc_dateFormatter';
-import { notifyError, notifySuccess } from '@accounting/utils/customToast';
-import useLoadingToast from '@accounting/utils/useLoadingToast';
 
 const { TITLE_TEXT, DATA_UPLOAD_TITLE_TEXT, DATA_UPLOAD_LIST } =
   BREADCRUMB_TEXT.dataUpload;
+
+// "salesStatement" -> "Sales Statement"
+const humanize = (key) =>
+  key
+    .replace(/([A-Z])/g, ' $1')
+    .replace(/^./, (c) => c.toUpperCase())
+    .trim();
+
+const cellText = (value) =>
+  value !== null && typeof value === 'object'
+    ? JSON.stringify(value)
+    : String(value ?? '');
+
+const isFailed = (statusCode) => Number(statusCode) >= 400;
+
+/**
+ * Everything on the result modal comes from the response: nothing is worded
+ * here except the step titles, which are the response's own keys. The process
+ * answers per STEP (capping, salesStatement, ...), each `{ statusCode,
+ * message, data }`, so one step can fail while another succeeds. Steps are read
+ * generically from the response's `data` (or from the body itself, when the
+ * steps sit at the top level), so a new step shows up with no change here.
+ */
+const extractSteps = (body) => {
+  const source =
+    body?.data && typeof body.data === 'object' && !Array.isArray(body.data)
+      ? body.data
+      : body;
+
+  return Object.entries(source ?? {})
+    .filter(
+      ([, value]) =>
+        value &&
+        typeof value === 'object' &&
+        ('statusCode' in value || 'message' in value)
+    )
+    .map(([key, value]) => ({
+      key,
+      title: humanize(key),
+      statusCode: value.statusCode,
+      message: value.message,
+      failed: isFailed(value.statusCode),
+      // `data` may be a list, one object, or null (e.g. on a failed step).
+      rows: Array.isArray(value.data)
+        ? value.data
+        : value.data && typeof value.data === 'object'
+          ? [value.data]
+          : []
+    }));
+};
+
+const ProcessStep = ({ step }) => {
+  const columns = [...new Set(step.rows.flatMap((row) => Object.keys(row)))];
+  const tone = step.failed ? 'text-danger' : 'text-success';
+
+  return (
+    <div className="border rounded p-3 mb-3">
+      <strong>{step.title}</strong>
+      {step.message && <div className={tone}>{step.message}</div>}
+
+      {columns.length > 0 && (
+        <table className="table table-bordered table-sm mt-2 mb-0">
+          <thead>
+            <tr>
+              {columns.map((column) => (
+                <th key={column}>{humanize(column)}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {step.rows.map((row, index) => (
+              // eslint-disable-next-line react/no-array-index-key
+              <tr key={index}>
+                {columns.map((column) => (
+                  <td key={column}>{cellText(row[column])}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+};
 
 const headings = [
   { label: 'File Name', key: 'fileName', className: 'text-center' },
@@ -50,6 +133,8 @@ const Revenue = () => {
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
+  // `{ message, failed, steps }` once the process has answered, else null.
+  const [processResult, setProcessResult] = useState(null);
 
   // Server-paged, same envelope as the other paged lists (Fiscal Year, Asset
   // Allocation): the body is `{ statusCode, message, data: { totalRecords,
@@ -63,42 +148,61 @@ const Revenue = () => {
     hasViewPermission
   );
 
-  // ProcessCappingData is a GET, but it is an ACTION, not data to display: the
+  // ProcessAll is a GET, but it is an ACTION, not data to display: the
   // condition is `false` so it never fires on mount, and the Run button calls
   // its `refetch` to trigger it. `isFetching` (not `isLoading`, which stays true
   // forever for a disabled query) is the in-flight flag.
   const { refetch: runProcess, isFetching: running } = useGET(
-    API.PROCESS_CAPPING_DATA,
+    API.PROCESS_ALL,
     null,
     false
   );
 
-  // A scheduler-style call can take a while: a persistent "running" toast
-  // stays up until the request settles, then the result toast replaces it.
-  useLoadingToast(running, 'Running capping process...');
-
   /**
-   * Shows the API's own message in a toast (the batch/document numbers in the
-   * response are deliberately not shown). `refetch` resolves rather than
-   * throws, so a failure arrives as
-   * `isError` - useGET has already turned the backend's message into
-   * `error.message`. The list is refetched on success, since processing changes
-   * the status of the rows it picked up.
+   * Everything the process answers goes to the result modal (no toasts): the
+   * overall message plus every step's own status, message and rows. The icon
+   * and colours follow the response's statusCodes. `refetch`
+   * resolves rather than throws, so a failure arrives as `isError`; useGET
+   * keeps the error body on `error.body`, so a failed run still shows its
+   * per-step results. The list is refetched either way, since a partly
+   * successful run still changes the status of the rows it picked up.
    */
   const handleRun = async () => {
     const { data: response, isError, error } = await runProcess();
+    const body = isError ? error?.body : response;
+    const steps = extractSteps(body);
 
-    if (isError) {
-      notifyError(error?.message || 'Could not run the process');
-      return;
-    }
-
-    notifySuccess(response?.message || 'Processed');
+    setProcessResult({
+      message: body?.message || error?.message,
+      steps,
+      failed:
+        isError || isFailed(body?.statusCode) || steps.some((s) => s.failed)
+    });
     refetch();
   };
 
   return (
     <>
+      <CommonModal
+        show={!!processResult}
+        onClose={() => setProcessResult(null)}
+        closeOnEscape
+        showCloseButton
+        size="lg">
+        {/* Confirmation-style header: icon + the API's own message. */}
+        <div className="text-center mb-4">
+          {processResult?.failed ? (
+            <MdError size={56} className="text-danger mb-2" />
+          ) : (
+            <MdCheckCircle size={56} className="text-success mb-2" />
+          )}
+          <h5 className="mb-0">{processResult?.message}</h5>
+        </div>
+        {processResult?.steps.map((step) => (
+          <ProcessStep key={step.key} step={step} />
+        ))}
+      </CommonModal>
+
       <AccPageTitle motherMenu={TITLE_TEXT} activeMenu={DATA_UPLOAD_TITLE_TEXT} />
 
       <div className="row">
