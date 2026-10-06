@@ -36,7 +36,6 @@ import useLoadingToast from '@accounting/utils/useLoadingToast';
 
 // --- local ---
 import { toRegistrationOptions } from '../AssetDisposal/AssetDisposal.config';
-import AssetDisposalVoucherPreviewModal from '../AssetDisposal/components/AssetDisposalVoucherPreviewModal';
 import { toSupplierOptions } from '../AssetMaintenance/AssetMaintenance.config';
 import {
   buildRevaluationPayload,
@@ -51,6 +50,7 @@ import {
   updatedValueOf
 } from './AssetRevaluation.config';
 import assetRevaluationSchema from './assetRevaluationSchema';
+import AssetRevaluationPreviewModal from './components/AssetRevaluationPreviewModal';
 import useRevaluationEnumOptions from './useRevaluationEnumOptions';
 
 const INCREASE_COLOR = '#1f9d63';
@@ -114,6 +114,7 @@ const AssetRevaluationCreate = () => {
 
   const { MOTHER_MENU, ACTIVE_MENU, CREATE } = BREADCRUMB_TEXT.assetRevaluation;
 
+  const [previewData, setPreviewData] = useState(null);
   const [previewVoucher, setPreviewVoucher] = useState(null);
   const [pendingPayload, setPendingPayload] = useState(null);
   const [showPreview, setShowPreview] = useState(false);
@@ -245,11 +246,13 @@ const AssetRevaluationCreate = () => {
 
   const fnClear = () => {
     reset(buildDefaultValues());
+    setPreviewData(null);
     setPreviewVoucher(null);
     setPendingPayload(null);
   };
 
   const onPreviewSuccess = (_message, data) => {
+    setPreviewData(data ?? null);
     setPreviewVoucher(
       normalizeRevaluationVoucher(data, pendingPayload?.revaluationDate)
     );
@@ -657,18 +660,16 @@ const AssetRevaluationCreate = () => {
         </div>
       </div>
 
-      <AssetDisposalVoucherPreviewModal
+      <AssetRevaluationPreviewModal
         show={showPreview}
         onClose={() => setShowPreview(false)}
+        preview={previewData}
         voucher={previewVoucher}
         currencyCode={getActiveBranch()?.currencyCode ?? ''}
         userName={userData?.userName ?? ''}
         onConfirm={handleConfirmSubmit}
         inProgress={submitInProgress}
         canSubmit={hasAddPermission}
-        title="Revaluation Voucher Preview"
-        pdfFileName="Asset Revaluation Voucher"
-        emptyMessage="No voucher was generated for this revaluation."
       />
     </>
   );
