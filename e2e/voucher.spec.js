@@ -62,11 +62,48 @@ test.describe('batch voucher', () => {
 
     const added = vouchers(page).nth(1);
     await expandVoucher(added);
-    // The delete button lives inside the row table, which stays blurred and
-    // inert until the voucher has a type - so even an untouched voucher needs
-    // one picked before it can be removed.
-    await selectFirstOption(page, added, VOUCHER_TYPE(1));
+    // Deliberately NOT picking a type first: the row table stays blurred and
+    // inert until it has one, but Delete is exempt so a voucher added by
+    // mistake can be removed as-is.
     await added.getByTestId('voucher-delete').click();
+    await confirmDialog(page);
+    await expect(vouchers(page)).toHaveCount(1);
+  });
+
+  test('on a narrow screen a locked voucher can be scrolled to its delete', async ({ page }) => {
+    // Delete sits in the row table's LAST column, which is off to the right
+    // on a narrow screen. Locator.click() scrolls the target into view by
+    // itself, so it would pass even with a dead scroll container - this test
+    // drives the real wheel and real clicks instead.
+    await page.setViewportSize({ width: 1000, height: 720 });
+    await page.getByTestId('voucher-add').click();
+    const added = vouchers(page).nth(1);
+    await expandVoucher(added);
+
+    const scroller = added.getByTestId('voucher-rows').locator('xpath=..');
+    await scroller.scrollIntoViewIfNeeded();
+    test.skip(
+      await scroller.evaluate((n) => n.scrollWidth <= n.clientWidth),
+      'The row table fits at this width - nothing to scroll.'
+    );
+
+    const box = await scroller.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(4000, 0);
+    await expect
+      .poll(() =>
+        scroller.evaluate((n) => Math.ceil(n.scrollLeft + n.clientWidth) >= n.scrollWidth)
+      )
+      .toBe(true);
+
+    // The cells stay inert: a real click on "+ row" adds nothing...
+    const addRow = await added.getByTestId('voucher-row-add').boundingBox();
+    await page.mouse.click(addRow.x + addRow.width / 2, addRow.y + addRow.height / 2);
+    await expect(voucherRows(added)).toHaveCount(1);
+
+    // ...while Delete, now scrolled into view, still responds.
+    const del = await added.getByTestId('voucher-delete').boundingBox();
+    await page.mouse.click(del.x + del.width / 2, del.y + del.height / 2);
     await confirmDialog(page);
     await expect(vouchers(page)).toHaveCount(1);
   });

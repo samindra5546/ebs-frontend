@@ -20,6 +20,7 @@ import usePost from '@accounting/hooks/use-post.hook';
 import usePut from '@accounting/hooks/use-put.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
+import useSuggestedCode from '@accounting/hooks/useSuggestedCode';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import { postingKeyTypes } from '@accounting/utils/constants';
 import { notifySuccess } from '@accounting/utils/customToast';
@@ -124,12 +125,25 @@ const Feeder = () => {
     control,
     resetField,
     setValue,
+    getValues,
     formState: { errors, isDirty }
   } = useForm({
     mode: 'onChange',
     resolver: yupResolver(feederValidationSchema),
     defaultValues: feederInitialValues,
     values: formValues
+  });
+
+  // Add mode only: pre-fill Feeder Code with the backend's suggestion. It
+  // stays editable - see useSuggestedCode. The endpoint is not live on dev
+  // yet (see API.GENERATE_FEEDER_CODE); until it is, the code starts empty.
+  const { applySuggestion: applySuggestedCode } = useSuggestedCode({
+    endpoint: API.GENERATE_FEEDER_CODE,
+    responseKey: 'feederCode',
+    fieldName: 'feederCode',
+    enabled: isAdd && !isUpdating,
+    getValues,
+    setValue
   });
 
   // ------------------------------ mutations ------------------------------
@@ -260,12 +274,17 @@ const Feeder = () => {
     else addFeeder(payload);
   };
 
+  // Clear returns the add form to how it opened, suggested code included -
+  // but only when the code itself was one of the fields reset, so a partial
+  // reset never overwrites a code the user typed.
   const clearCurrentStep = (fieldNames = []) => {
     if (!fieldNames?.length) {
       reset(formValues);
+      applySuggestedCode();
       return;
     }
     fieldNames.forEach((fieldName) => resetField(fieldName));
+    if (fieldNames.includes('feederCode')) applySuggestedCode();
   };
 
   // ------------------------------ config ------------------------------

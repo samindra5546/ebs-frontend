@@ -409,7 +409,10 @@ const MultiVoucher365 = () => {
   const deleteVoucher = async (id = null) => {
     if (id >= 0) {
       const confirmation = await checkForConfirmation({
-        msg: 'Do you really want to remove this Voucher?',
+        // Same numbering as the accordion heading (VoucherAccordionItem's
+        // `Voucher # {voucherIndex + 1}`), so the dialog names the voucher
+        // the user is looking at.
+        msg: `Do you really want to remove Voucher # ${id + 1} ?`,
         isWarning: true
       });
 

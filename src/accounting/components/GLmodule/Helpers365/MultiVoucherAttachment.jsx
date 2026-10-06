@@ -53,6 +53,14 @@ const MultiVoucherAttachment = ({
    * match, or the prompt advertises types the dropzone will reject.
    */
   fileTypeLabel = 'Image / PDF / Excel',
+  /**
+   * isIgnore given to each NEWLY dropped file. The voucher rows pass `true`
+   * (via RowAttachmentModal) - a new attachment is excluded from tax until the
+   * user ticks its "Incl. Tax" box, same as a new row. Defaults to `false` so
+   * the non-voucher consumers (revenue AddFiles, OTA reconciliation) are
+   * untouched. Already-uploaded attachments keep their saved value.
+   */
+  newAttachmentIsIgnore = false,
   // Per-file size cap in MB. Falls back to the voucher default
   // (`MAX_FILE_SIZE_MB` in batchVoucherConfig) when a caller does not pass one.
   maxFileSizeMB = MAX_FILE_SIZE_MB,
@@ -63,8 +71,8 @@ const MultiVoucherAttachment = ({
   const [sizeError, setSizeError] = useState('');
 
   // Same TaxPermission gate the row table itself uses (Voucher365.jsx /
-  // EntryTable.jsx) - per-attachment Ex. Tax only shows up for users who can
-  // already see the row-level Ex. Tax column.
+  // EntryTable.jsx) - per-attachment Incl. Tax only shows up for users who can
+  // already see the row-level Incl. Tax column.
   const { hasPermission: shouldShowTaxColumn } = useAccessPermission(
     AccountingComponentCode.TaxPermission
   );
@@ -109,7 +117,7 @@ const MultiVoucherAttachment = ({
         name: f.name,
         size: formatFileSize(f.size),
         ext,
-        isIgnore: false
+        isIgnore: newAttachmentIsIgnore
       };
     });
 
@@ -181,7 +189,7 @@ const MultiVoucherAttachment = ({
   };
 
   // Each attachment (existing or new) carries its own isIgnore - independent
-  // of the row's own Ex. Tax checkbox - so a single row's files can be
+  // of the row's own Incl. Tax checkbox - so a single row's files can be
   // individually marked tax-excluded.
   const handleToggleIgnore = (realIndex) => {
     setAttachment(
@@ -204,7 +212,7 @@ const MultiVoucherAttachment = ({
                 <th>File Name</th>
                 {shouldShowTaxColumn && (
                   <th className="text-center" style={{ width: '5rem' }}>
-                    Ex. Tax
+                    Incl. Tax
                   </th>
                 )}
                 <th style={{ width: '3rem' }}></th>
@@ -338,7 +346,7 @@ const MultiVoucherAttachment = ({
               <th>File Name</th>
               {shouldShowTaxColumn && (
                 <th className="text-center" style={{ width: '5rem' }}>
-                  Ex. Tax
+                  Incl. Tax
                 </th>
               )}
               <th style={{ width: '3rem' }}></th>

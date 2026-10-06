@@ -219,28 +219,28 @@ const VoucherAccordionItem = ({
     companyInfo
   });
 
-  // Voucher-wide "Select All (Exclude From Tax)" - a frontend-only
-  // convenience toggle for checking/unchecking every row's own Ex. Tax
-  // checkbox at once. Backend now derives the tax-exclusion decision purely
-  // from each row's own isIgnore (Voucher365.jsx), so this voucher-level
-  // isIgnore value is intentionally NEVER sent to the API - see
-  // MultiVoucher365.jsx's submit payload, which omits it. The reverse sync
-  // (all rows checked -> this box auto-checks) is Voucher365.jsx's
-  // rowExcludedFromTax.
-  const handleIsIgnore = (ev) => {
-    const isChecked = ev?.target?.checked;
-    setValue(`${rowIndexKey}.isIgnore`, isChecked);
+  // Voucher-wide "Include Tax" - a frontend-only shortcut that sets every
+  // row's own Incl. Tax box at once. The label is inverted relative to the
+  // data: "included" means isIgnore === false, and isIgnore keeps the
+  // backend's meaning everywhere (form state, validation, payload).
+  //
+  // Its checked state is DERIVED from the rows (every row included), never
+  // stored - so it can't go stale, and there is no voucher-level value to
+  // keep in sync or to leak into the payload. `watch` on the rows array is
+  // already a subscription Voucher365.jsx holds, so this adds no re-renders.
+  const voucherRows = watch(`${rowIndexKey}.moduleWiseTransactionDetails`);
+  const isEveryRowTaxIncluded =
+    voucherRows?.length > 0 && voucherRows.every((row) => !row?.isIgnore);
 
-    // Update all rows immediately using getValues and setValue
+  const handleIncludeTaxForAllRows = (ev) => {
+    const isIncluded = ev?.target?.checked;
     const details = getValues(`${rowIndexKey}.moduleWiseTransactionDetails`);
-    if (details?.length > 0) {
-      details.forEach((_, rowIndex) => {
-        setValue(
-          `${rowIndexKey}.moduleWiseTransactionDetails.${rowIndex}.isIgnore`,
-          isChecked
-        );
-      });
-    }
+    details?.forEach((_, rowIndex) => {
+      setValue(
+        `${rowIndexKey}.moduleWiseTransactionDetails.${rowIndex}.isIgnore`,
+        !isIncluded
+      );
+    });
   };
 
   const { hasPermission: hasMultiVoucherExcludePermission } =
@@ -360,8 +360,8 @@ const VoucherAccordionItem = ({
                   <label
                     className="col-form-label fw-bold mb-0"
                     htmlFor={`val-isIgnore-${voucherIndex}`}
-                    title="Checks or unchecks every row's own Ex. Tax box below - a shortcut only, not sent to the server on its own.">
-                    Exclude Tax
+                    title="Checks or unchecks every row's own Incl. Tax box below - a shortcut only, not sent to the server on its own.">
+                    Include Tax
                   </label>
                   <input
                     type="checkbox"
@@ -369,8 +369,8 @@ const VoucherAccordionItem = ({
                     id={`val-isIgnore-${voucherIndex}`}
                     name="val-isIgnore"
                     data-testid="voucher-exclude-tax"
-                    checked={!!watch(`${rowIndexKey}.isIgnore`)}
-                    onChange={handleIsIgnore}
+                    checked={isEveryRowTaxIncluded}
+                    onChange={handleIncludeTaxForAllRows}
                   />
                 </div>
               )}

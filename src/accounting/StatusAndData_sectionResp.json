@@ -1,0 +1,27 @@
+{
+  "statusCode": 200,
+  "message": null,
+  "data": {
+    "section": "AmountSeparator",
+    "name": "Amount Separator",
+    "order": 6,
+    "isRequired": true,
+    "status": "Configured",
+    "isLocked": false,
+    "message": null,
+    "data": {
+      "code": "en-US",
+      "name": "Western Amount Separator"
+    },
+    "options": [
+      {
+        "code": "en-US",
+        "name": "Western Amount Separator"
+      },
+      {
+        "code": "en-IN",
+        "name": "Indian Amount Separator"
+      }
+    ]
+  }
+}
