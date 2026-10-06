@@ -45,7 +45,6 @@ export default function EntryRow({
   handleDimensionChange,
   dimensionDropdownHandler,
   hasExcludePermission,
-  rowExcludedFromTax,
   scePool = [],
   addToScePool = () => {},
   remove,
@@ -279,12 +278,14 @@ export default function EntryRow({
       {hasExcludePermission && (
         <td>
           <div className="text-center mt-2">
+            {/* "Incl. Tax": checked <=> isIgnore false. The field keeps the
+                backend's meaning; only the box is inverted. */}
             <CommonInputFields
               errors={errors}
               type={'checkbox'}
               name={`${base}.isIgnore`}
               control={control}
-              onChange={rowExcludedFromTax}
+              inverted
             />
           </div>
         </td>

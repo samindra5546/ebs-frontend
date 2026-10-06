@@ -1,4 +1,7 @@
+// --- third-party packages ---
 import React from 'react';
+
+// --- local ---
 import CommonModal from '../../common/CommonModal';
 import MultiVoucherAttachment from './MultiVoucherAttachment';
 
@@ -28,6 +31,9 @@ const RowAttachmentModal = ({
         name={name}
         deletedIdsName={deletedIdsName}
         voucherRowsFieldName={voucherRowsFieldName}
+        // Voucher attachments start excluded from tax, like a new voucher row
+        // (initialConfiguration.js) - the user ticks "Incl. Tax" to include.
+        newAttachmentIsIgnore
         customStyle={{ minHeight: '150px' }}
       />
     </CommonModal>
