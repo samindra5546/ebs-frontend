@@ -12,20 +12,38 @@ import {
 import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import useAccountingGET from '@accounting/hooks/use-get.hook';
 
-const useFilteredGlOptions = (filtersByKey) => {
+// `branchCode` is optional (e.g. '000'). When passed, only GLs whose account
+// number starts with that branch segment are offered; when omitted, nothing is
+// filtered by branch, so existing callers behave exactly as before.
+//
+// `endpoint` is optional too: a full request URL (path + query) to use instead
+// of the default GlCode list. Omitted -> the default request is unchanged.
+//
+// `enabled` (default true) gates the request, for callers whose URL is not
+const useFilteredGlOptions = (
+  filtersByKey,
+  branchCode,
+  endpoint,
+  enabled = true
+) => {
   const { data, isLoading, isError } = useAccountingGET(
-    `${ACCOUNTING_API.GlCode}?getAll=true&isActive=true`,
+    endpoint || `${ACCOUNTING_API.GlCode}?getAll=true&isActive=true`,
     null,
-    true
+    enabled
   );
 
   const glOptions = useMemo(
     () =>
-      (Array.isArray(data?.data) ? data.data : []).map((gl) => ({
-        ...gl,
-        displayLabel: glNameCode(gl.accName, gl.accountNo)
-      })),
-    [data]
+      (Array.isArray(data?.data) ? data.data : [])
+        .filter(
+          (gl) =>
+            !branchCode || String(gl.accountNo ?? '').startsWith(branchCode)
+        )
+        .map((gl) => ({
+          ...gl,
+          displayLabel: glNameCode(gl.accName, gl.accountNo)
+        })),
+    [data, branchCode]
   );
 
   const optionsByKey = useMemo(

@@ -38,7 +38,6 @@ import {
 import RowAttachmentModal from './Helpers365/RowAttachmentModal';
 import useNoMappedReconAccountAlert from './Helpers365/useNoMappedReconAccountAlert';
 import './Helpers365/__common_styles_365.css';
-import styles from './Journals.module.css';
 
 function Voucher365({
   control,
@@ -857,7 +856,11 @@ function Voucher365({
 
   return (
     <div
-      className={`custom-table-wrapper ${styles['table-container']} ${!canShow ? styles['blur'] : ''}`}>
+      className={`custom-table-wrapper voucher-table-lock ${!canShow ? 'is-locked' : ''}`}>
+      {/* Blurs the table until Voucher Date + Type are picked, leaving only
+          the voucher Delete usable - see `.voucher-table-lock` in
+          __common_styles_365.css. */}
+      <div className="voucher-table-lock__overlay" aria-hidden="true" />
       <Table
         responsive={true}
         bordered={true}
@@ -1482,8 +1485,12 @@ function Voucher365({
             {/*------------- Voucher Delete (Action column) -------------*/}
             <td className="p-1" rowSpan={3} style={{ maxWidth: '3.5rem' }}>
               <div className="text-center">
+                {/* The one control that stays usable while the table is
+                    locked, so a voucher added by mistake can be removed
+                    without picking a date and type first. */}
                 <MdDelete
                   title="Delete"
+                  className="voucher-table-lock__escape"
                   data-testid="voucher-delete"
                   onClick={canDeleteVoucher ? onDeleteVoucher : undefined}
                   style={{

@@ -21,7 +21,7 @@ import {
 
 // Disposal and maintenance each generate exactly one voucher, so this
 // renders one voucher — no "1 of 1" position and no voucher count.
-const VoucherBlock = ({ voucher, context, disabled, pdfFileName }) => {
+export const VoucherBlock = ({ voucher, context, disabled, pdfFileName }) => {
   const voucherInfo = mapVoucherInfo(voucher, context);
   const narration = voucherNarration(voucher);
 

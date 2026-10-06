@@ -1,11 +1,13 @@
-// Stepper design replaced by top fields + tabs (see below) - kept commented
-// in case the step-by-step flow needs to come back.
-// import FormStepper from '@/common/components/FormStepper/FormStepper';
-// import SectionTitle from '@/common/components/SectionTitle';
-import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
-import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
-import { getActiveBranch } from '@/utilities/localStorage';
+// --- third-party packages ---
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { Button, Col, Row, Tab, Tabs } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { FaEye } from 'react-icons/fa';
+import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { useLocation, useNavigate } from 'react-router-dom';
+
+// --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
 import SupplierValidationSchema from '@accounting/components/centralconfiguration/validation/supplierValidationSchema';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
@@ -22,7 +24,7 @@ import usePost from '@accounting/hooks/use-post.hook';
 import usePut from '@accounting/hooks/use-put.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
-import styles from '@accounting/pages/chequeManagement/common.module.css';
+import useSuggestedCode from '@accounting/hooks/useSuggestedCode';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import {
   allowOnlyPhoneNumber,
@@ -31,13 +33,17 @@ import {
 import { postingKeyTypes } from '@accounting/utils/constants';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Col, Row, Tab, Tabs } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
-import { FaEye } from 'react-icons/fa';
-import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
-import { useLocation, useNavigate } from 'react-router-dom';
+import styles from '@accounting/pages/chequeManagement/common.module.css';
+
+// --- other modules ---
+// Stepper design replaced by top fields + tabs (see below) - kept commented
+// in case the step-by-step flow needs to come back.
+// import FormStepper from '@/common/components/FormStepper/FormStepper';
+// import SectionTitle from '@/common/components/SectionTitle';
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
+import { getActiveBranch } from '@/utilities/localStorage';
 
 const Supplier = () => {
   const navigate = useNavigate();
@@ -208,6 +214,7 @@ const Supplier = () => {
     watch,
     control,
     setValue,
+    getValues,
     clearErrors,
     // trigger, resetField - only used by the old stepper flow, see
     // clearCurrentStepHandler above
@@ -262,6 +269,24 @@ const Supplier = () => {
           status: !!editableItem?.status
         }
   });
+
+  // Add mode only: pre-fill Supplier Code with the backend's suggestion. It
+  // stays editable - see useSuggestedCode.
+  const { applySuggestion: applySuggestedCode } = useSuggestedCode({
+    endpoint: API.GENERATE_SUPPLIER_CODE,
+    responseKey: 'supplierCode',
+    fieldName: 'supplierCode',
+    enabled: isAdd && !isUpdating,
+    getValues,
+    setValue
+  });
+
+  // Clear returns the add form to how it opened, suggested code included.
+  // Kept apart from resetFormHandler, which modalClose also uses.
+  const clearFormHandler = () => {
+    resetFormHandler();
+    applySuggestedCode();
+  };
 
   const onSuccess = (message) => {
     modalClose();
@@ -1234,7 +1259,7 @@ const Supplier = () => {
                           disabled={
                             addInProgress || isSupplierUpdating || !isDirty
                           }
-                          onClick={resetFormHandler}>
+                          onClick={clearFormHandler}>
                           {FORM_TEXTS.CLEAR}
                         </Button>
                         <Button

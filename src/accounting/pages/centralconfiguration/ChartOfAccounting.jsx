@@ -113,6 +113,42 @@ const columns = [
     size: 100
   },
   {
+    header: 'Is Contra',
+    accessorKey: 'isContraGL',
+    enableColumnFilter: true,
+    enableGlobalFilter: false,
+    // Leaf rows only (same as Is Recon). The API may not send this yet: no
+    // value shows '-', a real boolean shows Yes / No.
+    cell: ({ row }) => {
+      if (row?.original?.isParent?.toUpperCase() !== 'C') return '';
+      const value = row?.original?.isContraGL;
+      if (value === true) return 'Yes';
+      if (value === false) return 'No';
+      return '-';
+    },
+    filterFn: 'selectorFilter',
+    meta: {
+      align: 'center',
+      filterType: 'select',
+      filterOptions: [
+        { value: '', label: '-- Select --' },
+        { value: true, label: 'Yes' },
+        { value: false, label: 'No' }
+      ]
+    }
+  },
+  {
+    header: 'Contra GL',
+    accessorKey: 'contraGlForName',
+    enableColumnFilter: true,
+    filterFn: 'customFilter',
+    size: 150,
+    cell: ({ row }) =>
+      row?.original?.isParent?.toUpperCase() !== 'C'
+        ? ''
+        : row?.original?.contraGlForName || '-'
+  },
+  {
     accessorKey: 'accStatus',
     header: 'Status',
     size: 100,
@@ -175,6 +211,14 @@ function ChartOfAccounting() {
         'Allow Manual Transaction':
           obj?.allowManualTransaction === true ? 'Active' : 'Inactive',
         'Acc Type Name': obj?.accTypeName,
+        // Same display rule as the table columns: no value yet shows '-'.
+        'Is Contra':
+          obj?.isContraGL === true
+            ? 'Yes'
+            : obj?.isContraGL === false
+              ? 'No'
+              : '-',
+        'Contra GL': obj?.contraGlForName || '-',
         'Acc Status': obj?.accStatus === true ? 'Active' : 'Inactive'
       };
     };
@@ -197,7 +241,8 @@ function ChartOfAccounting() {
     'accTypeName',
     'branchName',
     'currencyCode',
-    'reconGlForName'
+    'reconGlForName',
+    'contraGlForName'
   ];
 
   function matchesGlobalFilter(item, search) {

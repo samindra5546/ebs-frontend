@@ -265,7 +265,7 @@ const AssetDisposalCreate = () => {
       onChangeHandler: handleAssetGroupChange
     },
     {
-      label: 'Asset Sub Group',
+      label: 'Asset Registration',
       name: 'assetRegistrationId',
       type: 'searchableDropdown',
       options: registrationOptions,
@@ -286,7 +286,7 @@ const AssetDisposalCreate = () => {
       onChangeHandler: handleRegistrationChange
     },
     {
-      label: 'Asset Code',
+      label: 'Asset',
       name: 'assetRegistrationDetailIds',
       type: 'searchableMultiselectDropdown',
       options: unitOptions,
@@ -295,8 +295,8 @@ const AssetDisposalCreate = () => {
       overrideStrings: {
         selectSomeItems: !assetRegistrationId
           ? 'Select asset registration first'
-          : 'Select Asset Code',
-        allItemsAreSelected: 'All asset codes are selected',
+          : 'Select Asset',
+        allItemsAreSelected: 'All assets are selected',
         noOptions: 'No disposable unit found'
       },
       required: true
@@ -419,7 +419,7 @@ const AssetDisposalCreate = () => {
                   <StepSection
                     number={1}
                     title="Select Asset"
-                    subtitle="Pick the group, the registered asset and the unit codes to dispose"
+                    subtitle="Pick the asset group, the asset registration and the assets to dispose"
                     done={isAssetStepDone}>
                     <div className="row">
                       {assetFields.map((field) => (
@@ -473,8 +473,7 @@ const AssetDisposalCreate = () => {
                     ) : (
                       <div className="d-flex align-items-center gap-2 text-muted py-3">
                         <MdOutlineDeleteSweep size={22} />
-                        Select at least one Asset Code to enter the disposal
-                        details.
+                        Select at least one Asset to enter the disposal details.
                       </div>
                     )}
                   </StepSection>

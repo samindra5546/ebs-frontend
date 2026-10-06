@@ -27,14 +27,16 @@ const FeederFormModal = ({
   isDetailsLoading,
   onSubmit,
   onReset,
-  onClose
+  onClose,
+  style
 }) => (
   <CommonModal
     show={true}
     size="lg"
     onClose={onClose}
     title={`${isUpdating ? 'Update' : 'Add'} Feeder`}
-    showCloseButton>
+    showCloseButton
+    style={style}>
     {isDetailsLoading ? (
       <Loading />
     ) : (
