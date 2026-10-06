@@ -31,6 +31,8 @@ export const API = {
   ASSET_REGISTRATION_GL_BY_GROUP: `${ApiPrefix}/AssetRegistration/GetGlByAssetGroup`,
   ASSET_REGISTRATION_DEPRECIATION_BY_GROUP: `${ApiPrefix}/AssetRegistration/DepreciationByGroup`,
   ASSET_REGISTRATION_PAYMENT_MODE_DROPDOWN: `${ApiPrefix}/AssetRegistration/PaymentModeDropdown`,
+  DISPOSABLE_ASSET_REGISTRATION_DROPDOWN: `${ApiPrefix}/AssetRegistration/EffectiveAssetRegistrationDropdown`,
+  DISPOSABLE_ASSET_UNIT_DROPDOWN: `${ApiPrefix}/AssetRegistration/EffectiveAssetUnitDropdown`,
 
   //Shared master data (same backend as accounting)
   SUPPLIER_DROPDOWN: `${ApiPrefix}/Supplier/GetDropdownForSupplier`,
@@ -51,8 +53,14 @@ export const API = {
   ASSET_DISPOSAL_SUBMIT: `${ApiPrefix}/AssetDisposal/Submit`,
   ASSET_DISPOSAL_METHOD_DROPDOWN: `${ApiPrefix}/AssetRegistration/AssetDisposalMethodDropdown`,
   ASSET_SALE_PAYMENT_TYPE_DROPDOWN: `${ApiPrefix}/AssetRegistration/AssetSalePaymentTypeDropdown`,
-  DISPOSABLE_ASSET_REGISTRATION_DROPDOWN: `${ApiPrefix}/AssetRegistration/DisposableAssetRegistrationDropdown`,
-  DISPOSABLE_ASSET_UNIT_DROPDOWN: `${ApiPrefix}/AssetRegistration/DisposableAssetUnitDropdown`,
+
+  //Asset Revaluation
+  ASSET_REVALUATION_LIST: `${ApiPrefix}/AssetRevaluation/GetAll`,
+  ASSET_REVALUATION_GET: `${ApiPrefix}/AssetRevaluation/Get`,
+  ASSET_REVALUATION_PREVIEW: `${ApiPrefix}/AssetRevaluation/Preview`,
+  ASSET_REVALUATION_SUBMIT: `${ApiPrefix}/AssetRevaluation/Submit`,
+  ASSET_REVALUATION_TYPE_DROPDOWN: `${ApiPrefix}/AssetRegistration/RevaluationTypeDropdown`,
+  ASSET_VALUATION_BASIS_DROPDOWN: `${ApiPrefix}/AssetRegistration/ValuationBasisDropdown`,
 
   //Asset Maintenance
   ASSET_MAINTENANCE_LIST: `${ApiPrefix}/AssetMaintenance/GetAll`,
