@@ -28,15 +28,8 @@ import { notifySuccess } from '@accounting/utils/customToast';
 import useLoadingToast from '@accounting/utils/useLoadingToast';
 
 // --- local ---
-import assetGroupUpdateSchema, {
-  ASSET_GROUP_CODE_MAX_LENGTH,
-  GL_FIELDS
-} from './assetGroupUpdateSchema';
-
-const ASSET_TYPE_OPTIONS = [
-  { label: 'Tangible', value: 1 },
-  { label: 'Intangible', value: 2 }
-];
+import ReadOnlyField from '../AssetRegistration/components/ReadOnlyField';
+import assetGroupUpdateSchema, { GL_FIELDS } from './assetGroupUpdateSchema';
 
 const GL_FIELD_FILTERS = {
   depreciationExpenseAccId: GL_FILTERS.depreciationExpense,
@@ -49,21 +42,10 @@ const GL_FIELD_FILTERS = {
   cashAccId: GL_FILTERS.cash
 };
 
-const DEPRECIATION_GL_KEYS = [
-  'depreciationExpenseAccId',
-  'accumulatedDepreciationAccId',
-  'gainLossAccId',
-  'revaluationReserveAccId'
-];
+const ASSET_TYPE_LABELS = { 1: 'Tangible', 2: 'Intangible' };
 
-const buildFormValues = (info = {}) => ({
-  assetGroupCode: info?.assetGroupCode ?? '',
-  assetGroupName: info?.assetGroupName ?? '',
-  assetType: info?.assetType ?? null,
-  isActive: info?.isActive ?? true,
-  description: info?.description ?? '',
-  ...Object.fromEntries(GL_FIELDS.map(({ key }) => [key, info?.[key] ?? null]))
-});
+const buildFormValues = (info = {}) =>
+  Object.fromEntries(GL_FIELDS.map(({ key }) => [key, info?.[key] ?? null]));
 
 const SectionCard = ({ icon, title, subtitle, children }) => (
   <div className="border rounded p-3 mb-3">
@@ -138,58 +120,11 @@ const AssetGroupUpdate = () => {
     updateAssetGroup(
       withoutEmptyValues({
         id,
-        assetGroupCode: data.assetGroupCode?.trim(),
-        assetGroupName: data.assetGroupName?.trim(),
-        isActive: Boolean(data.isActive),
-        assetType: Number(data.assetType) || null,
-        description: data.description?.trim(),
         ...Object.fromEntries(
           GL_FIELDS.map(({ key }) => [key, data[key] ?? null])
         )
       })
     );
-  };
-
-  const groupFields = [
-    {
-      label: 'Asset Group Code',
-      name: 'assetGroupCode',
-      type: 'text',
-      placeholder: 'Enter Code',
-      required: true,
-      maxLength: ASSET_GROUP_CODE_MAX_LENGTH
-    },
-    {
-      label: 'Asset Group Name',
-      name: 'assetGroupName',
-      type: 'text',
-      placeholder: 'Enter Name',
-      required: true,
-      maxLength: 200
-    },
-    {
-      label: 'Asset Type',
-      name: 'assetType',
-      type: 'searchableDropdown',
-      options: ASSET_TYPE_OPTIONS,
-      labelKey: 'label',
-      valueKey: 'value',
-      placeholder: 'Select Type',
-      required: true
-    },
-    {
-      label: 'Status',
-      name: 'isActive',
-      type: 'status'
-    }
-  ];
-
-  const descriptionField = {
-    label: 'Description',
-    name: 'description',
-    type: 'textarea',
-    placeholder: 'Description',
-    maxLength: 500
   };
 
   const glField = ({ key, label }) => {
@@ -209,12 +144,25 @@ const AssetGroupUpdate = () => {
     };
   };
 
-  const depreciationGlFields = GL_FIELDS.filter(({ key }) =>
-    DEPRECIATION_GL_KEYS.includes(key)
-  ).map(glField);
-  const transactionGlFields = GL_FIELDS.filter(
-    ({ key }) => !DEPRECIATION_GL_KEYS.includes(key)
-  ).map(glField);
+  const glFields = GL_FIELDS.map(glField);
+
+  const infoFields = [
+    { label: 'Asset Group Code', value: info?.assetGroupCode },
+    { label: 'Asset Group Name', value: info?.assetGroupName },
+    { label: 'Asset Type', value: ASSET_TYPE_LABELS[info?.assetType] },
+    {
+      label: 'Parent Account',
+      value: glNameCode(
+        info?.chartOfParentAccountName,
+        info?.chartOfParentAccountNo
+      )
+    },
+    {
+      label: 'Fixed Asset GL',
+      value: glNameCode(info?.assetGlName, info?.assetGlAccNo)
+    },
+    { label: 'Description', value: info?.description, fullWidth: true }
+  ];
 
   const renderField = (field) => (
     <CommonInputFields
@@ -247,30 +195,14 @@ const AssetGroupUpdate = () => {
       <form onSubmit={handleSubmit(onSubmit)}>
         <SectionCard
           icon={<BsBoxSeam size={18} />}
-          title="Asset Group"
-          subtitle={
-            glNameCode(info?.assetGlName, info?.assetGlAccNo)
-              ? `Fixed Asset GL: ${glNameCode(info?.assetGlName, info?.assetGlAccNo)}`
-              : 'Code, name, type and status'
-          }>
+          title="Asset Group Info"
+          subtitle="View only">
           <div className="row">
-            {groupFields.map((field) => (
-              <div className="col-md-6 col-xl-3" key={field.name}>
-                {renderField(field)}
-              </div>
-            ))}
-            <div className="col-12">{renderField(descriptionField)}</div>
-          </div>
-        </SectionCard>
-
-        <SectionCard
-          icon={<BsJournalText size={18} />}
-          title="Depreciation GLs"
-          subtitle="Accounts used for depreciation, disposal and revaluation">
-          <div className="row">
-            {depreciationGlFields.map((field) => (
-              <div className="col-md-6 col-xl-3" key={field.name}>
-                {renderField(field)}
+            {infoFields.map(({ label, value, fullWidth }) => (
+              <div
+                className={fullWidth ? 'col-12' : 'col-md-6 col-xl-3'}
+                key={label}>
+                <ReadOnlyField label={label} value={value} placeholder="-" />
               </div>
             ))}
           </div>
@@ -278,10 +210,10 @@ const AssetGroupUpdate = () => {
 
         <SectionCard
           icon={<BsJournalText size={18} />}
-          title="Transaction GLs"
-          subtitle="Accounts used for purchase, sale and payment">
+          title="GL Accounts"
+          subtitle="Ledger accounts posted by this asset group">
           <div className="row">
-            {transactionGlFields.map((field) => (
+            {glFields.map((field) => (
               <div className="col-md-6 col-xl-3" key={field.name}>
                 {renderField(field)}
               </div>
