@@ -26,11 +26,25 @@ import { notifySuccess } from '@accounting/utils/customToast';
 import useLoadingToast from '@accounting/utils/useLoadingToast';
 
 // --- local ---
+import {
+  toRegistrationOptions,
+  toUnitOptions
+} from '../AssetDisposal/AssetDisposal.config';
 import { ALLOCATION_STATUS, nameWithCode } from './AssetAllocation.config';
 import assetAllocationSchema from './assetAllocationSchema';
 import useAllocationStatusOptions from './useAllocationStatusOptions';
 
-const EMPTY_ASSET = { registeredAssetCode: '', assetName: '' };
+const EMPTY_ASSET = {
+  registeredAssetCode: '',
+  assetName: '',
+  assetRegistrationDetailId: ''
+};
+
+const savedDetailId = (info) =>
+  info?.assetRegistrationDetailID ?? info?.assetRegistrationDetailId ?? '';
+
+const registrationCode = (option) =>
+  option?.assetCode ?? option?.assetRegistrationCode ?? option?.code ?? '';
 
 const DEFAULT_VALUES = {
   employeeId: '',
@@ -39,6 +53,7 @@ const DEFAULT_VALUES = {
   assetType: '',
   assetGroupId: '',
   assetInfoId: '',
+  assetRegistrationDetailId: '',
   registeredAssetCode: '',
   assetName: '',
   assetAllocationStart: '',
@@ -73,6 +88,7 @@ const buildEditValues = (info = {}) => ({
   employeeCode: info?.employeeCode ?? '',
   registeredAssetCode: info?.registeredAssetCode ?? '',
   assetName: info?.assetName ?? '',
+  assetRegistrationDetailId: savedDetailId(info),
   assetAllocationStart: parseDateOnly(info?.assetAllocationStart),
   assetAllocationEnd: parseDateOnly(info?.assetAllocationEnd),
   location: info?.location ?? '',
@@ -116,7 +132,8 @@ const SelectedAssetCard = ({ assetName, assetCode, error }) => (
         </>
       ) : (
         <span className="text-muted">
-          Select an Asset Type, Asset Group and Asset Name to pick the asset
+          Select an Asset Type, Asset Group, Asset Registration and Asset to
+          pick the asset
         </span>
       )}
     </div>
@@ -141,6 +158,7 @@ const AssetAllocationCreateOrModify = () => {
 
   const [selectedAssetType, setSelectedAssetType] = useState('');
   const [selectedAssetGroupId, setSelectedAssetGroupId] = useState('');
+  const [selectedRegistrationId, setSelectedRegistrationId] = useState('');
   const originalAssetRef = useRef(EMPTY_ASSET);
 
   const { data: allocationRes, isLoading: allocationLoading } = useGET(
@@ -158,19 +176,22 @@ const AssetAllocationCreateOrModify = () => {
   );
   const assetGroupOptions = assetGroupRes?.data ?? [];
 
-  const { data: assetInfoRes, isLoading: assetInfoLoading } = useGET(
-    `${API.ASSET_INFO_BY_GROUP}/${selectedAssetGroupId}`,
-    null,
+  const { data: registrationRes, isLoading: registrationLoading } = useGET(
+    API.DISPOSABLE_ASSET_REGISTRATION_DROPDOWN,
+    { assetGroupId: selectedAssetGroupId },
     Boolean(selectedAssetGroupId) && canAccess
   );
-  const assetInfoOptions = useMemo(
-    () =>
-      (assetInfoRes?.data ?? []).map((asset) => ({
-        ...asset,
-        displayLabel: nameWithCode(asset?.assetName, asset?.assetCode)
-      })),
-    [assetInfoRes]
+  const registrationOptions = useMemo(
+    () => toRegistrationOptions(registrationRes?.data),
+    [registrationRes]
   );
+
+  const { data: unitRes, isLoading: unitLoading } = useGET(
+    API.DISPOSABLE_ASSET_UNIT_DROPDOWN,
+    { assetRegistrationId: selectedRegistrationId },
+    Boolean(selectedRegistrationId) && canAccess
+  );
+  const unitOptions = useMemo(() => toUnitOptions(unitRes?.data), [unitRes]);
 
   const { data: employeeRes, isLoading: employeeLoading } = useAccountingGET(
     ACCOUNTING_API.EMPLOYEE_DD,
@@ -203,7 +224,8 @@ const AssetAllocationCreateOrModify = () => {
     formState: { errors }
   } = useForm({
     resolver: yupResolver(assetAllocationSchema),
-    defaultValues: DEFAULT_VALUES
+    defaultValues: DEFAULT_VALUES,
+    context: { isUpdate }
   });
 
   const editInfo = allocationRes?.data ?? (rowInfo?.id ? rowInfo : null);
@@ -213,20 +235,27 @@ const AssetAllocationCreateOrModify = () => {
 
     originalAssetRef.current = {
       registeredAssetCode: editInfo?.registeredAssetCode ?? '',
-      assetName: editInfo?.assetName ?? ''
+      assetName: editInfo?.assetName ?? '',
+      assetRegistrationDetailId: savedDetailId(editInfo)
     };
     reset(buildEditValues(editInfo));
     setSelectedAssetType('');
     setSelectedAssetGroupId('');
+    setSelectedRegistrationId('');
   }, [allocationRes, isUpdate]);
 
-  const applyAsset = ({ registeredAssetCode, assetName }, validate = false) => {
+  const applyAsset = (
+    { registeredAssetCode, assetName, assetRegistrationDetailId },
+    validate = false
+  ) => {
     const options = validate ? { shouldValidate: true } : {};
     setValue('registeredAssetCode', registeredAssetCode ?? '', options);
     setValue('assetName', assetName ?? '', options);
+    setValue('assetRegistrationDetailId', assetRegistrationDetailId ?? '');
   };
 
   const restoreOriginalAsset = () => {
+    setSelectedRegistrationId('');
     setValue('assetInfoId', '');
     applyAsset(originalAssetRef.current);
   };
@@ -249,14 +278,16 @@ const AssetAllocationCreateOrModify = () => {
   };
 
   const handleAssetInfoChange = (option) => {
-    if (!option?.assetId) {
+    setSelectedRegistrationId(option?.id ?? '');
+    if (!option?.id) {
       applyAsset(originalAssetRef.current, true);
       return;
     }
     applyAsset(
       {
-        registeredAssetCode: option?.assetCode ?? '',
-        assetName: option?.assetName ?? ''
+        registeredAssetCode: registrationCode(option),
+        assetName: option?.assetName ?? option?.name ?? '',
+        assetRegistrationDetailId: ''
       },
       true
     );
@@ -265,6 +296,7 @@ const AssetAllocationCreateOrModify = () => {
   const fnClear = () => {
     setSelectedAssetType('');
     setSelectedAssetGroupId('');
+    setSelectedRegistrationId('');
     reset(isUpdate ? buildEditValues(editInfo) : DEFAULT_VALUES);
   };
 
@@ -297,6 +329,7 @@ const AssetAllocationCreateOrModify = () => {
       employeeCode: data.employeeCode,
       registeredAssetCode: data.registeredAssetCode,
       assetName: data.assetName,
+      assetRegistrationDetailID: data.assetRegistrationDetailId || null,
       assetAllocationStart: toIsoOrNull(data.assetAllocationStart),
       assetAllocationEnd: toIsoOrNull(data.assetAllocationEnd),
       location: data.location?.trim(),
@@ -358,26 +391,47 @@ const AssetAllocationCreateOrModify = () => {
       getSelectedValue: handleAssetGroupChange
     },
     {
-      label: 'Asset Name',
+      label: 'Asset Registration',
       name: 'assetInfoId',
       type: 'searchableDropdown',
-      options: assetInfoOptions,
+      options: registrationOptions,
       labelKey: 'displayLabel',
-      valueKey: 'assetId',
-      isLoading: assetInfoLoading && Boolean(selectedAssetGroupId),
+      valueKey: 'id',
+      isLoading: registrationLoading && Boolean(selectedAssetGroupId),
       isClearable: true,
       readOnly: !selectedAssetGroupId,
       placeholder: !selectedAssetGroupId
         ? 'Select asset group first'
-        : assetInfoLoading
+        : registrationLoading
           ? 'Loading...'
-          : assetInfoOptions.length
-            ? 'Search by asset name or code'
-            : 'No assets found for this group',
+          : registrationOptions.length
+            ? 'Search asset registration'
+            : 'No asset registration in this group',
       required: !isUpdate,
       optionMaxWidth: '100%',
-      onChangeHandler: handleAssetInfoChange,
-      fullWidth: true
+      onChangeHandler: handleAssetInfoChange
+    },
+    {
+      label: 'Asset',
+      name: 'assetRegistrationDetailId',
+      type: 'searchableDropdown',
+      options: unitOptions,
+      labelKey: 'label',
+      valueKey: 'value',
+      isLoading: unitLoading && Boolean(selectedRegistrationId),
+      isClearable: true,
+      readOnly: !selectedRegistrationId,
+      placeholder: !selectedRegistrationId
+        ? isUpdate
+          ? 'Unchanged'
+          : 'Select asset registration first'
+        : unitLoading
+          ? 'Loading...'
+          : unitOptions.length
+            ? 'Select Asset'
+            : 'No asset unit found',
+      required: !isUpdate || Boolean(selectedRegistrationId),
+      optionMaxWidth: '100%'
     }
   ];
 
