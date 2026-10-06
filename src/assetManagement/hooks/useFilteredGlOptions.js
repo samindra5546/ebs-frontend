@@ -20,7 +20,6 @@ import useAccountingGET from '@accounting/hooks/use-get.hook';
 // of the default GlCode list. Omitted -> the default request is unchanged.
 //
 // `enabled` (default true) gates the request, for callers whose URL is not
-// ready yet (e.g. waiting on a selection).
 const useFilteredGlOptions = (
   filtersByKey,
   branchCode,
