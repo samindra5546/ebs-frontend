@@ -1,7 +1,7 @@
 // --- third-party packages ---
 import React, { useMemo } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Button, Spinner } from 'react-bootstrap';
+import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BsArrowLeft, BsBoxSeam, BsJournalText } from 'react-icons/bs';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -29,6 +29,7 @@ import useLoadingToast from '@accounting/utils/useLoadingToast';
 
 // --- local ---
 import ReadOnlyField from '../AssetRegistration/components/ReadOnlyField';
+import AssetGroupUpdateSkeleton from './AssetGroupUpdateSkeleton';
 import assetGroupUpdateSchema, { GL_FIELDS } from './assetGroupUpdateSchema';
 
 const GL_FIELD_FILTERS = {
@@ -183,13 +184,7 @@ const AssetGroupUpdate = () => {
         </div>
       );
     }
-    if (groupLoading) {
-      return (
-        <div className="d-flex justify-content-center py-5">
-          <Spinner animation="border" />
-        </div>
-      );
-    }
+    if (groupLoading || isGlLoading) return <AssetGroupUpdateSkeleton />;
 
     return (
       <form onSubmit={handleSubmit(onSubmit)}>
