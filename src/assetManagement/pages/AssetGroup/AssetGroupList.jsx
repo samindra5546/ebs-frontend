@@ -2,7 +2,7 @@ import React, { Fragment, useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
-import { MdDelete } from 'react-icons/md';
+import { MdDelete, MdEdit } from 'react-icons/md';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
@@ -294,7 +294,21 @@ const AssetGroupList = () => {
     if (confirmed) deleteAssetGroup(item.id);
   };
 
+  const handleEdit = (item) => {
+    if (!item?.id) return;
+    navigate('update', { state: { data: item, mode: 'update' } });
+  };
+
   const actionIcons = [
+    {
+      icon: <MdEdit color="white" size={16} />,
+      handler: handleEdit,
+      bgColor: 'btn-warning',
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update,
+      isShow: ({ original: item = {} }) =>
+        hasUpdatePermission && !item?.isParentGroup
+    },
     {
       icon: <MdDelete color="white" size={16} />,
       handler: handleDelete,

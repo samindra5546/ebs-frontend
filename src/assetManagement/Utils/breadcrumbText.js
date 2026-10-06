@@ -9,6 +9,7 @@ export const BREADCRUMB_TEXT = {
     ACTIVE_MENU: 'Asset Group',
     LIST: 'Asset Group List',
     CREATE: CREATE,
+    UPDATE: 'Update',
     VIEW: VIEW
   },
 

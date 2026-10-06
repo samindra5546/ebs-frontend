@@ -5,6 +5,7 @@ export const API = {
   AssetGroup_Tree: `${ApiPrefix}/AssetGroup/Tree`,
   CreateAssetGroup_Tree: `${ApiPrefix}/ChartofAccount/GetChartOfAccountAssetTree`,
   ADD_ASSET_GROUP: `${ApiPrefix}/AssetGroup/Add`,
+  UPDATE_ASSET_GROUP: `${ApiPrefix}/AssetGroup/Update`,
   DEL_ASSET_GROUP: `${ApiPrefix}/AssetGroup/Delete`,
 
   //Depreciation Rule CRUD
