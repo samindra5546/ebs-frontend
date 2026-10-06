@@ -56,8 +56,7 @@ const AssetGroupList = () => {
 
   const columnValueGetters = {
     assetGroup: (item) => nameCode(item?.assetGroupName, item?.assetGroupCode),
-    fixedAssetAcc: (item) =>
-      nameCode(item?.fixedAssetAccName, item?.fixedAssetAccCode),
+    fixedAssetAcc: (item) => nameCode(item?.assetGlName, item?.assetGlAccNo),
     depreciationExpenseAcc: (item) =>
       nameCode(
         item?.depreciationExpenseAccName,
@@ -158,10 +157,10 @@ const AssetGroupList = () => {
     {
       header: 'Fixed Asset GL',
       id: 'fixedAssetAcc',
-      accessorFn: (row) =>
-        nameCode(row?.fixedAssetAccName, row?.fixedAssetAccCode),
+      accessorFn: (row) => nameCode(row?.assetGlName, row?.assetGlAccNo),
       enableColumnFilter: true,
-      filterFn: 'customFilter'
+      filterFn: 'customFilter',
+      size: 280
     },
     {
       header: 'Depreciation Expense GL',
@@ -323,10 +322,7 @@ const AssetGroupList = () => {
       item?.revaluationReserveAccName,
       item?.revaluationReserveAccCode
     ),
-    'Fixed Asset GL': nameCode(
-      item?.fixedAssetAccName,
-      item?.fixedAssetAccCode
-    ),
+    'Fixed Asset GL': nameCode(item?.assetGlName, item?.assetGlAccNo),
     'Payable GL': nameCode(item?.payableGLName, item?.payableGLCode),
     'Expense GL': nameCode(item?.expenseAccName, item?.expenseAccCode),
     'Receivable GL': nameCode(item?.receivableAccName, item?.receivableAccCode),
