@@ -11,6 +11,7 @@ export const API = {
   //Depreciation Rule CRUD
   LIST: `${ApiPrefix}/DepreciationRule/GetAll`,
   ADD_DEPRECIATION_RULE: `${ApiPrefix}/DepreciationRule/Add`,
+  DEPRECIATION_RULE_GET: `${ApiPrefix}/DepreciationRule/Get`,
   POSTING_TYPE_DROPDOWN: `${ApiPrefix}/DepreciationRule/PostingTypeDropdown`,
 
   //Depreciation Rule dropdown sources
