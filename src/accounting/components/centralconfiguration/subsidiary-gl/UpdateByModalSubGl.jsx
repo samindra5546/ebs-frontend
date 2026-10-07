@@ -301,7 +301,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
           ...(isContra
             ? [
                 {
-                  label: 'Contra account',
+                  label: 'Contra For',
                   name: 'contraGLFor',
                   type: 'dropdown',
                   placeholder: 'Select Contra account',

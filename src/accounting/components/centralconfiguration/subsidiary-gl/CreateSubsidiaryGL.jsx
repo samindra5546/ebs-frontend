@@ -264,7 +264,11 @@ const CreateSubsidiaryGL = ({
     // Only after a Parent GL is selected (that is what sets accTypeId).
     Boolean(accTypeIdWatch)
   );
-  const contraOptions = getGlOptions('contra');
+  // A GL that is itself a contra account cannot be picked as the contra GL for
+  // another one, so those are left out of the list.
+  const contraOptions = getGlOptions('contra').filter(
+    (gl) => gl?.isContraGL !== true
+  );
 
   const { data: ReconGLForDD } = useGET(API.RECON_GL_FOR_DD);
   const { data: { data: subTypes = [] } = {} } = useGET(
@@ -436,7 +440,7 @@ const CreateSubsidiaryGL = ({
     type: 'booleanRadio'
   };
   const contraGlField = {
-    label: 'Contra account',
+    label: 'Contra For',
     name: 'contraGLFor',
     type: 'dropdown',
     placeholder: 'Select Contra account',
