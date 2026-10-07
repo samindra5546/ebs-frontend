@@ -2,7 +2,6 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { MdCheck, MdSearch } from 'react-icons/md';
-import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 
 // --- @reconciliation module ---
@@ -36,21 +35,12 @@ const SEARCH_DEBOUNCE_MS = 500;
  */
 const BASE_COLUMN_COUNT = 15;
 
-/**
- * Where a "Create Voucher" line goes for now - PARKED (CreateVouchers),
- * 2026-10-07: until the backend confirms whether `CreateVouchers` posts the
- * whole line or only the gap, the voucher is posted by hand in Batch Voucher
- * rather than through the resolve modal. Absolute: an accounting route, and
- * reconciliation routes mount at `path: ''`.
- */
-const MANUAL_VOUCHER_ROUTE = '/batch-voucher';
-
 /** The Action button names what it will do, not just "Resolve". */
 const RESOLVE_BUTTON_LABEL = {
   [RESOLUTION.CHOOSE_GL]: 'Choose GL',
   [RESOLUTION.RECTIFY]: 'Rectify',
   [RESOLUTION.ACCEPT_GROUP]: 'Accept Group',
-  [RESOLUTION.CREATE_VOUCHERS]: 'Create Voucher'
+  [RESOLUTION.CREATE_VOUCHER]: 'Create Voucher'
 };
 
 const EMPTY = '—';
@@ -216,16 +206,10 @@ const BankRunPairedLines = ({ runId, bucket, code }) => {
   const [resolving, setResolving] = useState(null);
 
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
 
-  /** Opens the line's resolve modal - or, for a parked case, its page. */
-  const startResolve = (item) => {
-    if (item.resolution === RESOLUTION.CREATE_VOUCHERS) {
-      navigate(MANUAL_VOUCHER_ROUTE);
-      return;
-    }
+  /** Opens the line's resolve modal, shaped by how it resolves. */
+  const startResolve = (item) =>
     setResolving({ line: item.line, resolution: item.resolution });
-  };
 
   /**
    * After a resolve, everything about this run is stale: its lines in every
@@ -446,11 +430,6 @@ const BankRunPairedLines = ({ runId, bucket, code }) => {
                   variant="outline-primary"
                   className="text-nowrap"
                   data-testid="bank-line-resolve"
-                  title={
-                    item.resolution === RESOLUTION.CREATE_VOUCHERS
-                      ? 'Opens Batch Voucher to post the voucher'
-                      : undefined
-                  }
                   onClick={() => startResolve(item)}>
                   {RESOLVE_BUTTON_LABEL[item.resolution]}
                 </Button>

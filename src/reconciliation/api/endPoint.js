@@ -132,12 +132,13 @@ export const API = {
   BANK_RECON_RESOLVE_RECTIFY: `${ApiPrefix}/BankReconciliationResolution/Rectify`,
   // { runLineId, remark } - accept a group of lines that belong together.
   BANK_RECON_RESOLVE_ACCEPT_GROUP: `${ApiPrefix}/BankReconciliationResolution/AcceptGroup`,
-  // { runLineIds: [..], chartOfAccountId, remark }.
-  // (A singular `CreateVoucher` also exists, taking one runLineId plus a
-  // `differenceOnly` flag - not used.)
-  // PARKED (CreateVouchers) 2026-10-07 - not called until the backend confirms whether it
-  // posts the whole line or only the gap; the line goes to Batch Voucher.
-  // BANK_RECON_RESOLVE_CREATE_VOUCHERS: `${ApiPrefix}/BankReconciliationResolution/CreateVouchers`,
+  // { runLineId, chartOfAccountId, remark, differenceOnly } - one line.
+  // Backend answer (2026-10-07): a "one bank line, several GL entries" line
+  // whose totals differ posts ONLY THE GAP (13,537 vs 13,000 -> 537), so it is
+  // always sent with `differenceOnly: true`, which states that in the request.
+  // The plural `CreateVouchers` ({ runLineIds, chartOfAccountId, remark }) has
+  // no such flag and is deliberately not used.
+  BANK_RECON_RESOLVE_CREATE_VOUCHER: `${ApiPrefix}/BankReconciliationResolution/CreateVoucher`,
 
   //-------------------------------- Bank Reconciliation Enums --------------------------------
   /**

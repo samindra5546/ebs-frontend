@@ -15,12 +15,10 @@ import {
 import { toFailureDetails } from '@reconciliation/Utils/failureDetails';
 
 // --- other modules ---
-// PARKED (CreateVouchers): restore with the account picker below.
-// import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonModal from '@accounting/components/common/CommonModal';
-// PARKED (CreateVouchers): restore with the account picker below.
-// import useAccountingGET from '@accounting/hooks/use-get.hook';
+import useAccountingGET from '@accounting/hooks/use-get.hook';
 import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import { notifySuccess } from '@accounting/utils/customToast';
 import amountFormatter from '@accounting/utils/other-text';
@@ -31,10 +29,8 @@ const TEXT_MAX = 1000;
 const ENDPOINT_BY_RESOLUTION = {
   [RESOLUTION.CHOOSE_GL]: API.BANK_RECON_RESOLVE_CHOOSE_GL,
   [RESOLUTION.RECTIFY]: API.BANK_RECON_RESOLVE_RECTIFY,
-  [RESOLUTION.ACCEPT_GROUP]: API.BANK_RECON_RESOLVE_ACCEPT_GROUP
-  // PARKED (CreateVouchers) - see BankRunPairedLines: the line is sent to Batch
-  // Voucher instead until the backend confirms what this endpoint posts.
-  // [RESOLUTION.CREATE_VOUCHERS]: API.BANK_RECON_RESOLVE_CREATE_VOUCHERS
+  [RESOLUTION.ACCEPT_GROUP]: API.BANK_RECON_RESOLVE_ACCEPT_GROUP,
+  [RESOLUTION.CREATE_VOUCHER]: API.BANK_RECON_RESOLVE_CREATE_VOUCHER
 };
 
 const COPY = {
@@ -43,22 +39,20 @@ const COPY = {
     submit: 'Choose This Entry'
   },
   [RESOLUTION.RECTIFY]: { title: 'Rectify Mismatch', submit: 'Rectify' },
-  [RESOLUTION.ACCEPT_GROUP]: { title: 'Accept Group', submit: 'Accept Group' }
-  // PARKED (CreateVouchers):
-  // [RESOLUTION.CREATE_VOUCHERS]: {
-  //   title: 'Create Voucher',
-  //   submit: 'Create Voucher'
-  // }
+  [RESOLUTION.ACCEPT_GROUP]: { title: 'Accept Group', submit: 'Accept Group' },
+  [RESOLUTION.CREATE_VOUCHER]: {
+    title: 'Create Voucher for the Gap',
+    submit: 'Create Voucher'
+  }
 };
 
 /**
- * Posting accounts for CreateVouchers: active, transaction-allowed GLs - the
+ * Posting accounts for CreateVoucher: active, transaction-allowed GLs - the
  * same list the asset module uses for its GL pickers. An ACCOUNTING endpoint,
  * so it goes through accounting's useGET (that service's axios instance), not
  * reconciliation's.
  */
-// PARKED (CreateVouchers):
-// const POSTING_GL_URL = `${ACCOUNTING_API.GlCode}?getAll=true&isActive=true&allowedTransaction=true`;
+const POSTING_GL_URL = `${ACCOUNTING_API.GlCode}?getAll=true&isActive=true&allowedTransaction=true`;
 
 /** The boxes inside the modal - theme tokens, so dark mode reads too. */
 const PANEL_STYLE = {
@@ -93,12 +87,11 @@ const schemaFor = (resolution) => {
       return yup.object({ reason: trimmedText('Reason', { required: true }) });
     case RESOLUTION.ACCEPT_GROUP:
       return yup.object({ remark: trimmedText('Remark', { required: true }) });
-    // PARKED (CreateVouchers):
-    // case RESOLUTION.CREATE_VOUCHERS:
-    //   return yup.object({
-    //     chartOfAccountId: yup.string().required('Choose an account'),
-    //     remark: trimmedText('Remark', { required: false })
-    //   });
+    case RESOLUTION.CREATE_VOUCHER:
+      return yup.object({
+        chartOfAccountId: yup.string().required('Choose an account'),
+        remark: trimmedText('Remark', { required: false })
+      });
     default:
       return yup.object({});
   }
@@ -126,11 +119,14 @@ const GlEntrySummary = ({ gl }) => (
   </>
 );
 
-/** Bank total vs GL total for the line's group, with the gap if any. */
-const GroupTotals = ({ line }) => {
+/**
+ * The line's group: how many bank lines and GL entries, their totals, and the
+ * gap between them. From the group fields the backend sends; when absent,
+ * from the line's own amount against its GL entries. Absolute values - the GL
+ * amount carries a sign for its side, the bank amount does not.
+ */
+const groupFigures = (line) => {
   const glLines = Array.isArray(line?.glLines) ? line.glLines : [];
-  const bankCount = line?.groupLineCount ?? 1;
-  const glCount = line?.groupGlCount ?? glLines.length;
   const bankTotal =
     line?.groupBankTotal ?? Math.abs(parseFloat(line?.amount) || 0);
   const glTotal =
@@ -139,9 +135,23 @@ const GroupTotals = ({ line }) => {
       (sum, gl) => sum + Math.abs(parseFloat(gl?.drCrAmount) || 0),
       0
     );
-  const gap = Math.abs(
-    Math.abs(parseFloat(bankTotal) || 0) - Math.abs(parseFloat(glTotal) || 0)
-  );
+  return {
+    bankCount: line?.groupLineCount ?? 1,
+    glCount: line?.groupGlCount ?? glLines.length,
+    bankTotal,
+    glTotal,
+    gap: Math.abs(
+      Math.abs(parseFloat(bankTotal) || 0) - Math.abs(parseFloat(glTotal) || 0)
+    )
+  };
+};
+
+/** The gap as an amount ("537.00") - what CreateVoucher posts. */
+const gapLabel = (line) => amountFormatter(groupFigures(line).gap);
+
+/** Bank total vs GL total for the line's group, with the gap if any. */
+const GroupTotals = ({ line }) => {
+  const { bankCount, glCount, bankTotal, glTotal, gap } = groupFigures(line);
 
   return (
     <div className="d-flex flex-wrap gap-3 fs-12">
@@ -200,7 +210,7 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
       reverseOthers: undefined,
       reason: '',
       remark: '',
-      // chartOfAccountId: '', // PARKED (CreateVouchers)
+      chartOfAccountId: '',
       // Display only - not in any schema, not in any payload.
       reasonDisplay: autoReason
     }
@@ -225,37 +235,29 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
     onError
   );
 
-  /*
-   * PARKED (CreateVouchers) - 2026-10-07. Open question for the backend: does
-   * `CreateVouchers` post the WHOLE line or only the gap between the bank and
-   * GL totals? (The singular `CreateVoucher` takes a `differenceOnly` flag.)
-   * Until that is answered, BankRunPairedLines sends the user to Batch
-   * Voucher to post it by hand and this flow is not reachable. Restore every
-   * block marked PARKED (CreateVouchers) together.
+  const isCreateVoucher = resolution === RESOLUTION.CREATE_VOUCHER;
+
+  const { data: glResponse, isFetching: glLoading } = useAccountingGET(
+    POSTING_GL_URL,
+    null,
+    isCreateVoucher
+  );
+
+  /**
+   * Recon GLs are left out: they need a supplier / customer / employee party,
+   * and CreateVoucher has no field to carry one - a voucher against one would
+   * be incomplete.
    */
-  // const isCreateVouchers = resolution === RESOLUTION.CREATE_VOUCHERS;
-  //
-  // const { data: glResponse, isFetching: glLoading } = useAccountingGET(
-  //   POSTING_GL_URL,
-  //   null,
-  //   isCreateVouchers
-  // );
-  //
-  // /**
-  //  * Recon GLs are left out: they need a supplier / customer / employee party,
-  //  * and CreateVouchers has no field to carry one - a voucher against one
-  //  * would be incomplete.
-  //  */
-  // const accountOptions = useMemo(
-  //   () =>
-  //     (Array.isArray(glResponse?.data) ? glResponse.data : [])
-  //       .filter((gl) => gl?.id && !gl?.isReconGL)
-  //       .map((gl) => ({
-  //         id: gl.id,
-  //         name: `${gl?.accName ?? ''} (${gl?.accountNo ?? ''})`
-  //       })),
-  //   [glResponse]
-  // );
+  const accountOptions = useMemo(
+    () =>
+      (Array.isArray(glResponse?.data) ? glResponse.data : [])
+        .filter((gl) => gl?.id && !gl?.isReconGL)
+        .map((gl) => ({
+          id: gl.id,
+          name: `${gl?.accName ?? ''} (${gl?.accountNo ?? ''})`
+        })),
+    [glResponse]
+  );
 
   /** Exactly the keys each DTO declares - they reject anything else. */
   const buildPayload = (values) => {
@@ -272,15 +274,16 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
         return { runLineId: line.id, reason: values.reason.trim() };
       case RESOLUTION.ACCEPT_GROUP:
         return { runLineId: line.id, remark: values.remark.trim() };
-      // PARKED (CreateVouchers):
-      // case RESOLUTION.CREATE_VOUCHERS: {
-      //   const remark = values.remark?.trim();
-      //   return {
-      //     runLineIds: [line.id],
-      //     chartOfAccountId: values.chartOfAccountId,
-      //     ...(remark ? { remark } : {})
-      //   };
-      // }
+      case RESOLUTION.CREATE_VOUCHER: {
+        const remark = values.remark?.trim();
+        return {
+          runLineId: line.id,
+          chartOfAccountId: values.chartOfAccountId,
+          // The GAP only (backend, 2026-10-07) - never the whole line.
+          differenceOnly: true,
+          ...(remark ? { remark } : {})
+        };
+      }
       default:
         return null;
     }
@@ -332,8 +335,8 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
           )}
         </div>
 
-        {/* PARKED (CreateVouchers): was `ACCEPT_GROUP || CREATE_VOUCHERS`. */}
-        {resolution === RESOLUTION.ACCEPT_GROUP && (
+        {(resolution === RESOLUTION.ACCEPT_GROUP ||
+          resolution === RESOLUTION.CREATE_VOUCHER) && (
           <div className="mb-3">
             <GroupTotals line={line} />
           </div>
@@ -467,26 +470,34 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
             />
           )}
 
-          {/* PARKED (CreateVouchers) - the account picker:
-          {isCreateVouchers && (
-            <CommonInputFields
-              name="chartOfAccountId"
-              label="Account"
-              type="searchableDropdown"
-              options={accountOptions}
-              labelKey="name"
-              valueKey="id"
-              isLoading={glLoading}
-              isClearable={true}
-              optionMaxWidth="500px"
-              required={true}
-              disabled={saving}
-              floatingLabel
-              noBottomMargin
-              errors={errors}
-              control={control}
-            />
-          )} */}
+          {isCreateVoucher && (
+            <>
+              {/* Says what will be posted, in numbers - the backend posts
+                  the gap only, and the user should see that amount. */}
+              <p className="fs-12 mb-0">
+                A voucher for the{' '}
+                <span className="fw-semibold">{gapLabel(line)}</span> gap only
+                will be posted against the chosen account.
+              </p>
+              <CommonInputFields
+                name="chartOfAccountId"
+                label="Account"
+                type="searchableDropdown"
+                options={accountOptions}
+                labelKey="name"
+                valueKey="id"
+                isLoading={glLoading}
+                isClearable={true}
+                optionMaxWidth="500px"
+                required={true}
+                disabled={saving}
+                floatingLabel
+                noBottomMargin
+                errors={errors}
+                control={control}
+              />
+            </>
+          )}
 
           {resolution !== RESOLUTION.RECTIFY && (
             <CommonInputFields
@@ -496,9 +507,7 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
               rows={3}
               maxLength={TEXT_MAX}
               placeholder="Add a remark"
-              // PARKED (CreateVouchers): was `resolution !== RESOLUTION.CREATE_VOUCHERS`
-              // (its remark was optional); every reachable case requires one.
-              required={true}
+              required={resolution !== RESOLUTION.CREATE_VOUCHER}
               disabled={saving}
               floatingLabel
               noBottomMargin

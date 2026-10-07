@@ -83,7 +83,8 @@ export const RESOLUTION = {
   CHOOSE_GL: 'chooseGl',
   RECTIFY: 'rectify',
   ACCEPT_GROUP: 'acceptGroup',
-  CREATE_VOUCHERS: 'createVouchers'
+  // Singular `CreateVoucher` with differenceOnly: true - posts the GAP only.
+  CREATE_VOUCHER: 'createVoucher'
 };
 
 /** Amounts are fixed-decimal strings; compare them to the poisha. */
@@ -121,7 +122,7 @@ export const groupTotalsDiffer = (line) => {
  *   Amount / Direction differs        -> Rectify
  *   Several bank lines, one GL entry  -> AcceptGroup
  *   Several on both sides             -> AcceptGroup
- *   One bank line, several GL entries -> CreateVouchers when the totals
+ *   One bank line, several GL entries -> CreateVoucher (the GAP only) when the totals
  *                                        differ, else AcceptGroup
  * `null` for a reason with no agreed resolution - the line gets no button
  * rather than a guessed one.
@@ -138,7 +139,7 @@ export const resolutionFor = (line, reasonCode) => {
       return RESOLUTION.ACCEPT_GROUP;
     case MISMATCH_REASON_CODE.ONE_BANK_MANY_GL:
       return groupTotalsDiffer(line)
-        ? RESOLUTION.CREATE_VOUCHERS
+        ? RESOLUTION.CREATE_VOUCHER
         : RESOLUTION.ACCEPT_GROUP;
     default:
       return null;
