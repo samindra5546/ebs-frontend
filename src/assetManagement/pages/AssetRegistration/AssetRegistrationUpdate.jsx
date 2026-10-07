@@ -1,26 +1,51 @@
-import React from 'react';
+// --- third-party packages ---
+import React, { useMemo } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
+import {
+  BsArrowLeft,
+  BsBoxSeam,
+  BsCalculator,
+  BsCart3,
+  BsInfoCircle
+} from 'react-icons/bs';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { BsArrowLeft } from 'react-icons/bs';
-import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import CommonInputFields from '@accounting/components/common/CommonInputFields';
-import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
-import ASSET_STATUS_OPTIONS from '@assetManagement/Utils/asset_status';
-import assetRegistrationUpdateSchema from './assetRegistrationUpdateSchema';
 
-import { notifySuccess } from '@accounting/utils/customToast';
-
-//CRUD HOOKS
+// --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
+import SectionCard from '@assetManagement/components/SectionCard';
 import useGET from '@assetManagement/hooks/use-get.hook';
 import usePut from '@assetManagement/hooks/use-put.hook';
+import ASSET_TYPE_OPTIONS from '@assetManagement/Utils/asset_type';
+import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
+
+// --- other modules ---
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import { notifySuccess } from '@accounting/utils/customToast';
+import useLoadingToast from '@accounting/utils/useLoadingToast';
+
+// --- local ---
+import assetRegistrationUpdateSchema from './assetRegistrationUpdateSchema';
+import ReadOnlyField from './components/ReadOnlyField';
+
+const assetTypeLabel = (value) =>
+  ASSET_TYPE_OPTIONS.find((option) => String(option.value) === String(value))
+    ?.label ??
+  value ??
+  '';
+
+const nameWithCode = (name, code) => {
+  if (!name) return code ?? '';
+  return code ? `${name} (${code})` : name;
+};
 
 const AssetRegistrationUpdate = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const id = location.state?.data?.id;
+  const rowInfo = location.state?.data ?? {};
+  const id = rowInfo?.id;
 
   const { MOTHER_MENU, ACTIVE_MENU } = BREADCRUMB_TEXT.assetRegistration;
 
@@ -29,7 +54,10 @@ const AssetRegistrationUpdate = () => {
     null,
     Boolean(id)
   );
-  const INFO = assetRes?.data ?? {};
+  const INFO = useMemo(
+    () => ({ ...rowInfo, ...(assetRes?.data ?? {}) }),
+    [rowInfo, assetRes]
+  );
 
   const parseDateOnly = (value) => {
     if (!value) return '';
@@ -58,7 +86,6 @@ const AssetRegistrationUpdate = () => {
       model: INFO.model ?? '',
       specification: INFO.specification ?? '',
       remarks: INFO.remarks ?? '',
-      currentStatus: INFO.currentStatus ?? '',
       salvageValue: toFormNumber(INFO.salvageValue),
       usefulLife: toFormNumber(INFO.usefulLife),
       depreciationRate: toFormNumber(INFO.depreciationRate),
@@ -76,6 +103,8 @@ const AssetRegistrationUpdate = () => {
     API.ASSET_REGISTRATION_UPDATE,
     onSuccess
   );
+
+  useLoadingToast(inProgress, 'Updating...');
 
   const toValueOrNull = (value) =>
     value === '' || value === undefined ? null : value;
@@ -116,7 +145,6 @@ const AssetRegistrationUpdate = () => {
       model: toValueOrNull(data.model),
       specification: toValueOrNull(data.specification),
       remarks: toValueOrNull(data.remarks),
-      currentStatus: toValueOrNull(data.currentStatus),
       purchaseOrderOrInvoiceNo: toValueOrNull(data.purchaseOrderOrInvoiceNo),
       purchaseDate: toIsoOrNull(data.purchaseDate),
       ...(hasStoredValue('salvageValue') && {
@@ -133,7 +161,7 @@ const AssetRegistrationUpdate = () => {
     UpdateAsset(payload);
   };
 
-  const fields = [
+  const detailFields = [
     {
       label: 'Asset Name',
       name: 'assetName',
@@ -150,17 +178,17 @@ const AssetRegistrationUpdate = () => {
       maxLength: 100
     },
     {
-      label: 'Brand',
-      name: 'brand',
-      type: 'text',
-      placeholder: 'Enter Brand',
-      maxLength: 100
-    },
-    {
       label: 'Model',
       name: 'model',
       type: 'text',
       placeholder: 'Enter Model',
+      maxLength: 100
+    },
+    {
+      label: 'Brand',
+      name: 'brand',
+      type: 'text',
+      placeholder: 'Enter Brand',
       maxLength: 100
     },
     {
@@ -176,16 +204,10 @@ const AssetRegistrationUpdate = () => {
       type: 'textarea',
       placeholder: 'Enter Remarks',
       maxLength: 1000
-    },
-    {
-      label: 'Current Status',
-      name: 'currentStatus',
-      type: 'dropdown',
-      options: ASSET_STATUS_OPTIONS,
-      dataLabel: 'label',
-      dataValue: 'value',
-      placeholder: 'Select'
-    },
+    }
+  ];
+
+  const purchaseFields = [
     {
       label: 'Purchase Order No / Invoice No',
       name: 'purchaseOrderOrInvoiceNo',
@@ -198,30 +220,29 @@ const AssetRegistrationUpdate = () => {
       name: 'purchaseDate',
       type: 'datePicker',
       required: true
-    },
-    ...[
-      {
-        label: 'Salvage Value / Per Asset',
-        name: 'salvageValue',
-        type: 'number',
-        placeholder: 'Enter Salvage Value / Per Asset'
-      },
-      {
-        label: 'Useful Life',
-        name: 'usefulLife',
-        type: 'number',
-        placeholder: 'Enter Useful Life'
-      },
-      {
-        label: 'Depreciation Rate (in %)',
-        name: 'depreciationRate',
-        type: 'number',
-        placeholder: 'Enter Depreciation Rate (in %)'
-      }
-    ].filter((field) => hasStoredValue(field.name))
+    }
   ];
 
-  const splitAt = Math.ceil(fields.length / 2);
+  const depreciationFields = [
+    {
+      label: 'Salvage Value / Per Asset',
+      name: 'salvageValue',
+      type: 'number',
+      placeholder: 'Enter Salvage Value / Per Asset'
+    },
+    {
+      label: 'Useful Life',
+      name: 'usefulLife',
+      type: 'number',
+      placeholder: 'Enter Useful Life'
+    },
+    {
+      label: 'Depreciation Rate (in %)',
+      name: 'depreciationRate',
+      type: 'number',
+      placeholder: 'Enter Depreciation Rate (in %)'
+    }
+  ].filter((field) => hasStoredValue(field.name));
 
   const renderField = (field) => (
     <CommonInputFields
@@ -256,12 +277,69 @@ const AssetRegistrationUpdate = () => {
 
             <div className="card-body">
               <form onSubmit={handleSubmit(onSubmit)}>
+                <div className="mb-3">
+                  <SectionCard
+                    icon={<BsInfoCircle size={18} />}
+                    title="Asset Info"
+                    subtitle="Set at registration (view only)"
+                    className="">
+                    <div className="row">
+                      <div className="col-md-4">
+                        <ReadOnlyField
+                          label="Asset Code"
+                          value={INFO.assetCode}
+                          placeholder="-"
+                        />
+                      </div>
+                      <div className="col-md-4">
+                        <ReadOnlyField
+                          label="Asset Type"
+                          value={assetTypeLabel(INFO.assetType)}
+                          placeholder="-"
+                        />
+                      </div>
+                      <div className="col-md-4">
+                        <ReadOnlyField
+                          label="Asset Group"
+                          value={nameWithCode(
+                            INFO.assetGroupName,
+                            INFO.assetGroupCode
+                          )}
+                          placeholder="-"
+                        />
+                      </div>
+                    </div>
+                  </SectionCard>
+                </div>
+
                 <div className="row">
-                  <div className="col-lg-6">
-                    {fields.slice(0, splitAt).map(renderField)}
+                  <div className="col-lg-6 mb-3">
+                    <SectionCard
+                      icon={<BsBoxSeam size={18} />}
+                      title="Asset Details"
+                      subtitle="Descriptive details of the asset">
+                      {detailFields.map(renderField)}
+                    </SectionCard>
                   </div>
-                  <div className="col-lg-6">
-                    {fields.slice(splitAt).map(renderField)}
+
+                  <div className="col-lg-6 mb-3 d-flex flex-column gap-3">
+                    <SectionCard
+                      icon={<BsCart3 size={18} />}
+                      title="Purchase Info"
+                      subtitle="Purchase reference and date"
+                      className="">
+                      {purchaseFields.map(renderField)}
+                    </SectionCard>
+
+                    {depreciationFields.length > 0 && (
+                      <SectionCard
+                        icon={<BsCalculator size={18} />}
+                        title="Depreciation"
+                        subtitle="Values used by the depreciation method"
+                        className="flex-grow-1">
+                        {depreciationFields.map(renderField)}
+                      </SectionCard>
+                    )}
                   </div>
                 </div>
 
