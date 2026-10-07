@@ -176,6 +176,26 @@ export const getSearchFields = ({
   hasAssetGroup = false,
   selectedAssetName = ''
 }) => [
+  // Backend free-text `Search`. Verified on dev 2026-10-07: it matches CODES
+  // only - unit code, disposal code, asset code, voucher number - partial and
+  // case-insensitive (`0001`, `tnt-000006-0001`). Names, customer, serial,
+  // group and reason do NOT match, so the placeholder says what does.
+  //
+  // BACKEND GAP (reported 2026-10-07): `totals` follow the search for units /
+  // cost / accum. depreciation / WDV, but `totalSaleValue` / `totalGainLoss`
+  // are summed per DISPOSAL. A filter matching only some of a disposal's
+  // units (e.g. one unit code) therefore shows that disposal's WHOLE sale
+  // value and gain/loss in the footer - TNT-000006-0001 gives 500.00 /
+  // -290,872.28 against the row's 167.22 / -97,278.48. Unfiltered (or
+  // whole-disposal) results are unaffected. The footer shows what the backend
+  // sends ("what we get we show"); the fix is to sum unitShareOfSaleValue /
+  // unitGainLoss over the matched units.
+  {
+    label: 'Search',
+    name: 'Search',
+    type: 'text',
+    placeholder: 'Unit / disposal / asset code or voucher no.'
+  },
   {
     label: 'Asset Group',
     name: 'AssetGroupId',
