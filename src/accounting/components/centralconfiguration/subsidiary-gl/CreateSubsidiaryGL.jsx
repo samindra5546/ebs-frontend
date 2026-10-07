@@ -221,7 +221,7 @@ const CreateSubsidiaryGL = ({
 
   const isReconAccount = watch('isReconGL');
 
-  // Contra account: only offered for an Asset / Liability parent. Changing the
+  // Contra account: only offered for an Asset / Liability / Equity parent. Changing the
   // parent puts both fields back to their defaults (see resetContra callers).
   const accTypeIdWatch = watch('accTypeId');
   const isContra = !!watch('isContraGL');
@@ -451,7 +451,7 @@ const CreateSubsidiaryGL = ({
    * stay in the LEFT column in every state; the right column reads
    * Is Contra, Contra account (under it), Recon Account, Recon For.
    *
-   *   not Asset/Liability      Is Contra = No         Is Contra = Yes
+   *   not Asset/Liab/Equity   Is Contra = No         Is Contra = Yes
    *   Recon Account | -        Is Contra             Is Contra
    *   Manual | Recon For       Manual | Recon Acc    Manual | Contra account
    *   Auto | Open Item         Auto | Recon For      Auto | Recon Account
