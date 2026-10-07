@@ -86,7 +86,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
     }
   }, [isReconAccount]);
 
-  // Contra account: only offered for an Asset / Liability GL. Changing the
+  // Contra account: only offered for an Asset / Liability / Equity GL. Changing the
   // parent puts both fields back to their defaults (getSelectedValueParentGlName).
   const accTypeIdWatch = watch('accTypeId');
   const isContra = !!watch('isContraGL');
