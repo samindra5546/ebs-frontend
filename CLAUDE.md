@@ -297,6 +297,7 @@ When restoring dimension selections from navigation (back/forward), two `useEffe
 @.claude/memory/voucher-cheque-section.md
 @.claude/memory/voucher-date-defaults.md
 @.claude/memory/system-setup-status.md
+@.claude/memory/released-versions-dashboard.md
 
 ## Known Limitations
 - Bootstrap utility classes (`.bg-info`, `.badge-danger`, etc.) are compile-time from `$theme-colors` — they don't respond to runtime CSS variable changes from themeMap

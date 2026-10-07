@@ -1,3 +1,24 @@
+// --- third-party packages ---
+import moment from 'moment';
+
+export const RELEASED_VERSIONS_PATH = '/released-versions';
+
+/**
+ * The details page takes the tag as a QUERY parameter, not a path segment:
+ * tag names contain `/` (`airastra/v1.1.0`), and an encoded `%2F` in a path is
+ * decoded back to a separator by some proxies before the router sees it.
+ */
+export const releaseDetailsHref = (tagName) =>
+  `${RELEASED_VERSIONS_PATH}/details?${new URLSearchParams({ tag: tagName })}`;
+
+export const DEPLOYMENT_STATUS_PATH = `${RELEASED_VERSIONS_PATH}/status`;
+
+/** The status table, optionally pre-filtered to one stakeholder status. */
+export const deploymentStatusHref = (status) =>
+  status
+    ? `${DEPLOYMENT_STATUS_PATH}?${new URLSearchParams({ status })}`
+    : DEPLOYMENT_STATUS_PATH;
+
 /**
  * Shape helpers for the release feed.
  *
@@ -20,24 +41,24 @@ export const releaseDate = (tag) =>
   null;
 
 /**
- * Splits a release description into displayable lines.
- *
- * Descriptions are plain text with newlines, and authors write them both ways -
- * with a leading "- " per line, or as bare lines (both appear in the sample).
- * The bullet is stripped so the list renders one way regardless of which the
- * author used.
+ * GitLab dates carry their own offset (`2026-09-23T15:34:22.000+06:00`), so
+ * they are formatted in LOCAL time. The app's `dateFormatter` is UTC on
+ * purpose (backend dates arrive without a zone) and would put a release cut
+ * before 06:00 on the previous day.
  */
-export const releaseNotes = (description) =>
-  (description ?? '')
-    .split('\n')
-    .map((line) => line.trim().replace(/^[-*•]\s*/, ''))
-    .filter(Boolean);
+export const formatReleaseDate = (date) =>
+  date ? moment(date).format('DD MMM YYYY') : '';
+
+/** "3 days ago" - how stale a deployment is matters more than the date. */
+export const formatRelativeDate = (date) =>
+  date ? moment(date).fromNow() : '';
 
 /**
  * Newest first, by whatever date each tag actually has.
  *
  * The API's own order is not guaranteed to be chronological, and "which one is
- * latest" drives the Latest badge - so it is derived here rather than trusted.
+ * latest" drives the Latest badge and every environment comparison - so it is
+ * derived here rather than trusted.
  */
 export const sortByNewest = (tags = []) =>
   [...(tags ?? [])].sort((a, b) => {
@@ -69,7 +90,11 @@ export const releaseVersionLabel = (tag) => {
   const name = tag?.release?.tag_name || tag?.name || '';
   const version = name.match(/v\d[\w.+-]*$/i);
 
-  return version?.[0] || name || 'Untitled release';
+  // A tag whose version is not `v<digit>` (`usbmedical/vBackup_design`)
+  // still drops its stream prefix, matching releaseNamespace's fallback.
+  return (
+    version?.[0] || name.slice(name.lastIndexOf('/') + 1) || 'Untitled release'
+  );
 };
 
 /**
@@ -83,48 +108,24 @@ export const releaseVersionLabel = (tag) => {
  *
  * Derived as "everything before the version", using the same match as
  * `releaseVersionLabel` so the two can never disagree about where the split
- * is. Returns null for a bare tag (`v2.0`) or one with no version at all.
+ * is. Falls back to "everything before the last `/`" for a tag whose version
+ * is not `v<digit>` (`usbmedical/vBackup_design`), so it still lands with its
+ * stakeholder. Returns null for a bare tag (`v2.0`).
  */
 export const releaseNamespace = (tag) => {
   const name = tag?.release?.tag_name || tag?.name || '';
   const version = name.match(/v\d[\w.+-]*$/i);
 
-  if (!version) return null;
-
-  // Drop the separator the stream was joined with - both `/` and `_` are in
-  // use, so this trims whichever one it finds rather than assuming.
-  const prefix = name.slice(0, version.index).replace(/[/_\-.]+$/, '');
-
-  return prefix || null;
-};
-
-/**
- * Releases grouped by namespace, newest first WITHIN each group, and the
- * groups themselves ordered by whichever shipped most recently.
- *
- * Ordering groups by recency rather than alphabetically keeps the stream
- * someone is actually working on at the top, which is nearly always the one
- * they came to look at.
- *
- * Tags with no namespace collect under a null key so nothing is dropped.
- */
-export const groupByNamespace = (tags = []) => {
-  const groups = new Map();
-
-  for (const tag of sortByNewest(tags)) {
-    const key = releaseNamespace(tag);
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(tag);
+  if (!version) {
+    const slash = name.lastIndexOf('/');
+    return slash > 0 ? name.slice(0, slash) : null;
   }
 
-  // sortByNewest already ordered the input, so each group's first entry is its
-  // newest and the groups can be ranked on that alone.
-  return [...groups.entries()]
-    .map(([namespace, releases]) => ({ namespace, releases }))
-    .sort(
-      (a, b) =>
-        new Date(releaseDate(b.releases[0]) ?? 0) -
-        new Date(releaseDate(a.releases[0]) ?? 0)
-    );
-};
+  // Drop the separator the stream was joined with - both `/` and `_` are in
+  // use, so this trims whichever one it finds rather than assuming. A loop,
+  // not a trailing `[...]+$` regex, which backtracks super-linearly.
+  let end = version.index;
+  while (end > 0 && '/_-.'.includes(name[end - 1])) end -= 1;
 
+  return name.slice(0, end) || null;
+};
