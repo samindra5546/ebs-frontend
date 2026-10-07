@@ -78,6 +78,10 @@ export const API = {
   //Asset Maintenance Report
   ASSET_MAINTENANCE_REPORT: `${ApiPrefix}/AssetMaintenanceReport`,
 
+  //Asset Disposal Report - one row per disposed UNIT, plus `totals` over the
+  // whole filtered result (not just the page).
+  ASSET_DISPOSAL_REPORT: `${ApiPrefix}/AssetDisposalReport`,
+
   // Depreciation & Amortization
   // NOTE: best-guess endpoint names, backend contract not yet confirmed —
   // update these once the real paths/payload shapes are provided.
