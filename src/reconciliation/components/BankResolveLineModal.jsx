@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Button, Form } from 'react-bootstrap';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -54,6 +54,12 @@ const COPY = {
  */
 const POSTING_GL_URL = `${ACCOUNTING_API.GlCode}?getAll=true&isActive=true&allowedTransaction=true`;
 
+/** Step 1 of Create Voucher done - the same green tint the run lists use. */
+const DONE_STYLE = {
+  backgroundColor: 'color-mix(in srgb, var(--success) 25%, transparent)',
+  color: 'var(--text-main)'
+};
+
 /** The boxes inside the modal - theme tokens, so dark mode reads too. */
 const PANEL_STYLE = {
   backgroundColor: 'var(--table-row-muted-bg)',
@@ -69,8 +75,12 @@ const trimmedText = (label, { required }) => {
   return schema;
 };
 
-/** One schema per resolution: only the fields that request sends. */
-const schemaFor = (resolution) => {
+/**
+ * One schema per resolution: only the fields that request sends.
+ * `voucherCreated` - the gap voucher already exists, so only the AcceptGroup
+ * step is left and there is no account to choose.
+ */
+const schemaFor = (resolution, { voucherCreated = false } = {}) => {
   switch (resolution) {
     case RESOLUTION.CHOOSE_GL:
       return yup.object({
@@ -88,10 +98,15 @@ const schemaFor = (resolution) => {
     case RESOLUTION.ACCEPT_GROUP:
       return yup.object({ remark: trimmedText('Remark', { required: true }) });
     case RESOLUTION.CREATE_VOUCHER:
-      return yup.object({
-        chartOfAccountId: yup.string().required('Choose an account'),
-        remark: trimmedText('Remark', { required: false })
-      });
+      // Two user steps. Step 1 (the voucher): remark optional, as the
+      // CreateVoucher DTO allows. Step 2 (Accept Group): remark mandatory,
+      // the user's rule for every AcceptGroup.
+      return voucherCreated
+        ? yup.object({ remark: trimmedText('Remark', { required: true }) })
+        : yup.object({
+            chartOfAccountId: yup.string().required('Choose an account'),
+            remark: trimmedText('Remark', { required: false })
+          });
     default:
       return yup.object({});
   }
@@ -199,12 +214,28 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
    */
   const autoReason = (line?.mismatchDescription ?? '').slice(0, TEXT_MAX);
 
+  const isCreateVoucher = resolution === RESOLUTION.CREATE_VOUCHER;
+
+  /**
+   * Has the gap voucher been created yet? CreateVoucher is step 1 of 2 and
+   * AcceptGroup step 2 - if step 2 fails, re-sending step 1 would post a
+   * SECOND voucher, so once step 1 has succeeded only step 2 is ever retried.
+   * Seeded from the line's `createdVoucherId`, so reopening the modal for a
+   * line whose voucher already exists also goes straight to step 2 (ASSUMED:
+   * the backend stamps that id on the line for a gap voucher - the field is in
+   * the contract, but has not been seen populated).
+   */
+  const [voucherCreated, setVoucherCreated] = useState(
+    isCreateVoucher && Boolean(line?.createdVoucherId)
+  );
+
   const {
     control,
     handleSubmit,
     formState: { errors }
   } = useForm({
-    resolver: yupResolver(schemaFor(resolution)),
+    // Re-read on every render, so it follows `voucherCreated`.
+    resolver: yupResolver(schemaFor(resolution, { voucherCreated })),
     defaultValues: {
       runLineGlId: '',
       reverseOthers: undefined,
@@ -220,22 +251,60 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
 
   const [failure, setFailure] = useState(null);
 
-  const onSuccess = (message) => {
-    notifySuccess(message || 'The line was resolved');
+  /** The remark AcceptGroup will carry - captured at submit. */
+  const acceptRemarkRef = useRef('');
+
+  const finish = (message, fallback) => {
+    notifySuccess(message || fallback);
     onResolved?.();
     onClose();
+  };
+
+  /**
+   * Step 2 of Create Voucher. Its failure is reported as such - the voucher
+   * EXISTS at this point - and the run is refreshed so the screen reflects it.
+   */
+  const { mutate: acceptGroup, isLoading: accepting } = usePost(
+    API.BANK_RECON_RESOLVE_ACCEPT_GROUP,
+    (message) => finish(message, 'Voucher created and group accepted'),
+    (error) => {
+      setFailure({
+        ...toFailureDetails(error?.response?.data),
+        afterVoucher: true
+      });
+      onResolved?.();
+    }
+  );
+
+  const startAcceptGroup = () =>
+    acceptGroup({ runLineId: line.id, remark: acceptRemarkRef.current });
+
+  const onSuccess = (message) => {
+    /**
+     * Create Voucher is two USER steps (user, 2026-10-07): the voucher is in,
+     * and accepting the group is the user's call - NOT sent automatically.
+     * The modal stays open on step 2; the run is refreshed now, since a
+     * voucher was posted whatever the user decides next.
+     */
+    if (isCreateVoucher) {
+      notifySuccess(message || 'Voucher for the gap created');
+      setVoucherCreated(true);
+      onResolved?.();
+      return;
+    }
+    finish(message, 'The line was resolved');
   };
 
   const onError = (error) =>
     setFailure(toFailureDetails(error?.response?.data));
 
-  const { mutate: resolve, isLoading: saving } = usePost(
+  const { mutate: resolve, isLoading: resolvingRequest } = usePost(
     ENDPOINT_BY_RESOLUTION[resolution],
     onSuccess,
     onError
   );
 
-  const isCreateVoucher = resolution === RESOLUTION.CREATE_VOUCHER;
+  const saving = resolvingRequest || accepting;
 
   const { data: glResponse, isFetching: glLoading } = useAccountingGET(
     POSTING_GL_URL,
@@ -290,11 +359,31 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
   };
 
   const onSubmit = (values) => {
+    setFailure(null);
+
+    if (isCreateVoucher) {
+      acceptRemarkRef.current = values.remark?.trim() ?? '';
+      // The voucher already exists - only step 2 is left. Never re-post it.
+      if (voucherCreated) {
+        startAcceptGroup();
+        return;
+      }
+    }
+
     const payload = buildPayload(values);
     if (!payload) return;
-    setFailure(null);
     resolve(payload);
   };
+
+  /** What the submit button does next - and, while busy, which step runs. */
+  let submitLabel = copy.submit;
+  if (resolvingRequest) {
+    submitLabel = isCreateVoucher ? 'Creating voucher...' : 'Saving...';
+  } else if (accepting) {
+    submitLabel = 'Accepting group...';
+  } else if (isCreateVoucher && voucherCreated) {
+    submitLabel = failure?.afterVoucher ? 'Retry Accept Group' : 'Accept Group';
+  }
 
   /** The other candidates, which "reverse others" would reverse. */
   const otherCandidates = glLines.filter((gl) => gl?.id !== chosenGlId);
@@ -470,14 +559,26 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
             />
           )}
 
-          {isCreateVoucher && (
+          {isCreateVoucher && voucherCreated && (
+            <div className="rounded p-2 fs-12" style={DONE_STYLE}>
+              <div className="fw-semibold">
+                Step 1 done - the voucher for the {gapLabel(line)} gap is
+                posted.
+              </div>
+              Step 2: accept the group to finish resolving this line, or close
+              and come back to it later.
+            </div>
+          )}
+
+          {isCreateVoucher && !voucherCreated && (
             <>
               {/* Says what will be posted, in numbers - the backend posts
                   the gap only, and the user should see that amount. */}
               <p className="fs-12 mb-0">
                 A voucher for the{' '}
                 <span className="fw-semibold">{gapLabel(line)}</span> gap only
-                will be posted against the chosen account.
+                will be posted against the chosen account. You then decide
+                whether to accept the group.
               </p>
               <CommonInputFields
                 name="chartOfAccountId"
@@ -507,7 +608,7 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
               rows={3}
               maxLength={TEXT_MAX}
               placeholder="Add a remark"
-              required={resolution !== RESOLUTION.CREATE_VOUCHER}
+              required={!(isCreateVoucher && !voucherCreated)}
               disabled={saving}
               floatingLabel
               noBottomMargin
@@ -519,6 +620,12 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
 
         {failure && (
           <div className="alert alert-danger mt-3 mb-0 py-2 px-3 fs-12">
+            {failure.afterVoucher && (
+              <div className="fw-semibold">
+                The voucher for the gap is already posted; accepting the group
+                failed. Retry below - the voucher will not be posted again.
+              </div>
+            )}
             <div className="fw-semibold">
               {failure.message || 'The line could not be resolved.'}
             </div>
@@ -544,7 +651,7 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
             Cancel
           </Button>
           <Button type="submit" variant="primary" disabled={saving}>
-            {saving ? 'Saving...' : copy.submit}
+            {submitLabel}
           </Button>
         </div>
       </form>

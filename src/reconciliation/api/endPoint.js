@@ -136,6 +136,8 @@ export const API = {
   // Backend answer (2026-10-07): a "one bank line, several GL entries" line
   // whose totals differ posts ONLY THE GAP (13,537 vs 13,000 -> 537), so it is
   // always sent with `differenceOnly: true`, which states that in the request.
+  // It is step 1 of 2: the user then decides to AcceptGroup the same line
+  // (user, 2026-10-07 - a separate click, never sent automatically).
   // The plural `CreateVouchers` ({ runLineIds, chartOfAccountId, remark }) has
   // no such flag and is deliberately not used.
   BANK_RECON_RESOLVE_CREATE_VOUCHER: `${ApiPrefix}/BankReconciliationResolution/CreateVoucher`,

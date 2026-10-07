@@ -122,7 +122,8 @@ export const groupTotalsDiffer = (line) => {
  *   Amount / Direction differs        -> Rectify
  *   Several bank lines, one GL entry  -> AcceptGroup
  *   Several on both sides             -> AcceptGroup
- *   One bank line, several GL entries -> CreateVoucher (the GAP only) when the totals
+ *   One bank line, several GL entries -> CreateVoucher (the GAP only), then
+ *                                        the user's own AcceptGroup, when the totals
  *                                        differ, else AcceptGroup
  * `null` for a reason with no agreed resolution - the line gets no button
  * rather than a guessed one.
