@@ -69,6 +69,9 @@ const AmountSeparator = lazy(
   () => import('./pages/centralconfiguration/AmountSeparator')
 );
 const ReleasedVersions = lazy(() => import('./pages/ReleasedVersions'));
+const ReleaseDetails = lazy(
+  () => import('./pages/ReleasedVersions/ReleaseDetails')
+);
 const OtherConfig = lazy(
   () => import('./pages/centralconfiguration/OtherConfig')
 );
@@ -468,6 +471,11 @@ const AccountingRoutes = [
   {
     path: 'released-versions',
     element: <ReleasedVersions />
+  },
+  {
+    // Same first path segment, so it inherits the dashboard's menu permission.
+    path: 'released-versions/details',
+    element: <ReleaseDetails />
   },
   {
     path: 'center-setup',
