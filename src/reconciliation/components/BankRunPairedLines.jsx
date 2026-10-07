@@ -1,20 +1,27 @@
 // --- third-party packages ---
 import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Button } from 'react-bootstrap';
 import { MdCheck, MdSearch } from 'react-icons/md';
+import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
 import BankLinesPager from '@reconciliation/components/BankLinesPager';
+import BankResolveLineModal from '@reconciliation/components/BankResolveLineModal';
 import useBankLineEnums from '@reconciliation/hooks/use-bank-line-enums.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
 import {
   BUCKET_CODE,
   LINES_QUERY_OPTIONS,
+  RESOLUTION,
+  resolutionFor,
   settledGlLines
 } from '@reconciliation/Utils/bankReconLines';
 
 // --- other modules ---
 import Loading from '@accounting/components/common/Loading';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import amountFormatter from '@accounting/utils/other-text';
 import { useDebounce } from '@/shared/hooks/useDebounce';
@@ -23,8 +30,28 @@ const DEFAULT_PAGE = 1;
 const DEFAULT_SIZE = 20;
 const SEARCH_DEBOUNCE_MS = 500;
 
-/** Column count, for the explanation row that spans them all. */
-const COLUMN_COUNT = 15;
+/**
+ * Column count, for the explanation row that spans them all - plus one for
+ * the Action column, which only the Mismatched tab has.
+ */
+const BASE_COLUMN_COUNT = 15;
+
+/**
+ * Where a "Create Voucher" line goes for now - PARKED (CreateVouchers),
+ * 2026-10-07: until the backend confirms whether `CreateVouchers` posts the
+ * whole line or only the gap, the voucher is posted by hand in Batch Voucher
+ * rather than through the resolve modal. Absolute: an accounting route, and
+ * reconciliation routes mount at `path: ''`.
+ */
+const MANUAL_VOUCHER_ROUTE = '/batch-voucher';
+
+/** The Action button names what it will do, not just "Resolve". */
+const RESOLVE_BUTTON_LABEL = {
+  [RESOLUTION.CHOOSE_GL]: 'Choose GL',
+  [RESOLUTION.RECTIFY]: 'Rectify',
+  [RESOLUTION.ACCEPT_GROUP]: 'Accept Group',
+  [RESOLUTION.CREATE_VOUCHERS]: 'Create Voucher'
+};
 
 const EMPTY = '—';
 
@@ -180,6 +207,39 @@ const BankRunPairedLines = ({ runId, bucket, code }) => {
   }, [search]);
 
   const isMismatched = code === BUCKET_CODE.MISMATCHED;
+  const columnCount = BASE_COLUMN_COUNT + (isMismatched ? 1 : 0);
+
+  // Resolving changes a line, so it is an update.
+  const { hasUpdatePermission } = useAccessPermission();
+
+  /** The line whose resolve modal is open, with how it resolves. */
+  const [resolving, setResolving] = useState(null);
+
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  /** Opens the line's resolve modal - or, for a parked case, its page. */
+  const startResolve = (item) => {
+    if (item.resolution === RESOLUTION.CREATE_VOUCHERS) {
+      navigate(MANUAL_VOUCHER_ROUTE);
+      return;
+    }
+    setResolving({ line: item.line, resolution: item.resolution });
+  };
+
+  /**
+   * After a resolve, everything about this run is stale: its lines in every
+   * bucket (cached with staleTime Infinity, so they would NEVER refetch on
+   * their own), the open counts, and the run record - whose counts,
+   * `canSubmit` and `blockedReason` the resolve just changed. Every one of
+   * those queries carries the run id in its URL key.
+   */
+  const refreshRun = () =>
+    queryClient.invalidateQueries({
+      predicate: (query) =>
+        typeof query.queryKey?.[0] === 'string' &&
+        query.queryKey[0].includes(runId)
+    });
   const copy = COPY[code] ?? { title: '', subtitle: '' };
 
   const searchParam = search ? `&search=${encodeURIComponent(search)}` : '';
@@ -193,8 +253,12 @@ const BankRunPairedLines = ({ runId, bucket, code }) => {
 
   const lines = data?.data ?? null;
 
-  const { matchOriginNames, mismatchReasonNames, actionNames } =
-    useBankLineEnums(Boolean(runId));
+  const {
+    matchOriginNames,
+    mismatchReasonNames,
+    mismatchReasonCodes,
+    actionNames
+  } = useBankLineEnums(Boolean(runId));
 
   const items = useMemo(
     () =>
@@ -232,6 +296,15 @@ const BankRunPairedLines = ({ runId, bucket, code }) => {
           serial: (page - 1) * size + index + 1,
           glLines: settledGlLines(line),
           line,
+          // Only an unresolved Mismatched line can be resolved; `null` (no
+          // button) for a reason with no agreed resolution.
+          resolution:
+            isMismatched && !line?.isResolved
+              ? resolutionFor(
+                  line,
+                  mismatchReasonCodes.get(String(line?.mismatchReason))
+                )
+              : null,
           explanation: [explanation, line?.remark && `Remark: ${line.remark}`]
             .filter(Boolean)
             .join(' · '),
@@ -245,6 +318,7 @@ const BankRunPairedLines = ({ runId, bucket, code }) => {
       isMismatched,
       matchOriginNames,
       mismatchReasonNames,
+      mismatchReasonCodes,
       actionNames
     ]
   );
@@ -253,7 +327,7 @@ const BankRunPairedLines = ({ runId, bucket, code }) => {
     if (isFetching && !lines) {
       return (
         <tr>
-          <td colSpan={COLUMN_COUNT}>
+          <td colSpan={columnCount}>
             <Loading />
           </td>
         </tr>
@@ -262,7 +336,7 @@ const BankRunPairedLines = ({ runId, bucket, code }) => {
     if (!items.length) {
       return (
         <tr>
-          <td colSpan={COLUMN_COUNT} className="text-center text-muted py-4">
+          <td colSpan={columnCount} className="text-center text-muted py-4">
             {search
               ? 'No lines match this search.'
               : 'No lines in this bucket.'}
@@ -362,12 +436,33 @@ const BankRunPairedLines = ({ runId, bucket, code }) => {
               {item.status.label}
             </span>
           </td>
+
+          {isMismatched && (
+            <td className="text-center">
+              {item.resolution && hasUpdatePermission && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline-primary"
+                  className="text-nowrap"
+                  data-testid="bank-line-resolve"
+                  title={
+                    item.resolution === RESOLUTION.CREATE_VOUCHERS
+                      ? 'Opens Batch Voucher to post the voucher'
+                      : undefined
+                  }
+                  onClick={() => startResolve(item)}>
+                  {RESOLVE_BUTTON_LABEL[item.resolution]}
+                </Button>
+              )}
+            </td>
+          )}
         </tr>
 
         {item.explanation && (
           <tr>
             <td
-              colSpan={COLUMN_COUNT}
+              colSpan={columnCount}
               className="fs-12"
               style={EXPLANATION_ROW_STYLE}>
               {/* Server text, rendered as a React text node - never markup. */}
@@ -439,6 +534,7 @@ const BankRunPairedLines = ({ runId, bucket, code }) => {
               <Th align="end">Bank Dr</Th>
               <Th align="end">Bank Balance</Th>
               <Th align="center">Status</Th>
+              {isMismatched && <Th align="center">Action</Th>}
             </tr>
           </thead>
           <tbody>{renderBody()}</tbody>
@@ -453,6 +549,15 @@ const BankRunPairedLines = ({ runId, bucket, code }) => {
         totalRecords={lines?.totalRecords}
         totalPages={lines?.totalPages}
       />
+
+      {resolving && (
+        <BankResolveLineModal
+          line={resolving.line}
+          resolution={resolving.resolution}
+          onClose={() => setResolving(null)}
+          onResolved={refreshRun}
+        />
+      )}
     </div>
   );
 };

@@ -121,6 +121,24 @@ export const API = {
   // in Transit) is what names an open item.
   BANK_RECON_RUN_CARRIED_ITEMS: `${ApiPrefix}/BankReconciliationRun/CarriedItems`,
 
+  //-------------------------------- Bank Reconciliation Resolution --------------------------------
+  // Resolving a Mismatched line - one endpoint per kind of mismatch (see
+  // RESOLUTION_BY_REASON in Utils/bankReconLines.js). All POST JSON, every DTO
+  // `additionalProperties: false`; reason/remark max 1000 chars.
+  // { runLineId, runLineGlId, reverseOthers, reason, remark } - pick one of
+  // several equally good GL candidates.
+  BANK_RECON_RESOLVE_CHOOSE_GL: `${ApiPrefix}/BankReconciliationResolution/ChooseGlEntry`,
+  // { runLineId, reason } - reason REQUIRED (minLength 1).
+  BANK_RECON_RESOLVE_RECTIFY: `${ApiPrefix}/BankReconciliationResolution/Rectify`,
+  // { runLineId, remark } - accept a group of lines that belong together.
+  BANK_RECON_RESOLVE_ACCEPT_GROUP: `${ApiPrefix}/BankReconciliationResolution/AcceptGroup`,
+  // { runLineIds: [..], chartOfAccountId, remark }.
+  // (A singular `CreateVoucher` also exists, taking one runLineId plus a
+  // `differenceOnly` flag - not used.)
+  // PARKED (CreateVouchers) 2026-10-07 - not called until the backend confirms whether it
+  // posts the whole line or only the gap; the line goes to Batch Voucher.
+  // BANK_RECON_RESOLVE_CREATE_VOUCHERS: `${ApiPrefix}/BankReconciliationResolution/CreateVouchers`,
+
   //-------------------------------- Bank Reconciliation Enums --------------------------------
   /**
    * `BankReconciliationEnum/*` - lookup lists for the Bank Reconciliation
