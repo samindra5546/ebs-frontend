@@ -6,6 +6,9 @@ const AssetGroupList = lazy(() => import('./pages/AssetGroup/AssetGroupList'));
 const AssetGroupCreate = lazy(
   () => import('./pages/AssetGroup/AssetGroupCreate')
 );
+const AssetGroupUpdate = lazy(
+  () => import('./pages/AssetGroup/AssetGroupUpdate')
+);
 
 const AssetDepreciationRulesList = lazy(
   () => import('./pages/AssetDepreciationRules/AssetDepreciationRulesList')
@@ -42,6 +45,9 @@ const AssetDetailsReport = lazy(
 );
 const AssetMaintenanceReport = lazy(
   () => import('./pages/AssetMaintenanceReport/AssetMaintenanceReport')
+);
+const AssetDisposalReport = lazy(
+  () => import('./pages/AssetDisposalReport/AssetDisposalReport')
 );
 const AssetAllocation = lazy(
   () => import('./pages/AssetAllocation/AssetAllocation')
@@ -84,6 +90,10 @@ const AssetManagementRoutes = [
   {
     path: 'asset-group/create',
     element: <AssetGroupCreate />
+  },
+  {
+    path: 'asset-group/update',
+    element: <AssetGroupUpdate />
   },
   {
     path: 'asset-depreciation-rules',
@@ -180,6 +190,10 @@ const AssetManagementRoutes = [
   {
     path: 'asset-maintenance-report',
     element: <AssetMaintenanceReport />
+  },
+  {
+    path: 'asset-disposal-report',
+    element: <AssetDisposalReport />
   }
 ];
 

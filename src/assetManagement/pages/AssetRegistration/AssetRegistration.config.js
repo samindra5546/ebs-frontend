@@ -1,6 +1,7 @@
-import ASSET_TYPE_OPTIONS from '../../Utils/asset_type';
+// --- @assetManagement module ---
+import ASSET_TYPE_OPTIONS from '@assetManagement/Utils/asset_type';
 
-export const headings = [
+export const columns = [
   { label: 'Asset Code', key: 'assetCode' },
   { label: 'Asset Name', key: 'assetName' },
   { label: 'Asset Group', key: 'assetGroupName' },

@@ -9,6 +9,7 @@ export const BREADCRUMB_TEXT = {
     ACTIVE_MENU: 'Asset Group',
     LIST: 'Asset Group List',
     CREATE: CREATE,
+    UPDATE: 'Update',
     VIEW: VIEW
   },
 
@@ -86,6 +87,11 @@ export const BREADCRUMB_TEXT = {
     MOTHER_MENU: ASSET_CONFIGURATION,
     ACTIVE_MENU: 'Asset Maintenance Report',
     LIST: 'Asset Maintenance Report'
+  },
+  assetDisposalReport: {
+    MOTHER_MENU: ASSET_CONFIGURATION,
+    ACTIVE_MENU: 'Asset Disposal Report',
+    LIST: 'Asset Disposal Report'
   }
 };
 
