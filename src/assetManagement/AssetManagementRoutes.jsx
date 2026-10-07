@@ -43,6 +43,9 @@ const AssetDetailsReport = lazy(
 const AssetMaintenanceReport = lazy(
   () => import('./pages/AssetMaintenanceReport/AssetMaintenanceReport')
 );
+const AssetDisposalReport = lazy(
+  () => import('./pages/AssetDisposalReport/AssetDisposalReport')
+);
 const AssetAllocation = lazy(
   () => import('./pages/AssetAllocation/AssetAllocation')
 );
@@ -180,6 +183,10 @@ const AssetManagementRoutes = [
   {
     path: 'asset-maintenance-report',
     element: <AssetMaintenanceReport />
+  },
+  {
+    path: 'asset-disposal-report',
+    element: <AssetDisposalReport />
   }
 ];
 

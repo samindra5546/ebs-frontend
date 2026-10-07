@@ -86,6 +86,11 @@ export const BREADCRUMB_TEXT = {
     MOTHER_MENU: ASSET_CONFIGURATION,
     ACTIVE_MENU: 'Asset Maintenance Report',
     LIST: 'Asset Maintenance Report'
+  },
+  assetDisposalReport: {
+    MOTHER_MENU: ASSET_CONFIGURATION,
+    ACTIVE_MENU: 'Asset Disposal Report',
+    LIST: 'Asset Disposal Report'
   }
 };
 
