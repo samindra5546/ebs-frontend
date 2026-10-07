@@ -46,7 +46,8 @@ export const API = {
   ASSET_ALLOCATION_DELETE: `${ApiPrefix}/AssetAllocationEmployee/Delete`,
   ASSET_ALLOCATION_GET: `${ApiPrefix}/AssetAllocationEmployee/Get`,
   ASSET_ALLOCATION_STATUS_DROPDOWN: `${ApiPrefix}/AssetAllocationEmployee/StatusDropdown`,
-  ASSET_INFO_BY_GROUP: `${ApiPrefix}/AssetInfo/GetByAssetGroup`,
+  ASSET_INFO_BY_REGISTRATION_DETAIL: `${ApiPrefix}/AssetInfo/GetByAssetRegistrationDetail`,
+//    ASSET_INFO_BY_GROUP: `${ApiPrefix}/AssetInfo/GetByAssetGroup`,
 
   //Asset Disposal
   ASSET_DISPOSAL_LIST: `${ApiPrefix}/AssetDisposal/GetAll`,

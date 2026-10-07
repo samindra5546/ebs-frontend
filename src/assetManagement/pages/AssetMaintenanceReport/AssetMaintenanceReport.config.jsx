@@ -162,21 +162,29 @@ export const getColumns = ({
   }
 ];
 
-const assetPlaceholder = (hasAssetGroup, assetsLoading) => {
+const registrationPlaceholder = (hasAssetGroup, isLoading) => {
   if (!hasAssetGroup) return 'Select asset group first';
-  return assetsLoading ? 'Loading...' : 'Select Asset';
+  return isLoading ? 'Loading...' : 'Select Asset Registration';
+};
+
+const unitPlaceholder = (hasRegistration, isLoading) => {
+  if (!hasRegistration) return 'Select asset registration first';
+  return isLoading ? 'Loading...' : 'Select Asset';
 };
 
 // Names match the AssetMaintenanceReport query params in swagger.
 export const getSearchFields = ({
   assetGroupOptions = [],
-  assetOptions = [],
+  registrationOptions = [],
+  unitOptions = [],
   maintenanceTypeOptions = [],
   workOrderStatusOptions = [],
   warrantyStatusOptions = [],
   vendorOptions = [],
-  assetsLoading = false,
+  registrationLoading = false,
+  unitLoading = false,
   hasAssetGroup = false,
+  hasRegistration = false,
   selectedAssetName = ''
 }) => [
   {
@@ -188,16 +196,27 @@ export const getSearchFields = ({
     dataValue: 'id',
     placeholder: 'Select Asset Group',
     isSearchable: true,
-    clearOnChange: ['AssetId']
+    clearOnChange: ['AssetRegistrationId', 'AssetRegistrationDetailId']
   },
   {
-    label: 'Asset Sub Group',
-    name: 'AssetId',
+    label: 'Asset Registration',
+    name: 'AssetRegistrationId',
     type: 'dropdown',
-    options: assetOptions,
+    options: registrationOptions,
     dataLabel: 'displayLabel',
-    dataValue: 'assetId',
-    placeholder: assetPlaceholder(hasAssetGroup, assetsLoading),
+    dataValue: 'id',
+    placeholder: registrationPlaceholder(hasAssetGroup, registrationLoading),
+    isSearchable: true,
+    clearOnChange: ['AssetRegistrationDetailId']
+  },
+  {
+    label: 'Asset',
+    name: 'AssetRegistrationDetailId',
+    type: 'dropdown',
+    options: unitOptions,
+    dataLabel: 'label',
+    dataValue: 'value',
+    placeholder: unitPlaceholder(hasRegistration, unitLoading),
     isSearchable: true
   },
   {
@@ -352,8 +371,3 @@ export const toPdfRow = (item) => [
 
 // Same mapping AssetMaintenanceCreateOrModify uses for this endpoint — one
 // entry per asset, keyed by `assetId`, labelled "Name (Code)".
-export const toAssetOptions = (items = []) =>
-  (items ?? []).map((asset) => ({
-    ...asset,
-    displayLabel: nameWithCode(asset?.assetName, asset?.assetCode)
-  }));

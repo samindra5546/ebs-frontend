@@ -24,7 +24,8 @@ import { toAmount } from '../AssetMaintenance/AssetMaintenance.config';
 // whole filtered result rather than the visible page.
 // ============================================================
 
-const dash = (value) => (value === null || value === undefined || value === '' ? '-' : value);
+const dash = (value) =>
+  value === null || value === undefined || value === '' ? '-' : value;
 
 const money = (value) => amountFormatter(toAmount(value));
 
@@ -36,11 +37,15 @@ const GainLossCell = ({ value }) => (
 );
 
 const methodName = (row, methodOptions) =>
-  row?.disposalMethodName || getEnumName(methodOptions, row?.disposalMethod) || '';
+  row?.disposalMethodName ||
+  getEnumName(methodOptions, row?.disposalMethod) ||
+  '';
 
 // Only a Sale has a payment type; Scrap / Donation / WriteOff come back null.
 const paymentTypeName = (row, paymentTypeOptions) =>
-  row?.paymentTypeName || getEnumName(paymentTypeOptions, row?.paymentType) || '';
+  row?.paymentTypeName ||
+  getEnumName(paymentTypeOptions, row?.paymentType) ||
+  '';
 
 const amountColumn = (header, accessorKey) => ({
   header,
@@ -133,7 +138,8 @@ export const getColumns = ({
   }
 ];
 
-const plural = (count, word) => `${count} ${word}${Number(count) === 1 ? '' : 's'}`;
+const plural = (count, word) =>
+  `${count} ${word}${Number(count) === 1 ? '' : 's'}`;
 
 const totalsLabel = (totals) =>
   `${plural(totals?.units ?? 0, 'unit')} in ${plural(totals?.disposals ?? 0, 'disposal')}`;
@@ -158,22 +164,30 @@ export const buildFooterRows = (totals) =>
       ]
     : [];
 
-const assetPlaceholder = (hasAssetGroup, assetsLoading) => {
+const registrationPlaceholder = (hasAssetGroup, isLoading) => {
   if (!hasAssetGroup) return 'Select asset group first';
-  return assetsLoading ? 'Loading...' : 'Select Asset';
+  return isLoading ? 'Loading...' : 'Select Asset Registration';
 };
 
-// Names match the AssetDisposalReport query params in swagger. The Asset
-// Group -> Asset Sub Group -> Asset Name trio behaves exactly as on the
-// Asset Maintenance Report: Asset Name is a free-text search until an asset
-// is picked, then shows that asset's name, locked.
+const unitPlaceholder = (hasRegistration, isLoading) => {
+  if (!hasRegistration) return 'Select asset registration first';
+  return isLoading ? 'Loading...' : 'Select Asset';
+};
+
+// Names match the AssetDisposalReport query params in swagger. Asset Group ->
+// Asset Registration -> Asset behaves exactly as on the Asset Maintenance
+// Report: Asset Name is a free-text search until an asset is picked, then
+// shows that asset's name, locked.
 export const getSearchFields = ({
   assetGroupOptions = [],
-  assetOptions = [],
+  registrationOptions = [],
+  unitOptions = [],
   methodOptions = [],
   paymentTypeOptions = [],
-  assetsLoading = false,
+  registrationLoading = false,
+  unitLoading = false,
   hasAssetGroup = false,
+  hasRegistration = false,
   selectedAssetName = ''
 }) => [
   // Backend free-text `Search`. Verified on dev 2026-10-07: it matches CODES
@@ -205,16 +219,27 @@ export const getSearchFields = ({
     dataValue: 'id',
     placeholder: 'Select Asset Group',
     isSearchable: true,
-    clearOnChange: ['AssetId']
+    clearOnChange: ['AssetRegistrationId', 'AssetRegistrationDetailId']
   },
   {
-    label: 'Asset Sub Group',
-    name: 'AssetId',
+    label: 'Asset Registration',
+    name: 'AssetRegistrationId',
     type: 'dropdown',
-    options: assetOptions,
+    options: registrationOptions,
     dataLabel: 'displayLabel',
-    dataValue: 'assetId',
-    placeholder: assetPlaceholder(hasAssetGroup, assetsLoading),
+    dataValue: 'id',
+    placeholder: registrationPlaceholder(hasAssetGroup, registrationLoading),
+    isSearchable: true,
+    clearOnChange: ['AssetRegistrationDetailId']
+  },
+  {
+    label: 'Asset',
+    name: 'AssetRegistrationDetailId',
+    type: 'dropdown',
+    options: unitOptions,
+    dataLabel: 'label',
+    dataValue: 'value',
+    placeholder: unitPlaceholder(hasRegistration, unitLoading),
     isSearchable: true
   },
   {

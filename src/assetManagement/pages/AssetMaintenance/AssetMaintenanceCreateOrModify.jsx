@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
@@ -20,6 +20,7 @@ import { API } from '@assetManagement/api/endPoint';
 import useGET from '@assetManagement/hooks/use-get.hook';
 import usePost from '@assetManagement/hooks/use-post.hook';
 import usePut from '@assetManagement/hooks/use-put.hook';
+import useAssetInfoByUnit from '@assetManagement/hooks/useAssetInfoByUnit';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 import formatAmountInput from '@assetManagement/Utils/formatAmountInput';
 
@@ -32,6 +33,7 @@ import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import useAccountingGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import { notifySuccess } from '@accounting/utils/customToast';
 import useLoadingToast from '@accounting/utils/useLoadingToast';
 
@@ -154,6 +156,11 @@ const SectionCard = ({ icon, title, subtitle, children }) => (
 const SelectedAssetCard = ({
   assetName,
   assetCode,
+  unitCode,
+  location,
+  allocatedSince,
+  allocationStatus,
+  isAssetInfoLoading,
   allocationLabel,
   isUnallocated,
   error
@@ -170,10 +177,31 @@ const SelectedAssetCard = ({
             <small className="text-muted d-block">
               Code: {assetCode || '-'}
             </small>
+            {unitCode && (
+              <small className="text-muted d-block">Unit: {unitCode}</small>
+            )}
+            {location && (
+              <small className="text-muted d-block">Location: {location}</small>
+            )}
+            {isAssetInfoLoading && (
+              <small className="text-muted d-block">
+                Loading asset details...
+              </small>
+            )}
             {allocationLabel && (
               <small className="text-muted d-block">
                 Allocated to: {allocationLabel}
               </small>
+            )}
+            {allocatedSince && (
+              <small className="text-muted d-block">
+                Allocated since: {allocatedSince}
+              </small>
+            )}
+            {allocationStatus && (
+              <span className="badge badge-sm badge-success light mt-1">
+                {allocationStatus}
+              </span>
             )}
             {isUnallocated && (
               <small className="text-muted d-block">Unallocated asset</small>
@@ -233,8 +261,13 @@ const AssetMaintenanceCreateOrModify = () => {
   // allocation lookups in sequence without any effect.
   const initialGroupId = isUpdate ? (rowInfo?.assetGroupId ?? '') : '';
   const initialAssetId = isUpdate ? (rowInfo?.assetID ?? '') : '';
+  const initialUnitId = isUpdate
+    ? (rowInfo?.assetRegistrationDetailId ?? '')
+    : '';
   const [assetGroupId, setAssetGroupId] = useState(initialGroupId);
   const [selectedAssetId, setSelectedAssetId] = useState(initialAssetId);
+  const [selectedUnitId, setSelectedUnitId] = useState(initialUnitId);
+  const pickedUnitRef = useRef('');
 
   const { data: assetGroupRes, isLoading: assetGroupLoading } = useGET(
     API.ASSET_GROUP_DROPDOWN,
@@ -243,15 +276,8 @@ const AssetMaintenanceCreateOrModify = () => {
   );
   const assetGroupOptions = assetGroupRes?.data ?? [];
 
-  const { data: assetInfoRes, isLoading: assetInfoLoading } = useGET(
-    `${API.ASSET_INFO_BY_GROUP}/${assetGroupId}`,
-    null,
-    Boolean(assetGroupId) && canAccess
-  );
-  const assetInfoOptions = useMemo(
-    () => assetInfoRes?.data ?? [],
-    [assetInfoRes]
-  );
+  const { assetInfo: selectedAsset, isLoading: assetInfoLoading } =
+    useAssetInfoByUnit(selectedUnitId, canAccess);
 
   const { data: registrationRes, isLoading: registrationLoading } = useGET(
     API.DISPOSABLE_ASSET_REGISTRATION_DROPDOWN,
@@ -269,31 +295,17 @@ const AssetMaintenanceCreateOrModify = () => {
     Boolean(selectedAssetId) && canAccess
   );
   const unitOptions = useMemo(() => toUnitOptions(unitRes?.data), [unitRes]);
+  const selectedUnitCode =
+    unitOptions.find((unit) => String(unit?.value) === String(selectedUnitId))
+      ?.label ?? '';
 
-  const findAssetInfo = (registrationId) => {
-    if (!registrationId) return undefined;
-    const registration = registrationOptions.find(
-      (option) => String(option?.id) === String(registrationId)
-    );
-    const code = registrationCode(registration);
-    return assetInfoOptions.find(
-      (asset) =>
-        String(asset?.assetId) === String(registrationId) ||
-        (Boolean(code) && asset?.assetCode === code)
-    );
-  };
-
-  const selectedAsset = useMemo(
-    () => findAssetInfo(selectedAssetId),
-    [assetInfoOptions, registrationOptions, selectedAssetId]
-  );
   const currentAllocationOptions = useMemo(
     () => toAllocationOptions(selectedAsset?.allocations),
     [selectedAsset]
   );
 
   // Update only: the record's saved allocation may no longer be one of the
-  // asset's current allocations (re-allocated since), so GetByAssetGroup has
+  // asset's current allocations (re-allocated since), so GetByAssetRegistrationDetail has
   // nothing to label it with. GetAll already carries that allocation's
   // employee on the row, so the option is built from the row - no extra
   // request. Dropped once the user picks a different asset: the suggestion
@@ -301,7 +313,7 @@ const AssetMaintenanceCreateOrModify = () => {
   const savedAllocation = isUpdate ? savedAllocationId(rowInfo) : '';
   const isSavedAllocationMissing =
     Boolean(savedAllocation) &&
-    String(selectedAssetId) === String(initialAssetId) &&
+    String(selectedUnitId) === String(initialUnitId) &&
     Boolean(selectedAsset) &&
     !currentAllocationOptions.some(
       (allocation) =>
@@ -399,34 +411,56 @@ const AssetMaintenanceCreateOrModify = () => {
   const handleAssetGroupChange = (option) => {
     setAssetGroupId(option?.id ?? '');
     setSelectedAssetId('');
+    setSelectedUnitId('');
+    pickedUnitRef.current = '';
     setValue('assetInfoId', '');
     applyAsset({});
   };
 
   const handleAssetInfoChange = (option) => {
     setSelectedAssetId(option?.id ?? '');
+    setSelectedUnitId('');
+    pickedUnitRef.current = '';
     if (!option?.id) {
       applyAsset({});
       return;
     }
-    const assetInfo = findAssetInfo(option.id);
     applyAsset({
-      assetID: assetInfo?.assetId ?? option.id,
-      assetName: option?.assetName ?? assetInfo?.assetName,
-      assetCode: registrationCode(option) || assetInfo?.assetCode
+      assetID: option.id,
+      assetName: option?.assetName,
+      assetCode: registrationCode(option)
     });
-    // Allocation is managed on the Asset Allocation pages. Here it is only a
-    // suggestion for the recorder, so it follows the picked asset and is
-    // never chosen by hand. GetByAssetGroup already carries the allocation,
-    // so no extra call is needed here (update's historical fallback is at
-    // isSavedAllocationMissing).
-    const [suggestedAllocation] = toAllocationOptions(assetInfo?.allocations);
-    if (suggestedAllocation) applyAllocation(suggestedAllocation);
   };
+
+  const handleUnitChange = (option) => {
+    const unitId = option?.value ?? '';
+    setSelectedUnitId(unitId);
+    pickedUnitRef.current = unitId;
+    setValue('assetAllocationID', '');
+  };
+
+  useEffect(() => {
+    if (!selectedAsset || !selectedUnitId) return;
+    if (pickedUnitRef.current !== selectedUnitId) return;
+    pickedUnitRef.current = '';
+    if (selectedAsset.assetId) {
+      setValue('assetID', selectedAsset.assetId, { shouldValidate: true });
+    }
+    if (selectedAsset.assetName) setValue('assetName', selectedAsset.assetName);
+    if (selectedAsset.assetCode) setValue('assetCode', selectedAsset.assetCode);
+    if (selectedAsset.location)
+      setValue('assetLocation', selectedAsset.location);
+    const [suggestedAllocation] = toAllocationOptions(
+      selectedAsset.allocations
+    );
+    if (suggestedAllocation) applyAllocation(suggestedAllocation);
+  }, [selectedAsset, selectedUnitId]);
 
   const fnClear = () => {
     setAssetGroupId(initialGroupId);
     setSelectedAssetId(initialAssetId);
+    setSelectedUnitId(initialUnitId);
+    pickedUnitRef.current = '';
     reset(isUpdate ? buildEditValues(rowInfo) : buildDefaultValues());
     setPreviewVoucher(null);
     setPendingPayload(null);
@@ -536,7 +570,8 @@ const AssetMaintenanceCreateOrModify = () => {
             ? 'Select Asset'
             : 'No asset unit found',
       required: true,
-      optionMaxWidth: '100%'
+      optionMaxWidth: '100%',
+      onChangeHandler: handleUnitChange
     },
     {
       label: 'Allocated To',
@@ -545,9 +580,9 @@ const AssetMaintenanceCreateOrModify = () => {
       options: allocationOptions,
       labelKey: 'displayLabel',
       valueKey: 'allocationId',
-      // Suggested from the asset, never edited here (see handleAssetInfoChange).
+      // Suggested from the asset, never edited here (see handleUnitChange).
       readOnly: true,
-      placeholder: !selectedAssetId
+      placeholder: !selectedUnitId
         ? 'Select asset first'
         : assetInfoLoading
           ? 'Loading...'
@@ -775,6 +810,15 @@ const AssetMaintenanceCreateOrModify = () => {
               <SelectedAssetCard
                 assetName={assetName}
                 assetCode={assetCode}
+                unitCode={selectedUnitCode}
+                location={selectedAsset?.location}
+                allocatedSince={
+                  selectedAsset?.assetAllocationStart
+                    ? dateFormatter(selectedAsset.assetAllocationStart)
+                    : ''
+                }
+                allocationStatus={selectedAsset?.statusName}
+                isAssetInfoLoading={assetInfoLoading}
                 allocationLabel={selectedAllocationLabel}
                 isUnallocated={isUnallocatedAsset}
                 error={errors?.assetID?.message}
