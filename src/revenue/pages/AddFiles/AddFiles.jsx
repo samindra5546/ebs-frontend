@@ -40,10 +40,14 @@ const DROPZONE_STYLE = { minHeight: '5rem', maxHeight: '7rem' };
 
 const ICON_SIZE = 30;
 
-// importResult.errors is not documented; accept plain strings or objects.
-const errorText = (error) => {
-  if (typeof error === 'string') return error;
-  return error?.message || error?.error || JSON.stringify(error);
+// importResult.errors is `[{ rowNumber, messages: [string] }]`; only the
+// messages are shown (each already names its row). Plain strings and
+// `{ message }` objects are still accepted. One entry can carry several
+// messages, hence the flat list.
+const errorTexts = (error) => {
+  if (typeof error === 'string') return [error];
+  if (Array.isArray(error?.messages)) return error.messages;
+  return [error?.message || error?.error || JSON.stringify(error)];
 };
 
 /**
@@ -53,7 +57,7 @@ const errorText = (error) => {
  */
 const toFileResult = (result) => {
   const info = result?.data ?? {};
-  const errors = (info?.importResult?.errors ?? []).map(errorText);
+  const errors = (info?.importResult?.errors ?? []).flatMap(errorTexts);
   const requestFailed = Number(result?.statusCode) >= 400;
 
   return {
