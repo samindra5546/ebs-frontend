@@ -1,5 +1,7 @@
+// --- third-party packages ---
 import * as yup from 'yup';
 
+// --- local ---
 import { getMethodFieldNames } from './utils/depreciationMethodFields';
 
 const emptyToUndefined = (value, originalValue) =>
@@ -38,15 +40,15 @@ const assetRegistrationAddSchema = yup
     serialOrModelNo: yup
       .string()
       .max(100, 'Serial No / Model No must be at most 100 characters'),
-    assetType: yup.string().required('Asset Type is required'),
-    assetGroupId: yup.string().required('Asset Group is required'),
+    assetType: yup.string().nullable().required('Asset Type is required'),
+    assetGroupId: yup.string().nullable().required('Asset Group is required'),
     brand: yup.string().max(100, 'Brand must be at most 100 characters'),
     model: yup.string().max(100, 'Model must be at most 100 characters'),
     specification: yup
       .string()
       .max(1000, 'Specification must be at most 1000 characters'),
     remarks: yup.string().max(1000, 'Remarks must be at most 1000 characters'),
-    supplierId: yup.string().required('Supplier is required'),
+    supplierId: yup.string().nullable().required('Supplier is required'),
     costPricePerUnit: yup
       .number()
       .transform(emptyToUndefined)
@@ -104,7 +106,11 @@ const assetRegistrationAddSchema = yup
         100,
         'Purchase Order No / Invoice No must be at most 100 characters'
       ),
-    purchaseDate: yup.string().required('Purchase Date is required')
+    purchaseDate: yup.string().required('Purchase Date is required'),
+    depreciationStartDate: yup
+      .string()
+      .nullable()
+      .required('Depreciation Start Date is required')
   })
   .required();
 

@@ -1,10 +1,26 @@
+// --- third-party packages ---
+import React, { useEffect, useMemo, useState } from 'react';
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { useEffect, useState } from 'react';
 import { BsEye, BsFiletypePdf } from 'react-icons/bs';
 import { FaList } from 'react-icons/fa';
 import { MdAdd, MdModeEditOutline } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 
+// --- @assetManagement module ---
+import { API } from '@assetManagement/api/endPoint';
+import useGET from '@assetManagement/hooks/use-get.hook';
+import useIsSearching from '@assetManagement/hooks/useIsSearching';
+import ASSET_TYPE_OPTIONS from '@assetManagement/Utils/asset_type';
+import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
+import {
+  nextSort,
+  sortRows,
+  toSortableHeadings
+} from '@assetManagement/Utils/tableSort';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
@@ -15,16 +31,17 @@ import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 
-import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+// --- local ---
+import { columns, getSearchFields } from './AssetRegistration.config';
 
-//CRUD HOOKS
-import { API } from '@assetManagement/api/endPoint';
-import useGET from '@assetManagement/hooks/use-get.hook';
-import useIsSearching from '@assetManagement/hooks/useIsSearching';
-import ASSET_TYPE_OPTIONS from '@assetManagement/Utils/asset_type';
-import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
-import { getSearchFields, headings } from './AssetRegistration.config';
+const assetTypeLabel = (value) =>
+  ASSET_TYPE_OPTIONS.find((option) => option.value === value)?.label ??
+  value ??
+  '';
+
+const SORT_ACCESSORS = {
+  assetType: (row) => assetTypeLabel(row?.assetType)
+};
 
 const AssetRegistration = () => {
   const { hasViewPermission, hasAddPermission, hasDownloadPermission } =
@@ -38,6 +55,7 @@ const AssetRegistration = () => {
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
+  const [sort, setSort] = useState({ key: '', direction: '' });
 
   useEffect(() => {
     if (!searchLayout) {
@@ -142,10 +160,18 @@ const AssetRegistration = () => {
     hasViewPermission
   );
 
-  const assetTypeLabel = (value) =>
-    ASSET_TYPE_OPTIONS.find((option) => option.value === value)?.label ??
-    value ??
-    '';
+  const headings = toSortableHeadings(columns, sort, (key) =>
+    setSort((current) => nextSort(current, key))
+  );
+
+  const tableData = useMemo(() => {
+    const pageData = data?.data;
+    if (!Array.isArray(pageData?.data)) return pageData;
+    return {
+      ...pageData,
+      data: sortRows(pageData.data, sort, SORT_ACCESSORS)
+    };
+  }, [data, sort]);
 
   const printPdf = () => {
     const header = [
@@ -155,10 +181,7 @@ const AssetRegistration = () => {
       'Asset Type'
     ].map((text) => ({ text, bold: true, fillColor: '#eeeeee' }));
 
-    // ASSET_REGISTRATION_LIST's rows are nested one level deeper than
-    // CommonTable's own `data` prop (data?.data?.data) - see CommonTable.jsx's
-    // own `data?.data || data` fallback, which is reading this same object.
-    const assetRows = data?.data?.data ?? [];
+    const assetRows = tableData?.data ?? [];
 
     const rows = assetRows.map((item) => [
       item?.assetCode ?? '',
@@ -244,7 +267,7 @@ const AssetRegistration = () => {
                 <div className="dep-rules-table">
                   <CommonTable
                     headings={headings}
-                    data={data?.data}
+                    data={tableData}
                     isLoading={isLoading}
                     actionIcons={actionIcons}
                     page={page}

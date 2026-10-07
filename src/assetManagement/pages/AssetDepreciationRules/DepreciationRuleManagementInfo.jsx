@@ -8,6 +8,11 @@ import { API } from '@assetManagement/api/endPoint';
 import useGET from '@assetManagement/hooks/use-get.hook';
 import useIsSearching from '@assetManagement/hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
+import {
+  SortableLabel,
+  nextSort,
+  sortRows
+} from '@assetManagement/Utils/tableSort';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
@@ -17,9 +22,6 @@ import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
 import CommonTable from '@accounting/components/common/CommonTable';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
-
-// --- local ---
-import { SortableLabel, nextSort, sortRows } from './depreciationRule.config';
 
 const SORTABLE_COLUMNS = [
   { label: 'Rule ID', key: 'ruleCode' },

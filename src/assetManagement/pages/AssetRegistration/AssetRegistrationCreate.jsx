@@ -1,32 +1,38 @@
+// --- third-party packages ---
+import React, { useEffect, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
-// useMemo is only needed by the commented-out paymentGlOptions block below.
-import { useEffect, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { BsArrowLeft } from 'react-icons/bs';
+import {
+  BsArrowLeft,
+  BsBoxSeam,
+  BsCalculator,
+  BsCart3,
+  BsCashCoin
+} from 'react-icons/bs';
 import { useNavigate } from 'react-router-dom';
 
-import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import CommonInputFields from '@accounting/components/common/CommonInputFields';
-import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
-import assetRegistrationAddSchema from './assetRegistrationAddSchema';
-
-import { notifyError, notifySuccess } from '@accounting/utils/customToast';
-import useLoadingToast from '@accounting/utils/useLoadingToast';
-
-//CRUD HOOKS
-import { useUserContext } from '@/context/UserProvider';
-import { getActiveBranch } from '@/utilities/localStorage';
-import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
-import transactionPDFMaker from '@accounting/components/pdf/transactionPDFMaker';
-import useAccountingGET from '@accounting/hooks/use-get.hook';
-import { withoutEmptyValues } from '@accounting/utils/commonFunc';
-import { getSCEIndicator } from '@accounting/utils/constants';
+// --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
+import SectionCard from '@assetManagement/components/SectionCard';
 import useGET from '@assetManagement/hooks/use-get.hook';
 import usePost from '@assetManagement/hooks/use-post.hook';
 import assetManagementAxiosInstance from '@assetManagement/Utils/assetManagementAxiosInstance';
+import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 
+// --- other modules ---
+import { useUserContext } from '@/context/UserProvider';
+import { getActiveBranch } from '@/utilities/localStorage';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import transactionPDFMaker from '@accounting/components/pdf/transactionPDFMaker';
+import { withoutEmptyValues } from '@accounting/utils/commonFunc';
+import { getSCEIndicator } from '@accounting/utils/constants';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import useLoadingToast from '@accounting/utils/useLoadingToast';
+
+// --- local ---
+import assetRegistrationAddSchema from './assetRegistrationAddSchema';
 import AssetRegistrationVoucherPreviewModal from './components/AssetRegistrationVoucherPreviewModal';
 import ReadOnlyField from './components/ReadOnlyField';
 import {
@@ -72,15 +78,18 @@ const AssetRegistrationCreate = () => {
   const [depreciationInfo, setDepreciationInfo] = useState(
     EMPTY_DEPRECIATION_INFO
   );
+  const [selectedAssetGroupId, setSelectedAssetGroupId] = useState('');
   const [selectedSupplier, setSelectedSupplier] = useState(null);
   const [showPreview, setShowPreview] = useState(false);
   const [pendingPayload, setPendingPayload] = useState(null);
 
-  const { data: assetGroupRes, isFetching: assetGroupLoading } = useGET(
+  const { data: assetGroupRes, isLoading: assetGroupQueryLoading } = useGET(
     API.ASSET_REGISTRATION_ASSET_GROUP_DROPDOWN,
     { assetType: selectedAssetType },
     Boolean(selectedAssetType)
   );
+  const assetGroupLoading =
+    Boolean(selectedAssetType) && assetGroupQueryLoading;
 
   // Payment Mode field is commented out in buildPurchaseInfoFields - the
   // dropdown fetch would otherwise fire on every visit for nothing.
@@ -92,12 +101,32 @@ const AssetRegistrationCreate = () => {
   // const paymentModeOptions = paymentModeRes?.data ?? [];
   const assetGroupOptions = assetGroupRes?.data ?? [];
 
-  const { data: supplierRes } = useAccountingGET(
-    ACCOUNTING_API.SUPPLIER_DD,
+  const { data: groupDetailRes, isSuccess: groupDetailLoaded } = useGET(
+    `${API.ASSET_GROUP_GET}/${selectedAssetGroupId}`,
     null,
-    true
+    Boolean(selectedAssetGroupId)
   );
-  const supplierOptions = supplierRes?.data ?? [];
+  const payableGlId = selectedAssetGroupId
+    ? (groupDetailRes?.data?.payableGLId ?? '')
+    : '';
+
+  const { data: supplierRes, isLoading: supplierQueryLoading } = useGET(
+    API.SUPPLIER_DROPDOWN,
+    { reconGlId: payableGlId, hasReconGL: true, active: true },
+    Boolean(payableGlId)
+  );
+  const supplierLoading = Boolean(payableGlId) && supplierQueryLoading;
+  const supplierOptions = payableGlId ? (supplierRes?.data ?? []) : [];
+
+  const getSupplierPlaceholder = () => {
+    if (!selectedAssetGroupId) return 'Select asset group first';
+    if (!payableGlId) {
+      return groupDetailLoaded
+        ? 'No Payable GL set on this asset group'
+        : 'Loading...';
+    }
+    return supplierLoading ? 'Loading...' : 'Search supplier';
+  };
 
   // GL Name & Code field is commented out in buildPurchaseInfoFields - this
   // pulled the whole unpaginated chart of accounts on every visit for nothing.
@@ -137,7 +166,6 @@ const AssetRegistrationCreate = () => {
       brand: '',
       assetGroupId: '',
       remarks: '',
-      currentStatus: 1,
       costPricePerUnit: '',
       costOfPurchase: '',
       tds: '',
@@ -218,14 +246,23 @@ const AssetRegistrationCreate = () => {
     applyAssetCode('');
   };
 
+  const clearSupplier = () => {
+    setValue('supplierId', '');
+    setSelectedSupplier(null);
+  };
+
   const handleAssetTypeChange = (option) => {
     setSelectedAssetType(option?.value ?? '');
     setValue('assetGroupId', '');
+    setSelectedAssetGroupId('');
+    clearSupplier();
     clearGlInfo();
     clearDepreciationMethod();
   };
 
   const handleAssetGroupChange = (option) => {
+    setSelectedAssetGroupId(option?.id ?? '');
+    clearSupplier();
     if (!option?.id) {
       clearGlInfo();
       clearDepreciationMethod();
@@ -244,6 +281,7 @@ const AssetRegistrationCreate = () => {
     setSelectedAssetType('');
     setGlInfo(EMPTY_GL_INFO);
     setDepreciationInfo(EMPTY_DEPRECIATION_INFO);
+    setSelectedAssetGroupId('');
     setSelectedSupplier(null);
   };
 
@@ -320,7 +358,6 @@ const AssetRegistrationCreate = () => {
       model: data.model,
       specification: data.specification,
       remarks: data.remarks,
-      currentStatus: toNumberOrNull(data.currentStatus),
       costPricePerUnit: Number(data.costPricePerUnit),
       costOfPurchase: Number(data.costOfPurchase),
       tds: toNumberOrNull(data.tds),
@@ -412,6 +449,9 @@ const AssetRegistrationCreate = () => {
 
   const purchaseInfoFields = buildPurchaseInfoFields({
     supplierOptions,
+    supplierLoading,
+    supplierPlaceholder: getSupplierPlaceholder(),
+    hasPayableGl: Boolean(payableGlId),
     handleSupplierChange
     // paymentModeOptions,
     // paymentGlOptions
@@ -455,10 +495,11 @@ const AssetRegistrationCreate = () => {
             <div className="card-body">
               <form onSubmit={handleSubmit(onSubmit)}>
                 <div className="row">
-                  {/* Basic Info */}
                   <div className="col-lg-6 mb-3">
-                    <div className="border rounded p-3 h-100">
-                      <h5 className="mb-4">Basic Info</h5>
+                    <SectionCard
+                      icon={<BsBoxSeam size={18} />}
+                      title="Basic Info"
+                      subtitle="Identify the asset and the group it belongs to">
                       {basicInfoFields.map(renderField)}
                       <ReadOnlyField
                         label="Asset GL Name & Code"
@@ -470,47 +511,51 @@ const AssetRegistrationCreate = () => {
                         value={glInfo.payableGlNameAndCode}
                         placeholder="Select Asset Group to auto-fill"
                       />
-                    </div>
+                    </SectionCard>
                   </div>
 
-                  {/* Financial Info + Purchase Info */}
-                  <div className="col-lg-6 mb-3">
-                    <div className="border rounded p-3 mb-3">
-                      <h5 className="mb-4">Financial Info</h5>
+                  <div className="col-lg-6 mb-3 d-flex flex-column gap-3">
+                    <SectionCard
+                      icon={<BsCashCoin size={18} />}
+                      title="Financial Info"
+                      subtitle="Cost and tax deductions"
+                      className="">
                       {financialInfoFields.map(renderField)}
-                    </div>
+                    </SectionCard>
 
-                    <div className="border rounded p-3">
-                      <h5 className="mb-4">Purchase Info</h5>
+                    <SectionCard
+                      icon={<BsCart3 size={18} />}
+                      title="Purchase Info"
+                      subtitle="Supplier list follows the asset group's payable GL"
+                      className="flex-grow-1">
                       {purchaseInfoFields.map(renderField)}
-                    </div>
+                    </SectionCard>
                   </div>
                 </div>
 
-                {/* Depreciation */}
-                <div className="row">
-                  <div className="col-lg-12 mb-3">
-                    <div className="border rounded p-3">
-                      <h5 className="mb-4">Depreciation</h5>
-                      <div className="row">
-                        <div className="col-lg-6">
-                          <ReadOnlyField
-                            label="Depreciation Method"
-                            value={depreciationInfo.depreciationMethodName}
-                            placeholder="Select Asset Group to auto-fill"
-                          />
-                        </div>
-                        <div className="col-lg-6">
-                          {renderField(depreciationStartDateField)}
-                        </div>
-                        {depreciationMethodFields.map((field) => (
-                          <div className="col-lg-6" key={field.name}>
-                            {renderField(field)}
-                          </div>
-                        ))}
+                <div className="mb-3">
+                  <SectionCard
+                    icon={<BsCalculator size={18} />}
+                    title="Depreciation"
+                    subtitle="Method comes from the selected asset group">
+                    <div className="row">
+                      <div className="col-lg-6">
+                        <ReadOnlyField
+                          label="Depreciation Method"
+                          value={depreciationInfo.depreciationMethodName}
+                          placeholder="Select Asset Group to auto-fill"
+                        />
                       </div>
+                      <div className="col-lg-6">
+                        {renderField(depreciationStartDateField)}
+                      </div>
+                      {depreciationMethodFields.map((field) => (
+                        <div className="col-lg-6" key={field.name}>
+                          {renderField(field)}
+                        </div>
+                      ))}
                     </div>
-                  </div>
+                  </SectionCard>
                 </div>
 
                 <div className="d-flex justify-content-center gap-3 mt-4">
