@@ -467,6 +467,7 @@ const AssetGroupCreate = () => {
                                 options={ASSET_TYPE_OPTIONS}
                                 labelKey="label"
                                 valueKey="value"
+                                isClearable={!node.IsMapped}
                                 readOnly={node.IsMapped}
                                 placeholder="Select Type"
                               />
@@ -491,6 +492,7 @@ const AssetGroupCreate = () => {
                                     options={columnOptions}
                                     labelKey="displayLabel"
                                     valueKey="id"
+                                    isClearable={!node.IsMapped}
                                     readOnly={node.IsMapped}
                                     placeholder={glPlaceholder(
                                       isGlLoading,
