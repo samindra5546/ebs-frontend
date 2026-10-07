@@ -33,7 +33,10 @@ export const singleTransaction = {
   // anything not named there is dropped.
   suggestedSide: null,
 
-  isIgnore: false,
+  // Excluded from tax by default (business rule, 2026-10-03). The row's
+  // "Incl. Tax" box shows the inverse, so it starts unchecked; only a user
+  // ticking it sends isIgnore: false. Shared with journalDetailSingleRow below.
+  isIgnore: true,
   attachment: []
 };
 
@@ -441,7 +444,8 @@ export const journalDetailSingleRow = {
   feederName: '',
   feederId: null,
 
-  isIgnore: false
+  // Excluded from tax by default - same rule as singleTransaction above.
+  isIgnore: true
 };
 
 export const initialValues = {

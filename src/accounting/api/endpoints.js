@@ -40,6 +40,8 @@ export const API = {
   //Sub GL API
   GetDropdownForCFSParentDetails: `${ApiPrefix}/CFSParentDetails/GetDropdownForCFSParentDetails`,
   GetActualSubGLCode: `${ApiPrefix}/ChartofAccount/GetActualSubGLCode/`,
+  // Paginated (AccountNo, AccountName, IsActive, ..., PageNumber, PageSize).
+  GetAllChartOfAccount: `${ApiPrefix}/ChartofAccount/GetAll`,
   AddChartOfAccount: `${ApiPrefix}/ChartofAccount/Add`,
   DeleteChartOfAccount: `${ApiPrefix}/ChartofAccount/Delete`,
   GetChartOfAccountById: `${ApiPrefix}/ChartofAccount/Get`,
@@ -98,6 +100,14 @@ export const API = {
   VoucherNumberFormatDropdown: `${ApiPrefix}/SettingConfiguration/VoucherDateFormatDropdown`,
   GetVoucherNumberFormat: `${ApiPrefix}/SettingConfiguration/VoucherNumberFormat`,
   PatchVoucherNumberFormat: `${ApiPrefix}/SettingConfiguration/VoucherNumberFormat`,
+
+  // System setup status (CommonSetup) - consumed by src/accounting/systemSetup.
+  // `Status` carries the status only (every section's `data` is null);
+  // `StatusAndData` adds each section's saved values and dropdown options.
+  // Append `/${section}` to StatusAndData for one section, where section is a
+  // SetupSection enum value (see SETUP_SECTION in systemSetupConfig.js).
+  CommonSetupStatus: `${ApiPrefix}/CommonSetup/Status`,
+  CommonSetupStatusAndData: `${ApiPrefix}/CommonSetup/StatusAndData`,
 
   //Currency Rate Api
   AddCurrencyRate: `${ApiPrefix}/CurrencyRateInformation/Add`,
@@ -510,6 +520,8 @@ export const API = {
   CUSTOMER_GROUPS_DD: `${ApiPrefix}/Customer/DropdownForGroups`,
   CUSTOMER_DD: `${ApiPrefix}/Customer/DropdownForCustomers`,
   CUSTOMER_EXPORT: `${ApiPrefix}/Customer/GetCustomersExportExcel`,
+  // Suggested next code for the Add form -> data.agencyCode
+  GENERATE_CUSTOMER_CODE: `${ApiPrefix}/Customer/GenerateAgencyCode`,
 
   //-------------------------------- Employee --------------------------------
   GET_LIST_EMPLOYEE: `${ApiPrefix}/Employee/GetAll`,
@@ -518,6 +530,8 @@ export const API = {
   UPDATE_EMPLOYEE: `${ApiPrefix}/Employee/Update`,
   DELETE_EMPLOYEE: `${ApiPrefix}/Employee/Delete`,
   EMPLOYEE_DD: `${ApiPrefix}/Employee/DropdownForEmployee`,
+  // Suggested next code for the Add form -> data.employeeCode
+  GENERATE_EMPLOYEE_CODE: `${ApiPrefix}/Employee/GenerateEmployeeCode`,
 
   EMPLOYEE_RECON_GL_MAP: `${ApiPrefix}/EmployeeReconGlMap/GetEmployeeReconGls`,
   EMPLOYEE_RECON_GL_ADD: `${ApiPrefix}/EmployeeReconGlMap/EmployeeReconGlMap`,
@@ -537,6 +551,8 @@ export const API = {
   DOWNLOAD_SUPPLIER: `${ApiPrefix}/Supplier/GetSupplierExportExcel`,
   SUPPLIER_GROUPS_DD: `${ApiPrefix}/Supplier/GetDropdownForSupplierGroupType`,
   SUPPLIER_DD: `${ApiPrefix}/Supplier/GetDropdownForSupplier`,
+  // Suggested next code for the Add form -> data.supplierCode
+  GENERATE_SUPPLIER_CODE: `${ApiPrefix}/Supplier/GenerateSupplierCode`,
 
   SUPPLIER_RECON_GL_MAP: `${ApiPrefix}/SupplierReconGlMap/GetSupplierReconGlMap`,
   SUPPLIER_RECON_GL_MAP_LIST: `${ApiPrefix}/SupplierReconGlMap/GetAll`,
@@ -549,6 +565,11 @@ export const API = {
   DELETE_FEEDER: `${ApiPrefix}/Feeder/Delete`,
   // Query params: reconGlId (guid), hasReconGL (bool), active (bool)
   FEEDER_DD: `${ApiPrefix}/Feeder/Dropdown`,
+  // Suggested next code for the Add form. ASSUMED -> data.feederCode, by
+  // pattern with the Customer/Supplier/Employee siblings: not deployed on the
+  // dev backend yet (404 on 2026-10-06), so the shape is unconfirmed. Until it
+  // is live the Feeder Add form just starts with an empty code, as before.
+  GENERATE_FEEDER_CODE: `${ApiPrefix}/Feeder/GenerateFeederCode`,
 
   FEEDER_RECON_GL_MAP: `${ApiPrefix}/FeederReconGlMap/GetPartiesByReconGl`,
   FEEDER_RECON_GL_MAP_LIST: `${ApiPrefix}/FeederReconGlMap/GetPaginatedReconGlMaps`,

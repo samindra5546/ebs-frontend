@@ -160,7 +160,7 @@ reconGlTypes = { Vendor: 1, Customer: 2, Bank: 3 };
 
 ### 3.8 Budget, tax exclusion, totals
 - Selecting an account fetches a read-only budget (informational only; not submitted; offset accounts skip it).
-- **Tax exclusion** (`isIgnore`) is permission-gated (`TaxPermission`): a voucher-level checkbox toggles all rows; toggling any row syncs the voucher flag. Excluded rows must balance among themselves.
+- **Tax exclusion** (`isIgnore`) is permission-gated (`TaxPermission`). Every new row and new row attachment starts **excluded** (`isIgnore: true`); the UI labels the box **Include Tax** and shows it inverted (checked ⇔ `isIgnore === false`), so only a user ticking it sends `false`. The voucher-level box is a UI-only shortcut derived from the rows (checked when every row is included), never stored or sent. Excluded rows must balance among themselves.
 
 ### 3.9 Bank cheque path *(rewritten 2026-08-02 — see `.claude/memory/voucher-cheque-section.md`)*
 - Rendered when the voucher type is bank-payment (`isBankPath`). The old "Include Cheque Information" checkbox is **gone**, along with the `includeChequeInfo` / `checkDetailsForm` flags that used to gate it — the section is a collapsible accordion (`BankChequeSection.jsx`, shared by single and batch), **closed by default**, that auto-expands if any of its fields fails validation.

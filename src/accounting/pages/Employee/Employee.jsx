@@ -1,7 +1,11 @@
-import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
-import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
-import { getActiveBranch } from '@/utilities/localStorage';
+// --- third-party packages ---
+import { useMemo, useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useForm } from 'react-hook-form';
+import { FaEye } from 'react-icons/fa';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+
+// --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
@@ -14,14 +18,18 @@ import usePost from '@accounting/hooks/use-post.hook';
 import usePut from '@accounting/hooks/use-put.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
+import useSuggestedCode from '@accounting/hooks/useSuggestedCode';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import { reconGlTypes } from '@accounting/utils/constants';
 import { notifySuccess } from '@accounting/utils/customToast';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { FaEye } from 'react-icons/fa';
-import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
+import { getActiveBranch } from '@/utilities/localStorage';
+
+// --- local ---
 import {
   buildEmployeeColumns,
   buildEmployeeFormSections,
@@ -99,12 +107,25 @@ const Employee = () => {
     control,
     trigger,
     resetField,
+    setValue,
+    getValues,
     formState: { errors, isDirty }
   } = useForm({
     mode: 'onChange',
     resolver: yupResolver(employeeValidationSchema),
     defaultValues: employeeInitialValues,
     values: formValues
+  });
+
+  // Add mode only: pre-fill Employee Code with the backend's suggestion. It
+  // stays editable - see useSuggestedCode.
+  const { applySuggestion: applySuggestedCode } = useSuggestedCode({
+    endpoint: API.GENERATE_EMPLOYEE_CODE,
+    responseKey: 'employeeCode',
+    fieldName: 'employeeCode',
+    enabled: isAdd && !isUpdating,
+    getValues,
+    setValue
   });
 
   // ------------------------------ mutations ------------------------------
@@ -168,12 +189,17 @@ const Employee = () => {
     else addEmployee(payload);
   };
 
+  // Clear returns the add form to how it opened, suggested code included -
+  // but only when the code itself was one of the fields reset, so a partial
+  // reset never overwrites a code the user typed.
   const clearCurrentStep = (fieldNames = []) => {
     if (!fieldNames?.length) {
       reset(formValues);
+      applySuggestedCode();
       return;
     }
     fieldNames.forEach((fieldName) => resetField(fieldName));
+    if (fieldNames.includes('employeeCode')) applySuggestedCode();
   };
 
   // ------------------------------ config ------------------------------

@@ -1,9 +1,14 @@
 // --- third-party packages ---
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { BsArrowLeft } from 'react-icons/bs';
-import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
+import {
+  MdAddCircle,
+  MdCheckCircle,
+  MdError,
+  MdRemoveCircle
+} from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 
 // --- @revenue module ---
@@ -22,7 +27,7 @@ import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields, {
   Label
 } from '@accounting/components/common/CommonInputFields';
-import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import CommonModal from '@accounting/components/common/CommonModal';
 
 // --- local ---
 import addFilesSchema, { hasType } from './addFilesSchema';
@@ -34,6 +39,36 @@ const EMPTY_ROW = { excelType: '', file: [] };
 const DROPZONE_STYLE = { minHeight: '5rem', maxHeight: '7rem' };
 
 const ICON_SIZE = 30;
+
+// importResult.errors is `[{ rowNumber, messages: [string] }]`; only the
+// messages are shown (each already names its row). Plain strings and
+// `{ message }` objects are still accepted. One entry can carry several
+// messages, hence the flat list.
+const errorTexts = (error) => {
+  if (typeof error === 'string') return [error];
+  if (Array.isArray(error?.messages)) return error.messages;
+  return [error?.message || error?.error || JSON.stringify(error)];
+};
+
+/**
+ * One file's outcome, flattened for the result modal. A file is a failure when
+ * its own statusCode is >= 400 (its `data` may then be null, so the top-level
+ * message is the fallback) or when the import rejected rows.
+ */
+const toFileResult = (result) => {
+  const info = result?.data ?? {};
+  const errors = (info?.importResult?.errors ?? []).flatMap(errorTexts);
+  const requestFailed = Number(result?.statusCode) >= 400;
+
+  return {
+    fileName: result?.fileName ?? info?.fileName,
+    statusName: info?.statusName || (requestFailed ? 'Failed' : ''),
+    statusMessage: info?.statusMessage || result?.message,
+    errors,
+    errorsTruncated: !!info?.importResult?.errorsTruncated,
+    ok: !requestFailed && errors.length === 0
+  };
+};
 
 const AddFiles = () => {
   const navigate = useNavigate();
@@ -91,38 +126,45 @@ const AddFiles = () => {
   // holds a reference to the shared constant.
   const handleCancel = () => reset({ rows: [{ ...EMPTY_ROW }] });
 
-  /**
-   * The upload answers per FILE, each with its own statusCode, under an overall
-   * success - so a 2xx does not mean every file was accepted. Any failure is
-   * surfaced by name and the page STAYS where it is, with the form untouched;
-   * only a fully successful upload goes back to the list. (A request-level
-   * failure never reaches here - usePost toasts it and the page stays too.)
-   *
-   * ⚠ Staying means a retry re-sends every row, including files that were
-   * accepted the first time.
-   */
+  // The upload answers per FILE, each with its own statusCode, under an overall
+  // success - so a 2xx does not mean every file was accepted. Every outcome,
+  // good or bad, goes to the result modal (no toasts). On a failure the page
+  // STAYS with the form untouched; only a fully successful upload goes back to
+  // the list, once the modal is closed.
+  //
+  // ⚠ Staying means a retry re-sends every row, including files that were
+  // accepted the first time.
+  const [uploadResults, setUploadResults] = useState(null);
+
   const onUploadSuccess = (message, results) => {
-    const failed = (Array.isArray(results) ? results : []).filter(
-      (result) => Number(result?.statusCode) >= 400
-    );
+    setUploadResults({
+      message,
+      files: (Array.isArray(results) ? results : []).map(toFileResult)
+    });
+  };
 
-    if (failed.length) {
-      notifyError(
-        failed
-          .map((result) => `${result?.fileName}: ${result?.message}`)
-          .join('\n')
-      );
-      return;
-    }
+  // A request-level failure (the whole upload rejected) uses the same modal.
+  const onUploadError = (error) => {
+    const body = error?.response?.data;
 
-    notifySuccess(message || 'Files uploaded');
-    navigate(-1);
+    setUploadResults({
+      message: body?.message || error?.message || 'Upload failed',
+      files: Array.isArray(body?.data) ? body.data.map(toFileResult) : []
+    });
+  };
+
+  const resultsAllOk =
+    uploadResults?.files?.length > 0 && uploadResults.files.every((f) => f.ok);
+
+  const closeResults = () => {
+    setUploadResults(null);
+    if (resultsAllOk) navigate(-1);
   };
 
   const { mutate: uploadFiles, isLoading: uploading } = usePost(
     API.UPLOAD_FILES,
     onUploadSuccess,
-    undefined,
+    onUploadError,
     // multipart
     true
   );
@@ -155,6 +197,51 @@ const AddFiles = () => {
 
   return (
     <>
+      <CommonModal
+        show={!!uploadResults}
+        onClose={closeResults}
+        closeOnEscape
+        showCloseButton
+        size="lg">
+        <div className="text-center mb-4">
+          {resultsAllOk ? (
+            <MdCheckCircle size={56} className="text-success mb-2" />
+          ) : (
+            <MdError size={56} className="text-danger mb-2" />
+          )}
+          <h5 className="mb-1">
+            {resultsAllOk ? 'Upload Completed' : 'Upload Failed'}
+          </h5>
+          <p className="text-muted mb-0">{uploadResults?.message}</p>
+        </div>
+
+        {uploadResults?.files?.map((file) => (
+          <div key={file.fileName} className="border rounded p-3 mb-3">
+            <div className="d-flex justify-content-between align-items-start gap-3">
+              <strong style={{ minWidth: 0, wordBreak: 'break-word' }}>
+                {file.fileName}
+              </strong>
+              <span className={file.ok ? 'text-success' : 'text-danger'}>
+                {file.statusName}
+              </span>
+            </div>
+            <div className="text-muted">{file.statusMessage}</div>
+
+            {file.errors.length > 0 && (
+              <ul
+                className="text-danger mt-2 mb-0 ps-3"
+                style={{ maxHeight: '10rem', overflowY: 'auto' }}>
+                {file.errors.map((error, index) => (
+                  // eslint-disable-next-line react/no-array-index-key
+                  <li key={index}>{error}</li>
+                ))}
+                {file.errorsTruncated && <li>...more errors not shown</li>}
+              </ul>
+            )}
+          </div>
+        ))}
+      </CommonModal>
+
       <AccPageTitle motherMenu={TITLE_TEXT} activeMenu={ADD_FILES_TITLE_TEXT} />
 
       <div className="row">
@@ -208,6 +295,7 @@ const AddFiles = () => {
                       name={`rows.${index}.file`}
                       fileType={EXCEL_FILE_TYPES}
                       fileTypeLabel={EXCEL_FILE_TYPE_LABEL}
+                      maxFileSizeMB={10}
                       // One workbook per row, enforced two ways: no
                       // multi-select in the dialog, and a hard cap on what the
                       // field can hold.

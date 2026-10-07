@@ -44,6 +44,8 @@ const FileIcon = ({ ext }) => {
   );
 };
 
+// "Incl. Tax" box - shown inverted (checked <=> isIgnore false). onToggleIgnore
+// flips isIgnore itself, so the toggle needs no inversion of its own.
 const IgnoreCell = ({ showTaxColumn, isIgnore, onToggleIgnore }) => {
   if (!showTaxColumn) return null;
 
@@ -52,9 +54,9 @@ const IgnoreCell = ({ showTaxColumn, isIgnore, onToggleIgnore }) => {
       <input
         type="checkbox"
         className="form-check-input"
-        checked={!!isIgnore}
+        checked={!isIgnore}
         onChange={onToggleIgnore}
-        title="Exclude from Tax Accounting"
+        title="Include in Tax Accounting"
         data-testid="attachment-extax"
       />
     </td>
