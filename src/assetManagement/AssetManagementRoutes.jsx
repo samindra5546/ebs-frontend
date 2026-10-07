@@ -6,6 +6,9 @@ const AssetGroupList = lazy(() => import('./pages/AssetGroup/AssetGroupList'));
 const AssetGroupCreate = lazy(
   () => import('./pages/AssetGroup/AssetGroupCreate')
 );
+const AssetGroupUpdate = lazy(
+  () => import('./pages/AssetGroup/AssetGroupUpdate')
+);
 
 const AssetDepreciationRulesList = lazy(
   () => import('./pages/AssetDepreciationRules/AssetDepreciationRulesList')
@@ -84,6 +87,10 @@ const AssetManagementRoutes = [
   {
     path: 'asset-group/create',
     element: <AssetGroupCreate />
+  },
+  {
+    path: 'asset-group/update',
+    element: <AssetGroupUpdate />
   },
   {
     path: 'asset-depreciation-rules',

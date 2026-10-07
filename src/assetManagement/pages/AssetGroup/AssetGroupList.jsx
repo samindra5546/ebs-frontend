@@ -1,9 +1,7 @@
 import React, { Fragment, useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
-import { MdDelete } from 'react-icons/md';
-import pdfMake from 'pdfmake/build/pdfmake.js';
+import { MdDelete, MdEdit } from 'react-icons/md';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
@@ -15,8 +13,6 @@ import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import { exportToExcel } from '@accounting/utils/exportToExcel';
-import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
-import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 import { checkForConfirmation } from '@accounting/utils/other-text';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
@@ -75,8 +71,7 @@ const AssetGroupList = () => {
     receivableAcc: (item) =>
       nameCode(item?.receivableAccName, item?.receivableAccNo),
     cashAcc: (item) => nameCode(item?.cashAccName, item?.cashAccNo),
-    description: (item) => item?.description,
-    isActive: (item) => item?.isActive
+    description: (item) => item?.description
   };
 
   const matchesFilters = (item, filters) =>
@@ -96,10 +91,7 @@ const AssetGroupList = () => {
         .includes(String(value).trim().toLowerCase());
     });
 
-  // Status is excluded (matches its own enableGlobalFilter: false on the column).
-  const globalSearchableGetters = Object.entries(columnValueGetters)
-    .filter(([id]) => id !== 'isActive')
-    .map(([, getValue]) => getValue);
+  const globalSearchableGetters = Object.values(columnValueGetters);
 
   const matchesGlobalFilter = (item, search) => {
     if (!search?.trim()) return true;
@@ -238,26 +230,6 @@ const AssetGroupList = () => {
       accessorFn: (row) => row?.description,
       enableColumnFilter: true,
       filterFn: 'customFilter'
-    },
-    {
-      header: 'Status',
-      accessorKey: 'isActive',
-      enableSorting: false,
-      cell: ({ getValue }) => {
-        const value = getValue();
-        return value ? <span>🟢 Active</span> : <span>🔴 Inactive</span>;
-      },
-      meta: {
-        align: 'center',
-        filterType: 'select',
-        filterOptions: [
-          { value: '', label: '-- Select --' },
-          { value: true, label: 'Active' },
-          { value: false, label: 'Inactive' }
-        ]
-      },
-      filterFn: 'selectorFilter',
-      enableGlobalFilter: false
     }
   ];
 
@@ -294,7 +266,21 @@ const AssetGroupList = () => {
     if (confirmed) deleteAssetGroup(item.id);
   };
 
+  const handleEdit = (item) => {
+    if (!item?.id) return;
+    navigate('update', { state: { data: item, mode: 'update' } });
+  };
+
   const actionIcons = [
+    {
+      icon: <MdEdit color="white" size={16} />,
+      handler: handleEdit,
+      bgColor: 'btn-warning',
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update,
+      isShow: ({ original: item = {} }) =>
+        hasUpdatePermission && !item?.isParentGroup
+    },
     {
       icon: <MdDelete color="white" size={16} />,
       handler: handleDelete,
@@ -326,8 +312,7 @@ const AssetGroupList = () => {
     'Expense GL': nameCode(item?.expenseAccName, item?.expenseAccNo),
     'Receivable GL': nameCode(item?.receivableAccName, item?.receivableAccNo),
     'Cash GL': nameCode(item?.cashAccName, item?.cashAccNo),
-    Description: item?.description ?? '',
-    Status: item?.isActive ? 'Active' : 'Inactive'
+    Description: item?.description ?? ''
   });
 
   const exportData = filterAssetGroupTree(
@@ -338,80 +323,6 @@ const AssetGroupList = () => {
 
   const handleExportExcel = () => {
     exportToExcel(exportData, LIST, setExcelLoading, glExportColumns, true);
-  };
-
-  const flattenTreeForPdf = (nodes = [], depth = 0) =>
-    nodes.flatMap((node) => [
-      { ...glExportColumns(node), depth },
-      ...flattenTreeForPdf(node?.children ?? [], depth + 1)
-    ]);
-
-  const printPdf = () => {
-    const header = [
-      'Asset Group',
-      'Depreciation Expense GL',
-      'Accumulated Depreciation GL',
-      'Gain/Loss GL',
-      'Revaluation Reserve GL',
-      'Fixed Asset GL',
-      'Payable GL',
-      'Expense GL',
-      'Receivable GL',
-      'Cash GL',
-      'Description',
-      'Status'
-    ].map((text) => ({ text, bold: true, fillColor: '#eeeeee' }));
-
-    const rows = flattenTreeForPdf(exportData).map((row) => [
-      { text: row['Asset Group'], margin: [row.depth * 10, 0, 0, 0] },
-      row['Depreciation Expense GL'],
-      row['Accumulated Depreciation GL'],
-      row['Gain/Loss GL'],
-      row['Revaluation Reserve GL'],
-      row['Fixed Asset GL'],
-      row['Payable GL'],
-      row['Expense GL'],
-      row['Receivable GL'],
-      row['Cash GL'],
-      row.Description,
-      row.Status
-    ]);
-
-    const docDef = createDocDef(
-      {
-        pageOrientation: 'landscape',
-        content: [
-          { text: LIST, style: 'header', alignment: 'center' },
-          {
-            fontSize: 8,
-            table: {
-              headerRows: 1,
-              widths: [
-                '*',
-                '*',
-                '*',
-                '*',
-                '*',
-                '*',
-                '*',
-                '*',
-                '*',
-                '*',
-                '*',
-                'auto'
-              ],
-              body: [header, ...rows]
-            },
-            layout: { hLineColor: 'gray', vLineColor: 'gray' }
-          }
-        ]
-      },
-      LIST
-    );
-
-    pdfMake
-      .createPdf(docDef, undefined, undefined, vfs_fonts)
-      .download(`${LIST}.pdf`);
   };
 
   return (
@@ -428,16 +339,6 @@ const AssetGroupList = () => {
 
         {hasDownloadPermission && (
           <div className="d-flex justify-content-end gap-2 mt-3 me-3">
-            <CommonTooltip text={'PDF'}>
-              <button
-                type="button"
-                onClick={printPdf}
-                className="btn btn-success shadow sharp me-1"
-                disabled={isLoading}>
-                <BsFiletypePdf className="fs-3" />
-              </button>
-            </CommonTooltip>
-
             <CommonTooltip text={'Excel'}>
               <button
                 type="button"

@@ -1,6 +1,6 @@
-import ASSET_STATUS_OPTIONS from '../../../Utils/asset_status';
-import ASSET_TYPE_OPTIONS from '../../../Utils/asset_type';
-import formatAmountInput from '../../../Utils/formatAmountInput';
+// --- @assetManagement module ---
+import ASSET_TYPE_OPTIONS from '@assetManagement/Utils/asset_type';
+import formatAmountInput from '@assetManagement/Utils/formatAmountInput';
 
 export const buildBasicInfoFields = ({
   assetGroupOptions,
@@ -15,6 +15,38 @@ export const buildBasicInfoFields = ({
     type: 'text',
     placeholder: 'Enter Asset Name',
     required: true
+  },
+  {
+    label: 'Asset Type',
+    name: 'assetType',
+    type: 'searchableDropdown',
+    options: ASSET_TYPE_OPTIONS,
+    labelKey: 'label',
+    valueKey: 'value',
+    placeholder: 'Select asset type',
+    required: true,
+    isClearable: true,
+    optionMaxWidth: '100%',
+    onChangeHandler: handleAssetTypeChange
+  },
+  {
+    label: 'Asset Group',
+    name: 'assetGroupId',
+    type: 'searchableDropdown',
+    options: assetGroupOptions,
+    labelKey: 'assetGroupName',
+    valueKey: 'id',
+    isLoading: assetGroupLoading,
+    placeholder: selectedAssetType
+      ? assetGroupLoading
+        ? 'Loading...'
+        : 'Search asset group'
+      : 'Select asset type first',
+    required: true,
+    isClearable: true,
+    readOnly: !selectedAssetType,
+    optionMaxWidth: '100%',
+    onChangeHandler: handleAssetGroupChange
   },
   {
     label: 'Asset Code',
@@ -45,6 +77,12 @@ export const buildBasicInfoFields = ({
     placeholder: 'Enter Model'
   },
   {
+    label: 'Brand',
+    name: 'brand',
+    type: 'text',
+    placeholder: 'Enter Brand'
+  },
+  {
     label: 'Specification',
     name: 'specification',
     type: 'textarea',
@@ -52,53 +90,11 @@ export const buildBasicInfoFields = ({
     maxLength: 1000
   },
   {
-    label: 'Asset Type',
-    name: 'assetType',
-    type: 'dropdown',
-    options: ASSET_TYPE_OPTIONS,
-    dataLabel: 'label',
-    dataValue: 'value',
-    placeholder: 'Select',
-    required: true,
-    getSelectedValue: handleAssetTypeChange
-  },
-  {
-    label: 'Brand',
-    name: 'brand',
-    type: 'text',
-    placeholder: 'Enter Brand'
-  },
-  {
-    label: 'Asset Group',
-    name: 'assetGroupId',
-    type: 'dropdown',
-    options: assetGroupOptions,
-    dataLabel: 'assetGroupName',
-    dataValue: 'id',
-    placeholder: selectedAssetType
-      ? assetGroupLoading
-        ? 'Loading...'
-        : 'Select group'
-      : 'Select asset type first',
-    required: true,
-    disabled: !selectedAssetType,
-    getSelectedValue: handleAssetGroupChange
-  },
-  {
     label: 'Remarks',
     name: 'remarks',
     type: 'textarea',
     placeholder: 'Enter Remarks',
     maxLength: 1000
-  },
-  {
-    label: 'Current Status',
-    name: 'currentStatus',
-    type: 'dropdown',
-    options: ASSET_STATUS_OPTIONS,
-    dataLabel: 'label',
-    dataValue: 'value',
-    placeholder: 'Select'
   }
 ];
 
@@ -142,6 +138,9 @@ export const buildFinancialInfoFields = () => [
 
 export const buildPurchaseInfoFields = ({
   supplierOptions,
+  supplierLoading,
+  supplierPlaceholder,
+  hasPayableGl,
   handleSupplierChange
   // paymentModeOptions,
   // paymentGlOptions
@@ -149,13 +148,17 @@ export const buildPurchaseInfoFields = ({
   {
     label: 'Supplier',
     name: 'supplierId',
-    type: 'dropdown',
+    type: 'searchableDropdown',
     options: supplierOptions,
-    dataLabel: 'name',
-    dataValue: 'id',
-    placeholder: 'Select',
+    labelKey: 'name',
+    valueKey: 'id',
+    isLoading: supplierLoading,
+    placeholder: supplierPlaceholder,
     required: true,
-    getSelectedValue: handleSupplierChange
+    isClearable: true,
+    readOnly: !hasPayableGl,
+    optionMaxWidth: '100%',
+    onChangeHandler: handleSupplierChange
   },
   {
     label: 'Purchase Order No / Invoice No',
@@ -207,5 +210,6 @@ export const buildPurchaseInfoFields = ({
 export const depreciationStartDateField = {
   label: 'Depreciation Start Date',
   name: 'depreciationStartDate',
-  type: 'datePicker'
+  type: 'datePicker',
+  required: true
 };

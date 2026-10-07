@@ -28,9 +28,11 @@ export const API = {
   // statusCode, so a 2xx overall does not mean every file was accepted.
   UPLOAD_FILES: `${ApiPrefix}/RevenueImportFile/Upload`,
 
-  //-------------------------------- Capping Information --------------------------------
-  // Scheduler-style: processes the imported capping data and answers with the
-  // batch it created - `{ statusCode, message, data: { batchCode,
-  // documentNumber } }`. Can take a while, so the caller shows a running state.
-  PROCESS_CAPPING_DATA: `${ApiPrefix}/CappingInformation/ProcessCappingData`
+  //-------------------------------- Process Revenue Data --------------------------------
+  // Scheduler-style: processes the imported capping and sales-statement data in
+  // one call and answers `{ statusCode, message, data: { capping: { statusCode,
+  // message, data: { batchCode, documentNumber } }, salesStatement: {
+  // statusCode, message, data: [{ transactionType, batchCode, documentNumber }]
+  // } } }`. Can take a while, so the caller shows a running state.
+  PROCESS_ALL: `${ApiPrefix}/ProcessRevenueData/ProcessAll`
 };

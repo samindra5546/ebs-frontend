@@ -40,6 +40,8 @@ export const API = {
   //Sub GL API
   GetDropdownForCFSParentDetails: `${ApiPrefix}/CFSParentDetails/GetDropdownForCFSParentDetails`,
   GetActualSubGLCode: `${ApiPrefix}/ChartofAccount/GetActualSubGLCode/`,
+  // Paginated (AccountNo, AccountName, IsActive, ..., PageNumber, PageSize).
+  GetAllChartOfAccount: `${ApiPrefix}/ChartofAccount/GetAll`,
   AddChartOfAccount: `${ApiPrefix}/ChartofAccount/Add`,
   DeleteChartOfAccount: `${ApiPrefix}/ChartofAccount/Delete`,
   GetChartOfAccountById: `${ApiPrefix}/ChartofAccount/Get`,
@@ -98,6 +100,14 @@ export const API = {
   VoucherNumberFormatDropdown: `${ApiPrefix}/SettingConfiguration/VoucherDateFormatDropdown`,
   GetVoucherNumberFormat: `${ApiPrefix}/SettingConfiguration/VoucherNumberFormat`,
   PatchVoucherNumberFormat: `${ApiPrefix}/SettingConfiguration/VoucherNumberFormat`,
+
+  // System setup status (CommonSetup) - consumed by src/accounting/systemSetup.
+  // `Status` carries the status only (every section's `data` is null);
+  // `StatusAndData` adds each section's saved values and dropdown options.
+  // Append `/${section}` to StatusAndData for one section, where section is a
+  // SetupSection enum value (see SETUP_SECTION in systemSetupConfig.js).
+  CommonSetupStatus: `${ApiPrefix}/CommonSetup/Status`,
+  CommonSetupStatusAndData: `${ApiPrefix}/CommonSetup/StatusAndData`,
 
   //Currency Rate Api
   AddCurrencyRate: `${ApiPrefix}/CurrencyRateInformation/Add`,

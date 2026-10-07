@@ -5,11 +5,13 @@ export const API = {
   AssetGroup_Tree: `${ApiPrefix}/AssetGroup/Tree`,
   CreateAssetGroup_Tree: `${ApiPrefix}/ChartofAccount/GetChartOfAccountAssetTree`,
   ADD_ASSET_GROUP: `${ApiPrefix}/AssetGroup/Add`,
+  UPDATE_ASSET_GROUP: `${ApiPrefix}/AssetGroup/Update`,
   DEL_ASSET_GROUP: `${ApiPrefix}/AssetGroup/Delete`,
 
   //Depreciation Rule CRUD
   LIST: `${ApiPrefix}/DepreciationRule/GetAll`,
   ADD_DEPRECIATION_RULE: `${ApiPrefix}/DepreciationRule/Add`,
+  DEPRECIATION_RULE_GET: `${ApiPrefix}/DepreciationRule/Get`,
   POSTING_TYPE_DROPDOWN: `${ApiPrefix}/DepreciationRule/PostingTypeDropdown`,
 
   //Depreciation Rule dropdown sources

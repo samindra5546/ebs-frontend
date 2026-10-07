@@ -1,15 +1,20 @@
+// --- third-party packages ---
 import { Suspense, useContext } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import NavigationPanels from '../common/components/NavigationPanels';
-import Footer from '../common/components/NavigationPanels/Footer';
-import OdooShell from '../common/components/OdooShell';
-import UnauthorizedError from '../common/pages/Error/UnauthorizedError';
-import { isOdooShell } from '../constants/shellVariant';
-import ConfigurationProvider from '../context/ConfigurationProvider';
-import { ThemeContext } from '../context/ThemeContext';
-import { useUserContext } from '../context/UserProvider';
-import CustomLoading from '../flight/components/SharedLayouts/CustomLoading';
+
+// --- other modules ---
+import SystemSetupNotifier from '@accounting/systemSetup/SystemSetupNotifier';
+import SystemSetupStatusProvider from '@accounting/systemSetup/SystemSetupStatusProvider';
+import NavigationPanels from '@/common/components/NavigationPanels';
+import Footer from '@/common/components/NavigationPanels/Footer';
+import OdooShell from '@/common/components/OdooShell';
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { isOdooShell } from '@/constants/shellVariant';
+import ConfigurationProvider from '@/context/ConfigurationProvider';
+import { ThemeContext } from '@/context/ThemeContext';
+import { useUserContext } from '@/context/UserProvider';
+import CustomLoading from '@/flight/components/SharedLayouts/CustomLoading';
 
 const AuthorizedOutlet = () => {
   const { menuToggle } = useContext(ThemeContext);
@@ -42,25 +47,31 @@ const AuthorizedOutlet = () => {
   const sidebarWrapperClass = menuToggle ? ' menu-toggle ' : ' ';
   const wrapperClass = useOdooShell ? 'odoo-shell' : sidebarWrapperClass;
 
+  // System setup status lives here, OUTSIDE the `key={pathname}` wrapper below
+  // (which remounts on every navigation), so it is fetched once per session
+  // and the notifier can see each route change. See src/accounting/systemSetup.
   return (
-    <div id="main-wrapper" className={wrapperClass}>
-      <Helmet>
-        <title>USB-Matrix - Admin</title>
-      </Helmet>
-      {useOdooShell ? <OdooShell /> : <NavigationPanels />}
-      <div className="content-body">
-        <div className="container-fluid">
-          <div key={pathname} className="outlet-container">
-            <ConfigurationProvider>
-              <Suspense fallback={<CustomLoading />}>
-                {isPathAuthorizedForUser ? <Outlet /> : <UnauthorizedError />}
-              </Suspense>
-            </ConfigurationProvider>
+    <SystemSetupStatusProvider>
+      <SystemSetupNotifier />
+      <div id="main-wrapper" className={wrapperClass}>
+        <Helmet>
+          <title>USB-Matrix - Admin</title>
+        </Helmet>
+        {useOdooShell ? <OdooShell /> : <NavigationPanels />}
+        <div className="content-body">
+          <div className="container-fluid">
+            <div key={pathname} className="outlet-container">
+              <ConfigurationProvider>
+                <Suspense fallback={<CustomLoading />}>
+                  {isPathAuthorizedForUser ? <Outlet /> : <UnauthorizedError />}
+                </Suspense>
+              </ConfigurationProvider>
+            </div>
+            <Footer />
           </div>
-          <Footer />
         </div>
       </div>
-    </div>
+    </SystemSetupStatusProvider>
   );
 };
 
