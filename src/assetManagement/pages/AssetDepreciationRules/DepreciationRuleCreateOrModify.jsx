@@ -1,47 +1,61 @@
-import React, { useEffect, useState } from 'react';
-import { Button, Form } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
+// --- third-party packages ---
+import React, { useMemo, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { Button, Spinner } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import {
+  BsArrowLeft,
+  BsCalculator,
+  BsJournalText,
+  BsListCheck
+} from 'react-icons/bs';
 import { useNavigate } from 'react-router-dom';
-import { BsArrowLeft } from 'react-icons/bs';
 
-import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import CommonInputFields from '@accounting/components/common/CommonInputFields';
-import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
-import depreciationRuleManagementAddSchema from './depreciationRuleManagementAddSchema';
-
-import { notifyError, notifySuccess } from '@accounting/utils/customToast';
-
-//CRUD HOOKS
+// --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
 import useGET from '@assetManagement/hooks/use-get.hook';
 import usePost from '@assetManagement/hooks/use-post.hook';
-import assetManagementAxiosInstance from '@assetManagement/Utils/assetManagementAxiosInstance';
+import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 
-const EMPTY_ACCOUNTS = {
-  depreciationExpense: '',
-  accumulatedDepreciation: '',
-  gainLoss: '',
-  revaluationReserve: ''
+// --- other modules ---
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import { notifySuccess } from '@accounting/utils/customToast';
+import useLoadingToast from '@accounting/utils/useLoadingToast';
+
+// --- local ---
+import ReadOnlyField from '../AssetRegistration/components/ReadOnlyField';
+import { toGlRows } from './depreciationRule.config';
+import depreciationRuleManagementAddSchema from './depreciationRuleManagementAddSchema';
+
+const DEFAULT_VALUES = {
+  ruleName: '',
+  assetGroupId: '',
+  financialYearId: '',
+  depreciationMethodId: '',
+  methodFormula: ''
 };
 
-// "Account Name (Account Code)" — empty when the name is null so the field
-// can be hidden entirely.
-const formatAccount = (name, code) => {
-  if (!name) return '';
-  return code ? `${name} (${code})` : name;
-};
-
-// Read-only display of the Asset-Group-derived account names. Kept out of
-// RHF/payload — informational only, hidden when the backend returns null.
-const ReadOnlyField = ({ label, value }) => (
-  <Form.Group className="mb-3">
-    <Form.Label className="fs-5 w-100">
-      <span>{label}</span>
-      <span className="text-danger"> *</span>
-    </Form.Label>
-    <Form.Control value={value ?? ''} disabled readOnly />
-  </Form.Group>
+const SectionCard = ({ icon, title, subtitle, children }) => (
+  <div className="border rounded p-3 h-100">
+    <div className="d-flex align-items-center gap-2 mb-4">
+      <span
+        className="d-inline-flex align-items-center justify-content-center rounded flex-shrink-0"
+        style={{
+          width: '2.25rem',
+          height: '2.25rem',
+          background: 'var(--primary)',
+          color: 'var(--on-primary)'
+        }}>
+        {icon}
+      </span>
+      <div>
+        <h5 className="mb-0">{title}</h5>
+        {subtitle && <small className="text-muted">{subtitle}</small>}
+      </div>
+    </div>
+    {children}
+  </div>
 );
 
 const DepreciationRuleCreateOrModify = () => {
@@ -50,21 +64,17 @@ const DepreciationRuleCreateOrModify = () => {
   const { MOTHER_MENU, ACTIVE_MENU, CREATE } =
     BREADCRUMB_TEXT.depreciationRuleManagement;
 
-  // Dropdown sources — all fetched on the ASSET base URL (CommonInputFields'
-  // asyncOptionsUrl would use the accounting instance, so we fetch here and
-  // pass the results as static options).
-  const { data: assetGroupRes } = useGET(API.ASSET_GROUP_DROPDOWN, null, true);
-  const { data: financialYearRes } = useGET(
+  const { data: assetGroupRes, isLoading: assetGroupLoading } = useGET(
+    API.ASSET_GROUP_DROPDOWN,
+    null,
+    true
+  );
+  const { data: financialYearRes, isLoading: financialYearLoading } = useGET(
     API.FINANCIAL_YEAR_DROPDOWN,
     null,
     true
   );
-  const { data: postingTypeRes } = useGET(
-    API.POSTING_TYPE_DROPDOWN,
-    null,
-    true
-  );
-  const { data: methodRes } = useGET(
+  const { data: methodRes, isLoading: methodLoading } = useGET(
     API.DEPRECIATION_METHOD_DROPDOWN,
     null,
     true
@@ -72,11 +82,20 @@ const DepreciationRuleCreateOrModify = () => {
 
   const assetGroupOptions = assetGroupRes?.data ?? [];
   const financialYearOptions = financialYearRes?.data ?? [];
-  const postingTypeOptions = postingTypeRes?.data ?? [];
   const methodOptions = methodRes?.data ?? [];
 
-  const [accountInfo, setAccountInfo] = useState(EMPTY_ACCOUNTS);
+  const [selectedAssetGroupId, setSelectedAssetGroupId] = useState('');
   const [formula, setFormula] = useState('');
+
+  const { data: groupDetailRes, isLoading: groupDetailLoading } = useGET(
+    `${API.ASSET_GROUP_GET}/${selectedAssetGroupId}`,
+    null,
+    Boolean(selectedAssetGroupId)
+  );
+  const glRows = useMemo(
+    () => toGlRows(groupDetailRes?.data ?? {}),
+    [groupDetailRes]
+  );
 
   const {
     control,
@@ -86,189 +105,99 @@ const DepreciationRuleCreateOrModify = () => {
     formState: { errors }
   } = useForm({
     resolver: yupResolver(depreciationRuleManagementAddSchema),
-    defaultValues: {
-      ruleName: '',
-      assetGroupId: '',
-      financialYearId: '',
-      depreciationMethodId: '',
-      methodFormula: '',
-      postingType: '',
-      isActive: true
-    }
+    defaultValues: DEFAULT_VALUES
   });
 
-  // Posting Type is fixed to "Manual" and locked; the option's value comes
-  // from the dropdown API, so it is matched by name once the list loads.
-  const manualPostingType = postingTypeOptions.find(
-    (o) => String(o?.name).trim().toLowerCase() === 'manual'
-  );
-  useEffect(() => {
-    if (manualPostingType) {
-      setValue('postingType', manualPostingType.value, { shouldValidate: true });
-    }
-  }, [manualPostingType?.value]);
-
-  const fetchAssetGroupAccounts = async (assetGroupId) => {
-    if (!assetGroupId) {
-      setAccountInfo(EMPTY_ACCOUNTS);
-      return;
-    }
-    try {
-      const response = await assetManagementAxiosInstance.get(
-        `${API.ASSET_GROUP_GET}/${assetGroupId}`
-      );
-      const detail = response?.data?.data ?? {};
-      setAccountInfo({
-        depreciationExpense: formatAccount(
-          detail?.depreciationExpenseAccName,
-          detail?.depreciationExpenseAccCode
-        ),
-        accumulatedDepreciation: formatAccount(
-          detail?.accumulatedDepreciationAccName,
-          detail?.accumulatedDepreciationAccCode
-        ),
-        gainLoss: formatAccount(
-          detail?.gainLossAccName,
-          detail?.gainLossAccCode
-        ),
-        revaluationReserve: formatAccount(
-          detail?.revaluationReserveAccName,
-          detail?.revaluationReserveAccCode
-        )
-      });
-    } catch {
-      notifyError('Failed to load asset group accounts');
-      setAccountInfo(EMPTY_ACCOUNTS);
-    }
-  };
-
   const handleAssetGroupChange = (option) => {
-    fetchAssetGroupAccounts(option?.id);
+    setSelectedAssetGroupId(option?.id ?? '');
   };
 
-  // The method's formula is display-only now: shown under the dropdown as
-  // "Calculation Formula" and kept in `methodFormula` as a record of what was
-  // chosen. It no longer decides which inputs render, because Useful Life,
-  // Depreciation Rate and Residual Value were removed from this form - so
-  // there is nothing left to clear or revalidate when the method changes.
   const handleMethodChange = (option) => {
     const nextFormula = option?.formula ?? '';
     setFormula(nextFormula);
     setValue('methodFormula', nextFormula);
   };
 
-  // The backend wraps errors in an HTTP 200 (e.g. { statusCode: 404, ... }),
-  // so branch on the body statusCode: 2xx → green + navigate back, otherwise
-  // treat it as a failure and show red. A missing statusCode is assumed OK
-  // since axios only reaches here on a 2xx HTTP response.
-  const onSuccess = (message, _data, statusCode) => {
-    const isSuccess =
-      statusCode == null || (statusCode >= 200 && statusCode < 300);
-    if (isSuccess) {
-      notifySuccess(message || 'Depreciation rule created successfully');
-      navigate(-1);
-    } else {
-      notifyError(message || 'Failed to create depreciation rule');
-    }
+  const onSuccess = (message) => {
+    notifySuccess(message || 'Depreciation rule created successfully');
+    navigate(-1);
   };
 
-  const { mutate: AddRule, isLoading: inProgress } = usePost(
+  const { mutate: addRule, isLoading: inProgress } = usePost(
     API.ADD_DEPRECIATION_RULE,
     onSuccess
   );
 
-  // usefulLife / depreciationRate / residualValue are deliberately absent:
-  // this page only captures which depreciation method applies, so none of the
-  // three is entered here and none is sent. The keys are omitted entirely
-  // rather than sent as null.
+  useLoadingToast(inProgress, 'Submitting...');
+
   const onSubmit = (data) => {
-    const payload = {
+    addRule({
       ruleName: data.ruleName?.trim(),
       assetGroupId: data.assetGroupId,
       financialYearId: data.financialYearId,
-      depreciationMethodId: data.depreciationMethodId,
-      postingType: Number(data.postingType),
-      isActive: !!data.isActive
-    };
-
-    AddRule(payload);
+      depreciationMethodId: data.depreciationMethodId
+    });
   };
 
   const fnClear = () => {
-    reset({
-      ruleName: '',
-      assetGroupId: '',
-      financialYearId: '',
-      depreciationMethodId: '',
-      methodFormula: '',
-      postingType: manualPostingType?.value ?? '',
-      isActive: true
-    });
-    setAccountInfo(EMPTY_ACCOUNTS);
+    reset(DEFAULT_VALUES);
+    setSelectedAssetGroupId('');
     setFormula('');
   };
 
-  // No Rule Code field: the backend generates it. It's read-only data that
-  // only shows up after creation (the list's "Rule ID" column and the details
-  // page) - there is nothing for the user to enter here.
   const ruleDetailsFields = [
     {
       label: 'Rule Name',
       name: 'ruleName',
       type: 'text',
       placeholder: 'e.g. SLM Laptop Depreciation',
-      required: true
+      required: true,
+      maxLength: 200
     },
     {
       label: 'Asset Group',
       name: 'assetGroupId',
-      type: 'dropdown',
+      type: 'searchableDropdown',
       options: assetGroupOptions,
-      dataLabel: 'assetGroupName',
-      dataValue: 'id',
-      placeholder: 'Select group',
+      labelKey: 'assetGroupName',
+      valueKey: 'id',
+      isLoading: assetGroupLoading,
+      isClearable: true,
+      placeholder: assetGroupLoading ? 'Loading...' : 'Search asset group',
       required: true,
-      getSelectedValue: handleAssetGroupChange
+      optionMaxWidth: '100%',
+      onChangeHandler: handleAssetGroupChange
     },
     {
       label: 'Financial Year',
       name: 'financialYearId',
-      type: 'dropdown',
+      type: 'searchableDropdown',
       options: financialYearOptions,
-      dataLabel: 'name',
-      dataValue: 'id',
-      placeholder: 'Select financial year',
-      required: true
-    },
-    {
-      label: 'Status',
-      name: 'isActive',
-      type: 'status'
+      labelKey: 'name',
+      valueKey: 'id',
+      isLoading: financialYearLoading,
+      isClearable: true,
+      placeholder: financialYearLoading
+        ? 'Loading...'
+        : 'Select financial year',
+      required: true,
+      optionMaxWidth: '100%'
     }
   ];
-
-  const postingTypeField = {
-    label: 'Posting Type',
-    name: 'postingType',
-    type: 'dropdown',
-    options: postingTypeOptions,
-    dataLabel: 'name',
-    dataValue: 'value',
-    placeholder: 'Select',
-    required: true,
-    disabled: true
-  };
 
   const methodField = {
     label: 'Method',
     name: 'depreciationMethodId',
-    type: 'dropdown',
+    type: 'searchableDropdown',
     options: methodOptions,
-    dataLabel: 'name',
-    dataValue: 'id',
-    placeholder: 'Select method',
+    labelKey: 'name',
+    valueKey: 'id',
+    isLoading: methodLoading,
+    isClearable: true,
+    placeholder: methodLoading ? 'Loading...' : 'Select method',
     required: true,
-    getSelectedValue: handleMethodChange
+    optionMaxWidth: '100%',
+    onChangeHandler: handleMethodChange
   };
 
   const renderField = (field) => (
@@ -280,6 +209,32 @@ const DepreciationRuleCreateOrModify = () => {
       {...field}
     />
   );
+
+  const renderAccountingSettings = () => {
+    if (!selectedAssetGroupId) {
+      return (
+        <div className="text-muted py-3">
+          Select an Asset Group to see the GL accounts it posts to.
+        </div>
+      );
+    }
+    if (groupDetailLoading) {
+      return (
+        <div className="d-flex justify-content-center py-4">
+          <Spinner animation="border" size="sm" />
+        </div>
+      );
+    }
+    return (
+      <div className="row">
+        {glRows.map(({ label, value }) => (
+          <div className="col-md-6 col-xl-4" key={label}>
+            <ReadOnlyField label={label} value={value} placeholder="-" />
+          </div>
+        ))}
+      </div>
+    );
+  };
 
   return (
     <>
@@ -305,68 +260,42 @@ const DepreciationRuleCreateOrModify = () => {
             <div className="card-body">
               <form onSubmit={handleSubmit(onSubmit)}>
                 <div className="row">
-                  {/* Rule Details */}
                   <div className="col-lg-6 mb-3">
-                    <div className="border rounded p-3 h-100">
-                      <h5 className="mb-4">Rule Details</h5>
+                    <SectionCard
+                      icon={<BsListCheck size={18} />}
+                      title="Rule Details"
+                      subtitle="Name the rule and choose where it applies">
                       {ruleDetailsFields.map(renderField)}
-                    </div>
+                    </SectionCard>
                   </div>
 
-                  {/* Accounting Settings */}
                   <div className="col-lg-6 mb-3">
-                    <div className="border rounded p-3 h-100">
-                      <h5 className="mb-4">Accounting Settings</h5>
-                      {accountInfo.depreciationExpense && (
-                        <ReadOnlyField
-                          label="Depreciation Expense Account"
-                          value={accountInfo.depreciationExpense}
-                        />
+                    <SectionCard
+                      icon={<BsCalculator size={18} />}
+                      title="Depreciation Method"
+                      subtitle="How the depreciation is calculated">
+                      {renderField(methodField)}
+                      {formula && (
+                        <div
+                          className="rounded border p-3"
+                          style={{ background: 'var(--table-row-muted-bg)' }}>
+                          <div className="text-muted small mb-1">
+                            Calculation Formula
+                          </div>
+                          <div className="fw-bold text-break">{formula}</div>
+                        </div>
                       )}
-                      {accountInfo.accumulatedDepreciation && (
-                        <ReadOnlyField
-                          label="Accumulated Depreciation Account"
-                          value={accountInfo.accumulatedDepreciation}
-                        />
-                      )}
-                      {accountInfo.gainLoss && (
-                        <ReadOnlyField
-                          label="Gain/Loss Account"
-                          value={accountInfo.gainLoss}
-                        />
-                      )}
-                      {accountInfo.revaluationReserve && (
-                        <ReadOnlyField
-                          label="Revaluation Reserve Account"
-                          value={accountInfo.revaluationReserve}
-                        />
-                      )}
-                      {renderField(postingTypeField)}
-                    </div>
+                    </SectionCard>
                   </div>
                 </div>
 
-                {/* Depreciation Method */}
-                <div className="row">
-                  <div className="col-lg-12 mb-3">
-                    <div className="border rounded p-3">
-                      <h5 className="mb-4">Depreciation Method</h5>
-                      <div className="row">
-                        <div className="col-lg-6">
-                          {renderField(methodField)}
-                        </div>
-                      </div>
-
-                      {formula && (
-                        <div className="py-2">
-                          <strong className="d-block mb-1">
-                            Calculation Formula
-                          </strong>
-                          <span className="fw-bold">{formula}</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                <div className="mb-3">
+                  <SectionCard
+                    icon={<BsJournalText size={18} />}
+                    title="Accounting Settings"
+                    subtitle="GL accounts from the selected asset group (view only)">
+                    {renderAccountingSettings()}
+                  </SectionCard>
                 </div>
 
                 <div className="d-flex justify-content-center gap-3 mt-4">

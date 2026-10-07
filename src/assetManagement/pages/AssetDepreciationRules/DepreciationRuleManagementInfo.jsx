@@ -1,22 +1,35 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+// --- third-party packages ---
+import React, { useEffect, useMemo, useState } from 'react';
 import { MdRemoveRedEye } from 'react-icons/md';
+import { useNavigate } from 'react-router-dom';
 
-import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import CommonTable from '@accounting/components/common/CommonTable';
-import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
-import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
-import CommonTooltip from '@accounting/components/common/CommonTooltip';
-import useAccessPermission from '@accounting/hooks/useAccessPermission';
-
-import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
-
-//CRUD HOOKS
+// --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
-import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 import useGET from '@assetManagement/hooks/use-get.hook';
 import useIsSearching from '@assetManagement/hooks/useIsSearching';
+import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
+import {
+  SortableLabel,
+  nextSort,
+  sortRows
+} from '@assetManagement/Utils/tableSort';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+
+const SORTABLE_COLUMNS = [
+  { label: 'Rule ID', key: 'ruleCode' },
+  { label: 'Rule Name', key: 'ruleName' },
+  { label: 'Asset Group', key: 'assetGroupName' },
+  { label: 'Method', key: 'depreciationMethodName' },
+  { label: 'Financial Year', key: 'financialYearName' }
+];
 
 const DepreciationRuleManagementInfo = () => {
   const { hasViewPermission, hasAddPermission } = useAccessPermission();
@@ -30,6 +43,7 @@ const DepreciationRuleManagementInfo = () => {
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
+  const [sort, setSort] = useState({ key: '', direction: '' });
 
   useEffect(() => {
     if (!searchLayout) {
@@ -53,32 +67,19 @@ const DepreciationRuleManagementInfo = () => {
   const assetGroupOptions = assetGroupRes?.data ?? [];
   const financialYearOptions = financialYearRes?.data ?? [];
 
-  const statusRender = (value) =>
-    value === false ? (
-      <CommonTooltip text="Inactive" placement="top">
-        ❌
-      </CommonTooltip>
-    ) : (
-      <CommonTooltip text="Active" placement="top">
-        ✔️
-      </CommonTooltip>
-    );
+  const handleSort = (key) => setSort((current) => nextSort(current, key));
 
-  const headings = [
-    { label: 'Rule ID', key: 'ruleCode' },
-    { label: 'Rule Name', key: 'ruleName' },
-    { label: 'Asset Group', key: 'assetGroupName' },
-    { label: 'Method', key: 'depreciationMethodName' },
-    { label: 'Useful Life', key: 'usefulLife', className: 'text-center' },
-    { label: 'Posting Type', key: 'postingTypeName' },
-    { label: 'Financial Year', key: 'financialYearName' },
-    {
-      label: 'Status',
-      key: 'isActive',
-      className: 'w-20 text-center',
-      render: statusRender
-    }
-  ];
+  const headings = SORTABLE_COLUMNS.map(({ label, key }) => ({
+    key,
+    label: (
+      <SortableLabel
+        label={label}
+        sortKey={key}
+        sort={sort}
+        onSort={handleSort}
+      />
+    )
+  }));
 
   const handleAddBtn = () => {
     navigate('create', { state: { data: {}, mode: 'create' } });
@@ -101,13 +102,20 @@ const DepreciationRuleManagementInfo = () => {
 
   const searchFields = [
     {
+      label: 'Search',
+      name: 'Search',
+      type: 'text',
+      placeholder: 'Search'
+    },
+    {
       label: 'Asset Group',
       name: 'AssetGroupId',
-      type: 'dropdown',
+      isSearchable: true,
       options: assetGroupOptions,
       dataLabel: 'assetGroupName',
       dataValue: 'id',
-      placeholder: 'Select Asset Group'
+      optionMaxWidth: '100%',
+      isClearable: true
     },
     {
       label: 'Financial Year',
@@ -128,6 +136,12 @@ const DepreciationRuleManagementInfo = () => {
     hasViewPermission
   );
 
+  const tableData = useMemo(() => {
+    const pageData = data?.data;
+    if (!Array.isArray(pageData?.data)) return pageData;
+    return { ...pageData, data: sortRows(pageData.data, sort) };
+  }, [data, sort]);
+
   return (
     <>
       <AccPageTitle motherMenu={MOTHER_MENU} activeMenu={ACTIVE_MENU} />
@@ -145,7 +159,6 @@ const DepreciationRuleManagementInfo = () => {
               disabledAdd={!hasAddPermission}
             />
 
-            {/*...................... Filter Component  ......................*/}
             {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}
@@ -160,7 +173,7 @@ const DepreciationRuleManagementInfo = () => {
                 <div className="dep-rules-table">
                   <CommonTable
                     headings={headings}
-                    data={data?.data}
+                    data={tableData}
                     isLoading={isLoading}
                     actionIcons={actionIcons}
                     page={page}

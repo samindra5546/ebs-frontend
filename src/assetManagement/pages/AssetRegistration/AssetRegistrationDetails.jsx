@@ -1,39 +1,87 @@
-import { BsArrowLeft } from 'react-icons/bs';
+// --- third-party packages ---
+import React, { useMemo } from 'react';
+import { Spinner } from 'react-bootstrap';
+import {
+  BsArrowLeft,
+  BsBoxSeam,
+  BsCalculator,
+  BsCalendar3,
+  BsCart3,
+  BsCashCoin,
+  BsFileEarmarkText,
+  BsJournalText,
+  BsLayers,
+  BsTag
+} from 'react-icons/bs';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import CommonTable from '@accounting/components/common/CommonTable';
-import formatDate from '@accounting/utils/formatDate';
+// --- @assetManagement module ---
+import { API } from '@assetManagement/api/endPoint';
+import SectionCard from '@assetManagement/components/SectionCard';
+import useGET from '@assetManagement/hooks/use-get.hook';
 import ASSET_STATUS_OPTIONS from '@assetManagement/Utils/asset_status';
 import ASSET_TYPE_OPTIONS from '@assetManagement/Utils/asset_type';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 
-import { API } from '@assetManagement/api/endPoint';
-import useGET from '@assetManagement/hooks/use-get.hook';
+// --- other modules ---
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonTable from '@accounting/components/common/CommonTable';
+import formatDate from '@accounting/utils/formatDate';
 
-// A single label/value line inside a details card.
-const PropRow = ({ label, value }) => (
-  <div className="row py-2 border-bottom align-items-center">
-    <div className="col-5 fs-5 text-muted">{label}</div>
-    <div className="col-7 fs-5 fw-semibold text-break">
-      {value === 0 || value ? value : '-'}
+// --- local ---
+import { nameWithCode } from '../AssetDisposal/AssetDisposal.config';
+import {
+  formatAmountOrDash,
+  toAmountOrNull
+} from '../AssetRevaluation/AssetRevaluation.config';
+
+const hasValue = (value) => value === 0 || Boolean(value);
+
+const optionLabel = (options, value) =>
+  options.find((option) => String(option.value) === String(value))?.label ??
+  value;
+
+const dateOrDash = (value) => (value ? formatDate(value) : '-');
+
+const PropRow = ({ label, value, isAmount = false }) => (
+  <div className="row py-2 border-bottom align-items-center mx-0">
+    <div className="col-5 ps-0 text-muted">{label}</div>
+    <div
+      className={`col-7 pe-0 fw-semibold text-break ${isAmount ? 'text-end' : ''}`}>
+      {isAmount ? formatAmountOrDash(value) : hasValue(value) ? value : '-'}
     </div>
   </div>
 );
 
-const optionLabel = (options, value) =>
-  options.find((option) => option.value === value)?.label ?? value;
+const HeaderMeta = ({ icon, label, value }) => (
+  <div className="d-flex align-items-center gap-2">
+    <span className="text-muted">{icon}</span>
+    <div>
+      <div className="text-muted small">{label}</div>
+      <div className="fw-semibold">{hasValue(value) ? value : '-'}</div>
+    </div>
+  </div>
+);
+
+const amountColumn = (label, key) => ({
+  label,
+  key,
+  className: 'text-end',
+  render: (value) => formatAmountOrDash(value)
+});
 
 const unitHeadings = [
   { label: 'Unit Code', key: 'unitCode' },
   { label: 'Serial / Model No', key: 'serialOrModelNo' },
   { label: 'Location', key: 'location' },
-  { label: 'Unit Cost', key: 'unitCost' },
-  { label: 'Installation Cost', key: 'installationCost' },
-  { label: 'Carrying Cost', key: 'carryingCost' },
-  { label: 'Other Cost', key: 'otherCost' },
-  { label: 'Salvage Value', key: 'salvageValue' },
-  { label: 'Accumulated Depreciation', key: 'accumulatedDepreciation' },
+  amountColumn('Unit Cost', 'unitCost'),
+  amountColumn('Installation Cost', 'installationCost'),
+  amountColumn('Carrying Cost', 'carryingCost'),
+  amountColumn('Other Cost', 'otherCost'),
+  amountColumn('Revaluation', 'revaluationAmount'),
+  amountColumn('Total Cost', 'totalCost'),
+  amountColumn('Salvage Value', 'salvageValue'),
+  amountColumn('Accumulated Depreciation', 'accumulatedDepreciation'),
   {
     label: 'Status',
     key: 'currentStatus',
@@ -45,16 +93,298 @@ const unitHeadings = [
 const AssetRegistrationDetails = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const id = location.state?.data?.id;
+  const rowInfo = location.state?.data ?? {};
+  const id = rowInfo?.id;
 
   const { MOTHER_MENU, ACTIVE_MENU, VIEW } = BREADCRUMB_TEXT.assetRegistration;
 
-  const { data: assetRes } = useGET(
+  const { data: assetRes, isLoading } = useGET(
     `${API.ASSET_REGISTRATION_GET}/${id}`,
     null,
     Boolean(id)
   );
-  const INFO = assetRes?.data ?? {};
+  const INFO = useMemo(
+    () => ({ ...rowInfo, ...(assetRes?.data ?? {}) }),
+    [rowInfo, assetRes]
+  );
+  const units = INFO.units ?? [];
+
+  const assetTypeName = optionLabel(ASSET_TYPE_OPTIONS, INFO.assetType);
+  const assetGroup = nameWithCode(INFO.assetGroupName, INFO.assetGroupCode);
+  const voucherNo = INFO.voucherDocumentNumber || INFO.transactionMasterNo;
+  const hasRevaluation = Boolean(toAmountOrNull(INFO.totalRevaluationAmount));
+
+  const costGlRows = [
+    {
+      label: 'Installation Cost GL',
+      value: nameWithCode(INFO.installationGlName, INFO.installationGlNo)
+    },
+    {
+      label: 'Carrying Cost GL',
+      value: nameWithCode(INFO.carryingGlName, INFO.carryingGlNo)
+    },
+    {
+      label: 'Other Cost GL',
+      value: nameWithCode(INFO.otherCostGlName, INFO.otherCostGlNo)
+    }
+  ];
+
+  const renderBody = () => {
+    if (!id) {
+      return (
+        <div className="text-center text-muted py-5">
+          No asset selected. Go back to the list and choose one.
+        </div>
+      );
+    }
+    if (isLoading) {
+      return (
+        <div className="d-flex justify-content-center py-5">
+          <Spinner animation="border" size="sm" />
+        </div>
+      );
+    }
+
+    return (
+      <>
+        <div
+          className="rounded border p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3"
+          style={{ background: 'var(--table-row-muted-bg)' }}>
+          <div className="d-flex align-items-center gap-3">
+            <span
+              className="d-inline-flex align-items-center justify-content-center rounded flex-shrink-0"
+              style={{
+                width: '3rem',
+                height: '3rem',
+                background: 'var(--primary)',
+                color: 'var(--on-primary)'
+              }}>
+              <BsBoxSeam size={22} />
+            </span>
+            <div>
+              <h4 className="mb-0">{INFO.assetName || '-'}</h4>
+              <div className="text-muted">{INFO.assetCode || '-'}</div>
+            </div>
+          </div>
+
+          <div className="d-flex flex-wrap gap-4">
+            <HeaderMeta
+              icon={<BsTag />}
+              label="Asset Type"
+              value={assetTypeName}
+            />
+            <HeaderMeta
+              icon={<BsLayers />}
+              label="Asset Group"
+              value={assetGroup}
+            />
+            <HeaderMeta
+              icon={<BsCalendar3 />}
+              label="Date of Acquisition"
+              value={dateOrDash(INFO.dateOfAcquisition)}
+            />
+            <HeaderMeta
+              icon={<BsFileEarmarkText />}
+              label="Voucher No"
+              value={voucherNo}
+            />
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-lg-6 mb-3">
+            <SectionCard
+              icon={<BsBoxSeam size={18} />}
+              title="Basic Info"
+              subtitle="Identity of the asset and its group">
+              <PropRow label="Asset Name" value={INFO.assetName} />
+              <PropRow label="Asset Type" value={assetTypeName} />
+              <PropRow label="Asset Group" value={assetGroup} />
+              <PropRow label="Asset Code" value={INFO.assetCode} />
+              <PropRow label="Number of Asset" value={INFO.numberOfAsset} />
+              <PropRow
+                label="Asset Serial No / Model No"
+                value={INFO.serialOrModelNo}
+              />
+              <PropRow label="Model" value={INFO.model} />
+              <PropRow label="Brand" value={INFO.brand} />
+              <PropRow label="Specification" value={INFO.specification} />
+              <PropRow label="Remarks" value={INFO.remarks} />
+              <PropRow
+                label="Asset GL Name & Code"
+                value={INFO.glNameAndCode}
+              />
+            </SectionCard>
+          </div>
+
+          <div className="col-lg-6 mb-3 d-flex flex-column gap-3">
+            <SectionCard
+              icon={<BsCashCoin size={18} />}
+              title="Financial Info"
+              subtitle="Purchase cost and tax deductions"
+              className="">
+              <PropRow
+                label="Cost Price per Unit"
+                value={INFO.costPricePerUnit}
+                isAmount
+              />
+              <PropRow
+                label="Cost of Purchase"
+                value={INFO.costOfPurchase}
+                isAmount
+              />
+              <PropRow label="TDS" value={INFO.tds} isAmount />
+              <PropRow label="VDS" value={INFO.vds} isAmount />
+              <PropRow
+                label="Date of Acquisition"
+                value={dateOrDash(INFO.dateOfAcquisition)}
+              />
+            </SectionCard>
+
+            <SectionCard
+              icon={<BsCart3 size={18} />}
+              title="Purchase Info"
+              subtitle="Supplier and purchase reference"
+              className="flex-grow-1">
+              <PropRow
+                label="Supplier"
+                value={nameWithCode(INFO.supplierName, INFO.supplierCode)}
+              />
+              <PropRow
+                label="Purchase Order No / Invoice No"
+                value={INFO.purchaseOrderOrInvoiceNo}
+              />
+              <PropRow
+                label="Purchase Date"
+                value={dateOrDash(INFO.purchaseDate)}
+              />
+              <PropRow
+                label="Warranty Expiry Date"
+                value={dateOrDash(INFO.warrantyExpiryDate)}
+              />
+            </SectionCard>
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-lg-6 mb-3">
+            <SectionCard
+              icon={<BsCalculator size={18} />}
+              title="Depreciation"
+              subtitle="Method comes from the asset group">
+              <PropRow
+                label="Depreciation Method"
+                value={INFO.depreciationMethodName}
+              />
+              <PropRow
+                label="Depreciation Start Date"
+                value={dateOrDash(INFO.depreciationStartDate)}
+              />
+              <PropRow label="Useful Life" value={INFO.usefulLife} />
+              <PropRow
+                label="Depreciation Rate (in %)"
+                value={
+                  hasValue(toAmountOrNull(INFO.depreciationRate))
+                    ? `${Number(INFO.depreciationRate)}%`
+                    : ''
+                }
+              />
+              <PropRow
+                label="Salvage Value / Per Asset"
+                value={INFO.salvageValue}
+                isAmount
+              />
+            </SectionCard>
+          </div>
+
+          <div className="col-lg-6 mb-3">
+            <SectionCard
+              icon={<BsJournalText size={18} />}
+              title="Cost Summary"
+              subtitle="Purchase cost plus every later adjustment">
+              <PropRow
+                label="Cost of Purchase"
+                value={INFO.costOfPurchase}
+                isAmount
+              />
+              <PropRow
+                label="Installation Cost"
+                value={INFO.totalInstallationCost}
+                isAmount
+              />
+              <PropRow
+                label="Carrying Cost"
+                value={INFO.totalCarryingCost}
+                isAmount
+              />
+              <PropRow
+                label="Other Cost"
+                value={INFO.totalOtherCost}
+                isAmount
+              />
+              {hasRevaluation && (
+                <PropRow
+                  label="Revaluation"
+                  value={INFO.totalRevaluationAmount}
+                  isAmount
+                />
+              )}
+              <div className="row py-2 align-items-center mx-0">
+                <div className="col-5 ps-0 fw-bold">Total Cost</div>
+                <div className="col-7 pe-0 fw-bold text-end">
+                  {formatAmountOrDash(INFO.totalCost)}
+                </div>
+              </div>
+            </SectionCard>
+          </div>
+        </div>
+
+        <div className="mb-3">
+          <SectionCard
+            icon={<BsFileEarmarkText size={18} />}
+            title="Cost GLs & Posting"
+            subtitle="Where the additional costs were booked"
+            className="">
+            <div className="row">
+              {costGlRows.map(({ label, value }) => (
+                <div className="col-lg-6" key={label}>
+                  <PropRow label={label} value={value} />
+                </div>
+              ))}
+              <div className="col-lg-6">
+                <PropRow label="Voucher Number" value={voucherNo} />
+              </div>
+              {INFO.otherCostVoucherDocumentNumber && (
+                <div className="col-lg-6">
+                  <PropRow
+                    label="Other Cost Voucher Number"
+                    value={INFO.otherCostVoucherDocumentNumber}
+                  />
+                </div>
+              )}
+            </div>
+          </SectionCard>
+        </div>
+
+        {units.length > 0 && (
+          <SectionCard
+            icon={<BsLayers size={18} />}
+            title={`Units (${units.length})`}
+            subtitle="Cost breakdown of every unit registered under this asset"
+            className="">
+            <CommonTable
+              headings={unitHeadings}
+              data={units}
+              isLoading={false}
+              page={1}
+              size={units.length}
+              disablePagination
+            />
+          </SectionCard>
+        )}
+      </>
+    );
+  };
 
   return (
     <>
@@ -77,182 +407,7 @@ const AssetRegistrationDetails = () => {
               </button>
             </div>
 
-            <div className="card-body">
-              <div className="row">
-                {/* Basic Info */}
-                <div className="col-lg-6 mb-3">
-                  <div className="border rounded p-3 h-100">
-                    <h5 className="mb-4">Basic Info</h5>
-                    <PropRow label="Asset Name" value={INFO.assetName} />
-                    <PropRow label="Asset Code" value={INFO.assetCode} />
-                    <PropRow
-                      label="Number of Asset"
-                      value={INFO.numberOfAsset}
-                    />
-                    <PropRow
-                      label="Asset Serial No / Model No"
-                      value={INFO.serialOrModelNo}
-                    />
-                    <PropRow label="Model" value={INFO.model} />
-                    <PropRow label="Specification" value={INFO.specification} />
-                    <PropRow
-                      label="Asset Type"
-                      value={optionLabel(ASSET_TYPE_OPTIONS, INFO.assetType)}
-                    />
-                    <PropRow label="Brand" value={INFO.brand} />
-                    <PropRow label="Asset Group" value={INFO.assetGroupName} />
-                    <PropRow label="Remarks" value={INFO.remarks} />
-                    <PropRow
-                      label="Current Status"
-                      value={optionLabel(
-                        ASSET_STATUS_OPTIONS,
-                        INFO.currentStatus
-                      )}
-                    />
-                    <PropRow
-                      label="GL Name & Code"
-                      value={INFO.glNameAndCode}
-                    />
-                  </div>
-                </div>
-
-                {/* Financial Info + Purchase Info */}
-                <div className="col-lg-6 mb-3">
-                  <div className="border rounded p-3 mb-3">
-                    <h5 className="mb-4">Financial Info</h5>
-                    <PropRow
-                      label="Cost Price per Unit"
-                      value={INFO.costPricePerUnit}
-                    />
-                    <PropRow
-                      label="Cost of Purchase"
-                      value={INFO.costOfPurchase}
-                    />
-                    <PropRow label="TDS" value={INFO.tds} />
-                    <PropRow label="VDS" value={INFO.vds} />
-                    <PropRow
-                      label="Date of Acquisition"
-                      value={formatDate(INFO.dateOfAcquisition)}
-                    />
-                  </div>
-
-                  <div className="border rounded p-3">
-                    <h5 className="mb-4">Purchase Info</h5>
-                    <PropRow label="Supplier" value={INFO.supplierName} />
-                    <PropRow
-                      label="Purchase Order No / Invoice No"
-                      value={INFO.purchaseOrderOrInvoiceNo}
-                    />
-                    <PropRow
-                      label="Purchase Date"
-                      value={formatDate(INFO.purchaseDate)}
-                    />
-                    <PropRow
-                      label="Warranty Expiry Date"
-                      value={formatDate(INFO.warrantyExpiryDate)}
-                    />
-                    {/* Payment Amount / Payment Mode are parked - the create
-                        form no longer captures them, so they would always
-                        render as "-". Restore alongside the commented-out
-                        fields in utils/assetRegistrationFields.js. */}
-                    {/* <PropRow
-                      label="Payment Amount"
-                      value={INFO.paymentAmount}
-                    />
-                    <PropRow label="Payment Mode" value={INFO.paymentMode} /> */}
-                  </div>
-                </div>
-              </div>
-
-              {/* Depreciation */}
-              <div className="row">
-                <div className="col-lg-12 mb-3">
-                  <div className="border rounded p-3">
-                    <h5 className="mb-4">Depreciation</h5>
-                    <div className="row">
-                      <div className="col-lg-6">
-                        <PropRow
-                          label="Depreciation Method"
-                          value={INFO.depreciationMethodName}
-                        />
-                        <PropRow label="Useful Life" value={INFO.usefulLife} />
-                        <PropRow
-                          label="Salvage Value / Per Asset"
-                          value={INFO.salvageValue}
-                        />
-                      </div>
-                      <div className="col-lg-6">
-                        <PropRow
-                          label="Depreciation Start Date"
-                          value={formatDate(INFO.depreciationStartDate)}
-                        />
-                        <PropRow
-                          label="Depreciation Rate (in %)"
-                          value={INFO.depreciationRate}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Cost & Posting Summary */}
-              <div className="row">
-                <div className="col-lg-12 mb-3">
-                  <div className="border rounded p-3">
-                    <h5 className="mb-4">Cost & Posting Summary</h5>
-                    <div className="row">
-                      <div className="col-lg-6">
-                        <PropRow
-                          label="Total Installation Cost"
-                          value={INFO.totalInstallationCost}
-                        />
-                        <PropRow
-                          label="Total Carrying Cost"
-                          value={INFO.totalCarryingCost}
-                        />
-                        <PropRow
-                          label="Total Other Cost"
-                          value={INFO.totalOtherCost}
-                        />
-                        <PropRow label="Total Cost" value={INFO.totalCost} />
-                      </div>
-                      <div className="col-lg-6">
-                        <PropRow
-                          label="Voucher Number"
-                          value={INFO.voucherDocumentNumber}
-                        />
-                        {INFO.otherCostVoucherDocumentNumber && (
-                          <PropRow
-                            label="Other Cost Voucher Number"
-                            value={INFO.otherCostVoucherDocumentNumber}
-                          />
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Units */}
-              {Boolean(INFO.units?.length) && (
-                <div className="row">
-                  <div className="col-lg-12">
-                    <div className="border rounded p-3">
-                      <h5 className="mb-4">Units</h5>
-                      <CommonTable
-                        headings={unitHeadings}
-                        data={INFO.units}
-                        isLoading={false}
-                        page={1}
-                        size={INFO.units?.length || 1}
-                        disablePagination
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
+            <div className="card-body">{renderBody()}</div>
           </div>
         </div>
       </div>
