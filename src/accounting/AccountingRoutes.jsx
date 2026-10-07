@@ -72,6 +72,9 @@ const ReleasedVersions = lazy(() => import('./pages/ReleasedVersions'));
 const ReleaseDetails = lazy(
   () => import('./pages/ReleasedVersions/ReleaseDetails')
 );
+const DeploymentStatus = lazy(
+  () => import('./pages/ReleasedVersions/DeploymentStatus')
+);
 const OtherConfig = lazy(
   () => import('./pages/centralconfiguration/OtherConfig')
 );
@@ -473,9 +476,14 @@ const AccountingRoutes = [
     element: <ReleasedVersions />
   },
   {
-    // Same first path segment, so it inherits the dashboard's menu permission.
+    // Same first path segment as the dashboard, so both sub-pages inherit its
+    // menu permission.
     path: 'released-versions/details',
     element: <ReleaseDetails />
+  },
+  {
+    path: 'released-versions/status',
+    element: <DeploymentStatus />
   },
   {
     path: 'center-setup',

@@ -120,6 +120,77 @@
   font-size: 0.8rem;
 }
 
+/* The whole tile is a link into the status table. */
+.kpiTileLink {
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease-in-out;
+}
+
+.kpiTileLink:hover {
+  border-color: var(--primary);
+  color: inherit;
+}
+
+.kpiTileLink:focus-visible {
+  outline: 2px solid var(--focus-highlight) !important;
+  outline-offset: 2px;
+}
+
+.panelLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ---------- QA (deployment-stage) ---------- */
+
+.qaPanel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+
+.qaBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.qaUntagged {
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.qaAction .detailsButton {
+  margin-top: 0;
+}
+
+/* Tags or branches the pipeline could not place - informational. */
+.unmatchedNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--rgba-info-3);
+  border-radius: 0.5rem;
+  background-color: var(--rgba-info-1);
+  color: var(--text-main);
+  font-size: 0.875rem;
+}
+
+.unmatchedNote > svg {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+  color: var(--info);
+}
+
 /* ---------- chart row ---------- */
 
 .chartRow {
@@ -467,6 +538,15 @@
   color: var(--warning-tint-text);
   font-size: 0.8rem;
   font-weight: 500;
+}
+
+.untaggedNote {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-style: italic;
 }
 
 .detailsButton {

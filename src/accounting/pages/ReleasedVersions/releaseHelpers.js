@@ -11,6 +11,14 @@ export const RELEASED_VERSIONS_PATH = '/released-versions';
 export const releaseDetailsHref = (tagName) =>
   `${RELEASED_VERSIONS_PATH}/details?${new URLSearchParams({ tag: tagName })}`;
 
+export const DEPLOYMENT_STATUS_PATH = `${RELEASED_VERSIONS_PATH}/status`;
+
+/** The status table, optionally pre-filtered to one stakeholder status. */
+export const deploymentStatusHref = (status) =>
+  status
+    ? `${DEPLOYMENT_STATUS_PATH}?${new URLSearchParams({ status })}`
+    : DEPLOYMENT_STATUS_PATH;
+
 /**
  * Shape helpers for the release feed.
  *

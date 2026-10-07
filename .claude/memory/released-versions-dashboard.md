@@ -1,50 +1,74 @@
 # Released Versions — release dashboard (2026-10-07)
 
 `src/accounting/pages/ReleasedVersions/`. Rebuilt from a list of accordions
-into a manager-facing dashboard + a details route. Read-only.
+into a manager-facing dashboard. Read-only.
 
-## Routes
-- `/released-versions` — KPI tiles, release-activity chart, rollout meters +
-  "waiting for promotion", and the stakeholder × QA/UAT/Live matrix.
-- `/released-versions/details?tag=<tag>` — rendered notes, per-environment
-  verdict (Running now / Superseded / Not yet deployed), contents list,
-  prev/next version. Tag is a QUERY param because tags contain `/`.
-  Same first path segment, so it inherits the dashboard's menu permission.
+## Routes (all share the `released-versions` first segment → one menu permission)
+- `/released-versions` — summary only: KPI tiles (QA, Stakeholders, Live on
+  latest, Awaiting Live — each a link into the status page, pre-filtered),
+  release-activity chart, release coverage + "Waiting for Live".
+- `/released-versions/status[?status=<status>]` — the QA panel and the
+  stakeholder × UAT/Live table. Moved off the dashboard at the user's request
+  ("too much information"). The filter lives in the URL so tiles can deep-link.
+- `/released-versions/details?tag=<tag>` — rendered notes, "cut from" branch,
+  per-environment verdict, contents list, prev/next. Tag is a QUERY param
+  because tags contain `/`. Back = history-back, or the dashboard when there
+  is no in-app history (`location.key === 'default'`).
 
-## Environments ARE the deployment branches — nothing is tracked by hand
-CI deploys `deployment-uat/<client>` to UAT and `deployment-prod/<client>` to
-Live; release tags are cut on the UAT branch and merged forward. So:
-- **QA** = every tag of that stakeholder (the release candidates).
-- **UAT / Live** = the newest of that stakeholder's tags that is an ANCESTOR of
-  the branch head (GitLab `merge_base(tag, head) == tag`).
+## The pipeline (confirmed by the user 2026-10-07)
+- `deployment-stage` — **QA**, ONE branch shared by every stakeholder. All dev
+  work lands here, then is split per client. Shown as one panel, never a column.
+- `deployment-uat/<client>` — that client's UAT. **One per stakeholder: the
+  UAT branches ARE the stakeholder list** (17). Do not derive stakeholders from
+  tags — tags miss untagged clients and invent rows for stray prefixes.
+- `deployment-prod/<client>` — that client's Live (12; not every client has one).
+- Anything else under `deployment-` (dev, demo, audit, legacy `deployment-UAT`
+  with no slash) is not part of the client pipeline and is ignored.
 
-Tag prefix and branch slug don't spell the client the same way
-(`airastra/…` vs `deployment-uat/air-astra`) — joined by `stakeholderKey()`
-(lower-case, separators dropped). Label prefers the UAT slug; `usb…` words are
-split (`usbleather` → "USB Leather").
+## Which branch a tag was cut from is NOT recorded — the name carries it
+Git stores only the commit a tag points at; GitLab's "Create from" just
+resolves a commit and is not saved; these tags are lightweight (`message: ""`).
+So the page relies on the NAMING CONVENTION:
+- `stage/v1.2.0` (or `qa/...`) → cut from deployment-stage → a QA version.
+  None exist yet (2026-10-07); the QA panel says so and shows the convention.
+- `<client>/v1.2.0` → cut from `deployment-uat/<client>` → that client's release.
+A tag whose prefix matches no UAT branch is listed in a note on the status
+page ("does not match any deployment-uat branch"), never silently dropped.
+
+## Request budget: 2 GitLab calls per load (was 15)
+`gitlabReleaseFeed.js` (dev-only reference implementation of the backend
+contract): tag list + `branches?search=^deployment-`. The convention answers
+QA/UAT for free (newest tag of the prefix). Live = UAT's tag while the prod head
+IS the UAT head (prod is fast-forwarded; true for all 12 today). Only a client
+whose prod head has diverged costs `merge_base` calls, walking its tags newest
+first. The earlier version did a merge_base per branch on every load — the user
+flagged the network tab. React Query `staleTime` 5 min shares the result across
+all three routes.
+
+`hasUntaggedChanges` = branch head ≠ the tag's commit → the environment runs
+commits after its tag. True for every tagged client today (branches keep
+merging from stage after tagging) — shown as a muted note, not an error.
 
 ## Backend contract (NOT built yet — prod shows "Not reported" until it is)
 `GetReleasedVersions` must add a top-level `deployments` sibling to `data`:
 ```json
 { "data": [ /* GitLab tags, unchanged */ ],
-  "deployments": [ { "environment": "uat" | "live",
+  "deployments": [ { "environment": "qa" | "uat" | "live",
                      "branch": "deployment-uat/air-astra",
                      "commitId": "<head sha>",
+                     "committedDate": "<head commit date>",
                      "tagName": "airastra/v1.1.0" | null } ] }
 ```
-One entry per `deployment-uat/*` / `deployment-prod/*` branch; `tagName` null
-when no tag of that stakeholder is reachable. `deployments` ABSENT = "not
-reported" (every UAT/Live cell says so); an EMPTY array = reported, none exist.
-`gitlabReleaseFeed.js` (dev-only) is the reference implementation: 1 tags
-list + 1 branches list + a merge_base walk, shared per stakeholder+head since
-prod is usually fast-forwarded to UAT — 13 requests for 29 branches.
+One entry for `deployment-stage` and one per `deployment-uat/*` /
+`deployment-prod/*`. `deployments` ABSENT = "not reported" (stakeholders then
+fall back to tag prefixes); an EMPTY array = reported, none exist.
 
 ## Dev-only GitLab path keeps the token out of the bundle
-`import.meta.env.DEV ? VITE_GIT_TOKEN : undefined` — verified 2026-10-07 the
-token string is absent from a production build. The fetch code itself still
-ships (inert: `GIT_API_ENABLED` is false). Never read `VITE_GIT_TOKEN` outside
-that ternary. Also fixed: GitLab pages at 20 rows by default — now follows
-`X-Next-Page` at `per_page=100`.
+`import.meta.env.DEV ? VITE_GIT_TOKEN : undefined` — verified (twice,
+2026-10-07) the token string is absent from a production build. The fetch code
+itself still ships (inert: `GIT_API_ENABLED` is false). Never read
+`VITE_GIT_TOKEN` outside that ternary. Tags page at `per_page=100` following
+`X-Next-Page` (GitLab defaults to 20, which the old page silently stopped at).
 
 ## Markdown is parsed in-house, rendered as React elements
 `markdown.js` (parse) + `components/MarkdownNotes.jsx` (render). No

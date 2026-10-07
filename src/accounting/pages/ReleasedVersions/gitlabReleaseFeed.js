@@ -1,5 +1,10 @@
 // --- local ---
-import { parseDeploymentBranch, stakeholderKey } from './releaseModel';
+import {
+  ENVIRONMENT,
+  isQaTagKey,
+  parseDeploymentBranch,
+  stakeholderKey
+} from './releaseModel';
 import { releaseNamespace, sortByNewest } from './releaseHelpers';
 
 /**
@@ -108,9 +113,24 @@ const findRunningTag = async (base, candidates, headSha) => {
   return null;
 };
 
+const tagNameOf = (tag) => tag?.release?.tag_name || tag?.name || null;
+
 /**
  * The release feed, in the same shape the backend is asked to return (see
  * releaseModel.js): `{ data: tags, deployments: [...] }`.
+ *
+ * Normally TWO requests - the tag list and the deployment branches - because
+ * the naming convention answers "which tag is on which branch" for free:
+ *
+ *  - QA / UAT: a tag is cut FROM the branch its prefix names (`stage/...`,
+ *    `airastra/...`), so the newest tag of a prefix is what that branch
+ *    carries.
+ *  - Live: prod is fast-forwarded from UAT, so while a client's two heads are
+ *    the same commit Live carries exactly what UAT does.
+ *
+ * Only a client whose prod head has DIVERGED from its UAT head (a hotfix on
+ * prod, or a UAT change not yet promoted) costs merge_base requests - usually
+ * one, walking that client's tags newest first.
  */
 export const fetchGitReleaseFeed = async () => {
   const base = projectApiBase();
@@ -122,44 +142,59 @@ export const fetchGitReleaseFeed = async () => {
     getAllPages(branchesUrl.toString())
   ]);
 
-  const tagsByStakeholder = new Map();
+  const tagsByKey = new Map();
   for (const tag of sortByNewest(tags)) {
     const key = stakeholderKey(releaseNamespace(tag));
-    if (!tagsByStakeholder.has(key)) tagsByStakeholder.set(key, []);
-    tagsByStakeholder.get(key).push(tag);
+    if (!tagsByKey.has(key)) tagsByKey.set(key, []);
+    tagsByKey.get(key).push(tag);
   }
+  const newestQaTag = sortByNewest(
+    [...tagsByKey.entries()]
+      .filter(([key]) => isQaTagKey(key))
+      .map(([, list]) => list[0])
+  )[0];
 
-  // UAT and prod usually point at the same commit (prod is fast-forwarded
-  // from UAT), so the lookup is shared per stakeholder + head.
-  const lookups = new Map();
+  const pipeline = branches
+    .map((branch) => ({ branch, parsed: parseDeploymentBranch(branch?.name) }))
+    .filter(({ parsed }) => parsed);
+
+  const uatHeads = new Map(
+    pipeline
+      .filter(({ parsed }) => parsed.environment === ENVIRONMENT.UAT)
+      .map(({ branch, parsed }) => [
+        stakeholderKey(parsed.slug),
+        branch?.commit?.id
+      ])
+  );
 
   const deployments = await Promise.all(
-    branches
-      .map((branch) => ({
-        branch,
-        parsed: parseDeploymentBranch(branch?.name)
-      }))
-      .filter(({ parsed }) => parsed)
-      .map(async ({ branch, parsed }) => {
-        const key = stakeholderKey(parsed.slug);
-        const headSha = branch?.commit?.id;
-        const lookupKey = `${key}@${headSha}`;
+    pipeline.map(async ({ branch, parsed }) => {
+      const headSha = branch?.commit?.id ?? null;
+      const entry = {
+        environment: parsed.environment,
+        branch: branch.name,
+        commitId: headSha,
+        committedDate: branch?.commit?.committed_date ?? null
+      };
 
-        if (!lookups.has(lookupKey)) {
-          lookups.set(
-            lookupKey,
-            findRunningTag(base, tagsByStakeholder.get(key) ?? [], headSha)
-          );
-        }
-        const running = await lookups.get(lookupKey);
+      if (parsed.environment === ENVIRONMENT.QA) {
+        return { ...entry, tagName: tagNameOf(newestQaTag) };
+      }
 
-        return {
-          environment: parsed.environment,
-          branch: branch.name,
-          commitId: headSha ?? null,
-          tagName: running?.release?.tag_name || running?.name || null
-        };
-      })
+      const key = stakeholderKey(parsed.slug);
+      const candidates = tagsByKey.get(key) ?? [];
+      const newest = candidates[0];
+
+      if (
+        parsed.environment === ENVIRONMENT.UAT ||
+        (headSha && headSha === uatHeads.get(key))
+      ) {
+        return { ...entry, tagName: tagNameOf(newest) };
+      }
+
+      const running = await findRunningTag(base, candidates, headSha);
+      return { ...entry, tagName: tagNameOf(running) };
+    })
   );
 
   return { data: tags, deployments };

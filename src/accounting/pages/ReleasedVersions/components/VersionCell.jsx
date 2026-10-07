@@ -1,6 +1,7 @@
 // --- third-party packages ---
 import {
   MdArrowForward,
+  MdCommit,
   MdLock,
   MdPerson,
   MdSchedule,
@@ -55,11 +56,27 @@ export const ViewDetailsLink = ({ release, label = 'View details' }) => (
 );
 
 /**
+ * The branch kept moving after its tag - what is deployed includes commits
+ * nobody has tagged yet. Not an error, but a manager should see it.
+ */
+export const UntaggedChangesNote = ({ environment }) =>
+  environment?.hasUntaggedChanges ? (
+    <span
+      className={styles.untaggedNote}
+      title={`${environment.branch} has commits after this tag`}>
+      <MdCommit aria-hidden="true" />
+      Untagged changes
+      {environment.updatedAt &&
+        ` · last ${formatReleaseDate(environment.updatedAt)}`}
+    </span>
+  ) : null;
+
+/**
  * One environment cell of the matrix: what that environment runs - version,
  * when it was cut, who cut it, whether the tag is protected - and the way into
  * its release notes. `empty` explains a cell with nothing in it.
  */
-const VersionCell = ({ release, behind = 0, empty }) => {
+const VersionCell = ({ release, environment, behind = 0, empty }) => {
   if (!release) {
     return (
       <div className={styles.versionCellEmpty}>
@@ -84,6 +101,8 @@ const VersionCell = ({ release, behind = 0, empty }) => {
           {behind} {behind === 1 ? 'version' : 'versions'} behind
         </span>
       )}
+
+      <UntaggedChangesNote environment={environment} />
 
       <ViewDetailsLink release={release} />
     </div>

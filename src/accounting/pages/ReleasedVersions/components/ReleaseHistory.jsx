@@ -7,7 +7,7 @@ const MAX_TOPICS = 4;
 
 /** Small markers for where this version is running right now. */
 export const EnvironmentMarkers = ({ stakeholder, release, isLatest }) => {
-  const running = [ENVIRONMENT.UAT, ENVIRONMENT.LIVE].filter(
+  const running = [ENVIRONMENT.QA, ENVIRONMENT.UAT, ENVIRONMENT.LIVE].filter(
     (environment) =>
       stakeholder.environments[environment]?.release?.tagName ===
       release.tagName

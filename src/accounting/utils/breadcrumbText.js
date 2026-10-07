@@ -31,6 +31,7 @@ export const BREADCRUMB_TEXT = {
     AMOUNT_SEPARATOR_TXT: 'Amount Separator',
     RELEASED_VERSIONS_TXT: 'Released Versions',
     RELEASE_DETAILS_TXT: 'Release Details',
+    DEPLOYMENT_STATUS_TXT: 'Deployment Status',
 
     BRANCH_TXT: 'Branch',
     BRANCH_LIST_TXT: 'Branches List',

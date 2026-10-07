@@ -10,7 +10,12 @@ import {
   MdRemoveCircleOutline,
   MdSchedule
 } from 'react-icons/md';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams
+} from 'react-router-dom';
 
 // --- @accounting module ---
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
@@ -34,8 +39,10 @@ import {
 import {
   ENVIRONMENT,
   ENVIRONMENT_LABEL,
+  QA_BRANCH,
   RELEASE_ENV_STATE,
-  releaseEnvironmentState
+  releaseEnvironmentState,
+  streamForRelease
 } from './releaseModel';
 import styles from './releasedVersions.module.css';
 import useReleaseData from './useReleaseData';
@@ -77,7 +84,10 @@ const environmentVerdict = ({ state, running }, environment) => {
         tone: 'muted',
         Icon: MdRemoveCircleOutline,
         title: `No ${label} environment`,
-        text: 'This stakeholder has no deployment branch for it.'
+        text:
+          environment === ENVIRONMENT.LIVE
+            ? 'This stakeholder has no deployment-prod branch.'
+            : 'There is no deployment branch for it.'
       };
     default:
       return {
@@ -89,22 +99,36 @@ const environmentVerdict = ({ state, running }, environment) => {
   }
 };
 
-const EnvironmentStrip = ({ stakeholder, release, isEnvironmentReported }) => {
+/**
+ * The branch a tag was cut from. Git does not record it, so it comes from the
+ * naming convention: `stage/...` from deployment-stage, `<client>/...` from
+ * that client's UAT branch.
+ */
+const sourceBranch = (stream, release) =>
+  release.isQa ? QA_BRANCH : (stream?.environments?.uat?.branch ?? null);
+
+const EnvironmentStrip = ({ stream, release, isEnvironmentReported }) => {
+  const branch = sourceBranch(stream, release);
+  const when = release.date ? ` ${formatRelativeDate(release.date)}` : '';
+  const environments = release.isQa
+    ? [ENVIRONMENT.QA]
+    : [ENVIRONMENT.UAT, ENVIRONMENT.LIVE];
+
   const cards = [
     {
-      environment: ENVIRONMENT.QA,
+      key: 'tag',
+      name: 'Tag',
       tone: 'success',
       Icon: MdCheckCircle,
       title: 'Tagged',
-      text: release.date
-        ? `Released for QA ${formatRelativeDate(release.date)}.`
-        : 'Released for QA.'
+      text: branch ? `Cut from ${branch}${when}.` : `Tagged${when}.`
     },
-    ...[ENVIRONMENT.UAT, ENVIRONMENT.LIVE].map((environment) => ({
-      environment,
+    ...environments.map((environment) => ({
+      key: environment,
+      name: ENVIRONMENT_LABEL[environment],
       ...environmentVerdict(
         releaseEnvironmentState(
-          stakeholder,
+          stream,
           release,
           environment,
           isEnvironmentReported
@@ -116,14 +140,12 @@ const EnvironmentStrip = ({ stakeholder, release, isEnvironmentReported }) => {
 
   return (
     <div className={styles.envStrip}>
-      {cards.map(({ environment, tone, Icon, title, text }) => (
+      {cards.map(({ key, name, tone, Icon, title, text }) => (
         <div
-          key={environment}
+          key={key}
           className={`${styles.envCard} ${styles[`envCard_${tone}`]}`}
-          data-testid={`release-env-${environment}`}>
-          <span className={styles.envName}>
-            {ENVIRONMENT_LABEL[environment]}
-          </span>
+          data-testid={`release-env-${key}`}>
+          <span className={styles.envName}>{name}</span>
           <span className={styles.envTitle}>
             <Icon aria-hidden="true" />
             {title}
@@ -145,14 +167,15 @@ const ReleaseDetails = () => {
   const navigate = useNavigate();
   const tagName = searchParams.get('tag') ?? '';
 
+  const location = useLocation();
   const { hasViewPermission } = useAccessPermission();
   const { dashboard, isLoading, isError, error } =
     useReleaseData(hasViewPermission);
 
   const release = dashboard.releases.find((r) => r.tagName === tagName);
-  const stakeholder = dashboard.stakeholders.find(
-    (row) => row.key === release?.stakeholderKey
-  );
+  // The QA stream, the release's stakeholder, or null for a tag that matches
+  // no deployment-uat branch.
+  const stakeholder = streamForRelease(dashboard, release);
 
   const title = (
     <AccPageTitle
@@ -163,9 +186,14 @@ const ReleaseDetails = () => {
           ? `${stakeholder?.label ?? ''} ${release.version}`.trim()
           : RELEASE_DETAILS_TXT
       ]}
-      // To the dashboard, not history-back: a deep-linked or new-tab visit
-      // has no history entry to go back to.
-      isBackCallback={() => navigate(RELEASED_VERSIONS_PATH)}
+      // Back to wherever the user came from (dashboard or status table); a
+      // deep-linked or new-tab visit has no such entry, so it goes to the
+      // dashboard instead of leaving the app.
+      isBackCallback={() =>
+        location.key === 'default'
+          ? navigate(RELEASED_VERSIONS_PATH)
+          : navigate(-1)
+      }
     />
   );
 
@@ -268,7 +296,7 @@ const ReleaseDetails = () => {
           </div>
 
           <EnvironmentStrip
-            stakeholder={stakeholder}
+            stream={stakeholder}
             release={release}
             isEnvironmentReported={dashboard.isEnvironmentReported}
           />

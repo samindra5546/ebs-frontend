@@ -4,34 +4,38 @@ import { Table } from 'react-bootstrap';
 import { MdExpandLess, MdExpandMore, MdSearch } from 'react-icons/md';
 
 // --- local ---
-import { ENVIRONMENT, ENVIRONMENT_LABEL } from '../releaseModel';
 import styles from '../releasedVersions.module.css';
 import ReleaseHistory from './ReleaseHistory';
 import StatusPill, { STATUS_META, STATUS_ORDER } from './StatusPill';
 import VersionCell from './VersionCell';
 
-const ALL = 'all';
+export const ALL_STATUSES = 'all';
 
-/** Why an environment cell is empty - never a bare dash with no reason. */
-const emptyEnvironment = (row, environment, isEnvironmentReported) => {
-  const label = ENVIRONMENT_LABEL[environment];
-  const deployment = row.environments[environment];
+const NOT_REPORTED = {
+  label: 'Not reported',
+  hint: 'Server does not send deployments yet'
+};
 
-  if (!isEnvironmentReported) {
-    return {
-      label: 'Not reported',
-      hint: 'Server does not send deployments yet'
-    };
-  }
-  if (!deployment) return { label: `No ${label} environment` };
-  return { label: 'Untagged build', hint: deployment.branch };
+/** Why a cell is empty - never a bare dash with no reason. */
+const emptyUat = (row, isEnvironmentReported) =>
+  isEnvironmentReported
+    ? { label: 'No release tag', hint: row.environments.uat?.branch }
+    : NOT_REPORTED;
+
+const emptyLive = (row, isEnvironmentReported) => {
+  if (!isEnvironmentReported) return NOT_REPORTED;
+  const live = row.environments.live;
+  return live
+    ? { label: 'Untagged build', hint: live.branch }
+    : { label: 'No Live environment', hint: 'No deployment-prod branch' };
 };
 
 const matchesSearch = (row, term) => {
   if (!term) return true;
   const haystack = [
     row.label,
-    row.namespace,
+    row.environments.uat?.branch,
+    row.environments.live?.branch,
     ...row.releases.flatMap((release) => [release.version, release.tagName])
   ]
     .filter(Boolean)
@@ -41,17 +45,19 @@ const matchesSearch = (row, term) => {
 };
 
 /**
- * The stakeholder x environment grid - the manager's tracking sheet, kept
- * current from the repository instead of by hand. One row per stakeholder;
- * QA / UAT / Live cells show what each environment runs, and a row expands
- * into that stakeholder's full version history.
+ * One row per stakeholder (= per `deployment-uat/*` branch) with what its UAT
+ * and Live run - the manager's tracking sheet, kept current from the
+ * repository instead of by hand. A row expands into that stakeholder's full
+ * version history. The status filter is controlled by the page, which keeps
+ * it in the URL so the dashboard can link straight to a filtered view.
  */
 const EnvironmentMatrix = ({
   stakeholders,
   statusCounts,
-  isEnvironmentReported
+  isEnvironmentReported,
+  statusFilter,
+  onStatusFilterChange
 }) => {
-  const [statusFilter, setStatusFilter] = useState(ALL);
   const [search, setSearch] = useState('');
   const [expanded, setExpanded] = useState(() => new Set());
 
@@ -60,7 +66,7 @@ const EnvironmentMatrix = ({
     () =>
       stakeholders.filter(
         (row) =>
-          (statusFilter === ALL || row.status === statusFilter) &&
+          (statusFilter === ALL_STATUSES || row.status === statusFilter) &&
           matchesSearch(row, term)
       ),
     [stakeholders, statusFilter, term]
@@ -74,17 +80,22 @@ const EnvironmentMatrix = ({
       return next;
     });
 
-  // Only statuses that actually occur get a pill - a row of zeros is noise.
-  const filters = STATUS_ORDER.filter((status) => statusCounts[status] > 0);
+  // Only statuses that occur get a pill - a row of zeros is noise - except
+  // the active one, which a dashboard link can select even at zero.
+  const filters = STATUS_ORDER.filter(
+    (status) => statusCounts[status] > 0 || status === statusFilter
+  );
 
   return (
     <section className={styles.panel} data-testid="release-matrix">
       <div className={styles.panelHeader}>
         <div>
-          <h2 className={styles.panelTitle}>Deployment status</h2>
+          <h2 className={styles.panelTitle}>
+            Stakeholders ({stakeholders.length})
+          </h2>
           <p className={styles.panelSubtitle}>
-            What each stakeholder runs in QA, UAT and Live. QA lists every
-            tagged version; UAT and Live show the version their branch is on.
+            One per deployment-uat branch. UAT shows its newest release tag;
+            Live shows the tag its deployment-prod branch carries.
           </p>
         </div>
 
@@ -109,8 +120,8 @@ const EnvironmentMatrix = ({
         <button
           type="button"
           className={styles.filterPill}
-          aria-pressed={statusFilter === ALL}
-          onClick={() => setStatusFilter(ALL)}
+          aria-pressed={statusFilter === ALL_STATUSES}
+          onClick={() => onStatusFilterChange(ALL_STATUSES)}
           data-testid="release-status-filter-all">
           All
           <span className={styles.filterCount}>{stakeholders.length}</span>
@@ -123,7 +134,7 @@ const EnvironmentMatrix = ({
               type="button"
               className={styles.filterPill}
               aria-pressed={statusFilter === status}
-              onClick={() => setStatusFilter(status)}
+              onClick={() => onStatusFilterChange(status)}
               data-testid={`release-status-filter-${status}`}>
               <Icon aria-hidden="true" />
               {label}
@@ -138,7 +149,6 @@ const EnvironmentMatrix = ({
           <thead>
             <tr>
               <th scope="col">Stakeholder</th>
-              <th scope="col">QA · latest tag</th>
               <th scope="col">UAT</th>
               <th scope="col">Live</th>
               <th scope="col">Status</th>
@@ -147,7 +157,7 @@ const EnvironmentMatrix = ({
           <tbody>
             {rows.length === 0 && (
               <tr>
-                <td colSpan={5} className="text-center text-muted py-4">
+                <td colSpan={4} className="text-center text-muted py-4">
                   No stakeholders match this filter.
                 </td>
               </tr>
@@ -156,6 +166,7 @@ const EnvironmentMatrix = ({
             {rows.map((row) => {
               const isOpen = expanded.has(row.key);
               const historyId = `release-history-${row.key}`;
+              const { uat, live } = row.environments;
 
               return (
                 <Fragment key={row.key}>
@@ -185,24 +196,20 @@ const EnvironmentMatrix = ({
 
                     <td>
                       <VersionCell
-                        release={row.latest}
-                        empty={{ label: 'No tagged release' }}
+                        release={uat?.release}
+                        environment={uat}
+                        empty={emptyUat(row, isEnvironmentReported)}
                       />
                     </td>
 
-                    {[ENVIRONMENT.UAT, ENVIRONMENT.LIVE].map((environment) => (
-                      <td key={environment}>
-                        <VersionCell
-                          release={row.environments[environment]?.release}
-                          behind={row.behind[environment]}
-                          empty={emptyEnvironment(
-                            row,
-                            environment,
-                            isEnvironmentReported
-                          )}
-                        />
-                      </td>
-                    ))}
+                    <td>
+                      <VersionCell
+                        release={live?.release}
+                        environment={live}
+                        behind={live?.release ? row.liveBehind : 0}
+                        empty={emptyLive(row, isEnvironmentReported)}
+                      />
+                    </td>
 
                     <td>
                       <StatusPill status={row.status} />
@@ -211,7 +218,7 @@ const EnvironmentMatrix = ({
 
                   {isOpen && (
                     <tr className={styles.historyRow}>
-                      <td colSpan={5} id={historyId}>
+                      <td colSpan={4} id={historyId}>
                         <ReleaseHistory stakeholder={row} />
                       </td>
                     </tr>

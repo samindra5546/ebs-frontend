@@ -2,7 +2,6 @@
 import {
   MdCheckCircle,
   MdHelpOutline,
-  MdHourglassEmpty,
   MdLabelOff,
   MdSchedule,
   MdScience
@@ -13,20 +12,15 @@ import { STAKEHOLDER_STATUS } from '../releaseModel';
 
 /**
  * How each stakeholder status looks. Always icon + text, so status is never
- * told by colour alone; the Odoo badge variants carry the colour.
+ * told by colour alone; the Odoo badge variants carry the colour. Declared in
+ * filter-pill order: what needs a decision first.
  */
 export const STATUS_META = {
   [STAKEHOLDER_STATUS.AWAITING_LIVE]: {
     label: 'Awaiting Live',
     badgeClass: 'odoo-badge--warning',
     Icon: MdSchedule,
-    description: 'The newest version has passed UAT but is not Live yet.'
-  },
-  [STAKEHOLDER_STATUS.AWAITING_UAT]: {
-    label: 'Awaiting UAT',
-    badgeClass: 'odoo-badge--info',
-    Icon: MdHourglassEmpty,
-    description: 'The newest version has not reached UAT yet.'
+    description: 'The newest version is in UAT but not Live yet.'
   },
   [STAKEHOLDER_STATUS.LIVE_LATEST]: {
     label: 'Live on latest',
@@ -34,18 +28,17 @@ export const STATUS_META = {
     Icon: MdCheckCircle,
     description: 'Live runs the newest tagged version.'
   },
-  [STAKEHOLDER_STATUS.QA_ONLY]: {
-    label: 'QA only',
-    badgeClass: 'odoo-badge--muted',
+  [STAKEHOLDER_STATUS.UAT_ONLY]: {
+    label: 'UAT only',
+    badgeClass: 'odoo-badge--info',
     Icon: MdScience,
-    description: 'Tagged, but there is no UAT or Live environment for it.'
+    description: 'Tagged in UAT; there is no Live (deployment-prod) branch yet.'
   },
   [STAKEHOLDER_STATUS.UNTAGGED]: {
     label: 'No release tag',
     badgeClass: 'odoo-badge--muted',
     Icon: MdLabelOff,
-    description:
-      'UAT/Live are deployed, but no release has been tagged for this stakeholder.'
+    description: 'Deployed from its branches, but no release has been tagged.'
   },
   [STAKEHOLDER_STATUS.NOT_REPORTED]: {
     label: 'Not reported',
@@ -55,13 +48,11 @@ export const STATUS_META = {
   }
 };
 
-/** Filter-pill order: what needs a decision first. */
 export const STATUS_ORDER = Object.keys(STATUS_META);
 
 const StatusPill = ({ status }) => {
-  const meta =
+  const { label, badgeClass, Icon, description } =
     STATUS_META[status] ?? STATUS_META[STAKEHOLDER_STATUS.NOT_REPORTED];
-  const { label, badgeClass, Icon, description } = meta;
 
   return (
     <span
