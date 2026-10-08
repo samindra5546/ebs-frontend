@@ -380,7 +380,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
     const isOpen = (row) => !row?.original?.isResolved;
     return [
       {
-        icon: <MdPostAdd />,
+        icon: <MdPostAdd size={16}/>,
         tooltip: 'Create Voucher',
         bgColor: 'btn-primary',
         testId: 'bank-finding-create-voucher',
@@ -392,7 +392,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
           })
       },
       {
-        icon: <MdHourglassEmpty />,
+        icon: <MdHourglassEmpty size={16}/>,
         tooltip: 'Mark Awaiting GL Entry',
         bgColor: 'btn-warning',
         testId: 'bank-finding-mark-awaiting',

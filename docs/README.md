@@ -1,12 +1,13 @@
 # Documentation
 
-| Document                                                 | What it covers                                                                                         |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| [route-map.md](route-map.md)                             | All 224 application routes by module, with suggested menu names and components                         |
-| [api-endpoints-inventory.md](api-endpoints-inventory.md) | All 531 centralized backend endpoints by module, plus the hand-audited Security / Admin Panel sections |
-| [REACT19-UPGRADE.md](REACT19-UPGRADE.md)                 | React 19 upgrade notes                                                                                 |
-| [THEME-UPDATE.md](THEME-UPDATE.md)                       | Theme system update notes                                                                              |
-| [superpowers/](superpowers/)                             | Design specs and plans                                                                                 |
+| Document                                                                 | What it covers                                                                                         |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| [route-map.md](route-map.md)                                             | All 224 application routes by module, with suggested menu names and components                         |
+| [api-endpoints-inventory.md](api-endpoints-inventory.md)                 | All 531 centralized backend endpoints by module, plus the hand-audited Security / Admin Panel sections |
+| [REACT19-UPGRADE.md](REACT19-UPGRADE.md)                                 | React 19 upgrade notes                                                                                 |
+| [THEME-UPDATE.md](THEME-UPDATE.md)                                       | Theme system update notes                                                                              |
+| [bank-reconciliation-resolutions.md](bank-reconciliation-resolutions.md) | Bank reconciliation: what each run tab lets a user resolve, with endpoints and request bodies          |
+| [superpowers/](superpowers/)                                             | Design specs and plans                                                                                 |
 
 ## Docs kept outside this folder — deliberately
 
