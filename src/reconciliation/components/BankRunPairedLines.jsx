@@ -2,7 +2,6 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { MdCheck, MdSearch } from 'react-icons/md';
-import { useQueryClient } from '@tanstack/react-query';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
@@ -10,6 +9,7 @@ import BankLinesPager from '@reconciliation/components/BankLinesPager';
 import BankResolveLineModal from '@reconciliation/components/BankResolveLineModal';
 import useBankLineEnums from '@reconciliation/hooks/use-bank-line-enums.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
+import useRefreshRun from '@reconciliation/hooks/use-refresh-run.hook';
 import {
   BUCKET_CODE,
   LINES_QUERY_OPTIONS,
@@ -203,7 +203,7 @@ const GlStack = ({ glLines, render }) =>
  * used, so the same cache entry) plus the endpoint's own `search`, debounced,
  * since the DataTable's client-side search box goes with it.
  */
-const BankRunPairedLines = ({ runId, bucket, code }) => {
+const BankRunPairedLines = ({ runId, run, bucket, code }) => {
   const [page, setPage] = useState(DEFAULT_PAGE);
   const [size, setSize] = useState(DEFAULT_SIZE);
   const [searchInput, setSearchInput] = useState('');
@@ -223,25 +223,12 @@ const BankRunPairedLines = ({ runId, bucket, code }) => {
   /** The line whose resolve modal is open, with how it resolves. */
   const [resolving, setResolving] = useState(null);
 
-  const queryClient = useQueryClient();
-
   /** Opens the line's resolve modal, shaped by how it resolves. */
   const startResolve = (item) =>
     setResolving({ line: item.line, resolution: item.resolution });
 
-  /**
-   * After a resolve, everything about this run is stale: its lines in every
-   * bucket (cached with staleTime Infinity, so they would NEVER refetch on
-   * their own), the open counts, and the run record - whose counts,
-   * `canSubmit` and `blockedReason` the resolve just changed. Every one of
-   * those queries carries the run id in its URL key.
-   */
-  const refreshRun = () =>
-    queryClient.invalidateQueries({
-      predicate: (query) =>
-        typeof query.queryKey?.[0] === 'string' &&
-        query.queryKey[0].includes(runId)
-    });
+  /** A resolve makes the whole run stale - see useRefreshRun. */
+  const refreshRun = useRefreshRun(runId);
   const copy = COPY[code] ?? { title: '', subtitle: '' };
 
   const searchParam = search ? `&search=${encodeURIComponent(search)}` : '';
@@ -293,8 +280,10 @@ const BankRunPairedLines = ({ runId, bucket, code }) => {
             : null;
 
         /**
-         * Step 1 of Create Voucher done (the backend stamps `createdVoucherId`
-         * on the line - seen on dev 2026-10-07), step 2 (Accept Group) not.
+         * Step 1 of Create Voucher done, step 2 (Accept Group) not. PER LINE:
+         * the gap voucher is that one line's and the backend stamps
+         * `createdVoucherId` on that line only (backend, 2026-10-08) - so in
+         * a several-bank-lines group each line has its own step 1 and step 2.
          */
         const acceptPending =
           resolution === RESOLUTION.CREATE_VOUCHER &&
@@ -580,6 +569,7 @@ const BankRunPairedLines = ({ runId, bucket, code }) => {
         <BankResolveLineModal
           line={resolving.line}
           resolution={resolving.resolution}
+          run={run}
           onClose={() => setResolving(null)}
           onResolved={refreshRun}
         />

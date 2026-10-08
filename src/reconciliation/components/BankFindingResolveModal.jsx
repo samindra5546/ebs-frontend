@@ -1,0 +1,463 @@
+// --- third-party packages ---
+import { useEffect, useRef, useState } from 'react';
+import { Button } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as yup from 'yup';
+
+// --- @reconciliation module ---
+import { API } from '@reconciliation/api/endPoint';
+import ResolveFailureAlert from '@reconciliation/components/ResolveFailureAlert';
+import SettlementAccountField from '@reconciliation/components/SettlementAccountField';
+import usePost from '@reconciliation/hooks/use-post.hook';
+import { FINDING_ACTION } from '@reconciliation/Utils/bankReconLines';
+import { toFailureDetails } from '@reconciliation/Utils/failureDetails';
+import {
+  RESOLVE_PANEL_STYLE,
+  RESOLVE_TEXT_MAX,
+  trimmedText
+} from '@reconciliation/Utils/resolveForm';
+
+// --- other modules ---
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonModal from '@accounting/components/common/CommonModal';
+import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
+import { notifySuccess } from '@accounting/utils/customToast';
+import amountFormatter from '@accounting/utils/other-text';
+
+// Both DTOs make the remark optional, and neither user rule says otherwise.
+const OPTIONAL_REMARK = trimmedText('Remark', { required: false });
+
+const SCHEMA_BY_ACTION = {
+  // CreateVouchers also needs the account to post against.
+  [FINDING_ACTION.CREATE_VOUCHERS]: yup.object({
+    chartOfAccountId: yup.string().required('Choose an account'),
+    remark: OPTIONAL_REMARK
+  }),
+  [FINDING_ACTION.MARK_AWAITING]: yup.object({ remark: OPTIONAL_REMARK })
+};
+
+const ENDPOINT_BY_ACTION = {
+  [FINDING_ACTION.CREATE_VOUCHERS]: API.BANK_RECON_RESOLVE_CREATE_VOUCHERS,
+  [FINDING_ACTION.MARK_AWAITING]: API.BANK_RECON_RESOLVE_MARK_AWAITING
+};
+
+/** Lines taller than this scroll inside the list instead of the modal. */
+const LINE_LIST_STYLE = {
+  maxHeight: '16rem',
+  overflowY: 'auto',
+  overflowX: 'hidden'
+};
+
+/** A line whose voucher now exists - the green the run lists use. */
+const CREATED_LINE_STYLE = {
+  ...RESOLVE_PANEL_STYLE,
+  backgroundColor: 'color-mix(in srgb, var(--success) 15%, transparent)'
+};
+
+/** A line the backend refused - its reason is printed under it. */
+const FAILED_LINE_STYLE = {
+  ...RESOLVE_PANEL_STYLE,
+  borderColor: 'var(--danger)'
+};
+
+/**
+ * CreateVouchers answers PER LINE: `data` holds one entry per requested line,
+ * `{ runLineId, created, createdVoucherId, message, ... }` - seen on a 400
+ * (2026-10-08: "0 of 2 created. The rest are listed with the reason.", each
+ * entry's message "A transaction cannot be settled against the bank account
+ * itself."), and read the same way from a 200, where some lines may have been
+ * created and others not. The entries' `rowOrder` / `amount` came back 0, so
+ * they are matched to this screen's lines on `runLineId` alone.
+ */
+const toLineResults = (data) =>
+  new Map(
+    (Array.isArray(data) ? data : [])
+      .filter((entry) => entry?.runLineId)
+      .map((entry) => [
+        entry.runLineId,
+        { created: Boolean(entry.created), message: entry?.message ?? '' }
+      ])
+  );
+
+const toNumber = (value) => {
+  const number = parseFloat(value);
+  return Number.isNaN(number) ? 0 : number;
+};
+
+/**
+ * Withdrawal or deposit, read off the statement columns (a bank line fills
+ * exactly one of them) rather than the Direction enum's ints.
+ */
+const lineSide = (line) => {
+  const debit = toNumber(line?.bankDebitAmount);
+  return debit > 0
+    ? { label: line?.directionName || 'Withdrawal', amount: debit }
+    : {
+        label: line?.directionName || 'Deposit',
+        amount: toNumber(line?.bankCreditAmount) || toNumber(line?.amount)
+      };
+};
+
+/** One bank line: row, date, amount and side, then its description. */
+const LineSummary = ({ line }) => {
+  const side = lineSide(line);
+
+  return (
+    <>
+      <div className="d-flex justify-content-between gap-2">
+        <span className="fs-12 text-muted">
+          {[
+            line?.rowOrder != null ? `Row ${line.rowOrder}` : '',
+            dateFormatter(line?.bankTransactionDate)
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </span>
+        <span className="fw-semibold text-nowrap">
+          {amountFormatter(side.amount)}
+          <span className="text-muted fw-normal ms-1">{side.label}</span>
+        </span>
+      </div>
+      <div className="fs-12 text-break">{line?.bankDescription}</div>
+      {line?.bankReference && (
+        <div className="fs-12 text-muted text-break">
+          Ref. {line.bankReference}
+        </div>
+      )}
+    </>
+  );
+};
+
+/** How many lines, and how much in and out - the size of what is posted. */
+const LineTotals = ({ lines }) => {
+  const totals = lines.reduce(
+    (sum, line) => ({
+      withdrawals: sum.withdrawals + toNumber(line?.bankDebitAmount),
+      deposits: sum.deposits + toNumber(line?.bankCreditAmount)
+    }),
+    { withdrawals: 0, deposits: 0 }
+  );
+
+  return (
+    <div className="d-flex flex-wrap gap-3 fs-12 mt-2">
+      <span>
+        <span className="fw-semibold">{lines.length}</span> lines
+      </span>
+      {totals.deposits > 0 && (
+        <span>
+          Deposits:{' '}
+          <span className="fw-semibold">
+            {amountFormatter(totals.deposits)}
+          </span>
+        </span>
+      )}
+      {totals.withdrawals > 0 && (
+        <span>
+          Withdrawals:{' '}
+          <span className="fw-semibold">
+            {amountFormatter(totals.withdrawals)}
+          </span>
+        </span>
+      )}
+    </div>
+  );
+};
+
+/**
+ * Resolves bank-side findings - statement lines with no GL entry:
+ *   CreateVouchers - one line or several (`lines`), posted against a
+ *                    settlement account the user picks;
+ *   MarkAwaiting   - one line, whose GL entry is still to come.
+ *
+ * Mounted only while open, so every opening starts from a clean form. A
+ * refusal is shown inside it (ResolveFailureAlert).
+ */
+const BankFindingResolveModal = ({
+  lines = [],
+  action,
+  // The run record - its bank account scopes the settlement accounts the
+  // vouchers can post against.
+  run,
+  onClose,
+  // Called with the resolved line ids.
+  onResolved
+}) => {
+  const isCreateVouchers = action === FINDING_ACTION.CREATE_VOUCHERS;
+  const isSeveral = lines.length > 1;
+
+  const {
+    control,
+    handleSubmit,
+    formState: { errors }
+  } = useForm({
+    resolver: yupResolver(SCHEMA_BY_ACTION[action]),
+    defaultValues: { chartOfAccountId: '', remark: '' }
+  });
+
+  const [failure, setFailure] = useState(null);
+
+  /**
+   * CreateVouchers' per-line answer, by line id: `{ created, message }`. A
+   * ref mirrors it so the request callbacks always read the latest.
+   */
+  const [lineResults, setLineResults] = useState(() => new Map());
+  const lineResultsRef = useRef(lineResults);
+  const updateLineResults = (next) => {
+    lineResultsRef.current = next;
+    setLineResults(next);
+  };
+
+  /** The lines with no voucher yet - the only ones a request may carry. */
+  const linesWithoutVoucher = () =>
+    lines.filter((line) => !lineResultsRef.current.get(line.id)?.created);
+
+  const createdCount = lines.filter(
+    (line) => lineResults.get(line.id)?.created
+  ).length;
+  const remainingCount = lines.length - createdCount;
+
+  const successMessage = isCreateVouchers
+    ? `Voucher${isSeveral ? 's' : ''} created`
+    : 'The line was marked as awaiting its GL entry';
+
+  /**
+   * Applies a per-line answer. Lines whose voucher now exists are reported
+   * out straight away - the run refreshes and they leave the selection - and
+   * are never sent again, since that would post a second voucher. The modal
+   * closes only once every line has its voucher; until then the refused lines
+   * stay on screen with their reasons, ready to retry.
+   *
+   * @returns false when the answer carried no per-line entries.
+   */
+  const applyLineResults = (message, data) => {
+    const results = toLineResults(data);
+    if (!results.size) return false;
+
+    const merged = new Map([...lineResultsRef.current, ...results]);
+    updateLineResults(merged);
+
+    const newlyCreated = [...results]
+      .filter(([, result]) => result.created)
+      .map(([id]) => id);
+    if (newlyCreated.length) onResolved?.(newlyCreated);
+
+    const remaining = lines.filter((line) => !merged.get(line.id)?.created);
+    if (!remaining.length) {
+      notifySuccess(message || successMessage);
+      onClose();
+      return true;
+    }
+
+    setFailure({
+      message:
+        message ||
+        `${lines.length - remaining.length} of ${lines.length} created.`,
+      failures: [],
+      warnings: [],
+      perLine: true
+    });
+    return true;
+  };
+
+  const onSuccess = (message, data) => {
+    if (isCreateVouchers && applyLineResults(message, data)) return;
+    notifySuccess(message || successMessage);
+    onResolved?.(linesWithoutVoucher().map((line) => line.id));
+    onClose();
+  };
+
+  const onError = (error) => {
+    const body = error?.response?.data;
+    if (isCreateVouchers && applyLineResults(body?.message, body?.data)) {
+      return;
+    }
+    setFailure(toFailureDetails(body));
+  };
+
+  const { mutate: resolve, isLoading: saving } = usePost(
+    ENDPOINT_BY_ACTION[action],
+    onSuccess,
+    onError
+  );
+
+  const lineListRef = useRef(null);
+
+  // The list scrolls past a few lines - bring the first refused one into view.
+  useEffect(() => {
+    lineListRef.current
+      ?.querySelector('[data-line-state="failed"]')
+      ?.scrollIntoView({ block: 'nearest' });
+  }, [lineResults]);
+
+  /** Exactly the keys each DTO declares - they reject anything else. */
+  const onSubmit = (values) => {
+    setFailure(null);
+    const remark = values.remark?.trim();
+    const remarkField = remark ? { remark } : {};
+
+    if (isCreateVouchers) {
+      const pending = linesWithoutVoucher();
+      // A refused line's old reason would be stale once it is re-sent.
+      updateLineResults(
+        new Map(
+          [...lineResultsRef.current].filter(([, result]) => result.created)
+        )
+      );
+      resolve({
+        runLineIds: pending.map((line) => line.id),
+        chartOfAccountId: values.chartOfAccountId,
+        ...remarkField
+      });
+      return;
+    }
+
+    resolve({ runLineId: lines[0]?.id, ...remarkField });
+  };
+
+  let title = 'Mark Awaiting GL Entry';
+  let submitLabel = saving ? 'Saving...' : 'Mark Awaiting';
+  if (isCreateVouchers) {
+    title = isSeveral
+      ? `Create Vouchers - ${lines.length} lines`
+      : 'Create Voucher';
+    submitLabel = saving
+      ? 'Creating...'
+      : `Create Voucher${isSeveral ? 's' : ''}`;
+    // Some vouchers exist already - say that a retry sends only the rest.
+    if (!saving && createdCount > 0) {
+      submitLabel = `Retry ${remainingCount} remaining`;
+    }
+  }
+
+  return (
+    <CommonModal
+      show={true}
+      onClose={saving ? undefined : onClose}
+      size="lg"
+      title={title}
+      showCloseButton={!saving}
+      testId="bank-finding-modal">
+      <form onSubmit={handleSubmit(onSubmit)} noValidate>
+        <div className="mb-3">
+          <div className="fs-12 fw-semibold mb-1">
+            {isSeveral ? 'Bank lines' : 'Bank line'}
+          </div>
+          <div
+            className="d-flex flex-column gap-1"
+            style={isSeveral ? LINE_LIST_STYLE : undefined}
+            ref={lineListRef}
+            data-testid="bank-finding-lines">
+            {lines.map((line) => {
+              const result = lineResults.get(line.id);
+              let state = 'pending';
+              let style = RESOLVE_PANEL_STYLE;
+              if (result?.created) {
+                state = 'created';
+                style = CREATED_LINE_STYLE;
+              } else if (result) {
+                state = 'failed';
+                style = FAILED_LINE_STYLE;
+              }
+
+              return (
+                <div
+                  key={line.id}
+                  className="rounded p-2"
+                  style={style}
+                  data-line-state={state}>
+                  <LineSummary line={line} />
+                  {state === 'created' && (
+                    <div className="fs-12 fw-semibold text-success mt-1">
+                      Voucher created
+                    </div>
+                  )}
+                  {state === 'failed' && (
+                    // Server text as a React text node - never markup.
+                    <div
+                      className="fs-12 fw-semibold text-danger mt-1"
+                      data-testid="bank-finding-line-error">
+                      {result.message || 'The voucher was not created.'}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          {isSeveral && <LineTotals lines={lines} />}
+        </div>
+
+        <div className="d-flex flex-column gap-3">
+          {isCreateVouchers ? (
+            <>
+              <p className="fs-12 mb-0">
+                {isSeveral
+                  ? `Vouchers for these ${lines.length} lines will be posted against the account you choose, each for the line's full bank amount.`
+                  : "A voucher for the line's full bank amount will be posted against the account you choose."}
+              </p>
+              <SettlementAccountField
+                run={run}
+                control={control}
+                errors={errors}
+                disabled={saving}
+              />
+            </>
+          ) : (
+            <p className="fs-12 mb-0">
+              Use this when the line&apos;s GL entry is still to be posted. The
+              line is marked as awaiting its GL entry.
+            </p>
+          )}
+
+          <CommonInputFields
+            name="remark"
+            label="Remark"
+            type="textarea"
+            rows={3}
+            maxLength={RESOLVE_TEXT_MAX}
+            placeholder="Add a remark (optional)"
+            disabled={saving}
+            floatingLabel
+            noBottomMargin
+            errors={errors}
+            control={control}
+          />
+        </div>
+
+        <ResolveFailureAlert
+          failure={failure}
+          fallback={
+            isCreateVouchers
+              ? 'The voucher could not be created.'
+              : 'The line could not be marked as awaiting.'
+          }
+          note={
+            failure?.perLine
+              ? `The reason is shown under each line.${createdCount > 0 ? ' A retry sends only the lines not created yet.' : ''}`
+              : null
+          }
+        />
+
+        <div className="d-flex justify-content-end gap-2 mt-3">
+          <Button
+            type="button"
+            variant="outline-secondary"
+            disabled={saving}
+            onClick={onClose}>
+            {/* Not "Cancel" once vouchers exist - closing undoes nothing. */}
+            {createdCount > 0 ? 'Close' : 'Cancel'}
+          </Button>
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={saving}
+            data-testid="bank-finding-submit">
+            {submitLabel}
+          </Button>
+        </div>
+      </form>
+    </CommonModal>
+  );
+};
+
+export default BankFindingResolveModal;

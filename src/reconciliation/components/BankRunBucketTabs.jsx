@@ -1,21 +1,32 @@
 // --- third-party packages ---
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Nav } from 'react-bootstrap';
+import { MdHourglassEmpty, MdPostAdd } from 'react-icons/md';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
+import BankFindingResolveModal from '@reconciliation/components/BankFindingResolveModal';
+import {
+  FINDING_SELECT_COLUMN,
+  FindingSelectionBar,
+  FindingSelectionProvider,
+  useFindingSelection
+} from '@reconciliation/components/BankFindingSelection';
 import BankReconSummaryList from '@reconciliation/components/BankReconSummaryList';
 import BankRunPairedLines from '@reconciliation/components/BankRunPairedLines';
 import useBankLineEnums from '@reconciliation/hooks/use-bank-line-enums.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
+import useRefreshRun from '@reconciliation/hooks/use-refresh-run.hook';
 import {
   BUCKET_CODE,
   ENUM_QUERY_OPTIONS,
+  FINDING_ACTION,
   LINES_QUERY_OPTIONS
 } from '@reconciliation/Utils/bankReconLines';
 
 // --- other modules ---
 import DataTable from '@accounting/components/common/DataTable/DataTable';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import {
   dateFormatter,
   formatDateWithTime12H
@@ -290,6 +301,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
   const activeBucket = activeTabEntry?.bucket;
   const activeCode = activeTabEntry?.code ?? null;
   const isGlSideTab = activeCode === BUCKET_CODE.GL_SIDE_FINDING;
+  const isBankSideTab = activeCode === BUCKET_CODE.BANK_SIDE_FINDING;
   const isPairedTab = PAIRED_BUCKET_CODES.includes(activeCode);
   const isTableTab = activeBucket != null && !isPairedTab;
   const isSummaryTab = activeTab === SUMMARY_TAB;
@@ -308,6 +320,22 @@ const BankRunBucketTabs = ({ runId, run }) => {
 
   const { directionNames, matchOriginNames, mismatchReasonNames, actionNames } =
     useBankLineEnums(Boolean(runId));
+
+  // Resolving changes a line, so it is an update.
+  const { hasUpdatePermission } = useAccessPermission();
+
+  /**
+   * Bank-side findings - statement lines with no GL entry - are resolved from
+   * this table (user, 2026-10-08): Create Voucher / Mark Awaiting per row, and
+   * Create Vouchers for several lines ticked with the checkboxes.
+   */
+  const canResolveFindings = isBankSideTab && hasUpdatePermission;
+
+  /** The finding modal that is open: `{ action, lines }`. */
+  const [findingAction, setFindingAction] = useState(null);
+
+  /** A resolve makes the whole run stale - see useRefreshRun. */
+  const refreshRun = useRefreshRun(runId);
 
   /**
    * The page's rows with the four enum ints named INTO the data. Not in a
@@ -343,105 +371,142 @@ const BankRunBucketTabs = ({ runId, run }) => {
     actionNames
   ]);
 
-  const columns = useMemo(
-    () =>
-      [
-        {
-          header: 'SL',
-          accessorKey: 'sl',
-          size: 50,
-          cell: ({ row }) => row.index + 1 + size * (page - 1),
-          enableSorting: false,
-          enableGlobalFilter: false,
-          enableColumnFilter: false
-        },
-        {
-          // Position in the statement file - what a user cross-checks against
-          // the statement itself.
-          header: 'Row',
-          accessorKey: 'rowOrder',
-          size: 70,
-          enableColumnFilter: false
-        },
-        {
-          header: 'Date',
-          accessorKey: 'bankTransactionDate',
-          cell: ({ getValue }) => dateFormatter(getValue()) || '',
-          enableColumnFilter: false
-        },
-        {
-          // GL-side tab only (see EXCLUDED_COLUMNS_BY_BUCKET).
-          header: 'Date',
-          accessorKey: 'lineDate',
-          cell: ({ getValue }) => dateFormatter(getValue()) || '',
-          enableColumnFilter: false
-        },
-        {
-          header: 'Description',
-          accessorKey: 'bankDescription',
-          size: 280,
-          filterFn: 'customFilter'
-        },
-        {
-          header: 'Reference',
-          accessorKey: 'bankReference',
-          size: 220,
-          filterFn: 'customFilter'
-        },
-        {
-          // On the GL-side tab there is no bank reference beside it, so it is
-          // simply the line's Reference (the GL entry's reference code).
-          header: isGlSideTab ? 'Reference' : 'Normalized Reference',
-          accessorKey: 'normalizedReference',
-          filterFn: 'customFilter'
-        },
-        {
-          header: 'Cheque No.',
-          accessorKey: 'bankChequeNumber',
-          filterFn: 'customFilter'
-        },
-        amountColumn('Debit', 'bankDebitAmount'),
-        amountColumn('Credit', 'bankCreditAmount'),
-        amountColumn('Running Balance', 'bankRunningBalance'),
-        amountColumn('Amount', 'amount'),
-        enumColumn('Direction', 'directionName'),
-        enumColumn('Match Origin', 'matchOriginName'),
-        enumColumn('Mismatch Reason', 'mismatchReasonName'),
-        {
-          header: 'GL Entries',
-          accessorKey: 'glEntriesText',
-          size: 300,
-          cell: GlEntriesCell,
-          filterFn: 'customFilter'
-        },
-        {
-          header: 'Resolved',
-          accessorKey: 'isResolved',
-          cell: ({ getValue }) => (getValue() ? 'Yes' : 'No'),
-          meta: { align: 'center' },
-          enableColumnFilter: false
-        },
-        enumColumn('Resolved Action', 'resolvedActionName'),
-        {
-          header: 'Resolved At',
-          accessorKey: 'resolvedDate',
-          cell: ({ getValue }) => formatDateWithTime12H(getValue()) || '',
-          enableColumnFilter: false
-        },
-        {
-          header: 'Remark',
-          accessorKey: 'remark',
-          size: 220,
-          filterFn: 'customFilter'
-        }
-      ].filter(
-        (column) =>
-          !(
-            EXCLUDED_COLUMNS_BY_BUCKET[activeCode] ?? DEFAULT_EXCLUDED_COLUMNS
-          ).includes(column.accessorKey)
-      ),
-    [page, size, activeCode, isGlSideTab]
-  );
+  const selection = useFindingSelection(rows);
+  const { clear: clearSelection, removeLines } = selection;
+
+  /** Per-row actions, for an open bank-side finding only. */
+  const findingActionIcons = useMemo(() => {
+    if (!canResolveFindings) return [];
+    const isOpen = (row) => !row?.original?.isResolved;
+    return [
+      {
+        icon: <MdPostAdd />,
+        tooltip: 'Create Voucher',
+        bgColor: 'btn-primary',
+        testId: 'bank-finding-create-voucher',
+        isShow: isOpen,
+        handler: (line) =>
+          setFindingAction({
+            action: FINDING_ACTION.CREATE_VOUCHERS,
+            lines: [line]
+          })
+      },
+      {
+        icon: <MdHourglassEmpty />,
+        tooltip: 'Mark Awaiting GL Entry',
+        bgColor: 'btn-warning',
+        testId: 'bank-finding-mark-awaiting',
+        isShow: isOpen,
+        handler: (line) =>
+          setFindingAction({
+            action: FINDING_ACTION.MARK_AWAITING,
+            lines: [line]
+          })
+      }
+    ];
+  }, [canResolveFindings]);
+
+  const columns = useMemo(() => {
+    const lineColumns = [
+      {
+        header: 'SL',
+        accessorKey: 'sl',
+        size: 50,
+        cell: ({ row }) => row.index + 1 + size * (page - 1),
+        enableSorting: false,
+        enableGlobalFilter: false,
+        enableColumnFilter: false
+      },
+      {
+        // Position in the statement file - what a user cross-checks against
+        // the statement itself.
+        header: 'Row',
+        accessorKey: 'rowOrder',
+        size: 70,
+        enableColumnFilter: false
+      },
+      {
+        header: 'Date',
+        accessorKey: 'bankTransactionDate',
+        cell: ({ getValue }) => dateFormatter(getValue()) || '',
+        enableColumnFilter: false
+      },
+      {
+        // GL-side tab only (see EXCLUDED_COLUMNS_BY_BUCKET).
+        header: 'Date',
+        accessorKey: 'lineDate',
+        cell: ({ getValue }) => dateFormatter(getValue()) || '',
+        enableColumnFilter: false
+      },
+      {
+        header: 'Description',
+        accessorKey: 'bankDescription',
+        size: 280,
+        filterFn: 'customFilter'
+      },
+      {
+        header: 'Reference',
+        accessorKey: 'bankReference',
+        size: 220,
+        filterFn: 'customFilter'
+      },
+      {
+        // On the GL-side tab there is no bank reference beside it, so it is
+        // simply the line's Reference (the GL entry's reference code).
+        header: isGlSideTab ? 'Reference' : 'Normalized Reference',
+        accessorKey: 'normalizedReference',
+        filterFn: 'customFilter'
+      },
+      {
+        header: 'Cheque No.',
+        accessorKey: 'bankChequeNumber',
+        filterFn: 'customFilter'
+      },
+      amountColumn('Debit', 'bankDebitAmount'),
+      amountColumn('Credit', 'bankCreditAmount'),
+      amountColumn('Running Balance', 'bankRunningBalance'),
+      amountColumn('Amount', 'amount'),
+      enumColumn('Direction', 'directionName'),
+      enumColumn('Match Origin', 'matchOriginName'),
+      enumColumn('Mismatch Reason', 'mismatchReasonName'),
+      {
+        header: 'GL Entries',
+        accessorKey: 'glEntriesText',
+        size: 300,
+        cell: GlEntriesCell,
+        filterFn: 'customFilter'
+      },
+      {
+        header: 'Resolved',
+        accessorKey: 'isResolved',
+        cell: ({ getValue }) => (getValue() ? 'Yes' : 'No'),
+        meta: { align: 'center' },
+        enableColumnFilter: false
+      },
+      enumColumn('Resolved Action', 'resolvedActionName'),
+      {
+        header: 'Resolved At',
+        accessorKey: 'resolvedDate',
+        cell: ({ getValue }) => formatDateWithTime12H(getValue()) || '',
+        enableColumnFilter: false
+      },
+      {
+        header: 'Remark',
+        accessorKey: 'remark',
+        size: 220,
+        filterFn: 'customFilter'
+      }
+    ].filter(
+      (column) =>
+        !(
+          EXCLUDED_COLUMNS_BY_BUCKET[activeCode] ?? DEFAULT_EXCLUDED_COLUMNS
+        ).includes(column.accessorKey)
+    );
+
+    return canResolveFindings
+      ? [FINDING_SELECT_COLUMN, ...lineColumns]
+      : lineColumns;
+  }, [page, size, activeCode, isGlSideTab, canResolveFindings]);
 
   if (!tabs.length) return null;
 
@@ -460,6 +525,8 @@ const BankRunBucketTabs = ({ runId, run }) => {
           // A new bucket is a different result set, so page 1 - which is also
           // what makes revisiting a tab a cache hit.
           setPage(DEFAULT_PAGE);
+          // A selection belongs to the bank-side tab it was made on.
+          clearSelection();
         }}>
         {tabs.map((tab) => (
           <Nav.Item key={tab.key} style={TAB_ITEM_STYLE}>
@@ -484,31 +551,58 @@ const BankRunBucketTabs = ({ runId, run }) => {
             // Remounted per tab, so search / paging start fresh.
             key={activeTab}
             runId={runId}
+            run={run}
             bucket={activeBucket}
             code={activeCode}
           />
         )}
         {isTableTab && (
-          <DataTable
-            // Remounted per tab, so one tab's filters, sorting and column
-            // visibility do not carry into the next.
-            key={activeTab}
-            columns={columns}
-            data={rows}
-            page={page}
-            size={size}
-            setPage={setPage}
-            setSize={setSize}
-            isLoading={isFetching}
-            totalPages={lines?.totalPages}
-            totalRecords={lines?.totalRecords}
-            defaultHiddenColumns={
-              HIDDEN_COLUMNS_BY_BUCKET[activeCode] ?? OPTIONAL_LINE_COLUMNS
-            }
-            isHeaderSticky={true}
-          />
+          <FindingSelectionProvider value={selection}>
+            {canResolveFindings && (
+              <FindingSelectionBar
+                onCreateVouchers={(selectedLines) =>
+                  setFindingAction({
+                    action: FINDING_ACTION.CREATE_VOUCHERS,
+                    lines: selectedLines
+                  })
+                }
+              />
+            )}
+            <DataTable
+              // Remounted per tab, so one tab's filters, sorting and column
+              // visibility do not carry into the next.
+              key={activeTab}
+              columns={columns}
+              data={rows}
+              actionIcons={findingActionIcons}
+              page={page}
+              size={size}
+              setPage={setPage}
+              setSize={setSize}
+              isLoading={isFetching}
+              totalPages={lines?.totalPages}
+              totalRecords={lines?.totalRecords}
+              defaultHiddenColumns={
+                HIDDEN_COLUMNS_BY_BUCKET[activeCode] ?? OPTIONAL_LINE_COLUMNS
+              }
+              isHeaderSticky={true}
+            />
+          </FindingSelectionProvider>
         )}
       </div>
+
+      {findingAction && (
+        <BankFindingResolveModal
+          lines={findingAction.lines}
+          action={findingAction.action}
+          run={run}
+          onClose={() => setFindingAction(null)}
+          onResolved={(ids) => {
+            removeLines(ids);
+            refreshRun();
+          }}
+        />
+      )}
     </div>
   );
 };

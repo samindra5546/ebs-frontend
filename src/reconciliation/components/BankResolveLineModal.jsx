@@ -7,24 +7,26 @@ import * as yup from 'yup';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
+import ResolveFailureAlert from '@reconciliation/components/ResolveFailureAlert';
+import SettlementAccountField from '@reconciliation/components/SettlementAccountField';
 import usePost from '@reconciliation/hooks/use-post.hook';
 import {
   RESOLUTION,
   groupTotalsDiffer
 } from '@reconciliation/Utils/bankReconLines';
 import { toFailureDetails } from '@reconciliation/Utils/failureDetails';
+import {
+  RESOLVE_PANEL_STYLE,
+  RESOLVE_TEXT_MAX,
+  trimmedText
+} from '@reconciliation/Utils/resolveForm';
 
 // --- other modules ---
-import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonModal from '@accounting/components/common/CommonModal';
-import useAccountingGET from '@accounting/hooks/use-get.hook';
 import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import { notifySuccess } from '@accounting/utils/customToast';
 import amountFormatter from '@accounting/utils/other-text';
-
-/** Every resolution DTO caps reason/remark at 1000 characters (Swagger). */
-const TEXT_MAX = 1000;
 
 const ENDPOINT_BY_RESOLUTION = {
   [RESOLUTION.CHOOSE_GL]: API.BANK_RECON_RESOLVE_CHOOSE_GL,
@@ -46,33 +48,10 @@ const COPY = {
   }
 };
 
-/**
- * Posting accounts for CreateVoucher: active, transaction-allowed GLs - the
- * same list the asset module uses for its GL pickers. An ACCOUNTING endpoint,
- * so it goes through accounting's useGET (that service's axios instance), not
- * reconciliation's.
- */
-const POSTING_GL_URL = `${ACCOUNTING_API.GlCode}?getAll=true&isActive=true&allowedTransaction=true`;
-
 /** Step 1 of Create Voucher done - the same green tint the run lists use. */
 const DONE_STYLE = {
   backgroundColor: 'color-mix(in srgb, var(--success) 25%, transparent)',
   color: 'var(--text-main)'
-};
-
-/** The boxes inside the modal - theme tokens, so dark mode reads too. */
-const PANEL_STYLE = {
-  backgroundColor: 'var(--table-row-muted-bg)',
-  border: '1px solid var(--border-color)'
-};
-
-const trimmedText = (label, { required }) => {
-  let schema = yup
-    .string()
-    .trim()
-    .max(TEXT_MAX, `${label} must be at most ${TEXT_MAX} characters`);
-  if (required) schema = schema.required(`${label} is required`);
-  return schema;
 };
 
 /**
@@ -98,9 +77,9 @@ const schemaFor = (resolution, { voucherCreated = false } = {}) => {
     case RESOLUTION.ACCEPT_GROUP:
       return yup.object({ remark: trimmedText('Remark', { required: true }) });
     case RESOLUTION.CREATE_VOUCHER:
-      // Two user steps. Step 1 (the voucher): remark optional, as the
-      // CreateVoucher DTO allows. Step 2 (Accept Group): remark mandatory,
-      // the user's rule for every AcceptGroup.
+      // Two user steps. Step 1 (the voucher): an account to post against,
+      // remark optional as the CreateVoucher DTO allows. Step 2 (Accept
+      // Group): remark mandatory, the user's rule for every AcceptGroup.
       return voucherCreated
         ? yup.object({ remark: trimmedText('Remark', { required: true }) })
         : yup.object({
@@ -161,8 +140,20 @@ const groupFigures = (line) => {
   };
 };
 
-/** The gap as an amount ("537.00") - what CreateVoucher posts. */
-const gapLabel = (line) => amountFormatter(groupFigures(line).gap);
+/**
+ * The gap CreateVoucher will post FOR THIS LINE, as an amount - or `null`
+ * when the frontend cannot know it.
+ *
+ * The voucher covers that one line's gap only (backend, 2026-10-08). With a
+ * single bank line the line IS the group, so the group gap is the line's gap
+ * (537.00 on 2026-10-07). With several bank lines (8.00 + 1.74 + 0.26 against
+ * one 9.00 entry) the backend works out each line's share, which the response
+ * does not carry - so no number is claimed.
+ */
+const lineGapLabel = (line) =>
+  (line?.groupLineCount ?? 1) > 1
+    ? null
+    : amountFormatter(groupFigures(line).gap);
 
 /** Bank total vs GL total for the line's group, with the gap if any. */
 const GroupTotals = ({ line }) => {
@@ -170,6 +161,9 @@ const GroupTotals = ({ line }) => {
 
   return (
     <div className="d-flex flex-wrap gap-3 fs-12">
+      {/* With several bank lines these are the GROUP's figures - said so,
+          since a line's own voucher does not post the group gap. */}
+      {bankCount > 1 && <span className="fw-semibold">Group totals:</span>}
       <span>
         Bank: <span className="fw-semibold">{bankCount}</span> line
         {bankCount === 1 ? '' : 's'} ·{' '}
@@ -194,13 +188,18 @@ const GroupTotals = ({ line }) => {
  * `resolutionFor`): pick one of several GL candidates, rectify, accept a
  * group, or create a voucher.
  *
- * Mounted only while open, so every opening starts from a clean form.
- *
- * A refusal is shown INSIDE the modal rather than as a SweetAlert: a dialog
- * on top of a Bootstrap modal fights it for focus, and the user needs the
- * form still in front of them to act on the reason.
+ * Mounted only while open, so every opening starts from a clean form. A
+ * refusal is shown inside it (ResolveFailureAlert).
  */
-const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
+const BankResolveLineModal = ({
+  line,
+  resolution,
+  // The run record - its bank account scopes the settlement accounts
+  // CreateVoucher can post against.
+  run,
+  onClose,
+  onResolved
+}) => {
   const copy = COPY[resolution] ?? { title: 'Resolve', submit: 'Resolve' };
   const glLines = useMemo(
     () => (Array.isArray(line?.glLines) ? line.glLines : []),
@@ -212,7 +211,10 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
    * of the mismatch. It seeds the read-only Reason field, but the payload is
    * built from THIS value, never read back from the input.
    */
-  const autoReason = (line?.mismatchDescription ?? '').slice(0, TEXT_MAX);
+  const autoReason = (line?.mismatchDescription ?? '').slice(
+    0,
+    RESOLVE_TEXT_MAX
+  );
 
   const isCreateVoucher = resolution === RESOLUTION.CREATE_VOUCHER;
 
@@ -220,14 +222,15 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
    * Has the gap voucher been created yet? CreateVoucher is step 1 of 2 and
    * AcceptGroup step 2 - if step 2 fails, re-sending step 1 would post a
    * SECOND voucher, so once step 1 has succeeded only step 2 is ever retried.
-   * Seeded from the line's `createdVoucherId`, so reopening the modal for a
-   * line whose voucher already exists also goes straight to step 2 (ASSUMED:
-   * the backend stamps that id on the line for a gap voucher - the field is in
-   * the contract, but has not been seen populated).
+   * Seeded from the line's own `createdVoucherId` (the backend stamps it on
+   * that line only - 2026-10-08), so reopening the modal for a line whose
+   * voucher already exists goes straight to step 2.
    */
   const [voucherCreated, setVoucherCreated] = useState(
     isCreateVoucher && Boolean(line?.createdVoucherId)
   );
+
+  const gapAmount = lineGapLabel(line);
 
   const {
     control,
@@ -239,9 +242,9 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
     defaultValues: {
       runLineGlId: '',
       reverseOthers: undefined,
+      chartOfAccountId: '',
       reason: '',
       remark: '',
-      chartOfAccountId: '',
       // Display only - not in any schema, not in any payload.
       reasonDisplay: autoReason
     }
@@ -305,28 +308,6 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
   );
 
   const saving = resolvingRequest || accepting;
-
-  const { data: glResponse, isFetching: glLoading } = useAccountingGET(
-    POSTING_GL_URL,
-    null,
-    isCreateVoucher
-  );
-
-  /**
-   * Recon GLs are left out: they need a supplier / customer / employee party,
-   * and CreateVoucher has no field to carry one - a voucher against one would
-   * be incomplete.
-   */
-  const accountOptions = useMemo(
-    () =>
-      (Array.isArray(glResponse?.data) ? glResponse.data : [])
-        .filter((gl) => gl?.id && !gl?.isReconGL)
-        .map((gl) => ({
-          id: gl.id,
-          name: `${gl?.accName ?? ''} (${gl?.accountNo ?? ''})`
-        })),
-    [glResponse]
-  );
 
   /** Exactly the keys each DTO declares - they reject anything else. */
   const buildPayload = (values) => {
@@ -398,7 +379,7 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
       testId="bank-resolve-modal">
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         {/* The bank line being resolved, and why it is a mismatch. */}
-        <div className="rounded p-2 mb-3" style={PANEL_STYLE}>
+        <div className="rounded p-2 mb-3" style={RESOLVE_PANEL_STYLE}>
           <div className="fs-12 text-muted">
             Bank line ·{' '}
             {[
@@ -452,7 +433,7 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
                       htmlFor={`gl-${gl.id}`}
                       className="rounded p-2 d-flex gap-2 align-items-start"
                       style={{
-                        ...PANEL_STYLE,
+                        ...RESOLVE_PANEL_STYLE,
                         cursor: saving ? 'default' : 'pointer',
                         ...(field.value === gl.id
                           ? { borderColor: 'var(--primary)' }
@@ -490,7 +471,10 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
               </div>
               <div className="d-flex flex-column gap-1">
                 {glLines.map((gl) => (
-                  <div key={gl.id} className="rounded p-2" style={PANEL_STYLE}>
+                  <div
+                    key={gl.id}
+                    className="rounded p-2"
+                    style={RESOLVE_PANEL_STYLE}>
                     <GlEntrySummary gl={gl} />
                   </div>
                 ))}
@@ -548,7 +532,7 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
               label="Reason"
               type="textarea"
               rows={3}
-              maxLength={TEXT_MAX}
+              maxLength={RESOLVE_TEXT_MAX}
               placeholder="Why is this line being rectified?"
               required={true}
               disabled={saving}
@@ -562,8 +546,9 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
           {isCreateVoucher && voucherCreated && (
             <div className="rounded p-2 fs-12" style={DONE_STYLE}>
               <div className="fw-semibold">
-                Step 1 done - the voucher for the {gapLabel(line)} gap is
-                posted.
+                {gapAmount
+                  ? `Step 1 done - the voucher for the ${gapAmount} gap is posted.`
+                  : "Step 1 done - the voucher for this line's gap is posted."}
               </div>
               Step 2: accept the group to finish resolving this line, or close
               and come back to it later.
@@ -575,27 +560,27 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
               {/* Says what will be posted, in numbers - the backend posts
                   the gap only, and the user should see that amount. */}
               <p className="fs-12 mb-0">
-                A voucher for the{' '}
-                <span className="fw-semibold">{gapLabel(line)}</span> gap only
-                will be posted against the chosen account. You then decide
-                whether to accept the group.
+                {gapAmount ? (
+                  <>
+                    A voucher for the{' '}
+                    <span className="fw-semibold">{gapAmount}</span> gap only
+                    will be posted against the account you choose.
+                  </>
+                ) : (
+                  <>
+                    A voucher for{' '}
+                    <span className="fw-semibold">this line&apos;s</span> gap
+                    only will be posted against the account you choose - not the
+                    group total above.
+                  </>
+                )}{' '}
+                You then decide whether to accept the group.
               </p>
-              <CommonInputFields
-                name="chartOfAccountId"
-                label="Account"
-                type="searchableDropdown"
-                options={accountOptions}
-                labelKey="name"
-                valueKey="id"
-                isLoading={glLoading}
-                isClearable={true}
-                optionMaxWidth="500px"
-                required={true}
-                disabled={saving}
-                floatingLabel
-                noBottomMargin
-                errors={errors}
+              <SettlementAccountField
+                run={run}
                 control={control}
+                errors={errors}
+                disabled={saving}
               />
             </>
           )}
@@ -606,7 +591,7 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
               label="Remark"
               type="textarea"
               rows={3}
-              maxLength={TEXT_MAX}
+              maxLength={RESOLVE_TEXT_MAX}
               placeholder="Add a remark"
               required={!(isCreateVoucher && !voucherCreated)}
               disabled={saving}
@@ -618,29 +603,16 @@ const BankResolveLineModal = ({ line, resolution, onClose, onResolved }) => {
           )}
         </div>
 
-        {failure && (
-          <div className="alert alert-danger mt-3 mb-0 py-2 px-3 fs-12">
-            {failure.afterVoucher && (
-              <div className="fw-semibold">
-                The voucher for the gap is already posted; accepting the group
-                failed. Retry below - the voucher will not be posted again.
-              </div>
-            )}
+        <ResolveFailureAlert
+          failure={failure}
+          fallback="The line could not be resolved.">
+          {failure?.afterVoucher && (
             <div className="fw-semibold">
-              {failure.message || 'The line could not be resolved.'}
+              The voucher for the gap is already posted; accepting the group
+              failed. Retry below - the voucher will not be posted again.
             </div>
-            {[...failure.failures, ...failure.warnings].length > 0 && (
-              <ul className="mb-0 ps-3">
-                {[...failure.failures, ...failure.warnings].map(
-                  (text, index) => (
-                    // Server text as React text nodes - never markup.
-                    <li key={index}>{text}</li>
-                  )
-                )}
-              </ul>
-            )}
-          </div>
-        )}
+          )}
+        </ResolveFailureAlert>
 
         <div className="d-flex justify-content-end gap-2 mt-3">
           <Button
