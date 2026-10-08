@@ -30,6 +30,12 @@ const humanize = (key) =>
     .replace(/^./, (c) => c.toUpperCase())
     .trim();
 
+// Column headers come from the response's own keys; only the ones whose
+// display name differs from the humanized key are listed here.
+const COLUMN_LABELS = { documentNumber: 'Voucher Number' };
+
+const columnLabel = (key) => COLUMN_LABELS[key] ?? humanize(key);
+
 const cellText = (value) =>
   value !== null && typeof value === 'object'
     ? JSON.stringify(value)
@@ -87,7 +93,7 @@ const ProcessStep = ({ step }) => {
           <thead>
             <tr>
               {columns.map((column) => (
-                <th key={column}>{humanize(column)}</th>
+                <th key={column}>{columnLabel(column)}</th>
               ))}
             </tr>
           </thead>
