@@ -24,11 +24,9 @@ import formatAmountInput from '@assetManagement/Utils/formatAmountInput';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { useUserContext } from '@/context/UserProvider';
 import { getActiveBranch } from '@/utilities/localStorage';
-import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonTable from '@accounting/components/common/CommonTable';
-import useAccountingGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { notifySuccess } from '@accounting/utils/customToast';
 import amountFormatter from '@accounting/utils/other-text';
@@ -36,7 +34,6 @@ import useLoadingToast from '@accounting/utils/useLoadingToast';
 
 // --- local ---
 import { toRegistrationOptions } from '../AssetDisposal/AssetDisposal.config';
-import { toSupplierOptions } from '../AssetMaintenance/AssetMaintenance.config';
 import {
   buildRevaluationPayload,
   buildUnitRow,
@@ -51,6 +48,7 @@ import {
 } from './AssetRevaluation.config';
 import assetRevaluationSchema from './assetRevaluationSchema';
 import AssetRevaluationPreviewModal from './components/AssetRevaluationPreviewModal';
+import useGroupSupplierOptions from './useGroupSupplierOptions';
 import useRevaluationEnumOptions from './useRevaluationEnumOptions';
 
 const INCREASE_COLOR = '#1f9d63';
@@ -189,15 +187,15 @@ const AssetRevaluationCreate = () => {
     [unitRes]
   );
 
-  const { data: supplierRes, isLoading: supplierLoading } = useAccountingGET(
-    ACCOUNTING_API.SUPPLIER_DD,
-    null,
-    hasAddPermission && needsSupplier
-  );
-  const supplierOptions = useMemo(
-    () => toSupplierOptions(supplierRes?.data),
-    [supplierRes]
-  );
+  const {
+    reconGlId,
+    supplierOptions,
+    isLoading: supplierLoading,
+    placeholder: supplierPlaceholder
+  } = useGroupSupplierOptions(assetGroupId, {
+    condition: hasAddPermission,
+    needsSupplier
+  });
 
   useEffect(() => {
     const current = getValues('units') ?? [];
@@ -215,6 +213,7 @@ const AssetRevaluationCreate = () => {
   }, [selectedUnits, getValues, setValue]);
 
   const handleAssetGroupChange = () => {
+    setValue('supplierId', '');
     setValue('assetRegistrationId', '');
     setValue('assetRegistrationDetailIds', []);
   };
@@ -279,7 +278,7 @@ const AssetRevaluationCreate = () => {
   useLoadingToast(submitInProgress, 'Submitting...');
 
   const onPreview = (data) => {
-    const payload = buildRevaluationPayload(data, enums);
+    const payload = buildRevaluationPayload({ ...data, reconGlId }, enums);
     setPendingPayload(payload);
     previewRevaluation(payload);
   };
@@ -502,7 +501,8 @@ const AssetRevaluationCreate = () => {
             valueKey: 'id',
             isLoading: supplierLoading,
             isClearable: true,
-            placeholder: supplierLoading ? 'Loading...' : 'Select Supplier',
+            readOnly: !reconGlId,
+            placeholder: supplierPlaceholder,
             required: true,
             optionMaxWidth: '100%'
           }

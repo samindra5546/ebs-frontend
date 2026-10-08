@@ -117,6 +117,7 @@ export const buildRevaluationPayload = (data, { improvementValue }) => {
     revaluationDate: toIsoOrNull(data?.revaluationDate),
     revaluationReason: data?.revaluationReason?.trim(),
     supplierId: needsSupplier ? data?.supplierId : null,
+    reconGlId: needsSupplier ? data?.reconGlId : null,
     units
   });
 };
