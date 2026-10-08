@@ -64,7 +64,8 @@ const NAME_ICON_RULES = [
 
 const iconForIndex = (index) => APP_TILE_ICONS[index % APP_TILE_ICONS.length];
 
-const iconForName = (name, index) => {
+// Exported so the navbar brand shows the same icon/tint as this grid's tile.
+export const iconForName = (name, index) => {
   const match = NAME_ICON_RULES.find(([pattern]) => pattern.test(name ?? ''));
   return match ? match[1] : iconForIndex(index);
 };
@@ -79,7 +80,7 @@ const APP_TILE_COLORS = [
   'tile-tint-red'
 ];
 
-const colorForIndex = (index) =>
+export const colorForIndex = (index) =>
   APP_TILE_COLORS[index % APP_TILE_COLORS.length];
 
 const AppTile = ({ label, icon: Icon, color, isActive, onClick, testId }) => (

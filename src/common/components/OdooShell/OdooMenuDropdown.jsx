@@ -1,5 +1,13 @@
 // --- third-party packages ---
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
+import { FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import { MdChevronRight } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 
@@ -10,9 +18,16 @@ import { slugify } from '@/utilities/testIds';
 //
 // The tree is depth-unbounded on purpose — the backend really does return
 // 3+ levels (see .claude/memory/navigation-responsive-architecture.md) — so
-// `MenuItems` recurses through `children` with NO depth cap, exactly like the
-// sidebar's `SideBarMenuItem` did. A node with children renders a nested
-// flyout; a leaf navigates.
+// each depth has one fixed role, however deep the tree goes:
+//
+//   level 1  the navbar trigger itself (OdooMenuDropdown)
+//   level 2  a GROUP inside the root dropdown: a non-interactive heading with
+//            its children listed under it (RootMenuItems / MenuSection)
+//   level 3+ `MenuItems`, recursing with NO depth cap: a node with children
+//            is a `>` row whose next level opens beside it; a leaf navigates
+//
+// A level-2 LEAF is just an item in the dropdown — only a level-2 branch
+// becomes a group.
 
 const routeToPath = (frontendRoute) =>
   `/${(frontendRoute ?? '').replace(/^\/+/, '')}`;
@@ -23,6 +38,9 @@ const routeToPath = (frontendRoute) =>
 // differ per environment, so they are never used.
 const leafTestId = (menu) => `nav-item-${slugify(menu?.frontendRoute)}`;
 const branchTestId = (menu) => `nav-menu-${slugify(menu?.name)}`;
+const sectionTestId = (menu) => `nav-section-${slugify(menu?.name)}`;
+
+const menuKey = (menu) => `${menu?.id}-${menu?.frontendRoute ?? ''}`;
 
 const MenuLeaf = ({ menu, onNavigate }) => (
   <li role="none">
@@ -84,20 +102,27 @@ const computeFixedMenuStyle = (anchorEl, placement) => {
   // Horizontal. 'side' opens to the right of the row and flips left when
   // there isn't room; 'below' left-aligns to the trigger and flips to
   // right-aligned instead, so a menu near the right edge stays on screen.
+  //
+  // A 'side' flyout is placed against the edge of the MENU its row sits in,
+  // not the row itself: a row inside a level-2 group panel is inset from the
+  // menu's edge, and measuring the row would overlap the flyout onto it.
+  const xRect = isSide
+    ? (anchorEl.closest('.odoo-dropdown-menu')?.getBoundingClientRect() ?? rect)
+    : rect;
   const roomRight =
-    window.innerWidth - (isSide ? rect.right : rect.left) - VIEWPORT_MARGIN;
+    window.innerWidth - (isSide ? xRect.right : xRect.left) - VIEWPORT_MARGIN;
   const flipHorizontally =
     roomRight < FLYOUT_MIN_WIDTH &&
-    (isSide ? rect.left : rect.right) > roomRight;
+    (isSide ? xRect.left : xRect.right) > roomRight;
   const horizontal = flipHorizontally
     ? {
         left: 'auto',
         right: Math.max(
           VIEWPORT_MARGIN,
-          window.innerWidth - (isSide ? rect.left : rect.right)
+          window.innerWidth - (isSide ? xRect.left : xRect.right)
         )
       }
-    : { left: isSide ? rect.right : rect.left, right: 'auto' };
+    : { left: isSide ? xRect.right : xRect.left, right: 'auto' };
 
   // Vertical. Both placements prefer to open downward and flip to
   // bottom-anchored only when downward genuinely doesn't fit — the menu's
@@ -346,25 +371,72 @@ const MenuBranch = ({ menu, onNavigate, group }) => {
   );
 };
 
-// Exported so the app grid / burger tray can reuse the same recursion.
-export const MenuItems = ({ menus = [], onNavigate }) => {
-  // One group per list, so sibling branches hand off to each other.
-  const groupRef = useRef({ active: null });
+// Exported so the burger tray can reuse the same recursion.
+//
+// `group` is optional: by default each list is its own hand-off group, so
+// sibling branches hand off to each other. The root dropdown passes ONE group
+// to all of its sections, so a flyout from one section still closes when a
+// branch in the next section opens.
+export const MenuItems = ({ menus = [], onNavigate, group }) => {
+  const ownGroupRef = useRef({ active: null });
+  const handoffGroup = group ?? ownGroupRef.current;
 
   return (menus ?? []).map((menu) =>
     menu?.children?.length ? (
       <MenuBranch
-        key={`${menu?.id}-${menu?.frontendRoute ?? ''}`}
+        key={menuKey(menu)}
+        menu={menu}
+        onNavigate={onNavigate}
+        group={handoffGroup}
+      />
+    ) : (
+      <MenuLeaf key={menuKey(menu)} menu={menu} onNavigate={onNavigate} />
+    )
+  );
+};
+
+// A level-2 branch: a heading that is NOT a menu item (nothing to click or
+// focus) over the list of its own children. `role="group"` + the heading's
+// id gives the items an accessible group name.
+const MenuSection = ({ menu, onNavigate, group }) => {
+  const headingId = useId();
+
+  return (
+    <li
+      role="none"
+      className="odoo-dropdown-section"
+      data-testid={sectionTestId(menu)}>
+      <div id={headingId} className="odoo-dropdown-section-heading">
+        {menu?.name}
+      </div>
+      <ul
+        role="group"
+        aria-labelledby={headingId}
+        className="odoo-dropdown-section-list">
+        <MenuItems
+          menus={menu?.children}
+          onNavigate={onNavigate}
+          group={group}
+        />
+      </ul>
+    </li>
+  );
+};
+
+// Level 2 — the direct children of a navbar root, inside its dropdown.
+const RootMenuItems = ({ menus = [], onNavigate }) => {
+  const groupRef = useRef({ active: null });
+
+  return (menus ?? []).map((menu) =>
+    menu?.children?.length ? (
+      <MenuSection
+        key={menuKey(menu)}
         menu={menu}
         onNavigate={onNavigate}
         group={groupRef.current}
       />
     ) : (
-      <MenuLeaf
-        key={`${menu?.id}-${menu?.frontendRoute ?? ''}`}
-        menu={menu}
-        onNavigate={onNavigate}
-      />
+      <MenuLeaf key={menuKey(menu)} menu={menu} onNavigate={onNavigate} />
     )
   );
 };
@@ -441,6 +513,14 @@ const OdooMenuDropdown = ({ menu, isActive, onSelectRoot }) => {
         className={`odoo-navbar-menu${isActive ? ' odoo-navbar-menu--active' : ''}`}
         onClick={() => (open ? closeMenu() : openMenu())}>
         {menu?.name}
+        {open ? (
+          <FiChevronUp className="odoo-navbar-menu-caret" aria-hidden="true" />
+        ) : (
+          <FiChevronDown
+            className="odoo-navbar-menu-caret"
+            aria-hidden="true"
+          />
+        )}
       </button>
       {rendered && (
         <ul
@@ -450,7 +530,7 @@ const OdooMenuDropdown = ({ menu, isActive, onSelectRoot }) => {
           style={style ?? undefined}
           onMouseEnter={cancelScheduledClose}
           onMouseLeave={scheduleClose}>
-          <MenuItems menus={menu?.children} onNavigate={handleNavigate} />
+          <RootMenuItems menus={menu?.children} onNavigate={handleNavigate} />
         </ul>
       )}
     </div>
