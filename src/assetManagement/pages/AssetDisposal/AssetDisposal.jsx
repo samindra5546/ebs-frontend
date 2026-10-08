@@ -16,13 +16,13 @@ import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
-import CommonTable from '@accounting/components/common/CommonTable';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useAccountingGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 
 // --- local ---
 import {
-  getHeadings,
+  getColumns,
   getSearchFields,
   toCustomerOptions,
   toIsoOrNull
@@ -109,9 +109,15 @@ const AssetDisposal = () => {
       bgColor: 'btn-success',
       tooltip: 'Details',
       tooltipPlacement: 'bottom',
-      componentCode: AccountingComponentCode.View
+      componentCode: AccountingComponentCode.View,
+      isShow: () => hasViewPermission
     }
   ];
+
+  const columns = useMemo(
+    () => getColumns({ page, size, methodOptions, paymentTypeOptions }),
+    [page, size, methodOptions, paymentTypeOptions]
+  );
 
   return (
     <>
@@ -146,16 +152,19 @@ const AssetDisposal = () => {
 
             <div className="card-body">
               {hasViewPermission ? (
-                <CommonTable
-                  headings={getHeadings({ methodOptions, paymentTypeOptions })}
-                  data={data?.data}
+                <DataTable
                   isLoading={isLoading}
+                  columns={columns}
+                  data={data?.data?.data ?? []}
                   actionIcons={actionIcons}
                   page={page}
                   setPage={setPage}
                   size={size}
                   setSize={setSize}
-                  refetch={refetch}
+                  totalPages={data?.data?.totalPages}
+                  totalRecords={data?.data?.totalRecords}
+                  showColFilter={false}
+                  isHeaderSticky
                 />
               ) : (
                 <UnauthorizedError />

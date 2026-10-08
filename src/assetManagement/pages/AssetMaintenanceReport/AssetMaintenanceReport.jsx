@@ -13,6 +13,7 @@ import { SiMicrosoftexcel } from 'react-icons/si';
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
 import useGET from '@assetManagement/hooks/use-get.hook';
+import useAssetUnitFilterCascade from '@assetManagement/hooks/useAssetUnitFilterCascade';
 import useIsSearching from '@assetManagement/hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 
@@ -42,8 +43,7 @@ import {
   // PDF_COLUMN_WIDTHS,
   // PDF_HEADER,
   getColumns,
-  getSearchFields,
-  toAssetOptions
+  getSearchFields
   // toPdfRow
 } from './AssetMaintenanceReport.config';
 
@@ -57,8 +57,6 @@ const AssetMaintenanceReport = () => {
   const [isPreviewOpen, setIsPreviewOpen] = useState(true);
   const [searchValues, setSearchValues] = useState({});
   const [queryParams, setQueryParams] = useState({});
-  const [assetGroupId, setAssetGroupId] = useState('');
-  const [assetId, setAssetId] = useState('');
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [excelLoading, setExcelLoading] = useState(false);
@@ -89,15 +87,17 @@ const AssetMaintenanceReport = () => {
   );
   const assetGroupOptions = assetGroupRes?.data ?? [];
 
-  const { data: assetInfoRes, isLoading: assetsLoading } = useGET(
-    `${API.ASSET_INFO_BY_GROUP}/${assetGroupId}`,
-    null,
-    Boolean(assetGroupId) && hasViewPermission
-  );
-  const assetOptions = useMemo(
-    () => toAssetOptions(assetInfoRes?.data),
-    [assetInfoRes]
-  );
+  const {
+    hasAssetGroup,
+    hasRegistration,
+    registrationOptions,
+    registrationLoading,
+    unitOptions,
+    unitLoading,
+    assetInfo,
+    handleCascadeSelect,
+    toReportParams
+  } = useAssetUnitFilterCascade(hasViewPermission);
 
   const { data: supplierRes } = useAccountingGET(
     ACCOUNTING_API.SUPPLIER_DD,
@@ -122,32 +122,25 @@ const AssetMaintenanceReport = () => {
     hasViewPermission
   );
 
-  const selectedAssetName = useMemo(
-    () =>
-      assetOptions.find((asset) => String(asset?.assetId) === String(assetId))
-        ?.assetName ?? '',
-    [assetOptions, assetId]
-  );
+  const selectedAssetName = assetInfo?.assetName ?? '';
 
   const searchFields = getSearchFields({
     assetGroupOptions,
-    assetOptions,
+    registrationOptions,
+    unitOptions,
     maintenanceTypeOptions,
     workOrderStatusOptions,
     warrantyStatusOptions,
     vendorOptions,
-    assetsLoading,
-    hasAssetGroup: Boolean(assetGroupId),
-    selectedAssetName
+    registrationLoading,
+    unitLoading,
+    hasAssetGroup,
+    hasRegistration,
+    selectedAssetName,
+    onCascadeSelect: handleCascadeSelect
   });
 
-  const handleSelectedData = (name, data) => {
-    if (name === 'AssetId') setAssetId(data?.id ?? '');
-    if (name === 'AssetGroupId') {
-      setAssetGroupId(data?.id ?? '');
-      setAssetId('');
-    }
-  };
+  const handleSelectedData = (name, data) => handleCascadeSelect(name, data);
 
   // Mirrors the Trial Balance flow: a search collapses the filters and opens
   // the preview, so the result is what you are left looking at.
@@ -166,10 +159,7 @@ const AssetMaintenanceReport = () => {
     };
 
     setSearchValues(values);
-    setQueryParams({
-      ...values,
-      ...(selectedAssetName ? { AssetName: selectedAssetName } : {})
-    });
+    setQueryParams(toReportParams(values));
   };
 
   const isSearching = useIsSearching(queryParams);

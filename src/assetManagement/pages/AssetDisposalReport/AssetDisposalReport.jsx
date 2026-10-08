@@ -11,6 +11,7 @@ import { SiMicrosoftexcel } from 'react-icons/si';
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
 import useGET from '@assetManagement/hooks/use-get.hook';
+import useAssetUnitFilterCascade from '@assetManagement/hooks/useAssetUnitFilterCascade';
 import useIsSearching from '@assetManagement/hooks/useIsSearching';
 import assetManagementAxiosInstance from '@assetManagement/Utils/assetManagementAxiosInstance';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
@@ -29,7 +30,6 @@ import { exportStyledXL } from '@accounting/utils/exportXL';
 // --- local ---
 import { toIsoOrNull } from '../AssetDisposal/AssetDisposal.config';
 import useDisposalEnumOptions from '../AssetDisposal/useDisposalEnumOptions';
-import { toAssetOptions } from '../AssetMaintenanceReport/AssetMaintenanceReport.config';
 import {
   buildExcelTotalRow,
   buildFooterRows,
@@ -61,8 +61,6 @@ const AssetDisposalReport = () => {
   const [isPreviewOpen, setIsPreviewOpen] = useState(true);
   const [searchValues, setSearchValues] = useState({});
   const [queryParams, setQueryParams] = useState({});
-  const [assetGroupId, setAssetGroupId] = useState('');
-  const [assetId, setAssetId] = useState('');
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [excelLoading, setExcelLoading] = useState(false);
@@ -80,17 +78,17 @@ const AssetDisposalReport = () => {
   );
   const assetGroupOptions = assetGroupRes?.data ?? [];
 
-  // Asset Sub Group depends on the chosen Asset Group - same endpoint and
-  // mapping as the Asset Maintenance Report.
-  const { data: assetInfoRes, isLoading: assetsLoading } = useGET(
-    `${API.ASSET_INFO_BY_GROUP}/${assetGroupId}`,
-    null,
-    Boolean(assetGroupId) && hasViewPermission
-  );
-  const assetOptions = useMemo(
-    () => toAssetOptions(assetInfoRes?.data),
-    [assetInfoRes]
-  );
+  const {
+    hasAssetGroup,
+    hasRegistration,
+    registrationOptions,
+    registrationLoading,
+    unitOptions,
+    unitLoading,
+    assetInfo,
+    handleCascadeSelect,
+    toReportParams
+  } = useAssetUnitFilterCascade(hasViewPermission);
 
   const methodOptions = useDisposalEnumOptions(
     API.ASSET_DISPOSAL_METHOD_DROPDOWN,
@@ -101,30 +99,23 @@ const AssetDisposalReport = () => {
     hasViewPermission
   );
 
-  const selectedAssetName = useMemo(
-    () =>
-      assetOptions.find((asset) => String(asset?.assetId) === String(assetId))
-        ?.assetName ?? '',
-    [assetOptions, assetId]
-  );
+  const selectedAssetName = assetInfo?.assetName ?? '';
 
   const searchFields = getSearchFields({
     assetGroupOptions,
-    assetOptions,
+    registrationOptions,
+    unitOptions,
     methodOptions,
     paymentTypeOptions,
-    assetsLoading,
-    hasAssetGroup: Boolean(assetGroupId),
-    selectedAssetName
+    registrationLoading,
+    unitLoading,
+    hasAssetGroup,
+    hasRegistration,
+    selectedAssetName,
+    onCascadeSelect: handleCascadeSelect
   });
 
-  const handleSelectedData = (name, data) => {
-    if (name === 'AssetId') setAssetId(data?.id ?? '');
-    if (name === 'AssetGroupId') {
-      setAssetGroupId(data?.id ?? '');
-      setAssetId('');
-    }
-  };
+  const handleSelectedData = (name, data) => handleCascadeSelect(name, data);
 
   // A search collapses the filters and opens the preview, so the result is
   // what you are left looking at (same flow as the maintenance report).
@@ -143,10 +134,7 @@ const AssetDisposalReport = () => {
     };
 
     setSearchValues(values);
-    setQueryParams({
-      ...values,
-      ...(selectedAssetName ? { AssetName: selectedAssetName } : {})
-    });
+    setQueryParams(toReportParams(values));
   };
 
   // ------------------------------ report ------------------------------

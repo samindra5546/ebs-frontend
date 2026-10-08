@@ -46,7 +46,8 @@ export const API = {
   ASSET_ALLOCATION_DELETE: `${ApiPrefix}/AssetAllocationEmployee/Delete`,
   ASSET_ALLOCATION_GET: `${ApiPrefix}/AssetAllocationEmployee/Get`,
   ASSET_ALLOCATION_STATUS_DROPDOWN: `${ApiPrefix}/AssetAllocationEmployee/StatusDropdown`,
-  ASSET_INFO_BY_GROUP: `${ApiPrefix}/AssetInfo/GetByAssetGroup`,
+  ASSET_INFO_BY_REGISTRATION_DETAIL: `${ApiPrefix}/AssetInfo/GetByAssetRegistrationDetail`,
+//    ASSET_INFO_BY_GROUP: `${ApiPrefix}/AssetInfo/GetByAssetGroup`,
 
   //Asset Disposal
   ASSET_DISPOSAL_LIST: `${ApiPrefix}/AssetDisposal/GetAll`,
@@ -73,14 +74,14 @@ export const API = {
   ASSET_MAINTENANCE_DROPDOWN: `${ApiPrefix}/AssetMaintenance/Dropdown`,
 
   //Asset Details Report
-  ASSET_DETAILS_REPORT_LIST: `${ApiPrefix}/AssetDetailsReport`,
+  ASSET_DETAILS_REPORT_LIST: `${ApiPrefix}/AssetReport/Details`,
 
   //Asset Maintenance Report
-  ASSET_MAINTENANCE_REPORT: `${ApiPrefix}/AssetMaintenanceReport`,
+  ASSET_MAINTENANCE_REPORT: `${ApiPrefix}/AssetReport/Maintenance`,
 
   //Asset Disposal Report - one row per disposed UNIT, plus `totals` over the
   // whole filtered result (not just the page).
-  ASSET_DISPOSAL_REPORT: `${ApiPrefix}/AssetDisposalReport`,
+  ASSET_DISPOSAL_REPORT: `${ApiPrefix}/AssetReport/Disposal`,
 
   // Depreciation & Amortization
   // NOTE: best-guess endpoint names, backend contract not yet confirmed —

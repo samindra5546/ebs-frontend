@@ -1,43 +1,44 @@
 // --- third-party packages ---
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { FaPlay } from 'react-icons/fa';
 import { useForm } from 'react-hook-form';
+import { FaPlay } from 'react-icons/fa';
 
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
-import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 import useGET from '@assetManagement/hooks/use-get.hook';
-import useIsSearching from '@assetManagement/hooks/useIsSearching';
 import usePost from '@assetManagement/hooks/use-post.hook';
+import useIsSearching from '@assetManagement/hooks/useIsSearching';
+import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 
 // --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { useUserContext } from '@/context/UserProvider';
+import { getActiveBranch } from '@/utilities/localStorage';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
-import CommonTable from '@accounting/components/common/CommonTable';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
 import LoadingButton from '@accounting/components/common/LoadingButton';
-import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import { notifySuccess } from '@accounting/utils/customToast';
 import { exportToExcel } from '@accounting/utils/exportToExcel';
 // import formatDate from '@accounting/utils/formatDate';
-import { getActiveBranch } from '@/utilities/localStorage';
-import { notifySuccess } from '@accounting/utils/customToast';
-import { useUserContext } from '@/context/UserProvider';
 
 // --- local ---
-import DepreciationVoucherPreviewModal from './DepreciationVoucherPreviewModal';
-// import SchedulerSummaryTiles from './SchedulerSummaryTiles';
-import depreciationSchedulerRunSchema from './depreciationSchedulerRunSchema';
 import {
   buildAssetGroupOptions,
   buildSchedulerPayload,
+  getRunHistoryColumns,
   getRunHistorySearchFields,
   getRunSchedulerFields,
-  runHistoryExportColumns,
-  runHistoryHeadings
+  RUN_HISTORY_HIDDEN_COLUMNS,
+  runHistoryExportColumns
 } from './DepreciationScheduler.config';
+import depreciationSchedulerRunSchema from './depreciationSchedulerRunSchema';
+import DepreciationVoucherPreviewModal from './DepreciationVoucherPreviewModal';
+// import SchedulerSummaryTiles from './SchedulerSummaryTiles';
 
 const DepreciationSchedulerInfo = () => {
   const { MOTHER_MENU, ACTIVE_MENU, LIST } =
@@ -56,6 +57,7 @@ const DepreciationSchedulerInfo = () => {
   const [showPreview, setShowPreview] = useState(false);
   const [previewVouchers, setPreviewVouchers] = useState([]);
   const [runPayload, setRunPayload] = useState(null);
+  const [filteredHistory, setFilteredHistory] = useState(null);
 
   const isSearching = useIsSearching(searchValues);
 
@@ -144,12 +146,23 @@ const DepreciationSchedulerInfo = () => {
     if (runPayload?.assetGroupIds?.length > 0) submitVoucher(runPayload);
   };
 
+  const historyRows = historyRes?.data?.data ?? [];
+
+  const runHistoryColumns = useMemo(
+    () => getRunHistoryColumns({ page, size }),
+    [page, size]
+  );
+
+  const handleFilteredHistoryChange = useCallback((rows) => {
+    setFilteredHistory(rows);
+  }, []);
+
   const runSchedulerFields = getRunSchedulerFields(assetGroupOptions);
   const searchFields = getRunHistorySearchFields();
 
   const handleExportExcel = () => {
     exportToExcel(
-      historyRes?.data?.data ?? [],
+      historyRows.length ? (filteredHistory ?? historyRows) : [],
       LIST,
       setExcelLoading,
       runHistoryExportColumns,
@@ -186,7 +199,9 @@ const DepreciationSchedulerInfo = () => {
                 onClick={handleSubmit(onRunNow)}
                 isLoading={runInProgress}
                 showChildrenWhileLoading>
-                {!runInProgress && <FaPlay className="p-0 font-bold" size={14} />}
+                {!runInProgress && (
+                  <FaPlay className="p-0 font-bold" size={14} />
+                )}
                 <span className={runInProgress ? '' : 'ms-2'}>Run Now</span>
               </LoadingButton>
 
@@ -226,14 +241,20 @@ const DepreciationSchedulerInfo = () => {
 
         <div className="card-body">
           {hasViewPermission ? (
-            <CommonTable
-              headings={runHistoryHeadings}
-              data={historyRes?.data}
+            <DataTable
               isLoading={historyLoading}
+              columns={runHistoryColumns}
+              data={historyRows}
               page={page}
               setPage={setPage}
               size={size}
               setSize={setSize}
+              totalPages={historyRes?.data?.totalPages}
+              totalRecords={historyRes?.data?.totalRecords}
+              defaultHiddenColumns={RUN_HISTORY_HIDDEN_COLUMNS}
+              onFilteredDataChange={handleFilteredHistoryChange}
+              showColFilter={false}
+              isHeaderSticky
             />
           ) : (
             <UnauthorizedError />

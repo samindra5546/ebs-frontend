@@ -10,7 +10,7 @@ import {
 import { toAmount } from '../AssetMaintenance/AssetMaintenance.config';
 
 // ============================================================
-// Asset Disposal Report - GET api/AssetDisposalReport
+// Asset Disposal Report - GET api/AssetReport/Disposal
 // ============================================================
 // One row per disposed UNIT. A disposal of several units comes back as several
 // rows that repeat the disposal's own fields (code, date, method, customer,
@@ -24,7 +24,8 @@ import { toAmount } from '../AssetMaintenance/AssetMaintenance.config';
 // whole filtered result rather than the visible page.
 // ============================================================
 
-const dash = (value) => (value === null || value === undefined || value === '' ? '-' : value);
+const dash = (value) =>
+  value === null || value === undefined || value === '' ? '-' : value;
 
 const money = (value) => amountFormatter(toAmount(value));
 
@@ -36,11 +37,15 @@ const GainLossCell = ({ value }) => (
 );
 
 const methodName = (row, methodOptions) =>
-  row?.disposalMethodName || getEnumName(methodOptions, row?.disposalMethod) || '';
+  row?.disposalMethodName ||
+  getEnumName(methodOptions, row?.disposalMethod) ||
+  '';
 
 // Only a Sale has a payment type; Scrap / Donation / WriteOff come back null.
 const paymentTypeName = (row, paymentTypeOptions) =>
-  row?.paymentTypeName || getEnumName(paymentTypeOptions, row?.paymentType) || '';
+  row?.paymentTypeName ||
+  getEnumName(paymentTypeOptions, row?.paymentType) ||
+  '';
 
 const amountColumn = (header, accessorKey) => ({
   header,
@@ -133,7 +138,8 @@ export const getColumns = ({
   }
 ];
 
-const plural = (count, word) => `${count} ${word}${Number(count) === 1 ? '' : 's'}`;
+const plural = (count, word) =>
+  `${count} ${word}${Number(count) === 1 ? '' : 's'}`;
 
 const totalsLabel = (totals) =>
   `${plural(totals?.units ?? 0, 'unit')} in ${plural(totals?.disposals ?? 0, 'disposal')}`;
@@ -158,23 +164,32 @@ export const buildFooterRows = (totals) =>
       ]
     : [];
 
-const assetPlaceholder = (hasAssetGroup, assetsLoading) => {
+const registrationPlaceholder = (hasAssetGroup, isLoading) => {
   if (!hasAssetGroup) return 'Select asset group first';
-  return assetsLoading ? 'Loading...' : 'Select Asset';
+  return isLoading ? 'Loading...' : 'Select Asset Registration';
 };
 
-// Names match the AssetDisposalReport query params in swagger. The Asset
-// Group -> Asset Sub Group -> Asset Name trio behaves exactly as on the
-// Asset Maintenance Report: Asset Name is a free-text search until an asset
-// is picked, then shows that asset's name, locked.
+const unitPlaceholder = (hasRegistration, isLoading) => {
+  if (!hasRegistration) return 'Select asset registration first';
+  return isLoading ? 'Loading...' : 'Select Asset';
+};
+
+// Names match the AssetDisposalReport query params in swagger. Asset Group ->
+// Asset Registration -> Asset behaves exactly as on the Asset Maintenance
+// Report: Asset Name is a free-text search until an asset is picked, then
+// shows that asset's name, locked.
 export const getSearchFields = ({
   assetGroupOptions = [],
-  assetOptions = [],
+  registrationOptions = [],
+  unitOptions = [],
   methodOptions = [],
   paymentTypeOptions = [],
-  assetsLoading = false,
+  registrationLoading = false,
+  unitLoading = false,
   hasAssetGroup = false,
-  selectedAssetName = ''
+  hasRegistration = false,
+  selectedAssetName = '',
+  onCascadeSelect = () => {}
 }) => [
   // Backend free-text `Search`. Verified on dev 2026-10-07: it matches CODES
   // only - unit code, disposal code, asset code, voucher number - partial and
@@ -205,17 +220,36 @@ export const getSearchFields = ({
     dataValue: 'id',
     placeholder: 'Select Asset Group',
     isSearchable: true,
-    clearOnChange: ['AssetId']
+    clearOnChange: ['AssetRegistrationId', 'AssetRegistrationDetailId']
   },
   {
-    label: 'Asset Sub Group',
-    name: 'AssetId',
-    type: 'dropdown',
-    options: assetOptions,
-    dataLabel: 'displayLabel',
-    dataValue: 'assetId',
-    placeholder: assetPlaceholder(hasAssetGroup, assetsLoading),
-    isSearchable: true
+    label: 'Asset Registration',
+    name: 'AssetRegistrationId',
+    type: 'searchableDropdown',
+    options: registrationOptions,
+    labelKey: 'displayLabel',
+    valueKey: 'id',
+    placeholder: registrationPlaceholder(hasAssetGroup, registrationLoading),
+    readOnly: !hasAssetGroup,
+    isClearable: true,
+    optionMaxWidth: '100%',
+    clearOnChange: ['AssetRegistrationDetailId'],
+    onChangeHandler: (option) =>
+      onCascadeSelect('AssetRegistrationId', { id: option?.id })
+  },
+  {
+    label: 'Asset',
+    name: 'AssetRegistrationDetailId',
+    type: 'searchableDropdown',
+    options: unitOptions,
+    labelKey: 'label',
+    valueKey: 'value',
+    placeholder: unitPlaceholder(hasRegistration, unitLoading),
+    readOnly: !hasRegistration,
+    isClearable: true,
+    optionMaxWidth: '100%',
+    onChangeHandler: (option) =>
+      onCascadeSelect('AssetRegistrationDetailId', { id: option?.value })
   },
   {
     label: 'Asset Name',

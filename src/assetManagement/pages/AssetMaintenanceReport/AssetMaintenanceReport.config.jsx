@@ -162,22 +162,31 @@ export const getColumns = ({
   }
 ];
 
-const assetPlaceholder = (hasAssetGroup, assetsLoading) => {
+const registrationPlaceholder = (hasAssetGroup, isLoading) => {
   if (!hasAssetGroup) return 'Select asset group first';
-  return assetsLoading ? 'Loading...' : 'Select Asset';
+  return isLoading ? 'Loading...' : 'Select Asset Registration';
+};
+
+const unitPlaceholder = (hasRegistration, isLoading) => {
+  if (!hasRegistration) return 'Select asset registration first';
+  return isLoading ? 'Loading...' : 'Select Asset';
 };
 
 // Names match the AssetMaintenanceReport query params in swagger.
 export const getSearchFields = ({
   assetGroupOptions = [],
-  assetOptions = [],
+  registrationOptions = [],
+  unitOptions = [],
   maintenanceTypeOptions = [],
   workOrderStatusOptions = [],
   warrantyStatusOptions = [],
   vendorOptions = [],
-  assetsLoading = false,
+  registrationLoading = false,
+  unitLoading = false,
   hasAssetGroup = false,
-  selectedAssetName = ''
+  hasRegistration = false,
+  selectedAssetName = '',
+  onCascadeSelect = () => {}
 }) => [
   {
     label: 'Asset Group',
@@ -188,17 +197,36 @@ export const getSearchFields = ({
     dataValue: 'id',
     placeholder: 'Select Asset Group',
     isSearchable: true,
-    clearOnChange: ['AssetId']
+    clearOnChange: ['AssetRegistrationId', 'AssetRegistrationDetailId']
   },
   {
-    label: 'Asset Sub Group',
-    name: 'AssetId',
-    type: 'dropdown',
-    options: assetOptions,
-    dataLabel: 'displayLabel',
-    dataValue: 'assetId',
-    placeholder: assetPlaceholder(hasAssetGroup, assetsLoading),
-    isSearchable: true
+    label: 'Asset Registration',
+    name: 'AssetRegistrationId',
+    type: 'searchableDropdown',
+    options: registrationOptions,
+    labelKey: 'displayLabel',
+    valueKey: 'id',
+    placeholder: registrationPlaceholder(hasAssetGroup, registrationLoading),
+    readOnly: !hasAssetGroup,
+    isClearable: true,
+    optionMaxWidth: '100%',
+    clearOnChange: ['AssetRegistrationDetailId'],
+    onChangeHandler: (option) =>
+      onCascadeSelect('AssetRegistrationId', { id: option?.id })
+  },
+  {
+    label: 'Asset',
+    name: 'AssetRegistrationDetailId',
+    type: 'searchableDropdown',
+    options: unitOptions,
+    labelKey: 'label',
+    valueKey: 'value',
+    placeholder: unitPlaceholder(hasRegistration, unitLoading),
+    readOnly: !hasRegistration,
+    isClearable: true,
+    optionMaxWidth: '100%',
+    onChangeHandler: (option) =>
+      onCascadeSelect('AssetRegistrationDetailId', { id: option?.value })
   },
   {
     label: 'Asset Name',
@@ -352,8 +380,3 @@ export const toPdfRow = (item) => [
 
 // Same mapping AssetMaintenanceCreateOrModify uses for this endpoint — one
 // entry per asset, keyed by `assetId`, labelled "Name (Code)".
-export const toAssetOptions = (items = []) =>
-  (items ?? []).map((asset) => ({
-    ...asset,
-    displayLabel: nameWithCode(asset?.assetName, asset?.assetCode)
-  }));
