@@ -110,7 +110,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
   const { getOptions: getGlOptions } = useFilteredGlOptions(
     contraFilters,
     glCodePrefix,
-    `${API.GetByGLCodeForGLMapping}?isActive=true&glCode=${accTypeIdWatch ?? ''}`,
+    `${API.GetByGLCodeForGLMapping}?isActive=true&isContraGL=false&glCode=${accTypeIdWatch ?? ''}`,
     Boolean(accTypeIdWatch)
   );
   // The saved contra GL stays selectable even if the filter would drop it;
@@ -425,7 +425,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
                         {...(field?.name === 'accParent' && {
                           asyncOptionsUrl:
                             API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                            `?isActive=true&currencyInformationId=${
+                            `?isActive=true&isContraGL=false&currencyInformationId=${
                               editData?.currencyInformationId ?? ''
                             }&typeId=${editData?.accTypeId ?? ''}&glCode=`,
                           getSelectedValue: getSelectedValueParentGlName
