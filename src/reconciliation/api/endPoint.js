@@ -80,6 +80,11 @@ export const API = {
   // bankShortName, chartofAccountId/No/Name, isReconGL, reconGLFor.
   // `bankShortName` is what the upload sends as `bankCode`.
   BANK_RECON_LOOKUP_BANK_ACCOUNTS: `${ApiPrefix}/BankReconciliationLookup/BankAccounts`,
+  // The accounts a voucher can be posted against, for CreateVoucher /
+  // CreateVouchers. GET ?bankAccountId= (REQUIRED - 400 without it), optional
+  // &search=. Rows: { chartOfAccountId, accountNo, accName }; the run's own
+  // bank GL is not among them.
+  BANK_RECON_LOOKUP_SETTLEMENT_ACCOUNTS: `${ApiPrefix}/BankReconciliationLookup/SettlementAccounts`,
 
   //-------------------------------- Bank Statement Upload --------------------------------
   // ⚠ The four fields go in the QUERY STRING, not the multipart body: Swagger
@@ -132,15 +137,27 @@ export const API = {
   BANK_RECON_RESOLVE_RECTIFY: `${ApiPrefix}/BankReconciliationResolution/Rectify`,
   // { runLineId, remark } - accept a group of lines that belong together.
   BANK_RECON_RESOLVE_ACCEPT_GROUP: `${ApiPrefix}/BankReconciliationResolution/AcceptGroup`,
-  // { runLineId, chartOfAccountId, remark, differenceOnly } - one line.
+  // { runLineId, chartOfAccountId, remark, differenceOnly } - one line;
+  // chartOfAccountId is a settlement account the user picks
+  // (BANK_RECON_LOOKUP_SETTLEMENT_ACCOUNTS).
   // Backend answer (2026-10-07): a "one bank line, several GL entries" line
   // whose totals differ posts ONLY THE GAP (13,537 vs 13,000 -> 537), so it is
   // always sent with `differenceOnly: true`, which states that in the request.
   // It is step 1 of 2: the user then decides to AcceptGroup the same line
   // (user, 2026-10-07 - a separate click, never sent automatically).
-  // The plural `CreateVouchers` ({ runLineIds, chartOfAccountId, remark }) has
-  // no such flag and is deliberately not used.
+  // The plural CreateVouchers below has no such flag, so it is never used for
+  // a Mismatched line's gap.
   BANK_RECON_RESOLVE_CREATE_VOUCHER: `${ApiPrefix}/BankReconciliationResolution/CreateVoucher`,
+  // { runLineIds (min 1), chartOfAccountId, remark? } - vouchers for
+  // bank-side findings (a statement line with no GL entry): one line from its
+  // row button, or several picked with the checkboxes. chartOfAccountId is a
+  // settlement account the user picks, as for CreateVoucher.
+  BANK_RECON_RESOLVE_CREATE_VOUCHERS: `${ApiPrefix}/BankReconciliationResolution/CreateVouchers`,
+  // { runLineId, remark? } - a bank-side finding whose GL entry is still to
+  // be posted. Seen on run d22010e7 (2026-10-08): the line moves to the
+  // Awaiting GL Entry bucket (5), isResolved true, resolvedAction 6 (Marked
+  // awaiting GL entry), and gets a `carriedItemId` - it is carried forward.
+  BANK_RECON_RESOLVE_MARK_AWAITING: `${ApiPrefix}/BankReconciliationResolution/MarkAwaiting`,
 
   //-------------------------------- Bank Reconciliation Enums --------------------------------
   /**

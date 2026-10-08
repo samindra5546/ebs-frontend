@@ -282,9 +282,15 @@ const MultiVoucherAttachment = ({
         {({ getRootProps, getInputProps, open }) => (
           <div
             {...getRootProps({
-              className: 'dropzone dropzone-custom-class',
+              className: 'dropzone dropzone-custom-class attachment-dropzone',
               style: {
-                ...customStyle
+                ...customStyle,
+                // The content below is in normal flow (it used to be the
+                // absolutely-positioned `.dropzone__selector`), so the box now
+                // grows to fit it. A consumer `maxHeight` never constrained
+                // anything before - absolute content adds no height - but here
+                // it would clip the button, so it is neutralised.
+                maxHeight: 'none'
               },
               'data-testid': 'attachment-dropzone'
             })}>
@@ -293,7 +299,7 @@ const MultiVoucherAttachment = ({
             <input {...getInputProps()} data-testid="attachment-input" />
 
             <div
-              className="dropzone__selector d-flex flex-column justify-content-center align-items-center"
+              className="attachment-dropzone-body"
               style={{
                 opacity: disableClearAddBtn ? 0.6 : 1
               }}>
@@ -318,7 +324,7 @@ const MultiVoucherAttachment = ({
                 type="button"
                 onClick={open}
                 data-testid="attachment-upload"
-                className={`btn btn-success small-upload-btn p-0 px-5`}>
+                className="btn btn-success attachment-upload-btn">
                 Upload
               </button>
             </div>

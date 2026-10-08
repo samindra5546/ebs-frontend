@@ -12,9 +12,9 @@ export const ENUM_QUERY_OPTIONS = { staleTime: Infinity, cacheTime: Infinity };
  * `cacheTime` is raised because only the active tab's query is mounted; the
  * others are inactive and would otherwise be collected after 5 minutes.
  *
- * ⚠ Unlike an OTA run, a bank run's lines are NOT immutable - the
- * BankReconciliationResolution endpoints (MarkAwaiting / Remark / Reset)
- * change them. Whatever wires those actions up must invalidate these queries.
+ * ⚠ Unlike an OTA run, a bank run's lines are NOT immutable - every
+ * BankReconciliationResolution endpoint changes them, so each resolve calls
+ * useRefreshRun to invalidate these queries.
  */
 export const LINES_QUERY_OPTIONS = {
   staleTime: Infinity,
@@ -87,6 +87,19 @@ export const RESOLUTION = {
   CREATE_VOUCHER: 'createVoucher'
 };
 
+/**
+ * The two ways a bank-side finding (a statement line with no GL entry) is
+ * resolved (user, 2026-10-08):
+ *   CreateVouchers - one line from its row button, or several at once picked
+ *                    with the checkboxes; posted against a settlement
+ *                    account the user picks.
+ *   MarkAwaiting   - one line, whose GL entry is still to come.
+ */
+export const FINDING_ACTION = {
+  CREATE_VOUCHERS: 'createVouchers',
+  MARK_AWAITING: 'markAwaiting'
+};
+
 /** Amounts are fixed-decimal strings; compare them to the poisha. */
 const toAmount = (value) => {
   const number = parseFloat(value);
@@ -120,7 +133,10 @@ export const groupTotalsDiffer = (line) => {
  * the user 2026-10-07):
  *   More than one candidate           -> ChooseGlEntry
  *   Amount / Direction differs        -> Rectify
- *   Several bank lines, one GL entry  -> AcceptGroup
+ *   Several bank lines, one GL entry  -> CreateVoucher (the GAP only), then
+ *                                        the user's own AcceptGroup, when the
+ *                                        totals differ, else AcceptGroup
+ *                                        (user, 2026-10-08)
  *   Several on both sides             -> AcceptGroup
  *   One bank line, several GL entries -> CreateVoucher (the GAP only), then
  *                                        the user's own AcceptGroup, when the totals
@@ -135,9 +151,9 @@ export const resolutionFor = (line, reasonCode) => {
     case MISMATCH_REASON_CODE.AMOUNT_DIFFERS:
     case MISMATCH_REASON_CODE.DIRECTION_DIFFERS:
       return RESOLUTION.RECTIFY;
-    case MISMATCH_REASON_CODE.MANY_BANK_ONE_GL:
     case MISMATCH_REASON_CODE.MANY_ON_BOTH_SIDES:
       return RESOLUTION.ACCEPT_GROUP;
+    case MISMATCH_REASON_CODE.MANY_BANK_ONE_GL:
     case MISMATCH_REASON_CODE.ONE_BANK_MANY_GL:
       return groupTotalsDiffer(line)
         ? RESOLUTION.CREATE_VOUCHER

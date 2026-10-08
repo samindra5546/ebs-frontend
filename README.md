@@ -754,7 +754,7 @@ text, because labels get renamed and a text locator breaks silently.
 | `form-title`, `form-close` | `CommonFormLayout` |
 | `control-panel`, `cp-back`, `cp-primary-action`, `cp-breadcrumb`, `cp-breadcrumb-item`, `cp-breadcrumb-current`, `cp-search`, `cp-facet`, `cp-pager-*`, `cp-view-<key>` | `OdooControlPanel` (and so every `AccPageTitle` / `PageTitle`) |
 | `actions-toggle`, `actions-item-<key>` | `ActionsCog` |
-| `navbar`, `nav-app-grid-toggle`, `nav-home`, `nav-menus`, `nav-menu-<name>`, `nav-item-<route>`, `nav-menu-search`, `nav-submodule`, `nav-branch`, `nav-theme-toggle`, `nav-burger`, `nav-tray` | Odoo navbar |
+| `navbar`, `nav-app-grid-toggle`, `nav-home`, `nav-menus`, `nav-menu-<name>`, `nav-section-<name>`, `nav-item-<route>`, `nav-menu-search`, `nav-submodule`, `nav-submodule-<name>`, `nav-branch`, `nav-theme-toggle`, `nav-burger`, `nav-tray`, `nav-tray-submodule`, `nav-tray-submodule-<name>` | Odoo navbar (`nav-section-*` = a level-2 group heading in a root dropdown; `nav-submodule-*` = a toggle button, present only when there are 1–3 submodules; `nav-tray-submodule*` = the same switcher inside the burger tray, phones only) |
 | `app-grid`, `app-grid-search`, `app-grid-close`, `app-tile-<name>` | Home-menu module grid |
 | `menu-search`, `menu-search-input`, `menu-search-result`, `menu-search-empty`, `menu-search-close` | Menu search |
 | `login-email`, `login-password`, `login-submit`, `login-otp` | Login |

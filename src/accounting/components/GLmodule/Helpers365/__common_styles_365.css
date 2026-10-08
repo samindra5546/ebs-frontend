@@ -287,8 +287,40 @@ body.multi-voucher-page-active .custom-overlay-card * {
   background-color: rgba(255, 255, 255, 0.08);
 }
 
-.small-upload-btn {
-  height: 1.825rem !important;
+/* MultiVoucherAttachment's drop area (batch/single voucher rows, OTA and
+   bank reconciliation, revenue Add Files). The shared `.dropzone__selector`
+   (_form-dropzone.scss) is absolutely positioned over a fixed-height box, so
+   the hint and the button were squeezed into whatever min-height the consumer
+   passed (5rem on three pages). Here the content is in normal flow: the box
+   grows to fit it plus real top/bottom padding, and still centres it when a
+   consumer's min-height is taller (150px in RowAttachmentModal). */
+.attachment-dropzone {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.attachment-dropzone-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+/* Compact pill. Two classes so it outranks `.btn`'s min-height/padding in
+   _odoo-buttons.scss and _ui-button.scss. Height and line-height still need
+   !important: a template `.btn` rule forces `height: 2.5rem !important;
+   line-height: 0 !important`, and between two !important declarations the
+   more specific selector wins. Font size is left to `.btn`, like every other
+   button. */
+.btn.attachment-upload-btn {
+  min-height: 0;
+  height: auto !important;
+  padding: 0.3rem 1.25rem;
+  border-radius: 50rem;
+  line-height: 1.4 !important;
 }
 
 /* ---------------------------------------------------------------------------

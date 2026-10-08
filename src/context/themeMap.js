@@ -261,6 +261,11 @@ export const themeMap = {
       '--field-invalid-border': '#D44C59',
       '--focus-ring': '0 0 0 4px rgba(50, 118, 191, 0.5)',
       '--dropdown-shadow': '0 8px 16px rgba(0, 0, 0, 0.15)',
+      // Level-2 group panel inside a navbar dropdown (OdooMenuDropdown.jsx).
+      // Deliberately stronger than --body-bg (#F9FAFB), which was too faint on
+      // the white menu, yet still lighter than the item hover
+      // (--btn-secondary-bg) so a hovered row inside a group still shows.
+      '--menu-group-bg': '#F0F2F5',
 
       // Deliberate design decision (not a contrast computation): status
       // badges/pills and icons on btn-warning/btn-success/btn-info/etc. use
@@ -360,6 +365,9 @@ export const themeMap = {
       '--field-invalid-border': '#D44C59',
       '--focus-ring': '0 0 0 4px rgba(115, 165, 218, 0.5)',
       '--dropdown-shadow': '0 8px 16px rgba(0, 0, 0, 0.45)',
+      // Same role as in light. The page tone reads clearly against the dark
+      // menu (--card-bg), so it is reused as-is.
+      '--menu-group-bg': '#1B1D26',
 
       // --on-status — same literal as light, see note there.
       '--on-status': '#FFFFFF',
@@ -454,13 +462,17 @@ export const themeMap = {
 export function applyTheme(themeId, mode) {
   const theme = themeMap[themeId];
   if (!theme) {
-    console.warn(`[themeMap] Unknown theme "${themeId}", falling back to default`);
+    console.warn(
+      `[themeMap] Unknown theme "${themeId}", falling back to default`
+    );
     return applyTheme('default', mode);
   }
 
   const variant = theme[mode];
   if (!variant) {
-    console.warn(`[themeMap] Unknown mode "${mode}" for theme "${themeId}", falling back to light`);
+    console.warn(
+      `[themeMap] Unknown mode "${mode}" for theme "${themeId}", falling back to light`
+    );
     return applyTheme(themeId, 'light');
   }
 
@@ -504,7 +516,9 @@ export function applyTheme(themeId, mode) {
   const warningColor = variant['--warning'];
   if (warningColor) {
     const warningTintText =
-      mode === 'dark' ? adjustLightness(warningColor, 20) : adjustLightness(warningColor, -25);
+      mode === 'dark'
+        ? adjustLightness(warningColor, 20)
+        : adjustLightness(warningColor, -25);
     root.style.setProperty('--warning-tint-text', warningTintText);
 
     // 3c. Readable contrast counterpart for anything using --warning-tint-text
@@ -514,7 +528,10 @@ export function applyTheme(themeId, mode) {
     // hardcoded white would read fine in light mode and go unreadable in dark
     // mode. Computed the same way as getReadableTextColor, just against this
     // derived value instead of a theme-declared one.
-    root.style.setProperty('--warning-tint-text-on', getReadableTextColor(warningTintText));
+    root.style.setProperty(
+      '--warning-tint-text-on',
+      getReadableTextColor(warningTintText)
+    );
   }
 
   // 4. Set the theme-version attribute (triggers SCSS dark structural rules)
