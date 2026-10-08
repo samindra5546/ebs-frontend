@@ -41,11 +41,7 @@ const assetRegistrationUpdateSchema = yup
       .nullable(),
     purchaseOrderOrInvoiceNo: yup
       .string()
-      .max(
-        100,
-        'Purchase Order No / Invoice No must be at most 100 characters'
-      ),
-    purchaseDate: yup.string().required('Purchase Date is required')
+      .max(100, 'Purchase Order No / Invoice No must be at most 100 characters')
   })
   .required();
 

@@ -59,14 +59,6 @@ const AssetRegistrationUpdate = () => {
     [rowInfo, assetRes]
   );
 
-  const parseDateOnly = (value) => {
-    if (!value) return '';
-    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
-    if (!match) return value;
-    const [, year, month, day] = match;
-    return new Date(Number(year), Number(month) - 1, Number(day));
-  };
-
   const toFormNumber = (value) => {
     if (value === null || value === undefined || value === '') return '';
     const num = Number(value);
@@ -89,8 +81,7 @@ const AssetRegistrationUpdate = () => {
       salvageValue: toFormNumber(INFO.salvageValue),
       usefulLife: toFormNumber(INFO.usefulLife),
       depreciationRate: toFormNumber(INFO.depreciationRate),
-      purchaseOrderOrInvoiceNo: INFO.purchaseOrderOrInvoiceNo ?? '',
-      purchaseDate: parseDateOnly(INFO.purchaseDate)
+      purchaseOrderOrInvoiceNo: INFO.purchaseOrderOrInvoiceNo ?? ''
     }
   });
 
@@ -120,17 +111,6 @@ const AssetRegistrationUpdate = () => {
     return num === null ? null : Math.trunc(num);
   };
 
-  const toIsoOrNull = (value) => {
-    if (!value) return null;
-    const date = new Date(value);
-    if (date.toString() === 'Invalid Date') return null;
-
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}T00:00:00.000Z`;
-  };
-
   const hasStoredValue = (name) => {
     const value = INFO[name];
     return value !== null && value !== undefined && value !== '';
@@ -146,7 +126,6 @@ const AssetRegistrationUpdate = () => {
       specification: toValueOrNull(data.specification),
       remarks: toValueOrNull(data.remarks),
       purchaseOrderOrInvoiceNo: toValueOrNull(data.purchaseOrderOrInvoiceNo),
-      purchaseDate: toIsoOrNull(data.purchaseDate),
       ...(hasStoredValue('salvageValue') && {
         salvageValue: toNumberOrNull(data.salvageValue)
       }),
@@ -214,12 +193,6 @@ const AssetRegistrationUpdate = () => {
       type: 'text',
       placeholder: 'Enter Purchase Order No / Invoice No',
       maxLength: 100
-    },
-    {
-      label: 'Purchase Date',
-      name: 'purchaseDate',
-      type: 'datePicker',
-      required: true
     }
   ];
 
@@ -326,7 +299,7 @@ const AssetRegistrationUpdate = () => {
                     <SectionCard
                       icon={<BsCart3 size={18} />}
                       title="Purchase Info"
-                      subtitle="Purchase reference and date"
+                      subtitle="Purchase reference"
                       className="">
                       {purchaseFields.map(renderField)}
                     </SectionCard>
