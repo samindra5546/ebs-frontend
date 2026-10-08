@@ -15,14 +15,6 @@ import {
 //   { id: 3, name: 'Yearly' }
 // ];
 
-export const RUN_STATUS_OPTIONS = [
-  { id: '', name: 'All' },
-  { id: 'Success', name: 'Success' },
-  { id: 'Failed', name: 'Failed' },
-  { id: 'Running', name: 'Running' },
-  { id: 'Scheduled', name: 'Scheduled' }
-];
-
 export const getRunSchedulerFields = (assetGroupOptions = []) => [
   // {
   //   label: 'Run Type',
@@ -89,7 +81,10 @@ export const mapVoucherLines = (voucher) =>
     };
   });
 
-export const mapVoucherInfo = (voucher, { currencyCode = '', userName = '' }) => ({
+export const mapVoucherInfo = (
+  voucher,
+  { currencyCode = '', userName = '' }
+) => ({
   transNo: voucher?.voucherNo || VOUCHER_NO_PLACEHOLDER,
   transDate: voucher?.documentDate,
   voucherCategoryName: voucher?.voucherTypeLabel,
@@ -118,7 +113,10 @@ export const mapVoucherPdfInfo = (voucher, context) => ({
 });
 
 export const sumVoucherTotalDebit = (vouchers = []) =>
-  vouchers.reduce((total, voucher) => total + (Number(voucher?.totalDebit) || 0), 0);
+  vouchers.reduce(
+    (total, voucher) => total + (Number(voucher?.totalDebit) || 0),
+    0
+  );
 
 export const buildVoucherPeriodLabel = (voucher) => {
   const start = dateFormatter(voucher?.periodStart);
@@ -128,53 +126,74 @@ export const buildVoucherPeriodLabel = (voucher) => {
 };
 
 export const getRunHistorySearchFields = () => [
-  {
-    label: 'Run ID',
-    name: 'RunId',
-    type: 'text',
-    placeholder: 'Search by Run ID'
-  },
   { label: 'From Date', name: 'FromDate', type: 'datePicker' },
-  { label: 'To Date', name: 'ToDate', type: 'datePicker' },
+  { label: 'To Date', name: 'ToDate', type: 'datePicker' }
+];
+
+const dash = (value) =>
+  value === null || value === undefined || value === '' ? '-' : value;
+
+export const RUN_HISTORY_HIDDEN_COLUMNS = [
+  'assetDepreciationCode',
+  'statusName'
+];
+
+export const getRunHistoryColumns = ({ page, size }) => [
   {
-    label: 'Status',
-    name: 'Status',
-    type: 'dropdown',
-    options: RUN_STATUS_OPTIONS,
-    dataLabel: 'name',
-    dataValue: 'id',
-    placeholder: 'All'
+    header: 'SL',
+    id: 'sl',
+    size: 50,
+    cell: ({ row }) => row.index + 1 + size * (page - 1),
+    enableSorting: false,
+    enableGlobalFilter: false,
+    enableColumnFilter: false
+  },
+  {
+    header: 'Voucher Number',
+    accessorKey: 'voucherDocumentNumber',
+    cell: ({ getValue }) => dash(getValue())
+  },
+  { header: 'Run ID', accessorKey: 'assetDepreciationCode' },
+  {
+    header: 'Period',
+    accessorKey: 'periodLabel',
+    sortingFn: (rowA, rowB) =>
+      String(rowA.original?.periodStart ?? '').localeCompare(
+        String(rowB.original?.periodStart ?? '')
+      )
+  },
+  {
+    header: 'Run Date/Time',
+    accessorKey: 'runStartedAt',
+    cell: ({ getValue }) => formatDateWithTime12H(getValue())
+  },
+  { header: 'Method', accessorKey: 'methodLabel' },
+  {
+    header: 'Assets Processed',
+    id: 'assetsProcessed',
+    accessorFn: (row) => Number(row?.assetsProcessed) || 0,
+    cell: ({ row }) => row.original?.assetsProcessed,
+    meta: { align: 'center' }
+  },
+  {
+    header: 'Total Depreciation',
+    id: 'totalDepreciation',
+    accessorFn: (row) => Number(row?.totalDepreciation) || 0,
+    cell: ({ row }) => row.original?.totalDepreciation,
+    meta: { align: 'right' }
+  },
+  {
+    header: 'Status',
+    accessorKey: 'statusName',
+    meta: { align: 'center' }
   }
 ];
 
-export const runHistoryHeadings = [
-  { label: 'Run ID', key: 'runCode' },
-  { label: 'Period', key: 'periodLabel' },
-  {
-    label: 'Run Date/Time',
-    key: 'runStartedAt',
-    render: (value) => formatDateWithTime12H(value)
-  },
-  { label: 'Method', key: 'methodLabel' },
-  {
-    label: 'Assets Processed',
-    key: 'assetsProcessed',
-    className: 'text-center'
-  },
-  {
-    label: 'Total Depreciation',
-    key: 'totalDepreciation',
-    className: 'text-end'
-  },
-  { label: 'Status', key: 'statusName', className: 'text-center' }
-];
-
 export const runHistoryExportColumns = (item) => ({
-  'Run ID': item?.runCode,
+  'Voucher Number': item?.voucherDocumentNumber,
   Period: item?.periodLabel,
   'Run Date/Time': formatDateWithTime12H(item?.runStartedAt),
   Method: item?.methodLabel,
   'Assets Processed': item?.assetsProcessed,
-  'Total Depreciation': item?.totalDepreciation,
-  Status: item?.statusName
+  'Total Depreciation': item?.totalDepreciation
 });
