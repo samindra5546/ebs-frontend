@@ -125,6 +125,7 @@ const AssetRevaluation = () => {
                 fields={getSearchFields({
                   assetGroupOptions: assetGroupRes?.data ?? [],
                   registrationOptions,
+                  hasAssetGroup: Boolean(filterAssetGroupId),
                   onAssetGroupChange: (option) =>
                     setFilterAssetGroupId(option?.id ?? '')
                 })}

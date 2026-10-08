@@ -200,6 +200,7 @@ export const getHeadings = () => [
 export const getSearchFields = ({
   assetGroupOptions = [],
   registrationOptions = [],
+  hasAssetGroup = false,
   onAssetGroupChange
 }) => [
   {
@@ -223,12 +224,14 @@ export const getSearchFields = ({
   {
     label: 'Asset Registration',
     name: 'AssetRegistrationId',
-    isSearchable: true,
+    type: 'searchableDropdown',
     options: registrationOptions,
-    dataLabel: 'displayLabel',
-    dataValue: 'id',
+    labelKey: 'displayLabel',
+    valueKey: 'id',
     optionMaxWidth: '100%',
-    isClearable: true
+    isClearable: true,
+    readOnly: !hasAssetGroup,
+    placeholder: hasAssetGroup ? '- Select -' : 'Select asset group first'
   },
   {
     label: 'Revaluation Date From',

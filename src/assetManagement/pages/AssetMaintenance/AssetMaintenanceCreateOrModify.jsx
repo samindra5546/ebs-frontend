@@ -394,8 +394,7 @@ const AssetMaintenanceCreateOrModify = () => {
 
   // The picked asset is the single source of assetID.
   const applyAsset = ({ assetID, assetName, assetCode, assetAllocationID }) => {
-    const options = { shouldValidate: true };
-    setValue('assetID', assetID ?? '', options);
+    setValue('assetID', assetID ?? '', { shouldValidate: Boolean(assetID) });
     setValue('assetName', assetName ?? '');
     setValue('assetCode', assetCode ?? '');
     setValue('assetAllocationID', assetAllocationID ?? '');

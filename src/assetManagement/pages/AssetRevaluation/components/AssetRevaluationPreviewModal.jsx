@@ -5,14 +5,12 @@ import { MdOutlineInfo } from 'react-icons/md';
 
 // --- other modules ---
 import CommonModal from '@accounting/components/common/CommonModal';
-import CommonTable from '@accounting/components/common/CommonTable';
 import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 
 // --- local ---
 import { nameWithCode } from '../../AssetDisposal/AssetDisposal.config';
 import { VoucherBlock } from '../../AssetDisposal/components/AssetDisposalVoucherPreviewModal';
 import { formatAmountOrDash, toAmountOrNull } from '../AssetRevaluation.config';
-import getRevaluedUnitHeadings from './revaluedUnitHeadings';
 
 const INCREASE_COLOR = '#1f9d63';
 const DECREASE_COLOR = '#e04552';
@@ -118,18 +116,6 @@ const AssetRevaluationPreviewModal = ({
               label="Net Revaluation"
               value={formatAmountOrDash(netAmount)}
               color={amountColor(netAmount)}
-            />
-          </div>
-
-          <div className="border rounded p-3 mb-3">
-            <h5 className="mb-3">Revalued Units</h5>
-            <CommonTable
-              headings={getRevaluedUnitHeadings({ units })}
-              data={{ data: units }}
-              isLoading={false}
-              page={1}
-              size={units.length || 1}
-              disablePagination
             />
           </div>
 
