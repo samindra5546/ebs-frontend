@@ -304,15 +304,18 @@ const AssetRegistrationUpdate = () => {
                       {purchaseFields.map(renderField)}
                     </SectionCard>
 
-                    {depreciationFields.length > 0 && (
-                      <SectionCard
-                        icon={<BsCalculator size={18} />}
-                        title="Depreciation"
-                        subtitle="Values used by the depreciation method"
-                        className="flex-grow-1">
-                        {depreciationFields.map(renderField)}
-                      </SectionCard>
-                    )}
+                    <SectionCard
+                      icon={<BsCalculator size={18} />}
+                      title="Depreciation"
+                      subtitle="Values used by the depreciation method"
+                      className="flex-grow-1">
+                      <ReadOnlyField
+                        label="Depreciation Method"
+                        value={INFO.depreciationMethodName}
+                        placeholder="-"
+                      />
+                      {depreciationFields.map(renderField)}
+                    </SectionCard>
                   </div>
                 </div>
 
