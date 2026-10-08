@@ -10,7 +10,7 @@ import {
 import { toAmount } from '../AssetMaintenance/AssetMaintenance.config';
 
 // ============================================================
-// Asset Disposal Report - GET api/AssetDisposalReport
+// Asset Disposal Report - GET api/AssetReport/Disposal
 // ============================================================
 // One row per disposed UNIT. A disposal of several units comes back as several
 // rows that repeat the disposal's own fields (code, date, method, customer,
