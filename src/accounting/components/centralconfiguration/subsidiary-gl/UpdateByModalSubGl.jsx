@@ -11,6 +11,7 @@ import { SubParentGlValidationSchemaForUpdate } from '@accounting/components/cen
 import CommonFormLayout from '@accounting/components/common/CommonFormLayout';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 // import SearchModal from '@accounting/components/common/SearchModal';
+import useFilteredGlOptions from '@accounting/hooks/useFilteredGlOptions';
 import useGET from '@accounting/hooks/use-get.hook';
 import usePut from '@accounting/hooks/use-put.hook';
 import { notifySuccess } from '@accounting/utils/customToast';
@@ -18,7 +19,6 @@ import { FORM_TEXTS } from '@accounting/utils/formText';
 
 // --- other modules ---
 import { useUserContext } from '@/context/UserProvider';
-import useFilteredGlOptions from '@assetManagement/hooks/useFilteredGlOptions';
 import { glNameCode } from '@assetManagement/Utils/glAccountFilters';
 
 // --- local ---
@@ -110,7 +110,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
   const { getOptions: getGlOptions } = useFilteredGlOptions(
     contraFilters,
     glCodePrefix,
-    `${API.GetByGLCodeForGLMapping}?isActive=true&glCode=${accTypeIdWatch ?? ''}`,
+    `${API.GetByGLCodeForGLMapping}?isActive=true&isContraGL=false&glCode=${accTypeIdWatch ?? ''}`,
     Boolean(accTypeIdWatch)
   );
   // The saved contra GL stays selectable even if the filter would drop it;
@@ -425,7 +425,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
                         {...(field?.name === 'accParent' && {
                           asyncOptionsUrl:
                             API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                            `?isActive=true&currencyInformationId=${
+                            `?isActive=true&isContraGL=false&currencyInformationId=${
                               editData?.currencyInformationId ?? ''
                             }&typeId=${editData?.accTypeId ?? ''}&glCode=`,
                           getSelectedValue: getSelectedValueParentGlName

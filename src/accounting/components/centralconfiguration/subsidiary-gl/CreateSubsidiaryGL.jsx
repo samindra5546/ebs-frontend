@@ -13,6 +13,7 @@ import CommonInputFields, {
   CustomFieldLayout
 } from '@accounting/components/common/CommonInputFields';
 // import SearchModal from '@accounting/components/common/SearchModal';
+import useFilteredGlOptions from '@accounting/hooks/useFilteredGlOptions';
 import useGET from '@accounting/hooks/use-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
 // import usePut from '@accounting/hooks/use-put.hook';
@@ -27,7 +28,6 @@ import { FORM_TEXTS } from '@accounting/utils/formText';
 
 // --- other modules ---
 import { useUserContext } from '@/context/UserProvider';
-import useFilteredGlOptions from '@assetManagement/hooks/useFilteredGlOptions';
 
 // --- local ---
 import { isContraEligibleType } from './contraGl';
@@ -260,15 +260,12 @@ const CreateSubsidiaryGL = ({
   const { getOptions: getGlOptions } = useFilteredGlOptions(
     contraFilters,
     glCodePrefix,
-    `${API.GetByGLCodeForGLMapping}?isActive=true&glCode=${accTypeIdWatch ?? ''}`,
+    `${API.GetByGLCodeForGLMapping}?isActive=true&isContraGL=false&glCode=${accTypeIdWatch ?? ''}`,
     // Only after a Parent GL is selected (that is what sets accTypeId).
     Boolean(accTypeIdWatch)
   );
-  // A GL that is itself a contra account cannot be picked as the contra GL for
-  // another one, so those are left out of the list.
-  const contraOptions = getGlOptions('contra').filter(
-    (gl) => gl?.isContraGL !== true
-  );
+  // Contra GLs are already excluded by the API (isContraGL=false).
+  const contraOptions = getGlOptions('contra');
 
   const { data: ReconGLForDD } = useGET(API.RECON_GL_FOR_DD);
   const { data: { data: subTypes = [] } = {} } = useGET(
@@ -735,7 +732,7 @@ const CreateSubsidiaryGL = ({
                                   ? {
                                       asyncOptionsUrl:
                                         API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                                        `?isActive=true&glCode=`,
+                                        `?isActive=true&isContraGL=false&glCode=`,
                                       getSelectedValue:
                                         getSelectedValueParentGlName
                                     }

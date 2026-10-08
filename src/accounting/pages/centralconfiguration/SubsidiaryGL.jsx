@@ -140,7 +140,7 @@ const commonColumns = [
   },
   {
     size: 150,
-    header: 'Contra GL',
+    header: 'Contra For',
     accessorKey: 'contraGlForName',
     enableColumnFilter: true,
     filterFn: 'customFilter',
@@ -244,7 +244,7 @@ function SubsidiaryGL({ isPrivate = false }) {
             : obj?.isContraGL === false
               ? 'No'
               : '-',
-        'Contra GL': obj?.contraGlForName || '-',
+        'Contra For': obj?.contraGlForName || '-',
         Status: obj?.accStatus === true ? 'Active' : 'Inactive'
       };
     };
