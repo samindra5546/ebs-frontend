@@ -9,6 +9,7 @@ import { useMenuContext } from '@/context/MenuProvider';
 import { ThemeContext } from '@/context/ThemeContext';
 import { useUserContext } from '@/context/UserProvider';
 import { convertToTitleCase } from '@/utilities/helperUtils';
+import { slugify } from '@/utilities/testIds';
 import { useBranchContext } from '@accounting/context/BranchProvider';
 
 // --- local ---
@@ -17,7 +18,7 @@ import ReactSelectInput from '../CustomInputComponents/ReactSelectInput';
 // was in the old Header.jsx — enabling it here would be a behaviour change.
 // import NotificationToggle from '../NavigationPanels/NotificationToggle';
 import ProfileMenu from '../NavigationPanels/ProfileMenu';
-import OdooAppGrid from './OdooAppGrid';
+import OdooAppGrid, { colorForIndex, iconForName } from './OdooAppGrid';
 import OdooMenuDropdown, { MenuItems } from './OdooMenuDropdown';
 import OdooMenuSearch, {
   isMenuSearchShortcut,
@@ -26,7 +27,61 @@ import OdooMenuSearch, {
 
 const NAVBAR_COLLAPSE_WIDTH = 1024;
 
+// Up to this many submodules show as a segmented toggle; more than that falls
+// back to the dropdown, which a toggle that wide would squeeze the root menus.
+const SUBMODULE_TOGGLE_MAX = 3;
+
 const MENU_SKELETON_WIDTHS = [72, 58, 84, 64];
+
+// Rendered twice — in the systray (md and up) and at the top of the burger
+// tray (below md) — so `testIdPrefix` keeps the two sets of e2e hooks apart.
+// `asToggle` picks the segmented toggle; otherwise it is the dropdown (more
+// than SUBMODULE_TOGGLE_MAX submodules, or the list is still loading).
+const SubmoduleSwitcher = ({
+  submodules,
+  isLoading,
+  selectedId,
+  onChange,
+  asToggle,
+  testIdPrefix,
+  block = false,
+  selectClassName
+}) =>
+  asToggle ? (
+    <div
+      className={`odoo-submodule-toggle${
+        block ? ' odoo-submodule-toggle--block' : ''
+      }`}
+      role="group"
+      aria-label="Submodule">
+      {submodules.map((item) => {
+        const isSelected = `${item?.id}` === `${selectedId}`;
+        const label = convertToTitleCase(item?.name);
+        return (
+          <button
+            key={item?.id}
+            type="button"
+            className={`odoo-submodule-toggle-btn${
+              isSelected ? ' is-selected' : ''
+            }`}
+            aria-pressed={isSelected}
+            title={label}
+            data-testid={`${testIdPrefix}-${slugify(item?.name)}`}
+            onClick={() => onChange(item?.id)}>
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  ) : (
+    <ReactSelectInput
+      className={selectClassName}
+      options={submodules}
+      isLoading={isLoading}
+      onChange={onChange}
+      value={selectedId}
+    />
+  );
 
 const NavbarMenuSkeleton = () => (
   <div className="odoo-navbar-menus placeholder-glow" aria-hidden="true">
@@ -107,16 +162,27 @@ const OdooNavbar = () => {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [toggleAppGrid]);
 
-  const appName = useMemo(() => {
-    const submodule = (submoduleData ?? []).find(
-      (item) => `${item?.id}` === `${selectedSubmoduleId}`
-    );
-    if (submodule?.name) return convertToTitleCase(submodule.name);
-    const module = (moduleData ?? []).find(
+  // The brand names the MODULE. The submodule is already visible in the
+  // systray (toggle or dropdown), so naming it here too would repeat it.
+  // Icon and tint come from the module's position in `moduleData`, the same
+  // inputs the home-menu grid uses, so the two always match.
+  const brand = useMemo(() => {
+    const modules = moduleData ?? [];
+    const index = modules.findIndex(
       (item) => `${item?.id}` === `${selectedModuleId}`
     );
-    return module?.name ? convertToTitleCase(module.name) : 'USB-Matrix';
-  }, [moduleData, submoduleData, selectedModuleId, selectedSubmoduleId]);
+    const module = modules[index];
+    if (!module?.name) return { name: 'USB-Matrix', Icon: null, color: null };
+    return {
+      name: convertToTitleCase(module.name),
+      Icon: iconForName(module.name, index),
+      color: colorForIndex(index)
+    };
+  }, [moduleData, selectedModuleId]);
+
+  const submodules = submoduleData ?? [];
+  const showSubmoduleToggle =
+    submodules.length > 0 && submodules.length <= SUBMODULE_TOGGLE_MAX;
 
   const rootMenus = menuData ?? [];
 
@@ -128,10 +194,13 @@ const OdooNavbar = () => {
   // menuData automatically, no manual invalidation needed here.
   const handleSubmoduleChange = useCallback(
     (id) => {
+      // Re-picking the current submodule would still bounce the user to the
+      // dashboard; the toggle makes that one click away, so ignore it.
+      if (`${id}` === `${selectedSubmoduleId}`) return;
       navigate('/');
       setSelectedSubmoduleId?.(id);
     },
-    [navigate, setSelectedSubmoduleId]
+    [navigate, selectedSubmoduleId, setSelectedSubmoduleId]
   );
 
   // Tray navigation: go to the leaf's route and let MenuProvider's own
@@ -163,10 +232,18 @@ const OdooNavbar = () => {
           <Link
             to="/"
             className="odoo-navbar-brand"
-            title={appName}
+            title={brand.name}
             data-testid="nav-home">
-            {appName}
+            {brand.Icon && (
+              <span
+                className={`odoo-navbar-brand-icon odoo-app-tile-icon--${brand.color}`}
+                aria-hidden="true">
+                <brand.Icon />
+              </span>
+            )}
+            <span className="odoo-navbar-brand-name">{brand.name}</span>
           </Link>
+          <span className="odoo-navbar-divider" aria-hidden="true" />
 
           {isCollapsed ? (
             <button
@@ -206,18 +283,21 @@ const OdooNavbar = () => {
           {/* Submodule picker. Module is picked from the home-menu app grid
               (OdooAppGrid.jsx) only now; submodule selection lives here
               instead, to the left of the branch/currency chip. Hidden below
-              `md` to match the branch chip beside it — the collapsed mobile
-              tray has no equivalent switcher for this yet, same gap the old
-              sidebar shell had for its own module/submodule selects. */}
+              `md` to match the branch chip beside it — phones get the same
+              switcher at the top of the burger tray instead. */}
           <li
-            className="odoo-systray-submodule d-none d-md-flex"
+            className={`odoo-systray-submodule d-none d-md-flex${
+              showSubmoduleToggle ? ' odoo-systray-submodule--toggle' : ''
+            }`}
             data-testid="nav-submodule">
-            <ReactSelectInput
-              className="odoo-systray-submodule-select"
-              options={submoduleData}
+            <SubmoduleSwitcher
+              submodules={submodules}
               isLoading={submoduleLoading}
+              selectedId={selectedSubmoduleId}
               onChange={handleSubmoduleChange}
-              value={selectedSubmoduleId}
+              asToggle={showSubmoduleToggle}
+              testIdPrefix="nav-submodule"
+              selectClassName="odoo-systray-submodule-select"
             />
           </li>
 
@@ -297,6 +377,28 @@ const OdooNavbar = () => {
             className="odoo-navbar-tray"
             aria-label="Module menu"
             data-testid="nav-tray">
+            {/* Phones only: the systray switcher is hidden below `md`. From
+                `md` up to the 1024px collapse that one is visible, so this
+                one hides rather than show the same control twice. Switching
+                keeps the tray open, so the new submodule's menus appear in
+                place. */}
+            {(submodules.length > 0 || submoduleLoading) && (
+              <div
+                className="odoo-navbar-tray-submodule d-md-none"
+                data-testid="nav-tray-submodule">
+                <span className="odoo-navbar-tray-label">Submodule</span>
+                <SubmoduleSwitcher
+                  submodules={submodules}
+                  isLoading={submoduleLoading}
+                  selectedId={selectedSubmoduleId}
+                  onChange={handleSubmoduleChange}
+                  asToggle={showSubmoduleToggle}
+                  testIdPrefix="nav-tray-submodule"
+                  selectClassName="w-100"
+                  block
+                />
+              </div>
+            )}
             {isMenuLoading && !rootMenus.length ? (
               <div className="placeholder-glow p-3">
                 {MENU_SKELETON_WIDTHS.map((w) => (

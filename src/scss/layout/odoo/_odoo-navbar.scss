@@ -32,21 +32,57 @@
 .odoo-navbar-brand {
   display: inline-flex;
   align-items: center;
+  gap: 0.5rem;
   height: 100%;
-  padding: 0 10px;
-  font-weight: 500;
+  padding: 0 8px 0 6px;
+  font-weight: 600;
   color: var(--text-main);
   text-decoration: none;
   white-space: nowrap;
   max-width: 14rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  min-width: 0;
+  flex-shrink: 0;
 
   &:hover,
   &:focus {
     color: var(--primary);
     text-decoration: none;
   }
+}
+
+// Small version of the home-menu grid tile. The tint comes from the same
+// `.odoo-app-tile-icon--<token>` classes (below), so the brand and the grid
+// can't drift apart.
+.odoo-navbar-brand-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.375rem;
+
+  svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+}
+
+// text-overflow only applies to the box holding the text, not to the flex
+// container around it.
+.odoo-navbar-brand-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// The pipe between the module name and its root menus.
+.odoo-navbar-divider {
+  flex-shrink: 0;
+  width: 1px;
+  height: 1.25rem;
+  margin: 0 6px 0 2px;
+  background-color: var(--border-color);
 }
 
 .odoo-navbar-menus {
@@ -74,25 +110,42 @@
 }
 
 .odoo-navbar-menu {
-  border: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  // Transparent at rest so the border that appears on hover/focus/open
+  // doesn't change the box size and nudge the menus beside it. The padding
+  // is 1px less than before to keep the same overall height.
+  border: 1px solid transparent;
   background: transparent;
   color: var(--text-main);
   font-size: inherit;
   font-weight: 400;
   line-height: 1;
-  padding: 6px 10px;
+  padding: 5px 8px 5px 9px;
   border-radius: var(--odoo-radius, 4px);
   white-space: nowrap;
   cursor: pointer;
+  transition: border-color 0.15s ease;
 
-  &:hover {
-    background-color: var(--btn-secondary-bg);
+  // `* { outline: none }` (base/_reset.scss) already strips the native ring,
+  // so keyboard focus gets the same border as hover.
+  &:hover,
+  &:focus-visible,
+  &[aria-expanded='true'] {
+    border-color: var(--text-main);
   }
 
   &--active {
     color: var(--primary);
     font-weight: 500;
   }
+}
+
+.odoo-navbar-menu-caret {
+  flex-shrink: 0;
+  font-size: 0.9em;
+  color: var(--text-muted);
 }
 
 /////////////////////////////////////////////////
@@ -204,6 +257,76 @@
 
   .select__indicator {
     padding: 4px;
+  }
+
+  // The toggle sizes to its own buttons instead of the dropdown's fixed band.
+  &--toggle {
+    min-width: 0;
+    max-width: none;
+  }
+}
+
+// Segmented submodule toggle: a grey track with the selected submodule raised
+// on a card-coloured pill. 30px tall, same as the systray icon buttons.
+.odoo-submodule-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 2px;
+  border-radius: 6px;
+  background-color: var(--btn-secondary-bg);
+}
+
+.odoo-submodule-toggle-btn {
+  // inline-block + line-height (not flex) so text-overflow can truncate the
+  // label itself.
+  display: inline-block;
+  height: 26px;
+  max-width: 9rem;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--odoo-radius, 4px);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 26px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+
+  &:hover:not(.is-selected) {
+    color: var(--text-main);
+  }
+
+  &.is-selected {
+    background-color: var(--card-bg);
+    color: var(--text-main);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: none !important;
+    box-shadow: var(--focus-ring) !important;
+  }
+}
+
+// Full-width variant for the burger tray: the segments share the row equally.
+.odoo-submodule-toggle--block {
+  display: flex;
+  width: 100%;
+
+  .odoo-submodule-toggle-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+    text-align: center;
   }
 }
 
@@ -514,6 +637,46 @@
   color: var(--text-muted);
 }
 
+// Level-2 groups inside a root dropdown (MenuSection in OdooMenuDropdown.jsx).
+// The heading is a label, not an item: no hover, no pointer.
+.odoo-dropdown-section-heading {
+  padding: 6px 16px 2px;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.odoo-dropdown-section-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+// Each group is a tinted panel inset from the menu edges, so it reads as one
+// block and a plain level-2 item beside it clearly isn't part of it.
+// `--menu-group-bg` (themeMap.js) is tuned per mode so the item hover colour
+// (`--btn-secondary-bg`) still stands out against it; the `--body-bg`
+// fallback covers theme variants that don't define it.
+.odoo-dropdown-section {
+  margin: 4px 6px;
+  padding: 2px 0 4px;
+  border-radius: var(--odoo-radius, 4px);
+  background-color: var(--menu-group-bg, var(--body-bg));
+
+  // Pull the text back by the 6px inset so group items line up with the
+  // plain items outside the panel. Child combinators on purpose: a level-3+
+  // flyout is a DOM descendant of this panel (it is `position: fixed`, not
+  // a portal), and its own items must keep the normal padding.
+  > .odoo-dropdown-section-heading,
+  > .odoo-dropdown-section-list > li > .odoo-dropdown-item {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+
 /////////////////////////////////////////////////
 // < 1024px: burger tray
 /////////////////////////////////////////////////
@@ -526,6 +689,23 @@
   padding: 0;
   background-color: rgba(0, 0, 0, 0.4);
   cursor: pointer;
+}
+
+// Submodule switcher at the top of the tray (phones only, see OdooNavbar.jsx).
+.odoo-navbar-tray-submodule {
+  padding: 4px 12px 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.odoo-navbar-tray-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .odoo-navbar-tray {
