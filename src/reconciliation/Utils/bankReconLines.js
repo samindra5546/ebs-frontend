@@ -67,3 +67,82 @@ export const settledGlLines = (line) => {
   const selected = glLines.filter((gl) => gl?.isSelected);
   return selected.length ? selected : glLines;
 };
+
+/** `BankReconciliationEnum/MismatchReasons` codes. */
+export const MISMATCH_REASON_CODE = {
+  AMOUNT_DIFFERS: 'AmountDiffers',
+  DIRECTION_DIFFERS: 'DirectionDiffers',
+  AMBIGUOUS_CANDIDATES: 'AmbiguousCandidates',
+  MANY_BANK_ONE_GL: 'ManyBankLinesOneGlEntry',
+  ONE_BANK_MANY_GL: 'OneBankLineManyGlEntries',
+  MANY_ON_BOTH_SIDES: 'ManyOnBothSides'
+};
+
+/** The four ways a Mismatched line is resolved - one endpoint each. */
+export const RESOLUTION = {
+  CHOOSE_GL: 'chooseGl',
+  RECTIFY: 'rectify',
+  ACCEPT_GROUP: 'acceptGroup',
+  // Singular `CreateVoucher` with differenceOnly: true - posts the GAP only.
+  CREATE_VOUCHER: 'createVoucher'
+};
+
+/** Amounts are fixed-decimal strings; compare them to the poisha. */
+const toAmount = (value) => {
+  const number = parseFloat(value);
+  return Number.isNaN(number) ? null : number;
+};
+
+/**
+ * Do the bank side and the GL side of a line's group come to different
+ * totals? Read off the group fields the backend sends (`groupBankTotal` /
+ * `groupGlTotal`); when they are absent, off the line's own amount against
+ * its GL entries. Compared as absolute values - the GL carries a sign for
+ * its side, the bank line does not.
+ */
+export const groupTotalsDiffer = (line) => {
+  let bankTotal = toAmount(line?.groupBankTotal);
+  let glTotal = toAmount(line?.groupGlTotal);
+
+  if (bankTotal === null || glTotal === null) {
+    bankTotal = toAmount(line?.amount) ?? 0;
+    glTotal = (Array.isArray(line?.glLines) ? line.glLines : []).reduce(
+      (sum, gl) => sum + Math.abs(toAmount(gl?.drCrAmount) ?? 0),
+      0
+    );
+  }
+
+  return Math.abs(Math.abs(bankTotal) - Math.abs(glTotal)) >= 0.005;
+};
+
+/**
+ * How a Mismatched line is resolved, by its mismatch reason CODE (agreed with
+ * the user 2026-10-07):
+ *   More than one candidate           -> ChooseGlEntry
+ *   Amount / Direction differs        -> Rectify
+ *   Several bank lines, one GL entry  -> AcceptGroup
+ *   Several on both sides             -> AcceptGroup
+ *   One bank line, several GL entries -> CreateVoucher (the GAP only), then
+ *                                        the user's own AcceptGroup, when the totals
+ *                                        differ, else AcceptGroup
+ * `null` for a reason with no agreed resolution - the line gets no button
+ * rather than a guessed one.
+ */
+export const resolutionFor = (line, reasonCode) => {
+  switch (reasonCode) {
+    case MISMATCH_REASON_CODE.AMBIGUOUS_CANDIDATES:
+      return RESOLUTION.CHOOSE_GL;
+    case MISMATCH_REASON_CODE.AMOUNT_DIFFERS:
+    case MISMATCH_REASON_CODE.DIRECTION_DIFFERS:
+      return RESOLUTION.RECTIFY;
+    case MISMATCH_REASON_CODE.MANY_BANK_ONE_GL:
+    case MISMATCH_REASON_CODE.MANY_ON_BOTH_SIDES:
+      return RESOLUTION.ACCEPT_GROUP;
+    case MISMATCH_REASON_CODE.ONE_BANK_MANY_GL:
+      return groupTotalsDiffer(line)
+        ? RESOLUTION.CREATE_VOUCHER
+        : RESOLUTION.ACCEPT_GROUP;
+    default:
+      return null;
+  }
+};

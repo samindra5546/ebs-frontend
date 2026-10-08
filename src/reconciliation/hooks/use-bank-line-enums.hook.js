@@ -53,6 +53,13 @@ const useBankLineEnums = (enabled = true) => {
       directionNames: toEnumNameMap(toEnumOptions(directions)),
       matchOriginNames: toEnumNameMap(toEnumOptions(matchOrigins)),
       mismatchReasonNames: toEnumNameMap(toEnumOptions(mismatchReasons)),
+      // value -> CODE ("AmbiguousCandidates" ...): decides how a mismatch is
+      // resolved, and a code is a contract where the int is not.
+      mismatchReasonCodes: new Map(
+        (Array.isArray(mismatchReasons?.data) ? mismatchReasons.data : [])
+          .filter((item) => item?.value != null && item?.code)
+          .map((item) => [String(item.value), item.code])
+      ),
       actionNames: toEnumNameMap(toEnumOptions(actions))
     }),
     [directions, matchOrigins, mismatchReasons, actions]

@@ -21,6 +21,7 @@ import {
 } from '@reconciliation/Utils/alerts';
 import { BREADCRUMB_TEXT } from '@reconciliation/Utils/breadcrumbText';
 import { bankReconciliationRunConfirmation } from '@reconciliation/Utils/confirmations';
+import { toFailureDetails } from '@reconciliation/Utils/failureDetails';
 
 // --- other modules ---
 import MultiVoucherAttachment from '@accounting/components/GLmodule/Helpers365/MultiVoucherAttachment';
@@ -89,45 +90,6 @@ const bankReconciliationSchema = yup
       !(values?.statementDateFrom && values?.statementDateTo) ||
       new Date(values.statementDateFrom) <= new Date(values.statementDateTo)
   );
-
-/** A clean list of non-empty strings, whatever the backend sent. */
-const toMessageList = (value) =>
-  Array.isArray(value)
-    ? value
-        .filter((item) => item !== null && item !== undefined)
-        .map(String)
-        .filter((item) => item.trim())
-    : [];
-
-/**
- * The reasons out of a refused request's response body - the upload's, and
- * the run's (whose error shape is undocumented, so it gets the same reading).
- *
- * `BankStatementUpload/Upload` answers 400 with the generic "The statement was
- * not imported." as `message` and the actual reasons in `data.failures`
- * (observed 2026-10-04: "This exact file was already imported on ..."), plus
- * `data.warnings`.
- *
- * ASP.NET's OWN 400 - a model-binding rejection that never reaches the
- * importer - is a ProblemDetails instead: `{ title, errors: { field: [...] } }`
- * with no `data`. Its messages are folded into `failures`, so that shape is
- * explained too rather than showing a bare "One or more validation errors".
- */
-const toFailureDetails = (body) => {
-  const modelErrors =
-    body?.errors && typeof body.errors === 'object'
-      ? Object.values(body.errors).flat()
-      : [];
-
-  return {
-    message: body?.message || body?.title || null,
-    failures: [
-      ...toMessageList(body?.data?.failures),
-      ...toMessageList(modelErrors)
-    ],
-    warnings: toMessageList(body?.data?.warnings)
-  };
-};
 
 const INITIAL_VALUES = {
   bankAccountId: '',

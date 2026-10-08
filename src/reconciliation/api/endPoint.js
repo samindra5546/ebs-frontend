@@ -121,6 +121,27 @@ export const API = {
   // in Transit) is what names an open item.
   BANK_RECON_RUN_CARRIED_ITEMS: `${ApiPrefix}/BankReconciliationRun/CarriedItems`,
 
+  //-------------------------------- Bank Reconciliation Resolution --------------------------------
+  // Resolving a Mismatched line - one endpoint per kind of mismatch (see
+  // RESOLUTION_BY_REASON in Utils/bankReconLines.js). All POST JSON, every DTO
+  // `additionalProperties: false`; reason/remark max 1000 chars.
+  // { runLineId, runLineGlId, reverseOthers, reason, remark } - pick one of
+  // several equally good GL candidates.
+  BANK_RECON_RESOLVE_CHOOSE_GL: `${ApiPrefix}/BankReconciliationResolution/ChooseGlEntry`,
+  // { runLineId, reason } - reason REQUIRED (minLength 1).
+  BANK_RECON_RESOLVE_RECTIFY: `${ApiPrefix}/BankReconciliationResolution/Rectify`,
+  // { runLineId, remark } - accept a group of lines that belong together.
+  BANK_RECON_RESOLVE_ACCEPT_GROUP: `${ApiPrefix}/BankReconciliationResolution/AcceptGroup`,
+  // { runLineId, chartOfAccountId, remark, differenceOnly } - one line.
+  // Backend answer (2026-10-07): a "one bank line, several GL entries" line
+  // whose totals differ posts ONLY THE GAP (13,537 vs 13,000 -> 537), so it is
+  // always sent with `differenceOnly: true`, which states that in the request.
+  // It is step 1 of 2: the user then decides to AcceptGroup the same line
+  // (user, 2026-10-07 - a separate click, never sent automatically).
+  // The plural `CreateVouchers` ({ runLineIds, chartOfAccountId, remark }) has
+  // no such flag and is deliberately not used.
+  BANK_RECON_RESOLVE_CREATE_VOUCHER: `${ApiPrefix}/BankReconciliationResolution/CreateVoucher`,
+
   //-------------------------------- Bank Reconciliation Enums --------------------------------
   /**
    * `BankReconciliationEnum/*` - lookup lists for the Bank Reconciliation
