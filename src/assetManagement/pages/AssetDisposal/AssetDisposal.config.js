@@ -86,8 +86,8 @@ const toNumberOrNull = (value) => {
   return Number.isNaN(num) ? null : num;
 };
 
-export const buildDisposalPayload = (data, { isSale }) => {
-  const hasCustomer = isSale && Boolean(data.customerId);
+export const buildDisposalPayload = (data, { isSale, isCreditSale }) => {
+  const hasCustomer = isCreditSale && Boolean(data.customerId);
   return withoutEmptyValues({
     assetRegistrationId: data.assetRegistrationId,
     assetRegistrationDetailIds: (data.assetRegistrationDetailIds ?? [])
@@ -216,51 +216,74 @@ export const voucherNarration = (voucher) =>
   firstDefined(voucher?.narration, voucher?.genParticular) ??
   'Disposal of fixed asset';
 
-export const getHeadings = ({
+const dash = (value) =>
+  value === null || value === undefined || value === '' ? '-' : value;
+
+export const getColumns = ({
+  page,
+  size,
   methodOptions = [],
   paymentTypeOptions = []
 }) => [
-  { label: 'Disposal Code', key: 'disposalCode' },
   {
-    label: 'Asset',
-    key: 'assetName',
-    render: (value, item) =>
+    header: 'SL',
+    id: 'sl',
+    size: 50,
+    cell: ({ row }) => row.index + 1 + size * (page - 1),
+    enableSorting: false,
+    enableGlobalFilter: false,
+    enableColumnFilter: false
+  },
+  { header: 'Disposal Code', accessorKey: 'disposalCode' },
+  {
+    header: 'Asset',
+    id: 'asset',
+    accessorFn: (row) =>
       nameWithCode(
-        value ?? item?.assetRegistrationName,
-        item?.assetRegistrationCode ?? item?.assetCode
+        row?.assetName ?? row?.assetRegistrationName,
+        row?.assetRegistrationCode ?? row?.assetCode
       )
   },
-  { label: 'Asset Group', key: 'assetGroupName' },
+  { header: 'Asset Group', accessorKey: 'assetGroupName' },
   {
-    label: 'Disposal Date',
-    key: 'disposalDate',
-    className: 'text-center',
-    render: (value) => formatDate(value)
+    header: 'Disposal Date',
+    accessorKey: 'disposalDate',
+    cell: ({ getValue }) => formatDate(getValue()),
+    meta: { align: 'center' }
   },
   {
-    label: 'Method',
-    key: 'disposalMethod',
-    render: (value, item) =>
-      item?.disposalMethodName || getEnumName(methodOptions, value) || '-'
+    header: 'Method',
+    id: 'disposalMethod',
+    accessorFn: (row) =>
+      row?.disposalMethodName ||
+      getEnumName(methodOptions, row?.disposalMethod),
+    cell: ({ getValue }) => dash(getValue())
   },
   {
-    label: 'Payment Type',
-    key: 'paymentType',
-    render: (value, item) =>
-      item?.paymentTypeName || getEnumName(paymentTypeOptions, value) || '-'
+    header: 'Payment Type',
+    id: 'paymentType',
+    accessorFn: (row) =>
+      row?.paymentTypeName || getEnumName(paymentTypeOptions, row?.paymentType),
+    cell: ({ getValue }) => dash(getValue())
   },
   {
-    label: 'Sale Value',
-    key: 'saleValue',
-    className: 'text-end',
-    render: (value) => amountFormatter(Number(value) || 0)
+    header: 'Sale Value',
+    id: 'saleValue',
+    accessorFn: (row) => Number(row?.saleValue) || 0,
+    cell: ({ getValue }) => amountFormatter(getValue()),
+    meta: { align: 'right' }
   },
   {
-    label: 'Customer',
-    key: 'customerName',
-    render: (value, item) => nameWithCode(value, item?.customerCode) || '-'
+    header: 'Customer',
+    id: 'customer',
+    accessorFn: (row) => nameWithCode(row?.customerName, row?.customerCode),
+    cell: ({ getValue }) => dash(getValue())
   },
-  { label: 'Voucher No', key: 'voucherDocumentNumber' }
+  {
+    header: 'Voucher No',
+    accessorKey: 'voucherDocumentNumber',
+    cell: ({ getValue }) => dash(getValue())
+  }
 ];
 
 export const getSearchFields = ({
@@ -282,7 +305,8 @@ export const getSearchFields = ({
     options: assetGroupOptions,
     dataLabel: 'assetGroupName',
     dataValue: 'id',
-    placeholder: 'Select Asset Group'
+    placeholder: 'Select Asset Group',
+    isSearchable: true
   },
   {
     label: 'Disposal Method',
@@ -309,7 +333,8 @@ export const getSearchFields = ({
     options: customerOptions,
     dataLabel: 'displayLabel',
     dataValue: 'customerId',
-    placeholder: 'Select Customer'
+    placeholder: 'Select Customer',
+    isSearchable: true
   },
   {
     label: 'Disposal Date From',

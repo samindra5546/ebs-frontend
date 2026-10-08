@@ -1,6 +1,6 @@
 // --- third-party packages ---
-import { yupResolver } from '@hookform/resolvers/yup';
 import { useMemo, useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import {
@@ -164,7 +164,7 @@ const AssetDisposalCreate = () => {
   const { data: customerRes, isLoading: customerLoading } = useAccountingGET(
     ACCOUNTING_API.CUSTOMER_DD,
     null,
-    hasAddPermission && isSale
+    hasAddPermission && isCreditSale
   );
   const customerOptions = useMemo(
     () => toCustomerOptions(customerRes?.data),
@@ -202,7 +202,7 @@ const AssetDisposalCreate = () => {
     const nextIsCredit =
       creditPaymentValue !== undefined &&
       String(option?.value) === String(creditPaymentValue);
-    if (!nextIsCredit) clearErrors('customerId');
+    if (!nextIsCredit) clearCustomer();
   };
 
   const handleCustomerChange = (option) => {
@@ -241,7 +241,7 @@ const AssetDisposalCreate = () => {
   useLoadingToast(submitInProgress, 'Submitting...');
 
   const onPreview = (data) => {
-    const payload = buildDisposalPayload(data, { isSale });
+    const payload = buildDisposalPayload(data, { isSale, isCreditSale });
     setPendingPayload(payload);
     previewDisposal(payload);
   };
@@ -346,7 +346,11 @@ const AssetDisposalCreate = () => {
             required: true,
             style: { textAlign: 'right' },
             onChangeCustom: formatAmountInput
-          },
+          }
+        ]
+      : []),
+    ...(isCreditSale
+      ? [
           {
             label: 'Customer',
             name: 'customerId',
@@ -356,12 +360,8 @@ const AssetDisposalCreate = () => {
             valueKey: 'customerId',
             isLoading: customerLoading,
             isClearable: true,
-            placeholder: customerLoading
-              ? 'Loading...'
-              : isCreditSale
-                ? 'Select Customer'
-                : 'Optional',
-            required: isCreditSale,
+            placeholder: customerLoading ? 'Loading...' : 'Select Customer',
+            required: true,
             optionMaxWidth: '100%',
             onChangeHandler: handleCustomerChange
           }
