@@ -11,6 +11,7 @@ import { SubParentGlValidationSchemaForUpdate } from '@accounting/components/cen
 import CommonFormLayout from '@accounting/components/common/CommonFormLayout';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 // import SearchModal from '@accounting/components/common/SearchModal';
+import useFilteredGlOptions from '@accounting/hooks/useFilteredGlOptions';
 import useGET from '@accounting/hooks/use-get.hook';
 import usePut from '@accounting/hooks/use-put.hook';
 import { notifySuccess } from '@accounting/utils/customToast';
@@ -18,7 +19,6 @@ import { FORM_TEXTS } from '@accounting/utils/formText';
 
 // --- other modules ---
 import { useUserContext } from '@/context/UserProvider';
-import useFilteredGlOptions from '@assetManagement/hooks/useFilteredGlOptions';
 import { glNameCode } from '@assetManagement/Utils/glAccountFilters';
 
 // --- local ---

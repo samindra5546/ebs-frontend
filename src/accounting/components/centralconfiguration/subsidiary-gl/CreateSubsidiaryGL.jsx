@@ -13,6 +13,7 @@ import CommonInputFields, {
   CustomFieldLayout
 } from '@accounting/components/common/CommonInputFields';
 // import SearchModal from '@accounting/components/common/SearchModal';
+import useFilteredGlOptions from '@accounting/hooks/useFilteredGlOptions';
 import useGET from '@accounting/hooks/use-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
 // import usePut from '@accounting/hooks/use-put.hook';
@@ -27,7 +28,6 @@ import { FORM_TEXTS } from '@accounting/utils/formText';
 
 // --- other modules ---
 import { useUserContext } from '@/context/UserProvider';
-import useFilteredGlOptions from '@assetManagement/hooks/useFilteredGlOptions';
 
 // --- local ---
 import { isContraEligibleType } from './contraGl';
