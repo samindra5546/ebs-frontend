@@ -136,7 +136,8 @@ const AssetMaintenanceReport = () => {
     unitLoading,
     hasAssetGroup,
     hasRegistration,
-    selectedAssetName
+    selectedAssetName,
+    onCascadeSelect: handleCascadeSelect
   });
 
   const handleSelectedData = (name, data) => handleCascadeSelect(name, data);
