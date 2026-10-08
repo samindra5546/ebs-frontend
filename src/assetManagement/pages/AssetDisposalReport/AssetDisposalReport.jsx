@@ -111,7 +111,8 @@ const AssetDisposalReport = () => {
     unitLoading,
     hasAssetGroup,
     hasRegistration,
-    selectedAssetName
+    selectedAssetName,
+    onCascadeSelect: handleCascadeSelect
   });
 
   const handleSelectedData = (name, data) => handleCascadeSelect(name, data);

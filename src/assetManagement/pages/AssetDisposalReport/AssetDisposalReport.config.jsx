@@ -188,7 +188,8 @@ export const getSearchFields = ({
   unitLoading = false,
   hasAssetGroup = false,
   hasRegistration = false,
-  selectedAssetName = ''
+  selectedAssetName = '',
+  onCascadeSelect = () => {}
 }) => [
   // Backend free-text `Search`. Verified on dev 2026-10-07: it matches CODES
   // only - unit code, disposal code, asset code, voucher number - partial and
@@ -224,23 +225,31 @@ export const getSearchFields = ({
   {
     label: 'Asset Registration',
     name: 'AssetRegistrationId',
-    type: 'dropdown',
+    type: 'searchableDropdown',
     options: registrationOptions,
-    dataLabel: 'displayLabel',
-    dataValue: 'id',
+    labelKey: 'displayLabel',
+    valueKey: 'id',
     placeholder: registrationPlaceholder(hasAssetGroup, registrationLoading),
-    isSearchable: true,
-    clearOnChange: ['AssetRegistrationDetailId']
+    readOnly: !hasAssetGroup,
+    isClearable: true,
+    optionMaxWidth: '100%',
+    clearOnChange: ['AssetRegistrationDetailId'],
+    onChangeHandler: (option) =>
+      onCascadeSelect('AssetRegistrationId', { id: option?.id })
   },
   {
     label: 'Asset',
     name: 'AssetRegistrationDetailId',
-    type: 'dropdown',
+    type: 'searchableDropdown',
     options: unitOptions,
-    dataLabel: 'label',
-    dataValue: 'value',
+    labelKey: 'label',
+    valueKey: 'value',
     placeholder: unitPlaceholder(hasRegistration, unitLoading),
-    isSearchable: true
+    readOnly: !hasRegistration,
+    isClearable: true,
+    optionMaxWidth: '100%',
+    onChangeHandler: (option) =>
+      onCascadeSelect('AssetRegistrationDetailId', { id: option?.value })
   },
   {
     label: 'Asset Name',
