@@ -1,6 +1,6 @@
 // --- third-party packages ---
 import { Fragment, useMemo } from 'react';
-import { Col, Form, Row } from 'react-bootstrap';
+import { Button, Col, Form, Row } from 'react-bootstrap';
 import { useForm, useWatch } from 'react-hook-form';
 
 // --- @accounting module ---
@@ -9,13 +9,18 @@ import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
 import useFilteredGlOptions from '@accounting/hooks/useFilteredGlOptions';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { notifySuccess } from '@accounting/utils/customToast';
+import { FORM_TEXTS } from '@accounting/utils/formText';
 
 const { CONFIG_TITLE_TXT } = BREADCRUMB_TEXT.glModule;
 
 function ContraGLMappingCreate() {
-  const { control, setValue, formState } = useForm({
+  const { CLEAR, SUBMIT } = FORM_TEXTS;
+
+  const { control, setValue, reset, formState } = useForm({
     defaultValues: { contraGL: null, contraGlIds: [] }
   });
 
@@ -34,11 +39,33 @@ function ContraGLMappingCreate() {
 
   // `{ data: { normalGlId, normalGlNo, normalGlName, contraGls: [{ id,
   // accountNo, accName, isMapped }] } }`
-  const { data: contraResponse, isFetching } = useGET(
+  const {
+    data: contraResponse,
+    isFetching,
+    refetch
+  } = useGET(
     `${API.GetContraGls}?normalGlId=${normalGlId}`,
     null,
     !!normalGlId
   );
+
+  const onSuccess = (message) => {
+    notifySuccess(message);
+    setValue('contraGlIds', []);
+    refetch();
+  };
+
+  const { mutate, isLoading: saving } = usePost(API.MapContraGls, onSuccess);
+
+  // Only newly ticked contra GLs go as `addedItems`; unmapping is not part of
+  // this screen yet, so `deletedItems` is always empty.
+  const handleSubmit = () => {
+    mutate({
+      normalGlId,
+      addedItems: (selectedIds ?? []).map((contraGlId) => ({ contraGlId })),
+      deletedItems: []
+    });
+  };
 
   const { mappedGLs, unmappedGLs } = useMemo(() => {
     const mapped = [];
@@ -188,6 +215,33 @@ function ContraGLMappingCreate() {
                 />
               </Col>
             </Row>
+          )}
+
+          {normalGlId && (
+            <div
+              className="d-flex align-items-center justify-content-center mt-4 gap-3 py-2"
+              style={{
+                position: 'sticky',
+                bottom: 0,
+                background: 'var(--card-bg)',
+                zIndex: 1
+              }}>
+              <Button
+                type="button"
+                variant="danger"
+                onClick={() => reset()}
+                disabled={!selectedIds?.length || saving}>
+                {CLEAR}
+              </Button>
+
+              <Button
+                type="button"
+                variant="success"
+                onClick={handleSubmit}
+                disabled={!selectedIds?.length || saving}>
+                {SUBMIT}
+              </Button>
+            </div>
           )}
         </div>
       </div>
