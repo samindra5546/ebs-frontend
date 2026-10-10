@@ -14,5 +14,10 @@ export const BREADCRUMB_TEXT = {
   addFiles: {
     TITLE_TEXT: 'Revenue',
     ADD_FILES_TITLE_TEXT: 'Add Files'
+  },
+
+  transactionLog: {
+    TITLE_TEXT: 'Revenue',
+    TRANSACTION_LOG_TITLE_TEXT: 'Revenue Transaction Log'
   }
 };

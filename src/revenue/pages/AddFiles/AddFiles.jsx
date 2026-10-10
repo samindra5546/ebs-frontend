@@ -6,6 +6,7 @@ import { BsArrowLeft } from 'react-icons/bs';
 import {
   MdAddCircle,
   MdCheckCircle,
+  MdDownload,
   MdError,
   MdRemoveCircle
 } from 'react-icons/md';
@@ -20,6 +21,7 @@ import {
   EXCEL_FILE_TYPE_LABEL,
   EXCEL_FILE_TYPES
 } from '@revenue/Utils/excelFileTypes';
+import revenueAxiosInstance from '@revenue/Utils/revenueAxiosInstance';
 
 // --- other modules ---
 import MultiVoucherAttachment from '@accounting/components/GLmodule/Helpers365/MultiVoucherAttachment';
@@ -66,6 +68,9 @@ const toFileResult = (result) => {
     statusMessage: info?.statusMessage || result?.message,
     errors,
     errorsTruncated: !!info?.importResult?.errorsTruncated,
+    // The backend's own error log for the rejected rows, when it made one.
+    errorFileKey: info?.importResult?.errorFileKey,
+    errorFileName: info?.importResult?.errorFileName,
     ok: !requestFailed && errors.length === 0
   };
 };
@@ -161,6 +166,36 @@ const AddFiles = () => {
     if (resultsAllOk) navigate(-1);
   };
 
+  // The error log is a private file: it needs the Bearer token, so it is
+  // fetched as a blob through the revenue axios instance and saved from an
+  // object URL. `downloadingKey` is the key in flight, so only that link shows
+  // its busy state.
+  const [downloadingKey, setDownloadingKey] = useState(null);
+
+  const downloadErrorFile = async (file) => {
+    setDownloadingKey(file.errorFileKey);
+    try {
+      const response = await revenueAxiosInstance.get(API.DOWNLOAD_FILE, {
+        params: { key: file.errorFileKey },
+        responseType: 'blob'
+      });
+      const blobUrl = window.URL.createObjectURL(response.data);
+      const link = document.createElement('a');
+      link.style.display = 'none';
+      link.href = blobUrl;
+      link.download =
+        file.errorFileName || file.errorFileKey.split('/').pop() || 'error-log';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(blobUrl);
+    } catch {
+      // No toast (by request): the link just returns to its idle state below.
+    } finally {
+      setDownloadingKey(null);
+    }
+  };
+
   const { mutate: uploadFiles, isLoading: uploading } = usePost(
     API.UPLOAD_FILES,
     onUploadSuccess,
@@ -227,17 +262,20 @@ const AddFiles = () => {
             </div>
             <div className="text-muted">{file.statusMessage}</div>
 
-            {file.errors.length > 0 && (
-              <ul
-                className="text-danger mt-2 mb-0 ps-3"
-                style={{ maxHeight: '10rem', overflowY: 'auto' }}>
-                {file.errors.map((error, index) => (
-                  // eslint-disable-next-line react/no-array-index-key
-                  <li key={index}>{error}</li>
-                ))}
-                {file.errorsTruncated && <li>...more errors not shown</li>}
-              </ul>
+            {/* Failed uploads only: the backend's error log for this file. */}
+            {!file.ok && file.errorFileKey && (
+              <button
+                type="button"
+                className="btn btn-link p-0 mt-1 d-inline-flex align-items-center gap-1"
+                disabled={downloadingKey === file.errorFileKey}
+                onClick={() => downloadErrorFile(file)}>
+                <MdDownload size={18} />
+                {downloadingKey === file.errorFileKey
+                  ? 'Downloading...'
+                  : 'Download Error Log'}
+              </button>
             )}
+
           </div>
         ))}
       </CommonModal>
