@@ -1,17 +1,17 @@
 // --- third-party packages ---
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import pdfMake from 'pdfmake/build/pdfmake.js';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Accordion,
   AccordionBody,
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { useSearchParams } from 'react-router-dom';
 
 // --- @accounting module ---
+import { postingKeyTypes } from '@/accounting/utils/constants';
 import { API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
@@ -56,7 +56,6 @@ import {
   REPORT_PRIMARY_TEXT
 } from '@accounting/utils/reportTheme';
 import useLoadingSwal from '@accounting/utils/useLoadingSwal';
-import { postingKeyTypes } from '@/accounting/utils/constants';
 
 // --- other modules ---
 import { getActiveBranch } from '@/utilities/localStorage';
@@ -166,7 +165,7 @@ const SupplierWiseBalance = () => {
         minSize: 150
       },
       {
-        header: 'Agency Code',
+        header: 'Customer Code',
         accessorKey: 'agencyCode',
         size: 150,
         minSize: 120

@@ -34,5 +34,17 @@ export const API = {
   // message, data: { batchCode, documentNumber } }, salesStatement: {
   // statusCode, message, data: [{ transactionType, batchCode, documentNumber }]
   // } } }`. Can take a while, so the caller shows a running state.
-  PROCESS_ALL: `${ApiPrefix}/ProcessRevenueData/ProcessAll`
+  PROCESS_ALL: `${ApiPrefix}/ProcessRevenueData/ProcessAll`,
+  // Log of every process run, paged: send `PageNumber` and `PageSize`. The
+  // response is `{ totalRecords, currentPageNumber, pageSize, totalPages,
+  // hasNextPage, hasPreviousPage, data: [{ id, processDate, type, status,
+  // batchCode, failedMessage }] }`.
+  PROCESS_LOGS: `${ApiPrefix}/ProcessRevenueData/GetProcessLogs`,
+
+  //-------------------------------- File --------------------------------
+  // Private file download: send the stored file's `key` as a query param
+  // (e.g. a failed import's `importResult.errorFileKey`). Needs the Bearer
+  // token, so it is pulled as a blob through the axios instance, never linked
+  // to directly.
+  DOWNLOAD_FILE: `${ApiPrefix}/File/Download`
 };

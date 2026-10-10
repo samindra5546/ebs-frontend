@@ -1,3 +1,4 @@
+// --- third-party packages ---
 import React, {
   Fragment,
   Suspense,
@@ -6,26 +7,33 @@ import React, {
   useRef,
   useState
 } from 'react';
-import { API } from '../../api/endpoints';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import DataTable from '../../components/common/DataTable/DataTable';
-import useGET from '../../hooks/use-get.hook';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { exportToExcel } from '../../utils/exportToExcel';
-import AccPageTitle from '../../components/common/AccPageTitle';
+import { Modal, Table } from 'react-bootstrap';
 import { MdArrowOutward, MdFilterNone } from 'react-icons/md';
 import { useLocation, useNavigate } from 'react-router-dom';
-import formatDate from '../../utils/formatDate';
-import { postingKeyTypes } from '../../utils/constants';
-import useBranches from '../reports/useBranches';
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
-import { Modal, Table } from 'react-bootstrap';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import useGET from '@accounting/hooks/use-get.hook';
+import useBranches from '@accounting/pages/reports/useBranches';
+import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { postingKeyTypes } from '@accounting/utils/constants';
+import { exportToExcel } from '@accounting/utils/exportToExcel';
+import formatDate from '@accounting/utils/formatDate';
 
 const columns = [
   {
     header: '',
     accessorKey: 'sl',
-    meta: { hideInToggler: true },
+    // Tree leaf marker: any GL flagged `isContraGL` gets an orange dot instead
+    // of the default blue one.
+    meta: {
+      hideInToggler: true,
+      leafIcon: (original) => (original?.isContraGL === true ? '🟠' : undefined)
+    },
     size: 100,
     enableSorting: false,
     enableGlobalFilter: false,
@@ -230,7 +238,31 @@ function ChartOfAccounting() {
     );
   };
 
-  const tableData = useMemo(() => data?.data, [data?.data]);
+  // A GL with a non-empty `mappedContraGL` shows those contra GLs as children
+  // beneath it; an empty/missing array leaves the node exactly as the API sent it.
+  const tableData = useMemo(() => {
+    const attachMappedContra = (nodes) =>
+      (nodes ?? []).map((node) => {
+        const children = attachMappedContra(node?.chartOfAccountTrees);
+        const contraChildren = Array.isArray(node?.mappedContraGL)
+          ? node.mappedContraGL.map((contra) => ({
+              ...contra,
+              isParent: contra?.isParent ?? 'C',
+              chartOfAccountTrees: contra?.chartOfAccountTrees ?? null
+            }))
+          : [];
+        if (!contraChildren.length) {
+          return node?.chartOfAccountTrees
+            ? { ...node, chartOfAccountTrees: children }
+            : node;
+        }
+        return {
+          ...node,
+          chartOfAccountTrees: [...children, ...contraChildren]
+        };
+      });
+    return data?.data ? attachMappedContra(data.data) : data?.data;
+  }, [data?.data]);
 
   // Same columns as `columns` above with enableGlobalFilter !== false
   // (excludes 'sl', 'isReconGL', and 'accStatus', which opt out explicitly).

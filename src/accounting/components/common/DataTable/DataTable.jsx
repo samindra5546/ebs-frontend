@@ -214,7 +214,7 @@ const DataTable = ({
                       )}
                     </button>
                   ) : (
-                    '🔵'
+                    (col.meta?.leafIcon?.(row.original) ?? '🔵')
                   )}
                   {getValue()}
                 </div>

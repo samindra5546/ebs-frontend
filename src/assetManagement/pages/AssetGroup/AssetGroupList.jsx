@@ -1,21 +1,21 @@
-import React, { Fragment, useCallback, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { SiMicrosoftexcel } from 'react-icons/si';
-import { MdDelete, MdEdit } from 'react-icons/md';
-import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
-import useAccessPermission from '@accounting/hooks/useAccessPermission';
-import DataTable from '@accounting/components/common/DataTable/DataTable';
-import useGET from '@assetManagement/hooks/use-get.hook';
-import useDelete from '@assetManagement/hooks/use-delete';
-import { API } from '@assetManagement/api/endPoint';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import { exportToExcel } from '@accounting/utils/exportToExcel';
 import { checkForConfirmation } from '@accounting/utils/other-text';
-import { notifyError, notifySuccess } from '@accounting/utils/customToast';
-import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { API } from '@assetManagement/api/endPoint';
+import useDelete from '@assetManagement/hooks/use-delete';
+import useGET from '@assetManagement/hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
+import { Fragment, useCallback, useState } from 'react';
+import { MdDelete, MdEdit } from 'react-icons/md';
+import { SiMicrosoftexcel } from 'react-icons/si';
+import { useNavigate } from 'react-router-dom';
 
 const AssetGroupList = () => {
   const { MOTHER_MENU, ACTIVE_MENU, LIST } = BREADCRUMB_TEXT.assetGroup;
@@ -294,6 +294,7 @@ const AssetGroupList = () => {
 
   const glExportColumns = (item) => ({
     'Asset Group': nameCode(item?.assetGroupName, item?.assetGroupCode),
+    'Fixed Asset GL': nameCode(item?.assetGlName, item?.assetGlAccNo),
     'Depreciation Expense GL': nameCode(
       item?.depreciationExpenseAccName,
       item?.depreciationExpenseAccNo
@@ -307,7 +308,6 @@ const AssetGroupList = () => {
       item?.revaluationReserveAccName,
       item?.revaluationReserveAccNo
     ),
-    'Fixed Asset GL': nameCode(item?.assetGlName, item?.assetGlAccNo),
     'Payable GL': nameCode(item?.payableGLName, item?.payableGLNo),
     'Expense GL': nameCode(item?.expenseAccName, item?.expenseAccNo),
     'Receivable GL': nameCode(item?.receivableAccName, item?.receivableAccNo),
