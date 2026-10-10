@@ -49,10 +49,13 @@ import formatTransaction from '../transactionHelper';
 import useBranches from '../useBranches';
 
 //pdfMake
-// Tree leaf marker: a GL the API flags `isContraGL` gets an orange dot instead
-// of DataTable's default blue one.
+// Tree leaf marker: contra GLs (and the net-off row, which the API sends with
+// `isContraGL: false`) get an orange dot instead of the default blue one.
 const contraLeafIcon = (original) =>
-  original?.isContraGL === true ? '🟠' : undefined;
+  original?.isContraGL === true ||
+  original?.accountName === 'Contra GL Net-Off'
+    ? '🟠'
+    : undefined;
 
 // import pdfMake from 'pdfmake/build/pdfmake';
 // import pdfFonts from 'pdfmake/build/vfs_fonts';
