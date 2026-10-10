@@ -2,16 +2,17 @@ import * as yup from 'yup';
 
 // isContraGL is optional, but once it is true the contra GL must be chosen.
 const isContraGL = yup.boolean();
-const contraGLFor = yup
-  .string()
-  .nullable()
-  .test(
-    'is-contra-gl-required',
-    'Contra account is required',
-    function (value) {
-      return this.parent.isContraGL ? !!value : true;
-    }
-  );
+// Contra For dropdown removed from the create/update forms; rule kept for restoring it.
+// const contraGLFor = yup
+//   .string()
+//   .nullable()
+//   .test(
+//     'is-contra-gl-required',
+//     'Contra account is required',
+//     function (value) {
+//       return this.parent.isContraGL ? !!value : true;
+//     }
+//   );
 const SubParentGlValidationSchema = yup
   .object({
     // `actualAccountNo` is no longer sent to the backend, so the field is gone
@@ -78,7 +79,7 @@ const SubParentGlValidationSchema = yup
     allowAutoTransaction: yup.boolean().required('This field is mandatory'),
     isReconGL: yup.boolean().required('This field is mandatory'),
     isContraGL,
-    contraGLFor,
+    // contraGLFor, // Contra For dropdown removed from the create/update forms.
     reconGLFor: yup
       .string()
       .trim()
@@ -127,7 +128,7 @@ export const SubParentGlValidationSchemaForUpdate = yup
     allowAutoTransaction: yup.boolean().required('This field is mandatory'),
     isReconGL: yup.boolean().required('This field is mandatory'),
     isContraGL,
-    contraGLFor,
+    // contraGLFor, // Contra For dropdown removed from the create/update forms.
     reconGLFor: yup
       .string()
       .trim()

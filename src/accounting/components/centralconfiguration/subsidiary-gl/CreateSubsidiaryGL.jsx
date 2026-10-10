@@ -1,5 +1,7 @@
 // --- third-party packages ---
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
+// useMemo was only used by the contra account dropdown filters (commented out below).
+// import { useMemo } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Col, Form, InputGroup, Row } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
@@ -13,7 +15,8 @@ import CommonInputFields, {
   CustomFieldLayout
 } from '@accounting/components/common/CommonInputFields';
 // import SearchModal from '@accounting/components/common/SearchModal';
-import useFilteredGlOptions from '@accounting/hooks/useFilteredGlOptions';
+// Only consumer was the Contra For dropdown options, now commented out.
+// import useFilteredGlOptions from '@accounting/hooks/useFilteredGlOptions';
 import useGET from '@accounting/hooks/use-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
 // import usePut from '@accounting/hooks/use-put.hook';
@@ -138,7 +141,7 @@ const CreateSubsidiaryGL = ({
       description: '',
       isReconGL: false,
       isContraGL: false,
-      contraGLFor: '',
+      // contraGLFor: '',
       isOpenItem: true,
       reconGLFor: '',
       statementType: null,
@@ -229,12 +232,12 @@ const CreateSubsidiaryGL = ({
 
   function resetContra() {
     setValue('isContraGL', false, { shouldDirty: true });
-    setValue('contraGLFor', '', { shouldDirty: true });
+    // setValue('contraGLFor', '', { shouldDirty: true });
   }
 
-  useEffect(() => {
-    if (!isContra) setValue('contraGLFor', '');
-  }, [isContra]);
+  // useEffect(() => {
+  //   if (!isContra) setValue('contraGLFor', '');
+  // }, [isContra]);
 
   /**
    * The leading '000' is the branch segment of a sub-GL code, so it belongs to
@@ -248,24 +251,24 @@ const CreateSubsidiaryGL = ({
    */
   const glCodePrefix = isMultiBranchAllowed ? '000' : '';
 
-  // Same account type as the parent, recon and non-recon GLs together.
-  // Memoised on the type: the hook re-derives its options whenever the filter
-  // object's identity changes.
-  const contraFilters = useMemo(
-    () => ({ contra: { accTypeIds: [Number(accTypeIdWatch)] } }),
-    [accTypeIdWatch]
-  );
-  // Contra accounts are limited to the same branch segment as the code being
-  // built; a single-branch company has no segment, so nothing is filtered.
-  const { getOptions: getGlOptions } = useFilteredGlOptions(
-    contraFilters,
-    glCodePrefix,
-    `${API.GetByGLCodeForGLMapping}?isActive=true&isContraGL=false&glCode=${accTypeIdWatch ?? ''}`,
-    // Only after a Parent GL is selected (that is what sets accTypeId).
-    Boolean(accTypeIdWatch)
-  );
-  // Contra GLs are already excluded by the API (isContraGL=false).
-  const contraOptions = getGlOptions('contra');
+  // // Same account type as the parent, recon and non-recon GLs together.
+  // // Memoised on the type: the hook re-derives its options whenever the filter
+  // // object's identity changes.
+  // const contraFilters = useMemo(
+  //   () => ({ contra: { accTypeIds: [Number(accTypeIdWatch)] } }),
+  //   [accTypeIdWatch]
+  // );
+  // // Contra accounts are limited to the same branch segment as the code being
+  // // built; a single-branch company has no segment, so nothing is filtered.
+  // const { getOptions: getGlOptions } = useFilteredGlOptions(
+  //   contraFilters,
+  //   glCodePrefix,
+  //   `${API.GetByGLCodeForGLMapping}?isActive=true&isContraGL=false&glCode=${accTypeIdWatch ?? ''}`,
+  //   // Only after a Parent GL is selected (that is what sets accTypeId).
+  //   Boolean(accTypeIdWatch)
+  // );
+  // // Contra GLs are already excluded by the API (isContraGL=false).
+  // const contraOptions = getGlOptions('contra');
 
   const { data: ReconGLForDD } = useGET(API.RECON_GL_FOR_DD);
   const { data: { data: subTypes = [] } = {} } = useGET(
@@ -293,8 +296,8 @@ const CreateSubsidiaryGL = ({
       statementType: parseInt(data?.statementType) ?? 0,
       accountSubType: parseInt(data?.accountSubType) ?? null,
       accTypeId: parseInt(data?.accTypeId) ?? null,
-      isContraGL: showContra && !!data?.isContraGL,
-      contraGLFor: showContra && data?.isContraGL ? data?.contraGLFor : null
+      isContraGL: showContra && !!data?.isContraGL
+      // contraGLFor is no longer sent - only the isContraGL flag is.
     };
     // console.log(formData);
     mutate(formData);
@@ -436,16 +439,16 @@ const CreateSubsidiaryGL = ({
     name: 'isContraGL',
     type: 'booleanRadio'
   };
-  const contraGlField = {
-    label: 'Contra For',
-    name: 'contraGLFor',
-    type: 'dropdown',
-    placeholder: 'Select Contra account',
-    required: true,
-    options: contraOptions,
-    dataLabel: 'displayLabel',
-    dataValue: 'id'
-  };
+  // const contraGlField = {
+  //   label: 'Contra For',
+  //   name: 'contraGLFor',
+  //   type: 'dropdown',
+  //   placeholder: 'Select Contra account',
+  //   required: true,
+  //   options: contraOptions,
+  //   dataLabel: 'displayLabel',
+  //   dataValue: 'id'
+  // };
 
   /**
    * Two-column grid, row by row (left | right). Manual and Auto Transaction
@@ -466,24 +469,17 @@ const CreateSubsidiaryGL = ({
         autoTransactionField,
         openItemField
       ]
-    : isContra
-      ? [
-          isContraField,
-          manualTransactionField,
-          contraGlField,
-          autoTransactionField,
-          reconAccountField,
-          openItemField,
-          reconForField
-        ]
-      : [
-          isContraField,
-          manualTransactionField,
-          reconAccountField,
-          autoTransactionField,
-          reconForField,
-          openItemField
-        ];
+    : [
+        isContraField,
+        manualTransactionField,
+        reconAccountField,
+        autoTransactionField,
+        reconForField,
+        openItemField
+      ];
+  // The "Contra For" dropdown (contraGlField) used to sit in an isContra = Yes layout:
+  // isContraField, manualTransactionField, contraGlField, autoTransactionField,
+  // reconAccountField, openItemField, reconForField
 
   const fields = [
     {
