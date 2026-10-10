@@ -881,10 +881,10 @@ const Customer = () => {
       placeholder: 'Enter Mobile Number'
     },
     {
-      label: 'Agency Code',
+      label: 'Customer Code',
       name: 'agencyCode',
       type: 'text',
-      placeholder: 'Enter Agency Code'
+      placeholder: 'Enter Customer Code'
     },
     {
       label: 'Zone Code',
