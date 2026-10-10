@@ -68,6 +68,14 @@ const uploadIdOf = (summary) =>
  * is in. It is offered only for a statement that actually imported and has an
  * id to run against, and hidden once `hasRun` (the result shows below the
  * card), so one upload is not run twice by a second click.
+ *
+ * Also the header of Bank Statement Details (user, 2026-10-10: "the same
+ * thing with a different UI"), which passes:
+ *  - `showViewLines={false}` - that page IS the imported lines;
+ *  - `facts` - `[{ label, value }]` a history row carries and the upload result
+ *    does not (bank name, upload time, remarks), one muted line above the
+ *    reference. Empty values are skipped.
+ *  - `className` - the top margin; the details page puts it first in a card.
  */
 const BankUploadSummaryCard = ({
   summary,
@@ -75,7 +83,10 @@ const BankUploadSummaryCard = ({
   onDismiss,
   onRun,
   running = false,
-  hasRun = false
+  hasRun = false,
+  showViewLines = true,
+  facts = [],
+  className = 'mt-4'
 }) => {
   const navigate = useNavigate();
 
@@ -110,6 +121,13 @@ const BankUploadSummaryCard = ({
 
   const uploadId = uploadIdOf(summary);
 
+  const factText = facts
+    .filter(
+      ({ value }) => value !== null && value !== undefined && value !== ''
+    )
+    .map(({ label, value }) => `${label}: ${value}`)
+    .join(' · ');
+
   // An import can succeed AND carry warnings - shown here, since the success
   // toast never mentions them.
   const warnings = Array.isArray(summary?.warnings)
@@ -118,7 +136,8 @@ const BankUploadSummaryCard = ({
 
   return (
     <div
-      className="mt-4 p-3"
+      className={`${className} p-3`}
+      data-testid="bank-upload-summary"
       style={{
         border: '1px dashed var(--primary)',
         borderRadius: '0.65rem',
@@ -159,7 +178,7 @@ const BankUploadSummaryCard = ({
               {running ? 'Running...' : 'Run Reconciliation'}
             </Button>
           )}
-          {uploadId && (
+          {showViewLines && uploadId && (
             <Button
               type="button"
               variant="outline-primary"
@@ -167,9 +186,11 @@ const BankUploadSummaryCard = ({
               onClick={() =>
                 // Absolute: reconciliation routes mount at `path: ''`. The
                 // summary travels as router state so the details page can
-                // show the header without a second request.
+                // show the header without a second request - with the account
+                // label, which the upload result cannot rebuild (it carries
+                // no account number).
                 navigate(`/bank-uploaded/${uploadId}/details`, {
-                  state: { upload: summary }
+                  state: { upload: summary, bankAccountLabel }
                 })
               }>
               View Imported Lines
@@ -216,10 +237,17 @@ const BankUploadSummaryCard = ({
         </div>
       )}
 
-      {uploadId && (
-        // Kept visible so a user can quote it when querying an upload.
-        <div className="text-muted fs-12 mt-2">Reference: {uploadId}</div>
+      {factText && (
+        // Server text as a React text node - never markup.
+        <div className="text-muted fs-12 mt-2">{factText}</div>
       )}
+
+      {/* {uploadId && (
+        // Kept visible so a user can quote it when querying an upload.
+        <div className={`text-muted fs-12 ${factText ? 'mt-1' : 'mt-2'}`}>
+          Reference: {uploadId}
+        </div>
+      )} */}
     </div>
   );
 };

@@ -30,12 +30,19 @@ export const BUCKET_CODE = {
   MISMATCHED: 'Mismatched',
   BANK_SIDE_FINDING: 'BankSideFinding',
   GL_SIDE_FINDING: 'GlSideFinding',
-  AWAITING: 'Awaiting',
-  // The FRONTEND's code for bucket 6 - see OPEN_ITEMS_BUCKET.
-  OPEN_ITEMS: 'OpenItems'
+  AWAITING: 'Awaiting'
+  // Open Items tab commented out 2026-10-10 (user): the backend does not send
+  // bucket 6 for now. Restore with OPEN_ITEMS_BUCKET below.
+  // // The FRONTEND's code for bucket 6 - see OPEN_ITEMS_BUCKET.
+  // OPEN_ITEMS: 'OpenItems'
 };
 
-/**
+/*
+ * Open Items tab COMMENTED OUT 2026-10-10 (user: "remove the Open Items tab and
+ * its related logics, no need for that for the time being" - the backend is
+ * not sending any bucket with value 6). Uncomment this, BUCKET_CODE.OPEN_ITEMS
+ * above and the Open Items pieces in BankRunBucketTabs.jsx together.
+ *
  * Open Items - bucket 6 (backend, 2026-10-10). A GL-side finding the user
  * marks as an open item (`MarkOpenItem`) moves here, to wait for next month's
  * statement.
@@ -46,7 +53,7 @@ export const BUCKET_CODE = {
  * VALUE, and BUCKET_CODE.OPEN_ITEMS is the code the frontend gives it. Switch
  * to the backend's code once the enum carries it.
  */
-export const OPEN_ITEMS_BUCKET = 6;
+// export const OPEN_ITEMS_BUCKET = 6;
 
 /**
  * The buckets whose UNRESOLVED lines still need a person to decide - shown
@@ -93,9 +100,14 @@ export const MISMATCH_REASON_CODE = {
   MANY_ON_BOTH_SIDES: 'ManyOnBothSides'
 };
 
-/** The four ways a Mismatched line is resolved - one endpoint each. */
+/**
+ * The four ways a Mismatched line is resolved, by the endpoint each STARTS
+ * with. Two of them are two user steps (see pendingStepFor).
+ */
 export const RESOLUTION = {
   CHOOSE_GL: 'chooseGl',
+  // `Rectify`, then the singular `CreateVoucher` for the difference
+  // (user, 2026-10-10).
   RECTIFY: 'rectify',
   ACCEPT_GROUP: 'acceptGroup',
   // Singular `CreateVoucher` with differenceOnly: true - posts the GAP only.
@@ -107,16 +119,18 @@ export const RESOLUTION = {
  * Bank-side (a statement line with no GL entry - user, 2026-10-08):
  *   CreateVouchers - one line from its row button, or several at once picked
  *                    with the checkboxes; posted against a settlement
- *                    account the user picks.
+ *                    account the user picks. No Rectify here - that is the
+ *                    Mismatched tab's (user, 2026-10-10).
  *   MarkAwaiting   - one line, whose GL entry is still to come.
- * GL-side (a GL entry the statement has not shown yet - user, 2026-10-10):
- *   MarkOpenItem   - one line, expected on next month's statement; it moves
- *                    to the Open Items tab.
+ * GL-side (a GL entry the statement has not shown yet): no action - the tab
+ *   is read-only. Mark as Open Item commented out 2026-10-10 (user): MarkOpenItem is deprecated.
+ *   It was: MarkOpenItem - one line, expected on next month's statement.
  */
 export const FINDING_ACTION = {
   CREATE_VOUCHERS: 'createVouchers',
-  MARK_AWAITING: 'markAwaiting',
-  MARK_OPEN_ITEM: 'markOpenItem'
+  MARK_AWAITING: 'markAwaiting'
+  // Mark as Open Item commented out 2026-10-10 (user): MarkOpenItem is deprecated.
+  // MARK_OPEN_ITEM: 'markOpenItem'
 };
 
 /** Amounts are fixed-decimal strings; compare them to the poisha. */
@@ -151,7 +165,8 @@ export const groupTotalsDiffer = (line) => {
  * How a Mismatched line is resolved, by its mismatch reason CODE (agreed with
  * the user 2026-10-07):
  *   More than one candidate           -> ChooseGlEntry
- *   Amount / Direction differs        -> Rectify
+ *   Amount / Direction differs        -> Rectify, then CreateVoucher for
+ *                                        the difference (user, 2026-10-10)
  *   Several bank lines, one GL entry  -> CreateVoucher (the GAP only), then
  *                                        the user's own AcceptGroup, when the
  *                                        totals differ, else AcceptGroup
@@ -180,4 +195,51 @@ export const resolutionFor = (line, reasonCode) => {
     default:
       return null;
   }
+};
+
+/** `BankReconciliationEnum/Actions` codes the screens branch on. */
+export const ACTION_CODE = {
+  RECTIFIED: 'Rectified'
+};
+
+/**
+ * Rectified and still open: the line's voucher (CreateVoucher) is the step
+ * left - Mismatched tab only. After Rectify the line stays in Mismatched with
+ * `resolvedAction` 4 (Rectified) and `isResolved` false (user's rule,
+ * 2026-10-10); a line with no recorded action still needs Rectify. Read off
+ * the line, so it survives a page refresh.
+ *
+ * @param actionCode the CODE of the line's `resolvedAction`
+ */
+export const awaitsVoucherAfterRectify = (line, actionCode) =>
+  actionCode === ACTION_CODE.RECTIFIED && !line?.isResolved;
+
+/**
+ * The step a two-step Mismatched resolution still has to do - a RESOLUTION
+ * value, which is also the button's label - or `null` when none is half done:
+ *
+ *  - Create Voucher -> Accept Group: the gap voucher exists on this line
+ *    (`createdVoucherId`, stamped per line - backend, 2026-10-08) but the line
+ *    is still unresolved, so Accept Group is left.
+ *  - Rectify -> Create Voucher: after Rectify the line stays in Mismatched
+ *    (bucket 2) with `resolvedAction` 4 (Rectified) and `isResolved` false
+ *    (user's rule, 2026-10-10), so Create Voucher is left and Rectify is not
+ *    offered again. A line with no recorded action still gets Rectify.
+ *    Read from the line, so it survives a page refresh.
+ *
+ * @param resolution the line's resolution by its mismatch reason (resolutionFor)
+ * @param actionCode the CODE of the line's `resolvedAction`
+ */
+export const pendingStepFor = (line, resolution, actionCode) => {
+  if (resolution === RESOLUTION.CREATE_VOUCHER) {
+    return line?.createdVoucherId && !line?.isResolved
+      ? RESOLUTION.ACCEPT_GROUP
+      : null;
+  }
+  if (resolution === RESOLUTION.RECTIFY) {
+    return awaitsVoucherAfterRectify(line, actionCode)
+      ? RESOLUTION.CREATE_VOUCHER
+      : null;
+  }
+  return null;
 };

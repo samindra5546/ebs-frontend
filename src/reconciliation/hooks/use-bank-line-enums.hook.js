@@ -60,7 +60,14 @@ const useBankLineEnums = (enabled = true) => {
           .filter((item) => item?.value != null && item?.code)
           .map((item) => [String(item.value), item.code])
       ),
-      actionNames: toEnumNameMap(toEnumOptions(actions))
+      actionNames: toEnumNameMap(toEnumOptions(actions)),
+      // value -> CODE ("Rectified" ...): a half-done two-step resolution is
+      // recognised by the action recorded on the line (pendingStepFor).
+      actionCodes: new Map(
+        (Array.isArray(actions?.data) ? actions.data : [])
+          .filter((item) => item?.value != null && item?.code)
+          .map((item) => [String(item.value), item.code])
+      )
     }),
     [directions, matchOrigins, mismatchReasons, actions]
   );

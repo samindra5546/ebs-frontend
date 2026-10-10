@@ -1,6 +1,9 @@
 // --- third-party packages ---
 import Swal from 'sweetalert2';
 
+// --- other modules ---
+import copyToClipboard from '@accounting/utilities/AccCopyToClipBoard';
+
 /**
  * Non-confirmation dialogs for the reconciliation module (see
  * `confirmations.js` for the ask-before-acting ones).
@@ -139,3 +142,102 @@ export const bankRunFailureAlert = ({
     failures,
     warnings
   });
+
+/**
+ * A copy button for a Swal body: the voucher screens' copy icon, copying
+ * `text` with their "Copied" toast. Inherits the text colour - `btn-link`'s
+ * own is `--primary`, a light grey since the 2026-07 rebrand.
+ */
+const copyButton = (text, label, caption = '') => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'btn btn-link p-0 d-inline-flex align-items-center gap-1';
+  button.style.color = 'inherit';
+  button.title = 'Copy';
+  button.setAttribute('aria-label', label);
+
+  const icon = document.createElement('i');
+  icon.className = 'fa-solid fa-copy';
+  button.appendChild(icon);
+  if (caption) button.append(caption);
+
+  button.addEventListener('click', () => copyToClipboard(text));
+  return button;
+};
+
+/**
+ * The success dialog for vouchers a bank resolve posted (CreateVouchers, and
+ * CreateVoucher once its group is accepted): each new voucher number with a
+ * copy button, like the single / batch voucher screens' success popup (user,
+ * 2026-10-10). Several vouchers also get "Copy all", one number per line.
+ *
+ * @param title    the backend's message, else the caller's fallback
+ * @param vouchers `[{ voucherNo, detail? }]` - `detail` says which bank line
+ *                 the voucher is for ("Row 1 · Ref. CT-FT-… · 134,880.00")
+ *
+ * Built as DOM nodes with `textContent`, like listFailureAlert, so a voucher
+ * number or bank reference can never become markup. Long lists scroll inside
+ * the dialog.
+ */
+export const createdVouchersAlert = ({ title, vouchers = [] }) => {
+  const body = document.createElement('div');
+  body.className = 'text-start';
+
+  const list = document.createElement('div');
+  list.className = 'd-flex flex-column gap-2';
+  list.setAttribute('data-testid', 'bank-created-vouchers');
+  Object.assign(list.style, {
+    maxHeight: '18rem',
+    overflowY: 'auto',
+    overflowX: 'hidden'
+  });
+
+  vouchers.forEach(({ voucherNo, detail }) => {
+    const row = document.createElement('div');
+
+    const line = document.createElement('div');
+    line.className = 'd-flex flex-wrap align-items-center gap-1';
+    const label = document.createElement('span');
+    label.textContent = 'Voucher No:';
+    const number = document.createElement('span');
+    number.className = 'fw-semibold';
+    number.setAttribute('data-testid', 'bank-created-voucher-no');
+    number.textContent = voucherNo;
+    line.append(
+      label,
+      number,
+      copyButton(String(voucherNo), `Copy voucher number ${voucherNo}`)
+    );
+    row.appendChild(line);
+
+    if (detail) {
+      const about = document.createElement('div');
+      about.className = 'fs-12 text-muted text-break';
+      about.textContent = detail;
+      row.appendChild(about);
+    }
+
+    list.appendChild(row);
+  });
+  body.appendChild(list);
+
+  if (vouchers.length > 1) {
+    const footer = document.createElement('div');
+    footer.className = 'mt-2';
+    footer.appendChild(
+      copyButton(
+        vouchers.map(({ voucherNo }) => voucherNo).join('\n'),
+        'Copy all voucher numbers',
+        'Copy all'
+      )
+    );
+    body.appendChild(footer);
+  }
+
+  return Swal.fire({
+    title,
+    html: body,
+    icon: 'success',
+    confirmButtonText: 'OK'
+  });
+};

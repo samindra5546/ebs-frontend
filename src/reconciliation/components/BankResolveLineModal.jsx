@@ -7,17 +7,23 @@ import * as yup from 'yup';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
+import CreatedVoucherNo from '@reconciliation/components/CreatedVoucherNo';
 import ResolveFailureAlert from '@reconciliation/components/ResolveFailureAlert';
 import SettlementAccountField from '@reconciliation/components/SettlementAccountField';
 import usePost from '@reconciliation/hooks/use-post.hook';
+import { createdVouchersAlert } from '@reconciliation/Utils/alerts';
 import {
   RESOLUTION,
   groupTotalsDiffer
 } from '@reconciliation/Utils/bankReconLines';
 import { toFailureDetails } from '@reconciliation/Utils/failureDetails';
 import {
+  RESOLVE_DONE_STYLE,
   RESOLVE_PANEL_STYLE,
   RESOLVE_TEXT_MAX,
+  SETTLEMENT_ACCOUNT_DEFAULTS,
+  SETTLEMENT_ACCOUNT_SCHEMA,
+  settlementAccountPayload,
   trimmedText
 } from '@reconciliation/Utils/resolveForm';
 
@@ -48,18 +54,16 @@ const COPY = {
   }
 };
 
-/** Step 1 of Create Voucher done - the same green tint the run lists use. */
-const DONE_STYLE = {
-  backgroundColor: 'color-mix(in srgb, var(--success) 25%, transparent)',
-  color: 'var(--text-main)'
-};
-
 /**
  * One schema per resolution: only the fields that request sends.
  * `voucherCreated` - the gap voucher already exists, so only the AcceptGroup
  * step is left and there is no account to choose.
+ * `rectified` - the line is rectified, so only its voucher is left.
  */
-const schemaFor = (resolution, { voucherCreated = false } = {}) => {
+const schemaFor = (
+  resolution,
+  { voucherCreated = false, rectified = false } = {}
+) => {
   switch (resolution) {
     case RESOLUTION.CHOOSE_GL:
       return yup.object({
@@ -73,17 +77,27 @@ const schemaFor = (resolution, { voucherCreated = false } = {}) => {
         remark: trimmedText('Remark', { required: true })
       });
     case RESOLUTION.RECTIFY:
-      return yup.object({ reason: trimmedText('Reason', { required: true }) });
+      // Two user steps (user, 2026-10-10). Step 1 (Rectify): reason required.
+      // Step 2 (the voucher for the difference): an account (+ its sub
+      // ledger for a recon GL), remark optional as the CreateVoucher DTO
+      // allows.
+      return rectified
+        ? yup.object({
+            ...SETTLEMENT_ACCOUNT_SCHEMA,
+            remark: trimmedText('Remark', { required: false })
+          })
+        : yup.object({ reason: trimmedText('Reason', { required: true }) });
     case RESOLUTION.ACCEPT_GROUP:
       return yup.object({ remark: trimmedText('Remark', { required: true }) });
     case RESOLUTION.CREATE_VOUCHER:
-      // Two user steps. Step 1 (the voucher): an account to post against,
-      // remark optional as the CreateVoucher DTO allows. Step 2 (Accept
-      // Group): remark mandatory, the user's rule for every AcceptGroup.
+      // Two user steps. Step 1 (the voucher): an account to post against
+      // (+ its sub ledger for a recon GL), remark optional as the
+      // CreateVoucher DTO allows. Step 2 (Accept Group): remark mandatory,
+      // the user's rule for every AcceptGroup.
       return voucherCreated
         ? yup.object({ remark: trimmedText('Remark', { required: true }) })
         : yup.object({
-            chartOfAccountId: yup.string().required('Choose an account'),
+            ...SETTLEMENT_ACCOUNT_SCHEMA,
             remark: trimmedText('Remark', { required: false })
           });
     default:
@@ -155,6 +169,18 @@ const lineGapLabel = (line) =>
     ? null
     : amountFormatter(groupFigures(line).gap);
 
+/**
+ * The gap voucher's number from CreateVoucher's answer - `data` is that line's
+ * entry (`{ runLineId, created, createdVoucherNo, ... }`, 2026-10-10), read
+ * from a one-entry array the same way in case it comes back as one.
+ */
+const createdVoucherNoFrom = (data, lineId) => {
+  const entry = Array.isArray(data)
+    ? (data.find((item) => item?.runLineId === lineId) ?? data[0])
+    : data;
+  return entry?.createdVoucherNo ?? '';
+};
+
 /** Bank total vs GL total for the line's group, with the gap if any. */
 const GroupTotals = ({ line }) => {
   const { bankCount, glCount, bankTotal, glTotal, gap } = groupFigures(line);
@@ -185,8 +211,9 @@ const GroupTotals = ({ line }) => {
 
 /**
  * Resolves one Mismatched line, shaped by HOW it has to be resolved (see
- * `resolutionFor`): pick one of several GL candidates, rectify, accept a
- * group, or create a voucher.
+ * `resolutionFor`): pick one of several GL candidates, rectify then create
+ * the voucher for the difference, accept a group, or create the gap voucher
+ * then accept the group.
  *
  * Mounted only while open, so every opening starts from a clean form. A
  * refusal is shown inside it (ResolveFailureAlert).
@@ -197,6 +224,9 @@ const BankResolveLineModal = ({
   // The run record - its bank account scopes the settlement accounts
   // CreateVoucher can post against.
   run,
+  // The step left when the line's first step is already done
+  // (pendingStepFor) - the modal then opens on it.
+  pendingStep = null,
   onClose,
   onResolved
 }) => {
@@ -230,19 +260,56 @@ const BankResolveLineModal = ({
     isCreateVoucher && Boolean(line?.createdVoucherId)
   );
 
+  /**
+   * The gap voucher's number, for the user to copy (user, 2026-10-10): from
+   * CreateVoucher's answer, or - reopened on step 2 - the line's own
+   * `createdVoucherNo`, which Lines rows carry beside `createdVoucherId`.
+   */
+  const [voucherNo, setVoucherNo] = useState(
+    isCreateVoucher ? (line?.createdVoucherNo ?? '') : ''
+  );
+
   const gapAmount = lineGapLabel(line);
+
+  const isRectify = resolution === RESOLUTION.RECTIFY;
+
+  /**
+   * Has the line been rectified yet? Rectify is step 1 of 2 and CreateVoucher
+   * for the difference step 2 (user, 2026-10-10) - once step 1 has succeeded
+   * only step 2 is ever sent. Seeded from the table's pendingStep, so a line
+   * already rectified opens straight on step 2.
+   */
+  const [rectified, setRectified] = useState(
+    isRectify && pendingStep === RESOLUTION.CREATE_VOUCHER
+  );
+
+  /**
+   * What Rectify's voucher posts: the line's FULL bank amount. Rectify
+   * reverses the wrong GL entry, so nothing is left on the GL side to net off
+   * - seen on dev 2026-10-10: row 37 (bank 170,000.00, GL 165,000.00) was
+   * rectified ("The wrong GL entry 2401-09-26-JE-100 (165,000.00) was
+   * reversed by 2522-09-26-JE-100. Post a voucher for 170,000.00 ...") and its
+   * voucher 2523-09-26-JE-100 posted 170,000.00, not the 5,000.00 gap. The
+   * same holds for Direction differs (the wrong-side entry is reversed).
+   */
+  const rectifyAmount =
+    isRectify && line?.amount != null && line?.amount !== ''
+      ? amountFormatter(line.amount)
+      : null;
 
   const {
     control,
     handleSubmit,
+    setValue,
+    clearErrors,
     formState: { errors }
   } = useForm({
-    // Re-read on every render, so it follows `voucherCreated`.
-    resolver: yupResolver(schemaFor(resolution, { voucherCreated })),
+    // Re-read on every render, so it follows `voucherCreated` / `rectified`.
+    resolver: yupResolver(schemaFor(resolution, { voucherCreated, rectified })),
     defaultValues: {
       runLineGlId: '',
       reverseOthers: undefined,
-      chartOfAccountId: '',
+      ...SETTLEMENT_ACCOUNT_DEFAULTS,
       reason: '',
       remark: '',
       // Display only - not in any schema, not in any payload.
@@ -264,12 +331,54 @@ const BankResolveLineModal = ({
   };
 
   /**
+   * A two-step resolution is finished: the success dialog carries the
+   * voucher's number to copy, like the voucher screens' popup. Opened a beat
+   * after the modal closes, so the closing modal cannot pull focus back from
+   * it. A toast when there is no number to show.
+   *
+   * @param number the voucher number
+   * @param amount what the voucher was for ("Gap 537.00"), if known
+   */
+  const finishWithVoucher = (message, { fallback, number, amount = '' }) => {
+    if (!number) {
+      finish(message, fallback);
+      return;
+    }
+    onResolved?.();
+    onClose();
+    setTimeout(
+      () =>
+        createdVouchersAlert({
+          title: message || fallback,
+          vouchers: [
+            {
+              voucherNo: number,
+              detail: [
+                line?.rowOrder != null ? `Row ${line.rowOrder}` : '',
+                line?.bankReference ? `Ref. ${line.bankReference}` : '',
+                amount
+              ]
+                .filter(Boolean)
+                .join(' · ')
+            }
+          ]
+        }),
+      100
+    );
+  };
+
+  /**
    * Step 2 of Create Voucher. Its failure is reported as such - the voucher
    * EXISTS at this point - and the run is refreshed so the screen reflects it.
    */
   const { mutate: acceptGroup, isLoading: accepting } = usePost(
     API.BANK_RECON_RESOLVE_ACCEPT_GROUP,
-    (message) => finish(message, 'Voucher created and group accepted'),
+    (message) =>
+      finishWithVoucher(message, {
+        fallback: 'Voucher created and group accepted',
+        number: voucherNo,
+        amount: gapAmount ? `Gap ${gapAmount}` : ''
+      }),
     (error) => {
       setFailure({
         ...toFailureDetails(error?.response?.data),
@@ -282,7 +391,30 @@ const BankResolveLineModal = ({
   const startAcceptGroup = () =>
     acceptGroup({ runLineId: line.id, remark: acceptRemarkRef.current });
 
-  const onSuccess = (message) => {
+  /**
+   * Step 2 of Rectify: the voucher for the difference. Its failure is
+   * reported as such - the line IS rectified at this point - and only this
+   * step is retried.
+   */
+  const { mutate: createDifferenceVoucher, isLoading: creatingVoucher } =
+    usePost(
+      API.BANK_RECON_RESOLVE_CREATE_VOUCHER,
+      (message, data) =>
+        finishWithVoucher(message, {
+          fallback: 'Voucher for the difference created',
+          number: createdVoucherNoFrom(data, line.id),
+          amount: rectifyAmount ? `Amount ${rectifyAmount}` : ''
+        }),
+      (error) => {
+        setFailure({
+          ...toFailureDetails(error?.response?.data),
+          afterRectify: true
+        });
+        onResolved?.();
+      }
+    );
+
+  const onSuccess = (message, data) => {
     /**
      * Create Voucher is two USER steps (user, 2026-10-07): the voucher is in,
      * and accepting the group is the user's call - NOT sent automatically.
@@ -291,15 +423,31 @@ const BankResolveLineModal = ({
      */
     if (isCreateVoucher) {
       notifySuccess(message || 'Voucher for the gap created');
+      setVoucherNo(createdVoucherNoFrom(data, line.id));
       setVoucherCreated(true);
+      onResolved?.();
+      return;
+    }
+    /**
+     * Rectify is two user steps too (user, 2026-10-10): the line is
+     * rectified, and the voucher for the difference comes next. The modal
+     * stays open on step 2; the run is refreshed now, since the line changed.
+     */
+    if (isRectify) {
+      notifySuccess(message || 'The line was rectified');
+      setRectified(true);
       onResolved?.();
       return;
     }
     finish(message, 'The line was resolved');
   };
 
-  const onError = (error) =>
+  const onError = (error) => {
     setFailure(toFailureDetails(error?.response?.data));
+    // A refusal such as "That line has already been resolved." means the
+    // screen is stale - refresh the run so the row shows its real state.
+    onResolved?.();
+  };
 
   const { mutate: resolve, isLoading: resolvingRequest } = usePost(
     ENDPOINT_BY_RESOLUTION[resolution],
@@ -307,7 +455,7 @@ const BankResolveLineModal = ({
     onError
   );
 
-  const saving = resolvingRequest || accepting;
+  const saving = resolvingRequest || accepting || creatingVoucher;
 
   /** Exactly the keys each DTO declares - they reject anything else. */
   const buildPayload = (values) => {
@@ -328,7 +476,7 @@ const BankResolveLineModal = ({
         const remark = values.remark?.trim();
         return {
           runLineId: line.id,
-          chartOfAccountId: values.chartOfAccountId,
+          ...settlementAccountPayload(values),
           // The GAP only (backend, 2026-10-07) - never the whole line.
           differenceOnly: true,
           ...(remark ? { remark } : {})
@@ -341,6 +489,21 @@ const BankResolveLineModal = ({
 
   const onSubmit = (values) => {
     setFailure(null);
+
+    // Already rectified - only the voucher is left. Never re-send Rectify.
+    if (isRectify && rectified) {
+      const remark = values.remark?.trim();
+      createDifferenceVoucher({
+        runLineId: line.id,
+        ...settlementAccountPayload(values),
+        // As for the gap voucher. After Rectify has reversed the wrong GL
+        // entry, the difference IS the full bank amount - the request that
+        // posted 2523-09-26-JE-100 for 170,000.00 (see rectifyAmount).
+        differenceOnly: true,
+        ...(remark ? { remark } : {})
+      });
+      return;
+    }
 
     if (isCreateVoucher) {
       acceptRemarkRef.current = values.remark?.trim() ?? '';
@@ -359,11 +522,19 @@ const BankResolveLineModal = ({
   /** What the submit button does next - and, while busy, which step runs. */
   let submitLabel = copy.submit;
   if (resolvingRequest) {
-    submitLabel = isCreateVoucher ? 'Creating voucher...' : 'Saving...';
+    submitLabel = 'Saving...';
+    if (isCreateVoucher) submitLabel = 'Creating voucher...';
+    if (isRectify) submitLabel = 'Rectifying...';
   } else if (accepting) {
     submitLabel = 'Accepting group...';
+  } else if (creatingVoucher) {
+    submitLabel = 'Creating voucher...';
   } else if (isCreateVoucher && voucherCreated) {
     submitLabel = failure?.afterVoucher ? 'Retry Accept Group' : 'Accept Group';
+  } else if (isRectify && rectified) {
+    submitLabel = failure?.afterRectify
+      ? 'Retry Create Voucher'
+      : 'Create Voucher';
   }
 
   /** The other candidates, which "reverse others" would reverse. */
@@ -526,30 +697,76 @@ const BankResolveLineModal = ({
             </>
           )}
 
-          {resolution === RESOLUTION.RECTIFY && (
-            <CommonInputFields
-              name="reason"
-              label="Reason"
-              type="textarea"
-              rows={3}
-              maxLength={RESOLVE_TEXT_MAX}
-              placeholder="Why is this line being rectified?"
-              required={true}
-              disabled={saving}
-              floatingLabel
-              noBottomMargin
-              errors={errors}
-              control={control}
-            />
+          {isRectify && !rectified && (
+            <>
+              <p className="fs-12 mb-0">
+                Step 1 of 2: rectify the line - its wrong GL entry is reversed.
+                You then create the voucher for the line&apos;s full amount
+                {rectifyAmount && (
+                  <>
+                    {' '}
+                    (<span className="fw-semibold">{rectifyAmount}</span>)
+                  </>
+                )}{' '}
+                against an account you choose.
+              </p>
+              <CommonInputFields
+                name="reason"
+                label="Reason"
+                type="textarea"
+                rows={3}
+                maxLength={RESOLVE_TEXT_MAX}
+                placeholder="Why is this line being rectified?"
+                required={true}
+                disabled={saving}
+                floatingLabel
+                noBottomMargin
+                errors={errors}
+                control={control}
+              />
+            </>
+          )}
+
+          {isRectify && rectified && (
+            <>
+              <div className="rounded p-2 fs-12" style={RESOLVE_DONE_STYLE}>
+                <div className="fw-semibold">
+                  Step 1 done - the line is rectified and its wrong GL entry
+                  reversed.
+                </div>
+                Step 2: create the voucher for the line&apos;s full amount
+                {rectifyAmount && (
+                  <>
+                    {' '}
+                    (<span className="fw-semibold">{rectifyAmount}</span>)
+                  </>
+                )}{' '}
+                against the account you choose, or close and come back to it
+                later.
+              </div>
+              <SettlementAccountField
+                run={run}
+                control={control}
+                errors={errors}
+                setValue={setValue}
+                clearErrors={clearErrors}
+                disabled={saving}
+              />
+            </>
           )}
 
           {isCreateVoucher && voucherCreated && (
-            <div className="rounded p-2 fs-12" style={DONE_STYLE}>
+            <div className="rounded p-2 fs-12" style={RESOLVE_DONE_STYLE}>
               <div className="fw-semibold">
                 {gapAmount
                   ? `Step 1 done - the voucher for the ${gapAmount} gap is posted.`
                   : "Step 1 done - the voucher for this line's gap is posted."}
               </div>
+              {voucherNo && (
+                <div className="my-1">
+                  <CreatedVoucherNo voucherNo={voucherNo} />
+                </div>
+              )}
               Step 2: accept the group to finish resolving this line, or close
               and come back to it later.
             </div>
@@ -580,12 +797,16 @@ const BankResolveLineModal = ({
                 run={run}
                 control={control}
                 errors={errors}
+                setValue={setValue}
+                clearErrors={clearErrors}
                 disabled={saving}
               />
             </>
           )}
 
-          {resolution !== RESOLUTION.RECTIFY && (
+          {/* Rectify's own step takes a reason, not a remark. A remark is
+              optional on either voucher step - the CreateVoucher DTO's rule. */}
+          {!(isRectify && !rectified) && (
             <CommonInputFields
               name="remark"
               label="Remark"
@@ -593,7 +814,7 @@ const BankResolveLineModal = ({
               rows={3}
               maxLength={RESOLVE_TEXT_MAX}
               placeholder="Add a remark"
-              required={!(isCreateVoucher && !voucherCreated)}
+              required={!(isCreateVoucher && !voucherCreated) && !isRectify}
               disabled={saving}
               floatingLabel
               noBottomMargin
@@ -612,6 +833,12 @@ const BankResolveLineModal = ({
               failed. Retry below - the voucher will not be posted again.
             </div>
           )}
+          {failure?.afterRectify && (
+            <div className="fw-semibold">
+              The line is already rectified; creating its voucher failed. Retry
+              below - the line will not be rectified again.
+            </div>
+          )}
         </ResolveFailureAlert>
 
         <div className="d-flex justify-content-end gap-2 mt-3">
@@ -620,7 +847,8 @@ const BankResolveLineModal = ({
             variant="outline-secondary"
             disabled={saving}
             onClick={onClose}>
-            Cancel
+            {/* Not "Cancel" once step 1 is done - closing undoes nothing. */}
+            {voucherCreated || rectified ? 'Close' : 'Cancel'}
           </Button>
           <Button type="submit" variant="primary" disabled={saving}>
             {submitLabel}

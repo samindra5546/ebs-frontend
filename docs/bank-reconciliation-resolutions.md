@@ -21,23 +21,28 @@ under the run result on **Bank Reconciliation** (`/bank-reconciliation`).
   `""`.
 - **Only unresolved lines** (`isResolved: false`) get an action.
 - **Permission:** the actions need Update permission on the page's menu.
-- **After any successful resolve**, everything about the run is refetched:
-  lines in every tab, the tab counts and the run record (`canSubmit`,
-  `blockedReason`).
+- **After any answer to a resolve — success or refusal —** everything about
+  the run is refetched at once: the lines of **every tab opened so far** (not
+  only the one on screen), the tab counts, the run record (`canSubmit`,
+  `blockedReason`) and the account's carried items. A refusal refreshes too,
+  because "That line has already been resolved." (400) means the screen was
+  stale. While the Mismatched tab reloads its rows, their buttons are
+  disabled, so a row that is already resolved cannot be clicked
+  (2026-10-10).
 - **A refusal is shown inside the modal**, not as a pop-up over it, so the form
   stays in front of the user.
 
 ## At a glance
 
-| Tab (bucket `code`)                        | Lines that can be resolved                | Actions                                                            | Endpoints                                             |
-| ------------------------------------------ | ----------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------- |
-| Match (`Match`)                            | none                                      | —                                                                  | —                                                     |
-| Mismatched (`Mismatched`)                  | unresolved, with a mapped mismatch reason | Choose GL · Rectify · Accept Group · Create Voucher → Accept Group | ChooseGlEntry · Rectify · AcceptGroup · CreateVoucher |
-| Findings - Bank Side (`BankSideFinding`)   | unresolved                                | Create Voucher (row) · Create Vouchers (ticked) · Mark Awaiting    | CreateVouchers · MarkAwaiting                         |
-| Findings - GL Side (`GlSideFinding`)       | unresolved                                | Mark as Open Item (row)                                            | MarkOpenItem                                          |
-| Awaiting GL Entry (`Awaiting`)             | none                                      | —                                                                  | —                                                     |
-| Open Items (bucket 6, not live yet)        | none (read-only)                          | —                                                                  | —                                                     |
-| Reconciliation Summary (frontend-only tab) | —                                         | Submit for Approval (placeholder)                                  | none yet                                              |
+| Tab (bucket `code`)                        | Lines that can be resolved                                                              | Actions                                                                             | Endpoints                                             |
+| ------------------------------------------ | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Match (`Match`)                            | none                                                                                    | —                                                                                   | —                                                     |
+| Mismatched (`Mismatched`)                  | unresolved, with a mapped mismatch reason (and a rectified line still owed its voucher) | Choose GL · Rectify → Create Voucher · Accept Group · Create Voucher → Accept Group | ChooseGlEntry · Rectify · AcceptGroup · CreateVoucher |
+| Findings - Bank Side (`BankSideFinding`)   | unresolved                                                                              | Create Voucher (row) · Create Vouchers (ticked) · Mark Awaiting                     | CreateVouchers · MarkAwaiting                         |
+| Findings - GL Side (`GlSideFinding`)       | none (read-only)                                                                        | — (Mark as Open Item commented out 2026-10-10: deprecated)                          | —                                                     |
+| Awaiting GL Entry (`Awaiting`)             | none                                                                                    | —                                                                                   | —                                                     |
+| Open Items (bucket 6)                      | tab commented out 2026-10-10                                                            | —                                                                                   | —                                                     |
+| Reconciliation Summary (frontend-only tab) | —                                                                                       | Submit for Approval (placeholder)                                                   | none yet                                              |
 
 ## Match
 
@@ -53,8 +58,8 @@ matched on `code`):
 | Mismatch reason (`code`)                                       | When                | Button                            | Endpoint(s)                     |
 | -------------------------------------------------------------- | ------------------- | --------------------------------- | ------------------------------- |
 | More than one candidate (`AmbiguousCandidates`)                | always              | Choose GL                         | ChooseGlEntry                   |
-| Amount differs (`AmountDiffers`)                               | always              | Rectify                           | Rectify                         |
-| Direction differs (`DirectionDiffers`)                         | always              | Rectify                           | Rectify                         |
+| Amount differs (`AmountDiffers`)                               | always              | Rectify, then Create Voucher      | Rectify, then CreateVoucher     |
+| Direction differs (`DirectionDiffers`)                         | always              | Rectify, then Create Voucher      | Rectify, then CreateVoucher     |
 | Several on both sides (`ManyOnBothSides`)                      | always              | Accept Group                      | AcceptGroup                     |
 | Several bank lines, one GL entry (`ManyBankLinesOneGlEntry`)   | group totals agree  | Accept Group                      | AcceptGroup                     |
 | Several bank lines, one GL entry (`ManyBankLinesOneGlEntry`)   | group totals differ | Create Voucher, then Accept Group | CreateVoucher, then AcceptGroup |
@@ -68,13 +73,50 @@ compares the line's `amount` with the sum of its `glLines[].drCrAmount`.
 
 ### Request bodies and field rules
 
-| Action                  | Endpoint        | Body                                                             | Rules                                                                                                                                                                                                                                              |
-| ----------------------- | --------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Choose GL               | `ChooseGlEntry` | `{ runLineId, runLineGlId, reverseOthers, reason, remark }`      | The user picks one of the line's `glLines`. **Reverse the other entries?** is Yes/No with **no default** — reversing is a ledger change, so it is always stated. `reason` is the line's `mismatchDescription`, shown read-only. `remark` required. |
-| Rectify                 | `Rectify`       | `{ runLineId, reason }`                                          | `reason` required.                                                                                                                                                                                                                                 |
-| Accept Group            | `AcceptGroup`   | `{ runLineId, remark }`                                          | `remark` required.                                                                                                                                                                                                                                 |
-| Create Voucher (step 1) | `CreateVoucher` | `{ runLineId, chartOfAccountId, differenceOnly: true, remark? }` | `chartOfAccountId` required, picked from the settlement accounts (see [Shared lookups](#shared-lookups)). `remark` optional. `differenceOnly` is **always `true`**: the voucher covers only this line's gap, never the whole line.                 |
-| Accept Group (step 2)   | `AcceptGroup`   | `{ runLineId, remark }`                                          | `remark` required.                                                                                                                                                                                                                                 |
+| Action                          | Endpoint        | Body                                                                       | Rules                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------- | --------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Choose GL                       | `ChooseGlEntry` | `{ runLineId, runLineGlId, reverseOthers, reason, remark }`                | The user picks one of the line's `glLines`. **Reverse the other entries?** is Yes/No with **no default** — reversing is a ledger change, so it is always stated. `reason` is the line's `mismatchDescription`, shown read-only. `remark` required.                                                                     |
+| Rectify (step 1)                | `Rectify`       | `{ runLineId, reason }`                                                    | `reason` required.                                                                                                                                                                                                                                                                                                     |
+| Create Voucher (Rectify step 2) | `CreateVoucher` | `{ runLineId, chartOfAccountId, subGlId?, differenceOnly: true, remark? }` | Same rules as the gap voucher below: account required, `subGlId` for a recon GL, `remark` optional. Rectify has already reversed the wrong GL entry, so with `differenceOnly: true` the voucher posts the line's **full** bank amount.                                                                                 |
+| Accept Group                    | `AcceptGroup`   | `{ runLineId, remark }`                                                    | `remark` required.                                                                                                                                                                                                                                                                                                     |
+| Create Voucher (step 1)         | `CreateVoucher` | `{ runLineId, chartOfAccountId, subGlId?, differenceOnly: true, remark? }` | `chartOfAccountId` required, picked from the settlement accounts (see [Shared lookups](#shared-lookups)). `subGlId` required when that account is a recon GL (see [Sub Ledger](#sub-ledger)). `remark` optional. `differenceOnly` is **always `true`**: the voucher covers only this line's gap, never the whole line. |
+| Accept Group (step 2)           | `AcceptGroup`   | `{ runLineId, remark }`                                                    | `remark` required.                                                                                                                                                                                                                                                                                                     |
+
+### Rectify is two user steps
+
+Changed 2026-10-10 (user): Amount differs and Direction differs are now
+**Rectify, then Create Voucher** (it was Rectify alone).
+
+1. **Rectify** sends `{ runLineId, reason }`. On success the modal **stays
+   open** on step 2, and the run is refetched.
+2. **Create Voucher** posts the voucher for the line's full amount against the
+   account (and Sub Ledger) the user picks. It is the user's own click; they
+   may also close and come back later. If it fails, the button becomes
+   **Retry Create Voucher**, which resends only CreateVoucher. Rectify is
+   never sent twice.
+3. On success the modal closes and the success dialog shows the voucher
+   number to copy (see [Voucher numbers](#voucher-numbers)).
+
+- **Rectify reverses the wrong GL entry, so the voucher is the line's FULL
+  bank amount**, not the gap. Seen on dev 2026-10-10: row 37 (bank
+  170,000.00, GL 165,000.00) was rectified — "The wrong GL entry
+  2401-09-26-JE-100 (165,000.00) was reversed by 2522-09-26-JE-100. Post a
+  voucher for 170,000.00 to finish this line." — and its voucher
+  2523-09-26-JE-100 posted 170,000.00. With nothing left on the GL side,
+  `differenceOnly: true` already means the full amount, so the request is
+  unchanged; the modal states the full amount (e.g. "the line's full amount
+  (1,70,000.00)"). The same applies to Direction differs.
+- **After Rectify the line stays in Mismatched** (bucket 2) with
+  `resolvedAction: 4` (Rectified) and `isResolved: false` (user's rule,
+  2026-10-10). So, read off the line and surviving a page refresh:
+
+  | Line                                      | Button                                         |
+  | ----------------------------------------- | ---------------------------------------------- |
+  | no recorded action, reason 1 or 2         | **Rectify**                                    |
+  | `resolvedAction` 4 and `isResolved` false | **Create Voucher** (Rectify no longer offered) |
+
+  The second is **waiting for step 2**: its row is red, its status reads
+  **Voucher pending**, and the button opens straight on step 2.
 
 ### Create Voucher is two user steps
 
@@ -84,6 +126,12 @@ compares the line's `amount` with the sum of its `glLines[].drCrAmount`.
 2. **Accept Group** is the user's own click, never sent automatically. If it
    fails, the button becomes **Retry Accept Group**, which resends only
    AcceptGroup. Step 1 is never sent twice.
+
+- **The voucher number** (`createdVoucherNo` in CreateVoucher's answer) is
+  shown in the step 2 box with a copy button. When Accept Group succeeds, the
+  success dialog shows it again with a copy button (see
+  [Voucher numbers](#voucher-numbers)). A line reopened on step 2 shows the
+  number from its own `createdVoucherNo`.
 
 - The backend stamps `createdVoucherId` on **that line only**. In a "several bank
   lines" group, each line has its own voucher and its own Accept Group.
@@ -96,20 +144,34 @@ compares the line's `amount` with the sum of its `glLines[].drCrAmount`.
   line's share, which the response does not carry, so the screen shows the
   group totals and says "this line's gap" without a figure.
 
+### Voucher number on Mismatched lines
+
+A line that has a voucher (`createdVoucherNo` — from Create Voucher → Accept
+Group, or from Rectify → Create Voucher) shows **"Voucher No: … [copy]"** at
+the start of its "↳" explanation line (2026-10-10). That line spans the whole
+table, while the row's own columns have no room for a 17-character number.
+
 ## Findings - Bank Side
 
 Statement lines with no GL entry. Each unresolved line gets a checkbox and two
-row buttons:
+row buttons. **No Rectify here** — Rectify → Create Voucher is the Mismatched
+tab's only (user, 2026-10-10; a bank-side Rectify built the same day was
+reverted).
 
-| Action                 | Where                                    | Endpoint         | Body                                                 |
-| ---------------------- | ---------------------------------------- | ---------------- | ---------------------------------------------------- |
-| Create Voucher         | row button                               | `CreateVouchers` | `{ runLineIds: [id], chartOfAccountId, remark? }`    |
-| Create Vouchers        | tick lines, then **Create Vouchers (N)** | `CreateVouchers` | `{ runLineIds: [id, …], chartOfAccountId, remark? }` |
-| Mark Awaiting GL Entry | row button                               | `MarkAwaiting`   | `{ runLineId, remark? }`                             |
+| Action                 | Where                                    | Endpoint         | Body                                                           |
+| ---------------------- | ---------------------------------------- | ---------------- | -------------------------------------------------------------- |
+| Create Voucher         | row button                               | `CreateVouchers` | `{ runLineIds: [id], chartOfAccountId, subGlId?, remark? }`    |
+| Create Vouchers        | tick lines, then **Create Vouchers (N)** | `CreateVouchers` | `{ runLineIds: [id, …], chartOfAccountId, subGlId?, remark? }` |
+| Mark Awaiting GL Entry | row button                               | `MarkAwaiting`   | `{ runLineId, remark? }`                                       |
 
 - **Create Voucher(s):** `chartOfAccountId` required, from the settlement
-  accounts. `remark` optional. The voucher is for the line's **full** bank
-  amount: there is no GL entry to subtract, so no `differenceOnly`.
+  accounts; `subGlId` required when that account is a recon GL (see
+  [Sub Ledger](#sub-ledger)). `remark` optional. The voucher is for the line's
+  **full** bank amount: there is no GL entry to subtract, so no
+  `differenceOnly`.
+- **Voucher No. column** (2026-10-10): the line's `createdVoucherNo`, with a
+  copy button, after Resolved Action. Bank-side tab only — no other table tab
+  posts vouchers. It is searchable from the table's search box.
 - **Mark Awaiting:** no account. `remark` optional. Seen on a real line: it
   moves to **Awaiting GL Entry**, `isResolved: true`, `resolvedAction: 6`
   ("Marked awaiting GL entry"), and gets a `carriedItemId`, so it is carried
@@ -142,22 +204,49 @@ row buttons:
 }
 ```
 
-- Entries are matched to lines on **`runLineId` only**. `rowOrder` and `amount`
-  come back as 0, so the screen keeps showing its own figures.
+A success (2026-10-10) carries the same entries with `created: true` and the
+new voucher's number:
+
+```json
+{
+  "runLineId": "170271b2-…",
+  "rowOrder": 2,
+  "amount": "63000.00000",
+  "reference": "CT-FT-100013008314-1233305341001",
+  "created": true,
+  "createdVoucherId": "8e85a006-…",
+  "createdVoucherNo": "2446-09-26-JE-100",
+  "message": "Voucher #2 - Successfully added"
+}
+```
+
+- Entries are matched to lines on **`runLineId` only**. On the refusal above
+  `rowOrder` and `amount` came back as 0, so the screen keeps showing its own
+  figures.
 - The frontend reads this array from a **400 or a 200**. Each line shows
-  **Voucher created** (green) or its own reason (red).
+  **Voucher created** with its voucher number and a copy button (green), or
+  its own reason (red).
 - Lines just created are reported straight away: the run is refetched and they
   leave the selection.
 - A retry sends **only the lines without a voucher**, because resending a
   created line could post a second voucher. The button reads **Retry N
   remaining** and Cancel becomes **Close**.
-- The modal closes once every line has its voucher.
+- The modal closes once every line has its voucher, and the success dialog
+  lists **every** voucher number it created, including those from an earlier,
+  partly refused attempt (see [Voucher numbers](#voucher-numbers)).
 - A refusal without per-line entries shows the plain message.
 
 ## Findings - GL Side
 
-GL entries the bank statement has not shown yet. Each unresolved line gets one
-row button:
+GL entries the bank statement has not shown yet. **Read-only — no action.**
+
+> **Mark as Open Item commented out 2026-10-10 (user): `MarkOpenItem` is
+> deprecated.** The row button, its modal entries, `FINDING_ACTION.MARK_OPEN_ITEM`
+> and the endpoint constant are commented out in place with that date; the
+> tab's hint is now just "GL entries the bank statement has not shown yet."
+> What follows is how the action worked.
+
+Each unresolved line had one row button:
 
 | Action            | Where      | Endpoint       | Body                     |
 | ----------------- | ---------- | -------------- | ------------------------ |
@@ -170,7 +259,9 @@ row button:
   reference. A GL-side line has no statement row, and its `rowOrder` (101 on a
   100-line statement) is a position after the statement, so no row number is
   shown.
-- After success the run is refetched, and the line moves to **Open Items**.
+- After success the run is refetched. The line was to move to an **Open
+  Items** tab; that tab is commented out (see [Open Items](#open-items)), but
+  `MarkOpenItem` is still a live endpoint, so the action stays.
 
 **Watch out:** a GL-side line already carries a `carriedItemId` **before** it is
 marked. The backend creates the carried item (side "GL side - waiting for the
@@ -183,6 +274,15 @@ that is what `outstandingTotal` / `depositInTransitTotal` count. So
 Read-only.
 
 ## Open Items
+
+> **Commented out 2026-10-10 (user):** "remove the Open Items tab and its
+> related logics, no need for that for the time being" — the backend is not
+> sending any bucket with value 6. Every piece is commented out in place with
+> that date: `OPEN_ITEMS_BUCKET` and `BUCKET_CODE.OPEN_ITEMS` in
+> `Utils/bankReconLines.js`, and the stand-in tab, its count query, columns,
+> hint and "could not be loaded" note in `components/BankRunBucketTabs.jsx`.
+> Uncomment them together to bring it back. The GL Side tab's **Mark as Open
+> Item** stays. What follows is how the tab worked while it was on screen.
 
 **Bucket 6** (agreed with the backend 2026-10-10). A GL-side line marked with
 `MarkOpenItem` moves here to wait for next month's statement. Read-only: no
@@ -230,10 +330,62 @@ statement vs resolution:
 
 ## Shared lookups
 
-| Lookup              | Request                                                                                    | Used for                                                                                                                                                                                                                                                                                                              |
-| ------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Settlement accounts | `GET BankReconciliationLookup/SettlementAccounts?bankAccountId=<run.bankAccountId>`        | The **GL Account** dropdown in Create Voucher and Create Vouchers. `bankAccountId` is required (400 without it). Rows `{ chartOfAccountId, accountNo, accName }`, shown as "accName (accountNo)". The run's own bank GL is not in the list (228 accounts on dev). Fetched once, the first time a voucher modal opens. |
-| Enums               | `GET BankReconciliationEnum/{Buckets, MismatchReasons, Directions, MatchOrigins, Actions}` | Tab names, the Mismatched button mapping, and readable labels. Always matched on `code`, never on the int.                                                                                                                                                                                                            |
+| Lookup              | Request                                                                                                     | Used for                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Settlement accounts | `GET BankReconciliationLookup/SettlementAccounts?bankAccountId=<run.bankAccountId>`                         | The **GL Account** dropdown in Create Voucher and Create Vouchers. `bankAccountId` is required (400 without it). Rows `{ chartOfAccountId, accountNo, accName, isReconGL, reconGLFor }`, shown as "accName (accountNo)". The run's own bank GL is not in the list (288 accounts on dev, 47 of them recon GLs, 2026-10-10). Fetched once, the first time a voucher modal opens. |
+| Sub ledgers         | accounting service: supplier / customer / bank account / employee / feeder dropdown for the picked recon GL | The **Sub Ledger** dropdown, see [Sub Ledger](#sub-ledger).                                                                                                                                                                                                                                                                                                                    |
+| Enums               | `GET BankReconciliationEnum/{Buckets, MismatchReasons, Directions, MatchOrigins, Actions}`                  | Tab names, the Mismatched button mapping, and readable labels. Always matched on `code`, never on the int.                                                                                                                                                                                                                                                                     |
+
+### Sub Ledger
+
+Added 2026-10-10 (user: "as we have already done in the voucher entry"). Both
+CreateVoucher and CreateVouchers take `subGlId` (nullable, Swagger).
+
+- **When it shows:** only when the picked GL Account has `isReconGL: true` and
+  its `reconGLFor` has a party list. It is then **required**. A non-recon
+  account shows no Sub Ledger and sends no `subGlId`.
+- **Where the list comes from:** the same map voucher entry uses
+  (`RECON_DROPDOWN_URL` in
+  `accounting/components/GLmodule/Helpers365/reconDropdownUrl.js`), keyed by
+  `reconGLFor`, with the account's `chartOfAccountId` as `reconGlId`:
+
+  | `reconGLFor` | Party        | Request (accounting service)                                             |
+  | ------------ | ------------ | ------------------------------------------------------------------------ |
+  | 1            | Supplier     | `Supplier/GetDropdownForSupplier?reconGlId=&hasReconGL=true&active=true` |
+  | 2            | Customer     | `Customer/DropdownForCustomers?reconGlId=&hasReconGL=true&active=true`   |
+  | 3            | Bank account | `BankAccount/DropdownForBankAccount?reconGlId=`                          |
+  | 6            | Employee     | `Employee/DropdownForEmployee?reconGlId=&hasReconGL=true&active=true`    |
+  | 7            | Feeder       | `Feeder/Dropdown?reconGlId=&hasReconGL=true&active=true`                 |
+
+  Rows are `{ id, name, code }`, shown as "name (code)"; `id` is sent as
+  `subGlId`. Checked on dev for every recon GL of a run's bank account: each
+  answers from the bank reconciliation pages.
+
+- **Changing the GL Account clears the Sub Ledger** (it belonged to the old
+  account's list) and its error.
+- **Nothing mapped:** some recon GLs answer 204 or an empty list. The field is
+  then read-only, with "No customer is mapped to this account. Pick a different
+  account, or ask an administrator to map one." under it — inline, not voucher
+  entry's pop-up, since a pop-up over the modal fights it for focus. A failed
+  list shows a **Retry** link.
+
+## Voucher numbers
+
+Added 2026-10-10 (user: show the voucher number and let the user copy it, as
+single voucher and batch voucher already do).
+
+- **Success dialog:** once every voucher is in, the modal closes and a success
+  dialog opens. Its title is the backend's message. It lists each voucher as
+  "Voucher No: 2445-09-26-JE-100" with the same copy icon as the voucher
+  screens, plus a line saying which bank line it is for (row, reference,
+  amount). With several vouchers, **Copy all** copies them one per line. A copy
+  shows the usual "Copied" toast. Long lists scroll inside the dialog.
+- **Inside the modals:** a created line in Create Vouchers shows its number
+  and copy button while the refused lines wait for a retry; Create Voucher's
+  step 2 box shows the gap voucher's number.
+- If an answer carries no voucher numbers, the old success toast is shown
+  instead.
+- Every number and reference is set as plain text, never markup.
 
 ## Screen design decisions
 
@@ -262,6 +414,37 @@ with a dated note at the spot, so it can be brought back by uncommenting.
   another" used to take care of that.
 - The card still receives `onDismiss`; it is unused while the button is
   commented out (one lint warning), kept so the button can be restored as-is.
+- **The "Reference: <upload id>" line is commented out** (by the user,
+  2026-10-10): users have no need to see it. The id is still used by the
+  card's buttons (Run Reconciliation, View Imported Lines). Applies on Bank
+  Statement Details too, which uses the same card.
+
+### Bank Statement Details (`/bank-uploaded/:id/details`)
+
+- **The header is the same Upload Summary card** as on Bank Reconciliation
+  (user, 2026-10-10: "ultimately it is the same thing with a different UI").
+  The old key/value header is commented out in `BankStatementDetails.jsx`.
+- **"View Imported Lines" is hidden there**, since that page is the imported
+  lines. Run Reconciliation is not offered either.
+- **The card shows the figures it is given:**
+  - opened from Bank Reconciliation's card, it gets the upload result: all
+    eight figures;
+  - opened from the upload history list, it gets that list's row, which
+    carries only Lines Imported, Rows Skipped, Opening and Closing Balance. The
+    other four (Rows Read, Lines With Reference, Total Debit, Total Credit) are
+    not in `BankStatementUpload/GetAll`, so those tiles are not shown.
+- **What a history row adds** (bank name, upload time, remarks when present)
+  is one small line under the tiles.
+- **The account label** travels with the page from Bank Reconciliation; from
+  the history list it is looked up by `bankAccountId` in the same bank account
+  list the upload form uses, with the bank code as a fallback.
+- Opened from a pasted link (no row passed), the card is left out, as before.
+
+### Run result on Bank Reconciliation
+
+- **"Open Run Details" is commented out** (by the user, 2026-10-10). It opened
+  `/bank-run-history/<runId>/details`, which shows what the same page already
+  shows under the run result, so it confused users.
 
 ### Run summary card (`BankRunSummaryCard`)
 
@@ -299,31 +482,50 @@ Used by Bank Run Details and by the run result on Bank Reconciliation.
    transaction cannot be settled against the bank account itself". Being
    re-confirmed.
 2. **Submit for Approval:** endpoint not live yet.
-3. **Open Items bucket 6:** not live yet. Still needed from the backend: the
-   enum entry (its `code`), `Lines?bucket=6` accepting the value, and ideally
-   an open-items count on the run record. See [Open Items](#open-items).
-4. **`Remark` / `Reset`:** not wired anywhere yet, both
+3. **Open Items bucket 6:** parked — the tab is commented out (2026-10-10).
+   If it comes back, the frontend needs the enum entry (its `code`),
+   `Lines?bucket=6` accepting the value, and ideally an open-items count on the
+   run record. See [Open Items](#open-items).
+4. **Upload history rows lack four figures:** `BankStatementUpload/GetAll`
+   has no `totalRowsRead`, `linesWithReference`, `totalDebit`,
+   `totalCredit` (nor the account number), so Bank Statement Details shows
+   four tiles when opened from the history list. Adding them to `GetAll` (or a
+   `Get/{id}`) would give the full card.
+5. **`Remark` / `Reset`:** not wired anywhere yet, both
    `{ runLineId, remark? }`.
-5. **The singular CreateVoucher's refusal shape** has not been seen. It is read
-   the same way as the other refusals (`message` plus `data.failures`).
-6. **`canSubmit` vs the yellow rows**, see Reconciliation Summary.
+6. **The singular CreateVoucher's answers** have not been seen. A refusal is
+   read like the other refusals (`message` plus `data.failures`); on success
+   `data` is assumed to be that line's entry (with `createdVoucherNo`), and a
+   one-entry array is read the same way.
+7. **`canSubmit` vs the yellow rows**, see Reconciliation Summary.
+8. **Rectify → Create Voucher (2026-10-10)** — both answered:
+   - ~~What the voucher posts~~ — Rectify reverses the wrong GL entry, so the
+     voucher is the line's full bank amount (row 37 → 2523-09-26-JE-100 for
+     170,000.00). Direction differs is assumed to work the same way, but has
+     not been seen live yet.
+   - ~~What Rectify does to the line~~ — it stays in its bucket with
+     `resolvedAction` 4 and `isResolved` false (user).
 
 ## Code map
 
 All under `src/reconciliation/`:
 
-| File                                                 | Role                                                                                                                                                                          |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Utils/bankReconLines.js`                            | `BUCKET_CODE`, `OPEN_ITEMS_BUCKET` (6), `MISMATCH_REASON_CODE`, `RESOLUTION`, `resolutionFor()`, `groupTotalsDiffer()`, `FINDING_ACTION`                                      |
-| `components/BankRunBucketTabs.jsx`                   | The tabs, including the Open Items stand-in until bucket 6 is in the enum (`OPEN_ITEMS_FALLBACK_TAB`). Bank-side selection, row buttons and the findings modal are wired here |
-| `components/BankRunPairedLines.jsx`                  | Match / Mismatched paired tables, the Action column, Accept Group pending                                                                                                     |
-| `components/BankResolveLineModal.jsx`                | Mismatched modal: Choose GL, Rectify, Accept Group, Create Voucher's two steps                                                                                                |
-| `components/BankFindingResolveModal.jsx`             | Findings modal: Create Voucher(s), Mark Awaiting, Mark as Open Item, per-line results                                                                                         |
-| `components/BankFindingSelection.jsx`                | Checkbox column, select-all, the "Create Vouchers (N)" bar                                                                                                                    |
-| `components/BankReconSummaryList.jsx`                | Reconciliation Summary tab and Submit for Approval                                                                                                                            |
-| `components/SettlementAccountField.jsx`              | The GL Account dropdown (`hooks/use-settlement-accounts.hook.js`)                                                                                                             |
-| `components/BankRunSummaryCard.jsx`                  | Run summary card: header, closing balances + Difference (side cards, count tiles and Run ID commented out)                                                                    |
-| `pages/BankReconciliation/BankReconciliation.jsx`    | Upload form layout; a new upload clears the previous run                                                                                                                      |
-| `pages/BankReconciliation/BankUploadSummaryCard.jsx` | Upload summary card ("Upload another" commented out)                                                                                                                          |
-| `hooks/use-refresh-run.hook.js`                      | Refetch-the-run after any resolve                                                                                                                                             |
-| `api/endPoint.js`                                    | Every endpoint above, with its body documented beside it                                                                                                                      |
+| File                                                 | Role                                                                                                                                                |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Utils/bankReconLines.js`                            | `BUCKET_CODE`, `MISMATCH_REASON_CODE`, `RESOLUTION`, `resolutionFor()`, `groupTotalsDiffer()`, `FINDING_ACTION` (`OPEN_ITEMS_BUCKET` commented out) |
+| `components/BankRunBucketTabs.jsx`                   | The tabs (Open Items stand-in commented out). Bank-side selection, row buttons and the findings modal are wired here                                |
+| `components/BankRunPairedLines.jsx`                  | Match / Mismatched paired tables, the Action column, Accept Group pending                                                                           |
+| `components/BankResolveLineModal.jsx`                | Mismatched modal: Choose GL, Rectify's and Create Voucher's two steps each, Accept Group                                                            |
+| `components/BankFindingResolveModal.jsx`             | Findings modal: Create Voucher(s), Mark Awaiting, per-line results (Mark as Open Item commented out)                                                |
+| `components/BankFindingSelection.jsx`                | Checkbox column, select-all, the "Create Vouchers (N)" bar                                                                                          |
+| `components/BankReconSummaryList.jsx`                | Reconciliation Summary tab and Submit for Approval                                                                                                  |
+| `components/SettlementAccountField.jsx`              | The GL Account dropdown (`hooks/use-settlement-accounts.hook.js`) and, for a recon GL, Sub Ledger (`hooks/use-sub-ledger-options.hook.js`)          |
+| `Utils/resolveForm.js`                               | Shared modal rules: `SETTLEMENT_ACCOUNT_SCHEMA` / `_DEFAULTS`, `settlementAccountPayload()` (sends `subGlId` only when needed), remark limits       |
+| `components/CreatedVoucherNo.jsx`                    | "Voucher No: … [copy]" inside the modals                                                                                                            |
+| `Utils/alerts.js`                                    | `createdVouchersAlert()`: the success dialog with each voucher number to copy                                                                       |
+| `components/BankRunSummaryCard.jsx`                  | Run summary card: header, closing balances + Difference (side cards, count tiles and Run ID commented out)                                          |
+| `pages/BankReconciliation/BankReconciliation.jsx`    | Upload form layout; a new upload clears the previous run; "Open Run Details" commented out                                                          |
+| `pages/BankReconciliation/BankUploadSummaryCard.jsx` | Upload summary card ("Upload another" commented out); also the header of Bank Statement Details (`showViewLines`, `facts`)                          |
+| `pages/BankUploaded/BankStatementDetails.jsx`        | Bank Statement Details: the upload summary card + imported lines (old key/value header commented out)                                               |
+| `hooks/use-refresh-run.hook.js`                      | Refetch the run after any answer: every opened tab (`refetchType: all`, never-fetched placeholder keys skipped) + carried items                     |
+| `api/endPoint.js`                                    | Every endpoint above, with its body documented beside it                                                                                            |

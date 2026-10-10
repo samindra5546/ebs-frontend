@@ -6,6 +6,7 @@ import { MdCheck, MdSearch } from 'react-icons/md';
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
 import BankLinesPager from '@reconciliation/components/BankLinesPager';
+import CreatedVoucherNo from '@reconciliation/components/CreatedVoucherNo';
 import BankResolveLineModal from '@reconciliation/components/BankResolveLineModal';
 import useBankLineEnums from '@reconciliation/hooks/use-bank-line-enums.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
@@ -14,6 +15,7 @@ import {
   BUCKET_CODE,
   LINES_QUERY_OPTIONS,
   RESOLUTION,
+  pendingStepFor,
   resolutionFor,
   settledGlLines
 } from '@reconciliation/Utils/bankReconLines';
@@ -41,6 +43,21 @@ const RESOLVE_BUTTON_LABEL = {
   [RESOLUTION.RECTIFY]: 'Rectify',
   [RESOLUTION.ACCEPT_GROUP]: 'Accept Group',
   [RESOLUTION.CREATE_VOUCHER]: 'Create Voucher'
+};
+
+/**
+ * A half-done two-step resolution (pendingStepFor), by the step left: the
+ * status pill and the note leading the line's explanation.
+ */
+const PENDING_COPY = {
+  [RESOLUTION.ACCEPT_GROUP]: {
+    status: 'Accept Group pending',
+    note: 'Voucher for the gap is posted - accept the group to finish'
+  },
+  [RESOLUTION.CREATE_VOUCHER]: {
+    status: 'Voucher pending',
+    note: 'Rectified - create the voucher for the difference to finish'
+  }
 };
 
 const EMPTY = '—';
@@ -101,10 +118,11 @@ const PILL_STYLE = {
 };
 
 /**
- * A line whose gap voucher is posted but whose group is not yet accepted
- * (Create Voucher is two user steps - see BankResolveLineModal). Red, so the
- * half-finished resolution stands out from lines that merely need a look.
- * A tint over the card, so the cell text keeps its colour in both themes.
+ * A line halfway through a two-step resolution (see BankResolveLineModal): its
+ * gap voucher posted but its group not yet accepted, or rectified but its
+ * voucher not yet created. Red, so the half-finished resolution stands out
+ * from lines that merely need a look. A tint over the card, so the cell text
+ * keeps its colour in both themes.
  */
 const PENDING_ROW_STYLE = {
   backgroundColor: 'color-mix(in srgb, var(--danger) 12%, transparent)'
@@ -223,12 +241,19 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
   /** The line whose resolve modal is open, with how it resolves. */
   const [resolving, setResolving] = useState(null);
 
-  /** Opens the line's resolve modal, shaped by how it resolves. */
+  /**
+   * Opens the line's resolve modal, shaped by how it resolves - and on the
+   * step that is left when the first one is already done.
+   */
   const startResolve = (item) =>
-    setResolving({ line: item.line, resolution: item.resolution });
+    setResolving({
+      line: item.line,
+      resolution: item.resolution,
+      pendingStep: item.pendingStep
+    });
 
   /** A resolve makes the whole run stale - see useRefreshRun. */
-  const refreshRun = useRefreshRun(runId);
+  const refreshRun = useRefreshRun(runId, run?.bankAccountId);
   const copy = COPY[code] ?? { title: '', subtitle: '' };
 
   const searchParam = search ? `&search=${encodeURIComponent(search)}` : '';
@@ -246,7 +271,8 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
     matchOriginNames,
     mismatchReasonNames,
     mismatchReasonCodes,
-    actionNames
+    actionNames,
+    actionCodes
   } = useBankLineEnums(Boolean(runId));
 
   const items = useMemo(
@@ -269,31 +295,35 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
           ? (line?.mismatchDescription ?? mismatchReason ?? '')
           : [resolvedAction, matchOrigin].filter(Boolean).join(' · ');
 
-        // Only an unresolved Mismatched line can be resolved; `null` (no
-        // button) for a reason with no agreed resolution.
-        const resolution =
-          isMismatched && !line?.isResolved
-            ? resolutionFor(
-                line,
-                mismatchReasonCodes.get(String(line?.mismatchReason))
-              )
-            : null;
+        // How the line resolves, by its mismatch reason; `null` (no button)
+        // for a reason with no agreed resolution.
+        const reasonResolution = isMismatched
+          ? resolutionFor(
+              line,
+              mismatchReasonCodes.get(String(line?.mismatchReason))
+            )
+          : null;
 
         /**
-         * Step 1 of Create Voucher done, step 2 (Accept Group) not. PER LINE:
-         * the gap voucher is that one line's and the backend stamps
-         * `createdVoucherId` on that line only (backend, 2026-10-08) - so in
-         * a several-bank-lines group each line has its own step 1 and step 2.
+         * Step 1 of a two-step resolution done, step 2 not - PER LINE (see
+         * pendingStepFor): Create Voucher -> Accept Group pending, or
+         * Rectify -> Create Voucher pending.
          */
-        const acceptPending =
-          resolution === RESOLUTION.CREATE_VOUCHER &&
-          Boolean(line?.createdVoucherId);
+        const pendingStep = pendingStepFor(
+          line,
+          reasonResolution,
+          actionCodes.get(String(line?.resolvedAction))
+        );
 
-        // Pending accept (red); resolved -> what was done (green); else
+        // Only an unresolved line gets a button - a half-done one included,
+        // which stays unresolved until its second step (pendingStepFor).
+        const resolution = !line?.isResolved ? reasonResolution : null;
+
+        // Pending step (red); resolved -> what was done (green); else
         // Matched (green) or the mismatch reason (yellow).
         let status;
-        if (acceptPending) {
-          status = { label: 'Accept Group pending', tone: 'pending' };
+        if (pendingStep) {
+          status = { label: PENDING_COPY[pendingStep].status, tone: 'pending' };
         } else if (resolvedAction && isMismatched) {
           status = { label: resolvedAction, tone: 'ok' };
         } else if (isMismatched) {
@@ -308,10 +338,9 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
           glLines: settledGlLines(line),
           line,
           resolution,
-          acceptPending,
+          pendingStep,
           explanation: [
-            acceptPending &&
-              'Voucher for the gap is posted - accept the group to finish',
+            pendingStep && PENDING_COPY[pendingStep].note,
             explanation,
             line?.remark && `Remark: ${line.remark}`
           ]
@@ -328,7 +357,8 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
       matchOriginNames,
       mismatchReasonNames,
       mismatchReasonCodes,
-      actionNames
+      actionNames,
+      actionCodes
     ]
   );
 
@@ -358,8 +388,8 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
       <Fragment key={item.key}>
         <tr
           className="align-top"
-          data-accept-pending={item.acceptPending || undefined}
-          style={item.acceptPending ? PENDING_ROW_STYLE : undefined}>
+          data-pending-step={item.pendingStep || undefined}
+          style={item.pendingStep ? PENDING_ROW_STYLE : undefined}>
           <td>{item.serial}</td>
 
           {/* --- GL half --- */}
@@ -458,30 +488,43 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
                   variant="outline-primary"
                   className="text-nowrap"
                   data-testid="bank-line-resolve"
+                  // While the lines reload after a resolve, the row on screen
+                  // may already be resolved - acting on it would only earn
+                  // "That line has already been resolved." (400).
+                  disabled={isFetching}
                   onClick={() => startResolve(item)}>
-                  {/* A line whose gap voucher already exists has only the
-                      Accept Group step left (see BankResolveLineModal). */}
-                  {item.acceptPending
-                    ? RESOLVE_BUTTON_LABEL[RESOLUTION.ACCEPT_GROUP]
-                    : RESOLVE_BUTTON_LABEL[item.resolution]}
+                  {/* A half-done line names the step it has left: Accept
+                      Group, or Create Voucher (see BankResolveLineModal). */}
+                  {RESOLVE_BUTTON_LABEL[item.pendingStep ?? item.resolution]}
                 </Button>
               )}
             </td>
           )}
         </tr>
 
-        {item.explanation && (
+        {(item.explanation || item.line?.createdVoucherNo) && (
           <tr>
             <td
               colSpan={columnCount}
               className="fs-12"
               style={
-                item.acceptPending
+                item.pendingStep
                   ? PENDING_EXPLANATION_STYLE
                   : EXPLANATION_ROW_STYLE
               }>
+              ↳{' '}
+              {/* The voucher a resolve posted for this line - the gap voucher
+                  or Rectify's - with a copy button, first on the full-width
+                  line since the row's own columns have no room for it
+                  (user, 2026-10-10). Lines carry `createdVoucherNo`. */}
+              {item.line?.createdVoucherNo && (
+                <>
+                  <CreatedVoucherNo voucherNo={item.line.createdVoucherNo} />
+                  {item.explanation && ' · '}
+                </>
+              )}
               {/* Server text, rendered as a React text node - never markup. */}
-              ↳ {item.explanation}
+              {item.explanation}
             </td>
           </tr>
         )}
@@ -569,6 +612,7 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
         <BankResolveLineModal
           line={resolving.line}
           resolution={resolving.resolution}
+          pendingStep={resolving.pendingStep}
           run={run}
           onClose={() => setResolving(null)}
           onResolved={refreshRun}

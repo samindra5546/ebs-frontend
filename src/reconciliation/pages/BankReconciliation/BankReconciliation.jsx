@@ -438,7 +438,7 @@ const BankReconciliation = () => {
             notice={startOutcome.notice}
             actions={
               <>
-                {bankRunIdOf(startedRunRecord) && (
+                {/* {bankRunIdOf(startedRunRecord) && (
                   <Button
                     type="button"
                     variant="outline-primary"
@@ -450,7 +450,7 @@ const BankReconciliation = () => {
                     }>
                     Open Run Details
                   </Button>
-                )}
+                )} */}
                 <Button
                   type="button"
                   variant="outline-secondary"

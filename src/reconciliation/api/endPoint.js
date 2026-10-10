@@ -82,8 +82,9 @@ export const API = {
   BANK_RECON_LOOKUP_BANK_ACCOUNTS: `${ApiPrefix}/BankReconciliationLookup/BankAccounts`,
   // The accounts a voucher can be posted against, for CreateVoucher /
   // CreateVouchers. GET ?bankAccountId= (REQUIRED - 400 without it), optional
-  // &search=. Rows: { chartOfAccountId, accountNo, accName }; the run's own
-  // bank GL is not among them.
+  // &search=. Rows: { chartOfAccountId, accountNo, accName, isReconGL,
+  // reconGLFor }; the run's own bank GL is not among them. A recon GL also
+  // needs a sub ledger (`subGlId`), listed by reconGLFor (2026-10-10).
   BANK_RECON_LOOKUP_SETTLEMENT_ACCOUNTS: `${ApiPrefix}/BankReconciliationLookup/SettlementAccounts`,
 
   //-------------------------------- Bank Statement Upload --------------------------------
@@ -137,9 +138,11 @@ export const API = {
   BANK_RECON_RESOLVE_RECTIFY: `${ApiPrefix}/BankReconciliationResolution/Rectify`,
   // { runLineId, remark } - accept a group of lines that belong together.
   BANK_RECON_RESOLVE_ACCEPT_GROUP: `${ApiPrefix}/BankReconciliationResolution/AcceptGroup`,
-  // { runLineId, chartOfAccountId, remark, differenceOnly } - one line;
-  // chartOfAccountId is a settlement account the user picks
-  // (BANK_RECON_LOOKUP_SETTLEMENT_ACCOUNTS).
+  // { runLineId, chartOfAccountId, subGlId?, remark, differenceOnly } - one
+  // line; chartOfAccountId is a settlement account the user picks
+  // (BANK_RECON_LOOKUP_SETTLEMENT_ACCOUNTS), subGlId its sub ledger when it is
+  // a recon GL (Utils/resolveForm.js settlementAccountPayload).
+  // Answers with the line's `createdVoucherNo`, shown to the user to copy.
   // Backend answer (2026-10-07): a "one bank line, several GL entries" line
   // whose totals differ posts ONLY THE GAP (13,537 vs 13,000 -> 537), so it is
   // always sent with `differenceOnly: true`, which states that in the request.
@@ -148,21 +151,21 @@ export const API = {
   // The plural CreateVouchers below has no such flag, so it is never used for
   // a Mismatched line's gap.
   BANK_RECON_RESOLVE_CREATE_VOUCHER: `${ApiPrefix}/BankReconciliationResolution/CreateVoucher`,
-  // { runLineIds (min 1), chartOfAccountId, remark? } - vouchers for
-  // bank-side findings (a statement line with no GL entry): one line from its
-  // row button, or several picked with the checkboxes. chartOfAccountId is a
-  // settlement account the user picks, as for CreateVoucher.
+  // { runLineIds (min 1), chartOfAccountId, subGlId?, remark? } - vouchers
+  // for bank-side findings (a statement line with no GL entry): one line from
+  // its row button, or several picked with the checkboxes. chartOfAccountId
+  // (+ subGlId) as for CreateVoucher. Answers PER LINE: data[] of { runLineId,
+  // created, createdVoucherId, createdVoucherNo, reference, amount, message }.
   BANK_RECON_RESOLVE_CREATE_VOUCHERS: `${ApiPrefix}/BankReconciliationResolution/CreateVouchers`,
   // { runLineId, remark? } - a bank-side finding whose GL entry is still to
   // be posted. Seen on run d22010e7 (2026-10-08): the line moves to the
   // Awaiting GL Entry bucket (5), isResolved true, resolvedAction 6 (Marked
   // awaiting GL entry), and gets a `carriedItemId` - it is carried forward.
   BANK_RECON_RESOLVE_MARK_AWAITING: `${ApiPrefix}/BankReconciliationResolution/MarkAwaiting`,
-  // { runLineId, remark? } - a GL-side finding (a GL entry the statement has
-  // not shown yet) that the user expects on next month's statement. It moves
-  // to the Open Items bucket, 6 (backend, 2026-10-10 - not live yet; see
-  // OPEN_ITEMS_BUCKET in Utils/bankReconLines.js).
-  BANK_RECON_RESOLVE_MARK_OPEN_ITEM: `${ApiPrefix}/BankReconciliationResolution/MarkOpenItem`,
+  // Mark as Open Item commented out 2026-10-10 (user): MarkOpenItem is deprecated.
+  // Was: { runLineId, remark? } - a GL-side finding (a GL entry the statement
+  // has not shown yet) that the user expects on next month's statement.
+  // BANK_RECON_RESOLVE_MARK_OPEN_ITEM: `${ApiPrefix}/BankReconciliationResolution/MarkOpenItem`,
 
   //-------------------------------- Bank Reconciliation Enums --------------------------------
   /**
