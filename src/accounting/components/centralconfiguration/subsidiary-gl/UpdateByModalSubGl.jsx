@@ -430,7 +430,9 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
                         {...(field?.name === 'accParent' && {
                           asyncOptionsUrl:
                             API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                            `?isActive=true&isContraGL=false&currencyInformationId=${
+                            // No isContraGL - the user, 2026-10-10: the lookup
+                            // does not need it.
+                            `?isActive=true&currencyInformationId=${
                               editData?.currencyInformationId ?? ''
                             }&typeId=${editData?.accTypeId ?? ''}&glCode=`,
                           getSelectedValue: getSelectedValueParentGlName

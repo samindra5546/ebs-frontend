@@ -728,7 +728,9 @@ const CreateSubsidiaryGL = ({
                                   ? {
                                       asyncOptionsUrl:
                                         API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                                        `?isActive=true&isContraGL=false&glCode=`,
+                                        // No isContraGL - the user, 2026-10-10:
+                                        // the lookup does not need it.
+                                        `?isActive=true&glCode=`,
                                       getSelectedValue:
                                         getSelectedValueParentGlName
                                     }
