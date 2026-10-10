@@ -13,7 +13,9 @@ const NEUTRAL_TONE = { rgb: '130, 134, 144', text: '#828690' };
 // neutral rather than guessing a colour for it.
 const IMPORT_STATUS_TONE = {
   uploaded: { rgb: '47, 125, 225', text: '#2f7de1' },
-  processed: { rgb: '31, 157, 99', text: '#1f9d63' }
+  processed: { rgb: '31, 157, 99', text: '#1f9d63' },
+  // Transaction log status ("Success").
+  success: { rgb: '31, 157, 99', text: '#1f9d63' }
 };
 
 export const importStatusTone = (status) =>
