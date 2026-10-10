@@ -49,6 +49,14 @@ import formatTransaction from '../transactionHelper';
 import useBranches from '../useBranches';
 
 //pdfMake
+// Tree leaf marker: contra GLs (and the net-off row, which the API sends with
+// `isContraGL: false`) get an orange dot instead of the default blue one.
+const contraLeafIcon = (original) =>
+  original?.isContraGL === true ||
+  original?.accountName === 'Contra GL Net-Off'
+    ? '🟠'
+    : undefined;
+
 // import pdfMake from 'pdfmake/build/pdfmake';
 // import pdfFonts from 'pdfmake/build/vfs_fonts';
 // import { poppinsRegular, poppinsBold } from './customFont';
@@ -285,6 +293,7 @@ const FinancialReportPreview = ({ params = {} }) => {
         header: 'SL',
         accessorKey: 'sl',
         size: 20,
+        meta: { leafIcon: contraLeafIcon },
         enableSorting: false,
         enableGlobalFilter: false,
         enableColumnFilter: false
@@ -940,6 +949,7 @@ const FinancialReportPreview = ({ params = {} }) => {
         accessorKey: 'sl',
         // size: 20,
         maxSize: 20,
+        meta: { leafIcon: contraLeafIcon },
         // minSize: 100,
         enableSorting: false,
         enableGlobalFilter: false,
