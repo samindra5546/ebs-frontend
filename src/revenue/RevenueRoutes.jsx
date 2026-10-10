@@ -12,6 +12,9 @@ import { lazy } from '@loadable/component';
  */
 const Revenue = lazy(() => import('./pages/Revenue/Revenue'));
 const AddFiles = lazy(() => import('./pages/AddFiles/AddFiles'));
+const RevenueTransactionLog = lazy(
+  () => import('./pages/RevenueTransactionLog/RevenueTransactionLog')
+);
 
 const RevenueRoutes = [
   {
@@ -22,6 +25,10 @@ const RevenueRoutes = [
     // Nested under the list, same as the other modules' create/details routes.
     path: 'revenue/add-files',
     element: <AddFiles />
+  },
+  {
+    path: 'revenue-transaction-log',
+    element: <RevenueTransactionLog />
   }
 ];
 
