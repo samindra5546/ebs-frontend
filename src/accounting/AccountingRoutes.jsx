@@ -294,6 +294,9 @@ const ParentGL = lazy(() => import('./pages/centralconfiguration/ParentGL'));
 const SubsidiaryGL = lazy(
   () => import('./pages/centralconfiguration/SubsidiaryGL')
 );
+const ContraGLMapping = lazy(
+  () => import('./pages/centralconfiguration/ContraGLMapping')
+);
 const ChartOfAccounting = lazy(
   () => import('./pages/centralconfiguration/ChartOfAccounting')
 );
@@ -878,6 +881,10 @@ const AccountingRoutes = [
   {
     path: 'general-ledger-config',
     element: <SubsidiaryGL />
+  },
+  {
+    path: 'contra-gl-mapping',
+    element: <ContraGLMapping />
   },
   {
     path: 'chart-of-account',
