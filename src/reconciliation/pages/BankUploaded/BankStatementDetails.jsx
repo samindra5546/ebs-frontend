@@ -4,7 +4,9 @@ import { useLocation, useParams } from 'react-router-dom';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
+import useBankAccountOptions from '@reconciliation/hooks/use-bank-account-options.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
+import BankUploadSummaryCard from '@reconciliation/pages/BankReconciliation/BankUploadSummaryCard';
 import { BREADCRUMB_TEXT } from '@reconciliation/Utils/breadcrumbText';
 
 // --- other modules ---
@@ -21,10 +23,15 @@ import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 const DEFAULT_PAGE = 1;
 const DEFAULT_SIZE = 20;
 
-/**
+/*
+ * The key/value header below is COMMENTED OUT 2026-10-10 (user: match Bank
+ * Reconciliation's Upload Summary card - "ultimately it is the same thing with
+ * a different UI"). The header is now that card (BankUploadSummaryCard); this
+ * list, renderHeaderValue, headerRows and the old JSX are kept for a revert.
+ *
  * Header facts, in reading order. `isCount` renders 0 as "0" - nothing
  * skipped is a result, not a missing value.
- */
+ *
 const HEADER_ROWS = [
   { key: 'bankCode', label: 'Bank Code' },
   { key: 'bankName', label: 'Bank Name' },
@@ -38,27 +45,29 @@ const HEADER_ROWS = [
   { key: 'createdDate', label: 'Uploaded At', isDateTime: true },
   { key: 'remarks', label: 'Remarks' }
 ];
+ */
 
 /** Null in every sample so far - declared, but hidden until it carries data. */
 const OPTIONAL_LINE_COLUMNS = ['secondaryDescription', 'chequeNumber'];
 
-const renderHeaderValue = (
-  header,
-  { key, isDate, isDateTime, isAmount, isCount }
-) => {
-  const value = header?.[key];
-
-  if (isDate) return value ? dateFormatter(value) : 'N/A';
-  if (isDateTime) return value ? formatDateWithTime12H(value) : 'N/A';
-  if (isAmount)
-    return value === null || value === undefined || value === ''
-      ? 'N/A'
-      : amountFormatter(value);
-  if (isCount)
-    return typeof value === 'number' ? value.toLocaleString() : 'N/A';
-
-  return value || 'N/A';
-};
+// Commented out 2026-10-10 with HEADER_ROWS above.
+// const renderHeaderValue = (
+//   header,
+//   { key, isDate, isDateTime, isAmount, isCount }
+// ) => {
+//   const value = header?.[key];
+//
+//   if (isDate) return value ? dateFormatter(value) : 'N/A';
+//   if (isDateTime) return value ? formatDateWithTime12H(value) : 'N/A';
+//   if (isAmount)
+//     return value === null || value === undefined || value === ''
+//       ? 'N/A'
+//       : amountFormatter(value);
+//   if (isCount)
+//     return typeof value === 'number' ? value.toLocaleString() : 'N/A';
+//
+//   return value || 'N/A';
+// };
 
 /** Right-aligned amount cell. The side with no movement reads 0.00. */
 const amountColumn = (header, accessorKey) => ({
@@ -85,16 +94,55 @@ const BankStatementDetails = () => {
 
   const header = location.state?.upload ?? null;
 
-  /**
+  /*
+   * Commented out 2026-10-10 with HEADER_ROWS above.
+   *
    * Only the facts the source actually carries. The header arrives from two
    * places with different shapes - a `GetAll` row (from the list) or the
    * upload result (from Bank Reconciliation's summary card), which has no
    * bankName / createdDate / remarks. A key that is ABSENT is skipped rather
    * than shown as "N/A"; a key that is present but null still reads "N/A".
+   *
+   * const headerRows = HEADER_ROWS.filter(
+   *   (row) => header?.[row.key] !== undefined
+   * );
    */
-  const headerRows = HEADER_ROWS.filter(
-    (row) => header?.[row.key] !== undefined
+
+  /**
+   * The header is Bank Reconciliation's Upload Summary card, fed whichever
+   * shape arrived - the card shows a tile only for a key that is present:
+   *  - from Bank Reconciliation's card: the upload result, all 8 figures;
+   *  - from the history list: a `GetAll` row, which carries only Lines
+   *    Imported, Rows Skipped and the two balances (seen 2026-10-10 - no
+   *    rows read / lines with reference / total debit / total credit).
+   *
+   * The account label comes with the state from Bank Reconciliation. A list
+   * row has `bankAccountId` only, so it is looked up in the same
+   * BankAccounts list the upload form uses; the bank code stands in until
+   * (or unless) that resolves.
+   */
+  const labelFromState = location.state?.bankAccountLabel ?? '';
+  const { bankAccountOptions } = useBankAccountOptions(
+    hasViewPermission && Boolean(header?.bankAccountId) && !labelFromState
   );
+  const bankAccountLabel =
+    labelFromState ||
+    bankAccountOptions.find((option) => option.id === header?.bankAccountId)
+      ?.name ||
+    header?.bankCode ||
+    '';
+
+  /** What a history row adds that the card's tiles do not show. */
+  const headerFacts = [
+    { label: 'Bank', value: header?.bankName },
+    {
+      label: 'Uploaded At',
+      value: header?.createdDate
+        ? formatDateWithTime12H(header.createdDate)
+        : ''
+    },
+    { label: 'Remarks', value: header?.remarks }
+  ];
 
   const { TITLE_TEXT, BANK_UPLOADED_DETAILS, BANK_UPLOADED_LINES } =
     BREADCRUMB_TEXT.bankUploaded;
@@ -188,6 +236,17 @@ const BankStatementDetails = () => {
               <div className="col-lg-12">
                 <div className="card">
                   <div className="card-body">
+                    <BankUploadSummaryCard
+                      summary={header}
+                      bankAccountLabel={bankAccountLabel}
+                      // This page IS the imported lines.
+                      showViewLines={false}
+                      facts={headerFacts}
+                      className=""
+                    />
+
+                    {/* Old key/value header - commented out 2026-10-10, see
+                        HEADER_ROWS.
                     <h4 className="card-title mb-3">{BANK_UPLOADED_DETAILS}</h4>
 
                     <div className="row g-2">
@@ -201,7 +260,7 @@ const BankStatementDetails = () => {
                           </div>
                         </div>
                       ))}
-                    </div>
+                    </div> */}
                   </div>
                 </div>
               </div>

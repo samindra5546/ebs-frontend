@@ -7,14 +7,19 @@ import * as yup from 'yup';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
+import CreatedVoucherNo from '@reconciliation/components/CreatedVoucherNo';
 import ResolveFailureAlert from '@reconciliation/components/ResolveFailureAlert';
 import SettlementAccountField from '@reconciliation/components/SettlementAccountField';
 import usePost from '@reconciliation/hooks/use-post.hook';
+import { createdVouchersAlert } from '@reconciliation/Utils/alerts';
 import { FINDING_ACTION } from '@reconciliation/Utils/bankReconLines';
 import { toFailureDetails } from '@reconciliation/Utils/failureDetails';
 import {
   RESOLVE_PANEL_STYLE,
   RESOLVE_TEXT_MAX,
+  SETTLEMENT_ACCOUNT_DEFAULTS,
+  SETTLEMENT_ACCOUNT_SCHEMA,
+  settlementAccountPayload,
   trimmedText
 } from '@reconciliation/Utils/resolveForm';
 
@@ -29,17 +34,41 @@ import amountFormatter from '@accounting/utils/other-text';
 const OPTIONAL_REMARK = trimmedText('Remark', { required: false });
 
 const SCHEMA_BY_ACTION = {
-  // CreateVouchers also needs the account to post against.
+  // CreateVouchers also needs the account to post against (and its sub
+  // ledger, when the account is a recon GL).
   [FINDING_ACTION.CREATE_VOUCHERS]: yup.object({
-    chartOfAccountId: yup.string().required('Choose an account'),
+    ...SETTLEMENT_ACCOUNT_SCHEMA,
     remark: OPTIONAL_REMARK
   }),
   [FINDING_ACTION.MARK_AWAITING]: yup.object({ remark: OPTIONAL_REMARK })
+  // Mark as Open Item commented out 2026-10-10 (user): MarkOpenItem is deprecated.
+  // [FINDING_ACTION.MARK_OPEN_ITEM]: yup.object({ remark: OPTIONAL_REMARK })
 };
 
 const ENDPOINT_BY_ACTION = {
   [FINDING_ACTION.CREATE_VOUCHERS]: API.BANK_RECON_RESOLVE_CREATE_VOUCHERS,
   [FINDING_ACTION.MARK_AWAITING]: API.BANK_RECON_RESOLVE_MARK_AWAITING
+  // Mark as Open Item commented out 2026-10-10 (user): MarkOpenItem is deprecated.
+  // [FINDING_ACTION.MARK_OPEN_ITEM]: API.BANK_RECON_RESOLVE_MARK_OPEN_ITEM
+};
+
+/** Words for the one-line actions; Create Vouchers builds its own. */
+const SINGLE_LINE_COPY = {
+  [FINDING_ACTION.MARK_AWAITING]: {
+    title: 'Mark Awaiting GL Entry',
+    submit: 'Mark Awaiting',
+    note: "Use this when the line's GL entry is still to be posted. The line is marked as awaiting its GL entry.",
+    success: 'The line was marked as awaiting its GL entry',
+    failure: 'The line could not be marked as awaiting.'
+  }
+  // Mark as Open Item commented out 2026-10-10 (user): MarkOpenItem is deprecated.
+  // [FINDING_ACTION.MARK_OPEN_ITEM]: {
+  //   title: 'Mark as Open Item',
+  //   submit: 'Mark Open Item',
+  //   note: "Use this when the bank has not shown this GL entry yet and it is expected on next month's statement.",
+  //   success: 'The line was marked as an open item',
+  //   failure: 'The line could not be marked as an open item.'
+  // }
 };
 
 /** Lines taller than this scroll inside the list instead of the modal. */
@@ -63,12 +92,14 @@ const FAILED_LINE_STYLE = {
 
 /**
  * CreateVouchers answers PER LINE: `data` holds one entry per requested line,
- * `{ runLineId, created, createdVoucherId, message, ... }` - seen on a 400
- * (2026-10-08: "0 of 2 created. The rest are listed with the reason.", each
- * entry's message "A transaction cannot be settled against the bank account
- * itself."), and read the same way from a 200, where some lines may have been
- * created and others not. The entries' `rowOrder` / `amount` came back 0, so
- * they are matched to this screen's lines on `runLineId` alone.
+ * `{ runLineId, created, createdVoucherId, createdVoucherNo, message, ... }` -
+ * seen on a 400 (2026-10-08: "0 of 2 created. The rest are listed with the
+ * reason.", each entry's message "A transaction cannot be settled against the
+ * bank account itself."), and read the same way from a 200, where some lines
+ * may have been created and others not. On that 400 the entries' `rowOrder` /
+ * `amount` came back 0, so they are matched to this screen's lines on
+ * `runLineId` alone. A created entry carries `createdVoucherNo`
+ * ("2445-09-26-JE-100", 2026-10-10), shown for the user to copy.
  */
 const toLineResults = (data) =>
   new Map(
@@ -76,7 +107,11 @@ const toLineResults = (data) =>
       .filter((entry) => entry?.runLineId)
       .map((entry) => [
         entry.runLineId,
-        { created: Boolean(entry.created), message: entry?.message ?? '' }
+        {
+          created: Boolean(entry.created),
+          voucherNo: entry?.createdVoucherNo ?? '',
+          message: entry?.message ?? ''
+        }
       ])
   );
 
@@ -99,8 +134,65 @@ const lineSide = (line) => {
       };
 };
 
+/**
+ * A GL-side line: no statement row at all, only the GL entry the bank has not
+ * shown yet (its `rowOrder` is a position AFTER the statement, so it is not
+ * shown).
+ */
+const isGlOnlyLine = (line) =>
+  !line?.bankTransactionDate && !line?.bankDescription;
+
+/** A GL-side line: voucher no. and date, amount and side, its narration. */
+const GlLineSummary = ({ line }) => {
+  const gl = (Array.isArray(line?.glLines) ? line.glLines : [])[0] ?? null;
+
+  return (
+    <>
+      <div className="d-flex justify-content-between gap-2">
+        <span className="fs-12 text-muted">
+          {[gl?.transNo, dateFormatter(line?.lineDate ?? gl?.transDate)]
+            .filter(Boolean)
+            .join(' · ')}
+        </span>
+        <span className="fw-semibold text-nowrap">
+          {amountFormatter(line?.amount)}
+          <span className="text-muted fw-normal ms-1">
+            {line?.directionName}
+          </span>
+        </span>
+      </div>
+      <div className="fs-12 text-break">
+        {gl?.genParticular ?? gl?.accountParticular}
+      </div>
+      {line?.normalizedReference && (
+        <div className="fs-12 text-muted text-break">
+          Ref. {line.normalizedReference}
+        </div>
+      )}
+    </>
+  );
+};
+
+/**
+ * Which line a voucher in the success dialog is for: its row, reference and
+ * amount - read off this screen's line, not the answer's entry, whose
+ * `rowOrder` / `amount` can come back 0.
+ */
+const voucherLineDetail = (line) =>
+  isGlOnlyLine(line)
+    ? ''
+    : [
+        line?.rowOrder != null ? `Row ${line.rowOrder}` : '',
+        line?.bankReference ? `Ref. ${line.bankReference}` : '',
+        amountFormatter(lineSide(line).amount)
+      ]
+        .filter(Boolean)
+        .join(' · ');
+
 /** One bank line: row, date, amount and side, then its description. */
 const LineSummary = ({ line }) => {
+  if (isGlOnlyLine(line)) return <GlLineSummary line={line} />;
+
   const side = lineSide(line);
 
   return (
@@ -165,10 +257,13 @@ const LineTotals = ({ lines }) => {
 };
 
 /**
- * Resolves bank-side findings - statement lines with no GL entry:
+ * Resolves findings. Bank-side - statement lines with no GL entry:
  *   CreateVouchers - one line or several (`lines`), posted against a
  *                    settlement account the user picks;
  *   MarkAwaiting   - one line, whose GL entry is still to come.
+ * GL-side - none: Mark as Open Item commented out 2026-10-10 (user): MarkOpenItem is deprecated.
+ *   (GlLineSummary is kept - it shows a GL-only line, should one ever come
+ *   through here again.)
  *
  * Mounted only while open, so every opening starts from a clean form. A
  * refusal is shown inside it (ResolveFailureAlert).
@@ -180,7 +275,8 @@ const BankFindingResolveModal = ({
   // vouchers can post against.
   run,
   onClose,
-  // Called with the resolved line ids.
+  // Called with the resolved line ids - possibly none - after ANY answer, so
+  // the run is refreshed even on a refusal (see onError).
   onResolved
 }) => {
   const isCreateVouchers = action === FINDING_ACTION.CREATE_VOUCHERS;
@@ -189,10 +285,12 @@ const BankFindingResolveModal = ({
   const {
     control,
     handleSubmit,
+    setValue,
+    clearErrors,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(SCHEMA_BY_ACTION[action]),
-    defaultValues: { chartOfAccountId: '', remark: '' }
+    defaultValues: { ...SETTLEMENT_ACCOUNT_DEFAULTS, remark: '' }
   });
 
   const [failure, setFailure] = useState(null);
@@ -217,9 +315,37 @@ const BankFindingResolveModal = ({
   ).length;
   const remainingCount = lines.length - createdCount;
 
+  const copy = SINGLE_LINE_COPY[action];
+
   const successMessage = isCreateVouchers
     ? `Voucher${isSeveral ? 's' : ''} created`
-    : 'The line was marked as awaiting its GL entry';
+    : copy?.success;
+
+  /**
+   * Every line has its voucher: the success dialog lists each voucher number
+   * to copy (user, 2026-10-10) - including those created by an earlier,
+   * partly refused attempt in this modal. Opened a beat after the modal
+   * closes, so the closing modal cannot pull focus back from it (the voucher
+   * screens wait the same 100ms). A toast when the answer carried no numbers.
+   */
+  const announceVouchers = (message, results) => {
+    const vouchers = lines
+      .map((line) => ({
+        voucherNo: results.get(line.id)?.voucherNo,
+        detail: voucherLineDetail(line)
+      }))
+      .filter((voucher) => voucher.voucherNo);
+
+    if (!vouchers.length) {
+      notifySuccess(message || successMessage);
+      return;
+    }
+    setTimeout(
+      () =>
+        createdVouchersAlert({ title: message || successMessage, vouchers }),
+      100
+    );
+  };
 
   /**
    * Applies a per-line answer. Lines whose voucher now exists are reported
@@ -240,12 +366,14 @@ const BankFindingResolveModal = ({
     const newlyCreated = [...results]
       .filter(([, result]) => result.created)
       .map(([id]) => id);
-    if (newlyCreated.length) onResolved?.(newlyCreated);
+    // Even when none was created: a refused line may have been resolved
+    // already, and only a refresh takes its stale row off the screen.
+    onResolved?.(newlyCreated);
 
     const remaining = lines.filter((line) => !merged.get(line.id)?.created);
     if (!remaining.length) {
-      notifySuccess(message || successMessage);
       onClose();
+      announceVouchers(message, merged);
       return true;
     }
 
@@ -273,6 +401,9 @@ const BankFindingResolveModal = ({
       return;
     }
     setFailure(toFailureDetails(body));
+    // A refusal such as "That line has already been resolved." means the
+    // screen is stale - refresh the run so the row shows its real state.
+    onResolved?.([]);
   };
 
   const { mutate: resolve, isLoading: saving } = usePost(
@@ -306,7 +437,7 @@ const BankFindingResolveModal = ({
       );
       resolve({
         runLineIds: pending.map((line) => line.id),
-        chartOfAccountId: values.chartOfAccountId,
+        ...settlementAccountPayload(values),
         ...remarkField
       });
       return;
@@ -315,8 +446,8 @@ const BankFindingResolveModal = ({
     resolve({ runLineId: lines[0]?.id, ...remarkField });
   };
 
-  let title = 'Mark Awaiting GL Entry';
-  let submitLabel = saving ? 'Saving...' : 'Mark Awaiting';
+  let title = copy?.title;
+  let submitLabel = saving ? 'Saving...' : copy?.submit;
   if (isCreateVouchers) {
     title = isSeveral
       ? `Create Vouchers - ${lines.length} lines`
@@ -341,7 +472,11 @@ const BankFindingResolveModal = ({
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="mb-3">
           <div className="fs-12 fw-semibold mb-1">
-            {isSeveral ? 'Bank lines' : 'Bank line'}
+            {lines.every(isGlOnlyLine)
+              ? 'GL entry'
+              : isSeveral
+                ? 'Bank lines'
+                : 'Bank line'}
           </div>
           <div
             className="d-flex flex-column gap-1"
@@ -368,8 +503,11 @@ const BankFindingResolveModal = ({
                   data-line-state={state}>
                   <LineSummary line={line} />
                   {state === 'created' && (
-                    <div className="fs-12 fw-semibold text-success mt-1">
-                      Voucher created
+                    <div className="d-flex flex-wrap align-items-center gap-2 fs-12 mt-1">
+                      <span className="fw-semibold text-success">
+                        Voucher created
+                      </span>
+                      <CreatedVoucherNo voucherNo={result.voucherNo} />
                     </div>
                   )}
                   {state === 'failed' && (
@@ -399,14 +537,13 @@ const BankFindingResolveModal = ({
                 run={run}
                 control={control}
                 errors={errors}
+                setValue={setValue}
+                clearErrors={clearErrors}
                 disabled={saving}
               />
             </>
           ) : (
-            <p className="fs-12 mb-0">
-              Use this when the line&apos;s GL entry is still to be posted. The
-              line is marked as awaiting its GL entry.
-            </p>
+            <p className="fs-12 mb-0">{copy?.note}</p>
           )}
 
           <CommonInputFields
@@ -429,7 +566,7 @@ const BankFindingResolveModal = ({
           fallback={
             isCreateVouchers
               ? 'The voucher could not be created.'
-              : 'The line could not be marked as awaiting.'
+              : copy?.failure
           }
           note={
             failure?.perLine

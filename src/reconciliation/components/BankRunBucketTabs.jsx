@@ -1,11 +1,13 @@
 // --- third-party packages ---
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Nav } from 'react-bootstrap';
+// MdEventRepeat went with Mark as Open Item (commented out 2026-10-10).
 import { MdHourglassEmpty, MdPostAdd } from 'react-icons/md';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
 import BankFindingResolveModal from '@reconciliation/components/BankFindingResolveModal';
+import CreatedVoucherNo from '@reconciliation/components/CreatedVoucherNo';
 import {
   FINDING_SELECT_COLUMN,
   FindingSelectionBar,
@@ -22,6 +24,7 @@ import {
   ENUM_QUERY_OPTIONS,
   FINDING_ACTION,
   LINES_QUERY_OPTIONS
+  // OPEN_ITEMS_BUCKET - Open Items tab commented out 2026-10-10, see below.
 } from '@reconciliation/Utils/bankReconLines';
 
 // --- other modules ---
@@ -44,6 +47,35 @@ const DEFAULT_SIZE = 20;
  * 2026-10-05 (that endpoint was a cross-account overview, not this run's).
  */
 const SUMMARY_TAB = 'summary';
+
+/*
+ * OPEN ITEMS TAB - COMMENTED OUT 2026-10-10 (user: "remove the Open Items tab
+ * and its related logics, no need for that for the time being" - the backend
+ * is not sending any bucket with value 6). Every piece of it in this file is
+ * commented out with the same date: these two constants, its column entries,
+ * its hint, the count query, the tab-list wiring, `isOpenItemsTab` and the
+ * "could not be loaded" note. Uncomment them together with OPEN_ITEMS_BUCKET /
+ * BUCKET_CODE.OPEN_ITEMS in Utils/bankReconLines.js. The GL Side tab's "Mark
+ * as Open Item" action stays: MarkOpenItem is still a live endpoint.
+ *
+ * Open Items is bucket 6 (see OPEN_ITEMS_BUCKET), agreed with the backend but
+ * not in the Buckets enum yet. Until the enum lists it, this stand-in tab is
+ * added so the tab exists; once it does, the enum's own entry is used and this
+ * one is not. Its lines request answers 400 until then, which shows an empty
+ * tab with a note rather than an error.
+ *
+ * const OPEN_ITEMS_FALLBACK_TAB = {
+ *   key: String(OPEN_ITEMS_BUCKET),
+ *   bucket: OPEN_ITEMS_BUCKET,
+ *   code: BUCKET_CODE.OPEN_ITEMS,
+ *   label: 'Open Items'
+ * };
+ *
+ * Bucket 6's requests fail with a 400 until the backend ships it - retrying
+ * that three times on every visit (React Query's default) only slows the tab.
+ *
+ * const OPEN_ITEMS_QUERY_OPTIONS = { ...LINES_QUERY_OPTIONS, retry: false };
+ */
 
 /**
  * Which field of the run record counts each bucket, by the enum's `code` -
@@ -105,10 +137,16 @@ const EXCLUDED_COLUMNS_BY_BUCKET = {
   ],
   [BUCKET_CODE.GL_SIDE_FINDING]: [
     ...BANK_STATEMENT_COLUMN_IDS,
-    ...MATCH_COLUMN_IDS
+    ...MATCH_COLUMN_IDS,
+    'createdVoucherNo'
   ]
+  // Open Items tab commented out 2026-10-10 (user): the backend sends no bucket 6 for now.
+  // // Open Items are GL-side lines that were marked (see OPEN_ITEMS_BUCKET).
+  // [BUCKET_CODE.OPEN_ITEMS]: [...BANK_STATEMENT_COLUMN_IDS, ...MATCH_COLUMN_IDS]
 };
-const DEFAULT_EXCLUDED_COLUMNS = ['lineDate'];
+// Voucher No. is the bank-side tab's: only CreateVouchers posts a voucher
+// from these tables (Awaiting's MarkAwaiting does not).
+const DEFAULT_EXCLUDED_COLUMNS = ['lineDate', 'createdVoucherNo'];
 
 /**
  * Buckets shown as GL | bank PAIRS (BankRunPairedLines) instead of the
@@ -124,7 +162,30 @@ const PAIRED_BUCKET_CODES = [BUCKET_CODE.MATCH, BUCKET_CODE.MISMATCHED];
  */
 const HIDDEN_COLUMNS_BY_BUCKET = {
   [BUCKET_CODE.GL_SIDE_FINDING]: []
+  // Open Items tab commented out 2026-10-10 (user): the backend sends no bucket 6 for now.
+  // [BUCKET_CODE.OPEN_ITEMS]: []
 };
+
+/** What a GL-side tab is for - one line above its table. */
+const TAB_HINTS = {
+  // Mark as Open Item commented out 2026-10-10 (user): MarkOpenItem is deprecated.
+  // It read: "GL entries the bank statement has not shown yet. Mark one as
+  // an open item when you expect it on next month's statement."
+  [BUCKET_CODE.GL_SIDE_FINDING]:
+    'GL entries the bank statement has not shown yet.'
+  // Open Items tab commented out 2026-10-10 (user): the backend sends no bucket 6 for now.
+  // [BUCKET_CODE.OPEN_ITEMS]:
+  //   "GL entries marked as open items - waiting for next month's statement."
+};
+
+/**
+ * The voucher a resolve posted for the line (`createdVoucherNo`, which Lines
+ * rows carry beside `createdVoucherId` - seen 2026-10-10), with a copy
+ * button. Module-level so the cell keeps its identity across renders.
+ */
+const VoucherNoCell = ({ getValue }) => (
+  <CreatedVoucherNo voucherNo={getValue()} showLabel={false} />
+);
 
 /** An empty cell, rather than "0.00", for a missing amount. */
 const amountCell = ({ getValue }) => {
@@ -220,20 +281,46 @@ const BankRunBucketTabs = ({ runId, run }) => {
     ENUM_QUERY_OPTIONS
   );
 
+  /*
+   * Open Items tab commented out 2026-10-10 (user): the backend sends no bucket 6 for now.
+   *
+   * How many lines are in Open Items. The run record has no count for bucket
+   * 6 (2026-10-10), so it is counted with a one-row page; the run id in the
+   * URL means a resolve refreshes it (useRefreshRun). `undefined` - no badge -
+   * while bucket 6 is not live and the request fails.
+   *
+   * const { data: openItemsCountResponse } = useGET(
+   *   `${API.BANK_RECON_RUN_LINES}?runId=${runId}&bucket=${OPEN_ITEMS_BUCKET}&pageNumber=1&pageSize=1`,
+   *   null,
+   *   Boolean(runId),
+   *   OPEN_ITEMS_QUERY_OPTIONS
+   * );
+   * const openItemsCount = openItemsCountResponse?.data?.totalRecords;
+   */
+
   const tabs = useMemo(() => {
     const buckets = (
       Array.isArray(bucketsResponse?.data) ? bucketsResponse.data : []
     )
       .filter((item) => item?.value != null)
-      .map((item) => ({
-        key: String(item.value),
-        bucket: item.value,
-        code: item?.code ?? null,
-        label: item?.name ?? item?.code ?? String(item.value),
-        // `undefined` (no badge) when the run has no count for this bucket -
-        // a missing figure must not read as 0.
-        count: run?.[BUCKET_COUNT_KEYS[item?.code]]
-      }));
+      .map((item) => {
+        // Open Items tab commented out 2026-10-10 (user): the backend sends no bucket 6 for now.
+        // // Bucket 6 is recognised by value - its code is not known yet.
+        // const isOpenItems = Number(item.value) === OPEN_ITEMS_BUCKET;
+        return {
+          key: String(item.value),
+          bucket: item.value,
+          // code: isOpenItems ? BUCKET_CODE.OPEN_ITEMS : (item?.code ?? null),
+          code: item?.code ?? null,
+          label: item?.name ?? item?.code ?? String(item.value),
+          // `undefined` (no badge) when the run has no count for this bucket
+          // - a missing figure must not read as 0.
+          // count: isOpenItems
+          //   ? openItemsCount
+          //   : run?.[BUCKET_COUNT_KEYS[item?.code]]
+          count: run?.[BUCKET_COUNT_KEYS[item?.code]]
+        };
+      });
 
     if (!buckets.length) return [];
 
@@ -248,7 +335,19 @@ const BankRunBucketTabs = ({ runId, run }) => {
       ? counts.reduce((sum, count) => sum + count, 0)
       : undefined;
 
+    // Open Items tab commented out 2026-10-10 (user): the backend sends no bucket 6 for now.
+    // // Open Items until the enum lists bucket 6 (OPEN_ITEMS_FALLBACK_TAB).
+    // // Added AFTER the total above: a bucket the enum does not have holds no
+    // // lines, so leaving it out keeps the total exact.
+    // const hasOpenItems = buckets.some(
+    //   (tab) => tab.code === BUCKET_CODE.OPEN_ITEMS
+    // );
+    // const lineTabs = hasOpenItems
+    //   ? buckets
+    //   : [...buckets, { ...OPEN_ITEMS_FALLBACK_TAB, count: openItemsCount }];
+
     return [
+      // ...lineTabs,
       ...buckets,
       {
         key: SUMMARY_TAB,
@@ -257,7 +356,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
         count: total
       }
     ];
-  }, [bucketsResponse, run]);
+  }, [bucketsResponse, run]); // + openItemsCount with the Open Items tab
 
   /** The buckets alone, for the summary list (it colours by bucket code). */
   const bucketTabs = useMemo(
@@ -300,6 +399,11 @@ const BankRunBucketTabs = ({ runId, run }) => {
   const activeTabEntry = tabs.find((tab) => tab.key === activeTab);
   const activeBucket = activeTabEntry?.bucket;
   const activeCode = activeTabEntry?.code ?? null;
+  // Open Items tab commented out 2026-10-10 (user): the backend sends no bucket 6 for now.
+  // // Open Items are GL-side lines too - same columns, same labels.
+  // const isOpenItemsTab = activeCode === BUCKET_CODE.OPEN_ITEMS;
+  // const isGlSideTab =
+  //   activeCode === BUCKET_CODE.GL_SIDE_FINDING || isOpenItemsTab;
   const isGlSideTab = activeCode === BUCKET_CODE.GL_SIDE_FINDING;
   const isBankSideTab = activeCode === BUCKET_CODE.BANK_SIDE_FINDING;
   const isPairedTab = PAIRED_BUCKET_CODES.includes(activeCode);
@@ -309,10 +413,13 @@ const BankRunBucketTabs = ({ runId, run }) => {
   // Everything in the URL with `null` params, so the query KEY is the URL and
   // each run/bucket/page is its own cache entry. The summary tab fetches its
   // own (BankReconSummaryList), so this one is for bucket tabs only.
+  // `isError: linesFailed` and the OPEN_ITEMS_QUERY_OPTIONS switch went with
+  // the Open Items tab (commented out 2026-10-10) - only its note read them.
   const { data, isFetching } = useGET(
     `${API.BANK_RECON_RUN_LINES}?runId=${runId}&bucket=${activeBucket}&pageNumber=${page}&pageSize=${size}`,
     null,
     Boolean(runId) && isTableTab,
+    // isOpenItemsTab ? OPEN_ITEMS_QUERY_OPTIONS : LINES_QUERY_OPTIONS
     LINES_QUERY_OPTIONS
   );
 
@@ -327,15 +434,27 @@ const BankRunBucketTabs = ({ runId, run }) => {
   /**
    * Bank-side findings - statement lines with no GL entry - are resolved from
    * this table (user, 2026-10-08): Create Voucher / Mark Awaiting per row, and
-   * Create Vouchers for several lines ticked with the checkboxes.
+   * Create Vouchers for several lines ticked with the checkboxes. No Rectify
+   * here - that is the Mismatched tab's (user, 2026-10-10).
    */
   const canResolveFindings = isBankSideTab && hasUpdatePermission;
+
+  /*
+   * Mark as Open Item commented out 2026-10-10 (user): MarkOpenItem is deprecated.
+   * The GL Side tab is read-only now.
+   *
+   * A GL-side finding is resolved by marking it an open item - it waits for
+   * next month's statement (user, 2026-10-10).
+   *
+   * const canMarkOpenItems =
+   *   activeCode === BUCKET_CODE.GL_SIDE_FINDING && hasUpdatePermission;
+   */
 
   /** The finding modal that is open: `{ action, lines }`. */
   const [findingAction, setFindingAction] = useState(null);
 
   /** A resolve makes the whole run stale - see useRefreshRun. */
-  const refreshRun = useRefreshRun(runId);
+  const refreshRun = useRefreshRun(runId, run?.bankAccountId);
 
   /**
    * The page's rows with the four enum ints named INTO the data. Not in a
@@ -376,11 +495,28 @@ const BankRunBucketTabs = ({ runId, run }) => {
 
   /** Per-row actions, for an open bank-side finding only. */
   const findingActionIcons = useMemo(() => {
-    if (!canResolveFindings) return [];
     const isOpen = (row) => !row?.original?.isResolved;
+    // Mark as Open Item commented out 2026-10-10 (user): MarkOpenItem is deprecated.
+    // if (canMarkOpenItems) {
+    //   return [
+    //     {
+    //       icon: <MdEventRepeat size={16} />,
+    //       tooltip: 'Mark as Open Item',
+    //       bgColor: 'btn-primary',
+    //       testId: 'bank-finding-mark-open-item',
+    //       isShow: isOpen,
+    //       handler: (line) =>
+    //         setFindingAction({
+    //           action: FINDING_ACTION.MARK_OPEN_ITEM,
+    //           lines: [line]
+    //         })
+    //     }
+    //   ];
+    // }
+    if (!canResolveFindings) return [];
     return [
       {
-        icon: <MdPostAdd size={16}/>,
+        icon: <MdPostAdd size={16} />,
         tooltip: 'Create Voucher',
         bgColor: 'btn-primary',
         testId: 'bank-finding-create-voucher',
@@ -392,7 +528,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
           })
       },
       {
-        icon: <MdHourglassEmpty size={16}/>,
+        icon: <MdHourglassEmpty size={16} />,
         tooltip: 'Mark Awaiting GL Entry',
         bgColor: 'btn-warning',
         testId: 'bank-finding-mark-awaiting',
@@ -404,7 +540,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
           })
       }
     ];
-  }, [canResolveFindings]);
+  }, [canResolveFindings]); // + canMarkOpenItems with Mark as Open Item
 
   const columns = useMemo(() => {
     const lineColumns = [
@@ -485,6 +621,13 @@ const BankRunBucketTabs = ({ runId, run }) => {
       },
       enumColumn('Resolved Action', 'resolvedActionName'),
       {
+        // Bank-side tab only (see EXCLUDED_COLUMNS_BY_BUCKET).
+        header: 'Voucher No.',
+        accessorKey: 'createdVoucherNo',
+        cell: VoucherNoCell,
+        filterFn: 'customFilter'
+      },
+      {
         header: 'Resolved At',
         accessorKey: 'resolvedDate',
         cell: ({ getValue }) => formatDateWithTime12H(getValue()) || '',
@@ -512,7 +655,21 @@ const BankRunBucketTabs = ({ runId, run }) => {
 
   return (
     <div className="mt-4">
-      <h5 className="mb-3">Reconciliation Lines</h5>
+      <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h5 className="mb-0">Reconciliation Lines</h5>
+        {/* The run's unresolved total - the one tally kept after the summary
+            card's count tiles went (user, 2026-10-10); the per-bucket counts
+            are on the tabs below. Refreshes with the run after a resolve. */}
+        {typeof run?.unresolvedCount === 'number' && (
+          <span
+            className={`badge ${run.unresolvedCount > 0 ? 'bg-danger text-white' : 'bg-success text-white'}`}
+            data-testid="bank-run-unresolved">
+            {run.unresolvedCount > 0
+              ? `${run.unresolvedCount.toLocaleString()} unresolved`
+              : 'All resolved'}
+          </span>
+        )}
+      </div>
 
       <Nav
         ref={tabStripRef}
@@ -558,6 +715,21 @@ const BankRunBucketTabs = ({ runId, run }) => {
         )}
         {isTableTab && (
           <FindingSelectionProvider value={selection}>
+            {TAB_HINTS[activeCode] && (
+              <p className="fs-12 text-muted mb-2">{TAB_HINTS[activeCode]}</p>
+            )}
+            {/* Open Items tab commented out 2026-10-10 (user): the backend
+                sends no bucket 6 for now.
+            Until bucket 6 ships, its request is refused - say so rather
+                than leave an empty table that reads as "no open items".
+            {isOpenItemsTab && linesFailed && (
+              <p
+                className="fs-12 fw-semibold mb-2"
+                data-testid="bank-open-items-unavailable">
+                Open Items could not be loaded - the server may not provide this
+                tab yet.
+              </p>
+            )} */}
             {canResolveFindings && (
               <FindingSelectionBar
                 onCreateVouchers={(selectedLines) =>
