@@ -34,12 +34,32 @@ const SCHEMA_BY_ACTION = {
     chartOfAccountId: yup.string().required('Choose an account'),
     remark: OPTIONAL_REMARK
   }),
-  [FINDING_ACTION.MARK_AWAITING]: yup.object({ remark: OPTIONAL_REMARK })
+  [FINDING_ACTION.MARK_AWAITING]: yup.object({ remark: OPTIONAL_REMARK }),
+  [FINDING_ACTION.MARK_OPEN_ITEM]: yup.object({ remark: OPTIONAL_REMARK })
 };
 
 const ENDPOINT_BY_ACTION = {
   [FINDING_ACTION.CREATE_VOUCHERS]: API.BANK_RECON_RESOLVE_CREATE_VOUCHERS,
-  [FINDING_ACTION.MARK_AWAITING]: API.BANK_RECON_RESOLVE_MARK_AWAITING
+  [FINDING_ACTION.MARK_AWAITING]: API.BANK_RECON_RESOLVE_MARK_AWAITING,
+  [FINDING_ACTION.MARK_OPEN_ITEM]: API.BANK_RECON_RESOLVE_MARK_OPEN_ITEM
+};
+
+/** Words for the one-line actions; Create Vouchers builds its own. */
+const SINGLE_LINE_COPY = {
+  [FINDING_ACTION.MARK_AWAITING]: {
+    title: 'Mark Awaiting GL Entry',
+    submit: 'Mark Awaiting',
+    note: "Use this when the line's GL entry is still to be posted. The line is marked as awaiting its GL entry.",
+    success: 'The line was marked as awaiting its GL entry',
+    failure: 'The line could not be marked as awaiting.'
+  },
+  [FINDING_ACTION.MARK_OPEN_ITEM]: {
+    title: 'Mark as Open Item',
+    submit: 'Mark Open Item',
+    note: "Use this when the bank has not shown this GL entry yet and it is expected on next month's statement. The line moves to Open Items.",
+    success: 'The line was marked as an open item',
+    failure: 'The line could not be marked as an open item.'
+  }
 };
 
 /** Lines taller than this scroll inside the list instead of the modal. */
@@ -99,8 +119,49 @@ const lineSide = (line) => {
       };
 };
 
+/**
+ * A GL-side line: no statement row at all, only the GL entry the bank has not
+ * shown yet (its `rowOrder` is a position AFTER the statement, so it is not
+ * shown).
+ */
+const isGlOnlyLine = (line) =>
+  !line?.bankTransactionDate && !line?.bankDescription;
+
+/** A GL-side line: voucher no. and date, amount and side, its narration. */
+const GlLineSummary = ({ line }) => {
+  const gl = (Array.isArray(line?.glLines) ? line.glLines : [])[0] ?? null;
+
+  return (
+    <>
+      <div className="d-flex justify-content-between gap-2">
+        <span className="fs-12 text-muted">
+          {[gl?.transNo, dateFormatter(line?.lineDate ?? gl?.transDate)]
+            .filter(Boolean)
+            .join(' · ')}
+        </span>
+        <span className="fw-semibold text-nowrap">
+          {amountFormatter(line?.amount)}
+          <span className="text-muted fw-normal ms-1">
+            {line?.directionName}
+          </span>
+        </span>
+      </div>
+      <div className="fs-12 text-break">
+        {gl?.genParticular ?? gl?.accountParticular}
+      </div>
+      {line?.normalizedReference && (
+        <div className="fs-12 text-muted text-break">
+          Ref. {line.normalizedReference}
+        </div>
+      )}
+    </>
+  );
+};
+
 /** One bank line: row, date, amount and side, then its description. */
 const LineSummary = ({ line }) => {
+  if (isGlOnlyLine(line)) return <GlLineSummary line={line} />;
+
   const side = lineSide(line);
 
   return (
@@ -165,10 +226,12 @@ const LineTotals = ({ lines }) => {
 };
 
 /**
- * Resolves bank-side findings - statement lines with no GL entry:
+ * Resolves findings. Bank-side - statement lines with no GL entry:
  *   CreateVouchers - one line or several (`lines`), posted against a
  *                    settlement account the user picks;
  *   MarkAwaiting   - one line, whose GL entry is still to come.
+ * GL-side - a GL entry the statement has not shown yet:
+ *   MarkOpenItem   - one line, expected on next month's statement.
  *
  * Mounted only while open, so every opening starts from a clean form. A
  * refusal is shown inside it (ResolveFailureAlert).
@@ -217,9 +280,11 @@ const BankFindingResolveModal = ({
   ).length;
   const remainingCount = lines.length - createdCount;
 
+  const copy = SINGLE_LINE_COPY[action];
+
   const successMessage = isCreateVouchers
     ? `Voucher${isSeveral ? 's' : ''} created`
-    : 'The line was marked as awaiting its GL entry';
+    : copy?.success;
 
   /**
    * Applies a per-line answer. Lines whose voucher now exists are reported
@@ -315,8 +380,8 @@ const BankFindingResolveModal = ({
     resolve({ runLineId: lines[0]?.id, ...remarkField });
   };
 
-  let title = 'Mark Awaiting GL Entry';
-  let submitLabel = saving ? 'Saving...' : 'Mark Awaiting';
+  let title = copy?.title;
+  let submitLabel = saving ? 'Saving...' : copy?.submit;
   if (isCreateVouchers) {
     title = isSeveral
       ? `Create Vouchers - ${lines.length} lines`
@@ -341,7 +406,11 @@ const BankFindingResolveModal = ({
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="mb-3">
           <div className="fs-12 fw-semibold mb-1">
-            {isSeveral ? 'Bank lines' : 'Bank line'}
+            {lines.every(isGlOnlyLine)
+              ? 'GL entry'
+              : isSeveral
+                ? 'Bank lines'
+                : 'Bank line'}
           </div>
           <div
             className="d-flex flex-column gap-1"
@@ -403,10 +472,7 @@ const BankFindingResolveModal = ({
               />
             </>
           ) : (
-            <p className="fs-12 mb-0">
-              Use this when the line&apos;s GL entry is still to be posted. The
-              line is marked as awaiting its GL entry.
-            </p>
+            <p className="fs-12 mb-0">{copy?.note}</p>
           )}
 
           <CommonInputFields
@@ -429,7 +495,7 @@ const BankFindingResolveModal = ({
           fallback={
             isCreateVouchers
               ? 'The voucher could not be created.'
-              : 'The line could not be marked as awaiting.'
+              : copy?.failure
           }
           note={
             failure?.perLine

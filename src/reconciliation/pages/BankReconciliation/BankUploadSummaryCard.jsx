@@ -175,13 +175,13 @@ const BankUploadSummaryCard = ({
               View Imported Lines
             </Button>
           )}
-          <Button
+          {/* <Button
             type="button"
             variant="outline-secondary"
             size="sm"
             onClick={onDismiss}>
             Upload another
-          </Button>
+          </Button> */}
         </div>
       </div>
 

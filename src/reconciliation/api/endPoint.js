@@ -158,6 +158,11 @@ export const API = {
   // Awaiting GL Entry bucket (5), isResolved true, resolvedAction 6 (Marked
   // awaiting GL entry), and gets a `carriedItemId` - it is carried forward.
   BANK_RECON_RESOLVE_MARK_AWAITING: `${ApiPrefix}/BankReconciliationResolution/MarkAwaiting`,
+  // { runLineId, remark? } - a GL-side finding (a GL entry the statement has
+  // not shown yet) that the user expects on next month's statement. It moves
+  // to the Open Items bucket, 6 (backend, 2026-10-10 - not live yet; see
+  // OPEN_ITEMS_BUCKET in Utils/bankReconLines.js).
+  BANK_RECON_RESOLVE_MARK_OPEN_ITEM: `${ApiPrefix}/BankReconciliationResolution/MarkOpenItem`,
 
   //-------------------------------- Bank Reconciliation Enums --------------------------------
   /**

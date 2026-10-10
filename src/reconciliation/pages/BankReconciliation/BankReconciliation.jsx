@@ -215,6 +215,11 @@ const BankReconciliation = () => {
     }
 
     notifySuccess(message || 'Bank statement uploaded successfully');
+    // A new statement starts fresh: the previous upload's run (its result
+    // panel, and `hasRun`, which hides Run Reconciliation) belongs to that
+    // upload. "Upload another" used to clear it, and is commented out
+    // (2026-10-10) - without this the new statement could not be run.
+    clearRun();
     setUploadSummary(data ?? null);
     setUploadContext(pendingUploadContextRef.current);
     setValue('file', [], { shouldDirty: true });
@@ -515,68 +520,77 @@ const BankReconciliation = () => {
             </div>
             <div className="card-body">
               <form onSubmit={handleSubmit(onSubmit)}>
+                {/* Wide (xl+): Bank Account | From | To | Upload Statement on
+                    one row - the statement fills the space after To Date.
+                    md-lg: Bank Account with the date range BELOW it on the
+                    left, the statement beside them. Phone: all stacked. The
+                    xl widths (4 | 2 | 2 | 4) are the ones the fields had
+                    before, inside an 8-column left block. */}
                 <div className="row g-2">
-                  <div className="col-12 col-md-6 col-xl-4">
-                    <CommonInputFields
-                      name="bankAccountId"
-                      label="Bank Account"
-                      type="searchableDropdown"
-                      options={bankAccountOptions}
-                      labelKey="name"
-                      valueKey="id"
-                      isLoading={bankAccountsLoading}
-                      isClearable={true}
-                      optionMaxWidth="400px"
-                      required={true}
-                      floatingLabel
-                      noBottomMargin
-                      errors={errors}
-                      control={control}
-                    />
+                  <div className="col-12 col-md-6 col-xl-8">
+                    <div className="row g-2">
+                      <div className="col-12 col-xl-6">
+                        <CommonInputFields
+                          name="bankAccountId"
+                          label="Bank Account"
+                          type="searchableDropdown"
+                          options={bankAccountOptions}
+                          labelKey="name"
+                          valueKey="id"
+                          isLoading={bankAccountsLoading}
+                          isClearable={true}
+                          optionMaxWidth="400px"
+                          required={true}
+                          floatingLabel
+                          noBottomMargin
+                          errors={errors}
+                          control={control}
+                        />
+                      </div>
+
+                      <div className="col-6 col-xl-3">
+                        <CommonInputFields
+                          name="statementDateFrom"
+                          label="From Date"
+                          type="datePicker"
+                          canEdit
+                          required={true}
+                          floatingLabel
+                          noBottomMargin
+                          errors={errors}
+                          control={control}
+                        />
+                      </div>
+
+                      <div className="col-6 col-xl-3">
+                        <CommonInputFields
+                          name="statementDateTo"
+                          label="To Date"
+                          type="datePicker"
+                          canEdit
+                          // Calendar-only guard; a typed date bypasses it, so
+                          // the schema checks the pair as well.
+                          min={getValues('statementDateFrom') ?? undefined}
+                          required={true}
+                          floatingLabel
+                          noBottomMargin
+                          errors={errors}
+                          control={control}
+                        />
+                      </div>
+                    </div>
+
+                    {/* The from/to comparison is a schema-level .test(), so
+                        its message lands on the ROOT path rather than on
+                        either date field - it has to be rendered explicitly,
+                        here under the dates it is about. */}
+                    {errors?.['']?.message && (
+                      <p className="text-danger m-0 mt-2">
+                        {errors?.['']?.message}
+                      </p>
+                    )}
                   </div>
 
-                  <div className="col-6 col-md-3 col-xl-2">
-                    <CommonInputFields
-                      name="statementDateFrom"
-                      label="From Date"
-                      type="datePicker"
-                      canEdit
-                      required={true}
-                      floatingLabel
-                      noBottomMargin
-                      errors={errors}
-                      control={control}
-                    />
-                  </div>
-
-                  <div className="col-6 col-md-3 col-xl-2">
-                    <CommonInputFields
-                      name="statementDateTo"
-                      label="To Date"
-                      type="datePicker"
-                      canEdit
-                      // Calendar-only guard; a typed date bypasses it, so the
-                      // schema checks the pair as well.
-                      min={getValues('statementDateFrom') ?? undefined}
-                      required={true}
-                      floatingLabel
-                      noBottomMargin
-                      errors={errors}
-                      control={control}
-                    />
-                  </div>
-                </div>
-
-                {/* The from/to comparison is a schema-level .test(), so its
-                    message lands on the ROOT path rather than on either date
-                    field - it has to be rendered explicitly. */}
-                {errors?.['']?.message && (
-                  <p className="text-danger m-0 mt-2">
-                    {errors?.['']?.message}
-                  </p>
-                )}
-
-                <div className="row mt-2 g-2">
                   <div className="col-12 col-md-6 col-xl-4">
                     <Label label="Upload Statement" required={true} />
                     <MultiVoucherAttachment

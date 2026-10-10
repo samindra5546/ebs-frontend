@@ -30,8 +30,23 @@ export const BUCKET_CODE = {
   MISMATCHED: 'Mismatched',
   BANK_SIDE_FINDING: 'BankSideFinding',
   GL_SIDE_FINDING: 'GlSideFinding',
-  AWAITING: 'Awaiting'
+  AWAITING: 'Awaiting',
+  // The FRONTEND's code for bucket 6 - see OPEN_ITEMS_BUCKET.
+  OPEN_ITEMS: 'OpenItems'
 };
+
+/**
+ * Open Items - bucket 6 (backend, 2026-10-10). A GL-side finding the user
+ * marks as an open item (`MarkOpenItem`) moves here, to wait for next month's
+ * statement.
+ *
+ * Agreed but NOT LIVE yet: the Buckets enum still stops at 5 and
+ * `Lines?bucket=6` answers 400 ("The value '6' is invalid."). Its `code` has
+ * not been given, so - unlike every other bucket - it is recognised by its
+ * VALUE, and BUCKET_CODE.OPEN_ITEMS is the code the frontend gives it. Switch
+ * to the backend's code once the enum carries it.
+ */
+export const OPEN_ITEMS_BUCKET = 6;
 
 /**
  * The buckets whose UNRESOLVED lines still need a person to decide - shown
@@ -88,16 +103,20 @@ export const RESOLUTION = {
 };
 
 /**
- * The two ways a bank-side finding (a statement line with no GL entry) is
- * resolved (user, 2026-10-08):
+ * How a finding is resolved.
+ * Bank-side (a statement line with no GL entry - user, 2026-10-08):
  *   CreateVouchers - one line from its row button, or several at once picked
  *                    with the checkboxes; posted against a settlement
  *                    account the user picks.
  *   MarkAwaiting   - one line, whose GL entry is still to come.
+ * GL-side (a GL entry the statement has not shown yet - user, 2026-10-10):
+ *   MarkOpenItem   - one line, expected on next month's statement; it moves
+ *                    to the Open Items tab.
  */
 export const FINDING_ACTION = {
   CREATE_VOUCHERS: 'createVouchers',
-  MARK_AWAITING: 'markAwaiting'
+  MARK_AWAITING: 'markAwaiting',
+  MARK_OPEN_ITEM: 'markOpenItem'
 };
 
 /** Amounts are fixed-decimal strings; compare them to the poisha. */

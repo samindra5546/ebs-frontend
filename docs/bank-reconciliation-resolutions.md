@@ -2,7 +2,9 @@
 
 How each tab of a bank reconciliation run lets a user resolve its lines: which
 lines can be acted on, which button they get, which endpoint it calls and what
-the request carries. Current as of 2026-10-08.
+the request carries. Also records the screen design decisions for the upload
+form and the run summary ([Screen design decisions](#screen-design-decisions)).
+Current as of 2026-10-10.
 
 The tabs appear on **Bank Run Details** (`/bank-run-history/:id/details`) and
 under the run result on **Bank Reconciliation** (`/bank-reconciliation`).
@@ -32,8 +34,9 @@ under the run result on **Bank Reconciliation** (`/bank-reconciliation`).
 | Match (`Match`)                            | none                                      | —                                                                  | —                                                     |
 | Mismatched (`Mismatched`)                  | unresolved, with a mapped mismatch reason | Choose GL · Rectify · Accept Group · Create Voucher → Accept Group | ChooseGlEntry · Rectify · AcceptGroup · CreateVoucher |
 | Findings - Bank Side (`BankSideFinding`)   | unresolved                                | Create Voucher (row) · Create Vouchers (ticked) · Mark Awaiting    | CreateVouchers · MarkAwaiting                         |
-| Findings - GL Side (`GlSideFinding`)       | none yet                                  | —                                                                  | —                                                     |
+| Findings - GL Side (`GlSideFinding`)       | unresolved                                | Mark as Open Item (row)                                            | MarkOpenItem                                          |
 | Awaiting GL Entry (`Awaiting`)             | none                                      | —                                                                  | —                                                     |
+| Open Items (bucket 6, not live yet)        | none (read-only)                          | —                                                                  | —                                                     |
 | Reconciliation Summary (frontend-only tab) | —                                         | Submit for Approval (placeholder)                                  | none yet                                              |
 
 ## Match
@@ -153,14 +156,59 @@ row buttons:
 
 ## Findings - GL Side
 
-No actions yet. The backend has three endpoints that are **not wired
-anywhere**, possibly meant for this tab, all `{ runLineId, remark? }`:
-`MarkOpenItem`, `Remark` and `Reset`. Which tab gets them, and when, still needs
-deciding.
+GL entries the bank statement has not shown yet. Each unresolved line gets one
+row button:
+
+| Action            | Where      | Endpoint       | Body                     |
+| ----------------- | ---------- | -------------- | ------------------------ |
+| Mark as Open Item | row button | `MarkOpenItem` | `{ runLineId, remark? }` |
+
+- **When to use it:** the user expects the entry on **next month's statement**,
+  so it waits rather than being corrected now (user, 2026-10-10).
+- `remark` is optional and left out when empty. There is no account to pick.
+- The modal shows the GL entry: voucher no., date, amount, narration and
+  reference. A GL-side line has no statement row, and its `rowOrder` (101 on a
+  100-line statement) is a position after the statement, so no row number is
+  shown.
+- After success the run is refetched, and the line moves to **Open Items**.
+
+**Watch out:** a GL-side line already carries a `carriedItemId` **before** it is
+marked. The backend creates the carried item (side "GL side - waiting for the
+bank", type Outstanding / Deposit in Transit) when it classifies the line, and
+that is what `outstandingTotal` / `depositInTransitTotal` count. So
+`carriedItemId` does **not** mean "marked as open item".
 
 ## Awaiting GL Entry
 
 Read-only.
+
+## Open Items
+
+**Bucket 6** (agreed with the backend 2026-10-10). A GL-side line marked with
+`MarkOpenItem` moves here to wait for next month's statement. Read-only: no
+actions. It shows the resolved action ("Marked as an open item"), when it was
+marked, and the remark. Lines come from `Lines?runId=&bucket=6`.
+
+**Not live yet.** The Buckets enum still stops at 5, and `Lines?bucket=6`
+answers **400** ("The value '6' is invalid."). The frontend copes like this:
+
+- **The tab is added by the frontend until the enum lists bucket 6.** It comes
+  after Awaiting GL Entry, in enum order. Once the enum carries value 6, the
+  enum's own entry is used instead, so there is never a duplicate.
+- **Bucket 6 is recognised by its value**, unlike every other bucket (matched
+  on `code`), because its code has not been given. The frontend calls it
+  `OpenItems`; switch to the backend's code once known.
+- **While the request fails**, the tab shows "Open Items could not be loaded -
+  the server may not provide this tab yet." instead of an empty table that
+  would read as "no open items". Bucket-6 requests don't retry, so a visit
+  costs two quick 400s and no error pop-up.
+- **The badge** comes from a one-row count request (`pageSize=1`, read
+  `totalRecords`): the run record has no open-items count yet. No badge while
+  that request fails.
+- **The Reconciliation Summary total** sums the run record's counts for the
+  buckets the enum lists, plus bucket 6's count once the enum lists it. A
+  bucket the enum does not have can hold no lines, so the total stays exact in
+  both states.
 
 ## Reconciliation Summary
 
@@ -187,6 +235,62 @@ statement vs resolution:
 | Settlement accounts | `GET BankReconciliationLookup/SettlementAccounts?bankAccountId=<run.bankAccountId>`        | The **GL Account** dropdown in Create Voucher and Create Vouchers. `bankAccountId` is required (400 without it). Rows `{ chartOfAccountId, accountNo, accName }`, shown as "accName (accountNo)". The run's own bank GL is not in the list (228 accounts on dev). Fetched once, the first time a voucher modal opens. |
 | Enums               | `GET BankReconciliationEnum/{Buckets, MismatchReasons, Directions, MatchOrigins, Actions}` | Tab names, the Mismatched button mapping, and readable labels. Always matched on `code`, never on the int.                                                                                                                                                                                                            |
 
+## Screen design decisions
+
+Made 2026-10-10. Everything hidden here is **commented out, not deleted**, each
+with a dated note at the spot, so it can be brought back by uncommenting.
+
+### Upload form (`/bank-reconciliation`)
+
+| Screen width                       | Layout                                                                                                |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Wide (1200px and up)               | One row: Bank Account · From Date · To Date · Upload Statement (widths 4 · 2 · 2 · 4 of 12)           |
+| Tablet / small laptop (768–1199px) | Left half: Bank Account, with From Date and To Date side by side below it. Right half: the upload box |
+| Phone (under 768px)                | Bank Account, then From Date and To Date side by side, then the upload box                            |
+
+- The "From Date must not be after To Date" message sits directly under the two
+  dates.
+- Clear and Upload stay at the bottom right.
+
+### Upload summary card
+
+- **"Upload another" is commented out.** The form's **Clear** is now the only
+  button that discards an upload and its run.
+- **A new successful upload clears the previous run itself.** Without this, the
+  old run's result stayed on screen and Run Reconciliation stayed hidden for
+  the new statement, because the page still thought it had run. "Upload
+  another" used to take care of that.
+- The card still receives `onDismiss`; it is unused while the button is
+  commented out (one lint warning), kept so the button can be restored as-is.
+
+### Run summary card (`BankRunSummaryCard`)
+
+Used by Bank Run Details and by the run result on Bank Reconciliation.
+
+- **Run ID is not shown.** The id is still used to load the run.
+- **The six count tiles are commented out:** Matched, Mismatched, Bank-Side
+  Findings, GL-Side Findings, Awaiting and Unresolved. The per-bucket counts are
+  already on the line tabs.
+- **The unresolved count moved beside "Reconciliation Lines"**, above the tabs:
+  - red **N unresolved** while lines are open, green **All resolved** at zero;
+  - hidden if the run record carries no count;
+  - it updates with the run after every resolve.
+- **The Bank Statement and General Ledger cards are commented out.** Only the
+  two closing balances remain, shown in the Difference card above the
+  Difference:
+
+  ```
+  Statement Closing Balance                     46,94,635.61
+  GL Closing Balance                           -78,35,349.00
+  ──────────────────────────────────────────────────────────
+  Difference  Adjusted Bank Balance - Adjusted GL Balance   79,51,694.02
+  ```
+
+  **The two balances shown do not subtract to the Difference.** The Difference
+  is the backend's figure after the adjustments that are no longer shown
+  (deposits in transit, outstanding payments, deposits and withdrawals not yet
+  in GL). The subtitle still says so.
+
 ## Open with the backend
 
 1. **What `chartOfAccountId` means** in CreateVoucher / CreateVouchers. The
@@ -195,24 +299,31 @@ statement vs resolution:
    transaction cannot be settled against the bank account itself". Being
    re-confirmed.
 2. **Submit for Approval:** endpoint not live yet.
-3. **`MarkOpenItem` / `Remark` / `Reset`:** not wired anywhere yet.
-4. **The singular CreateVoucher's refusal shape** has not been seen. It is read
+3. **Open Items bucket 6:** not live yet. Still needed from the backend: the
+   enum entry (its `code`), `Lines?bucket=6` accepting the value, and ideally
+   an open-items count on the run record. See [Open Items](#open-items).
+4. **`Remark` / `Reset`:** not wired anywhere yet, both
+   `{ runLineId, remark? }`.
+5. **The singular CreateVoucher's refusal shape** has not been seen. It is read
    the same way as the other refusals (`message` plus `data.failures`).
-5. **`canSubmit` vs the yellow rows**, see Reconciliation Summary.
+6. **`canSubmit` vs the yellow rows**, see Reconciliation Summary.
 
 ## Code map
 
 All under `src/reconciliation/`:
 
-| File                                     | Role                                                                                                            |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `Utils/bankReconLines.js`                | `BUCKET_CODE`, `MISMATCH_REASON_CODE`, `RESOLUTION`, `resolutionFor()`, `groupTotalsDiffer()`, `FINDING_ACTION` |
-| `components/BankRunBucketTabs.jsx`       | The tabs. Bank-side selection, row buttons and the findings modal are wired here                                |
-| `components/BankRunPairedLines.jsx`      | Match / Mismatched paired tables, the Action column, Accept Group pending                                       |
-| `components/BankResolveLineModal.jsx`    | Mismatched modal: Choose GL, Rectify, Accept Group, Create Voucher's two steps                                  |
-| `components/BankFindingResolveModal.jsx` | Bank-side modal: Create Voucher(s), Mark Awaiting, per-line results                                             |
-| `components/BankFindingSelection.jsx`    | Checkbox column, select-all, the "Create Vouchers (N)" bar                                                      |
-| `components/BankReconSummaryList.jsx`    | Reconciliation Summary tab and Submit for Approval                                                              |
-| `components/SettlementAccountField.jsx`  | The GL Account dropdown (`hooks/use-settlement-accounts.hook.js`)                                               |
-| `hooks/use-refresh-run.hook.js`          | Refetch-the-run after any resolve                                                                               |
-| `api/endPoint.js`                        | Every endpoint above, with its body documented beside it                                                        |
+| File                                                 | Role                                                                                                                                                                          |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Utils/bankReconLines.js`                            | `BUCKET_CODE`, `OPEN_ITEMS_BUCKET` (6), `MISMATCH_REASON_CODE`, `RESOLUTION`, `resolutionFor()`, `groupTotalsDiffer()`, `FINDING_ACTION`                                      |
+| `components/BankRunBucketTabs.jsx`                   | The tabs, including the Open Items stand-in until bucket 6 is in the enum (`OPEN_ITEMS_FALLBACK_TAB`). Bank-side selection, row buttons and the findings modal are wired here |
+| `components/BankRunPairedLines.jsx`                  | Match / Mismatched paired tables, the Action column, Accept Group pending                                                                                                     |
+| `components/BankResolveLineModal.jsx`                | Mismatched modal: Choose GL, Rectify, Accept Group, Create Voucher's two steps                                                                                                |
+| `components/BankFindingResolveModal.jsx`             | Findings modal: Create Voucher(s), Mark Awaiting, Mark as Open Item, per-line results                                                                                         |
+| `components/BankFindingSelection.jsx`                | Checkbox column, select-all, the "Create Vouchers (N)" bar                                                                                                                    |
+| `components/BankReconSummaryList.jsx`                | Reconciliation Summary tab and Submit for Approval                                                                                                                            |
+| `components/SettlementAccountField.jsx`              | The GL Account dropdown (`hooks/use-settlement-accounts.hook.js`)                                                                                                             |
+| `components/BankRunSummaryCard.jsx`                  | Run summary card: header, closing balances + Difference (side cards, count tiles and Run ID commented out)                                                                    |
+| `pages/BankReconciliation/BankReconciliation.jsx`    | Upload form layout; a new upload clears the previous run                                                                                                                      |
+| `pages/BankReconciliation/BankUploadSummaryCard.jsx` | Upload summary card ("Upload another" commented out)                                                                                                                          |
+| `hooks/use-refresh-run.hook.js`                      | Refetch-the-run after any resolve                                                                                                                                             |
+| `api/endPoint.js`                                    | Every endpoint above, with its body documented beside it                                                                                                                      |

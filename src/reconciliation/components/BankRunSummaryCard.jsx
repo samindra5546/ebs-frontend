@@ -52,23 +52,27 @@ const STATUS_BADGE_CLASS = {
  * The line tallies. `accent` is a left border only, never a fill - see the
  * note on RunSummaryCard's STAT_GROUPS for why a solid themed fill with white
  * text fails in the dark variant.
+ *
+ * NOT SHOWN since 2026-10-10 (user): the tiles are commented out in the
+ * render below. The per-bucket counts are already on the line tabs, and the
+ * unresolved count moved beside "Reconciliation Lines" (BankRunBucketTabs).
  */
-const COUNT_TILES = [
-  { key: 'matchedCount', label: 'Matched', accent: 'var(--success)' },
-  { key: 'mismatchedCount', label: 'Mismatched', accent: 'var(--danger)' },
-  {
-    key: 'bankSideFindingCount',
-    label: 'Bank-Side Findings',
-    accent: 'var(--warning)'
-  },
-  {
-    key: 'glSideFindingCount',
-    label: 'GL-Side Findings',
-    accent: 'var(--warning)'
-  },
-  { key: 'awaitingCount', label: 'Awaiting', accent: 'var(--info)' },
-  { key: 'unresolvedCount', label: 'Unresolved', accent: 'var(--danger)' }
-];
+// const COUNT_TILES = [
+//   { key: 'matchedCount', label: 'Matched', accent: 'var(--success)' },
+//   { key: 'mismatchedCount', label: 'Mismatched', accent: 'var(--danger)' },
+//   {
+//     key: 'bankSideFindingCount',
+//     label: 'Bank-Side Findings',
+//     accent: 'var(--warning)'
+//   },
+//   {
+//     key: 'glSideFindingCount',
+//     label: 'GL-Side Findings',
+//     accent: 'var(--warning)'
+//   },
+//   { key: 'awaitingCount', label: 'Awaiting', accent: 'var(--info)' },
+//   { key: 'unresolvedCount', label: 'Unresolved', accent: 'var(--danger)' }
+// ];
 
 /**
  * The reconciliation itself: each side's closing balance, adjusted by the
@@ -82,37 +86,50 @@ const COUNT_TILES = [
  *   4,689,635.61 - (-3,072,377.41)              = 7,762,013.02  (difference)
  * The two bank-originated totals were 0 in that sample, so their signs follow
  * the standard bank-reconciliation convention rather than observed data.
+ *
+ * NOT SHOWN since 2026-10-10 (user): the two side cards are commented out in
+ * the render below, kept for an easy revert. Only the closing balances remain,
+ * inside the Difference card (CLOSING_BALANCE_ROWS).
  */
-const RECONCILIATION_SIDES = [
-  {
-    title: 'Bank Statement',
-    rows: [
-      { key: 'statementClosingBalance', label: 'Statement Closing Balance' },
-      { key: 'depositInTransitTotal', label: 'Add: Deposits in Transit' },
-      { key: 'outstandingTotal', label: 'Less: Outstanding Payments' }
-    ],
-    total: { key: 'adjustedBankBalance', label: 'Adjusted Bank Balance' }
-  },
-  {
-    title: 'General Ledger',
-    rows: [
-      { key: 'glClosingBalance', label: 'GL Closing Balance' },
-      {
-        key: 'bankOriginatedDepositTotal',
-        label: 'Add: Bank-Originated Deposits'
-      },
-      {
-        key: 'bankOriginatedWithdrawalTotal',
-        label: 'Less: Bank-Originated Withdrawals'
-      },
-      { key: 'notYetInGlDepositTotal', label: 'Add: Deposits Not Yet in GL' },
-      {
-        key: 'notYetInGlWithdrawalTotal',
-        label: 'Less: Withdrawals Not Yet in GL'
-      }
-    ],
-    total: { key: 'adjustedGlBalance', label: 'Adjusted GL Balance' }
-  }
+// const RECONCILIATION_SIDES = [
+//   {
+//     title: 'Bank Statement',
+//     rows: [
+//       { key: 'statementClosingBalance', label: 'Statement Closing Balance' },
+//       { key: 'depositInTransitTotal', label: 'Add: Deposits in Transit' },
+//       { key: 'outstandingTotal', label: 'Less: Outstanding Payments' }
+//     ],
+//     total: { key: 'adjustedBankBalance', label: 'Adjusted Bank Balance' }
+//   },
+//   {
+//     title: 'General Ledger',
+//     rows: [
+//       { key: 'glClosingBalance', label: 'GL Closing Balance' },
+//       {
+//         key: 'bankOriginatedDepositTotal',
+//         label: 'Add: Bank-Originated Deposits'
+//       },
+//       {
+//         key: 'bankOriginatedWithdrawalTotal',
+//         label: 'Less: Bank-Originated Withdrawals'
+//       },
+//       { key: 'notYetInGlDepositTotal', label: 'Add: Deposits Not Yet in GL' },
+//       {
+//         key: 'notYetInGlWithdrawalTotal',
+//         label: 'Less: Withdrawals Not Yet in GL'
+//       }
+//     ],
+//     total: { key: 'adjustedGlBalance', label: 'Adjusted GL Balance' }
+//   }
+// ];
+
+/**
+ * The two closing balances shown above the Difference - all that is left of
+ * the Bank Statement / General Ledger cards (user, 2026-10-10).
+ */
+const CLOSING_BALANCE_ROWS = [
+  { key: 'statementClosingBalance', label: 'Statement Closing Balance' },
+  { key: 'glClosingBalance', label: 'GL Closing Balance' }
 ];
 
 /** A count, or a dash. A real 0 is an answer, so `??` not `||`. */
@@ -228,11 +245,14 @@ const BankRunSummaryCard = ({
           <div className="text-muted fs-12">
             {[bankAccountLabel, period].filter(Boolean).join(' · ')}
           </div>
+          {/* Run ID - hidden from users for now (user, 2026-10-10); kept
+              commented for an easy revert.
           {bankRunIdOf(run) && (
             <div className="text-muted fs-12">
               Run ID: <span className="fw-semibold">{bankRunIdOf(run)}</span>
             </div>
           )}
+          */}
         </div>
 
         {actions && <div className="d-flex flex-wrap gap-2">{actions}</div>}
@@ -258,6 +278,9 @@ const BankRunSummaryCard = ({
         </div>
       )}
 
+      {/* Count tiles - not required (user, 2026-10-10); kept commented for
+          an easy revert, with COUNT_TILES.
+
       <div className="row g-2">
         {COUNT_TILES.map((tile) => (
           <div className="col-6 col-md-4 col-xl-2" key={tile.key}>
@@ -273,6 +296,11 @@ const BankRunSummaryCard = ({
           </div>
         ))}
       </div>
+      */}
+
+      {/* Bank Statement / General Ledger cards - not required (user,
+          2026-10-10); their closing balances moved into the Difference card
+          below. Kept commented for an easy revert, with RECONCILIATION_SIDES.
 
       <div className="row g-3 mt-1">
         {RECONCILIATION_SIDES.map((side) => (
@@ -294,9 +322,9 @@ const BankRunSummaryCard = ({
                 </div>
               ))}
 
-              {/* `mt-auto` pins the total to the bottom, so the two adjusted
-                  balances sit on one line even though the GL side has more
-                  adjustments. */}
+              (`mt-auto` pins the total to the bottom, so the two adjusted
+              balances sit on one line even though the GL side has more
+              adjustments.)
               <div
                 className="d-flex justify-content-between align-items-baseline gap-3 pt-2 mt-auto"
                 style={{ borderTop: '1px solid var(--primary)' }}>
@@ -310,20 +338,38 @@ const BankRunSummaryCard = ({
           </div>
         ))}
       </div>
+      */}
 
       <div
-        className="d-flex flex-wrap justify-content-between align-items-baseline gap-3 mt-3 p-3 rounded"
-        style={{ backgroundColor: 'var(--card-bg)' }}>
-        <span className="fw-bold">
-          Difference
-          <span className="text-muted fs-12 fw-normal ms-2">
-            Adjusted Bank Balance - Adjusted GL Balance
+        className="mt-3 p-3 rounded"
+        style={{ backgroundColor: 'var(--card-bg)' }}
+        data-testid="bank-run-difference">
+        {CLOSING_BALANCE_ROWS.map((row) => (
+          <div
+            className="d-flex justify-content-between align-items-baseline gap-3 py-1"
+            key={row.key}>
+            <span className="text-muted fs-12">{row.label}</span>
+            <span
+              className={`fw-semibold ${isNegative(run?.[row.key]) ? 'text-danger' : ''}`}>
+              {renderAmount(run?.[row.key])}
+            </span>
+          </div>
+        ))}
+
+        <div
+          className="d-flex flex-wrap justify-content-between align-items-baseline gap-3 pt-2 mt-1"
+          style={{ borderTop: '1px solid var(--primary)' }}>
+          <span className="fw-bold">
+            Difference
+            <span className="text-muted fs-12 fw-normal ms-2">
+              Adjusted Bank Balance - Adjusted GL Balance
+            </span>
           </span>
-        </span>
-        <span
-          className={`fs-5 fw-bold ${run?.isBalanced ? 'text-success' : 'text-danger'}`}>
-          {renderAmount(run?.difference)}
-        </span>
+          <span
+            className={`fs-5 fw-bold ${run?.isBalanced ? 'text-success' : 'text-danger'}`}>
+            {renderAmount(run?.difference)}
+          </span>
+        </div>
       </div>
 
       <div
@@ -341,7 +387,7 @@ const BankRunSummaryCard = ({
           {renderAmount(run?.statementOpeningBalance)}
         </Fact>
         <Fact label="GL Lookup Window">{glWindow || '-'}</Fact>
-        <Fact label="GL Lookup Months">
+        <Fact label="GL Lookup Months (Threshold Months)">
           {`${renderCount(run?.glLookupMonthsBackward)} back / ${renderCount(run?.glLookupMonthsForward)} forward`}
         </Fact>
         <Fact label="Created At">
