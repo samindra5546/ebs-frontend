@@ -49,6 +49,11 @@ import formatTransaction from '../transactionHelper';
 import useBranches from '../useBranches';
 
 //pdfMake
+// Tree leaf marker: a GL the API flags `isContraGL` gets an orange dot instead
+// of DataTable's default blue one.
+const contraLeafIcon = (original) =>
+  original?.isContraGL === true ? '🟠' : undefined;
+
 // import pdfMake from 'pdfmake/build/pdfmake';
 // import pdfFonts from 'pdfmake/build/vfs_fonts';
 // import { poppinsRegular, poppinsBold } from './customFont';
@@ -285,6 +290,7 @@ const FinancialReportPreview = ({ params = {} }) => {
         header: 'SL',
         accessorKey: 'sl',
         size: 20,
+        meta: { leafIcon: contraLeafIcon },
         enableSorting: false,
         enableGlobalFilter: false,
         enableColumnFilter: false
@@ -940,6 +946,7 @@ const FinancialReportPreview = ({ params = {} }) => {
         accessorKey: 'sl',
         // size: 20,
         maxSize: 20,
+        meta: { leafIcon: contraLeafIcon },
         // minSize: 100,
         enableSorting: false,
         enableGlobalFilter: false,

@@ -28,11 +28,11 @@ const columns = [
   {
     header: '',
     accessorKey: 'sl',
-    // Tree leaf marker: mapped contra GL rows get their own icon instead of
-    // the default blue dot (see `mappedContraGL` handling in `tableData`).
+    // Tree leaf marker: any GL flagged `isContraGL` gets an orange dot instead
+    // of the default blue one.
     meta: {
       hideInToggler: true,
-      leafIcon: (original) => (original?.isMappedContraGL ? '🟠' : undefined)
+      leafIcon: (original) => (original?.isContraGL === true ? '🟠' : undefined)
     },
     size: 100,
     enableSorting: false,
@@ -247,7 +247,6 @@ function ChartOfAccounting() {
         const contraChildren = Array.isArray(node?.mappedContraGL)
           ? node.mappedContraGL.map((contra) => ({
               ...contra,
-              isMappedContraGL: true,
               isParent: contra?.isParent ?? 'C',
               chartOfAccountTrees: contra?.chartOfAccountTrees ?? null
             }))
