@@ -161,15 +161,18 @@ function ContraGLMappingCreate() {
           <div className="row">
             <div className="col-lg-6">
               <CommonInputFields
-                label="Contra GL"
+                label="Contra GL For"
                 name="contraGL"
-                type="dropdown"
+                type="searchableDropdown"
                 placeholder={isLoading ? 'Loading GL...' : 'Select GL'}
                 control={control}
                 errors={formState.errors}
                 options={getOptions('contra')}
-                dataLabel="displayLabel"
-                dataValue="id"
+                isLoading={isLoading}
+                labelKey="displayLabel"
+                valueKey="id"
+                optionMaxWidth="100%"
+                isClearable
                 onChangeHandler={handleContraGlChange}
               />
             </div>
