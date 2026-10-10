@@ -155,19 +155,14 @@ const groupFigures = (line) => {
 };
 
 /**
- * The gap CreateVoucher will post FOR THIS LINE, as an amount - or `null`
- * when the frontend cannot know it.
- *
- * The voucher covers that one line's gap only (backend, 2026-10-08). With a
- * single bank line the line IS the group, so the group gap is the line's gap
- * (537.00 on 2026-10-07). With several bank lines (8.00 + 1.74 + 0.26 against
- * one 9.00 entry) the backend works out each line's share, which the response
- * does not carry - so no number is claimed.
+ * The gap CreateVoucher posts, as an amount: the GROUP's gap, once (backend,
+ * 2026-10-10 - a group resolves as one, any member naming it). This replaced
+ * the 2026-10-08 answer that each bank line of a group posts its own share,
+ * which is why no figure used to be shown for a group of several lines.
+ * `differenceOnly: true` keeps it to the gap - 1.00 for 10.00 against 9.00,
+ * not the 10.00, which the UI says outright.
  */
-const lineGapLabel = (line) =>
-  (line?.groupLineCount ?? 1) > 1
-    ? null
-    : amountFormatter(groupFigures(line).gap);
+const groupGapLabel = (line) => amountFormatter(groupFigures(line).gap);
 
 /**
  * The gap voucher's number from CreateVoucher's answer - `data` is that line's
@@ -227,13 +222,29 @@ const BankResolveLineModal = ({
   // The step left when the line's first step is already done
   // (pendingStepFor) - the modal then opens on it.
   pendingStep = null,
+  // A group's lines (reasons 4, 5, 6 - `{ key, lines }`): the modal then
+  // resolves the whole group. `line` is its first member, the one sent.
+  group = null,
   onClose,
   onResolved
 }) => {
   const copy = COPY[resolution] ?? { title: 'Resolve', submit: 'Resolve' };
+
+  /** The bank lines being resolved - the group's, or just this one. */
+  const members = useMemo(
+    () => (group?.lines?.length ? group.lines : [line]),
+    [group, line]
+  );
+  const isGroup = Boolean(group?.lines?.length);
+
+  // A group's GL entries come on ONE member only (the first) - the backend
+  // does not repeat them - so they are taken from whichever carries them.
   const glLines = useMemo(
-    () => (Array.isArray(line?.glLines) ? line.glLines : []),
-    [line]
+    () =>
+      members.find(
+        (member) => Array.isArray(member?.glLines) && member.glLines.length
+      )?.glLines ?? [],
+    [members]
   );
 
   /**
@@ -256,8 +267,10 @@ const BankResolveLineModal = ({
    * that line only - 2026-10-08), so reopening the modal for a line whose
    * voucher already exists goes straight to step 2.
    */
+  // A group's voucher may be stamped on the member it was sent for only, so
+  // ANY member carrying one counts.
   const [voucherCreated, setVoucherCreated] = useState(
-    isCreateVoucher && Boolean(line?.createdVoucherId)
+    isCreateVoucher && members.some((member) => member?.createdVoucherId)
   );
 
   /**
@@ -266,10 +279,13 @@ const BankResolveLineModal = ({
    * `createdVoucherNo`, which Lines rows carry beside `createdVoucherId`.
    */
   const [voucherNo, setVoucherNo] = useState(
-    isCreateVoucher ? (line?.createdVoucherNo ?? '') : ''
+    isCreateVoucher
+      ? (members.find((member) => member?.createdVoucherNo)?.createdVoucherNo ??
+          '')
+      : ''
   );
 
-  const gapAmount = lineGapLabel(line);
+  const gapAmount = groupGapLabel(line);
 
   const isRectify = resolution === RESOLUTION.RECTIFY;
 
@@ -549,26 +565,40 @@ const BankResolveLineModal = ({
       showCloseButton={!saving}
       testId="bank-resolve-modal">
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
-        {/* The bank line being resolved, and why it is a mismatch. */}
+        {/* The bank line(s) being resolved, and why it is a mismatch. */}
         <div className="rounded p-2 mb-3" style={RESOLVE_PANEL_STYLE}>
-          <div className="fs-12 text-muted">
-            Bank line ·{' '}
-            {[
-              line?.rowOrder != null ? `Row ${line.rowOrder}` : '',
-              dateFormatter(line?.bankTransactionDate)
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          </div>
-          <div className="fw-semibold">
-            {amountFormatter(line?.amount)}
-            <span className="text-muted fw-normal ms-2">
-              {line?.bankDescription}
-            </span>
-          </div>
-          {line?.bankReference && (
-            <div className="fs-12 text-muted">Ref. {line.bankReference}</div>
+          {isGroup && (
+            <div className="fs-12 fw-semibold mb-1">
+              Group {group.key} · {members.length} bank line
+              {members.length === 1 ? '' : 's'}
+            </div>
           )}
+          {members.map((member) => (
+            <div
+              key={member?.id}
+              className={isGroup && members.length > 1 ? 'mb-1' : ''}>
+              <div className="fs-12 text-muted">
+                Bank line ·{' '}
+                {[
+                  member?.rowOrder != null ? `Row ${member.rowOrder}` : '',
+                  dateFormatter(member?.bankTransactionDate)
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </div>
+              <div className="fw-semibold">
+                {amountFormatter(member?.amount)}
+                <span className="text-muted fw-normal ms-2">
+                  {member?.bankDescription}
+                </span>
+              </div>
+              {member?.bankReference && (
+                <div className="fs-12 text-muted">
+                  Ref. {member.bankReference}
+                </div>
+              )}
+            </div>
+          ))}
           {line?.mismatchDescription && (
             <div className="fs-12 fw-semibold mt-1">
               {line.mismatchDescription}
@@ -580,6 +610,18 @@ const BankResolveLineModal = ({
           resolution === RESOLUTION.CREATE_VOUCHER) && (
           <div className="mb-3">
             <GroupTotals line={line} />
+            {/* One request resolves every member (backend, 2026-10-10). */}
+            {/* Said where accepting is the next step, not before the gap
+                voucher. */}
+            {isGroup &&
+              members.length > 1 &&
+              (resolution === RESOLUTION.ACCEPT_GROUP || voucherCreated) && (
+                <div className="fs-12 text-muted mt-1">
+                  Accepting resolves{' '}
+                  {members.length === 2 ? 'both' : `all ${members.length}`} bank
+                  lines of this group at once - they move to Match.
+                </div>
+              )}
           </div>
         )}
 
@@ -767,8 +809,9 @@ const BankResolveLineModal = ({
                   <CreatedVoucherNo voucherNo={voucherNo} />
                 </div>
               )}
-              Step 2: accept the group to finish resolving this line, or close
-              and come back to it later.
+              Step 2: accept the group to finish resolving{' '}
+              {isGroup && members.length > 1 ? 'its lines' : 'this line'}, or
+              close and come back to it later.
             </div>
           )}
 
@@ -777,21 +820,15 @@ const BankResolveLineModal = ({
               {/* Says what will be posted, in numbers - the backend posts
                   the gap only, and the user should see that amount. */}
               <p className="fs-12 mb-0">
-                {gapAmount ? (
-                  <>
-                    A voucher for the{' '}
-                    <span className="fw-semibold">{gapAmount}</span> gap only
-                    will be posted against the account you choose.
-                  </>
-                ) : (
-                  <>
-                    A voucher for{' '}
-                    <span className="fw-semibold">this line&apos;s</span> gap
-                    only will be posted against the account you choose - not the
-                    group total above.
-                  </>
-                )}{' '}
-                You then decide whether to accept the group.
+                A voucher for the{' '}
+                <span className="fw-semibold">{gapAmount}</span> gap only will
+                be posted against the account you choose - not the{' '}
+                {amountFormatter(groupFigures(line).bankTotal)} bank total.
+                {isGroup &&
+                  members.length > 1 &&
+                  ` It covers ${members.length === 2 ? 'both' : `all ${members.length}`} bank lines of the group.`}{' '}
+                You then accept the group - accepting is refused until the gap
+                is posted.
               </p>
               <SettlementAccountField
                 run={run}

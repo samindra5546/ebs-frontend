@@ -15,6 +15,7 @@ import {
   BUCKET_CODE,
   LINES_QUERY_OPTIONS,
   RESOLUTION,
+  groupResolutionFor,
   pendingStepFor,
   resolutionFor,
   settledGlLines
@@ -29,6 +30,13 @@ import { useDebounce } from '@/shared/hooks/useDebounce';
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_SIZE = 20;
+/**
+ * Mismatched shows 100 lines a page: a group's lines arrive next to each
+ * other, but a page boundary can still cut through a group, and mismatched
+ * lines are few (backend's advice, 2026-10-10). A group cut anyway is caught
+ * - see `missing` in the groups below.
+ */
+const MISMATCHED_PAGE_SIZE = 100;
 const SEARCH_DEBOUNCE_MS = 500;
 
 /**
@@ -131,6 +139,40 @@ const PENDING_EXPLANATION_STYLE = {
   ...PENDING_ROW_STYLE,
   color: 'var(--text-main)'
 };
+/**
+ * A group of lines (reasons 4, 5, 6 - one `groupKey`) is drawn as one box: a
+ * header row with its totals and its ONE button, then its lines. The border
+ * goes on the group's own <tbody> (the table collapses borders), in a tint
+ * that reads in both themes; red while the group is half-resolved.
+ */
+const GROUP_BOX_STYLE = {
+  border: '2px solid color-mix(in srgb, var(--secondary) 55%, transparent)'
+};
+const PENDING_GROUP_BOX_STYLE = { border: '2px solid var(--danger)' };
+const GROUP_HEADER_STYLE = {
+  backgroundColor: 'color-mix(in srgb, var(--secondary) 10%, transparent)',
+  color: 'var(--text-main)'
+};
+
+/**
+ * Blank space above and below a group's box (user, 2026-10-10), so the box
+ * does not butt against the next line. One full-width cell with no border:
+ * the GL | bank divider and the row rules stop at it instead of running
+ * straight into the box.
+ */
+const GROUP_GAP_CELL_STYLE = {
+  height: '0.75rem',
+  padding: 0,
+  border: 'none',
+  backgroundColor: 'transparent'
+};
+
+/** A number from the API's fixed-decimal strings, or `null`. */
+const toNumber = (value) => {
+  const number = parseFloat(value);
+  return Number.isNaN(number) ? null : number;
+};
+
 const CHEQUE_CHIP_STYLE = {
   backgroundColor: 'color-mix(in srgb, var(--info) 20%, transparent)',
   color: 'var(--text-main)'
@@ -222,8 +264,12 @@ const GlStack = ({ glLines, render }) =>
  * since the DataTable's client-side search box goes with it.
  */
 const BankRunPairedLines = ({ runId, run, bucket, code }) => {
+  const isMismatched = code === BUCKET_CODE.MISMATCHED;
+
   const [page, setPage] = useState(DEFAULT_PAGE);
-  const [size, setSize] = useState(DEFAULT_SIZE);
+  const [size, setSize] = useState(
+    isMismatched ? MISMATCHED_PAGE_SIZE : DEFAULT_SIZE
+  );
   const [searchInput, setSearchInput] = useState('');
   const search = useDebounce(searchInput.trim(), SEARCH_DEBOUNCE_MS);
 
@@ -232,7 +278,6 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
     setPage(DEFAULT_PAGE);
   }, [search]);
 
-  const isMismatched = code === BUCKET_CODE.MISMATCHED;
   const columnCount = BASE_COLUMN_COUNT + (isMismatched ? 1 : 0);
 
   // Resolving changes a line, so it is an update.
@@ -242,15 +287,26 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
   const [resolving, setResolving] = useState(null);
 
   /**
-   * Opens the line's resolve modal, shaped by how it resolves - and on the
-   * step that is left when the first one is already done.
+   * Opens the resolve modal for a line - or for a GROUP, with all its lines -
+   * shaped by how it resolves, and on the step that is left when the first one
+   * is already done. A group's request names its first line; any member
+   * resolves the whole group (backend, 2026-10-10).
    */
-  const startResolve = (item) =>
-    setResolving({
-      line: item.line,
-      resolution: item.resolution,
-      pendingStep: item.pendingStep
-    });
+  const startResolve = (entry) =>
+    setResolving(
+      entry.type === 'group'
+        ? {
+            line: entry.lines[0],
+            group: { key: entry.groupKey, lines: entry.lines },
+            resolution: entry.resolution,
+            pendingStep: entry.pendingStep
+          }
+        : {
+            line: entry.line,
+            resolution: entry.resolution,
+            pendingStep: entry.pendingStep
+          }
+    );
 
   /** A resolve makes the whole run stale - see useRefreshRun. */
   const refreshRun = useRefreshRun(runId, run?.bankAccountId);
@@ -362,174 +418,413 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
     ]
   );
 
-  const renderBody = () => {
-    if (isFetching && !lines) {
-      return (
-        <tr>
-          <td colSpan={columnCount}>
-            <Loading />
-          </td>
-        </tr>
+  /**
+   * The page as entries: a line on its own, or a GROUP - the lines sharing a
+   * `groupKey` (reasons 4, 5, 6; backend, 2026-10-10). The API sends a group's
+   * lines next to each other, at the earliest member's position, so a group
+   * takes the place of its first line and nothing is re-sorted here. Never
+   * grouped by `normalizedReference`: the same reference can turn up in other
+   * buckets, and `groupKey` already leaves those out.
+   */
+  const entries = useMemo(() => {
+    const list = [];
+    const groups = new Map();
+    items.forEach((item) => {
+      const groupKey = isMismatched ? item.line?.groupKey : null;
+      if (!groupKey) {
+        list.push({ type: 'line', key: item.key, item });
+        return;
+      }
+      if (!groups.has(groupKey)) {
+        const group = {
+          type: 'group',
+          key: `group-${groupKey}`,
+          groupKey,
+          members: []
+        };
+        groups.set(groupKey, group);
+        list.push(group);
+      }
+      groups.get(groupKey).members.push(item);
+    });
+
+    groups.forEach((group) => {
+      const groupLines = group.members.map((member) => member.line);
+      const first = groupLines[0];
+
+      // Every member names the whole group - fewer here than that means the
+      // rest is on another page, or filtered out by the search.
+      const expected =
+        (Array.isArray(first?.groupLineIds) && first.groupLineIds.length) ||
+        first?.groupLineCount ||
+        groupLines.length;
+
+      const { resolution, pendingStep } = groupResolutionFor(groupLines);
+      const isResolved = groupLines.every((line) => line?.isResolved);
+
+      let status;
+      if (pendingStep) {
+        status = { label: PENDING_COPY[pendingStep].status, tone: 'pending' };
+      } else if (isResolved) {
+        status = {
+          label: actionNames.get(String(first?.resolvedAction)) ?? 'Resolved',
+          tone: 'ok'
+        };
+      } else {
+        status = {
+          label:
+            mismatchReasonNames.get(String(first?.mismatchReason)) ||
+            'To Check',
+          tone: 'attention'
+        };
+      }
+
+      // The group's totals - the same on every member - with a fallback to
+      // the members' own figures should the group fields ever be missing.
+      const bankTotal = Math.abs(
+        toNumber(first?.groupBankTotal) ??
+          groupLines.reduce(
+            (sum, line) => sum + Math.abs(toNumber(line?.amount) ?? 0),
+            0
+          )
       );
-    }
-    if (!items.length) {
-      return (
-        <tr>
-          <td colSpan={columnCount} className="text-center text-muted py-4">
-            {search
-              ? 'No lines match this search.'
-              : 'No lines in this bucket.'}
-          </td>
-        </tr>
+      const glTotal = Math.abs(
+        toNumber(first?.groupGlTotal) ??
+          groupLines
+            .flatMap((line) =>
+              Array.isArray(line?.glLines) ? line.glLines : []
+            )
+            .reduce(
+              (sum, gl) => sum + Math.abs(toNumber(gl?.drCrAmount) ?? 0),
+              0
+            )
       );
-    }
 
-    return items.map((item) => (
-      <Fragment key={item.key}>
-        <tr
-          className="align-top"
-          data-pending-step={item.pendingStep || undefined}
-          style={item.pendingStep ? PENDING_ROW_STYLE : undefined}>
-          <td>{item.serial}</td>
+      Object.assign(group, {
+        lines: groupLines,
+        resolution,
+        pendingStep,
+        status,
+        missing: Math.max(0, expected - groupLines.length),
+        bankCount: first?.groupLineCount ?? groupLines.length,
+        glCount: first?.groupGlCount ?? null,
+        bankTotal,
+        glTotal,
+        gap: bankTotal - glTotal,
+        voucherNo:
+          groupLines.find((line) => line?.createdVoucherNo)?.createdVoucherNo ??
+          null,
+        remark: groupLines.find((line) => line?.remark)?.remark ?? null
+      });
+    });
 
-          {/* --- GL half --- */}
-          <td className="text-nowrap">
-            <GlStack
-              glLines={item.glLines}
-              render={(gl) => dateFormatter(gl?.transDate) || EMPTY}
-            />
-          </td>
-          <td className="text-nowrap">
-            <GlStack
-              glLines={item.glLines}
-              render={(gl) => gl?.transNo || EMPTY}
-            />
-          </td>
-          <td style={TEXT_COLUMN(PARTICULARS_WIDTH)}>
-            <GlStack
-              glLines={item.glLines}
-              render={(gl) => (
-                // The account name on hover - the narration is what reads.
-                <span title={gl?.accountParticular ?? ''}>
-                  {gl?.genParticular || EMPTY}
-                </span>
-              )}
-            />
-          </td>
-          <td style={TEXT_COLUMN(REFERENCE_WIDTH)}>
-            <GlStack
-              glLines={item.glLines}
-              render={(gl) => gl?.referenceCode || EMPTY}
-            />
-          </td>
-          <td className={NUMBER_CELL}>
-            <GlStack
-              glLines={item.glLines}
-              render={(gl) => formatAmount(glDrCr(gl).cr)}
-            />
-          </td>
-          <td className={NUMBER_CELL}>
-            <GlStack
-              glLines={item.glLines}
-              render={(gl) => formatAmount(glDrCr(gl).dr)}
-            />
-          </td>
-          <td className={NUMBER_CELL}>
-            <GlStack
-              glLines={item.glLines}
-              render={(gl) => formatAmount(gl?.runningBalance)}
-            />
-          </td>
+    return list;
+  }, [items, isMismatched, mismatchReasonNames, actionNames]);
 
-          {/* --- bank half --- */}
-          <td className="text-nowrap" style={DIVIDER_STYLE}>
-            {dateFormatter(item.line?.bankTransactionDate) || EMPTY}
-          </td>
-          <td style={TEXT_COLUMN(PARTICULARS_WIDTH)}>
-            {item.line?.bankDescription || EMPTY}
-          </td>
-          <td style={TEXT_COLUMN(REFERENCE_WIDTH)}>
-            {item.line?.bankReference || EMPTY}
-            {item.line?.bankChequeNumber && (
-              <div>
-                <span
-                  className="badge rounded-pill mt-1"
-                  style={CHEQUE_CHIP_STYLE}>
-                  Cheque {item.line.bankChequeNumber}
-                </span>
-              </div>
+  /** The Action button of a line or a group - one per group, never per member. */
+  const renderResolveButton = (entry, { testId, blocked = false }) =>
+    entry.resolution &&
+    hasUpdatePermission && (
+      <Button
+        type="button"
+        size="sm"
+        variant="outline-primary"
+        className="text-nowrap"
+        data-testid={testId}
+        // While the lines reload after a resolve, the row on screen may already
+        // be resolved - acting on it would only earn "That line has already
+        // been resolved." (400). A group not wholly on screen is blocked too.
+        disabled={isFetching || blocked}
+        onClick={() => startResolve(entry)}>
+        {/* A half-done line or group names the step it has left: Accept
+            Group, or Create Voucher (see BankResolveLineModal). */}
+        {RESOLVE_BUTTON_LABEL[entry.pendingStep ?? entry.resolution]}
+      </Button>
+    );
+
+  /**
+   * One line's row (GL half | bank half | status | action) and its "↳" line.
+   * Inside a group (`inGroup`) the status, the button and the "↳" line belong
+   * to the group's header instead, so the member row carries neither.
+   */
+  const renderLineRows = (item, { inGroup = false, pending = false } = {}) => (
+    <Fragment key={item.key}>
+      <tr
+        className="align-top"
+        data-pending-step={(!inGroup && item.pendingStep) || undefined}
+        style={
+          (inGroup ? pending : item.pendingStep) ? PENDING_ROW_STYLE : undefined
+        }>
+        <td>{item.serial}</td>
+
+        {/* --- GL half --- */}
+        <td className="text-nowrap">
+          <GlStack
+            glLines={item.glLines}
+            render={(gl) => dateFormatter(gl?.transDate) || EMPTY}
+          />
+        </td>
+        <td className="text-nowrap">
+          <GlStack
+            glLines={item.glLines}
+            render={(gl) => gl?.transNo || EMPTY}
+          />
+        </td>
+        <td style={TEXT_COLUMN(PARTICULARS_WIDTH)}>
+          <GlStack
+            glLines={item.glLines}
+            render={(gl) => (
+              // The account name on hover - the narration is what reads.
+              <span title={gl?.accountParticular ?? ''}>
+                {gl?.genParticular || EMPTY}
+              </span>
             )}
-          </td>
-          <td className={NUMBER_CELL}>
-            {formatAmount(item.line?.bankCreditAmount, { dashZero: true })}
-          </td>
-          <td className={NUMBER_CELL}>
-            {formatAmount(item.line?.bankDebitAmount, { dashZero: true })}
-          </td>
-          <td className={NUMBER_CELL}>
-            {formatAmount(item.line?.bankRunningBalance)}
-          </td>
+          />
+        </td>
+        <td style={TEXT_COLUMN(REFERENCE_WIDTH)}>
+          <GlStack
+            glLines={item.glLines}
+            render={(gl) => gl?.referenceCode || EMPTY}
+          />
+        </td>
+        <td className={NUMBER_CELL}>
+          <GlStack
+            glLines={item.glLines}
+            render={(gl) => formatAmount(glDrCr(gl).cr)}
+          />
+        </td>
+        <td className={NUMBER_CELL}>
+          <GlStack
+            glLines={item.glLines}
+            render={(gl) => formatAmount(glDrCr(gl).dr)}
+          />
+        </td>
+        <td className={NUMBER_CELL}>
+          <GlStack
+            glLines={item.glLines}
+            render={(gl) => formatAmount(gl?.runningBalance)}
+          />
+        </td>
 
-          <td className="text-center">
+        {/* --- bank half --- */}
+        <td className="text-nowrap" style={DIVIDER_STYLE}>
+          {dateFormatter(item.line?.bankTransactionDate) || EMPTY}
+        </td>
+        <td style={TEXT_COLUMN(PARTICULARS_WIDTH)}>
+          {item.line?.bankDescription || EMPTY}
+        </td>
+        <td style={TEXT_COLUMN(REFERENCE_WIDTH)}>
+          {item.line?.bankReference || EMPTY}
+          {item.line?.bankChequeNumber && (
+            <div>
+              <span
+                className="badge rounded-pill mt-1"
+                style={CHEQUE_CHIP_STYLE}>
+                Cheque {item.line.bankChequeNumber}
+              </span>
+            </div>
+          )}
+        </td>
+        <td className={NUMBER_CELL}>
+          {formatAmount(item.line?.bankCreditAmount, { dashZero: true })}
+        </td>
+        <td className={NUMBER_CELL}>
+          {formatAmount(item.line?.bankDebitAmount, { dashZero: true })}
+        </td>
+        <td className={NUMBER_CELL}>
+          {formatAmount(item.line?.bankRunningBalance)}
+        </td>
+
+        <td className="text-center">
+          {/* A group's status is on its header, once. */}
+          {!inGroup && (
             <span
               className="badge rounded-pill text-wrap"
               style={PILL_STYLE[item.status.tone]}>
               {item.status.icon && <MdCheck className="me-1" />}
               {item.status.label}
             </span>
-          </td>
-
-          {isMismatched && (
-            <td className="text-center">
-              {item.resolution && hasUpdatePermission && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline-primary"
-                  className="text-nowrap"
-                  data-testid="bank-line-resolve"
-                  // While the lines reload after a resolve, the row on screen
-                  // may already be resolved - acting on it would only earn
-                  // "That line has already been resolved." (400).
-                  disabled={isFetching}
-                  onClick={() => startResolve(item)}>
-                  {/* A half-done line names the step it has left: Accept
-                      Group, or Create Voucher (see BankResolveLineModal). */}
-                  {RESOLVE_BUTTON_LABEL[item.pendingStep ?? item.resolution]}
-                </Button>
-              )}
-            </td>
           )}
-        </tr>
+        </td>
 
-        {(item.explanation || item.line?.createdVoucherNo) && (
-          <tr>
-            <td
-              colSpan={columnCount}
-              className="fs-12"
-              style={
-                item.pendingStep
-                  ? PENDING_EXPLANATION_STYLE
-                  : EXPLANATION_ROW_STYLE
-              }>
-              ↳{' '}
-              {/* The voucher a resolve posted for this line - the gap voucher
+        {isMismatched && (
+          <td className="text-center">
+            {/* No button on a group member - sending any one member
+                  resolves the whole group, so its button is on the header. */}
+            {!inGroup &&
+              renderResolveButton(item, { testId: 'bank-line-resolve' })}
+          </td>
+        )}
+      </tr>
+
+      {!inGroup && (item.explanation || item.line?.createdVoucherNo) && (
+        <tr>
+          <td
+            colSpan={columnCount}
+            className="fs-12"
+            style={
+              item.pendingStep
+                ? PENDING_EXPLANATION_STYLE
+                : EXPLANATION_ROW_STYLE
+            }>
+            ↳{' '}
+            {/* The voucher a resolve posted for this line - the gap voucher
                   or Rectify's - with a copy button, first on the full-width
                   line since the row's own columns have no room for it
                   (user, 2026-10-10). Lines carry `createdVoucherNo`. */}
-              {item.line?.createdVoucherNo && (
+            {item.line?.createdVoucherNo && (
+              <>
+                <CreatedVoucherNo voucherNo={item.line.createdVoucherNo} />
+                {item.explanation && ' · '}
+              </>
+            )}
+            {/* Server text, rendered as a React text node - never markup. */}
+            {item.explanation}
+          </td>
+        </tr>
+      )}
+    </Fragment>
+  );
+
+  /** A group's box: its header - totals, gap, status, the one button - then its lines. */
+  const renderGroup = (group) => {
+    const pending = Boolean(group.pendingStep);
+    const gapAbs = Math.abs(group.gap);
+    let gapText = 'Totals agree';
+    if (gapAbs >= 0.005) {
+      gapText = `GL is ${amountFormatter(gapAbs)} ${group.gap > 0 ? 'short of' : 'over'} the bank`;
+    }
+
+    return (
+      <tbody
+        key={group.key}
+        data-group-key={group.groupKey}
+        data-pending-step={group.pendingStep || undefined}
+        style={pending ? PENDING_GROUP_BOX_STYLE : GROUP_BOX_STYLE}>
+        <tr>
+          <td
+            colSpan={columnCount}
+            className="fs-12"
+            style={pending ? PENDING_EXPLANATION_STYLE : GROUP_HEADER_STYLE}>
+            <div className="d-flex flex-wrap align-items-center gap-2">
+              <span className="fw-semibold">{group.groupKey}</span>
+              <span>
+                · Bank: {group.bankCount} line{group.bankCount === 1 ? '' : 's'}{' '}
+                ·{' '}
+                <span className="fw-semibold">
+                  {amountFormatter(group.bankTotal)}
+                </span>
+              </span>
+              <span>
+                · GL:{' '}
+                {group.glCount != null &&
+                  `${group.glCount} ${group.glCount === 1 ? 'entry' : 'entries'} · `}
+                <span className="fw-semibold">
+                  {amountFormatter(group.glTotal)}
+                </span>
+              </span>
+              <span
+                className={gapAbs >= 0.005 ? 'fw-semibold text-danger' : ''}>
+                · {gapText}
+              </span>
+              {/* Right after the totals, not pushed to the far right: the
+                  header spans the whole table, which scrolls sideways on a
+                  laptop, and the button must not scroll out of view. */}
+              <span className="d-flex align-items-center gap-2 ms-2">
+                <span
+                  className="badge rounded-pill text-wrap"
+                  style={PILL_STYLE[group.status.tone]}>
+                  {group.status.label}
+                </span>
+                {isMismatched &&
+                  renderResolveButton(group, {
+                    testId: 'bank-group-resolve',
+                    blocked: group.missing > 0
+                  })}
+              </span>
+            </div>
+            <div className="mt-1">
+              ↳{' '}
+              {group.voucherNo && (
                 <>
-                  <CreatedVoucherNo voucherNo={item.line.createdVoucherNo} />
-                  {item.explanation && ' · '}
+                  <CreatedVoucherNo voucherNo={group.voucherNo} /> ·{' '}
                 </>
               )}
-              {/* Server text, rendered as a React text node - never markup. */}
-              {item.explanation}
+              {/* Server text, rendered as React text nodes - never markup. */}
+              {[
+                group.pendingStep && PENDING_COPY[group.pendingStep].note,
+                group.lines[0]?.mismatchDescription,
+                group.remark && `Remark: ${group.remark}`
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </div>
+            {group.missing > 0 && (
+              <div
+                className="mt-1 fw-semibold text-danger"
+                data-testid="bank-group-incomplete">
+                {search
+                  ? `${group.missing} more line${group.missing === 1 ? '' : 's'} of this group ${group.missing === 1 ? 'does' : 'do'} not match the search - clear it to resolve the whole group.`
+                  : `${group.missing} more line${group.missing === 1 ? ' is' : 's are'} on another page - show more lines per page to resolve the whole group.`}
+              </div>
+            )}
+          </td>
+        </tr>
+        {group.members.map((item) =>
+          renderLineRows(item, { inGroup: true, pending })
+        )}
+      </tbody>
+    );
+  };
+
+  const renderBody = () => {
+    if (isFetching && !lines) {
+      return (
+        <tbody>
+          <tr>
+            <td colSpan={columnCount}>
+              <Loading />
             </td>
           </tr>
-        )}
-      </Fragment>
-    ));
+        </tbody>
+      );
+    }
+    if (!entries.length) {
+      return (
+        <tbody>
+          <tr>
+            <td colSpan={columnCount} className="text-center text-muted py-4">
+              {search
+                ? 'No lines match this search.'
+                : 'No lines in this bucket.'}
+            </td>
+          </tr>
+        </tbody>
+      );
+    }
+
+    // Each entry its own <tbody>, so a group's box can be drawn round it -
+    // with a blank gap wherever a group meets its neighbour.
+    return entries.flatMap((entry, index) => {
+      const body =
+        entry.type === 'group' ? (
+          renderGroup(entry)
+        ) : (
+          <tbody key={entry.key}>{renderLineRows(entry.item)}</tbody>
+        );
+      const touchesGroup =
+        index > 0 &&
+        (entry.type === 'group' || entries[index - 1].type === 'group');
+      if (!touchesGroup) return [body];
+      return [
+        <tbody key={`gap-${entry.key}`} aria-hidden="true">
+          <tr>
+            <td colSpan={columnCount} style={GROUP_GAP_CELL_STYLE} />
+          </tr>
+        </tbody>,
+        body
+      ];
+    });
   };
 
   const total = lines?.totalRecords;
@@ -595,7 +890,7 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
               {isMismatched && <Th align="center">Action</Th>}
             </tr>
           </thead>
-          <tbody>{renderBody()}</tbody>
+          {renderBody()}
         </table>
       </div>
 
@@ -613,6 +908,7 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
           line={resolving.line}
           resolution={resolving.resolution}
           pendingStep={resolving.pendingStep}
+          group={resolving.group}
           run={run}
           onClose={() => setResolving(null)}
           onResolved={refreshRun}

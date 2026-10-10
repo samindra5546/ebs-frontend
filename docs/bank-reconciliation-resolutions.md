@@ -60,7 +60,8 @@ matched on `code`):
 | More than one candidate (`AmbiguousCandidates`)                | always              | Choose GL                         | ChooseGlEntry                   |
 | Amount differs (`AmountDiffers`)                               | always              | Rectify, then Create Voucher      | Rectify, then CreateVoucher     |
 | Direction differs (`DirectionDiffers`)                         | always              | Rectify, then Create Voucher      | Rectify, then CreateVoucher     |
-| Several on both sides (`ManyOnBothSides`)                      | always              | Accept Group                      | AcceptGroup                     |
+| Several on both sides (`ManyOnBothSides`)                      | group totals agree  | Accept Group                      | AcceptGroup                     |
+| Several on both sides (`ManyOnBothSides`)                      | group totals differ | Create Voucher, then Accept Group | CreateVoucher, then AcceptGroup |
 | Several bank lines, one GL entry (`ManyBankLinesOneGlEntry`)   | group totals agree  | Accept Group                      | AcceptGroup                     |
 | Several bank lines, one GL entry (`ManyBankLinesOneGlEntry`)   | group totals differ | Create Voucher, then Accept Group | CreateVoucher, then AcceptGroup |
 | One bank line, several GL entries (`OneBankLineManyGlEntries`) | group totals agree  | Accept Group                      | AcceptGroup                     |
@@ -133,16 +134,50 @@ Changed 2026-10-10 (user): Amount differs and Direction differs are now
   [Voucher numbers](#voucher-numbers)). A line reopened on step 2 shows the
   number from its own `createdVoucherNo`.
 
-- The backend stamps `createdVoucherId` on **that line only**. In a "several bank
-  lines" group, each line has its own voucher and its own Accept Group.
-- A line with a `createdVoucherId` that still maps to Create Voucher is
-  **waiting for step 2**. Its row is red, its status reads **Accept Group
-  pending**, and its button reads **Accept Group**. Reopening it goes straight
-  to step 2.
-- The gap amount is shown only when the line is alone in its group
-  (`groupLineCount` ≤ 1). With several bank lines the backend works out each
-  line's share, which the response does not carry, so the screen shows the
-  group totals and says "this line's gap" without a figure.
+- **Order:** the voucher always comes first. Accept Group before the gap is
+  posted is refused by the backend ("…Post a voucher for the difference
+  first, then accept the group.").
+- A group (or line) with a `createdVoucherId` that still maps to Create
+  Voucher is **waiting for step 2**: red, status **Accept Group pending**,
+  button **Accept Group**, and reopening it goes straight to step 2.
+- The gap shown and posted is the **group's** gap, once — see
+  [Grouped rows](#grouped-rows-reasons-4-5-6). (Until 2026-10-10 the backend
+  said each bank line posted its own share, so no figure was shown for a
+  group of several lines; that is superseded.)
+
+### Grouped rows (reasons 4, 5, 6)
+
+Built 2026-10-10 on the backend's plan. Lines of one group share a
+**`groupKey`** (null on every other line) and carry `groupLineIds`,
+`groupLineCount`, `groupBankTotal`, `groupGlCount`, `groupGlTotal` — the same
+on every member. The API sends a group's lines next to each other; the
+frontend does not re-sort, and never groups by `normalizedReference` (the same
+reference turns up in other buckets).
+
+- **One box per group:** a header with the reference, "Bank: N lines · total",
+  "GL: M entries · total", "GL is X short of / over the bank" (or "Totals
+  agree"), one status and **one button**; then the member lines with **no**
+  status or button of their own. `glLines` arrive on the first member only, so
+  only that row shows GL entries.
+- **The button** (backend's rule; totals compared numerically — they are
+  strings):
+
+  | Group                             | Button                            |
+  | --------------------------------- | --------------------------------- |
+  | `groupBankTotal` = `groupGlTotal` | Accept Group                      |
+  | a member has `createdVoucherId`   | Accept Group (red, "pending")     |
+  | otherwise                         | Create Voucher, then Accept Group |
+
+- **One request resolves the whole group.** It names the first member
+  (`runLineId`); Accept Group moves every member to Match (`resolvedAction`
+  18). The Create Voucher modal lists every bank line of the group and says
+  "A voucher for the 1.00 gap only … not the 10.00 bank total. It covers all 3
+  bank lines of the group." — `differenceOnly: true`.
+- **Page split:** Mismatched loads **100 lines a page**. If fewer members are
+  on screen than `groupLineIds` names (another page, or a search that matches
+  only some), the header says so ("1 more line is on another page - show more
+  lines per page…" / "…does not match the search - clear it…") and its button
+  is disabled.
 
 ### Voucher number on Mismatched lines
 

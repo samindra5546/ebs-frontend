@@ -167,14 +167,15 @@ export const groupTotalsDiffer = (line) => {
  *   More than one candidate           -> ChooseGlEntry
  *   Amount / Direction differs        -> Rectify, then CreateVoucher for
  *                                        the difference (user, 2026-10-10)
- *   Several bank lines, one GL entry  -> CreateVoucher (the GAP only), then
+ *   Several bank lines, one GL entry,
+ *   One bank line, several GL entries,
+ *   Several on both sides             -> CreateVoucher (the GAP only), then
  *                                        the user's own AcceptGroup, when the
- *                                        totals differ, else AcceptGroup
- *                                        (user, 2026-10-08)
- *   Several on both sides             -> AcceptGroup
- *   One bank line, several GL entries -> CreateVoucher (the GAP only), then
- *                                        the user's own AcceptGroup, when the totals
- *                                        differ, else AcceptGroup
+ *                                        totals differ, else AcceptGroup. A
+ *                                        GROUP resolves as one - see
+ *                                        groupResolutionFor (backend,
+ *                                        2026-10-10; "several on both sides"
+ *                                        was AcceptGroup only before)
  * `null` for a reason with no agreed resolution - the line gets no button
  * rather than a guessed one.
  */
@@ -186,7 +187,6 @@ export const resolutionFor = (line, reasonCode) => {
     case MISMATCH_REASON_CODE.DIRECTION_DIFFERS:
       return RESOLUTION.RECTIFY;
     case MISMATCH_REASON_CODE.MANY_ON_BOTH_SIDES:
-      return RESOLUTION.ACCEPT_GROUP;
     case MISMATCH_REASON_CODE.MANY_BANK_ONE_GL:
     case MISMATCH_REASON_CODE.ONE_BANK_MANY_GL:
       return groupTotalsDiffer(line)
@@ -242,4 +242,39 @@ export const pendingStepFor = (line, resolution, actionCode) => {
       : null;
   }
   return null;
+};
+
+/**
+ * How a GROUP of Mismatched lines resolves - reasons 4, 5 and 6, whose lines
+ * share a `groupKey` (backend, 2026-10-10). ONE button for the whole group:
+ * the request names any one member (`runLineId`) and resolves them all, so the
+ * gap voucher is posted once, for the group's gap.
+ *
+ *   totals agree              -> Accept Group
+ *   a member has its voucher  -> Accept Group (step 2 left - `pendingStep`)
+ *   otherwise                 -> Create Voucher for the gap, then Accept Group
+ *
+ * Accept Group before the gap voucher is refused by the backend ("Post a
+ * voucher for the difference first, then accept the group."), so the voucher
+ * always comes first. The totals are the group's (`groupBankTotal` /
+ * `groupGlTotal`, the same on every member) and arrive as STRINGS, so they are
+ * compared numerically (groupTotalsDiffer), never with `===`.
+ *
+ * @param lines the group's members on screen
+ * @returns `{ resolution, pendingStep }`, both `null` once every member is
+ *          resolved
+ */
+export const groupResolutionFor = (lines = []) => {
+  if (!lines.length || lines.every((line) => line?.isResolved)) {
+    return { resolution: null, pendingStep: null };
+  }
+  if (!groupTotalsDiffer(lines[0])) {
+    return { resolution: RESOLUTION.ACCEPT_GROUP, pendingStep: null };
+  }
+  return {
+    resolution: RESOLUTION.CREATE_VOUCHER,
+    pendingStep: lines.some((line) => line?.createdVoucherId)
+      ? RESOLUTION.ACCEPT_GROUP
+      : null
+  };
 };
