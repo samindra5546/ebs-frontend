@@ -1,5 +1,6 @@
 // --- third-party packages ---
 import { Fragment, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 // --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
@@ -63,6 +64,7 @@ const collectMappedRows = (nodes = [], rows = []) => {
 
 function ContraGLMapping() {
   const { hasViewPermission } = useAccessPermission();
+  const navigate = useNavigate();
 
   const { data, isLoading, refetch } = useGET(
     API.GetChartOfAccountTree,
@@ -83,8 +85,8 @@ function ContraGLMapping() {
         <CommonCardHeader
           title="Contra GL Mapping"
           refetch={refetch}
+          handleAdd={() => navigate('/contra-gl-mapping/create')}
           disabledFilter
-          disabledAdd
         />
 
         <div className="card-body">

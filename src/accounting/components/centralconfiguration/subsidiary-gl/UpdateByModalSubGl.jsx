@@ -1,5 +1,7 @@
 // --- third-party packages ---
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
+// useMemo was only used by the contra account dropdown filters (commented out below).
+// import { useMemo } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
@@ -11,15 +13,17 @@ import { SubParentGlValidationSchemaForUpdate } from '@accounting/components/cen
 import CommonFormLayout from '@accounting/components/common/CommonFormLayout';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 // import SearchModal from '@accounting/components/common/SearchModal';
-import useFilteredGlOptions from '@accounting/hooks/useFilteredGlOptions';
+// Only consumer was the Contra For dropdown options, now commented out.
+// import useFilteredGlOptions from '@accounting/hooks/useFilteredGlOptions';
 import useGET from '@accounting/hooks/use-get.hook';
 import usePut from '@accounting/hooks/use-put.hook';
 import { notifySuccess } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
 
 // --- other modules ---
-import { useUserContext } from '@/context/UserProvider';
-import { glNameCode } from '@assetManagement/Utils/glAccountFilters';
+// Only used by the Contra For dropdown options, now commented out.
+// import { useUserContext } from '@/context/UserProvider';
+// import { glNameCode } from '@assetManagement/Utils/glAccountFilters';
 
 // --- local ---
 import { isContraEligibleType } from './contraGl';
@@ -57,7 +61,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
       isOpenItem: editData?.isOpenItem ?? true,
       isReconGL: editData?.isReconGL ?? false,
       isContraGL: editData?.isContraGL ?? false,
-      contraGLFor: editData?.contraGLFor ?? '',
+      // contraGLFor: editData?.contraGLFor ?? '',
       openingBalance: editData?.openingBalance ?? '',
       openingBalanceDate: editData?.openingBalanceDate ?? '',
       reconGLFor: editData?.reconGLFor || '',
@@ -92,59 +96,59 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
   const isContra = !!watch('isContraGL');
   const showContra = isContraEligibleType(accTypeIdWatch);
 
-  useEffect(() => {
-    if (!isContra) setValue('contraGLFor', '');
-  }, [isContra]);
+  // useEffect(() => {
+  //   if (!isContra) setValue('contraGLFor', '');
+  // }, [isContra]);
 
-  // Same account type as this GL, recon and non-recon GLs together. Memoised
-  // on the type: the hook re-derives its options whenever the filter object's
-  // identity changes.
-  const contraFilters = useMemo(
-    () => ({ contra: { accTypeIds: [Number(accTypeIdWatch)] } }),
-    [accTypeIdWatch]
-  );
-  // Same rule as CreateSubsidiaryGL: the '000' branch segment exists for a
-  // MULTI-BRANCH company only, so a single-branch company gets no branch filter.
-  const { companyInfo } = useUserContext();
-  const glCodePrefix = companyInfo?.isMultiBranch ? '000' : '';
-  const { getOptions: getGlOptions } = useFilteredGlOptions(
-    contraFilters,
-    glCodePrefix,
-    `${API.GetByGLCodeForGLMapping}?isActive=true&isContraGL=false&glCode=${accTypeIdWatch ?? ''}`,
-    Boolean(accTypeIdWatch)
-  );
-  // The saved contra GL stays selectable even if the filter would drop it;
-  // editData.id is excluded: a GL can't be its own contra account.
-  const filteredContraOptions = getGlOptions(
-    'contra',
-    editData?.contraGLFor
-  ).filter((gl) => gl?.id !== editData?.id);
-  // getGlOptions can only re-add the saved GL if it is in the fetched list, and
-  // the GetByGLCodeForGLMapping list (branch / code filtered) may not contain
-  // it. Look the saved GL up by id so the select can still show "Name (code)"
-  // instead of staying blank (or showing the raw id).
-  const savedContraMissing =
-    !!editData?.contraGLFor &&
-    !filteredContraOptions.some((gl) => gl?.id === editData.contraGLFor);
-  const { data: savedContraData } = useGET(
-    `${API.GetChartOfAccountById}/${editData?.contraGLFor}`,
-    null,
-    savedContraMissing
-  );
-  const savedContra = savedContraData?.data;
-  const contraOptions =
-    savedContraMissing && savedContra
-      ? [
-          {
-            id: editData.contraGLFor,
-            displayLabel: glNameCode(
-              savedContra?.accName,
-              savedContra?.accountNo
-            )
-          },
-          ...filteredContraOptions
-        ]
-      : filteredContraOptions;
+  // // Same account type as this GL, recon and non-recon GLs together. Memoised
+  // // on the type: the hook re-derives its options whenever the filter object's
+  // // identity changes.
+  // const contraFilters = useMemo(
+  //   () => ({ contra: { accTypeIds: [Number(accTypeIdWatch)] } }),
+  //   [accTypeIdWatch]
+  // );
+  // // Same rule as CreateSubsidiaryGL: the '000' branch segment exists for a
+  // // MULTI-BRANCH company only, so a single-branch company gets no branch filter.
+  // const { companyInfo } = useUserContext();
+  // const glCodePrefix = companyInfo?.isMultiBranch ? '000' : '';
+  // const { getOptions: getGlOptions } = useFilteredGlOptions(
+  //   contraFilters,
+  //   glCodePrefix,
+  //   `${API.GetByGLCodeForGLMapping}?isActive=true&isContraGL=false&glCode=${accTypeIdWatch ?? ''}`,
+  //   Boolean(accTypeIdWatch)
+  // );
+  // // The saved contra GL stays selectable even if the filter would drop it;
+  // // editData.id is excluded: a GL can't be its own contra account.
+  // const filteredContraOptions = getGlOptions(
+  //   'contra',
+  //   editData?.contraGLFor
+  // ).filter((gl) => gl?.id !== editData?.id);
+  // // getGlOptions can only re-add the saved GL if it is in the fetched list, and
+  // // the GetByGLCodeForGLMapping list (branch / code filtered) may not contain
+  // // it. Look the saved GL up by id so the select can still show "Name (code)"
+  // // instead of staying blank (or showing the raw id).
+  // const savedContraMissing =
+  //   !!editData?.contraGLFor &&
+  //   !filteredContraOptions.some((gl) => gl?.id === editData.contraGLFor);
+  // const { data: savedContraData } = useGET(
+  //   `${API.GetChartOfAccountById}/${editData?.contraGLFor}`,
+  //   null,
+  //   savedContraMissing
+  // );
+  // const savedContra = savedContraData?.data;
+  // const contraOptions =
+  //   savedContraMissing && savedContra
+  //     ? [
+  //         {
+  //           id: editData.contraGLFor,
+  //           displayLabel: glNameCode(
+  //             savedContra?.accName,
+  //             savedContra?.accountNo
+  //           )
+  //         },
+  //         ...filteredContraOptions
+  //       ]
+  //     : filteredContraOptions;
 
   const { data: ReconGLForDD } = useGET(API.RECON_GL_FOR_DD);
   const { data: { data: subTypes = [] } = {} } = useGET(
@@ -173,8 +177,8 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
       statementType: parseInt(data?.statementType) ?? 0,
       accountSubType: parseInt(data?.accountSubType) ?? null,
       accTypeId: parseInt(data?.accTypeId) ?? null,
-      isContraGL: showContra && !!data?.isContraGL,
-      contraGLFor: showContra && data?.isContraGL ? data?.contraGLFor : null
+      isContraGL: showContra && !!data?.isContraGL
+      // contraGLFor is no longer sent - only the isContraGL flag is.
     };
     mutate(formData);
   };
@@ -190,7 +194,7 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
       String(obj?.id ?? '');
     if (parentChanged) {
       setValue('isContraGL', false, { shouldDirty: true });
-      setValue('contraGLFor', '', { shouldDirty: true });
+      // setValue('contraGLFor', '', { shouldDirty: true });
     }
     setValue('chartOfParentAccountId', obj?.id, { shouldDirty: true });
     setValue('accParentName', obj?.accName, { shouldDirty: true });
@@ -290,31 +294,32 @@ function UpdateByModalSubGl({ editData, onClose, refetch, isPrivate = false }) {
       type: 'booleanRadio',
       required: true
     },
-    // Is Contra and its dropdown get their own rows (lineBreak = full-width
-    // empty cell), so the dropdown sits directly UNDER the radio and nothing
-    // after them changes columns whether or not the dropdown is showing. The
-    // grid has an even cell count up to here, so there is no hole above.
+    // The "Contra For" dropdown (and the line breaks that gave it its own row)
+    // is commented out - only the Is Contra flag is shown.
     ...(showContra
-      ? [
-          { label: 'Is Contra', name: 'isContraGL', type: 'booleanRadio' },
-          { name: 'contraBreakTop', lineBreak: true },
-          ...(isContra
-            ? [
-                {
-                  label: 'Contra For',
-                  name: 'contraGLFor',
-                  type: 'dropdown',
-                  placeholder: 'Select Contra account',
-                  required: true,
-                  options: contraOptions,
-                  dataLabel: 'displayLabel',
-                  dataValue: 'id'
-                }
-              ]
-            : []),
-          { name: 'contraBreakBottom', lineBreak: true }
-        ]
+      ? [{ label: 'Is Contra', name: 'isContraGL', type: 'booleanRadio' }]
       : []),
+    // ...(showContra
+    //   ? [
+    //       { label: 'Is Contra', name: 'isContraGL', type: 'booleanRadio' },
+    //       { name: 'contraBreakTop', lineBreak: true },
+    //       ...(isContra
+    //         ? [
+    //             {
+    //               label: 'Contra For',
+    //               name: 'contraGLFor',
+    //               type: 'dropdown',
+    //               placeholder: 'Select Contra account',
+    //               required: true,
+    //               options: contraOptions,
+    //               dataLabel: 'displayLabel',
+    //               dataValue: 'id'
+    //             }
+    //           ]
+    //         : []),
+    //       { name: 'contraBreakBottom', lineBreak: true }
+    //     ]
+    //   : []),
     {
       label: 'Recon For',
       name: 'reconGLFor',
