@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 
 // --- @revenue module ---
 import { API } from '@revenue/api/endPoint';
+import FileDownloadButton from '@revenue/components/FileDownloadButton';
 import StatusPill, { importStatusTone } from '@revenue/components/StatusPill';
 import useGET from '@revenue/hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '@revenue/Utils/breadcrumbText';
@@ -37,6 +38,14 @@ const headings = [
     key: 'uploadDate',
     className: 'text-center',
     render: (value) => formatDateWithTime12H(value)
+  },
+  {
+    label: 'Download',
+    key: 'download',
+    className: 'text-center',
+    render: (_value, item) => (
+      <FileDownloadButton fileKey={item?.s3Path} fileName={item?.fileName} />
+    )
   }
 ];
 

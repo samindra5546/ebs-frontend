@@ -5,6 +5,7 @@ import { MdCheckCircle, MdError } from 'react-icons/md';
 
 // --- @revenue module ---
 import { API } from '@revenue/api/endPoint';
+import FileDownloadButton from '@revenue/components/FileDownloadButton';
 import StatusPill, { importStatusTone } from '@revenue/components/StatusPill';
 import useGET from '@revenue/hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '@revenue/Utils/breadcrumbText';
@@ -114,11 +115,13 @@ const ProcessStep = ({ step }) => {
 
 const headings = [
   {
-    label: 'Process Date',
-    key: 'processDate',
+    label: 'File Name',
+    key: 'fileName',
     className: 'text-center',
-    render: (value) => formatDateWithTime12H(value)
+    // Not in the response yet: shows "-" until the API sends `fileName`.
+    render: (value) => value || '-'
   },
+  { label: 'Batch Code', key: 'batchCode', className: 'text-center' },
   { label: 'Type', key: 'type', className: 'text-center' },
   {
     label: 'Status',
@@ -128,12 +131,26 @@ const headings = [
       <StatusPill tone={importStatusTone(value)}>{value}</StatusPill>
     )
   },
-  { label: 'Batch Code', key: 'batchCode', className: 'text-center' },
+  {
+    label: 'Process Date',
+    key: 'processDate',
+    className: 'text-center',
+    render: (value) => formatDateWithTime12H(value)
+  },
+  
   {
     label: 'Failed Message',
     key: 'failedMessage',
     className: 'text-center',
     render: (value) => value || '-'
+  },
+  {
+    label: 'Download',
+    key: 'download',
+    className: 'text-center',
+    render: (_value, item) => (
+      <FileDownloadButton fileKey={item?.s3Path} fileName={item?.fileName} />
+    )
   }
 ];
 

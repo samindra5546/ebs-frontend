@@ -39,5 +39,12 @@ export const API = {
   // response is `{ totalRecords, currentPageNumber, pageSize, totalPages,
   // hasNextPage, hasPreviousPage, data: [{ id, processDate, type, status,
   // batchCode, failedMessage }] }`.
-  PROCESS_LOGS: `${ApiPrefix}/ProcessRevenueData/GetProcessLogs`
+  PROCESS_LOGS: `${ApiPrefix}/ProcessRevenueData/GetProcessLogs`,
+
+  //-------------------------------- File --------------------------------
+  // Private file download: send the stored file's `key` as a query param
+  // (e.g. a failed import's `importResult.errorFileKey`). Needs the Bearer
+  // token, so it is pulled as a blob through the axios instance, never linked
+  // to directly.
+  DOWNLOAD_FILE: `${ApiPrefix}/File/Download`
 };

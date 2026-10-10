@@ -14,6 +14,8 @@ const NEUTRAL_TONE = { rgb: '130, 134, 144', text: '#828690' };
 const IMPORT_STATUS_TONE = {
   uploaded: { rgb: '47, 125, 225', text: '#2f7de1' },
   processed: { rgb: '31, 157, 99', text: '#1f9d63' },
+  'data uploaded': { rgb: '31, 157, 99', text: '#1f9d63' },
+  'data upload failed': { rgb: '220, 53, 69', text: '#dc3545' },
   // Transaction log status ("Success").
   success: { rgb: '31, 157, 99', text: '#1f9d63' }
 };
