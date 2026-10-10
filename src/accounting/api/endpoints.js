@@ -119,6 +119,9 @@ export const API = {
   GetBranchesByGLId: `${ApiPrefix}/Branch/GetUnmappedBranches`,
   GetValidTransactionDate: `${ApiPrefix}/ValidTransactionDate/GetValidTransactionDate`,
   GetByGLCodeForGLMapping: `${ApiPrefix}/ChartofAccount/GetByGLCodeForGLMapping`,
+  // Contra GLs of one normal GL (`?normalGlId=<guid>`): `{ normalGlId,
+  // normalGlNo, normalGlName, contraGls: [{ id, accountNo, accName, isMapped }] }`.
+  GetContraGls: `${ApiPrefix}/ContraGlMap/GetContraGls`,
 
   //Branch GL Map
   GetBranchesForConsolidateAccount: `${ApiPrefix}/Branch/GetBranchesForConsolidateAccount`,
