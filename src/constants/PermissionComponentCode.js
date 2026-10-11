@@ -201,6 +201,12 @@ export class AccountingComponentCode extends CommonComponentCode {
 
   //Asset Registration
   static UpdateIndividualAssetCost = '8005';
+
+  //Bank Reconciliation (2026-10-11) - Run: start a run on Bank Reconciliation;
+  //Resolve: the resolve actions on a run's lines, on Bank Reconciliation and on
+  //Bank Reconciliation Run History.
+  static RunReconciliation = '7100';
+  static ResolveReconciliation = '7200';
 }
 
 export class RequisitionComponentCode extends CommonComponentCode {

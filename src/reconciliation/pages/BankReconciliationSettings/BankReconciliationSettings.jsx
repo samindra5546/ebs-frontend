@@ -60,9 +60,12 @@ const toInputValue = (value) =>
  *
  * GET and PUT on `BankReconciliationSetting/Matching`. The GET also reports
  * `isUsingDefaults` and `lastChangedDate`, shown read-only in the card header.
+ *
+ * View (0001) opens the page and reads the settings; Update (0003) saves them.
+ * Until 2026-10-11 the page needed Update just to open.
  */
 const BankReconciliationSettings = () => {
-  const { hasUpdatePermission } = useAccessPermission();
+  const { hasViewPermission, hasUpdatePermission } = useAccessPermission();
 
   const {
     TITLE_TEXT,
@@ -73,7 +76,7 @@ const BankReconciliationSettings = () => {
   const { data, isFetching, isError, error, refetch } = useGET(
     API.BANK_RECON_SETTING_MATCHING,
     null,
-    hasUpdatePermission
+    hasViewPermission
   );
 
   const settings = data?.data ?? null;
@@ -128,7 +131,7 @@ const BankReconciliationSettings = () => {
     });
   };
 
-  if (!hasUpdatePermission) {
+  if (!hasViewPermission) {
     return (
       <>
         <AccPageTitle

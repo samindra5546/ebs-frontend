@@ -35,6 +35,7 @@ import {
   formatDateWithTime12H
 } from '@accounting/utilities/acc_dateFormatter';
 import amountFormatter from '@accounting/utils/other-text';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_SIZE = 20;
@@ -428,8 +429,11 @@ const BankRunBucketTabs = ({ runId, run }) => {
   const { directionNames, matchOriginNames, mismatchReasonNames, actionNames } =
     useBankLineEnums(Boolean(runId));
 
-  // Resolving changes a line, so it is an update.
-  const { hasUpdatePermission } = useAccessPermission();
+  // Resolving has its own code, Resolve (7200) - it was Update until
+  // 2026-10-11.
+  const { hasPermission: hasResolvePermission } = useAccessPermission(
+    AccountingComponentCode.ResolveReconciliation
+  );
 
   /**
    * Bank-side findings - statement lines with no GL entry - are resolved from
@@ -437,7 +441,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
    * Create Vouchers for several lines ticked with the checkboxes. No Rectify
    * here - that is the Mismatched tab's (user, 2026-10-10).
    */
-  const canResolveFindings = isBankSideTab && hasUpdatePermission;
+  const canResolveFindings = isBankSideTab && hasResolvePermission;
 
   /*
    * Mark as Open Item commented out 2026-10-10 (user): MarkOpenItem is deprecated.
@@ -447,7 +451,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
    * next month's statement (user, 2026-10-10).
    *
    * const canMarkOpenItems =
-   *   activeCode === BUCKET_CODE.GL_SIDE_FINDING && hasUpdatePermission;
+   *   activeCode === BUCKET_CODE.GL_SIDE_FINDING && hasResolvePermission;
    */
 
   /** The finding modal that is open: `{ action, lines }`. */

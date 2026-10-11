@@ -20,7 +20,23 @@ under the run result on **Bank Reconciliation** (`/bank-reconciliation`).
   1000 characters. An optional remark left empty is **left out**, not sent as
   `""`.
 - **Only unresolved lines** (`isResolved: false`) get an action.
-- **Permission:** the actions need Update permission on the page's menu.
+- **Permission** (menu component codes, 2026-10-11):
+
+  | Menu                             | Action                                | Code                          |
+  | -------------------------------- | ------------------------------------- | ----------------------------- |
+  | Bank Reconciliation              | open the page                         | View 0001                     |
+  | Bank Reconciliation              | upload a statement                    | Add 0002                      |
+  | Bank Reconciliation              | **Run Reconciliation**                | **Run Recon 7100** (was Add)  |
+  | Bank Reconciliation, Run History | every resolve action on a run's lines | **Resolve 7200** (was Update) |
+  | Bank Uploaded Statements         | open / download a statement           | View 0001 / Download 0005     |
+  | Bank Reconciliation Settings     | open and read                         | View 0001 (was Update)        |
+  | Bank Reconciliation Settings     | save                                  | Update 0003                   |
+
+  `AccountingComponentCode.RunReconciliation` / `ResolveReconciliation` in
+  `src/constants/PermissionComponentCode.js`. A menu with no codes assigned
+  yet allows everything (the app-wide transition fallback); once it has codes,
+  a role without 7100 / 7200 loses Run / Resolve.
+
 - **After any answer to a resolve — success or refusal —** everything about
   the run is refetched at once: the lines of **every tab opened so far** (not
   only the one on screen), the tab counts, the run record (`canSubmit`,

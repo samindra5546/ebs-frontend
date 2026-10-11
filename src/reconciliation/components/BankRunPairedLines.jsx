@@ -26,6 +26,7 @@ import Loading from '@accounting/components/common/Loading';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import amountFormatter from '@accounting/utils/other-text';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 
 const DEFAULT_PAGE = 1;
@@ -280,8 +281,11 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
 
   const columnCount = BASE_COLUMN_COUNT + (isMismatched ? 1 : 0);
 
-  // Resolving changes a line, so it is an update.
-  const { hasUpdatePermission } = useAccessPermission();
+  // Resolving has its own code, Resolve (7200) - it was Update until
+  // 2026-10-11.
+  const { hasPermission: hasResolvePermission } = useAccessPermission(
+    AccountingComponentCode.ResolveReconciliation
+  );
 
   /** The line whose resolve modal is open, with how it resolves. */
   const [resolving, setResolving] = useState(null);
@@ -524,7 +528,7 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
   /** The Action button of a line or a group - one per group, never per member. */
   const renderResolveButton = (entry, { testId, blocked = false }) =>
     entry.resolution &&
-    hasUpdatePermission && (
+    hasResolvePermission && (
       <Button
         type="button"
         size="sm"
