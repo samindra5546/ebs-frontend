@@ -67,6 +67,15 @@ const Voucher365List = () => {
   // Only offer a way back the user is allowed to open.
   const canGoBack =
     isDeepNavigation && isActionValidForUser(state?.goBackRoute?.at(-1));
+  // Handed on to the pages opened from here, which send it back when they
+  // return to this list, so the back arrow above survives that round trip.
+  const carryNavigation = state?.allFilters
+    ? {
+        allFilters: state.allFilters,
+        stepCounter: state.stepCounter,
+        goBackRoute: state.goBackRoute
+      }
+    : null;
 
   const { SUBMIT, CLEAR } = FORM_TEXTS;
   const [searchLayout, setSearchLayout] = useState(false);
@@ -337,6 +346,7 @@ const Voucher365List = () => {
 
     navigate(`${item?.batchCode}`, {
       state: {
+        ...carryNavigation,
         searchParams: param,
         batchDetails: {
           ...item,
@@ -377,6 +387,7 @@ const Voucher365List = () => {
       if (!item?.batchCode) return;
       navigate(`/voucher-list`, {
         state: {
+          ...carryNavigation,
           searchParams: param,
           batchFilters: {
             isPosted,
