@@ -28,9 +28,7 @@ const FIELD_DEFINITIONS = {
   depreciationRate: {
     label: 'Depreciation Rate (in %)',
     name: 'depreciationRate',
-    type: 'number',
-    placeholder: 'Enter Depreciation Rate (in %)',
-    required: true
+    readOnly: true
   },
   salvageValue: {
     label: 'Salvage Value / Per Asset',
@@ -40,6 +38,10 @@ const FIELD_DEFINITIONS = {
     required: true
   }
 };
+
+export const EDITABLE_METHOD_FIELD_NAMES = ALL_METHOD_FIELD_NAMES.filter(
+  (name) => !FIELD_DEFINITIONS[name].readOnly
+);
 
 export const buildDepreciationMethodFields = (code) =>
   getMethodFieldNames(code).map((name) => FIELD_DEFINITIONS[name]);

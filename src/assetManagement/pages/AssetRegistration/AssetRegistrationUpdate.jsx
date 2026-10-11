@@ -80,7 +80,6 @@ const AssetRegistrationUpdate = () => {
       remarks: INFO.remarks ?? '',
       salvageValue: toFormNumber(INFO.salvageValue),
       usefulLife: toFormNumber(INFO.usefulLife),
-      depreciationRate: toFormNumber(INFO.depreciationRate),
       purchaseOrderOrInvoiceNo: INFO.purchaseOrderOrInvoiceNo ?? ''
     }
   });
@@ -131,9 +130,6 @@ const AssetRegistrationUpdate = () => {
       }),
       ...(hasStoredValue('usefulLife') && {
         usefulLife: toIntegerOrNull(data.usefulLife)
-      }),
-      ...(hasStoredValue('depreciationRate') && {
-        depreciationRate: toNumberOrNull(data.depreciationRate)
       })
     };
 
@@ -208,12 +204,6 @@ const AssetRegistrationUpdate = () => {
       name: 'usefulLife',
       type: 'number',
       placeholder: 'Enter Useful Life'
-    },
-    {
-      label: 'Depreciation Rate (in %)',
-      name: 'depreciationRate',
-      type: 'number',
-      placeholder: 'Enter Depreciation Rate (in %)'
     }
   ].filter((field) => hasStoredValue(field.name));
 
@@ -315,6 +305,13 @@ const AssetRegistrationUpdate = () => {
                         placeholder="-"
                       />
                       {depreciationFields.map(renderField)}
+                      {hasStoredValue('depreciationRate') && (
+                        <ReadOnlyField
+                          label="Depreciation Rate (in %)"
+                          value={INFO.depreciationRate}
+                          placeholder="-"
+                        />
+                      )}
                     </SectionCard>
                   </div>
                 </div>

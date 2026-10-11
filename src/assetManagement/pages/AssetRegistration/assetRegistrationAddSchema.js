@@ -83,14 +83,6 @@ const assetRegistrationAddSchema = yup
         .integer('Useful Life must be a whole number')
         .moreThan(0, 'Useful Life must be greater than 0')
     ),
-    depreciationRate: requiredWhenMethodShows(
-      'depreciationRate',
-      'Depreciation Rate',
-      yup
-        .number()
-        .transform(emptyToUndefined)
-        .min(0, 'Depreciation Rate cannot be negative')
-    ),
     salvageValue: requiredWhenMethodShows(
       'salvageValue',
       'Salvage Value / Per Asset',
