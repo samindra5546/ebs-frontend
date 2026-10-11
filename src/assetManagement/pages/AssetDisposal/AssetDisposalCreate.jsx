@@ -16,6 +16,9 @@ import { useNavigate } from 'react-router-dom';
 import { API } from '@assetManagement/api/endPoint';
 import useGET from '@assetManagement/hooks/use-get.hook';
 import usePost from '@assetManagement/hooks/use-post.hook';
+import useGroupPartyOptions, {
+  GROUP_PARTY
+} from '@assetManagement/hooks/useGroupPartyOptions';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 import formatAmountInput from '@assetManagement/Utils/formatAmountInput';
 
@@ -40,7 +43,6 @@ import {
 import assetDisposalSchema from './assetDisposalSchema';
 import AssetDisposalVoucherPreviewModal from './components/AssetDisposalVoucherPreviewModal';
 import useDisposalEnumOptions from './useDisposalEnumOptions';
-import useGroupCustomerOptions from './useGroupCustomerOptions';
 
 const buildDefaultValues = () => ({
   assetGroupId: '',
@@ -168,10 +170,12 @@ const AssetDisposalCreate = () => {
   const unitOptions = useMemo(() => toUnitOptions(unitRes?.data), [unitRes]);
 
   const {
-    customerOptions,
+    options: customerOptions,
     isLoading: customerLoading,
     placeholder: customerPlaceholder
-  } = useGroupCustomerOptions(assetGroupId, hasAddPermission && isCreditSale);
+  } = useGroupPartyOptions(GROUP_PARTY.CUSTOMER, assetGroupId, {
+    groupEnabled: hasAddPermission && isCreditSale
+  });
 
   const clearCustomer = () => {
     setValue('customerId', '');
