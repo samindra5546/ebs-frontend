@@ -354,9 +354,15 @@ const AssetGroupCreate = () => {
                 options.
               </div>
             )}
-            <div style={{ overflowX: 'auto' }}>
-              <Table bordered hover responsive>
-                <thead className="thead-primary">
+            <div
+              style={{
+                overflow: 'auto',
+                maxHeight: 'calc(100vh - 17rem)'
+              }}>
+              <Table bordered hover className="mb-0">
+                <thead
+                  className="thead-primary"
+                  style={{ position: 'sticky', top: 0, zIndex: 3 }}>
                   <tr>
                     <th style={{ width: '2.5rem' }}></th>
                     <th style={{ width: '3rem' }}></th>
