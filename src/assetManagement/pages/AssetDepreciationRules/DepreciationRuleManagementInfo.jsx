@@ -28,6 +28,7 @@ const SORTABLE_COLUMNS = [
   { label: 'Rule Name', key: 'ruleName' },
   { label: 'Asset Group', key: 'assetGroupName' },
   { label: 'Method', key: 'depreciationMethodName' },
+  { label: 'Depreciation Rate (in %)', key: 'depreciationRate' },
   { label: 'Financial Year', key: 'financialYearName' }
 ];
 

@@ -17,7 +17,11 @@ const depreciationRuleManagementAddSchema = yup
       .string()
       .nullable()
       .required('Depreciation Method is required'),
-    methodFormula: yup.string().nullable()
+    methodFormula: yup.string().nullable(),
+    depreciationRate: yup
+      .number()
+      .typeError('Depreciation Rate is required')
+      .required('Depreciation Rate is required')
   })
   .required();
 

@@ -161,6 +161,10 @@ const DepreciationRuleDetails = () => {
           <div className="col-lg-6 mb-3">
             <InfoCard icon={<BsCalculator />} title="Depreciation Method">
               <PropRow label="Method" value={info?.depreciationMethodName} />
+              <PropRow
+                label="Depreciation Rate (in %)"
+                value={info?.depreciationRate}
+              />
               <PropRow label="Calculation Formula" value={formula} />
             </InfoCard>
           </div>
