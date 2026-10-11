@@ -1,6 +1,6 @@
 // --- third-party packages ---
-import React, { useCallback, useMemo, useState } from 'react';
 import pdfMake from 'pdfmake/build/pdfmake.js';
+import { useCallback, useMemo, useState } from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -180,8 +180,8 @@ const AssetScheduleReport = () => {
             <AccordionBody>
               {!hasViewPermission && <UnauthorizedError />}
               {hasViewPermission && !searchValues?.FiscalYearId && (
-                <div className="text-center text-muted py-4">
-                  Select a Fiscal Year and search to see the report.
+                <div className="text-center fs-5 fw-semibold py-4">
+                  Select a Fiscal Year to see the report.
                 </div>
               )}
               {hasViewPermission &&
@@ -210,6 +210,9 @@ const AssetScheduleReport = () => {
                     </CommonTooltip>
                   </div>
                 )}
+              {hasViewPermission && report?.fiscalYearName && (
+                <h4 className="text-center fw-bold mb-3">{title}</h4>
+              )}
               {hasViewPermission && searchValues?.FiscalYearId && (
                 <DataTable
                   isLoading={isLoading}
