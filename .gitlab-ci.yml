@@ -1,50 +1,32 @@
-.defaults: &default_include
-  project: "TechnoNext/common/usb-accounting/usb-accounting-frontend"
-  ref: "pipeline"
 
-include:
+variables:
+  TAG: "${CI_PIPELINE_IID}"
 
-# deployment-dev for all OTA
-  - <<: *default_include
-    file: "/deployment-dev/.gitlab-ci-airlines-dev.yml"
-    rules:
-      - if: '$CI_COMMIT_BRANCH == "deployment-dev"'
+  # Dev Frontend
+  IMAGE_NAME: dev-acc-fe
+  CONTAINER_NAME: dev-acc-fe
+  DEV_PORT: "2000"
 
+stages:
+  - build_dev
+  - deploy_dev
 
-# deployment-stage for all OTA
-  - <<: *default_include
-    file: "/deployment-stage/.gitlab-ci-airlines-stage.yml"
-    rules:
-      - if: '$CI_COMMIT_BRANCH == "deployment-stage"'
+build-dev:
+  stage: build_dev
+  script:
+    - docker build -t "$IMAGE_NAME:$TAG" .
+  tags:
+    - airlines-dev-stage-57.91
+  only:
+    - deployment-dev
 
-  - <<: *default_include
-    file: "/deployment-audit/.gitlab-ci-airlines-audit.yml"
-    rules:
-      - if: '$CI_COMMIT_BRANCH == "deployment-audit"'
-
-
-
-# deployment-pre-prod for all OTA
-  - <<: *default_include
-    file: "/deployment-UAT/.gitlab-ci-airlines-uat.yml"
-    rules:
-      - if: '$CI_COMMIT_BRANCH == "deployment-UAT"'
-
-# deployment-pre-prod for all OTA
-  - <<: *default_include
-    file: "/deployment-client-dev/.gitlab-ci-client-dev.yml"
-    rules:
-      - if: '$CI_COMMIT_BRANCH == "for-client"'
-
-
-
-
-# Fallback include (applies for all other branches)
-  - <<: *default_include
-    file: "/default/.gitlab-ci-default.yml"
-    rules:
-      - if: '$CI_COMMIT_BRANCH != "deployment-dev" &&
-              $CI_COMMIT_BRANCH != "deployment-stage" &&
-              $CI_COMMIT_BRANCH != "deployment-audit" &&
-              $CI_COMMIT_BRANCH != "for-client" &&
-              $CI_COMMIT_BRANCH != "deployment-UAT"'
+deploy-dev:
+  stage: deploy_dev
+  script:
+    - docker rm -f "$CONTAINER_NAME" || true
+    - docker run -d --name "$CONTAINER_NAME" -p "$DEV_PORT:3000" --restart always "$IMAGE_NAME:$TAG"
+    - docker image prune -f
+  tags:
+    - airlines-dev-stage-57.91
+  only:
+    - deployment-dev

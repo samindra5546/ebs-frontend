@@ -36,6 +36,7 @@ import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import formatDate from '@accounting/utils/formatDate';
 import useLoadingSwal from '@accounting/utils/useLoadingSwal';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
 // --- local ---
 import BankUploadSummaryCard from './BankUploadSummaryCard';
@@ -113,7 +114,12 @@ const INITIAL_VALUES = {
  * `withQueryParams` mode.
  */
 const BankReconciliation = () => {
+  // Upload is Add (0002); Run has its own code, Run Recon (7100) - it was
+  // gated on Add too until 2026-10-11.
   const { hasViewPermission, hasAddPermission } = useAccessPermission();
+  const { hasPermission: hasRunPermission } = useAccessPermission(
+    AccountingComponentCode.RunReconciliation
+  );
 
   const navigate = useNavigate();
 
@@ -637,7 +643,7 @@ const BankReconciliation = () => {
                 summary={uploadSummary}
                 bankAccountLabel={uploadContext?.bankAccountLabel}
                 onDismiss={clearUploadResult}
-                onRun={hasAddPermission ? handleRun : undefined}
+                onRun={hasRunPermission ? handleRun : undefined}
                 running={running}
                 hasRun={Boolean(startedRun)}
               />
