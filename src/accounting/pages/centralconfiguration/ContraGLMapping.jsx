@@ -55,28 +55,18 @@ const columns = [
   }
 ];
 
-// The API returns one flat row per (normal GL, contra GL, branch) pair; fold
-// them into one table row per normal GL + branch holding its contra GLs.
-const groupMappedRows = (items = []) => {
-  const groups = new Map();
-  items?.forEach((item) => {
-    const key = `${item?.normalGlId}|${item?.branchCode}`;
-    if (!groups.has(key)) {
-      groups.set(key, {
-        id: key,
-        account: `${item?.normalGlName} (${item?.normalGlNo})`,
-        branchCode: item?.branchCode,
-        contraGLs: []
-      });
-    }
-    groups.get(key).contraGLs.push({
-      id: item?.contraGlId,
-      accountNo: item?.contraGlNo,
-      accName: item?.contraGlName
-    });
-  });
-  return [...groups.values()];
-};
+// The API already returns one row per normal GL with its `contraGls` nested.
+const toTableRows = (items = []) =>
+  items?.map((item) => ({
+    id: item?.normalGlId,
+    account: `${item?.normalGlName} (${item?.normalGlNo})`,
+    branchCode: item?.branchCode,
+    contraGLs: (item?.contraGls ?? []).map((contra) => ({
+      id: contra?.contraGlId,
+      accountNo: contra?.contraGlNo,
+      accName: contra?.contraGlName
+    }))
+  }));
 
 function ContraGLMapping() {
   const { hasViewPermission } = useAccessPermission();
@@ -92,7 +82,7 @@ function ContraGLMapping() {
   );
 
   const tableData = useMemo(
-    () => groupMappedRows(data?.data?.data),
+    () => toTableRows(data?.data?.data),
     [data?.data?.data]
   );
 
