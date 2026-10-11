@@ -21,7 +21,7 @@ function ContraGLMappingCreate() {
   const { CLEAR, SUBMIT } = FORM_TEXTS;
 
   const { control, setValue, reset, formState } = useForm({
-    defaultValues: { contraGL: null, contraGlIds: [] }
+    defaultValues: { contraGL: null, contraGlIds: [], removedIds: [] }
   });
 
   // Same lookup the General Ledger form uses for its contra dropdown, but for
@@ -36,6 +36,7 @@ function ContraGLMappingCreate() {
 
   const normalGlId = useWatch({ control, name: 'contraGL' });
   const selectedIds = useWatch({ control, name: 'contraGlIds' });
+  const removedIds = useWatch({ control, name: 'removedIds' });
 
   // `{ data: { normalGlId, normalGlNo, normalGlName, contraGls: [{ id,
   // accountNo, accName, isMapped }] } }`
@@ -52,33 +53,61 @@ function ContraGLMappingCreate() {
   const onSuccess = (message) => {
     notifySuccess(message);
     setValue('contraGlIds', []);
+    setValue('removedIds', []);
     refetch();
   };
 
   const { mutate, isLoading: saving } = usePost(API.MapContraGls, onSuccess);
 
-  // Only newly ticked contra GLs go as `addedItems`; unmapping is not part of
-  // this screen yet, so `deletedItems` is always empty.
+  // Newly ticked contra GLs go as `addedItems`, mapped ones that were unticked
+  // as `deletedItems`; each item is `{ contraGlId }`.
   const handleSubmit = () => {
     mutate({
       normalGlId,
       addedItems: (selectedIds ?? []).map((contraGlId) => ({ contraGlId })),
-      deletedItems: []
+      deletedItems: (removedIds ?? []).map((contraGlId) => ({ contraGlId }))
     });
   };
 
+  // The tables follow the server's `isMapped`, not the ticks: an unticked
+  // mapped row (`removedIds`) stays on the left, unticked, and only moves to
+  // the right once the save succeeds and the list is refetched.
   const { mappedGLs, unmappedGLs } = useMemo(() => {
-    const mapped = [];
-    const unmapped = [];
+    const all = (contraResponse?.data?.contraGls ?? []).map((gl) => ({
+      id: gl?.id,
+      accountNo: gl?.accountNo,
+      accName: gl?.accName,
+      name: `${gl?.accName} (${gl?.accountNo})`,
+      isMapped: !!gl?.isMapped
+    }));
 
-    (contraResponse?.data?.contraGls ?? []).forEach((gl) => {
-      const row = { id: gl?.id, name: `${gl?.accName} (${gl?.accountNo})` };
-      (gl?.isMapped ? mapped : unmapped).push(row);
-    });
-
-    return { mappedGLs: mapped, unmappedGLs: unmapped };
+    return {
+      mappedGLs: all.filter((gl) => gl.isMapped),
+      unmappedGLs: all.filter((gl) => !gl.isMapped)
+    };
   }, [contraResponse]);
 
+  const toggleMapped = (id) => {
+    const current = removedIds ?? [];
+    setValue(
+      'removedIds',
+      current.includes(id)
+        ? current.filter((removed) => removed !== id)
+        : [...current, id]
+    );
+  };
+
+  const toggleUnmapped = (id) => {
+    const current = selectedIds ?? [];
+    setValue(
+      'contraGlIds',
+      current.includes(id)
+        ? current.filter((selected) => selected !== id)
+        : [...current, id]
+    );
+  };
+
+  const addedCount = selectedIds?.length ?? 0;
   const areAllSelected =
     unmappedGLs.length > 0 &&
     unmappedGLs.every((gl) => selectedIds?.includes(gl?.id));
@@ -90,18 +119,13 @@ function ContraGLMappingCreate() {
     );
   };
 
-  const handleToggle = (id) => {
-    const current = selectedIds || [];
-    setValue(
-      'contraGlIds',
-      current.includes(id)
-        ? current.filter((selected) => selected !== id)
-        : [...current, id]
-    );
+  // A different Contra GL means a different list, so the old picks go.
+  const handleContraGlChange = () => {
+    setValue('contraGlIds', []);
+    setValue('removedIds', []);
   };
 
-  // A different Contra GL means a different list, so the old picks go.
-  const handleContraGlChange = () => setValue('contraGlIds', []);
+  const hasChanges = addedCount > 0 || (removedIds?.length ?? 0) > 0;
 
   const mappedColumns = useMemo(
     () => [
@@ -109,20 +133,20 @@ function ContraGLMappingCreate() {
         header: 'Mapped Contra General Ledger & Code',
         accessorKey: 'name',
         size: 400,
-        cell: ({ getValue }) => (
+        cell: ({ row }) => (
           <label className="d-flex align-items-center gap-2 mb-0">
             <input
               type="checkbox"
               className="form-check-input mt-0"
-              checked
-              disabled
+              checked={!removedIds?.includes(row.original.id)}
+              onChange={() => toggleMapped(row.original.id)}
             />
-            {getValue()}
+            {row.original.name}
           </label>
         )
       }
     ],
-    []
+    [removedIds]
   );
 
   const unmappedColumns = useMemo(
@@ -137,7 +161,7 @@ function ContraGLMappingCreate() {
               type="checkbox"
               className="form-check-input mt-0"
               checked={selectedIds.includes(row.original.id)}
-              onChange={() => handleToggle(row.original.id)}
+              onChange={() => toggleUnmapped(row.original.id)}
             />
             {row.original.name}
           </label>
@@ -199,7 +223,7 @@ function ContraGLMappingCreate() {
                     <Form.Check
                       type="checkbox"
                       id="select-all-contra-gl"
-                      label={`Select All (${selectedIds?.length || 0}/${unmappedGLs.length})`}
+                      label={`Select All (${addedCount}/${unmappedGLs.length})`}
                       checked={areAllSelected}
                       onChange={handleSelectAll}
                     />
@@ -233,7 +257,7 @@ function ContraGLMappingCreate() {
                 type="button"
                 variant="danger"
                 onClick={() => reset()}
-                disabled={!selectedIds?.length || saving}>
+                disabled={!hasChanges || saving}>
                 {CLEAR}
               </Button>
 
@@ -241,7 +265,7 @@ function ContraGLMappingCreate() {
                 type="button"
                 variant="success"
                 onClick={handleSubmit}
-                disabled={!selectedIds?.length || saving}>
+                disabled={!hasChanges || saving}>
                 {SUBMIT}
               </Button>
             </div>
