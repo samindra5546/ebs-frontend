@@ -129,8 +129,8 @@ const AssetRevaluationCreate = () => {
   );
 
   const enums = useMemo(
-    () => resolveRevaluationEnums({ typeOptions, basisOptions }),
-    [typeOptions, basisOptions]
+    () => resolveRevaluationEnums({ basisOptions }),
+    [basisOptions]
   );
   const { overPriceValue, underPriceValue, valueAdjustmentValue } = enums;
 
