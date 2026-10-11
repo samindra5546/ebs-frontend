@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { FaPlay } from 'react-icons/fa';
 import { MdCheckCircle, MdError } from 'react-icons/md';
 
@@ -12,13 +12,16 @@ import { BREADCRUMB_TEXT } from '@revenue/Utils/breadcrumbText';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { useUserContext } from '@/context/UserProvider';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonModal from '@accounting/components/common/CommonModal';
-import CommonTable from '@accounting/components/common/CommonTable';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
 import LoadingButton from '@accounting/components/common/LoadingButton';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useReportNavigation from '@accounting/hooks/useReportNavigation';
 import { formatDateWithTime12H } from '@accounting/utilities/acc_dateFormatter';
+import formatDate from '@accounting/utils/formatDate';
 
 const { TITLE_TEXT, TRANSACTION_LOG_TITLE_TEXT } =
   BREADCRUMB_TEXT.transactionLog;
@@ -33,6 +36,10 @@ const humanize = (key) =>
 // Column headers come from the response's own keys; only the ones whose
 // display name differs from the humanized key are listed here.
 const COLUMN_LABELS = { documentNumber: 'Voucher Number' };
+
+// Where a batch code leads, and the key its filters travel under there.
+const BATCH_VOUCHER_LIST_PATH = '/batch-voucher-list';
+const BATCH_VOUCHER_LIST_FILTER_KEY = 'batchVoucherListFilter';
 
 const columnLabel = (key) => COLUMN_LABELS[key] ?? humanize(key);
 
@@ -113,58 +120,35 @@ const ProcessStep = ({ step }) => {
   );
 };
 
-const headings = [
-  {
-    label: 'File Name',
-    key: 'fileName',
-    className: 'text-center',
-    // Not in the response yet: shows "-" until the API sends `fileName`.
-    render: (value) => value || '-'
-  },
-  { label: 'Batch Code', key: 'batchCode', className: 'text-center' },
-  { label: 'Type', key: 'type', className: 'text-center' },
-  {
-    label: 'Status',
-    key: 'status',
-    className: 'text-center',
-    render: (value) => (
-      <StatusPill tone={importStatusTone(value)}>{value}</StatusPill>
-    )
-  },
-  {
-    label: 'Process Date',
-    key: 'processDate',
-    className: 'text-center',
-    render: (value) => formatDateWithTime12H(value)
-  },
-  
-  {
-    label: 'Failed Message',
-    key: 'failedMessage',
-    className: 'text-center',
-    render: (value) => value || '-'
-  },
-  {
-    label: 'Download',
-    key: 'download',
-    className: 'text-center',
-    render: (_value, item) => (
-      <FileDownloadButton fileKey={item?.s3Path} fileName={item?.fileName} />
-    )
-  }
-];
+// Every column is display-only: the server pages the log, so sorting and
+// filtering a single page client-side would only mislead.
+const plainColumn = (header, accessorKey, extra = {}) => ({
+  header,
+  accessorKey,
+  enableSorting: false,
+  enableGlobalFilter: false,
+  enableColumnFilter: false,
+  ...extra
+});
 
 function RevenueTransactionLog() {
   const { hasViewPermission } = useAccessPermission();
+  const { isActionValidForUser } = useUserContext();
+  const {
+    myFilters,
+    rowIdentity: comeBackRowId,
+    navigateTo
+  } = useReportNavigation('revenueTransactionLogFilter');
 
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(20);
+  // Page and size are restored when coming back from the batch voucher list.
+  const [page, setPage] = useState(myFilters?.page ?? 1);
+  const [size, setSize] = useState(myFilters?.size ?? 20);
   // `{ message, failed, steps }` once the process has answered, else null.
   const [processResult, setProcessResult] = useState(null);
 
   // Server-paged: the body is `{ statusCode, message, data: { totalRecords,
   // currentPageNumber, pageSize, totalPages, hasNextPage, hasPreviousPage,
-  // data: [...] } }`. CommonTable is given the INNER `data` - the one holding
+  // data: [...] } }`. DataTable is given the INNER `data` - the one holding
   // the rows and `totalPages` - and `data` itself is `undefined` while the next
   // page loads, hence the optional chaining at the call site.
   const { data, isFetching, refetch } = useGET(
@@ -181,6 +165,72 @@ function RevenueTransactionLog() {
     API.PROCESS_ALL,
     null,
     false
+  );
+
+  // Same check AuthorizedOutlet applies, so a batch code never leads to the
+  // Unauthorized page: without the menu it stays plain text.
+  const canOpenBatchVouchers = isActionValidForUser(BATCH_VOUCHER_LIST_PATH);
+
+  // The batch list filters by batch code over the batch's own process date
+  // (from = to), and its search runs on arrival.
+  const openBatchVouchers = (item) => {
+    const day = formatDate(item?.processDate);
+    navigateTo(BATCH_VOUCHER_LIST_PATH, {
+      targetFilterKey: BATCH_VOUCHER_LIST_FILTER_KEY,
+      targetFilters: { batchCode: item?.batchCode, fromDate: day, toDate: day },
+      selfFilters: { page, size },
+      selfRowIdentity: item?.id
+    });
+  };
+
+  const columns = useMemo(
+    () => [
+      // Not in the response yet: shows "-" until the API sends `fileName`.
+      plainColumn('File Name', 'fileName', {
+        cell: ({ getValue }) => getValue() || '-'
+      }),
+      plainColumn('Batch Code', 'batchCode', {
+        cell: ({ getValue, row }) =>
+          canOpenBatchVouchers && getValue() ? (
+            <button
+              type="button"
+              className="btn btn-link p-0"
+              onClick={() => openBatchVouchers(row.original)}>
+              {getValue()}
+            </button>
+          ) : (
+            getValue()
+          )
+      }),
+      plainColumn('Type', 'type'),
+      plainColumn('Status', 'status', {
+        cell: ({ getValue }) => (
+          <StatusPill tone={importStatusTone(getValue())}>
+            {getValue()}
+          </StatusPill>
+        )
+      }),
+      plainColumn('Process Date', 'processDate', {
+        cell: ({ getValue }) => formatDateWithTime12H(getValue())
+      }),
+      plainColumn('Failed Message', 'failedMessage', {
+        cell: ({ getValue }) => getValue() || '-'
+      }),
+      {
+        header: 'Download',
+        id: 'download',
+        enableSorting: false,
+        enableGlobalFilter: false,
+        enableColumnFilter: false,
+        cell: ({ row }) => (
+          <FileDownloadButton
+            fileKey={row.original?.s3Path}
+            fileName={row.original?.fileName}
+          />
+        )
+      }
+    ],
+    [canOpenBatchVouchers, page, size]
   );
 
   /**
@@ -256,19 +306,28 @@ function RevenueTransactionLog() {
                       onClick={handleRun}
                       isLoading={running}
                       showChildrenWhileLoading>
-                      {!running && <FaPlay className="p-0 font-bold" size={14} />}
+                      {!running && (
+                        <FaPlay className="p-0 font-bold" size={14} />
+                      )}
                       <span className={running ? '' : 'ms-2'}>Run</span>
                     </LoadingButton>
                   </div>
 
-                  <CommonTable
-                    headings={headings}
-                    data={data?.data}
+                  <DataTable
+                    columns={columns}
+                    data={data?.data?.data ?? []}
                     isLoading={isFetching}
                     page={page}
                     setPage={setPage}
                     size={size}
                     setSize={setSize}
+                    totalPages={data?.data?.totalPages}
+                    totalRecords={data?.data?.totalRecords}
+                    isHeaderSticky
+                    showTableTools={false}
+                    {...(comeBackRowId
+                      ? { highlightValue: comeBackRowId, highlightKey: 'id' }
+                      : null)}
                   />
                 </>
               ) : (
