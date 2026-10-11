@@ -35,8 +35,9 @@ import useLoadingToast from '@accounting/utils/useLoadingToast';
 // --- local ---
 import {
   buildDisposalPayload,
-  findEnumValueByName,
+  DISPOSAL_METHOD,
   normalizePreviewVouchers,
+  SALE_PAYMENT_TYPE,
   toRegistrationOptions,
   toUnitOptions
 } from './AssetDisposal.config';
@@ -113,8 +114,8 @@ const AssetDisposalCreate = () => {
     hasAddPermission
   );
 
-  const saleMethodValue = findEnumValueByName(methodOptions, 'sale');
-  const creditPaymentValue = findEnumValueByName(paymentTypeOptions, 'credit');
+  const saleMethodValue = DISPOSAL_METHOD.Sale;
+  const creditPaymentValue = SALE_PAYMENT_TYPE.Credit;
 
   const {
     control,
@@ -136,13 +137,9 @@ const AssetDisposalCreate = () => {
   const disposalMethod = watch('disposalMethod');
   const paymentType = watch('paymentType');
 
-  const isSale =
-    saleMethodValue !== undefined &&
-    String(disposalMethod) === String(saleMethodValue);
+  const isSale = String(disposalMethod) === String(saleMethodValue);
   const isCreditSale =
-    isSale &&
-    creditPaymentValue !== undefined &&
-    String(paymentType) === String(creditPaymentValue);
+    isSale && String(paymentType) === String(creditPaymentValue);
   const isAssetStepDone = selectedUnits?.length > 0;
 
   const { data: assetGroupRes } = useGET(
@@ -203,9 +200,7 @@ const AssetDisposalCreate = () => {
   };
 
   const handleMethodChange = (option) => {
-    const nextIsSale =
-      saleMethodValue !== undefined &&
-      String(option?.value) === String(saleMethodValue);
+    const nextIsSale = String(option?.value) === String(saleMethodValue);
     if (nextIsSale) return;
     setValue('paymentType', '');
     setValue('saleValue', '');
@@ -214,9 +209,7 @@ const AssetDisposalCreate = () => {
   };
 
   const handlePaymentTypeChange = (option) => {
-    const nextIsCredit =
-      creditPaymentValue !== undefined &&
-      String(option?.value) === String(creditPaymentValue);
+    const nextIsCredit = String(option?.value) === String(creditPaymentValue);
     if (!nextIsCredit) clearCustomer();
   };
 
