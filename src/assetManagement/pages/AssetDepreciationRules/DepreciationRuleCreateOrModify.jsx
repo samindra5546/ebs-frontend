@@ -33,7 +33,8 @@ const DEFAULT_VALUES = {
   assetGroupId: '',
   financialYearId: '',
   depreciationMethodId: '',
-  methodFormula: ''
+  methodFormula: '',
+  depreciationRate: ''
 };
 
 const SectionCard = ({ icon, title, subtitle, children }) => (
@@ -135,7 +136,8 @@ const DepreciationRuleCreateOrModify = () => {
       ruleName: data.ruleName?.trim(),
       assetGroupId: data.assetGroupId,
       financialYearId: data.financialYearId,
-      depreciationMethodId: data.depreciationMethodId
+      depreciationMethodId: data.depreciationMethodId,
+      depreciationRate: Number(data.depreciationRate)
     });
   };
 
@@ -198,6 +200,14 @@ const DepreciationRuleCreateOrModify = () => {
     required: true,
     optionMaxWidth: '100%',
     onChangeHandler: handleMethodChange
+  };
+
+  const depreciationRateField = {
+    label: 'Depreciation Rate (in %)',
+    name: 'depreciationRate',
+    type: 'number',
+    placeholder: 'Enter Depreciation Rate (in %)',
+    required: true
   };
 
   const renderField = (field) => (
@@ -275,6 +285,7 @@ const DepreciationRuleCreateOrModify = () => {
                       title="Depreciation Method"
                       subtitle="How the depreciation is calculated">
                       {renderField(methodField)}
+                      {renderField(depreciationRateField)}
                       {formula && (
                         <div
                           className="rounded border p-3"

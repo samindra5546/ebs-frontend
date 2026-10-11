@@ -83,6 +83,9 @@ export const API = {
   // whole filtered result (not just the page).
   ASSET_DISPOSAL_REPORT: `${ApiPrefix}/AssetReport/Disposal`,
 
+  //Asset Schedule Report
+  ASSET_SCHEDULE_REPORT: `${ApiPrefix}/AssetReport/Schedule`,
+
   // Depreciation & Amortization
   // NOTE: best-guess endpoint names, backend contract not yet confirmed —
   // update these once the real paths/payload shapes are provided.

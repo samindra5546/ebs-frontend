@@ -42,8 +42,8 @@ import {
   depreciationStartDateField
 } from './utils/assetRegistrationFields';
 import {
-  ALL_METHOD_FIELD_NAMES,
-  buildDepreciationMethodFields
+  buildDepreciationMethodFields,
+  EDITABLE_METHOD_FIELD_NAMES
 } from './utils/depreciationMethodFields';
 
 // Only used by the commented-out paymentGlOptions block below.
@@ -63,7 +63,8 @@ const EMPTY_GL_INFO = {
 const EMPTY_DEPRECIATION_INFO = {
   depreciationMethodId: '',
   depreciationMethodName: '',
-  depreciationMethodCode: ''
+  depreciationMethodCode: '',
+  depreciationRate: ''
 };
 
 const AssetRegistrationCreate = () => {
@@ -172,7 +173,6 @@ const AssetRegistrationCreate = () => {
       vds: '',
       salvageValue: '',
       usefulLife: '',
-      depreciationRate: '',
       depreciationMethodCode: '',
       dateOfAcquisition: '',
       supplierId: '',
@@ -215,7 +215,7 @@ const AssetRegistrationCreate = () => {
 
   const applyMethodCode = (code) => {
     setValue('depreciationMethodCode', code ?? '');
-    ALL_METHOD_FIELD_NAMES.forEach((name) => setValue(name, ''));
+    EDITABLE_METHOD_FIELD_NAMES.forEach((name) => setValue(name, ''));
   };
 
   const clearDepreciationMethod = () => {
@@ -232,7 +232,8 @@ const AssetRegistrationCreate = () => {
       setDepreciationInfo({
         depreciationMethodId: detail?.depreciationMethodId ?? '',
         depreciationMethodName: detail?.depreciationMethodName ?? '',
-        depreciationMethodCode: detail?.depreciationMethodCode ?? ''
+        depreciationMethodCode: detail?.depreciationMethodCode ?? '',
+        depreciationRate: detail?.depreciationRate ?? ''
       });
       applyMethodCode(detail?.depreciationMethodCode ?? '');
     } catch {
@@ -364,7 +365,6 @@ const AssetRegistrationCreate = () => {
       vds: toNumberOrNull(data.vds),
       salvageValue: toNumberOrNull(data.salvageValue),
       usefulLife: toIntegerOrNull(data.usefulLife),
-      depreciationRate: toNumberOrNull(data.depreciationRate),
       // paymentMode: toNumberOrNull(data.paymentMode),
       dateOfAcquisition: toIsoOrNull(data.dateOfAcquisition),
       depreciationStartDate: toIsoOrNull(data.depreciationStartDate),
@@ -551,7 +551,15 @@ const AssetRegistrationCreate = () => {
                       </div>
                       {depreciationMethodFields.map((field) => (
                         <div className="col-lg-6" key={field.name}>
-                          {renderField(field)}
+                          {field.readOnly ? (
+                            <ReadOnlyField
+                              label={field.label}
+                              value={depreciationInfo[field.name]}
+                              placeholder="Select Asset Group to auto-fill"
+                            />
+                          ) : (
+                            renderField(field)
+                          )}
                         </div>
                       ))}
                     </div>

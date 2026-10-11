@@ -33,12 +33,6 @@ const assetRegistrationUpdateSchema = yup
       .integer('Useful Life must be a whole number')
       .moreThan(0, 'Useful Life must be greater than 0')
       .nullable(),
-    depreciationRate: yup
-      .number()
-      .transform(emptyToUndefined)
-      .typeError('Depreciation Rate must be a number')
-      .min(0, 'Depreciation Rate cannot be negative')
-      .nullable(),
     purchaseOrderOrInvoiceNo: yup
       .string()
       .max(100, 'Purchase Order No / Invoice No must be at most 100 characters')

@@ -92,6 +92,11 @@ export const BREADCRUMB_TEXT = {
     MOTHER_MENU: ASSET_CONFIGURATION,
     ACTIVE_MENU: 'Asset Disposal Report',
     LIST: 'Asset Disposal Report'
+  },
+  assetScheduleReport: {
+    MOTHER_MENU: ASSET_CONFIGURATION,
+    ACTIVE_MENU: 'Asset Schedule Report',
+    LIST: 'Asset Schedule Report'
   }
 };
 
