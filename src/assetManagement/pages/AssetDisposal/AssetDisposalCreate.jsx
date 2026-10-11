@@ -23,10 +23,8 @@ import formatAmountInput from '@assetManagement/Utils/formatAmountInput';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { useUserContext } from '@/context/UserProvider';
 import { getActiveBranch } from '@/utilities/localStorage';
-import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
-import useAccountingGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { notifySuccess } from '@accounting/utils/customToast';
 import useLoadingToast from '@accounting/utils/useLoadingToast';
@@ -36,13 +34,13 @@ import {
   buildDisposalPayload,
   findEnumValueByName,
   normalizePreviewVouchers,
-  toCustomerOptions,
   toRegistrationOptions,
   toUnitOptions
 } from './AssetDisposal.config';
 import assetDisposalSchema from './assetDisposalSchema';
 import AssetDisposalVoucherPreviewModal from './components/AssetDisposalVoucherPreviewModal';
 import useDisposalEnumOptions from './useDisposalEnumOptions';
+import useGroupCustomerOptions from './useGroupCustomerOptions';
 
 const buildDefaultValues = () => ({
   assetGroupId: '',
@@ -57,6 +55,14 @@ const buildDefaultValues = () => ({
   customerCode: '',
   disposalReason: ''
 });
+
+const DISPOSAL_DETAIL_FIELDS = [
+  'disposalDate',
+  'disposalMethod',
+  'paymentType',
+  'saleValue',
+  'disposalReason'
+];
 
 const StepBadge = ({ number, done }) => (
   <span
@@ -161,15 +167,11 @@ const AssetDisposalCreate = () => {
   );
   const unitOptions = useMemo(() => toUnitOptions(unitRes?.data), [unitRes]);
 
-  const { data: customerRes, isLoading: customerLoading } = useAccountingGET(
-    ACCOUNTING_API.CUSTOMER_DD,
-    null,
-    hasAddPermission && isCreditSale
-  );
-  const customerOptions = useMemo(
-    () => toCustomerOptions(customerRes?.data),
-    [customerRes]
-  );
+  const {
+    customerOptions,
+    isLoading: customerLoading,
+    placeholder: customerPlaceholder
+  } = useGroupCustomerOptions(assetGroupId, hasAddPermission && isCreditSale);
 
   const clearCustomer = () => {
     setValue('customerId', '');
@@ -178,13 +180,22 @@ const AssetDisposalCreate = () => {
     clearErrors('customerId');
   };
 
+  const clearDisposalDetails = () => {
+    const defaults = buildDefaultValues();
+    DISPOSAL_DETAIL_FIELDS.forEach((name) => setValue(name, defaults[name]));
+    clearCustomer();
+    clearErrors(DISPOSAL_DETAIL_FIELDS);
+  };
+
   const handleAssetGroupChange = () => {
     setValue('assetRegistrationId', '');
     setValue('assetRegistrationDetailIds', []);
+    clearDisposalDetails();
   };
 
   const handleRegistrationChange = () => {
     setValue('assetRegistrationDetailIds', []);
+    clearDisposalDetails();
   };
 
   const handleMethodChange = (option) => {
@@ -360,7 +371,7 @@ const AssetDisposalCreate = () => {
             valueKey: 'customerId',
             isLoading: customerLoading,
             isClearable: true,
-            placeholder: customerLoading ? 'Loading...' : 'Select Customer',
+            placeholder: customerPlaceholder,
             required: true,
             optionMaxWidth: '100%',
             onChangeHandler: handleCustomerChange
