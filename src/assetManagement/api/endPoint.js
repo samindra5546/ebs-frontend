@@ -73,6 +73,12 @@ export const API = {
   ASSET_MAINTENANCE_DELETE: `${ApiPrefix}/AssetMaintenance/Delete`,
   ASSET_MAINTENANCE_DROPDOWN: `${ApiPrefix}/AssetMaintenance/Dropdown`,
 
+  //WIP Registration
+  WIP_REGISTRATION_LIST: `${ApiPrefix}/WIPRegistration/GetAll`,
+  WIP_REGISTRATION_DROPDOWN: `${ApiPrefix}/WIPRegistration/Dropdown`,
+  WIP_REGISTRATION_PREPARE_TRANSACTION: `${ApiPrefix}/WIPRegistration/PrepareTransaction`,
+  WIP_REGISTRATION_CONFIRM: `${ApiPrefix}/WIPRegistration/Confirm`,
+
   //Asset Details Report
   ASSET_DETAILS_REPORT_LIST: `${ApiPrefix}/AssetReport/Details`,
 

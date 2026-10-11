@@ -85,6 +85,12 @@ const AssetMaintenanceCreateOrModify = lazy(
 const AssetMaintenanceDetails = lazy(
   () => import('./pages/AssetMaintenance/AssetMaintenanceDetails')
 );
+const WIPRegistration = lazy(
+  () => import('./pages/WIPRegistration/WIPRegistration')
+);
+const WIPRegistrationCreate = lazy(
+  () => import('./pages/WIPRegistration/WIPRegistrationCreate')
+);
 const AssetManagementRoutes = [
   {
     path: 'asset-group',
@@ -185,6 +191,14 @@ const AssetManagementRoutes = [
   {
     path: 'asset-maintenance/details',
     element: <AssetMaintenanceDetails />
+  },
+  {
+    path: 'asset-renovation',
+    element: <WIPRegistration />
+  },
+  {
+    path: 'asset-renovation/create',
+    element: <WIPRegistrationCreate />
   },
   {
     path: 'asset-details-report',
