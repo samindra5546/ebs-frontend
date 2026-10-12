@@ -29,9 +29,9 @@ export const API = {
   ASSET_REGISTRATION_SAVE_ASSET_DETAIL_COST: `${ApiPrefix}/AssetRegistration/SaveAssetDetailCost`,
 
   //Asset Registration dropdown sources / cascades
-  ASSET_REGISTRATION_ASSET_GROUP_DROPDOWN: `${ApiPrefix}/AssetRegistration/AssetGroupDropdown`,
-  ASSET_REGISTRATION_GL_BY_GROUP: `${ApiPrefix}/AssetRegistration/GetGlByAssetGroup`,
-  ASSET_REGISTRATION_DEPRECIATION_BY_GROUP: `${ApiPrefix}/AssetRegistration/DepreciationByGroup`,
+  ASSET_REGISTRATION_ASSET_GROUP_DROPDOWN: `${ApiPrefix}/AssetGroup/DropdownByType`,
+  ASSET_REGISTRATION_GL_BY_GROUP: `${ApiPrefix}/AssetGroup/GetGlByAssetGroup`,
+  ASSET_REGISTRATION_DEPRECIATION_BY_GROUP: `${ApiPrefix}/DepreciationRule/DepreciationRuleByGroup`,
   ASSET_REGISTRATION_PAYMENT_MODE_DROPDOWN: `${ApiPrefix}/AssetRegistration/PaymentModeDropdown`,
   DISPOSABLE_ASSET_REGISTRATION_DROPDOWN: `${ApiPrefix}/AssetRegistration/EffectiveAssetRegistrationDropdown`,
   DISPOSABLE_ASSET_UNIT_DROPDOWN: `${ApiPrefix}/AssetRegistration/EffectiveAssetUnitDropdown`,
@@ -54,16 +54,16 @@ export const API = {
   ASSET_DISPOSAL_GET: `${ApiPrefix}/AssetDisposal/Get`,
   ASSET_DISPOSAL_PREVIEW: `${ApiPrefix}/AssetDisposal/Preview`,
   ASSET_DISPOSAL_SUBMIT: `${ApiPrefix}/AssetDisposal/Submit`,
-  ASSET_DISPOSAL_METHOD_DROPDOWN: `${ApiPrefix}/AssetRegistration/AssetDisposalMethodDropdown`,
-  ASSET_SALE_PAYMENT_TYPE_DROPDOWN: `${ApiPrefix}/AssetRegistration/AssetSalePaymentTypeDropdown`,
+  ASSET_DISPOSAL_METHOD_DROPDOWN: `${ApiPrefix}/AssetDisposal/AssetDisposalMethodDropdown`,
+  ASSET_SALE_PAYMENT_TYPE_DROPDOWN: `${ApiPrefix}/AssetDisposal/AssetSalePaymentTypeDropdown`,
 
   //Asset Revaluation
   ASSET_REVALUATION_LIST: `${ApiPrefix}/AssetRevaluation/GetAll`,
   ASSET_REVALUATION_GET: `${ApiPrefix}/AssetRevaluation/Get`,
   ASSET_REVALUATION_PREVIEW: `${ApiPrefix}/AssetRevaluation/Preview`,
   ASSET_REVALUATION_SUBMIT: `${ApiPrefix}/AssetRevaluation/Submit`,
-  ASSET_REVALUATION_TYPE_DROPDOWN: `${ApiPrefix}/AssetRegistration/RevaluationTypeDropdown`,
-  ASSET_VALUATION_BASIS_DROPDOWN: `${ApiPrefix}/AssetRegistration/ValuationBasisDropdown`,
+  ASSET_REVALUATION_TYPE_DROPDOWN: `${ApiPrefix}/AssetRevaluation/RevaluationTypeDropdown`,
+  ASSET_VALUATION_BASIS_DROPDOWN: `${ApiPrefix}/AssetRevaluation/ValuationBasisDropdown`,
 
   //Asset Maintenance
   ASSET_MAINTENANCE_LIST: `${ApiPrefix}/AssetMaintenance/GetAll`,
@@ -72,6 +72,13 @@ export const API = {
   ASSET_MAINTENANCE_UPDATE: `${ApiPrefix}/AssetMaintenance/Update`,
   ASSET_MAINTENANCE_DELETE: `${ApiPrefix}/AssetMaintenance/Delete`,
   ASSET_MAINTENANCE_DROPDOWN: `${ApiPrefix}/AssetMaintenance/Dropdown`,
+
+  //WIP Registration
+  WIP_REGISTRATION_LIST: `${ApiPrefix}/WIPRegistration/GetAll`,
+  WIP_REGISTRATION_GET: `${ApiPrefix}/WIPRegistration/Get`,
+  WIP_REGISTRATION_DROPDOWN: `${ApiPrefix}/WIPRegistration/Dropdown`,
+  WIP_REGISTRATION_PREPARE_TRANSACTION: `${ApiPrefix}/WIPRegistration/PrepareTransaction`,
+  WIP_REGISTRATION_CONFIRM: `${ApiPrefix}/WIPRegistration/Confirm`,
 
   //Asset Details Report
   ASSET_DETAILS_REPORT_LIST: `${ApiPrefix}/AssetReport/Details`,

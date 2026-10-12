@@ -18,6 +18,9 @@ import { useLocation, useNavigate } from 'react-router-dom';
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
 import useGET from '@assetManagement/hooks/use-get.hook';
+import useGroupPartyOptions, {
+  GROUP_PARTY
+} from '@assetManagement/hooks/useGroupPartyOptions';
 import usePost from '@assetManagement/hooks/use-post.hook';
 import usePut from '@assetManagement/hooks/use-put.hook';
 import useAssetInfoByUnit from '@assetManagement/hooks/useAssetInfoByUnit';
@@ -35,6 +38,7 @@ import useAccountingGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import { notifySuccess } from '@accounting/utils/customToast';
+import amountFormatter from '@accounting/utils/other-text';
 import useLoadingToast from '@accounting/utils/useLoadingToast';
 
 // --- local ---
@@ -54,7 +58,6 @@ import {
   toAmount,
   toEmployeeOptions,
   toAllocationOptions,
-  toSupplierOptions,
   toUpdatePayload
 } from './AssetMaintenance.config';
 import assetMaintenanceSchema from './assetMaintenanceSchema';
@@ -150,6 +153,13 @@ const SectionCard = ({ icon, title, subtitle, children }) => (
       </div>
     </div>
     {children}
+  </div>
+);
+
+const SummaryItem = ({ label, value }) => (
+  <div>
+    <div className="text-muted small">{label}</div>
+    <div className="fw-semibold">{hasValue(value) ? value : '-'}</div>
   </div>
 );
 
@@ -362,7 +372,10 @@ const AssetMaintenanceCreateOrModify = () => {
   useEffect(() => {
     if (isUpdate) return;
     const total = sumMaintenanceCost(actualCost, sparePartsCost);
-    setValue('totalMaintenanceCost', total > 0 ? String(total) : '', {
+    const hasCostInput =
+      String(actualCost ?? '').trim() !== '' ||
+      String(sparePartsCost ?? '').trim() !== '';
+    setValue('totalMaintenanceCost', hasCostInput ? String(total) : '', {
       shouldValidate: Boolean(errors?.totalMaintenanceCost)
     });
   }, [actualCost, sparePartsCost, isUpdate]);
@@ -372,15 +385,14 @@ const AssetMaintenanceCreateOrModify = () => {
       String(allocation?.allocationId) === String(assetAllocationID)
   )?.displayLabel;
 
-  const { data: supplierRes, isLoading: supplierLoading } = useAccountingGET(
-    ACCOUNTING_API.SUPPLIER_DD,
-    null,
-    canAccess
-  );
-  const supplierOptions = useMemo(
-    () => toSupplierOptions(supplierRes?.data),
-    [supplierRes]
-  );
+  const {
+    reconGlId: supplierReconGlId,
+    options: supplierOptions,
+    isLoading: supplierLoading,
+    placeholder: supplierPlaceholder
+  } = useGroupPartyOptions(GROUP_PARTY.SUPPLIER, assetGroupId, {
+    groupEnabled: canAccess
+  });
 
   const { data: employeeRes, isLoading: employeeLoading } = useAccountingGET(
     ACCOUNTING_API.EMPLOYEE_DD,
@@ -413,6 +425,7 @@ const AssetMaintenanceCreateOrModify = () => {
     setSelectedUnitId('');
     pickedUnitRef.current = '';
     setValue('assetInfoId', '');
+    setValue('serviceVendor', '');
     applyAsset({});
   };
 
@@ -499,25 +512,18 @@ const AssetMaintenanceCreateOrModify = () => {
   useLoadingToast(prepareInProgress, 'Preparing voucher...');
   useLoadingToast(saveInProgress, isUpdate ? 'Updating...' : 'Submitting...');
 
-  // Step 1 — form submit only prepares the voucher; nothing is saved yet.
   const onPrepare = (data) => {
     const payload = buildMaintenancePayload(data);
+    if (isUpdate) {
+      updateMaintenance({ id: maintenanceId, ...toUpdatePayload(payload) });
+      return;
+    }
     setPendingPayload(payload);
     prepareTransaction(payload);
   };
 
-  // Step 2 — the exact payload that was previewed is what gets saved.
   const handleConfirm = () => {
-    if (!pendingPayload) return;
-    if (isUpdate) {
-      // Costs are fixed at creation; /Update does not accept them.
-      updateMaintenance({
-        id: maintenanceId,
-        ...toUpdatePayload(pendingPayload)
-      });
-      return;
-    }
-    confirmMaintenance(pendingPayload);
+    if (pendingPayload) confirmMaintenance(pendingPayload);
   };
 
   const assetFields = [
@@ -638,8 +644,8 @@ const AssetMaintenanceCreateOrModify = () => {
       placeholder: 'Select Status',
       required: true
     },
-    {
-      label: 'Service Vendor',
+    !isUpdate && {
+      label: 'Supplier',
       name: 'serviceVendor',
       type: 'searchableDropdown',
       options: supplierOptions,
@@ -647,7 +653,8 @@ const AssetMaintenanceCreateOrModify = () => {
       valueKey: 'id',
       isLoading: supplierLoading,
       isClearable: true,
-      placeholder: supplierLoading ? 'Loading...' : 'Select Service Vendor',
+      readOnly: !supplierReconGlId,
+      placeholder: supplierPlaceholder,
       required: true,
       optionMaxWidth: '100%'
     },
@@ -667,7 +674,7 @@ const AssetMaintenanceCreateOrModify = () => {
       required: true,
       maxLength: 100
     }
-  ];
+  ].filter(Boolean);
 
   const amountField = (label, name, extra = {}) => ({
     label,
@@ -681,8 +688,8 @@ const AssetMaintenanceCreateOrModify = () => {
   });
 
   const costFields = [
-    amountField('Estimated Cost', 'estimatedCost'),
-    amountField('Actual Cost', 'actualCost'),
+    amountField('Estimated Cost', 'estimatedCost', { required: !isUpdate }),
+    amountField('Actual Cost', 'actualCost', { required: !isUpdate }),
     amountField('Spare Parts Cost', 'sparePartsCost'),
     amountField('Total Maintenance Cost', 'totalMaintenanceCost', {
       disabled: true,
@@ -784,6 +791,80 @@ const AssetMaintenanceCreateOrModify = () => {
       );
     }
 
+    if (isUpdate) {
+      const nextScheduleField = scheduleFields.find(
+        (field) => field.name === 'nextScheduleDate'
+      );
+      return (
+        <form onSubmit={handleSubmit(onPrepare)}>
+          <div
+            className="rounded border p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3"
+            style={{ background: 'var(--table-row-muted-bg)' }}>
+            <div className="d-flex align-items-center gap-3">
+              <BsBoxSeam size={28} style={{ color: 'var(--primary)' }} />
+              <div>
+                <h5 className="mb-0">{assetName || '-'}</h5>
+                <small className="text-muted">
+                  {[assetCode, selectedUnitCode].filter(Boolean).join(' · ') ||
+                    '-'}
+                </small>
+              </div>
+            </div>
+            <div className="d-flex flex-wrap gap-4">
+              <SummaryItem label="Location" value={watch('assetLocation')} />
+              <SummaryItem
+                label="Allocated To"
+                value={selectedAllocationLabel || rowInfo?.employeeName}
+              />
+              <SummaryItem
+                label="Maintenance Date"
+                value={
+                  rowInfo?.maintenanceDate
+                    ? dateFormatter(rowInfo.maintenanceDate)
+                    : ''
+                }
+              />
+              <SummaryItem
+                label="Total Cost"
+                value={amountFormatter(toAmount(rowInfo?.totalMaintenanceCost))}
+              />
+            </div>
+          </div>
+
+          <SectionCard
+            icon={<BsTools size={18} />}
+            title="Maintenance Details"
+            subtitle="Only these details can be changed">
+            <div className="row">
+              {[...maintenanceFields, nextScheduleField].map((field) => (
+                <div className="col-md-6 col-xl-4" key={field.name}>
+                  {renderField(field)}
+                </div>
+              ))}
+              {descriptionFields.map((field) => (
+                <div className="col-md-6" key={field.name}>
+                  {renderField(field)}
+                </div>
+              ))}
+            </div>
+          </SectionCard>
+
+          <div className="d-flex justify-content-center gap-3 mt-4">
+            <Button
+              type="button"
+              variant="danger"
+              onClick={fnClear}
+              disabled={inProgress}>
+              Reset
+            </Button>
+            <Button type="submit" variant="success" disabled={inProgress}>
+              Update
+            </Button>
+          </div>
+        </form>
+      );
+    }
+
     return (
       <form onSubmit={handleSubmit(onPrepare)}>
         <div className="row">
@@ -846,11 +927,7 @@ const AssetMaintenanceCreateOrModify = () => {
             <SectionCard
               icon={<BsCashStack size={18} />}
               title="Cost"
-              subtitle={
-                isUpdate
-                  ? 'Costs are fixed when the maintenance is created and cannot be changed'
-                  : 'Total Maintenance Cost = Actual Cost + Spare Parts Cost'
-              }>
+              subtitle="Total Maintenance Cost = Actual Cost + Spare Parts Cost">
               <div className="row">
                 {costFields.map((field) => (
                   <div className="col-md-6 col-xl-3" key={field.name}>
@@ -927,10 +1004,10 @@ const AssetMaintenanceCreateOrModify = () => {
             variant="danger"
             onClick={fnClear}
             disabled={inProgress}>
-            {isUpdate ? 'Reset' : 'Clear'}
+            Clear
           </Button>
           <Button type="submit" variant="success" disabled={inProgress}>
-            {isUpdate ? 'Update' : 'Submit'}
+            Submit
           </Button>
         </div>
       </form>

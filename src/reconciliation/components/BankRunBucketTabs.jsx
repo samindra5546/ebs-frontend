@@ -5,6 +5,7 @@ import { MdEventRepeat, MdHourglassEmpty, MdPostAdd } from 'react-icons/md';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
+import BankCarriedItems from '@reconciliation/components/BankCarriedItems';
 import BankFindingResolveModal from '@reconciliation/components/BankFindingResolveModal';
 import CreatedVoucherNo from '@reconciliation/components/CreatedVoucherNo';
 import {
@@ -47,6 +48,13 @@ const DEFAULT_SIZE = 20;
  * 2026-10-05 (that endpoint was a cross-account overview, not this run's).
  */
 const SUMMARY_TAB = 'summary';
+
+/**
+ * Hardcoded too (user, 2026-10-12): the account's carried items
+ * (BankCarriedItems), before Reconciliation Summary. Its badge counts the OPEN
+ * ones.
+ */
+const CARRIED_ITEMS_TAB = 'carriedItems';
 
 /*
  * OPEN ITEMS TAB - COMMENTED OUT 2026-10-10 (user: "remove the Open Items tab
@@ -307,6 +315,19 @@ const BankRunBucketTabs = ({ runId, run }) => {
    * const openItemsCount = openItemsCountResponse?.data?.totalRecords;
    */
 
+  /**
+   * The Carried Items badge - open items for the run's bank account, counted
+   * with a one-row page. `bankAccountId` in the URL, so a resolve refreshes it
+   * (useRefreshRun); refetched on opening the tab as well.
+   */
+  const { data: openCarriedResponse, refetch: refetchOpenCarried } = useGET(
+    `${API.BANK_RECON_RUN_CARRIED_ITEMS}?bankAccountId=${run?.bankAccountId}&pageNumber=1&pageSize=1&isClosed=false`,
+    null,
+    Boolean(run?.bankAccountId),
+    { staleTime: 0 }
+  );
+  const openCarriedCount = openCarriedResponse?.data?.totalRecords;
+
   const tabs = useMemo(() => {
     const buckets = (
       Array.isArray(bucketsResponse?.data) ? bucketsResponse.data : []
@@ -358,6 +379,13 @@ const BankRunBucketTabs = ({ runId, run }) => {
     return [
       // ...lineTabs,
       ...buckets,
+      // Not a bucket: left out of the Summary total above.
+      {
+        key: CARRIED_ITEMS_TAB,
+        bucket: null,
+        label: 'Carried Items',
+        count: openCarriedCount
+      },
       {
         key: SUMMARY_TAB,
         bucket: null,
@@ -365,7 +393,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
         count: total
       }
     ];
-  }, [bucketsResponse, run]); // + openItemsCount with the Open Items tab
+  }, [bucketsResponse, run, openCarriedCount]); // + openItemsCount with the Open Items tab
 
   /** The buckets alone, for the summary list (it colours by bucket code). */
   const bucketTabs = useMemo(
@@ -418,6 +446,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
   const isPairedTab = PAIRED_BUCKET_CODES.includes(activeCode);
   const isTableTab = activeBucket != null && !isPairedTab;
   const isSummaryTab = activeTab === SUMMARY_TAB;
+  const isCarriedItemsTab = activeTab === CARRIED_ITEMS_TAB;
 
   // Everything in the URL with `null` params, so the query KEY is the URL and
   // each run/bucket/page is its own cache entry. The summary tab fetches its
@@ -696,6 +725,8 @@ const BankRunBucketTabs = ({ runId, run }) => {
           setPage(DEFAULT_PAGE);
           // A selection belongs to the bank-side tab it was made on.
           clearSelection();
+          // Its list refetches on mount; the badge with it.
+          if (key === CARRIED_ITEMS_TAB) refetchOpenCarried();
         }}>
         {tabs.map((tab) => (
           <Nav.Item key={tab.key} style={TAB_ITEM_STYLE}>
@@ -715,6 +746,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
         {isSummaryTab && (
           <BankReconSummaryList runId={runId} run={run} buckets={bucketTabs} />
         )}
+        {isCarriedItemsTab && <BankCarriedItems run={run} runId={runId} />}
         {isPairedTab && (
           <BankRunPairedLines
             // Remounted per tab, so search / paging start fresh.

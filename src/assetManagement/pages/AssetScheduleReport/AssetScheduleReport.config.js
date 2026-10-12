@@ -88,7 +88,12 @@ export const buildFooterRows = (total) =>
       ]
     : [];
 
-export const getSearchFields = (financialYearOptions = []) => [
+export const getSearchFields = ({
+  financialYearOptions = [],
+  periodOptions = [],
+  hasFiscalYear = false,
+  onFiscalYearChange
+}) => [
   {
     label: 'Fiscal Year',
     name: 'FiscalYearId',
@@ -98,7 +103,23 @@ export const getSearchFields = (financialYearOptions = []) => [
     dataValue: 'id',
     placeholder: 'Select Fiscal Year',
     isSearchable: true,
-    required: true
+    required: true,
+    clearOnChange: ['PeriodId'],
+    onChangeHandler: onFiscalYearChange
+  },
+  {
+    label: 'Period',
+    name: 'PeriodId',
+    type: 'searchableDropdown',
+    options: periodOptions,
+    labelKey: 'name',
+    valueKey: 'id',
+    optionMaxWidth: '100%',
+    isClearable: true,
+    readOnly: !hasFiscalYear,
+    placeholder: hasFiscalYear
+      ? 'Whole fiscal year'
+      : 'Select fiscal year first'
   }
 ];
 

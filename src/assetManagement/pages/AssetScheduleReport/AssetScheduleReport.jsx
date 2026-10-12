@@ -17,6 +17,7 @@ import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
@@ -69,7 +70,20 @@ const AssetScheduleReport = () => {
     null,
     hasViewPermission
   );
-  const searchFields = getSearchFields(financialYearRes?.data ?? []);
+  const [selectedFiscalYearId, setSelectedFiscalYearId] = useState('');
+
+  const { data: periodRes } = useGET(
+    `${ACCOUNTING_API.GetByFinancialYearId}/${selectedFiscalYearId}`,
+    null,
+    hasViewPermission && Boolean(selectedFiscalYearId)
+  );
+
+  const searchFields = getSearchFields({
+    financialYearOptions: financialYearRes?.data ?? [],
+    periodOptions: selectedFiscalYearId ? (periodRes?.data ?? []) : [],
+    hasFiscalYear: Boolean(selectedFiscalYearId),
+    onFiscalYearChange: (option) => setSelectedFiscalYearId(option?.id ?? '')
+  });
 
   const { data, isLoading, refetch } = useGET(
     API.ASSET_SCHEDULE_REPORT,
@@ -84,7 +98,9 @@ const AssetScheduleReport = () => {
   );
 
   const title = report?.fiscalYearName
-    ? `${LIST} - ${report.fiscalYearName}`
+    ? [LIST, report.fiscalYearName, report?.periodName]
+        .filter(Boolean)
+        .join(' - ')
     : LIST;
 
   const getExportRows = () =>
@@ -140,6 +156,7 @@ const AssetScheduleReport = () => {
   };
 
   const handleSearchFieldsValue = (payload) => {
+    setSelectedFiscalYearId(payload?.FiscalYearId ?? '');
     setSearchValues(payload);
     setIsFilterOpen(false);
     setIsPreviewOpen(true);

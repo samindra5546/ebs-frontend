@@ -59,6 +59,12 @@ const EMPTY_GUID = '00000000-0000-0000-0000-000000000000';
 
 const isRealId = (value) => Boolean(value) && value !== EMPTY_GUID;
 
+/**
+ * How many of the account's uploads the lookup reads - see `lookedUpRow`.
+ * At one statement a month, years of them.
+ */
+const UPLOAD_LOOKUP_PAGE_SIZE = 100;
+
 /** Null in every sample so far - declared, but hidden until it carries data. */
 const OPTIONAL_LINE_COLUMNS = ['secondaryDescription', 'chequeNumber'];
 
@@ -99,6 +105,11 @@ const amountColumn = (header, accessorKey) => ({
  * and the card is simply left out when the page is opened without one (a
  * pasted link).
  *
+ * From Bank Run Details (View Statement Lines, 2026-10-12) the state is only
+ * the run's part of the header (`uploadIsPartial`), so the full row is looked
+ * up: `GetAll` for the run's bank account, matched on this page's id - GetAll
+ * has no id filter. Not found (or no account) → the run's part is shown.
+ *
  * The statement's reconciliation (user, 2026-10-12), from the list row's
  * `runId`, `canCancel` and `cancelBlockedReason`:
  *  - no run yet: Run Reconciliation, here - the same Start, confirm and
@@ -119,7 +130,30 @@ const BankStatementDetails = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const header = location.state?.upload ?? null;
+  const stateHeader = location.state?.upload ?? null;
+  const isPartialHeader = Boolean(location.state?.uploadIsPartial);
+
+  /**
+   * The full list row for a partial header - file name, line counts, upload
+   * time, and whether it can be deleted. The account's newest uploads, newest
+   * first, searched for this page's id.
+   */
+  const { data: lookupResponse, isFetching: lookingUp } = useGET(
+    `${API.BANK_STATEMENT_UPLOAD_LIST}?pageNumber=1&pageSize=${UPLOAD_LOOKUP_PAGE_SIZE}`,
+    { bankAccountId: stateHeader?.bankAccountId },
+    hasViewPermission && isPartialHeader && isRealId(stateHeader?.bankAccountId)
+  );
+
+  const lookedUpRow = isPartialHeader
+    ? ((lookupResponse?.data?.data ?? []).find(
+        (row) => String(row?.id) === String(id)
+      ) ?? null)
+    : null;
+
+  // While the lookup runs, no card - rather than two tiles that then become
+  // four.
+  const header =
+    lookedUpRow ?? (isPartialHeader && lookingUp ? null : stateHeader);
 
   /** Did the state come with the run fields? Only a list row does. */
   const knowsRun = Boolean(header) && 'runId' in header;

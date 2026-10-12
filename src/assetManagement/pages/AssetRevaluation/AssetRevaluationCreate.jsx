@@ -17,6 +17,9 @@ import { useNavigate } from 'react-router-dom';
 import { API } from '@assetManagement/api/endPoint';
 import useGET from '@assetManagement/hooks/use-get.hook';
 import usePost from '@assetManagement/hooks/use-post.hook';
+import useGroupPartyOptions, {
+  GROUP_PARTY
+} from '@assetManagement/hooks/useGroupPartyOptions';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 import formatAmountInput from '@assetManagement/Utils/formatAmountInput';
 
@@ -48,7 +51,6 @@ import {
 } from './AssetRevaluation.config';
 import assetRevaluationSchema from './assetRevaluationSchema';
 import AssetRevaluationPreviewModal from './components/AssetRevaluationPreviewModal';
-import useGroupSupplierOptions from './useGroupSupplierOptions';
 import useRevaluationEnumOptions from './useRevaluationEnumOptions';
 
 const INCREASE_COLOR = '#1f9d63';
@@ -127,8 +129,8 @@ const AssetRevaluationCreate = () => {
   );
 
   const enums = useMemo(
-    () => resolveRevaluationEnums({ typeOptions, basisOptions }),
-    [typeOptions, basisOptions]
+    () => resolveRevaluationEnums({ basisOptions }),
+    [basisOptions]
   );
   const { overPriceValue, underPriceValue, valueAdjustmentValue } = enums;
 
@@ -189,12 +191,12 @@ const AssetRevaluationCreate = () => {
 
   const {
     reconGlId,
-    supplierOptions,
+    options: supplierOptions,
     isLoading: supplierLoading,
     placeholder: supplierPlaceholder
-  } = useGroupSupplierOptions(assetGroupId, {
-    condition: hasAddPermission,
-    needsSupplier
+  } = useGroupPartyOptions(GROUP_PARTY.SUPPLIER, assetGroupId, {
+    groupEnabled: hasAddPermission,
+    partyEnabled: needsSupplier
   });
 
   useEffect(() => {

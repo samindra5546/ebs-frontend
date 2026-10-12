@@ -226,18 +226,23 @@ export const sumMaintenanceCost = (actualCost, sparePartsCost) =>
       100
   ) / 100;
 
-// Set only at creation — AssetMaintenanceUpdateDto has none of these, so they
-// are read-only on update and must not be sent to /Update.
-export const COST_FIELDS = [
-  'estimatedCost',
-  'actualCost',
-  'sparePartsCost',
-  'totalMaintenanceCost'
+export const UPDATABLE_FIELDS = [
+  'maintenanceType',
+  'workOrderStatus',
+  'warrantyStatus',
+  'downTime',
+  'maintenanceReason',
+  'technicianName',
+  'nextScheduleDate',
+  'status',
+  'issueReported'
 ];
 
 export const toUpdatePayload = (payload) =>
   Object.fromEntries(
-    Object.entries(payload ?? {}).filter(([key]) => !COST_FIELDS.includes(key))
+    Object.entries(payload ?? {}).filter(([key]) =>
+      UPDATABLE_FIELDS.includes(key)
+    )
   );
 
 export const buildMaintenancePayload = (data) => ({
