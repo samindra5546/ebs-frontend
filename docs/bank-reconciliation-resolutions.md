@@ -27,6 +27,7 @@ under the run result on **Bank Reconciliation** (`/bank-reconciliation`).
   | Bank Reconciliation              | open the page                         | View 0001                     |
   | Bank Reconciliation              | upload a statement                    | Add 0002                      |
   | Bank Reconciliation              | **Run Reconciliation**                | **Run Recon 7100** (was Add)  |
+  | Bank Reconciliation, Run History | **Cancel Run** (2026-10-12)           | **Run Recon 7100**            |
   | Bank Reconciliation, Run History | every resolve action on a run's lines | **Resolve 7200** (was Update) |
   | Bank Uploaded Statements         | open / download a statement           | View 0001 / Download 0005     |
   | Bank Reconciliation Settings     | open and read                         | View 0001 (was Update)        |
@@ -501,6 +502,23 @@ with a dated note at the spot, so it can be brought back by uncommenting.
 
 Used by Bank Run Details and by the run result on Bank Reconciliation.
 
+- **Cancel Run** (2026-10-12) sits after the screen's own header buttons.
+  - It asks for a **Reason (required)**, then sends
+    `POST BankReconciliationRun/Cancel` with exactly `{ runId, reason }`.
+    Swagger: both required, reason 1–1000 characters, no other keys. The
+    reason is trimmed, and a blank one is refused before any request.
+  - It shows on every run except **Completed**. **Cancelled** is hidden too,
+    so the button goes away once the backend adds that status.
+  - The backend decides whether any other status may be cancelled. A refusal
+    is shown inside the modal.
+  - The modal's buttons are **Keep Run** and **Cancel Run**.
+  - Permission: Run Recon 7100, the same code as starting a run.
+  - After a successful cancel:
+    - **Bank Reconciliation** clears the run result, so Run Reconciliation is
+      offered again for the statement.
+    - **Bank Run Details** goes back to Run History, replacing the details
+      page in the browser history.
+
 - **Run ID is not shown.** The id is still used to load the run.
 - **The six count tiles are commented out:** Matched, Mismatched, Bank-Side
   Findings, GL-Side Findings, Awaiting and Unresolved. The per-bucket counts are
@@ -557,6 +575,17 @@ Used by Bank Run Details and by the run result on Bank Reconciliation.
    - ~~What Rectify does to the line~~ — it stays in its bucket with
      `resolvedAction` 4 and `isResolved` false (user).
 
+9. **Cancel Run (2026-10-12)** — two things Swagger does not say:
+   - Which statuses can be cancelled. The button shows on every status
+     except Completed; anything else the backend refuses is shown in the
+     modal.
+   - What the run becomes. RunStatuses has no Cancelled member (1–5). If the
+     run is deleted, the screens already handle it: Run Details goes back to
+     the list. If a Cancelled status is added, the card already hides the
+     button for code `Cancelled`.
+   - Swagger also lists `BankStatementUpload/Cancel`
+     (`{ bankStatementUploadId, reason }`). It is not wired.
+
 ## Code map
 
 All under `src/reconciliation/`:
@@ -574,7 +603,8 @@ All under `src/reconciliation/`:
 | `Utils/resolveForm.js`                               | Shared modal rules: `SETTLEMENT_ACCOUNT_SCHEMA` / `_DEFAULTS`, `settlementAccountPayload()` (sends `subGlId` only when needed), remark limits       |
 | `components/CreatedVoucherNo.jsx`                    | "Voucher No: … [copy]" inside the modals                                                                                                            |
 | `Utils/alerts.js`                                    | `createdVouchersAlert()`: the success dialog with each voucher number to copy                                                                       |
-| `components/BankRunSummaryCard.jsx`                  | Run summary card: header, closing balances + Difference (side cards, count tiles and Run ID commented out)                                          |
+| `components/BankRunSummaryCard.jsx`                  | Run summary card: header, closing balances + Difference (side cards, count tiles and Run ID commented out); Cancel Run when given `onCancelled`     |
+| `components/BankRunCancelButton.jsx`                 | Cancel Run button + reason modal (`BankReconciliationRun/Cancel`), gated on Run Recon 7100                                                          |
 | `pages/BankReconciliation/BankReconciliation.jsx`    | Upload form layout; a new upload clears the previous run; "Open Run Details" commented out                                                          |
 | `pages/BankReconciliation/BankUploadSummaryCard.jsx` | Upload summary card ("Upload another" commented out); also the header of Bank Statement Details (`showViewLines`, `facts`)                          |
 | `pages/BankUploaded/BankStatementDetails.jsx`        | Bank Statement Details: the upload summary card + imported lines (old key/value header commented out)                                               |

@@ -442,6 +442,9 @@ const BankReconciliation = () => {
             run={startedRunRecord}
             extraFacts={startOutcome.facts}
             notice={startOutcome.notice}
+            // A cancelled run's result goes, and Run Reconciliation comes back
+            // for the statement (user, 2026-10-12).
+            onCancelled={clearRun}
             actions={
               <>
                 {/* {bankRunIdOf(startedRunRecord) && (

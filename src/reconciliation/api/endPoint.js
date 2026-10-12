@@ -126,6 +126,13 @@ export const API = {
   // `itemType` (BANK_RECON_ENUM_CARRIED_ITEM_TYPES: 1 Outstanding, 2 Deposit
   // in Transit) is what names an open item.
   BANK_RECON_RUN_CARRIED_ITEMS: `${ApiPrefix}/BankReconciliationRun/CarriedItems`,
+  // POST JSON - exactly { runId, reason }: Swagger's CancelRunRequestDto is
+  // `additionalProperties: false`, both required, reason 1-1000 chars (and
+  // mandatory on screen - user, 2026-10-12). Swagger does not say which
+  // statuses may be cancelled or what the run becomes (RunStatuses has no
+  // Cancelled member), so the screen leaves the run once it succeeds and a
+  // refusal shows the backend's reason.
+  BANK_RECON_RUN_CANCEL: `${ApiPrefix}/BankReconciliationRun/Cancel`,
 
   //-------------------------------- Bank Reconciliation Resolution --------------------------------
   // Resolving a Mismatched line - one endpoint per kind of mismatch (see
