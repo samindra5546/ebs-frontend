@@ -76,6 +76,8 @@ const uploadIdOf = (summary) =>
  *    does not (bank name, upload time, remarks), one muted line above the
  *    reference. Empty values are skipped.
  *  - `className` - the top margin; the details page puts it first in a card.
+ *  - `extraActions` - more header buttons after Run / View Imported Lines,
+ *    e.g. Open Reconciliation Run (2026-10-12).
  */
 const BankUploadSummaryCard = ({
   summary,
@@ -86,7 +88,8 @@ const BankUploadSummaryCard = ({
   hasRun = false,
   showViewLines = true,
   facts = [],
-  className = 'mt-4'
+  className = 'mt-4',
+  extraActions = null
 }) => {
   const navigate = useNavigate();
 
@@ -196,6 +199,7 @@ const BankUploadSummaryCard = ({
               View Imported Lines
             </Button>
           )}
+          {extraActions}
           {/* <Button
             type="button"
             variant="outline-secondary"

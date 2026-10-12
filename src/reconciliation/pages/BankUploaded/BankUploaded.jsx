@@ -9,7 +9,10 @@ import ReasonActionModal from '@reconciliation/components/ReasonActionModal';
 import useBankAccountOptions from '@reconciliation/hooks/use-bank-account-options.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '@reconciliation/Utils/breadcrumbText';
-import { isCancelBlocked } from '@reconciliation/Utils/cancelBlocked';
+import {
+  isCancelBlocked,
+  noteStyle
+} from '@reconciliation/Utils/cancelBlocked';
 import {
   datePickerFieldNames,
   formatDateParams
@@ -424,6 +427,36 @@ const BankUploaded = () => {
             )}
 
             <div className="card-body">
+              {/* Why Delete is greyed out, and the way round it (user,
+                  2026-10-12) - a disabled button shows no tooltip, so it is
+                  said here, only while a row on this page is blocked. Each
+                  statement's own reason is on its View page. */}
+              {hasViewPermission &&
+                hasDeletePermission &&
+                rows.some(isCancelBlocked) && (
+                  <div
+                    className="rounded py-2 px-3 fs-12 mb-3"
+                    style={noteStyle('info')}
+                    data-testid="bank-upload-delete-help">
+                    <div className="fw-bold mb-1">
+                      Why is Delete greyed out on some statements?
+                    </div>
+                    <ul className="mb-0 ps-3">
+                      <li>
+                        A statement that has been reconciled cannot be deleted
+                        while its reconciliation run exists. Open the statement
+                        (View), choose Open Reconciliation Run and cancel the
+                        run there - the statement can then be deleted here.
+                      </li>
+                      <li>
+                        A run that has already posted vouchers cannot be
+                        cancelled, so its statement cannot be deleted. Contact
+                        your administrator.
+                      </li>
+                    </ul>
+                  </div>
+                )}
+
               {hasViewPermission ? (
                 <DataTable
                   columns={columns}

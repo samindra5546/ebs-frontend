@@ -9,7 +9,10 @@ import ReasonActionModal from '@reconciliation/components/ReasonActionModal';
 import useBankAccountOptions from '@reconciliation/hooks/use-bank-account-options.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '@reconciliation/Utils/breadcrumbText';
-import { isCancelBlocked } from '@reconciliation/Utils/cancelBlocked';
+import {
+  isCancelBlocked,
+  noteStyle
+} from '@reconciliation/Utils/cancelBlocked';
 import {
   datePickerFieldNames,
   formatDateParams
@@ -439,6 +442,35 @@ const BankRunHistory = () => {
             )}
 
             <div className="card-body">
+              {/* Why Delete is greyed out (user, 2026-10-12) - a disabled
+                  button shows no tooltip, so it is said here, only while a
+                  run on this page is blocked. Same note as Bank Uploaded
+                  Statements'. */}
+              {hasViewPermission &&
+                hasCancelRunPermission &&
+                rows.some(isCancelBlocked) && (
+                  <div
+                    className="rounded py-2 px-3 fs-12 mb-3"
+                    style={noteStyle('info')}
+                    data-testid="bank-run-delete-help">
+                    <div className="fw-bold mb-1">
+                      Why is Delete greyed out on some runs?
+                    </div>
+                    <ul className="mb-0 ps-3">
+                      <li>
+                        A run cannot be deleted once resolving its lines has
+                        posted vouchers in Accounting - deleting it would leave
+                        those vouchers with nothing pointing at them.
+                      </li>
+                      <li>
+                        To reconcile the period again, run it again from Bank
+                        Reconciliation. If this run itself has to go, contact
+                        your administrator.
+                      </li>
+                    </ul>
+                  </div>
+                )}
+
               {hasViewPermission ? (
                 <DataTable
                   columns={columns}

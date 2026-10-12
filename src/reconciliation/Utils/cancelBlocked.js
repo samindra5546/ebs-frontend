@@ -15,3 +15,15 @@
  */
 export const isCancelBlocked = (record) =>
   record?.canCancel === false || Boolean(record?.cancelBlockedReason);
+
+/**
+ * The notes explaining a blocked Delete (2026-10-12): a tinted panel with a
+ * coloured edge, in theme tokens. Not Bootstrap's `alert-info` - its colours
+ * are fixed at build time, and its pale text was hard to read on the card.
+ * `tone` is a theme colour name: 'info' or 'warning'.
+ */
+export const noteStyle = (tone = 'info') => ({
+  backgroundColor: `color-mix(in srgb, var(--${tone}) 12%, var(--card-bg))`,
+  borderLeft: `0.25rem solid var(--${tone})`,
+  color: 'var(--text-main)'
+});

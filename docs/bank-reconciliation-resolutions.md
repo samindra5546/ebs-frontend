@@ -32,6 +32,7 @@ under the run result on **Bank Reconciliation** (`/bank-reconciliation`).
   | Bank Reconciliation, Run History | every resolve action on a run's lines | **Resolve 7200** (was Update) |
   | Bank Uploaded Statements         | open / download a statement           | View 0001 / Download 0005     |
   | Bank Uploaded Statements         | **Delete** a statement (2026-10-12)   | Delete 0004                   |
+  | Bank Uploaded Statements         | **Run Reconciliation** from View      | **Run Recon 7100**            |
   | Bank Reconciliation Settings     | open and read                         | View 0001 (was Update)        |
   | Bank Reconciliation Settings     | save                                  | Update 0003                   |
 
@@ -516,8 +517,16 @@ with a dated note at the spot, so it can be brought back by uncommenting.
     2026-10-12). Such rows also carry the run's `runId` and
     `isReconciled: true`. `runId` alone does not disable it; the backend's
     two fields decide.
-  - A disabled button cannot show a tooltip, so the reason is not on screen
-    yet.
+  - A disabled button cannot show a tooltip, so the reason is explained in
+    two other places (2026-10-12):
+    - **On the list:** an information block above the table, shown only while
+      a row on the page is blocked and only to users who can delete. It says
+      a reconciled statement cannot be deleted while its run exists: open it
+      (View), choose Open Reconciliation Run and cancel the run, then delete
+      the statement. A run that has posted vouchers cannot be cancelled, so
+      that case goes to an administrator.
+    - **On the statement's View page:** the row's own `cancelBlockedReason`
+      (see Bank Statement Details).
   - Permission: Delete 0004 on the Bank Uploaded Statements menu.
 - Same modal as Cancel Run (`components/ReasonActionModal.jsx`).
 
@@ -536,6 +545,12 @@ with a dated note at the spot, so it can be brought back by uncommenting.
   - A refusal is shown inside the modal. On success the list reloads, or goes
     back a page if the last row of a later page was deleted.
   - Permission: Run Recon 7100, the same as Cancel Run.
+  - **Why it is greyed out** (2026-10-12): an information block above the
+    table, shown only while a run on the page is blocked and only to users
+    who can delete. It says a run cannot be deleted once resolving its lines
+    has posted vouchers in Accounting. To reconcile the period again, run it
+    again from Bank Reconciliation; if the run itself has to go, contact an
+    administrator.
 - **One rule for both lists:** `isCancelBlocked()` in `Utils/cancelBlocked.js`
   answers "blocked?" for upload rows and run rows alike.
 
@@ -545,7 +560,27 @@ with a dated note at the spot, so it can be brought back by uncommenting.
   (user, 2026-10-10: "ultimately it is the same thing with a different UI").
   The old key/value header is commented out in `BankStatementDetails.jsx`.
 - **"View Imported Lines" is hidden there**, since that page is the imported
-  lines. Run Reconciliation is not offered either.
+  lines.
+- **The statement's run** (2026-10-12, user). Opened from the list, the page
+  gets the row's `runId`, `canCancel` and `cancelBlockedReason`:
+  - **No run yet** → **Run Reconciliation**, with the same confirm, loader
+    and refusal dialog as Bank Reconciliation (`hooks/use-start-bank-run.hook.js`).
+    It sends `BankReconciliationRun/Start` with exactly `{ bankAccountId,
+bankStatementUploadId, periodFrom, periodTo }` (the statement's own
+    dates, `yyyy-MM-dd`). On success it opens the new run's Bank Run Details
+    page. Permission: Run Recon 7100.
+  - **A run** → **Open Reconciliation Run**, to
+    `/bank-run-history/<runId>/details`, where the run can be resolved or
+    cancelled.
+  - **Delete blocked** → a note with the backend's reason and what to do: cancel
+    the run first, or contact an administrator when the run has posted
+    vouchers.
+  - **No bank account on the upload** (`bankAccountId` is the empty Guid, seen
+    on an SCB upload) → no Run button; a note says to delete the statement and
+    upload it again from Bank Reconciliation. Start needs the account.
+  - Opened from Bank Reconciliation's card there are no run actions: that
+    state is the upload result, which has no `runId`, and that page runs the
+    statement itself. Opened from a pasted link there is no header at all.
 - **The card shows the figures it is given:**
   - opened from Bank Reconciliation's card, it gets the upload result: all
     eight figures;
@@ -684,7 +719,8 @@ All under `src/reconciliation/`:
 | `components/ReasonActionModal.jsx`                   | The reason-required modal behind Cancel Run and Delete statement: posts `buildPayload(reason)`, refusal inline                                      |
 | `pages/BankUploaded/BankUploaded.jsx`                | Uploaded Bank Statement List: View, Download, Delete (`BankStatementUpload/Cancel`)                                                                 |
 | `pages/BankRunHistory/BankRunHistory.jsx`            | Previous Bank Runs: View, Delete (`BankReconciliationRun/Cancel`)                                                                                   |
-| `Utils/cancelBlocked.js`                             | `isCancelBlocked()`: `canCancel` false or a `cancelBlockedReason` → Delete / Cancel Run disabled                                                    |
+| `Utils/cancelBlocked.js`                             | `isCancelBlocked()`: `canCancel` false or a `cancelBlockedReason` → Delete / Cancel Run disabled; `noteStyle()` for the explaining notes            |
+| `hooks/use-start-bank-run.hook.js`                   | Run Reconciliation from Bank Statement Details: confirm, `BankReconciliationRun/Start`, loader, refusal dialog, then `onStarted(runId)`             |
 | `pages/BankReconciliation/BankReconciliation.jsx`    | Upload form layout; a new upload clears the previous run; "Open Run Details" commented out                                                          |
 | `pages/BankReconciliation/BankUploadSummaryCard.jsx` | Upload summary card ("Upload another" commented out); also the header of Bank Statement Details (`showViewLines`, `facts`)                          |
 | `pages/BankUploaded/BankStatementDetails.jsx`        | Bank Statement Details: the upload summary card + imported lines (old key/value header commented out)                                               |
