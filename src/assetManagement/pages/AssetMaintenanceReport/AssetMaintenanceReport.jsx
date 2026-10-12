@@ -13,18 +13,19 @@ import { SiMicrosoftexcel } from 'react-icons/si';
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
 import useGET from '@assetManagement/hooks/use-get.hook';
+import useGroupPartyOptions, {
+  GROUP_PARTY
+} from '@assetManagement/hooks/useGroupPartyOptions';
 import useAssetUnitFilterCascade from '@assetManagement/hooks/useAssetUnitFilterCascade';
 import useIsSearching from '@assetManagement/hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
-import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
-import useAccountingGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 // import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
 // import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
@@ -34,8 +35,7 @@ import { exportStyledXL } from '@accounting/utils/exportXL';
 // --- local ---
 import {
   MAINTENANCE_DROPDOWN_TYPE,
-  toIsoOrNull,
-  toSupplierOptions
+  toIsoOrNull
 } from '../AssetMaintenance/AssetMaintenance.config';
 import useMaintenanceEnumOptions from '../AssetMaintenance/useMaintenanceEnumOptions';
 import {
@@ -99,15 +99,16 @@ const AssetMaintenanceReport = () => {
     toReportParams
   } = useAssetUnitFilterCascade(hasViewPermission);
 
-  const { data: supplierRes } = useAccountingGET(
-    ACCOUNTING_API.SUPPLIER_DD,
-    null,
-    hasViewPermission
-  );
-  const vendorOptions = useMemo(
-    () => toSupplierOptions(supplierRes?.data),
-    [supplierRes]
-  );
+  const [filterAssetGroupId, setFilterAssetGroupId] = useState('');
+
+  const {
+    reconGlId: vendorGlId,
+    options: vendorOptions,
+    isLoading: vendorLoading,
+    placeholder: vendorPlaceholder
+  } = useGroupPartyOptions(GROUP_PARTY.SUPPLIER, filterAssetGroupId, {
+    groupEnabled: hasViewPermission
+  });
 
   const maintenanceTypeOptions = useMaintenanceEnumOptions(
     MAINTENANCE_DROPDOWN_TYPE.MAINTENANCE_TYPE,
@@ -132,6 +133,9 @@ const AssetMaintenanceReport = () => {
     workOrderStatusOptions,
     warrantyStatusOptions,
     vendorOptions,
+    vendorLoading,
+    vendorPlaceholder,
+    hasVendorGl: Boolean(vendorGlId),
     registrationLoading,
     unitLoading,
     hasAssetGroup,
@@ -140,7 +144,10 @@ const AssetMaintenanceReport = () => {
     onCascadeSelect: handleCascadeSelect
   });
 
-  const handleSelectedData = (name, data) => handleCascadeSelect(name, data);
+  const handleSelectedData = (name, data) => {
+    if (name === 'AssetGroupId') setFilterAssetGroupId(data?.id ?? '');
+    handleCascadeSelect(name, data);
+  };
 
   // Mirrors the Trial Balance flow: a search collapses the filters and opens
   // the preview, so the result is what you are left looking at.
