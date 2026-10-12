@@ -17,6 +17,19 @@ const requiredText = (label, max) =>
 const emptyToUndefined = (value, originalValue) =>
   originalValue === '' || originalValue === null ? undefined : value;
 
+const requiredAmountOnCreate = (label) =>
+  yup
+    .number()
+    .transform(emptyToUndefined)
+    .when('$isUpdate', {
+      is: true,
+      otherwise: (schema) =>
+        schema
+          .typeError(`${label} must be a number`)
+          .required(`${label} is required`)
+          .min(0, `${label} cannot be negative`)
+    });
+
 const optionalAmount = (label) =>
   yup
     .number()
@@ -81,8 +94,8 @@ const assetMaintenanceSchema = yup
         otherwise: (schema) => schema.required('Requested By is required')
       }),
     approvedBy: yup.string().nullable(),
-    estimatedCost: optionalAmount('Estimated Cost'),
-    actualCost: optionalAmount('Actual Cost'),
+    estimatedCost: requiredAmountOnCreate('Estimated Cost'),
+    actualCost: requiredAmountOnCreate('Actual Cost'),
     sparePartsCost: optionalAmount('Spare Parts Cost'),
     // Derived from actual + spare parts and read-only, so the message names the
     // two inputs the user can actually change. Skipped on update, where every
@@ -96,10 +109,7 @@ const assetMaintenanceSchema = yup
           schema
             .typeError('Enter the Actual Cost and/or Spare Parts Cost')
             .required('Enter the Actual Cost and/or Spare Parts Cost')
-            .moreThan(
-              0,
-              'Actual Cost + Spare Parts Cost must be greater than 0'
-            )
+            .min(0, 'Total Maintenance Cost cannot be negative')
       }),
     scheduledDate: yup.mixed().nullable(),
     maintenanceDate: yup

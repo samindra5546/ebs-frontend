@@ -370,7 +370,10 @@ const AssetMaintenanceCreateOrModify = () => {
   useEffect(() => {
     if (isUpdate) return;
     const total = sumMaintenanceCost(actualCost, sparePartsCost);
-    setValue('totalMaintenanceCost', total > 0 ? String(total) : '', {
+    const hasCostInput =
+      String(actualCost ?? '').trim() !== '' ||
+      String(sparePartsCost ?? '').trim() !== '';
+    setValue('totalMaintenanceCost', hasCostInput ? String(total) : '', {
       shouldValidate: Boolean(errors?.totalMaintenanceCost)
     });
   }, [actualCost, sparePartsCost, isUpdate]);
@@ -681,8 +684,8 @@ const AssetMaintenanceCreateOrModify = () => {
   });
 
   const costFields = [
-    amountField('Estimated Cost', 'estimatedCost'),
-    amountField('Actual Cost', 'actualCost'),
+    amountField('Estimated Cost', 'estimatedCost', { required: !isUpdate }),
+    amountField('Actual Cost', 'actualCost', { required: !isUpdate }),
     amountField('Spare Parts Cost', 'sparePartsCost'),
     amountField('Total Maintenance Cost', 'totalMaintenanceCost', {
       disabled: true,
