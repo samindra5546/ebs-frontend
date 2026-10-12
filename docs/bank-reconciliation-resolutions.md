@@ -22,19 +22,19 @@ under the run result on **Bank Reconciliation** (`/bank-reconciliation`).
 - **Only unresolved lines** (`isResolved: false`) get an action.
 - **Permission** (menu component codes, 2026-10-11):
 
-  | Menu                             | Action                                | Code                          |
-  | -------------------------------- | ------------------------------------- | ----------------------------- |
-  | Bank Reconciliation              | open the page                         | View 0001                     |
-  | Bank Reconciliation              | upload a statement                    | Add 0002                      |
-  | Bank Reconciliation              | **Run Reconciliation**                | **Run Recon 7100** (was Add)  |
-  | Bank Reconciliation, Run History | **Cancel Run** (2026-10-12)           | **Run Recon 7100**            |
-  | Run History                      | **Delete** a run (2026-10-12)         | **Run Recon 7100**            |
-  | Bank Reconciliation, Run History | every resolve action on a run's lines | **Resolve 7200** (was Update) |
-  | Bank Uploaded Statements         | open / download a statement           | View 0001 / Download 0005     |
-  | Bank Uploaded Statements         | **Delete** a statement (2026-10-12)   | Delete 0004                   |
-  | Bank Uploaded Statements         | **Run Reconciliation** from View      | **Run Recon 7100**            |
-  | Bank Reconciliation Settings     | open and read                         | View 0001 (was Update)        |
-  | Bank Reconciliation Settings     | save                                  | Update 0003                   |
+  | Menu                             | Action                                | Code                                |
+  | -------------------------------- | ------------------------------------- | ----------------------------------- |
+  | Bank Reconciliation              | open the page                         | **Add 0002** (was View; 2026-10-12) |
+  | Bank Reconciliation              | upload a statement                    | Add 0002                            |
+  | Bank Reconciliation              | **Run Reconciliation**                | **Run Recon 7100** (was Add)        |
+  | Bank Reconciliation, Run History | **Cancel Run** (2026-10-12)           | **Run Recon 7100**                  |
+  | Run History                      | **Delete** a run (2026-10-12)         | **Run Recon 7100**                  |
+  | Bank Reconciliation, Run History | every resolve action on a run's lines | **Resolve 7200** (was Update)       |
+  | Bank Uploaded Statements         | open / download a statement           | View 0001 / Download 0005           |
+  | Bank Uploaded Statements         | **Delete** a statement (2026-10-12)   | Delete 0004                         |
+  | Bank Uploaded Statements         | **Run Reconciliation** from View      | **Run Recon 7100**                  |
+  | Bank Reconciliation Settings     | open and read                         | View 0001 (was Update)              |
+  | Bank Reconciliation Settings     | save                                  | Update 0003                         |
 
   `AccountingComponentCode.RunReconciliation` / `ResolveReconciliation` in
   `src/constants/PermissionComponentCode.js`. A menu with no codes assigned
@@ -568,7 +568,10 @@ with a dated note at the spot, so it can be brought back by uncommenting.
     It sends `BankReconciliationRun/Start` with exactly `{ bankAccountId,
 bankStatementUploadId, periodFrom, periodTo }` (the statement's own
     dates, `yyyy-MM-dd`). On success it opens the new run's Bank Run Details
-    page. Permission: Run Recon 7100.
+    page. Permission: Run Recon 7100 **on the Bank Uploaded Statements
+    menu**. Without it, a note says no run exists yet and that the
+    permission is needed (2026-10-12: the button simply missing on UAT read as
+    "this page cannot run").
   - **A run** → **Open Reconciliation Run**, to
     `/bank-run-history/<runId>/details`, where the run can be resolved or
     cancelled.

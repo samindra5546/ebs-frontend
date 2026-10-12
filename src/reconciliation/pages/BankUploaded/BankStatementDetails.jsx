@@ -133,6 +133,13 @@ const BankStatementDetails = () => {
   const hasBankAccount = isRealId(header?.bankAccountId);
   const offersRun = knowsRun && !runId && hasRunPermission;
 
+  /**
+   * Not run yet, and this role cannot start one: Run Recon (7100) is not on
+   * the Bank Uploaded Statements menu. Said on screen (user, 2026-10-12) - the
+   * button simply missing read as "this page cannot run reconciliations".
+   */
+  const runNotPermitted = knowsRun && !runId && !hasRunPermission;
+
   const openRun = (targetRunId) =>
     navigate(
       targetRunId
@@ -318,6 +325,18 @@ const BankStatementDetails = () => {
                         )
                       }
                     />
+
+                    {runNotPermitted && (
+                      <div
+                        className="rounded py-2 px-3 fs-12 mt-3"
+                        style={noteStyle('info')}
+                        data-testid="bank-upload-run-not-permitted">
+                        No reconciliation has been run on this statement yet.
+                        Running one from here needs the Run Recon permission on
+                        Bank Uploaded Statements - ask your administrator to
+                        grant it.
+                      </div>
+                    )}
 
                     {offersRun && !hasBankAccount && (
                       <div

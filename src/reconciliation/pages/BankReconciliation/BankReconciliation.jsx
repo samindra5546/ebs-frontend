@@ -116,7 +116,12 @@ const INITIAL_VALUES = {
 const BankReconciliation = () => {
   // Upload is Add (0002); Run has its own code, Run Recon (7100) - it was
   // gated on Add too until 2026-10-11.
-  const { hasViewPermission, hasAddPermission } = useAccessPermission();
+  //
+  // Add also OPENS the page (user, 2026-10-12) - it was View. This page is a
+  // workspace, not a list: View alone gave a form whose one action was
+  // disabled, and a role with Add but no View was shut out. View (0001) is
+  // not used here.
+  const { hasAddPermission } = useAccessPermission();
   const { hasPermission: hasRunPermission } = useAccessPermission(
     AccountingComponentCode.RunReconciliation
   );
@@ -127,7 +132,7 @@ const BankReconciliation = () => {
     BREADCRUMB_TEXT.bankReconciliation;
 
   const { bankAccountOptions, bankAccountsLoading } =
-    useBankAccountOptions(hasViewPermission);
+    useBankAccountOptions(hasAddPermission);
 
   const {
     control,
@@ -502,7 +507,7 @@ const BankReconciliation = () => {
     );
   };
 
-  if (!hasViewPermission) {
+  if (!hasAddPermission) {
     return (
       <>
         <AccPageTitle
