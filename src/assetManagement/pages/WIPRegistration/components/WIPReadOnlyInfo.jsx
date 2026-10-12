@@ -97,6 +97,15 @@ const breakdownHeadings = [
     render: (value, item) => nameWithCode(value, item?.supplierCode) || '-'
   },
   {
+    label: 'Remarks',
+    key: 'remarks',
+    render: (value) => (
+      <div style={{ whiteSpace: 'normal', minWidth: '12rem' }}>
+        {value?.trim() || '-'}
+      </div>
+    )
+  },
+  {
     label: 'Amount',
     key: 'amount',
     className: 'text-end',
@@ -114,7 +123,7 @@ export const ExistingBreakdownTable = ({ breakdowns = [] }) => (
     disablePagination>
     {breakdowns.length > 0 && (
       <tr className="fw-bold">
-        <td colSpan={3}>Total</td>
+        <td colSpan={4}>Total</td>
         <td className="text-end">{formatAmount(sumBreakdowns(breakdowns))}</td>
       </tr>
     )}
