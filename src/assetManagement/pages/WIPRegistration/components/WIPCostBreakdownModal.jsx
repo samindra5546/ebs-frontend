@@ -85,7 +85,9 @@ const WIPCostBreakdownModal = ({
                 <th>
                   Cost Description <span className="text-danger">*</span>
                 </th>
-                <th style={{ width: '32%' }}>Supplier</th>
+                <th style={{ width: '32%' }}>
+                  Supplier <span className="text-danger">*</span>
+                </th>
                 <th style={{ width: '20%' }} className="text-end">
                   {amountLabel} <span className="text-danger">*</span>
                 </th>

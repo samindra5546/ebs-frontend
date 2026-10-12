@@ -56,7 +56,7 @@ const breakdownLineSchema = yup.object({
     .trim()
     .required('Cost Description is required')
     .max(1000, 'Cost Description must be at most 1000 characters'),
-  supplierId: yup.string().nullable(),
+  supplierId: yup.string().nullable().required('Supplier is required'),
   amount: yup
     .mixed()
     .test('required', 'Amount is required', (value) => !isEmpty(value))
