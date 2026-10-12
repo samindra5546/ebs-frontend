@@ -24,6 +24,8 @@ import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import { notifySuccess } from '@accounting/utils/customToast';
+import formatDate from '@accounting/utils/formatDate';
+import amountFormatter from '@accounting/utils/other-text';
 import useLoadingToast from '@accounting/utils/useLoadingToast';
 
 // --- local ---
@@ -78,7 +80,6 @@ const AssetRegistrationUpdate = () => {
       model: INFO.model ?? '',
       specification: INFO.specification ?? '',
       remarks: INFO.remarks ?? '',
-      salvageValue: toFormNumber(INFO.salvageValue),
       usefulLife: toFormNumber(INFO.usefulLife),
       purchaseOrderOrInvoiceNo: INFO.purchaseOrderOrInvoiceNo ?? ''
     }
@@ -125,9 +126,6 @@ const AssetRegistrationUpdate = () => {
       specification: toValueOrNull(data.specification),
       remarks: toValueOrNull(data.remarks),
       purchaseOrderOrInvoiceNo: toValueOrNull(data.purchaseOrderOrInvoiceNo),
-      ...(hasStoredValue('salvageValue') && {
-        salvageValue: toNumberOrNull(data.salvageValue)
-      }),
       ...(hasStoredValue('usefulLife') && {
         usefulLife: toIntegerOrNull(data.usefulLife)
       })
@@ -193,12 +191,6 @@ const AssetRegistrationUpdate = () => {
   ];
 
   const depreciationFields = [
-    {
-      label: 'Salvage Value / Per Asset',
-      name: 'salvageValue',
-      type: 'number',
-      placeholder: 'Enter Salvage Value / Per Asset'
-    },
     {
       label: 'Useful Life',
       name: 'usefulLife',
@@ -291,6 +283,11 @@ const AssetRegistrationUpdate = () => {
                       title="Purchase Info"
                       subtitle="Purchase reference"
                       className="">
+                      <ReadOnlyField
+                        label="Purchase Date"
+                        value={formatDate(INFO.purchaseDate)}
+                        placeholder="-"
+                      />
                       {purchaseFields.map(renderField)}
                     </SectionCard>
 
@@ -302,6 +299,15 @@ const AssetRegistrationUpdate = () => {
                       <ReadOnlyField
                         label="Depreciation Method"
                         value={INFO.depreciationMethodName}
+                        placeholder="-"
+                      />
+                      <ReadOnlyField
+                        label="Salvage Value / Per Asset"
+                        value={
+                          hasStoredValue('salvageValue')
+                            ? amountFormatter(Number(INFO.salvageValue))
+                            : ''
+                        }
                         placeholder="-"
                       />
                       {depreciationFields.map(renderField)}
