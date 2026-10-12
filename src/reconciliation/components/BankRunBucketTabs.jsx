@@ -1,8 +1,7 @@
 // --- third-party packages ---
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Nav } from 'react-bootstrap';
-// MdEventRepeat went with Mark as Open Item (commented out 2026-10-10).
-import { MdHourglassEmpty, MdPostAdd } from 'react-icons/md';
+import { MdEventRepeat, MdHourglassEmpty, MdPostAdd } from 'react-icons/md';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
@@ -167,16 +166,25 @@ const HIDDEN_COLUMNS_BY_BUCKET = {
   // [BUCKET_CODE.OPEN_ITEMS]: []
 };
 
-/** What a GL-side tab is for - one line above its table. */
+/**
+ * What a table tab is for - one line above it. A tab whose lines the user can
+ * act on shows SELECTION_HINTS instead, inside its selection bar.
+ */
 const TAB_HINTS = {
-  // Mark as Open Item commented out 2026-10-10 (user): MarkOpenItem is deprecated.
-  // It read: "GL entries the bank statement has not shown yet. Mark one as
-  // an open item when you expect it on next month's statement."
   [BUCKET_CODE.GL_SIDE_FINDING]:
     'GL entries the bank statement has not shown yet.'
   // Open Items tab commented out 2026-10-10 (user): the backend sends no bucket 6 for now.
   // [BUCKET_CODE.OPEN_ITEMS]:
   //   "GL entries marked as open items - waiting for next month's statement."
+};
+
+/** The selection bar's hint, for a user who can resolve the tab's lines. */
+const SELECTION_HINTS = {
+  [BUCKET_CODE.BANK_SIDE_FINDING]:
+    'Statement lines with no GL entry. Create a voucher for a line or mark it as awaiting its GL entry from its row, or tick several to do either for all of them together.',
+  // Mark as Open Item restored 2026-10-12 (user), with a bulk version.
+  [BUCKET_CODE.GL_SIDE_FINDING]:
+    "GL entries the bank statement has not shown yet. Mark one as an open item from its row when you expect it on next month's statement, or tick several to mark them together."
 };
 
 /**
@@ -438,21 +446,22 @@ const BankRunBucketTabs = ({ runId, run }) => {
   /**
    * Bank-side findings - statement lines with no GL entry - are resolved from
    * this table (user, 2026-10-08): Create Voucher / Mark Awaiting per row, and
-   * Create Vouchers for several lines ticked with the checkboxes. No Rectify
+   * Create Vouchers / Mark Awaiting (MarkAwaitingBulk, 2026-10-12) for several
+   * lines ticked with the checkboxes. No Rectify
    * here - that is the Mismatched tab's (user, 2026-10-10).
    */
   const canResolveFindings = isBankSideTab && hasResolvePermission;
 
-  /*
-   * Mark as Open Item commented out 2026-10-10 (user): MarkOpenItem is deprecated.
-   * The GL Side tab is read-only now.
-   *
+  /**
    * A GL-side finding is resolved by marking it an open item - it waits for
-   * next month's statement (user, 2026-10-10).
-   *
-   * const canMarkOpenItems =
-   *   activeCode === BUCKET_CODE.GL_SIDE_FINDING && hasResolvePermission;
+   * next month's statement (user, 2026-10-10): per row (MarkOpenItem), or
+   * several ticked lines at once (MarkOpenItemBulk). Restored 2026-10-12
+   * (user) - commented out 2026-10-10 as deprecated.
    */
+  const canMarkOpenItems = isGlSideTab && hasResolvePermission;
+
+  /** Either findings tab whose lines the user can act on - checkboxes + bar. */
+  const canSelectLines = canResolveFindings || canMarkOpenItems;
 
   /** The finding modal that is open: `{ action, lines }`. */
   const [findingAction, setFindingAction] = useState(null);
@@ -497,26 +506,25 @@ const BankRunBucketTabs = ({ runId, run }) => {
   const selection = useFindingSelection(rows);
   const { clear: clearSelection, removeLines } = selection;
 
-  /** Per-row actions, for an open bank-side finding only. */
+  /** Per-row actions, for an open finding only. */
   const findingActionIcons = useMemo(() => {
     const isOpen = (row) => !row?.original?.isResolved;
-    // Mark as Open Item commented out 2026-10-10 (user): MarkOpenItem is deprecated.
-    // if (canMarkOpenItems) {
-    //   return [
-    //     {
-    //       icon: <MdEventRepeat size={16} />,
-    //       tooltip: 'Mark as Open Item',
-    //       bgColor: 'btn-primary',
-    //       testId: 'bank-finding-mark-open-item',
-    //       isShow: isOpen,
-    //       handler: (line) =>
-    //         setFindingAction({
-    //           action: FINDING_ACTION.MARK_OPEN_ITEM,
-    //           lines: [line]
-    //         })
-    //     }
-    //   ];
-    // }
+    if (canMarkOpenItems) {
+      return [
+        {
+          icon: <MdEventRepeat size={16} />,
+          tooltip: 'Mark as Open Item',
+          bgColor: 'btn-primary',
+          testId: 'bank-finding-mark-open-item',
+          isShow: isOpen,
+          handler: (line) =>
+            setFindingAction({
+              action: FINDING_ACTION.MARK_OPEN_ITEM,
+              lines: [line]
+            })
+        }
+      ];
+    }
     if (!canResolveFindings) return [];
     return [
       {
@@ -544,7 +552,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
           })
       }
     ];
-  }, [canResolveFindings]); // + canMarkOpenItems with Mark as Open Item
+  }, [canResolveFindings, canMarkOpenItems]);
 
   const columns = useMemo(() => {
     const lineColumns = [
@@ -650,10 +658,10 @@ const BankRunBucketTabs = ({ runId, run }) => {
         ).includes(column.accessorKey)
     );
 
-    return canResolveFindings
+    return canSelectLines
       ? [FINDING_SELECT_COLUMN, ...lineColumns]
       : lineColumns;
-  }, [page, size, activeCode, isGlSideTab, canResolveFindings]);
+  }, [page, size, activeCode, isGlSideTab, canSelectLines]);
 
   if (!tabs.length) return null;
 
@@ -719,7 +727,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
         )}
         {isTableTab && (
           <FindingSelectionProvider value={selection}>
-            {TAB_HINTS[activeCode] && (
+            {TAB_HINTS[activeCode] && !canSelectLines && (
               <p className="fs-12 text-muted mb-2">{TAB_HINTS[activeCode]}</p>
             )}
             {/* Open Items tab commented out 2026-10-10 (user): the backend
@@ -736,12 +744,45 @@ const BankRunBucketTabs = ({ runId, run }) => {
             )} */}
             {canResolveFindings && (
               <FindingSelectionBar
-                onCreateVouchers={(selectedLines) =>
-                  setFindingAction({
-                    action: FINDING_ACTION.CREATE_VOUCHERS,
-                    lines: selectedLines
-                  })
-                }
+                hint={SELECTION_HINTS[activeCode]}
+                actions={[
+                  {
+                    label: 'Mark Awaiting',
+                    // Yellow, like the row's Mark Awaiting GL Entry button.
+                    variant: 'warning',
+                    testId: 'bank-finding-mark-awaiting-bulk',
+                    onClick: (selectedLines) =>
+                      setFindingAction({
+                        action: FINDING_ACTION.MARK_AWAITING_BULK,
+                        lines: selectedLines
+                      })
+                  },
+                  {
+                    label: 'Create Vouchers',
+                    testId: 'bank-finding-create-vouchers',
+                    onClick: (selectedLines) =>
+                      setFindingAction({
+                        action: FINDING_ACTION.CREATE_VOUCHERS,
+                        lines: selectedLines
+                      })
+                  }
+                ]}
+              />
+            )}
+            {canMarkOpenItems && (
+              <FindingSelectionBar
+                hint={SELECTION_HINTS[activeCode]}
+                actions={[
+                  {
+                    label: 'Mark as Open Items',
+                    testId: 'bank-finding-mark-open-item-bulk',
+                    onClick: (selectedLines) =>
+                      setFindingAction({
+                        action: FINDING_ACTION.MARK_OPEN_ITEM_BULK,
+                        lines: selectedLines
+                      })
+                  }
+                ]}
               />
             )}
             <DataTable

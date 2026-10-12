@@ -57,8 +57,8 @@ under the run result on **Bank Reconciliation** (`/bank-reconciliation`).
 | ------------------------------------------ | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | Match (`Match`)                            | none                                                                                    | —                                                                                   | —                                                     |
 | Mismatched (`Mismatched`)                  | unresolved, with a mapped mismatch reason (and a rectified line still owed its voucher) | Choose GL · Rectify → Create Voucher · Accept Group · Create Voucher → Accept Group | ChooseGlEntry · Rectify · AcceptGroup · CreateVoucher |
-| Findings - Bank Side (`BankSideFinding`)   | unresolved                                                                              | Create Voucher (row) · Create Vouchers (ticked) · Mark Awaiting                     | CreateVouchers · MarkAwaiting                         |
-| Findings - GL Side (`GlSideFinding`)       | none (read-only)                                                                        | — (Mark as Open Item commented out 2026-10-10: deprecated)                          | —                                                     |
+| Findings - Bank Side (`BankSideFinding`)   | unresolved                                                                              | Create Voucher(s) (row / ticked) · Mark Awaiting (row / ticked)                     | CreateVouchers · MarkAwaiting · MarkAwaitingBulk      |
+| Findings - GL Side (`GlSideFinding`)       | unresolved                                                                              | Mark as Open Item (row / ticked) — restored 2026-10-12                              | MarkOpenItem · MarkOpenItemBulk                       |
 | Awaiting GL Entry (`Awaiting`)             | none                                                                                    | —                                                                                   | —                                                     |
 | Open Items (bucket 6)                      | tab commented out 2026-10-10                                                            | —                                                                                   | —                                                     |
 | Reconciliation Summary (frontend-only tab) | —                                                                                       | Submit for Approval (placeholder)                                                   | none yet                                              |
@@ -212,11 +212,12 @@ row buttons. **No Rectify here** — Rectify → Create Voucher is the Mismatche
 tab's only (user, 2026-10-10; a bank-side Rectify built the same day was
 reverted).
 
-| Action                 | Where                                    | Endpoint         | Body                                                           |
-| ---------------------- | ---------------------------------------- | ---------------- | -------------------------------------------------------------- |
-| Create Voucher         | row button                               | `CreateVouchers` | `{ runLineIds: [id], chartOfAccountId, subGlId?, remark? }`    |
-| Create Vouchers        | tick lines, then **Create Vouchers (N)** | `CreateVouchers` | `{ runLineIds: [id, …], chartOfAccountId, subGlId?, remark? }` |
-| Mark Awaiting GL Entry | row button                               | `MarkAwaiting`   | `{ runLineId, remark? }`                                       |
+| Action                 | Where                                    | Endpoint           | Body                                                           |
+| ---------------------- | ---------------------------------------- | ------------------ | -------------------------------------------------------------- |
+| Create Voucher         | row button                               | `CreateVouchers`   | `{ runLineIds: [id], chartOfAccountId, subGlId?, remark? }`    |
+| Create Vouchers        | tick lines, then **Create Vouchers (N)** | `CreateVouchers`   | `{ runLineIds: [id, …], chartOfAccountId, subGlId?, remark? }` |
+| Mark Awaiting GL Entry | row button                               | `MarkAwaiting`     | `{ runLineId, remark? }`                                       |
+| Mark Awaiting (bulk)   | tick lines, then **Mark Awaiting (N)**   | `MarkAwaitingBulk` | `{ runLineIds: [id, …], remark? }`                             |
 
 - **Create Voucher(s):** `chartOfAccountId` required, from the settlement
   accounts; `subGlId` required when that account is a recon GL (see
@@ -230,6 +231,19 @@ reverted).
   moves to **Awaiting GL Entry**, `isResolved: true`, `resolvedAction: 6`
   ("Marked awaiting GL entry"), and gets a `carriedItemId`, so it is carried
   forward.
+- **Mark Awaiting (bulk)** (2026-10-12): the yellow button left of Create
+  Vouchers, enabled once lines are ticked. It always uses `MarkAwaitingBulk`,
+  even for one line, and sends every ticked line.
+  - Swagger: `ResolveLinesRequestDto`, `runLineIds` at least 1, `remark`
+    optional (max 1000), no other keys.
+  - The modal lists the lines with their totals, like Create Vouchers. On
+    success every ticked line leaves the selection and the run refreshes.
+  - **Its answer has not been seen.** A refusal shows `message` and
+    `data.failures`. If `data` is a per-line list like CreateVouchers'
+    (`[{ runLineId, message }]`), each reason is added as "Row N: …".
+  - A retry re-sends every line in the modal, including any that a partial
+    answer already marked. That posts nothing twice: the backend refuses
+    those as already resolved.
 - **Selection:**
   - It survives paging, so lines can be gathered from several pages, and it is
     cleared on a tab switch.
@@ -292,19 +306,19 @@ new voucher's number:
 
 ## Findings - GL Side
 
-GL entries the bank statement has not shown yet. **Read-only — no action.**
+GL entries the bank statement has not shown yet.
 
-> **Mark as Open Item commented out 2026-10-10 (user): `MarkOpenItem` is
-> deprecated.** The row button, its modal entries, `FINDING_ACTION.MARK_OPEN_ITEM`
-> and the endpoint constant are commented out in place with that date; the
-> tab's hint is now just "GL entries the bank statement has not shown yet."
-> What follows is how the action worked.
+> **Mark as Open Item restored 2026-10-12 (user)**, with a bulk version. It
+> was commented out on 2026-10-10 as deprecated, which left the tab
+> read-only. A user without Resolve (7200) still sees the tab read-only, with
+> the short hint "GL entries the bank statement has not shown yet."
 
-Each unresolved line had one row button:
+Each unresolved line gets a checkbox and one row button:
 
-| Action            | Where      | Endpoint       | Body                     |
-| ----------------- | ---------- | -------------- | ------------------------ |
-| Mark as Open Item | row button | `MarkOpenItem` | `{ runLineId, remark? }` |
+| Action             | Where                                       | Endpoint           | Body                               |
+| ------------------ | ------------------------------------------- | ------------------ | ---------------------------------- |
+| Mark as Open Item  | row button                                  | `MarkOpenItem`     | `{ runLineId, remark? }`           |
+| Mark as Open Items | tick lines, then **Mark as Open Items (N)** | `MarkOpenItemBulk` | `{ runLineIds: [id, …], remark? }` |
 
 - **When to use it:** the user expects the entry on **next month's statement**,
   so it waits rather than being corrected now (user, 2026-10-10).
@@ -314,8 +328,16 @@ Each unresolved line had one row button:
   100-line statement) is a position after the statement, so no row number is
   shown.
 - After success the run is refetched. The line was to move to an **Open
-  Items** tab; that tab is commented out (see [Open Items](#open-items)), but
-  `MarkOpenItem` is still a live endpoint, so the action stays.
+  Items** tab; that tab is still commented out (see [Open Items](#open-items)).
+  Where a marked line goes now has not been seen live.
+- **Bulk** (2026-10-12): the bar above the table, same as the bank side's.
+  It always uses `MarkOpenItemBulk`, even for one line, and sends every
+  ticked line. The modal lists the GL entries with their totals per direction
+  (a GL entry has no statement Debit/Credit). Its answer has not been seen. A
+  refusal shows `message` / `data.failures`, plus any per-line reasons as
+  "<voucher no.>: …" if `data` is a per-line list.
+- The selection bar is shared with the bank side: it takes the tab's hint and
+  a list of buttons.
 
 **Watch out:** a GL-side line already carries a `carriedItemId` **before** it is
 marked. The backend creates the carried item (side "GL side - waiting for the
@@ -650,8 +672,8 @@ All under `src/reconciliation/`:
 | `components/BankRunBucketTabs.jsx`                   | The tabs (Open Items stand-in commented out). Bank-side selection, row buttons and the findings modal are wired here                                |
 | `components/BankRunPairedLines.jsx`                  | Match / Mismatched paired tables, the Action column, Accept Group pending                                                                           |
 | `components/BankResolveLineModal.jsx`                | Mismatched modal: Choose GL, Rectify's and Create Voucher's two steps each, Accept Group                                                            |
-| `components/BankFindingResolveModal.jsx`             | Findings modal: Create Voucher(s), Mark Awaiting, per-line results (Mark as Open Item commented out)                                                |
-| `components/BankFindingSelection.jsx`                | Checkbox column, select-all, the "Create Vouchers (N)" bar                                                                                          |
+| `components/BankFindingResolveModal.jsx`             | Findings modal: Create Voucher(s), Mark Awaiting (one / bulk), Mark as Open Item (one / bulk), per-line results                                     |
+| `components/BankFindingSelection.jsx`                | Checkbox column, select-all, the selection bar (hint + bulk buttons, shared by both findings tabs)                                                  |
 | `components/BankReconSummaryList.jsx`                | Reconciliation Summary tab and Submit for Approval                                                                                                  |
 | `components/SettlementAccountField.jsx`              | The GL Account dropdown (`hooks/use-settlement-accounts.hook.js`) and, for a recon GL, Sub Ledger (`hooks/use-sub-ledger-options.hook.js`)          |
 | `Utils/resolveForm.js`                               | Shared modal rules: `SETTLEMENT_ACCOUNT_SCHEMA` / `_DEFAULTS`, `settlementAccountPayload()` (sends `subGlId` only when needed), remark limits       |

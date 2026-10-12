@@ -121,16 +121,22 @@ export const RESOLUTION = {
  *                    with the checkboxes; posted against a settlement
  *                    account the user picks. No Rectify here - that is the
  *                    Mismatched tab's (user, 2026-10-10).
- *   MarkAwaiting   - one line, whose GL entry is still to come.
- * GL-side (a GL entry the statement has not shown yet): no action - the tab
- *   is read-only. Mark as Open Item commented out 2026-10-10 (user): MarkOpenItem is deprecated.
- *   It was: MarkOpenItem - one line, expected on next month's statement.
+ *   MarkAwaiting   - one line, whose GL entry is still to come; or several
+ *                    ticked lines at once (MarkAwaitingBulk, 2026-10-12).
+ * GL-side (a GL entry the statement has not shown yet):
+ *   MarkOpenItem   - one line, expected on next month's statement; or several
+ *                    ticked lines at once (MarkOpenItemBulk). Restored
+ *                    2026-10-12 (user) - commented out 2026-10-10 as
+ *                    deprecated, when the tab was read-only.
  */
 export const FINDING_ACTION = {
   CREATE_VOUCHERS: 'createVouchers',
-  MARK_AWAITING: 'markAwaiting'
-  // Mark as Open Item commented out 2026-10-10 (user): MarkOpenItem is deprecated.
-  // MARK_OPEN_ITEM: 'markOpenItem'
+  MARK_AWAITING: 'markAwaiting',
+  // The ticked lines at once - MarkAwaitingBulk (user, 2026-10-12).
+  MARK_AWAITING_BULK: 'markAwaitingBulk',
+  MARK_OPEN_ITEM: 'markOpenItem',
+  // The ticked lines at once - MarkOpenItemBulk (user, 2026-10-12).
+  MARK_OPEN_ITEM_BULK: 'markOpenItemBulk'
 };
 
 /** Amounts are fixed-decimal strings; compare them to the poisha. */

@@ -176,10 +176,19 @@ export const API = {
   // Awaiting GL Entry bucket (5), isResolved true, resolvedAction 6 (Marked
   // awaiting GL entry), and gets a `carriedItemId` - it is carried forward.
   BANK_RECON_RESOLVE_MARK_AWAITING: `${ApiPrefix}/BankReconciliationResolution/MarkAwaiting`,
-  // Mark as Open Item commented out 2026-10-10 (user): MarkOpenItem is deprecated.
-  // Was: { runLineId, remark? } - a GL-side finding (a GL entry the statement
-  // has not shown yet) that the user expects on next month's statement.
-  // BANK_RECON_RESOLVE_MARK_OPEN_ITEM: `${ApiPrefix}/BankReconciliationResolution/MarkOpenItem`,
+  // { runLineIds (min 1), remark? } - MarkAwaiting for several bank-side
+  // findings at once, the lines ticked with the checkboxes (user,
+  // 2026-10-12). Swagger's ResolveLinesRequestDto, `additionalProperties:
+  // false`, remark max 1000 and nullable. Its answer is not documented.
+  BANK_RECON_RESOLVE_MARK_AWAITING_BULK: `${ApiPrefix}/BankReconciliationResolution/MarkAwaitingBulk`,
+  // { runLineId, remark? } - a GL-side finding (a GL entry the statement has
+  // not shown yet) that the user expects on next month's statement. Restored
+  // 2026-10-12 (user) - it was commented out 2026-10-10 as deprecated.
+  BANK_RECON_RESOLVE_MARK_OPEN_ITEM: `${ApiPrefix}/BankReconciliationResolution/MarkOpenItem`,
+  // { runLineIds (min 1), remark? } - MarkOpenItem for several GL-side
+  // findings ticked with the checkboxes (user, 2026-10-12). Same
+  // ResolveLinesRequestDto as MarkAwaitingBulk; its answer is not documented.
+  BANK_RECON_RESOLVE_MARK_OPEN_ITEM_BULK: `${ApiPrefix}/BankReconciliationResolution/MarkOpenItemBulk`,
 
   //-------------------------------- Bank Reconciliation Enums --------------------------------
   /**

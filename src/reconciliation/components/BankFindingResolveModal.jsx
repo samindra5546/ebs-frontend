@@ -40,35 +40,67 @@ const SCHEMA_BY_ACTION = {
     ...SETTLEMENT_ACCOUNT_SCHEMA,
     remark: OPTIONAL_REMARK
   }),
-  [FINDING_ACTION.MARK_AWAITING]: yup.object({ remark: OPTIONAL_REMARK })
-  // Mark as Open Item commented out 2026-10-10 (user): MarkOpenItem is deprecated.
-  // [FINDING_ACTION.MARK_OPEN_ITEM]: yup.object({ remark: OPTIONAL_REMARK })
+  [FINDING_ACTION.MARK_AWAITING]: yup.object({ remark: OPTIONAL_REMARK }),
+  [FINDING_ACTION.MARK_AWAITING_BULK]: yup.object({ remark: OPTIONAL_REMARK }),
+  // Mark as Open Item restored 2026-10-12 (user) - commented out 2026-10-10.
+  [FINDING_ACTION.MARK_OPEN_ITEM]: yup.object({ remark: OPTIONAL_REMARK }),
+  [FINDING_ACTION.MARK_OPEN_ITEM_BULK]: yup.object({ remark: OPTIONAL_REMARK })
 };
 
 const ENDPOINT_BY_ACTION = {
   [FINDING_ACTION.CREATE_VOUCHERS]: API.BANK_RECON_RESOLVE_CREATE_VOUCHERS,
-  [FINDING_ACTION.MARK_AWAITING]: API.BANK_RECON_RESOLVE_MARK_AWAITING
-  // Mark as Open Item commented out 2026-10-10 (user): MarkOpenItem is deprecated.
-  // [FINDING_ACTION.MARK_OPEN_ITEM]: API.BANK_RECON_RESOLVE_MARK_OPEN_ITEM
+  [FINDING_ACTION.MARK_AWAITING]: API.BANK_RECON_RESOLVE_MARK_AWAITING,
+  [FINDING_ACTION.MARK_AWAITING_BULK]:
+    API.BANK_RECON_RESOLVE_MARK_AWAITING_BULK,
+  [FINDING_ACTION.MARK_OPEN_ITEM]: API.BANK_RECON_RESOLVE_MARK_OPEN_ITEM,
+  [FINDING_ACTION.MARK_OPEN_ITEM_BULK]:
+    API.BANK_RECON_RESOLVE_MARK_OPEN_ITEM_BULK
 };
 
-/** Words for the one-line actions; Create Vouchers builds its own. */
-const SINGLE_LINE_COPY = {
+/**
+ * The bulk marks - one request for every ticked line, `{ runLineIds,
+ * remark? }` (Swagger's ResolveLinesRequestDto). Their title and button add
+ * the line count at render.
+ */
+const BULK_MARK_ACTIONS = new Set([
+  FINDING_ACTION.MARK_AWAITING_BULK,
+  FINDING_ACTION.MARK_OPEN_ITEM_BULK
+]);
+
+/**
+ * Words for the actions without a per-line answer; Create Vouchers builds its
+ * own. A bulk action's title and button get the line count added at render.
+ */
+const COPY_BY_ACTION = {
   [FINDING_ACTION.MARK_AWAITING]: {
     title: 'Mark Awaiting GL Entry',
     submit: 'Mark Awaiting',
     note: "Use this when the line's GL entry is still to be posted. The line is marked as awaiting its GL entry.",
     success: 'The line was marked as awaiting its GL entry',
     failure: 'The line could not be marked as awaiting.'
+  },
+  [FINDING_ACTION.MARK_AWAITING_BULK]: {
+    title: 'Mark Awaiting GL Entry',
+    submit: 'Mark Awaiting',
+    note: "Use this when these lines' GL entries are still to be posted. Each line is marked as awaiting its GL entry.",
+    success: 'The lines were marked as awaiting their GL entries',
+    failure: 'The lines could not be marked as awaiting.'
+  },
+  // Mark as Open Item restored 2026-10-12 (user) - commented out 2026-10-10.
+  [FINDING_ACTION.MARK_OPEN_ITEM]: {
+    title: 'Mark as Open Item',
+    submit: 'Mark Open Item',
+    note: "Use this when the bank has not shown this GL entry yet and it is expected on next month's statement.",
+    success: 'The line was marked as an open item',
+    failure: 'The line could not be marked as an open item.'
+  },
+  [FINDING_ACTION.MARK_OPEN_ITEM_BULK]: {
+    title: 'Mark as Open Items',
+    submit: 'Mark Open Items',
+    note: "Use this when the bank has not shown these GL entries yet and they are expected on next month's statement. Each one is marked as an open item.",
+    success: 'The lines were marked as open items',
+    failure: 'The lines could not be marked as open items.'
   }
-  // Mark as Open Item commented out 2026-10-10 (user): MarkOpenItem is deprecated.
-  // [FINDING_ACTION.MARK_OPEN_ITEM]: {
-  //   title: 'Mark as Open Item',
-  //   submit: 'Mark Open Item',
-  //   note: "Use this when the bank has not shown this GL entry yet and it is expected on next month's statement.",
-  //   success: 'The line was marked as an open item',
-  //   failure: 'The line could not be marked as an open item.'
-  // }
 };
 
 /** Lines taller than this scroll inside the list instead of the modal. */
@@ -141,6 +173,31 @@ const lineSide = (line) => {
  */
 const isGlOnlyLine = (line) =>
   !line?.bankTransactionDate && !line?.bankDescription;
+
+/**
+ * A refused bulk mark's per-line reasons, IF it answers like CreateVouchers -
+ * `data` as `[{ runLineId, message, ... }]`. Neither MarkAwaitingBulk's nor
+ * MarkOpenItemBulk's answer has been seen (2026-10-12), so this only adds to
+ * the generic reading: each entry with a message becomes "Row N: message"
+ * (or "<voucher no.>: message" for a GL entry), named by this screen's line.
+ */
+const perLineReasons = (data, lines) =>
+  (Array.isArray(data) ? data : [])
+    .filter((entry) => entry?.runLineId && entry?.message)
+    .map((entry) => {
+      const line = lines.find((item) => item.id === entry.runLineId);
+      const name = isGlOnlyLine(line)
+        ? line?.glLines?.[0]?.transNo
+        : line?.rowOrder != null && `Row ${line.rowOrder}`;
+      return name ? `${name}: ${entry.message}` : String(entry.message);
+    });
+
+/** The heading over the modal's line list. */
+const linesHeading = (lines) => {
+  const isSeveral = lines.length > 1;
+  if (lines.every(isGlOnlyLine)) return isSeveral ? 'GL entries' : 'GL entry';
+  return isSeveral ? 'Bank lines' : 'Bank line';
+};
 
 /** A GL-side line: voucher no. and date, amount and side, its narration. */
 const GlLineSummary = ({ line }) => {
@@ -221,8 +278,39 @@ const LineSummary = ({ line }) => {
   );
 };
 
+/**
+ * GL entries' totals per direction, by the line's own Direction name - a
+ * GL-only line has no statement Debit/Credit to read, only `amount`.
+ */
+const glTotalsByDirection = (lines) =>
+  [
+    ...lines
+      .reduce((totals, line) => {
+        const label = line?.directionName || 'Amount';
+        totals.set(label, (totals.get(label) ?? 0) + toNumber(line?.amount));
+        return totals;
+      }, new Map())
+      .entries()
+  ].filter(([, amount]) => amount > 0);
+
 /** How many lines, and how much in and out - the size of what is posted. */
 const LineTotals = ({ lines }) => {
+  if (lines.every(isGlOnlyLine)) {
+    return (
+      <div className="d-flex flex-wrap gap-3 fs-12 mt-2">
+        <span>
+          <span className="fw-semibold">{lines.length}</span> GL entries
+        </span>
+        {glTotalsByDirection(lines).map(([label, amount]) => (
+          <span key={label}>
+            {label}:{' '}
+            <span className="fw-semibold">{amountFormatter(amount)}</span>
+          </span>
+        ))}
+      </div>
+    );
+  }
+
   const totals = lines.reduce(
     (sum, line) => ({
       withdrawals: sum.withdrawals + toNumber(line?.bankDebitAmount),
@@ -260,10 +348,12 @@ const LineTotals = ({ lines }) => {
  * Resolves findings. Bank-side - statement lines with no GL entry:
  *   CreateVouchers - one line or several (`lines`), posted against a
  *                    settlement account the user picks;
- *   MarkAwaiting   - one line, whose GL entry is still to come.
- * GL-side - none: Mark as Open Item commented out 2026-10-10 (user): MarkOpenItem is deprecated.
- *   (GlLineSummary is kept - it shows a GL-only line, should one ever come
- *   through here again.)
+ *   MarkAwaiting   - one line, whose GL entry is still to come;
+ *   MarkAwaitingBulk - the same for several ticked lines at once.
+ * GL-side - GL entries the statement has not shown yet:
+ *   MarkOpenItem     - one line, expected on next month's statement;
+ *   MarkOpenItemBulk - the same for several ticked lines at once.
+ *   (Restored 2026-10-12, user - commented out 2026-10-10 as deprecated.)
  *
  * Mounted only while open, so every opening starts from a clean form. A
  * refusal is shown inside it (ResolveFailureAlert).
@@ -280,6 +370,7 @@ const BankFindingResolveModal = ({
   onResolved
 }) => {
   const isCreateVouchers = action === FINDING_ACTION.CREATE_VOUCHERS;
+  const isBulkMark = BULK_MARK_ACTIONS.has(action);
   const isSeveral = lines.length > 1;
 
   const {
@@ -315,7 +406,7 @@ const BankFindingResolveModal = ({
   ).length;
   const remainingCount = lines.length - createdCount;
 
-  const copy = SINGLE_LINE_COPY[action];
+  const copy = COPY_BY_ACTION[action];
 
   const successMessage = isCreateVouchers
     ? `Voucher${isSeveral ? 's' : ''} created`
@@ -400,7 +491,14 @@ const BankFindingResolveModal = ({
     if (isCreateVouchers && applyLineResults(body?.message, body?.data)) {
       return;
     }
-    setFailure(toFailureDetails(body));
+    const details = toFailureDetails(body);
+    if (isBulkMark) {
+      details.failures = [
+        ...details.failures,
+        ...perLineReasons(body?.data, lines)
+      ];
+    }
+    setFailure(details);
     // A refusal such as "That line has already been resolved." means the
     // screen is stale - refresh the run so the row shows its real state.
     onResolved?.([]);
@@ -443,6 +541,11 @@ const BankFindingResolveModal = ({
       return;
     }
 
+    if (isBulkMark) {
+      resolve({ runLineIds: lines.map((line) => line.id), ...remarkField });
+      return;
+    }
+
     resolve({ runLineId: lines[0]?.id, ...remarkField });
   };
 
@@ -460,6 +563,10 @@ const BankFindingResolveModal = ({
       submitLabel = `Retry ${remainingCount} remaining`;
     }
   }
+  if (isBulkMark && isSeveral) {
+    title = `${copy?.title} - ${lines.length} lines`;
+    if (!saving) submitLabel = `${copy?.submit} (${lines.length})`;
+  }
 
   return (
     <CommonModal
@@ -471,13 +578,7 @@ const BankFindingResolveModal = ({
       testId="bank-finding-modal">
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="mb-3">
-          <div className="fs-12 fw-semibold mb-1">
-            {lines.every(isGlOnlyLine)
-              ? 'GL entry'
-              : isSeveral
-                ? 'Bank lines'
-                : 'Bank line'}
-          </div>
+          <div className="fs-12 fw-semibold mb-1">{linesHeading(lines)}</div>
           <div
             className="d-flex flex-column gap-1"
             style={isSeveral ? LINE_LIST_STYLE : undefined}
