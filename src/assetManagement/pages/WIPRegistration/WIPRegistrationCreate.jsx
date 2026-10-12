@@ -19,6 +19,9 @@ import { useNavigate } from 'react-router-dom';
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
 import useGET from '@assetManagement/hooks/use-get.hook';
+import useGroupPartyOptions, {
+  GROUP_PARTY
+} from '@assetManagement/hooks/useGroupPartyOptions';
 import usePost from '@assetManagement/hooks/use-post.hook';
 import ASSET_TYPE_OPTIONS from '@assetManagement/Utils/asset_type';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
@@ -37,7 +40,6 @@ import useLoadingToast from '@accounting/utils/useLoadingToast';
 
 // --- local ---
 import AssetDisposalVoucherPreviewModal from '../AssetDisposal/components/AssetDisposalVoucherPreviewModal';
-import useGroupSupplierOptions from '../AssetRevaluation/useGroupSupplierOptions';
 import WIPCostBreakdownModal from './components/WIPCostBreakdownModal';
 import {
   buildExistingWipRow,
@@ -184,10 +186,12 @@ const WIPRegistrationCreate = () => {
 
   const {
     reconGlId,
-    supplierOptions,
+    options: supplierOptions,
     isLoading: supplierLoading,
     placeholder: supplierPlaceholder
-  } = useGroupSupplierOptions(assetGroupId, { condition: hasAddPermission });
+  } = useGroupPartyOptions(GROUP_PARTY.SUPPLIER, assetGroupId, {
+    groupEnabled: hasAddPermission
+  });
 
   useEffect(() => {
     const current = getValues('wips') ?? [];

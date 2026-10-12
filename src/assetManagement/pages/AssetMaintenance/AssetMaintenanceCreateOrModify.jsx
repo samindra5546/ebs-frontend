@@ -18,6 +18,9 @@ import { useLocation, useNavigate } from 'react-router-dom';
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
 import useGET from '@assetManagement/hooks/use-get.hook';
+import useGroupPartyOptions, {
+  GROUP_PARTY
+} from '@assetManagement/hooks/useGroupPartyOptions';
 import usePost from '@assetManagement/hooks/use-post.hook';
 import usePut from '@assetManagement/hooks/use-put.hook';
 import useAssetInfoByUnit from '@assetManagement/hooks/useAssetInfoByUnit';
@@ -58,7 +61,6 @@ import {
   toUpdatePayload
 } from './AssetMaintenance.config';
 import assetMaintenanceSchema from './assetMaintenanceSchema';
-import useGroupSupplierOptions from '../AssetRevaluation/useGroupSupplierOptions';
 import useMaintenanceEnumOptions from './useMaintenanceEnumOptions';
 
 const buildDefaultValues = () => ({
@@ -385,10 +387,12 @@ const AssetMaintenanceCreateOrModify = () => {
 
   const {
     reconGlId: supplierReconGlId,
-    supplierOptions,
+    options: supplierOptions,
     isLoading: supplierLoading,
     placeholder: supplierPlaceholder
-  } = useGroupSupplierOptions(assetGroupId, { condition: canAccess });
+  } = useGroupPartyOptions(GROUP_PARTY.SUPPLIER, assetGroupId, {
+    groupEnabled: canAccess
+  });
 
   const { data: employeeRes, isLoading: employeeLoading } = useAccountingGET(
     ACCOUNTING_API.EMPLOYEE_DD,
