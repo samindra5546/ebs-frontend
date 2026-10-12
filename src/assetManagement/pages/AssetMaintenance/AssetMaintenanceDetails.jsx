@@ -255,7 +255,7 @@ const AssetMaintenanceDetails = () => {
                 label="Work Order Status"
                 value={info?.workOrderStatusName}
               />
-              <PropRow label="Service Vendor" value={vendorName} />
+              <PropRow label="Supplier" value={vendorName} />
               <PropRow label="Technician" value={info?.technicianName} />
               <PropRow label="Issue Reported" value={info?.issueReported} />
               <PropRow
