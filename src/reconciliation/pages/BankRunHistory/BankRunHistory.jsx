@@ -1,13 +1,15 @@
 // --- third-party packages ---
 import { useMemo, useState } from 'react';
-import { MdVisibility } from 'react-icons/md';
+import { MdDelete, MdVisibility } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
+import ReasonActionModal from '@reconciliation/components/ReasonActionModal';
 import useBankAccountOptions from '@reconciliation/hooks/use-bank-account-options.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '@reconciliation/Utils/breadcrumbText';
+import { isCancelBlocked } from '@reconciliation/Utils/cancelBlocked';
 import {
   datePickerFieldNames,
   formatDateParams
@@ -16,6 +18,7 @@ import {
   toEnumNameMap,
   toEnumOptions
 } from '@reconciliation/Utils/enumOptions';
+import { RESOLVE_PANEL_STYLE } from '@reconciliation/Utils/resolveForm';
 
 // --- other modules ---
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
@@ -44,6 +47,45 @@ const TEXT_PARAM_KEYS = ['search'];
  */
 const OPTIONAL_COLUMNS = ['submittedDate', 'reviewedDate'];
 
+/**
+ * Which run the Delete modal is about, from its list row - account, period,
+ * status, line counts and creation time - so the reason is given for the
+ * right one.
+ */
+const RunToDelete = ({ run }) => {
+  const period = [run?.periodFrom, run?.periodTo]
+    .map((value) => dateFormatter(value))
+    .filter(Boolean)
+    .join(' to ');
+
+  return (
+    <>
+      <div
+        className="rounded p-2 mb-2"
+        style={RESOLVE_PANEL_STYLE}
+        data-testid="bank-run-delete-summary">
+        <div className="fw-semibold text-break">
+          {run?.bankAccountLabel || run?.bankAccountNo || 'Bank account'}
+        </div>
+        <div className="text-muted">
+          {[period, run?.statusName].filter(Boolean).join(' · ')}
+        </div>
+        {typeof run?.totalLines === 'number' && (
+          <div className="text-muted">
+            {`${run.totalLines.toLocaleString()} lines, ${(run?.unresolvedCount ?? 0).toLocaleString()} unresolved`}
+          </div>
+        )}
+        {run?.createdDate && (
+          <div className="text-muted">
+            Created {formatDateWithTime12H(run.createdDate)}
+          </div>
+        )}
+      </div>
+      This reconciliation run will be deleted.
+    </>
+  );
+};
+
 /** Right-aligned amount cell. */
 const amountColumn = (header, accessorKey) => ({
   header,
@@ -65,10 +107,19 @@ const amountColumn = (header, accessorKey) => ({
  * `ReconciliationEnum/RunStatuses`, a separate endpoint whose members need
  * not match.
  *
- * Row actions: View opens `bank-run-history/:id/details`. More to follow.
+ * Row actions: View opens `bank-run-history/:id/details`; Delete
+ * (2026-10-12) asks for a mandatory reason and sends
+ * `BankReconciliationRun/Cancel` - the same call as the run card's Cancel
+ * Run, labelled Delete here (user). Disabled on a row the backend will not
+ * cancel (`isCancelBlocked`), e.g. a run that already posted vouchers.
  */
 const BankRunHistory = () => {
   const { hasViewPermission } = useAccessPermission();
+  // Run Recon (7100), like the run card's Cancel Run - the same call, so the
+  // same roles.
+  const { hasPermission: hasCancelRunPermission } = useAccessPermission(
+    AccountingComponentCode.RunReconciliation
+  );
 
   const navigate = useNavigate();
 
@@ -299,6 +350,28 @@ const BankRunHistory = () => {
     navigate(`/bank-run-history/${item.id}/details`);
   };
 
+  /** The row whose Delete modal is open; null while none is. */
+  const [deletingRun, setDeletingRun] = useState(null);
+
+  const handleDelete = (item) => {
+    if (!item?.id || isCancelBlocked(item)) return;
+    setDeletingRun(item);
+  };
+
+  /**
+   * The deleted row was the last one on its page: step back a page, which
+   * refetches by itself - refetching the same page would show an empty table.
+   * Not while a filter is on, since the request is then pinned to page 1 and
+   * changing `page` would fetch nothing.
+   */
+  const handleDeleted = () => {
+    if (!isSearching && page > 1 && rows.length === 1) {
+      setPage(page - 1);
+      return;
+    }
+    refetch();
+  };
+
   // `isShow` is mandatory - DataTable renders nothing for an action without it.
   const actionIcons = [
     {
@@ -308,6 +381,17 @@ const BankRunHistory = () => {
       tooltip: 'View',
       componentCode: AccountingComponentCode.View,
       isShow: () => true
+    },
+    {
+      icon: <MdDelete color="white" size={16} />,
+      handler: handleDelete,
+      bgColor: 'btn-danger',
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.RunReconciliation,
+      isShow: () => hasCancelRunPermission,
+      // e.g. a run that posted vouchers (cancelBlockedReason) - re-run the
+      // period instead (user, 2026-10-12).
+      disableHandler: isCancelBlocked
     }
   ];
 
@@ -378,6 +462,24 @@ const BankRunHistory = () => {
           </div>
         </div>
       </div>
+
+      {deletingRun && (
+        <ReasonActionModal
+          title="Delete Reconciliation Run"
+          endpoint={API.BANK_RECON_RUN_CANCEL}
+          // Exactly the two keys CancelRunRequestDto declares.
+          buildPayload={(reason) => ({ runId: deletingRun.id, reason })}
+          submitLabel="Delete"
+          busyLabel="Deleting..."
+          placeholder="Why is this run being deleted?"
+          successFallback="Reconciliation run deleted"
+          failureFallback="The run could not be deleted."
+          testIdPrefix="bank-run-delete"
+          onClose={() => setDeletingRun(null)}
+          onDone={handleDeleted}>
+          <RunToDelete run={deletingRun} />
+        </ReasonActionModal>
+      )}
     </>
   );
 };

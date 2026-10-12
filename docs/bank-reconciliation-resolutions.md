@@ -28,8 +28,10 @@ under the run result on **Bank Reconciliation** (`/bank-reconciliation`).
   | Bank Reconciliation              | upload a statement                    | Add 0002                      |
   | Bank Reconciliation              | **Run Reconciliation**                | **Run Recon 7100** (was Add)  |
   | Bank Reconciliation, Run History | **Cancel Run** (2026-10-12)           | **Run Recon 7100**            |
+  | Run History                      | **Delete** a run (2026-10-12)         | **Run Recon 7100**            |
   | Bank Reconciliation, Run History | every resolve action on a run's lines | **Resolve 7200** (was Update) |
   | Bank Uploaded Statements         | open / download a statement           | View 0001 / Download 0005     |
+  | Bank Uploaded Statements         | **Delete** a statement (2026-10-12)   | Delete 0004                   |
   | Bank Reconciliation Settings     | open and read                         | View 0001 (was Update)        |
   | Bank Reconciliation Settings     | save                                  | Update 0003                   |
 
@@ -471,6 +473,50 @@ with a dated note at the spot, so it can be brought back by uncommenting.
   card's buttons (Run Reconciliation, View Imported Lines). Applies on Bank
   Statement Details too, which uses the same card.
 
+### Uploaded Bank Statement List (`/bank-uploaded`)
+
+- **Delete** (2026-10-12) is the red row action after View and Download.
+  - It opens **Delete Bank Statement**, which shows the file, bank, period and
+    upload time, and asks for a **Reason (required)**.
+  - It sends `POST BankStatementUpload/Cancel` with exactly
+    `{ bankStatementUploadId, reason }`. Swagger: both required, reason
+    1–1000 characters, no other keys. The backend calls it Cancel; it
+    deletes the upload.
+  - The reason is trimmed, and a blank one is refused before any request.
+  - A refusal is shown inside the modal.
+  - On success the list reloads. If the deleted row was the last one on a
+    later page, the list goes back one page instead (not while a filter is
+    on, since the request is then pinned to page 1).
+  - **Disabled while a run uses the statement.** Each row says whether it can
+    go: `canCancel` (false) and `cancelBlockedReason`, e.g. "A
+    reconciliation was run on this statement (21 Sep 2026 to 21 Sep 2026,
+    Draft). Cancel that first." Either one disables Delete (user,
+    2026-10-12). Such rows also carry the run's `runId` and
+    `isReconciled: true`. `runId` alone does not disable it; the backend's
+    two fields decide.
+  - A disabled button cannot show a tooltip, so the reason is not on screen
+    yet.
+  - Permission: Delete 0004 on the Bank Uploaded Statements menu.
+- Same modal as Cancel Run (`components/ReasonActionModal.jsx`).
+
+### Previous Bank Runs (`/bank-run-history`)
+
+- **Delete** (2026-10-12) is the red row action after View. It is the run
+  card's **Cancel Run** under another name (user): the same
+  `POST BankReconciliationRun/Cancel` with exactly `{ runId, reason }`.
+  - It opens **Delete Reconciliation Run**, which shows the account, period,
+    status, line counts and creation time, and asks for a **Reason
+    (required)**.
+  - **Disabled when the row says it cannot be cancelled**: `canCancel` false
+    or a `cancelBlockedReason`. Example: "This reconciliation created 93
+    vouchers (…). Cancelling would leave them in Accounting with nothing
+    pointing at them. Re-run the period instead."
+  - A refusal is shown inside the modal. On success the list reloads, or goes
+    back a page if the last row of a later page was deleted.
+  - Permission: Run Recon 7100, the same as Cancel Run.
+- **One rule for both lists:** `isCancelBlocked()` in `Utils/cancelBlocked.js`
+  answers "blocked?" for upload rows and run rows alike.
+
 ### Bank Statement Details (`/bank-uploaded/:id/details`)
 
 - **The header is the same Upload Summary card** as on Bank Reconciliation
@@ -511,6 +557,11 @@ Used by Bank Run Details and by the run result on Bank Reconciliation.
     so the button goes away once the backend adds that status.
   - The backend decides whether any other status may be cancelled. A refusal
     is shown inside the modal.
+  - **Disabled when the run record says it cannot be cancelled** (same rule as
+    the Run History Delete). The reason is the hover text. This takes effect
+    only if `BankReconciliationRun/{runId}` returns `canCancel` /
+    `cancelBlockedReason` the way `GetAll` rows do. Without them the button
+    stays enabled and the backend's refusal shows in the modal.
   - The modal's buttons are **Keep Run** and **Cancel Run**.
   - Permission: Run Recon 7100, the same code as starting a run.
   - After a successful cancel:
@@ -583,8 +634,11 @@ Used by Bank Run Details and by the run result on Bank Reconciliation.
      run is deleted, the screens already handle it: Run Details goes back to
      the list. If a Cancelled status is added, the card already hides the
      button for code `Cancelled`.
-   - Swagger also lists `BankStatementUpload/Cancel`
-     (`{ bankStatementUploadId, reason }`). It is not wired.
+10. **Delete statement / run (2026-10-12)** — answered: both `GetAll`
+    lists carry `canCancel` / `cancelBlockedReason`, and Delete is disabled
+    on those rows. A refusal on any other row is shown in the modal. Still
+    open: does `BankReconciliationRun/{runId}` carry the same two fields? The
+    run card uses them if it does.
 
 ## Code map
 
@@ -604,7 +658,11 @@ All under `src/reconciliation/`:
 | `components/CreatedVoucherNo.jsx`                    | "Voucher No: … [copy]" inside the modals                                                                                                            |
 | `Utils/alerts.js`                                    | `createdVouchersAlert()`: the success dialog with each voucher number to copy                                                                       |
 | `components/BankRunSummaryCard.jsx`                  | Run summary card: header, closing balances + Difference (side cards, count tiles and Run ID commented out); Cancel Run when given `onCancelled`     |
-| `components/BankRunCancelButton.jsx`                 | Cancel Run button + reason modal (`BankReconciliationRun/Cancel`), gated on Run Recon 7100                                                          |
+| `components/BankRunCancelButton.jsx`                 | Cancel Run button (`BankReconciliationRun/Cancel`), gated on Run Recon 7100                                                                         |
+| `components/ReasonActionModal.jsx`                   | The reason-required modal behind Cancel Run and Delete statement: posts `buildPayload(reason)`, refusal inline                                      |
+| `pages/BankUploaded/BankUploaded.jsx`                | Uploaded Bank Statement List: View, Download, Delete (`BankStatementUpload/Cancel`)                                                                 |
+| `pages/BankRunHistory/BankRunHistory.jsx`            | Previous Bank Runs: View, Delete (`BankReconciliationRun/Cancel`)                                                                                   |
+| `Utils/cancelBlocked.js`                             | `isCancelBlocked()`: `canCancel` false or a `cancelBlockedReason` → Delete / Cancel Run disabled                                                    |
 | `pages/BankReconciliation/BankReconciliation.jsx`    | Upload form layout; a new upload clears the previous run; "Open Run Details" commented out                                                          |
 | `pages/BankReconciliation/BankUploadSummaryCard.jsx` | Upload summary card ("Upload another" commented out); also the header of Bank Statement Details (`showViewLines`, `facts`)                          |
 | `pages/BankUploaded/BankStatementDetails.jsx`        | Bank Statement Details: the upload summary card + imported lines (old key/value header commented out)                                               |

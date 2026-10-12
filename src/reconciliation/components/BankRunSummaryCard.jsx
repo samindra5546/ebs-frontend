@@ -6,6 +6,7 @@ import { API } from '@reconciliation/api/endPoint';
 import BankRunCancelButton from '@reconciliation/components/BankRunCancelButton';
 import useBankAccountOptions from '@reconciliation/hooks/use-bank-account-options.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
+import { isCancelBlocked } from '@reconciliation/Utils/cancelBlocked';
 
 // --- other modules ---
 import {
@@ -280,6 +281,15 @@ const BankRunSummaryCard = ({
                 runId={bankRunIdOf(run)}
                 runLabel={runLabel}
                 onCancelled={onCancelled}
+                // Only if the record carries canCancel / cancelBlockedReason,
+                // as GetAll rows do (2026-10-12); without them the backend's
+                // refusal shows in the modal.
+                blockedReason={
+                  isCancelBlocked(run)
+                    ? run?.cancelBlockedReason ||
+                      'This run cannot be cancelled.'
+                    : null
+                }
               />
             )}
           </div>

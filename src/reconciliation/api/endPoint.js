@@ -101,6 +101,13 @@ export const API = {
   BANK_STATEMENT_UPLOAD_LINES: `${ApiPrefix}/BankStatementUpload/Lines`,
   // `Download/{id}` streams the stored file - id appended by the caller.
   BANK_STATEMENT_DOWNLOAD: `${ApiPrefix}/BankStatementUpload/Download`,
+  // POST JSON - exactly { bankStatementUploadId, reason }: Swagger's
+  // CancelUploadRequestDto is `additionalProperties: false`, both required,
+  // reason 1-1000 chars. It DELETES the upload (user, 2026-10-12) - the
+  // list's Delete action; the reason is mandatory on screen. GetAll rows say
+  // whether it is allowed: `canCancel`, `cancelBlockedReason` (set while a
+  // run - `runId` - uses the statement), plus `isReconciled`.
+  BANK_STATEMENT_UPLOAD_CANCEL: `${ApiPrefix}/BankStatementUpload/Cancel`,
 
   //-------------------------------- Bank Reconciliation Run --------------------------------
   // Previous bank runs. Query params: bankAccountId, status (1-5, see
