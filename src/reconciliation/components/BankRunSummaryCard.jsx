@@ -3,8 +3,10 @@ import { useMemo } from 'react';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
+import BankRunCancelButton from '@reconciliation/components/BankRunCancelButton';
 import useBankAccountOptions from '@reconciliation/hooks/use-bank-account-options.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
+import { isCancelBlocked } from '@reconciliation/Utils/cancelBlocked';
 
 // --- other modules ---
 import {
@@ -47,6 +49,14 @@ const STATUS_BADGE_CLASS = {
   Rejected: 'bg-danger text-white',
   Reopened: 'bg-secondary text-white'
 };
+
+/**
+ * Statuses a run cannot be cancelled from, by RunStatuses CODE: an approved
+ * run is final. `Cancelled` is not an enum member today (2026-10-12) - listed
+ * so the button goes once the backend adds one. Every other status shows the
+ * button and the backend has the last word; its refusal shows in the modal.
+ */
+const NOT_CANCELLABLE_STATUS_CODES = new Set(['Completed', 'Cancelled']);
 
 /**
  * The line tallies. `accent` is a left border only, never a fill - see the
@@ -166,6 +176,10 @@ const Fact = ({ label, children }) => (
  * `actions` is a slot for the header's right-hand buttons - each screen has
  * its own (View Statement Lines, Open Run Details, Dismiss).
  *
+ * `onCancelled` turns on Cancel Run (BankRunCancelButton) after them, and is
+ * called once the backend has cancelled the run - each screen decides where
+ * to go from there.
+ *
  * `extraFacts` (`[{ label, value }]`) and `notice` carry what the caller knows
  * and the record does not - e.g. what a just-finished Start reported about
  * carried items and replaced drafts. Rendered first in the facts grid / under
@@ -176,6 +190,7 @@ const BankRunSummaryCard = ({
   actions,
   extraFacts,
   notice,
+  onCancelled,
   className = 'p-3'
 }) => {
   const { bankAccountOptions } = useBankAccountOptions(Boolean(run));
@@ -214,6 +229,11 @@ const BankRunSummaryCard = ({
     .filter(Boolean)
     .join('  to  ');
 
+  const runLabel = [bankAccountLabel, period].filter(Boolean).join(' · ');
+
+  const canCancel =
+    Boolean(onCancelled) && !NOT_CANCELLABLE_STATUS_CODES.has(status.code);
+
   const glWindow = [run?.glWindowFrom, run?.glWindowTo]
     .map((value) => dateFormatter(value))
     .filter(Boolean)
@@ -242,9 +262,7 @@ const BankRunSummaryCard = ({
               {run?.isBalanced ? 'Balanced' : 'Not Balanced'}
             </span>
           </div>
-          <div className="text-muted fs-12">
-            {[bankAccountLabel, period].filter(Boolean).join(' · ')}
-          </div>
+          <div className="text-muted fs-12">{runLabel}</div>
           {/* Run ID - hidden from users for now (user, 2026-10-10); kept
               commented for an easy revert.
           {bankRunIdOf(run) && (
@@ -255,7 +273,27 @@ const BankRunSummaryCard = ({
           */}
         </div>
 
-        {actions && <div className="d-flex flex-wrap gap-2">{actions}</div>}
+        {(actions || canCancel) && (
+          <div className="d-flex flex-wrap gap-2">
+            {actions}
+            {canCancel && (
+              <BankRunCancelButton
+                runId={bankRunIdOf(run)}
+                runLabel={runLabel}
+                onCancelled={onCancelled}
+                // Only if the record carries canCancel / cancelBlockedReason,
+                // as GetAll rows do (2026-10-12); without them the backend's
+                // refusal shows in the modal.
+                blockedReason={
+                  isCancelBlocked(run)
+                    ? run?.cancelBlockedReason ||
+                      'This run cannot be cancelled.'
+                    : null
+                }
+              />
+            )}
+          </div>
+        )}
       </div>
 
       {notice && (

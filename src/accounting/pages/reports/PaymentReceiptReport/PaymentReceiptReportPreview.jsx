@@ -18,13 +18,13 @@ import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 import { getFormattedFileName } from '@accounting/utils/commonFunc';
-import amountFormatter from '@accounting/utils/other-text';
 import {
   REPORT_PRIMARY_BG,
   REPORT_PRIMARY_TEXT
 } from '@accounting/utils/reportTheme';
 
 // --- local ---
+import formatTransaction from '../transactionHelper';
 import useBranches from '../useBranches';
 
 /**
@@ -37,6 +37,26 @@ const SECTION_ROW_BG =
 /** The PDF's grid lines, and the darker rule above each section heading. */
 const PDF_GRID_COLOR = 'gray';
 const PDF_SECTION_RULE_COLOR = 'black';
+
+/**
+ * An amount as its magnitude plus its Dr./Cr. side, through the shared
+ * formatTransaction - the same convention the ledger and financial reports
+ * use. A bare Math.abs() used to drop the sign, so a negative (Cr.) balance
+ * read exactly like a positive (Dr.) one. Screen, PDF and both grand totals
+ * all go through here so they cannot drift.
+ *
+ *   null / undefined / ''  -> ''        (no amount to show)
+ *   0                      -> '0.00'    (no side)
+ *   1234.5                 -> '1,234.50 Dr.'
+ *   -1234.5                -> '1,234.50 Cr.'
+ */
+const formatBalance = (value) => {
+  if (value === null || value === undefined || value === '') return '';
+
+  const { amount, transactionType } = formatTransaction(0, Number(value));
+
+  return transactionType ? `${amount} ${transactionType}` : amount;
+};
 
 const PaymentReceiptReportPreview = ({ params = {} }) => {
   const { activeBranch } = useBranches();
@@ -204,7 +224,7 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
         accessorKey: 'amount',
         // A section heading has no amount of its own.
         cell: ({ row, getValue }) =>
-          row.original?.isSection ? '' : amountFormatter(Math.abs(getValue())),
+          row.original?.isSection ? '' : formatBalance(getValue()),
         enableColumnFilter: true,
         enableSorting: false,
         filterFn: 'customFilter',
@@ -228,7 +248,7 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
           margin: [isBold ? 0 : 10, 0, 0, 0]
         },
         {
-          text: amount != null ? amountFormatter(Math.abs(amount)) : '',
+          text: formatBalance(amount),
           bold: isBold,
           alignment: 'right',
           fillColor: level === 0 ? '#e1e1e3' : ''
@@ -338,13 +358,13 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
     [
       { text: grandTotalText, alignment: 'right', bold: true },
       {
-        text: `${amountFormatter(Math.abs(totalReceipt)) || ''}`,
+        text: formatBalance(totalReceipt),
         alignment: 'right',
         bold: true
       },
       { text: grandTotalText, alignment: 'right', bold: true },
       {
-        text: `${amountFormatter(Math.abs(totalPayment)) || ''}`,
+        text: formatBalance(totalPayment),
         alignment: 'right',
         bold: true
       }
@@ -471,7 +491,7 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
                 footerRows={[
                   {
                     particulars: grandTotalText,
-                    amount: amountFormatter(totalReceipt)
+                    amount: formatBalance(totalReceipt)
                   }
                 ]}
               />
@@ -503,7 +523,7 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
                 footerRows={[
                   {
                     particulars: grandTotalText,
-                    amount: amountFormatter(totalPayment)
+                    amount: formatBalance(totalPayment)
                   }
                 ]}
               />

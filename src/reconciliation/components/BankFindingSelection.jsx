@@ -11,8 +11,9 @@ import {
 import { Button } from 'react-bootstrap';
 
 /**
- * Checkbox selection for the Findings - Bank Side table, so several lines can
- * go to CreateVouchers in one request (user, 2026-10-08).
+ * Checkbox selection for the findings tables, so several lines can go in one
+ * request: CreateVouchers (user, 2026-10-08) or MarkAwaitingBulk on Findings -
+ * Bank Side, MarkOpenItemBulk on Findings - GL Side (user, 2026-10-12).
  *
  * The selection reaches the checkbox cells through CONTEXT, not through the
  * column definitions. A column's `cell` / `header` is rendered as a component,
@@ -145,20 +146,19 @@ export const FINDING_SELECT_COLUMN = {
 };
 
 /**
- * What the bank-side tab offers, and the bulk action: "N selected", Clear,
- * and Create Vouchers for the selection.
+ * Above a findings table: what the tab offers (`hint`), "N selected", Clear,
+ * then one button per bulk action - enabled once a line is ticked, and handed
+ * the ticked lines. `actions`: `[{ label, variant, testId, onClick(lines) }]`,
+ * the main one last.
  */
-export const FindingSelectionBar = ({ onCreateVouchers }) => {
+export const FindingSelectionBar = ({ hint, actions = [] }) => {
   const selection = useContext(FindingSelectionContext);
   const count = selection?.selected.size ?? 0;
+  const countLabel = count ? ` (${count})` : '';
 
   return (
     <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-      <span className="fs-12 text-muted">
-        Statement lines with no GL entry. Create a voucher for one line from its
-        row, tick several to create them together, or mark a line as awaiting
-        its GL entry.
-      </span>
+      <span className="fs-12 text-muted">{hint}</span>
       <div className="d-flex align-items-center gap-2 ms-auto">
         {count > 0 && (
           <>
@@ -177,15 +177,19 @@ export const FindingSelectionBar = ({ onCreateVouchers }) => {
             </Button>
           </>
         )}
-        <Button
-          type="button"
-          size="sm"
-          variant="primary"
-          disabled={!count}
-          onClick={() => onCreateVouchers([...selection.selected.values()])}
-          data-testid="bank-finding-create-vouchers">
-          Create Vouchers{count ? ` (${count})` : ''}
-        </Button>
+        {actions.map((action) => (
+          <Button
+            key={action.testId}
+            type="button"
+            size="sm"
+            variant={action.variant ?? 'primary'}
+            disabled={!count}
+            onClick={() => action.onClick([...selection.selected.values()])}
+            data-testid={action.testId}>
+            {action.label}
+            {countLabel}
+          </Button>
+        ))}
       </div>
     </div>
   );
