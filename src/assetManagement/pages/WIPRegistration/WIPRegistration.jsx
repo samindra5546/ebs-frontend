@@ -1,5 +1,7 @@
 // --- third-party packages ---
 import React, { useEffect, useMemo, useState } from 'react';
+import { BsEye } from 'react-icons/bs';
+import { MdModeEditOutline } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 
 // --- @assetManagement module ---
@@ -10,6 +12,7 @@ import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
@@ -21,7 +24,8 @@ import { toIsoOrNull } from '../AssetDisposal/AssetDisposal.config';
 import { getColumns, getSearchFields } from './WIPRegistration.config';
 
 const WIPRegistration = () => {
-  const { hasViewPermission, hasAddPermission } = useAccessPermission();
+  const { hasViewPermission, hasAddPermission, hasUpdatePermission } =
+    useAccessPermission();
 
   const { MOTHER_MENU, ACTIVE_MENU, LIST } = BREADCRUMB_TEXT.wipRegistration;
 
@@ -72,6 +76,35 @@ const WIPRegistration = () => {
     navigate('create', { state: { data: {}, mode: 'create' } });
   };
 
+  const handleDetails = (row) => {
+    navigate('details', { state: { data: row, mode: 'view' } });
+  };
+
+  const handleUpdate = (row) => {
+    navigate('update', { state: { data: row, mode: 'update' } });
+  };
+
+  const actionIcons = [
+    {
+      icon: <BsEye color="white" size={16} />,
+      handler: handleDetails,
+      bgColor: 'btn-success',
+      tooltip: 'Details',
+      tooltipPlacement: 'bottom',
+      componentCode: AccountingComponentCode.View,
+      isShow: () => hasViewPermission
+    },
+    {
+      icon: <MdModeEditOutline color="white" size={16} />,
+      handler: handleUpdate,
+      bgColor: 'btn-warning',
+      tooltip: 'Update',
+      tooltipPlacement: 'bottom',
+      componentCode: AccountingComponentCode.Update,
+      isShow: (row) => hasUpdatePermission && !row?.original?.isCompleted
+    }
+  ];
+
   return (
     <>
       <AccPageTitle motherMenu={MOTHER_MENU} activeMenu={ACTIVE_MENU} />
@@ -106,6 +139,7 @@ const WIPRegistration = () => {
                   isLoading={isLoading}
                   columns={columns}
                   data={data?.data?.data ?? []}
+                  actionIcons={actionIcons}
                   page={page}
                   setPage={setPage}
                   size={size}

@@ -113,6 +113,22 @@ export const buildWipRegistrationPayload = (data) => ({
   }))
 });
 
+export const buildWipUpdatePayload = (info, data) =>
+  buildWipRegistrationPayload({
+    assetGroupId: info?.assetGroupId,
+    remarks: data?.remarks,
+    wips: [
+      {
+        wipRegistrationId: info?.id,
+        wipName: info?.wipName,
+        serialOrModelNo: info?.serialOrModelNo,
+        wipType: info?.wipType,
+        startDate: info?.startDate,
+        breakdowns: data?.lines ?? []
+      }
+    ]
+  });
+
 export const normalizeWipVoucher = (data) =>
   data
     ? (normalizePreviewVouchers({

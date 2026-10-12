@@ -76,3 +76,11 @@ export const costBreakdownSchema = yup
       .min(1, 'Add at least one cost line')
   })
   .required();
+
+export const wipUpdateSchema = costBreakdownSchema.shape({
+  remarks: yup
+    .string()
+    .nullable()
+    .trim()
+    .max(1000, 'Remarks must be at most 1000 characters')
+});

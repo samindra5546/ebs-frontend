@@ -651,7 +651,6 @@ const WIPRegistrationCreate = () => {
                     subtitle="Scope of work, contract reference, etc."
                     done={false}>
                     {renderField({
-                      label: 'Remarks',
                       name: 'remarks',
                       type: 'textarea',
                       placeholder: 'Scope of work, contract reference, etc.',

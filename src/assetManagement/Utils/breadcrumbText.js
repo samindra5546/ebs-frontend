@@ -81,6 +81,7 @@ export const BREADCRUMB_TEXT = {
     ACTIVE_MENU: 'Asset Renovation',
     LIST: 'Asset Renovation List',
     CREATE: CREATE,
+    UPDATE: 'Update',
     VIEW: VIEW
   },
 

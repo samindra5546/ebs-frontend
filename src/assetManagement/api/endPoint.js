@@ -75,6 +75,7 @@ export const API = {
 
   //WIP Registration
   WIP_REGISTRATION_LIST: `${ApiPrefix}/WIPRegistration/GetAll`,
+  WIP_REGISTRATION_GET: `${ApiPrefix}/WIPRegistration/Get`,
   WIP_REGISTRATION_DROPDOWN: `${ApiPrefix}/WIPRegistration/Dropdown`,
   WIP_REGISTRATION_PREPARE_TRANSACTION: `${ApiPrefix}/WIPRegistration/PrepareTransaction`,
   WIP_REGISTRATION_CONFIRM: `${ApiPrefix}/WIPRegistration/Confirm`,
