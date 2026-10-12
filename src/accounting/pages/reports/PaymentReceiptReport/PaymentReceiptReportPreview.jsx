@@ -1,26 +1,62 @@
-import pdfMake from 'pdfmake/build/pdfmake.js';
+// --- third-party packages ---
 import { useCallback, useMemo, useState } from 'react';
+import pdfMake from 'pdfmake/build/pdfmake.js';
 import { Col, Row } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
-import { API } from '../../../api/endpoints';
-import CommonTooltip from '../../../components/common/CommonTooltip';
-import DataTable from '../../../components/common/DataTable/DataTable';
-import useGET from '../../../hooks/use-get.hook';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import useGET from '@accounting/hooks/use-get.hook';
 import {
   resolveDisplayCurrency,
   withCurrencyInFileName,
   withCurrencyInTitle
-} from '../../../hooks/useDynamicCurrencyOptions';
-import useBranches from '../useBranches';
-import { dateFormatter } from '../../../utilities/acc_dateFormatter';
-import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
-import { vfs_fonts } from '../../../utilities/vfs_fonts';
-import { getFormattedFileName } from '../../../utils/commonFunc';
-import amountFormatter from '../../../utils/other-text';
+} from '@accounting/hooks/useDynamicCurrencyOptions';
+import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+import { getFormattedFileName } from '@accounting/utils/commonFunc';
 import {
   REPORT_PRIMARY_BG,
   REPORT_PRIMARY_TEXT
-} from '../../../utils/reportTheme';
+} from '@accounting/utils/reportTheme';
+
+// --- local ---
+import formatTransaction from '../transactionHelper';
+import useBranches from '../useBranches';
+
+/**
+ * A section heading row on screen (Opening Balance, Receipt, Payment, Closing
+ * Balance): a theme-aware tint, mixed into the card colour so it stays opaque.
+ */
+const SECTION_ROW_BG =
+  'color-mix(in srgb, var(--secondary) 14%, var(--card-bg))';
+
+/** The PDF's grid lines, and the darker rule above each section heading. */
+const PDF_GRID_COLOR = 'gray';
+const PDF_SECTION_RULE_COLOR = 'black';
+
+/**
+ * An amount as its magnitude plus its Dr./Cr. side, through the shared
+ * formatTransaction - the same convention the ledger and financial reports
+ * use. A bare Math.abs() used to drop the sign, so a negative (Cr.) balance
+ * read exactly like a positive (Dr.) one. Screen, PDF and both grand totals
+ * all go through here so they cannot drift.
+ *
+ *   null / undefined / ''  -> ''        (no amount to show)
+ *   0                      -> '0.00'    (no side)
+ *   1234.5                 -> '1,234.50 Dr.'
+ *   -1234.5                -> '1,234.50 Cr.'
+ */
+const formatBalance = (value) => {
+  if (value === null || value === undefined || value === '') return '';
+
+  const { amount, transactionType } = formatTransaction(0, Number(value));
+
+  return transactionType ? `${amount} ${transactionType}` : amount;
+};
 
 const PaymentReceiptReportPreview = ({ params = {} }) => {
   const { activeBranch } = useBranches();
@@ -43,8 +79,39 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
     Boolean(Object.values(params).length)
   );
 
-  const RECEIPT_ARR = [...opening, ...receipts];
-  const PAYMENT_ARR = [...payments, ...closing];
+  /**
+   * The four buckets the API sends, in the client's own PDF order (2026-10-11):
+   * the Receipt side is Opening Balance then Receipt, the Payment side Payment
+   * then Closing Balance. They used to run together as one list per side with
+   * nothing to tell them apart; now each opens with its own heading - on
+   * screen and in the PDF. The data model is unchanged.
+   */
+  const receiptSections = [
+    { key: 'opening', label: 'Opening Balance', nodes: opening },
+    { key: 'receipts', label: 'Receipt', nodes: receipts }
+  ];
+  const paymentSections = [
+    { key: 'payments', label: 'Payment', nodes: payments },
+    { key: 'closing', label: 'Closing Balance', nodes: closing }
+  ];
+
+  /**
+   * On screen each non-empty bucket becomes a heading row with its accounts
+   * underneath (a tree root), so the table's search keeps a heading while
+   * anything under it matches, and a section can be collapsed.
+   */
+  const toSectionTree = (sections) =>
+    sections
+      .filter((section) => section.nodes?.length)
+      .map((section) => ({
+        accountId: `section-${section.key}`,
+        accountName: section.label,
+        isSection: true,
+        subTrees: section.nodes
+      }));
+
+  const RECEIPT_ARR = toSectionTree(receiptSections);
+  const PAYMENT_ARR = toSectionTree(paymentSections);
 
   // Receipt and Payment are two independent DataTable instances, each with
   // its own "Search all columns..." box, so each needs its own filter state.
@@ -93,12 +160,22 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
     }, []);
   };
 
-  const RECEIPT_EXPORT_ARR = filterReceiptPaymentTree(
-    RECEIPT_ARR,
+  // Each bucket filtered on its own, so the PDF can head each one; a bucket
+  // the search empties is left out, heading and all.
+  const filterSections = (sections, search) =>
+    sections
+      .map((section) => ({
+        ...section,
+        nodes: filterReceiptPaymentTree(section.nodes ?? [], search)
+      }))
+      .filter((section) => section.nodes.length);
+
+  const RECEIPT_EXPORT_SECTIONS = filterSections(
+    receiptSections,
     receiptGlobalFilter
   );
-  const PAYMENT_EXPORT_ARR = filterReceiptPaymentTree(
-    PAYMENT_ARR,
+  const PAYMENT_EXPORT_SECTIONS = filterSections(
+    paymentSections,
     paymentGlobalFilter
   );
 
@@ -124,12 +201,19 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
       {
         header: 'Particulars',
         id: 'particulars',
+        // A section heading is not searchable text of its own - the search
+        // keeps it while an account under it matches.
         accessorFn: (row) =>
-          [row.accountNo, row.accountName].filter(Boolean).join(' '),
+          row.isSection
+            ? ''
+            : [row.accountNo, row.accountName].filter(Boolean).join(' '),
         cell: ({ row }) => {
-          const { accountNo, accountName } = row.original;
+          const { accountNo, accountName, isSection } = row.original;
+          if (isSection) return accountName;
           return accountName ? `${accountNo} - ${accountName}` : accountNo;
         },
+        // DataTable tints the whole row from the first column with a rowBg.
+        rowBg: (row) => (row?.isSection ? SECTION_ROW_BG : ''),
         enableColumnFilter: true,
         enableSorting: false,
         filterFn: 'customFilter',
@@ -138,7 +222,9 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
       {
         header: amountColumnText,
         accessorKey: 'amount',
-        cell: ({ getValue }) => amountFormatter(Math.abs(getValue())),
+        // A section heading has no amount of its own.
+        cell: ({ row, getValue }) =>
+          row.original?.isSection ? '' : formatBalance(getValue()),
         enableColumnFilter: true,
         enableSorting: false,
         filterFn: 'customFilter',
@@ -162,7 +248,7 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
           margin: [isBold ? 0 : 10, 0, 0, 0]
         },
         {
-          text: amount != null ? amountFormatter(Math.abs(amount)) : '',
+          text: formatBalance(amount),
           bold: isBold,
           alignment: 'right',
           fillColor: level === 0 ? '#e1e1e3' : ''
@@ -177,6 +263,40 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
   };
 
   const emptyCell = { text: '', border: [false, false, false, false] };
+
+  /**
+   * One side's rows for the PDF: each section opens with its heading - bold,
+   * a size up, with a dark rule above it. The rule is the heading cells' own
+   * top border colour, so it is drawn on that side only (the other side's row
+   * at the same index belongs to another section); the colSpan placeholder
+   * carries the colour too, or half of the line would stay grey. A blank row
+   * parts it from the section above.
+   */
+  const sectionPdfRows = (sections) => {
+    const sectionRuleColor = [
+      PDF_GRID_COLOR,
+      PDF_SECTION_RULE_COLOR,
+      PDF_GRID_COLOR,
+      PDF_GRID_COLOR
+    ];
+    return sections.flatMap(({ label, nodes }, index) => [
+      ...(index > 0 ? [[emptyCell, emptyCell]] : []),
+      [
+        {
+          text: label,
+          bold: true,
+          fontSize: 9,
+          colSpan: 2,
+          margin: [0, 2, 0, 2],
+          borderColor: sectionRuleColor
+        },
+        // pdfmake refuses a bare `{ borderColor }` placeholder ("Unrecognized
+        // document structure") - it needs a text node to carry the colour.
+        { text: '', borderColor: sectionRuleColor }
+      ],
+      ...flattenTreeRows(nodes)
+    ]);
+  };
 
   const zipSideBySide = (leftRows, rightRows) => {
     const maxLen = Math.max(leftRows.length, rightRows.length);
@@ -229,8 +349,8 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
     }
   ];
 
-  const receiptRows = flattenTreeRows(RECEIPT_EXPORT_ARR);
-  const paymentRows = flattenTreeRows(PAYMENT_EXPORT_ARR);
+  const receiptRows = sectionPdfRows(RECEIPT_EXPORT_SECTIONS);
+  const paymentRows = sectionPdfRows(PAYMENT_EXPORT_SECTIONS);
 
   const tableBody = [
     tableColumns,
@@ -238,13 +358,13 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
     [
       { text: grandTotalText, alignment: 'right', bold: true },
       {
-        text: `${amountFormatter(Math.abs(totalReceipt)) || ''}`,
+        text: formatBalance(totalReceipt),
         alignment: 'right',
         bold: true
       },
       { text: grandTotalText, alignment: 'right', bold: true },
       {
-        text: `${amountFormatter(Math.abs(totalPayment)) || ''}`,
+        text: formatBalance(totalPayment),
         alignment: 'right',
         bold: true
       }
@@ -301,8 +421,8 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
             body: tableBody
           },
           layout: {
-            hLineColor: 'gray',
-            vLineColor: 'gray'
+            hLineColor: PDF_GRID_COLOR,
+            vLineColor: PDF_GRID_COLOR
           }
         }
       ]
@@ -363,6 +483,7 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
                 isHeaderSticky
                 isExpanded={true}
                 rowClassName={(original) => {
+                  if (original?.isSection) return 'fw-bold';
                   if (original?.isParent?.toLowerCase() === 'p')
                     return 'fw-bold';
                   // if (original?.accLevel === 4) return 'fst-italic';
@@ -370,7 +491,7 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
                 footerRows={[
                   {
                     particulars: grandTotalText,
-                    amount: amountFormatter(totalReceipt)
+                    amount: formatBalance(totalReceipt)
                   }
                 ]}
               />
@@ -394,6 +515,7 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
                 isHeaderSticky
                 isExpanded={true}
                 rowClassName={(original) => {
+                  if (original?.isSection) return 'fw-bold';
                   if (original?.isParent?.toLowerCase() === 'p')
                     return 'fw-bold';
                   // if (original?.accLevel === 4) return 'fst-italic';
@@ -401,7 +523,7 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
                 footerRows={[
                   {
                     particulars: grandTotalText,
-                    amount: amountFormatter(totalPayment)
+                    amount: formatBalance(totalPayment)
                   }
                 ]}
               />

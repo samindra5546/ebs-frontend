@@ -1,13 +1,18 @@
 // --- third-party packages ---
 import { useMemo, useState } from 'react';
-import { MdDownload, MdVisibility } from 'react-icons/md';
+import { MdDelete, MdDownload, MdVisibility } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
+import ReasonActionModal from '@reconciliation/components/ReasonActionModal';
 import useBankAccountOptions from '@reconciliation/hooks/use-bank-account-options.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '@reconciliation/Utils/breadcrumbText';
+import {
+  isCancelBlocked,
+  noteStyle
+} from '@reconciliation/Utils/cancelBlocked';
 import {
   datePickerFieldNames,
   formatDateParams
@@ -17,6 +22,7 @@ import {
   toEnumNameMap,
   toEnumOptions
 } from '@reconciliation/Utils/enumOptions';
+import { RESOLVE_PANEL_STYLE } from '@reconciliation/Utils/resolveForm';
 
 // --- other modules ---
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
@@ -41,15 +47,59 @@ const ENUM_QUERY_OPTIONS = { staleTime: Infinity, cacheTime: Infinity };
 const OPTIONAL_COLUMNS = ['remarks'];
 
 /**
+ * Which statement the Delete modal is about, from its list row - file, bank,
+ * period and upload time - so the reason is given for the right one.
+ */
+const UploadToDelete = ({ upload }) => {
+  const bank = [upload?.bankName, upload?.bankCode && `(${upload.bankCode})`]
+    .filter(Boolean)
+    .join(' ');
+  const period = [upload?.statementDateFrom, upload?.statementDateTo]
+    .map((value) => dateFormatter(value))
+    .filter(Boolean)
+    .join(' to ');
+
+  return (
+    <>
+      <div
+        className="rounded p-2 mb-2"
+        style={RESOLVE_PANEL_STYLE}
+        data-testid="bank-upload-delete-summary">
+        <div className="fw-semibold text-break">
+          {upload?.fileName || 'Bank statement'}
+        </div>
+        <div className="text-muted">
+          {[bank, period].filter(Boolean).join(' · ')}
+        </div>
+        {upload?.createdDate && (
+          <div className="text-muted">
+            Uploaded {formatDateWithTime12H(upload.createdDate)}
+          </div>
+        )}
+      </div>
+      This statement will be deleted. Uploading it again is the only way back.
+    </>
+  );
+};
+
+/**
  * Bank Uploaded Statements - route `bank-uploaded`.
  *
  * Reads `BankStatementUpload/GetAll` - bankAccountId, bankCode, from, to,
  * pageNumber, pageSize. `CommonFilterFields` passes each field's `name`
  * straight through as a request param, so the field names below are WIRE
  * names (bound case-insensitively by ASP.NET Core).
+ *
+ * Row actions: View, Download, and Delete (2026-10-12) - which asks for a
+ * mandatory reason and sends `BankStatementUpload/Cancel`. The backend calls
+ * it Cancel; it deletes the upload. Disabled on a row the backend will not
+ * cancel (`isCancelBlocked`) - one a run still uses (`runId`). `runId` alone
+ * does not disable it: whether a cancelled run still blocks is the backend's
+ * call, via `canCancel` / `cancelBlockedReason`.
  */
 const BankUploaded = () => {
-  const { hasViewPermission, hasDownloadPermission } = useAccessPermission();
+  const { hasViewPermission, hasDeletePermission, hasDownloadPermission } =
+    useAccessPermission();
 
   const navigate = useNavigate();
 
@@ -288,6 +338,28 @@ const BankUploaded = () => {
     navigate(`/bank-uploaded/${item.id}/details`, { state: { upload: item } });
   };
 
+  /** The row whose Delete modal is open; null while none is. */
+  const [deletingUpload, setDeletingUpload] = useState(null);
+
+  const handleDelete = (item) => {
+    if (!item?.id || isCancelBlocked(item)) return;
+    setDeletingUpload(item);
+  };
+
+  /**
+   * The deleted row was the last one on its page: step back a page, which
+   * refetches by itself - refetching the same page would show an empty table.
+   * Not while a filter is on, since the request is then pinned to page 1 and
+   * changing `page` would fetch nothing.
+   */
+  const handleDeleted = () => {
+    if (!isSearching && page > 1 && rows.length === 1) {
+      setPage(page - 1);
+      return;
+    }
+    refetch();
+  };
+
   // `isShow` is mandatory - DataTable renders nothing for an action without it.
   const actionIcons = [
     {
@@ -309,6 +381,17 @@ const BankUploaded = () => {
       // flight is disabled too, so one slow file does not lock the others.
       disableHandler: (item) =>
         item?.hasStoredFile === false || downloadingId === item?.id
+    },
+    {
+      icon: <MdDelete color="white" size={16} />,
+      handler: handleDelete,
+      bgColor: 'btn-danger',
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete,
+      isShow: () => hasDeletePermission,
+      // A statement a run still uses (cancelBlockedReason) - cancel the run
+      // first (user, 2026-10-12).
+      disableHandler: isCancelBlocked
     }
   ];
 
@@ -344,6 +427,36 @@ const BankUploaded = () => {
             )}
 
             <div className="card-body">
+              {/* Why Delete is greyed out, and the way round it (user,
+                  2026-10-12) - a disabled button shows no tooltip, so it is
+                  said here, only while a row on this page is blocked. Each
+                  statement's own reason is on its View page. */}
+              {hasViewPermission &&
+                hasDeletePermission &&
+                rows.some(isCancelBlocked) && (
+                  <div
+                    className="rounded py-2 px-3 fs-12 mb-3"
+                    style={noteStyle('info')}
+                    data-testid="bank-upload-delete-help">
+                    <div className="fw-bold mb-1">
+                      Why is Delete greyed out on some statements?
+                    </div>
+                    <ul className="mb-0 ps-3">
+                      <li>
+                        A statement that has been reconciled cannot be deleted
+                        while its reconciliation run exists. Open the statement
+                        (View), choose Open Reconciliation Run and cancel the
+                        run there - the statement can then be deleted here.
+                      </li>
+                      <li>
+                        A run that has already posted vouchers cannot be
+                        cancelled, so its statement cannot be deleted. Contact
+                        your administrator.
+                      </li>
+                    </ul>
+                  </div>
+                )}
+
               {hasViewPermission ? (
                 <DataTable
                   columns={columns}
@@ -367,6 +480,27 @@ const BankUploaded = () => {
           </div>
         </div>
       </div>
+
+      {deletingUpload && (
+        <ReasonActionModal
+          title="Delete Bank Statement"
+          endpoint={API.BANK_STATEMENT_UPLOAD_CANCEL}
+          // Exactly the two keys CancelUploadRequestDto declares.
+          buildPayload={(reason) => ({
+            bankStatementUploadId: deletingUpload.id,
+            reason
+          })}
+          submitLabel="Delete"
+          busyLabel="Deleting..."
+          placeholder="Why is this statement being deleted?"
+          successFallback="Bank statement deleted"
+          failureFallback="The statement could not be deleted."
+          testIdPrefix="bank-upload-delete"
+          onClose={() => setDeletingUpload(null)}
+          onDone={handleDeleted}>
+          <UploadToDelete upload={deletingUpload} />
+        </ReasonActionModal>
+      )}
     </>
   );
 };

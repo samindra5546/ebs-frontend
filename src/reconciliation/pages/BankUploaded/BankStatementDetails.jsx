@@ -1,13 +1,19 @@
 // --- third-party packages ---
 import { useMemo, useState } from 'react';
-import { useLocation, useParams } from 'react-router-dom';
+import { Button } from 'react-bootstrap';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
 import useBankAccountOptions from '@reconciliation/hooks/use-bank-account-options.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
+import useStartBankRun from '@reconciliation/hooks/use-start-bank-run.hook';
 import BankUploadSummaryCard from '@reconciliation/pages/BankReconciliation/BankUploadSummaryCard';
 import { BREADCRUMB_TEXT } from '@reconciliation/Utils/breadcrumbText';
+import {
+  isCancelBlocked,
+  noteStyle
+} from '@reconciliation/Utils/cancelBlocked';
 
 // --- other modules ---
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
@@ -19,6 +25,7 @@ import {
 } from '@accounting/utilities/acc_dateFormatter';
 import amountFormatter from '@accounting/utils/other-text';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_SIZE = 20;
@@ -46,6 +53,11 @@ const HEADER_ROWS = [
   { key: 'remarks', label: 'Remarks' }
 ];
  */
+
+/** What the backend sends for "none" in a Guid field. */
+const EMPTY_GUID = '00000000-0000-0000-0000-000000000000';
+
+const isRealId = (value) => Boolean(value) && value !== EMPTY_GUID;
 
 /** Null in every sample so far - declared, but hidden until it carries data. */
 const OPTIONAL_LINE_COLUMNS = ['secondaryDescription', 'chequeNumber'];
@@ -86,13 +98,50 @@ const amountColumn = (header, accessorKey) => ({
  * has no `Get/{id}` - so it comes from the list row passed as router state,
  * and the card is simply left out when the page is opened without one (a
  * pasted link).
+ *
+ * The statement's reconciliation (user, 2026-10-12), from the list row's
+ * `runId`, `canCancel` and `cancelBlockedReason`:
+ *  - no run yet: Run Reconciliation, here - the same Start, confirm and
+ *    refusal dialog as Bank Reconciliation (useStartBankRun) - then on to the
+ *    new run's page;
+ *  - a run: Open Reconciliation Run, its Bank Run Details page;
+ *  - Delete blocked: why, and what to do about it.
+ * Only for a list row: the upload result Bank Reconciliation sends has no
+ * `runId` key, and that page runs the statement itself.
  */
 const BankStatementDetails = () => {
   const { hasViewPermission } = useAccessPermission();
+  // Run Recon (7100), as on Bank Reconciliation.
+  const { hasPermission: hasRunPermission } = useAccessPermission(
+    AccountingComponentCode.RunReconciliation
+  );
   const { id } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
 
   const header = location.state?.upload ?? null;
+
+  /** Did the state come with the run fields? Only a list row does. */
+  const knowsRun = Boolean(header) && 'runId' in header;
+  const runId = isRealId(header?.runId) ? String(header.runId) : null;
+  const deleteBlocked = isCancelBlocked(header);
+
+  /**
+   * Start needs the statement's bank account. Some older uploads carry the
+   * empty Guid (seen 2026-10-12, SCB) - those cannot be run from here.
+   */
+  const hasBankAccount = isRealId(header?.bankAccountId);
+  const offersRun = knowsRun && !runId && hasRunPermission;
+
+  const openRun = (targetRunId) =>
+    navigate(
+      targetRunId
+        ? `/bank-run-history/${targetRunId}/details`
+        : '/bank-run-history'
+    );
+
+  // A started run is shown on its own page, with its lines and resolve tabs.
+  const { startRun, running } = useStartBankRun(openRun);
 
   /*
    * Commented out 2026-10-10 with HEADER_ROWS above.
@@ -243,7 +292,64 @@ const BankStatementDetails = () => {
                       showViewLines={false}
                       facts={headerFacts}
                       className=""
+                      onRun={
+                        offersRun && hasBankAccount
+                          ? () =>
+                              startRun({
+                                bankAccountId: header.bankAccountId,
+                                bankStatementUploadId: id,
+                                statementDateFrom: header.statementDateFrom,
+                                statementDateTo: header.statementDateTo,
+                                bankAccountLabel
+                              })
+                          : undefined
+                      }
+                      running={running}
+                      extraActions={
+                        runId && (
+                          <Button
+                            type="button"
+                            variant="outline-primary"
+                            size="sm"
+                            onClick={() => openRun(runId)}
+                            data-testid="bank-upload-open-run">
+                            Open Reconciliation Run
+                          </Button>
+                        )
+                      }
                     />
+
+                    {offersRun && !hasBankAccount && (
+                      <div
+                        className="rounded py-2 px-3 fs-12 mt-3"
+                        style={noteStyle('warning')}
+                        data-testid="bank-upload-no-account">
+                        This statement was uploaded without a bank account, so
+                        it cannot be reconciled. Delete it and upload it again
+                        from Bank Reconciliation.
+                      </div>
+                    )}
+
+                    {deleteBlocked && (
+                      <div
+                        className="rounded py-2 px-3 fs-12 mt-3"
+                        style={noteStyle('info')}
+                        data-testid="bank-upload-delete-blocked">
+                        <div className="fw-bold">
+                          This statement cannot be deleted
+                        </div>
+                        {/* Server text as a React text node - never markup. */}
+                        {header?.cancelBlockedReason && (
+                          <div>{header.cancelBlockedReason}</div>
+                        )}
+                        <div className="mt-1">
+                          To delete it, open its reconciliation run and cancel
+                          the run there, then delete the statement from the
+                          list. A run that has already posted vouchers cannot be
+                          cancelled - contact your administrator.
+                        </div>
+                      </div>
+                    )}
 
                     {/* Old key/value header - commented out 2026-10-10, see
                         HEADER_ROWS.

@@ -77,6 +77,10 @@ const BankRunDetails = () => {
       <>
         <BankRunSummaryCard
           run={run}
+          // Back to the list once cancelled (user, 2026-10-12): the run may no
+          // longer load - RunStatuses has no Cancelled member - and the list
+          // shows what became of it. `replace`, so Back does not return here.
+          onCancelled={() => navigate('/bank-run-history', { replace: true })}
           actions={
             run?.bankStatementUploadId && (
               <Button

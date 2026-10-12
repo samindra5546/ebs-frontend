@@ -27,8 +27,12 @@ under the run result on **Bank Reconciliation** (`/bank-reconciliation`).
   | Bank Reconciliation              | open the page                         | View 0001                     |
   | Bank Reconciliation              | upload a statement                    | Add 0002                      |
   | Bank Reconciliation              | **Run Reconciliation**                | **Run Recon 7100** (was Add)  |
+  | Bank Reconciliation, Run History | **Cancel Run** (2026-10-12)           | **Run Recon 7100**            |
+  | Run History                      | **Delete** a run (2026-10-12)         | **Run Recon 7100**            |
   | Bank Reconciliation, Run History | every resolve action on a run's lines | **Resolve 7200** (was Update) |
   | Bank Uploaded Statements         | open / download a statement           | View 0001 / Download 0005     |
+  | Bank Uploaded Statements         | **Delete** a statement (2026-10-12)   | Delete 0004                   |
+  | Bank Uploaded Statements         | **Run Reconciliation** from View      | **Run Recon 7100**            |
   | Bank Reconciliation Settings     | open and read                         | View 0001 (was Update)        |
   | Bank Reconciliation Settings     | save                                  | Update 0003                   |
 
@@ -54,8 +58,8 @@ under the run result on **Bank Reconciliation** (`/bank-reconciliation`).
 | ------------------------------------------ | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | Match (`Match`)                            | none                                                                                    | —                                                                                   | —                                                     |
 | Mismatched (`Mismatched`)                  | unresolved, with a mapped mismatch reason (and a rectified line still owed its voucher) | Choose GL · Rectify → Create Voucher · Accept Group · Create Voucher → Accept Group | ChooseGlEntry · Rectify · AcceptGroup · CreateVoucher |
-| Findings - Bank Side (`BankSideFinding`)   | unresolved                                                                              | Create Voucher (row) · Create Vouchers (ticked) · Mark Awaiting                     | CreateVouchers · MarkAwaiting                         |
-| Findings - GL Side (`GlSideFinding`)       | none (read-only)                                                                        | — (Mark as Open Item commented out 2026-10-10: deprecated)                          | —                                                     |
+| Findings - Bank Side (`BankSideFinding`)   | unresolved                                                                              | Create Voucher(s) (row / ticked) · Mark Awaiting (row / ticked)                     | CreateVouchers · MarkAwaiting · MarkAwaitingBulk      |
+| Findings - GL Side (`GlSideFinding`)       | unresolved                                                                              | Mark as Open Item (row / ticked) — restored 2026-10-12                              | MarkOpenItem · MarkOpenItemBulk                       |
 | Awaiting GL Entry (`Awaiting`)             | none                                                                                    | —                                                                                   | —                                                     |
 | Open Items (bucket 6)                      | tab commented out 2026-10-10                                                            | —                                                                                   | —                                                     |
 | Reconciliation Summary (frontend-only tab) | —                                                                                       | Submit for Approval (placeholder)                                                   | none yet                                              |
@@ -209,11 +213,12 @@ row buttons. **No Rectify here** — Rectify → Create Voucher is the Mismatche
 tab's only (user, 2026-10-10; a bank-side Rectify built the same day was
 reverted).
 
-| Action                 | Where                                    | Endpoint         | Body                                                           |
-| ---------------------- | ---------------------------------------- | ---------------- | -------------------------------------------------------------- |
-| Create Voucher         | row button                               | `CreateVouchers` | `{ runLineIds: [id], chartOfAccountId, subGlId?, remark? }`    |
-| Create Vouchers        | tick lines, then **Create Vouchers (N)** | `CreateVouchers` | `{ runLineIds: [id, …], chartOfAccountId, subGlId?, remark? }` |
-| Mark Awaiting GL Entry | row button                               | `MarkAwaiting`   | `{ runLineId, remark? }`                                       |
+| Action                 | Where                                    | Endpoint           | Body                                                           |
+| ---------------------- | ---------------------------------------- | ------------------ | -------------------------------------------------------------- |
+| Create Voucher         | row button                               | `CreateVouchers`   | `{ runLineIds: [id], chartOfAccountId, subGlId?, remark? }`    |
+| Create Vouchers        | tick lines, then **Create Vouchers (N)** | `CreateVouchers`   | `{ runLineIds: [id, …], chartOfAccountId, subGlId?, remark? }` |
+| Mark Awaiting GL Entry | row button                               | `MarkAwaiting`     | `{ runLineId, remark? }`                                       |
+| Mark Awaiting (bulk)   | tick lines, then **Mark Awaiting (N)**   | `MarkAwaitingBulk` | `{ runLineIds: [id, …], remark? }`                             |
 
 - **Create Voucher(s):** `chartOfAccountId` required, from the settlement
   accounts; `subGlId` required when that account is a recon GL (see
@@ -227,6 +232,19 @@ reverted).
   moves to **Awaiting GL Entry**, `isResolved: true`, `resolvedAction: 6`
   ("Marked awaiting GL entry"), and gets a `carriedItemId`, so it is carried
   forward.
+- **Mark Awaiting (bulk)** (2026-10-12): the yellow button left of Create
+  Vouchers, enabled once lines are ticked. It always uses `MarkAwaitingBulk`,
+  even for one line, and sends every ticked line.
+  - Swagger: `ResolveLinesRequestDto`, `runLineIds` at least 1, `remark`
+    optional (max 1000), no other keys.
+  - The modal lists the lines with their totals, like Create Vouchers. On
+    success every ticked line leaves the selection and the run refreshes.
+  - **Its answer has not been seen.** A refusal shows `message` and
+    `data.failures`. If `data` is a per-line list like CreateVouchers'
+    (`[{ runLineId, message }]`), each reason is added as "Row N: …".
+  - A retry re-sends every line in the modal, including any that a partial
+    answer already marked. That posts nothing twice: the backend refuses
+    those as already resolved.
 - **Selection:**
   - It survives paging, so lines can be gathered from several pages, and it is
     cleared on a tab switch.
@@ -289,19 +307,19 @@ new voucher's number:
 
 ## Findings - GL Side
 
-GL entries the bank statement has not shown yet. **Read-only — no action.**
+GL entries the bank statement has not shown yet.
 
-> **Mark as Open Item commented out 2026-10-10 (user): `MarkOpenItem` is
-> deprecated.** The row button, its modal entries, `FINDING_ACTION.MARK_OPEN_ITEM`
-> and the endpoint constant are commented out in place with that date; the
-> tab's hint is now just "GL entries the bank statement has not shown yet."
-> What follows is how the action worked.
+> **Mark as Open Item restored 2026-10-12 (user)**, with a bulk version. It
+> was commented out on 2026-10-10 as deprecated, which left the tab
+> read-only. A user without Resolve (7200) still sees the tab read-only, with
+> the short hint "GL entries the bank statement has not shown yet."
 
-Each unresolved line had one row button:
+Each unresolved line gets a checkbox and one row button:
 
-| Action            | Where      | Endpoint       | Body                     |
-| ----------------- | ---------- | -------------- | ------------------------ |
-| Mark as Open Item | row button | `MarkOpenItem` | `{ runLineId, remark? }` |
+| Action             | Where                                       | Endpoint           | Body                               |
+| ------------------ | ------------------------------------------- | ------------------ | ---------------------------------- |
+| Mark as Open Item  | row button                                  | `MarkOpenItem`     | `{ runLineId, remark? }`           |
+| Mark as Open Items | tick lines, then **Mark as Open Items (N)** | `MarkOpenItemBulk` | `{ runLineIds: [id, …], remark? }` |
 
 - **When to use it:** the user expects the entry on **next month's statement**,
   so it waits rather than being corrected now (user, 2026-10-10).
@@ -311,8 +329,16 @@ Each unresolved line had one row button:
   100-line statement) is a position after the statement, so no row number is
   shown.
 - After success the run is refetched. The line was to move to an **Open
-  Items** tab; that tab is commented out (see [Open Items](#open-items)), but
-  `MarkOpenItem` is still a live endpoint, so the action stays.
+  Items** tab; that tab is still commented out (see [Open Items](#open-items)).
+  Where a marked line goes now has not been seen live.
+- **Bulk** (2026-10-12): the bar above the table, same as the bank side's.
+  It always uses `MarkOpenItemBulk`, even for one line, and sends every
+  ticked line. The modal lists the GL entries with their totals per direction
+  (a GL entry has no statement Debit/Credit). Its answer has not been seen. A
+  refusal shows `message` / `data.failures`, plus any per-line reasons as
+  "<voucher no.>: …" if `data` is a per-line list.
+- The selection bar is shared with the bank side: it takes the tab's hint and
+  a list of buttons.
 
 **Watch out:** a GL-side line already carries a `carriedItemId` **before** it is
 marked. The backend creates the carried item (side "GL side - waiting for the
@@ -470,13 +496,91 @@ with a dated note at the spot, so it can be brought back by uncommenting.
   card's buttons (Run Reconciliation, View Imported Lines). Applies on Bank
   Statement Details too, which uses the same card.
 
+### Uploaded Bank Statement List (`/bank-uploaded`)
+
+- **Delete** (2026-10-12) is the red row action after View and Download.
+  - It opens **Delete Bank Statement**, which shows the file, bank, period and
+    upload time, and asks for a **Reason (required)**.
+  - It sends `POST BankStatementUpload/Cancel` with exactly
+    `{ bankStatementUploadId, reason }`. Swagger: both required, reason
+    1–1000 characters, no other keys. The backend calls it Cancel; it
+    deletes the upload.
+  - The reason is trimmed, and a blank one is refused before any request.
+  - A refusal is shown inside the modal.
+  - On success the list reloads. If the deleted row was the last one on a
+    later page, the list goes back one page instead (not while a filter is
+    on, since the request is then pinned to page 1).
+  - **Disabled while a run uses the statement.** Each row says whether it can
+    go: `canCancel` (false) and `cancelBlockedReason`, e.g. "A
+    reconciliation was run on this statement (21 Sep 2026 to 21 Sep 2026,
+    Draft). Cancel that first." Either one disables Delete (user,
+    2026-10-12). Such rows also carry the run's `runId` and
+    `isReconciled: true`. `runId` alone does not disable it; the backend's
+    two fields decide.
+  - A disabled button cannot show a tooltip, so the reason is explained in
+    two other places (2026-10-12):
+    - **On the list:** an information block above the table, shown only while
+      a row on the page is blocked and only to users who can delete. It says
+      a reconciled statement cannot be deleted while its run exists: open it
+      (View), choose Open Reconciliation Run and cancel the run, then delete
+      the statement. A run that has posted vouchers cannot be cancelled, so
+      that case goes to an administrator.
+    - **On the statement's View page:** the row's own `cancelBlockedReason`
+      (see Bank Statement Details).
+  - Permission: Delete 0004 on the Bank Uploaded Statements menu.
+- Same modal as Cancel Run (`components/ReasonActionModal.jsx`).
+
+### Previous Bank Runs (`/bank-run-history`)
+
+- **Delete** (2026-10-12) is the red row action after View. It is the run
+  card's **Cancel Run** under another name (user): the same
+  `POST BankReconciliationRun/Cancel` with exactly `{ runId, reason }`.
+  - It opens **Delete Reconciliation Run**, which shows the account, period,
+    status, line counts and creation time, and asks for a **Reason
+    (required)**.
+  - **Disabled when the row says it cannot be cancelled**: `canCancel` false
+    or a `cancelBlockedReason`. Example: "This reconciliation created 93
+    vouchers (…). Cancelling would leave them in Accounting with nothing
+    pointing at them. Re-run the period instead."
+  - A refusal is shown inside the modal. On success the list reloads, or goes
+    back a page if the last row of a later page was deleted.
+  - Permission: Run Recon 7100, the same as Cancel Run.
+  - **Why it is greyed out** (2026-10-12): an information block above the
+    table, shown only while a run on the page is blocked and only to users
+    who can delete. It says a run cannot be deleted once resolving its lines
+    has posted vouchers in Accounting. To reconcile the period again, run it
+    again from Bank Reconciliation; if the run itself has to go, contact an
+    administrator.
+- **One rule for both lists:** `isCancelBlocked()` in `Utils/cancelBlocked.js`
+  answers "blocked?" for upload rows and run rows alike.
+
 ### Bank Statement Details (`/bank-uploaded/:id/details`)
 
 - **The header is the same Upload Summary card** as on Bank Reconciliation
   (user, 2026-10-10: "ultimately it is the same thing with a different UI").
   The old key/value header is commented out in `BankStatementDetails.jsx`.
 - **"View Imported Lines" is hidden there**, since that page is the imported
-  lines. Run Reconciliation is not offered either.
+  lines.
+- **The statement's run** (2026-10-12, user). Opened from the list, the page
+  gets the row's `runId`, `canCancel` and `cancelBlockedReason`:
+  - **No run yet** → **Run Reconciliation**, with the same confirm, loader
+    and refusal dialog as Bank Reconciliation (`hooks/use-start-bank-run.hook.js`).
+    It sends `BankReconciliationRun/Start` with exactly `{ bankAccountId,
+bankStatementUploadId, periodFrom, periodTo }` (the statement's own
+    dates, `yyyy-MM-dd`). On success it opens the new run's Bank Run Details
+    page. Permission: Run Recon 7100.
+  - **A run** → **Open Reconciliation Run**, to
+    `/bank-run-history/<runId>/details`, where the run can be resolved or
+    cancelled.
+  - **Delete blocked** → a note with the backend's reason and what to do: cancel
+    the run first, or contact an administrator when the run has posted
+    vouchers.
+  - **No bank account on the upload** (`bankAccountId` is the empty Guid, seen
+    on an SCB upload) → no Run button; a note says to delete the statement and
+    upload it again from Bank Reconciliation. Start needs the account.
+  - Opened from Bank Reconciliation's card there are no run actions: that
+    state is the upload result, which has no `runId`, and that page runs the
+    statement itself. Opened from a pasted link there is no header at all.
 - **The card shows the figures it is given:**
   - opened from Bank Reconciliation's card, it gets the upload result: all
     eight figures;
@@ -500,6 +604,28 @@ with a dated note at the spot, so it can be brought back by uncommenting.
 ### Run summary card (`BankRunSummaryCard`)
 
 Used by Bank Run Details and by the run result on Bank Reconciliation.
+
+- **Cancel Run** (2026-10-12) sits after the screen's own header buttons.
+  - It asks for a **Reason (required)**, then sends
+    `POST BankReconciliationRun/Cancel` with exactly `{ runId, reason }`.
+    Swagger: both required, reason 1–1000 characters, no other keys. The
+    reason is trimmed, and a blank one is refused before any request.
+  - It shows on every run except **Completed**. **Cancelled** is hidden too,
+    so the button goes away once the backend adds that status.
+  - The backend decides whether any other status may be cancelled. A refusal
+    is shown inside the modal.
+  - **Disabled when the run record says it cannot be cancelled** (same rule as
+    the Run History Delete). The reason is the hover text. This takes effect
+    only if `BankReconciliationRun/{runId}` returns `canCancel` /
+    `cancelBlockedReason` the way `GetAll` rows do. Without them the button
+    stays enabled and the backend's refusal shows in the modal.
+  - The modal's buttons are **Keep Run** and **Cancel Run**.
+  - Permission: Run Recon 7100, the same code as starting a run.
+  - After a successful cancel:
+    - **Bank Reconciliation** clears the run result, so Run Reconciliation is
+      offered again for the statement.
+    - **Bank Run Details** goes back to Run History, replacing the details
+      page in the browser history.
 
 - **Run ID is not shown.** The id is still used to load the run.
 - **The six count tiles are commented out:** Matched, Mismatched, Bank-Side
@@ -557,6 +683,20 @@ Used by Bank Run Details and by the run result on Bank Reconciliation.
    - ~~What Rectify does to the line~~ — it stays in its bucket with
      `resolvedAction` 4 and `isResolved` false (user).
 
+9. **Cancel Run (2026-10-12)** — two things Swagger does not say:
+   - Which statuses can be cancelled. The button shows on every status
+     except Completed; anything else the backend refuses is shown in the
+     modal.
+   - What the run becomes. RunStatuses has no Cancelled member (1–5). If the
+     run is deleted, the screens already handle it: Run Details goes back to
+     the list. If a Cancelled status is added, the card already hides the
+     button for code `Cancelled`.
+10. **Delete statement / run (2026-10-12)** — answered: both `GetAll`
+    lists carry `canCancel` / `cancelBlockedReason`, and Delete is disabled
+    on those rows. A refusal on any other row is shown in the modal. Still
+    open: does `BankReconciliationRun/{runId}` carry the same two fields? The
+    run card uses them if it does.
+
 ## Code map
 
 All under `src/reconciliation/`:
@@ -567,14 +707,20 @@ All under `src/reconciliation/`:
 | `components/BankRunBucketTabs.jsx`                   | The tabs (Open Items stand-in commented out). Bank-side selection, row buttons and the findings modal are wired here                                |
 | `components/BankRunPairedLines.jsx`                  | Match / Mismatched paired tables, the Action column, Accept Group pending                                                                           |
 | `components/BankResolveLineModal.jsx`                | Mismatched modal: Choose GL, Rectify's and Create Voucher's two steps each, Accept Group                                                            |
-| `components/BankFindingResolveModal.jsx`             | Findings modal: Create Voucher(s), Mark Awaiting, per-line results (Mark as Open Item commented out)                                                |
-| `components/BankFindingSelection.jsx`                | Checkbox column, select-all, the "Create Vouchers (N)" bar                                                                                          |
+| `components/BankFindingResolveModal.jsx`             | Findings modal: Create Voucher(s), Mark Awaiting (one / bulk), Mark as Open Item (one / bulk), per-line results                                     |
+| `components/BankFindingSelection.jsx`                | Checkbox column, select-all, the selection bar (hint + bulk buttons, shared by both findings tabs)                                                  |
 | `components/BankReconSummaryList.jsx`                | Reconciliation Summary tab and Submit for Approval                                                                                                  |
 | `components/SettlementAccountField.jsx`              | The GL Account dropdown (`hooks/use-settlement-accounts.hook.js`) and, for a recon GL, Sub Ledger (`hooks/use-sub-ledger-options.hook.js`)          |
 | `Utils/resolveForm.js`                               | Shared modal rules: `SETTLEMENT_ACCOUNT_SCHEMA` / `_DEFAULTS`, `settlementAccountPayload()` (sends `subGlId` only when needed), remark limits       |
 | `components/CreatedVoucherNo.jsx`                    | "Voucher No: … [copy]" inside the modals                                                                                                            |
 | `Utils/alerts.js`                                    | `createdVouchersAlert()`: the success dialog with each voucher number to copy                                                                       |
-| `components/BankRunSummaryCard.jsx`                  | Run summary card: header, closing balances + Difference (side cards, count tiles and Run ID commented out)                                          |
+| `components/BankRunSummaryCard.jsx`                  | Run summary card: header, closing balances + Difference (side cards, count tiles and Run ID commented out); Cancel Run when given `onCancelled`     |
+| `components/BankRunCancelButton.jsx`                 | Cancel Run button (`BankReconciliationRun/Cancel`), gated on Run Recon 7100                                                                         |
+| `components/ReasonActionModal.jsx`                   | The reason-required modal behind Cancel Run and Delete statement: posts `buildPayload(reason)`, refusal inline                                      |
+| `pages/BankUploaded/BankUploaded.jsx`                | Uploaded Bank Statement List: View, Download, Delete (`BankStatementUpload/Cancel`)                                                                 |
+| `pages/BankRunHistory/BankRunHistory.jsx`            | Previous Bank Runs: View, Delete (`BankReconciliationRun/Cancel`)                                                                                   |
+| `Utils/cancelBlocked.js`                             | `isCancelBlocked()`: `canCancel` false or a `cancelBlockedReason` → Delete / Cancel Run disabled; `noteStyle()` for the explaining notes            |
+| `hooks/use-start-bank-run.hook.js`                   | Run Reconciliation from Bank Statement Details: confirm, `BankReconciliationRun/Start`, loader, refusal dialog, then `onStarted(runId)`             |
 | `pages/BankReconciliation/BankReconciliation.jsx`    | Upload form layout; a new upload clears the previous run; "Open Run Details" commented out                                                          |
 | `pages/BankReconciliation/BankUploadSummaryCard.jsx` | Upload summary card ("Upload another" commented out); also the header of Bank Statement Details (`showViewLines`, `facts`)                          |
 | `pages/BankUploaded/BankStatementDetails.jsx`        | Bank Statement Details: the upload summary card + imported lines (old key/value header commented out)                                               |

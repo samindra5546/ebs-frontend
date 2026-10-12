@@ -16,6 +16,7 @@ import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useReportNavigation from '@accounting/hooks/useReportNavigation';
 import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
 import useGET from '@accounting/hooks/use-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
@@ -52,14 +53,34 @@ const Voucher365List = () => {
     return objectWithNonEmptyProp;
   };
 
-  const { userData } = useUserContext();
+  const { userData, isActionValidForUser } = useUserContext();
   const { state } = useLocation();
   const navigate = useNavigate();
+
+  // Filters sent from another module's page (e.g. a revenue log's batch code),
+  // plus the way back to it. Empty / not deep when opened any other way.
+  const {
+    myFilters: incomingFilters,
+    isDeepNavigation,
+    goBack
+  } = useReportNavigation('batchVoucherListFilter');
+  // Only offer a way back the user is allowed to open.
+  const canGoBack =
+    isDeepNavigation && isActionValidForUser(state?.goBackRoute?.at(-1));
+  // Handed on to the pages opened from here, which send it back when they
+  // return to this list, so the back arrow above survives that round trip.
+  const carryNavigation = state?.allFilters
+    ? {
+        allFilters: state.allFilters,
+        stepCounter: state.stepCounter,
+        goBackRoute: state.goBackRoute
+      }
+    : null;
 
   const { SUBMIT, CLEAR } = FORM_TEXTS;
   const [searchLayout, setSearchLayout] = useState(false);
 
-  const navigationData = state?.searchParams;
+  const navigationData = state?.searchParams ?? incomingFilters;
   const cleanedNavigationData = filterObject(navigationData);
   const [param, setParam] = useState(
     !isEmptyObject(cleanedNavigationData)
@@ -325,6 +346,7 @@ const Voucher365List = () => {
 
     navigate(`${item?.batchCode}`, {
       state: {
+        ...carryNavigation,
         searchParams: param,
         batchDetails: {
           ...item,
@@ -365,6 +387,7 @@ const Voucher365List = () => {
       if (!item?.batchCode) return;
       navigate(`/voucher-list`, {
         state: {
+          ...carryNavigation,
           searchParams: param,
           batchFilters: {
             isPosted,
@@ -537,7 +560,11 @@ const Voucher365List = () => {
 
   return (
     <>
-      <AccPageTitle activeMenu={'Batch Voucher List'} motherMenu={'Voucher'} />
+      <AccPageTitle
+        activeMenu={'Batch Voucher List'}
+        motherMenu={'Voucher'}
+        {...(canGoBack ? { isBackCallback: goBack } : {})}
+      />
       <div className="row">
         <div className="col-lg-12">
           <div className="card">

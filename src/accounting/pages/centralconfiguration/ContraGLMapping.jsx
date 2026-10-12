@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import { Fragment, useMemo } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 // --- @accounting module ---
@@ -26,6 +26,14 @@ const columns = [
     enableColumnFilter: false
   },
   {
+    header: 'Branch',
+    accessorKey: 'branchCode',
+    size: 100,
+    enableSorting: false,
+    enableGlobalFilter: false,
+    enableColumnFilter: false
+  },
+  {
     header: 'Mapped Contra GLs',
     accessorKey: 'contraGLs',
     size: 500,
@@ -47,32 +55,36 @@ const columns = [
   }
 ];
 
-// Walks the chart-of-account tree and keeps every GL that has contra GLs mapped.
-const collectMappedRows = (nodes = [], rows = []) => {
-  nodes?.forEach((node) => {
-    if (node?.mappedContraGL?.length > 0) {
-      rows.push({
-        id: node?.id,
-        account: `${node?.accName} (${node?.accountNo})`,
-        contraGLs: node.mappedContraGL
-      });
-    }
-    collectMappedRows(node?.chartOfAccountTrees, rows);
-  });
-  return rows;
-};
+// The API already returns one row per normal GL with its `contraGls` nested.
+const toTableRows = (items = []) =>
+  items?.map((item) => ({
+    id: item?.normalGlId,
+    account: `${item?.normalGlName} (${item?.normalGlNo})`,
+    branchCode: item?.branchCode,
+    contraGLs: (item?.contraGls ?? []).map((contra) => ({
+      id: contra?.contraGlId,
+      accountNo: contra?.contraGlNo,
+      accName: contra?.contraGlName
+    }))
+  }));
 
 function ContraGLMapping() {
   const { hasViewPermission } = useAccessPermission();
   const navigate = useNavigate();
 
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(10);
+
   const { data, isLoading, refetch } = useGET(
-    API.GetChartOfAccountTree,
-    { isContraGL: true },
+    `${API.GetPaginatedContraGls}?PageNumber=${page}&PageSize=${size}`,
+    null,
     hasViewPermission
   );
 
-  const tableData = useMemo(() => collectMappedRows(data?.data), [data?.data]);
+  const tableData = useMemo(
+    () => toTableRows(data?.data?.data),
+    [data?.data?.data]
+  );
 
   return (
     <Fragment>
@@ -94,7 +106,12 @@ function ContraGLMapping() {
             <DataTable
               columns={columns}
               data={tableData}
-              canPaginate={false}
+              page={page}
+              setPage={setPage}
+              size={size}
+              setSize={setSize}
+              totalPages={data?.data?.totalPages}
+              totalRecords={data?.data?.totalRecords}
               isLoading={isLoading}
               isHeaderSticky
               showTableTools={false}

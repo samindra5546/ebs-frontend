@@ -101,6 +101,13 @@ export const API = {
   BANK_STATEMENT_UPLOAD_LINES: `${ApiPrefix}/BankStatementUpload/Lines`,
   // `Download/{id}` streams the stored file - id appended by the caller.
   BANK_STATEMENT_DOWNLOAD: `${ApiPrefix}/BankStatementUpload/Download`,
+  // POST JSON - exactly { bankStatementUploadId, reason }: Swagger's
+  // CancelUploadRequestDto is `additionalProperties: false`, both required,
+  // reason 1-1000 chars. It DELETES the upload (user, 2026-10-12) - the
+  // list's Delete action; the reason is mandatory on screen. GetAll rows say
+  // whether it is allowed: `canCancel`, `cancelBlockedReason` (set while a
+  // run - `runId` - uses the statement), plus `isReconciled`.
+  BANK_STATEMENT_UPLOAD_CANCEL: `${ApiPrefix}/BankStatementUpload/Cancel`,
 
   //-------------------------------- Bank Reconciliation Run --------------------------------
   // Previous bank runs. Query params: bankAccountId, status (1-5, see
@@ -126,6 +133,13 @@ export const API = {
   // `itemType` (BANK_RECON_ENUM_CARRIED_ITEM_TYPES: 1 Outstanding, 2 Deposit
   // in Transit) is what names an open item.
   BANK_RECON_RUN_CARRIED_ITEMS: `${ApiPrefix}/BankReconciliationRun/CarriedItems`,
+  // POST JSON - exactly { runId, reason }: Swagger's CancelRunRequestDto is
+  // `additionalProperties: false`, both required, reason 1-1000 chars (and
+  // mandatory on screen - user, 2026-10-12). Swagger does not say which
+  // statuses may be cancelled or what the run becomes (RunStatuses has no
+  // Cancelled member), so the screen leaves the run once it succeeds and a
+  // refusal shows the backend's reason.
+  BANK_RECON_RUN_CANCEL: `${ApiPrefix}/BankReconciliationRun/Cancel`,
 
   //-------------------------------- Bank Reconciliation Resolution --------------------------------
   // Resolving a Mismatched line - one endpoint per kind of mismatch (see
@@ -162,10 +176,19 @@ export const API = {
   // Awaiting GL Entry bucket (5), isResolved true, resolvedAction 6 (Marked
   // awaiting GL entry), and gets a `carriedItemId` - it is carried forward.
   BANK_RECON_RESOLVE_MARK_AWAITING: `${ApiPrefix}/BankReconciliationResolution/MarkAwaiting`,
-  // Mark as Open Item commented out 2026-10-10 (user): MarkOpenItem is deprecated.
-  // Was: { runLineId, remark? } - a GL-side finding (a GL entry the statement
-  // has not shown yet) that the user expects on next month's statement.
-  // BANK_RECON_RESOLVE_MARK_OPEN_ITEM: `${ApiPrefix}/BankReconciliationResolution/MarkOpenItem`,
+  // { runLineIds (min 1), remark? } - MarkAwaiting for several bank-side
+  // findings at once, the lines ticked with the checkboxes (user,
+  // 2026-10-12). Swagger's ResolveLinesRequestDto, `additionalProperties:
+  // false`, remark max 1000 and nullable. Its answer is not documented.
+  BANK_RECON_RESOLVE_MARK_AWAITING_BULK: `${ApiPrefix}/BankReconciliationResolution/MarkAwaitingBulk`,
+  // { runLineId, remark? } - a GL-side finding (a GL entry the statement has
+  // not shown yet) that the user expects on next month's statement. Restored
+  // 2026-10-12 (user) - it was commented out 2026-10-10 as deprecated.
+  BANK_RECON_RESOLVE_MARK_OPEN_ITEM: `${ApiPrefix}/BankReconciliationResolution/MarkOpenItem`,
+  // { runLineIds (min 1), remark? } - MarkOpenItem for several GL-side
+  // findings ticked with the checkboxes (user, 2026-10-12). Same
+  // ResolveLinesRequestDto as MarkAwaitingBulk; its answer is not documented.
+  BANK_RECON_RESOLVE_MARK_OPEN_ITEM_BULK: `${ApiPrefix}/BankReconciliationResolution/MarkOpenItemBulk`,
 
   //-------------------------------- Bank Reconciliation Enums --------------------------------
   /**

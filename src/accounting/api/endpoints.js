@@ -119,6 +119,9 @@ export const API = {
   GetBranchesByGLId: `${ApiPrefix}/Branch/GetUnmappedBranches`,
   GetValidTransactionDate: `${ApiPrefix}/ValidTransactionDate/GetValidTransactionDate`,
   GetByGLCodeForGLMapping: `${ApiPrefix}/ChartofAccount/GetByGLCodeForGLMapping`,
+  // Paged list of mapped pairs (`?PageNumber&PageSize`): `data.data` is flat rows
+  // `{ contraGlId, contraGlNo, contraGlName, normalGlId, normalGlNo, normalGlName, branchCode }`.
+  GetPaginatedContraGls: `${ApiPrefix}/ContraGlMap/GetPaginated`,
   // Contra GLs of one normal GL (`?normalGlId=<guid>`): `{ normalGlId,
   // normalGlNo, normalGlName, contraGls: [{ id, accountNo, accName, isMapped }] }`.
   GetContraGls: `${ApiPrefix}/ContraGlMap/GetContraGls`,
