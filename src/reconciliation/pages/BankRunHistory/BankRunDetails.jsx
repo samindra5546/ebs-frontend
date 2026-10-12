@@ -16,6 +16,28 @@ import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 
 /**
+ * What the run record knows about its statement, in the shape of a
+ * `BankStatementUpload/GetAll` row - for View Statement Lines (user,
+ * 2026-10-12), so Bank Statement Details is not opened blind. The record has
+ * no file name, line counts or upload time, so the details page looks the full
+ * row up by the account (`uploadIsPartial`) and falls back to this.
+ *
+ * The period is the RUN's - Start is sent with the statement's own dates, so
+ * the two agree for a run started from an upload.
+ */
+const uploadHeaderFromRun = (run) => ({
+  id: run.bankStatementUploadId,
+  bankAccountId: run.bankAccountId,
+  bankCode: run.bankCode,
+  statementDateFrom: run.periodFrom,
+  statementDateTo: run.periodTo,
+  openingBalance: run.statementOpeningBalance,
+  closingBalance: run.statementClosingBalance,
+  // So the statement page links back here (Open Reconciliation Run).
+  runId: run.id
+});
+
+/**
  * Bank Run Details - route `bank-run-history/:id/details`.
  *
  * Reads `BankReconciliationRun/{runId}`, which answers the run record
@@ -87,12 +109,18 @@ const BankRunDetails = () => {
                 type="button"
                 variant="outline-primary"
                 size="sm"
-                // Absolute: reconciliation routes mount at `path: ''`. No router
-                // state - the details page then shows the lines without the
-                // upload header, which this record does not carry.
+                // Absolute: reconciliation routes mount at `path: ''`. The run's
+                // part of the upload header travels as router state; the details
+                // page completes it (see uploadHeaderFromRun).
                 onClick={() =>
                   navigate(
-                    `/bank-uploaded/${run.bankStatementUploadId}/details`
+                    `/bank-uploaded/${run.bankStatementUploadId}/details`,
+                    {
+                      state: {
+                        upload: uploadHeaderFromRun(run),
+                        uploadIsPartial: true
+                      }
+                    }
                   )
                 }>
                 View Statement Lines

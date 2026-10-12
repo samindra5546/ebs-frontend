@@ -61,6 +61,7 @@ under the run result on **Bank Reconciliation** (`/bank-reconciliation`).
 | Findings - Bank Side (`BankSideFinding`)   | unresolved                                                                              | Create Voucher(s) (row / ticked) · Mark Awaiting (row / ticked)                     | CreateVouchers · MarkAwaiting · MarkAwaitingBulk      |
 | Findings - GL Side (`GlSideFinding`)       | unresolved                                                                              | Mark as Open Item (row / ticked) — restored 2026-10-12                              | MarkOpenItem · MarkOpenItemBulk                       |
 | Awaiting GL Entry (`Awaiting`)             | none                                                                                    | —                                                                                   | —                                                     |
+| Carried Items (hardcoded, not a bucket)    | none — read-only list of the account's carried items                                    | —                                                                                   | `CarriedItems` (GET)                                  |
 | Open Items (bucket 6)                      | tab commented out 2026-10-10                                                            | —                                                                                   | —                                                     |
 | Reconciliation Summary (frontend-only tab) | —                                                                                       | Submit for Approval (placeholder)                                                   | none yet                                              |
 
@@ -387,6 +388,41 @@ answers **400** ("The value '6' is invalid."). The frontend copes like this:
   bucket the enum does not have can hold no lines, so the total stays exact in
   both states.
 
+## Carried Items
+
+A hardcoded tab after Awaiting GL Entry, before Reconciliation Summary (user,
+2026-10-12). `components/BankCarriedItems.jsx`.
+
+- **What it lists:** `GET BankReconciliationRun/CarriedItems?bankAccountId=<run's
+account>` — the items carried between periods for the **bank account**, not
+  only this run. That covers bank-side lines marked Awaiting GL Entry, GL-side
+  lines marked as open items, and GL entries the statement has not shown yet
+  (created when a run classifies them). A row from this run says "(this run)"
+  in Origin Period.
+- **Always current:** the list refetches every time the tab is opened, and
+  after any resolve (the URL carries `bankAccountId`, which `useRefreshRun`
+  matches). So Mark as Open Item / Mark Awaiting on another tab shows here
+  straight away.
+- **Badge:** the number of **open** items (a one-row request with
+  `isClosed=false`), refreshed on opening the tab too. It is not part of the
+  Reconciliation Summary total.
+- **Filter:** Open (default) · Closed · All → `isClosed=false` / `true` / none.
+- **Columns:** Reference, Side, Type (`CarriedItemSides` / `CarriedItemTypes`
+  enums), Amount, Direction, **Age (Days)**, Marked On, Origin Period, Status,
+  Remark. Cheque No., Cheque Expiry (with "(expired)") and Closed On are in
+  the table settings, hidden by default.
+- **Age colours** (`ageInDays`, the key users watch):
+
+  | Days    | Colour                     |
+  | ------- | -------------------------- |
+  | under 5 | plain grey                 |
+  | 5 – 14  | yellow                     |
+  | 15 – 24 | red (dark text — contrast) |
+  | 25+     | dark red (white text)      |
+
+  A legend sits above the table. A closed item's age is shown plain, since it
+  no longer waits.
+
 ## Reconciliation Summary
 
 Every line of the run (`BankReconciliationRun/Lines` with no `bucket`), as
@@ -584,6 +620,15 @@ bankStatementUploadId, periodFrom, periodTo }` (the statement's own
   - Opened from Bank Reconciliation's card there are no run actions: that
     state is the upload result, which has no `runId`, and that page runs the
     statement itself. Opened from a pasted link there is no header at all.
+- **Opened from Bank Run Details** ("View Statement Lines", 2026-10-12): the
+  run passes the part of the header it knows — account, bank code, period,
+  opening/closing balance and its own id. The page then looks up the full row:
+  `BankStatementUpload/GetAll?bankAccountId=<run's account>&pageSize=100`,
+  matched on the upload id, because `GetAll` has no id filter and there is no
+  `Get/{id}`. The card waits for that, then shows the full row, or the run's
+  part (two balance tiles and Open Reconciliation Run) if the row is not among
+  the account's 100 newest uploads. **Backend ask:** an id filter on `GetAll`,
+  or a `Get/{id}`, would make this one exact request.
 - **The card shows the figures it is given:**
   - opened from Bank Reconciliation's card, it gets the upload result: all
     eight figures;
@@ -713,6 +758,7 @@ All under `src/reconciliation/`:
 | `components/BankFindingResolveModal.jsx`             | Findings modal: Create Voucher(s), Mark Awaiting (one / bulk), Mark as Open Item (one / bulk), per-line results                                     |
 | `components/BankFindingSelection.jsx`                | Checkbox column, select-all, the selection bar (hint + bulk buttons, shared by both findings tabs)                                                  |
 | `components/BankReconSummaryList.jsx`                | Reconciliation Summary tab and Submit for Approval                                                                                                  |
+| `components/BankCarriedItems.jsx`                    | Carried Items tab: the account's carried items, Open/Closed/All, age colour bands, refetch on every visit                                           |
 | `components/SettlementAccountField.jsx`              | The GL Account dropdown (`hooks/use-settlement-accounts.hook.js`) and, for a recon GL, Sub Ledger (`hooks/use-sub-ledger-options.hook.js`)          |
 | `Utils/resolveForm.js`                               | Shared modal rules: `SETTLEMENT_ACCOUNT_SCHEMA` / `_DEFAULTS`, `settlementAccountPayload()` (sends `subGlId` only when needed), remark limits       |
 | `components/CreatedVoucherNo.jsx`                    | "Voucher No: … [copy]" inside the modals                                                                                                            |
