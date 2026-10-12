@@ -51,11 +51,12 @@ import useBranches from '../useBranches';
 //pdfMake
 // Tree leaf marker: contra GLs (and the net-off row, which the API sends with
 // `isContraGL: false`) get an orange dot instead of the default blue one.
-const contraLeafIcon = (original) =>
-  original?.isContraGL === true ||
-  original?.accountName === 'Contra GL Net-Off'
-    ? '🟠'
-    : undefined;
+const contraLeafIcon = (original) => {
+  if (original?.isContraGL === true)
+    return <span style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>🟠 (-)</span>;
+  if (original?.accountName === 'Contra GL Net-Off') return '🟠';
+  return undefined;
+};
 
 // import pdfMake from 'pdfmake/build/pdfmake';
 // import pdfFonts from 'pdfmake/build/vfs_fonts';
