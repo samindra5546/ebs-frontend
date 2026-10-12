@@ -35,7 +35,6 @@ import {
   statusTone,
   toAmount,
   toEmployeeOptions,
-  toSupplierOptions,
   workOrderTone
 } from './AssetMaintenance.config';
 
@@ -107,25 +106,10 @@ const AssetMaintenanceDetails = () => {
 
   const { MOTHER_MENU, ACTIVE_MENU, VIEW } = BREADCRUMB_TEXT.assetMaintenance;
 
-  // The record only carries ids for the vendor and the two employees; these
-  // are the same cached dropdowns the form uses, only for resolving names.
-  const { data: supplierRes } = useAccountingGET(
-    ACCOUNTING_API.SUPPLIER_DD,
-    null,
-    hasViewPermission && Boolean(info?.id)
-  );
   const { data: employeeRes } = useAccountingGET(
     ACCOUNTING_API.EMPLOYEE_DD,
     null,
     hasViewPermission && Boolean(info?.id)
-  );
-
-  const vendorName = useMemo(
-    () =>
-      toSupplierOptions(supplierRes?.data).find(
-        (supplier) => String(supplier?.id) === String(info?.serviceVendor)
-      )?.displayLabel,
-    [supplierRes, info?.serviceVendor]
   );
 
   const employeeOptions = useMemo(
@@ -255,7 +239,7 @@ const AssetMaintenanceDetails = () => {
                 label="Work Order Status"
                 value={info?.workOrderStatusName}
               />
-              <PropRow label="Service Vendor" value={vendorName} />
+              <PropRow label="Supplier" value={info?.supplierName} />
               <PropRow label="Technician" value={info?.technicianName} />
               <PropRow label="Issue Reported" value={info?.issueReported} />
               <PropRow

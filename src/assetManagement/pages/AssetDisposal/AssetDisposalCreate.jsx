@@ -16,6 +16,9 @@ import { useNavigate } from 'react-router-dom';
 import { API } from '@assetManagement/api/endPoint';
 import useGET from '@assetManagement/hooks/use-get.hook';
 import usePost from '@assetManagement/hooks/use-post.hook';
+import useGroupPartyOptions, {
+  GROUP_PARTY
+} from '@assetManagement/hooks/useGroupPartyOptions';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 import formatAmountInput from '@assetManagement/Utils/formatAmountInput';
 
@@ -23,10 +26,8 @@ import formatAmountInput from '@assetManagement/Utils/formatAmountInput';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { useUserContext } from '@/context/UserProvider';
 import { getActiveBranch } from '@/utilities/localStorage';
-import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
-import useAccountingGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { notifySuccess } from '@accounting/utils/customToast';
 import useLoadingToast from '@accounting/utils/useLoadingToast';
@@ -34,9 +35,9 @@ import useLoadingToast from '@accounting/utils/useLoadingToast';
 // --- local ---
 import {
   buildDisposalPayload,
-  findEnumValueByName,
+  DISPOSAL_METHOD,
   normalizePreviewVouchers,
-  toCustomerOptions,
+  SALE_PAYMENT_TYPE,
   toRegistrationOptions,
   toUnitOptions
 } from './AssetDisposal.config';
@@ -57,6 +58,14 @@ const buildDefaultValues = () => ({
   customerCode: '',
   disposalReason: ''
 });
+
+const DISPOSAL_DETAIL_FIELDS = [
+  'disposalDate',
+  'disposalMethod',
+  'paymentType',
+  'saleValue',
+  'disposalReason'
+];
 
 const StepBadge = ({ number, done }) => (
   <span
@@ -105,8 +114,8 @@ const AssetDisposalCreate = () => {
     hasAddPermission
   );
 
-  const saleMethodValue = findEnumValueByName(methodOptions, 'sale');
-  const creditPaymentValue = findEnumValueByName(paymentTypeOptions, 'credit');
+  const saleMethodValue = DISPOSAL_METHOD.Sale;
+  const creditPaymentValue = SALE_PAYMENT_TYPE.Credit;
 
   const {
     control,
@@ -128,13 +137,9 @@ const AssetDisposalCreate = () => {
   const disposalMethod = watch('disposalMethod');
   const paymentType = watch('paymentType');
 
-  const isSale =
-    saleMethodValue !== undefined &&
-    String(disposalMethod) === String(saleMethodValue);
+  const isSale = String(disposalMethod) === String(saleMethodValue);
   const isCreditSale =
-    isSale &&
-    creditPaymentValue !== undefined &&
-    String(paymentType) === String(creditPaymentValue);
+    isSale && String(paymentType) === String(creditPaymentValue);
   const isAssetStepDone = selectedUnits?.length > 0;
 
   const { data: assetGroupRes } = useGET(
@@ -161,15 +166,13 @@ const AssetDisposalCreate = () => {
   );
   const unitOptions = useMemo(() => toUnitOptions(unitRes?.data), [unitRes]);
 
-  const { data: customerRes, isLoading: customerLoading } = useAccountingGET(
-    ACCOUNTING_API.CUSTOMER_DD,
-    null,
-    hasAddPermission && isCreditSale
-  );
-  const customerOptions = useMemo(
-    () => toCustomerOptions(customerRes?.data),
-    [customerRes]
-  );
+  const {
+    options: customerOptions,
+    isLoading: customerLoading,
+    placeholder: customerPlaceholder
+  } = useGroupPartyOptions(GROUP_PARTY.CUSTOMER, assetGroupId, {
+    groupEnabled: hasAddPermission && isCreditSale
+  });
 
   const clearCustomer = () => {
     setValue('customerId', '');
@@ -178,19 +181,26 @@ const AssetDisposalCreate = () => {
     clearErrors('customerId');
   };
 
+  const clearDisposalDetails = () => {
+    const defaults = buildDefaultValues();
+    DISPOSAL_DETAIL_FIELDS.forEach((name) => setValue(name, defaults[name]));
+    clearCustomer();
+    clearErrors(DISPOSAL_DETAIL_FIELDS);
+  };
+
   const handleAssetGroupChange = () => {
     setValue('assetRegistrationId', '');
     setValue('assetRegistrationDetailIds', []);
+    clearDisposalDetails();
   };
 
   const handleRegistrationChange = () => {
     setValue('assetRegistrationDetailIds', []);
+    clearDisposalDetails();
   };
 
   const handleMethodChange = (option) => {
-    const nextIsSale =
-      saleMethodValue !== undefined &&
-      String(option?.value) === String(saleMethodValue);
+    const nextIsSale = String(option?.value) === String(saleMethodValue);
     if (nextIsSale) return;
     setValue('paymentType', '');
     setValue('saleValue', '');
@@ -199,9 +209,7 @@ const AssetDisposalCreate = () => {
   };
 
   const handlePaymentTypeChange = (option) => {
-    const nextIsCredit =
-      creditPaymentValue !== undefined &&
-      String(option?.value) === String(creditPaymentValue);
+    const nextIsCredit = String(option?.value) === String(creditPaymentValue);
     if (!nextIsCredit) clearCustomer();
   };
 
@@ -360,7 +368,7 @@ const AssetDisposalCreate = () => {
             valueKey: 'customerId',
             isLoading: customerLoading,
             isClearable: true,
-            placeholder: customerLoading ? 'Loading...' : 'Select Customer',
+            placeholder: customerPlaceholder,
             required: true,
             optionMaxWidth: '100%',
             onChangeHandler: handleCustomerChange

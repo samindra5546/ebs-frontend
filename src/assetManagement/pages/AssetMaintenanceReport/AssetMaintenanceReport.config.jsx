@@ -181,6 +181,9 @@ export const getSearchFields = ({
   workOrderStatusOptions = [],
   warrantyStatusOptions = [],
   vendorOptions = [],
+  vendorLoading = false,
+  vendorPlaceholder = 'Select asset group first',
+  hasVendorGl = false,
   registrationLoading = false,
   unitLoading = false,
   hasAssetGroup = false,
@@ -197,7 +200,11 @@ export const getSearchFields = ({
     dataValue: 'id',
     placeholder: 'Select Asset Group',
     isSearchable: true,
-    clearOnChange: ['AssetRegistrationId', 'AssetRegistrationDetailId']
+    clearOnChange: [
+      'AssetRegistrationId',
+      'AssetRegistrationDetailId',
+      'ServiceVendor'
+    ]
   },
   {
     label: 'Asset Registration',
@@ -268,14 +275,17 @@ export const getSearchFields = ({
     isSearchable: true
   },
   {
-    label: 'Service Vendor',
+    label: 'Supplier',
     name: 'ServiceVendor',
-    type: 'dropdown',
+    type: 'searchableDropdown',
     options: vendorOptions,
-    dataLabel: 'displayLabel',
-    dataValue: 'id',
-    placeholder: 'Select Service Vendor',
-    isSearchable: true
+    labelKey: 'displayLabel',
+    valueKey: 'id',
+    isLoading: vendorLoading,
+    readOnly: !hasVendorGl,
+    placeholder: vendorPlaceholder,
+    isClearable: true,
+    optionMaxWidth: '100%'
   },
   {
     label: 'Maintenance Date From',

@@ -27,7 +27,7 @@ const unitSchema = yup.object({
     .test('required', 'Basis is required', (value) => !isEmpty(value))
     .test(
       'under-price-basis',
-      'Under Price can only be a Value Adjustment',
+      'Decrease Price can only be a Value Adjustment',
       function (value) {
         const { underPriceValue, valueAdjustmentValue } = enums(this);
         if (!isEnum(this.parent?.revaluationType, underPriceValue)) return true;

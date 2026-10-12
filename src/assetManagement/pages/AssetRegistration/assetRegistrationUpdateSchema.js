@@ -20,12 +20,6 @@ const assetRegistrationUpdateSchema = yup
       .string()
       .max(1000, 'Specification must be at most 1000 characters'),
     remarks: yup.string().max(1000, 'Remarks must be at most 1000 characters'),
-    salvageValue: yup
-      .number()
-      .transform(emptyToUndefined)
-      .typeError('Salvage Value / Per Asset must be a number')
-      .min(0, 'Salvage Value / Per Asset cannot be negative')
-      .nullable(),
     usefulLife: yup
       .number()
       .transform(emptyToUndefined)

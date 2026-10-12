@@ -5,6 +5,18 @@ import amountFormatter from '@accounting/utils/other-text';
 
 export const VOUCHER_NO_PLACEHOLDER = 'XX-XX-XXX-XXXX';
 
+export const DISPOSAL_METHOD = {
+  Sale: 1,
+  Scrap: 2,
+  Donation: 3,
+  WriteOff: 4
+};
+
+export const SALE_PAYMENT_TYPE = {
+  Cash: 1,
+  Credit: 2
+};
+
 const firstDefined = (...values) =>
   values.find((value) => value !== undefined && value !== null && value !== '');
 

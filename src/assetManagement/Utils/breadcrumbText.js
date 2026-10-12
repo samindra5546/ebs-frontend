@@ -75,6 +75,16 @@ export const BREADCRUMB_TEXT = {
     VIEW: VIEW
   },
 
+  //WIP Registration
+  wipRegistration: {
+    MOTHER_MENU: ASSET_CONFIGURATION,
+    ACTIVE_MENU: 'Asset Renovation',
+    LIST: 'Asset Renovation List',
+    CREATE: CREATE,
+    UPDATE: 'Update',
+    VIEW: VIEW
+  },
+
   //Asset Details Report
   assetDetailsReport: {
     MOTHER_MENU: ASSET_CONFIGURATION,

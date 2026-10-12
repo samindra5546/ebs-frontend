@@ -26,12 +26,14 @@ export const formatAmountOrDash = (value) => {
   return amount === null ? '-' : amountFormatter(amount);
 };
 
-export const resolveRevaluationEnums = ({
-  typeOptions = [],
-  basisOptions = []
-}) => ({
-  overPriceValue: findEnumValueByName(typeOptions, 'over'),
-  underPriceValue: findEnumValueByName(typeOptions, 'under'),
+export const REVALUATION_TYPE = {
+  Increase: 1,
+  Decrease: 2
+};
+
+export const resolveRevaluationEnums = ({ basisOptions = [] }) => ({
+  overPriceValue: REVALUATION_TYPE.Increase,
+  underPriceValue: REVALUATION_TYPE.Decrease,
   valueAdjustmentValue: findEnumValueByName(basisOptions, 'adjust'),
   improvementValue: findEnumValueByName(basisOptions, 'improve')
 });

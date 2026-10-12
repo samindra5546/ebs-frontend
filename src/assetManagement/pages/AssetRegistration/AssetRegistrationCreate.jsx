@@ -16,6 +16,9 @@ import { useNavigate } from 'react-router-dom';
 import { API } from '@assetManagement/api/endPoint';
 import SectionCard from '@assetManagement/components/SectionCard';
 import useGET from '@assetManagement/hooks/use-get.hook';
+import useGroupPartyOptions, {
+  GROUP_PARTY
+} from '@assetManagement/hooks/useGroupPartyOptions';
 import usePost from '@assetManagement/hooks/use-post.hook';
 import assetManagementAxiosInstance from '@assetManagement/Utils/assetManagementAxiosInstance';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
@@ -102,32 +105,12 @@ const AssetRegistrationCreate = () => {
   // const paymentModeOptions = paymentModeRes?.data ?? [];
   const assetGroupOptions = assetGroupRes?.data ?? [];
 
-  const { data: groupDetailRes, isSuccess: groupDetailLoaded } = useGET(
-    `${API.ASSET_GROUP_GET}/${selectedAssetGroupId}`,
-    null,
-    Boolean(selectedAssetGroupId)
-  );
-  const payableGlId = selectedAssetGroupId
-    ? (groupDetailRes?.data?.payableGLId ?? '')
-    : '';
-
-  const { data: supplierRes, isLoading: supplierQueryLoading } = useGET(
-    API.SUPPLIER_DROPDOWN,
-    { reconGlId: payableGlId, hasReconGL: true, active: true },
-    Boolean(payableGlId)
-  );
-  const supplierLoading = Boolean(payableGlId) && supplierQueryLoading;
-  const supplierOptions = payableGlId ? (supplierRes?.data ?? []) : [];
-
-  const getSupplierPlaceholder = () => {
-    if (!selectedAssetGroupId) return 'Select asset group first';
-    if (!payableGlId) {
-      return groupDetailLoaded
-        ? 'No Payable GL set on this asset group'
-        : 'Loading...';
-    }
-    return supplierLoading ? 'Loading...' : 'Search supplier';
-  };
+  const {
+    reconGlId: payableGlId,
+    options: supplierOptions,
+    isLoading: supplierLoading,
+    placeholder: supplierPlaceholder
+  } = useGroupPartyOptions(GROUP_PARTY.SUPPLIER, selectedAssetGroupId);
 
   // GL Name & Code field is commented out in buildPurchaseInfoFields - this
   // pulled the whole unpaginated chart of accounts on every visit for nothing.
@@ -450,7 +433,7 @@ const AssetRegistrationCreate = () => {
   const purchaseInfoFields = buildPurchaseInfoFields({
     supplierOptions,
     supplierLoading,
-    supplierPlaceholder: getSupplierPlaceholder(),
+    supplierPlaceholder,
     hasPayableGl: Boolean(payableGlId),
     handleSupplierChange
     // paymentModeOptions,
