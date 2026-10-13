@@ -1,7 +1,6 @@
 // --- third-party packages ---
 import { Fragment, useCallback, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
-import omit from 'lodash/omit';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 
@@ -10,6 +9,7 @@ import { API } from '@requisition/api/endpoints';
 import useGET from '@requisition/hooks/useGet';
 import usePost from '@requisition/hooks/usePost';
 import usePut from '@requisition/hooks/usePut';
+import { isAdvanceRequisitionType } from '@requisition/utils/requisitionPartner';
 import { REQUISITION_DASHBOARD__ROUTE_PATH } from '@requisition/utils/routePathName';
 import { RequisitionCreateSchema } from '@requisition/validation/requisition-schema';
 
@@ -33,6 +33,7 @@ import { sumDetailAmounts } from './requisitionAmountInput';
 import { getRequisitionDetailHeadings } from './requisitionDetailHeadings';
 import RequisitionDetailsTotalRow from './RequisitionDetailsTotalRow';
 import RequisitionFormField from './RequisitionFormField';
+import RequisitionPartnerFields from './RequisitionPartnerFields';
 
 const headings = [
   {
@@ -85,7 +86,7 @@ export default function RequisitionCreateOrUpdate({
   const buildEmptyDetailRow = useCallback(
     () => ({
       itemDescription: '',
-      specification: '', // sent as `itemSpecification` in onSubmit
+      specification: '', // sent as `specification` in onSubmit
       quantity: 1,
       unitPrice: '',
       unit: '',
@@ -144,9 +145,9 @@ export default function RequisitionCreateOrUpdate({
     }
   });
 
-  // Edit mode: a saved `itemSpecification` is shown in the Specification input.
+  // Edit mode: a saved `specification` is shown in the Specification input.
   const selectedRequisitionDetails = requisitionData?.requisitionDetails.map(
-    (item) => ({ ...item, specification: item?.itemSpecification ?? '' })
+    (item) => ({ ...item, specification: item?.specification ?? '' })
   );
 
   const _requisitionData = {
@@ -161,6 +162,12 @@ export default function RequisitionCreateOrUpdate({
     apiEndpoint: `${API.DROPDOWN_FOR_UNIT}`
   });
 
+  // The requisition type options (id + name): needed to recognise an "Advance"
+  // type, both by the Partner fields and by the schema's partner-required rule.
+  const requisitionTypeOptions = formFields?.find(
+    (field) => field?.name === 'requisitionType'
+  )?.options;
+
   // form hook
   const {
     register,
@@ -170,6 +177,10 @@ export default function RequisitionCreateOrUpdate({
     reset
   } = useForm({
     resolver: yupResolver(RequisitionCreateSchema),
+    // Form CONTEXT, not a resolver option: @hookform/resolvers overwrites a
+    // resolver-level `context` with this one. RHF re-reads it on every render,
+    // so it is current once the types finish loading.
+    context: { requisitionTypes: requisitionTypeOptions },
     defaultValues: isEditing
       ? _requisitionData?.requisitionDetails?.length > 0
         ? _requisitionData
@@ -269,19 +280,32 @@ export default function RequisitionCreateOrUpdate({
     const totalAmount = sumDetailAmounts(data?.requisitionDetails);
     const successful_approval_msg = 'Successfully send for Approval';
 
-    // The table's "Specification" input is the form field `specification`; the
-    // request body carries it as `itemSpecification`. The form-only key is
-    // dropped so the payload gains exactly that one property per detail.
+    // The table's "Specification" input is the form field `specification` and
+    // goes out under the same name; `?? ''` keeps the key present even for a
+    // row that never had the field (e.g. one loaded from an older requisition).
     const requisitionDetails = data?.requisitionDetails
       ?.filter(
         (item) => item?.itemDescription?.length !== 0 && item?.amount !== 0
       )
       ?.map((item) => ({
-        ...omit(item, 'specification'),
-        itemSpecification: item?.specification ?? ''
+        ...item,
+        specification: item?.specification ?? ''
       }));
     const _requisitionDetails =
       requisitionDetails?.length > 0 ? requisitionDetails : null;
+
+    // Partner fields belong to "Advance" requisitions only. For any other type
+    // the keys are omitted entirely, so their payload is exactly what it was -
+    // and a partner picked and then abandoned by switching type is never sent.
+    const partnerPayload = isAdvanceRequisitionType(
+      requisitionTypeOptions,
+      data?.requisitionType
+    )
+      ? {
+          partnerType: toPositiveIntOrNull(data?.partnerType),
+          partnerId: data?.partnerId
+        }
+      : {};
 
     if (isEditing) {
       setIsCreateLoading(true);
@@ -301,6 +325,7 @@ export default function RequisitionCreateOrUpdate({
           remarks: data?.remarks,
           requisitionNotifiers: _notifyTo,
           requisitionApproverRemarks: _approvedBy,
+          ...partnerPayload,
           ...(_requisitionDetails
             ? { requisitionDetails: _requisitionDetails }
             : {})
@@ -371,6 +396,7 @@ export default function RequisitionCreateOrUpdate({
           requisitionNotifiers: _notifyTo,
           requisitionApproverRemarks: _approvedBy,
           totalAmount: totalAmount,
+          ...partnerPayload,
           ...(_requisitionDetails
             ? { requisitionDetails: _requisitionDetails }
             : {})
@@ -506,7 +532,20 @@ export default function RequisitionCreateOrUpdate({
             onSubmit={handleSubmit(onSubmit)}
             encType={'multipart/form-data'}>
             <div className="row p-0 m-0">
-              {topFormFields?.map(renderFormField)}
+              {topFormFields?.map((formField) => (
+                <Fragment key={formField?.name}>
+                  {renderFormField(formField)}
+                  {/* Partner Type + Partner, right after Requisition Type,
+                      and only while that type is an "Advance" one. */}
+                  {formField?.name === 'requisitionType' && (
+                    <RequisitionPartnerFields
+                      control={control}
+                      setValue={setValue}
+                      requisitionTypes={requisitionTypeOptions}
+                    />
+                  )}
+                </Fragment>
+              ))}
             </div>
 
             <div className="row mx-0 ">

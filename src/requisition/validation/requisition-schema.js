@@ -1,4 +1,8 @@
+// --- third-party packages ---
 import * as yup from 'yup';
+
+// --- @requisition module ---
+import { isAdvanceRequisitionType } from '@requisition/utils/requisitionPartner';
 
 const notifySchema = yup.object().shape({
   value: yup.string().required('Notify email is required')
@@ -70,6 +74,37 @@ const RequisitionSchema = yup.object({
 // Approve/Reject. The row rules apply to data ENTRY only.
 export const RequisitionCreateSchema = RequisitionSchema.shape({
   requisitionDetails: yup.array().of(requisitionDetailsSchema)
+}).test({
+  // Partner Type + Partner are required only for an "Advance" requisition.
+  // Object-level test (it reads requisitionType AND both partner fields) that
+  // raises one error PER field, so each message prints under its own dropdown
+  // and clears natively when the field is filled. The type NAMES arrive as RHF
+  // form `context` (`requisitionTypes`); with no context it fails open.
+  name: 'advance-partner-required',
+  test: function (values) {
+    const requisitionTypes = this.options?.context?.requisitionTypes;
+    if (!requisitionTypes) return true;
+    if (!isAdvanceRequisitionType(requisitionTypes, values?.requisitionType)) {
+      return true;
+    }
+
+    const errors = [];
+    if (!values?.partnerType) {
+      errors.push(
+        this.createError({
+          path: 'partnerType',
+          message: 'Partner Type is required'
+        })
+      );
+    }
+    if (!values?.partnerId) {
+      errors.push(
+        this.createError({ path: 'partnerId', message: 'Partner is required' })
+      );
+    }
+
+    return errors.length ? new yup.ValidationError(errors) : true;
+  }
 });
 
 export default RequisitionSchema;

@@ -67,7 +67,7 @@ const ItemDescriptionCell = memo(function ItemDescriptionCell({
 });
 
 // Form field `specification`; RequisitionCreateOrUpdate sends it in the payload
-// as `itemSpecification`.
+// under the same name.
 const SpecificationCell = memo(function SpecificationCell({ control, index }) {
   const errors = useRowErrors(control, index);
 
