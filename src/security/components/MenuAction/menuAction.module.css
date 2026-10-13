@@ -1,0 +1,234 @@
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+/* Always rendered (it is the aria-live region); collapses when empty. */
+.message {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.message:empty {
+  display: none;
+}
+
+.success {
+  color: var(--text-main);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.warning {
+  color: var(--warning-tint-text);
+}
+
+.notice {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, var(--warning) 14%, transparent);
+  color: var(--warning-tint-text);
+  font-size: 0.875rem;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.count {
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.filter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 1 16rem;
+  min-width: 10rem;
+}
+
+.filterIcon {
+  position: absolute;
+  left: 0.5rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.filter input {
+  height: 2rem;
+  min-height: 2rem;
+  padding-left: 1.75rem;
+}
+
+.actions {
+  display: flex;
+  gap: 1rem;
+  margin-left: auto;
+}
+
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.linkButton:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.linkButton:disabled {
+  color: var(--text-muted);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.linkDanger {
+  color: var(--danger);
+}
+
+.list {
+  max-height: 18rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  list-style: none;
+  border: 1px solid var(--border-color);
+  border-radius: 0.25rem;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.row:hover {
+  background: var(--table-row-muted-bg);
+}
+
+.index {
+  flex: 0 0 1.75rem;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  text-align: right;
+}
+
+.route {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-main);
+  font-family: SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.prefix {
+  color: var(--text-muted);
+}
+
+.shared {
+  flex: 0 1 auto;
+  max-width: 40%;
+  padding: 0.125rem 0.5rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--info) 18%, transparent);
+  color: var(--text-main);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.remove {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.25rem;
+  background: none;
+  color: var(--text-muted);
+}
+
+.remove:hover:not(:disabled),
+.remove:focus-visible {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+
+/* `* { outline: none }` in _reset.scss strips every ring app-wide. */
+.remove:focus-visible,
+.linkButton:focus-visible {
+  outline: 2px solid var(--focus-highlight) !important;
+  outline-offset: 1px;
+}
+
+.empty {
+  padding: 1rem;
+  border: 1px dashed var(--border-color);
+  border-radius: 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.list .empty {
+  border: 0;
+}
+
+/* ---- RouteSummary: the API Routes cell of the action table ---- */
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 16rem;
+  white-space: normal;
+}
+
+.chip {
+  max-width: 100%;
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  background: var(--table-row-muted-bg);
+  color: var(--text-main);
+  font-family: SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 0.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.summaryToggle {
+  font-size: 0.75rem;
+  white-space: nowrap;
+}

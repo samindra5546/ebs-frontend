@@ -1,15 +1,28 @@
-import { useQuery } from '@tanstack/react-query';
+// --- third-party packages ---
 import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Accordion } from 'react-bootstrap';
-import ReactSelectInput from '../../../common/components/CustomInputComponents/ReactSelectInput';
-import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { useForm, useWatch } from 'react-hook-form';
+
+// --- other modules ---
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import Loading from '@accounting/components/common/Loading';
+
+// --- local ---
 import MenuActionListTable from '../../components/MenuAction/MenuActionListTable';
 
+// Filter-only form: nothing is submitted, so there is never an error to show.
+const NO_ERRORS = {};
+
 const MenuActionPage = () => {
-  const [moduleId, setModuleId] = useState('');
-  const [subModuleId, setSubModuleId] = useState('');
   const [activeAccordionTabs, setActiveAccordionTabs] = useState([]);
+
+  const { control, setValue } = useForm({
+    defaultValues: { moduleId: '', subModuleId: '' }
+  });
+  const moduleId = useWatch({ control, name: 'moduleId' });
+  const subModuleId = useWatch({ control, name: 'subModuleId' });
 
   const { data: { data: modules = [] } = {}, isLoading: moduleLoading } =
     useQuery([`/api/Module/DropdownForModules`]);
@@ -32,7 +45,7 @@ const MenuActionPage = () => {
 
   return (
     <div className="menu-action-container">
-      <PageTitle activeMenu="Menu Action" motherMenu="Role Management" />
+      <AccPageTitle activeMenu="Menu Action" motherMenu="Role Management" />
 
       <div className="card">
         <div className="card-header">
@@ -41,44 +54,29 @@ const MenuActionPage = () => {
         <div className="card-body px-4">
           <div className="row">
             <div className="col-xl-6">
-              <div className="form-group mb-3 row">
-                <label
-                  className="col-lg-4 col-form-label"
-                  htmlFor="input-moduleId">
-                  Module Name <span className="text-danger">&nbsp;*</span>
-                </label>
-                <div className="col-lg-6">
-                  <ReactSelectInput
-                    id="moduleId"
-                    options={modules}
-                    isLoading={moduleLoading}
-                    value={moduleId}
-                    onChange={(value) => {
-                      setModuleId(value);
-                      setSubModuleId('');
-                    }}
-                  />
-                </div>
-              </div>
-              <div className="form-group mb-3 row">
-                <label
-                  className="col-lg-4 col-form-label"
-                  htmlFor="input-subModuleId">
-                  Submodule Name <span className="text-danger">&nbsp;*</span>
-                </label>
-                <div className="col-lg-6">
-                  <ReactSelectInput
-                    id="subModuleId"
-                    options={submodules}
-                    readOnly={!moduleId}
-                    isLoading={moduleId && submoduleLoading}
-                    value={subModuleId}
-                    onChange={(value) => {
-                      setSubModuleId(value);
-                    }}
-                  />
-                </div>
-              </div>
+              <CommonInputFields
+                name="moduleId"
+                label="Module Name"
+                type="searchableDropdown"
+                required
+                options={modules ?? []}
+                isLoading={moduleLoading}
+                onChangeHandler={() => setValue('subModuleId', '')}
+                control={control}
+                errors={NO_ERRORS}
+              />
+              <CommonInputFields
+                name="subModuleId"
+                label="Submodule Name"
+                type="searchableDropdown"
+                required
+                options={submodules ?? []}
+                readOnly={!moduleId}
+                // React Query v4 reports a disabled query as loading forever.
+                isLoading={!!moduleId && submoduleLoading}
+                control={control}
+                errors={NO_ERRORS}
+              />
             </div>
           </div>
         </div>
@@ -91,7 +89,7 @@ const MenuActionPage = () => {
           </div>
           <div className="card-body px-4">
             {menuListLoading ? (
-              <CustomLoading fullscreen />
+              <Loading />
             ) : (
               <Accordion
                 activeKey={activeAccordionTabs}

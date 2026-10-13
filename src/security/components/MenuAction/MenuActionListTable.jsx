@@ -1,22 +1,48 @@
+// --- third-party packages ---
+import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
-import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import { Button } from 'react-bootstrap';
+import { MdAdd, MdDelete, MdModeEditOutline } from 'react-icons/md';
+
+// --- other modules ---
+import CommonTable from '@accounting/components/common/CommonTable';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
+
+// --- local ---
 import useSecurityDelete from '../../hooks/useSecurityDelete';
 import MenuActionAddUpdateModal from './MenuActionAddUpdateModal';
+import RouteSummary from './RouteSummary';
+
+const headings = [
+  { label: 'Menu Action Name', key: 'name', style: { width: '12rem' } },
+  {
+    label: 'Component Code',
+    key: 'componentCode',
+    style: { width: '9rem' },
+    render: (value) => value || '-'
+  },
+  {
+    label: 'API Routes',
+    key: 'apiRoute',
+    // Body cells are pinned to one line app-wide; the chips need to wrap.
+    style: { whiteSpace: 'normal' },
+    render: (value) => <RouteSummary apiRoute={value} />
+  }
+];
 
 const MenuActionListTable = ({ menu = {} }) => {
   const [menuActionIdForModal, setMenuActionIdForModal] = useState(null);
 
   const {
-    data: { data: menuActionList = [] } = {},
+    data: { data: menuActionData } = {},
     isLoading: menuActionListLoading,
     refetch: refetchMenuActionList
   } = useQuery([`/api/MenuAction/GetMenuActionList/${menu?.id}`], {
     enabled: !!menu?.id
   });
 
-  // menu aciton delete mutation
+  const menuActionList = Array.isArray(menuActionData) ? menuActionData : [];
+
   const { mutate: deleteMenuMutation, isLoading: deleteMenuLoading } =
     useSecurityDelete({
       endpoint: '/api/MenuAction/Delete',
@@ -37,69 +63,53 @@ const MenuActionListTable = ({ menu = {} }) => {
     }
   };
 
-  const menuActionColumns = [
+  const actionIcons = [
     {
-      field: 'id',
-      headerName: 'SL',
-      headerClasses: 'w-5 text-center sticky-col-left',
-      bodyClasses: 'text-center fw-bold sticky-col-left',
-      renderCell: ({ index }) => index + 1
+      icon: <MdModeEditOutline color="white" size={16} />,
+      handler: (row) => setMenuActionIdForModal(row?.id),
+      bgColor: 'btn-warning',
+      tooltip: 'Edit',
+      disableHandler: () => deleteMenuLoading
     },
     {
-      field: 'name',
-      headerName: 'Menu Action Name'
-    },
-    {
-      field: 'apiRoute',
-      headerName: 'Menu Action API Path'
-    },
-    {
-      field: 'componentCode',
-      headerName: 'Menu Action Component'
-    },
-    {
-      field: 'actions',
-      headerClasses: 'text-center sticky-col-right w-5',
-      bodyClasses: 'text-center sticky-col-right',
-      renderCell: ({ row }) => {
-        return (
-          <div className="d-flex gap-1 justify-content-center">
-            <button
-              onClick={() => setMenuActionIdForModal(row?.id)}
-              className="btn btn-success shadow btn-xs sharp me-1"
-              title="Edit"
-              disabled={deleteMenuLoading}>
-              <i className="fas fa-edit"></i>
-            </button>
-
-            <button
-              className="btn btn-danger shadow btn-xs sharp"
-              title="Delete"
-              onClick={() => deleteHandler(row?.id)}
-              disabled={deleteMenuLoading}>
-              <i className="fas fa-trash"></i>
-            </button>
-          </div>
-        );
-      }
+      icon: <MdDelete color="white" size={16} />,
+      handler: (row) => deleteHandler(row?.id),
+      bgColor: 'btn-danger',
+      tooltip: 'Delete',
+      disableHandler: () => deleteMenuLoading
     }
   ];
 
+  // Every action except the one being edited (all of them when adding).
+  const otherActions = useMemo(
+    () =>
+      menuActionList.filter((action) => action?.id !== menuActionIdForModal),
+    [menuActionList, menuActionIdForModal]
+  );
+
   return (
     <div className="menu-action-list-container">
-      <div className="add-new-menu-button">
-        <button
-          className="btn btn-success"
+      <div className="d-flex justify-content-end mb-2">
+        <Button
+          variant="success"
+          className="d-inline-flex align-items-center gap-1"
+          data-testid="menu-action-add"
           onClick={() => setMenuActionIdForModal(0)}>
+          <MdAdd size={18} aria-hidden="true" />
           Add Action
-        </button>
+        </Button>
       </div>
 
-      <CustomTable
+      <CommonTable
+        headings={headings}
         data={menuActionList}
-        columns={menuActionColumns}
-        tableLoading={menuActionListLoading}
-        tableLoadingRows={3}
+        isLoading={menuActionListLoading}
+        actionIcons={actionIcons}
+        page={1}
+        size={menuActionList.length || 1}
+        disablePagination
+        hasScrollAnimation={false}
+        testId={`menu-action-table-${menu?.id}`}
       />
 
       {menuActionIdForModal !== null && (
@@ -107,6 +117,7 @@ const MenuActionListTable = ({ menu = {} }) => {
           show={true}
           menuActionId={menuActionIdForModal}
           menuId={menu?.id}
+          otherActions={otherActions}
           handleClose={() => setMenuActionIdForModal(null)}
           refetch={refetchMenuActionList}
         />
