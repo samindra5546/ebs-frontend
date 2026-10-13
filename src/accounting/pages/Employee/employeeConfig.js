@@ -1,3 +1,4 @@
+// --- @accounting module ---
 import {
   allowOnlyIntegerNumber,
   withoutEmptyValues
@@ -251,6 +252,38 @@ export const EMPLOYEE_DETAIL_ROWS = [
   { label: 'E-mail', key: 'emailAddress' },
   { label: 'Address', key: 'address' }
 ];
+
+/**
+ * Filter panel name (= GetAll query parameter) -> EmployeeFilterDto key. The
+ * export endpoint takes the same filter as a JSON body, camelCase, and its DTO
+ * rejects unknown keys - so only these are sent.
+ */
+const EXPORT_FILTER_KEYS = {
+  EmployeeCode: 'employeeCode',
+  EmployeeName: 'employeeName',
+  Designation: 'designation',
+  Department: 'department',
+  EmailAddress: 'emailAddress',
+  MobileNumber: 'mobileNumber',
+  NID: 'nid',
+  Status: 'status'
+};
+
+/**
+ * Body for Employee/GetEmployeeExportExcel from the filter panel's current
+ * values, so the download holds exactly what the list is filtered to.
+ * pageNumber/pageSize are required by the DTO; 0/0 asks for every matching row.
+ */
+export const toEmployeeExportFilter = (searchValues = {}) => ({
+  pageNumber: 0,
+  pageSize: 0,
+  ...Object.fromEntries(
+    Object.entries(EXPORT_FILTER_KEYS).map(([filterName, dtoKey]) => [
+      dtoKey,
+      searchValues?.[filterName]
+    ])
+  )
+});
 
 /** Filter panel fields — names match the GetAll query parameters. */
 export const buildEmployeeSearchFields = () => [
