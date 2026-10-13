@@ -65,11 +65,13 @@ const Employee = () => {
   const [size, setSize] = useState(20);
 
   const isSearching = useIsSearching(searchValues);
+  // A new search starts from page 1. Shared by the list and the export.
+  const pageNumber = isSearching ? 1 : page;
   const activeBranch = getActiveBranch();
 
   // ------------------------------ queries ------------------------------
   const { data, isLoading, refetch } = useGET(
-    `${API.GET_LIST_EMPLOYEE}?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    `${API.GET_LIST_EMPLOYEE}?PageNumber=${pageNumber}&PageSize=${size}`,
     searchValues,
     hasViewPermission
   );
@@ -153,12 +155,12 @@ const Employee = () => {
 
   const { mutate: deleteEmployee } = useDelete(API.DELETE_EMPLOYEE, onSuccess);
 
-  // Same filter as the list, so the file matches what is on screen.
+  // Same filter and page as the list, so the file matches what is on screen.
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
   const handleExport = () =>
     downloadExcel(
       API.EMPLOYEE_EXPORT,
-      toEmployeeExportFilter(searchValues),
+      toEmployeeExportFilter(searchValues, { pageNumber, pageSize: size }),
       'Employee'
     );
 

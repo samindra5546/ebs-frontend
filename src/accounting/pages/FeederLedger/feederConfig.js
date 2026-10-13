@@ -183,14 +183,17 @@ export const buildFeederSearchFields = ({ groupOptions = [] } = {}) => [
 ];
 
 /**
- * Body for Feeder/GetFeederExportExcel from the filter panel's current values,
- * so the download holds exactly what the list is filtered to. The panel's
+ * Body for Feeder/GetFeederExportExcel: the filter panel's current values plus
+ * the page the list is showing, so the download matches the table. The panel's
  * names already match FeederFilterDto; the DTO rejects unknown keys, so only
- * these are sent. pageNumber/pageSize are required; 0/0 asks for every row.
+ * these are sent. pageNumber/pageSize are required by the DTO.
  */
-export const toFeederExportFilter = (searchValues = {}) => ({
-  pageNumber: 0,
-  pageSize: 0,
+export const toFeederExportFilter = (
+  searchValues = {},
+  { pageNumber, pageSize } = {}
+) => ({
+  pageNumber,
+  pageSize,
   feederCode: searchValues?.feederCode,
   feederName: searchValues?.feederName,
   groupId: searchValues?.groupId

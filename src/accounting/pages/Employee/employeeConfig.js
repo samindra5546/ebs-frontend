@@ -270,13 +270,16 @@ const EXPORT_FILTER_KEYS = {
 };
 
 /**
- * Body for Employee/GetEmployeeExportExcel from the filter panel's current
- * values, so the download holds exactly what the list is filtered to.
- * pageNumber/pageSize are required by the DTO; 0/0 asks for every matching row.
+ * Body for Employee/GetEmployeeExportExcel: the filter panel's current values
+ * plus the page the list is showing, so the download matches the table.
+ * pageNumber/pageSize are required by the DTO.
  */
-export const toEmployeeExportFilter = (searchValues = {}) => ({
-  pageNumber: 0,
-  pageSize: 0,
+export const toEmployeeExportFilter = (
+  searchValues = {},
+  { pageNumber, pageSize } = {}
+) => ({
+  pageNumber,
+  pageSize,
   ...Object.fromEntries(
     Object.entries(EXPORT_FILTER_KEYS).map(([filterName, dtoKey]) => [
       dtoKey,
