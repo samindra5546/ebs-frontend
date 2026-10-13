@@ -10,6 +10,7 @@ import {
   CHEQUE_BANK_LIST,
   CHEQUE_MODIFY_CREATE,
   CHEQUE_MODIFY_UPDATE,
+  CHEQUE_PRINTING,
   CHEQUE_QUEUE,
   CUSTOMER_MASTER,
   CUSTOMER_RECON_CONFIG,
@@ -394,6 +395,9 @@ const BankAccountModify = lazy(
   () => import('./pages/chequeManagement/BankAccountModify')
 );
 const ChequeQueue = lazy(() => import('./pages/chequeManagement/ChequeQueue'));
+const ChequePrinting = lazy(
+  () => import('./pages/chequeManagement/ChequePrinting')
+);
 const BankLedgerReport = lazy(
   () => import('./pages/reports/BankLedgerReport/BankLedgerReport')
 );
@@ -1012,6 +1016,10 @@ const AccountingRoutes = [
   {
     path: CHEQUE_QUEUE,
     element: <ChequeQueue />
+  },
+  {
+    path: CHEQUE_PRINTING,
+    element: <ChequePrinting />
   },
   {
     path: 'bank-ledger',

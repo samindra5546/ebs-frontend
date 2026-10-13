@@ -298,6 +298,8 @@ export const BREADCRUMB_TEXT = {
     BANK_ACC: 'Bank Account',
     BANK_ACC_LIST: 'Bank Account List',
 
+    CHEQUE_PRINTING: 'Cheque Printing',
+
     CHEQUE: 'Cheque Queue',
     CHEQUE_LIST: 'Cheque Queue List',
 
