@@ -136,7 +136,10 @@ export const FINDING_ACTION = {
   MARK_AWAITING_BULK: 'markAwaitingBulk',
   MARK_OPEN_ITEM: 'markOpenItem',
   // The ticked lines at once - MarkOpenItemBulk (user, 2026-10-12).
-  MARK_OPEN_ITEM_BULK: 'markOpenItemBulk'
+  MARK_OPEN_ITEM_BULK: 'markOpenItemBulk',
+  // Either side: match the line with lines from the other side, chosen from
+  // its `possibleMatchLineIds` (user, 2026-10-12) - BankManualMatchModal.
+  MANUAL_MATCH: 'manualMatch'
 };
 
 /** Amounts are fixed-decimal strings; compare them to the poisha. */

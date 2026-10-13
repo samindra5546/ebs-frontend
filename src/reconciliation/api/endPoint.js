@@ -133,6 +133,12 @@ export const API = {
   // `itemType` (BANK_RECON_ENUM_CARRIED_ITEM_TYPES: 1 Outstanding, 2 Deposit
   // in Transit) is what names an open item.
   BANK_RECON_RUN_CARRIED_ITEMS: `${ApiPrefix}/BankReconciliationRun/CarriedItems`,
+  // POST JSON - exactly { runId, ids (min 1) } (Swagger's
+  // BankReconciliationRunLineByIdsDto, `additionalProperties: false`): some
+  // of a run's lines by id. A READ sent as a POST - for a findings line's
+  // `possibleMatchLineIds` in the match modal (useRunLinesByIds,
+  // 2026-10-12). Answer not documented; read as `Lines` rows.
+  BANK_RECON_RUN_LINES_BY_IDS: `${ApiPrefix}/BankReconciliationRun/LinesByIds`,
   // POST JSON - exactly { runId, reason }: Swagger's CancelRunRequestDto is
   // `additionalProperties: false`, both required, reason 1-1000 chars (and
   // mandatory on screen - user, 2026-10-12). Swagger does not say which
@@ -189,6 +195,14 @@ export const API = {
   // findings ticked with the checkboxes (user, 2026-10-12). Same
   // ResolveLinesRequestDto as MarkAwaitingBulk; its answer is not documented.
   BANK_RECON_RESOLVE_MARK_OPEN_ITEM_BULK: `${ApiPrefix}/BankReconciliationResolution/MarkOpenItemBulk`,
+  // ASSUMED - NOT IN SWAGGER YET (2026-10-12). Match a findings line with
+  // one or more lines from the opposite side, picked from its
+  // `possibleMatchLineIds` (user, 2026-10-12): a bank-side line with GL-side
+  // lines, or a GL-side line with bank-side lines. Body assumed as
+  // { runLineId, matchLineIds (min 1), remark } - remark required on screen;
+  // answer assumed like the other resolves (`message`, refusals in
+  // `data.failures`). Align the name and keys here once the backend ships it.
+  BANK_RECON_RESOLVE_MANUAL_MATCH: `${ApiPrefix}/BankReconciliationResolution/ManualMatch`,
 
   //-------------------------------- Bank Reconciliation Enums --------------------------------
   /**

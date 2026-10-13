@@ -1,12 +1,18 @@
 // --- third-party packages ---
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Nav } from 'react-bootstrap';
-import { MdEventRepeat, MdHourglassEmpty, MdPostAdd } from 'react-icons/md';
+import {
+  MdCompareArrows,
+  MdEventRepeat,
+  MdHourglassEmpty,
+  MdPostAdd
+} from 'react-icons/md';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
 import BankCarriedItems from '@reconciliation/components/BankCarriedItems';
 import BankFindingResolveModal from '@reconciliation/components/BankFindingResolveModal';
+import BankManualMatchModal from '@reconciliation/components/BankManualMatchModal';
 import CreatedVoucherNo from '@reconciliation/components/CreatedVoucherNo';
 import {
   FINDING_SELECT_COLUMN,
@@ -153,8 +159,13 @@ const EXCLUDED_COLUMNS_BY_BUCKET = {
   // [BUCKET_CODE.OPEN_ITEMS]: [...BANK_STATEMENT_COLUMN_IDS, ...MATCH_COLUMN_IDS]
 };
 // Voucher No. is the bank-side tab's: only CreateVouchers posts a voucher
-// from these tables (Awaiting's MarkAwaiting does not).
-const DEFAULT_EXCLUDED_COLUMNS = ['lineDate', 'createdVoucherNo'];
+// from these tables (Awaiting's MarkAwaiting does not). Possible Matches is
+// the two findings tabs' (2026-10-12).
+const DEFAULT_EXCLUDED_COLUMNS = [
+  'lineDate',
+  'createdVoucherNo',
+  'possibleMatchCount'
+];
 
 /**
  * Buckets shown as GL | bank PAIRS (BankRunPairedLines) instead of the
@@ -200,6 +211,35 @@ const SELECTION_HINTS = {
  * rows carry beside `createdVoucherId` - seen 2026-10-10), with a copy
  * button. Module-level so the cell keeps its identity across renders.
  */
+/**
+ * How many lines the backend suggests this one could match
+ * (`possibleMatchLineIds`, 2026-10-12) - green when there are some, the same
+ * green as the row's Possible Match button. Module-level, like VoucherNoCell.
+ */
+const POSSIBLE_MATCH_PILL_STYLE = {
+  display: 'inline-block',
+  minWidth: '2rem',
+  padding: '0.05rem 0.5rem',
+  borderRadius: '1rem',
+  fontWeight: 600,
+  textAlign: 'center',
+  border: '1px solid var(--success)',
+  backgroundColor: 'color-mix(in srgb, var(--success) 15%, var(--card-bg))',
+  color: 'var(--text-main)'
+};
+
+const PossibleMatchCountCell = ({ getValue }) => {
+  const count = getValue();
+  if (!count) return <span className="text-muted">0</span>;
+  return (
+    <span
+      style={POSSIBLE_MATCH_PILL_STYLE}
+      data-testid="bank-possible-match-count">
+      {count}
+    </span>
+  );
+};
+
 const VoucherNoCell = ({ getValue }) => (
   <CreatedVoucherNo voucherNo={getValue()} showLabel={false} />
 );
@@ -518,6 +558,9 @@ const BankRunBucketTabs = ({ runId, run }) => {
       matchOriginName: name(matchOriginNames, line?.matchOrigin),
       mismatchReasonName: name(mismatchReasonNames, line?.mismatchReason),
       resolvedActionName: name(actionNames, line?.resolvedAction),
+      possibleMatchCount: Array.isArray(line?.possibleMatchLineIds)
+        ? line.possibleMatchLineIds.length
+        : 0,
       // Searchable text for the GL column - its cell renders the list.
       glEntriesText: (Array.isArray(line?.glLines) ? line.glLines : [])
         .map((gl) => gl?.transNo)
@@ -538,8 +581,28 @@ const BankRunBucketTabs = ({ runId, run }) => {
   /** Per-row actions, for an open finding only. */
   const findingActionIcons = useMemo(() => {
     const isOpen = (row) => !row?.original?.isResolved;
+
+    /**
+     * First on both findings tabs, for a line the backend suggested matches
+     * for (`possibleMatchLineIds`, 2026-10-12): matching is the resolution to
+     * try before posting a voucher or carrying the line.
+     */
+    const matchAction = {
+      icon: <MdCompareArrows size={16} />,
+      tooltip: isGlSideTab
+        ? 'Possible Match with Bank Line'
+        : 'Possible Match with GL Entry',
+      bgColor: 'btn-success',
+      testId: 'bank-finding-match',
+      isShow: (row) =>
+        isOpen(row) && row?.original?.possibleMatchLineIds?.length > 0,
+      handler: (line) =>
+        setFindingAction({ action: FINDING_ACTION.MANUAL_MATCH, lines: [line] })
+    };
+
     if (canMarkOpenItems) {
       return [
+        matchAction,
         {
           icon: <MdEventRepeat size={16} />,
           tooltip: 'Mark as Open Item',
@@ -556,6 +619,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
     }
     if (!canResolveFindings) return [];
     return [
+      matchAction,
       {
         icon: <MdPostAdd size={16} />,
         tooltip: 'Create Voucher',
@@ -581,7 +645,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
           })
       }
     ];
-  }, [canResolveFindings, canMarkOpenItems]);
+  }, [canResolveFindings, canMarkOpenItems, isGlSideTab]);
 
   const columns = useMemo(() => {
     const lineColumns = [
@@ -644,6 +708,15 @@ const BankRunBucketTabs = ({ runId, run }) => {
       amountColumn('Running Balance', 'bankRunningBalance'),
       amountColumn('Amount', 'amount'),
       enumColumn('Direction', 'directionName'),
+      {
+        // Findings tabs only (see DEFAULT_EXCLUDED_COLUMNS).
+        header: 'Possible Matches',
+        accessorKey: 'possibleMatchCount',
+        cell: PossibleMatchCountCell,
+        size: 130,
+        meta: { align: 'center' },
+        enableColumnFilter: false
+      },
       enumColumn('Match Origin', 'matchOriginName'),
       enumColumn('Mismatch Reason', 'mismatchReasonName'),
       {
@@ -840,11 +913,10 @@ const BankRunBucketTabs = ({ runId, run }) => {
         )}
       </div>
 
-      {findingAction && (
-        <BankFindingResolveModal
-          lines={findingAction.lines}
-          action={findingAction.action}
-          run={run}
+      {findingAction?.action === FINDING_ACTION.MANUAL_MATCH && (
+        <BankManualMatchModal
+          line={findingAction.lines[0]}
+          runId={runId}
           onClose={() => setFindingAction(null)}
           onResolved={(ids) => {
             removeLines(ids);
@@ -852,6 +924,19 @@ const BankRunBucketTabs = ({ runId, run }) => {
           }}
         />
       )}
+      {findingAction &&
+        findingAction.action !== FINDING_ACTION.MANUAL_MATCH && (
+          <BankFindingResolveModal
+            lines={findingAction.lines}
+            action={findingAction.action}
+            run={run}
+            onClose={() => setFindingAction(null)}
+            onResolved={(ids) => {
+              removeLines(ids);
+              refreshRun();
+            }}
+          />
+        )}
     </div>
   );
 };

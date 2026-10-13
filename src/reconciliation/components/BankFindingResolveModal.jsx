@@ -156,7 +156,7 @@ const toNumber = (value) => {
  * Withdrawal or deposit, read off the statement columns (a bank line fills
  * exactly one of them) rather than the Direction enum's ints.
  */
-const lineSide = (line) => {
+export const lineSide = (line) => {
   const debit = toNumber(line?.bankDebitAmount);
   return debit > 0
     ? { label: line?.directionName || 'Withdrawal', amount: debit }
@@ -171,7 +171,7 @@ const lineSide = (line) => {
  * shown yet (its `rowOrder` is a position AFTER the statement, so it is not
  * shown).
  */
-const isGlOnlyLine = (line) =>
+export const isGlOnlyLine = (line) =>
   !line?.bankTransactionDate && !line?.bankDescription;
 
 /**
@@ -247,7 +247,7 @@ const voucherLineDetail = (line) =>
         .join(' · ');
 
 /** One bank line: row, date, amount and side, then its description. */
-const LineSummary = ({ line }) => {
+export const LineSummary = ({ line }) => {
   if (isGlOnlyLine(line)) return <GlLineSummary line={line} />;
 
   const side = lineSide(line);
