@@ -7,7 +7,7 @@ import amountFormatter from '@accounting/utils/other-text';
 import { sumDetailAmounts } from './requisitionAmountInput';
 
 /**
- * `totalAmount` has no validation rule (it is not in RequisitionSchema) and the
+ * `totalAmount` has no validation rule (it is not in the requisition schema) and the
  * input is disabled, so there is no error to display - a stable empty object
  * keeps this component off the formState subscription entirely.
  */

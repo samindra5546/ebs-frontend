@@ -59,7 +59,16 @@ const RequisitionSchema = yup.object({
     .array()
     .of(notifySchema)
     .min(1, 'At least one notify mail is required')
-    .required('Notify mail is required'),
+    .required('Notify mail is required')
+  // requisitionDetails: yup.array().of(requisitionDetailsSchema)
+});
+
+// The default export is shared by the Create/Update, Approval and View screens,
+// and Approval submits through it too - so it must NOT carry the detail-row
+// rules: an approver cannot fix a saved row, and nothing on that screen would
+// display the error, so a legacy row with a blank unit would silently block
+// Approve/Reject. The row rules apply to data ENTRY only.
+export const RequisitionCreateSchema = RequisitionSchema.shape({
   requisitionDetails: yup.array().of(requisitionDetailsSchema)
 });
 

@@ -1,36 +1,34 @@
-// External
+// --- third-party packages ---
 import { Fragment, useRef, useState } from 'react';
-import { Table } from 'react-bootstrap';
-import { Controller, useFieldArray, useForm } from 'react-hook-form';
-import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { yupResolver } from '@hookform/resolvers/yup';
 import pdfMake from 'pdfmake/build/pdfmake.js';
+import { Table } from 'react-bootstrap';
+import { useFieldArray, useForm } from 'react-hook-form';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 
-// Shared / accounting
+// --- @requisition module ---
+import getDefinition, {
+  convertToString
+} from '@requisition/helpers/pdfDocumentDefinition';
+import RequisitionSchema from '@requisition/validation/requisition-schema';
+
+// --- other modules ---
 import { formatDateWithTime12H } from '@/utilities/dateFormatter';
 import { getActiveBranch } from '@/utilities/localStorage';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonTable from '@accounting/components/common/CommonTable';
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import Loading from '@accounting/components/common/Loading';
-import RequisitionPreviewFiles from '@requisition/components/common/RequisitionPreviewFiles';
-import {
-  allowOnlyIntegerNumber,
-  getFormattedFileName
-} from '@accounting/utils/commonFunc';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+import { getFormattedFileName } from '@accounting/utils/commonFunc';
 import formatDate from '@accounting/utils/formatDate';
 import amountFormatter from '@accounting/utils/other-text';
 
-// Requisition-internal
-import getDefinition, {
-  convertToString
-} from '@requisition/helpers/pdfDocumentDefinition';
-import RequisitionSchema from '@requisition/validation/requisition-schema';
-import sanitizeRichText from '@/shared/utils/sanitizeRichText';
+// --- local ---
+import RequisitionViewDetails from './RequisitionViewDetails';
 import styles from './itemDescription.module.css';
 
 // pdfMake font table, wired up at module load
-import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 pdfMake.vfs = vfs_fonts;
 
 pdfMake.fonts = {
@@ -128,7 +126,6 @@ function RequisitionView({
 
   // form hook
   const {
-    register,
     control,
     watch,
     setValue,
@@ -248,175 +245,14 @@ function RequisitionView({
           </div>
           <div className="form-validation">
             <form>
-              <div className="row p-0 m-0">
-                {formFields?.map((formField) => (
-                  <div
-                    key={formField?.name}
-                    className={
-                      formField?.name === 'attachment' ||
-                      formField?.name === 'subject' ||
-                      // formField?.name === 'approvedBy' ||
-                      // formField?.name === 'notifyTo' ||
-                      formField?.name === 'remarks'
-                        ? 'col-xs-12'
-                        : 'col-xs-12 col-lg-6'
-                    }>
-                    <div className="">
-                      {formField?.name === 'approvedBy' ||
-                      formField?.name === 'notifyTo' ? (
-                        <div className="form-group mb-3 row mb-3">
-                          <label
-                            className="col-lg-4 col-form-label mt-0 fs-5 text-end pe-0 text-break"
-                            htmlFor={formField?.name}>
-                            {formField?.label}
-
-                            <span className="text-danger">&nbsp;*</span>
-                          </label>
-
-                          <div className="col-lg-8">
-                            {/* <Controller
-                          className="form-control"
-                          style={{
-                            border: '1px solid #FFFFFF'
-                          }}
-                          name={formField?.name}
-                          {...register(formField?.name, {
-                            required: true
-                          })}
-                          control={control}
-                          render={({ field }) => (
-                            <Select
-                              className="fs-5"
-                              placeholder={`Select ${formField?.label}`}
-                              closeMenuOnSelect={false}
-                              isMulti={true}
-                              options={formField?.options}
-                              isDisabled={true}
-                              {...field}
-                            />
-                          )}
-                        />
-                        {errors?.[formField?.name] && (
-                          <p className="text-danger m-0">Please Select User</p>
-                        )} */}
-
-                            <textarea
-                              type="text"
-                              disabled
-                              className="form-control"
-                              id="val-subject"
-                              name="val-subject"
-                              placeholder="Specify Subject"
-                              {...register(formField?.name)}
-                            />
-                          </div>
-                        </div>
-                      ) : formField?.name === 'subject' ? (
-                        <div
-                          className="form-group mb-3 row mb-3"
-                          style={{
-                            isolation: 'isolate'
-                          }}>
-                          <div className="col-xl-12">
-                            <div className="form-group row">
-                              <label
-                                className="col-lg-2 col-form-label fs-5 text-end pe-0 text-break"
-                                htmlFor={formField?.name}>
-                                Subject
-                              </label>
-                              <div className="col-lg-10">
-                                <input
-                                  type="text"
-                                  disabled
-                                  className="form-control"
-                                  id="val-subject"
-                                  name="val-subject"
-                                  placeholder="Specify Subject"
-                                  {...register('subject')}
-                                />
-                                {errors && (
-                                  <p className="text-danger m-0">
-                                    {errors.subject?.message}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      ) : formField?.name === 'remarks' ? (
-                        <div
-                          className="form-group mb-3 row mb-3"
-                          style={{
-                            isolation: 'isolate'
-                          }}>
-                          <div className="col-xl-12">
-                            {/* contentBody */}
-                            <div className="form-group mb-3 row">
-                              <label
-                                className="col-lg-2 col-form-label fs-5 text-end pe-0 text-break"
-                                htmlFor={formField?.name}>
-                                Details
-                              </label>
-                              <div className="col-xl-10">
-                                {/* <RichTextEditorController
-                              control={control}
-                              name={formField?.name}
-                              isReadOnly
-                            /> */}
-                                <div
-                                  dangerouslySetInnerHTML={{
-                                    __html: sanitizeRichText(
-                                      getValues(formField?.name)
-                                    )
-                                  }}
-                                  className="p-3"
-                                  style={{
-                                    border: '1px solid #9568ff',
-                                    borderRadius: '0.625rem',
-                                    backgroundColor: '#e9ecef'
-                                  }}
-                                />
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      ) : formField?.name === 'attachment' ? (
-                        <div
-                          className={`form-group mb-3 row mb-3 ${requisitionData?.requisitionAttachments?.length > 0 ? 'd-block' : 'd-none'}`}
-                          style={{
-                            isolation: 'isolate'
-                          }}>
-                          <label
-                            className="col-lg-2 col-form-label mt-0 text-end pe-0 text-break"
-                            htmlFor={formField?.name}>
-                            {formField?.label}
-                          </label>
-
-                          <div className="col-lg-10 overflow-hidden">
-                            {/* previews_files */}
-                            <RequisitionPreviewFiles
-                              hideDeleteBtn={true}
-                              files={requisitionData?.requisitionAttachments}
-                            />
-                          </div>
-                        </div>
-                      ) : (
-                        <CommonInputFields
-                          control={control}
-                          type={formField?.type}
-                          name={formField?.name}
-                          label={formField?.label}
-                          placeholder={formField?.placeholder}
-                          options={formField?.options}
-                          disabled={formField?.disabled ?? false}
-                          errors={errors}
-                          {...formField}
-                        />
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              {/* Read-only summary (label above value) instead of a grid of
+                  disabled inputs. Display only - see RequisitionViewDetails. */}
+              <RequisitionViewDetails
+                formFields={formFields}
+                requisitionData={_requisitionData}
+                approvers={selectedApprovedByList}
+                notifyTo={_selectedNotifyList}
+              />
 
               <div className={'row mx-0'}>
                 {/* ----- start requisition details table ----- */}

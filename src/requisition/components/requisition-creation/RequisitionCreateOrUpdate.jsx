@@ -11,7 +11,7 @@ import useGET from '@requisition/hooks/useGet';
 import usePost from '@requisition/hooks/usePost';
 import usePut from '@requisition/hooks/usePut';
 import { REQUISITION_DASHBOARD__ROUTE_PATH } from '@requisition/utils/routePathName';
-import RequisitionSchema from '@requisition/validation/requisition-schema';
+import { RequisitionCreateSchema } from '@requisition/validation/requisition-schema';
 
 // --- other modules ---
 import { RequisitionComponentCode } from '@/constants/PermissionComponentCode';
@@ -169,7 +169,7 @@ export default function RequisitionCreateOrUpdate({
     setValue,
     reset
   } = useForm({
-    resolver: yupResolver(RequisitionSchema),
+    resolver: yupResolver(RequisitionCreateSchema),
     defaultValues: isEditing
       ? _requisitionData?.requisitionDetails?.length > 0
         ? _requisitionData
