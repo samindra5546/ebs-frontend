@@ -1,202 +1,209 @@
-import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useState } from 'react';
-import { toast } from 'react-toastify';
-import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
-import ReactSelectInput from '../../../common/components/CustomInputComponents/ReactSelectInput';
-import { AdminComponentCode } from '../../../constants/PermissionComponentCode';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import ReactTreeView from '../../../flight/components/SharedLayouts/ReactTreeView/ReactTreeView';
-import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
+// --- third-party packages ---
+import React, { Fragment, useMemo, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useForm, useWatch } from 'react-hook-form';
+import {
+  MdAdd,
+  MdDelete,
+  MdDescription,
+  MdFolderOpen,
+  MdModeEditOutline
+} from 'react-icons/md';
+
+// --- other modules ---
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+
+// --- local ---
+import ModuleSubmoduleFields from '../../components/common/ModuleSubmoduleFields';
+import useSecurityDelete from '../../hooks/useSecurityDelete';
 import MenuActionModal from './MenuActionModal';
 
-const convertToTreeNode = (data = [], parentKey = 0) => {
-  return data?.map((item) => {
-    const key = `${parentKey}-${item.id}`;
-    const node = {
-      key,
-      title: item.name,
-      isLeaf: item?.isLeaf
-    };
+const nodeIcon = (menu) =>
+  menu?.isLeaf ? (
+    <MdDescription className="me-1 text-muted" aria-label="Page" />
+  ) : (
+    <MdFolderOpen className="me-1 text-muted" aria-label="Group" />
+  );
 
-    if (!item?.isLeaf) {
-      node.children = convertToTreeNode(item.children, key);
-      node.icon = <i className="fa-solid fa-folder-tree"></i>;
-    } else {
-      node.icon = <i className="fa-solid fa-arrow-right"></i>;
-    }
-    return node;
-  });
-};
+const hasFieldAnywhere = (nodes, key) =>
+  (nodes ?? []).some(
+    (node) =>
+      (node?.[key] !== undefined && node?.[key] !== null) ||
+      hasFieldAnywhere(node?.children, key)
+  );
 
 const Menus = () => {
-  const [moduleId, setModuleId] = useState('');
-  const [subModuleId, setSubModuleId] = useState('');
-  const [menuActionType, setMenuActionType] = useState({});
+  // { mode: 'add' | 'edit', node } - node is the clicked row, null = top level.
+  const [menuDialog, setMenuDialog] = useState(null);
 
-  //getting modules
-  const { data: { data: modules = [] } = {}, isLoading: moduleLoading } =
-    useQuery(
-      [`/api/Module/DropdownForModules`],
+  const queryClient = useQueryClient();
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    hasUpdatePermission,
+    hasDeletePermission
+  } = useAccessPermission();
 
-      {
-        cacheTime: 0,
-        onSuccess: (res = []) => {
-          if (!res.isSuccess) {
-            toast.error(res.message);
-          }
-        },
-        onError: (response) => {
-          notifyError(response.data.message);
-        }
-      }
-    );
+  const { control, setValue } = useForm({
+    defaultValues: { moduleId: '', subModuleId: '' }
+  });
+  const subModuleId = useWatch({ control, name: 'subModuleId' });
 
-  //getting Services
-  const { data: { data: submodules = [] } = {}, isLoading: submoduleLoading } =
-    useQuery(
-      [`/api/Submodule/DropdownForSubmodulesByModuleId/${moduleId}`, moduleId],
+  const {
+    data: { data: menuData = [] } = {},
+    isLoading: menuLoading,
+    refetch: menuDataRefetch
+  } = useQuery([`/api/Menu/GetAll?SubmoduleId=${subModuleId}`], {
+    enabled: !!subModuleId && hasViewPermission
+  });
 
-      {
-        enabled: !!moduleId,
-        onError: (response) => {
-          notifyError(response.data.message);
-        }
-      }
-    );
+  const menuTree = useMemo(
+    () => (Array.isArray(menuData) ? menuData : []),
+    [menuData]
+  );
 
-  // service wise menu
-  const { data: { data: menuData = [] } = {}, refetch: menuDataRefetch } =
-    useQuery([`/api/Menu/GetAll?SubmoduleId=${subModuleId}`], {
-      enabled: !!subModuleId
+  // Add / edit / delete all change the sidebar too, so its menu is refreshed
+  // alongside this tree.
+  const handleMenuChanged = () => {
+    queryClient.refetchQueries([
+      `/api/Menu/GetUserWiseMenu?subModuleId=${subModuleId}`
+    ]);
+    menuDataRefetch();
+  };
+
+  const { mutate: deleteMenuMutation, isLoading: deleteMenuLoading } =
+    useSecurityDelete({
+      endpoint: '/api/Menu/Delete',
+      onSuccess: handleMenuChanged
     });
 
-  const treeData = convertToTreeNode(menuData);
+  const handleDelete = (menu) => {
+    if (!menu?.id) return;
+    deleteConfirmation({
+      text: `Delete the menu "${menu?.name}"? This action cannot be undone!`
+    }).then(({ isConfirmed }) => {
+      if (isConfirmed) deleteMenuMutation(menu.id);
+    });
+  };
 
-  const contextActions = [
+  // Route and order are shown only when the tree endpoint sends them.
+  const columns = useMemo(
+    () =>
+      [
+        {
+          header: 'Menu Name',
+          accessorKey: 'name',
+          size: 320,
+          // DataTable draws this column itself: a chevron on rows with
+          // children, `leafIcon` on the rest (pages and empty groups).
+          meta: { leafIcon: nodeIcon }
+        },
+        {
+          header: 'Type',
+          accessorKey: 'isLeaf',
+          size: 110,
+          enableColumnFilter: false,
+          cell: (info) => (info.getValue() ? 'Page' : 'Group')
+        },
+        hasFieldAnywhere(menuTree, 'frontendRoute') && {
+          header: 'Frontend Route',
+          accessorKey: 'frontendRoute',
+          size: 240,
+          cell: (info) => info.getValue() || '-'
+        },
+        hasFieldAnywhere(menuTree, 'menuOrder') && {
+          header: 'Order',
+          accessorKey: 'menuOrder',
+          size: 90,
+          meta: { align: 'right' },
+          cell: (info) => info.getValue() ?? '-'
+        }
+      ].filter(Boolean),
+    [menuTree]
+  );
+
+  const actionIcons = [
     {
-      title: 'Add',
-      hideCheck: (node) => !!node?.isLeaf,
-      action: (node) => {
-        node['action'] = 'add';
-        setMenuActionType(node);
-      },
-      permissionCode: AdminComponentCode.Add
+      icon: <MdAdd color="white" size={16} />,
+      handler: (menu) => setMenuDialog({ mode: 'add', node: menu }),
+      bgColor: 'btn-success',
+      tooltip: 'Add sub-menu',
+      isShow: ({ original }) => hasAddPermission && !original?.isLeaf
     },
     {
-      title: 'Edit',
-      hideCheck: (node) => node?.key === '0',
-      action: (node) => {
-        node['action'] = 'edit';
-        setMenuActionType(node);
-      },
-      permissionCode: AdminComponentCode.Update
+      icon: <MdModeEditOutline color="white" size={16} />,
+      handler: (menu) => setMenuDialog({ mode: 'edit', node: menu }),
+      bgColor: 'btn-warning',
+      tooltip: 'Edit',
+      isShow: () => hasUpdatePermission
     },
     {
-      title: 'Delete',
-      hideCheck: (node) => !!node?.children?.length,
-      action: (node) => {
-        node['action'] = 'delete';
-        setMenuActionType(node);
-      },
-      permissionCode: AdminComponentCode.Delete
+      icon: <MdDelete color="white" size={16} />,
+      handler: handleDelete,
+      bgColor: 'btn-danger',
+      tooltip: 'Delete',
+      // A menu with children has to be emptied first.
+      isShow: ({ original }) =>
+        hasDeletePermission && !original?.children?.length,
+      disableHandler: () => deleteMenuLoading
     }
   ];
 
-  const clearMenuIds = () => {
-    menuDataRefetch();
-    setMenuActionType({});
-  };
-
   return (
     <Fragment>
-      <PageTitle
-        activeMenu="Menu"
-        motherMenu="Configuration"
-        pageContent="Menu"
-      />
+      <AccPageTitle activeMenu="Menu" motherMenu="Configuration" />
 
-      <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">Menu</h4>
-            </div>
-            <div className="card-body px-4">
-              <div className="row">
-                <div className="col-xl-6">
-                  <div className="form-group mb-3 row">
-                    <label
-                      className="col-lg-4 col-form-label"
-                      htmlFor="input-moduleId">
-                      Module Name <span className="text-danger">&nbsp;*</span>
-                    </label>
-                    <div className="col-lg-6">
-                      <ReactSelectInput
-                        id="moduleId"
-                        options={modules}
-                        isLoading={moduleLoading}
-                        value={moduleId}
-                        onChange={(value) => {
-                          setModuleId(value);
-                          setSubModuleId('');
-                        }}
-                      />
-                    </div>
-                  </div>
-                  <div className="form-group mb-3 row">
-                    <label
-                      className="col-lg-4 col-form-label"
-                      htmlFor="input-subModuleId">
-                      Submodule Name{' '}
-                      <span className="text-danger">&nbsp;*</span>
-                    </label>
-                    <div className="col-lg-6">
-                      <ReactSelectInput
-                        id="subModuleId"
-                        options={submodules}
-                        readOnly={!moduleId}
-                        isLoading={moduleId && submoduleLoading}
-                        value={subModuleId}
-                        onChange={(value) => {
-                          setSubModuleId(value);
-                        }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+      <div className="card">
+        <CommonCardHeader title="Menu" disabledAdd disabledFilter />
+        <div className="card-body">
+          <div className="row">
+            <ModuleSubmoduleFields control={control} setValue={setValue} />
           </div>
         </div>
-
-        {!!subModuleId && (
-          <PermissionWrapper componentCode={AdminComponentCode.View}>
-            <div className="col-lg-12">
-              <div className="row">
-                <div className="col-xl-12">
-                  <div className="card">
-                    <div className="card-header">
-                      <h4 className="card-title">Menu Tree View</h4>
-                    </div>
-                    <div className="card-body p-4">
-                      <ReactTreeView
-                        treeData={treeData}
-                        contextActions={contextActions}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </PermissionWrapper>
-        )}
       </div>
 
-      {!!menuActionType?.action && (
+      {!!subModuleId && (
+        <div className="card">
+          <CommonCardHeader
+            title="Menu Tree"
+            handleAdd={() => setMenuDialog({ mode: 'add', node: null })}
+            disabledAdd={!hasAddPermission}
+            disabledFilter
+          />
+          <div className="card-body">
+            {hasViewPermission ? (
+              <DataTable
+                columns={columns}
+                data={menuTree}
+                isTree
+                childKey="children"
+                renderFirstColumHeaderName
+                isExpanded
+                isLoading={menuLoading}
+                canPaginate={false}
+                showColFilter={false}
+                actionIcons={actionIcons}
+                testId="menu-tree"
+              />
+            ) : (
+              <UnauthorizedError />
+            )}
+          </div>
+        </div>
+      )}
+
+      {!!menuDialog && (
         <MenuActionModal
+          mode={menuDialog.mode}
+          node={menuDialog.node}
           subModuleId={subModuleId}
-          menuAction={menuActionType}
-          handleClose={clearMenuIds}
+          onSaved={handleMenuChanged}
+          handleClose={() => setMenuDialog(null)}
         />
       )}
     </Fragment>

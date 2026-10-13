@@ -1,15 +1,20 @@
+// --- third-party packages ---
 import React, { Fragment, useMemo } from 'react';
-import { Button } from 'react-bootstrap';
-import { MdAddCircle, MdDelete, MdRemoveCircle } from 'react-icons/md';
-import { useFieldArray, useWatch } from 'react-hook-form';
-import CommonInputFields from '../../../components/common/CommonInputFields';
 import { useQuery } from '@tanstack/react-query';
-import encryptedSecurityAPI from '../../../../security/helpers/encryptedSecurityAPI';
-import useGET from '../../../hooks/use-get.hook';
-import { API } from '../../../api/endpoints';
-import CommonTooltip from '../../../components/common/CommonTooltip';
+import { Button } from 'react-bootstrap';
+import { useFieldArray, useWatch } from 'react-hook-form';
+import { MdAddCircle, MdDelete, MdRemoveCircle } from 'react-icons/md';
 import { useLocation } from 'react-router-dom';
-import { toPositiveIntOrNull } from '../../../utils/other-text';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import useGET from '@accounting/hooks/use-get.hook';
+import { toPositiveIntOrNull } from '@accounting/utils/other-text';
+
+// --- other modules ---
+import encryptedSecurityAPI from '@/security/helpers/encryptedSecurityAPI';
 
 export const initialMapping = {
   userBranchId: null,
@@ -287,4 +292,3 @@ const UserBranchRoleMap = ({
 };
 
 export default UserBranchRoleMap;
-

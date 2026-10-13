@@ -1,25 +1,27 @@
+// --- third-party packages ---
 import React, { useMemo, useState } from 'react';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
-import { notifySuccess } from '@accounting/utils/customToast';
-import { deleteConfirmation } from '../../../../flight/helpers/swalConfirmations';
-import CommonCardHeader from '../../../components/common/CommonCardHeader';
-import CommonFilterFields from '../../../components/common/CommonFilterFields';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-import { useUserContext } from '../../../../context/UserProvider';
-
-//CRUD HOOKS
-import { API } from '../../../api/endpoints';
-import useDelete from '../../../hooks/use-delete';
-import useGET from '../../../hooks/use-get.hook';
-import useIsSearching from '../../../hooks/useIsSearching';
-
-import UnauthorizedError from '../../../../common/pages/Error/UnauthorizedError';
-import useAccessPermission from '../../../hooks/useAccessPermission';
-import useExcelDownload from '../../../hooks/use-download-excel';
-
 import { useLocation, useNavigate } from 'react-router-dom';
-import DataTable from '../../../components/common/DataTable/DataTable';
-import AccPageTitle from '../../../components/common/AccPageTitle';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import useDelete from '@accounting/hooks/use-delete';
+import useExcelDownload from '@accounting/hooks/use-download-excel';
+import useGET from '@accounting/hooks/use-get.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
+import { notifySuccess } from '@accounting/utils/customToast';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { useUserContext } from '@/context/UserProvider';
+import { USER_BRANCH_MAPPING } from '@/security/helpers/pathName';
 
 const renderIsDefaultCell = (v) =>
   v ? <span>🟢 YES</span> : <span>🔴 NO</span>;
@@ -57,7 +59,7 @@ const UserBranch = () => {
   };
 
   const handleAddBtn = () => {
-    navigate('mapping');
+    navigate(USER_BRANCH_MAPPING);
   };
 
   //Delete Map
@@ -303,4 +305,3 @@ const UserBranch = () => {
 };
 
 export default UserBranch;
-

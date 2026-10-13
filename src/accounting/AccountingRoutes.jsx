@@ -146,12 +146,14 @@ const GlCodeMapping = lazy(
 const CashFlowStatement = lazy(
   () => import('./pages/centralconfiguration/CashFlowStatement')
 );
-const UserBranch = lazy(
-  () => import('./pages/centralconfiguration/userBranchRoleMap/UserBranch')
-);
-const UserBranchMap = lazy(
-  () => import('./pages/centralconfiguration/userBranchRoleMap/UserBranchMap')
-);
+// 2026-10-13: user-branch moved to the Admin module's route list
+// (src/security/AdminRoutes.jsx), still under AccountingAdminOutlet.
+// const UserBranch = lazy(
+//   () => import('./pages/centralconfiguration/userBranchRoleMap/UserBranch')
+// );
+// const UserBranchMap = lazy(
+//   () => import('./pages/centralconfiguration/userBranchRoleMap/UserBranchMap')
+// );
 const ConsumerUserMap = lazy(
   () => import('./pages/centralconfiguration/ConsumerUserMap')
 );
@@ -620,18 +622,19 @@ const AccountingRoutes = [
     path: 'cash-flow-caption',
     element: <CashFlowStatement />
   },
-  {
-    path: 'user-branch',
-    element: <UserBranch />
-  },
-  {
-    path: 'user-branch/mapping',
-    element: <UserBranchMap />
-  },
-  {
-    path: 'user-branch/:id',
-    element: <UserBranchMap />
-  },
+  // 2026-10-13: moved to src/security/AdminRoutes.jsx (see note above).
+  // {
+  //   path: 'user-branch',
+  //   element: <UserBranch />
+  // },
+  // {
+  //   path: 'user-branch/mapping',
+  //   element: <UserBranchMap />
+  // },
+  // {
+  //   path: 'user-branch/:id',
+  //   element: <UserBranchMap />
+  // },
   {
     path: 'data-upload',
     element: <DataUpload />

@@ -1,43 +1,105 @@
 // --- third-party packages ---
-import { Fragment, useState } from 'react';
+import React, { Fragment, useMemo, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
-import Swal from 'sweetalert2';
+import {
+  MdDelete,
+  MdKey,
+  MdLockReset,
+  MdModeEditOutline
+} from 'react-icons/md';
 import * as yup from 'yup';
 
 // --- other modules ---
-import FormPermissionWrapper from '@/common/components/AuthorizationComponents/FormPermissionWrapper';
-import PermissionWrapper from '@/common/components/AuthorizationComponents/PermissionWrapper';
-import SelectInputController from '@/common/components/FormComponents/SelectInputController';
-import SimpleFormActions from '@/common/components/FormComponents/SimpleFormActions';
-import SimpleFormBuilder from '@/common/components/FormComponents/SimpleFormBuilder';
-import SwitchInputController from '@/common/components/FormComponents/SwitchInputController';
-import ActiveStatusTableCell from '@/common/components/TableComponents/ActiveStatusTableCell';
-import useUrlPagination from '@/common/hooks/useUrlPagination';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import Loading from '@accounting/components/common/Loading';
+import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useAccUrlPagination from '@accounting/hooks/useAccUrlPagination';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
+import { checkForConfirmation } from '@accounting/utils/other-text';
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AdminComponentCode } from '@/constants/PermissionComponentCode';
 import { useUserContext } from '@/context/UserProvider';
-import SimpleTableBuilder from '@/flight/components/Common/TableComponents/SimpleTableBuilder';
-import TablePagination from '@/flight/components/Common/TableComponents/TablePagination';
-import TableSearchBar from '@/flight/components/Common/TableComponents/TableSearchBar';
-import PageTitle from '@/flight/components/SharedLayouts/PageTitle';
-import { notifyError } from '@/flight/components/SharedLayouts/Toaster';
-import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
-import { handleOnErrorValidationMessage } from '@/flight/helpers/validationMessageHandler';
-import { scrollToForm } from '@/utilities/helperUtils';
 import { validateEmail } from '@/utilities/validationUtils';
 
 // --- local ---
+import AdminFormActions from '../../components/common/AdminFormActions';
+import StatusBadge from '../../components/common/StatusBadge';
 import useSecurityCreate from '../../hooks/useSecurityCreate';
 import useSecurityDelete from '../../hooks/useSecurityDelete';
 import useSecurityUpdate from '../../hooks/useSecurityUpdate';
 
-const Users = () => {
-  const [userId, setUserId] = useState('');
-  const { userData, userRefetch, companyInfo } = useUserContext();
-  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
+const EMPTY_FORM = { email: '', userName: '', roleId: '', isActive: true };
 
-  //getting all users data
+const toFormValues = (user) => ({
+  email: user?.email ?? '',
+  userName: user?.userName ?? '',
+  roleId: user?.roleId ?? '',
+  isActive: user?.isActive ?? true
+});
+
+const filterFields = [
+  {
+    label: 'User Name or Email',
+    name: 'search',
+    type: 'text',
+    placeholder: 'Search with user name or email'
+  }
+];
+
+const buildUserSchema = (isMultiBranch) =>
+  yup.object({
+    userName: yup
+      .string()
+      .trim()
+      .required('Name is required')
+      .max(200, 'Name should be less than 200 characters'),
+    email: validateEmail()
+      .required('Email is required')
+      .max(200, 'Email should be less than 200 characters')
+      .test(
+        'no-gmail',
+        'Gmail is not allowed',
+        (value) => !value || !/@gmail\.com$/i.test(value.trim())
+      ),
+    // A multi-branch company assigns roles per branch (User Branch), so the
+    // user-level role is optional there.
+    roleId: isMultiBranch
+      ? yup
+          .string()
+          .transform((p, o) => (o === '' || o == null ? null : p))
+          .nullable()
+      : yup
+          .string()
+          .transform((p, o) => (o === '' ? null : p))
+          .required('Role is required')
+  });
+
+const Users = () => {
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [userId, setUserId] = useState('');
+  const [searchLayout, setSearchLayout] = useState(false);
+
+  const { userData, userRefetch, companyInfo } = useUserContext();
+  const { hasViewPermission, hasAddPermission } = useAccessPermission();
+  const {
+    page,
+    size,
+    searchParam,
+    setPage,
+    setSize,
+    setSearch,
+    rollbackPageByRecords
+  } = useAccUrlPagination();
+  const isUpdating = !!userId;
+  const isMultiBranch = Boolean(companyInfo?.isMultiBranch);
+
   const {
     isLoading: allUserLoading,
     refetch,
@@ -47,375 +109,324 @@ const Users = () => {
       `/api/User/GetAll?UserNameOrEmail=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
-      onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalRecords);
-      }
+      enabled: hasViewPermission,
+      // A delete that empties the last page steps back to the one before.
+      onSuccess: ({ data }) => rollbackPageByRecords(data?.totalRecords)
     }
   );
 
-  //getting roles
-  const { data: { data: roles = [] } = {} } = useQuery(
+  const { data: { data: roles = [] } = {}, isLoading: rolesLoading } = useQuery(
     [`/api/Role/DropdownForRoles`],
     {
-      cacheTime: 0,
-      onError: (response) => {
-        notifyError(response?.data?.message);
-      }
+      enabled: isFormOpen,
+      onError: errorMessageHandler
     }
   );
 
-  const filteredRoles =
-    userData.roleId !== 1 ? roles.filter((role) => role.id !== 1) : roles;
+  // Only a super admin (role 1) may hand out the super admin role.
+  const filteredRoles = useMemo(
+    () =>
+      userData?.roleId !== 1
+        ? (roles ?? []).filter((role) => role.id !== 1)
+        : (roles ?? []),
+    [roles, userData?.roleId]
+  );
 
-  const isMultiBranch = Boolean(companyInfo?.isMultiBranch);
+  const userSchema = useMemo(
+    () => buildUserSchema(isMultiBranch),
+    [isMultiBranch]
+  );
 
-  const userSchema = yup
-    .object()
-    .shape({
-      userName: yup
-        .string()
-        .trim()
-        .required('Name is required')
-        .max(200, 'Name should be less than 200 characters'),
-      email: validateEmail()
-        .required('Email is required')
-        .max(200, 'Email should be less than 200 characters')
-        .test(
-          'no-gmail',
-          'Gmail is not allowed',
-          (value) => !value || !/@gmail\.com$/i.test(value.trim())
-        ),
-      roleId: isMultiBranch
-        ? yup
-            .string()
-            .transform((p, o) => (o === '' || o == null ? null : p))
-            .nullable()
-        : yup
-            .string()
-            .transform((p, o) => (o === '' ? null : p))
-            .required('Role is required')
-    })
-    .required();
-
-  // user create mutation
-  const { mutate: userAddMutate, isLoading: userLoading } = useSecurityCreate({
-    endpoint: '/api/User/Add',
-    onSuccess: () => {
-      refetch();
-      reset();
-    }
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors }
+  } = useForm({
+    resolver: yupResolver(userSchema),
+    defaultValues: EMPTY_FORM
   });
-  // user update mutation
+
+  const closeForm = () => {
+    setIsFormOpen(false);
+    setUserId('');
+    reset(EMPTY_FORM);
+  };
+
+  const { data: { data: singleUser } = {}, isFetching: singleUserLoading } =
+    useQuery([`/api/User/Get/${userId}`], {
+      enabled: isUpdating,
+      onSuccess: ({ data }) => reset(toFormValues(data)),
+      onError: (error) => {
+        errorMessageHandler(error);
+        closeForm();
+      }
+    });
+
+  const { mutate: userAddMutate, isLoading: userAddLoading } =
+    useSecurityCreate({
+      endpoint: '/api/User/Add',
+      onSuccess: () => {
+        closeForm();
+        refetch();
+      }
+    });
+
   const { mutate: userUpdateMutate, isLoading: userUpdateLoading } =
     useSecurityUpdate({
       endpoint: '/api/User/Update',
       onSuccess: ({ data }) => {
-        setUserId('');
+        closeForm();
         refetch();
-        reset();
-
+        // Editing yourself changes what the header and permissions show.
         if (data?.data && userData?.id === data?.data?.id) {
           userRefetch();
         }
       }
     });
 
-  const { data: { data: singleUsers = {} } = {} } = useQuery(
-    [`/api/User/Get/${userId}`],
-    {
-      enabled: !!userId,
-      onSuccess: ({ data }) => {
-        setFormValues(data);
-      },
-      onError: (response) => {
-        setUserId('');
-        handleOnErrorValidationMessage(response);
-      }
-    }
-  );
+  const { mutate: userDeleteMutate, isLoading: userDeleteLoading } =
+    useSecurityDelete({ endpoint: '/api/User/Delete', onSuccess: refetch });
 
-  // user submit form
-  const { handleSubmit, setFocus, setValue, reset, control } = useForm({
-    mode: 'all',
-    resolver: yupResolver(userSchema)
+  const { mutate: passwordResetMutate, isLoading: passwordResetLoading } =
+    useSecurityCreate({
+      endpoint: '/api/User/ResetUserPasswordByAdmin',
+      onSuccess: refetch
+    });
+
+  const {
+    mutate: authenticatorResetMutate,
+    isLoading: authenticatorResetLoading
+  } = useSecurityCreate({
+    endpoint: '/api/User/ResetUserAuthenticatorByAdmin',
+    onSuccess: refetch
   });
 
   const onSubmit = (data) => {
     // When Role is optional (multi-branch) and left unselected, send null.
     const payload = { ...data, roleId: data.roleId ?? null };
-    if (userId) {
+    if (isUpdating) {
       userUpdateMutate({ ...payload, id: userId });
     } else {
       userAddMutate(payload);
     }
   };
 
-  const formInputs = [
-    {
-      name: 'email',
-      required: true,
-      inputProps: {
-        type: 'email'
-      }
-    },
-    {
-      label: 'Name',
-      name: 'userName',
-      required: true
-    },
-    {
-      label: 'Role',
-      name: 'roleId',
-      required: !isMultiBranch,
-      controller: SelectInputController,
-      inputProps: {
-        options: filteredRoles,
-        readOnly: isMultiBranch && !!userId
-      }
-    },
-    {
-      label: 'Status',
-      name: 'isActive',
-      controller: SwitchInputController,
-      inputProps: {
-        activeText: 'Active',
-        inactiveText: 'Inactive'
-      }
-    }
-  ];
+  const handleAdd = () => {
+    setUserId('');
+    reset(EMPTY_FORM);
+    setSearchLayout(false);
+    setIsFormOpen(true);
+  };
 
-  const filteredFormInputs = formInputs?.filter((item) => !item?.hideField);
+  const handleEdit = (row) => {
+    setUserId(row?.id);
+    setSearchLayout(false);
+    setIsFormOpen(true);
+  };
 
-  const setFormValues = (data) => {
-    reset();
+  const handleDelete = (row) => {
+    if (!row?.id) return;
+    deleteConfirmation().then(({ isConfirmed }) => {
+      if (!isConfirmed) return;
+      if (row.id === userId) closeForm();
+      userDeleteMutate(row.id);
+    });
+  };
 
-    filteredFormInputs.forEach((el) => {
-      setValue(el.name, data[el.name]);
+  const confirmReset = (what, row) =>
+    checkForConfirmation({
+      title: `Reset ${what}${row?.userName ? ` for ${row.userName}` : ''}?`,
+      msg: "You won't be able to revert this!",
+      isWarning: true,
+      confirmButtonText: 'Yes, reset it!'
     });
 
-    setFocus(filteredFormInputs[0].name);
-    scrollToForm();
-  };
-
-  // user Delete mutation
-  const { mutate: userDeleteMutate } = useSecurityDelete({
-    endpoint: '/api/User/Delete',
-    onSuccess: () => {
-      Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
-      refetch();
-      reset();
-      setUserId(null);
-    }
-  });
-
-  // password reset mutation
-  const { mutate: passwordResetMutate } = useSecurityCreate({
-    endpoint: '/api/User/ResetUserPasswordByAdmin',
-    onSuccess: () => {
-      Swal.fire('Reset Password!', 'Password has been reset.', 'success');
-      refetch();
-    }
-  });
-
-  // authentication reset mutation
-  const { mutate: authenticatorResetMutate } = useSecurityCreate({
-    endpoint: '/api/User/ResetUserAuthenticatorByAdmin',
-    onSuccess: () => {
-      Swal.fire(
-        'Reset Authenticator!',
-        'Authenticator has been reset.',
-        'success'
-      );
-      refetch();
-    }
-  });
-
-  const userDeleteHandler = (id) => {
-    if (id) {
-      deleteConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          userDeleteMutate(id);
-        }
-      });
+  const handlePasswordReset = async (row) => {
+    if (row?.id && (await confirmReset('Password', row))) {
+      passwordResetMutate({ id: row.id });
     }
   };
 
-  const passwordResetHandler = async (id, userName = '') => {
-    if (id) {
-      const { isConfirmed } = await Swal.fire({
-        title: `Reset Password ${!!userName && 'for ' + userName}?`,
-        text: "You won't be able to revert this!",
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#9568FF',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes, reset it!'
-      });
-
-      if (isConfirmed) {
-        passwordResetMutate({ id });
-      }
+  const handleAuthenticatorReset = async (row) => {
+    if (row?.id && (await confirmReset('Authenticator', row))) {
+      authenticatorResetMutate({ id: row.id });
     }
   };
 
-  const authenticatorResetHandler = async (id, userName = '') => {
-    if (id) {
-      const { isConfirmed } = await Swal.fire({
-        title: `Reset Authenticator ${!!userName && 'for ' + userName}?`,
-        text: "You won't be able to revert this!",
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#9568FF',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes, reset it!'
-      });
+  const handleFormReset = () =>
+    reset(isUpdating ? toFormValues(singleUser) : EMPTY_FORM);
 
-      if (isConfirmed) {
-        authenticatorResetMutate({ id });
-      }
-    }
-  };
-
-  const tableColumns = [
-    {
-      field: 'id',
-      headerName: 'SL',
-      headerClasses: 'w-5 text-center',
-      bodyClasses: 'text-center fw-bold',
-      renderCell: ({ index }) => (page - 1) * size + (index + 1)
-    },
-    {
-      field: 'userName'
-    },
-    {
-      field: 'email'
-    },
+  const headings = [
+    { label: 'User Name', key: 'userName' },
+    { label: 'Email', key: 'email' },
     // Hidden on a multi-branch company: a user's role is not a single
-    // company-wide value there, which is also why `roleId` is optional in the
-    // schema and read-only on update above. Spread rather than a `&&`, so the
-    // column is absent from the array entirely instead of leaving a falsy hole
-    // for SimpleTableBuilder to render.
-    ...(isMultiBranch
-      ? []
-      : [
-          {
-            field: 'roleName',
-            headerName: 'User Role'
-          }
-        ]),
+    // company-wide value there, which is also why `roleId` is optional in
+    // the schema and read-only on update.
+    ...(isMultiBranch ? [] : [{ label: 'User Role', key: 'roleName' }]),
     {
-      field: 'isActive',
-      headerName: 'Status',
-      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
-    },
-    {
-      field: 'actions',
-      headerClasses: 'w-10 text-center',
-      renderCell: ({ row }) => (
-        <div className="d-flex gap-1 justify-content-center">
-          <PermissionWrapper componentCode={AdminComponentCode.Update}>
-            <button
-              onClick={() => setUserId(row?.id)}
-              title="User Update"
-              className="btn btn-success shadow btn-xs sharp me-1"
-              disabled={row?.id === userId}>
-              <i className="fas fa-edit"></i>
-            </button>
-          </PermissionWrapper>
-          <PermissionWrapper
-            componentCode={AdminComponentCode.UserResetPassword}>
-            <button
-              onClick={() => passwordResetHandler(row?.id, row?.userName)}
-              className="btn btn-warning shadow btn-xs sharp me-1"
-              title="Password Reset">
-              <i className="fas fa-key"></i>
-            </button>
-          </PermissionWrapper>
-          <PermissionWrapper
-            componentCode={AdminComponentCode.UserResetAuthenticator}>
-            <button
-              onClick={() => authenticatorResetHandler(row?.id, row?.userName)}
-              className="btn btn-secondary shadow btn-xs sharp me-1"
-              title="Authenticator Reset">
-              <i className="fa-solid fa-unlock"></i>
-            </button>
-          </PermissionWrapper>
-          <PermissionWrapper componentCode={AdminComponentCode.Delete}>
-            <button
-              className="btn btn-danger shadow btn-xs sharp"
-              title="User Delete"
-              onClick={() => {
-                userDeleteHandler(row?.id);
-              }}>
-              <i className="fa fa-trash"></i>
-            </button>
-          </PermissionWrapper>
-        </div>
-      )
+      label: 'Status',
+      key: 'isActive',
+      className: 'text-center',
+      style: { width: '8rem' },
+      render: (value) => <StatusBadge isActive={value} />
     }
   ];
 
-  const handleFormReset = () => {
-    reset();
-    setUserId(null);
-  };
+  const actionIcons = [
+    {
+      icon: <MdModeEditOutline color="white" size={16} />,
+      handler: handleEdit,
+      bgColor: 'btn-warning',
+      tooltip: 'Edit',
+      componentCode: AdminComponentCode.Update,
+      disableHandler: (row) => row?.id === userId
+    },
+    {
+      icon: <MdKey color="white" size={16} />,
+      handler: handlePasswordReset,
+      bgColor: 'btn-info',
+      tooltip: 'Reset password',
+      componentCode: AdminComponentCode.UserResetPassword,
+      disableHandler: () => passwordResetLoading
+    },
+    {
+      icon: <MdLockReset color="var(--btn-secondary-text)" size={16} />,
+      handler: handleAuthenticatorReset,
+      bgColor: 'btn-secondary',
+      tooltip: 'Reset authenticator',
+      componentCode: AdminComponentCode.UserResetAuthenticator,
+      disableHandler: () => authenticatorResetLoading
+    },
+    {
+      icon: <MdDelete color="white" size={16} />,
+      handler: handleDelete,
+      bgColor: 'btn-danger',
+      tooltip: 'Delete',
+      componentCode: AdminComponentCode.Delete,
+      disableHandler: () => userDeleteLoading
+    }
+  ];
 
   return (
     <Fragment>
-      <PageTitle activeMenu="User" motherMenu="User Management" />
+      <AccPageTitle activeMenu="User" motherMenu="User Management" />
 
-      <div className="row">
-        <FormPermissionWrapper addComponentCode={AdminComponentCode.Add}>
-          <div className="col-lg-12">
-            <div className="card">
-              <div className="card-header">
-                <h4 className="card-title">
-                  {userId ? 'Update' : 'Create'} User
-                </h4>
-              </div>
-              <div className="card-body">
-                <div className="form-validation">
-                  <form
-                    className="form-valide"
-                    onSubmit={handleSubmit(onSubmit)}>
-                    <SimpleFormBuilder
+      <div className="card">
+        <CommonCardHeader
+          title={
+            isFormOpen
+              ? `${isUpdating ? 'Update' : 'Create'} User`
+              : 'Users List'
+          }
+          addbtn={isFormOpen}
+          handleAdd={handleAdd}
+          handleClose={closeForm}
+          searchlayout={searchLayout}
+          setSearchLayout={setSearchLayout}
+          refetch={refetch}
+          disabledAdd={!hasAddPermission}
+          disabledFilter={!hasViewPermission}
+        />
+
+        {isFormOpen && (
+          <div className="card-body border-bottom">
+            {isUpdating && singleUserLoading ? (
+              <Loading />
+            ) : (
+              <form onSubmit={handleSubmit(onSubmit)} noValidate>
+                <div className="row">
+                  <div className="col-12 col-md-6 col-xl-3">
+                    <CommonInputFields
+                      name="email"
+                      label="Email"
+                      type="text"
+                      inputMode="email"
+                      placeholder="name@company.com"
+                      required
+                      floatingLabel
                       control={control}
-                      formInputs={filteredFormInputs}
+                      errors={errors}
                     />
-                    <SimpleFormActions
-                      onFormReset={handleFormReset}
-                      onUpdateReset={() => setFormValues(singleUsers)}
-                      isUpdating={!!userId}
-                      isLoading={userLoading || userUpdateLoading}
+                  </div>
+                  <div className="col-12 col-md-6 col-xl-3">
+                    <CommonInputFields
+                      name="userName"
+                      label="Name"
+                      type="text"
+                      placeholder="Enter full name"
+                      required
+                      floatingLabel
+                      control={control}
+                      errors={errors}
                     />
-                  </form>
+                  </div>
+                  <div className="col-12 col-md-6 col-xl-3">
+                    <CommonInputFields
+                      name="roleId"
+                      label="Role"
+                      type="searchableDropdown"
+                      placeholder="Select role"
+                      required={!isMultiBranch}
+                      isClearable={isMultiBranch}
+                      readOnly={isMultiBranch && isUpdating}
+                      options={filteredRoles}
+                      isLoading={rolesLoading}
+                      optionMaxWidth="400px"
+                      floatingLabel
+                      control={control}
+                      errors={errors}
+                    />
+                  </div>
+                  <div className="col-12 col-md-6 col-xl-3">
+                    <CommonInputFields
+                      name="isActive"
+                      label="Status"
+                      type="status"
+                      floatingLabel
+                      control={control}
+                      errors={errors}
+                    />
+                  </div>
                 </div>
-              </div>
-            </div>
-          </div>
-        </FormPermissionWrapper>
-        <PermissionWrapper componentCode={AdminComponentCode.View}>
-          <div className="col-lg-12">
-            <div className="card">
-              <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-                <h4 className="card-title">Users List</h4>
-                <TableSearchBar placeholderText="Search with User Name or Email" />
-              </div>
-              <div className="card-body">
-                <SimpleTableBuilder
-                  columns={tableColumns}
-                  data={allUsers?.data}
-                  tableLoading={allUserLoading}
+                <AdminFormActions
+                  isUpdating={isUpdating}
+                  isSaving={userAddLoading || userUpdateLoading}
+                  onReset={handleFormReset}
+                  testIdPrefix="user-form"
                 />
+              </form>
+            )}
+          </div>
+        )}
 
-                <TablePagination
-                  totalPages={allUsers?.totalPages}
-                  totalRecords={allUsers?.totalRecords}
-                />
-              </div>
-            </div>
-          </div>
-        </PermissionWrapper>
+        {searchLayout && hasViewPermission && (
+          <CommonFilterFields
+            fields={filterFields}
+            searchValues={{ search: searchParam }}
+            getSearchFieldsValue={(values) => setSearch(values?.search ?? '')}
+            refetch={refetch}
+          />
+        )}
+
+        <div className="card-body">
+          {hasViewPermission ? (
+            <CommonTable
+              headings={headings}
+              data={allUsers}
+              isLoading={allUserLoading}
+              actionIcons={actionIcons}
+              page={page}
+              setPage={setPage}
+              size={size}
+              setSize={setSize}
+              highlightedRow={userId}
+              testId="user-table"
+            />
+          ) : (
+            <UnauthorizedError />
+          )}
+        </div>
       </div>
     </Fragment>
   );

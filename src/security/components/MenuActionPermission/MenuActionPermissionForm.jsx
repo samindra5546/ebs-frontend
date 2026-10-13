@@ -1,77 +1,84 @@
+// --- third-party packages ---
 import React from 'react';
-import { useFieldArray, useWatch } from 'react-hook-form';
-import CheckBoxInputController from '../../../common/components/FormComponents/CheckBoxInputController';
+import { Form } from 'react-bootstrap';
+import { useWatch } from 'react-hook-form';
 
-const MenuActionPermissionForm = ({ control = {}, index, menuName }) => {
-  const { fields, replace } = useFieldArray({
-    control,
-    name: `permissionList.${index}.menuActionPermissions`,
-    keyName: 'fieldId'
-  });
+// --- other modules ---
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
 
-  const menuActionPermissions = useWatch({
-    control,
-    name: `permissionList.${index}.menuActionPermissions`
-  });
+// Checkbox grid: there is no per-field validation to show.
+const NO_ERRORS = {};
 
-  const checkedPermissions = menuActionPermissions?.filter(
-    (obj) => obj?.hasPermission
-  );
+const actionsPath = (index) => `permissionList.${index}.menuActionPermissions`;
 
-  const isAllChecked =
-    menuActionPermissions?.length === checkedPermissions?.length;
+/**
+ * Cells of one menu's row in the permission table. Each reads its own slice
+ * of the form, so ticking a box re-renders that row only.
+ */
 
-  function handleCheckBoxChange(value) {
-    const updatedPermissions = menuActionPermissions?.map((obj) => {
-      return {
-        ...obj,
-        hasPermission: value
-      };
-    });
+// Every action of the menu as a checkbox, wrapping.
+export const PermissionCheckboxes = ({ control, index }) => {
+  const actions = useWatch({ control, name: actionsPath(index) }) ?? [];
 
-    replace(updatedPermissions);
-  }
+  if (!actions.length) return <span className="text-muted">No actions</span>;
 
   return (
-    <div className="row">
-      <div className="col-12 d-flex justify-content-between align-items-baseline">
-        <h5 className="mx-0 mb-0">{menuName}</h5>
-
-        <div className={`form-check my-0 py-0`}>
-          <input
-            id={`input-${index}`}
-            className="form-check-input"
+    <div className="d-flex flex-wrap gap-3" style={{ whiteSpace: 'normal' }}>
+      {actions.map((action, innerIndex) => (
+        <div
+          key={action?.id ?? innerIndex}
+          data-route-path={`${action?.apiRoute || '-/-'}`}>
+          <CommonInputFields
+            name={`${actionsPath(index)}.${innerIndex}.hasPermission`}
             type="checkbox"
-            defaultValue={isAllChecked}
-            checked={isAllChecked}
-            onChange={(e) => handleCheckBoxChange(e?.target?.checked)}
+            text={action?.name}
+            noBottomMargin
+            control={control}
+            errors={NO_ERRORS}
           />
-
-          <label
-            className="form-check-label ms-3 fw-medium"
-            htmlFor={`input-${index}`}>
-            Check All
-          </label>
         </div>
-      </div>
-      {fields.map((menuAction, innerIndex) => {
-        return (
-          <div
-            key={menuAction?.fieldId}
-            className="col-xl-3"
-            data-route-path={`${menuAction?.apiRoute || '-/-'}`}>
-            <CheckBoxInputController
-              className="text-break"
-              control={control}
-              name={`permissionList.${index}.menuActionPermissions.${innerIndex}.hasPermission`}
-              activeText={`${menuAction?.name}`}
-              defaultValue={menuAction?.hasPermission}
-            />
-          </div>
-        );
-      })}
+      ))}
     </div>
   );
 };
 
-export default MenuActionPermissionForm;
+// "2 / 5" - how many of the menu's actions this role has.
+export const GrantedCount = ({ control, index }) => {
+  const actions = useWatch({ control, name: actionsPath(index) }) ?? [];
+  const granted = actions.filter((action) => action?.hasPermission).length;
+
+  return (
+    <span className={granted ? 'fw-semibold' : 'text-muted'}>
+      {granted} / {actions.length}
+    </span>
+  );
+};
+
+// Ticks or clears every action of the menu at once.
+export const SelectAllCheckbox = ({ control, setValue, index, menuName }) => {
+  const actions = useWatch({ control, name: actionsPath(index) }) ?? [];
+  const granted = actions.filter((action) => action?.hasPermission).length;
+
+  return (
+    <Form.Check
+      id={`permission-select-all-${index}`}
+      aria-label={`Select all actions of ${menuName}`}
+      checked={actions.length > 0 && granted === actions.length}
+      disabled={!actions.length}
+      ref={(node) => {
+        // Partly granted reads as "some", not as unchecked.
+        if (node) node.indeterminate = granted > 0 && granted < actions.length;
+      }}
+      // Each action's own field, so every checkbox in the row re-renders.
+      onChange={(event) =>
+        actions.forEach((_, innerIndex) =>
+          setValue(
+            `${actionsPath(index)}.${innerIndex}.hasPermission`,
+            event.target.checked,
+            { shouldDirty: true }
+          )
+        )
+      }
+    />
+  );
+};

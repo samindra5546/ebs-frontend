@@ -1,90 +1,102 @@
-import { Table } from 'react-bootstrap';
+// --- third-party packages ---
+import React, { useMemo } from 'react';
+import { Form } from 'react-bootstrap';
 import { useFieldArray, useWatch } from 'react-hook-form';
-import CheckBoxInputController from '../../../../common/components/FormComponents/CheckBoxInputController';
 
-export default function PushNotificationPermissionListForm({ control }) {
-  const { fields, replace } = useFieldArray({
+// --- other modules ---
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+
+// Checkbox grid: there is no per-field validation to show.
+const NO_ERRORS = {};
+
+// Header checkbox: activates or deactivates every listed user at once.
+const SelectAllActive = ({ control, setValue }) => {
+  const permissions = useWatch({ control, name: 'permissionList' }) ?? [];
+  const active = permissions.filter((permission) => permission?.isActive);
+
+  return (
+    <Form.Check
+      id="push-permission-select-all"
+      label="Active"
+      className="d-inline-flex gap-2 mb-0"
+      checked={permissions.length > 0 && active.length === permissions.length}
+      ref={(node) => {
+        if (node) {
+          node.indeterminate =
+            active.length > 0 && active.length < permissions.length;
+        }
+      }}
+      // Each row's own field, not the array as a whole: a root-level
+      // setValue on a field array does not reach the per-row checkboxes.
+      onChange={(event) =>
+        permissions.forEach((_, index) =>
+          setValue(`permissionList.${index}.isActive`, event.target.checked, {
+            shouldDirty: true
+          })
+        )
+      }
+    />
+  );
+};
+
+/**
+ * One row per user of the chosen role: whether they receive the chosen push
+ * notification. Rows carry their field-array `index`, so the table's own
+ * search can hide rows without breaking the form paths of the rest.
+ */
+export default function PushNotificationPermissionListForm({
+  control,
+  setValue
+}) {
+  const { fields } = useFieldArray({
     control,
     name: 'permissionList',
     keyName: 'fieldId'
   });
 
-  const allPermission = useWatch({
-    control,
-    name: 'permissionList'
-  });
-
-  const activePermission = allPermission?.filter(
-    (permission) => permission?.isActive
+  const rows = useMemo(
+    () =>
+      fields.map((permission, index) => ({
+        index,
+        userName: permission?.userName,
+        email: permission?.email
+      })),
+    [fields]
   );
 
-  const isAllChecked = allPermission?.length === activePermission?.length;
-
-  function handleCheckBoxChange(value) {
-    const updatedPermissions = allPermission?.map((permission) => {
-      return {
-        ...permission,
-        isActive: value
-      };
-    });
-
-    replace(updatedPermissions);
-  }
+  const headings = [
+    { label: 'User Name', key: 'userName' },
+    { label: 'User Email', key: 'email' },
+    {
+      label: <SelectAllActive control={control} setValue={setValue} />,
+      key: 'index',
+      className: 'text-center',
+      style: { width: '8rem', textAlign: 'center' },
+      render: (index) => (
+        <div className="d-flex justify-content-center">
+          <CommonInputFields
+            name={`permissionList.${index}.isActive`}
+            type="checkbox"
+            aria-label="Active"
+            noBottomMargin
+            control={control}
+            errors={NO_ERRORS}
+          />
+        </div>
+      )
+    }
+  ];
 
   return (
-    <Table responsive className="primary-table-bordered table-bordered">
-      <thead className="thead-primary">
-        <tr>
-          <th scope="col" className="text-center" style={{ width: '5%' }}>
-            SL
-          </th>
-          <th scope="col" className="w-50">
-            User Name
-          </th>
-          <th scope="col" className="w-50">
-            User Email
-          </th>
-          <th scope="col" className="text-center">
-            <div className={`form-check my-0 py-0`}>
-              <input
-                id={'check-status'}
-                className="form-check-input border"
-                type="checkbox"
-                defaultValue={isAllChecked}
-                checked={isAllChecked}
-                onChange={(e) => handleCheckBoxChange(e?.target?.checked)}
-              />
-
-              <label
-                className="form-check-label ms-3 fw-medium"
-                htmlFor={'check-status'}>
-                Check All Active
-              </label>
-            </div>
-          </th>
-        </tr>
-      </thead>
-
-      <tbody>
-        {fields.map((permission, index) => {
-          return (
-            <tr key={permission.fieldId}>
-              <th className="text-center">{index + 1}</th>
-              <td>{permission?.userName}</td>
-              <td>{permission?.email}</td>
-              <td>
-                <CheckBoxInputController
-                  className="text-break"
-                  control={control}
-                  name={`permissionList.${index}.isActive`}
-                  activeText={'Is Active'}
-                  defaultValue={permission?.isActive}
-                />
-              </td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </Table>
+    <CommonTable
+      headings={headings}
+      data={rows}
+      page={1}
+      size={rows.length || 1}
+      disablePagination
+      enableSearch
+      testId="push-notification-permission-table"
+    />
   );
 }
