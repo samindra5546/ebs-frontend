@@ -1,17 +1,21 @@
 # CLAUDE.md - USB Accounting Frontend
 
 ## Project Overview
-React 18 + Vite 5 accounting application with multi-module navigation, branch management, and themed UI.
+React 19 + Vite 5 accounting application with multi-module navigation, branch management, and themed UI.
 
 ## Quick Reference
 
 ### Tech Stack
-- React 18.2, Vite 5.4, React Router v6
-- Redux + React Query for state
-- React Bootstrap + RSuite for UI
+Installed versions, verified 2026-10-13 (`node -p "require('<pkg>/package.json').version"`):
+- React 19.2 (`react`/`react-dom` 19.2.7), Vite 5.4, React Router 6.30
+- TanStack React Query v4 (4.44) + React Context for state — **no Redux** (not a dependency, no imports)
+- React Bootstrap 2.10 + RSuite 5.83 for UI
 - SCSS (SMACSS architecture in `src/scss/`)
 - PerfectScrollbar for custom scrollbars
-- React Hook Form + Yup for forms
+- React Hook Form 7.80 + Yup 1.7 for forms
+- Playwright 1.63 for end-to-end tests (`e2e/`)
+
+**React 19 removed `ReactDOM.findDOMNode`** (and other legacy APIs). Any library still calling it throws at runtime, while `vite build` stays green. Known case: `react-to-print` 2.x — removed from the project 2026-10-13 together with its only callers (the unused admin-panel B2C Tour / Visa history pages); cheque printing uses its own iframe helper instead. Before adding a React-adjacent library, check its `peerDependencies` include React 19. See [cheque-printing.md](.claude/memory/cheque-printing.md).
 
 ### Dev Commands
 ```bash
@@ -298,6 +302,7 @@ When restoring dimension selections from navigation (back/forward), two `useEffe
 @.claude/memory/voucher-date-defaults.md
 @.claude/memory/system-setup-status.md
 @.claude/memory/released-versions-dashboard.md
+@.claude/memory/cheque-printing.md
 
 ## Known Limitations
 - Bootstrap utility classes (`.bg-info`, `.badge-danger`, etc.) are compile-time from `$theme-colors` — they don't respond to runtime CSS variable changes from themeMap
