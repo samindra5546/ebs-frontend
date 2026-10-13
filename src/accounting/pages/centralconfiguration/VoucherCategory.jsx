@@ -133,14 +133,21 @@ const VoucherCategory = () => {
       .number()
       .transform((value) => (isNaN(value) ? undefined : value))
       .positive("Can't be negative")
-      .required(`${label} is required.`);
+      .required(`${label} is required.`)
+      .test(
+        'sequence-length',
+        `${label} must be ${sequenceLength} digits to match the Sequence Number length.`,
+        (value) =>
+          value === undefined ||
+          !sequenceLength ||
+          String(value).length === sequenceLength
+      );
 
   const {
     handleSubmit,
     reset,
     control,
     setValue,
-    watch,
     clearErrors,
     formState: { errors, isDirty }
   } = useForm({
@@ -162,33 +169,16 @@ const VoucherCategory = () => {
           .required('Voucher Type is required'),
         ...(isRangeRequired && {
           fromRange: rangeField('From Range'),
-          toRange: rangeField('To Range')
-            .when('fromRange', ([fromRange], schema) =>
+          toRange: rangeField('To Range').when(
+            'fromRange',
+            ([fromRange], schema) =>
               fromRange !== undefined
                 ? schema.moreThan(
                     fromRange,
                     'To Range must be greater than From Range'
                   )
                 : schema
-            )
-            .test('range-length', function (toRange) {
-              const { fromRange } = this.parent;
-              if (
-                !sequenceLength ||
-                !fromRange ||
-                !toRange ||
-                toRange <= fromRange
-              )
-                return true;
-              const difference = toRange - fromRange;
-              const differenceLength = String(difference).length;
-              return (
-                differenceLength === sequenceLength ||
-                this.createError({
-                  message: `Range difference ${difference} has ${differenceLength} digits; it must have ${sequenceLength} digits to match the Sequence Number length.`
-                })
-              );
-            })
+          )
         })
       })
     ),
@@ -215,10 +205,6 @@ const VoucherCategory = () => {
           type: 4
         }
   });
-
-  const rangeDifference = Number(watch('toRange')) - Number(watch('fromRange'));
-  const showRangeDifference =
-    !!watch('fromRange') && !!watch('toRange') && rangeDifference > 0;
 
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -328,10 +314,6 @@ const VoucherCategory = () => {
             type: 'number',
             placeholder: 'Enter To Range',
             onKeyPress: allowOnlyIntegerNumber,
-            helpingText:
-              showRangeDifference && !errors?.toRange
-                ? `Range difference: ${rangeDifference} (${String(rangeDifference).length} digits)`
-                : undefined,
             required: true
           }
         ]
