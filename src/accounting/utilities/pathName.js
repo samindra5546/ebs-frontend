@@ -49,6 +49,7 @@ export const CHEQUE_BANK_LIST = 'cheque-bank-info';
 export const CHEQUE_BANK_BRANCH = 'cheque-bank-branch';
 export const CHEQUE_BANK_ACCOUNT = 'cheque-bank-acc';
 export const CHEQUE_QUEUE = 'cheque-queue';
+export const CHEQUE_PRINTING = 'cheque-printing';
 
 // voucher
 export const general_entry_path = '/single-voucher';

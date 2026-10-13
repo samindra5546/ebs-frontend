@@ -1,0 +1,235 @@
+/* Cheque Printing page. The leaf itself is always white paper with black ink,
+   in both themes - it previews a physical document. Everything around it uses
+   the theme tokens. */
+
+.templateName {
+  margin-left: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 991.98px) {
+  .workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.designer {
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.toolGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.zoomSelect {
+  width: 5.5rem;
+}
+
+.snapSelect {
+  width: 6.5rem;
+}
+
+.opacityRange {
+  width: 6rem;
+}
+
+.referenceName {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* Scrolls on its own at high zoom / narrow screens, never the page sideways. */
+.viewport {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--body-bg);
+}
+
+.stage {
+  display: grid;
+  width: max-content;
+}
+
+.rulerCorner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: var(--text-muted);
+}
+
+.ruler {
+  display: block;
+  background: var(--card-bg);
+  color: var(--text-muted);
+}
+
+.rulerTicks line {
+  stroke: currentColor;
+  stroke-width: 1;
+}
+
+.rulerTicks text {
+  fill: currentColor;
+  font-size: 9px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.rulerMarker {
+  stroke: var(--accent, #017e84);
+  stroke-width: 2;
+}
+
+.cheque {
+  position: relative;
+  overflow: hidden;
+  background-color: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.chequeGrid {
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.07) 1px, transparent 1px);
+}
+
+.referenceImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* A field on the leaf. The leaf is always white, so the selection colour is a
+   fixed accent that reads on white, not a theme colour. */
+.field {
+  position: absolute;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  outline: 1px dashed transparent;
+  outline-offset: 2px;
+  border-radius: 1px;
+}
+
+.field:hover {
+  outline-color: rgba(1, 126, 132, 0.6);
+}
+
+.fieldSelected {
+  outline: 1px solid #017e84;
+  background: rgba(1, 126, 132, 0.08);
+}
+
+.field:focus-visible {
+  outline: 2px solid #017e84;
+}
+
+.fieldDragging {
+  cursor: grabbing;
+}
+
+.readout {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 4px);
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #017e84;
+  color: #ffffff;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.panelSection {
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--card-bg);
+}
+
+.panelTitle {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.propGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.propWide {
+  grid-column: 1 / -1;
+}
+
+.propLabel {
+  margin-bottom: 0.125rem;
+  font-size: 0.75rem;
+  color: var(--text-main);
+}
+
+.propUnit {
+  color: var(--text-muted);
+}
+
+.propHint {
+  margin-top: 0.125rem;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.printSource {
+  display: none;
+}
