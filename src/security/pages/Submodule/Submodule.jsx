@@ -1,30 +1,39 @@
 // --- third-party packages ---
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useMemo, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
-import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import {
+  MdAdd,
+  MdDelete,
+  MdDescription,
+  MdFolderOpen,
+  MdModeEditOutline
+} from 'react-icons/md';
 import * as yup from 'yup';
 
 // --- other modules ---
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
-import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
-import CommonTable from '@accounting/components/common/CommonTable';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
 import Loading from '@accounting/components/common/Loading';
 import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
-import useAccUrlPagination from '@accounting/hooks/useAccUrlPagination';
 import { deleteConfirmation } from '@accounting/utils/confirmations';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
-import { AdminComponentCode } from '@/constants/PermissionComponentCode';
 
 // --- local ---
 import AdminFormActions from '../../components/common/AdminFormActions';
 import useSecurityCreate from '../../hooks/useSecurityCreate';
 import useSecurityDelete from '../../hooks/useSecurityDelete';
 import useSecurityUpdate from '../../hooks/useSecurityUpdate';
+import treeStyles from '../../components/common/treeTable.module.css';
+
+// The list is grouped by module on the client, so it needs every submodule,
+// not one page of them. GetAll takes only Name/PageNumber/PageSize/Skip (no
+// "all" flag, no module filter), so one page this large holds the lot.
+const ALL_SUBMODULES_PAGE_SIZE = 5000;
 
 const submoduleSchema = yup.object({
   name: yup
@@ -42,35 +51,85 @@ const toFormValues = (submodule) => ({
   moduleId: submodule?.moduleId ?? ''
 });
 
-const headings = [
-  { label: 'Submodule Name', key: 'name' },
-  { label: 'Module Name', key: 'moduleName' }
-];
+/**
+ * One row per module with its submodules as children. Modules come from the
+ * module dropdown so a module with no submodules yet still shows (and can be
+ * added to). A submodule whose module is not in that list is still shown,
+ * under its own `moduleName`, rather than dropped.
+ */
+const buildModuleTree = (modules, submodules) => {
+  const groups = new Map(
+    modules.map((module) => [
+      module.id,
+      { id: module.id, name: module.name, isModule: true, children: [] }
+    ])
+  );
+  const moduleIdByName = new Map(
+    modules.map((module) => [module.name, module.id])
+  );
 
-const filterFields = [
+  submodules.forEach((submodule) => {
+    const moduleId =
+      submodule?.moduleId ?? moduleIdByName.get(submodule?.moduleName);
+    const key = groups.has(moduleId)
+      ? moduleId
+      : `unlisted-${submodule?.moduleName ?? ''}`;
+
+    if (!groups.has(key)) {
+      groups.set(key, {
+        id: key,
+        name: submodule?.moduleName || 'Unknown module',
+        isModule: true,
+        isUnlisted: true,
+        children: []
+      });
+    }
+    groups.get(key).children.push({ ...submodule, isModule: false });
+  });
+
+  return [...groups.values()];
+};
+
+const rowIcon = (row) =>
+  row?.isModule ? (
+    <MdFolderOpen className="me-1 text-muted" aria-label="Module" />
+  ) : (
+    <MdDescription className="me-1 text-muted" aria-label="Submodule" />
+  );
+
+const columns = [
   {
-    label: 'Submodule Name',
-    name: 'name',
-    type: 'text',
-    placeholder: 'Search by submodule name'
+    header: 'Module / Submodule',
+    accessorKey: 'name',
+    size: 420,
+    enableSorting: false,
+    // DataTable draws this column itself: a chevron on modules that have
+    // submodules, `leafIcon` on the rest.
+    meta: { leafIcon: rowIcon }
+  },
+  {
+    // A module's own submodules; a submodule has none.
+    header: 'Submodules',
+    id: 'submoduleCount',
+    accessorFn: (row) => row?.children?.length ?? 0,
+    size: 120,
+    enableSorting: false,
+    enableColumnFilter: false,
+    meta: { align: 'center' },
+    cell: (info) => (info.row.original?.isModule ? info.getValue() : '-')
   }
 ];
 
 const Submodule = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [submoduleId, setSubmoduleId] = useState('');
-  const [searchLayout, setSearchLayout] = useState(false);
 
-  const { hasViewPermission, hasAddPermission } = useAccessPermission();
   const {
-    page,
-    size,
-    searchParam,
-    setPage,
-    setSize,
-    setSearch,
-    rollbackPageByRecords
-  } = useAccUrlPagination();
+    hasViewPermission,
+    hasAddPermission,
+    hasUpdatePermission,
+    hasDeletePermission
+  } = useAccessPermission();
   const isUpdating = !!submoduleId;
 
   const {
@@ -78,18 +137,26 @@ const Submodule = () => {
     isLoading: allSubmodulesLoading,
     refetch
   } = useQuery(
-    [
-      `/api/Submodule/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
-    ],
-    {
-      enabled: hasViewPermission,
-      // A delete that empties the last page steps back to the one before.
-      onSuccess: ({ data }) => rollbackPageByRecords(data?.totalRecords)
-    }
+    [`/api/Submodule/GetAll?PageNumber=1&PageSize=${ALL_SUBMODULES_PAGE_SIZE}`],
+    { enabled: hasViewPermission }
   );
 
   const { data: { data: modules = [] } = {}, isLoading: modulesLoading } =
-    useQuery([`/api/Module/DropdownForModules`], { enabled: isFormOpen });
+    useQuery([`/api/Module/DropdownForModules`]);
+
+  const submoduleRows = useMemo(
+    () => (Array.isArray(allSubmodules?.data) ? allSubmodules.data : []),
+    [allSubmodules]
+  );
+
+  const moduleTree = useMemo(
+    () => buildModuleTree(modules ?? [], submoduleRows),
+    [modules, submoduleRows]
+  );
+
+  // Should never happen at this page size - but if it does, say so rather
+  // than silently showing a partial list.
+  const hiddenCount = (allSubmodules?.totalRecords ?? 0) - submoduleRows.length;
 
   const {
     control,
@@ -147,22 +214,23 @@ const Submodule = () => {
     }
   };
 
-  const handleAdd = () => {
+  // From a module row's +, with that module preselected.
+  const handleAdd = (module) => {
     setSubmoduleId('');
-    reset(EMPTY_FORM);
-    setSearchLayout(false);
+    reset({ ...EMPTY_FORM, moduleId: module?.id ?? '' });
     setIsFormOpen(true);
   };
 
   const handleEdit = (row) => {
     setSubmoduleId(row?.id);
-    setSearchLayout(false);
     setIsFormOpen(true);
   };
 
   const handleDelete = (row) => {
     if (!row?.id) return;
-    deleteConfirmation().then(({ isConfirmed }) => {
+    deleteConfirmation({
+      text: `Delete the submodule "${row?.name}"? You won't be able to revert this!`
+    }).then(({ isConfirmed }) => {
       if (!isConfirmed) return;
       if (row.id === submoduleId) closeForm();
       submoduleDeleteMutate(row.id);
@@ -174,11 +242,19 @@ const Submodule = () => {
 
   const actionIcons = [
     {
+      icon: <MdAdd color="white" size={16} />,
+      handler: handleAdd,
+      bgColor: 'btn-success',
+      tooltip: 'Add submodule',
+      isShow: ({ original }) =>
+        hasAddPermission && original?.isModule && !original?.isUnlisted
+    },
+    {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
       bgColor: 'btn-warning',
       tooltip: 'Edit',
-      componentCode: AdminComponentCode.Update,
+      isShow: ({ original }) => hasUpdatePermission && !original?.isModule,
       disableHandler: (row) => row?.id === submoduleId
     },
     {
@@ -186,7 +262,7 @@ const Submodule = () => {
       handler: handleDelete,
       bgColor: 'btn-danger',
       tooltip: 'Delete',
-      componentCode: AdminComponentCode.Delete,
+      isShow: ({ original }) => hasDeletePermission && !original?.isModule,
       disableHandler: () => submoduleDeleteLoading
     }
   ];
@@ -195,99 +271,102 @@ const Submodule = () => {
     <Fragment>
       <AccPageTitle activeMenu="Submodule" motherMenu="Configuration" />
 
-      <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <CommonCardHeader
-              title={
-                isFormOpen
-                  ? `${isUpdating ? 'Update' : 'Create'} Submodule`
-                  : 'Submodule List'
-              }
-              addbtn={isFormOpen}
-              handleAdd={handleAdd}
-              handleClose={closeForm}
-              searchlayout={searchLayout}
-              setSearchLayout={setSearchLayout}
-              refetch={refetch}
-              disabledAdd={!hasAddPermission}
-              disabledFilter={!hasViewPermission}
-            />
+      <div className="card">
+        <CommonCardHeader
+          title={
+            isFormOpen
+              ? `${isUpdating ? 'Update' : 'Create'} Submodule`
+              : 'Submodules by Module'
+          }
+          addbtn={isFormOpen}
+          // 2026-10-13 (user decision): header "New" removed - with the list
+          // grouped by module, submodules are added from their module row's +.
+          // handleAdd={() => handleAdd(null)}
+          handleClose={closeForm}
+          // disabledAdd={!hasAddPermission}
+          disabledAdd
+          disabledFilter
+        />
 
-            {isFormOpen && (
-              <div className="card-body border-bottom">
-                {isUpdating && singleSubmoduleLoading ? (
-                  <Loading />
-                ) : (
-                  <form onSubmit={handleSubmit(onSubmit)} noValidate>
-                    <div className="row">
-                      <div className="col-12 col-md-6 col-xl-4">
-                        <CommonInputFields
-                          name="name"
-                          label="Submodule Name"
-                          type="text"
-                          placeholder="Enter submodule name"
-                          required
-                          floatingLabel
-                          control={control}
-                          errors={errors}
-                        />
-                      </div>
-                      <div className="col-12 col-md-6 col-xl-4">
-                        <CommonInputFields
-                          name="moduleId"
-                          label="Module Name"
-                          type="searchableDropdown"
-                          placeholder="Select module"
-                          options={modules ?? []}
-                          isLoading={modulesLoading}
-                          optionMaxWidth="400px"
-                          required
-                          floatingLabel
-                          control={control}
-                          errors={errors}
-                        />
-                      </div>
-                    </div>
-                    <AdminFormActions
-                      isUpdating={isUpdating}
-                      isSaving={submoduleAddLoading || submoduleUpdateLoading}
-                      onReset={handleFormReset}
-                      testIdPrefix="submodule-form"
+        {isFormOpen && (
+          <div className="card-body border-bottom">
+            {isUpdating && singleSubmoduleLoading ? (
+              <Loading />
+            ) : (
+              <form onSubmit={handleSubmit(onSubmit)} noValidate>
+                <div className="row">
+                  <div className="col-12 col-md-6 col-xl-4">
+                    <CommonInputFields
+                      name="moduleId"
+                      label="Module Name"
+                      type="searchableDropdown"
+                      placeholder="Select module"
+                      options={modules ?? []}
+                      isLoading={modulesLoading}
+                      optionMaxWidth="400px"
+                      required
+                      floatingLabel
+                      control={control}
+                      errors={errors}
                     />
-                  </form>
-                )}
-              </div>
-            )}
-
-            {searchLayout && hasViewPermission && (
-              <CommonFilterFields
-                fields={filterFields}
-                searchValues={{ name: searchParam }}
-                getSearchFieldsValue={(values) => setSearch(values?.name ?? '')}
-                refetch={refetch}
-              />
-            )}
-
-            <div className="card-body">
-              {hasViewPermission ? (
-                <CommonTable
-                  headings={headings}
-                  data={allSubmodules}
-                  isLoading={allSubmodulesLoading}
-                  actionIcons={actionIcons}
-                  page={page}
-                  setPage={setPage}
-                  size={size}
-                  setSize={setSize}
-                  highlightedRow={submoduleId}
-                  testId="submodule-table"
+                  </div>
+                  <div className="col-12 col-md-6 col-xl-4">
+                    <CommonInputFields
+                      name="name"
+                      label="Submodule Name"
+                      type="text"
+                      placeholder="Enter submodule name"
+                      required
+                      floatingLabel
+                      control={control}
+                      errors={errors}
+                    />
+                  </div>
+                </div>
+                <AdminFormActions
+                  isUpdating={isUpdating}
+                  isSaving={submoduleAddLoading || submoduleUpdateLoading}
+                  onReset={handleFormReset}
+                  testIdPrefix="submodule-form"
                 />
-              ) : (
-                <UnauthorizedError />
-              )}
-            </div>
+              </form>
+            )}
           </div>
+        )}
+
+        <div className="card-body">
+          {hasViewPermission ? (
+            <>
+              {hiddenCount > 0 && (
+                <div className="alert alert-warning py-2" role="alert">
+                  Showing {submoduleRows.length} of{' '}
+                  {allSubmodules?.totalRecords} submodules.
+                </div>
+              )}
+              <div className={treeStyles.treeTable}>
+                <DataTable
+                  columns={columns}
+                  data={moduleTree}
+                  isTree
+                  childKey="children"
+                  renderFirstColumHeaderName
+                  isExpanded
+                  isLoading={allSubmodulesLoading || modulesLoading}
+                  canPaginate={false}
+                  showColFilter={false}
+                  actionIcons={actionIcons}
+                  rowClassName={(original) =>
+                    original?.isModule ? 'fw-bold' : ''
+                  }
+                  highlightValue={submoduleId || null}
+                  highlightKey="id"
+                  testId="submodule-tree"
+                />
+              </div>
+            </>
+          ) : (
+            <UnauthorizedError />
+          )}
         </div>
       </div>
     </Fragment>

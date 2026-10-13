@@ -22,6 +22,7 @@ import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import ModuleSubmoduleFields from '../../components/common/ModuleSubmoduleFields';
 import useSecurityDelete from '../../hooks/useSecurityDelete';
 import MenuActionModal from './MenuActionModal';
+import treeStyles from '../../components/common/treeTable.module.css';
 
 const nodeIcon = (menu) =>
   menu?.isLeaf ? (
@@ -99,6 +100,7 @@ const Menus = () => {
           header: 'Menu Name',
           accessorKey: 'name',
           size: 320,
+          enableSorting: false,
           // DataTable draws this column itself: a chevron on rows with
           // children, `leafIcon` on the rest (pages and empty groups).
           meta: { leafIcon: nodeIcon }
@@ -107,18 +109,34 @@ const Menus = () => {
           header: 'Type',
           accessorKey: 'isLeaf',
           size: 110,
+          enableSorting: false,
           enableColumnFilter: false,
           cell: (info) => (info.getValue() ? 'Page' : 'Group')
+        },
+        {
+          // Direct children only; a page has none by definition.
+          header: 'Children',
+          id: 'childCount',
+          accessorFn: (menu) => menu?.children?.length ?? 0,
+          size: 100,
+          enableSorting: false,
+          enableColumnFilter: false,
+          meta: { align: 'center' },
+          cell: (info) => (info.row.original?.isLeaf ? '-' : info.getValue())
         },
         hasFieldAnywhere(menuTree, 'frontendRoute') && {
           header: 'Frontend Route',
           accessorKey: 'frontendRoute',
           size: 240,
+          enableSorting: false,
           cell: (info) => info.getValue() || '-'
         },
         hasFieldAnywhere(menuTree, 'menuOrder') && {
           header: 'Order',
           accessorKey: 'menuOrder',
+          // The only sortable column - siblings sort among themselves, and
+          // the first click is ascending (TanStack defaults numbers to desc).
+          sortDescFirst: false,
           size: 90,
           meta: { align: 'right' },
           cell: (info) => info.getValue() ?? '-'
@@ -177,19 +195,21 @@ const Menus = () => {
           />
           <div className="card-body">
             {hasViewPermission ? (
-              <DataTable
-                columns={columns}
-                data={menuTree}
-                isTree
-                childKey="children"
-                renderFirstColumHeaderName
-                isExpanded
-                isLoading={menuLoading}
-                canPaginate={false}
-                showColFilter={false}
-                actionIcons={actionIcons}
-                testId="menu-tree"
-              />
+              <div className={treeStyles.treeTable}>
+                <DataTable
+                  columns={columns}
+                  data={menuTree}
+                  isTree
+                  childKey="children"
+                  renderFirstColumHeaderName
+                  isExpanded
+                  isLoading={menuLoading}
+                  canPaginate={false}
+                  showColFilter={false}
+                  actionIcons={actionIcons}
+                  testId="menu-tree"
+                />
+              </div>
             ) : (
               <UnauthorizedError />
             )}
