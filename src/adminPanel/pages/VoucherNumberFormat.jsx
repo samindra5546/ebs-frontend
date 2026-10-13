@@ -1,15 +1,18 @@
+// --- third-party packages ---
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
-import { MdModeEditOutline } from 'react-icons/md';
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { MdModeEditOutline } from 'react-icons/md';
+
+// --- other modules ---
 import { useUserContext } from '@/context/UserProvider';
-import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import { API } from '../../accounting/api/endpoints';
-import CommonInputFields from '../../accounting/components/common/CommonInputFields';
-import CommonTable from '../../accounting/components/common/CommonTable';
-import useGET from '../../accounting/hooks/use-get.hook';
-import usePatch from '../../accounting/hooks/use-patch.hook';
-import { notifyError, notifySuccess } from '../../accounting/utils/customToast';
+import PageTitle from '@/flight/components/SharedLayouts/PageTitle';
+import { API } from '@accounting/api/endpoints';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePatch from '@accounting/hooks/use-patch.hook';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 
 // Sequence Number and Voucher Type are mandatory parts of the voucher
 // number - always included, never uncheckable. Financial Year and Branch
@@ -24,7 +27,7 @@ const MANDATORY_IDS = [SEQUENCE_NUMBER_ID, VOUCHER_TYPE_ID];
 // mirrors the shape the backend is expected to persist/return for
 // GetVoucherNumberFormat (an ordered array of segments).
 const DEFAULT_SEGMENTS = [
-  { id: SEQUENCE_NUMBER_ID, label: 'Sequence Number', length: 4, enabled: true },
+  { id: SEQUENCE_NUMBER_ID, label: 'Sequence Number', length: 4, useRange: false, enabled: true },
   { id: FINANCIAL_YEAR_ID, label: 'Date Format', length: 2, format: '', enabled: false },
   { id: VOUCHER_TYPE_ID, label: 'Voucher Type', length: 2, enabled: true },
   { id: BRANCH_CODE_ID, label: 'Branch Code', length: 3, enabled: false }
@@ -95,6 +98,7 @@ const getPreviewSegmentText = (row) => {
 const mapApiSegmentToRow = (segment) => {
   const internalId = ID_BY_API_NAME[segment?.name] ?? segment?.name;
   const isFinancialYear = internalId === FINANCIAL_YEAR_ID;
+  const isSequenceNumber = internalId === SEQUENCE_NUMBER_ID;
 
   let format = '';
   if (isFinancialYear && segment?.format) {
@@ -112,6 +116,7 @@ const mapApiSegmentToRow = (segment) => {
     label: LABELS_BY_ID[internalId] ?? segment?.name,
     length: segment?.length,
     ...(isFinancialYear ? { format } : {}),
+    ...(isSequenceNumber ? { useRange: !!segment?.useRange } : {}),
     enabled: !!segment?.isActive
   };
 };
@@ -284,6 +289,7 @@ const VoucherNumberFormat = () => {
         name: API_NAME_BY_ID[row.id] ?? row.id,
         length: getEffectiveLength(row),
         format: buildApiFormat(row),
+        ...(row.id === SEQUENCE_NUMBER_ID ? { useRange: !!row.useRange } : {}),
         isActive: !!row.enabled,
         order: index + 1
       }))
@@ -356,6 +362,25 @@ const VoucherNumberFormat = () => {
                   noBottomMargin
                 />
               </div>
+            </div>
+          );
+        }
+
+        if (item.id === SEQUENCE_NUMBER_ID) {
+          const index = fields.findIndex((field) => field.id === item.id);
+
+          return (
+            <div className="d-flex align-items-center gap-4">
+              <span className="text-nowrap">{item.label}</span>
+              <CommonInputFields
+                type="checkbox"
+                name={`segments.${index}.useRange`}
+                text="Use Customized Range"
+                control={control}
+                errors={{}}
+                disabled={effectiveViewMode}
+                noBottomMargin
+              />
             </div>
           );
         }
