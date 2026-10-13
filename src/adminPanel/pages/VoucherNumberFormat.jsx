@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import React, { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { MdModeEditOutline } from 'react-icons/md';
@@ -7,9 +7,11 @@ import { MdModeEditOutline } from 'react-icons/md';
 // --- other modules ---
 import { useUserContext } from '@/context/UserProvider';
 import PageTitle from '@/flight/components/SharedLayouts/PageTitle';
+import { convertToTitleCase } from '@/utilities/helperUtils';
 import { API } from '@accounting/api/endpoints';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonTable from '@accounting/components/common/CommonTable';
+import { TableLoaderSkeleton } from '@accounting/components/common/DataTable/TableHelpers';
 import useGET from '@accounting/hooks/use-get.hook';
 import usePatch from '@accounting/hooks/use-patch.hook';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
@@ -27,8 +29,20 @@ const MANDATORY_IDS = [SEQUENCE_NUMBER_ID, VOUCHER_TYPE_ID];
 // mirrors the shape the backend is expected to persist/return for
 // GetVoucherNumberFormat (an ordered array of segments).
 const DEFAULT_SEGMENTS = [
-  { id: SEQUENCE_NUMBER_ID, label: 'Sequence Number', length: 4, useRange: false, enabled: true },
-  { id: FINANCIAL_YEAR_ID, label: 'Date Format', length: 2, format: '', enabled: false },
+  {
+    id: SEQUENCE_NUMBER_ID,
+    label: 'Sequence Number',
+    length: 4,
+    useRange: false,
+    enabled: true
+  },
+  {
+    id: FINANCIAL_YEAR_ID,
+    label: 'Date Format',
+    length: 2,
+    format: '',
+    enabled: false
+  },
   { id: VOUCHER_TYPE_ID, label: 'Voucher Type', length: 2, enabled: true },
   { id: BRANCH_CODE_ID, label: 'Branch Code', length: 3, enabled: false }
 ];
@@ -63,7 +77,8 @@ const LENGTH_CONSTRAINTS = {
   [SEQUENCE_NUMBER_ID]: { min: 4, max: 6 }
 };
 
-const getLengthBounds = (id) => LENGTH_CONSTRAINTS[id] ?? { min: 1, max: undefined };
+const getLengthBounds = (id) =>
+  LENGTH_CONSTRAINTS[id] ?? { min: 1, max: undefined };
 
 // Voucher Type and Branch Code are always fixed-width codes - their length
 // is never user-editable, in view mode or edit mode.
@@ -82,7 +97,8 @@ const TOTAL_LENGTH_MAX = 22;
 
 const getEffectiveLength = (row) => {
   if (LOCKED_LENGTHS[row?.id] !== undefined) return LOCKED_LENGTHS[row.id];
-  if (row?.id === FINANCIAL_YEAR_ID) return row?.format?.length ?? (Number(row?.length) || 0);
+  if (row?.id === FINANCIAL_YEAR_ID)
+    return row?.format?.length ?? (Number(row?.length) || 0);
   return Number(row?.length) || 0;
 };
 
@@ -93,7 +109,6 @@ const getPreviewSegmentText = (row) => {
   if (row?.id === FINANCIAL_YEAR_ID) return row?.format || '0'.repeat(length);
   return '0'.repeat(length);
 };
-
 
 const mapApiSegmentToRow = (segment) => {
   const internalId = ID_BY_API_NAME[segment?.name] ?? segment?.name;
@@ -128,7 +143,7 @@ const VoucherNumberFormat = () => {
   // and it never reaches the preview, total length, or submit payload.
   const isMultiBranch = Boolean(companyInfo?.isMultiBranch);
 
-  const { data, isLoading, refetch } = useGET(
+  const { data, isLoading, error, refetch } = useGET(
     API.GetVoucherNumberFormat,
     null,
     true
@@ -136,33 +151,45 @@ const VoucherNumberFormat = () => {
 
   // Guard against a non-array response (e.g. an error/placeholder payload
   // from a not-yet-implemented endpoint) so `segments` can never end up as
- 
-  const { savedSegments, savedRecordId, savedPreview, savedLength } = useMemo(() => {
-    const voucherNumberFormatResponse = data?.data ?? null;
-    const segments = Array.isArray(voucherNumberFormatResponse?.voucherNumberFormat)
-      ? [...voucherNumberFormatResponse.voucherNumberFormat]
-          .sort((a, b) => (a?.order ?? 0) - (b?.order ?? 0))
-          .map(mapApiSegmentToRow)
-      : null;
-    return {
-      savedSegments: segments,
-      // The whole-record id - round-tripped on save so the backend updates
-      // the existing record instead of creating a new one.
-      savedRecordId: voucherNumberFormatResponse?.id ?? null,
-      // The backend's own rendered preview string - shown as-is in view mode
-      // instead of the client re-derived one.
-      savedPreview: voucherNumberFormatResponse?.preview ?? null,
-      // The backend's own total length - shown as-is in view mode instead of
-      // the client re-derived one.
-      savedLength: voucherNumberFormatResponse?.length ?? null
-    };
-  }, [data]);
 
-  const { data: formatDropdownData } = useGET(API.VoucherNumberFormatDropdown, null, true);
-  const formatOptions = Array.isArray(formatDropdownData?.data) ? formatDropdownData.data : [];
+  const { savedSegments, savedRecordId, savedPreview, savedLength } =
+    useMemo(() => {
+      const voucherNumberFormatResponse = data?.data ?? null;
+      const segments = Array.isArray(
+        voucherNumberFormatResponse?.voucherNumberFormat
+      )
+        ? [...voucherNumberFormatResponse.voucherNumberFormat]
+            .sort((a, b) => (a?.order ?? 0) - (b?.order ?? 0))
+            .map(mapApiSegmentToRow)
+        : null;
+      return {
+        savedSegments: segments,
+        // The whole-record id - round-tripped on save so the backend updates
+        // the existing record instead of creating a new one.
+        savedRecordId: voucherNumberFormatResponse?.id ?? null,
+        // The backend's own rendered preview string - shown as-is in view mode
+        // instead of the client re-derived one.
+        savedPreview: voucherNumberFormatResponse?.preview ?? null,
+        // The backend's own total length - shown as-is in view mode instead of
+        // the client re-derived one.
+        savedLength: voucherNumberFormatResponse?.length ?? null
+      };
+    }, [data]);
+
+  const { data: formatDropdownData } = useGET(
+    API.VoucherNumberFormatDropdown,
+    null,
+    true
+  );
+  const formatOptions = Array.isArray(formatDropdownData?.data)
+    ? formatDropdownData.data
+    : [];
 
   const [viewMode, setViewMode] = useState(true);
+  const [isSettingUp, setIsSettingUp] = useState(false);
   const effectiveViewMode = savedSegments?.length ? viewMode : false;
+  const showNotConfigured =
+    !isLoading && !savedSegments?.length && !isSettingUp;
 
   const savedFormValues = useMemo(
     () => (savedSegments?.length ? { segments: savedSegments } : undefined),
@@ -175,11 +202,16 @@ const VoucherNumberFormat = () => {
     values: savedFormValues
   });
 
-
-  const { fields, replace } = useFieldArray({ control, name: 'segments', keyName: 'fieldKey' });
+  const { fields, replace } = useFieldArray({
+    control,
+    name: 'segments',
+    keyName: 'fieldKey'
+  });
   // Rows actually shown/reordered in the table - Branch Code is hidden
   // entirely (not just disabled) when the company isn't multi-branch.
-  const visibleFields = fields.filter((field) => isMultiBranch || field.id !== BRANCH_CODE_ID);
+  const visibleFields = fields.filter(
+    (field) => isMultiBranch || field.id !== BRANCH_CODE_ID
+  );
 
   // Sequence Number and Voucher Type are mandatory - force their `enabled`
   // back to true regardless of whatever the loaded/saved data says (guards
@@ -188,7 +220,10 @@ const VoucherNumberFormat = () => {
   // not on every keystroke, since `fields` doesn't change for those.
   useEffect(() => {
     fields.forEach((field, index) => {
-      if (MANDATORY_IDS.includes(field.id) && getValues(`segments.${index}.enabled`) !== true) {
+      if (
+        MANDATORY_IDS.includes(field.id) &&
+        getValues(`segments.${index}.enabled`) !== true
+      ) {
         setValue(`segments.${index}.enabled`, true);
       }
     });
@@ -208,13 +243,16 @@ const VoucherNumberFormat = () => {
   const derivedPreview = includedSegments.map(getPreviewSegmentText).join('-');
   // View mode shows the backend's own saved preview verbatim; edit mode
   // shows the live, re-derived one so it reacts to in-progress changes.
-  const voucherPreview = effectiveViewMode && savedPreview ? savedPreview : derivedPreview;
+  const voucherPreview =
+    effectiveViewMode && savedPreview ? savedPreview : derivedPreview;
   // Only trust the API's own total length while viewing an already-saved
   // format. Once there's no saved record (first-time setup) - or the user
   // is editing - the total must be recalculated live from the segments the
   // user is actively building, not a stale/absent API value.
   const totalLength =
-    effectiveViewMode && savedLength != null ? savedLength : voucherPreview.length;
+    effectiveViewMode && savedLength != null
+      ? savedLength
+      : voucherPreview.length;
   const isTotalLengthInvalid =
     totalLength < TOTAL_LENGTH_MIN || totalLength > TOTAL_LENGTH_MAX;
 
@@ -222,6 +260,7 @@ const VoucherNumberFormat = () => {
     notifySuccess(message);
     refetch();
     setViewMode(true);
+    setIsSettingUp(false);
   };
 
   const { mutate: saveVoucherNumberFormat, isLoading: isSaving } = usePatch(
@@ -232,14 +271,18 @@ const VoucherNumberFormat = () => {
   const handleEditClick = () => setViewMode(false);
 
   const handleCancel = () => {
-    reset({ segments: savedSegments?.length ? savedSegments : DEFAULT_SEGMENTS });
+    reset({
+      segments: savedSegments?.length ? savedSegments : DEFAULT_SEGMENTS
+    });
     setViewMode(true);
+    setIsSettingUp(false);
   };
-
 
   const handleReorder = (reorderedRows) => {
     const liveValues = getValues('segments');
-    const liveById = new Map(fields.map((field, index) => [field.id, liveValues[index]]));
+    const liveById = new Map(
+      fields.map((field, index) => [field.id, liveValues[index]])
+    );
     const reordered = reorderedRows.map((row) => liveById.get(row.id) ?? row);
     // Rows hidden from the table (Branch Code when not multi-branch) never
     // reach `reorderedRows` - keep them in form state (appended at the end,
@@ -271,7 +314,10 @@ const VoucherNumberFormat = () => {
       .map(getPreviewSegmentText)
       .join('-');
 
-    if (submitPreview.length < TOTAL_LENGTH_MIN || submitPreview.length > TOTAL_LENGTH_MAX) {
+    if (
+      submitPreview.length < TOTAL_LENGTH_MIN ||
+      submitPreview.length > TOTAL_LENGTH_MAX
+    ) {
       notifyError(
         `Total length of the voucher number must be between ${TOTAL_LENGTH_MIN} and ${TOTAL_LENGTH_MAX} (currently ${submitPreview.length}).`
       );
@@ -328,12 +374,14 @@ const VoucherNumberFormat = () => {
       style: { width: '8rem' },
       render: (_, item) => {
         // Financial Year has no free-text label to edit - it's a dropdown
-       
+
         if (item.id === FINANCIAL_YEAR_ID) {
           const index = fields.findIndex((field) => field.id === item.id);
 
           if (effectiveViewMode) {
-            const selected = formatOptions.find((opt) => opt.code === item.format);
+            const selected = formatOptions.find(
+              (opt) => opt.code === item.format
+            );
             return <span>{selected?.name ?? item.label}</span>;
           }
 
@@ -357,9 +405,13 @@ const VoucherNumberFormat = () => {
                   valueKey="code"
                   placeholder="--- Select Format ---"
                   onChangeHandler={(option) =>
-                    setValue(`segments.${index}.length`, option?.code?.length ?? 0, {
-                      shouldValidate: true
-                    })
+                    setValue(
+                      `segments.${index}.length`,
+                      option?.code?.length ?? 0,
+                      {
+                        shouldValidate: true
+                      }
+                    )
                   }
                   noBottomMargin
                 />
@@ -399,7 +451,8 @@ const VoucherNumberFormat = () => {
         const index = fields.findIndex((field) => field.id === item.id);
         const isLocked = LOCKED_LENGTHS[item.id] !== undefined;
         const isFinancialYear = item.id === FINANCIAL_YEAR_ID;
-        const isEditableLength = !isLocked && !isFinancialYear && !effectiveViewMode;
+        const isEditableLength =
+          !isLocked && !isFinancialYear && !effectiveViewMode;
         const { min, max } = getLengthBounds(item.id);
 
         // Every row's length shares ONE array-index-keyed RHF path
@@ -459,7 +512,8 @@ const VoucherNumberFormat = () => {
                 );
               }
 
-              if (effectiveViewMode) return <span className="fs-5">{item.length}</span>;
+              if (effectiveViewMode)
+                return <span className="fs-5">{item.length}</span>;
 
               return (
                 <div>
@@ -477,7 +531,9 @@ const VoucherNumberFormat = () => {
                     onBlur={field.onBlur}
                   />
                   {fieldState.error && (
-                    <div className="text-danger small mt-1">{fieldState.error.message}</div>
+                    <div className="text-danger small mt-1">
+                      {fieldState.error.message}
+                    </div>
                   )}
                 </div>
               );
@@ -490,7 +546,10 @@ const VoucherNumberFormat = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Voucher Number Format" motherMenu="System Config" />
+      <PageTitle
+        activeMenu="Voucher Number Format"
+        motherMenu="System Config"
+      />
 
       <div className="card">
         <div className="card-header border-bottom d-flex justify-content-between align-items-center">
@@ -508,71 +567,97 @@ const VoucherNumberFormat = () => {
         </div>
 
         <div className="card-body">
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <CommonTable
-              headings={headings}
-              data={{ data: visibleFields }}
-              isLoading={isLoading}
-              page={1}
-              size={visibleFields.length || 1}
-              disablePagination
-              enableRowReorder={!effectiveViewMode}
-              onReorder={handleReorder}
-              rowIdKey="id"
-            />
-
-            <div className="d-flex flex-column gap-2 pt-5 mt-4">
-              <div className="d-flex align-items-center gap-2">
-                <span className="fw-semibold fs-5">Voucher Preview : </span>
-                <span
-                  className="font-monospace fw-bold"
-                  style={{
-                    fontSize: '1.8rem',
-                    padding: '0.25rem 0.6rem',
-                    borderRadius: '0.375rem',
-                    background: 'var(--rgba-primary-1)',
-                    color: 'var(--primary)'
-                  }}>
-                  {voucherPreview || '-'}
-                </span>
-              </div>
-
-              <div className="d-flex align-items-center gap-2">
-                <span className="fw-semibold fs-5">Total Length : </span>
-                <span
-                  className={`fs-5 fw-bold${isTotalLengthInvalid ? ' text-danger' : ''}`}>
-                  {totalLength} 
-                </span>
-                <span>(with separators)</span>
-                {isTotalLengthInvalid && (
-                  <div className="text-danger small">
-                    Total length must be between {TOTAL_LENGTH_MIN} and {TOTAL_LENGTH_MAX}.
-                  </div>
-                )}
-              </div>
+          {isLoading && (
+            <table className="table mb-0">
+              <TableLoaderSkeleton rowCount={4} />
+            </table>
+          )}
+          {showNotConfigured && (
+            <div className="odoo-nocontent">
+              <span className="odoo-nocontent-cta">
+                {convertToTitleCase(error?.message) ||
+                  'Voucher number format is not configured yet.'}
+              </span>
+              <p className="odoo-nocontent-hint">
+                Set up how voucher numbers are generated before creating
+                vouchers.
+              </p>
+              <Button
+                variant="primary"
+                className="mt-2"
+                onClick={() => setIsSettingUp(true)}>
+                Configure Voucher Number Format
+              </Button>
             </div>
+          )}
+          {!isLoading && !showNotConfigured && (
+            <form onSubmit={handleSubmit(onSubmit)}>
+              <CommonTable
+                headings={headings}
+                data={{ data: visibleFields }}
+                isLoading={isLoading}
+                page={1}
+                size={visibleFields.length || 1}
+                disablePagination
+                enableRowReorder={!effectiveViewMode}
+                onReorder={handleReorder}
+                rowIdKey="id"
+              />
 
-            {!effectiveViewMode && (
-              <div className="d-flex align-items-center justify-content-end gap-3 pt-3 mt-3 border-top">
-                {savedSegments?.length > 0 && (
-                  <Button
-                    variant="outline-secondary"
-                    type="button"
-                    onClick={handleCancel}
-                    disabled={isSaving}>
-                    Cancel
-                  </Button>
-                )}
+              <div className="d-flex flex-column gap-2 pt-5 mt-4">
+                <div className="d-flex align-items-center gap-2">
+                  <span className="fw-semibold fs-5">Voucher Preview : </span>
+                  <span
+                    className="font-monospace fw-bold"
+                    style={{
+                      fontSize: '1.8rem',
+                      padding: '0.25rem 0.6rem',
+                      borderRadius: '0.375rem',
+                      background: 'var(--rgba-primary-1)',
+                      color: 'var(--primary)'
+                    }}>
+                    {voucherPreview || '-'}
+                  </span>
+                </div>
 
-                <Button
-                  type="submit"
-                  variant="success"
-                  disabled={isSaving || isTotalLengthInvalid}>
-                  {savedSegments?.length > 0 ? 'Update' : 'Save'}
-                </Button>
+                <div className="d-flex align-items-center gap-2">
+                  <span className="fw-semibold fs-5">Total Length : </span>
+                  <span
+                    className={`fs-5 fw-bold${isTotalLengthInvalid ? ' text-danger' : ''}`}>
+                    {totalLength}
+                  </span>
+                  <span>(with separators)</span>
+                  {isTotalLengthInvalid && (
+                    <div className="text-danger small">
+                      Total length must be between {TOTAL_LENGTH_MIN} and{' '}
+                      {TOTAL_LENGTH_MAX}.
+                    </div>
+                  )}
+                </div>
               </div>
-            )}
-          </form>
+
+              {!effectiveViewMode && (
+                <div className="d-flex align-items-center justify-content-end gap-3 pt-3 mt-3 border-top">
+                  {(savedSegments?.length > 0 || isSettingUp) && (
+                    <Button
+                      variant="outline-secondary"
+                      type="button"
+                      onClick={handleCancel}
+                      disabled={isSaving}>
+                      Cancel
+                    </Button>
+                  )}
+
+                  <Button
+                    type="submit"
+                    variant="success"
+                    disabled={isSaving || isTotalLengthInvalid}>
+                    {savedSegments?.length > 0 ? 'Update' : 'Save'}
+                  </Button>
+                </div>
+              )}
+            </form>
+          )}
         </div>
       </div>
     </Fragment>
