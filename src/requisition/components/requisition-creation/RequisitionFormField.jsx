@@ -18,7 +18,7 @@ import styles from './requisitionFormField.module.css';
  * ONE top-level requisition form field (Subject, Department, Approved By,
  * Details, Attachment, ...), isolated from its parent's renders.
  *
- * Same reasoning as RequisitionDetailRow: `CommonInputFields` calls
+ * Same reasoning as the cells in requisitionDetailHeadings.jsx: `CommonInputFields` calls
  * `control.setError(name, null)` on every keystroke, and RHF broadcasts that to
  * every component reading `formState.errors`. While the parent held that
  * subscription, typing a single character into Subject re-rendered the whole

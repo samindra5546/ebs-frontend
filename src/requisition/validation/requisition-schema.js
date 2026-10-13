@@ -8,27 +8,37 @@ const approvedBySchema = yup.object().shape({
   value: yup.string().required('Approved email is required')
 });
 
+// The four starred columns of the Requisition Details table. `amount` is
+// derived (quantity x unit price) and has no rule of its own: a valid row can
+// legitimately total less than 1 (e.g. 1 x 0.50), and an error on that disabled
+// cell would be unfixable by the user. `specification` is UI-only and unchecked.
+//
+// Deliberately `yup.mixed()` + `.test()`, NOT `yup.string()/number()` with
+// `.trim()`/transforms: the resolver hands `handleSubmit` yup's CAST values, so
+// a casting schema would turn the unit price string ("1234.5") into a number
+// and trim descriptions in the request body. These tests only read the value,
+// so the payload stays byte-identical.
+const isBlank = (value) =>
+  value === undefined || value === null || String(value).trim() === '';
+
+const requiredText = (label) =>
+  yup.mixed().test('required', `${label} is required`, (v) => !isBlank(v));
+
+const requiredPositive = (label, minimum) =>
+  yup
+    .mixed()
+    .test('required', `${label} is required`, (v) => !isBlank(v))
+    .test('positive', `${label} must be greater than 0`, (v) => {
+      if (isBlank(v)) return true; // already reported by `required`
+      const number = Number(String(v).replace(/,/g, ''));
+      return Number.isFinite(number) && number >= minimum;
+    });
+
 const requisitionDetailsSchema = yup.object().shape({
-  itemDescription: yup.string().notRequired(),
-  amount: yup
-    .number()
-    .min(1, 'Amount must be greater than 0')
-    .transform((value) => (isNaN(value) ? undefined : value))
-    .notRequired(),
-  quantity: yup
-    .number()
-    .min(1, 'Quantity must be greater than 0')
-    .transform((value) => (isNaN(value) ? undefined : value))
-    .notRequired(),
-  unitPrice: yup
-    .number()
-    .min(1, 'Unit Price must be greater than 0')
-    .transform((value) => (isNaN(value) ? undefined : value))
-    .notRequired(),
-  unit: yup
-    .string()
-    .transform((value) => (isNaN(value) ? undefined : value))
-    .notRequired('Unit is required')
+  itemDescription: requiredText('Item Description'),
+  quantity: requiredPositive('Quantity', 1),
+  unit: requiredText('Unit'),
+  unitPrice: requiredPositive('Unit Price', Number.MIN_VALUE)
 });
 
 const RequisitionSchema = yup.object({
@@ -49,8 +59,8 @@ const RequisitionSchema = yup.object({
     .array()
     .of(notifySchema)
     .min(1, 'At least one notify mail is required')
-    .required('Notify mail is required')
-  // requisitionDetails: yup.array().of(requisitionDetailsSchema)
+    .required('Notify mail is required'),
+  requisitionDetails: yup.array().of(requisitionDetailsSchema)
 });
 
 export default RequisitionSchema;

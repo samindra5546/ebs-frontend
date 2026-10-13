@@ -1,7 +1,7 @@
 // --- third-party packages ---
 import { Fragment, useCallback, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Table } from 'react-bootstrap';
+import omit from 'lodash/omit';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 
@@ -30,7 +30,7 @@ import { toPositiveIntOrNull } from '@accounting/utils/other-text';
 
 // --- local ---
 import { sumDetailAmounts } from './requisitionAmountInput';
-import RequisitionDetailRow from './RequisitionDetailRow';
+import { getRequisitionDetailHeadings } from './requisitionDetailHeadings';
 import RequisitionDetailsTotalRow from './RequisitionDetailsTotalRow';
 import RequisitionFormField from './RequisitionFormField';
 
@@ -79,12 +79,14 @@ export default function RequisitionCreateOrUpdate({
 
   // One empty detail row, so the four places that seed one cannot drift apart.
   // useCallback is load-bearing, not decoration: `appendDetailRow` below is
-  // passed to the memo'd RequisitionDetailRow, so a fresh identity here on
-  // every render would break the memo and re-render every row per keystroke.
+  // passed to the memo'd cells in requisitionDetailHeadings.jsx, so a fresh
+  // identity here on every render would break the memo and re-render every row
+  // per keystroke.
   const buildEmptyDetailRow = useCallback(
     () => ({
       itemDescription: '',
-      quantity: '',
+      specification: '', // sent as `itemSpecification` in onSubmit
+      quantity: 1,
       unitPrice: '',
       unit: '',
       amount: '',
@@ -142,10 +144,9 @@ export default function RequisitionCreateOrUpdate({
     }
   });
 
+  // Edit mode: a saved `itemSpecification` is shown in the Specification input.
   const selectedRequisitionDetails = requisitionData?.requisitionDetails.map(
-    (item) => {
-      return item;
-    }
+    (item) => ({ ...item, specification: item?.itemSpecification ?? '' })
   );
 
   const _requisitionData = {
@@ -201,7 +202,7 @@ export default function RequisitionCreateOrUpdate({
    * subscription here re-renders the entire form (field grid, rich-text
    * editor, approver CommonTable, attachment previews) on every character
    * typed anywhere. Errors are read where they are displayed instead:
-   * RequisitionFormField and RequisitionDetailRow each call
+   * RequisitionFormField and each cell in requisitionDetailHeadings.jsx call
    * `useFormState({ name })` scoped to their own field.
    *
    * Do not reintroduce `formState: { errors }` on the useForm() above.
@@ -268,9 +269,17 @@ export default function RequisitionCreateOrUpdate({
     const totalAmount = sumDetailAmounts(data?.requisitionDetails);
     const successful_approval_msg = 'Successfully send for Approval';
 
-    const requisitionDetails = data?.requisitionDetails?.filter(
-      (item) => item?.itemDescription?.length !== 0 && item?.amount !== 0
-    );
+    // The table's "Specification" input is the form field `specification`; the
+    // request body carries it as `itemSpecification`. The form-only key is
+    // dropped so the payload gains exactly that one property per detail.
+    const requisitionDetails = data?.requisitionDetails
+      ?.filter(
+        (item) => item?.itemDescription?.length !== 0 && item?.amount !== 0
+      )
+      ?.map((item) => ({
+        ...omit(item, 'specification'),
+        itemSpecification: item?.specification ?? ''
+      }));
     const _requisitionDetails =
       requisitionDetails?.length > 0 ? requisitionDetails : null;
 
@@ -441,20 +450,31 @@ export default function RequisitionCreateOrUpdate({
    * `watch('requisitionDetails')` used to live here. It subscribed this whole
    * component to every change in the field array, so one keystroke in one row
    * re-rendered the parent AND every row. The subscription now lives inside
-   * RequisitionDetailRow (its own two numeric fields) and
+   * the Total Price cell (its own two numeric fields) and
    * RequisitionDetailsTotalRow (the array, for the total) - see the note in
-   * RequisitionDetailRow.jsx.
+   * requisitionDetailHeadings.jsx.
    *
    * Also removed: `useEffect(() => setValue('watchRequisitionDetails'), [])`,
    * which set a form field literally named "watchRequisitionDetails" to
    * undefined. It fed nothing and is not a payload key.
    */
 
-  // Stable across renders so RequisitionDetailRow's memo actually holds.
+  // Stable across renders so the memo'd cells in requisitionDetailHeadings.jsx
+  // actually hold.
   const appendDetailRow = useCallback(
     () => append(buildEmptyDetailRow()),
     [append, buildEmptyDetailRow]
   );
+
+  const detailHeadings = getRequisitionDetailHeadings({
+    control,
+    setValue,
+    unitOptions: requisitionDropdownUnit?.data,
+    getRowIndex: (row) => fields.findIndex((field) => field.id === row.id),
+    canRemove: fields.length > 1,
+    onRemove: remove,
+    onAppend: appendDetailRow
+  });
 
   // Details (`remarks`) and Attachment share one row BELOW the details table;
   // everything else stays in the header grid above it.
@@ -492,43 +512,22 @@ export default function RequisitionCreateOrUpdate({
             <div className="row mx-0 ">
               {/* ----- start requisition details table ----- */}
               <h5 className="mt-2"># Requisition Details</h5>
-              <Table
-                responsive
-                className="table m-0 p-0 table-borderless table-responsive overflow-auto responsive">
-                <thead className="thead-primary">
-                  <tr className="bg-primary">
-                    <th>SL</th>
-                    <th>Item Description</th>
-                    <th style={{ width: '150px' }}>Quantity</th>
-                    <th style={{ width: '120px' }}>Unit</th>
-                    <th style={{ width: '180px' }}>Unit Price</th>
-                    <th style={{ width: '200px' }}>Total Price</th>
-                    <th style={{ width: '180px' }}>Currency</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {fields.map((item, index) => (
-                    <RequisitionDetailRow
-                      key={item.id}
-                      control={control}
-                      index={index}
-                      setValue={setValue}
-                      unitOptions={requisitionDropdownUnit?.data}
-                      branchCurrencyCode={branchCurrencyCode}
-                      canRemove={fields.length > 1}
-                      onRemove={remove}
-                      onAppend={appendDetailRow}
-                    />
-                  ))}
-
-                  <RequisitionDetailsTotalRow
-                    control={control}
-                    rowCount={fields.length}
-                    branchCurrencyCode={branchCurrencyCode}
-                  />
-                </tbody>
-              </Table>
+              {/* Same CommonTable Purchase Order's items table uses. The Grand
+                  Total row is passed as `children`, which CommonTable renders
+                  at the end of its <tbody>. */}
+              <CommonTable
+                headings={detailHeadings}
+                data={fields}
+                isLoading={false}
+                page={0}
+                size={0}
+                disablePagination
+                hasScrollAnimation={false}>
+                <RequisitionDetailsTotalRow
+                  control={control}
+                  rowCount={fields.length}
+                />
+              </CommonTable>
               {/* ----- end requisition details table ----- */}
 
               {/* ----- start details + attachment row ----- */}
