@@ -263,7 +263,7 @@ function RequisitionDashboard() {
     },
     // approved by
     {
-      label: 'Approved By',
+      label: 'Approver',
       name: 'approvedBy',
       type: 'dropdown',
       options: approversDropdownData?.data,
@@ -542,7 +542,7 @@ function RequisitionDashboard() {
     // { label: 'Requested By', className: '', key: 'requestedUser' },
     { label: 'Department', className: '', key: 'department' },
     {
-      label: 'Approved By',
+      label: 'Approver',
       className: '',
       key: 'requisitionApproverRemarks',
       render: (value) => value?.map((val) => val?.approverName).join(', ')
