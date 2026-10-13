@@ -29,8 +29,8 @@ import { notifySuccess } from '@accounting/utils/customToast';
 import amountFormatter from '@accounting/utils/other-text';
 
 /**
- * A manual match overrides the matching engine, so it says why - required
- * here, like Accept Group's remark. Capped at 1000 like every resolve DTO.
+ * A manual match overrides the matching engine, so it says why - required by
+ * MatchFindingsRequestDto too (1-1000).
  */
 const MATCH_SCHEMA = yup.object({
   remark: trimmedText('Remark', { required: true })
@@ -65,13 +65,19 @@ const SELECTED_STYLE = {
  * counted and said, not hidden.
  *
  * Side by side: the line (left) with the running totals, the suggestions
- * (right) to tick. The ticked lines must add up EXACTLY to the line's amount
+ * (right) to pick. The picked lines must add up EXACTLY to the line's amount
  * before Match is enabled - "select lines to match the balance". A resolved
- * suggestion is shown but cannot be ticked.
+ * suggestion is shown but cannot be picked.
  *
- * Sends `BankReconciliationResolution/ManualMatch` - ASSUMED, see endPoint.js
- * - `{ runLineId, matchLineIds, remark }`. A refusal is shown inside the
- * modal; any answer refreshes the run (onResolved).
+ * Sends `BankReconciliationResolution/MatchFindings` (2026-10-13) - exactly
+ * `{ bankRunLineId, glRunLineIds, remark }`, ONE bank line with one or more
+ * GL lines:
+ *  - from a bank line: that line + the ticked GL entries (checkboxes);
+ *  - from a GL entry: the ONE bank line picked (radio buttons - the DTO has a
+ *    single bank line) + this GL entry. A bank line that needs several GL
+ *    entries is matched from Findings - Bank Side.
+ * A refusal is shown inside the modal; any answer refreshes the run
+ * (onResolved).
  */
 const BankManualMatchModal = ({ line, runId, onClose, onResolved }) => {
   const isGlSource = isGlOnlyLine(line);
@@ -121,8 +127,10 @@ const BankManualMatchModal = ({ line, runId, onClose, onResolved }) => {
 
   const [selectedIds, setSelectedIds] = useState(() => new Set());
 
+  /** A GL entry matches ONE bank line, so picking one replaces the other. */
   const toggle = (id, checked) =>
     setSelectedIds((previous) => {
+      if (isGlSource) return new Set([id]);
       const next = new Set(previous);
       if (checked) next.add(id);
       else next.delete(id);
@@ -162,17 +170,19 @@ const BankManualMatchModal = ({ line, runId, onClose, onResolved }) => {
   };
 
   const { mutate: match, isLoading: saving } = usePost(
-    API.BANK_RECON_RESOLVE_MANUAL_MATCH,
+    API.BANK_RECON_RESOLVE_MATCH_FINDINGS,
     onSuccess,
     onError
   );
 
+  /** Exactly the three keys MatchFindingsRequestDto declares. */
   const onSubmit = (values) => {
     if (!isBalanced) return;
     setFailure(null);
+    const picked = [...selectedIds];
     match({
-      runLineId: line.id,
-      matchLineIds: [...selectedIds],
+      bankRunLineId: isGlSource ? picked[0] : line.id,
+      glRunLineIds: isGlSource ? [line.id] : picked,
       remark: values.remark.trim()
     });
   };
@@ -219,7 +229,9 @@ const BankManualMatchModal = ({ line, runId, onClose, onResolved }) => {
               }}
               data-testid="bank-match-candidate">
               <input
-                type="checkbox"
+                // One bank line per match, so a choice from a GL entry.
+                type={isGlSource ? 'radio' : 'checkbox'}
+                name={isGlSource ? 'bank-match-choice' : undefined}
                 className="form-check-input mt-1 flex-shrink-0"
                 checked={isSelected}
                 disabled={isBlocked || saving}
@@ -289,9 +301,12 @@ const BankManualMatchModal = ({ line, runId, onClose, onResolved }) => {
               </div>
             </div>
             <p className="fs-12 text-muted mt-2 mb-0">
-              {isBalanced
-                ? 'Balanced - the selected lines add up to this amount.'
-                : `Tick ${candidateNoun.many} whose total equals this amount.`}
+              {isBalanced &&
+                'Balanced - the selected lines add up to this amount.'}
+              {!isBalanced &&
+                (isGlSource
+                  ? 'Pick the bank line of this amount. A bank line that needs several GL entries is matched from Findings - Bank Side.'
+                  : `Tick ${candidateNoun.many} whose total equals this amount.`)}
             </p>
           </div>
 

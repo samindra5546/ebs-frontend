@@ -328,15 +328,25 @@ Built 2026-10-12. `components/BankManualMatchModal.jsx`.
   summary (voucher no., date, amount, narration for a GL entry; row, date,
   amount, description for a bank line). A resolved suggestion is shown but
   cannot be ticked.
-- **Rules:** one or more lines may be ticked, and **Match is enabled only when
-  the ticked lines add up exactly to the line's amount** (to the poisha).
-  **Remark is required**, as for Accept Group — a manual match overrides the
-  matching engine.
-- **Request (ASSUMED, not in Swagger):** `POST
-BankReconciliationResolution/ManualMatch` with `{ runLineId, matchLineIds,
-remark }`. The answer is assumed to be like the other resolves (`message`,
-  refusals in `data.failures`). A refusal is shown inside the modal; any
-  answer refreshes the run.
+- **Rules:** **Match is enabled only when the picked lines add up exactly to
+  the line's amount** (to the poisha). **Remark is required** — by the DTO
+  too.
+- **Request** (2026-10-13): `POST BankReconciliationResolution/MatchFindings`
+  with exactly `{ bankRunLineId, glRunLineIds, remark }` (Swagger:
+  `MatchFindingsRequestDto`, all three required, `glRunLineIds` at least one,
+  remark 1–1000, no other keys). It always pairs **one bank line** with one
+  or more GL lines:
+
+  | Opened from          | `bankRunLineId`          | `glRunLineIds`        | Picking                    |
+  | -------------------- | ------------------------ | --------------------- | -------------------------- |
+  | Findings - Bank Side | the line itself          | the ticked GL entries | tick-boxes, one or more    |
+  | Findings - GL Side   | the one bank line chosen | `[the line itself]`   | radio buttons, exactly one |
+
+  So from the GL side a GL entry matches one bank line of the same amount; a
+  bank line that needs several GL entries is matched from the Bank Side tab
+  (the modal says so). The answer is not documented; it is read like the
+  other resolves (`message`, refusals in `data.failures`). A refusal is shown
+  inside the modal; any answer refreshes the run.
 
 ## Findings - GL Side
 
@@ -776,14 +786,11 @@ Used by Bank Run Details and by the run result on Bank Reconciliation.
     on those rows. A refusal on any other row is shown in the modal. Still
     open: does `BankReconciliationRun/{runId}` carry the same two fields? The
     run card uses them if it does.
-11. **Possible Match (2026-10-12)** — `LinesByIds` shipped; the submit is
-    still assumed. For the backend to confirm or change:
-
-    - the submit, `POST BankReconciliationResolution/ManualMatch`, with
-      `{ runLineId, matchLineIds, remark }` — remark required on screen;
-    - whether the ticked lines must add up exactly (the frontend requires it);
-    - the answer's shape, for both `ManualMatch` (assumed `message` +
-      `data.failures`) and `LinesByIds` (read as an array of `Lines` rows).
+11. **Possible Match (2026-10-12/13)** — both endpoints shipped
+    (`LinesByIds`, `MatchFindings`). Still to confirm: whether the picked
+    lines must add up exactly (the frontend requires it), and both answers'
+    shapes (`LinesByIds` read as an array of `Lines` rows; `MatchFindings`
+    as `message` + `data.failures`).
 
 ## Code map
 
@@ -798,7 +805,7 @@ All under `src/reconciliation/`:
 | `components/BankFindingResolveModal.jsx`             | Findings modal: Create Voucher(s), Mark Awaiting (one / bulk), Mark as Open Item (one / bulk), per-line results                                     |
 | `components/BankFindingSelection.jsx`                | Checkbox column, select-all, the selection bar (hint + bulk buttons, shared by both findings tabs)                                                  |
 | `components/BankReconSummaryList.jsx`                | Reconciliation Summary tab and Submit for Approval                                                                                                  |
-| `components/BankManualMatchModal.jsx`                | Possible Match: suggested lines via `LinesByIds`, exact-total rule, required remark, ASSUMED `ManualMatch`                                          |
+| `components/BankManualMatchModal.jsx`                | Possible Match: suggested lines via `LinesByIds`, exact-total rule, required remark, `MatchFindings` (one bank line + GL lines)                     |
 | `hooks/use-run-lines-by-ids.hook.js`                 | `POST BankReconciliationRun/LinesByIds { runId, ids }` as a query                                                                                   |
 | `components/BankCarriedItems.jsx`                    | Carried Items tab: the account's carried items, Open/Closed/All, age colour bands, refetch on every visit                                           |
 | `components/SettlementAccountField.jsx`              | The GL Account dropdown (`hooks/use-settlement-accounts.hook.js`) and, for a recon GL, Sub Ledger (`hooks/use-sub-ledger-options.hook.js`)          |

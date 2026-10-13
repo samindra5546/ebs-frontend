@@ -138,7 +138,8 @@ export const FINDING_ACTION = {
   // The ticked lines at once - MarkOpenItemBulk (user, 2026-10-12).
   MARK_OPEN_ITEM_BULK: 'markOpenItemBulk',
   // Either side: match the line with lines from the other side, chosen from
-  // its `possibleMatchLineIds` (user, 2026-10-12) - BankManualMatchModal.
+  // its `possibleMatchLineIds` (user, 2026-10-12) - BankManualMatchModal,
+  // sent as MatchFindings (2026-10-13).
   MANUAL_MATCH: 'manualMatch'
 };
 
