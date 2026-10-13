@@ -128,13 +128,12 @@ const VoucherCategory = () => {
   const isRangeRequired = !!sequenceSegment?.useRange;
   const sequenceLength = sequenceSegment?.length;
 
-  const rangeField = (label) => {
-    const schema = yup
+  const rangeField = (label) =>
+    yup
       .number()
       .transform((value) => (isNaN(value) ? undefined : value))
-      .positive("Can't be negative");
-    return isRangeRequired ? schema.required(`${label} is required.`) : schema;
-  };
+      .positive("Can't be negative")
+      .required(`${label} is required.`);
 
   const {
     handleSubmit,
@@ -161,34 +160,36 @@ const VoucherCategory = () => {
           .number()
           .transform((value) => (isNaN(value) ? undefined : value))
           .required('Voucher Type is required'),
-        fromRange: rangeField('From Range'),
-        toRange: rangeField('To Range')
-          .when('fromRange', ([fromRange], schema) =>
-            fromRange !== undefined
-              ? schema.moreThan(
-                  fromRange,
-                  'To Range must be greater than From Range'
-                )
-              : schema
-          )
-          .test('range-length', function (toRange) {
-            const { fromRange } = this.parent;
-            if (
-              !sequenceLength ||
-              !fromRange ||
-              !toRange ||
-              toRange <= fromRange
+        ...(isRangeRequired && {
+          fromRange: rangeField('From Range'),
+          toRange: rangeField('To Range')
+            .when('fromRange', ([fromRange], schema) =>
+              fromRange !== undefined
+                ? schema.moreThan(
+                    fromRange,
+                    'To Range must be greater than From Range'
+                  )
+                : schema
             )
-              return true;
-            const difference = toRange - fromRange;
-            const differenceLength = String(difference).length;
-            return (
-              differenceLength === sequenceLength ||
-              this.createError({
-                message: `Range difference ${difference} has ${differenceLength} digits; it must have ${sequenceLength} digits to match the Sequence Number length.`
-              })
-            );
-          })
+            .test('range-length', function (toRange) {
+              const { fromRange } = this.parent;
+              if (
+                !sequenceLength ||
+                !fromRange ||
+                !toRange ||
+                toRange <= fromRange
+              )
+                return true;
+              const difference = toRange - fromRange;
+              const differenceLength = String(difference).length;
+              return (
+                differenceLength === sequenceLength ||
+                this.createError({
+                  message: `Range difference ${difference} has ${differenceLength} digits; it must have ${sequenceLength} digits to match the Sequence Number length.`
+                })
+              );
+            })
+        })
       })
     ),
     defaultValues: {
@@ -256,12 +257,15 @@ const VoucherCategory = () => {
   };
 
   const onSubmit = (data) => {
-    data.id = editableItem?.id;
+    const { fromRange, toRange, ...rest } = data;
 
     const payload = {
-      ...data,
-      fromRange: parseInt(data?.fromRange),
-      toRange: parseInt(data?.toRange)
+      ...rest,
+      id: editableItem?.id,
+      ...(isRangeRequired && {
+        fromRange: parseInt(fromRange),
+        toRange: parseInt(toRange)
+      })
     };
 
     if (isUpdating) {
@@ -307,27 +311,31 @@ const VoucherCategory = () => {
         obj && setValue('type', obj?.code, { shouldDirty: true }),
       required: true
     },
-    {
-      label: 'From Range',
-      name: 'fromRange',
-      type: 'number',
-      placeholder: 'Enter From Range',
-      onKeyPress: allowOnlyIntegerNumber,
-      rules: { deps: ['toRange'] },
-      required: isRangeRequired
-    },
-    {
-      label: 'To Range',
-      name: 'toRange',
-      type: 'number',
-      placeholder: 'Enter To Range',
-      onKeyPress: allowOnlyIntegerNumber,
-      helpingText:
-        showRangeDifference && !errors?.toRange
-          ? `Range difference: ${rangeDifference} (${String(rangeDifference).length} digits)`
-          : undefined,
-      required: isRangeRequired
-    }
+    ...(isRangeRequired
+      ? [
+          {
+            label: 'From Range',
+            name: 'fromRange',
+            type: 'number',
+            placeholder: 'Enter From Range',
+            onKeyPress: allowOnlyIntegerNumber,
+            rules: { deps: ['toRange'] },
+            required: true
+          },
+          {
+            label: 'To Range',
+            name: 'toRange',
+            type: 'number',
+            placeholder: 'Enter To Range',
+            onKeyPress: allowOnlyIntegerNumber,
+            helpingText:
+              showRangeDifference && !errors?.toRange
+                ? `Range difference: ${rangeDifference} (${String(rangeDifference).length} digits)`
+                : undefined,
+            required: true
+          }
+        ]
+      : [])
   ];
 
   //actions
