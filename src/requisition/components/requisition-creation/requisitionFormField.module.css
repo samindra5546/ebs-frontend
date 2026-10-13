@@ -1,0 +1,15 @@
+/* Details / Attachment row: 80% / 20% from md up, stacked (full width) below.
+   Bootstrap's 12-column grid cannot express 80/20 (it would be 9.6 / 2.4
+   columns), so the widths are set here. `flex: 0 0 auto` mirrors what
+   `.col-md-*` declares, so the width decides the box. */
+@media (min-width: 768px) {
+  .detailsCol {
+    flex: 0 0 auto;
+    width: 70%;
+  }
+
+  .attachmentCol {
+    flex: 0 0 auto;
+    width: 30%;
+  }
+}

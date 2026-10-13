@@ -1,12 +1,18 @@
+// --- third-party packages ---
 import { memo } from 'react';
 import { Controller, useFormState } from 'react-hook-form';
 import Select from 'react-select';
 
+// --- @requisition module ---
+import RequisitionPreviewFiles from '@requisition/components/common/RequisitionPreviewFiles';
+import CustomAttachment from '@requisition/components/custom/CustomAttachment';
+
+// --- other modules ---
 import RichTextEditorController from '@/common/components/FormComponents/RichTextEditorController';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
-import RequisitionPreviewFiles from '@requisition/components/common/RequisitionPreviewFiles';
 
-import CustomAttachment from '@requisition/components/custom/CustomAttachment';
+// --- local ---
+import styles from './requisitionFormField.module.css';
 
 /**
  * ONE top-level requisition form field (Subject, Department, Approved By,
@@ -38,15 +44,20 @@ const RequisitionFormField = memo(function RequisitionFormField({
 }) {
   const { errors } = useFormState({ control, name: formField?.name });
 
+  // Details and Attachment share a row below the details table: 80% / 20%
+  // from md up (see requisitionFormField.module.css), stacked below that.
+  // Subject is the only full-width field.
+  const wrapperClassName =
+    formField?.name === 'subject'
+      ? 'col-xs-12'
+      : formField?.name === 'remarks'
+        ? `col-12 ${styles.detailsCol}`
+        : formField?.name === 'attachment'
+          ? `col-12 ${styles.attachmentCol}`
+          : 'col-xs-12 col-lg-6';
+
   return (
-    <div
-      className={
-        formField?.name === 'attachment' ||
-        formField?.name === 'subject' ||
-        formField?.name === 'remarks'
-          ? 'col-xs-12'
-          : 'col-xs-12 col-lg-6'
-      }>
+    <div className={wrapperClassName}>
       <div>
         {formField?.name === 'approvedBy' || formField?.name === 'notifyTo' ? (
           <div
@@ -93,21 +104,17 @@ const RequisitionFormField = memo(function RequisitionFormField({
             style={{
               isolation: 'isolate'
             }}>
-            <div className="col-xl-12">
-              {/* contentBody */}
-              <div className="form-group mb-3 row">
-                <label
-                  className="col-lg-2 col-form-label fs-5 text-end pe-0"
-                  htmlFor={formField?.name}>
-                  Details
-                </label>
-                <div className="col-xl-10">
-                  <RichTextEditorController
-                    control={control}
-                    name={formField?.name}
-                  />
-                </div>
-              </div>
+            {/* contentBody */}
+            <label
+              className="col-12 col-form-label fs-5 text-start"
+              htmlFor={formField?.name}>
+              Details
+            </label>
+            <div className="col-12">
+              <RichTextEditorController
+                control={control}
+                name={formField?.name}
+              />
             </div>
           </div>
         ) : formField?.name === 'attachment' ? (
@@ -117,18 +124,21 @@ const RequisitionFormField = memo(function RequisitionFormField({
               isolation: 'isolate'
             }}>
             <label
-              className="col-lg-2 col-form-label mt-0 fs-5 text-end pe-0"
+              className="col-12 col-form-label mt-0 fs-5 text-start"
               htmlFor={formField?.name}>
               {formField?.label}
             </label>
 
-            <div className="col-lg-10 overflow-hidden">
+            <div className="col-12 overflow-hidden">
               <CustomAttachment
                 control={control}
                 multiple={true}
                 lengthInfo={`(Width: 250px X Height: 250px)`}
                 aspectRatioInfo={'100/100'}
                 registerName={'files'}
+                // The dropzone's own `col-10 col-sm-9` classes cap it at
+                // 75-83% of its container; fill the whole half-width column.
+                customStyle={{ width: '100%' }}
                 // registerPath={(v) => setValue(`files.path`, v?.path)}
               />
 

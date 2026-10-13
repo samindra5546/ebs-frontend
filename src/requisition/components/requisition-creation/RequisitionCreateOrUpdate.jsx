@@ -1,11 +1,19 @@
-// External
+// --- third-party packages ---
 import { Fragment, useCallback, useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Table } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import { yupResolver } from '@hookform/resolvers/yup';
 
-// Shared / accounting
+// --- @requisition module ---
+import { API } from '@requisition/api/endpoints';
+import useGET from '@requisition/hooks/useGet';
+import usePost from '@requisition/hooks/usePost';
+import usePut from '@requisition/hooks/usePut';
+import { REQUISITION_DASHBOARD__ROUTE_PATH } from '@requisition/utils/routePathName';
+import RequisitionSchema from '@requisition/validation/requisition-schema';
+
+// --- other modules ---
 import { RequisitionComponentCode } from '@/constants/PermissionComponentCode';
 import {
   formatDateWithTime12H,
@@ -20,18 +28,11 @@ import { notifySuccess } from '@accounting/utils/customToast';
 import formatDate from '@accounting/utils/formatDate';
 import { toPositiveIntOrNull } from '@accounting/utils/other-text';
 
-// Requisition-internal
-import { API } from '@requisition/api/endpoints';
-import useGET from '@requisition/hooks/useGet';
-import usePost from '@requisition/hooks/usePost';
-import usePut from '@requisition/hooks/usePut';
-import { REQUISITION_DASHBOARD__ROUTE_PATH } from '@requisition/utils/routePathName';
-import RequisitionSchema from '@requisition/validation/requisition-schema';
-
-import RequisitionDetailRow from './RequisitionDetailRow';
-import RequisitionFormField from './RequisitionFormField';
-import RequisitionDetailsTotalRow from './RequisitionDetailsTotalRow';
+// --- local ---
 import { sumDetailAmounts } from './requisitionAmountInput';
+import RequisitionDetailRow from './RequisitionDetailRow';
+import RequisitionDetailsTotalRow from './RequisitionDetailsTotalRow';
+import RequisitionFormField from './RequisitionFormField';
 
 const headings = [
   {
@@ -455,6 +456,26 @@ export default function RequisitionCreateOrUpdate({
     [append, buildEmptyDetailRow]
   );
 
+  // Details (`remarks`) and Attachment share one row BELOW the details table;
+  // everything else stays in the header grid above it.
+  const isBottomRowField = (field) =>
+    field?.name === 'remarks' || field?.name === 'attachment';
+  const topFormFields = formFields?.filter((field) => !isBottomRowField(field));
+  const bottomFormFields = formFields?.filter(isBottomRowField);
+
+  const renderFormField = (formField) => (
+    <RequisitionFormField
+      key={formField?.name}
+      formField={formField}
+      control={control}
+      register={register}
+      setValue={setValue}
+      deletedIds={deletedIds}
+      onDeletedIdsChange={storeDeletedIds}
+      requisitionAttachments={requisitionData?.requisitionAttachments}
+    />
+  );
+
   return (
     <div className="card-body">
       {isDataLoading ? (
@@ -465,20 +486,7 @@ export default function RequisitionCreateOrUpdate({
             onSubmit={handleSubmit(onSubmit)}
             encType={'multipart/form-data'}>
             <div className="row p-0 m-0">
-              {formFields?.map((formField) => (
-                <RequisitionFormField
-                  key={formField?.name}
-                  formField={formField}
-                  control={control}
-                  register={register}
-                  setValue={setValue}
-                  deletedIds={deletedIds}
-                  onDeletedIdsChange={storeDeletedIds}
-                  requisitionAttachments={
-                    requisitionData?.requisitionAttachments
-                  }
-                />
-              ))}
+              {topFormFields?.map(renderFormField)}
             </div>
 
             <div className="row mx-0 ">
@@ -522,6 +530,12 @@ export default function RequisitionCreateOrUpdate({
                 </tbody>
               </Table>
               {/* ----- end requisition details table ----- */}
+
+              {/* ----- start details + attachment row ----- */}
+              <div className="row p-0 m-0 mt-3">
+                {bottomFormFields?.map(renderFormField)}
+              </div>
+              {/* ----- end details + attachment row ----- */}
 
               {/* ----- start approver remarks ----- */}
               {isEditing &&
