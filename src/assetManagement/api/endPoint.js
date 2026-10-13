@@ -27,6 +27,7 @@ export const API = {
   ASSET_REGISTRATION_UPDATE: `${ApiPrefix}/AssetRegistration/Update`,
   ASSET_REGISTRATION_GET_ASSET_DETAIL_COST: `${ApiPrefix}/AssetRegistration/GetAssetDetailCost`,
   ASSET_REGISTRATION_SAVE_ASSET_DETAIL_COST: `${ApiPrefix}/AssetRegistration/SaveAssetDetailCost`,
+  ASSET_REGISTRATION_WIP_TO_ASSET: `${ApiPrefix}/AssetRegistration/WIPToAssetRegister`,
 
   //Asset Registration dropdown sources / cascades
   ASSET_REGISTRATION_ASSET_GROUP_DROPDOWN: `${ApiPrefix}/AssetGroup/DropdownByType`,
