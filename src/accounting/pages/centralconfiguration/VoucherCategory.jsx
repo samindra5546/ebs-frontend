@@ -1,32 +1,41 @@
-import { yupResolver } from '@hookform/resolvers/yup';
+// --- third-party packages ---
 import React, { useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
-import AccPageTitle from '../../components/common/AccPageTitle';
-import { notifySuccess } from '@accounting/utils/customToast';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import CommonModal from '../../components/common/CommonModal';
-import CommonTable from '../../components/common/CommonTable';
-
-//CRUD HOOKS
-import { API } from '../../api/endpoints';
-import useDelete from '../../hooks/use-delete';
-import useGET from '../../hooks/use-get.hook';
-import usePost from '../../hooks/use-post.hook';
-import usePut from '../../hooks/use-put.hook';
-import useIsSearching from '../../hooks/useIsSearching';
-
-import * as yup from 'yup';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import CommonInputFields from '../../components/common/CommonInputFields';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { allowOnlyIntegerNumber, isEmptyObject } from '../../utils/commonFunc';
-import { postingKeyTypes, postingKeyTypesMap } from '../../utils/constants';
 import { FaEye } from 'react-icons/fa';
+import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
+import * as yup from 'yup';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonModal from '@accounting/components/common/CommonModal';
+import CommonTable from '@accounting/components/common/CommonTable';
+import useDelete from '@accounting/hooks/use-delete';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import {
+  allowOnlyIntegerNumber,
+  isEmptyObject
+} from '@accounting/utils/commonFunc';
+import {
+  postingKeyTypes,
+  postingKeyTypesMap
+} from '@accounting/utils/constants';
+import { notifySuccess } from '@accounting/utils/customToast';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
 
 const VoucherCategory = () => {
   const { CONFIG_TITLE_TXT } = BREADCRUMB_TEXT.config;
@@ -108,6 +117,33 @@ const VoucherCategory = () => {
     }
   ];
 
+  const { data: voucherNumberFormat } = useGET(
+    API.GetVoucherNumberFormat,
+    null,
+    isAdd
+  );
+  const sequenceSegment = voucherNumberFormat?.data?.voucherNumberFormat?.find(
+    (segment) => segment?.name === 'SequenceNumber'
+  );
+  const isRangeRequired = !!sequenceSegment?.useRange;
+  const sequenceLength = sequenceSegment?.length;
+
+  const rangeField = (label) => {
+    const schema = yup
+      .number()
+      .transform((value) => (isNaN(value) ? undefined : value))
+      .positive("Can't be negative")
+      .test(
+        'sequence-length',
+        `${label} must be exactly ${sequenceLength} digits to match the Sequence Number length`,
+        (value) =>
+          value === undefined ||
+          !sequenceLength ||
+          String(value).length === sequenceLength
+      );
+    return isRangeRequired ? schema.required(`${label} is required.`) : schema;
+  };
+
   const {
     handleSubmit,
     reset,
@@ -131,24 +167,17 @@ const VoucherCategory = () => {
           .number()
           .transform((value) => (isNaN(value) ? undefined : value))
           .required('Voucher Type is required'),
-        fromRange: yup
-          .number()
-          .positive("Can't be negative")
-          .transform((value) => (isNaN(value) ? undefined : value))
-          .required('From Range is required.'),
-        toRange: yup
-          .number()
-          .positive("Can't be negative")
-          .transform((value) => (isNaN(value) ? undefined : value))
-          .required('To Range is required.')
-          .when('fromRange', (fromRange, schema) => {
-            return fromRange !== undefined
+        fromRange: rangeField('From Range'),
+        toRange: rangeField('To Range').when(
+          'fromRange',
+          ([fromRange], schema) =>
+            fromRange !== undefined
               ? schema.moreThan(
                   fromRange,
                   'To Range must be greater than From Range'
                 )
-              : schema;
-          })
+              : schema
+        )
       })
     ),
     defaultValues: {
@@ -230,6 +259,57 @@ const VoucherCategory = () => {
   // clear form data
   const fnClear = () => reset();
 
+  const isMutating =
+    isCreateVoucherCategoryLoading ||
+    isUpdateVoucherCategoryLoading ||
+    isDeleteVoucherCategoryLoading;
+
+  const voucherTypeInfoFields = [
+    {
+      label: 'Voucher Type Name',
+      name: 'name',
+      type: 'text',
+      placeholder: 'Enter Voucher Type Name',
+      required: true
+    },
+    {
+      label: 'Voucher Type Code',
+      name: 'code',
+      type: 'text',
+      placeholder: 'Enter Voucher Type Code',
+      maxLength: 2,
+      required: true
+    },
+    {
+      label: 'Voucher Type',
+      name: 'type',
+      type: 'dropdown',
+      options: postingKeyTypeOptions,
+      dataValue: 'code',
+      dataLabel: 'name',
+      placeholder: 'Select a value',
+      getSelectedValue: (obj) =>
+        obj && setValue('type', obj?.code, { shouldDirty: true }),
+      required: true
+    },
+    {
+      label: 'From Range',
+      name: 'fromRange',
+      type: 'number',
+      placeholder: 'Enter From Range',
+      onKeyPress: allowOnlyIntegerNumber,
+      required: isRangeRequired
+    },
+    {
+      label: 'To Range',
+      name: 'toRange',
+      type: 'number',
+      placeholder: 'Enter To Range',
+      onKeyPress: allowOnlyIntegerNumber,
+      required: isRangeRequired
+    }
+  ];
+
   //actions
   const actionIcons = [
     {
@@ -293,171 +373,38 @@ const VoucherCategory = () => {
 
             {/*...................... Modal Form ......................*/}
             {isAdd && (hasAddPermission || hasUpdatePermission) && (
-              <CommonModal show={true}>
-                <>
-                  <div className="d-flex justify-content-between">
-                    <h3>{isUpdating ? 'Update' : 'Add'} Voucher Type Info</h3>
-                    <div onClick={modalClose}>
-                      <MdClose style={{ cursor: 'pointer' }} size={16} />
-                    </div>
+              <CommonModal
+                show={true}
+                onClose={modalClose}
+                showCloseButton
+                title={`${isUpdating ? 'Update' : 'Add'} Voucher Type`}>
+                <form onSubmit={handleSubmit(onSubmit)}>
+                  {voucherTypeInfoFields.map((field) => (
+                    <CommonInputFields
+                      key={field.name}
+                      control={control}
+                      errors={errors}
+                      {...field}
+                    />
+                  ))}
+
+                  <div className="d-flex justify-content-end gap-3 mt-4">
+                    <Button
+                      type="reset"
+                      variant="danger"
+                      onClick={fnClear}
+                      disabled={isMutating || !isDirty}>
+                      Reset
+                    </Button>
+
+                    <Button
+                      type="submit"
+                      variant="success"
+                      disabled={isMutating || !isDirty}>
+                      {isUpdating ? 'Update' : 'Save'}
+                    </Button>
                   </div>
-
-                  <form onSubmit={handleSubmit(onSubmit)}>
-                    <>
-                      {/* Voucher Category Name */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-name">
-                          Voucher Type Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <CommonInputFields
-                            control={control}
-                            name={'name'}
-                            type={'text'}
-                            placeholder={'Enter Voucher Type Name'}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.name?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Voucher Category Code */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-code">
-                          Voucher Type Code
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <CommonInputFields
-                            control={control}
-                            name={'code'}
-                            type={'text'}
-                            placeholder={'Enter Voucher Type Code'}
-                            maxLength={2}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.code?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Voucher Category Type */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="type">
-                          Voucher Type
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <CommonInputFields
-                            control={control}
-                            name={'type'}
-                            type={'dropdown'}
-                            options={postingKeyTypeOptions}
-                            dataValue="code"
-                            dataLabel="name"
-                            placeholder={'Select a value'}
-                            getSelectedValue={(obj) =>
-                              obj &&
-                              setValue('type', obj?.code, { shouldDirty: true })
-                            }
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.type?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* From Range */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-fromRange">
-                          From Range
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <CommonInputFields
-                            onKeyPress={allowOnlyIntegerNumber}
-                            control={control}
-                            name={'fromRange'}
-                            type={'number'}
-                            placeholder={'Enter From Range'}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.fromRange?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* To Range */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-toRange">
-                          To Range
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <CommonInputFields
-                            onKeyPress={allowOnlyIntegerNumber}
-                            control={control}
-                            name={'toRange'}
-                            type={'number'}
-                            placeholder={'Enter To Range'}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.toRange?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="d-flex justify-content-end gap-3 mt-4">
-                        <button
-                          type="reset"
-                          className="btn btn-danger"
-                          onClick={fnClear}
-                          disabled={
-                            isCreateVoucherCategoryLoading ||
-                            isUpdateVoucherCategoryLoading ||
-                            isDeleteVoucherCategoryLoading ||
-                            !isDirty
-                          }>
-                          Reset
-                        </button>
-
-                        <button
-                          type="submit"
-                          className="btn btn-success"
-                          disabled={
-                            isCreateVoucherCategoryLoading ||
-                            isUpdateVoucherCategoryLoading ||
-                            isDeleteVoucherCategoryLoading ||
-                            !isDirty
-                          }>
-                          {isUpdating ? 'Update' : 'Save'}
-                        </button>
-                      </div>
-                    </>{' '}
-                  </form>
-                </>
+                </form>
               </CommonModal>
             )}
 
