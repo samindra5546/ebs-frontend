@@ -164,9 +164,15 @@ const VoucherNumberFormat = () => {
   const [viewMode, setViewMode] = useState(true);
   const effectiveViewMode = savedSegments?.length ? viewMode : false;
 
-  const { control, handleSubmit, getValues, setValue } = useForm({
+  const savedFormValues = useMemo(
+    () => (savedSegments?.length ? { segments: savedSegments } : undefined),
+    [savedSegments]
+  );
+
+  const { control, handleSubmit, getValues, setValue, reset } = useForm({
     mode: 'onChange',
-    defaultValues: { segments: savedSegments?.length ? savedSegments : DEFAULT_SEGMENTS }
+    defaultValues: { segments: DEFAULT_SEGMENTS },
+    values: savedFormValues
   });
 
 
@@ -174,10 +180,6 @@ const VoucherNumberFormat = () => {
   // Rows actually shown/reordered in the table - Branch Code is hidden
   // entirely (not just disabled) when the company isn't multi-branch.
   const visibleFields = fields.filter((field) => isMultiBranch || field.id !== BRANCH_CODE_ID);
-
-  useEffect(() => {
-    if (savedSegments?.length) replace(savedSegments);
-  }, [savedSegments, replace]);
 
   // Sequence Number and Voucher Type are mandatory - force their `enabled`
   // back to true regardless of whatever the loaded/saved data says (guards
@@ -230,7 +232,7 @@ const VoucherNumberFormat = () => {
   const handleEditClick = () => setViewMode(false);
 
   const handleCancel = () => {
-    replace(savedSegments?.length ? savedSegments : DEFAULT_SEGMENTS);
+    reset({ segments: savedSegments?.length ? savedSegments : DEFAULT_SEGMENTS });
     setViewMode(true);
   };
 
