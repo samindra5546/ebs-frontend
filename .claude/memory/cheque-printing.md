@@ -14,7 +14,7 @@ the leaf already carries every label and line.
 | `ChequePropertiesPanel.jsx` | numeric/text/toggle editors, generated from `ELEMENT_PROPERTIES` |
 | `ChequeFieldContent.jsx` | renders ONE field; shared by designer and print sheet |
 | `ChequePrintSheet.jsx` | what reaches the printer (+ `showGuides` alignment test), `buildChequePageStyle` |
-| `printSheet.js` | `printNode` - dependency-free iframe print |
+| `@accounting/utils/printNode.js` | `printNode` - dependency-free iframe print. Moved out of this folder 2026-10-14 (was `printSheet.js`) when asset barcode labels started using it too |
 | `chequeForm.js` | schema, defaults, amount sanitiser |
 
 Route constant `CHEQUE_PRINTING` (`pathName.js`), breadcrumb

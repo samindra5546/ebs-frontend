@@ -1,9 +1,14 @@
 // --- third-party packages ---
-import { yupResolver } from '@hookform/resolvers/yup';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Spinner } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { BsArrowLeft, BsBoxSeam, BsPersonBadge } from 'react-icons/bs';
+import {
+  BsArrowLeft,
+  BsBoxSeam,
+  BsPersonBadge,
+  BsUpcScan
+} from 'react-icons/bs';
 import { MdOutlineEventNote } from 'react-icons/md';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -30,6 +35,7 @@ import {
   toRegistrationOptions,
   toUnitOptions
 } from '../AssetDisposal/AssetDisposal.config';
+import AssetBarcodeModal from '../AssetRegistration/components/AssetBarcodeModal';
 import { ALLOCATION_STATUS, nameWithCode } from './AssetAllocation.config';
 import assetAllocationSchema from './assetAllocationSchema';
 import useAllocationStatusOptions from './useAllocationStatusOptions';
@@ -86,6 +92,9 @@ const buildEditValues = (info = {}) => ({
   employeeId: info?.employeeId ?? '',
   employeeName: info?.employeeName ?? '',
   employeeCode: info?.employeeCode ?? '',
+  assetType: info?.assetType ?? '',
+  assetGroupId: info?.assetGroupId ?? '',
+  assetInfoId: info?.assetRegistrationId ?? '',
   registeredAssetCode: info?.registeredAssetCode ?? '',
   assetName: info?.assetName ?? '',
   assetRegistrationDetailId: savedDetailId(info),
@@ -117,7 +126,13 @@ const SectionCard = ({ icon, title, subtitle, children }) => (
   </div>
 );
 
-const SelectedAssetCard = ({ assetName, assetCode, error }) => (
+const SelectedAssetCard = ({
+  assetName,
+  assetCode,
+  unitCode,
+  onPrintBarcode,
+  error
+}) => (
   <div className="mb-3">
     <div
       className={`rounded p-3 d-flex align-items-center gap-3 border ${error ? 'border-danger' : ''}`}
@@ -127,8 +142,24 @@ const SelectedAssetCard = ({ assetName, assetCode, error }) => (
           <BsBoxSeam size={24} style={{ color: 'var(--primary)' }} />
           <div className="flex-grow-1" style={{ minWidth: 0 }}>
             <div className="fw-semibold text-break">{assetName || '-'}</div>
-            <small className="text-muted">Code: {assetCode || '-'}</small>
+            <small className="text-muted d-block">
+              Code: {assetCode || '-'}
+            </small>
+            {unitCode && (
+              <small className="text-muted d-block">
+                Asset ID: <span className="fw-semibold">{unitCode}</span>
+              </small>
+            )}
           </div>
+          <button
+            type="button"
+            className="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-2 flex-shrink-0"
+            data-testid="allocation-barcode-open"
+            disabled={!unitCode}
+            title={unitCode ? undefined : 'Pick an Asset to print its barcode'}
+            onClick={onPrintBarcode}>
+            <BsUpcScan size={16} /> Print Barcode
+          </button>
         </>
       ) : (
         <span className="text-muted">
@@ -160,6 +191,7 @@ const AssetAllocationCreateOrModify = () => {
   const [selectedAssetGroupId, setSelectedAssetGroupId] = useState('');
   const [selectedRegistrationId, setSelectedRegistrationId] = useState('');
   const originalAssetRef = useRef(EMPTY_ASSET);
+  const [showBarcode, setShowBarcode] = useState(false);
 
   const { data: allocationRes, isLoading: allocationLoading } = useGET(
     `${API.ASSET_ALLOCATION_GET}/${allocationId}`,
@@ -230,6 +262,15 @@ const AssetAllocationCreateOrModify = () => {
 
   const editInfo = allocationRes?.data ?? (rowInfo?.id ? rowInfo : null);
 
+  // Update: point the Type -> Group -> Registration cascade at the saved asset
+  // so each dropdown loads its options and shows the saved choice. Stays blank
+  // when the response does not carry these ids.
+  const applySavedCascade = (info) => {
+    setSelectedAssetType(info?.assetType ?? '');
+    setSelectedAssetGroupId(info?.assetGroupId ?? '');
+    setSelectedRegistrationId(info?.assetRegistrationId ?? '');
+  };
+
   useEffect(() => {
     if (!isUpdate || !editInfo?.id) return;
 
@@ -239,9 +280,7 @@ const AssetAllocationCreateOrModify = () => {
       assetRegistrationDetailId: savedDetailId(editInfo)
     };
     reset(buildEditValues(editInfo));
-    setSelectedAssetType('');
-    setSelectedAssetGroupId('');
-    setSelectedRegistrationId('');
+    applySavedCascade(editInfo);
   }, [allocationRes, isUpdate]);
 
   const applyAsset = (
@@ -294,9 +333,7 @@ const AssetAllocationCreateOrModify = () => {
   };
 
   const fnClear = () => {
-    setSelectedAssetType('');
-    setSelectedAssetGroupId('');
-    setSelectedRegistrationId('');
+    applySavedCascade(isUpdate ? editInfo : null);
     reset(isUpdate ? buildEditValues(editInfo) : DEFAULT_VALUES);
   };
 
@@ -346,6 +383,48 @@ const AssetAllocationCreateOrModify = () => {
   const registeredAssetCode = watch('registeredAssetCode');
   const assetName = watch('assetName');
   const allocationStart = watch('assetAllocationStart');
+  const assetRegistrationDetailId = watch('assetRegistrationDetailId');
+  const allocationLocation = watch('location');
+
+  // The picked unit's own Asset ID (e.g. ABC-000001-0001) - the registration
+  // code above it is shared by every unit. Comes from the unit list, or from
+  // the saved allocation while its unit is still the one selected.
+  const selectedUnit = (unitRes?.data ?? []).find(
+    (unit) =>
+      String(unit?.assetRegistrationDetailId ?? unit?.id ?? unit?.value) ===
+      String(assetRegistrationDetailId)
+  );
+  const isSavedUnit =
+    isUpdate &&
+    Boolean(assetRegistrationDetailId) &&
+    String(assetRegistrationDetailId) === String(savedDetailId(editInfo));
+  const selectedUnitCode =
+    selectedUnit?.unitCode || (isSavedUnit ? editInfo?.unitCode : '') || '';
+
+  const selectedGroup = assetGroupOptions.find(
+    (group) => String(group?.id) === String(selectedAssetGroupId)
+  );
+  const selectedRegistration = registrationOptions.find(
+    (registration) =>
+      String(registration?.id) === String(selectedRegistrationId)
+  );
+  const barcodeAsset = {
+    assetName: selectedUnit?.assetName || assetName,
+    assetGroupName:
+      selectedGroup?.assetGroupName ?? selectedRegistration?.assetGroupName,
+    assetGroupCode: selectedGroup?.assetGroupCode
+  };
+  const barcodeUnits = selectedUnitCode
+    ? [
+        {
+          unitId: assetRegistrationDetailId,
+          unitCode: selectedUnitCode,
+          serialOrModelNo: selectedUnit?.serialOrModelNo ?? '',
+          // Where the asset is going - the reason to print a tag here.
+          location: allocationLocation?.trim() || selectedUnit?.location || ''
+        }
+      ]
+    : [];
 
   const employeeField = {
     label: 'Employee',
@@ -540,7 +619,7 @@ const AssetAllocationCreateOrModify = () => {
                         title="Asset"
                         subtitle={
                           isUpdate
-                            ? 'Pick a new Asset Type, Group and Asset Name only to change the asset'
+                            ? 'Change these only to allocate a different asset'
                             : 'Choose the asset by its type, group and name'
                         }>
                         <div className="row">
@@ -555,6 +634,8 @@ const AssetAllocationCreateOrModify = () => {
                         <SelectedAssetCard
                           assetName={assetName}
                           assetCode={registeredAssetCode}
+                          unitCode={selectedUnitCode}
+                          onPrintBarcode={() => setShowBarcode(true)}
                           error={
                             errors?.registeredAssetCode?.message ||
                             errors?.assetName?.message
@@ -602,6 +683,13 @@ const AssetAllocationCreateOrModify = () => {
           </div>
         </div>
       </div>
+
+      <AssetBarcodeModal
+        show={showBarcode}
+        onClose={() => setShowBarcode(false)}
+        asset={barcodeAsset}
+        units={barcodeUnits}
+      />
     </>
   );
 };
