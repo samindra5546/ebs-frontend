@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
-import { bankRunIdOf } from '@reconciliation/components/BankRunSummaryCard';
 import usePost from '@reconciliation/hooks/use-post.hook';
 import { bankRunFailureAlert } from '@reconciliation/Utils/alerts';
+import { bankRunIdOf } from '@reconciliation/Utils/bankReconLines';
 import { bankReconciliationRunConfirmation } from '@reconciliation/Utils/confirmations';
 import { toFailureDetails } from '@reconciliation/Utils/failureDetails';
 
@@ -28,13 +28,20 @@ import useLoadingSwal from '@accounting/utils/useLoadingSwal';
  * than sent as ''. `onStarted(runId, data)` gets the new run's id - null when
  * the answer carried none.
  *
+ * `options.confirm` swaps the question asked first - Re-Run asks its own
+ * (bankReconciliationRerunConfirmation, 2026-10-14); same `{ bankAccountLabel,
+ * periodLabel }` arguments.
+ *
  * A refusal's reasons are HELD until the loading dialog has closed:
  * useLoadingSwal closes its dialog from an effect after the request settles,
  * and `Swal.close()` would take the refusal with it (the race Bank
  * Reconciliation's `pendingFailure` documents). The effect below is declared
  * after useLoadingSwal on purpose - effects run in order.
  */
-const useStartBankRun = (onStarted) => {
+const useStartBankRun = (
+  onStarted,
+  { confirm = bankReconciliationRunConfirmation } = {}
+) => {
   const [pendingFailure, setPendingFailure] = useState(null);
 
   const onSuccess = (message, data) => {
@@ -72,7 +79,7 @@ const useStartBankRun = (onStarted) => {
     const periodFrom = formatDate(statementDateFrom);
     const periodTo = formatDate(statementDateTo);
 
-    const { isConfirmed } = await bankReconciliationRunConfirmation({
+    const { isConfirmed } = await confirm({
       bankAccountLabel,
       periodLabel: [periodFrom, periodTo]
         .map((value) => dateFormatter(value))

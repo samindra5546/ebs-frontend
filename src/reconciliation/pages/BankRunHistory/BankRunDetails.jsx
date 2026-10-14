@@ -7,6 +7,7 @@ import { API } from '@reconciliation/api/endPoint';
 import BankRunBucketTabs from '@reconciliation/components/BankRunBucketTabs';
 import BankRunSummaryCard from '@reconciliation/components/BankRunSummaryCard';
 import useGET from '@reconciliation/hooks/use-get.hook';
+import useRefreshRun from '@reconciliation/hooks/use-refresh-run.hook';
 import { BREADCRUMB_TEXT } from '@reconciliation/Utils/breadcrumbText';
 
 // --- other modules ---
@@ -62,6 +63,22 @@ const BankRunDetails = () => {
 
   const run = data?.data ?? null;
 
+  const refreshRun = useRefreshRun(id, run?.bankAccountId);
+
+  /**
+   * Re-Run (a draft only, 2026-10-14) answers with a NEW run - Start replaces
+   * the account's earlier drafts - so the page moves to it, replacing this
+   * entry so Back does not land on the replaced draft. The same id back means
+   * the run was re-done in place: refresh it.
+   */
+  const handleRerun = (newRunId) => {
+    if (newRunId && newRunId !== id) {
+      navigate(`/bank-run-history/${newRunId}/details`, { replace: true });
+      return;
+    }
+    refreshRun();
+  };
+
   if (!hasViewPermission) {
     return (
       <>
@@ -103,6 +120,7 @@ const BankRunDetails = () => {
           // longer load - RunStatuses has no Cancelled member - and the list
           // shows what became of it. `replace`, so Back does not return here.
           onCancelled={() => navigate('/bank-run-history', { replace: true })}
+          onRerun={handleRerun}
           actions={
             run?.bankStatementUploadId && (
               <Button

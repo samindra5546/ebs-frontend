@@ -6,6 +6,21 @@
 /** Lookups never change within a session, so never refetch them. */
 export const ENUM_QUERY_OPTIONS = { staleTime: Infinity, cacheTime: Infinity };
 
+/** What the backend sends for "no run" in a Guid field. */
+const EMPTY_GUID = '00000000-0000-0000-0000-000000000000';
+
+/**
+ * A bank run's id. Same value, two names (both confirmed 2026-10-04): the
+ * stored record (`BankReconciliationRun/{runId}`) calls it `id`, the
+ * `BankReconciliationRun/Start` response calls it `runId`. Lives here (moved
+ * from BankRunSummaryCard, 2026-10-14) so useStartBankRun can read it without
+ * the card -> Re-Run button -> hook -> card import cycle.
+ */
+export const bankRunIdOf = (data) => {
+  const id = data?.id ?? data?.runId ?? null;
+  return id && id !== EMPTY_GUID ? String(id) : null;
+};
+
 /**
  * Revisiting a tab serves its lines from cache instead of refetching - the
  * query key carries run, bucket, page and size, so each is its own entry.

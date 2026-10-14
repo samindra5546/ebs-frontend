@@ -15,6 +15,7 @@ import BankRunSummaryCard, {
 import useBankAccountOptions from '@reconciliation/hooks/use-bank-account-options.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
 import usePost from '@reconciliation/hooks/use-post.hook';
+import useRefreshRun from '@reconciliation/hooks/use-refresh-run.hook';
 import {
   bankRunFailureAlert,
   bankStatementUploadFailureAlert
@@ -296,6 +297,21 @@ const BankReconciliation = () => {
 
   const startedRunRecord = startedRunResponse?.data ?? null;
 
+  const refreshStartedRun = useRefreshRun(
+    startedRunId,
+    uploadContext?.bankAccountId
+  );
+
+  /**
+   * Re-Run on the result's card (a draft only, 2026-10-14): the answer is a
+   * new run, which replaces this one on screen - with what Start reported
+   * about it. The same id back means it was re-done in place: refresh it.
+   */
+  const handleRerun = (newRunId, data) => {
+    setStartedRun({ id: newRunId ?? startedRunId, raw: data ?? null });
+    if (!newRunId || newRunId === startedRunId) refreshStartedRun();
+  };
+
   /**
    * What THIS Start did, which the stored record does not say: carried items
    * opened/closed and earlier draft runs replaced. Only Start reports them,
@@ -450,6 +466,7 @@ const BankReconciliation = () => {
             // A cancelled run's result goes, and Run Reconciliation comes back
             // for the statement (user, 2026-10-12).
             onCancelled={clearRun}
+            onRerun={handleRerun}
             actions={
               <>
                 {/* {bankRunIdOf(startedRunRecord) && (

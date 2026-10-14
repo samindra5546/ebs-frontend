@@ -4,8 +4,10 @@ import { useMemo } from 'react';
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
 import BankRunCancelButton from '@reconciliation/components/BankRunCancelButton';
+import BankRunRerunButton from '@reconciliation/components/BankRunRerunButton';
 import useBankAccountOptions from '@reconciliation/hooks/use-bank-account-options.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
+import { bankRunIdOf } from '@reconciliation/Utils/bankReconLines';
 import { isCancelBlocked } from '@reconciliation/Utils/cancelBlocked';
 
 // --- other modules ---
@@ -18,18 +20,11 @@ import amountFormatter from '@accounting/utils/other-text';
 /** Lookups never change within a session, so never refetch them. */
 const ENUM_QUERY_OPTIONS = { staleTime: Infinity, cacheTime: Infinity };
 
-/** What the backend sends for "no run" in a Guid field. */
-const EMPTY_GUID = '00000000-0000-0000-0000-000000000000';
-
 /**
- * A bank run's id. Same value, two names (both confirmed 2026-10-04): the
- * stored record (`BankReconciliationRun/{runId}`) calls it `id`, the
- * `BankReconciliationRun/Start` response calls it `runId`.
+ * `bankRunIdOf` moved to Utils/bankReconLines.js (2026-10-14); re-exported
+ * here so existing `from '.../BankRunSummaryCard'` imports keep working.
  */
-export const bankRunIdOf = (data) => {
-  const id = data?.id ?? data?.runId ?? null;
-  return id && id !== EMPTY_GUID ? String(id) : null;
-};
+export { bankRunIdOf };
 
 /**
  * Status badge per `BankReconciliationEnum/RunStatuses` CODE - keyed on the
@@ -57,6 +52,9 @@ const STATUS_BADGE_CLASS = {
  * button and the backend has the last word; its refusal shows in the modal.
  */
 const NOT_CANCELLABLE_STATUS_CODES = new Set(['Completed', 'Cancelled']);
+
+/** The one status a run can be re-run from (user, 2026-10-14). */
+const RERUNNABLE_STATUS_CODE = 'Draft';
 
 /**
  * The line tallies. `accent` is a left border only, never a fill - see the
@@ -180,6 +178,9 @@ const Fact = ({ label, children }) => (
  * called once the backend has cancelled the run - each screen decides where
  * to go from there.
  *
+ * `onRerun(newRunId, data)` turns on Re-Run (BankRunRerunButton) - for a
+ * DRAFT run only (user, 2026-10-14) - and is called once Start has answered.
+ *
  * `extraFacts` (`[{ label, value }]`) and `notice` carry what the caller knows
  * and the record does not - e.g. what a just-finished Start reported about
  * carried items and replaced drafts. Rendered first in the facts grid / under
@@ -191,6 +192,7 @@ const BankRunSummaryCard = ({
   extraFacts,
   notice,
   onCancelled,
+  onRerun,
   className = 'p-3'
 }) => {
   const { bankAccountOptions } = useBankAccountOptions(Boolean(run));
@@ -234,6 +236,10 @@ const BankRunSummaryCard = ({
   const canCancel =
     Boolean(onCancelled) && !NOT_CANCELLABLE_STATUS_CODES.has(status.code);
 
+  // Re-Run is for a draft only (user, 2026-10-14) - matched on the status
+  // CODE, like the badge.
+  const canRerun = Boolean(onRerun) && status.code === RERUNNABLE_STATUS_CODE;
+
   const glWindow = [run?.glWindowFrom, run?.glWindowTo]
     .map((value) => dateFormatter(value))
     .filter(Boolean)
@@ -273,9 +279,16 @@ const BankRunSummaryCard = ({
           */}
         </div>
 
-        {(actions || canCancel) && (
+        {(actions || canCancel || canRerun) && (
           <div className="d-flex flex-wrap gap-2">
             {actions}
+            {canRerun && (
+              <BankRunRerunButton
+                run={run}
+                bankAccountLabel={bankAccountLabel}
+                onRerun={onRerun}
+              />
+            )}
             {canCancel && (
               <BankRunCancelButton
                 runId={bankRunIdOf(run)}

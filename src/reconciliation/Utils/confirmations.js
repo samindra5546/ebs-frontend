@@ -55,6 +55,28 @@ export const bankReconciliationRunConfirmation = ({
   });
 
 /**
+ * Asked before Re-Run on a draft run (2026-10-14) - the same Start, on the
+ * run's own statement and period. Start replaces earlier draft runs of the
+ * account (`replacedDraftRuns`), so this draft gives way to the new run.
+ *
+ * What it is for (user, 2026-10-14): after creating vouchers and resolving
+ * lines, re-run to see whether everything now matches and the difference is
+ * 0 - so it is never blocked by vouchers already posted.
+ */
+export const bankReconciliationRerunConfirmation = ({
+  bankAccountLabel,
+  periodLabel
+} = {}) =>
+  Swal.fire({
+    title: 'Re-run bank reconciliation?',
+    text: `This runs the reconciliation again for ${bankAccountLabel || 'this bank account'}${periodLabel ? ` for ${periodLabel}` : ''}, to check whether the vouchers and resolutions made so far settle every line and bring the difference to 0. The new run replaces this draft.`,
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: 'Yes, re-run it',
+    cancelButtonText: 'Cancel'
+  });
+
+/**
  * Asked before withdrawing an uploaded statement.
  *
  * `Cancel` is a DELETE, so this is not recoverable from the UI - the file has

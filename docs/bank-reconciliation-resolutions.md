@@ -29,6 +29,7 @@ under the run result on **Bank Reconciliation** (`/bank-reconciliation`).
   | Bank Reconciliation              | **Run Reconciliation**                | **Run Recon 7100** (was Add)        |
   | Bank Reconciliation, Run History | **Cancel Run** (2026-10-12)           | **Run Recon 7100**                  |
   | Run History                      | **Delete** a run (2026-10-12)         | **Run Recon 7100**                  |
+  | Bank Reconciliation, Run History | **Re-Run** a draft run (2026-10-14)   | **Run Recon 7100**                  |
   | Bank Reconciliation, Run History | every resolve action on a run's lines | **Resolve 7200** (was Update)       |
   | Bank Uploaded Statements         | open / download a statement           | View 0001 / Download 0005           |
   | Bank Uploaded Statements         | **Delete** a statement (2026-10-12)   | Delete 0004                         |
@@ -738,6 +739,25 @@ bankStatementUploadId, periodFrom, periodTo }` (the statement's own
 
 Used by Bank Run Details and by the run result on Bank Reconciliation.
 
+- **Re-Run** (2026-10-14) sits after the screen's own header buttons, before
+  Cancel Run — **on a Draft run only** (status code `Draft`).
+  - It is the same call as Run Reconciliation (user: "the re-run endpoint is
+    same as run"): `POST BankReconciliationRun/Start` with the run's own
+    `bankAccountId`, `bankStatementUploadId`, `periodFrom` and `periodTo`.
+  - It asks first ("Re-run bank reconciliation? … The new run replaces this
+    draft."), shows the loader, and shows the backend's reasons on a refusal
+    — `hooks/use-start-bank-run.hook.js` with the Re-Run question.
+  - Start replaces the account's earlier draft runs, so the answer is a new
+    run. **Bank Run Details** moves to the new run's page, replacing the old
+    one in the browser history; **Bank Reconciliation** shows the new run in
+    place of the old. If the same run id comes back, the page refreshes the
+    run instead.
+  - **What it is for** (user, 2026-10-14): after creating vouchers and
+    resolving lines, re-run to check that every line now matches and the
+    difference is 0. So it is **not** blocked by vouchers already posted,
+    unlike Cancel Run / Delete. More rules may come later.
+  - Hidden when the record lacks the account or the statement, which Start
+    needs. Permission: Run Recon 7100.
 - **Cancel Run** (2026-10-12) sits after the screen's own header buttons.
   - It asks for a **Reason (required)**, then sends
     `POST BankReconciliationRun/Cancel` with exactly `{ runId, reason }`.
