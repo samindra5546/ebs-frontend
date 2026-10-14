@@ -1,17 +1,20 @@
 // --- third-party packages ---
-import React, { useMemo } from 'react';
-import { Spinner } from 'react-bootstrap';
+import React, { useMemo, useState } from 'react';
+import { Accordion, Spinner } from 'react-bootstrap';
 import {
   BsArrowLeft,
   BsBoxSeam,
+  BsBoxes,
   BsCalculator,
   BsCalendar3,
+  BsCardList,
   BsCart3,
   BsCashCoin,
   BsFileEarmarkText,
   BsJournalText,
   BsLayers,
-  BsTag
+  BsTag,
+  BsUpcScan
 } from 'react-icons/bs';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -34,6 +37,9 @@ import {
   formatAmountOrDash,
   toAmountOrNull
 } from '../AssetRevaluation/AssetRevaluation.config';
+import AssetBarcodeModal from './components/AssetBarcodeModal';
+
+const ASSET_INFO_KEY = 'asset-info';
 
 const hasValue = (value) => value === 0 || Boolean(value);
 
@@ -95,6 +101,7 @@ const AssetRegistrationDetails = () => {
   const navigate = useNavigate();
   const rowInfo = location.state?.data ?? {};
   const id = rowInfo?.id;
+  const [showBarcodes, setShowBarcodes] = useState(false);
 
   const { MOTHER_MENU, ACTIVE_MENU, VIEW } = BREADCRUMB_TEXT.assetRegistration;
 
@@ -169,6 +176,11 @@ const AssetRegistrationDetails = () => {
 
           <div className="d-flex flex-wrap gap-4">
             <HeaderMeta
+              icon={<BsBoxes />}
+              label="Total Units"
+              value={units.length}
+            />
+            <HeaderMeta
               icon={<BsTag />}
               label="Asset Type"
               value={assetTypeName}
@@ -191,197 +203,251 @@ const AssetRegistrationDetails = () => {
           </div>
         </div>
 
-        <div className="row">
-          <div className="col-lg-6 mb-3">
-            <SectionCard
-              icon={<BsBoxSeam size={18} />}
-              title="Basic Info"
-              subtitle="Identity of the asset and its group">
-              <PropRow label="Asset Name" value={INFO.assetName} />
-              <PropRow label="Asset Type" value={assetTypeName} />
-              <PropRow label="Asset Group" value={assetGroup} />
-              <PropRow label="Asset Code" value={INFO.assetCode} />
-              <PropRow label="Number of Asset" value={INFO.numberOfAsset} />
-              <PropRow
-                label="Asset Serial No / Model No"
-                value={INFO.serialOrModelNo}
-              />
-              <PropRow label="Model" value={INFO.model} />
-              <PropRow label="Brand" value={INFO.brand} />
-              <PropRow label="Specification" value={INFO.specification} />
-              <PropRow label="Remarks" value={INFO.remarks} />
-              <PropRow
-                label="Asset GL Name & Code"
-                value={INFO.glNameAndCode}
-              />
-            </SectionCard>
-          </div>
-
-          <div className="col-lg-6 mb-3 d-flex flex-column gap-3">
-            <SectionCard
-              icon={<BsCashCoin size={18} />}
-              title="Financial Info"
-              subtitle="Purchase cost and tax deductions"
-              className="">
-              <PropRow
-                label="Cost Price per Unit"
-                value={INFO.costPricePerUnit}
-                isAmount
-              />
-              <PropRow
-                label="Cost of Purchase"
-                value={INFO.costOfPurchase}
-                isAmount
-              />
-              <PropRow label="TDS" value={INFO.tds} isAmount />
-              <PropRow label="VDS" value={INFO.vds} isAmount />
-              <PropRow
-                label="Date of Acquisition"
-                value={dateOrDash(INFO.dateOfAcquisition)}
-              />
-            </SectionCard>
-
-            <SectionCard
-              icon={<BsCart3 size={18} />}
-              title="Purchase Info"
-              subtitle="Supplier and purchase reference"
-              className="flex-grow-1">
-              <PropRow
-                label="Supplier"
-                value={nameWithCode(INFO.supplierName, INFO.supplierCode)}
-              />
-              <PropRow
-                label="Purchase Order No / Invoice No"
-                value={INFO.purchaseOrderOrInvoiceNo}
-              />
-              <PropRow
-                label="Purchase Date"
-                value={dateOrDash(INFO.purchaseDate)}
-              />
-              <PropRow
-                label="Warranty Expiry Date"
-                value={dateOrDash(INFO.warrantyExpiryDate)}
-              />
-            </SectionCard>
-          </div>
-        </div>
-
-        <div className="row">
-          <div className="col-lg-6 mb-3">
-            <SectionCard
-              icon={<BsCalculator size={18} />}
-              title="Depreciation"
-              subtitle="Method comes from the asset group">
-              <PropRow
-                label="Depreciation Method"
-                value={INFO.depreciationMethodName}
-              />
-              <PropRow
-                label="Depreciation Start Date"
-                value={dateOrDash(INFO.depreciationStartDate)}
-              />
-              <PropRow label="Useful Life" value={INFO.usefulLife} />
-              <PropRow
-                label="Depreciation Rate (in %)"
-                value={
-                  hasValue(toAmountOrNull(INFO.depreciationRate))
-                    ? `${Number(INFO.depreciationRate)}%`
-                    : ''
-                }
-              />
-              <PropRow
-                label="Salvage Value / Per Asset"
-                value={INFO.salvageValue}
-                isAmount
-              />
-            </SectionCard>
-          </div>
-
-          <div className="col-lg-6 mb-3">
-            <SectionCard
-              icon={<BsJournalText size={18} />}
-              title="Cost Summary"
-              subtitle="Purchase cost plus every later adjustment">
-              <PropRow
-                label="Cost of Purchase"
-                value={INFO.costOfPurchase}
-                isAmount
-              />
-              <PropRow
-                label="Installation Cost"
-                value={INFO.totalInstallationCost}
-                isAmount
-              />
-              <PropRow
-                label="Carrying Cost"
-                value={INFO.totalCarryingCost}
-                isAmount
-              />
-              <PropRow
-                label="Other Cost"
-                value={INFO.totalOtherCost}
-                isAmount
-              />
-              {hasRevaluation && (
-                <PropRow
-                  label="Revaluation"
-                  value={INFO.totalRevaluationAmount}
-                  isAmount
-                />
-              )}
-              <div className="row py-2 align-items-center mx-0">
-                <div className="col-5 ps-0 fw-bold">Total Cost</div>
-                <div className="col-7 pe-0 fw-bold text-end">
-                  {formatAmountOrDash(INFO.totalCost)}
-                </div>
-              </div>
-            </SectionCard>
-          </div>
-        </div>
-
-        <div className="mb-3">
-          <SectionCard
-            icon={<BsFileEarmarkText size={18} />}
-            title="Cost GLs & Posting"
-            subtitle="Where the additional costs were booked"
-            className="">
-            <div className="row">
-              {costGlRows.map(({ label, value }) => (
-                <div className="col-lg-6" key={label}>
-                  <PropRow label={label} value={value} />
-                </div>
-              ))}
-              <div className="col-lg-6">
-                <PropRow label="Voucher Number" value={voucherNo} />
-              </div>
-              {INFO.otherCostVoucherDocumentNumber && (
-                <div className="col-lg-6">
-                  <PropRow
-                    label="Other Cost Voucher Number"
-                    value={INFO.otherCostVoucherDocumentNumber}
-                  />
-                </div>
-              )}
-            </div>
-          </SectionCard>
-        </div>
-
         {units.length > 0 && (
-          <SectionCard
-            icon={<BsLayers size={18} />}
-            title={`Units (${units.length})`}
-            subtitle="Cost breakdown of every unit registered under this asset"
-            className="">
-            <CommonTable
-              headings={unitHeadings}
-              data={units}
-              isLoading={false}
-              page={1}
-              size={units.length}
-              disablePagination
-            />
-          </SectionCard>
+          <div className="mb-3">
+            <SectionCard
+              icon={<BsLayers size={18} />}
+              title="Units"
+              subtitle="Cost breakdown of every unit registered under this asset"
+              className=""
+              actions={
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
+                  data-testid="asset-barcode-open"
+                  onClick={() => setShowBarcodes(true)}>
+                  <BsUpcScan size={16} /> Print Barcodes
+                </button>
+              }>
+              <CommonTable
+                headings={unitHeadings}
+                data={units}
+                isLoading={false}
+                page={1}
+                size={units.length}
+                disablePagination
+              />
+            </SectionCard>
+          </div>
         )}
+
+        {/* Everyday use is the Units table above; the rest is reference
+            material, so it starts folded away (open when there are no units,
+            since there is nothing else on the page then). */}
+        <Accordion
+          defaultActiveKey={units.length > 0 ? null : ASSET_INFO_KEY}
+          className="mb-3"
+          data-testid="asset-info-accordion">
+          <Accordion.Item eventKey={ASSET_INFO_KEY}>
+            <Accordion.Header>
+              <span className="d-flex align-items-center gap-2">
+                <span
+                  className="d-inline-flex align-items-center justify-content-center rounded flex-shrink-0"
+                  style={{
+                    width: '2.25rem',
+                    height: '2.25rem',
+                    background: 'var(--primary)',
+                    color: 'var(--on-primary)'
+                  }}>
+                  <BsCardList size={18} />
+                </span>
+                <span>
+                  <span className="d-block h5 mb-0">Asset Information</span>
+                  <small className="text-muted">
+                    Basic, financial, purchase, depreciation, cost and GL
+                    details
+                  </small>
+                </span>
+              </span>
+            </Accordion.Header>
+            <Accordion.Body>
+              <div className="row">
+                <div className="col-lg-6 mb-3">
+                  <SectionCard
+                    icon={<BsBoxSeam size={18} />}
+                    title="Basic Info"
+                    subtitle="Identity of the asset and its group">
+                    <PropRow label="Asset Name" value={INFO.assetName} />
+                    <PropRow label="Asset Type" value={assetTypeName} />
+                    <PropRow label="Asset Group" value={assetGroup} />
+                    <PropRow label="Asset Code" value={INFO.assetCode} />
+                    <PropRow
+                      label="Number of Asset"
+                      value={INFO.numberOfAsset}
+                    />
+                    <PropRow
+                      label="Asset Serial No / Model No"
+                      value={INFO.serialOrModelNo}
+                    />
+                    <PropRow label="Model" value={INFO.model} />
+                    <PropRow label="Brand" value={INFO.brand} />
+                    <PropRow label="Specification" value={INFO.specification} />
+                    <PropRow label="Remarks" value={INFO.remarks} />
+                    <PropRow
+                      label="Asset GL Name & Code"
+                      value={INFO.glNameAndCode}
+                    />
+                  </SectionCard>
+                </div>
+
+                <div className="col-lg-6 mb-3 d-flex flex-column gap-3">
+                  <SectionCard
+                    icon={<BsCashCoin size={18} />}
+                    title="Financial Info"
+                    subtitle="Purchase cost and tax deductions"
+                    className="">
+                    <PropRow
+                      label="Cost Price per Unit"
+                      value={INFO.costPricePerUnit}
+                      isAmount
+                    />
+                    <PropRow
+                      label="Cost of Purchase"
+                      value={INFO.costOfPurchase}
+                      isAmount
+                    />
+                    <PropRow label="TDS" value={INFO.tds} isAmount />
+                    <PropRow label="VDS" value={INFO.vds} isAmount />
+                    <PropRow
+                      label="Date of Acquisition"
+                      value={dateOrDash(INFO.dateOfAcquisition)}
+                    />
+                  </SectionCard>
+
+                  <SectionCard
+                    icon={<BsCart3 size={18} />}
+                    title="Purchase Info"
+                    subtitle="Supplier and purchase reference"
+                    className="flex-grow-1">
+                    <PropRow
+                      label="Supplier"
+                      value={nameWithCode(INFO.supplierName, INFO.supplierCode)}
+                    />
+                    <PropRow
+                      label="Purchase Order No / Invoice No"
+                      value={INFO.purchaseOrderOrInvoiceNo}
+                    />
+                    <PropRow
+                      label="Purchase Date"
+                      value={dateOrDash(INFO.purchaseDate)}
+                    />
+                    <PropRow
+                      label="Warranty Expiry Date"
+                      value={dateOrDash(INFO.warrantyExpiryDate)}
+                    />
+                  </SectionCard>
+                </div>
+              </div>
+
+              <div className="row">
+                <div className="col-lg-6 mb-3">
+                  <SectionCard
+                    icon={<BsCalculator size={18} />}
+                    title="Depreciation"
+                    subtitle="Method comes from the asset group">
+                    <PropRow
+                      label="Depreciation Method"
+                      value={INFO.depreciationMethodName}
+                    />
+                    <PropRow
+                      label="Depreciation Start Date"
+                      value={dateOrDash(INFO.depreciationStartDate)}
+                    />
+                    <PropRow label="Useful Life" value={INFO.usefulLife} />
+                    <PropRow
+                      label="Depreciation Rate (in %)"
+                      value={
+                        hasValue(toAmountOrNull(INFO.depreciationRate))
+                          ? `${Number(INFO.depreciationRate)}%`
+                          : ''
+                      }
+                    />
+                    <PropRow
+                      label="Salvage Value / Per Asset"
+                      value={INFO.salvageValue}
+                      isAmount
+                    />
+                  </SectionCard>
+                </div>
+
+                <div className="col-lg-6 mb-3">
+                  <SectionCard
+                    icon={<BsJournalText size={18} />}
+                    title="Cost Summary"
+                    subtitle="Purchase cost plus every later adjustment">
+                    <PropRow
+                      label="Cost of Purchase"
+                      value={INFO.costOfPurchase}
+                      isAmount
+                    />
+                    <PropRow
+                      label="Installation Cost"
+                      value={INFO.totalInstallationCost}
+                      isAmount
+                    />
+                    <PropRow
+                      label="Carrying Cost"
+                      value={INFO.totalCarryingCost}
+                      isAmount
+                    />
+                    <PropRow
+                      label="Other Cost"
+                      value={INFO.totalOtherCost}
+                      isAmount
+                    />
+                    {hasRevaluation && (
+                      <PropRow
+                        label="Revaluation"
+                        value={INFO.totalRevaluationAmount}
+                        isAmount
+                      />
+                    )}
+                    <div className="row py-2 align-items-center mx-0">
+                      <div className="col-5 ps-0 fw-bold">Total Cost</div>
+                      <div className="col-7 pe-0 fw-bold text-end">
+                        {formatAmountOrDash(INFO.totalCost)}
+                      </div>
+                    </div>
+                  </SectionCard>
+                </div>
+              </div>
+
+              <div>
+                <SectionCard
+                  icon={<BsFileEarmarkText size={18} />}
+                  title="Cost GLs & Posting"
+                  subtitle="Where the additional costs were booked"
+                  className="">
+                  <div className="row">
+                    {costGlRows.map(({ label, value }) => (
+                      <div className="col-lg-6" key={label}>
+                        <PropRow label={label} value={value} />
+                      </div>
+                    ))}
+                    <div className="col-lg-6">
+                      <PropRow label="Voucher Number" value={voucherNo} />
+                    </div>
+                    {INFO.otherCostVoucherDocumentNumber && (
+                      <div className="col-lg-6">
+                        <PropRow
+                          label="Other Cost Voucher Number"
+                          value={INFO.otherCostVoucherDocumentNumber}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </SectionCard>
+              </div>
+            </Accordion.Body>
+          </Accordion.Item>
+        </Accordion>
+
+        <AssetBarcodeModal
+          show={showBarcodes}
+          onClose={() => setShowBarcodes(false)}
+          asset={INFO}
+          units={units}
+        />
       </>
     );
   };
