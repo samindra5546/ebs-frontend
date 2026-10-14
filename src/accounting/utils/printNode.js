@@ -10,7 +10,8 @@ import { escapeHtml } from '@accounting/utils/other-text';
  * callers (two unused admin-panel pages); this helper needs no dependency.
  *
  * Only the node's own markup is copied - none of the app's stylesheets - so the
- * node must be styled inline, which the cheque sheets are by design.
+ * node must be styled inline (or by `pageStyle`), which the cheque sheets and
+ * the asset barcode labels are by design.
  */
 
 let activeFrame = null;
