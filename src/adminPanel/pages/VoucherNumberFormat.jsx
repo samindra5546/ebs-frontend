@@ -1,15 +1,18 @@
+// --- third-party packages ---
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
-import { MdModeEditOutline } from 'react-icons/md';
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { MdModeEditOutline } from 'react-icons/md';
+
+// --- other modules ---
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePatch from '@accounting/hooks/use-patch.hook';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import { useUserContext } from '@/context/UserProvider';
-import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import { API } from '../../accounting/api/endpoints';
-import CommonInputFields from '../../accounting/components/common/CommonInputFields';
-import CommonTable from '../../accounting/components/common/CommonTable';
-import useGET from '../../accounting/hooks/use-get.hook';
-import usePatch from '../../accounting/hooks/use-patch.hook';
-import { notifyError, notifySuccess } from '../../accounting/utils/customToast';
 
 // Sequence Number and Voucher Type are mandatory parts of the voucher
 // number - always included, never uncheckable. Financial Year and Branch
@@ -463,7 +466,10 @@ const VoucherNumberFormat = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Voucher Number Format" motherMenu="System Config" />
+      <AccPageTitle
+        activeMenu="Voucher Number Format"
+        motherMenu="System Config"
+      />
 
       <div className="card">
         <div className="card-header border-bottom d-flex justify-content-between align-items-center">

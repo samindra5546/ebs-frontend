@@ -1,14 +1,17 @@
+// --- third-party packages ---
 import React, { Fragment, useEffect, useState } from 'react';
 import { Button } from 'react-bootstrap';
-import { MdModeEditOutline } from 'react-icons/md';
 import { useForm } from 'react-hook-form';
-import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import { API } from '../../accounting/api/endpoints';
-import CommonInputFields from '../../accounting/components/common/CommonInputFields';
-import CommonTable from '../../accounting/components/common/CommonTable';
-import useGET from '../../accounting/hooks/use-get.hook';
-import usePatch from '../../accounting/hooks/use-patch.hook';
-import { notifySuccess } from '../../accounting/utils/customToast';
+import { MdModeEditOutline } from 'react-icons/md';
+
+// --- other modules ---
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePatch from '@accounting/hooks/use-patch.hook';
+import { notifySuccess } from '@accounting/utils/customToast';
 
 // Fallback shown only until the dropdown options (which carry the real,
 // per-mode `message`) have loaded at least once.
@@ -118,7 +121,10 @@ const VoucherPostingMode = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Voucher Posting Mode" motherMenu="System Config" />
+      <AccPageTitle
+        activeMenu="Voucher Posting Mode"
+        motherMenu="System Config"
+      />
 
       <div className="card">
         <div className="card-header border-bottom d-flex justify-content-between align-items-center">
