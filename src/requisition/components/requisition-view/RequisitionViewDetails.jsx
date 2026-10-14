@@ -104,6 +104,12 @@ export default function RequisitionViewDetails({
             <Text value={data?.partnerTypeName} />
           </Field>
         )}
+        {/* Only when the requisition actually has a partner. */}
+        {hasText(data?.partnerId) && (
+          <Field label="Partner">
+            <Text value={data?.partnerName} />
+          </Field>
+        )}
 
         <hr className={styles.divider} />
 
