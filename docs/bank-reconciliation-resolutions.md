@@ -52,6 +52,22 @@ under the run result on **Bank Reconciliation** (`/bank-reconciliation`).
 - **A refusal is shown inside the modal**, not as a pop-up over it, so the form
   stays in front of the user.
 
+## How lines get into each bucket
+
+The matcher's rule, shown as a "How lines get here" note under the tab strip
+on each bucket tab (user, 2026-10-14; `components/BucketRuleNote.jsx`). Green
+chips are conditions that agree or exist, red ones are conditions that differ
+or are missing. Carried Items and Reconciliation Summary are not buckets and
+have no note.
+
+| Bucket               | Rule                                                                         | Meaning                                                      |
+| -------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Match                | Reference same + Amount same + Direction same                                | All three agree                                              |
+| Mismatched           | Reference same + (Amount differs OR Direction differs)                       | The reference was found, but the rest did not line up        |
+| Findings - Bank Side | Bank line exists + Reference not in the GL                                   | The bank shows it; our books do not                          |
+| Findings - GL Side   | GL entry exists + Reference not on the bank statement + Entry date in period | Our books show it; the bank has not yet                      |
+| Awaiting GL Entry    | No matching rule                                                             | A person moves a line here from Bank Side with Mark Awaiting |
+
 ## At a glance
 
 | Tab (bucket `code`)                        | Lines that can be resolved                                                              | Actions                                                                             | Endpoints                                             |
@@ -801,6 +817,7 @@ All under `src/reconciliation/`:
 | `Utils/bankReconLines.js`                            | `BUCKET_CODE`, `MISMATCH_REASON_CODE`, `RESOLUTION`, `resolutionFor()`, `groupTotalsDiffer()`, `FINDING_ACTION` (`OPEN_ITEMS_BUCKET` commented out) |
 | `components/BankRunBucketTabs.jsx`                   | The tabs (Open Items stand-in commented out). Bank-side selection, row buttons and the findings modal are wired here                                |
 | `components/BankRunPairedLines.jsx`                  | Match / Mismatched paired tables, the Action column, Accept Group pending                                                                           |
+| `components/BucketRuleNote.jsx`                      | The \"How lines get here\" rule note per bucket tab (`BUCKET_RULES`, keyed by bucket code)                                                          |
 | `components/BankResolveLineModal.jsx`                | Mismatched modal: Choose GL, Rectify's and Create Voucher's two steps each, Accept Group                                                            |
 | `components/BankFindingResolveModal.jsx`             | Findings modal: Create Voucher(s), Mark Awaiting (one / bulk), Mark as Open Item (one / bulk), per-line results                                     |
 | `components/BankFindingSelection.jsx`                | Checkbox column, select-all, the selection bar (hint + bulk buttons, shared by both findings tabs)                                                  |

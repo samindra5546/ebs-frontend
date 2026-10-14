@@ -22,6 +22,7 @@ import {
 } from '@reconciliation/components/BankFindingSelection';
 import BankReconSummaryList from '@reconciliation/components/BankReconSummaryList';
 import BankRunPairedLines from '@reconciliation/components/BankRunPairedLines';
+import BucketRuleNote from '@reconciliation/components/BucketRuleNote';
 import useBankLineEnums from '@reconciliation/hooks/use-bank-line-enums.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
 import useRefreshRun from '@reconciliation/hooks/use-refresh-run.hook';
@@ -816,6 +817,9 @@ const BankRunBucketTabs = ({ runId, run }) => {
       </Nav>
 
       <div className="pt-3">
+        {/* The matcher's rule for this bucket (user, 2026-10-14) - bucket
+            tabs only; Carried Items and the Summary are not buckets. */}
+        {activeBucket != null && <BucketRuleNote code={activeCode} />}
         {isSummaryTab && (
           <BankReconSummaryList runId={runId} run={run} buckets={bucketTabs} />
         )}
