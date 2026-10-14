@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import { Fragment, useMemo } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { Button, Col, Form, Row } from 'react-bootstrap';
 import { useForm, useWatch } from 'react-hook-form';
 
@@ -33,6 +33,9 @@ function ContraGLMappingCreate() {
     '',
     `${API.GetByGLCodeForGLMapping}?isActive=true&isContraGL=false&glCode=1&glCode=2&glCode=3`
   );
+
+  // Filters the right-hand (un-mapped) table only.
+  const [unmappedSearch, setUnmappedSearch] = useState('');
 
   const normalGlId = useWatch({ control, name: 'contraGL' });
   const selectedIds = useWatch({ control, name: 'contraGlIds' });
@@ -107,15 +110,27 @@ function ContraGLMappingCreate() {
     );
   };
 
+  const visibleUnmappedGLs = useMemo(() => {
+    const term = unmappedSearch.trim().toLowerCase();
+    if (!term) return unmappedGLs;
+    return unmappedGLs.filter((gl) => gl.name.toLowerCase().includes(term));
+  }, [unmappedGLs, unmappedSearch]);
+
   const addedCount = selectedIds?.length ?? 0;
+  // Select All acts on the rows currently shown, so with a search typed it
+  // ticks / unticks just the matches and leaves other picks alone.
   const areAllSelected =
-    unmappedGLs.length > 0 &&
-    unmappedGLs.every((gl) => selectedIds?.includes(gl?.id));
+    visibleUnmappedGLs.length > 0 &&
+    visibleUnmappedGLs.every((gl) => selectedIds?.includes(gl?.id));
 
   const handleSelectAll = (e) => {
+    const visibleIds = visibleUnmappedGLs.map((gl) => gl?.id).filter(Boolean);
+    const current = selectedIds ?? [];
     setValue(
       'contraGlIds',
-      e.target.checked ? unmappedGLs.map((gl) => gl?.id).filter(Boolean) : []
+      e.target.checked
+        ? [...new Set([...current, ...visibleIds])]
+        : current.filter((id) => !visibleIds.includes(id))
     );
   };
 
@@ -123,6 +138,7 @@ function ContraGLMappingCreate() {
   const handleContraGlChange = () => {
     setValue('contraGlIds', []);
     setValue('removedIds', []);
+    setUnmappedSearch('');
   };
 
   const hasChanges = addedCount > 0 || (removedIds?.length ?? 0) > 0;
@@ -219,19 +235,27 @@ function ContraGLMappingCreate() {
               </Col>
               <Col>
                 {unmappedGLs.length > 0 && (
-                  <div className="mb-3">
+                  <div className="mb-3 d-flex align-items-center gap-3">
                     <Form.Check
                       type="checkbox"
                       id="select-all-contra-gl"
+                      className="text-nowrap"
                       label={`Select All (${addedCount}/${unmappedGLs.length})`}
                       checked={areAllSelected}
                       onChange={handleSelectAll}
+                    />
+                    <Form.Control
+                      type="search"
+                      size="sm"
+                      placeholder="Search un-mapped GL..."
+                      value={unmappedSearch}
+                      onChange={(e) => setUnmappedSearch(e.target.value)}
                     />
                   </div>
                 )}
                 <DataTable
                   columns={unmappedColumns}
-                  data={unmappedGLs}
+                  data={visibleUnmappedGLs}
                   isLoading={isFetching}
                   canPaginate={false}
                   isRowVirtualized
