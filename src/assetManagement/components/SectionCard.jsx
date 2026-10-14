@@ -6,6 +6,8 @@ const SectionCard = ({
   title,
   subtitle,
   className = 'h-100',
+  // Optional controls on the right of the header (e.g. a button).
+  actions,
   children
 }) => (
   <div className={`border rounded p-3 ${className}`}>
@@ -24,6 +26,7 @@ const SectionCard = ({
         <h5 className="mb-0">{title}</h5>
         {subtitle && <small className="text-muted">{subtitle}</small>}
       </div>
+      {actions && <div className="ms-auto flex-shrink-0">{actions}</div>}
     </div>
     {children}
   </div>

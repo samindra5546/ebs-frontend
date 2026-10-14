@@ -195,14 +195,15 @@ export const API = {
   // findings ticked with the checkboxes (user, 2026-10-12). Same
   // ResolveLinesRequestDto as MarkAwaitingBulk; its answer is not documented.
   BANK_RECON_RESOLVE_MARK_OPEN_ITEM_BULK: `${ApiPrefix}/BankReconciliationResolution/MarkOpenItemBulk`,
-  // ASSUMED - NOT IN SWAGGER YET (2026-10-12). Match a findings line with
-  // one or more lines from the opposite side, picked from its
-  // `possibleMatchLineIds` (user, 2026-10-12): a bank-side line with GL-side
-  // lines, or a GL-side line with bank-side lines. Body assumed as
-  // { runLineId, matchLineIds (min 1), remark } - remark required on screen;
-  // answer assumed like the other resolves (`message`, refusals in
-  // `data.failures`). Align the name and keys here once the backend ships it.
-  BANK_RECON_RESOLVE_MANUAL_MATCH: `${ApiPrefix}/BankReconciliationResolution/ManualMatch`,
+  // POST JSON - exactly { bankRunLineId, glRunLineIds (min 1), remark }
+  // (Swagger's MatchFindingsRequestDto, `additionalProperties: false`; remark
+  // REQUIRED, 1-1000). Matches findings across the two sides (user,
+  // 2026-10-13): ONE bank-side line with one or more GL-side lines, picked
+  // from a line's `possibleMatchLineIds` - from either findings tab. The
+  // answer is not documented; read like the other resolves (`message`,
+  // refusals in `data.failures`). Replaced the assumed `ManualMatch`
+  // (2026-10-12), which never existed.
+  BANK_RECON_RESOLVE_MATCH_FINDINGS: `${ApiPrefix}/BankReconciliationResolution/MatchFindings`,
 
   //-------------------------------- Bank Reconciliation Enums --------------------------------
   /**

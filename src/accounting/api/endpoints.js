@@ -540,6 +540,8 @@ export const API = {
   EMPLOYEE_DD: `${ApiPrefix}/Employee/DropdownForEmployee`,
   // Suggested next code for the Add form -> data.employeeCode
   GENERATE_EMPLOYEE_CODE: `${ApiPrefix}/Employee/GenerateEmployeeCode`,
+  // POST, body = EmployeeFilterDto (see toEmployeeExportFilter)
+  EMPLOYEE_EXPORT: `${ApiPrefix}/Employee/GetEmployeeExportExcel`,
 
   EMPLOYEE_RECON_GL_MAP: `${ApiPrefix}/EmployeeReconGlMap/GetEmployeeReconGls`,
   EMPLOYEE_RECON_GL_ADD: `${ApiPrefix}/EmployeeReconGlMap/EmployeeReconGlMap`,
@@ -578,6 +580,8 @@ export const API = {
   // dev backend yet (404 on 2026-10-06), so the shape is unconfirmed. Until it
   // is live the Feeder Add form just starts with an empty code, as before.
   GENERATE_FEEDER_CODE: `${ApiPrefix}/Feeder/GenerateFeederCode`,
+  // POST, body = FeederFilterDto (see toFeederExportFilter)
+  FEEDER_EXPORT: `${ApiPrefix}/Feeder/GetFeederExportExcel`,
 
   FEEDER_RECON_GL_MAP: `${ApiPrefix}/FeederReconGlMap/GetPartiesByReconGl`,
   FEEDER_RECON_GL_MAP_LIST: `${ApiPrefix}/FeederReconGlMap/GetPaginatedReconGlMaps`,

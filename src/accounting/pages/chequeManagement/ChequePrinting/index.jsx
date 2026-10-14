@@ -21,6 +21,7 @@ import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import { convertAmountToWords } from '@accounting/utils/numberToWordsBD';
 import { checkForConfirmation } from '@accounting/utils/other-text';
+import { printNode } from '@accounting/utils/printNode';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
@@ -49,7 +50,6 @@ import {
   readImportedChequeTemplate,
   saveChequeTemplate
 } from './chequeTemplateStore';
-import { printNode } from './printSheet';
 import styles from './chequePrinting.module.css';
 
 const { MOTHER_MENU, CHEQUE_PRINTING } = BREADCRUMB_TEXT.chequeManagement;

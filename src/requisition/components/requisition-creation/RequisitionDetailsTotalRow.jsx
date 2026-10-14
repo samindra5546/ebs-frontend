@@ -7,7 +7,7 @@ import amountFormatter from '@accounting/utils/other-text';
 import { sumDetailAmounts } from './requisitionAmountInput';
 
 /**
- * `totalAmount` has no validation rule (it is not in RequisitionSchema) and the
+ * `totalAmount` has no validation rule (it is not in the requisition schema) and the
  * input is disabled, so there is no error to display - a stable empty object
  * keeps this component off the formState subscription entirely.
  */
@@ -24,8 +24,7 @@ const EMPTY_ERRORS = {};
  */
 const RequisitionDetailsTotalRow = memo(function RequisitionDetailsTotalRow({
   control,
-  rowCount,
-  branchCurrencyCode
+  rowCount
 }) {
   /**
    * Watch the `amount` FIELDS, not the whole `requisitionDetails` array.
@@ -60,18 +59,14 @@ const RequisitionDetailsTotalRow = memo(function RequisitionDetailsTotalRow({
   return (
       <tr className="item-center">
         {/*
-          Column bookkeeping. The header declares 7 columns (SL, Item
-          Description, Quantity, Unit, Unit Price, Total Price, Currency) while
-          every body row renders 8 cells - the 8th is the unheadered +/- action
-          cell. This row has to account for 8 as well:
-            span 5 (SL..Unit Price) + amount (Total Price) + currency + spacer
-          The leading span was 4, one short, so the amount rendered in the Unit
-          Price column and the currency under Total Price - the whole row sat
-          one column left of its headings. Pre-existing; carried over verbatim
-          when this row was extracted out of RequisitionCreateOrUpdate.
+          Column bookkeeping. The table has 8 columns: SL (CommonTable's own),
+          Item Description, Specification, Quantity, Unit, Unit Price, Total
+          Price and the +/- action column. This row has to account for all 8:
+            span 6 (SL..Unit Price) + amount (Total Price) + action spacer
+          Rendered as CommonTable's `children`, i.e. inside its <tbody>.
         */}
         {/* total amount title */}
-        <td colSpan={5} className="text-end">
+        <td colSpan={6} className="text-end">
           <p className="fs-4 fw-medium p-1">Grand Total:</p>
         </td>
 
@@ -95,19 +90,6 @@ const RequisitionDetailsTotalRow = memo(function RequisitionDetailsTotalRow({
             // supply the right-alignment.
             style={{ textAlign: 'right', minHeight: '2.7rem' }}
             value={amountFormatter(total)}
-          />
-        </td>
-
-        {/* total amount currency */}
-        <td>
-          <input
-            className="form-control"
-            type="text"
-            disabled
-            value={branchCurrencyCode}
-            style={{
-              transform: 'translateY(-8px)'
-            }}
           />
         </td>
 

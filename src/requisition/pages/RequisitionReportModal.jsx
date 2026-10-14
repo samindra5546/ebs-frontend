@@ -143,7 +143,7 @@ const RequisitionReportModal = ({ show, handleClose, item, status }) => {
               </tr>
               <tr>
                 <td className="p-2" colSpan={2}>
-                  <span className="fw-bolder">Approved By :</span>{' '}
+                  <span className="fw-bolder">Approver :</span>{' '}
                   {item.requisitionApproverRemarks?.length > 0
                     ? item.requisitionApproverRemarks
                         .map(

@@ -99,7 +99,7 @@ const RequisitionFilter = ({ setSearchValues, userApprovers = [] }) => {
       {
         type: 'searchableDropdown',
         name: 'ApprovedBy',
-        label: 'Approved By',
+        label: 'Approver',
         isClearable: true,
         options: toUserOptions(userApprovers?.data)
       },

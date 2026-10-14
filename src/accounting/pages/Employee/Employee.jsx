@@ -12,6 +12,7 @@ import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useDelete from '@accounting/hooks/use-delete';
+import useExcelDownload from '@accounting/hooks/use-download-excel';
 import useGET from '@accounting/hooks/use-get.hook';
 import useLazyGet from '@accounting/hooks/use-lazy-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
@@ -20,13 +21,13 @@ import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
 import useSuggestedCode from '@accounting/hooks/useSuggestedCode';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
 import { reconGlTypes } from '@accounting/utils/constants';
 import { notifySuccess } from '@accounting/utils/customToast';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
-import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
 import { getActiveBranch } from '@/utilities/localStorage';
 
 // --- local ---
@@ -35,6 +36,7 @@ import {
   buildEmployeeFormSections,
   buildEmployeeSearchFields,
   employeeInitialValues,
+  toEmployeeExportFilter,
   toEmployeeFormValues,
   toEmployeePayload
 } from './employeeConfig';
@@ -43,8 +45,12 @@ import employeeValidationSchema from './employeeValidationSchema';
 import EmployeeViewModal from './EmployeeViewModal';
 
 const Employee = () => {
-  const { hasViewPermission, hasAddPermission, hasUpdatePermission } =
-    useAccessPermission();
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    hasUpdatePermission,
+    hasDownloadPermission
+  } = useAccessPermission();
 
   const { TITLE_TEXT, EMPLOYEE_TITLE_TEXT, EMPLOYEE_LIST } =
     BREADCRUMB_TEXT.employee;
@@ -59,11 +65,13 @@ const Employee = () => {
   const [size, setSize] = useState(20);
 
   const isSearching = useIsSearching(searchValues);
+  // A new search starts from page 1. Shared by the list and the export.
+  const pageNumber = isSearching ? 1 : page;
   const activeBranch = getActiveBranch();
 
   // ------------------------------ queries ------------------------------
   const { data, isLoading, refetch } = useGET(
-    `${API.GET_LIST_EMPLOYEE}?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    `${API.GET_LIST_EMPLOYEE}?PageNumber=${pageNumber}&PageSize=${size}`,
     searchValues,
     hasViewPermission
   );
@@ -146,6 +154,15 @@ const Employee = () => {
   );
 
   const { mutate: deleteEmployee } = useDelete(API.DELETE_EMPLOYEE, onSuccess);
+
+  // Same filter and page as the list, so the file matches what is on screen.
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
+  const handleExport = () =>
+    downloadExcel(
+      API.EMPLOYEE_EXPORT,
+      toEmployeeExportFilter(searchValues, { pageNumber, pageSize: size }),
+      'Employee'
+    );
 
   // ------------------------------ handlers ------------------------------
   function closeModals() {
@@ -259,6 +276,9 @@ const Employee = () => {
               refetch={refetch}
               disabledFilter={!hasViewPermission}
               disabledAdd={!hasAddPermission}
+              enableExport={hasDownloadPermission}
+              handleExport={handleExport}
+              excelIsLoading={excelLoading}
             />
 
             {/*...................... Add / Update ......................*/}

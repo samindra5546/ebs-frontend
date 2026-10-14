@@ -1,11 +1,19 @@
-// External
+// --- third-party packages ---
 import { Fragment, useCallback, useState } from 'react';
-import { Table } from 'react-bootstrap';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import { yupResolver } from '@hookform/resolvers/yup';
 
-// Shared / accounting
+// --- @requisition module ---
+import { API } from '@requisition/api/endpoints';
+import useGET from '@requisition/hooks/useGet';
+import usePost from '@requisition/hooks/usePost';
+import usePut from '@requisition/hooks/usePut';
+import { isAdvanceRequisitionType } from '@requisition/utils/requisitionPartner';
+import { REQUISITION_DASHBOARD__ROUTE_PATH } from '@requisition/utils/routePathName';
+import { RequisitionCreateSchema } from '@requisition/validation/requisition-schema';
+
+// --- other modules ---
 import { RequisitionComponentCode } from '@/constants/PermissionComponentCode';
 import {
   formatDateWithTime12H,
@@ -20,18 +28,12 @@ import { notifySuccess } from '@accounting/utils/customToast';
 import formatDate from '@accounting/utils/formatDate';
 import { toPositiveIntOrNull } from '@accounting/utils/other-text';
 
-// Requisition-internal
-import { API } from '@requisition/api/endpoints';
-import useGET from '@requisition/hooks/useGet';
-import usePost from '@requisition/hooks/usePost';
-import usePut from '@requisition/hooks/usePut';
-import { REQUISITION_DASHBOARD__ROUTE_PATH } from '@requisition/utils/routePathName';
-import RequisitionSchema from '@requisition/validation/requisition-schema';
-
-import RequisitionDetailRow from './RequisitionDetailRow';
-import RequisitionFormField from './RequisitionFormField';
-import RequisitionDetailsTotalRow from './RequisitionDetailsTotalRow';
+// --- local ---
 import { sumDetailAmounts } from './requisitionAmountInput';
+import { getRequisitionDetailHeadings } from './requisitionDetailHeadings';
+import RequisitionDetailsTotalRow from './RequisitionDetailsTotalRow';
+import RequisitionFormField from './RequisitionFormField';
+import RequisitionPartnerFields from './RequisitionPartnerFields';
 
 const headings = [
   {
@@ -78,12 +80,14 @@ export default function RequisitionCreateOrUpdate({
 
   // One empty detail row, so the four places that seed one cannot drift apart.
   // useCallback is load-bearing, not decoration: `appendDetailRow` below is
-  // passed to the memo'd RequisitionDetailRow, so a fresh identity here on
-  // every render would break the memo and re-render every row per keystroke.
+  // passed to the memo'd cells in requisitionDetailHeadings.jsx, so a fresh
+  // identity here on every render would break the memo and re-render every row
+  // per keystroke.
   const buildEmptyDetailRow = useCallback(
     () => ({
       itemDescription: '',
-      quantity: '',
+      specification: '', // sent as `specification` in onSubmit
+      quantity: 1,
       unitPrice: '',
       unit: '',
       amount: '',
@@ -141,10 +145,9 @@ export default function RequisitionCreateOrUpdate({
     }
   });
 
+  // Edit mode: a saved `specification` is shown in the Specification input.
   const selectedRequisitionDetails = requisitionData?.requisitionDetails.map(
-    (item) => {
-      return item;
-    }
+    (item) => ({ ...item, specification: item?.specification ?? '' })
   );
 
   const _requisitionData = {
@@ -159,6 +162,12 @@ export default function RequisitionCreateOrUpdate({
     apiEndpoint: `${API.DROPDOWN_FOR_UNIT}`
   });
 
+  // The requisition type options (id + name): needed to recognise an "Advance"
+  // type, both by the Partner fields and by the schema's partner-required rule.
+  const requisitionTypeOptions = formFields?.find(
+    (field) => field?.name === 'requisitionType'
+  )?.options;
+
   // form hook
   const {
     register,
@@ -167,7 +176,11 @@ export default function RequisitionCreateOrUpdate({
     setValue,
     reset
   } = useForm({
-    resolver: yupResolver(RequisitionSchema),
+    resolver: yupResolver(RequisitionCreateSchema),
+    // Form CONTEXT, not a resolver option: @hookform/resolvers overwrites a
+    // resolver-level `context` with this one. RHF re-reads it on every render,
+    // so it is current once the types finish loading.
+    context: { requisitionTypes: requisitionTypeOptions },
     defaultValues: isEditing
       ? _requisitionData?.requisitionDetails?.length > 0
         ? _requisitionData
@@ -200,7 +213,7 @@ export default function RequisitionCreateOrUpdate({
    * subscription here re-renders the entire form (field grid, rich-text
    * editor, approver CommonTable, attachment previews) on every character
    * typed anywhere. Errors are read where they are displayed instead:
-   * RequisitionFormField and RequisitionDetailRow each call
+   * RequisitionFormField and each cell in requisitionDetailHeadings.jsx call
    * `useFormState({ name })` scoped to their own field.
    *
    * Do not reintroduce `formState: { errors }` on the useForm() above.
@@ -267,11 +280,32 @@ export default function RequisitionCreateOrUpdate({
     const totalAmount = sumDetailAmounts(data?.requisitionDetails);
     const successful_approval_msg = 'Successfully send for Approval';
 
-    const requisitionDetails = data?.requisitionDetails?.filter(
-      (item) => item?.itemDescription?.length !== 0 && item?.amount !== 0
-    );
+    // The table's "Specification" input is the form field `specification` and
+    // goes out under the same name; `?? ''` keeps the key present even for a
+    // row that never had the field (e.g. one loaded from an older requisition).
+    const requisitionDetails = data?.requisitionDetails
+      ?.filter(
+        (item) => item?.itemDescription?.length !== 0 && item?.amount !== 0
+      )
+      ?.map((item) => ({
+        ...item,
+        specification: item?.specification ?? ''
+      }));
     const _requisitionDetails =
       requisitionDetails?.length > 0 ? requisitionDetails : null;
+
+    // Partner fields belong to "Advance" requisitions only. For any other type
+    // the keys are omitted entirely, so their payload is exactly what it was -
+    // and a partner picked and then abandoned by switching type is never sent.
+    const partnerPayload = isAdvanceRequisitionType(
+      requisitionTypeOptions,
+      data?.requisitionType
+    )
+      ? {
+          partnerType: toPositiveIntOrNull(data?.partnerType),
+          partnerId: data?.partnerId
+        }
+      : {};
 
     if (isEditing) {
       setIsCreateLoading(true);
@@ -291,6 +325,7 @@ export default function RequisitionCreateOrUpdate({
           remarks: data?.remarks,
           requisitionNotifiers: _notifyTo,
           requisitionApproverRemarks: _approvedBy,
+          ...partnerPayload,
           ...(_requisitionDetails
             ? { requisitionDetails: _requisitionDetails }
             : {})
@@ -361,6 +396,7 @@ export default function RequisitionCreateOrUpdate({
           requisitionNotifiers: _notifyTo,
           requisitionApproverRemarks: _approvedBy,
           totalAmount: totalAmount,
+          ...partnerPayload,
           ...(_requisitionDetails
             ? { requisitionDetails: _requisitionDetails }
             : {})
@@ -440,19 +476,50 @@ export default function RequisitionCreateOrUpdate({
    * `watch('requisitionDetails')` used to live here. It subscribed this whole
    * component to every change in the field array, so one keystroke in one row
    * re-rendered the parent AND every row. The subscription now lives inside
-   * RequisitionDetailRow (its own two numeric fields) and
+   * the Total Price cell (its own two numeric fields) and
    * RequisitionDetailsTotalRow (the array, for the total) - see the note in
-   * RequisitionDetailRow.jsx.
+   * requisitionDetailHeadings.jsx.
    *
    * Also removed: `useEffect(() => setValue('watchRequisitionDetails'), [])`,
    * which set a form field literally named "watchRequisitionDetails" to
    * undefined. It fed nothing and is not a payload key.
    */
 
-  // Stable across renders so RequisitionDetailRow's memo actually holds.
+  // Stable across renders so the memo'd cells in requisitionDetailHeadings.jsx
+  // actually hold.
   const appendDetailRow = useCallback(
     () => append(buildEmptyDetailRow()),
     [append, buildEmptyDetailRow]
+  );
+
+  const detailHeadings = getRequisitionDetailHeadings({
+    control,
+    setValue,
+    unitOptions: requisitionDropdownUnit?.data,
+    getRowIndex: (row) => fields.findIndex((field) => field.id === row.id),
+    canRemove: fields.length > 1,
+    onRemove: remove,
+    onAppend: appendDetailRow
+  });
+
+  // Details (`remarks`) and Attachment share one row BELOW the details table;
+  // everything else stays in the header grid above it.
+  const isBottomRowField = (field) =>
+    field?.name === 'remarks' || field?.name === 'attachment';
+  const topFormFields = formFields?.filter((field) => !isBottomRowField(field));
+  const bottomFormFields = formFields?.filter(isBottomRowField);
+
+  const renderFormField = (formField) => (
+    <RequisitionFormField
+      key={formField?.name}
+      formField={formField}
+      control={control}
+      register={register}
+      setValue={setValue}
+      deletedIds={deletedIds}
+      onDeletedIdsChange={storeDeletedIds}
+      requisitionAttachments={requisitionData?.requisitionAttachments}
+    />
   );
 
   return (
@@ -465,63 +532,48 @@ export default function RequisitionCreateOrUpdate({
             onSubmit={handleSubmit(onSubmit)}
             encType={'multipart/form-data'}>
             <div className="row p-0 m-0">
-              {formFields?.map((formField) => (
-                <RequisitionFormField
-                  key={formField?.name}
-                  formField={formField}
-                  control={control}
-                  register={register}
-                  setValue={setValue}
-                  deletedIds={deletedIds}
-                  onDeletedIdsChange={storeDeletedIds}
-                  requisitionAttachments={
-                    requisitionData?.requisitionAttachments
-                  }
-                />
+              {topFormFields?.map((formField) => (
+                <Fragment key={formField?.name}>
+                  {renderFormField(formField)}
+                  {/* Partner Type + Partner, right after Requisition Type,
+                      and only while that type is an "Advance" one. */}
+                  {formField?.name === 'requisitionType' && (
+                    <RequisitionPartnerFields
+                      control={control}
+                      setValue={setValue}
+                      requisitionTypes={requisitionTypeOptions}
+                    />
+                  )}
+                </Fragment>
               ))}
             </div>
 
             <div className="row mx-0 ">
               {/* ----- start requisition details table ----- */}
               <h5 className="mt-2"># Requisition Details</h5>
-              <Table
-                responsive
-                className="table m-0 p-0 table-borderless table-responsive overflow-auto responsive">
-                <thead className="thead-primary">
-                  <tr className="bg-primary">
-                    <th>SL</th>
-                    <th>Item Description</th>
-                    <th style={{ width: '150px' }}>Quantity</th>
-                    <th style={{ width: '120px' }}>Unit</th>
-                    <th style={{ width: '180px' }}>Unit Price</th>
-                    <th style={{ width: '200px' }}>Total Price</th>
-                    <th style={{ width: '180px' }}>Currency</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {fields.map((item, index) => (
-                    <RequisitionDetailRow
-                      key={item.id}
-                      control={control}
-                      index={index}
-                      setValue={setValue}
-                      unitOptions={requisitionDropdownUnit?.data}
-                      branchCurrencyCode={branchCurrencyCode}
-                      canRemove={fields.length > 1}
-                      onRemove={remove}
-                      onAppend={appendDetailRow}
-                    />
-                  ))}
-
-                  <RequisitionDetailsTotalRow
-                    control={control}
-                    rowCount={fields.length}
-                    branchCurrencyCode={branchCurrencyCode}
-                  />
-                </tbody>
-              </Table>
+              {/* Same CommonTable Purchase Order's items table uses. The Grand
+                  Total row is passed as `children`, which CommonTable renders
+                  at the end of its <tbody>. */}
+              <CommonTable
+                headings={detailHeadings}
+                data={fields}
+                isLoading={false}
+                page={0}
+                size={0}
+                disablePagination
+                hasScrollAnimation={false}>
+                <RequisitionDetailsTotalRow
+                  control={control}
+                  rowCount={fields.length}
+                />
+              </CommonTable>
               {/* ----- end requisition details table ----- */}
+
+              {/* ----- start details + attachment row ----- */}
+              <div className="row p-0 m-0 mt-3">
+                {bottomFormFields?.map(renderFormField)}
+              </div>
+              {/* ----- end details + attachment row ----- */}
 
               {/* ----- start approver remarks ----- */}
               {isEditing &&
