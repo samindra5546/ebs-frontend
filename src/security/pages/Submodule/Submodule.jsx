@@ -1,218 +1,373 @@
+// --- third-party packages ---
+import React, { Fragment, useMemo, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import {
+  MdAdd,
+  MdDelete,
+  MdDescription,
+  MdFolderOpen,
+  MdModeEditOutline
+} from 'react-icons/md';
 import * as yup from 'yup';
-import FormPermissionWrapper from '../../../common/components/AuthorizationComponents/FormPermissionWrapper';
-import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
-import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
-import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
-import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
-import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import { AdminComponentCode } from '../../../constants/PermissionComponentCode';
-import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { handleOnErrorValidationMessage } from '../../../flight/helpers/validationMessageHandler';
-import { scrollToForm } from '../../../utilities/helperUtils';
+
+// --- other modules ---
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import Loading from '@accounting/components/common/Loading';
+import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+
+// --- local ---
+import AdminFormActions from '../../components/common/AdminFormActions';
 import useSecurityCreate from '../../hooks/useSecurityCreate';
+import useSecurityDelete from '../../hooks/useSecurityDelete';
 import useSecurityUpdate from '../../hooks/useSecurityUpdate';
-import SubmoduleTable from './SubmoduleTable';
+import treeStyles from '../../components/common/treeTable.module.css';
+
+// The list is grouped by module on the client, so it needs every submodule,
+// not one page of them. GetAll takes only Name/PageNumber/PageSize/Skip (no
+// "all" flag, no module filter), so one page this large holds the lot.
+const ALL_SUBMODULES_PAGE_SIZE = 5000;
+
+const submoduleSchema = yup.object({
+  name: yup
+    .string()
+    .trim()
+    .required('Submodule name is required')
+    .max(200, 'Submodule name should be less than 200 characters'),
+  moduleId: yup.string().required('Please choose module')
+});
+
+const EMPTY_FORM = { name: '', moduleId: '' };
+
+const toFormValues = (submodule) => ({
+  name: submodule?.name ?? '',
+  moduleId: submodule?.moduleId ?? ''
+});
+
+/**
+ * One row per module with its submodules as children. Modules come from the
+ * module dropdown so a module with no submodules yet still shows (and can be
+ * added to). A submodule whose module is not in that list is still shown,
+ * under its own `moduleName`, rather than dropped.
+ */
+const buildModuleTree = (modules, submodules) => {
+  const groups = new Map(
+    modules.map((module) => [
+      module.id,
+      { id: module.id, name: module.name, isModule: true, children: [] }
+    ])
+  );
+  const moduleIdByName = new Map(
+    modules.map((module) => [module.name, module.id])
+  );
+
+  submodules.forEach((submodule) => {
+    const moduleId =
+      submodule?.moduleId ?? moduleIdByName.get(submodule?.moduleName);
+    const key = groups.has(moduleId)
+      ? moduleId
+      : `unlisted-${submodule?.moduleName ?? ''}`;
+
+    if (!groups.has(key)) {
+      groups.set(key, {
+        id: key,
+        name: submodule?.moduleName || 'Unknown module',
+        isModule: true,
+        isUnlisted: true,
+        children: []
+      });
+    }
+    groups.get(key).children.push({ ...submodule, isModule: false });
+  });
+
+  return [...groups.values()];
+};
+
+const rowIcon = (row) =>
+  row?.isModule ? (
+    <MdFolderOpen className="me-1 text-muted" aria-label="Module" />
+  ) : (
+    <MdDescription className="me-1 text-muted" aria-label="Submodule" />
+  );
+
+const columns = [
+  {
+    header: 'Module / Submodule',
+    accessorKey: 'name',
+    size: 420,
+    enableSorting: false,
+    // DataTable draws this column itself: a chevron on modules that have
+    // submodules, `leafIcon` on the rest.
+    meta: { leafIcon: rowIcon }
+  },
+  {
+    // A module's own submodules; a submodule has none.
+    header: 'Submodules',
+    id: 'submoduleCount',
+    accessorFn: (row) => row?.children?.length ?? 0,
+    size: 120,
+    enableSorting: false,
+    enableColumnFilter: false,
+    meta: { align: 'center' },
+    cell: (info) => (info.row.original?.isModule ? info.getValue() : '-')
+  }
+];
 
 const Submodule = () => {
+  const [isFormOpen, setIsFormOpen] = useState(false);
   const [submoduleId, setSubmoduleId] = useState('');
-  const inputFormRef = useRef(null);
 
-  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useUrlPagination();
-
-  //getting services data
   const {
-    data: allSubmodules,
+    hasViewPermission,
+    hasAddPermission,
+    hasUpdatePermission,
+    hasDeletePermission
+  } = useAccessPermission();
+  const isUpdating = !!submoduleId;
+
+  const {
+    data: { data: allSubmodules } = {},
     isLoading: allSubmodulesLoading,
     refetch
   } = useQuery(
-    [
-      `/api/Submodule/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
-    ],
-
-    {
-      onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalRecords);
-      }
-    }
+    [`/api/Submodule/GetAll?PageNumber=1&PageSize=${ALL_SUBMODULES_PAGE_SIZE}`],
+    { enabled: hasViewPermission }
   );
 
-  //getting modules
-  const { data: { data: modules = [] } = {} } = useQuery([
-    `/api/Module/DropdownForModules`
-  ]);
+  const { data: { data: modules = [] } = {}, isLoading: modulesLoading } =
+    useQuery([`/api/Module/DropdownForModules`]);
 
-  const submodule_schema = yup
-    .object()
-    .shape({
-      name: yup
-        .string()
-        .trim()
-        .required('Submodule name is required')
-        .max(200, 'Submodule name should be less than 200 characters'),
-      moduleId: yup
-        .string()
-        .required('Please choose module')
-    })
-    .required();
-
-  // submodule create mutation
-  const { mutate: submoduleAddMutate, isLoading: submoduleLoading } =
-    useSecurityCreate({
-      endpoint: '/api/Submodule/Add',
-      onSuccess: () => {
-        reset();
-        refetch();
-      }
-    });
-
-  const { data: { data: singleubmoduledata = {} } = {} } = useQuery(
-    [`/api/Submodule/Get/${submoduleId}`],
-    {
-      enabled: !!submoduleId,
-      cacheTime: 0,
-      onSuccess: ({ data }) => {
-        setFormValues(data);
-      },
-      onError: (response) => {
-        setSubmoduleId('');
-        handleOnErrorValidationMessage(response);
-      }
-    }
+  const submoduleRows = useMemo(
+    () => (Array.isArray(allSubmodules?.data) ? allSubmodules.data : []),
+    [allSubmodules]
   );
 
-  // submodule update mutation
+  const moduleTree = useMemo(
+    () => buildModuleTree(modules ?? [], submoduleRows),
+    [modules, submoduleRows]
+  );
+
+  // Should never happen at this page size - but if it does, say so rather
+  // than silently showing a partial list.
+  const hiddenCount = (allSubmodules?.totalRecords ?? 0) - submoduleRows.length;
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors }
+  } = useForm({
+    resolver: yupResolver(submoduleSchema),
+    defaultValues: EMPTY_FORM
+  });
+
+  const closeForm = () => {
+    setIsFormOpen(false);
+    setSubmoduleId('');
+    reset(EMPTY_FORM);
+  };
+
+  const {
+    data: { data: singleSubmodule } = {},
+    isFetching: singleSubmoduleLoading
+  } = useQuery([`/api/Submodule/Get/${submoduleId}`], {
+    enabled: isUpdating,
+    onSuccess: ({ data }) => reset(toFormValues(data)),
+    onError: (error) => {
+      errorMessageHandler(error);
+      closeForm();
+    }
+  });
+
+  const onSaved = () => {
+    closeForm();
+    refetch();
+  };
+
+  const { mutate: submoduleAddMutate, isLoading: submoduleAddLoading } =
+    useSecurityCreate({ endpoint: '/api/Submodule/Add', onSuccess: onSaved });
+
   const { mutate: submoduleUpdateMutate, isLoading: submoduleUpdateLoading } =
     useSecurityUpdate({
       endpoint: '/api/Submodule/Update',
-      onSuccess: () => {
-        refetch();
-        reset();
-        setSubmoduleId('');
-      }
+      onSuccess: onSaved
     });
 
-  // Module submit form
-  const { control, handleSubmit, setValue, setFocus, reset } = useForm({
-    mode: 'all',
-    resolver: yupResolver(submodule_schema)
-  });
+  const { mutate: submoduleDeleteMutate, isLoading: submoduleDeleteLoading } =
+    useSecurityDelete({
+      endpoint: '/api/Submodule/Delete',
+      onSuccess: refetch
+    });
 
   const onSubmit = (data) => {
-    submoduleId
-      ? submoduleUpdateMutate({ id: submoduleId, ...data })
-      : submoduleAddMutate(data);
+    if (isUpdating) {
+      submoduleUpdateMutate({ id: submoduleId, ...data });
+    } else {
+      submoduleAddMutate(data);
+    }
   };
-  // submodule update handler
-  const setFormValues = (data) => {
-    formInputs.forEach((el) => {
-      setValue(el.name, data[el.name]);
+
+  // From a module row's +, with that module preselected.
+  const handleAdd = (module) => {
+    setSubmoduleId('');
+    reset({ ...EMPTY_FORM, moduleId: module?.id ?? '' });
+    setIsFormOpen(true);
+  };
+
+  const handleEdit = (row) => {
+    setSubmoduleId(row?.id);
+    setIsFormOpen(true);
+  };
+
+  const handleDelete = (row) => {
+    if (!row?.id) return;
+    deleteConfirmation({
+      text: `Delete the submodule "${row?.name}"? You won't be able to revert this!`
+    }).then(({ isConfirmed }) => {
+      if (!isConfirmed) return;
+      if (row.id === submoduleId) closeForm();
+      submoduleDeleteMutate(row.id);
     });
-
-    setFocus(formInputs[0].name);
-    scrollToForm();
   };
 
-  const formInputs = [
+  const handleFormReset = () =>
+    reset(isUpdating ? toFormValues(singleSubmodule) : EMPTY_FORM);
+
+  const actionIcons = [
     {
-      name: 'name',
-      label: 'Submodule Name',
-      required: true,
-      inputProps: {
-        placeholder: 'Enter Submodule Name'
-      }
+      icon: <MdAdd color="white" size={16} />,
+      handler: handleAdd,
+      bgColor: 'btn-success',
+      tooltip: 'Add submodule',
+      isShow: ({ original }) =>
+        hasAddPermission && original?.isModule && !original?.isUnlisted
     },
     {
-      name: 'moduleId',
-      label: 'Module Name',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: modules
-      }
+      icon: <MdModeEditOutline color="white" size={16} />,
+      handler: handleEdit,
+      bgColor: 'btn-warning',
+      tooltip: 'Edit',
+      isShow: ({ original }) => hasUpdatePermission && !original?.isModule,
+      disableHandler: (row) => row?.id === submoduleId
+    },
+    {
+      icon: <MdDelete color="white" size={16} />,
+      handler: handleDelete,
+      bgColor: 'btn-danger',
+      tooltip: 'Delete',
+      isShow: ({ original }) => hasDeletePermission && !original?.isModule,
+      disableHandler: () => submoduleDeleteLoading
     }
   ];
 
-  const handleFormReset = () => {
-    setSubmoduleId('');
-    reset();
-  };
-
   return (
     <Fragment>
-      <div ref={inputFormRef} />
-      <PageTitle
-        activeMenu="Submodule"
-        motherMenu="Configuration"
-        pageContent="Submodule"
-      />
+      <AccPageTitle activeMenu="Submodule" motherMenu="Configuration" />
 
-      <div className="row">
-        <FormPermissionWrapper
-          addComponentCode={AdminComponentCode.Add}
-          updateComponentCode={AdminComponentCode.Update}
-          isUpdating={!!submoduleId}>
-          <div className="col-lg-12">
-            <div className="card">
-              <div className="card-header">
-                <h4 className="card-title">
-                  {submoduleId ? 'Update' : 'Create'} Submodule
-                </h4>
-              </div>
-              <div className="card-body">
-                <div className="form-validation">
-                  <form
-                    className="form-valide"
-                    action="#"
-                    method="post"
-                    onSubmit={handleSubmit(onSubmit)}>
-                    <SimpleFormBuilder
-                      formInputs={formInputs}
+      <div className="card">
+        <CommonCardHeader
+          title={
+            isFormOpen
+              ? `${isUpdating ? 'Update' : 'Create'} Submodule`
+              : 'Submodules by Module'
+          }
+          addbtn={isFormOpen}
+          // 2026-10-13 (user decision): header "New" removed - with the list
+          // grouped by module, submodules are added from their module row's +.
+          // handleAdd={() => handleAdd(null)}
+          handleClose={closeForm}
+          // disabledAdd={!hasAddPermission}
+          disabledAdd
+          disabledFilter
+        />
+
+        {isFormOpen && (
+          <div className="card-body border-bottom">
+            {isUpdating && singleSubmoduleLoading ? (
+              <Loading />
+            ) : (
+              <form onSubmit={handleSubmit(onSubmit)} noValidate>
+                <div className="row">
+                  <div className="col-12 col-md-6 col-xl-4">
+                    <CommonInputFields
+                      name="moduleId"
+                      label="Module Name"
+                      type="searchableDropdown"
+                      placeholder="Select module"
+                      options={modules ?? []}
+                      isLoading={modulesLoading}
+                      optionMaxWidth="400px"
+                      required
+                      floatingLabel
                       control={control}
-                      isSingleColumn
+                      errors={errors}
                     />
-                    <SimpleFormActions
-                      onFormReset={handleFormReset}
-                      onUpdateReset={() => setFormValues(singleubmoduledata)}
-                      isLoading={submoduleLoading || submoduleUpdateLoading}
-                      isUpdating={!!submoduleId}
-                      isSingleColumn
+                  </div>
+                  <div className="col-12 col-md-6 col-xl-4">
+                    <CommonInputFields
+                      name="name"
+                      label="Submodule Name"
+                      type="text"
+                      placeholder="Enter submodule name"
+                      required
+                      floatingLabel
+                      control={control}
+                      errors={errors}
                     />
-                  </form>
+                  </div>
                 </div>
-              </div>
-            </div>
+                <AdminFormActions
+                  isUpdating={isUpdating}
+                  isSaving={submoduleAddLoading || submoduleUpdateLoading}
+                  onReset={handleFormReset}
+                  testIdPrefix="submodule-form"
+                />
+              </form>
+            )}
           </div>
-        </FormPermissionWrapper>
-        <PermissionWrapper componentCode={AdminComponentCode.View}>
-          <div className="col-lg-12">
-            <div className="card">
-              <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-                <h4 className="card-title">Submodule List</h4>
-                <TableSearchBar />
-              </div>
-              <div className="card-body">
-                <SubmoduleTable
-                  allSubmodules={allSubmodules}
-                  allSubmodulesLoading={allSubmodulesLoading}
-                  page={page}
-                  setPage={setPage}
-                  size={size}
-                  setSize={setSize}
-                  refetch={refetch}
-                  reset={reset}
-                  submoduleId={submoduleId}
-                  setSubmoduleId={setSubmoduleId}
+        )}
+
+        <div className="card-body">
+          {hasViewPermission ? (
+            <>
+              {hiddenCount > 0 && (
+                <div className="alert alert-warning py-2" role="alert">
+                  Showing {submoduleRows.length} of{' '}
+                  {allSubmodules?.totalRecords} submodules.
+                </div>
+              )}
+              <div className={treeStyles.treeTable}>
+                <DataTable
+                  columns={columns}
+                  data={moduleTree}
+                  isTree
+                  childKey="children"
+                  renderFirstColumHeaderName
+                  isExpanded
+                  isLoading={allSubmodulesLoading || modulesLoading}
+                  canPaginate={false}
+                  showColFilter={false}
+                  actionIcons={actionIcons}
+                  rowClassName={(original) =>
+                    original?.isModule ? 'fw-bold' : ''
+                  }
+                  highlightValue={submoduleId || null}
+                  highlightKey="id"
+                  testId="submodule-tree"
                 />
               </div>
-            </div>
-          </div>
-        </PermissionWrapper>
+            </>
+          ) : (
+            <UnauthorizedError />
+          )}
+        </div>
       </div>
     </Fragment>
   );

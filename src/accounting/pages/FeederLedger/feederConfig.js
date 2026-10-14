@@ -156,7 +156,7 @@ export const buildFeederFormSections = ({
 ];
 
 /** Filter panel fields - names match the GetAll query parameters. */
-export const buildFeederSearchFields = () => [
+export const buildFeederSearchFields = ({ groupOptions = [] } = {}) => [
   {
     label: 'Feeder Code',
     name: 'feederCode',
@@ -168,8 +168,36 @@ export const buildFeederSearchFields = () => [
     name: 'feederName',
     type: 'text',
     placeholder: 'Enter Feeder Name'
+  },
+  {
+    // GetAll and the export both filter on it (GroupId / groupId).
+    label: 'Group',
+    name: 'groupId',
+    type: 'dropdown',
+    isSearchable: true,
+    options: groupOptions,
+    dataLabel: 'label',
+    dataValue: 'value',
+    placeholder: 'Select Group'
   }
 ];
+
+/**
+ * Body for Feeder/GetFeederExportExcel: the filter panel's current values plus
+ * the page the list is showing, so the download matches the table. The panel's
+ * names already match FeederFilterDto; the DTO rejects unknown keys, so only
+ * these are sent. pageNumber/pageSize are required by the DTO.
+ */
+export const toFeederExportFilter = (
+  searchValues = {},
+  { pageNumber, pageSize } = {}
+) => ({
+  pageNumber,
+  pageSize,
+  feederCode: searchValues?.feederCode,
+  feederName: searchValues?.feederName,
+  groupId: searchValues?.groupId
+});
 
 // -------------------------- feeder recon config --------------------------
 

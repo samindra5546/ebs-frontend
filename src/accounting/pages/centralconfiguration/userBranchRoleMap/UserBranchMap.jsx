@@ -1,19 +1,27 @@
+// --- third-party packages ---
 import React, { useEffect, useMemo } from 'react';
-import AccPageTitle from '../../../components/common/AccPageTitle';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-import { useFieldArray, useForm, useWatch } from 'react-hook-form';
-import { Button, Table } from 'react-bootstrap';
-import CommonTooltip from '../../../components/common/CommonTooltip';
-import { MdAddCircle } from 'react-icons/md';
-import UserBranchRoleMap, { initialMapping } from './UserBranchRoleMap';
-import { checkForConfirmation } from '../../../utils/other-text';
-import { notifyError, notifySuccess } from '../../../utils/customToast';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { userBranchRoleSchema } from './userBranchRoleValidation';
-import { API } from '../../../api/endpoints';
-import usePost from '../../../hooks/use-post.hook';
+import { Button, Table } from 'react-bootstrap';
+import { useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { MdAddCircle } from 'react-icons/md';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { isEmptyObject } from '../../../utils/commonFunc';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import usePost from '@accounting/hooks/use-post.hook';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { isEmptyObject } from '@accounting/utils/commonFunc';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import { checkForConfirmation } from '@accounting/utils/other-text';
+
+// --- other modules ---
+import { USER_BRANCH_PATH } from '@/security/helpers/pathName';
+
+// --- local ---
+import UserBranchRoleMap, { initialMapping } from './UserBranchRoleMap';
+import { userBranchRoleSchema } from './userBranchRoleValidation';
 
 const UserBranchMap = () => {
   const { CONFIG_TITLE_TXT, USER_BRANCH_MAPPING } = BREADCRUMB_TEXT.config;
@@ -116,7 +124,9 @@ const UserBranchMap = () => {
   };
 
   const goBack = () =>
-    navigate('/user-branch', { state: { tableHighLightId: selectedId } });
+    navigate(`/${USER_BRANCH_PATH}`, {
+      state: { tableHighLightId: selectedId }
+    });
 
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -227,4 +237,3 @@ const UserBranchMap = () => {
 };
 
 export default UserBranchMap;
-

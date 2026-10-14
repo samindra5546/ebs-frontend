@@ -6,14 +6,12 @@ import { useForm, useWatch } from 'react-hook-form';
 
 // --- other modules ---
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import Loading from '@accounting/components/common/Loading';
 
 // --- local ---
+import ModuleSubmoduleFields from '../../components/common/ModuleSubmoduleFields';
 import MenuActionListTable from '../../components/MenuAction/MenuActionListTable';
-
-// Filter-only form: nothing is submitted, so there is never an error to show.
-const NO_ERRORS = {};
 
 const MenuActionPage = () => {
   const [activeAccordionTabs, setActiveAccordionTabs] = useState([]);
@@ -21,19 +19,7 @@ const MenuActionPage = () => {
   const { control, setValue } = useForm({
     defaultValues: { moduleId: '', subModuleId: '' }
   });
-  const moduleId = useWatch({ control, name: 'moduleId' });
   const subModuleId = useWatch({ control, name: 'subModuleId' });
-
-  const { data: { data: modules = [] } = {}, isLoading: moduleLoading } =
-    useQuery([`/api/Module/DropdownForModules`]);
-
-  const { data: { data: submodules = [] } = {}, isLoading: submoduleLoading } =
-    useQuery(
-      [`/api/Submodule/DropdownForSubmodulesByModuleId/${moduleId}`, moduleId],
-      {
-        enabled: !!moduleId
-      }
-    );
 
   const { data: { data: menuList = [] } = {}, isLoading: menuListLoading } =
     useQuery([`/api/MenuAction/GetMenuList/${subModuleId}`], {
@@ -48,46 +34,18 @@ const MenuActionPage = () => {
       <AccPageTitle activeMenu="Menu Action" motherMenu="Role Management" />
 
       <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Menu List Filter</h4>
-        </div>
-        <div className="card-body px-4">
+        <CommonCardHeader title="Menu List Filter" disabledAdd disabledFilter />
+        <div className="card-body">
           <div className="row">
-            <div className="col-xl-6">
-              <CommonInputFields
-                name="moduleId"
-                label="Module Name"
-                type="searchableDropdown"
-                required
-                options={modules ?? []}
-                isLoading={moduleLoading}
-                onChangeHandler={() => setValue('subModuleId', '')}
-                control={control}
-                errors={NO_ERRORS}
-              />
-              <CommonInputFields
-                name="subModuleId"
-                label="Submodule Name"
-                type="searchableDropdown"
-                required
-                options={submodules ?? []}
-                readOnly={!moduleId}
-                // React Query v4 reports a disabled query as loading forever.
-                isLoading={!!moduleId && submoduleLoading}
-                control={control}
-                errors={NO_ERRORS}
-              />
-            </div>
+            <ModuleSubmoduleFields control={control} setValue={setValue} />
           </div>
         </div>
       </div>
 
       {!!subModuleId && (
         <div className="card">
-          <div className="card-header">
-            <h4 className="card-title">Menu Actions</h4>
-          </div>
-          <div className="card-body px-4">
+          <CommonCardHeader title="Menu Actions" disabledAdd disabledFilter />
+          <div className="card-body">
             {menuListLoading ? (
               <Loading />
             ) : (

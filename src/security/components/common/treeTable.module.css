@@ -1,0 +1,6 @@
+/* Admin tree tables (DataTable isTree) whose tree column is `name`. DataTable
+   draws that column itself and puts the expand chevron flush against the
+   label; this matches the leaf icon's me-1 gap. */
+.treeTable :global(td[data-testid='datatable-cell-name'] button) {
+  margin-right: 0.25rem;
+}

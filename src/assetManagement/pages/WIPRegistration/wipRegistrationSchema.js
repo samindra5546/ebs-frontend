@@ -84,3 +84,57 @@ export const wipUpdateSchema = costBreakdownSchema.shape({
     .trim()
     .max(1000, 'Remarks must be at most 1000 characters')
 });
+
+const emptyToUndefined = (value, originalValue) =>
+  isEmpty(originalValue) ? undefined : value;
+
+const toDateOrNull = (value) => {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
+const dayValue = (date) =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+
+const requiredDate = (label) =>
+  yup
+    .mixed()
+    .nullable()
+    .test('required', `${label} is required`, (value) => !!toDateOrNull(value));
+
+export const wipToAssetSchema = yup
+  .object({
+    totalAssetUnit: yup
+      .number()
+      .transform(emptyToUndefined)
+      .typeError('Number of Asset must be a number')
+      .required('Number of Asset is required')
+      .integer('Number of Asset must be a whole number')
+      .min(1, 'Number of Asset must be at least 1'),
+    usefulLife: yup
+      .number()
+      .transform(emptyToUndefined)
+      .typeError('Useful Life must be a number')
+      .required('Useful Life is required')
+      .integer('Useful Life must be a whole number')
+      .moreThan(0, 'Useful Life must be greater than 0'),
+    salvageValue: yup
+      .number()
+      .transform(emptyToUndefined)
+      .typeError('Salvage Value / Per Asset must be a number')
+      .required('Salvage Value / Per Asset is required')
+      .min(0, 'Salvage Value / Per Asset cannot be negative'),
+    dateOfAcquisition: requiredDate('Date of Acquisition'),
+    depreciationStartDate: requiredDate('Depreciation Start Date').test(
+      'not-before-acquisition',
+      'Depreciation Start Date cannot be before the Date of Acquisition',
+      function (value) {
+        const start = toDateOrNull(value);
+        const acquired = toDateOrNull(this.parent?.dateOfAcquisition);
+        if (!start || !acquired) return true;
+        return dayValue(start) >= dayValue(acquired);
+      }
+    )
+  })
+  .required();

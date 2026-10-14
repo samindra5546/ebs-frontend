@@ -1,93 +1,88 @@
+// --- third-party packages ---
+import React from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import * as yup from 'yup';
-import ReactSelectInput from '../../../common/components/CustomInputComponents/ReactSelectInput';
-import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
-import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
+
+// --- other modules ---
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import Loading from '@accounting/components/common/Loading';
+import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
+import { FORM_TEXTS } from '@accounting/utils/formText';
+
+// --- local ---
+import AdminFormActions from '../../components/common/AdminFormActions';
+import ModuleSubmoduleFields from '../../components/common/ModuleSubmoduleFields';
 import MenuActionListForm from '../../components/MenuActionPermission/MenuActionListForm';
-import useSecurityCreate from './../../hooks/useSecurityCreate';
+import useSecurityCreate from '../../hooks/useSecurityCreate';
+
+// Filter-only form: nothing is validated, so there is never an error to show.
+const NO_ERRORS = {};
+
+const menuActionPermissionSchema = yup.object().shape({
+  permissionList: yup.array().of(
+    yup.object().shape({
+      menuId: yup.string().uuid().notRequired(),
+      roleId: yup.string().uuid().notRequired(),
+      subModuleId: yup.string().uuid().notRequired(),
+      menuName: yup.string().notRequired(),
+      menuActionPermissions: yup.array().of(
+        yup.object().shape({
+          rolewiseMenuActionPermissionId: yup.string().uuid().notRequired(),
+          hasPermission: yup.boolean().required(),
+          createdBy: yup.string().uuid().notRequired(),
+          createdDate: yup.date().notRequired(),
+          id: yup.string().uuid().notRequired(),
+          menuId: yup.string().uuid().notRequired(),
+          name: yup.string().notRequired(),
+          apiRoute: yup.string().notRequired()
+        })
+      )
+    })
+  )
+});
 
 const MenuActionPermissionPage = () => {
-  const [roleId, setRoleId] = useState('');
-  const [moduleId, setModuleId] = useState('');
-  const [submoduleId, setSubmoduleId] = useState('');
+  const { control: filterControl, setValue: setFilterValue } = useForm({
+    defaultValues: { roleId: '', moduleId: '', subModuleId: '' }
+  });
+  const roleId = useWatch({ control: filterControl, name: 'roleId' });
+  const submoduleId = useWatch({ control: filterControl, name: 'subModuleId' });
 
   const { data: { data: roles = [] } = {}, isLoading: roleLoading } = useQuery([
     `/api/Role/DropdownForRoles`
   ]);
 
-  //getting modules
-  const { data: { data: modules = [] } = {}, isLoading: moduleLoading } =
-    useQuery([`/api/Module/DropdownForModules`]);
-
-  //getting Services
-  const { data: { data: submodules = [] } = {}, isLoading: submoduleLoading } =
-    useQuery(
-      [`/api/Submodule/DropdownForSubmodulesByModuleId/${moduleId}`, moduleId],
-      {
-        enabled: !!moduleId
-      }
-    );
-
-  //getting menu list
   const {
     data: { data: menuList = [] } = {},
     refetch: menuListRefetch,
-    isLoading: menuListLoadding
+    // isLoading, not isFetching: the refetch after a save must not unmount
+    // the grid. Only read while the query is enabled (v4 reports a disabled
+    // query as loading).
+    isLoading: menuListLoading
   } = useQuery(
     [
       `api/RoleWiseMenu/GetAllMenuActionPermissionForUpdate?RoleId=${roleId}&SubModuleId=${submoduleId}`
     ],
     {
-      cacheTime: 0,
       enabled: !!roleId && !!submoduleId,
-      onError: (error) => {
-        notifyError(error || 'No menu action found!');
-      }
+      onError: errorMessageHandler
     }
   );
-
-  // schema validation
-  const menuActionPermissionSchema = yup.object().shape({
-    permissionList: yup.array().of(
-      yup.object().shape({
-        menuId: yup.string().uuid().notRequired(),
-        roleId: yup.string().uuid().notRequired(),
-        subModuleId: yup.string().uuid().notRequired(),
-        menuName: yup.string().notRequired(),
-        menuActionPermissions: yup.array().of(
-          yup.object().shape({
-            rolewiseMenuActionPermissionId: yup.string().uuid().notRequired(),
-            hasPermission: yup.boolean().required(),
-            createdBy: yup.string().uuid().notRequired(),
-            createdDate: yup.date().notRequired(),
-            id: yup.string().uuid().notRequired(),
-            menuId: yup.string().uuid().notRequired(),
-            name: yup.string().notRequired(),
-            apiRoute: yup.string().notRequired()
-          })
-        )
-      })
-    )
-  });
 
   const {
     control,
     handleSubmit,
     reset,
+    setValue,
     formState: { isDirty }
   } = useForm({
     resolver: yupResolver(menuActionPermissionSchema),
-    defaultValues: {
-      permissionList: menuList
-    },
-    values: {
-      permissionList: menuList
-    }
+    defaultValues: { permissionList: menuList },
+    values: { permissionList: menuList }
   });
 
   const {
@@ -101,120 +96,90 @@ const MenuActionPermissionPage = () => {
   });
 
   const handleReset = () => reset({ permissionList: menuList });
+
   const handleFormSubmit = (data) => {
     mutateMenuPermission(data?.permissionList);
   };
 
-  const renderElement = () => {
-    if (!!roleId && !!moduleId && !!submoduleId && menuListLoadding) {
-      return <CustomLoading />;
-    }
-
-    if (menuList?.length) {
+  const renderPermissions = () => {
+    if (!roleId || !submoduleId) {
       return (
-        <form onSubmit={handleSubmit(handleFormSubmit)}>
-          <MenuActionListForm control={control} />
-          <div className="mt-3 text-center">
-            <SimpleFormActions
-              isSingleColumn
-              isLoading={mutateMenuPermissionLoading}
-              disableActions={!isDirty}
-              onFormReset={handleReset}
-            />
-          </div>
-        </form>
+        <p className="text-muted mb-0">
+          Choose a role, module and submodule to see its menu permissions.
+        </p>
       );
     }
+
+    if (menuListLoading) return <Loading />;
+
+    if (!menuList?.length) {
+      return (
+        <div className="alert alert-warning mb-0" role="alert">
+          <p className="m-0 fs-5">No menu actions available.</p>
+        </div>
+      );
+    }
+
     return (
-      <div className="alert alert-warning mb-0" role="alert">
-        <p className="m-0 fs-5">No menu actions available.</p>
-      </div>
+      <form onSubmit={handleSubmit(handleFormSubmit)}>
+        <MenuActionListForm control={control} setValue={setValue} />
+        <div className="mt-3">
+          <AdminFormActions
+            isSaving={mutateMenuPermissionLoading}
+            submitDisabled={!isDirty}
+            resetDisabled={!isDirty}
+            submitText={FORM_TEXTS.SAVE}
+            resetText={FORM_TEXTS.RESET}
+            onReset={handleReset}
+            testIdPrefix="menu-action-permission"
+          />
+        </div>
+      </form>
     );
   };
 
   return (
     <div>
-      <PageTitle
-        activeMenu={'Menu Action Permission'}
-        motherMenu={'Role Management'}
+      <AccPageTitle
+        activeMenu="Menu Action Permission"
+        motherMenu="Role Management"
       />
+
       <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Menu Search</h4>
-        </div>
+        <CommonCardHeader title="Menu Search" disabledAdd disabledFilter />
         <div className="card-body">
           <div className="row">
-            <div className="col-xl-3">
-              <div className="form-group mb-3 row">
-                <label className="col-form-label" htmlFor="input-roleId">
-                  Role <span className="text-danger">&nbsp;*</span>
-                </label>
-                <div className="">
-                  <ReactSelectInput
-                    id="roleId"
-                    options={roles}
-                    isLoading={roleLoading}
-                    value={roleId}
-                    onChange={(value) => {
-                      setRoleId(value);
-                    }}
-                  />
-                </div>
-              </div>
+            <div className="col-12 col-md-6 col-xl-4">
+              <CommonInputFields
+                name="roleId"
+                label="Role"
+                type="searchableDropdown"
+                placeholder="Select role"
+                required
+                floatingLabel
+                options={roles ?? []}
+                isLoading={roleLoading}
+                optionMaxWidth="400px"
+                control={filterControl}
+                errors={NO_ERRORS}
+              />
             </div>
-
-            <div className="col-xl-3">
-              <div className="form-group mb-3">
-                <label className="col-form-label" htmlFor="input-moduleId">
-                  Module Name <span className="text-danger">&nbsp;*</span>
-                </label>
-                <div className="">
-                  <ReactSelectInput
-                    id="moduleId"
-                    options={modules}
-                    readOnly={!roleId}
-                    isLoading={roleId && moduleLoading}
-                    value={moduleId}
-                    onChange={(value) => {
-                      setModuleId(value);
-                      setSubmoduleId('');
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="col-xl-3">
-              <div className="form-group mb-3 ">
-                <label className="col-form-label" htmlFor="input-subModuleId">
-                  Submodule Name <span className="text-danger">&nbsp;*</span>
-                </label>
-                <div className="">
-                  <ReactSelectInput
-                    id="subModuleId"
-                    options={submodules}
-                    readOnly={!moduleId}
-                    isLoading={moduleId && submoduleLoading}
-                    value={submoduleId}
-                    onChange={(value) => {
-                      setSubmoduleId(value);
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
+            <ModuleSubmoduleFields
+              control={filterControl}
+              setValue={setFilterValue}
+              disabled={!roleId}
+            />
           </div>
         </div>
       </div>
 
       <div className="card">
-        <div className="card-header d-block">
-          <h4 className="card-title">Menu Action Permission</h4>
-        </div>
-
-        <div className={`${menuList?.length ? 'py-2' : 'py-4'} card-body`}>
-          {renderElement()}
-        </div>
+        <CommonCardHeader
+          title="Menu Action Permission"
+          disabledAdd
+          disabledFilter
+        />
+        <div className="card-body">{renderPermissions()}</div>
       </div>
     </div>
   );

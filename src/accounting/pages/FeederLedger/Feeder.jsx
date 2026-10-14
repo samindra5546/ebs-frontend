@@ -15,6 +15,7 @@ import CommonFilterFields from '@accounting/components/common/CommonFilterFields
 import CommonModal from '@accounting/components/common/CommonModal';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useDelete from '@accounting/hooks/use-delete';
+import useExcelDownload from '@accounting/hooks/use-download-excel';
 import useGET from '@accounting/hooks/use-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
 import usePut from '@accounting/hooks/use-put.hook';
@@ -22,13 +23,13 @@ import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
 import useSuggestedCode from '@accounting/hooks/useSuggestedCode';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
 import { postingKeyTypes } from '@accounting/utils/constants';
 import { notifySuccess } from '@accounting/utils/customToast';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
-import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
 import { getActiveBranch } from '@/utilities/localStorage';
 
 // --- local ---
@@ -38,6 +39,7 @@ import {
   buildFeederSearchFields,
   FEEDER_RECON_GL_FOR,
   feederInitialValues,
+  toFeederExportFilter,
   toFeederFormValues,
   toFeederPayload
 } from './feederConfig';
@@ -49,8 +51,12 @@ const Feeder = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const { hasViewPermission, hasAddPermission, hasUpdatePermission } =
-    useAccessPermission();
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    hasUpdatePermission,
+    hasDownloadPermission
+  } = useAccessPermission();
 
   const { TITLE_TEXT, FEEDER_TITLE_TEXT, FEEDER_LIST } = BREADCRUMB_TEXT.feeder;
 
@@ -64,11 +70,13 @@ const Feeder = () => {
   const [size, setSize] = useState(20);
 
   const isSearching = useIsSearching(searchValues);
+  // A new search starts from page 1. Shared by the list and the export.
+  const pageNumber = isSearching ? 1 : page;
   const activeBranch = getActiveBranch();
 
   // ------------------------------ queries ------------------------------
   const { data, isLoading, refetch } = useGET(
-    `${API.GET_LIST_FEEDER}?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    `${API.GET_LIST_FEEDER}?PageNumber=${pageNumber}&PageSize=${size}`,
     searchValues,
     hasViewPermission
   );
@@ -95,7 +103,8 @@ const Feeder = () => {
   const { data: groupDropDown, refetch: refetchGroupsDropDown } = useGET(
     API.PARTNER_GROUP_DROPDOWN,
     { partnerType: postingKeyTypes.Feeder },
-    isAdd
+    // Also feeds the filter panel's Group field.
+    isAdd || searchLayout
   );
 
   const groupOptions = useMemo(
@@ -164,6 +173,15 @@ const Feeder = () => {
   );
 
   const { mutate: deleteFeeder } = useDelete(API.DELETE_FEEDER, onSuccess);
+
+  // Same filter and page as the list, so the file matches what is on screen.
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
+  const handleExport = () =>
+    downloadExcel(
+      API.FEEDER_EXPORT,
+      toFeederExportFilter(searchValues, { pageNumber, pageSize: size }),
+      'Feeder'
+    );
 
   const pendingGroupActionRef = useRef('select');
   const [showCreateAndEditConfirm, setShowCreateAndEditConfirm] =
@@ -304,7 +322,10 @@ const Feeder = () => {
     [reconGlOptions, groupOptions, addGroupInProgress]
   );
 
-  const searchFields = useMemo(() => buildFeederSearchFields(), []);
+  const searchFields = useMemo(
+    () => buildFeederSearchFields({ groupOptions }),
+    [groupOptions]
+  );
 
   // `isShow` is mandatory - DataTable renders nothing for an action without it.
   const actionIcons = [
@@ -350,6 +371,9 @@ const Feeder = () => {
               refetch={refetch}
               disabledFilter={!hasViewPermission}
               disabledAdd={!hasAddPermission}
+              enableExport={hasDownloadPermission}
+              handleExport={handleExport}
+              excelIsLoading={excelLoading}
             />
 
             {/*...................... Add / Update ......................*/}

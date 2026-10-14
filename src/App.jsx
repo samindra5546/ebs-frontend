@@ -4,12 +4,14 @@ import { RouterProvider } from 'react-router-dom';
 
 // --- other modules ---
 import AccountingRoutes from '@/accounting/AccountingRoutes';
-import AdminPanelRoutes from '@/adminPanel/AdminPanelRoutes';
+// 2026-10-13: AdminPanelRoutes is no longer mounted - its one live page
+// (push-notification-permission) moved into AdminRoutes, the rest are discarded.
+// import AdminPanelRoutes from '@/adminPanel/AdminPanelRoutes';
 import AssetManagementRoutes from '@/assetManagement/AssetManagementRoutes';
 import SetupAuthenticator from '@/common/pages/Auth/SetupAuthenticator';
 import ErrorComponent from '@/common/pages/Error/ErrorComponent';
 import AccountingAdminOutlet from '@/outlets/AccountingAdminOutlet';
-import AdminPanelOutlet from '@/outlets/AdminPanelOutlet';
+// import AdminPanelOutlet from '@/outlets/AdminPanelOutlet';
 import AppOutlet from '@/outlets/AppOutlet';
 import AssetManagementAdminOutlet from '@/outlets/AssetManagementAdminOutlet';
 import AuthorizedOutlet from '@/outlets/AuthorizedOutlet';
@@ -22,7 +24,7 @@ import PurchaseInventoryRoutes from '@/purchaseInventory/PurchaseInventoryRoutes
 import ReconciliationRoutes from '@/reconciliation/ReconciliationRoutes';
 import RequisitionRoutes from '@/requisition/RequisitionRoutes';
 import RevenueRoutes from '@/revenue/RevenueRoutes';
-import SecurityRoutes from '@/security/SecurityRoutes';
+import AdminRoutes from '@/security/AdminRoutes';
 import { buildBrowserRouter } from '@/utilities/routerUtils';
 
 //#region Lazy imports
@@ -71,13 +73,14 @@ const MainApp = () => {
             {
               path: '',
               element: <SecurityAdminOutlet />,
-              children: SecurityRoutes
+              children: AdminRoutes
             },
-            {
-              path: '',
-              element: <AdminPanelOutlet />,
-              children: AdminPanelRoutes
-            },
+            // 2026-10-13: see the AdminPanelRoutes import note above.
+            // {
+            //   path: '',
+            //   element: <AdminPanelOutlet />,
+            //   children: AdminPanelRoutes
+            // },
             {
               path: '',
               element: <AccountingAdminOutlet />,
