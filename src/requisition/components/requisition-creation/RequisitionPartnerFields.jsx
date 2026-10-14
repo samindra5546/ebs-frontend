@@ -3,6 +3,8 @@ import { memo, useMemo } from 'react';
 import { useFormState, useWatch } from 'react-hook-form';
 
 // --- @requisition module ---
+import { API as REQUISITION_API } from '@requisition/api/endpoints';
+import useRequisitionGET from '@requisition/hooks/useGet';
 import {
   isAdvanceRequisitionType,
   mapPartnerOption,
@@ -11,7 +13,6 @@ import {
 } from '@requisition/utils/requisitionPartner';
 
 // --- other modules ---
-import { API } from '@accounting/api/endpoints';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import useGET from '@accounting/hooks/use-get.hook';
 
@@ -23,8 +24,8 @@ import useGET from '@accounting/hooks/use-get.hook';
  * RequisitionFormField: the parent holds no form subscription, so anything that
  * needs a live value reads it itself instead of re-rendering the whole form.
  *
- * Both dropdowns come from the ACCOUNTING service (`@accounting/hooks/use-get`),
- * not the requisition one - GetDropdownForReconGLFor and the supplier /
+ * Partner Type comes from the requisition service; the Partner list comes from
+ * the ACCOUNTING service (`@accounting/hooks/use-get`) - the supplier /
  * customer / bank / employee / feeder lists all live there.
  *
  * Hidden values are not cleared here - RequisitionCreateOrUpdate only puts
@@ -46,11 +47,13 @@ const RequisitionPartnerFields = memo(function RequisitionPartnerFields({
 
   const isAdvance = isAdvanceRequisitionType(requisitionTypes, requisitionType);
 
-  const { data: partnerTypeRes } = useGET(
-    API.RECON_GL_FOR_DD,
-    null,
-    isAdvance
-  );
+  // Partner Types come from the REQUISITION service
+  // (api/Requisition/DropdownForPartnerTypes); the partner list below still
+  // loads from the accounting service.
+  const { data: partnerTypeRes } = useRequisitionGET({
+    apiEndpoint: REQUISITION_API.GET_PARTNER_TYPE_DROPDOWN__URL,
+    isEnable: isAdvance
+  });
   const partnerTypeOptions = useMemo(
     () =>
       (partnerTypeRes?.data ?? []).filter((option) =>

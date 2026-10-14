@@ -98,6 +98,12 @@ export default function RequisitionViewDetails({
         <Field label="Priority">
           <Text value={optionName(optionsFor('priority'), data?.priority)} />
         </Field>
+        {/* Only "Advance" requisitions carry a partner type. */}
+        {hasText(data?.partnerTypeName) && (
+          <Field label="Partner Type">
+            <Text value={data?.partnerTypeName} />
+          </Field>
+        )}
 
         <hr className={styles.divider} />
 
