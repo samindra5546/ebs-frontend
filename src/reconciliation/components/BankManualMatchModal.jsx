@@ -1,7 +1,8 @@
 // --- third-party packages ---
 import { useMemo, useState } from 'react';
-import { Button } from 'react-bootstrap';
+import { Button, Nav } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
+import { MdClose, MdSearch } from 'react-icons/md';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 
@@ -11,10 +12,17 @@ import {
   isGlOnlyLine,
   LineSummary
 } from '@reconciliation/components/BankFindingResolveModal';
+import BankLinesPager from '@reconciliation/components/BankLinesPager';
 import ResolveFailureAlert from '@reconciliation/components/ResolveFailureAlert';
 import useBankLineEnums from '@reconciliation/hooks/use-bank-line-enums.hook';
+import useGET from '@reconciliation/hooks/use-get.hook';
 import usePost from '@reconciliation/hooks/use-post.hook';
 import useRunLinesByIds from '@reconciliation/hooks/use-run-lines-by-ids.hook';
+import { ENUM_QUERY_OPTIONS } from '@reconciliation/Utils/bankReconLines';
+import {
+  toEnumNameMap,
+  toEnumOptions
+} from '@reconciliation/Utils/enumOptions';
 import { toFailureDetails } from '@reconciliation/Utils/failureDetails';
 import {
   RESOLVE_PANEL_STYLE,
@@ -25,8 +33,10 @@ import {
 // --- other modules ---
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonModal from '@accounting/components/common/CommonModal';
+import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import { notifySuccess } from '@accounting/utils/customToast';
 import amountFormatter from '@accounting/utils/other-text';
+import { useDebounce } from '@/shared/hooks/useDebounce';
 
 /**
  * A manual match overrides the matching engine, so it says why - required by
@@ -36,14 +46,34 @@ const MATCH_SCHEMA = yup.object({
   remark: trimmedText('Remark', { required: true })
 });
 
+/** The three places to pick from (user, 2026-10-14). */
+const TAB = {
+  SUGGESTED: 'suggested',
+  FINDINGS: 'findings',
+  CARRIED: 'carried'
+};
+
+const DEFAULT_PAGE = 1;
+const DEFAULT_SIZE = 20;
+const SEARCH_DEBOUNCE_MS = 500;
+
+/**
+ * The two paged lists are read fresh for each opening and dropped when the
+ * modal closes - `cacheTime: 0`, so useRefreshRun (which refetches every run
+ * query holding data) does not keep re-reading them after later resolves.
+ */
+const PICK_LIST_QUERY_OPTIONS = { cacheTime: 0, keepPreviousData: true };
+
 /** Amounts are fixed-decimal strings; compared in whole poisha. */
 const toPoisha = (value) => {
   const number = parseFloat(value);
   return Number.isNaN(number) ? 0 : Math.round(Math.abs(number) * 100);
 };
 
+/** The modal is fullscreen; the lists take what the header and form leave. */
 const LIST_STYLE = {
-  maxHeight: '24rem',
+  maxHeight: 'calc(100vh - 24rem)',
+  minHeight: '12rem',
   overflowY: 'auto',
   overflowX: 'hidden'
 };
@@ -55,37 +85,174 @@ const SELECTED_STYLE = {
 };
 
 /**
- * Match a findings line with lines from the other side (user, 2026-10-12):
- * a bank-side line (no GL entry) with GL-side lines, or a GL-side line (not
- * on the statement) with bank-side lines.
- *
- * The candidates are the line's `possibleMatchLineIds` - other lines of the
- * same run, loaded with `POST BankReconciliationRun/LinesByIds { runId, ids }`
- * (useRunLinesByIds, 2026-10-12). An id the answer does not include is
- * counted and said, not hidden.
- *
- * Side by side: the line (left) with the running totals, the suggestions
- * (right) to pick. The picked lines must add up EXACTLY to the line's amount
- * before Match is enabled - "select lines to match the balance". A resolved
- * suggestion is shown but cannot be picked.
- *
- * Sends `BankReconciliationResolution/MatchFindings` (2026-10-13) - exactly
- * `{ bankRunLineId, glRunLineIds, remark }`, ONE bank line with one or more
- * GL lines:
- *  - from a bank line: that line + the ticked GL entries (checkboxes);
- *  - from a GL entry: the ONE bank line picked (radio buttons - the DTO has a
- *    single bank line) + this GL entry. A bank line that needs several GL
- *    entries is matched from Findings - Bank Side.
- * A refusal is shown inside the modal; any answer refreshes the run
- * (onResolved).
+ * The GL side of the carried-items enum (`CarriedItemSides`), found by its
+ * code or name - "GL side - waiting for the bank" (seen 2026-10-10). The
+ * values are bare ints in Swagger, so they are not hardcoded. `null` when
+ * neither reads as GL: the tab then lists every side, and says so.
  */
-const BankManualMatchModal = ({ line, runId, onClose, onResolved }) => {
+const glSideValueOf = (sidesResponse) => {
+  const member = (
+    Array.isArray(sidesResponse?.data) ? sidesResponse.data : []
+  ).find(
+    (item) =>
+      /^gl/i.test(String(item?.code ?? '')) ||
+      /^gl/i.test(String(item?.name ?? '').trim())
+  );
+  return member?.value ?? null;
+};
+
+const dateRange = (from, to) =>
+  [from, to]
+    .map((value) => dateFormatter(value))
+    .filter(Boolean)
+    .join(' to ');
+
+/** A carried item: type, origin period, age, amount and side, ref, remark. */
+const CarriedItemSummary = ({ item }) => {
+  const origin = dateRange(item?.originPeriodFrom, item?.originPeriodTo);
+  return (
+    <>
+      <div className="d-flex justify-content-between gap-2">
+        <span className="fs-12 text-muted">
+          {[
+            item?.itemTypeName,
+            origin && `From ${origin}`,
+            typeof item?.ageInDays === 'number' &&
+              `${item.ageInDays} day${item.ageInDays === 1 ? '' : 's'} old`
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </span>
+        <span className="fw-semibold text-nowrap">
+          {amountFormatter(item?.amount)}
+          <span className="text-muted fw-normal ms-1">
+            {item?.directionName}
+          </span>
+        </span>
+      </div>
+      <div className="fs-12 text-break">
+        Ref. {item?.normalizedReference || '-'}
+      </div>
+      {item?.remark && (
+        <div className="fs-12 text-muted text-break">{item.remark}</div>
+      )}
+    </>
+  );
+};
+
+/** A search box over a server-searched list. */
+const SearchBox = ({ value, onChange, placeholder, testId }) => (
+  <div className="position-relative mb-2">
+    <MdSearch
+      className="position-absolute text-muted"
+      size="1.1rem"
+      style={{ left: '0.65rem', top: '50%', transform: 'translateY(-50%)' }}
+      aria-hidden="true"
+    />
+    <input
+      type="search"
+      className="form-control form-control-sm ps-5"
+      placeholder={placeholder}
+      aria-label={placeholder}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      data-testid={testId}
+    />
+  </div>
+);
+
+/**
+ * One pickable entry - a tick-box, or a radio when only one may be picked -
+ * with its summary. A resolved one is shown but cannot be picked.
+ */
+const PickRow = ({
+  type,
+  name,
+  checked,
+  disabled,
+  blockedNote,
+  onChange,
+  label,
+  testId,
+  children
+}) => (
+  <label
+    className="d-flex gap-2 rounded p-2 mb-1"
+    style={{
+      ...(checked ? SELECTED_STYLE : RESOLVE_PANEL_STYLE),
+      cursor: disabled ? 'not-allowed' : 'pointer',
+      opacity: blockedNote ? 0.6 : 1
+    }}
+    data-testid={testId}>
+    <input
+      type={type}
+      name={name}
+      className="form-check-input mt-1 flex-shrink-0"
+      checked={checked}
+      disabled={disabled}
+      onChange={(event) => onChange(event.target.checked)}
+      aria-label={label}
+    />
+    <div className="flex-grow-1" style={{ minWidth: 0 }}>
+      {children}
+      {blockedNote && <div className="fs-12 text-muted">{blockedNote}</div>}
+    </div>
+  </label>
+);
+
+/** A run line's short name: voucher no. for a GL entry, row for a bank line. */
+const lineName = (item) =>
+  isGlOnlyLine(item)
+    ? item?.glLines?.[0]?.transNo || 'GL entry'
+    : `Row ${item?.rowOrder ?? ''}`.trim();
+
+/**
+ * Match a findings line with the other side (user, 2026-10-12; three tabs
+ * 2026-10-14). Fullscreen: the line and the running totals on a narrow left
+ * column, the places to pick from on the right:
+ *
+ *   1. Suggested     - the line's `possibleMatchLineIds`, loaded with
+ *                      `POST BankReconciliationRun/LinesByIds { runId, ids }`;
+ *   2. All Findings  - every open line of the OPPOSITE findings bucket of
+ *                      this run (`Lines?runId&bucket=<opposite>&isResolved=
+ *                      false`), searched and paged on the server;
+ *   3. Carried Items - items carried from EARLIER runs of the account, on the
+ *                      GL side (`CarriedItems?bankAccountId&side=<GL>&
+ *                      excludeRunId=<this run>&isClosed=false`), searched and
+ *                      paged.
+ *
+ * `BankReconciliationResolution/MatchFindings` always pairs ONE bank line of
+ * this run with GL pieces - this run's GL lines and/or earlier carried GL
+ * items: `{ bankRunLineId, glRunLineIds?, carriedItemIds?, remark }`.
+ *  - from a bank line: that line + the GL lines ticked in tabs 1-2 + the
+ *    carried items ticked in tab 3;
+ *  - from a GL entry: the ONE bank line picked in tab 1 or 2 (a radio - the
+ *    DTO has a single bank line) + this GL entry + the carried items ticked in
+ *    tab 3. Tab 3 lists GL-side items from both directions (user's choice,
+ *    2026-10-14) - the pieces the DTO can carry.
+ *
+ * Picks survive switching tabs and pages (kept with their rows) and are listed
+ * under the totals with a remove button. Match is enabled only when the bank
+ * amount equals the GL total exactly. Any answer refreshes the run.
+ */
+const BankManualMatchModal = ({
+  line,
+  run,
+  runId,
+  oppositeBucket,
+  oppositeLabel = 'the other side',
+  onClose,
+  onResolved
+}) => {
   const isGlSource = isGlOnlyLine(line);
   const sourceLabel = isGlSource ? 'GL entry' : 'Bank line';
-  const candidateNoun = isGlSource
+  const lineNoun = isGlSource
     ? { one: 'bank line', many: 'bank lines' }
     : { one: 'GL entry', many: 'GL entries' };
 
+  const { directionNames } = useBankLineEnums(true);
+
+  // --- 1. Suggested ---------------------------------------------------------
   const suggestedIds = useMemo(
     () =>
       (Array.isArray(line?.possibleMatchLineIds)
@@ -97,53 +264,148 @@ const BankManualMatchModal = ({ line, runId, onClose, onResolved }) => {
 
   const {
     lines: suggestedLines,
-    hasAnswer: candidatesLoaded,
-    isFetching: loadingCandidates,
-    isError: candidatesFailed,
-    refetch: retryCandidates
+    hasAnswer: suggestedLoaded,
+    isFetching: loadingSuggested,
+    isError: suggestedFailed,
+    refetch: retrySuggested
   } = useRunLinesByIds(runId, suggestedIds);
 
-  const { directionNames } = useBankLineEnums(true);
+  // --- 2. All findings of the other side -------------------------------------
+  const [findingsPage, setFindingsPage] = useState(DEFAULT_PAGE);
+  const [findingsSize, setFindingsSize] = useState(DEFAULT_SIZE);
+  const [findingsInput, setFindingsInput] = useState('');
+  const findingsSearch = useDebounce(findingsInput.trim(), SEARCH_DEBOUNCE_MS);
 
-  /** The suggested lines, in the order the backend suggested them. */
-  const candidates = useMemo(() => {
+  const { data: findingsResponse, isFetching: loadingFindings } = useGET(
+    `${API.BANK_RECON_RUN_LINES}?runId=${runId}&bucket=${oppositeBucket}&isResolved=false&pageNumber=${findingsPage}&pageSize=${findingsSize}`,
+    findingsSearch ? { search: findingsSearch } : null,
+    Boolean(runId) && oppositeBucket != null,
+    PICK_LIST_QUERY_OPTIONS
+  );
+  const findingsPageData = findingsResponse?.data ?? null;
+
+  // --- 3. Carried items from earlier runs ------------------------------------
+  const [carriedPage, setCarriedPage] = useState(DEFAULT_PAGE);
+  const [carriedSize, setCarriedSize] = useState(DEFAULT_SIZE);
+  const [carriedInput, setCarriedInput] = useState('');
+  const carriedSearch = useDebounce(carriedInput.trim(), SEARCH_DEBOUNCE_MS);
+
+  const {
+    data: sidesResponse,
+    isSuccess: sidesLoaded,
+    isError: sidesFailed
+  } = useGET(
+    API.BANK_RECON_ENUM_CARRIED_ITEM_SIDES,
+    null,
+    true,
+    ENUM_QUERY_OPTIONS
+  );
+  const { data: typesResponse } = useGET(
+    API.BANK_RECON_ENUM_CARRIED_ITEM_TYPES,
+    null,
+    true,
+    ENUM_QUERY_OPTIONS
+  );
+  const glSide = glSideValueOf(sidesResponse);
+
+  const { data: carriedResponse, isFetching: loadingCarried } = useGET(
+    `${API.BANK_RECON_RUN_CARRIED_ITEMS}?bankAccountId=${run?.bankAccountId}&excludeRunId=${runId}&isClosed=false${glSide != null ? `&side=${glSide}` : ''}&pageNumber=${carriedPage}&pageSize=${carriedSize}`,
+    carriedSearch ? { search: carriedSearch } : null,
+    // Wait for the sides enum, so the list is not read twice (all sides, then
+    // the GL side); a failed enum still lets it load, unfiltered.
+    Boolean(run?.bankAccountId) &&
+      Boolean(runId) &&
+      (sidesLoaded || sidesFailed),
+    PICK_LIST_QUERY_OPTIONS
+  );
+  const carriedPageData = carriedResponse?.data ?? null;
+
+  /** Enum ints named into the rows, once per answer. */
+  const { suggested, findings, carried } = useMemo(() => {
+    const directionOf = (item) =>
+      directionNames.get(String(item?.direction)) ??
+      (item?.direction != null ? String(item.direction) : '');
+    const typeNames = toEnumNameMap(toEnumOptions(typesResponse));
     const byId = new Map(
       suggestedLines.map((item) => [String(item?.id), item])
     );
-    return suggestedIds
-      .map((id) => byId.get(id))
-      .filter(Boolean)
-      .map((item) => ({
-        ...item,
-        directionName:
-          directionNames.get(String(item?.direction)) ??
-          (item?.direction != null ? String(item.direction) : '')
-      }));
-  }, [suggestedLines, suggestedIds, directionNames]);
 
-  const missingCount = candidatesLoaded
-    ? suggestedIds.length - candidates.length
+    return {
+      suggested: suggestedIds
+        .map((id) => byId.get(id))
+        .filter(Boolean)
+        .map((item) => ({ ...item, directionName: directionOf(item) })),
+      findings: (findingsPageData?.data ?? []).map((item) => ({
+        ...item,
+        directionName: directionOf(item)
+      })),
+      carried: (carriedPageData?.data ?? []).map((item) => ({
+        ...item,
+        directionName: directionOf(item),
+        itemTypeName:
+          item?.itemType != null
+            ? (typeNames.get(String(item.itemType)) ?? '')
+            : ''
+      }))
+    };
+  }, [
+    suggestedLines,
+    suggestedIds,
+    findingsPageData,
+    carriedPageData,
+    typesResponse,
+    directionNames
+  ]);
+
+  const missingCount = suggestedLoaded
+    ? suggestedIds.length - suggested.length
     : 0;
 
-  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  // --- Picks -------------------------------------------------------------------
+  const [activeTab, setActiveTab] = useState(
+    suggestedIds.length ? TAB.SUGGESTED : TAB.FINDINGS
+  );
 
-  /** A GL entry matches ONE bank line, so picking one replaces the other. */
-  const toggle = (id, checked) =>
-    setSelectedIds((previous) => {
-      if (isGlSource) return new Set([id]);
-      const next = new Set(previous);
-      if (checked) next.add(id);
+  /** Run lines picked in tabs 1-2, by id, kept with their rows. */
+  const [linePicks, setLinePicks] = useState(() => new Map());
+  /** Carried items picked in tab 3, by id. */
+  const [carriedPicks, setCarriedPicks] = useState(() => new Map());
+
+  /** A GL entry is matched to ONE bank line, so picking replaces. */
+  const pickLine = (item, checked) =>
+    setLinePicks((previous) => {
+      const id = String(item.id);
+      if (isGlSource) return checked ? new Map([[id, item]]) : new Map();
+      const next = new Map(previous);
+      if (checked) next.set(id, item);
       else next.delete(id);
       return next;
     });
 
-  const lineAmount = toPoisha(line?.amount);
-  const selectedTotal = candidates
-    .filter((item) => selectedIds.has(String(item.id)))
-    .reduce((sum, item) => sum + toPoisha(item?.amount), 0);
-  const difference = lineAmount - selectedTotal;
-  const isBalanced = selectedIds.size > 0 && difference === 0;
+  const pickCarried = (item, checked) =>
+    setCarriedPicks((previous) => {
+      const next = new Map(previous);
+      if (checked) next.set(String(item.id), item);
+      else next.delete(String(item.id));
+      return next;
+    });
 
+  // --- Totals: one bank amount against the GL pieces -------------------------
+  const sumOf = (items) =>
+    [...items].reduce((total, item) => total + toPoisha(item?.amount), 0);
+
+  const bankPick = isGlSource ? ([...linePicks.values()][0] ?? null) : null;
+  let bankAmount = toPoisha(line?.amount);
+  if (isGlSource) bankAmount = bankPick ? toPoisha(bankPick.amount) : null;
+  const glAmount =
+    (isGlSource ? toPoisha(line?.amount) : sumOf(linePicks.values())) +
+    sumOf(carriedPicks.values());
+  const glCount = (isGlSource ? 1 : linePicks.size) + carriedPicks.size;
+  const difference = bankAmount == null ? null : bankAmount - glAmount;
+  const isBalanced = bankAmount != null && glCount > 0 && difference === 0;
+  const pickCount = linePicks.size + carriedPicks.size;
+
+  // --- Submit ------------------------------------------------------------------
   const {
     control,
     handleSubmit,
@@ -157,7 +419,7 @@ const BankManualMatchModal = ({ line, runId, onClose, onResolved }) => {
 
   const onSuccess = (message) => {
     notifySuccess(message || 'Lines matched');
-    onResolved?.([line.id, ...selectedIds]);
+    onResolved?.([line.id, ...linePicks.keys()]);
     onClose();
   };
 
@@ -166,7 +428,7 @@ const BankManualMatchModal = ({ line, runId, onClose, onResolved }) => {
     // A refusal can mean the screen is stale - refresh the run, and the
     // suggestions (one may have been matched elsewhere meanwhile).
     onResolved?.([]);
-    retryCandidates();
+    retrySuggested();
   };
 
   const { mutate: match, isLoading: saving } = usePost(
@@ -175,87 +437,213 @@ const BankManualMatchModal = ({ line, runId, onClose, onResolved }) => {
     onError
   );
 
-  /** Exactly the three keys MatchFindingsRequestDto declares. */
+  /** MatchFindingsRequestDto's keys; the two optional lists only when used. */
   const onSubmit = (values) => {
     if (!isBalanced) return;
     setFailure(null);
-    const picked = [...selectedIds];
+    const glRunLineIds = isGlSource ? [line.id] : [...linePicks.keys()];
+    const carriedItemIds = [...carriedPicks.keys()];
     match({
-      bankRunLineId: isGlSource ? picked[0] : line.id,
-      glRunLineIds: isGlSource ? [line.id] : picked,
+      bankRunLineId: isGlSource ? bankPick.id : line.id,
+      ...(glRunLineIds.length ? { glRunLineIds } : {}),
+      ...(carriedItemIds.length ? { carriedItemIds } : {}),
       remark: values.remark.trim()
     });
   };
 
-  const renderCandidates = () => {
-    if (loadingCandidates && !candidatesLoaded) {
-      return <p className="fs-12 text-muted mb-0">Loading possible matches…</p>;
+  // --- Render ------------------------------------------------------------------
+  const renderLinePicks = (items, testId) =>
+    items.map((item) => {
+      const id = String(item.id);
+      return (
+        <PickRow
+          key={id}
+          // One bank line per match, so a choice from a GL entry.
+          type={isGlSource ? 'radio' : 'checkbox'}
+          name={isGlSource ? 'bank-match-choice' : undefined}
+          checked={linePicks.has(id)}
+          disabled={Boolean(item?.isResolved) || saving}
+          blockedNote={item?.isResolved ? 'Already resolved' : null}
+          onChange={(checked) => pickLine(item, checked)}
+          label={`Match with ${lineName(item)}`}
+          testId={testId}>
+          <LineSummary line={item} />
+        </PickRow>
+      );
+    });
+
+  const renderSuggested = () => {
+    if (!suggestedIds.length) {
+      return (
+        <p className="fs-12 text-muted mb-0">
+          The matcher suggested nothing for this line - look in the other two
+          tabs.
+        </p>
+      );
     }
-    if (candidatesFailed && !candidatesLoaded) {
+    if (loadingSuggested && !suggestedLoaded) {
+      return <p className="fs-12 text-muted mb-0">Loading suggestions…</p>;
+    }
+    if (suggestedFailed && !suggestedLoaded) {
       return (
         <p className="fs-12 text-danger mb-0">
-          The possible matches could not be loaded.{' '}
+          The suggestions could not be loaded.{' '}
           <button
             type="button"
             className="btn btn-link p-0 align-baseline fs-12"
-            onClick={() => retryCandidates()}>
+            onClick={() => retrySuggested()}>
             Retry
           </button>
         </p>
       );
     }
-    if (!candidates.length) {
-      return (
-        <p className="fs-12 text-muted mb-0">
-          None of the suggested {candidateNoun.many} could be found.
-        </p>
-      );
-    }
-
     return (
-      <div style={LIST_STYLE} data-testid="bank-match-candidates">
-        {candidates.map((item) => {
+      <>
+        <div style={LIST_STYLE} data-testid="bank-match-candidates">
+          {suggested.length ? (
+            renderLinePicks(suggested, 'bank-match-candidate')
+          ) : (
+            <p className="fs-12 text-muted mb-0">
+              None of the suggested {lineNoun.many} could be found.
+            </p>
+          )}
+        </div>
+        {missingCount > 0 && (
+          <p
+            className="fs-12 text-muted mt-1 mb-0"
+            data-testid="bank-match-missing">
+            {missingCount} suggested{' '}
+            {missingCount === 1 ? lineNoun.one : lineNoun.many}{' '}
+            {missingCount === 1 ? 'was' : 'were'} not found.
+          </p>
+        )}
+      </>
+    );
+  };
+
+  const renderFindings = () => (
+    <>
+      <SearchBox
+        value={findingsInput}
+        onChange={(value) => {
+          setFindingsInput(value);
+          setFindingsPage(DEFAULT_PAGE);
+        }}
+        placeholder="Search by description, reference or voucher no..."
+        testId="bank-match-findings-search"
+      />
+      <div style={LIST_STYLE} data-testid="bank-match-findings">
+        {loadingFindings && !findingsPageData && (
+          <p className="fs-12 text-muted mb-0">Loading…</p>
+        )}
+        {findingsPageData && !findings.length && (
+          <p className="fs-12 text-muted mb-0">
+            No open {lineNoun.many}
+            {findingsSearch ? ' match the search' : ` in ${oppositeLabel}`}.
+          </p>
+        )}
+        {renderLinePicks(findings, 'bank-match-finding')}
+      </div>
+      <BankLinesPager
+        page={findingsPage}
+        setPage={setFindingsPage}
+        size={findingsSize}
+        setSize={setFindingsSize}
+        totalRecords={findingsPageData?.totalRecords}
+        totalPages={findingsPageData?.totalPages}
+      />
+    </>
+  );
+
+  const renderCarried = () => (
+    <>
+      <SearchBox
+        value={carriedInput}
+        onChange={(value) => {
+          setCarriedInput(value);
+          setCarriedPage(DEFAULT_PAGE);
+        }}
+        placeholder="Search carried items"
+        testId="bank-match-carried-search"
+      />
+      <div style={LIST_STYLE} data-testid="bank-match-carried-list">
+        {loadingCarried && !carriedPageData && (
+          <p className="fs-12 text-muted mb-0">Loading…</p>
+        )}
+        {carriedPageData && !carried.length && (
+          <p className="fs-12 text-muted mb-0">
+            No open GL items carried from earlier runs
+            {carriedSearch ? ' match the search' : ''}.
+          </p>
+        )}
+        {carried.map((item) => {
           const id = String(item.id);
-          const isSelected = selectedIds.has(id);
-          const isBlocked = Boolean(item?.isResolved);
           return (
-            <label
+            <PickRow
               key={id}
-              className="d-flex gap-2 rounded p-2 mb-1"
-              style={{
-                ...(isSelected ? SELECTED_STYLE : RESOLVE_PANEL_STYLE),
-                cursor: isBlocked || saving ? 'not-allowed' : 'pointer',
-                opacity: isBlocked ? 0.6 : 1
-              }}
-              data-testid="bank-match-candidate">
-              <input
-                // One bank line per match, so a choice from a GL entry.
-                type={isGlSource ? 'radio' : 'checkbox'}
-                name={isGlSource ? 'bank-match-choice' : undefined}
-                className="form-check-input mt-1 flex-shrink-0"
-                checked={isSelected}
-                disabled={isBlocked || saving}
-                onChange={(event) => toggle(id, event.target.checked)}
-                aria-label={`Match with ${item?.glLines?.[0]?.transNo ?? `row ${item?.rowOrder ?? ''}`}`}
-              />
-              <div className="flex-grow-1" style={{ minWidth: 0 }}>
-                <LineSummary line={item} />
-                {isBlocked && (
-                  <div className="fs-12 text-muted">Already resolved</div>
-                )}
-              </div>
-            </label>
+              type="checkbox"
+              checked={carriedPicks.has(id)}
+              disabled={saving}
+              onChange={(checked) => pickCarried(item, checked)}
+              label={`Match with carried item ${item?.normalizedReference ?? ''}`}
+              testId="bank-match-carried">
+              <CarriedItemSummary item={item} />
+            </PickRow>
           );
         })}
       </div>
-    );
+      <BankLinesPager
+        page={carriedPage}
+        setPage={setCarriedPage}
+        size={carriedSize}
+        setSize={setCarriedSize}
+        totalRecords={carriedPageData?.totalRecords}
+        totalPages={carriedPageData?.totalPages}
+      />
+    </>
+  );
+
+  const tabHint = {
+    [TAB.SUGGESTED]: `The ${lineNoun.many} the matcher suggests for this ${sourceLabel.toLowerCase()}.`,
+    [TAB.FINDINGS]: `Every open line in ${oppositeLabel} of this run.`,
+    [TAB.CARRIED]: `GL entries carried from earlier runs of this bank account, still open${glSide == null ? ' (every side - the GL side could not be told apart)' : ''}.`
   };
+
+  const tabs = [
+    { key: TAB.SUGGESTED, label: 'Suggested', count: suggestedIds.length },
+    {
+      key: TAB.FINDINGS,
+      label: `All ${oppositeLabel}`,
+      count: findingsPageData?.totalRecords
+    },
+    {
+      key: TAB.CARRIED,
+      label: 'Carried Items',
+      count: carriedPageData?.totalRecords
+    }
+  ];
+
+  /** Everything picked, across tabs and pages - with a way to undo each. */
+  const picked = [
+    ...[...linePicks.values()].map((item) => ({
+      key: `line-${item.id}`,
+      name: lineName(item),
+      amount: item?.amount,
+      remove: () => pickLine(item, false)
+    })),
+    ...[...carriedPicks.values()].map((item) => ({
+      key: `carried-${item.id}`,
+      name: `Carried ${item?.normalizedReference || ''}`.trim(),
+      amount: item?.amount,
+      remove: () => pickCarried(item, false)
+    }))
+  ];
 
   return (
     <CommonModal
       show={true}
       onClose={saving ? undefined : onClose}
-      size="xl"
+      fullscreen={true}
       title={
         isGlSource
           ? 'Possible Match with Bank Lines'
@@ -265,7 +653,7 @@ const BankManualMatchModal = ({ line, runId, onClose, onResolved }) => {
       testId="bank-match-modal">
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="row g-3">
-          <div className="col-12 col-lg-5">
+          <div className="col-12 col-lg-4 col-xxl-3">
             <div className="fs-12 fw-semibold mb-1">{sourceLabel}</div>
             <div className="rounded p-2" style={RESOLVE_PANEL_STYLE}>
               <LineSummary line={line} />
@@ -276,17 +664,19 @@ const BankManualMatchModal = ({ line, runId, onClose, onResolved }) => {
               style={RESOLVE_PANEL_STYLE}
               data-testid="bank-match-totals">
               <div className="d-flex justify-content-between gap-2">
-                <span className="text-muted">{sourceLabel} amount</span>
+                <span className="text-muted">
+                  {isGlSource ? 'Bank line picked' : 'Bank line amount'}
+                </span>
                 <span className="fw-semibold">
-                  {amountFormatter(lineAmount / 100)}
+                  {bankAmount == null ? '-' : amountFormatter(bankAmount / 100)}
                 </span>
               </div>
               <div className="d-flex justify-content-between gap-2">
                 <span className="text-muted">
-                  Selected ({selectedIds.size})
+                  GL total ({glCount} item{glCount === 1 ? '' : 's'})
                 </span>
                 <span className="fw-semibold">
-                  {amountFormatter(selectedTotal / 100)}
+                  {amountFormatter(glAmount / 100)}
                 </span>
               </div>
               <div
@@ -296,39 +686,76 @@ const BankManualMatchModal = ({ line, runId, onClose, onResolved }) => {
                 <span
                   className={`fw-bold ${isBalanced ? 'text-success' : 'text-danger'}`}
                   data-testid="bank-match-difference">
-                  {amountFormatter(difference / 100)}
+                  {difference == null ? '-' : amountFormatter(difference / 100)}
                 </span>
               </div>
             </div>
-            <p className="fs-12 text-muted mt-2 mb-0">
-              {isBalanced &&
-                'Balanced - the selected lines add up to this amount.'}
+
+            <p className="fs-12 text-muted mt-2 mb-2">
+              {isBalanced && 'Balanced - the bank line equals the GL total.'}
               {!isBalanced &&
                 (isGlSource
-                  ? 'Pick the bank line of this amount. A bank line that needs several GL entries is matched from Findings - Bank Side.'
-                  : `Tick ${candidateNoun.many} whose total equals this amount.`)}
+                  ? 'Pick the bank line (Suggested or All Findings). Earlier GL items ticked under Carried Items are added to this GL entry.'
+                  : 'Tick GL entries (Suggested or All Findings) and/or earlier GL items (Carried Items) whose total equals this amount.')}
             </p>
+
+            {picked.length > 0 && (
+              <div data-testid="bank-match-picked">
+                <div className="fs-12 fw-semibold mb-1">
+                  Picked ({picked.length})
+                </div>
+                {picked.map((pick) => (
+                  <div
+                    key={pick.key}
+                    className="d-flex align-items-center justify-content-between gap-2 fs-12 rounded px-2 py-1 mb-1"
+                    style={RESOLVE_PANEL_STYLE}>
+                    <span className="text-break">{pick.name}</span>
+                    <span className="d-flex align-items-center gap-2">
+                      <span className="fw-semibold text-nowrap">
+                        {amountFormatter(pick.amount)}
+                      </span>
+                      <button
+                        type="button"
+                        className="btn btn-link p-0"
+                        style={{ color: 'inherit', lineHeight: 1 }}
+                        disabled={saving}
+                        onClick={pick.remove}
+                        aria-label={`Remove ${pick.name}`}>
+                        <MdClose />
+                      </button>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
-          <div className="col-12 col-lg-7">
-            <div className="d-flex justify-content-between gap-2 mb-1">
-              <span className="fs-12 fw-semibold">
-                Possible matches - {candidateNoun.many}
-              </span>
-              <span className="fs-12 text-muted">
-                {suggestedIds.length} suggested
-              </span>
-            </div>
-            {renderCandidates()}
-            {missingCount > 0 && (
-              <p
-                className="fs-12 text-muted mt-1 mb-0"
-                data-testid="bank-match-missing">
-                {missingCount} suggested{' '}
-                {missingCount === 1 ? candidateNoun.one : candidateNoun.many}{' '}
-                {missingCount === 1 ? 'was' : 'were'} not found.
-              </p>
-            )}
+          <div className="col-12 col-lg-8 col-xxl-9">
+            <Nav
+              variant="tabs"
+              activeKey={activeTab}
+              onSelect={(key) => key && setActiveTab(key)}
+              className="mb-2">
+              {tabs.map((tab) => (
+                <Nav.Item key={tab.key}>
+                  <Nav.Link
+                    eventKey={tab.key}
+                    data-testid={`bank-match-tab-${tab.key}`}>
+                    {tab.label}
+                    {typeof tab.count === 'number' && (
+                      <span className="badge bg-secondary ms-2">
+                        {tab.count.toLocaleString()}
+                      </span>
+                    )}
+                  </Nav.Link>
+                </Nav.Item>
+              ))}
+            </Nav>
+            <p className="fs-12 text-muted mb-2">{tabHint[activeTab]}</p>
+
+            {activeTab === TAB.SUGGESTED && renderSuggested()}
+            {activeTab === TAB.FINDINGS && renderFindings()}
+            {activeTab === TAB.CARRIED && renderCarried()}
           </div>
         </div>
 
@@ -369,7 +796,7 @@ const BankManualMatchModal = ({ line, runId, onClose, onResolved }) => {
             data-testid="bank-match-submit">
             {saving
               ? 'Matching...'
-              : `Match${selectedIds.size ? ` (${selectedIds.size})` : ''}`}
+              : `Match${pickCount ? ` (${pickCount})` : ''}`}
           </Button>
         </div>
       </form>

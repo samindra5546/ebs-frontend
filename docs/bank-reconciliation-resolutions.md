@@ -326,45 +326,57 @@ new voucher's number:
 
 ### Possible Match with the other side (both findings tabs)
 
-Built 2026-10-12. `components/BankManualMatchModal.jsx`.
+Built 2026-10-12; three tabs and carried items 2026-10-14.
+`components/BankManualMatchModal.jsx`.
 
 - **Possible Matches column** (both findings tabs): how many lines the backend
   suggests for the row (`possibleMatchLineIds.length`), a green pill when
   there are some, a muted 0 otherwise. Hidden on every other tab.
-- **The button:** a line whose `possibleMatchLineIds` is not empty gets a
-  green row button, first in its Action column: **Possible Match with GL
-  Entry** (bank side) / **Possible Match with Bank Line** (GL side). Resolve 7200.
-- **The suggestions:** `POST BankReconciliationRun/LinesByIds` with exactly
-  `{ runId, ids }` (Swagger: both required, no other keys) —
-  `hooks/use-run-lines-by-ids.hook.js`, a read sent as a POST. Its answer is
-  not documented: `data` is read as the array of `Lines` rows, or as a page
-  whose `data` is that array. A suggested id the answer leaves out is counted
-  ("1 suggested GL entry was not found"). Refetched after a refusal.
-- **The modal (side by side),** titled **Possible Match with GL Entries / Bank
-  Lines**: the line on the left, with its amount, the selected total and the
-  **Difference**; the suggestions on the right, each a tick-box with its
-  summary (voucher no., date, amount, narration for a GL entry; row, date,
-  amount, description for a bank line). A resolved suggestion is shown but
-  cannot be ticked.
-- **Rules:** **Match is enabled only when the picked lines add up exactly to
-  the line's amount** (to the poisha). **Remark is required** — by the DTO
-  too.
-- **Request** (2026-10-13): `POST BankReconciliationResolution/MatchFindings`
-  with exactly `{ bankRunLineId, glRunLineIds, remark }` (Swagger:
-  `MatchFindingsRequestDto`, all three required, `glRunLineIds` at least one,
-  remark 1–1000, no other keys). It always pairs **one bank line** with one
-  or more GL lines:
+- **The button:** green, first in the Action column of **every open line** on
+  both findings tabs: **Possible Match with GL Entry** (bank side) /
+  **Possible Match with Bank Line** (GL side). Resolve 7200. Since 2026-10-14
+  it no longer needs suggestions — the modal can pick from the other two tabs.
+- **The modal is fullscreen.** The line, the totals and the list of picks sit
+  in a narrow left column; three tabs on the right:
 
-  | Opened from          | `bankRunLineId`          | `glRunLineIds`        | Picking                    |
-  | -------------------- | ------------------------ | --------------------- | -------------------------- |
-  | Findings - Bank Side | the line itself          | the ticked GL entries | tick-boxes, one or more    |
-  | Findings - GL Side   | the one bank line chosen | `[the line itself]`   | radio buttons, exactly one |
+  | Tab                         | What it lists                                                                   | Request                                                                                                 |
+  | --------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+  | Suggested                   | the line's `possibleMatchLineIds`                                               | `POST BankReconciliationRun/LinesByIds { runId, ids }`                                                  |
+  | All Findings - (other side) | every **open** line of the other findings bucket of this run                    | `GET Lines?runId&bucket=<other>&isResolved=false`, with `search`, paged                                 |
+  | Carried Items               | **GL-side** items carried from **earlier** runs of the bank account, still open | `GET CarriedItems?bankAccountId&side=<GL>&excludeRunId=<this run>&isClosed=false`, with `search`, paged |
+  - The GL side's `side` value is read from `CarriedItemSides` (the member
+    whose code or name starts with "GL"), not hardcoded. If none reads as GL
+    the tab lists every side and says so.
+  - Tab 3 lists **GL-side** items from both directions (user's choice,
+    2026-10-14) — the pieces the request can carry; a bank-side carried item
+    cannot be matched, since the request needs a bank line of this run.
+  - The tab opens on Suggested when there are suggestions, else on All
+    Findings.
 
-  So from the GL side a GL entry matches one bank line of the same amount; a
-  bank line that needs several GL entries is matched from the Bank Side tab
-  (the modal says so). The answer is not documented; it is read like the
-  other resolves (`message`, refusals in `data.failures`). A refusal is shown
-  inside the modal; any answer refreshes the run.
+- **Picks** survive switching tabs and pages, and are listed under the totals
+  ("Picked (n)") with a remove button.
+- **Totals:** one bank amount against the GL total, and the **Difference**.
+  **Match is enabled only when they are equal** (to the poisha). **Remark is
+  required** — by the DTO too.
+- **Request:** `POST BankReconciliationResolution/MatchFindings` with
+  `{ bankRunLineId, glRunLineIds?, carriedItemIds?, remark }` (Swagger:
+  `MatchFindingsRequestDto`, `bankRunLineId` and `remark` required, the two
+  lists optional and only sent when used, no other keys). It always pairs
+  **one bank line of this run** with GL pieces:
+
+  | Opened from          | `bankRunLineId`                                  | `glRunLineIds`              | `carriedItemIds`      |
+  | -------------------- | ------------------------------------------------ | --------------------------- | --------------------- |
+  | Findings - Bank Side | the line itself                                  | GL lines ticked in tabs 1–2 | items ticked in tab 3 |
+  | Findings - GL Side   | the bank line picked in tab 1 or 2 (radio — one) | `[the line itself]`         | items ticked in tab 3 |
+
+  The answer is not documented; it is read like the other resolves
+  (`message`, refusals in `data.failures`). A refusal is shown inside the
+  modal; any answer refreshes the run.
+
+- **Fullscreen fix (shared):** `_odoo-modal.scss` capped every `modal-md`
+  dialog at 650px, fullscreen included — `CommonModal` always adds a size
+  class. The cap now skips `.modal-fullscreen` in both selectors. No other
+  modal uses fullscreen.
 
 ## Findings - GL Side
 

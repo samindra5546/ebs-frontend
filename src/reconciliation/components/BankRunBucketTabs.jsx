@@ -63,6 +63,15 @@ const SUMMARY_TAB = 'summary';
  */
 const CARRIED_ITEMS_TAB = 'carriedItems';
 
+/**
+ * The other findings bucket - Possible Match's "All Findings" tab lists its
+ * open lines (BankManualMatchModal, 2026-10-14).
+ */
+const OPPOSITE_FINDING_CODE = {
+  [BUCKET_CODE.BANK_SIDE_FINDING]: BUCKET_CODE.GL_SIDE_FINDING,
+  [BUCKET_CODE.GL_SIDE_FINDING]: BUCKET_CODE.BANK_SIDE_FINDING
+};
+
 /*
  * OPEN ITEMS TAB - COMMENTED OUT 2026-10-10 (user: "remove the Open Items tab
  * and its related logics, no need for that for the time being" - the backend
@@ -579,14 +588,20 @@ const BankRunBucketTabs = ({ runId, run }) => {
   const selection = useFindingSelection(rows);
   const { clear: clearSelection, removeLines } = selection;
 
+  /** The other findings tab, for Possible Match's "All Findings" tab. */
+  const oppositeFindingTab = bucketTabs.find(
+    (tab) => tab.code === OPPOSITE_FINDING_CODE[activeCode]
+  );
+
   /** Per-row actions, for an open finding only. */
   const findingActionIcons = useMemo(() => {
     const isOpen = (row) => !row?.original?.isResolved;
 
     /**
-     * First on both findings tabs, for a line the backend suggested matches
-     * for (`possibleMatchLineIds`, 2026-10-12): matching is the resolution to
-     * try before posting a voucher or carrying the line.
+     * First on both findings tabs (2026-10-12): matching is the resolution to
+     * try before posting a voucher or carrying the line. The modal picks from
+     * the line's suggestions, the other side's findings and earlier carried
+     * items.
      */
     const matchAction = {
       icon: <MdCompareArrows size={16} />,
@@ -595,8 +610,10 @@ const BankRunBucketTabs = ({ runId, run }) => {
         : 'Possible Match with GL Entry',
       bgColor: 'btn-success',
       testId: 'bank-finding-match',
-      isShow: (row) =>
-        isOpen(row) && row?.original?.possibleMatchLineIds?.length > 0,
+      // Every open line (2026-10-14): besides the line's own suggestions the
+      // modal can pick from all of the other side's findings and from earlier
+      // carried items, so it is useful without suggestions too.
+      isShow: isOpen,
       handler: (line) =>
         setFindingAction({ action: FINDING_ACTION.MANUAL_MATCH, lines: [line] })
     };
@@ -920,7 +937,10 @@ const BankRunBucketTabs = ({ runId, run }) => {
       {findingAction?.action === FINDING_ACTION.MANUAL_MATCH && (
         <BankManualMatchModal
           line={findingAction.lines[0]}
+          run={run}
           runId={runId}
+          oppositeBucket={oppositeFindingTab?.bucket}
+          oppositeLabel={oppositeFindingTab?.label}
           onClose={() => setFindingAction(null)}
           onResolved={(ids) => {
             removeLines(ids);

@@ -49,8 +49,10 @@
 
 // Confirmations are 650px. `md` is react-bootstrap's default size and is what
 // every CommonModal caller that passes no `size` gets, so that is the one
-// mapped to the confirmation width.
-.modal-dialog.modal-md,
+// mapped to the confirmation width. A fullscreen modal is left alone in BOTH
+// selectors - CommonModal still adds `modal-md` to one, and the cap made the
+// first fullscreen caller (Possible Match, 2026-10-14) 650px wide.
+.modal-dialog.modal-md:not(.modal-fullscreen),
 .modal-dialog:not([class*='modal-sm']):not([class*='modal-lg']):not(
     [class*='modal-xl']
   ):not(.modal-fullscreen) {
@@ -58,7 +60,7 @@
 }
 
 @include custommq($max: 42.5rem) {
-  .modal-dialog.modal-md,
+  .modal-dialog.modal-md:not(.modal-fullscreen),
   .modal-dialog:not([class*='modal-sm']):not([class*='modal-lg']):not(
       [class*='modal-xl']
     ):not(.modal-fullscreen) {
