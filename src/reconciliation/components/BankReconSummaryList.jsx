@@ -12,7 +12,11 @@ import {
   BUCKET_CODE,
   ENUM_QUERY_OPTIONS,
   LINES_QUERY_OPTIONS,
+  MISMATCH_REASON_CODE,
+  RESOLUTION_LABEL,
   needsDecision,
+  pendingStepFor,
+  resolutionFor,
   settledGlLines
 } from '@reconciliation/Utils/bankReconLines';
 import {
@@ -62,6 +66,136 @@ const BANK_SIDE_FINDING_EXPLANATION =
 /** What a GL-side open item does to the balance - nothing yet. */
 const OPEN_ITEM_NOTE = 'Open Items (no balance change)';
 
+/** GL entries listed in a "To Check" bar before "+N more". */
+const MAX_GL_FACTS = 3;
+
+/** The reason chip inside a yellow bar - a step darker than the bar. */
+const REASON_CHIP_STYLE = {
+  backgroundColor: 'color-mix(in srgb, var(--warning) 55%, var(--card-bg))',
+  color: 'var(--text-main)',
+  fontWeight: 600
+};
+
+const toNumber = (value) => {
+  const number = parseFloat(value);
+  return Number.isNaN(number) ? null : number;
+};
+
+/**
+ * A GL entry's amount with its side - positive `drCrAmount` is a GL debit,
+ * negative a credit (the reading BankRunPairedLines' glDrCr documents).
+ */
+const glAmountText = (gl) => {
+  const amount = toNumber(gl?.drCrAmount);
+  if (!amount) return '';
+  return `${amountFormatter(Math.abs(amount))} ${amount > 0 ? 'Dr' : 'Cr'}`;
+};
+
+const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+
+/**
+ * What to look at for a line that still needs a decision (user, 2026-10-14:
+ * "rather than simply To Check, what to check"), from what the line already
+ * carries - no extra request:
+ *  - `reason`  - the mismatch reason (or "No GL entry" for a bank-side finding);
+ *  - `glFacts` - the GL entries it was compared with: voucher no., date,
+ *                amount and side, and "reversed by …" when one was reversed;
+ *  - `details` - the gap (bank vs GL, or the group's totals), what a
+ *                direction mismatch means, possible matches, the line's age;
+ *  - `next`    - the button the resolving tab will offer, named exactly as
+ *                there (RESOLUTION_LABEL, resolutionFor / pendingStepFor).
+ */
+const buildCheck = (
+  line,
+  { bucketCode, mismatchReasonNames, mismatchReasonCodes, actionCodes }
+) => {
+  const glLines = Array.isArray(line?.glLines) ? line.glLines : [];
+  const age =
+    typeof line?.ageInDays === 'number'
+      ? `Open ${plural(line.ageInDays, 'day', 'days')}`
+      : null;
+
+  if (bucketCode === BUCKET_CODE.BANK_SIDE_FINDING) {
+    const matches = line?.possibleMatchLineIds?.length ?? 0;
+    return {
+      reason: 'No GL entry',
+      glFacts: [],
+      moreGl: 0,
+      noGlText: 'No GL entry carries this reference yet.',
+      details: [
+        matches > 0 &&
+          `${plural(matches, 'possible GL match', 'possible GL matches')}`,
+        age
+      ].filter(Boolean),
+      next:
+        matches > 0
+          ? `Possible Match (${matches})`
+          : 'Create Voucher or Mark Awaiting',
+      where: 'Findings - Bank Side'
+    };
+  }
+
+  const reasonCode = mismatchReasonCodes.get(String(line?.mismatchReason));
+  const resolution = resolutionFor(line, reasonCode);
+  const pending = pendingStepFor(
+    line,
+    resolution,
+    actionCodes.get(String(line?.resolvedAction))
+  );
+
+  const details = [];
+  if (line?.groupKey) {
+    const bankTotal = toNumber(line?.groupBankTotal) ?? 0;
+    const glTotal = toNumber(line?.groupGlTotal) ?? 0;
+    const gap = Math.abs(bankTotal - glTotal);
+    details.push(
+      `Group ${line.groupKey}: bank ${amountFormatter(bankTotal)} vs GL ${amountFormatter(glTotal)}${gap >= 0.005 ? ` - gap ${amountFormatter(gap)}` : ' - totals agree'}`
+    );
+  } else if (glLines.length) {
+    // A reversed GL entry no longer counts against the line.
+    const live = glLines.filter((gl) => !gl?.isReversed);
+    const bank = Math.abs(toNumber(line?.amount) ?? 0);
+    const gl = live.reduce(
+      (sum, item) => sum + Math.abs(toNumber(item?.drCrAmount) ?? 0),
+      0
+    );
+    const gap = Math.abs(bank - gl);
+    details.push(
+      gap < 0.005
+        ? 'Amounts agree'
+        : `Bank ${amountFormatter(bank)} vs GL ${amountFormatter(gl)}${live.length < glLines.length ? ' after the reversal' : ''} - gap ${amountFormatter(gap)}`
+    );
+  }
+
+  if (reasonCode === MISMATCH_REASON_CODE.DIRECTION_DIFFERS) {
+    // A withdrawal is a GL credit to the bank account, a deposit a debit.
+    const isWithdrawal = (toNumber(line?.bankDebitAmount) ?? 0) > 0;
+    details.push(
+      `Bank ${isWithdrawal ? 'withdrawal' : 'deposit'} - the GL side should be a ${isWithdrawal ? 'Cr' : 'Dr'}`
+    );
+  }
+  if (age) details.push(age);
+
+  const nextLabel = RESOLUTION_LABEL[pending ?? resolution];
+
+  return {
+    reason:
+      mismatchReasonNames.get(String(line?.mismatchReason)) || 'Mismatched',
+    glFacts: glLines.slice(0, MAX_GL_FACTS).map((gl, index) => ({
+      key: gl?.id ?? index,
+      text: [gl?.transNo, dateFormatter(gl?.transDate), glAmountText(gl)]
+        .filter(Boolean)
+        .join(' · '),
+      reversedBy: gl?.isReversed ? gl?.reversalTransNo || 'a later entry' : null
+    })),
+    moreGl: Math.max(glLines.length - MAX_GL_FACTS, 0),
+    noGlText: 'No GL entry on this line.',
+    details,
+    next: nextLabel ? `${nextLabel}${pending ? ' (step 2 of 2)' : ''}` : null,
+    where: 'Mismatched'
+  };
+};
+
 /**
  * Every line of the run as a two-column list - the statement line on the
  * left, what became of it on the right - colour-coded green (settled) or
@@ -78,6 +212,59 @@ const OPEN_ITEM_NOTE = 'Open Items (no balance change)';
  *
  * @param buckets `[{ bucket, code, label }]` from the parent's enum
  */
+/**
+ * The inside of a yellow bar: "To Check", the reason, and the step to take on
+ * the first line; then the GL entries compared and the gap / age line.
+ * Server text (voucher numbers, reason names) as React text nodes only.
+ */
+const CheckDetails = ({ check }) => (
+  <>
+    <div className="d-flex flex-wrap align-items-center gap-2">
+      <span className="fw-bold">To Check</span>
+      {check.reason && (
+        <span className="badge rounded-pill" style={REASON_CHIP_STYLE}>
+          {check.reason}
+        </span>
+      )}
+      <span className="ms-auto fs-12 text-nowrap">
+        {check.next ? (
+          <>
+            Next: <span className="fw-bold">{check.next}</span>
+          </>
+        ) : (
+          'Resolve'
+        )}{' '}
+        on {check.where}
+      </span>
+    </div>
+    <div className="fs-12 mt-1">
+      {check.glFacts.length > 0 ? (
+        <div>
+          <span className="fw-semibold">GL: </span>
+          {check.glFacts.map((fact, index) => (
+            <span key={fact.key}>
+              {index > 0 && '; '}
+              <span
+                style={
+                  fact.reversedBy
+                    ? { textDecoration: 'line-through' }
+                    : undefined
+                }>
+                {fact.text}
+              </span>
+              {fact.reversedBy && ` - reversed by ${fact.reversedBy}`}
+            </span>
+          ))}
+          {check.moreGl > 0 && ` +${check.moreGl} more`}
+        </div>
+      ) : (
+        <div>{check.noGlText}</div>
+      )}
+      {check.details.length > 0 && <div>{check.details.join(' · ')}</div>}
+    </div>
+  </>
+);
+
 const BankReconSummaryList = ({ runId, run, buckets }) => {
   const [page, setPage] = useState(DEFAULT_PAGE);
   const [size, setSize] = useState(DEFAULT_SIZE);
@@ -161,7 +348,13 @@ const BankReconSummaryList = ({ runId, run, buckets }) => {
     ENUM_QUERY_OPTIONS
   );
 
-  const { directionNames, actionNames } = useBankLineEnums(Boolean(runId));
+  const {
+    directionNames,
+    actionNames,
+    actionCodes,
+    mismatchReasonNames,
+    mismatchReasonCodes
+  } = useBankLineEnums(Boolean(runId));
 
   /**
    * Each line reduced to what the two columns show. Built here, not in the
@@ -189,7 +382,17 @@ const BankReconSummaryList = ({ runId, run, buckets }) => {
 
       let resolution;
       if (isDecision) {
-        resolution = { label: 'To Check', middle: '', showAmount: false };
+        resolution = {
+          label: 'To Check',
+          middle: '',
+          showAmount: false,
+          check: buildCheck(line, {
+            bucketCode: bucket?.code,
+            mismatchReasonNames,
+            mismatchReasonCodes,
+            actionCodes
+          })
+        };
       } else if (line?.carriedItemId) {
         resolution = {
           label: carriedTypeById.get(line.carriedItemId) ?? 'Open Item',
@@ -255,7 +458,10 @@ const BankReconSummaryList = ({ runId, run, buckets }) => {
     carriedItemsResponse,
     carriedItemTypesResponse,
     directionNames,
-    actionNames
+    actionNames,
+    actionCodes,
+    mismatchReasonNames,
+    mismatchReasonCodes
   ]);
 
   /**
@@ -315,12 +521,11 @@ const BankReconSummaryList = ({ runId, run, buckets }) => {
 
         <div className="col-12 col-lg-7">
           <div
-            className="rounded px-3 py-2 d-flex align-items-center gap-3"
-            style={item.isDecision ? BAR_STYLE.decision : BAR_STYLE.resolved}>
+            className={`rounded px-3 py-2 ${item.isDecision ? '' : 'd-flex align-items-center gap-3'}`}
+            style={item.isDecision ? BAR_STYLE.decision : BAR_STYLE.resolved}
+            data-testid={item.isDecision ? 'bank-summary-check' : undefined}>
             {item.isDecision ? (
-              <span className="fw-bold w-100 text-center">
-                {item.resolution.label}
-              </span>
+              <CheckDetails check={item.resolution.check} />
             ) : (
               <>
                 <span className="fw-bold text-nowrap">

@@ -115,6 +115,18 @@ export const RESOLUTION = {
 };
 
 /**
+ * What each resolution's button says - what it will do, not just "Resolve".
+ * Shared by the Mismatched tab's Action column and the Reconciliation
+ * Summary's "Next:" hint, so the two always name the same step.
+ */
+export const RESOLUTION_LABEL = {
+  [RESOLUTION.CHOOSE_GL]: 'Choose GL',
+  [RESOLUTION.RECTIFY]: 'Rectify',
+  [RESOLUTION.ACCEPT_GROUP]: 'Accept Group',
+  [RESOLUTION.CREATE_VOUCHER]: 'Create Voucher'
+};
+
+/**
  * How a finding is resolved.
  * Bank-side (a statement line with no GL entry - user, 2026-10-08):
  *   CreateVouchers - one line from its row button, or several at once picked

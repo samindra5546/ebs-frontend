@@ -83,12 +83,12 @@ have no note.
 
 ## Match
 
-Read-only. Shown as paired GL | Bank rows, with the status "Matched" or the
+Read-only. Shown as paired Bank | GL rows (bank on the left since 2026-10-14), with the status "Matched" or the
 action already recorded on the line.
 
 ## Mismatched
 
-Shown as paired GL | Bank rows with an **Action** column. The button depends on
+Shown as paired Bank | GL rows with an **Action** column. The button depends on
 the line's mismatch reason (`GET BankReconciliationEnum/MismatchReasons`,
 matched on `code`):
 
@@ -194,7 +194,9 @@ reference turns up in other buckets).
 - **One box per group:** a header with the reference, "Bank: N lines · total",
   "GL: M entries · total", "GL is X short of / over the bank" (or "Totals
   agree"), one status and **one button**; then the member lines with **no**
-  status or button of their own. `glLines` arrive on the first member only, so
+  status or button of their own. The header's status pill and button sit in
+  the **Status** and **Action** columns, lined up with the single lines'
+  (2026-10-14; they used to follow the totals text). `glLines` arrive on the first member only, so
   only that row shows GL entries.
 - **The button** (backend's rule; totals compared numerically — they are
   strings):
@@ -487,7 +489,20 @@ Every line of the run (`BankReconciliationRun/Lines` with no `bucket`), as
 statement vs resolution:
 
 - **Yellow — "To Check":** an unresolved line in Mismatched or Findings - Bank
-  Side.
+  Side. Since 2026-10-14 the bar says **what to check**, from the line's own
+  data (no extra request):
+  - the **reason** chip — the mismatch reason's name, or "No GL entry";
+  - **Next:** the step to take and the tab it is on — the same button label
+    the tab shows (`RESOLUTION_LABEL` in `Utils/bankReconLines.js`, chosen by
+    `resolutionFor` / `pendingStepFor`), e.g. "Create Voucher (step 2 of 2)"
+    after a Rectify, "Possible Match (2)" or "Create Voucher or Mark Awaiting"
+    on the bank side;
+  - **GL:** the GL entries the line was compared with — voucher no., date,
+    amount and Dr/Cr — struck through with "reversed by …" when reversed;
+  - the **gap** — bank vs GL (a reversed entry no longer counts), or the
+    group's bank and GL totals; for Direction differs, which side the GL entry
+    should be on; the number of possible matches; and **how long it has been
+    open** (`ageInDays`).
 - **Green — everything else:** matched lines, carried lines (shown with their
   carried-item type, e.g. Outstanding / Deposit in Transit), and resolved lines
   (shown with the recorded action).

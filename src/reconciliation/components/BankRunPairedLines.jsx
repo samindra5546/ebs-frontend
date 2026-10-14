@@ -15,6 +15,7 @@ import {
   BUCKET_CODE,
   LINES_QUERY_OPTIONS,
   RESOLUTION,
+  RESOLUTION_LABEL,
   groupResolutionFor,
   pendingStepFor,
   resolutionFor,
@@ -45,14 +46,6 @@ const SEARCH_DEBOUNCE_MS = 500;
  * the Action column, which only the Mismatched tab has.
  */
 const BASE_COLUMN_COUNT = 15;
-
-/** The Action button names what it will do, not just "Resolve". */
-const RESOLVE_BUTTON_LABEL = {
-  [RESOLUTION.CHOOSE_GL]: 'Choose GL',
-  [RESOLUTION.RECTIFY]: 'Rectify',
-  [RESOLUTION.ACCEPT_GROUP]: 'Accept Group',
-  [RESOLUTION.CREATE_VOUCHER]: 'Create Voucher'
-};
 
 /**
  * A half-done two-step resolution (pendingStepFor), by the step left: the
@@ -105,7 +98,7 @@ const HEAD_CELL_STYLE = {
   whiteSpace: 'nowrap',
   verticalAlign: 'middle'
 };
-/** The heavy rule between the GL half and the bank half. */
+/** The heavy rule between the bank half (left) and the GL half (right). */
 const DIVIDER_STYLE = { borderLeft: '2px solid var(--text-main)' };
 const EXPLANATION_ROW_STYLE = {
   backgroundColor: 'var(--table-row-muted-bg)',
@@ -158,7 +151,7 @@ const GROUP_HEADER_STYLE = {
 /**
  * Blank space above and below a group's box (user, 2026-10-10), so the box
  * does not butt against the next line. One full-width cell with no border:
- * the GL | bank divider and the row rules stop at it instead of running
+ * the bank | GL divider and the row rules stop at it instead of running
  * straight into the box.
  */
 const GROUP_GAP_CELL_STYLE = {
@@ -183,7 +176,7 @@ const NUMBER_CELL = 'text-end text-nowrap';
 
 /**
  * Fixed widths for the free-text columns, so a long narration WRAPS instead
- * of stretching its column and pushing the bank half off-screen (it did: the
+ * of stretching its column and pushing the right half off-screen (it did: the
  * GL narration alone took half of a 1600px screen). Sized so all 15 columns
  * fit down to a 1366px laptop; narrower screens scroll the table sideways.
  */
@@ -255,8 +248,9 @@ const GlStack = ({ glLines, render }) =>
   );
 
 /**
- * A Match or Mismatched bucket as the GL entry and the statement line side by
- * side - GL half, a heavy divider, bank half, then a status - with a "↳" line
+ * A Match or Mismatched bucket as the statement line and the GL entry side by
+ * side - bank half on the left, a heavy divider, GL half, then a status (the
+ * usual convention; GL was on the left until 2026-10-14) - with a "↳" line
  * under each pair explaining it. The DataTable cannot group columns or carry
  * a full-width row per line, which is what makes the pairing readable.
  *
@@ -280,6 +274,8 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
   }, [search]);
 
   const columnCount = BASE_COLUMN_COUNT + (isMismatched ? 1 : 0);
+  /** Status, plus Action on Mismatched - the columns after the two halves. */
+  const trailingColumnCount = isMismatched ? 2 : 1;
 
   // Resolving has its own code, Resolve (7200) - it was Update until
   // 2026-10-11.
@@ -542,12 +538,12 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
         onClick={() => startResolve(entry)}>
         {/* A half-done line or group names the step it has left: Accept
             Group, or Create Voucher (see BankResolveLineModal). */}
-        {RESOLVE_BUTTON_LABEL[entry.pendingStep ?? entry.resolution]}
+        {RESOLUTION_LABEL[entry.pendingStep ?? entry.resolution]}
       </Button>
     );
 
   /**
-   * One line's row (GL half | bank half | status | action) and its "↳" line.
+   * One line's row (bank half | GL half | status | action) and its "↳" line.
    * Inside a group (`inGroup`) the status, the button and the "↳" line belong
    * to the group's header instead, so the member row carries neither.
    */
@@ -561,8 +557,37 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
         }>
         <td>{item.serial}</td>
 
-        {/* --- GL half --- */}
+        {/* --- bank half - left, the usual convention (user, 2026-10-14) --- */}
         <td className="text-nowrap">
+          {dateFormatter(item.line?.bankTransactionDate) || EMPTY}
+        </td>
+        <td style={TEXT_COLUMN(PARTICULARS_WIDTH)}>
+          {item.line?.bankDescription || EMPTY}
+        </td>
+        <td style={TEXT_COLUMN(REFERENCE_WIDTH)}>
+          {item.line?.bankReference || EMPTY}
+          {item.line?.bankChequeNumber && (
+            <div>
+              <span
+                className="badge rounded-pill mt-1"
+                style={CHEQUE_CHIP_STYLE}>
+                Cheque {item.line.bankChequeNumber}
+              </span>
+            </div>
+          )}
+        </td>
+        <td className={NUMBER_CELL}>
+          {formatAmount(item.line?.bankCreditAmount, { dashZero: true })}
+        </td>
+        <td className={NUMBER_CELL}>
+          {formatAmount(item.line?.bankDebitAmount, { dashZero: true })}
+        </td>
+        <td className={NUMBER_CELL}>
+          {formatAmount(item.line?.bankRunningBalance)}
+        </td>
+
+        {/* --- GL half --- */}
+        <td className="text-nowrap" style={DIVIDER_STYLE}>
           <GlStack
             glLines={item.glLines}
             render={(gl) => dateFormatter(gl?.transDate) || EMPTY}
@@ -608,35 +633,6 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
             glLines={item.glLines}
             render={(gl) => formatAmount(gl?.runningBalance)}
           />
-        </td>
-
-        {/* --- bank half --- */}
-        <td className="text-nowrap" style={DIVIDER_STYLE}>
-          {dateFormatter(item.line?.bankTransactionDate) || EMPTY}
-        </td>
-        <td style={TEXT_COLUMN(PARTICULARS_WIDTH)}>
-          {item.line?.bankDescription || EMPTY}
-        </td>
-        <td style={TEXT_COLUMN(REFERENCE_WIDTH)}>
-          {item.line?.bankReference || EMPTY}
-          {item.line?.bankChequeNumber && (
-            <div>
-              <span
-                className="badge rounded-pill mt-1"
-                style={CHEQUE_CHIP_STYLE}>
-                Cheque {item.line.bankChequeNumber}
-              </span>
-            </div>
-          )}
-        </td>
-        <td className={NUMBER_CELL}>
-          {formatAmount(item.line?.bankCreditAmount, { dashZero: true })}
-        </td>
-        <td className={NUMBER_CELL}>
-          {formatAmount(item.line?.bankDebitAmount, { dashZero: true })}
-        </td>
-        <td className={NUMBER_CELL}>
-          {formatAmount(item.line?.bankRunningBalance)}
         </td>
 
         <td className="text-center">
@@ -693,6 +689,9 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
   /** A group's box: its header - totals, gap, status, the one button - then its lines. */
   const renderGroup = (group) => {
     const pending = Boolean(group.pendingStep);
+    const headerStyle = pending
+      ? PENDING_EXPLANATION_STYLE
+      : GROUP_HEADER_STYLE;
     const gapAbs = Math.abs(group.gap);
     let gapText = 'Totals agree';
     if (gapAbs >= 0.005) {
@@ -706,10 +705,12 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
         data-pending-step={group.pendingStep || undefined}
         style={pending ? PENDING_GROUP_BOX_STYLE : GROUP_BOX_STYLE}>
         <tr>
+          {/* Everything but Status and Action - those two get their own
+              cells below, in their columns. */}
           <td
-            colSpan={columnCount}
+            colSpan={columnCount - trailingColumnCount}
             className="fs-12"
-            style={pending ? PENDING_EXPLANATION_STYLE : GROUP_HEADER_STYLE}>
+            style={headerStyle}>
             <div className="d-flex flex-wrap align-items-center gap-2">
               <span className="fw-semibold">{group.groupKey}</span>
               <span>
@@ -731,21 +732,9 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
                 className={gapAbs >= 0.005 ? 'fw-semibold text-danger' : ''}>
                 · {gapText}
               </span>
-              {/* Right after the totals, not pushed to the far right: the
-                  header spans the whole table, which scrolls sideways on a
-                  laptop, and the button must not scroll out of view. */}
-              <span className="d-flex align-items-center gap-2 ms-2">
-                <span
-                  className="badge rounded-pill text-wrap"
-                  style={PILL_STYLE[group.status.tone]}>
-                  {group.status.label}
-                </span>
-                {isMismatched &&
-                  renderResolveButton(group, {
-                    testId: 'bank-group-resolve',
-                    blocked: group.missing > 0
-                  })}
-              </span>
+              {/* The status pill and the button sat here, right after the
+                  totals, until 2026-10-14 - now in the Status / Action
+                  columns, aligned with the single lines (user). */}
             </div>
             <div className="mt-1">
               ↳{' '}
@@ -773,6 +762,24 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
               </div>
             )}
           </td>
+          {/* Status and Action in their own columns, lined up with the single
+              lines' (user, 2026-10-14). One per group - sending any member
+              resolves the whole group. */}
+          <td className="text-center align-middle" style={headerStyle}>
+            <span
+              className="badge rounded-pill text-wrap"
+              style={PILL_STYLE[group.status.tone]}>
+              {group.status.label}
+            </span>
+          </td>
+          {isMismatched && (
+            <td className="text-center align-middle" style={headerStyle}>
+              {renderResolveButton(group, {
+                testId: 'bank-group-resolve',
+                blocked: group.missing > 0
+              })}
+            </td>
+          )}
         </tr>
         {group.members.map((item) =>
           renderLineRows(item, { inGroup: true, pending })
@@ -877,19 +884,19 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
           <thead>
             <tr>
               <Th>SL</Th>
-              <Th>GL Date</Th>
+              <Th>Bank Date</Th>
+              <Th style={TEXT_COLUMN(PARTICULARS_WIDTH)}>Bank Particulars</Th>
+              <Th style={TEXT_COLUMN(REFERENCE_WIDTH)}>Bank Ref.</Th>
+              <Th align="end">Bank Cr</Th>
+              <Th align="end">Bank Dr</Th>
+              <Th align="end">Bank Balance</Th>
+              <Th divider>GL Date</Th>
               <Th>Voucher No.</Th>
               <Th style={TEXT_COLUMN(PARTICULARS_WIDTH)}>GL Particulars</Th>
               <Th style={TEXT_COLUMN(REFERENCE_WIDTH)}>GL Ref.</Th>
               <Th align="end">GL Cr</Th>
               <Th align="end">GL Dr</Th>
               <Th align="end">GL Balance</Th>
-              <Th divider>Bank Date</Th>
-              <Th style={TEXT_COLUMN(PARTICULARS_WIDTH)}>Bank Particulars</Th>
-              <Th style={TEXT_COLUMN(REFERENCE_WIDTH)}>Bank Ref.</Th>
-              <Th align="end">Bank Cr</Th>
-              <Th align="end">Bank Dr</Th>
-              <Th align="end">Bank Balance</Th>
               <Th align="center">Status</Th>
               {isMismatched && <Th align="center">Action</Th>}
             </tr>
