@@ -1,0 +1,99 @@
+/* Read-only requisition summary for the View screen: plain text, not disabled
+   inputs. Colours come from the app's theme variables so light and dark both
+   read correctly. */
+
+.panel {
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 0.75rem;
+  background-color: var(--card-bg);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.875rem 2rem;
+  align-items: start;
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+/* Label on the left, value on the right. The label column is a fixed width so
+   every value starts at the same x within its column, full-width rows included. */
+.field {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  column-gap: 1rem;
+  align-items: baseline;
+}
+
+.divider {
+  grid-column: 1 / -1;
+  height: 1px;
+  background-color: rgba(128, 128, 128, 0.2);
+  margin: 0.125rem 0;
+  border: 0;
+  opacity: 1;
+}
+
+.label {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--table-body-text);
+  opacity: 0.65;
+}
+
+.value {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--table-body-text);
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  font-weight: 400;
+  opacity: 0.5;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.chip {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background-color: var(--table-row-muted-bg);
+  color: var(--table-body-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.richText {
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background-color: var(--table-row-muted-bg);
+  color: var(--table-body-text);
+}
+
+@media (max-width: 767.98px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Very narrow: no room for a label column, so stack label over value. */
+@media (max-width: 479.98px) {
+  .field {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.125rem;
+  }
+}

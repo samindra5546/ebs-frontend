@@ -263,7 +263,7 @@ function RequisitionDashboard() {
     },
     // approved by
     {
-      label: 'Approved By',
+      label: 'Approver',
       name: 'approvedBy',
       type: 'dropdown',
       options: approversDropdownData?.data,
@@ -524,6 +524,25 @@ function RequisitionDashboard() {
     },
     { label: 'Requisition Code', className: '', key: 'requisitionCode' },
     {
+      label: 'Requisition Type',
+      className: '',
+      key: 'requisitionTypeName',
+      render: (value) => value || '-'
+    },
+    // Only "Advance" requisitions carry a partner type; every other row shows "-".
+    {
+      label: 'Partner Type',
+      className: '',
+      key: 'partnerTypeName',
+      render: (value) => value || '-'
+    },
+    {
+      label: 'Partner',
+      className: '',
+      key: 'partnerName',
+      render: (value) => value || '-'
+    },
+    {
       label: 'Subject',
       className: '',
       key: 'subject',
@@ -542,7 +561,7 @@ function RequisitionDashboard() {
     // { label: 'Requested By', className: '', key: 'requestedUser' },
     { label: 'Department', className: '', key: 'department' },
     {
-      label: 'Approved By',
+      label: 'Approver',
       className: '',
       key: 'requisitionApproverRemarks',
       render: (value) => value?.map((val) => val?.approverName).join(', ')

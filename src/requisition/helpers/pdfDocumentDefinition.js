@@ -501,7 +501,7 @@ const getDefinition = (apiData) => {
         ],
         [
           {
-            text: `Approved By`,
+            text: `Approver`,
             alignment: 'left',
             colSpan: 2
           },
@@ -1082,7 +1082,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
             ],
             [
               {
-                text: `Approved By`,
+                text: `Approver`,
                 alignment: 'left',
                 colSpan: 2
               },
