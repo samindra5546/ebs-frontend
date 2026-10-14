@@ -18,7 +18,9 @@ import {
   USER_BRANCH_MAPPING,
   USER_BRANCH_PATH,
   USER_PROFILE_PATH,
-  USERS_PATH
+  USERS_PATH,
+  VOUCHER_NUMBER_FORMAT_PATH,
+  VOUCHER_POSTING_MODE_PATH
 } from './helpers/pathName';
 
 /**
@@ -26,9 +28,10 @@ import {
  * one place, the way AccountingRoutes.jsx holds accounting's. Path constants
  * live in ./helpers/pathName.js.
  *
- * Two pages are not under src/security and keep their own backend: each is
- * wrapped in the outlet that provides its module's query client, so moving
- * the route here changed nothing about which server it talks to.
+ * Some pages live outside src/security and keep their own backend, so each
+ * group is wrapped in the outlet that provides that backend's query client:
+ * push-notification-permission (admin-panel), user-branch and the voucher
+ * setup pages (accounting).
  *
  * Always convert imports to lazy imports.
  */
@@ -48,6 +51,15 @@ const PushNotificationPermission = lazy(
   () => import('@/adminPanel/pages/PushNotificationPermission')
 );
 const APIConsumer = lazy(() => import('./pages/APIConsumer'));
+//#endregion
+
+//#region voucher setup
+const VoucherNumberFormat = lazy(
+  () => import('@/adminPanel/pages/VoucherNumberFormat')
+);
+const VoucherPostingMode = lazy(
+  () => import('@/adminPanel/pages/VoucherPostingMode')
+);
 //#endregion
 
 //#region people
@@ -85,6 +97,21 @@ const AdminRoutes = [
     ]
   },
   { path: API_CONSUMER_PATH, element: <APIConsumer /> },
+
+  // voucher setup
+  {
+    // src/adminPanel pages, but built on accounting's hooks - accounting
+    // backend. Moved here from AdminPanelRoutes 2026-10-14.
+    path: '',
+    element: <AccountingAdminOutlet />,
+    children: [
+      {
+        path: VOUCHER_NUMBER_FORMAT_PATH,
+        element: <VoucherNumberFormat />
+      },
+      { path: VOUCHER_POSTING_MODE_PATH, element: <VoucherPostingMode /> }
+    ]
+  },
 
   // people
   { path: ROLES_PATH, element: <Roles /> },

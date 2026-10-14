@@ -1,3 +1,4 @@
+// --- third-party packages ---
 import { lazy } from '@loadable/component';
 
 // ## Lazy imports
@@ -80,15 +81,15 @@ const PurchaseInventoryRoutes = [
     element: <NewProduct />
   },
   {
-    path: 'wirehouse-setup',
+    path: 'warehouse-setup',
     element: <WarehouseList />
   },
   {
-    path: 'wirehouse-setup/create',
+    path: 'warehouse-setup/create',
     element: <WarehouseCreateOrModify />
   },
   {
-    path: 'wirehouse-setup/update',
+    path: 'warehouse-setup/update',
     element: <WarehouseCreateOrModify />
   },
   {

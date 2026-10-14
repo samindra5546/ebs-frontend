@@ -13,6 +13,10 @@ export const MENU_ACTION_PERMISSION_PATH = 'menu-action-permission';
 export const PUSH_NOTIFICATION_PERMISSION_PATH = 'push-notification-permission';
 export const API_CONSUMER_PATH = 'api-consumer';
 
+// voucher setup - System Health steps 3 and 4 link here
+export const VOUCHER_NUMBER_FORMAT_PATH = 'voucher-number-format';
+export const VOUCHER_POSTING_MODE_PATH = 'voucher-posting-mode';
+
 // people
 export const ROLES_PATH = 'roles';
 export const USERS_PATH = 'users';

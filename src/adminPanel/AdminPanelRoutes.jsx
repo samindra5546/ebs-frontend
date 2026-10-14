@@ -76,6 +76,8 @@
 // const JSONToXMLConversion = lazy(
 //   () => import('./pages/JSONToXMLConversion.jsx')
 // );
+// 2026-10-14: VoucherPostingMode / VoucherNumberFormat are live again, routed
+// from src/security/AdminRoutes.jsx - these two stay commented here.
 // const VoucherPostingMode = lazy(
 //   () => import('./pages/VoucherPostingMode.jsx')
 // );
@@ -293,6 +295,7 @@ const AdminPanelRoutes = [
   //   path: 'point-of-contact',
   //   element: <PointOfContact />
   // },
+  // 2026-10-14: moved to src/security/AdminRoutes.jsx (voucher setup).
   // {
   //   path: 'voucher-posting-mode',
   //   element: <VoucherPostingMode />

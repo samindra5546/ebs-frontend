@@ -5,16 +5,16 @@ import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { MdModeEditOutline } from 'react-icons/md';
 
 // --- other modules ---
-import { useUserContext } from '@/context/UserProvider';
-import PageTitle from '@/flight/components/SharedLayouts/PageTitle';
-import { convertToTitleCase } from '@/utilities/helperUtils';
 import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonTable from '@accounting/components/common/CommonTable';
 import { TableLoaderSkeleton } from '@accounting/components/common/DataTable/TableHelpers';
 import useGET from '@accounting/hooks/use-get.hook';
 import usePatch from '@accounting/hooks/use-patch.hook';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import { useUserContext } from '@/context/UserProvider';
+import { convertToTitleCase } from '@/utilities/helperUtils';
 
 // Sequence Number and Voucher Type are mandatory parts of the voucher
 // number - always included, never uncheckable. Financial Year and Branch
@@ -546,7 +546,7 @@ const VoucherNumberFormat = () => {
 
   return (
     <Fragment>
-      <PageTitle
+      <AccPageTitle
         activeMenu="Voucher Number Format"
         motherMenu="System Config"
       />

@@ -56,4 +56,4 @@ export const general_entry_path = '/single-voucher';
 export const general_list_path = '/voucher-list';
 
 export const gl_summary_report_path = '/ledger-report-summary';
-export const trial_balance_path = '/trail-balance-report';
+export const trial_balance_path = '/trial-balance-report';

@@ -811,7 +811,7 @@ const AccountingRoutes = [
     element: <LedgerReportSummary />
   },
   {
-    path: 'trail-balance-report',
+    path: 'trial-balance-report',
     element: <TrialBalanceReport />
   },
   {
@@ -820,7 +820,7 @@ const AccountingRoutes = [
   },
 
   // {
-  //   path: 'trail-balance-report/preview',
+  //   path: 'trial-balance-report/preview',
   //   element: <TrialBalanceReportPreview />
   // },
   // {
