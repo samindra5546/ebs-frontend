@@ -48,6 +48,14 @@ const assetRegistrationOtherCostSchema = yup.object({
         if (!date || !acquired) return true;
         return dayValue(date) >= dayValue(acquired);
       }
+    )
+    .test(
+      'not-in-future',
+      'Transaction Date cannot be in the future',
+      (value) => {
+        const date = toDateOrNull(value);
+        return !date || dayValue(date) <= dayValue(new Date());
+      }
     ),
   remarks: yup
     .string()

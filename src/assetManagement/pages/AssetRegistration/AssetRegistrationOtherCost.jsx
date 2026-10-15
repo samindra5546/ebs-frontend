@@ -483,6 +483,7 @@ const AssetRegistrationOtherCost = () => {
                       floatingLabel
                       label="Transaction Date"
                       min={acquisitionDate}
+                      max={new Date()}
                       required
                     />
                     {acquisitionDate && (
@@ -533,7 +534,10 @@ const AssetRegistrationOtherCost = () => {
                     disabled={inProgress}>
                     Cancel
                   </Button>
-                  <Button type="submit" variant="success" disabled={inProgress}>
+                  <Button
+                    type="submit"
+                    variant="success"
+                    disabled={inProgress || costLoading || !units.length}>
                     {newTotal > 0 ? 'Preview' : 'Save'}
                   </Button>
                 </div>

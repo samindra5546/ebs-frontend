@@ -27,7 +27,6 @@ export const columns = [
     columns: [
       amountColumn('Opening', 'costOpening'),
       amountColumn('Addition', 'costAddition'),
-      amountColumn('Revaluation', 'costRevaluation'),
       amountColumn('Disposal', 'costDisposal'),
       amountColumn('Closing', 'costClosing')
     ]
@@ -38,7 +37,7 @@ export const columns = [
     meta: { align: 'center' },
     columns: [
       {
-        header: 'Dep. Rate',
+        header: 'Dep. Rate %',
         accessorKey: 'depRate',
         cell: ({ getValue }) => getValue() ?? '-',
         size: 100,
@@ -68,7 +67,6 @@ export const columns = [
 const AMOUNT_KEYS = [
   'costOpening',
   'costAddition',
-  'costRevaluation',
   'costDisposal',
   'costClosing',
   'depreciationOpening',

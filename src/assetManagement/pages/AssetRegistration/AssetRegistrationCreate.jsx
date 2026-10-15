@@ -273,13 +273,15 @@ const AssetRegistrationCreate = () => {
   const costPricePerUnit = watch('costPricePerUnit');
 
   useEffect(() => {
-    if (numberOfAsset === '' || costPricePerUnit === '') return;
+    if (costPricePerUnit === '') return;
 
-    const qty = Number(numberOfAsset);
+    const qty = numberOfAsset === '' ? 1 : Number(numberOfAsset);
     const price = Number(costPricePerUnit);
     if (Number.isNaN(qty) || Number.isNaN(price)) return;
 
-    setValue('costOfPurchase', qty * price, { shouldValidate: true });
+    setValue('costOfPurchase', Math.round(qty * price * 100) / 100, {
+      shouldValidate: true
+    });
   }, [numberOfAsset, costPricePerUnit, setValue]);
 
   const onSuccess = (message, _data, statusCode) => {
