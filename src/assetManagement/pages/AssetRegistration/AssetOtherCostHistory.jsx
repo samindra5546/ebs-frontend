@@ -190,8 +190,7 @@ const AssetOtherCostHistory = () => {
 
   const handleAddCost = () => {
     navigate('/asset-registration/other-cost', {
-      state: { data: asset, mode: 'update' },
-      replace: true
+      state: { data: asset, mode: 'update' }
     });
   };
 
@@ -241,6 +240,12 @@ const AssetOtherCostHistory = () => {
                     <BsPlusLg size={14} /> Add Cost
                   </button>
                 )}
+                <button
+                  type="button"
+                  className="btn btn-info btn-sm d-inline-flex align-items-center gap-2"
+                  onClick={() => navigate(-1)}>
+                  <BsArrowLeft size={18} /> Back
+                </button>
                 <button
                   type="button"
                   className="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"

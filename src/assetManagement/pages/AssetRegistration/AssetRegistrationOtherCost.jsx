@@ -304,8 +304,7 @@ const AssetRegistrationOtherCost = () => {
 
   const handleHistory = () => {
     navigate('/asset-registration/other-cost-history', {
-      state: { data: rowInfo },
-      replace: true
+      state: { data: rowInfo }
     });
   };
 
